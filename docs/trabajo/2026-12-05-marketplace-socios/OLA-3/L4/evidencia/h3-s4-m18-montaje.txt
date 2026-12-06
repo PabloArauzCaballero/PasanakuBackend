@@ -1,0 +1,25 @@
+H3.S4.M18 — Montaje de la bandeja en apps/portal-socios (hallazgo 8 de R0), verificado en un worktree DESCARTABLE.
+Nada de esto se empujó: L4 no toca apps/portal-socios ni la rama de #637.
+
+Worktree: HEAD de L4 8999a98b7 + merge de origin/claude/mkt-ola2-L4-portal-socios @ 350507186 (#637 tal como estaba,
+conflictos solo en docs/generados de las orquestadoras, tomados «ours» porque no intervienen en el compilado).
+Generados como en CI: ./gradlew :servicios:{conversaciones,publicidad,nucleo-financiero,identidad}:generarClientes -q → EXIT 0
+yarn install → Done with warnings (yarn.lock suma @aportaya/chat-socios al portal)
+
+Parche aplicado: h3-s4-m18-montaje.patch (7 archivos, 16+ / 5-)
+
+$ yarn workspace @aportaya/portal-socios typecheck   (cd apps/portal-socios && yarn typecheck)
+EXIT 0
+$ yarn build   (apps/portal-socios)
+chunk-DTHixsX1.js   | bandeja-del-socio      |  79.95 kB |                18.65 kB
+BUILD 0
+$ yarn test    (apps/portal-socios) SIN tocar shell.spec.ts
+ FAIL  src/app/layout/shell.spec.ts > … ADMIN con retiros habilitados ve todas las secciones, cada una con ícono, y no hay «Inicio»
+ FAIL  src/app/layout/shell.spec.ts > … ATENCIÓN no ve Billetera, Productos, Importar ni Ventas
+ FAIL  src/app/layout/shell.spec.ts > … con dos negocios pide elegir antes de mostrar nada, y el selector tiene etiqueta
+AssertionError: expected [ 'Analítica y sentimiento', …(10) ] to deeply equal [ 'Analítica y sentimiento', …(9) ]
+ Tests  3 failed | 115 passed (118)
+→ el menú nuevo cambia la lista exacta que esas specs esperan: 6.ª edición del PR de montaje (sumar «Chats con clientes»).
+$ yarn test    (apps/portal-socios) CON la 6.ª edición
+ Test Files  16 passed (16)
+      Tests  118 passed (118)

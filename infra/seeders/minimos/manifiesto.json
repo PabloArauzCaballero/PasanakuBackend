@@ -26,6 +26,8 @@
     "22-cuentas-de-sistema.json",
     "23-indicadores-tableros.json",
     "25-parametros-financieros.json",
-    "26-politica-medida-cuenta.json"
+    "26-politica-medida-cuenta.json",
+    "28-terminos-sentimiento.json",
+    "31-plantillas-del-chat.json"
   ]
 }

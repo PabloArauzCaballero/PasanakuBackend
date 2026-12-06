@@ -1,0 +1,43 @@
+# Nota: la primera insercion de la semilla 28 ocurrio en una corrida previa sobre la misma base (mismos conteos: 4/1/3/3/7/18 antes y despues); aca van dos corridas mas sin cambios.
+$ python3 scripts/generar_semillas.py && git status --short -- sql/ infra/
+         → despliegue/ensayos/politica_invitacion_test.sh: bloque SQL-GENERADO al dia (47 lineas)
+total: 7879 filas de semilla · validadas contra el modelo
+ M infra/seeders/dev/manifiesto.json
+ M sql/61_dev/sembrar_dev.sql
+?? infra/seeders/dev/28-socios-demo.json
+?? sql/61_dev/28-socios-demo.sql
+
+$ (cd sql && psql ... -f 60_semillas/sembrar.sql)  -> EXIT=0
+$ (cd sql && psql ... -f 61_dev/sembrar_dev.sql)  # corrida 1
+EXIT=0
+ socios | expedientes | documentos | vinculos | publicaciones | usuarios 
+--------+-------------+------------+----------+---------------+----------
+      4 |           1 |          3 |        3 |             7 |       18
+(1 row)
+
+$ (cd sql && psql ... -f 61_dev/sembrar_dev.sql)  # corrida 2
+EXIT=0
+ socios | expedientes | documentos | vinculos | publicaciones | usuarios 
+--------+-------------+------------+----------+---------------+----------
+      4 |           1 |          3 |        3 |             7 |       18
+(1 row)
+
+$ psql -c (filas de la semilla 28)
+          razon_social          | estado | expediente | resultado_cribado | cuatro_ojos 
+--------------------------------+--------+------------+-------------------+-------------
+ Socio de demostración · Portal | ACTIVO | APROBADO   | SIN_COINCIDENCIA  | t
+(1 row)
+
+   rol    | estado 
+----------+--------
+ ADMIN    | ACTIVO
+ ATENCION | ACTIVO
+ VENTAS   | ACTIVO
+(3 rows)
+
+  estado   | estado_moderacion | precio | moneda 
+-----------+-------------------+--------+--------
+ BORRADOR  | PENDIENTE         |  60.50 | BOB
+ PUBLICADA | APROBADA          |  45.00 | BOB
+(2 rows)
+

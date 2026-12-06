@@ -1,0 +1,834 @@
+$ (cd packages/tokens && node scripts/a-dart.mjs) && cp ../tokens/generado/tokens.dart lib/tokens/tokens.dart && dart format lib/tokens/tokens.dart   # igual que el script build del paquete / la CI
+$ cd packages/diseno_flutter && flutter test
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  clock 1.1.2 (1.1.3 available)
+  crypto 3.0.7 (3.0.8 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  qr 3.0.2 (4.0.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+18 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/formatear_monto_test.dart
+00:00 +0: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/formatear_monto_test.dart: pasa los vectores compartidos con Angular
+00:00 +1: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/movimiento_test.dart: el resorte por omisión es crítico (sin rebote) y responde en 0,35 s
+00:00 +2: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/movimiento_test.dart: el resorte con impulso rebota apenas (ζ 0,8) y responde en 0,3 s
+00:00 +3: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/movimiento_test.dart: nada disparado por la persona supera 320 ms
+00:00 +4: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/interpretar_monto_test.dart: pasa los vectores compartidos con Angular, en los tres niveles
+00:00 +5: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/interpretar_monto_test.dart: el campo dice qué se va a enviar, o el error asociado
+00:00 +6: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/formatear_porcentaje_test.dart: formatearPorcentaje un decimal por omisión, como lo mostraba la tarjeta de riesgo
+00:00 +7: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/formatear_porcentaje_test.dart: formatearPorcentaje redondea al decimal pedido
+00:02 +8: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: Elevacion compone las sombras semánticas con roles de cada tema
+00:02 +9: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: CampoMonto.aCadenaDelContrato acepta lo que escribe una persona y devuelve la cadena del contrato
+00:02 +10: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: CampoMonto.aCadenaDelContrato rechaza lo que no es un importe
+00:02 +11: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: CuentaEnmascarada muestra solo los últimos cuatro
+00:02 +12: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: Fecha lleva la zona horaria de La Paz, explícita
+00:02 +13: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: Fecha.formatearDia muestra el día elegido tal cual, sin correrlo por zona
+00:02 +14: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: RelojDePlazo dice lo que falta sin recalcular el vencimiento
+00:02 +15: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: RelojDePlazo concuerda en singular: «Falta 1 día» (R3-22)
+00:02 +16: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: ListaDeMovimientos.neto suma cadenas del contrato sin pasar por double
+00:02 +17: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: CalendarioDeCuotas el total exigible no suma lo futuro ni lo pagado
+00:02 +18: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: CalendarioDeCuotas la más urgente manda el color del día
+00:02 +19: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/fecha_test.dart: un día calendario se muestra tal cual, sin correrse por zona horaria
+00:02 +20: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/fecha_test.dart: un instante en UTC sí se pasa a la hora de La Paz
+00:03 +21: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/aspecto_de_etapa_test.dart: el ícono de cada etapa contrasta al menos 3:1 con su relleno
+00:03 +22: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/aspecto_de_etapa_test.dart: dos etapas vecinas nunca comparten color
+00:03 +23: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/aspecto_de_etapa_test.dart: un orden fuera del catálogo no rompe: toma el extremo
+00:04 +24: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: (setUpAll)
+00:04 +24: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/ilustraciones_golden_test.dart: las cuatro ilustraciones · claro
+00:04 +25: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · botones · claro
+00:04 +26: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · botones · claro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_botones__claro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#1a070]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_botones__claro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Átomos · botones · claro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:05 +26 -1: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · botones · claro [E]
+  Test failed. See exception logs above.
+  The test description was: Átomos · botones · claro
+  
+00:05 +26 -1: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · botones · oscuro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_botones__oscuro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#a5e46]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_botones__oscuro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Átomos · botones · oscuro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +26 -2: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · botones · claro
+00:06 +26 -2: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · botones · oscuro [E]
+  Test failed. See exception logs above.
+  The test description was: Átomos · botones · oscuro
+  
+00:06 +27 -2: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · campos · claro
+00:06 +28 -2: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · campos · claro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_campos__claro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#372f5]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_campos__claro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Átomos · campos · claro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:07 +28 -3: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · campos · claro
+00:07 +28 -3: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · campos · claro [E]
+  Test failed. See exception logs above.
+  The test description was: Átomos · campos · claro
+  
+00:07 +29 -3: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · campos · oscuro
+00:07 +30 -3: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · campos · oscuro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_campos__oscuro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#f092e]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_campos__oscuro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Átomos · campos · oscuro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:07 +30 -4: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · selección · claro
+00:07 +30 -4: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · campos · oscuro [E]
+  Test failed. See exception logs above.
+  The test description was: Átomos · campos · oscuro
+  
+00:07 +31 -4: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · selección · claro
+00:08 +32 -4: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · selección · claro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_seleccion__claro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#38e1a]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_seleccion__claro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Átomos · selección · claro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +32 -5: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · indicadores · claro
+00:08 +32 -5: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · selección · claro [E]
+  Test failed. See exception logs above.
+  The test description was: Átomos · selección · claro
+  
+00:08 +32 -5: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · selección · oscuro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_seleccion__oscuro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#a2a9a]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_seleccion__oscuro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Átomos · selección · oscuro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +32 -6: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · indicadores · claro
+00:08 +32 -6: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · selección · oscuro [E]
+  Test failed. See exception logs above.
+  The test description was: Átomos · selección · oscuro
+  
+00:08 +33 -6: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · indicadores · claro
+00:08 +34 -6: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · indicadores · claro
+00:08 +35 -6: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · indicadores · claro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_indicadores__claro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#df244]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_indicadores__claro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Átomos · indicadores · claro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +35 -7: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Moléculas · oscuro
+00:08 +35 -7: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · indicadores · claro [E]
+  Test failed. See exception logs above.
+  The test description was: Átomos · indicadores · claro
+  
+00:09 +36 -7: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · indicadores · oscuro
+00:09 +37 -7: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · indicadores · oscuro
+00:09 +38 -7: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · indicadores · oscuro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_indicadores__oscuro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#02740]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/atomos_indicadores__oscuro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Átomos · indicadores · oscuro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +38 -8: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Móviles · claro
+00:09 +38 -8: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · indicadores · oscuro [E]
+  Test failed. See exception logs above.
+  The test description was: Átomos · indicadores · oscuro
+  
+00:09 +39 -8: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · claro
+00:09 +40 -8: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · claro
+00:09 +41 -8: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · claro
+00:09 +42 -8: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · claro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/moleculas__claro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#27973]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/moleculas__claro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Moléculas · claro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:10 +42 -9: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · claro [E]
+  Test failed. See exception logs above.
+  The test description was: Moléculas · claro
+  
+00:10 +42 -9: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · oscuro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/moleculas__oscuro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#d7ae2]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/moleculas__oscuro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Moléculas · oscuro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:10 +42 -10: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · oscuro [E]
+  Test failed. See exception logs above.
+  The test description was: Moléculas · oscuro
+  
+00:10 +42 -10: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Organismos · claro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/organismos__claro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#2f4b2]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/organismos__claro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Organismos · claro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:10 +42 -11: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/marca_golden_test.dart: la marca, en sus dos temas
+00:10 +42 -11: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Organismos · claro [E]
+  Test failed. See exception logs above.
+  The test description was: Organismos · claro
+  
+00:11 +43 -11: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Organismos · oscuro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/organismos__oscuro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#6e322]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/organismos__oscuro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Organismos · oscuro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:11 +43 -12: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/marca_golden_test.dart: la apertura, cuadro por cuadro
+00:11 +43 -12: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Organismos · oscuro [E]
+  Test failed. See exception logs above.
+  The test description was: Organismos · oscuro
+  
+00:11 +44 -12: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Móviles · claro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/moviles__claro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#ef4bf]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/moviles__claro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Móviles · claro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:11 +44 -13: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Móviles · claro [E]
+  Test failed. See exception logs above.
+  The test description was: Móviles · claro
+  
+00:11 +44 -13: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Móviles · oscuro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/moviles__oscuro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#689d9]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/moviles__oscuro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Móviles · oscuro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:12 +44 -14: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · botones · light cumple las guías
+00:12 +44 -14: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Móviles · oscuro [E]
+  Test failed. See exception logs above.
+  The test description was: Móviles · oscuro
+  
+00:12 +44 -14: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Reputación · etapas · claro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/reputacion_etapas__claro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#2c779]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/reputacion_etapas__claro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Reputación · etapas · claro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:12 +44 -15: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · botones · light cumple las guías
+00:12 +44 -15: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Reputación · etapas · claro [E]
+  Test failed. See exception logs above.
+  The test description was: Reputación · etapas · claro
+  
+00:12 +44 -15: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Reputación · etapas · oscuro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/reputacion_etapas__oscuro.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PaginaDeCatalogo": [
+            PaginaDeCatalogo(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#293a5]]),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/reputacion_etapas__oscuro.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart:92:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  Reputación · etapas · oscuro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:12 +44 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · botones · light cumple las guías
+00:12 +44 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Reputación · etapas · oscuro [E]
+  Test failed. See exception logs above.
+  The test description was: Reputación · etapas · oscuro
+  
+00:12 +44 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · botones · light cumple las guías
+00:12 +45 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · botones · dark cumple las guías
+00:13 +46 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · campos · light cumple las guías
+00:13 +47 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_accion_test.dart: la acción es verde, la urgencia naranja y lo irreversible rojo, en tema Brightness.dark
+00:13 +48 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_accion_test.dart: la acción es verde, la urgencia naranja y lo irreversible rojo, en tema Brightness.dark
+00:14 +49 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_accion_test.dart: la acción es verde, la urgencia naranja y lo irreversible rojo, en tema Brightness.dark
+00:14 +50 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_accion_test.dart: la acción es verde, la urgencia naranja y lo irreversible rojo, en tema Brightness.dark
+00:14 +51 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · indicadores · light cumple las guías
+00:14 +52 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · indicadores · light cumple las guías
+00:14 +53 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · indicadores · dark cumple las guías
+00:14 +54 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Moléculas · light cumple las guías
+00:14 +55 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Moléculas · dark cumple las guías
+00:14 +56 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Organismos · light cumple las guías
+00:14 +57 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Organismos · dark cumple las guías
+00:14 +58 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Móviles · light cumple las guías
+00:15 +59 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Móviles · dark cumple las guías
+00:15 +60 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Móviles · dark cumple las guías
+00:15 +61 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: las tarjetas usan radios y sombras por tokens en dos capas
+00:15 +62 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: las tarjetas usan radios y sombras por tokens en dos capas
+00:15 +63 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: las tarjetas usan radios y sombras por tokens en dos capas
+00:15 +64 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: la pestaña activa entra con fundido y rebote de 160 ms
+00:15 +65 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:16 +66 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:16 +67 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:16 +68 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:16 +69 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:16 +70 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:16 +71 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: el progreso numérico anima y conserva valor semántico final
+00:16 +72 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: fantasma y enlace no se pintan con relleno, pero se hunden
+00:16 +73 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: el esqueleto brilla con movimiento normal
+00:16 +74 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: apagado no tiene degradado ni brillo
+00:16 +75 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: apagado no tiene degradado ni brillo
+00:16 +76 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: la celebración dibuja la tilde y termina a los 360 ms
+00:16 +77 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: en reposo el primario no brilla: la pantalla queda quieta
+00:16 +78 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: la celebración se asienta de inmediato con movimiento reducido
+00:16 +79 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: enviando, la actividad la dice el indicador, no un brillo
+00:16 +80 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: la tilde de campo vÃ¡lido aparece escalada en 160 ms
+00:16 +81 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: la tilde de campo vÃ¡lido aparece escalada en 160 ms
+00:16 +82 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: la tilde de campo vÃ¡lido aparece escalada en 160 ms
+00:16 +83 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: reducir movimiento permite desmontar sin crear un ticker tardío
+00:16 +84 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: Boton cargando no dispara dos veces: el doble toque no duplica un efecto
+00:16 +85 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: Boton cargando no dispara dos veces: el doble toque no duplica un efecto
+00:16 +86 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: botones y filas se hunden a 0,97 y vuelven con resorte
+00:17 +87 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: CampoMonto entrega la cadena del contrato, nunca un double
+00:17 +88 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: botón de ícono y flotante también responden al dedo
+00:17 +89 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: CampoMonto: el punto del teclado no multiplica por cien (F1.S4.M1)
+00:17 +90 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: CampoMonto: el punto del teclado no multiplica por cien (F1.S4.M1)
+00:17 +91 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: CampoOTP avanza solo y emite al completar los seis dígitos
+00:17 +92 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: SelectorSegmentado pinta el elegido con relleno de marca y cambia al tocar
+00:17 +93 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: SelectorSegmentado no ofrece control con una sola opción
+00:17 +94 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: GrupoRadio no ofrece control con una sola opción
+00:17 +95 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: ChipsDeFiltro no ofrece un chip con una sola opción
+00:17 +96 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: ChipsDeFiltro se acomodan en varias líneas, nunca en carrusel
+00:17 +97 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: TecladoNumerico emite dígitos, coma y borrar
+00:17 +98 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: con pocas opciones también abre una hoja
+00:18 +99 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: con pocas opciones también abre una hoja
+00:18 +100 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:18 +101 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:19 +102 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:19 +103 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: el buscador filtra sin tildes ni mayúsculas y elegir cierra
+00:19 +104 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 300.0)
+00:19 +105 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: sin coincidencias, la hoja lo dice en vez de quedar vacía
+00:20 +106 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: arriba el título grande; al desplazar se compacta
+00:20 +107 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: placeholder por defecto, ayuda y motivo de deshabilitación
+00:20 +108 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: el contenido no queda debajo de la cabecera compacta
+00:20 +109 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: semántica del campo y retorno del foco al cerrar con atrás
+00:20 +110 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: semántica del campo y retorno del foco al cerrar con atrás
+00:20 +111 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: un título largo con letra al 200 % baja de renglón sin desbordar
+00:20 +112 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: un título largo con letra al 200 % baja de renglón sin desbordar
+00:20 +113 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: deslizar hacia abajo sigue refrescando dentro de la cabecera
+00:20 +114 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_relleno_y_halo_test.dart: el campo tiene relleno suave, no blanco de tarjeta
+00:21 +115 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: son tres selects, en orden Día, Mes, Año
+00:21 +116 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: son tres selects, en orden Día, Mes, Año
+00:21 +117 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: son tres selects, en orden Día, Mes, Año
+00:21 +118 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: apila a 479 dp y alinea en fila desde 480 dp
+00:21 +119 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:22 +120 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:22 +121 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:22 +122 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:23 +123 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:23 +124 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:23 +125 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:23 +126 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:23 +127 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:23 +128 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:23 +129 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:23 +130 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: el 31 de febrero no se emite y se explica
+00:23 +131 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: reserva tres filas visibles con teclado en 360 por 640
+00:24 +132 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: reserva tres filas visibles con teclado en 360 por 640
+00:24 +133 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: reserva tres filas visibles con teclado en 360 por 640
+00:24 +134 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: reserva tres filas visibles con teclado en 360 por 640
+00:25 +135 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: busca sin tildes también en el detalle y resalta coincidencia
+00:25 +136 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: la opción elegida fuera de vista se desplaza al abrir
+00:25 +137 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_movimiento_test.dart: lo que sale lleva «−» tipográfico; lo que entra, «+»
+00:25 +138 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_movimiento_test.dart: lo que sale lleva «−» tipográfico; lo que entra, «+»
+00:25 +139 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_movimiento_test.dart: lo que sale lleva «−» tipográfico; lo que entra, «+»
+00:25 +140 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_movimiento_test.dart: lo que sale lleva «−» tipográfico; lo que entra, «+»
+00:25 +141 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_movimiento_test.dart: lo que sale lleva «−» tipográfico; lo que entra, «+»
+00:26 +142 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_movimiento_test.dart: con tipo, el ícono dice qué pasó
+00:26 +143 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_movimiento_test.dart: la fila es un solo anuncio para el lector
+00:26 +144 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_movimiento_test.dart: a 360 px y 200 % el concepto no queda en «Movi…»
+00:26 +145 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: devuelve la cadena del contrato, nunca un double
+00:27 +146 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/selector_segmentado_texto_grande_test.dart: al 100 % van lado a lado
+00:27 +147 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: «12.50» viaja como 12.50 y se muestra lo que se va a enviar
+00:27 +148 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: «12.50» viaja como 12.50 y se muestra lo que se va a enviar
+00:27 +149 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: tiene nombre accesible y la etiqueta se ve
+00:27 +150 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: los montos sugeridos rellenan el campo y se marcan
+00:27 +151 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: a 320 px y texto al 200 % no desborda
+00:27 +152 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart: (setUpAll)
+00:27 +152 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart: a 360.0 px y texto 100 %: todas las etiquetas del mismo tamaño, enteras y sin desborde
+00:28 +153 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/como_en_un_telefono_estado_test.dart: pasar de 390 a 800 de ancho conserva el estado de la app
+00:28 +154 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/como_en_un_telefono_estado_test.dart: pasar de 390 a 800 de ancho conserva el estado de la app
+00:28 +155 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/como_en_un_telefono_estado_test.dart: pasar de 390 a 800 de ancho conserva el estado de la app
+00:28 +156 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/como_en_un_telefono_estado_test.dart: pasar de 390 a 800 de ancho conserva el estado de la app
+00:28 +157 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart: a 768.0 px y texto 130 %: todas las etiquetas del mismo tamaño, enteras y sin desborde
+00:28 +158 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart: a 768.0 px y texto 200 %: todas las etiquetas del mismo tamaño, enteras y sin desborde
+00:28 +159 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart: a 768 px y 200 % hay lugar: las etiquetas crecen al 200 %
+00:28 +160 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart: (tearDownAll)
+00:29 +160 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_lista_corta_con_teclado_test.dart: una lista corta conserva tres filas sobre el teclado
+00:30 +161 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_lista_corta_con_teclado_test.dart: una lista corta conserva tres filas sobre el teclado
+00:30 +162 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_lista_corta_con_teclado_test.dart: una lista corta conserva tres filas sobre el teclado
+00:30 +163 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_test.dart: el botón central se anuncia por lo que hace y no es un destino
+00:31 +164 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_ejemplo_test.dart: Campo muestra el ejemplo vacío con el token del tema
+00:31 +165 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_ejemplo_test.dart: Campo muestra el ejemplo vacío con el token del tema
+00:31 +166 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_ejemplo_test.dart: CampoContrasena pasa el ejemplo al campo de texto
+00:31 +167 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_ejemplo_test.dart: CampoMonto pasa el ejemplo al campo de importe
+00:32 +168 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_ejemplo_test.dart: CampoOTP muestra la cantidad de dígitos esperada
+00:32 +169 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/avatar_sin_foto_valida_test.dart: sin foto muestra las iniciales
+00:32 +170 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/avatar_sin_foto_valida_test.dart: sin foto muestra las iniciales
+00:32 +171 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/avatar_sin_foto_valida_test.dart: con una foto que no decodifica siguen las iniciales
+00:32 +172 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/cuerpo_con_pie_test.dart: al 100 % el pie queda fijo abajo, fuera del desplazamiento
+00:33 +173 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/cuerpo_con_pie_test.dart: al 130 % exacto el pie sigue fijo (el umbral es «más de»)
+00:33 +174 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: marca usa un acento y trazo neutral: Brightness.dark
+00:33 +175 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: marca usa un acento y trazo neutral: Brightness.dark
+00:33 +176 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: marca usa un acento y trazo neutral: Brightness.dark
+00:33 +177 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/cuerpo_con_pie_test.dart: al 200 % lo escrito arriba sigue al volver de bajar hasta el pie (95.3.3)
+00:33 +178 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: polaridad de solicitud usa iconos neutrales: Brightness.dark
+00:34 +179 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: acciones y valores no semánticos no usan verde: Brightness.dark
+00:34 +180 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: marca usa un acento y trazo neutral: Brightness.light
+00:34 +181 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/intro_de_pantalla_test.dart: el título es encabezado y la explicación se lee
+00:34 +182 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/intro_de_pantalla_test.dart: el título es encabezado y la explicación se lee
+00:34 +183 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/intro_de_pantalla_test.dart: el título es encabezado y la explicación se lee
+00:35 +184 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/intro_de_pantalla_test.dart: el ícono es decorativo: no se anuncia
+00:35 +185 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/intro_de_pantalla_test.dart: con peligro, el círculo va en el tono de error
+00:35 +186 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_cotejo_test.dart: valores vacíos quedan pendientes, no aprobados: Brightness.dark
+00:35 +187 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:36 +188 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:36 +189 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:36 +190 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:36 +191 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:36 +192 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:36 +193 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: al terminar no queda nada desenfocado
+00:36 +194 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: con movimiento reducido el cambio es inmediato, sin desenfoque
+00:36 +195 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: la cifra que se va conserva su estado: no repite el rodillo
+00:36 +196 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_de_tramite_test.dart: las etapas se anuncian con su estado, en orden
+00:37 +197 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_de_tramite_test.dart: si falló, la etapa lo dice con palabras
+00:37 +198 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/anillo_de_foco_test.dart: la opción enfocada con Tab lleva el anillo
+00:37 +199 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/anillo_de_foco_test.dart: la opción enfocada con Tab lleva el anillo
+00:37 +200 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/anillo_de_foco_test.dart: la opción enfocada con Tab lleva el anillo
+00:37 +201 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/anillo_de_foco_test.dart: la opción enfocada con Tab lleva el anillo
+00:38 +202 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/anillo_de_foco_test.dart: la acción de la billetera enfocada con Tab lleva el anillo
+00:38 +203 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_test.dart: el saldo se anuncia solo; la custodia y lo retenido, aparte
+00:38 +204 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_test.dart: el ojo tapa el saldo y lo retenido, y lo dice
+00:38 +205 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/casilla_en_tarjeta_test.dart: Casilla dentro de una Tarjeta: sin aserción de tinta tapada
+00:38 +206 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/casilla_en_tarjeta_test.dart: Casilla dentro de una Tarjeta: sin aserción de tinta tapada
+00:38 +207 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/casilla_en_tarjeta_test.dart: Casilla dentro de una Tarjeta: sin aserción de tinta tapada
+00:39 +208 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/casilla_en_tarjeta_test.dart: GrupoRadio dentro de una Tarjeta: sin aserción de tinta tapada
+00:39 +209 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_centro_test.dart: a 320.0 px: el QR en el centro y cada destino de 48 px o más
+00:40 +210 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: a 360 px y texto 100 %: rótulos enteros, separados y tocables
+00:40 +211 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: a 360 px y texto 100 %: rótulos enteros, separados y tocables
+00:40 +212 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: a 360 px y texto 100 %: rótulos enteros, separados y tocables
+00:40 +213 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: a 360 px y texto 100 %: rótulos enteros, separados y tocables
+00:40 +214 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: a 360 px y texto 130 %: rótulos enteros, separados y tocables
+00:40 +215 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: a 360 px y texto 200 %: rótulos enteros, separados y tocables
+00:40 +216 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: (tearDownAll)
+00:40 +216 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_resorte_test.dart: la píldora se desliza por posiciones intermedias y se asienta
+00:41 +217 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Campo (UX-M-06 / R3-19, R3-11) el nombre es la etiqueta, no el ejemplo, y hay un solo nodo
+00:41 +218 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Campo (UX-M-06 / R3-19, R3-11) el nombre es la etiqueta, no el ejemplo, y hay un solo nodo
+00:41 +219 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Campo (UX-M-06 / R3-19, R3-11) el nombre es la etiqueta, no el ejemplo, y hay un solo nodo
+00:42 +220 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Campo (UX-M-06 / R3-19, R3-11) etiquetaSemantica manda sobre la etiqueta visible
+00:42 +221 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Campo (UX-M-06 / R3-19, R3-11) el nombre se mantiene con el campo lleno
+00:42 +222 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Campo (UX-M-06 / R3-19, R3-11) el error se anuncia con el campo
+00:42 +223 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: CampoDeSeleccion (R3-11) el error va en la pista del botón y la etiqueta no se repite
+00:42 +224 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: CampoDeSeleccion (R3-11) sin error, la pista es sólo la instrucción
+00:42 +225 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Boton (botones anidados, R3-19) un solo nodo de botón, con nombre (BotonVariante.primario)
+00:42 +226 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Boton (botones anidados, R3-19) un solo nodo de botón, con nombre (BotonVariante.secundario)
+00:42 +227 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Boton (botones anidados, R3-19) cargando: un solo botón, deshabilitado, que dice «enviando»
+00:42 +228 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: CampoDeFecha (R3-20) las tres partes se llaman Día, Mes y Año
+00:42 +229 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: CampoDeFecha (R3-20) el botón de calendario mide al menos 48×48
+00:42 +230 -16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: RelojDePlazo (R3-22) lo que falta se dice una sola vez y concordado
+00:42 +231 -16: Some tests failed.
+
+Failing tests:
+  /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · claro
+  /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · oscuro
+  /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Móviles · claro
+  /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Móviles · oscuro
+  ... and 12 more
+exit 1

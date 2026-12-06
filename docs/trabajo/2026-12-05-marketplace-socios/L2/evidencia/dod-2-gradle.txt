@@ -1,0 +1,22 @@
+# DoD de L2 tras traer dev (base #613 mergeada) y el arreglo de H1.S7.M7
+$ (cd sql && psql ... -f aplicar.sql)   # base NUEVA
+EXIT=0
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:jacocoTestCoverageVerification --rerun-tasks --no-daemon ; echo EXIT=$?
+BUILD SUCCESSFUL in 1m 53s
+EXIT=0
+
+# totales por corredor:
+test: clases=7 tests=38 skipped=0 failures=0 errors=0
+webTest: clases=9 tests=52 skipped=0 failures=0 errors=0
+integrationTest: clases=22 tests=118 skipped=0 failures=0 errors=0
+
+# pruebas de L2:
+TEST-bo.aportaya.publicidad.CU141RechazosTest.xml: tests="15" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.CU141Test.xml: tests="10" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.CU142RechazosTest.xml: tests="7" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.CU142Test.xml: tests="5" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.web.MisComprasWebTest.xml: tests="8" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.web.ResenasYSugerenciasWebTest.xml: tests="7" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.dominio.FiltroDeTextoTest$Correcto.xml: tests="5" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.dominio.FiltroDeTextoTest$Invalido.xml: tests="9" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.dominio.FiltroDeTextoTest$Limite.xml: tests="5" skipped="0" failures="0" errors="0"

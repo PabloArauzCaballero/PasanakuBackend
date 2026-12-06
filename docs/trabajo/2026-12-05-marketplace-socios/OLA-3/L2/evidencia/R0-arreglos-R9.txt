@@ -1,0 +1,32 @@
+# H3.S2.R9 · hallazgo 9 · tope de emision de boletos no atomico; boletos sin purga
+
+## Tope atomico: prueba nueva `CU153BoletoTest.elTopeEsAtomico` (15 rondas; tope 3; 2 emitidos; 2 pedidos a la vez)
+### Antes (cuenta y despues inserta, sin bloqueo)
+$ ./gradlew :servicios:conversaciones:integrationTest --tests '*CU153BoletoTest*'
+CU153BoletoTest > Concurrencia: dos boletos pedidos a la vez con uno libre bajo el tope — se emite uno y el otro da 429 FAILED
+    org.opentest4j.AssertionFailedError: [ronda 1] 
+    expected: 1L
+     but was: 2L
+9 tests completed, 1 failed
+> Task :servicios:conversaciones:integrationTest FAILED
+EXIT=1
+### Despues (pg_advisory_xact_lock(hashtext('boleto_tiempo_real:'||usuario)) antes de contar, en la misma transaccion)
+$ ./gradlew :servicios:conversaciones:integrationTest --tests '*CU153BoletoTest*' (+ socket)
+CU153BoletoTest: sin FAILED en la corrida -> True
+
+## Purga: DECISION_REQUIRED (no se hizo)
+`svc_conversaciones` no tiene DELETE sobre `conversaciones.boleto_tiempo_real` (sql/00_base/03_permisos.sql:17:
+SELECT, INSERT, UPDATE). Purgar exige cambiar permisos del esquema, que se generan desde la fuente de verdad (regla 97.1)
+y estan fuera de «archivos L2». Arreglo propuesto para la orquestadora/Pablo: conceder DELETE solo sobre esa tabla y
+crear TrabajoDeBoletosYFeed (esta en la lista L2) con lote acotado:
+  DELETE FROM conversaciones.boleto_tiempo_real WHERE id IN (SELECT id FROM conversaciones.boleto_tiempo_real
+  WHERE consumido_en IS NOT NULL OR vence_en < now() - interval '1 day' LIMIT 1000)
+Impacto mientras tanto: una fila (hash + sesion_id) por conexion, sin dato personal en claro; crece con el uso.
+
+## Suite completa del servicio con todos los arreglos
+$ ./gradlew :servicios:conversaciones:spotlessApply test webTest integrationTest :plataforma:comun-pruebas:testBarrido --continue
+BUILD SUCCESSFUL in 2m 39s
+EXIT=0
+conversaciones test: 5 pruebas, 0 fallas, 0 errores, 0 skip
+conversaciones webTest: 71 pruebas, 0 fallas, 0 errores, 0 skip
+conversaciones integrationTest: 61 pruebas, 0 fallas, 0 errores, 0 skip

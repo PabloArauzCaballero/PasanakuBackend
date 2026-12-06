@@ -1,0 +1,85 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarMovimientosDeSocio",
+  "metodo": "get",
+  "ruta": "/billeteras-de-socio/{socioId}/movimientos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "movimientoId": "5c1e0000-0000-4000-8000-00000000d002",
+            "tipo": "RETIRO",
+            "importe": {
+              "monto": "-300.00",
+              "moneda": "BOB"
+            },
+            "saldoDespues": {
+              "monto": "1250.50",
+              "moneda": "BOB"
+            },
+            "compraId": null,
+            "ordenRetiroId": "5c1e0000-0000-4000-8000-00000000e001",
+            "creadoEn": "2026-12-05T14:10:00Z"
+          },
+          {
+            "movimientoId": "5c1e0000-0000-4000-8000-00000000d001",
+            "tipo": "VENTA_LIBERADA",
+            "importe": {
+              "monto": "1550.50",
+              "moneda": "BOB"
+            },
+            "saldoDespues": {
+              "monto": "1550.50",
+              "moneda": "BOB"
+            },
+            "compraId": "5c1e0000-0000-4000-8000-00000000f001",
+            "ordenRetiroId": null,
+            "creadoEn": "2026-12-04T10:00:00Z"
+          }
+        ],
+        "proximoCursor": null
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": null
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "movimientoId": "5c1e0000-0000-4000-8000-00000000d003",
+            "tipo": "REVERSA",
+            "importe": {
+              "monto": "-45.00",
+              "moneda": "BOB"
+            },
+            "saldoDespues": {
+              "monto": "0.00",
+              "moneda": "BOB"
+            },
+            "compraId": null,
+            "ordenRetiroId": null,
+            "creadoEn": "2026-12-05T09:00:00Z"
+          }
+        ],
+        "proximoCursor": "MjAyNi0xMi0wNVQwOTowMDowMFp8NWMxZTAwMDA"
+      }
+    },
+    "rechazo": {
+      "estado": 403,
+      "cuerpo": {
+        "codigo": "AP-CU148-01",
+        "mensaje": "Tu rol en el socio no permite esta operacion.",
+        "detalle": {},
+        "trazaId": "traza-listarMovimientosDeSocio-rechazo"
+      }
+    }
+  }
+}

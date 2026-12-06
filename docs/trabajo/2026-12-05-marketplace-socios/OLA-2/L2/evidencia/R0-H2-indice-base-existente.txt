@@ -1,0 +1,13 @@
+# H2.S1.M2 · H2 de R0-636 · R-BIL-35 en una base existente
+Contexto: #620 (tras su R0, hallazgo H1) NO adopto el indice parcial uq_instrumento_fondeo_socio_hash que temia R0-636; sql/30_indices/10_billetera_custodia.sql rehace uq_instrumento_fondeo_usuario_id_hash_identificador con NULLS NOT DISTINCT si la base lo tenia sin la marca. Por eso el ON CONFLICT (usuario_id, hash_identificador) de CuentaDelNegocioRepositorio sigue infiriendo el indice y no cambia; lo que faltaba era la prueba de la secuencia.
+## ANTES / sonda roja: indice de la Ola 1 SIN re-aplicar el DDL (la base existente del hallazgo)
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CuentaDelNegocioRepositorioTest'   # variante sin aplicarIndices()
+integrationTest CuentaDelNegocioRepositorioTest: tests=1 failures=1 errors=0 skipped=0
+   FALLA R-BIL-35 en base existente: indice de la Ola 1 + aplicar.sql → otro socio 409 AP-CU11-04; el mismo socio re-registra su cuenta -> java.lang.AssertionError:  | Expecting code to raise a throwable.
+  (= SONDA-2 del veredicto: el otro socio registra la misma cuenta)
+## DESPUES: indice de la Ola 1 -> sql/30_indices/10_billetera_custodia.sql -> 409 AP-CU11-04 al otro socio, re-registro del mismo socio en PENDIENTE (mismo id), 0 filas del otro socio
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CuentaDelNegocioRepositorioTest' --tests '*CU149CuentaDelNegocioTest'
+EXIT=0
+integrationTest CU149CuentaDelNegocioTest: tests=15 failures=0 errors=0 skipped=0
+integrationTest CuentaDelNegocioRepositorioTest: tests=1 failures=0 errors=0 skipped=0
+No cubierto: una base de TEST real con filas duplicadas previas (si ya hubiera dos socios con la misma cuenta, el CREATE UNIQUE INDEX ... NULLS NOT DISTINCT fallaria en aplicar.sql: es del DDL de la orquestadora).

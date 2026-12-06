@@ -1,0 +1,43 @@
+# PostgreSQL 16 (mirror.gcr.io/library/postgres:16, --network host), contenedor recién creado · árbol final de la orquestadora de la Ola 2
+$ python3 scripts/generar_ddl.py   (deriva: el árbol versionado ya es la salida)
+EXIT=0
+sql/ generado: 380 tablas · 767 claves foráneas · 889 índices · 613 CHECK
+Sin pendientes a nivel de datos.
+$ psql -q -f aplicar.sql   # base vacía
+EXIT=0
+$ psql -f 50_verificacion/prueba_humo.sql
+EXIT=0
+lineas con FALLA: 0
+$ psql -q -f 50_verificacion/verificaciones.sql
+EXIT=0
+$ psql -f 60_semillas/sembrar.sql   # corrida 1
+filas insertadas: 1143
+EXIT=0
+$ psql -f 60_semillas/sembrar.sql   # corrida 2
+filas insertadas: 0
+EXIT=0
+$ psql -q -f aplicar.sql   # segunda aplicación sobre base sembrada
+EXIT=0
+$ conteos de lo sembrado por la Ola 2
+politica INVITACION_SOCIO|1
+permiso PORTAL_SOCIO del rol ANUNCIANTE|1
+rol SERVICIO_NUCLEO_FINANCIERO|1
+terminos_sentimiento (24 esperados)|24
+terminos distintos|24
+$ tablas y columnas nuevas
+cumplimiento.cribado_contraparte
+publicidad.documento_socio_comercial
+publicidad.expediente_kyb_socio
+publicidad.fila_importacion_catalogo
+publicidad.importacion_catalogo
+publicidad.termino_sentimiento
+cuenta_billetera.socio_comercial_id nullable=YES
+instrumento_fondeo.socio_comercial_id nullable=YES
+instrumento_fondeo.usuario_id nullable=YES
+representante_socio_comercial.rol nullable=YES
+retencion_saldo.socio_comercial_id nullable=YES
+socio_comercial.domicilio_legal nullable=YES
+socio_comercial.matricula_seprec nullable=YES
+socio_comercial.representante_legal_id nullable=YES
+$ PGOPTIONS="-c app.entorno=dev" psql -q -f 61_dev/sembrar_dev.sql   # demo sintética
+EXIT=0

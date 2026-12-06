@@ -1,0 +1,2 @@
+$ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/   # sobre dae991d98
+EXIT=0

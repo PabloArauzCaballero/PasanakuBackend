@@ -1,0 +1,20 @@
+{
+  "servicio": "publicidad",
+  "operacion": "descargarPlantillaDeCatalogo",
+  "metodo": "get",
+  "ruta": "/socios/plantilla-de-catalogo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      }
+    }
+  }
+}

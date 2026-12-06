@@ -8,7 +8,7 @@
 -- base lo traiga puesto (ALTER DATABASE) o de que quien lo invoque lo pase por
 -- la conexion, y falla con «relation does not exist» donde no sea asi.
 \set ON_ERROR_STOP on
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 BEGIN;
 
 \ir 01-plan-de-cuentas.sql
@@ -37,5 +37,7 @@ BEGIN;
 \ir 24-metadata-comentarios.sql
 \ir 25-parametros-financieros.sql
 \ir 26-politica-medida-cuenta.sql
+\ir 28-terminos-sentimiento.sql
+\ir 31-plantillas-del-chat.sql
 
 COMMIT;

@@ -1,0 +1,35 @@
+$ python3 -I docs/trabajo/2026-12-05-marketplace-socios/OLA-2/L1/evidencia/generar_ejemplos_L1.py   # genera Y valida (jsonschema Draft 2020-12 contra publicidad.yaml 1.4.0)
+operaciones: 30 fallas: 0
+EXIT=0
+
+Nota: yarn 4 (corepack) no esta disponible en este entorno; la prueba oficial packages/simulado/pruebas/ejemplos-contra-esquema.spec.ts (Ajv 2020) corre en CI. Solo cambian los 30 archivos de la lista L1:
+?? packages/simulado/ejemplos/publicidad/abrirExpedienteDeSocio.json
+?? packages/simulado/ejemplos/publicidad/cambiarEstadoDeProducto.json
+?? packages/simulado/ejemplos/publicidad/cambiarRolDeUsuarioDelSocio.json
+?? packages/simulado/ejemplos/publicidad/cargarImportacionDeCatalogo.json
+?? packages/simulado/ejemplos/publicidad/confirmarImportacionDeCatalogo.json
+?? packages/simulado/ejemplos/publicidad/consultarRepresentacion.json
+?? packages/simulado/ejemplos/publicidad/crearProductoDelSocio.json
+?? packages/simulado/ejemplos/publicidad/descargarPlantillaDeCatalogo.json
+?? packages/simulado/ejemplos/publicidad/descartarImportacionDeCatalogo.json
+?? packages/simulado/ejemplos/publicidad/designarRepresentanteLegal.json
+?? packages/simulado/ejemplos/publicidad/editarPerfilDelSocio.json
+?? packages/simulado/ejemplos/publicidad/editarProductoDelSocio.json
+?? packages/simulado/ejemplos/publicidad/invitarUsuarioDelSocio.json
+?? packages/simulado/ejemplos/publicidad/listarExpedientesDeSocio.json
+?? packages/simulado/ejemplos/publicidad/listarMisSocios.json
+?? packages/simulado/ejemplos/publicidad/listarProductosDelSocio.json
+?? packages/simulado/ejemplos/publicidad/listarResenasDelPortal.json
+?? packages/simulado/ejemplos/publicidad/listarSugerenciasDelPortal.json
+?? packages/simulado/ejemplos/publicidad/listarUsuariosDelSocio.json
+?? packages/simulado/ejemplos/publicidad/listarVentasDelSocio.json
+?? packages/simulado/ejemplos/publicidad/resolverExpedienteDeSocio.json
+?? packages/simulado/ejemplos/publicidad/responderResenaDesdeElPortal.json
+?? packages/simulado/ejemplos/publicidad/revocarUsuarioDelSocio.json
+?? packages/simulado/ejemplos/publicidad/solicitarCribadoDeSocio.json
+?? packages/simulado/ejemplos/publicidad/subirDocumentoDeSocio.json
+?? packages/simulado/ejemplos/publicidad/subirImagenDeProducto.json
+?? packages/simulado/ejemplos/publicidad/verAnaliticaDelSocio.json
+?? packages/simulado/ejemplos/publicidad/verExpedienteDeSocio.json
+?? packages/simulado/ejemplos/publicidad/verImportacionDeCatalogo.json
+?? packages/simulado/ejemplos/publicidad/verPerfilDelPortal.json

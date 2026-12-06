@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:publicidad:webTest --tests '*VentasDelSocioWebTest' :servicios:publicidad:integrationTest --tests '*VentasDelSocioRepositorioTest' --no-daemon -q  -> EXIT=0
+<testsuite name="bo.aportaya.publicidad.socios.VentasDelSocioRepositorioTest" tests="2" skipped="0" failures="0" errors="0"
+  testcase name="una fila por compra, sin las pendientes ni rechazadas, LIBERADA traducida a CANCELADA o VENCIDA"
+  testcase name="ATENCION 403 AP-CU150-02 y quien no representa al socio 404"
+<testsuite name="bo.aportaya.publicidad.socios.VentasDelSocioWebTest" tests="2" skipped="0" failures="0" errors="0"
+  testcase name="ventas: ATENCION 403 AP-CU150-02, otro socio 404, operador sin PORTAL_SOCIO 403, sin sesión 401"
+  testcase name="ventas: 200 una fila por compra, sin totales ni datos del comprador"

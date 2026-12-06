@@ -1,0 +1,33 @@
+$ ./gradlew :servicios:conversaciones:spotlessApply :servicios:conversaciones:spotlessCheck :servicios:conversaciones:test :servicios:conversaciones:webTest :servicios:conversaciones:testBarrido --no-daemon   # tras partir el esqueleto por lote
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :servicios:conversaciones:spotlessJava
+> Task :servicios:conversaciones:spotlessJavaApply
+> Task :servicios:conversaciones:spotlessApply
+> Task :servicios:conversaciones:spotlessJavaCheck
+> Task :servicios:conversaciones:spotlessCheck
+> Task :servicios:conversaciones:processResources
+> Task :servicios:conversaciones:classes
+> Task :servicios:conversaciones:compileTestJava
+> Task :servicios:conversaciones:testClasses
+
+> Task :servicios:conversaciones:test
+
+> Task :servicios:conversaciones:webTest
+
+> Task :servicios:conversaciones:testBarrido
+
+BUILD SUCCESSFUL in 29s
+45 actionable tasks: 8 executed, 37 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+EXIT=0
+bo.aportaya.conversaciones.ArquitecturaTest tests 5 f 0 e 0 s 0
+bo.aportaya.conversaciones.web.SeguridadWebTest tests 6 f 0 e 0 s 0
+bo.aportaya.conversaciones.web.EsqueletoWebTest tests 48 f 0 e 0 s 0
+bo.aportaya.conversaciones.web.EsqueletoDeTiempoRealWebTest tests 6 f 0 e 0 s 0
+bo.aportaya.conversaciones.BarridoTest tests 2 f 0 e 0 s 0

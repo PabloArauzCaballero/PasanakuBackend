@@ -59,6 +59,9 @@ aportaya:
     aportes: ${URL_APORTES:http://aportes:8080}
     grupos: ${URL_GRUPOS:http://grupos:8080}
     entregas: ${URL_ENTREGAS:http://entregas:8080}
+    # MKT Ola 2 (ADR-065): publicidad dice quien representa a un socio; identidad emite el token de servicio de nucleo.
+    publicidad: ${URL_PUBLICIDAD:http://publicidad:8080}
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
   tarifas:
     codigo-tarifario: GENERAL
   retiro:
@@ -90,6 +93,34 @@ aportaya:
       # operar a una persona sin verificar es identidad (no inicia sesion hasta que su KYC se aprueba). EN_APERTURA deja la
       # cuenta cerrada a toda operacion hasta que exista una senal de activacion, que hoy NO existe.
       estado-inicial-usuario: ${APERTURA_ESTADO_INICIAL_USUARIO:ACTIVA}
+
+  socios:
+    retiros:
+      # MKT Ola 2 (CU-149, D4, D15; ADR-065): el retiro del saldo del socio. APAGADO por omision: produccion queda asi
+      # hasta el dictamen L-11; el compose de TEST lo enciende. Las reglas son configuracion a confirmar con
+      # Cumplimiento (A2-2): enfriamiento tras registrar o cambiar la cuenta del negocio, sin comision ni minimo.
+      habilitados: ${SOCIOS_RETIROS_HABILITADOS:false}
+      # Con el perfil `production`, encender los retiros exige declarar que el dictamen L-11 existe: sin esto el
+      # servicio no arranca (GuardiaDeRetirosDeSocio, hallazgo H3 de R0 #620). En TEST no se mira.
+      dictamen-l11: ${SOCIOS_RETIROS_DICTAMEN_L11:false}
+      enfriamiento: ${SOCIOS_RETIROS_ENFRIAMIENTO:PT72H}
+      minimo: "0.00"
+      comision: "0.00"
+    cuentas:
+      # CU-149: el numero de la cuenta del negocio se guarda solo como HMAC-SHA256 con esta pimienta (R-SEG-01). Vacia:
+      # registrar la cuenta responde 503 y no escribe nada (falla cerrado). Brecha B-L2-3: falta en el compose.
+      # Sin valor en este archivo (regla 90.3.4: un secreto no lleva valor por omision en el yml). La pimienta llega por
+      # SOCIOS_CUENTAS_PIMIENTA (o aportaya.socios.cuentas.pimienta) y HuellaDeCuenta la lee: ausente, 503 y no escribe.
+    publicidad:
+      # consultarRepresentacion (CU-148/149): 2 s y circuito `representacion`; sin respuesta, 503 sin numeros.
+      timeout: PT2S
+      # Cuenta de servicio SERVICIO_NUCLEO_FINANCIERO en identidad (se renueva sola) o un token ya emitido. Vacio: la
+      # billetera del socio responde 503 (falla cerrado). A medias (telefono sin clave o sin semilla): no arranca.
+      # La credencial y la clave de la cuenta de servicio no llevan valor en este archivo (regla 90.3.4): llegan por
+      # NUCLEO_FINANCIERO_SERVICIO_TOKEN / _CLAVE (ConfiguracionDeSocios). Ausentes, la billetera responde 503.
+      cuenta-servicio:
+        telefono: ${NUCLEO_FINANCIERO_SERVICIO_TELEFONO:}
+        factor-totp-semilla: ${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:}
 
   contabilidad:
     consumo-de-asientos:
@@ -146,6 +177,22 @@ resilience4j:
         exponential-backoff-multiplier: 2
   circuitbreaker:
     instances:
+      # MKT Ola 2: publicidad.consultarRepresentacion. El 404 (no representa) es respuesta, no falla.
+      representacion:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+      # MKT Ola 2: publicidad verExpedienteDeSocio / verPerfilDelPortal (razon social y NIT del socio, CU-149).
+      datosDelSocio:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
       cotizador:
         sliding-window-type: COUNT_BASED
         sliding-window-size: 10

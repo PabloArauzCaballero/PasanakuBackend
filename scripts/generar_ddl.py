@@ -126,6 +126,16 @@ COLUMNAS_AGREGADAS = {
     # socio o un operador los cargue: la pagina del socio orienta sin logo ni descripcion.
     ("socio_comercial", "logo_url"),
     ("socio_comercial", "descripcion"),
+    # 2026-12-05 · MKT Ola 2 (CU-143/145/148/149): expediente KYB del socio, rol del usuario del
+    # socio en el portal, y el socio en la billetera (cuenta, retencion de la compra y cuenta del
+    # negocio). Todas NULL: las filas de antes no las tienen (expandir, regla 97.3.5).
+    ("socio_comercial", "matricula_seprec"),
+    ("socio_comercial", "domicilio_legal"),
+    ("socio_comercial", "representante_legal_id"),
+    ("representante_socio_comercial", "rol"),
+    ("cuenta_billetera", "socio_comercial_id"),
+    ("retencion_saldo", "socio_comercial_id"),
+    ("instrumento_fondeo", "socio_comercial_id"),
     # 2026-11-21 · F1.L1.M09: la clave del alta de proveedor (CU-99). NULL solo en las
     # filas de antes; R-BIL-31 la hace unica.
     ("proveedor_pago", "clave_idempotencia"),
@@ -173,6 +183,8 @@ COLUMNAS_AGREGADAS = {
     ("periodo", "cuotas_confirmadas_en"),
 }
 COMENTARIO_AGREGADA = {}
+# (tabla, columna) -> (nombre, expresion) del CHECK de una columna de COLUMNAS_AGREGADAS.
+CK_AGREGADA = {}
 
 # search_path para la sesion que APLICA el esquema y siembra: ve todos los
 # esquemas. Los roles de servicio tienen el suyo, mucho mas estrecho (02_esquemas).
@@ -621,6 +633,11 @@ def generar():
                         checks.append((ident("ck", tabla, n), f"{n} IN ({lista})"))
                     else:
                         pendientes.append(f"{tabla}.{n}")
+                if (checks and checks[-1][0] == ident("ck", tabla, n)
+                        and ((tabla, n) in COLUMNAS_AGREGADAS or (tabla, n) in COLUMNAS_AGREGADAS_CON_DEFECTO)):
+                    # Sobre una base ya hecha el CHECK de la tabla no se vuelve a crear (CREATE TABLE IF
+                    # NOT EXISTS): va despues del ADD COLUMN (hallazgo H2 de R0 #620).
+                    CK_AGREGADA[(tabla, n)] = checks[-1]
 
                 # Qué columnas son opcionales: lo necesita el emisor de índices
                 # únicos para decidir si el compuesto lleva NULLS NOT DISTINCT.
@@ -790,6 +807,23 @@ def generar():
                 # los nulos no compiten entre si.
                 opcional = len(cols) > 1 and any(c in OPCIONALES.get(tabla, set()) for c in cols)
                 sufijo = " NULLS NOT DISTINCT" if opcional else ""
+                if opcional:
+                    # Base que ya existe (hallazgo H1 de R0 #620): `CREATE ... IF NOT EXISTS` no
+                    # recrea un indice que nacio SIN `NULLS NOT DISTINCT` cuando una columna del
+                    # compuesto paso despues a opcional (`instrumento_fondeo.usuario_id`, Ola 2), y
+                    # la unicidad que el modelo declara no regia. Si el indice existe sin la marca,
+                    # se borra para que el CREATE de abajo lo rehaga con ella. Si los datos ya
+                    # violan la regla, el CREATE falla y la aplicacion se detiene: es lo correcto.
+                    esquema = q(tabla).split(".", 1)[0]
+                    nombre = ident("uq", tabla, *cols)
+                    L.append("DO $nnd$ BEGIN")
+                    L.append("  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid")
+                    L.append("              JOIN pg_namespace n ON n.oid = c.relnamespace")
+                    L.append(f"             WHERE n.nspname = '{esquema}' AND c.relname = '{nombre}'")
+                    L.append("               AND NOT i.indnullsnotdistinct) THEN")
+                    L.append(f"    DROP INDEX {esquema}.{nombre};")
+                    L.append("  END IF;")
+                    L.append("END $nnd$;")
                 L.append(f"CREATE UNIQUE INDEX IF NOT EXISTS {ident('uq', tabla, *cols)}")
                 L.append(f"  ON {q(tabla)} ({lista}){sufijo};")
             else:
@@ -1327,6 +1361,13 @@ def escribir_columnas_agregadas(agregadas):
          ""]
     for tabla, columna, tipo in sorted(agregadas):
         L.append(f"ALTER TABLE {tabla} ADD COLUMN IF NOT EXISTS {columna} {tipo};")
+        ck = CK_AGREGADA.get((tabla.split('.', 1)[1], columna))
+        if ck:
+            # Mismo patron que ck_cuenta_billetera_tipo: DROP + ADD con nombre explicito, para que la
+            # base que ya existia termine con la misma regla que una recien creada. La columna nace
+            # NULL, asi que el CHECK no puede fallar por filas viejas.
+            L.append(f"ALTER TABLE {tabla} DROP CONSTRAINT IF EXISTS {ck[0]};")
+            L.append(f"ALTER TABLE {tabla} ADD CONSTRAINT {ck[0]} CHECK ({ck[1]});")
         nota = COMENTARIO_AGREGADA.get((tabla.split('.', 1)[1], columna))
         if nota:
             L.append(f"COMMENT ON COLUMN {tabla}.{columna} IS '{nota}';")

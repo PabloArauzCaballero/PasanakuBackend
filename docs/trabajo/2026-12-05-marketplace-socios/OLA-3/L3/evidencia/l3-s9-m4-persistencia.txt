@@ -1,0 +1,16 @@
+## L3.S9.M4 — la cola y el borrador sobreviven a salir del hilo (R0 #4, reproducción R0-D)
+ANTES (cola dentro del Hilo autoDispose; TextEditingController del State)
+$ flutter test test/conversaciones/widget/persistencia_test.dart
+  Expected: exactly one matching candidate
+    Actual: _TextWidgetFinder:<Found 0 widgets with text "lo mío": []>
+00:01 +0 -1: Some tests failed.
+
+DESPUÉS (estado/envios.dart: colaDeEnvioProvider y borradorProvider por conversación, sin autoDispose, atados a generacionDeSesionProvider)
+$ flutter test test/conversaciones/widget/persistencia_test.dart
+00:01 +1: All tests passed!
+EXIT=0
+$ flutter analyze
+No issues found! (ran in 4.6s)
+$ flutter test test/conversaciones
+00:14 +138: All tests passed!
+EXIT=0

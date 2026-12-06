@@ -1,0 +1,128 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "listarEventosDeConversacion",
+  "metodo": "get",
+  "ruta": "/conversaciones/{conversacionId}/eventos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "conversacionId": "225fd586-a8a2-4a5a-8afd-6fdccb028fe0",
+            "version": 1,
+            "tipoEvento": "MENSAJE_NUEVO",
+            "mensajeId": "abf9a6e1-52a2-4d81-895b-8b60fe9bd462",
+            "mensaje": {
+              "mensajeId": "505b8b62-a9d1-464c-898a-dd2efa2ce1ae",
+              "conversacionId": "8316e1ab-dbf8-4763-88ee-d6c85f0f190e",
+              "secuencia": 1,
+              "version": 1,
+              "idCliente": "5b5e8e9b-b818-4e8b-8346-101013772d26",
+              "lado": "CLIENTE",
+              "esMio": true,
+              "tipo": "TEXTO",
+              "texto": "texto",
+              "adjunto": {
+                "adjuntoId": "1aeb9d7d-1b7d-46c7-8196-5bba36696444",
+                "tipoDetectado": "image/jpeg",
+                "bytes": 1,
+                "duracionMs": 1,
+                "ancho": 1,
+                "alto": 1,
+                "estado": "PENDIENTE"
+              },
+              "ubicacion": {
+                "latitud": "4",
+                "longitud": "44",
+                "etiqueta": "etiqueta"
+              },
+              "estado": "VISIBLE",
+              "entregado": true,
+              "visto": true,
+              "reacciones": [
+                {
+                  "reaccion": "ME_GUSTA",
+                  "cantidad": 1,
+                  "mia": true
+                }
+              ],
+              "enviadoEn": "2026-01-15T10:30:00Z"
+            },
+            "datos": {},
+            "ocurridoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "ultimaVersion": 0
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [],
+        "ultimaVersion": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "conversacionId": "225fd586-a8a2-4a5a-8afd-6fdccb028fe0",
+            "version": 1,
+            "tipoEvento": "MENSAJE_NUEVO",
+            "mensajeId": "abf9a6e1-52a2-4d81-895b-8b60fe9bd462",
+            "mensaje": {
+              "mensajeId": "505b8b62-a9d1-464c-898a-dd2efa2ce1ae",
+              "conversacionId": "8316e1ab-dbf8-4763-88ee-d6c85f0f190e",
+              "secuencia": 1,
+              "version": 1,
+              "idCliente": "5b5e8e9b-b818-4e8b-8346-101013772d26",
+              "lado": "CLIENTE",
+              "esMio": true,
+              "tipo": "TEXTO",
+              "texto": "texto",
+              "adjunto": {
+                "adjuntoId": "1aeb9d7d-1b7d-46c7-8196-5bba36696444",
+                "tipoDetectado": "image/jpeg",
+                "bytes": 1,
+                "duracionMs": 1,
+                "ancho": 1,
+                "alto": 1,
+                "estado": "PENDIENTE"
+              },
+              "ubicacion": {
+                "latitud": "4",
+                "longitud": "44",
+                "etiqueta": "etiqueta"
+              },
+              "estado": "VISIBLE",
+              "entregado": true,
+              "visto": true,
+              "reacciones": [
+                {
+                  "reaccion": "ME_GUSTA",
+                  "cantidad": 1,
+                  "mia": true
+                }
+              ],
+              "enviadoEn": "2026-01-15T10:30:00Z"
+            },
+            "datos": {},
+            "ocurridoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "ultimaVersion": 0
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU152-02",
+        "mensaje": "Version fuera del feed",
+        "detalle": {},
+        "trazaId": "traza-listarEventosDeConversacion-rechazo"
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "servicio": "publicidad",
+  "operacion": "designarRepresentanteLegal",
+  "metodo": "put",
+  "ruta": "/socios/expedientes/{socioId}/representante-legal",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
+        "razonSocial": "Socio de demostración · Portal",
+        "nit": "1234567",
+        "matriculaSeprec": "Ejemplo sintético",
+        "domicilioLegal": "Ejemplo sintético",
+        "estadoSocio": "POSTULADO",
+        "estado": "BORRADOR",
+        "documentos": [
+          {
+            "documentoId": "242d5fd5-c2b1-5236-b28d-278ba25c9b10",
+            "tipo": "NIT",
+            "tipoContenido": "application/pdf",
+            "tamanoBytes": 1,
+            "huellaSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "estado": "VIGENTE",
+            "creadoEn": "2026-12-05T12:00:00Z"
+          }
+        ],
+        "representanteLegal": {
+          "usuarioId": "61b3aa22-c921-5606-bd62-c9fee038823d",
+          "nombre": "Persona S.",
+          "kycAprobado": false
+        },
+        "cribado": {
+          "cribadoId": "21289cc6-d64b-53d1-bd76-7ddb3f4a9458",
+          "resultado": "SIN_COINCIDENCIA"
+        },
+        "cuentaBancaria": {
+          "enmascarado": "****4321",
+          "estadoVerificacion": "PENDIENTE"
+        },
+        "faltantes": [
+          "DOCUMENTO_NIT"
+        ],
+        "abiertoPorMi": false,
+        "creadoEn": "2026-12-05T12:00:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
+        "razonSocial": "Socio de demostración · Portal",
+        "nit": "1234567",
+        "matriculaSeprec": "Ejemplo sintético",
+        "domicilioLegal": "Ejemplo sintético",
+        "estadoSocio": "POSTULADO",
+        "estado": "BORRADOR",
+        "documentos": [],
+        "representanteLegal": {
+          "usuarioId": "61b3aa22-c921-5606-bd62-c9fee038823d",
+          "nombre": "Persona S.",
+          "kycAprobado": false
+        },
+        "cribado": {
+          "cribadoId": "21289cc6-d64b-53d1-bd76-7ddb3f4a9458",
+          "resultado": "SIN_COINCIDENCIA"
+        },
+        "cuentaBancaria": {
+          "enmascarado": "****4321",
+          "estadoVerificacion": "PENDIENTE"
+        },
+        "faltantes": [],
+        "abiertoPorMi": false,
+        "creadoEn": "2026-12-05T12:00:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-CU143-08",
+        "mensaje": "Ejemplo sintético del rechazo",
+        "detalle": {},
+        "trazaId": "traza-designarRepresentanteLegal-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/commits/2ba993ae2/check-runs   # PR #620
+App — goldens (Linux) | skipped
+App — navegación en simulador iOS (macOS) | skipped
+Base efimera, semillas y permisos | success
+Bóveda, seguridad, carriles y despliegue coherentes | success
+Contratos y clientes generados | success
+Dependencias vulnerables (OSV-Scanner) | skipped
+Dependencias, secretos e imagen | success
+Detectar impacto del cambio | success
+Esquema, semillas y prueba de humo sobre PostgreSQL real | success
+Formato, reglas propias y compilacion | success
+Frontend — Flutter y Angular (ADR-044) | success
+La boveda y el esquema no divergen | success
+Los cinco corredores | success
+Punta a punta financiero — nucleo-financiero y outbox | skipped
+Punta a punta — solo en main | skipped
+Release iOS (macOS) | skipped
+Trivy | success
+bootJar y docker build, multietapa y sin root | success
+mergeable_state: clean
+
+# Rojos corregidos en el camino: gitleaks (4 falsos positivos UUID en el catálogo generado → .gitleaksignore, f88742129), catálogo de datos sin la restricción de H6 (8e1de74ee), spotless de GuardiaDeRetirosDeSocio (6e2b649c2), matriz de roles 41 vs 40 (2ba993ae2).
+# E2E catalogo-gobierno.e2e.ts:151 (AbortError de animation.finished, sobre aportes/pago, no tocado por el PR): rojo en la 1.ª corrida, verde en la única re-ejecución; pasa en dev 41edf4a50. Hipótesis registrada en REPORTE (Riesgos).

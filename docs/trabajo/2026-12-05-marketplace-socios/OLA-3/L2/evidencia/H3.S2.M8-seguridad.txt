@@ -1,0 +1,26 @@
+Seguridad (regla 90.6) — busquedas literales, relevo 2, 2026-12-05
+
+$ grep -cE "eyJ[A-Za-z0-9_-]{10,}\." /tmp/dod-final.log   # JWT en los logs de la corrida DoD (-i, incluye logs de las replicas)
+0
+$ grep -ciE "boleto[\"=: ]+[A-Za-z0-9_-]{43}" /tmp/dod-final.log   # valor de boleto en logs
+0
+$ grep -c "tok-sintetico-" /tmp/dod-final.log   # tokens de dispositivo (sinteticos) en logs
+0
+$ grep -c "rafaga \|hola " /tmp/dod-final.log   # texto de mensajes en logs
+0
+
+$ grep -rnE "(LOG|BITACORA)\.(info|warn|debug|error)\(.*(boleto|token|texto|ubicacion|destinatario)" (codigo del lote)
+servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/infraestructura/push/EnrutadorDePush.java:58:                LOG.info("push {}: token invalido, canales marcados NO_ALCANZABLE: {}", envioId, marcadas);
+
+$ grep URL del socket / boletos: credenciales en la URL
+7:    public static final String RUTA = "/conversaciones/tiempo-real";
+10:    public static final String RUTA_PUBLICA = "/api/v1" + RUTA;
+La URL del socket no lleva query: el boleto viaja en el PRIMER MARCO (Marcos.leer 'autenticar'), nunca en la URL ni en cabeceras.
+
+$ (cd sql/60_semillas && psql -f sembrar.sql) segunda vez + conteos
+EXIT=0
+evento=1
+plantillas=2
+versiones=2
+(iguales a la primera corrida: 1 / 2 / 2 — la segunda no inserta)
+La unica coincidencia (EnrutadorDePush:58) loguea el envioId y la cantidad de canales marcados; el texto 'token invalido' es literal, no el token.

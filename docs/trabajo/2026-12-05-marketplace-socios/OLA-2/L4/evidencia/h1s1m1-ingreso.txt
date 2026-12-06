@@ -1,0 +1,9 @@
+$ yarn workspace @aportaya/portal-socios test --include='src/app/rutas/acceso/pantalla-de-ingreso.spec.ts' --reporters=verbose
+ ✓  portal-socios  src/app/rutas/acceso/pantalla-de-ingreso.spec.ts > PantallaDeIngreso (CU-04 para el socio) > sin datos no envía y marca el campo correo 108ms
+ ✓  portal-socios  src/app/rutas/acceso/pantalla-de-ingreso.spec.ts > PantallaDeIngreso (CU-04 para el socio) > correo + clave → pide el código → con el código abre la sesión y va al portal 71ms
+ ✓  portal-socios  src/app/rutas/acceso/pantalla-de-ingreso.spec.ts > PantallaDeIngreso (CU-04 para el socio) > AP-CU04-01 va al campo clave y el correo escrito se conserva 38ms
+ ✓  portal-socios  src/app/rutas/acceso/pantalla-de-ingreso.spec.ts > PantallaDeIngreso (CU-04 para el socio) > no hay doble envío: mientras espera, el botón queda bloqueado y un segundo envío no sale 34ms
+ ✓  portal-socios  src/app/rutas/acceso/pantalla-de-ingreso.spec.ts > PantallaDeIngreso (CU-04 para el socio) > sin servicio (503) explica que se puede reintentar y conserva lo escrito 30ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+EXIT=0

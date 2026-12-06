@@ -1,0 +1,5 @@
+# R2 · regresión local sobre el merge con origin/dev (#652, #653), PostgreSQL 16 real, base nueva
+sql/aplicar.sql EXIT=0 · sql/50_verificacion/{verificaciones,prueba_humo,prueba_concurrencia}.sql EXIT=0, 0 FALLA · h3-invariantes.sql EXIT=0, 0 FAIL
+generar_ddl, inyectar_metadata, catalogo_de_datos --escribir, generar_compose --coolify, generar_k8s, generar_gateway --verificar, verificar_boveda (TODO OK), verificar_criterios (Sin divergencias): EXIT=0 y git status limpio
+./gradlew :servicios:conversaciones:{test,webTest,integrationTest} :plataforma:comun-pruebas:contractTest → EXIT=0 (BD_URL_ADMIN apuntando a la base nueva)
+tests/fallas: test 5/0 · webTest 60/0 · integrationTest 2/0 · contractTest 22/0

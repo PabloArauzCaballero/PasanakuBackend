@@ -33,9 +33,19 @@ Las **43 claves foráneas** que salen de las tablas de este módulo.
 | [[cuenta_publicitaria.anunciante_id → anunciante]] | [[anunciante]] | — | no |
 | [[denuncia_resena.denunciada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[denuncia_resena.resena_compra_id → resena_compra]] | [[resena_compra]] | — | no |
+| [[documento_socio_comercial.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[documento_socio_comercial.subido_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[expediente_kyb_socio.abierto_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[expediente_kyb_socio.resuelto_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[expediente_kyb_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[factura_publicidad.cuenta_por_cobrar_id → cuenta_por_cobrar]] | [[cuenta_por_cobrar]] | ↗ 13 | sí |
 | [[factura_publicidad.cuenta_publicitaria_id → cuenta_publicitaria]] | [[cuenta_publicitaria]] | — | no |
 | [[factura_publicidad.factura_electronica_id → factura_electronica]] | [[factura_electronica]] | ↗ 11 | sí |
+| [[fila_importacion_catalogo.importacion_catalogo_id → importacion_catalogo]] | [[importacion_catalogo]] | — | no |
+| [[fila_importacion_catalogo.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | sí |
+| [[importacion_catalogo.cargada_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[importacion_catalogo.confirmada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[importacion_catalogo.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[impresion_anuncio.anuncio_id → anuncio]] | [[anuncio]] | — | no |
 | [[impresion_anuncio.usuario_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[pieza_creativa.anunciante_id → anunciante]] | [[anunciante]] | — | no |
@@ -53,6 +63,7 @@ Las **43 claves foráneas** que salen de las tablas de este módulo.
 | [[revision_creativa.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
 | [[revision_creativa.revisada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[segmento_audiencia.creado_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[socio_comercial.representante_legal_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[socio_comercial.verificado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[sugerencia_socio.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
 | [[sugerencia_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |

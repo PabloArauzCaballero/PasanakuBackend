@@ -116,10 +116,14 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 1.1.1
+  version: 1.2.0
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.2.0 (2026-12-05) · MARKETPLACE OLA 2 (CU-143; ADR-065), aditivo: prefijo propio `/cribados` con `cribarContraparte`
+    (solo `SERVICIO_PUBLICIDAD`), `consultarCribado` y `resolverCribado` (oficial). Ninguna operacion existente cambia.
 
 
     1.1.1 (2026-12-02) · EJEC-7b (REV-7 R7-24): solo descripcion, sin cambio de forma. `ReclamoEnBandeja.moneda`
@@ -1069,6 +1073,106 @@ paths:
   # transporte:
   #   AP-CU06-01 SIN_CALIFICACION_VIGENTE - AP-CU06-02 PERFIL_NO_DECLARADO
 
+  # =====================================================================================================
+  # MKT OLA 2 · CRIBADO DE CONTRAPARTES (1.2.0, aditivo). Prefijo propio `/cribados` (modelo.PREFIJOS): genera
+  # `CribadosApi`. Hoy no existe la tabla de registros de las listas (solo `lista_restrictiva_externa` con sus
+  # versiones): el cotejo va contra el puerto `FuenteDeListas`, que hasta importar los datasets desde su fuente
+  # (regla 97.5.3) es un DOBLE DECLARADO en tres niveles (regla 65; ambiguedad A2-11). La fila no guarda nombres
+  # ni documentos: solo resultado, cantidad y versiones consultadas.
+  #
+  # CU-143 · Dar de alta un socio comercial con su expediente KYB (lado cumplimiento)
+  #   AP-CU143-09  SOLO_SERVICIO        · cribarContraparte solo la pide SERVICIO_PUBLICIDAD
+  #   AP-CU143-10  CRIBADO_YA_RESUELTO  · una coincidencia se resuelve una vez (R-UIF-14)
+  #   AP-CU143-11  NADA_QUE_RESOLVER    · solo se resuelve una COINCIDENCIA_POTENCIAL
+  # =====================================================================================================
+
+  /cribados:
+    post:
+      operationId: cribarContraparte              # CU-143 (1.2.0)
+      summary: "[CONTRATO · SOLO SERVICIO] Coteja una empresa (y su representante) contra las listas vigentes"
+      description: >-
+        Nombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por
+        `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con
+        coincidencias → COINCIDENCIA_POTENCIAL y una alerta de cumplimiento para el oficial (CU-44); sin →
+        SIN_COINCIDENCIA. Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCribado' }
+      responses:
+        '201':
+          description: Cribado (o el mismo si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cribado' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: AP-CU143-09 SOLO_SERVICIO
+        '503':
+          description: >-
+            AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · la fuente de las listas no respondio en su timeout; no se crea
+            ningun cribado y publicidad falla cerrado (el expediente no avanza). Nunca se devuelve SIN_COINCIDENCIA
+            por defecto.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/{cribadoId}:
+    get:
+      operationId: consultarCribado               # CU-143 (1.2.0)
+      summary: Un cribado con su resultado (SERVICIO_PUBLICIDAD o el oficial de cumplimiento)
+      parameters:
+        - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El cribado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cribado' }
+        '404': { description: No existe }
+        '403': { description: Sin permiso }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/{cribadoId}/resolucion:
+    post:
+      operationId: resolverCribado                # CU-143 (1.2.0)
+      summary: El oficial de cumplimiento confirma o descarta una coincidencia potencial
+      description: >-
+        Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando
+        (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado};
+        publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo
+        (deber de reserva).
+      parameters:
+        - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeCribado' }
+      responses:
+        '200':
+          description: Resuelto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cribado' }
+        '404': { description: No existe }
+        '409':
+          description: AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin permiso de oficial de cumplimiento }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -1867,6 +1971,36 @@ components:
         mensaje:  { type: string }
         detalle:  { type: object }
         trazaId:  { type: string }
+    # ---- MKT Ola 2 · cribado de contrapartes (1.2.0) ---------------------------------------------------
+    EntradaCribado:
+      type: object
+      additionalProperties: false
+      required: [tipoContraparte, referenciaId, razonSocial, nit]
+      properties:
+        tipoContraparte: { type: string, enum: [PERSONA_JURIDICA] }
+        referenciaId: { type: string, format: uuid, description: 'El socio comercial (publicidad), por valor' }
+        razonSocial: { type: string, minLength: 2, maxLength: 150 }
+        nit: { type: string, pattern: '^\d{5,15}$' }
+        representanteUsuarioId: { type: [string, 'null'], format: uuid, description: 'Si viene, se coteja tambien a la persona por su expediente de identidad' }
+    Cribado:
+      type: object
+      additionalProperties: false
+      required: [cribadoId, referenciaId, resultado, coincidencias, versionesListas, creadoEn]
+      properties:
+        cribadoId: { type: string, format: uuid }
+        referenciaId: { type: string, format: uuid }
+        resultado: { type: string, enum: [SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA] }
+        coincidencias: { type: integer, minimum: 0 }
+        versionesListas: { type: string, maxLength: 200 }
+        resueltoEn: { type: [string, 'null'], format: date-time }
+        creadoEn: { type: string, format: date-time }
+    EntradaResolucionDeCribado:
+      type: object
+      additionalProperties: false
+      required: [decision, fundamento]
+      properties:
+        decision: { type: string, enum: [CONFIRMADA, DESCARTADA] }
+        fundamento: { type: string, minLength: 10, maxLength: 1000, description: Queda en la bitacora de cumplimiento; no viaja a publicidad }
   responses:
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)

@@ -24,6 +24,7 @@
       "@aportaya/tokens/*": ["packages/tokens/*"],
       "@aportaya/tutoriales/*": ["packages/tutoriales/src/*"],
       "@aportaya/ui/*": ["packages/ui/src/*"],
+      "@aportaya/chat-socios/*": ["packages/chat-socios/src/*"],
       "clientes/angular/*": ["clientes/angular/*"]
     }
   },

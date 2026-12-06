@@ -1,0 +1,74 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "resolverCribado",
+  "metodo": "post",
+  "ruta": "/cribados/{cribadoId}/resolucion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "4a91286e-54ad-41ae-8e3c-39c09f3e3a1c",
+        "referenciaId": "2f6a8b90-3c4d-4e5f-8a1b-2c3d4e5f6a73",
+        "resultado": "DESCARTADA",
+        "coincidencias": 1,
+        "versionesListas": "ONU-2026-11-30;OFAC-2026-12-01;UIF-BO-2026-11-28",
+        "resueltoEn": "2026-12-05T16:30:00Z",
+        "creadoEn": "2026-12-05T14:00:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "4a91286e-54ad-41ae-8e3c-39c09f3e3a1c",
+        "referenciaId": "2f6a8b90-3c4d-4e5f-8a1b-2c3d4e5f6a73",
+        "resultado": "DESCARTADA",
+        "coincidencias": 1,
+        "versionesListas": "ONU-2026-11-30;OFAC-2026-12-01;UIF-BO-2026-11-28",
+        "resueltoEn": "2026-12-05T16:30:00Z",
+        "creadoEn": "2026-12-05T14:00:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "4a91286e-54ad-41ae-8e3c-39c09f3e3a1c",
+        "referenciaId": "2f6a8b90-3c4d-4e5f-8a1b-2c3d4e5f6a73",
+        "resultado": "CONFIRMADA",
+        "coincidencias": 1,
+        "versionesListas": "ONU-2026-11-30;OFAC-2026-12-01;UIF-BO-2026-11-28",
+        "resueltoEn": "2026-12-05T16:30:00Z",
+        "creadoEn": "2026-12-05T14:00:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "cribadoId": "4a91286e-54ad-41ae-8e3c-39c09f3e3a1c",
+        "referenciaId": "2f6a8b90-3c4d-4e5f-8a1b-2c3d4e5f6a73",
+        "resultado": "DESCARTADA",
+        "coincidencias": 1,
+        "versionesListas": "ONU-2026-11-30;OFAC-2026-12-01;UIF-BO-2026-11-28",
+        "resueltoEn": "2026-12-05T16:30:00Z",
+        "creadoEn": "2026-12-05T14:00:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 409,
+      "cuerpo": {
+        "codigo": "AP-CU143-10",
+        "mensaje": "El cribado ya fue resuelto",
+        "detalle": {},
+        "trazaId": "traza-resolverCribado-rechazo"
+      }
+    }
+  }
+}

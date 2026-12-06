@@ -1,0 +1,43 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "listarCarpetasDelSocio",
+  "metodo": "get",
+  "ruta": "/conversaciones/socios/{socioId}/carpetas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "carpetaId": "3ee007c0-a5b6-4410-8b56-b3d0e496bbd0",
+          "nombre": "nombre",
+          "orden": 0,
+          "noLeidas": 0
+        }
+      ]
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": []
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "carpetaId": "3ee007c0-a5b6-4410-8b56-b3d0e496bbd0",
+          "nombre": "nombre",
+          "orden": 0,
+          "noLeidas": 0
+        }
+      ]
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU154-01",
+        "mensaje": "Carpeta duplicada",
+        "detalle": {},
+        "trazaId": "traza-listarCarpetasDelSocio-rechazo"
+      }
+    }
+  }
+}

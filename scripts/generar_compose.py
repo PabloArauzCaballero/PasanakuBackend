@@ -105,6 +105,9 @@ DE_DESARROLLO = {
     "INVERSIONES_LIBRO_CREDENCIAL_SERVICIO": "",
     # Cuenta de servicio de inversiones en identidad (rol SERVICIO_INVERSIONES). Vacias en el repo: las pone quien
     # opera el entorno; con una de las cuatro puesta y otra no, inversiones NO arranca.
+    # [INTEGRACION ANTICIPADA] Cuenta de servicio de nucleo-financiero ante publicidad (CU-149, #636): vacias en local.
+    "NUCLEO_FINANCIERO_SERVICIO_TELEFONO": "",
+    "NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA": "",
     "INVERSIONES_SERVICIO_TELEFONO": "",
     "INVERSIONES_SERVICIO_CLAVE": "",
     "INVERSIONES_SERVICIO_TOTP_SEMILLA": "",
@@ -157,6 +160,21 @@ DE_DESARROLLO = {
     # Nucleo-financiero · consumo de asientos de garantia (D5). En desarrollo queda APAGADO; el mapeo de
     # cuentas logicas es SINTETICO (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "false",
+    # MKT Ola 2 (CU-149, D4): el retiro del socio, APAGADO en desarrollo (se prende a mano para probar). Portal del socio
+    # (CU-145): a donde apunta el enlace de la invitacion; en desarrollo, el `ng serve` de apps/portal-socios.
+    "SOCIOS_RETIROS_HABILITADOS": "false",
+    "SOCIOS_RETIROS_DICTAMEN_L11": "false",
+    "SOCIOS_RETIROS_ENFRIAMIENTO": "PT72H",
+    "PORTAL_SOCIOS_URL": "http://localhost:4300",
+    # MKT Ola 2 (CU-143, CU-147): configuracion NO secreta del socio; mismos valores que el application.yml de publicidad.
+    # Vacio en SOCIOS_URL_IMAGENES = sin ruta publica de imagenes (imagenUrl null).
+    "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE",
+    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
+    "SOCIOS_URL_IMAGENES": "",
+    # Cumplimiento · doble declarado de listas (R0 #639 H2): solo el perfil local lo habilita (`habilitado`); estos dos
+    # valores son sus datos SINTETICOS de desarrollo.
+    "CRIBADO_DOBLE_DISPONIBLE": "true",
+    "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "9.1.01",
     "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "9.1.02",
@@ -295,6 +313,9 @@ DE_ENTORNO = {
     "INVERSIONES_LIBRO_CREDENCIAL_SERVICIO": "${INVERSIONES_LIBRO_CREDENCIAL_SERVICIO:-}",
     # Cuenta de servicio de inversiones en identidad (rol SERVICIO_INVERSIONES). Vacias en el repo: las pone quien
     # opera el entorno; con una de las cuatro puesta y otra no, inversiones NO arranca.
+    # [INTEGRACION ANTICIPADA] Cuenta de servicio de nucleo-financiero ante publicidad (CU-149, #636): las pone quien opera el entorno.
+    "NUCLEO_FINANCIERO_SERVICIO_TELEFONO": "${NUCLEO_FINANCIERO_SERVICIO_TELEFONO:-}",
+    "NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA": "${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:-}",
     "INVERSIONES_SERVICIO_TELEFONO": "${INVERSIONES_SERVICIO_TELEFONO:-}",
     "INVERSIONES_SERVICIO_CLAVE": "${INVERSIONES_SERVICIO_CLAVE:-}",
     "INVERSIONES_SERVICIO_TOTP_SEMILLA": "${INVERSIONES_SERVICIO_TOTP_SEMILLA:-}",
@@ -349,6 +370,25 @@ DE_ENTORNO = {
     # se puede pisar desde Coolify sin tocar el repo; el perfil `production` se niega a arrancar con esto
     # mientras CUENTAS_LOGICAS_APTO_PRODUCCION no sea true (GuardiaDeCuentasLogicas).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "${CONSUMO_DE_ASIENTOS_HABILITADO:-true}",
+    # MKT Ola 2 (CU-149, D4, ADR-065 §2): retiros del socio APAGADOS por omision en todo entorno del compose de Coolify
+    # (TEST y produccion comparten este archivo; solo cambia PERFIL_SPRING). TEST los enciende cargando
+    # SOCIOS_RETIROS_HABILITADOS=true en sus variables de Coolify. Con el perfil `production` y la bandera en true, el
+    # servicio no arranca sin el dictamen L-11 (GuardiaDeRetirosDeSocio). Hallazgo H3 de R0 #620: con `:-true` la
+    # variable pisaba el false del application.yml y los retiros quedaban encendidos en produccion.
+    # El enfriamiento (D15, A2-2) se puede pisar desde Coolify.
+    "SOCIOS_RETIROS_HABILITADOS": "${SOCIOS_RETIROS_HABILITADOS:-false}",
+    "SOCIOS_RETIROS_DICTAMEN_L11": "${SOCIOS_RETIROS_DICTAMEN_L11:-false}",
+    "SOCIOS_RETIROS_ENFRIAMIENTO": "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}",
+    # CU-145: la URL publica del portal del socio en TEST (la pone quien opera el entorno).
+    "PORTAL_SOCIOS_URL": "${PORTAL_SOCIOS_URL:-}",
+    # CU-143 / CU-147: lista de documentos que el expediente exige (a confirmar con legal), nivel de KYC del representante
+    # y base publica de las imagenes de producto. Se pueden pisar desde Coolify; no son secretos.
+    "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}",
+    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}",
+    "SOCIOS_URL_IMAGENES": "${SOCIOS_URL_IMAGENES:-}",
+    # Cumplimiento · el doble de listas NO se habilita en TEST (R0 #639 H2): sin fuente real el cribado falla cerrado (503).
+    "CRIBADO_DOBLE_DISPONIBLE": "${CRIBADO_DOBLE_DISPONIBLE:-false}",
+    "CRIBADO_DOBLE_REGISTROS": "${CRIBADO_DOBLE_REGISTROS:-}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",

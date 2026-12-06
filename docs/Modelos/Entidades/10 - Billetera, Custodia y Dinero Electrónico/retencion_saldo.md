@@ -31,6 +31,7 @@ append_only: false
 | `estado` | VARCHAR(12) | IDX | no | CK, IDX |
 | `expira_en` | TIMESTAMPTZ | IDX | sí | NULL, IDX |
 | `ejecucion_pendiente` | BOOLEAN | — | no | — |
+| `socio_comercial_id` | UUID | IDX | sí | NULL, IDX, polimorfica |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
 | `liberada_en` | TIMESTAMPTZ | — | sí | NULL |
 

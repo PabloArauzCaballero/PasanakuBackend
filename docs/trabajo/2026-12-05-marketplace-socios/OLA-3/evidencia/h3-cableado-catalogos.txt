@@ -1,0 +1,54 @@
+# NOTA R1 N-3 (2026-12-05): salida previa a la renumeración: CU-150…157 de esta corrida = CU-151…158 actuales. Las líneas de abajo son literales de la corrida original (commit 3fd76d94c).
+$ python3 scripts/generar_catalogo_operaciones.py
+Total operaciones relevadas: 459
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/PasanakuBackend/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+EXIT=0
+$ python3 -I scripts/catalogo_de_datos.py --escribir
+439 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+EXIT=0
+$ python3 scripts/generar_postman.py
+postman/recorrido   7 pasos encadenados, de punta a punta
+
+AVISO · operaciones sin @Permiso hallado en el codigo:
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite
+  nucleo-financiero: consultarRetiro
+EXIT=0
+$ python3 scripts/inventario_endpoints.py
+escrito: docs/auditoria-produccion/endpoints.md (459 endpoints)
+endpoints relevados: 459 · hallazgos: 0
+El inventario esta alineado: todo lo implementado tiene contrato y viceversa.
+EXIT=0
+$ python3 scripts/inventario_endpoints.py --check
+endpoints relevados: 459 · hallazgos: 0
+El inventario esta alineado: todo lo implementado tiene contrato y viceversa.
+EXIT=0
+$ python3 scripts/verificar_carriles.py
+  OK    · los 16 servicios tienen descriptor, nivel y carril dueño
+
+AVISO · tramos con un puesto cargando 4x o más que otro: T5 4x, T7 4x. Se corrige moviendo una deuda declarada, no partiendo un carril (docs/planes/19 §11)
+AVISO · servicio sin ficha de carril: conversaciones — MKT Ola 3 (ADR-070, docs/trabajo/2026-12-05-marketplace-socios/OLA-3): chat cliente-socio; sin ficha en docs/planes/18, lo reparten los lotes de OLA-3/LOTES-OLA-3.md; dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)
+AVISO · servicio sin ficha de carril: inversiones — M18 Inversion no tiene ficha en docs/planes/18 ni en docs/planes/21; dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)
+TODO OK (con avisos)
+EXIT=0
+$ python3 scripts/verificar_pruebas_web.py
+controladores: 45 · con matriz propia: 45 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 23
+servicios con sabana de seguridad: 16
+La capa web esta cubierta segun ADR-043.
+EXIT=0
+$ python3 scripts/verificar_criterios.py --servicio conversaciones
+casos de uso implementados y verificados: 0
+pendientes de implementar (8): CU-150 (conversaciones), CU-151 (conversaciones), CU-152 (conversaciones), CU-153 (conversaciones), CU-154 (conversaciones), CU-155 (conversaciones), CU-156 (conversaciones), CU-157 (conversaciones)
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+$ python3 scripts/generar_ddl.py
+total: 7836 filas de semilla · validadas contra el modelo
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4666 líneas, 386 tablas, 4186 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sql/ generado: 386 tablas · 776 claves foráneas · 908 índices · 616 CHECK
+Sin pendientes a nivel de datos.
+EXIT=0

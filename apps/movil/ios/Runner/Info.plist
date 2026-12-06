@@ -85,8 +85,14 @@
 	     pide nada: se cierra en el acto al tocar la camara. Dice para que se usa y
 	     que pasa si se dice que no, porque un permiso sin motivo se deniega. -->
 	<key>NSCameraUsageDescription</key>
-	<string>AportaYa usa la camara para fotografiar tu documento y tu cara, que es como se verifica tu identidad al abrir la cuenta. Si preferis que no, podes cargar tus datos a mano.</string>
+	<string>AportaYa usa la camara para fotografiar tu documento y tu cara, que es como se verifica tu identidad al abrir la cuenta, y para mandar una foto en el chat con un socio. Si preferis que no, podes cargar tus datos a mano o elegir una foto que ya tengas.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>AportaYa guarda la foto de tu documento solo si elegis tomarla desde tus fotos en lugar de usar la camara.</string>
+	<!-- Chat con un socio (MKT Ola 3 · L3): solo los permisos que el chat usa, pedidos
+	     en el momento de usarlos. El mapa funciona sin ubicacion: se elige el punto a mano. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>AportaYa usa el microfono solo mientras mantenes apretado el boton para grabar un audio en el chat con un socio.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>AportaYa usa tu ubicacion solo cuando elegis mandarla en el chat con un socio. Si preferis que no, podes marcar el punto en el mapa.</string>
 </dict>
 </plist>

@@ -4,7 +4,7 @@
 -- Idempotente: COMMENT ON en PostgreSQL actualiza los metadatos sin fallar
 -- ===========================================================================
 
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 
 -- ---------------------------------------------------------------------------
 -- 1. METADATA DE ESQUEMAS
@@ -13,6 +13,7 @@ COMMENT ON SCHEMA aportes IS '[NEGOCIO] Gestión integral de recaudación de apo
 COMMENT ON SCHEMA auditoria IS '[NEGOCIO] Registro inmutable de trazabilidad, cumplimiento regulatorio, catálogo de metadatos, gobierno de datos, reportes periódicos a supervisores y bitácora de eventos del sistema. [SISTEMA] Esquema del microservicio auditoria, operado por svc_auditoria. Almacena bitácoras de eventos, políticas de retención, fichas de gobierno de datos y revisiones.';
 COMMENT ON SCHEMA catalogo IS '[NEGOCIO] Datos maestros y tablas de referencia estables: monedas, países, tipos de documento, feriados bancarios y motivos operativos. [SISTEMA] Esquema compartido de solo lectura para todos los servicios; solo el servicio asignado o los scripts de semillas pueden escribir en él.';
 COMMENT ON SCHEMA comun IS '[NEGOCIO] Infraestructura transversal compartida de observabilidad, auditoría técnica de sesiones y rastreo entre servicios. [SISTEMA] Esquema compartido; todo servicio puede insertar su rastro de eventos/auditoría pero ningún servicio puede leer ni modificar el de otro salvo svc_auditoria.';
+COMMENT ON SCHEMA conversaciones IS '[NEGOCIO] Chat en tiempo real entre un cliente y un socio comercial: texto, fotos, instantáneas, audios, ubicación y reacciones, con carpetas para el socio, bloqueo, silencio, visto selectivo, borrado y denuncias. [SISTEMA] Esquema del microservicio conversaciones (ADR-070), operado por svc_conversaciones. Secuencia y versión por conversación para reanudar sin perder ni duplicar (ADR-071); adjuntos en MinIO con tipo real y hash.';
 COMMENT ON SCHEMA cumplimiento IS '[NEGOCIO] Prevención de legitimación de ganancias ilícitas y financiamiento del terrorismo (PLA/FT), debida diligencia, listas de sanción, límites transaccionales y reportes UIF. [SISTEMA] Esquema del microservicio cumplimiento, operado por svc_cumplimiento. Aplica RLS estricto para expedientes confidenciales y auditoría de decisiones de comités.';
 COMMENT ON SCHEMA entregas IS '[NEGOCIO] Adjudicación y desembolso del fondo acumulado a los beneficiarios de cada turno según el calendario o sorteo del grupo pasanaku. [SISTEMA] Esquema del microservicio entregas, operado por svc_entregas. Coordina con nucleo_financiero mediante sagas orquestadas para transferencias seguras.';
 COMMENT ON SCHEMA erp IS '[NEGOCIO] Gestión administrativa interna, plan de cuentas institucional, facturación electrónica, presupuesto operativo, compras y activos de la empresa. [SISTEMA] Esquema del microservicio erp, operado por svc_erp. Separa la contabilidad corporativa de los libros de custodia de fondos de los participantes.';
@@ -3152,6 +3153,7 @@ COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.numero_cuenta IS '[NEGOCIO]
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.tipo IS '[NEGOCIO] Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. [SISTEMA] varchar(35), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`, con índice B-tree.';
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `grupo`, con índice B-tree.';
+COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.socio_comercial_id IS '[NEGOCIO] Identificador de referencia para el concepto de socio comercial en `cuenta_billetera`. [SISTEMA] uuid, opcional, con índice B-tree.';
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.politica_billetera_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `politica_billetera`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `politica_billetera`.';
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.cuenta_contable_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `cuenta_contable`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `cuenta_contable`.';
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
@@ -3231,6 +3233,7 @@ COMMENT ON COLUMN nucleo_financiero.retencion_saldo.monto IS '[NEGOCIO] Importe 
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(12), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.expira_en IS '[NEGOCIO] Marca temporal o fecha de expira en `retencion_saldo`. [SISTEMA] timestamptz, opcional, con índice B-tree.';
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.ejecucion_pendiente IS '[NEGOCIO] Atributo que representa ejecucion pendiente en el modelo de `retencion_saldo`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.retencion_saldo.socio_comercial_id IS '[NEGOCIO] Identificador de referencia para el concepto de socio comercial en `retencion_saldo`. [SISTEMA] uuid, opcional, con índice B-tree.';
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.creada_en IS '[NEGOCIO] Marca temporal UTC en que la entidad fue creada en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.liberada_en IS '[NEGOCIO] Marca temporal o fecha de liberada en `retencion_saldo`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE nucleo_financiero.reverso_transaccion IS '[NEGOCIO] El expediente de por qué se deshizo una operación.. Separar el *hecho* (la transacción compensatoria) de la *justificación* (quién lo autorizó, por qué, con qué respaldo). Cuatro tipos: anulación, contracargo, error operativo y orden de autoridad. Cada uno tiene consecuencias distintas: un error operativo alimenta el registro de pérdidas por riesgo operativo (M12); un contracargo puede generar cargo al usuario. [SISTEMA] Esquema `nucleo_financiero`, servicio dueño `nucleo-financiero`.';
@@ -3258,7 +3261,8 @@ COMMENT ON COLUMN nucleo_financiero.solicitud_reverso.solicitada_en IS '[NEGOCIO
 COMMENT ON COLUMN nucleo_financiero.solicitud_reverso.resuelta_en IS '[NEGOCIO] Marca temporal o fecha de resuelta en `solicitud_reverso`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE nucleo_financiero.instrumento_fondeo IS '[NEGOCIO] El medio por el que entra o sale plata: cuenta bancaria, tarjeta, QR, agente, efectivo.. Que el usuario no tenga que tipear su cuenta cada vez, y que la plataforma pueda exigir **coincidencia de titularidad**: `titular_coincide` es la bandera que impide sacar plata hacia la cuenta de un tercero. Ese solo control corta de raíz el uso de la billetera como puente de lavado y la mayoría de las estafas de "prestame tu cuenta". [SISTEMA] Esquema `nucleo_financiero`, servicio dueño `nucleo-financiero`.';
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.socio_comercial_id IS '[NEGOCIO] Identificador de referencia para el concepto de socio comercial en `instrumento_fondeo`. [SISTEMA] uuid, opcional, con índice B-tree.';
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.tipo IS '[NEGOCIO] Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.entidad_financiera IS '[NEGOCIO] Atributo que representa entidad financiera en el modelo de `instrumento_fondeo`. [SISTEMA] varchar(60), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.token_proveedor IS '[NEGOCIO] Atributo que representa token proveedor en el modelo de `instrumento_fondeo`. [SISTEMA] varchar(255), opcional, sensibilidad SECRETO.';
@@ -4745,6 +4749,19 @@ COMMENT ON COLUMN cumplimiento.coincidencia_lista.nombre_coincidente IS '[NEGOCI
 COMMENT ON COLUMN cumplimiento.coincidencia_lista.puntaje_similitud IS '[NEGOCIO] Atributo que representa puntaje similitud en el modelo de `coincidencia_lista`. [SISTEMA] decimal(5,4), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.coincidencia_lista.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(20), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.coincidencia_lista.revisada_en IS '[NEGOCIO] Marca temporal o fecha de revisada en `coincidencia_lista`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE cumplimiento.cribado_contraparte IS '[NEGOCIO] El cribado de una contraparte (hoy: un socio comercial y su representante legal) contra las listas restrictivas vigentes (MKT Ola 2, CU-143, D11).. Que un socio no quede activo sin haber sido contrastado con las listas, y que una coincidencia potencial la resuelva un oficial de cumplimiento y no una regla automática. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.tipo_contraparte IS '[NEGOCIO] `PERSONA_JURIDICA` o `PERSONA_NATURAL`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.referencia_id IS '[NEGOCIO] la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.usuario_id IS '[NEGOCIO] el representante, cuando se cribó también a la persona. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.resultado IS '[NEGOCIO] `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`. [SISTEMA] varchar(25), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.coincidencias IS '[NEGOCIO] cuántas coincidencias encontró; cero o más. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.versiones_listas IS '[NEGOCIO] qué versiones de las listas se consultaron. [SISTEMA] varchar(200), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.solicitado_por IS '[NEGOCIO] el servicio que lo pidió. [SISTEMA] varchar(40), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.resuelto_por IS '[NEGOCIO] el oficial que resolvió la coincidencia. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.resuelto_en IS '[NEGOCIO] cuándo se resolvió. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.clave_idempotencia IS '[NEGOCIO] la clave del pedido; reintentar devuelve el mismo cribado. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.creado_en IS '[NEGOCIO] cuándo se cribó. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 
 -- ===========================================================================
 -- MÓDULO 13 — CONTABILIDAD FINANCIERA Y ERP
@@ -4927,6 +4944,9 @@ COMMENT ON COLUMN publicidad.socio_comercial.logo_url IS '[NEGOCIO] la imagen qu
 COMMENT ON COLUMN publicidad.socio_comercial.descripcion IS '[NEGOCIO] el texto corto con el que el socio se presenta a los compradores. Opcional, público, sin datos de contacto (el filtro de la Ola 2 lo revisa al editarse). [SISTEMA] varchar(600), opcional.';
 COMMENT ON COLUMN publicidad.socio_comercial.email_contacto IS '[NEGOCIO] Atributo que representa email contacto en el modelo de `socio_comercial`. [SISTEMA] varchar(120), obligatoria (NOT NULL), sensibilidad PERSONAL.';
 COMMENT ON COLUMN publicidad.socio_comercial.telefono_contacto IS '[NEGOCIO] Atributo que representa telefono contacto en el modelo de `socio_comercial`. [SISTEMA] varchar(20), opcional, sensibilidad PERSONAL.';
+COMMENT ON COLUMN publicidad.socio_comercial.matricula_seprec IS '[NEGOCIO] Atributo que representa matricula seprec en el modelo de `socio_comercial`. [SISTEMA] varchar(30), opcional, restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.socio_comercial.domicilio_legal IS '[NEGOCIO] Atributo que representa domicilio legal en el modelo de `socio_comercial`. [SISTEMA] varchar(250), opcional.';
+COMMENT ON COLUMN publicidad.socio_comercial.representante_legal_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.socio_comercial.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN publicidad.socio_comercial.verificado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.socio_comercial.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
@@ -5031,8 +5051,128 @@ COMMENT ON COLUMN publicidad.representante_socio_comercial.id IS '[NEGOCIO] Iden
 COMMENT ON COLUMN publicidad.representante_socio_comercial.socio_comercial_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `socio_comercial`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.representante_socio_comercial.rol IS '[NEGOCIO] Atributo que representa rol en el modelo de `representante_socio_comercial`. [SISTEMA] varchar(10), opcional.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.registrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.expediente_kyb_socio IS '[NEGOCIO] el expediente de debida diligencia de la empresa (KYB) y de su representante (KYP), uno por socio.
+
+**Para qué sirve**: reúne el estado de la verificación —documentos, KYC del representante, cribado en listas— y la decisión de Operaciones; el socio pasa a `ACTIVO` solo con el expediente `APROBADO` (R-PUB-12).. `socio_comercial.verificado_por` decía quién, pero no con qué evidencia ni contra qué listas. Sin el expediente, activar un socio era un clic sin respaldo.
+
+- `socio_comercial_id`: el socio; uno por socio.
+- `estado`: `BORRADOR`, `EN_REVISION`, `OBSERVADO`, `APROBADO` o `RECHAZADO`.
+- `cribado_id`: el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios).
+- `resultado_cribado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
+- `kyc_representante_aprobado`: si identidad informó el KYC del representante legal aprobado.
+- `motivo_decision`: por qué se observó o rechazó; sin datos personales.
+- `abierto_por`: el operador que abrió el expediente.
+- `resuelto_por`: el operador que decidió; distinto de quien lo abrió (segregación de funciones).
+- `resuelto_en`: cuándo se decidió.
+- `clave_idempotencia`: la clave del alta; reintentar devuelve el mismo expediente.
+- `creado_en`: cuándo se abrió.
+- `actualizado_en`: el último cambio de estado. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.socio_comercial_id IS '[NEGOCIO] el socio; uno por socio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.estado IS '[NEGOCIO] `BORRADOR`, `EN_REVISION`, `OBSERVADO`, `APROBADO` o `RECHAZADO`. [SISTEMA] varchar(12), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.cribado_id IS '[NEGOCIO] el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios). [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.resultado_cribado IS '[NEGOCIO] `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`. [SISTEMA] varchar(25), opcional.';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.kyc_representante_aprobado IS '[NEGOCIO] si identidad informó el KYC del representante legal aprobado. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.motivo_decision IS '[NEGOCIO] por qué se observó o rechazó; sin datos personales. [SISTEMA] varchar(500), opcional.';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.abierto_por IS '[NEGOCIO] el operador que abrió el expediente. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.resuelto_por IS '[NEGOCIO] el operador que decidió; distinto de quien lo abrió (segregación de funciones). [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.resuelto_en IS '[NEGOCIO] cuándo se decidió. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.clave_idempotencia IS '[NEGOCIO] la clave del alta; reintentar devuelve el mismo expediente. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.creado_en IS '[NEGOCIO] cuándo se abrió. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.actualizado_en IS '[NEGOCIO] el último cambio de estado. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.documento_socio_comercial IS '[NEGOCIO] un documento del expediente (NIT, matrícula, poder del representante u otro) guardado en el almacén de archivos privado.
+
+**Para qué sirve**: que Operaciones lo revise y quede la huella de qué se presentó.. el archivo vive en MinIO (ADR-034); la base guarda solo la clave del objeto, su tipo real y su huella, para probar que no cambió.
+
+- `socio_comercial_id`: el socio dueño del documento.
+- `tipo`: `NIT`, `MATRICULA_SEPREC`, `PODER_REPRESENTANTE` u `OTRO`.
+- `clave_objeto`: la clave del objeto en el bucket privado; única.
+- `tipo_contenido`: el tipo real detectado por el servidor, no el que dijo el navegador.
+- `tamano_bytes`: el tamaño; mayor que cero.
+- `huella_sha256`: la huella del contenido.
+- `estado`: `VIGENTE` o `REEMPLAZADO` (un documento nuevo del mismo tipo reemplaza al anterior).
+- `subido_por`: quién lo subió.
+- `clave_idempotencia`: la clave de la subida.
+- `creado_en`: cuándo se subió. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.documento_socio_comercial.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.documento_socio_comercial.socio_comercial_id IS '[NEGOCIO] el socio dueño del documento. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.documento_socio_comercial.tipo IS '[NEGOCIO] `NIT`, `MATRICULA_SEPREC`, `PODER_REPRESENTANTE` u `OTRO`. [SISTEMA] varchar(25), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.documento_socio_comercial.clave_objeto IS '[NEGOCIO] la clave del objeto en el bucket privado; única. [SISTEMA] varchar(300), obligatoria (NOT NULL), restricción UNIQUE, sensibilidad SECRETO.';
+COMMENT ON COLUMN publicidad.documento_socio_comercial.tipo_contenido IS '[NEGOCIO] el tipo real detectado por el servidor, no el que dijo el navegador. [SISTEMA] varchar(60), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.documento_socio_comercial.tamano_bytes IS '[NEGOCIO] el tamaño; mayor que cero. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.documento_socio_comercial.huella_sha256 IS '[NEGOCIO] la huella del contenido. [SISTEMA] char(64), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.documento_socio_comercial.estado IS '[NEGOCIO] `VIGENTE` o `REEMPLAZADO` (un documento nuevo del mismo tipo reemplaza al anterior). [SISTEMA] varchar(12), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.documento_socio_comercial.subido_por IS '[NEGOCIO] quién lo subió. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.documento_socio_comercial.clave_idempotencia IS '[NEGOCIO] la clave de la subida. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.documento_socio_comercial.creado_en IS '[NEGOCIO] cuándo se subió. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.importacion_catalogo IS '[NEGOCIO] una carga masiva del catálogo de un socio desde una planilla CSV o XLSX, con un ZIP de imágenes opcional.
+
+**Para qué sirve**: mostrar una vista previa con los errores de cada celda antes de crear nada, y crear las publicaciones recién al confirmar (D12).. cargar decenas de productos uno por uno es inviable; cargarlos sin vista previa publica errores. CONFIRMADA y DESCARTADA son terminales (R-PUB-14).
+
+- `socio_comercial_id`: el socio del catálogo.
+- `formato`: `CSV` o `XLSX`.
+- `estado`: `CON_ERRORES`, `LISTA`, `CONFIRMADA` o `DESCARTADA`.
+- `clave_objeto_planilla`: la planilla en el almacén privado.
+- `clave_objeto_imagenes`: el ZIP de imágenes, si lo hubo.
+- `filas_total`: filas leídas.
+- `filas_validas`: filas sin errores.
+- `filas_con_error`: filas con al menos un error.
+- `cargada_por`: quién subió la planilla.
+- `confirmada_por`: quién la confirmó.
+- `confirmada_en`: cuándo se confirmó.
+- `clave_idempotencia`: la clave de la carga.
+- `creada_en`: cuándo se cargó.
+- `actualizada_en`: el último cambio de estado. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.importacion_catalogo.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.importacion_catalogo.socio_comercial_id IS '[NEGOCIO] el socio del catálogo. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.importacion_catalogo.formato IS '[NEGOCIO] `CSV` o `XLSX`. [SISTEMA] varchar(5), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.importacion_catalogo.estado IS '[NEGOCIO] `CON_ERRORES`, `LISTA`, `CONFIRMADA` o `DESCARTADA`. [SISTEMA] varchar(12), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN publicidad.importacion_catalogo.clave_objeto_planilla IS '[NEGOCIO] la planilla en el almacén privado. [SISTEMA] varchar(300), obligatoria (NOT NULL), sensibilidad SECRETO.';
+COMMENT ON COLUMN publicidad.importacion_catalogo.clave_objeto_imagenes IS '[NEGOCIO] el ZIP de imágenes, si lo hubo. [SISTEMA] varchar(300), opcional, sensibilidad SECRETO.';
+COMMENT ON COLUMN publicidad.importacion_catalogo.filas_total IS '[NEGOCIO] filas leídas. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.importacion_catalogo.filas_validas IS '[NEGOCIO] filas sin errores. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.importacion_catalogo.filas_con_error IS '[NEGOCIO] filas con al menos un error. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.importacion_catalogo.cargada_por IS '[NEGOCIO] quién subió la planilla. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.importacion_catalogo.confirmada_por IS '[NEGOCIO] quién la confirmó. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.importacion_catalogo.confirmada_en IS '[NEGOCIO] cuándo se confirmó. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.importacion_catalogo.clave_idempotencia IS '[NEGOCIO] la clave de la carga. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.importacion_catalogo.creada_en IS '[NEGOCIO] cuándo se cargó. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.importacion_catalogo.actualizada_en IS '[NEGOCIO] el último cambio de estado. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.fila_importacion_catalogo IS '[NEGOCIO] una fila de la planilla, con lo leído y sus errores por celda.
+
+**Para qué sirve**: la vista previa y, al confirmar, el vínculo con la publicación que nació de ella.. los errores se muestran asociados a su celda; un error genérico de «la planilla está mal» no le dice a nadie qué corregir.
+
+- `importacion_catalogo_id`: la importación.
+- `numero_fila`: el número de fila en la planilla; único dentro de la importación.
+- `datos`: los valores leídos de la fila.
+- `errores`: la lista de errores por columna (código y mensaje).
+- `estado`: `VALIDA`, `CON_ERROR` o `CREADA`.
+- `publicacion_comercial_id`: la publicación creada al confirmar. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.fila_importacion_catalogo.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.fila_importacion_catalogo.importacion_catalogo_id IS '[NEGOCIO] la importación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `importacion_catalogo`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.fila_importacion_catalogo.numero_fila IS '[NEGOCIO] el número de fila en la planilla; único dentro de la importación. [SISTEMA] integer, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.fila_importacion_catalogo.datos IS '[NEGOCIO] los valores leídos de la fila. [SISTEMA] jsonb, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.fila_importacion_catalogo.errores IS '[NEGOCIO] la lista de errores por columna (código y mensaje). [SISTEMA] jsonb, opcional.';
+COMMENT ON COLUMN publicidad.fila_importacion_catalogo.estado IS '[NEGOCIO] `VALIDA`, `CON_ERROR` o `CREADA`. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.fila_importacion_catalogo.publicacion_comercial_id IS '[NEGOCIO] la publicación creada al confirmar. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `publicacion_comercial`.';
+COMMENT ON TABLE publicidad.termino_sentimiento IS '[NEGOCIO] un término con polaridad y peso para el sentimiento por reglas (D3).
+
+**Para qué sirve**: que el tablero del socio clasifique reseñas y sugerencias como positivas o negativas sin mandar el texto a ningún proveedor externo.. el sentimiento se calcula con reglas explicables y administrables. Es un catálogo **interno propuesto**, no un léxico oficial (A2-7).
+
+- `termino`: el término normalizado (sin acentos ni mayúsculas); único.
+- `polaridad`: `POSITIVA` o `NEGATIVA`.
+- `peso`: de 1 a 3.
+- `activo`: si se usa en el cálculo.
+- `creado_en`: cuándo se agregó. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.termino_sentimiento.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.termino_sentimiento.termino IS '[NEGOCIO] el término normalizado (sin acentos ni mayúsculas); único. [SISTEMA] varchar(60), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.termino_sentimiento.polaridad IS '[NEGOCIO] `POSITIVA` o `NEGATIVA`. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.termino_sentimiento.peso IS '[NEGOCIO] de 1 a 3. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.termino_sentimiento.activo IS '[NEGOCIO] si se usa en el cálculo. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.termino_sentimiento.creado_en IS '[NEGOCIO] cuándo se agregó. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE publicidad.categoria_comercial IS '[NEGOCIO] el catálogo de categorías de la tienda (Almacén y abarrotes, Tecnología, …) como concepto codificado: un `codigo` estable, el nombre que se muestra, su orden en el carrusel, la clave de su ícono 3D y si está activa.
 
 **Para qué sirve**: que el carrusel de la app y el filtro `categoria` del catálogo hablen del mismo conjunto cerrado; que el ícono 3D se encuentre por código sin una tabla de rutas aparte.. el `rubro` de texto libre del socio no sirve para filtrar (cada socio lo escribe distinto) y una enumeración en el código obligaría a desplegar para agregar una categoría. Es un **catálogo interno**, no oficial: la lista la propuso Claude y la confirma Pablo antes del primer merge (D7, A1); se siembra desde `infra/seeders/minimos/27-categorias-comerciales.json`.
@@ -5437,3 +5577,121 @@ COMMENT ON COLUMN kyc.verificacion_kyc.revisada_por IS '[NEGOCIO] Atributo que r
 COMMENT ON COLUMN kyc.verificacion_kyc.iniciada_en IS '[NEGOCIO] Marca temporal o fecha de iniciada en `verificacion_kyc`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN kyc.verificacion_kyc.resuelta_en IS '[NEGOCIO] Marca temporal o fecha de resuelta en `verificacion_kyc`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN kyc.verificacion_kyc.vigente_hasta IS '[NEGOCIO] Hasta cuándo rigió esta versión; vacía mientras sigue vigente. [SISTEMA] date, opcional.';
+
+-- ===========================================================================
+-- MÓDULO 17 — CONVERSACIONES DEL MARKETPLACE
+-- ===========================================================================
+COMMENT ON TABLE conversaciones.conversacion IS '[NEGOCIO] El hilo único entre un cliente y un socio comercial. Hay a lo sumo uno por par (cliente, socio).. Que el cliente encuentre siempre la misma conversación con un socio, la inicie desde la tienda o desde un producto (CU-151), y que el socio la ordene en sus carpetas (CU-155). [SISTEMA] Esquema `conversaciones`, servicio dueño `conversaciones`.';
+COMMENT ON COLUMN conversaciones.conversacion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN conversaciones.conversacion.cliente_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.conversacion.socio_comercial_id IS '[NEGOCIO] Identificador de referencia para el concepto de socio comercial en `conversacion`. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.conversacion.publicacion_origen_id IS '[NEGOCIO] Identificador de referencia para el concepto de publicacion origen en `conversacion`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN conversaciones.conversacion.nombre_socio IS '[NEGOCIO] Atributo que representa nombre socio en el modelo de `conversacion`. [SISTEMA] varchar(150), obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.conversacion.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN conversaciones.conversacion.carpeta_chat_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `carpeta_chat`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `carpeta_chat`, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.conversacion.bloqueada_por_cliente_en IS '[NEGOCIO] Marca temporal o fecha de bloqueada por cliente en `conversacion`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN conversaciones.conversacion.bloqueada_por_socio_en IS '[NEGOCIO] Marca temporal o fecha de bloqueada por socio en `conversacion`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN conversaciones.conversacion.ultima_secuencia IS '[NEGOCIO] Atributo que representa ultima secuencia en el modelo de `conversacion`. [SISTEMA] bigint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.conversacion.ultima_version IS '[NEGOCIO] Atributo que representa ultima version en el modelo de `conversacion`. [SISTEMA] bigint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.conversacion.ultimo_mensaje_en IS '[NEGOCIO] Marca temporal o fecha de ultimo mensaje en `conversacion`. [SISTEMA] timestamptz, opcional, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.conversacion.creada_en IS '[NEGOCIO] Marca temporal UTC en que la entidad fue creada en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE conversaciones.participante_conversacion IS '[NEGOCIO] El estado de una persona dentro de una conversación: su lado, hasta dónde le llegó, hasta dónde leyó, si la silenció y si apagó el «visto» ahí.. Mostrar «entregado» y «visto», contar no leídos, silenciar avisos y apagar el visto de forma selectiva (A3, CU-156). [SISTEMA] Esquema `conversaciones`, servicio dueño `conversaciones`.';
+COMMENT ON COLUMN conversaciones.participante_conversacion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN conversaciones.participante_conversacion.conversacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `conversacion`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `conversacion`, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.participante_conversacion.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, restricción UNIQUE, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.participante_conversacion.lado IS '[NEGOCIO] Atributo que representa lado en el modelo de `participante_conversacion`. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.participante_conversacion.silenciada_hasta IS '[NEGOCIO] Atributo que representa silenciada hasta en el modelo de `participante_conversacion`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN conversaciones.participante_conversacion.visto_desactivado IS '[NEGOCIO] Atributo que representa visto desactivado en el modelo de `participante_conversacion`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.participante_conversacion.ultima_secuencia_entregada IS '[NEGOCIO] Atributo que representa ultima secuencia entregada en el modelo de `participante_conversacion`. [SISTEMA] bigint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.participante_conversacion.ultima_secuencia_leida IS '[NEGOCIO] Atributo que representa ultima secuencia leida en el modelo de `participante_conversacion`. [SISTEMA] bigint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.participante_conversacion.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.participante_conversacion.actualizado_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre este registro. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE conversaciones.preferencia_chat IS '[NEGOCIO] La preferencia global de chat de una persona: apagar el «visto» en todas sus conversaciones.. La opción global que pide A3, sin tener que apagarlo conversación por conversación. [SISTEMA] Esquema `conversaciones`, servicio dueño `conversaciones`.';
+COMMENT ON COLUMN conversaciones.preferencia_chat.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN conversaciones.preferencia_chat.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, restricción UNIQUE.';
+COMMENT ON COLUMN conversaciones.preferencia_chat.visto_desactivado_global IS '[NEGOCIO] Atributo que representa visto desactivado global en el modelo de `preferencia_chat`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.preferencia_chat.actualizado_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre este registro. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE conversaciones.miembro_socio_chat IS '[NEGOCIO] Réplica local de los miembros de cada socio y su rol (`ADMIN`, `VENTAS`, `ATENCION`).. Decidir quién atiende los chats de un socio (ADMIN y ATENCION; VENTAS no, D14). [SISTEMA] Esquema `conversaciones`, servicio dueño `conversaciones`.';
+COMMENT ON COLUMN conversaciones.miembro_socio_chat.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN conversaciones.miembro_socio_chat.socio_comercial_id IS '[NEGOCIO] Identificador de referencia para el concepto de socio comercial en `miembro_socio_chat`. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN conversaciones.miembro_socio_chat.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, restricción UNIQUE, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.miembro_socio_chat.rol IS '[NEGOCIO] Atributo que representa rol en el modelo de `miembro_socio_chat`. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.miembro_socio_chat.activo IS '[NEGOCIO] Indicador booleano que determina si el registro se encuentra actualmente operativo. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.miembro_socio_chat.version_origen IS '[NEGOCIO] Atributo que representa version origen en el modelo de `miembro_socio_chat`. [SISTEMA] bigint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.miembro_socio_chat.actualizado_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre este registro. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE conversaciones.carpeta_chat IS '[NEGOCIO] Una carpeta con nombre y orden en la bandeja del socio.. Que el socio ordene sus chats («Pedidos», «Reclamos», «Mayoristas»…). Solo el socio tiene carpetas (D2 y pedido literal); el cliente no las ve. [SISTEMA] Esquema `conversaciones`, servicio dueño `conversaciones`.';
+COMMENT ON COLUMN conversaciones.carpeta_chat.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN conversaciones.carpeta_chat.socio_comercial_id IS '[NEGOCIO] Identificador de referencia para el concepto de socio comercial en `carpeta_chat`. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN conversaciones.carpeta_chat.nombre IS '[NEGOCIO] Nombre descriptivo de la entidad para visualización y referencia en el sistema. [SISTEMA] varchar(40), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN conversaciones.carpeta_chat.orden IS '[NEGOCIO] Atributo que representa orden en el modelo de `carpeta_chat`. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.carpeta_chat.activa IS '[NEGOCIO] Indicador booleano que determina si la entidad se encuentra actualmente operativa. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.carpeta_chat.creada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN conversaciones.carpeta_chat.creada_en IS '[NEGOCIO] Marca temporal UTC en que la entidad fue creada en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE conversaciones.mensaje_chat IS '[NEGOCIO] Un mensaje de texto, imagen, instantánea, audio, ubicación o de sistema, con su secuencia dentro de la conversación.. El corazón del chat (CU-152). La secuencia da el orden; el `id_cliente` hace que un reintento del celular no duplique el mensaje. [SISTEMA] Esquema `conversaciones`, servicio dueño `conversaciones`.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN conversaciones.mensaje_chat.conversacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `conversacion`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `conversacion`, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.secuencia IS '[NEGOCIO] Atributo que representa secuencia en el modelo de `mensaje_chat`. [SISTEMA] bigint, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.autor_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.lado IS '[NEGOCIO] Atributo que representa lado en el modelo de `mensaje_chat`. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.mensaje_chat.id_cliente IS '[NEGOCIO] Atributo que representa id cliente en el modelo de `mensaje_chat`. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.tipo IS '[NEGOCIO] Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.mensaje_chat.texto IS '[NEGOCIO] Atributo que representa texto en el modelo de `mensaje_chat`. [SISTEMA] varchar(4000), opcional.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.latitud IS '[NEGOCIO] Atributo que representa latitud en el modelo de `mensaje_chat`. [SISTEMA] decimal(8,5), opcional.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.longitud IS '[NEGOCIO] Atributo que representa longitud en el modelo de `mensaje_chat`. [SISTEMA] decimal(8,5), opcional.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.etiqueta_ubicacion IS '[NEGOCIO] Atributo que representa etiqueta ubicacion en el modelo de `mensaje_chat`. [SISTEMA] varchar(200), opcional.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.estado_moderacion IS '[NEGOCIO] Atributo que representa estado moderacion en el modelo de `mensaje_chat`. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.borrado_para_todos_en IS '[NEGOCIO] Marca temporal o fecha de borrado para todos en `mensaje_chat`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.contenido_purgado_en IS '[NEGOCIO] Marca temporal o fecha de contenido purgado en `mensaje_chat`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.retener_hasta IS '[NEGOCIO] Atributo que representa retener hasta en el modelo de `mensaje_chat`. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN conversaciones.mensaje_chat.enviado_en IS '[NEGOCIO] Marca temporal o fecha de enviado en `mensaje_chat`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE conversaciones.adjunto_chat IS '[NEGOCIO] La foto, instantánea o audio subido para un mensaje, guardado en MinIO con su clave de objeto, tipo real, tamaño y SHA-256 (ADR-034).. Mandar fotos, instantáneas de la cámara y audios (pedido literal). [SISTEMA] Esquema `conversaciones`, servicio dueño `conversaciones`.';
+COMMENT ON COLUMN conversaciones.adjunto_chat.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN conversaciones.adjunto_chat.conversacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `conversacion`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `conversacion`, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.adjunto_chat.mensaje_chat_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `mensaje_chat`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `mensaje_chat`, restricción UNIQUE.';
+COMMENT ON COLUMN conversaciones.adjunto_chat.subido_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.adjunto_chat.clave_objeto IS '[NEGOCIO] Atributo que representa clave objeto en el modelo de `adjunto_chat`. [SISTEMA] varchar(500), obligatoria (NOT NULL), sensibilidad SECRETO.';
+COMMENT ON COLUMN conversaciones.adjunto_chat.tipo_detectado IS '[NEGOCIO] Atributo que representa tipo detectado en el modelo de `adjunto_chat`. [SISTEMA] varchar(60), obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.adjunto_chat.bytes IS '[NEGOCIO] Atributo que representa bytes en el modelo de `adjunto_chat`. [SISTEMA] bigint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.adjunto_chat.hash_archivo IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de archivo. [SISTEMA] char(64), obligatoria (NOT NULL), sensibilidad DERIVADO.';
+COMMENT ON COLUMN conversaciones.adjunto_chat.duracion_ms IS '[NEGOCIO] Atributo que representa duracion ms en el modelo de `adjunto_chat`. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN conversaciones.adjunto_chat.ancho IS '[NEGOCIO] Atributo que representa ancho en el modelo de `adjunto_chat`. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN conversaciones.adjunto_chat.alto IS '[NEGOCIO] Atributo que representa alto en el modelo de `adjunto_chat`. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN conversaciones.adjunto_chat.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(10), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN conversaciones.adjunto_chat.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE conversaciones.reaccion_chat IS '[NEGOCIO] La reacción de una persona a un mensaje, de una lista cerrada.. Reaccionar como en cualquier mensajería (CU-154). [SISTEMA] Esquema `conversaciones`, servicio dueño `conversaciones`.';
+COMMENT ON COLUMN conversaciones.reaccion_chat.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN conversaciones.reaccion_chat.mensaje_chat_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `mensaje_chat`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `mensaje_chat`, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.reaccion_chat.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, restricción UNIQUE.';
+COMMENT ON COLUMN conversaciones.reaccion_chat.reaccion IS '[NEGOCIO] Atributo que representa reaccion en el modelo de `reaccion_chat`. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.reaccion_chat.creada_en IS '[NEGOCIO] Marca temporal UTC en que la entidad fue creada en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE conversaciones.mensaje_oculto IS '[NEGOCIO] La marca de que una persona borró un mensaje «para mí».. «Borrar para mí siempre» (D16, CU-157). [SISTEMA] Esquema `conversaciones`, servicio dueño `conversaciones`.';
+COMMENT ON COLUMN conversaciones.mensaje_oculto.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN conversaciones.mensaje_oculto.mensaje_chat_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `mensaje_chat`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `mensaje_chat`, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.mensaje_oculto.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, restricción UNIQUE, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.mensaje_oculto.ocultado_en IS '[NEGOCIO] Marca temporal o fecha de ocultado en `mensaje_oculto`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE conversaciones.denuncia_mensaje IS '[NEGOCIO] La denuncia de un mensaje por quien lo recibió, con su motivo y su resolución por un moderador.. Denunciar acoso, fraude o datos personales y que una persona de la plataforma decida (D16, CU-158). [SISTEMA] Esquema `conversaciones`, servicio dueño `conversaciones`.';
+COMMENT ON COLUMN conversaciones.denuncia_mensaje.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN conversaciones.denuncia_mensaje.mensaje_chat_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `mensaje_chat`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `mensaje_chat`, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.denuncia_mensaje.denunciada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, restricción UNIQUE.';
+COMMENT ON COLUMN conversaciones.denuncia_mensaje.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.denuncia_mensaje.detalle IS '[NEGOCIO] Atributo que representa detalle en el modelo de `denuncia_mensaje`. [SISTEMA] varchar(500), opcional.';
+COMMENT ON COLUMN conversaciones.denuncia_mensaje.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN conversaciones.denuncia_mensaje.resuelta_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN conversaciones.denuncia_mensaje.resuelta_en IS '[NEGOCIO] Marca temporal o fecha de resuelta en `denuncia_mensaje`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN conversaciones.denuncia_mensaje.creada_en IS '[NEGOCIO] Marca temporal UTC en que la entidad fue creada en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE conversaciones.evento_conversacion IS '[NEGOCIO] El registro ordenado de todo lo que cambió en una conversación: mensaje nuevo, borrado, retirado, reacción, entregado, visto.. Que la app y el portal reanuden después de un corte desde la última versión que conocían, sin perder ni duplicar nada (entrega «exactamente una vez percibida», CU-153). [SISTEMA] Esquema `conversaciones`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `conversaciones`.';
+COMMENT ON COLUMN conversaciones.evento_conversacion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN conversaciones.evento_conversacion.conversacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `conversacion`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `conversacion`, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.evento_conversacion.version IS '[NEGOCIO] Número de versión para control de concurrencia optimista y auditoría de modificaciones. [SISTEMA] bigint, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN conversaciones.evento_conversacion.tipo IS '[NEGOCIO] Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.evento_conversacion.mensaje_chat_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `mensaje_chat`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `mensaje_chat`.';
+COMMENT ON COLUMN conversaciones.evento_conversacion.datos IS '[NEGOCIO] Atributo que representa datos en el modelo de `evento_conversacion`. [SISTEMA] jsonb, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.evento_conversacion.ocurrido_en IS '[NEGOCIO] Marca temporal o fecha de ocurrido en `evento_conversacion`. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON TABLE conversaciones.boleto_tiempo_real IS '[NEGOCIO] Un boleto de un solo uso y 60 segundos para autenticar la conexión WebSocket.. Que el navegador del portal y la app abran el socket sin poner el token de sesión en la URL (regla 90.2.2) ni depender de cabeceras que el navegador no deja mandar (ADR-071). [SISTEMA] Esquema `conversaciones`, servicio dueño `conversaciones`.';
+COMMENT ON COLUMN conversaciones.boleto_tiempo_real.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN conversaciones.boleto_tiempo_real.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN conversaciones.boleto_tiempo_real.sesion_id IS '[NEGOCIO] Identificador de referencia para el concepto de sesion en `boleto_tiempo_real`. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.boleto_tiempo_real.hash_boleto IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de boleto. [SISTEMA] char(64), obligatoria (NOT NULL), restricción UNIQUE, sensibilidad DERIVADO.';
+COMMENT ON COLUMN conversaciones.boleto_tiempo_real.emitido_en IS '[NEGOCIO] Marca temporal o fecha de emitido en `boleto_tiempo_real`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN conversaciones.boleto_tiempo_real.vence_en IS '[NEGOCIO] Marca temporal o fecha de vence en `boleto_tiempo_real`. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN conversaciones.boleto_tiempo_real.consumido_en IS '[NEGOCIO] Marca temporal o fecha de consumido en `boleto_tiempo_real`. [SISTEMA] timestamptz, opcional.';

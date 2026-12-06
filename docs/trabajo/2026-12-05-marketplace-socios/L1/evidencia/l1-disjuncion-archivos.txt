@@ -1,0 +1,39 @@
+$ (git diff --name-only; git ls-files --others --exclude-standard) contra la lista «archivos L1» de LOTES-OLA-1.md
+  despliegue/ensayos/catalogo_aliados_test.sh
+  docs/trabajo/2026-12-05-marketplace-socios/L1/PLAN.md
+  docs/trabajo/2026-12-05-marketplace-socios/L1/evidencia/l1-disjuncion-archivos.txt
+  docs/trabajo/2026-12-05-marketplace-socios/L1/evidencia/l1-s2-m5-explain-busqueda.txt
+  docs/trabajo/2026-12-05-marketplace-socios/L1/evidencia/l1-s3-m2-rls-ventas-comoSistema.txt
+  docs/trabajo/2026-12-05-marketplace-socios/L1/evidencia/l1-s4-m2-simulado-contra-esquema.txt
+  docs/trabajo/2026-12-05-marketplace-socios/L1/evidencia/l1-s4-semilla-demo-dos-corridas.txt
+  docs/trabajo/2026-12-05-marketplace-socios/L1/evidencia/l1-s5-m1-deriva-y-aplicar.txt
+  docs/trabajo/2026-12-05-marketplace-socios/L1/evidencia/l1-s5-m1-gradle.txt
+  docs/trabajo/2026-12-05-marketplace-socios/L1/evidencia/l1-s5-m1-verificadores.txt
+  infra/seeders/dev/21-catalogo-aliados-demo.json
+  packages/simulado/ejemplos/publicidad/listarCatalogoDeAliados.json
+  packages/simulado/ejemplos/publicidad/listarCatalogoDelSocio.json
+  packages/simulado/ejemplos/publicidad/listarCategoriasDeLaTienda.json
+  packages/simulado/ejemplos/publicidad/verPerfilDeSocio.json
+  servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU138ConsultarCatalogoDeAliados.java
+  servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU140ExplorarLaTienda.java
+  servicios/publicidad/src/main/java/bo/aportaya/publicidad/dominio/CursorDelCatalogo.java
+  servicios/publicidad/src/main/java/bo/aportaya/publicidad/dominio/OrdenDelCatalogo.java
+  servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/CatalogoDeAliadosRepositorio.java
+  servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/CategoriasDeLaTiendaRepositorio.java
+  servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/PerfilDeSocioRepositorio.java
+  servicios/publicidad/src/main/java/bo/aportaya/publicidad/web/CatalogoDeAliadosWeb.java
+  servicios/publicidad/src/main/java/bo/aportaya/publicidad/web/RutasDeLaTienda.java
+  servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU138CatalogoDeAliadosTest.java
+  servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU140RechazosTest.java
+  servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU140TiendaTest.java
+  servicios/publicidad/src/test/java/bo/aportaya/publicidad/FixturaDeLaTienda.java
+  servicios/publicidad/src/test/java/bo/aportaya/publicidad/dominio/CursorDelCatalogoTest.java
+  servicios/publicidad/src/test/java/bo/aportaya/publicidad/dominio/OrdenDelCatalogoTest.java
+  servicios/publicidad/src/test/java/bo/aportaya/publicidad/web/CatalogoDeAliadosWebTest.java
+  servicios/publicidad/src/test/java/bo/aportaya/publicidad/web/TiendaWebTest.java
+  sql/61_dev/21-catalogo-aliados-demo.sql
+cambiados: 33 · fuera de la lista L1: 0
+EXIT=0
+
+# NOTA R1 (2026-12-05): esta salida es ANTERIOR a los arreglos de R0 y ya no describe el head. La vigente es
+# r1-disjuncion-archivos.txt: 53 archivos tocados, 2 fuera de la lista (CU140DesempatesTest, CU140PerfilDelSocioTest), desvio declarado.

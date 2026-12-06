@@ -163,4 +163,14 @@ class AutorizacionNegativaWebTest {
     // Las acciones del backoffice (carril A · H9) cuelgan de los controladores: sin este doble no cargan.
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private AccionesDeCumplimientoWeb accionesDeCumplimiento;
+
+    // MKT Ola 2 · L3: los casos de uso de CribadosController (su matriz vive en CribadosControllerWebTest).
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte cu143Cribar;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado cu143Consultar;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado cu143Resolver;
 }

@@ -1,0 +1,115 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "listarMensajes",
+  "metodo": "get",
+  "ruta": "/conversaciones/{conversacionId}/mensajes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "mensajeId": "04f317e8-616a-4cfe-8599-4b16665d74e6",
+            "conversacionId": "a798188d-3aad-4be9-8d35-0364e2453476",
+            "secuencia": 1,
+            "version": 1,
+            "idCliente": "e19aa425-6fb1-453d-8e2b-0118514c4962",
+            "lado": "CLIENTE",
+            "esMio": true,
+            "tipo": "TEXTO",
+            "texto": "texto",
+            "adjunto": {
+              "adjuntoId": "61001ce3-6561-4839-8461-04dac661351c",
+              "tipoDetectado": "image/jpeg",
+              "bytes": 1,
+              "duracionMs": 1,
+              "ancho": 1,
+              "alto": 1,
+              "estado": "PENDIENTE"
+            },
+            "ubicacion": {
+              "latitud": "4",
+              "longitud": "44",
+              "etiqueta": "etiqueta"
+            },
+            "estado": "VISIBLE",
+            "entregado": true,
+            "visto": true,
+            "reacciones": [
+              {
+                "reaccion": "ME_GUSTA",
+                "cantidad": 1,
+                "mia": true
+              }
+            ],
+            "enviadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "hayAnteriores": true,
+        "hayPosteriores": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [],
+        "hayAnteriores": false,
+        "hayPosteriores": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "mensajeId": "04f317e8-616a-4cfe-8599-4b16665d74e6",
+            "conversacionId": "a798188d-3aad-4be9-8d35-0364e2453476",
+            "secuencia": 1,
+            "version": 1,
+            "idCliente": "e19aa425-6fb1-453d-8e2b-0118514c4962",
+            "lado": "CLIENTE",
+            "esMio": true,
+            "tipo": "TEXTO",
+            "texto": "texto",
+            "adjunto": {
+              "adjuntoId": "61001ce3-6561-4839-8461-04dac661351c",
+              "tipoDetectado": "image/jpeg",
+              "bytes": 1,
+              "duracionMs": 1,
+              "ancho": 1,
+              "alto": 1,
+              "estado": "PENDIENTE"
+            },
+            "ubicacion": {
+              "latitud": "4",
+              "longitud": "44",
+              "etiqueta": "etiqueta"
+            },
+            "estado": "VISIBLE",
+            "entregado": true,
+            "visto": true,
+            "reacciones": [
+              {
+                "reaccion": "ME_GUSTA",
+                "cantidad": 1,
+                "mia": true
+              }
+            ],
+            "enviadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "hayAnteriores": true,
+        "hayPosteriores": true
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU151-01",
+        "mensaje": "Conversacion bloqueada",
+        "detalle": {},
+        "trazaId": "traza-listarMensajes-rechazo"
+      }
+    }
+  }
+}

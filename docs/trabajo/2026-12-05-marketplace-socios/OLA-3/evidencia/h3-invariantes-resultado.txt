@@ -1,0 +1,445 @@
+BEGIN
+SET
+CREATE TABLE
+SELECT 1
+INSERT 0 2
+CREATE FUNCTION
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+  nivel   |                                     caso                                     |                                           resultado                                            
+----------+------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------
+ correcto | iniciar conversación cliente↔socio                                           | PASS (aceptó)
+ límite   | segunda conversación del mismo par (cliente, socio)                          | PASS rechazo: duplicate key value violates unique constraint "uq_conversacion_cliente_id_socio
+ inválido | estado fuera de la lista                                                     | PASS rechazo: new row for relation "conversacion" violates check constraint "ck_conversacion_e
+ correcto | R-CHT-02 texto con texto                                                     | PASS (aceptó)
+ límite   | R-CHT-02 ubicación en el borde (-90, 180)                                    | PASS (aceptó)
+ inválido | R-CHT-02 ubicación fuera de rango (latitud 90.00001)                         | PASS rechazo: new row for relation "mensaje_chat" violates check constraint "ck_mensaje_chat_c
+ inválido | R-CHT-02 texto vacío                                                         | PASS rechazo: new row for relation "mensaje_chat" violates check constraint "ck_mensaje_chat_c
+ inválido | R-CHT-02 imagen con ubicación                                                | PASS rechazo: new row for relation "mensaje_chat" violates check constraint "ck_mensaje_chat_c
+ límite   | misma secuencia dos veces en la conversación                                 | PASS rechazo: duplicate key value violates unique constraint "uq_mensaje_chat_conversacion_id_
+ límite   | mismo id_cliente del mismo autor (reintento)                                 | PASS rechazo: duplicate key value violates unique constraint "uq_mensaje_chat_autor_id_id_clie
+ correcto | R-CHT-01 moderar (VISIBLE → EN_REVISION)                                     | PASS (aceptó)
+ correcto | R-CHT-01 borrar para todos una vez                                           | PASS (aceptó)
+ límite   | R-CHT-01 borrar para todos dos veces                                         | PASS rechazo: R-CHT-01: el mensaje c67b8214-a739-494c-ae62-05728d451ac9 ya fue borrado para to
+ inválido | R-CHT-01 editar el texto                                                     | PASS rechazo: R-CHT-01: el contenido del mensaje ce641d65-23d8-455a-9b5a-47df4ab42844 no se ed
+ inválido | R-CHT-01 cambiar el autor                                                    | PASS rechazo: R-CHT-01: el mensaje ce641d65-23d8-455a-9b5a-47df4ab42844 no cambia de autor, ti
+ correcto | R-CHT-01 mensaje vencido hace 1 día (ubicación)                              | PASS (aceptó)
+ correcto | R-CHT-01 mensaje que vence justo ahora                                       | PASS (aceptó)
+ correcto | R-CHT-01 mensaje que vence en 1 s                                            | PASS (aceptó)
+ correcto | R-CHT-01 mensaje vencido con denuncia                                        | PASS (aceptó)
+ inválido | R-CHT-01 retener_hasta anterior al envío                                     | PASS rechazo: new row for relation "mensaje_chat" violates check constraint "ck_mensaje_chat_r
+ límite   | R-CHT-01 retener_hasta igual al envío                                        | PASS rechazo: new row for relation "mensaje_chat" violates check constraint "ck_mensaje_chat_r
+ inválido | R-CHT-01 purga parcial (deja ubicación)                                      | PASS rechazo: R-CHT-01: la purga del mensaje be1b4a3f-5922-487c-8638-5b87ffcf4c54 vacia todo e
+ correcto | R-CHT-01 purga completa por retención vencida                                | PASS (aceptó)
+ límite   | R-CHT-01 purga en el instante exacto de retener_hasta                        | PASS (aceptó)
+ límite   | R-CHT-01 purga 1 s antes de retener_hasta                                    | PASS rechazo: R-CHT-01: el mensaje ddf7750f-b20e-4367-9d4d-13906989af5c se conserva hasta 2026
+ inválido | R-CHT-01 purga de un mensaje con 730 días por delante                        | PASS rechazo: R-CHT-01: el mensaje ce641d65-23d8-455a-9b5a-47df4ab42844 se conserva hasta 2028
+ límite   | R-CHT-01 segunda purga                                                       | PASS rechazo: R-CHT-01: el mensaje be1b4a3f-5922-487c-8638-5b87ffcf4c54 ya fue purgado
+ correcto | R-CHT-01 denuncia ABIERTA sobre el mensaje vencido                           | PASS (aceptó)
+ inválido | R-CHT-01 purga con denuncia ABIERTA                                          | PASS rechazo: R-CHT-01: el mensaje 8e74510c-4896-4663-9e83-973ca1bf5dd4 tiene una denuncia abi
+ correcto | R-CHT-01 la denuncia se resuelve (PROCEDENTE)                                | PASS (aceptó)
+ correcto | R-CHT-01 purga con la denuncia ya resuelta                                   | PASS (aceptó)
+ inválido | R-CHT-01 (R1 N-1) denuncia sobre un mensaje ya purgado                       | PASS rechazo: R-CHT-01: el mensaje be1b4a3f-5922-487c-8638-5b87ffcf4c54 ya fue purgado y no ad
+ correcto | R-CHT-01 (R1 N-1) denuncia sobre un mensaje todavía sin purgar               | PASS (aceptó)
+ límite   | R-CHT-01 (R2 H-1) editar el detalle de una denuncia ABIERTA                  | PASS (aceptó)
+ inválido | R-CHT-01 (R2 H-1) reabrir una denuncia PROCEDENTE                            | PASS rechazo: R-CHT-01: la denuncia a400fd44-c536-4aaa-a0aa-f0eb3b48df64 ya esta resuelta (PRO
+ inválido | R-CHT-01 (R2 H-1) cambiar una denuncia resuelta de PROCEDENTE a IMPROCEDENTE | PASS rechazo: R-CHT-01: la denuncia a400fd44-c536-4aaa-a0aa-f0eb3b48df64 ya esta resuelta (PRO
+ inválido | R-CHT-01 (R2 H-1) mover una denuncia ABIERTA a un mensaje purgado            | PASS rechazo: R-CHT-01: la denuncia aa4ecb73-c886-45e9-846e-43208e0845e6 no cambia de mensaje,
+ inválido | R-CHT-01 (R2 H-1) cambiar el denunciante                                     | PASS rechazo: R-CHT-01: la denuncia aa4ecb73-c886-45e9-846e-43208e0845e6 no cambia de mensaje,
+ inválido | R-CHT-01 (R2 H-1) cambiar el motivo                                          | PASS rechazo: R-CHT-01: la denuncia aa4ecb73-c886-45e9-846e-43208e0845e6 no cambia de mensaje,
+ correcto | R-CHT-01 (R2 H-1) resolver una denuncia ABIERTA (IMPROCEDENTE)               | PASS (aceptó)
+ correcto | R-CHT-03 evento versión 1                                                    | PASS (aceptó)
+ límite   | R-CHT-03 versión repetida                                                    | PASS rechazo: duplicate key value violates unique constraint "uq_evento_conversacion_conversac
+ inválido | R-CHT-03 UPDATE del feed                                                     | PASS rechazo: R-AUD-01: evento_conversacion es append-only; corrija con el movimiento inverso
+ inválido | R-CHT-03 DELETE del feed                                                     | PASS rechazo: R-AUD-01: evento_conversacion es append-only; corrija con el movimiento inverso
+ correcto | R-CHT-04 avanzar contadores                                                  | PASS (aceptó)
+ límite   | R-CHT-04 mismo valor (idempotente)                                           | PASS (aceptó)
+ inválido | R-CHT-04 retroceder la secuencia                                             | PASS rechazo: R-CHT-04: los contadores de la conversacion 49d2fd96-5c2b-4bf5-8bdb-9bc568b02fa8
+ inválido | R-CHT-04 cambiar de socio                                                    | PASS rechazo: R-CHT-04: la conversacion 49d2fd96-5c2b-4bf5-8bdb-9bc568b02fa8 no cambia de clie
+ correcto | R-CHT-04 participante lee hasta 2                                            | PASS (aceptó)
+ inválido | R-CHT-04 lectura retrocede                                                   | PASS rechazo: R-CHT-04: la lectura del participante 5b8145ef-1f0d-48d8-af9b-bda1ee1c28aa no re
+ correcto | R-CHT-05 adjunto pendiente                                                   | PASS (aceptó)
+ inválido | R-CHT-05 atar al mensaje de OTRO autor                                       | PASS rechazo: R-CHT-05: el adjunto d72b6539-3669-4456-9c3f-19b04411cfa8 no es de esa conversac
+ correcto | R-CHT-05 atar al mensaje propio                                              | PASS (aceptó)
+ límite   | R-CHT-05 re-atar a otro mensaje                                              | PASS rechazo: R-CHT-05: el adjunto d72b6539-3669-4456-9c3f-19b04411cfa8 ya esta atado a un men
+ inválido | R-CHT-05 bytes = 0                                                           | PASS rechazo: new row for relation "adjunto_chat" violates check constraint "ck_adjunto_chat_b
+ correcto | reacción de u2                                                               | PASS (aceptó)
+ límite   | segunda reacción de u2 al mismo mensaje                                      | PASS rechazo: duplicate key value violates unique constraint "uq_reaccion_chat_mensaje_chat_id
+ inválido | reacción fuera de la lista                                                   | PASS rechazo: new row for relation "reaccion_chat" violates check constraint "ck_reaccion_chat
+ correcto | denuncia de u2                                                               | PASS (aceptó)
+ límite   | segunda denuncia del mismo mensaje por u2                                    | PASS rechazo: duplicate key value violates unique constraint "uq_denuncia_mensaje_mensaje_chat
+ correcto | carpeta del socio                                                            | PASS (aceptó)
+ límite   | carpeta con el mismo nombre en el socio                                      | PASS rechazo: duplicate key value violates unique constraint "uq_carpeta_chat_socio_comercial_
+ correcto | R-CHT-06 carpeta de OTRO socio (mismo nombre: no choca)                      | PASS (aceptó)
+ correcto | R-CHT-06 mover la conversación a la carpeta de su socio                      | PASS (aceptó)
+ límite   | R-CHT-06 sacarla de la carpeta (NULL)                                        | PASS (aceptó)
+ inválido | R-CHT-06 mover la conversación a la carpeta de OTRO socio                    | PASS rechazo: R-CHT-06: la carpeta 10457dd4-756b-4731-b86f-af5eef23a07b es de otro socio
+ inválido | R-CHT-06 crear una conversación ya en la carpeta de OTRO socio               | PASS rechazo: R-CHT-06: la carpeta 10457dd4-756b-4731-b86f-af5eef23a07b es de otro socio
+ inválido | R-CHT-06 pasar la carpeta a OTRO socio                                       | PASS rechazo: R-CHT-06: la carpeta 1920c201-b3e1-4178-af9d-ddf1f2631a95 no cambia de socio
+ correcto | R-CHT-07 boleto de 60 s                                                      | PASS (aceptó)
+ correcto | R-CHT-07 consumir el boleto                                                  | PASS (aceptó)
+ inválido | R-CHT-07 re-armar el boleto (consumido_en = NULL)                            | PASS rechazo: R-CHT-07: el boleto 45bd6bc6-0f18-4521-a5a2-508e6e425b7c ya fue consumido
+ límite   | R-CHT-07 consumirlo otra vez                                                 | PASS rechazo: R-CHT-07: el boleto 45bd6bc6-0f18-4521-a5a2-508e6e425b7c ya fue consumido
+ límite   | R-CHT-07 vigencia de 5 min exactos                                           | PASS (aceptó)
+ inválido | R-CHT-07 extender la vigencia de un boleto sin usar                          | PASS rechazo: R-CHT-07: el boleto 850fb552-1c63-4868-83d7-62256bd2c9f7 no se re-arma
+ límite   | R-CHT-07 vigencia de 5 min y 1 s                                             | PASS rechazo: new row for relation "boleto_tiempo_real" violates check constraint "ck_boleto_t
+ inválido | R-CHT-07 vigencia de 365 días                                                | PASS rechazo: new row for relation "boleto_tiempo_real" violates check constraint "ck_boleto_t
+ inválido | R-CHT-07 vencido al emitir                                                   | PASS rechazo: new row for relation "boleto_tiempo_real" violates check constraint "ck_boleto_t
+ correcto | R-CHT-07 (R1 N-2) emitido en now()                                           | PASS (aceptó)
+ límite   | R-CHT-07 (R1 N-2) emitido en now() + 4 s (margen de reloj)                   | PASS (aceptó)
+ límite   | R-CHT-07 (R1 N-2) emitido en now() + 6 s                                     | PASS rechazo: R-CHT-07: el boleto 3f0d5595-4c5f-4479-b932-d4ff551e640d no se emite con fecha f
+ inválido | R-CHT-07 (R1 N-2) emitido en now() + 365 días                                | PASS rechazo: R-CHT-07: el boleto f914b538-4eaf-4c7e-96cb-62be12ce1498 no se emite con fecha f
+ correcto | R-CHT-07 (R1 N-2) boleto vencido hace 1 s, sin consumir                      | PASS (aceptó)
+ inválido | R-CHT-07 (R1 N-2) consumir un boleto vencido                                 | PASS rechazo: R-CHT-07: el boleto 6dc48dcf-3e26-46c2-b288-00b07fa1007d ya vencio
+ límite   | R-CHT-07 (R1 N-2) consumir en el instante exacto de vence_en                 | PASS (aceptó)
+ límite   | boleto con hash repetido                                                     | PASS rechazo: duplicate key value violates unique constraint "uq_boleto_tiempo_real_hash_bolet
+ inválido | svc_conversaciones no lee publicidad.socio_comercial                         | PASS
+ inválido | svc_conversaciones sin UPDATE sobre evento_conversacion                      | PASS
+ correcto | svc_conversaciones con INSERT sobre mensaje_chat                             | PASS
+
+ pass | fail 
+------+------
+   88 |    0
+
+ROLLBACK

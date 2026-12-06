@@ -1,0 +1,18 @@
+# H2.S1.M10 · R0-620 #7 · step-up al registrar la cuenta del negocio desde el portal
+## Mutante = comportamiento anterior (sin step-up): las pruebas nuevas lo matan
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU149CuentaDelNegocioTest'   # con el mutante
+integrationTest CU149CuentaDelNegocioTest: tests=14 failures=2 errors=0 skipped=0
+   FALLA rechaza el step-up invalido o ya usado al cambiar la cuenta desde el portal: 422 AP-CU11-07 sin escribir -> java.lang.AssertionError:  | Expecting code to raise a throwable.
+   FALLA Dado el ADMIN del socio con la cuenta del negocio ya verificada · Cuando la cambia sin evidencia de step-up · Entonces recibe 422 AP-CU11-02 y la cuenta registrada sigue siendo la anterior -> java.lang.AssertionError:  | Expecting code to raise a throwable.
+
+## Con el arreglo
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU149CuentaDelNegocioTest' --tests '*AislamientoTransaccionalDeSocioTest' --tests '*CU149Retiro*' :servicios:nucleo-financiero:webTest --tests '*BilleterasDeSocio*' --tests '*RetirosDeSocio*' --tests '*RetirosCon*'
+EXIT=0
+integrationTest AislamientoTransaccionalDeSocioTest: tests=3 failures=0 errors=0 skipped=0
+integrationTest CU149CuentaDelNegocioTest: tests=14 failures=0 errors=0 skipped=0
+integrationTest CU149RetiroDelSocioTest: tests=4 failures=0 errors=0 skipped=0
+integrationTest CU149RetiroRechazosTest: tests=4 failures=0 errors=0 skipped=0
+webTest RetirosConBanderaApagadaWebTest: tests=1 failures=0 errors=0 skipped=0
+webTest RetirosConBanderaEncendidaWebTest: tests=1 failures=0 errors=0 skipped=0
+webTest RetirosDeSocioWebTest: tests=4 failures=0 errors=0 skipped=0
+webTest BilleterasDeSocioControllerWebTest: tests=12 failures=0 errors=0 skipped=0

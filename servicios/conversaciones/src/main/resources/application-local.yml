@@ -1,0 +1,14 @@
+# conversaciones — perfil local — generado por scripts/nuevo_servicio.py
+# Unicamente lo que varia por entorno. El resto esta en application.yml (comun).
+aportaya:
+  entorno:
+    productivo: false        # Q-04: true fuera de local/test
+  cors:
+    origenes: "http://localhost:5173,http://localhost:3000"  # front local; nunca * (GuardiaDeProduccion lo rechazaria de todos modos si productivo)
+  # MKT Ola 3 · adjuntos del chat en MinIO (ADR-034). Sin default para usuario y clave (regla 90.3.4): si faltan,
+  # el proceso no levanta. El perfil test no lo declara: sin almacen, subirAdjunto responde 503 AP-CU152-07.
+  archivos:
+    url: ${ARCHIVOS_URL}
+    usuario: ${ARCHIVOS_USUARIO}
+    clave: ${ARCHIVOS_CLAVE}
+    bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}

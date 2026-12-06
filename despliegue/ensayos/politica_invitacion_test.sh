@@ -70,7 +70,7 @@ main() {
 # >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/minimos/13-politicas-de-token.json
 # search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
 IFS= read -r -d '' SEMILLA_SQL <<'SQL_SEMILLA_POLITICA' || true
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 -- Parámetros de emisión y validación de tokens, uno por propósito. Sin la fila, el propósito no puede emitir token: el vencimiento, el largo del código y el tope de intentos son dato, no constante en el código.
 -- GENERADO desde infra/seeders/minimos/13-politicas-de-token.json — no editar a mano.
 
@@ -111,11 +111,12 @@ INSERT INTO politica_token (proposito, ttl_segundos, longitud_codigo, max_intent
   ('FIRMA_CONTRATO', 900, 32, 1, 5, 0, 10, 'APP', FALSE, FALSE, '2026-10-17T00:00:00-04:00')
 ON CONFLICT (proposito, vigente_desde) DO NOTHING;
 
--- Primer acceso y recuperación asistida del operador del backoffice (P-1, P-4, ADR-038): enlace de un solo uso al correo institucional, solo su hash con pepper queda en la base. La invitación vive 72 h y la recuperación 24 h una vez cumplido el enfriamiento; ambos plazos son parámetro a confirmar con el responsable de seguridad.
+-- Primer acceso y recuperación asistida del operador del backoffice (P-1, P-4, ADR-038): enlace de un solo uso al correo institucional, solo su hash con pepper queda en la base. La invitación vive 72 h y la recuperación 24 h una vez cumplido el enfriamiento; ambos plazos son parámetro a confirmar con el responsable de seguridad. MKT Ola 2 (CU-145): INVITACION_SOCIO copia la política de INVITACION_OPERADOR (72 h, un uso, solo CORREO) para las credenciales del socio en apps/portal-socios; mismo parámetro a confirmar con seguridad.
 INSERT INTO politica_token (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion, max_reenvios_por_hora, cooldown_reenvio_segundos, max_emisiones_por_dia, canales_permitidos, exige_dispositivo_conocido, invalida_anteriores, vigente_desde) VALUES
   ('INVITACION_OPERADOR', 259200, 32, 5, 0, 300, 5, 'CORREO', FALSE, TRUE, '2026-11-24T00:00:00-04:00'),
   ('RECUPERACION_OPERADOR_CLAVE', 86400, 32, 5, 0, 300, 5, 'CORREO', FALSE, TRUE, '2026-11-24T00:00:00-04:00'),
-  ('REINSCRIPCION_FACTOR', 86400, 32, 5, 0, 300, 5, 'CORREO', FALSE, TRUE, '2026-11-24T00:00:00-04:00')
+  ('REINSCRIPCION_FACTOR', 86400, 32, 5, 0, 300, 5, 'CORREO', FALSE, TRUE, '2026-11-24T00:00:00-04:00'),
+  ('INVITACION_SOCIO', 259200, 32, 5, 0, 300, 5, 'CORREO', FALSE, TRUE, '2026-12-05T00:00:00-04:00')
 ON CONFLICT (proposito, vigente_desde) DO NOTHING;
 SQL_SEMILLA_POLITICA
 # <<< SQL-GENERADO

@@ -195,6 +195,48 @@ services:
       start_period: 60s
     networks: [interna]
 
+  conversaciones:
+    image: aportaya/conversaciones:test
+    pull_policy: never
+    restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      esquema:
+        condition: service_completed_successfully
+    environment:
+      APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
+      ARCHIVOS_BUCKET: "aportaya-archivos"
+      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_URL: "http://minio:9000"
+      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      URL_PUBLICIDAD: "http://publicidad:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 18
+      start_period: 60s
+    networks: [interna]
+
   cumplimiento:
     image: aportaya/cumplimiento:test
     pull_policy: never
@@ -213,10 +255,20 @@ services:
     depends_on:
       esquema:
         condition: service_completed_successfully
+      identidad:
+        condition: service_healthy
+      aportes:
+        condition: service_healthy
+      auditoria:
+        condition: service_healthy
+      conversaciones:
+        condition: service_healthy
     environment:
       BASE_URL_PUBLICA: "${BASE_URL_PUBLICA}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      CRIBADO_DOBLE_DISPONIBLE: "${CRIBADO_DOBLE_DISPONIBLE:-false}"
+      CRIBADO_DOBLE_REGISTROS: "${CRIBADO_DOBLE_REGISTROS:-}"
       CUMPLIMIENTO_SERVICIO_CLAVE: "${CUMPLIMIENTO_SERVICIO_CLAVE:-}"
       CUMPLIMIENTO_SERVICIO_TELEFONO: "${CUMPLIMIENTO_SERVICIO_TELEFONO:-}"
       CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA: "${CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA:-}"
@@ -261,7 +313,7 @@ services:
         condition: service_healthy
       auditoria:
         condition: service_healthy
-      cumplimiento:
+      conversaciones:
         condition: service_healthy
     environment:
       BD_CLAVE: "${BD_CLAVE}"
@@ -319,7 +371,7 @@ services:
         condition: service_healthy
       auditoria:
         condition: service_healthy
-      cumplimiento:
+      conversaciones:
         condition: service_healthy
     environment:
       BD_CLAVE: "${BD_CLAVE}"
@@ -368,7 +420,7 @@ services:
         condition: service_healthy
       auditoria:
         condition: service_healthy
-      cumplimiento:
+      conversaciones:
         condition: service_healthy
     environment:
       BD_CLAVE: "${BD_CLAVE}"
@@ -416,13 +468,13 @@ services:
     depends_on:
       esquema:
         condition: service_completed_successfully
-      identidad:
-        condition: service_healthy
-      aportes:
-        condition: service_healthy
-      auditoria:
-        condition: service_healthy
       cumplimiento:
+        condition: service_healthy
+      entregas:
+        condition: service_healthy
+      erp:
+        condition: service_healthy
+      garantia:
         condition: service_healthy
     environment:
       ADMISION_HUMANA_OBLIGATORIA: "${ADMISION_HUMANA_OBLIGATORIA:-false}"
@@ -503,6 +555,7 @@ services:
       MFA_LLAVES: "${MFA_LLAVES}"
       MFA_LLAVE_VIGENTE: "${MFA_LLAVE_VIGENTE}"
       NOTIFICATION_EMAIL_PROVIDER: "${NOTIFICATION_EMAIL_PROVIDER}"
+      PORTAL_SOCIOS_URL: "${PORTAL_SOCIOS_URL:-}"
       SEGURIDAD_PIMIENTA: "${SEGURIDAD_PIMIENTA}"
       URL_KYC: "http://kyc:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
@@ -536,13 +589,13 @@ services:
     depends_on:
       esquema:
         condition: service_completed_successfully
+      cumplimiento:
+        condition: service_healthy
       entregas:
         condition: service_healthy
       erp:
         condition: service_healthy
       garantia:
-        condition: service_healthy
-      grupos:
         condition: service_healthy
     environment:
       APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
@@ -593,13 +646,13 @@ services:
     depends_on:
       esquema:
         condition: service_completed_successfully
+      cumplimiento:
+        condition: service_healthy
       entregas:
         condition: service_healthy
       erp:
         condition: service_healthy
       garantia:
-        condition: service_healthy
-      grupos:
         condition: service_healthy
     environment:
       APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
@@ -648,13 +701,13 @@ services:
     depends_on:
       esquema:
         condition: service_completed_successfully
+      cumplimiento:
+        condition: service_healthy
       entregas:
         condition: service_healthy
       erp:
         condition: service_healthy
       garantia:
-        condition: service_healthy
-      grupos:
         condition: service_healthy
     environment:
       BD_CLAVE: "${BD_CLAVE}"
@@ -698,13 +751,13 @@ services:
     depends_on:
       esquema:
         condition: service_completed_successfully
-      entregas:
-        condition: service_healthy
-      erp:
-        condition: service_healthy
-      garantia:
-        condition: service_healthy
       grupos:
+        condition: service_healthy
+      inversiones:
+        condition: service_healthy
+      kyc:
+        condition: service_healthy
+      notificaciones:
         condition: service_healthy
     environment:
       APERTURA_ESTADO_INICIAL_USUARIO: "${APERTURA_ESTADO_INICIAL_USUARIO:-ACTIVA}"
@@ -731,11 +784,18 @@ services:
       INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
+      NUCLEO_FINANCIERO_SERVICIO_TELEFONO: "${NUCLEO_FINANCIERO_SERVICIO_TELEFONO:-}"
+      NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA: "${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:-}"
       NUCLEO_STEP_UP_EXIGIDO_DESDE: "${NUCLEO_STEP_UP_EXIGIDO_DESDE}"
       QR_INTERNO_CLAVE: "${QR_INTERNO_CLAVE}"
+      SOCIOS_RETIROS_DICTAMEN_L11: "${SOCIOS_RETIROS_DICTAMEN_L11:-false}"
+      SOCIOS_RETIROS_ENFRIAMIENTO: "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}"
+      SOCIOS_RETIROS_HABILITADOS: "${SOCIOS_RETIROS_HABILITADOS:-false}"
       URL_APORTES: "http://aportes:8080"
       URL_ENTREGAS: "http://entregas:8080"
       URL_GRUPOS: "http://grupos:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_PUBLICIDAD: "http://publicidad:8080"
       URL_TARIFAS: "http://tarifas:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
@@ -768,13 +828,13 @@ services:
     depends_on:
       esquema:
         condition: service_completed_successfully
+      grupos:
+        condition: service_healthy
       inversiones:
         condition: service_healthy
       kyc:
         condition: service_healthy
       notificaciones:
-        condition: service_healthy
-      nucleo-financiero:
         condition: service_healthy
     environment:
       BD_CLAVE: "${BD_CLAVE}"
@@ -818,15 +878,19 @@ services:
     depends_on:
       esquema:
         condition: service_completed_successfully
+      grupos:
+        condition: service_healthy
       inversiones:
         condition: service_healthy
       kyc:
         condition: service_healthy
       notificaciones:
         condition: service_healthy
-      nucleo-financiero:
-        condition: service_healthy
     environment:
+      ARCHIVOS_BUCKET: "aportaya-archivos"
+      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_URL: "http://minio:9000"
+      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
@@ -834,6 +898,10 @@ services:
       PUBLICIDAD_SERVICIO_CLAVE: "${PUBLICIDAD_SERVICIO_CLAVE:-}"
       PUBLICIDAD_SERVICIO_TELEFONO: "${PUBLICIDAD_SERVICIO_TELEFONO:-}"
       PUBLICIDAD_SERVICIO_TOTP_SEMILLA: "${PUBLICIDAD_SERVICIO_TOTP_SEMILLA:-}"
+      SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS: "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}"
+      SOCIOS_KYB_NIVEL_KYC_MINIMO: "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}"
+      SOCIOS_URL_IMAGENES: "${SOCIOS_URL_IMAGENES:-}"
+      URL_CUMPLIMIENTO: "http://cumplimiento:8080"
       URL_IDENTIDAD: "http://identidad:8080"
       URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
       URL_ORGANIZADOR: "http://organizador:8080"
@@ -868,13 +936,13 @@ services:
     depends_on:
       esquema:
         condition: service_completed_successfully
+      grupos:
+        condition: service_healthy
       inversiones:
         condition: service_healthy
       kyc:
         condition: service_healthy
       notificaciones:
-        condition: service_healthy
-      nucleo-financiero:
         condition: service_healthy
     environment:
       BD_CLAVE: "${BD_CLAVE}"
@@ -914,13 +982,13 @@ services:
     depends_on:
       esquema:
         condition: service_completed_successfully
-      inversiones:
-        condition: service_healthy
-      kyc:
-        condition: service_healthy
-      notificaciones:
-        condition: service_healthy
       nucleo-financiero:
+        condition: service_healthy
+      organizador:
+        condition: service_healthy
+      publicidad:
+        condition: service_healthy
+      tarifas:
         condition: service_healthy
     environment:
       BASE_URL_PUBLICA: "${BASE_URL_PUBLICA}"

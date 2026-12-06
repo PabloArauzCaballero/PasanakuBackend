@@ -112,6 +112,14 @@ CREATE INDEX IF NOT EXISTS ix_snapshot_sorteo_grupo_id
 CREATE INDEX IF NOT EXISTS ix_calificacion_turno_grupo_id
   ON grupos.calificacion_turno (grupo_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'catalogo' AND c.relname = 'uq_dia_no_habil_alcance_grupo_id_fecha'
+               AND NOT i.indnullsnotdistinct) THEN
+    DROP INDEX catalogo.uq_dia_no_habil_alcance_grupo_id_fecha;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_dia_no_habil_alcance_grupo_id_fecha
   ON catalogo.dia_no_habil (alcance, grupo_id, fecha) NULLS NOT DISTINCT;
 

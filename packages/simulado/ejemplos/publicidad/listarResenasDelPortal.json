@@ -1,0 +1,71 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarResenasDelPortal",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/resenas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "resenaId": "c011f214-74bf-5d26-8468-7144b1635b0a",
+            "publicacionId": "419be38a-9534-5590-99c3-e24cd10943f6",
+            "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
+            "autor": "Cliente de AportaYa",
+            "estrellasProducto": 1,
+            "estrellasSocio": 1,
+            "texto": "Texto sintético de demostración",
+            "textoFiltrado": false,
+            "estado": "PUBLICADA",
+            "creadaEn": "2026-12-05T12:00:00Z"
+          }
+        ],
+        "resumen": {
+          "promedio": "4.5",
+          "cantidad": 2,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 1,
+            "5": 1
+          }
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "resumen": {
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-VAL-05",
+        "mensaje": "No encontramos lo que buscas.",
+        "detalle": {},
+        "trazaId": "traza-listarResenasDelPortal-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      }
+    }
+  }
+}

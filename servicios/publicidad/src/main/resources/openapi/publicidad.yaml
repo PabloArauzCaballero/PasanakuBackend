@@ -82,11 +82,16 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 1.4.0
+  version: 1.5.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    1.5.0 (2026-12-05) · MARKETPLACE OLA 2 (CU-143 a CU-147 y CU-150; CU-148 lee ventas), aditivo y con prefijo propio
+    `/socios`: expediente KYB del socio, carga de catalogo con vista previa, usuarios del socio con roles, perfil con lista
+    blanca, productos, ventas, analitica y sentimiento por reglas, y la consulta interna de representacion para
+    nucleo-financiero. Ninguna operacion existente cambia.
 
     1.4.0 (2026-12-05) · ARREGLOS DE LA REVISION R0 del PR #613, aditivo respecto de 1.1.0 (CU-138/139) y de 1.3.0:
     `listarSugerenciasDelSocio` ya no cambia estado (un GET es seguro) y marcar como leidas pasa a
@@ -1056,6 +1061,892 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaLiquidacion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  # =====================================================================================================
+  # MKT OLA 2 · SOCIOS (1.4.0, aditivo). Prefijo propio `/socios` (modelo.PREFIJOS) para que el servidor
+  # genere `SociosApi`, aparte de `PublicidadApi`: los lotes de la Ola 2 no tocan los archivos de la Ola 1.
+  # Roles: operador = permiso PUBLICIDAD_ANUNCIANTES · portal = permiso PORTAL_SOCIO (rol ANUNCIANTE) MAS el
+  # rol del usuario en ESE socio (`representante_socio_comercial.rol`, ADMIN | VENTAS | ATENCION) resuelto en
+  # el servidor en cada pedido. Quien no representa al socio recibe 404 (BOLA), nunca 403.
+  #
+  # CU-143 · Dar de alta un socio comercial con su expediente KYB
+  #   AP-CU143-01  DOCUMENTO_DEL_SOCIO_REPETIDO   · NIT o matricula ya registrados en otro socio
+  #   AP-CU143-02  CLAVE_DE_OTRA_OPERACION        · la Idempotency-Key ya identifica otra operacion
+  #   AP-CU143-03  ARCHIVO_NO_ADMITIDO            · tipo real (por los primeros bytes) fuera de PDF/JPEG/PNG
+  #   AP-CU143-04  REPRESENTANTE_SIN_KYC          · el usuario no tiene el KYC aprobado en identidad
+  #   AP-CU143-05  EXPEDIENTE_INCOMPLETO          · falta documento obligatorio, KYC, cribado limpio o cuenta verificada
+  #   AP-CU143-06  APRUEBA_QUIEN_ABRIO            · cuatro ojos: quien abrio el expediente no lo resuelve (R-PUB-12)
+  #   AP-CU143-07  EXPEDIENTE_YA_RESUELTO         · APROBADO o RECHAZADO no cambian
+  #   AP-CU143-08  DEPENDENCIA_NO_DISPONIBLE      · identidad, cumplimiento o nucleo-financiero no respondieron (falla cerrado)
+  #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve
+  #    cumplimiento en `cribarContraparte` y `resolverCribado`; viven tambien aca porque CU-143 es de publicidad)
+  #
+  # CU-144 · Cargar el catalogo de un socio
+  #   AP-CU144-01  PLANILLA_ILEGIBLE              · no es CSV/XLSX, encabezados distintos de la plantilla o > 500 filas
+  #   AP-CU144-02  IMPORTACION_CON_ERRORES        · se confirma solo sin errores (R-PUB-14)
+  #   AP-CU144-03  IMPORTACION_CERRADA            · CONFIRMADA o DESCARTADA no cambian
+  #   AP-CU144-04  SOCIO_NO_OPERABLE              · el socio no esta POSTULADO ni ACTIVO
+  #
+  # CU-145 · Invitar y administrar a los usuarios del socio
+  #   AP-CU145-01  USUARIO_YA_VINCULADO           · el correo ya es usuario de ese socio
+  #   AP-CU145-02  VERSION_INICIAL_NO_LISTA       · socio no ACTIVO o sin ninguna publicacion cargada (A2-3)
+  #   AP-CU145-03  ROL_INSUFICIENTE               · solo ADMIN (o el operador para el primer ADMIN) invita, cambia y revoca
+  #   AP-CU145-04  ULTIMO_ADMIN                   · el socio no se queda sin ADMIN activo
+  #   AP-CU145-05  IDENTIDAD_NO_DISPONIBLE        · identidad no respondio; reintentar con la misma clave retoma
+  #   (AP-CU145-06 SOLO_SERVICIO · AP-CU145-07 CORREO_DE_PERSONAL_INTERNO · AP-CU145-08 CLAVE_DE_OTRA_OPERACION los
+  #    devuelve identidad en `invitarUsuarioDeSocio`; publicidad traduce el 07 al cliente como 422 con ese mismo codigo)
+  #
+  # CU-146 · Editar el perfil del socio
+  #   AP-CU146-01  CAMPO_PROTEGIDO                · NIT, razon social, matricula, domicilio legal o representante legal
+  #
+  # CU-147 · Gestionar los productos del socio
+  #   AP-CU147-01  TRANSICION_NO_ADMITIDA         · la accion no aplica al estado actual (precondicion en la escritura)
+  #   AP-CU147-02  PIEZA_SIN_APROBAR              · publicar exige la pieza APROBADA por moderacion (R-PUB-04)
+  #   AP-CU147-03  CATEGORIA_DESCONOCIDA          · codigo de categoria inexistente o inactivo
+  #   AP-CU147-04  ROL_INSUFICIENTE               · ATENCION no gestiona productos
+  #   AP-CU147-05  IMAGEN_NO_ADMITIDA             · tipo real fuera de JPEG/PNG/WebP, o > 5 MB
+  #
+  # CU-150 · Ver la analitica y el sentimiento del socio
+  #   AP-CU150-01  RANGO_INVALIDO                 · desde > hasta, o mas de 366 dias
+  #   AP-CU150-02  ROL_INSUFICIENTE               · VENTAS no responde resenas; ATENCION no ve ventas
+  # =====================================================================================================
+
+  /socios/plantilla-de-catalogo:
+    get:
+      operationId: descargarPlantillaDeCatalogo   # CU-144 (1.4.0)
+      summary: La plantilla de carga del catalogo, en CSV o XLSX, con los encabezados del contrato
+      description: >-
+        Columnas, en este orden: `titulo`, `texto`, `precio` (cadena decimal con dos cifras, BOB), `stock`
+        (entero >= 0 o vacio = sin tope), `entregaEstimadaDias` (1..30), `categoria` (codigo de
+        `listarCategoriasDeLaTienda`), `imagen` (nombre del archivo dentro del ZIP), `vigenteHasta` (AAAA-MM-DD o vacio).
+        Operador con PUBLICIDAD_ANUNCIANTES o usuario del portal con PORTAL_SOCIO.
+      parameters:
+        - { name: formato, in: query, required: true, schema: { type: string, enum: [CSV, XLSX] } }
+      responses:
+        '200':
+          description: La plantilla vacia, con una fila de ejemplo sintetica comentada
+          content:
+            text/csv: { schema: { type: string, format: binary } }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+        '403': { description: Sin permiso }
+        '401': { description: Sin sesion }
+
+  /socios/mios:
+    get:
+      operationId: listarMisSocios                 # CU-145 (1.4.0)
+      summary: Los socios que represento en el portal, con mi rol en cada uno
+      description: Solo vinculos ACTIVOS con rol no nulo. Permiso PORTAL_SOCIO. Es la puerta de entrada del portal.
+      responses:
+        '200':
+          description: Lista corta (un usuario representa a pocos socios)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeMisSocios' }
+        '403': { description: Sin PORTAL_SOCIO }
+        '401': { description: Sin sesion }
+
+  /socios/expedientes:
+    post:
+      operationId: abrirExpedienteDeSocio          # CU-143 (1.4.0)
+      summary: El operador abre el expediente KYB de un socio nuevo (socio POSTULADO + expediente BORRADOR)
+      description: >-
+        Exige PUBLICIDAD_ANUNCIANTES. La misma `Idempotency-Key` devuelve el mismo expediente. NIT o matricula ya
+        registrados en otro socio → 409 AP-CU143-01. El cuerpo viaja en el body (nunca en la URL: regla 90.2.2).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaExpedienteDeSocio' }
+      responses:
+        '201':
+          description: Expediente abierto (o el mismo si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
+        '409':
+          description: AP-CU143-01 DOCUMENTO_DEL_SOCIO_REPETIDO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU143-02 CLAVE_DE_OTRA_OPERACION
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+    get:
+      operationId: listarExpedientesDeSocio        # CU-143 (1.4.0)
+      summary: La bandeja de expedientes KYB del backoffice, del mas nuevo al mas viejo
+      parameters:
+        - { name: estado, in: query, required: false, schema: { type: string, enum: [BORRADOR, EN_REVISION, OBSERVADO, APROBADO, RECHAZADO] } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina con desempate estable por id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeExpedientes' }
+        '400':
+          description: AP-VAL-02 · cursor ilegible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+
+  /socios/expedientes/{socioId}:
+    get:
+      operationId: verExpedienteDeSocio            # CU-143 (1.4.0)
+      summary: La ficha del expediente con sus documentos, representante, cribado y cuenta
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+      responses:
+        '200':
+          description: Expediente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
+        '404': { description: No existe }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+
+  /socios/expedientes/{socioId}/documentos:
+    post:
+      operationId: subirDocumentoDeSocio           # CU-143 (1.4.0)
+      summary: Sube un documento del expediente al almacen privado (ADR-034)
+      description: >-
+        El tipo se decide por los primeros bytes (PDF, JPEG o PNG), no por la extension ni el Content-Type; > 10 MB →
+        413. Uno VIGENTE por tipo (salvo OTRO): el nuevo reemplaza al anterior (R-PUB-13). Devuelve la huella SHA-256.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [tipo, archivo]
+              properties:
+                tipo: { type: string, enum: [NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO] }
+                archivo: { type: string, format: binary }
+      responses:
+        '201':
+          description: Guardado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DocumentoDeSocio' }
+        '404': { description: El socio no existe }
+        '413': { description: Mas de 10 MB }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU143-02 CLAVE_DE_OTRA_OPERACION · AP-CU143-03 ARCHIVO_NO_ADMITIDO · AP-CU143-07 EXPEDIENTE_YA_RESUELTO
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+
+  /socios/expedientes/{socioId}/documentos/{documentoId}/contenido:
+    get:
+      operationId: descargarDocumentoDeSocio       # CU-143 (1.4.0)
+      summary: El contenido de un documento del expediente, solo para el operador (lectura auditada)
+      description: Deja rastro de lectura (regla 90.2.7). Devuelve el archivo con su tipo real.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: documentoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El archivo
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+        '404': { description: No existe o no es de ese socio }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+
+  /socios/expedientes/{socioId}/representante-legal:
+    put:
+      operationId: designarRepresentanteLegal      # CU-143 (1.4.0)
+      summary: Designa al representante legal, un usuario con el KYC aprobado en identidad (CU-02)
+      description: >-
+        Consulta `consultarNivelKyc` de identidad con timeout; sin respuesta → 503 AP-CU143-08 (falla cerrado). Un
+        usuario sin KYC aprobado → 409 AP-CU143-04. Idempotente: designar al mismo usuario otra vez no cambia nada.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRepresentanteLegal' }
+      responses:
+        '200':
+          description: Expediente con el representante designado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
+        '404': { description: El socio o el usuario no existen }
+        '409':
+          description: AP-CU143-04 REPRESENTANTE_SIN_KYC · AP-CU143-07 EXPEDIENTE_YA_RESUELTO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+
+  /socios/expedientes/{socioId}/cribado:
+    post:
+      operationId: solicitarCribadoDeSocio         # CU-143 (1.4.0)
+      summary: Pide a cumplimiento el cribado del socio y de su representante contra las listas (`cribarContraparte`)
+      description: >-
+        Guarda `cribadoId` y `resultadoCribado` en el expediente. Una COINCIDENCIA_POTENCIAL deja el expediente
+        OBSERVADO hasta que un oficial la resuelva (evento `cumplimiento.cribado_resuelto`, consumidor idempotente).
+        Cumplimiento caido → 503 AP-CU143-08 y nada cambia.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Expediente con el resultado del cribado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
+        '404': { description: El socio no existe }
+        '409':
+          description: AP-CU143-05 EXPEDIENTE_INCOMPLETO (sin representante legal) · AP-CU143-07
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+
+  /socios/expedientes/{socioId}/decision:
+    post:
+      operationId: resolverExpedienteDeSocio       # CU-143 (1.4.0)
+      summary: Aprueba, observa o rechaza el expediente; aprobar deja al socio ACTIVO (R-PUB-12)
+      description: >-
+        APROBAR exige: documentos obligatorios vigentes (configuracion `aportaya.socios.kyb.documentos-obligatorios`,
+        A2-1), representante con KYC aprobado, cribado SIN_COINCIDENCIA o DESCARTADA y la cuenta del negocio
+        VERIFICADA en nucleo-financiero (`consultarCuentaBancariaDeSocio`, falla cerrado) → si falta algo, 409
+        AP-CU143-05 con la lista de faltantes en `detalle`. Quien abrio no resuelve (403 AP-CU143-06). OBSERVAR y
+        RECHAZAR exigen `motivo`. La base vuelve a exigir todo en la escritura (R-PUB-12).
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeExpediente' }
+      responses:
+        '200':
+          description: Expediente resuelto (o la misma respuesta si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
+        '404': { description: El socio no existe }
+        '403':
+          description: Sin PUBLICIDAD_ANUNCIANTES · AP-CU143-06 APRUEBA_QUIEN_ABRIO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU143-05 EXPEDIENTE_INCOMPLETO · AP-CU143-07 EXPEDIENTE_YA_RESUELTO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/importaciones:
+    post:
+      operationId: cargarImportacionDeCatalogo     # CU-144 (1.4.0)
+      summary: Sube la planilla (y el ZIP de imagenes) y devuelve la vista previa validada por celda
+      description: >-
+        Operador con PUBLICIDAD_ANUNCIANTES, o ADMIN/VENTAS del socio. La validacion es sincronica (hasta 500 filas;
+        mas → 422 AP-CU144-01): precio cadena decimal > 0 con dos cifras, categoria existente y activa, imagen
+        presente en el ZIP con tipo real JPEG/PNG/WebP. NADA se crea hasta confirmar. Planilla <= 2 MB, ZIP <= 50 MB.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [planilla]
+              properties:
+                planilla: { type: string, format: binary }
+                imagenes: { type: string, format: binary, description: ZIP opcional con las imagenes que nombra la columna `imagen` }
+      responses:
+        '201':
+          description: Importacion LISTA o CON_ERRORES, con la primera pagina de filas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportacionDeCatalogo' }
+        '404': { description: El socio no existe o la persona no lo representa }
+        '413': { description: Planilla o ZIP por encima del limite }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU144-01 PLANILLA_ILEGIBLE · AP-CU144-04 SOCIO_NO_OPERABLE · AP-CU143-02 CLAVE_DE_OTRA_OPERACION
+        '403':
+          description: Sin permiso · AP-CU147-04 ROL_INSUFICIENTE (ATENCION)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/importaciones/{importacionId}:
+    get:
+      operationId: verImportacionDeCatalogo        # CU-144 (1.4.0)
+      summary: La vista previa paginada de una importacion, con los errores de cada celda
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ImportacionId'
+        - { name: soloConErrores, in: query, required: false, schema: { type: boolean, default: false } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Importacion con una pagina de filas por numero de fila
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportacionDeCatalogo' }
+        '404': { description: 'No existe, es de otro socio, o la persona no lo representa' }
+        '403': { description: Sin permiso }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/importaciones/{importacionId}/confirmacion:
+    post:
+      operationId: confirmarImportacionDeCatalogo  # CU-144 (1.4.0)
+      summary: Crea las publicaciones BORRADOR (con su pieza EN_REVISION) de una importacion LISTA
+      description: >-
+        Solo LISTA (sin errores) → CONFIRMADA en una transaccion con precondicion en la escritura; dos confirmaciones
+        simultaneas crean una sola vez (R-PUB-14). Las piezas pasan por moderacion (CU-112, A2-4).
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ImportacionId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: CONFIRMADA (o la misma respuesta si se repite)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportacionDeCatalogo' }
+        '404': { description: No existe o la persona no representa al socio }
+        '409':
+          description: AP-CU144-02 IMPORTACION_CON_ERRORES · AP-CU144-03 IMPORTACION_CERRADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin permiso o rol ATENCION }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/importaciones/{importacionId}/descarte:
+    post:
+      operationId: descartarImportacionDeCatalogo  # CU-144 (1.4.0)
+      summary: Descarta una importacion que todavia no se confirmo
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ImportacionId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: DESCARTADA (o la misma si se repite)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportacionDeCatalogo' }
+        '404': { description: No existe o la persona no representa al socio }
+        '409':
+          description: AP-CU144-03 IMPORTACION_CERRADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin permiso o rol ATENCION }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/perfil:
+    get:
+      operationId: verPerfilDelPortal              # CU-146 (1.4.0)
+      summary: El perfil del socio tal como lo ve su portal (los protegidos, de solo lectura)
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+      responses:
+        '200':
+          description: Perfil; `camposProtegidos` lista lo que el socio no puede editar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PerfilDelPortal' }
+        '404': { description: No existe o la persona no lo representa }
+        '403': { description: Sin PORTAL_SOCIO }
+        '401': { description: Sin sesion }
+    patch:
+      operationId: editarPerfilDelSocio            # CU-146 (1.4.0)
+      summary: Edita lo no sensible del perfil (lista blanca en el servidor)
+      description: >-
+        Solo ADMIN. Editables: logoUrl, descripcion, rubro, emailContacto, telefonoContacto, categoriaPrincipal. Un
+        campo protegido (numeroDocumento, razonSocial, matriculaSeprec, domicilioLegal, representanteLegalId) → 422
+        AP-CU146-01 con el nombre del campo en `detalle` (se chequea ANTES de la validacion generica, para que el
+        cliente lo muestre en ese campo). Cualquier otro campo desconocido → 400 AP-VAL-01.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPerfilDelSocio' }
+      responses:
+        '200':
+          description: Perfil actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PerfilDelPortal' }
+        '400':
+          description: AP-VAL-01 campo desconocido o mal formado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { description: No existe o la persona no lo representa }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU146-01 CAMPO_PROTEGIDO
+        '403':
+          description: Sin PORTAL_SOCIO · AP-CU145-03 ROL_INSUFICIENTE (no es ADMIN)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/usuarios:
+    get:
+      operationId: listarUsuariosDelSocio          # CU-145 (1.4.0)
+      summary: Los usuarios del portal del socio con su rol (ADMIN, o el operador)
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+      responses:
+        '200':
+          description: Lista corta, por fecha de alta y id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeUsuariosDelSocio' }
+        '404': { description: No existe o la persona no lo representa }
+        '403': { description: Sin permiso o no es ADMIN }
+        '401': { description: Sin sesion }
+    post:
+      operationId: invitarUsuarioDelSocio          # CU-145 (1.4.0)
+      summary: Invita a un usuario al portal; identidad le manda las credenciales por correo
+      description: >-
+        El operador invita al PRIMER ADMIN cuando la version inicial esta lista (socio ACTIVO y al menos una publicacion
+        cargada; si no → 409 AP-CU145-02, A2-3). Despues, solo un ADMIN del socio invita (VENTAS → 403 AP-CU145-03).
+        publicidad llama a identidad `invitarUsuarioDeSocio` con la MISMA clave (idempotente de punta a punta) y recien
+        con su respuesta crea el vinculo con el rol. Identidad caida → 503 AP-CU145-05 sin vinculo a medias.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaInvitacionAlPortal' }
+      responses:
+        '201':
+          description: Invitado (o el mismo si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioDelSocio' }
+        '404': { description: No existe o la persona no lo representa }
+        '409':
+          description: AP-CU145-01 USUARIO_YA_VINCULADO · AP-CU145-02 VERSION_INICIAL_NO_LISTA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU145-05 IDENTIDAD_NO_DISPONIBLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin permiso · AP-CU145-03 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/usuarios/{representanteId}:
+    patch:
+      operationId: cambiarRolDeUsuarioDelSocio     # CU-145 (1.4.0)
+      summary: Cambia el rol de un usuario del socio (solo ADMIN); nunca deja al socio sin ADMIN
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/RepresentanteId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRolDelSocio' }
+      responses:
+        '200':
+          description: Rol cambiado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioDelSocio' }
+        '404': { description: No existe o es de otro socio }
+        '409':
+          description: AP-CU145-04 ULTIMO_ADMIN
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: AP-CU145-03 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/usuarios/{representanteId}/revocacion:
+    post:
+      operationId: revocarUsuarioDelSocio          # CU-145 (1.4.0)
+      summary: Revoca el acceso de un usuario al portal del socio (vinculo REVOCADO + identidad `revocarAccesoDeSocio`)
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/RepresentanteId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: REVOCADO (o el mismo si se repite)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioDelSocio' }
+        '404': { description: No existe o es de otro socio }
+        '409':
+          description: AP-CU145-04 ULTIMO_ADMIN
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: AP-CU145-03 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/productos:
+    get:
+      operationId: listarProductosDelSocio         # CU-147 (1.4.0)
+      summary: Todos los productos del socio, en cualquier estado (ADMIN y VENTAS)
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: estado, in: query, required: false, schema: { type: string, enum: [BORRADOR, PUBLICADA, PAUSADA, RETIRADA] } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina por fecha de creacion y id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeProductosDelSocio' }
+        '404': { description: No existe o la persona no lo representa }
+        '403': { description: Sin permiso o rol ATENCION }
+        '401': { description: Sin sesion }
+    post:
+      operationId: crearProductoDelSocio           # CU-147 (1.4.0)
+      summary: Alta uno a uno de un producto (publicacion BORRADOR con su pieza EN_REVISION)
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaProductoDelSocio' }
+      responses:
+        '201':
+          description: Producto creado (o el mismo si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductoDelSocio' }
+        '404': { description: No existe o la persona no lo representa }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU147-03 CATEGORIA_DESCONOCIDA · AP-CU144-04 SOCIO_NO_OPERABLE · AP-CU143-02 CLAVE_DE_OTRA_OPERACION
+        '403':
+          description: AP-CU147-04 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/productos/{publicacionId}:
+    patch:
+      operationId: editarProductoDelSocio          # CU-147 (1.4.0)
+      summary: Edita titulo, texto, precio, stock, entrega, categoria o vigencia
+      description: >-
+        Cambiar titulo, texto o imagen vuelve a mandar la pieza a moderacion; el precio y el stock no. Las compras ya
+        hechas conservan su precio (la compra lo copia, CU-139). Precio cadena decimal > 0 con dos cifras, BOB.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/PublicacionId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEdicionDeProducto' }
+      responses:
+        '200':
+          description: Producto actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductoDelSocio' }
+        '404': { description: No existe o es de otro socio }
+        '409':
+          description: AP-CU147-01 TRANSICION_NO_ADMITIDA (producto RETIRADO)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU147-03 CATEGORIA_DESCONOCIDA
+        '403':
+          description: AP-CU147-04 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/productos/{publicacionId}/imagen:
+    post:
+      operationId: subirImagenDeProducto           # CU-147 (1.4.0)
+      summary: Sube o reemplaza la imagen del producto (la pieza vuelve a moderacion)
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/PublicacionId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo: { type: string, format: binary }
+      responses:
+        '200':
+          description: Imagen guardada; la pieza queda EN_REVISION
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductoDelSocio' }
+        '404': { description: No existe o es de otro socio }
+        '413': { description: Mas de 5 MB }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU147-05 IMAGEN_NO_ADMITIDA
+        '403': { description: AP-CU147-04 ROL_INSUFICIENTE }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/productos/{publicacionId}/estado:
+    post:
+      operationId: cambiarEstadoDeProducto         # CU-147 (1.4.0)
+      summary: Publica, pausa, reanuda o retira (baja) un producto, con la precondicion en la escritura
+      description: >-
+        PUBLICAR (BORRADOR → PUBLICADA) exige la pieza APROBADA (409 AP-CU147-02). PAUSAR (PUBLICADA → PAUSADA),
+        REANUDAR (PAUSADA → PUBLICADA), RETIRAR (cualquiera salvo RETIRADA → RETIRADA, terminal). Una accion que no
+        aplica al estado actual → 409 AP-CU147-01; dos acciones simultaneas: gana la primera.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/PublicacionId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEstadoDeProducto' }
+      responses:
+        '200':
+          description: Estado cambiado (o la misma respuesta si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductoDelSocio' }
+        '404': { description: No existe o es de otro socio }
+        '409':
+          description: AP-CU147-01 TRANSICION_NO_ADMITIDA · AP-CU147-02 PIEZA_SIN_APROBAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: AP-CU147-04 ROL_INSUFICIENTE }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/ventas:
+    get:
+      operationId: listarVentasDelSocio            # CU-148 (1.4.0)
+      summary: Las compras al socio, una por fila (sin totales; los importes agregados salen del mayor, CU-148)
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: estado, in: query, required: false, schema: { type: string, enum: [RETENIDA, ENTREGA_CONFIRMADA, PAGADA, CANCELADA, VENCIDA, PAGO_FALLIDO] } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina de la mas nueva a la mas vieja, desempate por id. El comprador, como nombre de pila e inicial.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeVentasDelSocio' }
+        '404': { description: No existe o la persona no lo representa }
+        '403': { description: AP-CU150-02 ROL_INSUFICIENTE (ATENCION) }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/analitica:
+    get:
+      operationId: verAnaliticaDelSocio            # CU-150 (1.4.0)
+      summary: Tablero de calificaciones, tendencias y sentimiento por reglas (D3), sin IA
+      description: >-
+        Cuenta solo resenas PUBLICADAS y sugerencias no OCULTAS del rango. Sentimiento: terminos de
+        `termino_sentimiento` sobre el texto normalizado, con negacion simple; el texto no sale del sistema. Rango por
+        defecto: ultimos 90 dias; maximo 366 (AP-CU150-01). ADMIN, VENTAS y ATENCION.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: desde, in: query, required: false, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Tablero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnaliticaDelSocio' }
+        '400':
+          description: AP-CU150-01 RANGO_INVALIDO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { description: No existe o la persona no lo representa }
+        '403': { description: Sin PORTAL_SOCIO }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/resenas:
+    get:
+      operationId: listarResenasDelPortal          # CU-150 (1.4.0)
+      summary: Las resenas del socio en su portal (PUBLICADAS y EN_REVISION), con su respuesta
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: sinResponder, in: query, required: false, schema: { type: boolean, default: false } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina de resenas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeResenas' }
+        '404': { description: No existe o la persona no lo representa }
+        '403': { description: Sin PORTAL_SOCIO }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/resenas/{resenaId}/respuesta:
+    post:
+      operationId: responderResenaDesdeElPortal    # CU-150 (1.4.0)
+      summary: El socio responde una resena (una sola vez, no editable; reusa el organismo de CU-141)
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ResenaId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRespuestaResena' }
+      responses:
+        '201':
+          description: Respondida (o la misma si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResenaPublica' }
+        '404': { description: No existe o es de otro socio }
+        '409':
+          description: AP-CU141-04 RESENA_YA_RESPONDIDA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU141-03 TEXTO_NO_PUBLICABLE
+        '403':
+          description: AP-CU150-02 ROL_INSUFICIENTE (VENTAS)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/sugerencias:
+    get:
+      operationId: listarSugerenciasDelPortal      # CU-150 (1.4.0)
+      summary: La bandeja de sugerencias del socio; no las marca leidas (eso es explicito)
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: estado, in: query, required: false, schema: { type: string, enum: [RECIBIDA, LEIDA] } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina de sugerencias
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeSugerencias' }
+        '404': { description: No existe o la persona no lo representa }
+        '403': { description: Sin PORTAL_SOCIO }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/sugerencias/{sugerenciaId}/lectura:
+    post:
+      operationId: marcarSugerenciaLeida           # CU-150 (1.4.0)
+      summary: Marca una sugerencia como LEIDA (idempotente)
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: sugerenciaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Marcada (o ya lo estaba) }
+        '404': { description: No existe o es de otro socio }
+        '403': { description: Sin PORTAL_SOCIO }
+        '401': { description: Sin sesion }
+
+  /socios/interno/{socioId}/representantes/{usuarioId}:
+    get:
+      operationId: consultarRepresentacion         # CU-148 / CU-149 (1.4.0, interna)
+      summary: "[CONTRATO · SOLO SERVICIO] Si el usuario representa al socio y con que rol"
+      description: >-
+        Solo `SERVICIO_NUCLEO_FINANCIERO` (token de servicio; una sesion de persona recibe 403). La usa
+        nucleo-financiero para autorizar la billetera y el retiro del socio en cada pedido (confianza cero, 98.6).
+        Sin vinculo ACTIVO con rol → 404. Respuesta minima: rol y estado.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Representa al socio con ese rol
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Representacion' }
+        '404': { description: No lo representa (o el socio no existe) }
+        '403': { description: No es el servicio autorizado }
+        '401': { description: Sin token }
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -1172,6 +2063,17 @@ components:
       required: true
       description: El mes a mirar, en formato YYYY-MM.
       schema: { type: string, pattern: '^\d{4}-\d{2}$' }
+    ImportacionId:
+      name: importacionId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    RepresentanteId:
+      name: representanteId
+      in: path
+      required: true
+      description: El id del vinculo `representante_socio_comercial` (no el del usuario).
+      schema: { type: string, format: uuid }
   schemas:
     Monto:
       type: string
@@ -1769,6 +2671,370 @@ components:
         mensaje:  { type: string }
         detalle:  { type: object }
         trazaId:  { type: string }
+    # ---- MKT Ola 2 · socios (1.4.0) -------------------------------------------------------------------
+    RolDelSocio:
+      type: string
+      enum: [ADMIN, VENTAS, ATENCION]
+    MiSocio:
+      type: object
+      additionalProperties: false
+      required: [socioId, razonSocial, estado, rol]
+      properties:
+        socioId: { type: string, format: uuid }
+        razonSocial: { type: string }
+        logoUrl: { type: [string, 'null'], format: uri }
+        estado: { type: string, enum: [POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA] }
+        rol: { $ref: '#/components/schemas/RolDelSocio' }
+    ListaDeMisSocios:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/MiSocio' } }
+    EntradaExpedienteDeSocio:
+      type: object
+      additionalProperties: false
+      required: [razonSocial, nit, matriculaSeprec, domicilioLegal, emailContacto]
+      properties:
+        razonSocial: { type: string, minLength: 2, maxLength: 150 }
+        nit: { type: string, minLength: 5, maxLength: 15, pattern: '^\d{5,15}$', description: NIT del negocio (solo digitos) }
+        matriculaSeprec: { type: string, minLength: 3, maxLength: 30 }
+        domicilioLegal: { type: string, minLength: 5, maxLength: 250 }
+        rubro: { type: [string, 'null'], maxLength: 60 }
+        categoriaPrincipal: { type: [string, 'null'], pattern: '^[A-Z][A-Z0-9_]{1,39}$' }
+        emailContacto: { type: string, format: email, maxLength: 120 }
+        telefonoContacto: { type: [string, 'null'], pattern: '^\+?\d{7,15}$' }
+    DocumentoDeSocio:
+      type: object
+      additionalProperties: false
+      required: [documentoId, tipo, tipoContenido, tamanoBytes, huellaSha256, estado, creadoEn]
+      properties:
+        documentoId: { type: string, format: uuid }
+        tipo: { type: string, enum: [NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO] }
+        tipoContenido: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+        tamanoBytes: { type: integer, minimum: 1, maximum: 10485760 }
+        huellaSha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+        estado: { type: string, enum: [VIGENTE, REEMPLAZADO] }
+        creadoEn: { type: string, format: date-time }
+    ExpedienteDeSocio:
+      type: object
+      additionalProperties: false
+      required: [socioId, razonSocial, estadoSocio, estado, documentos, faltantes, creadoEn]
+      properties:
+        socioId: { type: string, format: uuid }
+        razonSocial: { type: string }
+        nit: { type: string }
+        matriculaSeprec: { type: [string, 'null'] }
+        domicilioLegal: { type: [string, 'null'] }
+        estadoSocio: { type: string, enum: [POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA] }
+        estado: { type: string, enum: [BORRADOR, EN_REVISION, OBSERVADO, APROBADO, RECHAZADO] }
+        documentos: { type: array, items: { $ref: '#/components/schemas/DocumentoDeSocio' } }
+        representanteLegal:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [usuarioId, nombre, kycAprobado]
+          properties:
+            usuarioId: { type: string, format: uuid }
+            nombre: { type: string, description: Nombre de pila e inicial del apellido (respuesta minima) }
+            kycAprobado: { type: boolean }
+        cribado:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [cribadoId, resultado]
+          properties:
+            cribadoId: { type: string, format: uuid }
+            resultado: { type: string, enum: [SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA] }
+        cuentaBancaria:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [enmascarado, estadoVerificacion]
+          description: Lo que informa nucleo-financiero (`consultarCuentaBancariaDeSocio`); nunca el numero completo.
+          properties:
+            enmascarado: { type: string, maxLength: 30 }
+            estadoVerificacion: { type: string, enum: [PENDIENTE, VERIFICADO, RECHAZADO] }
+        faltantes:
+          type: array
+          description: Lo que falta para poder APROBAR (vacio = listo). Codigos estables para la UI.
+          items: { type: string, enum: [DOCUMENTO_NIT, DOCUMENTO_MATRICULA_SEPREC, DOCUMENTO_PODER_REPRESENTANTE, REPRESENTANTE_LEGAL, KYC_REPRESENTANTE, CRIBADO, CUENTA_BANCARIA_VERIFICADA] }
+        motivoDecision: { type: [string, 'null'] }
+        abiertoPorMi: { type: boolean, description: Si quien consulta lo abrio (no puede resolverlo) }
+        resueltoEn: { type: [string, 'null'], format: date-time }
+        creadoEn: { type: string, format: date-time }
+    PaginaDeExpedientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [socioId, razonSocial, estado, faltantes, creadoEn]
+            properties:
+              socioId: { type: string, format: uuid }
+              razonSocial: { type: string }
+              estado: { type: string, enum: [BORRADOR, EN_REVISION, OBSERVADO, APROBADO, RECHAZADO] }
+              faltantes: { type: integer, minimum: 0 }
+              creadoEn: { type: string, format: date-time }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+    EntradaRepresentanteLegal:
+      type: object
+      additionalProperties: false
+      required: [usuarioId]
+      properties:
+        usuarioId: { type: string, format: uuid }
+    EntradaDecisionDeExpediente:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [APROBAR, OBSERVAR, RECHAZAR] }
+        motivo: { type: [string, 'null'], minLength: 5, maxLength: 500, description: Obligatorio en OBSERVAR y RECHAZAR; sin datos personales }
+    ErrorDeCelda:
+      type: object
+      additionalProperties: false
+      required: [columna, codigo, mensaje]
+      properties:
+        columna: { type: string, enum: [titulo, texto, precio, stock, entregaEstimadaDias, categoria, imagen, vigenteHasta] }
+        codigo: { type: string, enum: [OBLIGATORIO, FORMATO, FUERA_DE_RANGO, CATEGORIA_DESCONOCIDA, IMAGEN_FALTANTE, IMAGEN_NO_ADMITIDA, DUPLICADO] }
+        mensaje: { type: string, maxLength: 200 }
+    FilaDeImportacion:
+      type: object
+      additionalProperties: false
+      required: [numeroFila, estado, datos, errores]
+      properties:
+        numeroFila: { type: integer, minimum: 1 }
+        estado: { type: string, enum: [VALIDA, CON_ERROR, CREADA] }
+        datos:
+          type: object
+          additionalProperties: false
+          properties:
+            titulo: { type: [string, 'null'] }
+            texto: { type: [string, 'null'] }
+            precio: { type: [string, 'null'], description: 'Lo leido tal cual (puede ser invalido)' }
+            stock: { type: [string, 'null'] }
+            entregaEstimadaDias: { type: [string, 'null'] }
+            categoria: { type: [string, 'null'] }
+            imagen: { type: [string, 'null'] }
+            vigenteHasta: { type: [string, 'null'] }
+        errores: { type: array, items: { $ref: '#/components/schemas/ErrorDeCelda' } }
+        publicacionId: { type: [string, 'null'], format: uuid }
+    ImportacionDeCatalogo:
+      type: object
+      additionalProperties: false
+      required: [importacionId, socioId, formato, estado, filasTotal, filasValidas, filasConError, filas, creadaEn]
+      properties:
+        importacionId: { type: string, format: uuid }
+        socioId: { type: string, format: uuid }
+        formato: { type: string, enum: [CSV, XLSX] }
+        estado: { type: string, enum: [CON_ERRORES, LISTA, CONFIRMADA, DESCARTADA] }
+        filasTotal: { type: integer, minimum: 0, maximum: 500 }
+        filasValidas: { type: integer, minimum: 0 }
+        filasConError: { type: integer, minimum: 0 }
+        filas: { type: array, items: { $ref: '#/components/schemas/FilaDeImportacion' } }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+        creadaEn: { type: string, format: date-time }
+        confirmadaEn: { type: [string, 'null'], format: date-time }
+    PerfilDelPortal:
+      type: object
+      additionalProperties: false
+      required: [socioId, razonSocial, nit, estado, camposProtegidos]
+      properties:
+        socioId: { type: string, format: uuid }
+        razonSocial: { type: string }
+        nit: { type: string }
+        matriculaSeprec: { type: [string, 'null'] }
+        domicilioLegal: { type: [string, 'null'] }
+        representanteLegal: { type: [string, 'null'], description: Nombre de pila e inicial del apellido }
+        logoUrl: { type: [string, 'null'], format: uri, maxLength: 500 }
+        descripcion: { type: [string, 'null'], maxLength: 600 }
+        rubro: { type: [string, 'null'], maxLength: 60 }
+        categoriaPrincipal: { type: [string, 'null'] }
+        emailContacto: { type: string }
+        telefonoContacto: { type: [string, 'null'] }
+        estado: { type: string, enum: [POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA] }
+        camposProtegidos:
+          type: array
+          items: { type: string, enum: [numeroDocumento, razonSocial, matriculaSeprec, domicilioLegal, representanteLegalId] }
+    EntradaPerfilDelSocio:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      description: >-
+        Lista blanca. Los nombres protegidos NO estan declarados aca a proposito: el servidor los reconoce antes de la
+        validacion generica y responde 422 AP-CU146-01 (no 400), para que el cliente marque ese campo.
+      properties:
+        logoUrl: { type: [string, 'null'], format: uri, maxLength: 500 }
+        descripcion: { type: [string, 'null'], maxLength: 600 }
+        rubro: { type: [string, 'null'], maxLength: 60 }
+        categoriaPrincipal: { type: [string, 'null'], pattern: '^[A-Z][A-Z0-9_]{1,39}$' }
+        emailContacto: { type: string, format: email, maxLength: 120 }
+        telefonoContacto: { type: [string, 'null'], pattern: '^\+?\d{7,15}$' }
+    UsuarioDelSocio:
+      type: object
+      additionalProperties: false
+      required: [representanteId, usuarioId, nombre, rol, estado, creadoEn]
+      properties:
+        representanteId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        nombre: { type: string, description: Nombre de pila e inicial del apellido }
+        correoEnmascarado: { type: [string, 'null'], description: 'p. ej. m***@d***.bo; nunca el correo completo' }
+        rol: { $ref: '#/components/schemas/RolDelSocio' }
+        estado: { type: string, enum: [ACTIVO, REVOCADO] }
+        creadoEn: { type: string, format: date-time }
+    ListaDeUsuariosDelSocio:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/UsuarioDelSocio' } }
+    EntradaInvitacionAlPortal:
+      type: object
+      additionalProperties: false
+      required: [correo, nombre, rol]
+      properties:
+        correo: { type: string, format: email, maxLength: 120 }
+        nombre: { type: string, minLength: 2, maxLength: 120 }
+        rol: { $ref: '#/components/schemas/RolDelSocio' }
+    EntradaRolDelSocio:
+      type: object
+      additionalProperties: false
+      required: [rol]
+      properties:
+        rol: { $ref: '#/components/schemas/RolDelSocio' }
+    EntradaProductoDelSocio:
+      type: object
+      additionalProperties: false
+      required: [titulo, precio, entregaEstimadaDias, categoria]
+      properties:
+        titulo: { type: string, minLength: 3, maxLength: 120 }
+        texto: { type: [string, 'null'], maxLength: 1000 }
+        precio: { type: string, pattern: '^\d+\.\d{2}$', description: 'BOB, mayor que 0 (cadena decimal)' }
+        stock: { type: [integer, 'null'], minimum: 0, description: 'null = sin tope' }
+        entregaEstimadaDias: { type: integer, minimum: 1, maximum: 30 }
+        categoria: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,39}$' }
+        vigenteHasta: { type: [string, 'null'], format: date }
+    EntradaEdicionDeProducto:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        titulo: { type: string, minLength: 3, maxLength: 120 }
+        texto: { type: [string, 'null'], maxLength: 1000 }
+        precio: { type: string, pattern: '^\d+\.\d{2}$' }
+        stock: { type: [integer, 'null'], minimum: 0 }
+        entregaEstimadaDias: { type: integer, minimum: 1, maximum: 30 }
+        categoria: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,39}$' }
+        vigenteHasta: { type: [string, 'null'], format: date }
+    EntradaEstadoDeProducto:
+      type: object
+      additionalProperties: false
+      required: [accion]
+      properties:
+        accion: { type: string, enum: [PUBLICAR, PAUSAR, REANUDAR, RETIRAR] }
+    ProductoDelSocio:
+      type: object
+      additionalProperties: false
+      required: [publicacionId, titulo, precio, estado, estadoModeracion, entregaEstimadaDias, creadaEn]
+      properties:
+        publicacionId: { type: string, format: uuid }
+        titulo: { type: string }
+        texto: { type: [string, 'null'] }
+        imagenUrl: { type: [string, 'null'], format: uri }
+        precio: { $ref: '#/components/schemas/Dinero' }
+        stock: { type: [integer, 'null'], minimum: 0 }
+        stockReservado: { type: integer, minimum: 0 }
+        entregaEstimadaDias: { type: integer, minimum: 1, maximum: 30 }
+        categoria: { type: [string, 'null'] }
+        estado: { type: string, enum: [BORRADOR, PUBLICADA, PAUSADA, RETIRADA] }
+        estadoModeracion: { type: string, enum: [EN_REVISION, APROBADA, RECHAZADA] }
+        motivoRechazo: { type: [string, 'null'] }
+        vigenteHasta: { type: [string, 'null'], format: date }
+        creadaEn: { type: string, format: date-time }
+    PaginaDeProductosDelSocio:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ProductoDelSocio' } }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+    VentaDelSocio:
+      type: object
+      additionalProperties: false
+      required: [compraId, publicacionId, titulo, comprador, monto, estado, creadaEn]
+      properties:
+        compraId: { type: string, format: uuid }
+        publicacionId: { type: string, format: uuid }
+        titulo: { type: string }
+        comprador: { type: string, description: Nombre de pila e inicial del apellido; nunca contacto ni documento }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        estado: { type: string, enum: [RETENIDA, ENTREGA_CONFIRMADA, PAGADA, CANCELADA, VENCIDA, PAGO_FALLIDO] }
+        creadaEn: { type: string, format: date-time }
+        entregadaEn: { type: [string, 'null'], format: date-time }
+    PaginaDeVentasDelSocio:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/VentaDelSocio' } }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+    PuntoDeTendencia:
+      type: object
+      additionalProperties: false
+      required: [semana, resenas, positivas, negativas]
+      properties:
+        semana: { type: string, format: date, description: Lunes de la semana (America/La_Paz) }
+        resenas: { type: integer, minimum: 0 }
+        promedio: { type: [string, 'null'], pattern: '^[1-5]\.\d$' }
+        positivas: { type: integer, minimum: 0 }
+        negativas: { type: integer, minimum: 0 }
+    TerminoFrecuente:
+      type: object
+      additionalProperties: false
+      required: [termino, polaridad, menciones]
+      properties:
+        termino: { type: string }
+        polaridad: { type: string, enum: [POSITIVA, NEGATIVA] }
+        menciones: { type: integer, minimum: 1 }
+    AnaliticaDelSocio:
+      type: object
+      additionalProperties: false
+      required: [desde, hasta, calificacionSocio, calificacionProductos, sentimiento, tendencia, terminosFrecuentes, sugerencias, ventasConfirmadas]
+      properties:
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+        calificacionSocio: { $ref: '#/components/schemas/CalificacionDetallada' }
+        calificacionProductos: { $ref: '#/components/schemas/CalificacionDetallada' }
+        sentimiento:
+          type: object
+          additionalProperties: false
+          required: [positivas, neutras, negativas]
+          description: Clasificacion por reglas de las resenas con texto (D3); sin texto cuenta solo por estrellas.
+          properties:
+            positivas: { type: integer, minimum: 0 }
+            neutras: { type: integer, minimum: 0 }
+            negativas: { type: integer, minimum: 0 }
+        tendencia: { type: array, maxItems: 53, items: { $ref: '#/components/schemas/PuntoDeTendencia' } }
+        terminosFrecuentes: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/TerminoFrecuente' } }
+        sugerencias:
+          type: object
+          additionalProperties: false
+          required: [recibidas, sinLeer]
+          properties:
+            recibidas: { type: integer, minimum: 0 }
+            sinLeer: { type: integer, minimum: 0 }
+            promedioEstrellas: { type: [string, 'null'], pattern: '^[1-5]\.\d$' }
+        ventasConfirmadas: { type: integer, minimum: 0, description: Cantidad de compras ENTREGA_CONFIRMADA o PAGADA; los importes salen de la billetera (CU-148) }
+    Representacion:
+      type: object
+      additionalProperties: false
+      required: [socioId, usuarioId, rol, estadoSocio]
+      properties:
+        socioId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        rol: { $ref: '#/components/schemas/RolDelSocio' }
+        estadoSocio: { type: string, enum: [POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA] }
   responses:
     BilleteraNoDisponible:
       description: AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma

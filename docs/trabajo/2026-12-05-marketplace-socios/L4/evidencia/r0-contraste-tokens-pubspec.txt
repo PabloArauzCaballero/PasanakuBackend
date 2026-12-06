@@ -1,0 +1,53 @@
+$ contraste WCAG de los tokens contra roles.oscuro (bg, surface) y roles claro (crema)
+ink   #10231A  vs oscuro.bg #07130D: 1.15:1  vs oscuro.surface #10221A: 1.01:1  vs crema: 14.93:1
+slate #38473F  vs oscuro.bg #07130D: 1.93:1  vs oscuro.surface #10221A: 1.69:1  vs crema: 8.91:1
+$ grep -n "\"ink\"" herramientas/iconos-3d/modelar.py
+(sin salida = ninguna pieza en ink)
+$ grep -nE "0x[0-9A-Fa-f]{2}" herramientas/iconos-3d/exportar.py
+(sin salida = sin literales de color)
+$ git diff origin/dev...HEAD -- packages/diseno_flutter/pubspec.yaml
+diff --git a/packages/diseno_flutter/pubspec.yaml b/packages/diseno_flutter/pubspec.yaml
+index 6aa120069..601361591 100644
+--- a/packages/diseno_flutter/pubspec.yaml
++++ b/packages/diseno_flutter/pubspec.yaml
+@@ -23,6 +23,10 @@ dev_dependencies:
+ 
+ flutter:
+   uses-material-design: true
++  # Íconos 3D de categoría del marketplace («Contrato de assets», LOTES-OLA-1.md): <icono_clave>.webp a 96 px;
++  # Flutter resuelve solo 2.0x/ y 3.0x/. El maestro 1080 y su procedencia viven en herramientas/iconos-3d/.
++  assets:
++    - assets/categorias/
+   # Empaquetadas, no por red: una billetera tiene que ser legible sin señal, y una
+   # fuente que llega tarde mueve el saldo de sitio delante de quien lo está leyendo.
+   # Instancias estáticas (fontTools) de las variables de Google Fonts, para que
+$ git status --short (tras el render: solo las 5 claves)
+ M herramientas/iconos-3d/maestros/deportes.png
+ M herramientas/iconos-3d/maestros/educacion_libreria.png
+ M herramientas/iconos-3d/maestros/moda_calzado.png
+ M herramientas/iconos-3d/maestros/movilidad_repuestos.png
+ M herramientas/iconos-3d/maestros/tecnologia.png
+ M packages/diseno_flutter/assets/categorias/2.0x/deportes.webp
+ M packages/diseno_flutter/assets/categorias/2.0x/educacion_libreria.webp
+ M packages/diseno_flutter/assets/categorias/2.0x/moda_calzado.webp
+ M packages/diseno_flutter/assets/categorias/2.0x/movilidad_repuestos.webp
+ M packages/diseno_flutter/assets/categorias/2.0x/tecnologia.webp
+ M packages/diseno_flutter/assets/categorias/3.0x/deportes.webp
+ M packages/diseno_flutter/assets/categorias/3.0x/educacion_libreria.webp
+ M packages/diseno_flutter/assets/categorias/3.0x/moda_calzado.webp
+ M packages/diseno_flutter/assets/categorias/3.0x/movilidad_repuestos.webp
+ M packages/diseno_flutter/assets/categorias/3.0x/tecnologia.webp
+ M packages/diseno_flutter/assets/categorias/deportes.webp
+ M packages/diseno_flutter/assets/categorias/educacion_libreria.webp
+ M packages/diseno_flutter/assets/categorias/moda_calzado.webp
+ M packages/diseno_flutter/assets/categorias/movilidad_repuestos.webp
+ M packages/diseno_flutter/assets/categorias/tecnologia.webp
+?? docs/trabajo/2026-12-05-marketplace-socios/L4/evidencia/r0-contraste-tokens-pubspec.txt
+?? docs/trabajo/2026-12-05-marketplace-socios/L4/evidencia/r0-generar.log
+?? docs/trabajo/2026-12-05-marketplace-socios/L4/evidencia/r0-pil.txt
+
+$ contraste de los PIXELES renderizados (maestro 1080): percentil 10 de luminancia de los píxeles opacos (alfa=255), es decir la zona más oscura de la pieza, contra roles.oscuro.bg #07130D
+tecnologia           antes 2.28:1  despues 3.21:1
+educacion_libreria   antes 2.36:1  despues 3.03:1
+deportes             antes 2.12:1  despues 2.80:1
+movilidad_repuestos  antes 2.15:1  despues 2.76:1

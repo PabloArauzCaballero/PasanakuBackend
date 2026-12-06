@@ -1,0 +1,21 @@
+# CI del PR #641 sobre ffa1e43 (tras el merge de la orquestadora y de dev): job «Bóveda, seguridad, carriles y despliegue coherentes»
+  FALLA · patrones prohibidos: ['servicios/publicidad/src/main/java/bo/aportaya/publicidad/socios/infraestructura/DocumentosDelSocioRepositorio.java:29 — SQL concatenado (prohibición 2)', 'servicios/publicidad/src/main/java/bo/aportaya/publicidad/socios/infraestructura/DocumentosDelSocioRepositorio.java:37 — SQL concatenado (prohibición 2)', 'servicios/publicidad/src/test/java/bo/aportaya/p
+...
+
+$ python3 scripts/verificar_seguridad.py   # tras convertir las concatenaciones de literales SQL en bloques de texto
+EXIT=0
+
+Ademas el merge trajo resena_compra.clave_respuesta (CHECK ck_resena_compra_respuesta la exige al responder): integrationTest dio 1 rojo en CU150 hasta pasar la Idempotency-Key al adaptador transitorio de CU-141.
+
+$ ./gradlew :servicios:publicidad:spotlessApply test webTest integrationTest testBarrido --no-daemon
+BUILD SUCCESSFUL in 1m 30s
+GRADLE_EXIT=0
+  test 55 · webTest 86 · integrationTest 140 · testBarrido 2 — 0 fallas
+
+$ python3 scripts/verificar_criterios.py --servicio publicidad
+Sin divergencias entre la boveda y el codigo.
+
+Tras integrar los arreglos R0 de otra sesion (5678d2f6c): verificar_seguridad.py volvio a marcar CU143RepresentanteYCribadoTest.java:158 y :186 (SQL concatenado); convertidos a bloques de texto.
+$ python3 scripts/verificar_seguridad.py -> EXIT=0
+$ ./gradlew :servicios:publicidad:spotlessApply test webTest integrationTest testBarrido (con R0 integrado) -> BUILD SUCCESSFUL, GRADLE_EXIT=0
+$ ./gradlew :servicios:publicidad:integrationTest --tests '*CU143*' (tras la conversion) -> EXIT=0

@@ -1,0 +1,15 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names                  |  Raw size | Estimated transfer size
+main-AKBGREJF.js    | main                   | 289.94 kB |                79.60 kB
+styles-SDB5SQFZ.css | styles                 |  13.62 kB |                 2.52 kB
+
+                    | Initial total          | 303.57 kB |                82.12 kB
+
+Lazy chunk files    | Names                  |  Raw size | Estimated transfer size
+
+Application bundle generation complete. [2.849 seconds] - 2026-12-05T07:14:46.576Z
+
+Output location: /home/user/PasanakuBackend/apps/portal-socios/dist/portal-socios
+
+EXIT=0

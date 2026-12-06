@@ -1,0 +1,11 @@
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test --tests "*RolDelSocioTest" --no-daemon -q -> EXIT=0
+<testsuite name="bo.aportaya.publicidad.socios.RolDelSocioTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:27:17.311Z" hostname="vm" time="0.162">
+testcase name="limite: un vínculo sin rol (CU-139 previo) o con un rol desconocido no entra al portal"
+testcase name="limite: el operador que además representa al socio actúa con su rol del vínculo"
+testcase name="invalido: el operador sobre un socio que no existe → 404"
+testcase name="invalido: el error del socio no acepta detalle nulo ni código nulo"
+testcase name="correcto: ATENCION no gestiona productos ni ve ventas, pero responde reseñas"
+testcase name="invalido: sin vínculo y ruta solo del portal → 404, nunca 403"
+testcase name="correcto: ADMIN y OPERADOR administran; OPERADOR no es un rol del portal"
+testcase name="correcto: sin vínculo, el operador admitido por la ruta actúa como OPERADOR"
+testcase name="correcto: VENTAS gestiona productos y ve ventas, pero no responde reseñas ni administra"

@@ -1,0 +1,49 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarSugerenciasDelPortal",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/sugerencias",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "sugerenciaId": "c42196b5-675e-5595-ba64-37c445d048ef",
+            "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
+            "autor": "Cliente de AportaYa",
+            "tipo": "PRODUCTO",
+            "estrellas": 1,
+            "texto": "Texto sintético de demostración",
+            "textoFiltrado": false,
+            "estado": "RECIBIDA",
+            "creadaEn": "2026-12-05T12:00:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-VAL-05",
+        "mensaje": "No encontramos lo que buscas.",
+        "detalle": {},
+        "trazaId": "traza-listarSugerenciasDelPortal-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      }
+    }
+  }
+}
