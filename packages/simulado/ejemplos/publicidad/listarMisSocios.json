@@ -9,8 +9,9 @@
       "cuerpo": {
         "items": [
           {
-            "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
-            "razonSocial": "Socio de demostración · Portal",
+            "socioId": "74089dc3-c08f-4e21-8487-03e234983be4",
+            "razonSocial": "razonSocial",
+            "logoUrl": "https://ejemplo.bo/recurso",
             "estado": "POSTULADO",
             "rol": "ADMIN"
           }
@@ -23,12 +24,27 @@
         "items": []
       }
     },
-    "intermitente": {
-      "estado": 503,
+    "adverso": {
+      "estado": 200,
       "cuerpo": {
-        "codigo": "AP-GW-503",
-        "mensaje": "El servicio no respondió",
-        "trazaId": "traza-intermitente"
+        "items": [
+          {
+            "socioId": "74089dc3-c08f-4e21-8487-03e234983be4",
+            "razonSocial": "razonSocial",
+            "logoUrl": "https://ejemplo.bo/recurso",
+            "estado": "POSTULADO",
+            "rol": "ADMIN"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU145-06",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-listarMisSocios-rechazo"
       }
     }
   }

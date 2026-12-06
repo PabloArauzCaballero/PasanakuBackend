@@ -9,28 +9,60 @@
       "cuerpo": {
         "items": [
           {
-            "publicacionId": "419be38a-9534-5590-99c3-e24cd10943f6",
-            "titulo": "Taza de demostración",
-            "texto": "Texto sintético de demostración",
+            "publicacionId": "601fcca3-0861-4e21-887e-b28268814ac4",
+            "titulo": "titulo",
+            "texto": "texto",
+            "imagenUrl": "https://ejemplo.bo/recurso",
             "precio": {
-              "monto": "45.00",
+              "monto": "4.44",
               "moneda": "BOB"
             },
-            "stock": 1,
+            "stock": 0,
             "stockReservado": 0,
             "entregaEstimadaDias": 1,
-            "categoria": "Ejemplo sintético",
+            "categoria": "categoria",
             "estado": "BORRADOR",
             "estadoModeracion": "EN_REVISION",
-            "creadaEn": "2026-12-05T12:00:00Z"
+            "motivoRechazo": "motivoRechazo",
+            "vigenteHasta": "2026-01-15",
+            "creadaEn": "2026-01-15T10:30:00Z"
           }
-        ]
+        ],
+        "proximoCursor": "proximoCursor"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "items": []
+        "items": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "publicacionId": "601fcca3-0861-4e21-887e-b28268814ac4",
+            "titulo": "titulo",
+            "texto": "texto",
+            "imagenUrl": "https://ejemplo.bo/recurso",
+            "precio": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "stock": 0,
+            "stockReservado": 0,
+            "entregaEstimadaDias": 1,
+            "categoria": "categoria",
+            "estado": "BORRADOR",
+            "estadoModeracion": "EN_REVISION",
+            "motivoRechazo": "motivoRechazo",
+            "vigenteHasta": "2026-01-15",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
       }
     },
     "rechazo": {
@@ -40,14 +72,6 @@
         "mensaje": "Transicion no admitida",
         "detalle": {},
         "trazaId": "traza-listarProductosDelSocio-rechazo"
-      }
-    },
-    "intermitente": {
-      "estado": 503,
-      "cuerpo": {
-        "codigo": "AP-GW-503",
-        "mensaje": "El servicio no respondió",
-        "trazaId": "traza-intermitente"
       }
     }
   }
