@@ -116,7 +116,7 @@ servicios/transparencia                  webTest             55   0   0   0
 TOTAL 6357 0 0 0
 
 ## Comparacion con REG-H6d (73928c4f8, 6357 tests, 1 rojo)
-- Filas modulo/tarea/tests: ver diff
+- Filas modulo/tarea/tests: las 91 filas son IDENTICAS a H6d (diff vacio; mismo total 6357).
 - servicios/entregas integrationTest: H6d 228 tests / 1 rojo -> H6e 228 / 0 rojos (arreglo #667 en dev).
 - TOTAL: H6d 6357 / 1 rojo -> H6e 6357 / 0 rojos.
 
