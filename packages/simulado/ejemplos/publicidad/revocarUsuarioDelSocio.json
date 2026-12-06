@@ -1,0 +1,74 @@
+{
+  "servicio": "publicidad",
+  "operacion": "revocarUsuarioDelSocio",
+  "metodo": "post",
+  "ruta": "/socios/{socioId}/usuarios/{representanteId}/revocacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "representanteId": "0ee33a46-09ea-4dc0-8709-778618cd8806",
+        "usuarioId": "5d33b152-699c-4420-84af-e572c6d00572",
+        "nombre": "nombre",
+        "correoEnmascarado": "correoEnmascarado",
+        "rol": "ADMIN",
+        "estado": "ACTIVO",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "representanteId": "0ee33a46-09ea-4dc0-8709-778618cd8806",
+        "usuarioId": "5d33b152-699c-4420-84af-e572c6d00572",
+        "nombre": "nombre",
+        "correoEnmascarado": "correoEnmascarado",
+        "rol": "ADMIN",
+        "estado": "ACTIVO",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "representanteId": "0ee33a46-09ea-4dc0-8709-778618cd8806",
+        "usuarioId": "5d33b152-699c-4420-84af-e572c6d00572",
+        "nombre": "nombre",
+        "correoEnmascarado": "correoEnmascarado",
+        "rol": "ADMIN",
+        "estado": "ACTIVO",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "representanteId": "0ee33a46-09ea-4dc0-8709-778618cd8806",
+        "usuarioId": "5d33b152-699c-4420-84af-e572c6d00572",
+        "nombre": "nombre",
+        "correoEnmascarado": "correoEnmascarado",
+        "rol": "ADMIN",
+        "estado": "ACTIVO",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU145-04",
+        "mensaje": "Ultimo admin",
+        "detalle": {},
+        "trazaId": "traza-revocarUsuarioDelSocio-rechazo"
+      }
+    }
+  }
+}

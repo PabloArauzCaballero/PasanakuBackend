@@ -67,6 +67,14 @@ CREATE INDEX IF NOT EXISTS ix_pago_estado
 CREATE INDEX IF NOT EXISTS ix_pago_fecha_hora_pago
   ON aportes.pago (fecha_hora_pago);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'aportes' AND c.relname = 'uq_pago_proveedor_id_referencia_proveedor'
+               AND NOT i.indnullsnotdistinct) THEN
+    DROP INDEX aportes.uq_pago_proveedor_id_referencia_proveedor;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_proveedor_id_referencia_proveedor
   ON aportes.pago (proveedor_id, referencia_proveedor) NULLS NOT DISTINCT;
 

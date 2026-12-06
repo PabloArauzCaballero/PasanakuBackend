@@ -1,0 +1,165 @@
+{
+  "descripcion": "Términos del sentimiento por reglas del portal del socio (MKT Ola 2, CU-150, D3): sin IA ni proveedor externo.",
+  "entorno": "minimo",
+  "estado": "⚠ PROPUESTO — catálogo INTERNO propuesto por Claude el 2026-12-05 (docs/trabajo/2026-12-05-marketplace-socios/OLA-2/PLAN.md, ambigüedad A2-7), administrable y pendiente del OK de Pablo. No es un léxico oficial ni tiene fuente externa ni licencia que declarar: es diseño de producto propio.",
+  "bloques": [
+    {
+      "tabla": "termino_sentimiento",
+      "conflicto": [
+        "termino"
+      ],
+      "actualizar": [
+        "polaridad",
+        "peso",
+        "activo"
+      ],
+      "comentario": "Procedencia: lista propuesta en OLA-2/PLAN.md (2026-12-05), catálogo interno de AportaYa sin fuente externa. Términos ya normalizados (sin acentos ni mayúsculas), como los compara el motor de L1. La negación simple («no», «nunca» antes del término) la resuelve el motor, no esta tabla.",
+      "filas": [
+        {
+          "termino": "excelente",
+          "polaridad": "POSITIVA",
+          "peso": 3,
+          "activo": true
+        },
+        {
+          "termino": "buenisimo",
+          "polaridad": "POSITIVA",
+          "peso": 3,
+          "activo": true
+        },
+        {
+          "termino": "recomendado",
+          "polaridad": "POSITIVA",
+          "peso": 2,
+          "activo": true
+        },
+        {
+          "termino": "bueno",
+          "polaridad": "POSITIVA",
+          "peso": 1,
+          "activo": true
+        },
+        {
+          "termino": "rapido",
+          "polaridad": "POSITIVA",
+          "peso": 1,
+          "activo": true
+        },
+        {
+          "termino": "puntual",
+          "polaridad": "POSITIVA",
+          "peso": 2,
+          "activo": true
+        },
+        {
+          "termino": "amable",
+          "polaridad": "POSITIVA",
+          "peso": 2,
+          "activo": true
+        },
+        {
+          "termino": "calidad",
+          "polaridad": "POSITIVA",
+          "peso": 1,
+          "activo": true
+        },
+        {
+          "termino": "gracias",
+          "polaridad": "POSITIVA",
+          "peso": 1,
+          "activo": true
+        },
+        {
+          "termino": "encanto",
+          "polaridad": "POSITIVA",
+          "peso": 2,
+          "activo": true
+        },
+        {
+          "termino": "perfecto",
+          "polaridad": "POSITIVA",
+          "peso": 3,
+          "activo": true
+        },
+        {
+          "termino": "fresco",
+          "polaridad": "POSITIVA",
+          "peso": 1,
+          "activo": true
+        },
+        {
+          "termino": "malo",
+          "polaridad": "NEGATIVA",
+          "peso": 2,
+          "activo": true
+        },
+        {
+          "termino": "pesimo",
+          "polaridad": "NEGATIVA",
+          "peso": 3,
+          "activo": true
+        },
+        {
+          "termino": "tarde",
+          "polaridad": "NEGATIVA",
+          "peso": 1,
+          "activo": true
+        },
+        {
+          "termino": "demora",
+          "polaridad": "NEGATIVA",
+          "peso": 2,
+          "activo": true
+        },
+        {
+          "termino": "roto",
+          "polaridad": "NEGATIVA",
+          "peso": 3,
+          "activo": true
+        },
+        {
+          "termino": "danado",
+          "polaridad": "NEGATIVA",
+          "peso": 3,
+          "activo": true
+        },
+        {
+          "termino": "caro",
+          "polaridad": "NEGATIVA",
+          "peso": 1,
+          "activo": true
+        },
+        {
+          "termino": "estafa",
+          "polaridad": "NEGATIVA",
+          "peso": 3,
+          "activo": true
+        },
+        {
+          "termino": "nunca llego",
+          "polaridad": "NEGATIVA",
+          "peso": 3,
+          "activo": true
+        },
+        {
+          "termino": "incompleto",
+          "polaridad": "NEGATIVA",
+          "peso": 2,
+          "activo": true
+        },
+        {
+          "termino": "grosero",
+          "polaridad": "NEGATIVA",
+          "peso": 2,
+          "activo": true
+        },
+        {
+          "termino": "vencido",
+          "polaridad": "NEGATIVA",
+          "peso": 3,
+          "activo": true
+        }
+      ]
+    }
+  ]
+}

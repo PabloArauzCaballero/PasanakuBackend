@@ -414,6 +414,7 @@ Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[asiento_plantilla]] | 7 | 1 | 1 | — |
 | [[linea_plantilla_asiento]] | 6 | 2 | 0 | — |
 | [[estado_financiero_generado]] | 7 | 2 | 0 | append-only |
+| [[cribado_contraparte]] | 12 | 2 | 0 | — |
 
 ## 14 — Publicidad y Campañas
 
@@ -428,7 +429,20 @@ Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[segmento_audiencia]] | 6 | 1 | 1 | — |
 | [[espacio_publicitario]] | 6 | 0 | 1 | — |
 | [[conjunto_anuncios]] | 10 | 3 | 1 | — |
-| [[pieza_creativa]] | 8 | 1 | 2 | — |
+| [[pieza_creativa]] | 8 | 1 | 3 | — |
+| [[publicacion_comercial]] | 13 | 3 | 3 | — |
+| [[compra_a_aliado]] | 15 | 3 | 3 | — |
+| [[representante_socio_comercial]] | 7 | 3 | 0 | — |
+| [[expediente_kyb_socio]] | 13 | 3 | 0 | — |
+| [[documento_socio_comercial]] | 11 | 2 | 0 | — |
+| [[importacion_catalogo]] | 15 | 3 | 1 | — |
+| [[fila_importacion_catalogo]] | 7 | 2 | 0 | — |
+| [[termino_sentimiento]] | 6 | 0 | 0 | — |
+| [[categoria_comercial]] | 7 | 0 | 1 | — |
+| [[resena_compra]] | 16 | 5 | 1 | — |
+| [[denuncia_resena]] | 7 | 2 | 0 | — |
+| [[sugerencia_socio]] | 11 | 3 | 0 | — |
+| [[compra_a_aliado_operacion]] | 5 | 1 | 0 | — |
 | [[revision_creativa]] | 6 | 2 | 0 | — |
 | [[anuncio]] | 6 | 2 | 1 | — |
 | [[impresion_anuncio]] | 6 | 2 | 2 | append-only |
