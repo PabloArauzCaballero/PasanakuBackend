@@ -56,6 +56,13 @@ normas: [Regla 91.1.5 (saldo desde el mayor), Regla 98.6 (autorización en cada 
 
 - `SUM(saldo de las cuentas SOCIO_COMERCIAL) + saldo de OBLIGACION_ALIADOS` = saldo de la cuenta
   contable de la obligación con aliados en el mayor (cuadre de la regla 91.6).
+- **El mayor lo asienta billetera, por evento** (decisión B de Pablo, 2026-12-06): `pago_a_aliado_asentado`
+  y `retiro_pagado` salen por outbox en la misma transacción del libro, con `transaccionId`; el consumidor
+  contable (`AsentarEnElMayorLoDelSocio`) escribe `asiento_contable` + `movimiento_contable` (Σdebe = Σhaber,
+  una vez por `event_id`, y una vez por transacción) y `transaccion_reversada` (CU-14) deja el contra-asiento.
+  Cuentas: la del plan que declara cada billetera; la del comprador, la lógica `SALDO_USUARIOS`. **DECISION_REQUIRED
+  (contabilidad):** la cuenta del plan de la obligación con aliados / `SOCIO_COMERCIAL` no existe en el plan MÍNIMO;
+  hasta definirla el consumo queda apagado (`aportaya.contabilidad.consumo-de-socios.habilitado=false`).
 
 ## Contrato · `openapi/nucleo-financiero.yaml`
 
@@ -135,6 +142,22 @@ Entonces recibe 403 AP-CU148-01
 Dado publicidad apagado
 Cuando el ADMIN consulta la billetera
 Entonces recibe 503 AP-CU148-02 y ningún importe
+
+Dada una venta a un socio de 120.00 BOB con comisión 5.35 y un retiro pagado de 300.00 BOB
+Cuando el consumidor contable procesa los eventos de la bandeja, cada uno dos veces, y CU-14 reversa el retiro
+Entonces cada hecho tiene un solo asiento cuadrado, el mayor cuadra con el libro y la reversa deja su contra-asiento
+
+Dada una venta sin socio y otra a un socio por 99.99 BOB con comisión 3.34
+Cuando el consumidor contable procesa sus eventos
+Entonces la venta sin socio no genera asiento y la del socio cuadra sin residuo
+
+Dada una billetera de socio sin cuenta del plan de cuentas
+Cuando el consumidor contable procesa el pago al socio
+Entonces rechaza el evento sin marcarlo y el reproceso lo asienta cuando la cuenta existe
+
+Dada una entrada inválida: comprador sin cuenta lógica, transacción inexistente, evento ajeno o reversa antes del asiento
+Cuando el consumidor contable la procesa
+Entonces la rechaza con AP-CU24-02, AP-CU24-07 o AP-CU24-06 y no marca el evento si es reintentable
 ```
 
 ## Ver también

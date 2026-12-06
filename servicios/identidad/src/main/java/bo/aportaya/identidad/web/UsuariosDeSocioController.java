@@ -1,44 +1,60 @@
 package bo.aportaya.identidad.web;
 
+import bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio;
 import bo.aportaya.identidad.web.generado.UsuariosDeSocioApi;
 import bo.aportaya.identidad.web.generado.modelo.EntradaInvitacionDeSocio;
 import bo.aportaya.identidad.web.generado.modelo.SalidaInvitacionDeSocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * MKT Ola 2 (CU-145): las rutas de {@link UsuariosDeSocioApi} con su permiso ya declarado y 501 hasta que el lote L3 de
- * {@code docs/trabajo/2026-12-05-marketplace-socios/OLA-2/LOTES-OLA-2.md} las implemente. Controlador aparte (prefijo
- * propio en {@code modelo.PREFIJOS}) para que la Ola 2 no comparta archivos con la Ola 1 (regla 70.4.9).
+ * MKT Ola 2 · CU-145 (lado identidad): la cuenta, el rol global {@code ANUNCIANTE} y la invitacion del usuario del
+ * socio. SOLO {@code SERVICIO_PUBLICIDAD}: una sesion de persona recibe 403 (AP-CU145-06) antes de llegar aca, porque
+ * el vinculo socio-usuario y su rol por socio son de publicidad y nadie mas lo puede afirmar.
  *
- * <p>El permiso va desde el primer dia: {@code TodoEndpointDecideSuAcceso} no deja arrancar un endpoint sin el, y
- * la sabana de seguridad lo necesita para armar la sesion. Que un permiso alcance no autoriza el recurso: el lote
- * resuelve ademas el control a nivel de objeto (el rol del usuario EN ese socio) en cada pedido.
+ * <p>Respuesta minima: ni el token ni el correo vuelven. Un correo sin cuenta responde {@code 501} sin escribir nada:
+ * la base exige telefono y fecha de nacimiento que el contrato 1.3.0 no transporta (DECISION_REQUIRED L3-A7 del plan
+ * del lote L3); publicidad lo trata como dependencia no disponible y no deja vinculo a medias.
  */
 @RestController
 public class UsuariosDeSocioController implements UsuariosDeSocioApi {
 
-    private static final ResponseEntity<Object> PENDIENTE =
-            ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+    private final InvitacionesDeSocio invitaciones;
+    private final SesionDeLaPeticion sesion;
+
+    public UsuariosDeSocioController(InvitacionesDeSocio invitaciones, SesionDeLaPeticion sesion) {
+        this.invitaciones = invitaciones;
+        this.sesion = sesion;
+    }
 
     @Override
     @Permiso("SERVICIO_PUBLICIDAD")
     public ResponseEntity<SalidaInvitacionDeSocio> invitarUsuarioDeSocio(
-            UUID idempotencyKey, EntradaInvitacionDeSocio entradaInvitacionDeSocio) {
-        return todaviaNo();
+            UUID idempotencyKey, EntradaInvitacionDeSocio entrada) {
+        var resultado = invitaciones.invitar(
+                idempotencyKey,
+                new InvitacionesDeSocio.Entrada(
+                        entrada.getCorreo(), entrada.getNombre(), entrada.getSocioComercialId()),
+                sesion.actual());
+        if (resultado instanceof InvitacionesDeSocio.Invitado invitado) {
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(new SalidaInvitacionDeSocio()
+                            .usuarioId(invitado.usuarioId())
+                            .yaExistia(invitado.yaExistia())
+                            .invitacionEnviada(invitado.invitacionEnviada()));
+        }
+        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
     }
 
     @Override
     @Permiso("SERVICIO_PUBLICIDAD")
     public ResponseEntity<Void> revocarAccesoDeSocio(UUID usuarioId, UUID idempotencyKey) {
-        return todaviaNo();
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T> ResponseEntity<T> todaviaNo() {
-        return (ResponseEntity<T>) PENDIENTE;
+        return invitaciones.revocar(usuarioId, sesion.actual())
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
     }
 }

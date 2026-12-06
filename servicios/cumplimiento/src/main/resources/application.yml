@@ -112,3 +112,32 @@ cumplimiento:
   # Que operaciones cuentan como salida de dinero para el alcance de la lice
   # ncia.
   servicios-de-salida: RETIRO
+  # MKT Ola 2 (CU-143, lote L3): el cribado de contrapartes contra las listas restrictivas.
+  cribado:
+    # Similitud minima (0-1, Levenshtein sobre el nombre normalizado) para una coincidencia DIFUSA. PROPUESTO por el
+    # lote L3, sin fuente regulatoria: lo fija cumplimiento (regla 97.5.4). La coincidencia exacta y el NIT igual
+    # cuentan siempre.
+    umbral-similitud: 0.9
+    # DOBLE DECLARADO de FuenteDeListas (regla 65, ambiguedad A2-11) hasta importar los datasets de las listas desde
+    # su fuente (regla 97.5.3). Lo que coteje contra el doble queda marcado en `versiones_listas` con esta version.
+    doble:
+      version: DOBLE-DECLARADO-A2-11
+      # R0-H2: el doble NO se instala salvo que esto sea true. Apagado (por defecto en todo entorno) el cribado
+      # falla cerrado (503 sin fila). Solo el perfil `local` lo enciende (seccion al final de este archivo).
+      habilitado: false
+      # false = las listas no estan disponibles: el cribado falla cerrado (503) y no se registra.
+      disponible: ${CRIBADO_DOBLE_DISPONIBLE:true}
+      # Registros SINTETICOS (nunca personas ni empresas reales), «nombre|nit» separados por «;». Sirven para
+      # ejercitar la coincidencia en TEST; vacio = ninguna coincidencia posible.
+      registros: ${CRIBADO_DOBLE_REGISTROS:Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|}
+
+---
+# R0-H2 · perfil local: el doble declarado de listas (registros SINTETICOS) para desarrollar el alta del socio.
+spring:
+  config:
+    activate:
+      on-profile: local
+cumplimiento:
+  cribado:
+    doble:
+      habilitado: true

@@ -102,6 +102,7 @@ export const MENU: readonly Grupo[] = [
         prefijos: ['/publicidad'],
         pantallas: [
           { ruta: '/publicidad/anunciantes', texto: 'Anunciantes', icono: 'megafono', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES')] },
+          { ruta: '/publicidad/socios', texto: 'Socios', icono: 'banco', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES')] },
           { ruta: '/publicidad/campanas', texto: 'Campañas', icono: 'bandera', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES')] },
           { ruta: '/publicidad/moderacion', texto: 'Moderación', icono: 'imagen', requiere: [PUBLICIDAD, p('PUBLICIDAD_MODERAR')] },
           { ruta: '/publicidad/desempeno', texto: 'Desempeño', icono: 'tendencia', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES')] },

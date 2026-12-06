@@ -1953,7 +1953,9 @@ paths:
         ya es de un participante, se reusa su cuenta y se le agrega ANUNCIANTE (`yaExistia = true`); si es de personal
         interno → 422 AP-CU145-07 (RolesParaPersonalInterno). El token se emite con `EmisorDeInvitaciones` (hash con
         pepper, invalida los anteriores del mismo proposito) y el correo sale DESPUES del commit. Respuesta minima: ni
-        el token ni el correo vuelven.
+        el token ni el correo vuelven. Un correo SIN cuenta responde 501 sin escribir nada (brecha L3-A7: el contrato
+        no transporta telefono ni fecha de nacimiento, que `identidad.usuario` exige): el llamador lo trata como
+        dependencia no disponible.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -1974,6 +1976,8 @@ paths:
           description: AP-CU145-06 SOLO_SERVICIO
         '401':
           $ref: '#/components/responses/NoAutenticado'
+        '501':
+          description: El correo no tiene cuenta y el contrato no transporta los datos para crearla (L3-A7). No se escribio nada
 
   /usuarios-de-socio/{usuarioId}/revocacion:
     post:

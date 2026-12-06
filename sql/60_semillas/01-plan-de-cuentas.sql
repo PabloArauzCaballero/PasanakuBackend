@@ -1,6 +1,7 @@
 -- Plan de cuentas mínimo. El saldo de los usuarios es pasivo exigible (2.1.x), nunca patrimonio.
 -- GENERADO desde infra/seeders/minimos/01-plan-de-cuentas.json — no editar a mano.
 
+-- PROCEDENCIA de 2.3.02 «Cuentas por pagar — socios comerciales» (PASIVO, ACREEDORA, hija de 2.3): decisión de negocio de Pablo (contabilidad), 2026-12-06, MKT Ola 2 · L2. Es la cuenta del plan de la obligación con aliados que hereda SOCIO_COMERCIAL (billetera de sistema OBLIGACION_ALIADOS, 22-cuentas-de-sistema.json). No es dato oficial externo: es catálogo interno por decisión del responsable de negocio.
 -- Jerarquía en la propia tabla: una sentencia por fila para que cada
 -- hija vea a su madre ya insertada.
 INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, cuenta_padre_id, nivel, es_cuenta_de_movimiento, saldo) VALUES
@@ -113,6 +114,9 @@ INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, cuenta_padre_id, 
 ON CONFLICT (codigo) DO NOTHING;
 INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, cuenta_padre_id, nivel, es_cuenta_de_movimiento, saldo) VALUES
   ('2.3.01', 'Cuentas por pagar — proveedores', 'PASIVO', 'ACREEDORA', (SELECT id FROM cuenta_contable WHERE codigo = '2.3'), 3, TRUE, 0)
+ON CONFLICT (codigo) DO NOTHING;
+INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, cuenta_padre_id, nivel, es_cuenta_de_movimiento, saldo) VALUES
+  ('2.3.02', 'Cuentas por pagar — socios comerciales', 'PASIVO', 'ACREEDORA', (SELECT id FROM cuenta_contable WHERE codigo = '2.3'), 3, TRUE, 0)
 ON CONFLICT (codigo) DO NOTHING;
 INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, cuenta_padre_id, nivel, es_cuenta_de_movimiento, saldo) VALUES
   ('3.1.01', 'Capital', 'PATRIMONIO', 'ACREEDORA', (SELECT id FROM cuenta_contable WHERE codigo = '3.1'), 3, TRUE, 0)
