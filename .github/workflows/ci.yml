@@ -323,6 +323,27 @@ jobs:
             exit 1
           fi
 
+      # H6.S1.M9 (trabajo 2026-12-02-kong-capturas-microservicios): lo VERSIONADO que sale de los contratos — los
+      # barriles y pubspec de clientes/dart (versionados pese al .gitignore desde #18; apps/movil los referencia por ruta) y los
+      # ejemplos de packages/simulado/ejemplos — se desfasaba sin que nadie lo viera, porque cada job regenera antes
+      # de probar. Va en este job (y no en `frontend`) porque este corre también cuando solo cambia un contrato.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Clientes Dart y ejemplos del simulado generados desde OpenAPI sin divergencia
+        run: |
+          corepack enable
+          yarn install --immutable > /dev/null
+          yarn workspace @aportaya/simulado build > /dev/null
+          divergencia=$(git status --porcelain --untracked-files=all -- clientes/ packages/simulado/ejemplos/)
+          if [ -n "$divergencia" ]; then
+            echo "$divergencia"
+            git diff --stat -- clientes/ packages/simulado/ejemplos/
+            echo "::error title=Generados desfasados::Lo versionado en clientes/ o packages/simulado/ejemplos/ no coincide con los OpenAPI. Regenerá con './gradlew generateOpenApiClients --no-parallel' y 'yarn workspace @aportaya/simulado build' y commiteá el resultado (los barriles de clientes/dart con 'git add -u -- clientes/')."
+            exit 1
+          fi
+
       - name: Publicar clientes generados para los jobs frontend
         uses: actions/upload-artifact@v4
         with:
