@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L1: socios en publicidad (KYB, catálogo, usuarios, perfil, productos, ventas, analítica)
 
-> **AVANCE: 40 / 41 — 97,6 %.** (24 del lote + 17 de los arreglos R0; BLOQUEADO · DECISION_REQUIRED: R0.M15. CI del head `5ed68636e` verde salvo OSV-Scanner, rojo de `dev` ajeno a este PR (`evidencia/R0.M16-ci-head.txt`). Peldaño TESTED, contra dobles.)
+> **AVANCE: 46 / 47 — 97,9 %.** (24 del lote + 17 de los arreglos R0 + 6 de R1/R2 (H4 del PLAN); BLOQUEADO · DECISION_REQUIRED: R0.M15. CI del head `5ed68636e` verde salvo OSV-Scanner, rojo de `dev` ajeno a este PR (`evidencia/R0.M16-ci-head.txt`). Peldaño TESTED, contra dobles.)
 
 ## Arreglos de la revisión R0 (veredicto FAIL sobre `4b0f0fc80`, `veredictos/R0-641.md` en #644) — relevo 3
 
@@ -154,3 +154,9 @@ Sin datos personales: todas las personas, comercios, NIT, correos y teléfonos d
 ## Relevo R0 (4ª sesión): CI del head y merge con dev
 
 Ver `evidencia/R0.M16-ci-head.txt`: merge de `origin/dev` (`aa8edf9ef`), clasificación de los rojos, arreglos propios (compose, barrido de salidas y de secretos con `ARCHIVOS_CLAVE` sin default, barril Dart y ejemplos del simulado regenerados) y el rojo ajeno de OSV-Scanner. El simulado generó para `verPerfilDelPortal` (404) el rechazo `AP-CU146-01` por una heurística del generador (comparte ruta con el PATCH): es salida del generador, a revisar por la orquestadora.
+
+## Relevo R2 (arreglos del veredicto R2 · FAIL sobre `ec8f73258`)
+
+Microtareas R1.M1 y R2.M1–M5 en el PLAN (H4-L1); evidencia `evidencia/R2.M1-M5-r2-641.txt`. Peldaño TESTED contra dobles de identidad/cumplimiento (sin integración real). El test de concurrencia usa dos conexiones reales contra PG16 y falla sin el `FOR SHARE` (`expected: 0`).
+Gates locales: Gradle de publicidad (spotlessApply check integrationTest testBarrido) BUILD SUCCESSFUL; test 67 · webTest 89 · integrationTest 151 · testBarrido 2, 0 fallas; `verificar_boveda`, `verificar_seguridad`, `verificar_criterios` EXIT=0; generadores sin diff.
+No cubierto: CI del head nuevo (aún sin correr al escribir esto); el endpoint HTTP de la carrera de punta a punta; la carrera entre dos `designarRepresentante` concurrentes (fuera del alcance de R1 #1); R0.M15 sigue DECISION_REQUIRED.
