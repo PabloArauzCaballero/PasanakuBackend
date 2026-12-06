@@ -1,72 +1,82 @@
-> **AVANCE: 74 / 98 — 75,5 %.** (más 14 DESCARTADO con motivo, que no suman; 3 A MEDIAS: H1.S3.M5, H6.S1.M2 y H6.S1.M10)
+> **AVANCE: 77 / 99 — 77,8 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H1.S3.M5 y H6.S1.M10; 6 TODO: H1.S3.M1–M4, H3.S4.M8 y H6.S1.M11)
 
-> **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
-
-- Fecha: 2026-12-02 (UTC 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `pablo/plataforma/kong-capturas-microservicios` (en `origin` y `frontend-mirror`)
-- Peldaño de evidencia alcanzado: H0 (orquestación) `VERIFIED` con evidencia en `evidencia/H0.*`. H1 a H6 en `UNKNOWN`: ningún cambio de producto escrito todavía en esta rama.
-- Tablero: https://claude.ai/artifact/Tb11gyzgdte1SDipcnQZEn (se regenera con `sesiones/tablero_avance.py`)
+- Fecha: 2026-12-02 → 2026-12-06 (UTC) · Plan: [PLAN.md](./PLAN.md) · Rama del trabajo: `pablo/plataforma/kong-capturas-microservicios` (en `origin` y `frontend-mirror`; su contenido está en `dev` y en `test`)
+- Peldaño de evidencia alcanzado: **REGRESSION_VERIFIED** para H2, H3, H4, H5 y H6.S1.M1–M9: cada microtarea tiene un revisor independiente o su DoD ejecutado con salida en `evidencia/`, y la regresión final está en verde (backend 6357/0 en una sola corrida; gates, Kong, web con e2e y Flutter con goldens en Linux). H1.S3 (reescritura del historial) sigue en `UNKNOWN`: no se ejecutó, por decisión de Pablo.
+- Kong en TEST: imagen construida desde el repo, sin parche, y humo verde (`evidencia/H3.S4.M4-vps.txt`). Contract AML aplicado en TEST con respaldo verificado (`evidencia/H4.S5.M6.txt`).
+- Tablero general: «Avance total · AportaYa», https://claude.ai/artifact/F7k811tXuFwownoDB4apbi
 
 ## Completado
 
-| ID | Qué se logró | Comando | Resultado |
+Detalle por fila en el PLAN: cada una cita su evidencia y su commit o PR. Resumen por bloque:
+
+| ID | Qué se logró | Comando / verificación | Resultado |
 |---|---|---|---|
-| H1.S1.M1–M6, H1.S2.M1–M2 | Capturas fuera del árbol (5.883 borradas, 0 protegidas), .gitignore, guard por merge-base en CI y artifact de CI | REV-A3 re-ejecutó cada DoD | PASS 8/8: `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`, PR #571); run de CI 47042278268 con el guard en verde |
-| H5.S2.M1–M3, H5.S3.M1–M3 | Grafana + Tempo + Loki con trazas reales de Kong (correcto, límite e inválido, Collector apagado) y ADRs de Debezium, Vault y mesh | REV-D2 re-ejecutó cada DoD | PASS: `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`, PR #572) |
-| H4.S1.M1–M2 | Inventario de microservicios (matriz y propuesta 98.7) | REV-C2 re-verificó las citas y el recolector | PASS: `sesiones/veredictos/C.md` ronda 2 (rama `claude/kong-c-inventario`, PR #570) |
-| H3.S1.M1, H3.S2.M1–M5, H3.S3.M1–M4, H3.S4.M1–M3 | Kong OSS DB-less generado, JWT RS256, rate limit, balanceo round-robin con healthchecks y failover sin 5xx, gateway viejo retirado | REV-B (ronda 1) y REV-B3 (ronda 3) re-ejecutaron cada DoD | PASS: `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`, PR #574) |
-| H4.S5.M1–M3 | erp, cumplimiento y publicidad dejan de leer esquemas ajenos; endpoints de servicio con permiso y timeout | REV-I re-ejecutó greps, contractTest y suites | PASS: `sesiones/veredictos/I.md` (rama `claude/kong-i-fronteras`, PR #575) |
-| H0.S1.M1 | PLAN con hitos, subtareas y microtareas, CA y DoD | `python3 .claude/hooks/plan_status.py` | PASS: 58 microtareas reconocidas (56 iniciales + H1.S1.M7 y H3.S4.M5 de la coordinación con el MVP), sin filas ignoradas |
-| H0.S1.M2 | Tablero de avance publicado | `db_write` sobre el artifact | PASS: `evidencia/H0.S1.M2.txt` |
-| H0.S1.M3 | Prompts de orquestador, ejecutor, revisor y lotes A–D | `ls sesiones/` | PASS: `evidencia/H0.S1.M3.txt` |
-| H0.S1.M4 | Rama en los dos remotos | `git ls-remote` en ambos | PASS: mismo sha, `evidencia/H0.S1.M4.txt` |
-| H0.S1.M5 | Ejecutores A–D lanzados en la nube | `RemoteTrigger create` ×4 | PASS: 4 × HTTP 200, `evidencia/H0.S1.M5.txt` |
-| H4.S1.M4 | Contraste de la decisión con el inventario | `inventario/contraste-decision.md` + grep propio | PASS: `kyc` confirmado; `pagos` contradicho (misma transacción en `CU21CobrarAporte`) → Pablo lo descartó |
-| H4.S1.M3 | Decisión de Pablo sobre microservicios registrada | cita textual en el PLAN (H4) | PASS: separar `pagos` y `kyc`; el resto descartado o solo evaluado |
+| H0.S1.M1–M5 | Plan, tablero, prompts de orquestador, ejecutor y revisor, rama en los dos remotos, ejecutores en la nube | `plan_status.py`, `git ls-remote`, `RemoteTrigger` | PASS: `evidencia/H0.*` |
+| H1.S1.M1–M7, H1.S2.M1–M2 | 5.883 capturas fuera del árbol, `.gitignore`, guarda de CI por merge-base y artifact de CI | REV-A3 re-ejecutó cada DoD | PASS: `sesiones/veredictos/A.md`, `evidencia/H1.*` |
+| H2.S1–S3 | Carpetas reorganizadas (docs, infra, herramientas, seeders) con referencias, Gradle, Compose y CI en verde | revisor del lote + CI | PASS: `evidencia/H2.*` |
+| H3.S1–S3, H3.S4.M1–M3, M5 | Kong OSS DB-less generado: JWT RS256, rate limit con redis, CORS, correlation-id y OpenTelemetry, balanceo con healthchecks, failover sin 5xx, gateway viejo retirado | REV-B…B7 y bancos de mutantes | PASS: `evidencia/B7-*`…`B10-*`, `REV-B*-revisor*` |
+| H3.S4.M4 | Kong en TEST desde el repo y sin parche: version 200, 401 sin token, CORS permitido y denegado, 429 en ráfaga, 0 OOM | curl en el VPS (pasanaku-49) | PASS: `evidencia/H3.S4.M4-vps.txt` |
+| H3.S4.M6 | CORS fail-closed: el guion del host rechaza vacío y `*` y lee el valor real de Coolify | `--verificar-cors` en el VPS | PASS: `evidencia/H3.S4.M6.txt` |
+| H3.S4.M7 | Kong con 2 workers y healthcheck que prueba el proxy | prueba con el límite de memoria de TEST | PASS: `evidencia/H3.S4.M7.txt` |
+| H4.S1.M1–M4 | Inventario de microservicios, propuesta 98.7, decisión de Pablo y contraste | REV-C2 | PASS: `sesiones/veredictos/C.md` |
+| H4.S3.M1–M7 | Servicio `kyc` separado de `identidad`: esquema, contrato, autorización negativa, CU-01 por Kong y caída de `kyc` | revisor del lote K + CI | PASS: `evidencia/H4.*` |
+| H4.S5.M1–M3 | erp, cumplimiento y publicidad dejan de leer esquemas ajenos | REV-I | PASS: `sesiones/veredictos/I.md` |
+| H4.S5.M6 | Tablas AML de `auditoria` a `cumplimiento`, expand, migrate y contract. Tres formas de perder datos encontradas y corregidas (F-1, F-2, F-3); aplicado en TEST con respaldo restaurado y conteos 11/5/0/0/0 iguales | REV-I6, I7, I9, I11, **REV-I13 PASS** + autodespliegue en TEST | PASS: `sesiones/veredictos/I6.md`, `evidencia/H4.S5.M6.txt` |
+| H5.S1–S3 | Schema Registry, Tempo, Loki y Grafana con traza de punta a punta y logs sin PII; ADRs de Debezium, Vault y mesh | REV-D2 | PASS: `sesiones/veredictos/D.md`, `evidencia/H5.*` |
+| H6.S1.M1 | Veredictos de revisor por lote | `sesiones/veredictos/*.md` | PASS |
+| H6.S1.M2 | Regresión final: backend 6357/0 en una sola corrida; gates 19/19, Kong 132/0, web (e2e 36/36), Flutter (app 1331/1331, goldens 314/314 en Linux) | `./gradlew build webTest integrationTest contractTest sagaTest testBarrido --continue` y el resto | PASS: `evidencia/H6.S1.M2-e-backend.txt`, `-d-gates-web.txt` |
+| H6.S1.M3 | PLAN, REPORTE y evidencia en `dev` (#660) y en `test` (#661); arreglos de la regresión en `test` (#662); espejos sincronizados | `git diff origin/dev origin/test -- docs/trabajo/2026-12-02-kong-capturas-microservicios` | ver § Evidencia |
+| H6.S1.M4 | Este reporte | `report_gate.py` | ver § Evidencia |
+| H6.S1.M5–M9 | Intermitentes y bugs encontrados por la regresión, con causa demostrada: ServidorReal de nucleo-financiero (#629), CU71 (#653), python de inversiones (#652), **PRODUCT_BUG** de CU-71 con relojes desfasados (#654), generados desfasados con control de CI nuevo (#658) y el falso rojo de CU18 por UUID (#667) | test dirigido con reproducción antes y después | PASS: `evidencia/H6.S1.M5…M9.txt` |
 
 ## A medias
 
-### H3.S4.M4 — Kong en el VPS de TEST
-- Qué anda: el procedimiento (build de la imagen, redeploy, curl y smoke de Postman) está escrito con el comando exacto en `evidencia/H3.S4.M4.txt`, y REV-B3 lo validó.
-- Qué no anda: no se ejecutó contra el VPS de TEST; las sesiones de la nube no tienen acceso.
-- Qué falta exactamente: después del merge de B a test, correr esos pasos desde la Mac con acceso al VPS y pegar la salida.
-- Dónde quedó: rama `claude/kong-b-gateway`, PR #574 (draft, compila).
+### H1.S3.M5 — Guía de re-clonado y pedido a GitHub Support
+- Qué anda: la guía `GUIA-RECLONADO.md` está escrita y probada en un sandbox (#608, en dev).
+- Qué no anda: el ticket a GitHub Support por `refs/pull` (AMB-4) no se abrió.
+- Qué falta exactamente: abrirlo después de la reescritura del historial (H1.S3.M1–M4).
+- Dónde quedó: `docs/trabajo/2026-12-02-kong-capturas-microservicios/GUIA-RECLONADO.md`, `evidencia/H1.S3.M5.txt`.
 
-ninguna
+### H6.S1.M10 — Intermitente del e2e web `invitacion.e2e.ts:71` (`Page.captureScreenshot`)
+- Qué anda: se midió la tasa (1 de 83 jobs Frontend). No se reproduce en ~2000 capturas, ni con CPU saturada ni forzando las causas probables. Desde #659 un e2e web rojo deja trace, captura y contexto como artifact de CI.
+- Qué no anda: la causa no está demostrada y no se aplicó ningún arreglo especulativo.
+- Qué falta exactamente: diagnosticar con el trace en la próxima aparición en CI.
+- Dónde quedó: `evidencia/H6.S1.M10.txt`. Dueño: orquestación Kong (pasanaku-75). Revisión: 2026-12-12.
 
 ## Pendiente
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M7 | TODO | Tanda 2 del MVP → rebase, repetir el `git rm` y merge del PR #571 |
-| H3 | TODO (lote B corriendo) | Entrega del ejecutor B + revisor. **Merge recién después de #562 y la tanda 2 del MVP**, y luego H3.S4.M5 |
-| H4.S2 (`pagos`) | DESCARTADO (Pablo, 2026-12-03) | — (se reevalúa con un segundo proveedor de pagos) |
-| H4.S3 (`kyc`) | TODO | Tanda 2 del MVP + lote B + lote I (M1–M3, M6) |
-| H4.S5.M1–M3 | EN CURSO (lote I, `trig_01NCX1yCobM5Xe8tpT3jhY78`, 04:57 UTC) | Entrega + revisor. Las lecturas eran una «divergencia aceptada» (`INVARIANTE-11 DECLARADO`, `planes/informes/auditoria-backend.md:73`); Pablo aprobó cortarlas. No mergea hasta la tanda 2 (EJEC-10 cambia `nucleo-financiero`) |
-| H4.S5.M4–M5 | DESCARTADO acá: transferidas al MVP | `periodo_recaudado`: defecto confirmado (la entrega automática nunca se dispara); lo corrige el MVP. `derecho_cedido`: alcance retirado por P-17.1; el MVP retira el consumidor muerto |
-| H4.S5.M6 | TODO | Merge de EJEC-7 (#566), que cambia `12_cumplimiento_asfi.puml` |
-| H4.S4.M1–M5 | DESCARTADO | Motivo escrito en el PLAN (reclamos, emparejamiento, contabilidad, sorteo, frameworks distintos) |
-| PR #572 (lote D) | revisado (PASS), sin mergear | H6: regresión + PR a dev y test |
-| H5.S1 | TODO | Merge de EJEC-12 (PR #565), que toca `comun-mensajeria` |
-| H2 | TODO | Merge de #562 (MVP) y de los lotes A, B y D, para no mover carpetas debajo de ramas vivas |
-| H1.S3 | TODO — acción destructiva sobre algo compartido | 0 PRs vivos + backup restaurado + **OK de Pablo en el momento** |
-| H6 | TODO | Veredictos de los revisores, regresión, PRs a dev y test |
+| H1.S3.M1–M4 | TODO — acción destructiva sobre algo compartido (reescribir el historial y force-push a los dos remotos) | El **OK de Pablo en el momento**; él decidió dejarlo para el final (2026-12-05). Antes: 0 PRs vivos, backup `--mirror` restaurado y aviso a todas las sesiones |
+| H3.S4.M8 | TODO | El token de un operador de prueba de TEST: Pablo lo deja en `~/.aportaya-test-token-operador`. El camino autenticado ya pasa en local contra servicios reales (132 pruebas de Kong) |
 
 ## Evidencia
 
-- `evidencia/H0.S1.M2.txt` · `evidencia/H0.S1.M3.txt` · `evidencia/H0.S1.M4.txt` · `evidencia/H0.S1.M5.txt`
+Índice: `evidencia/` tiene 193 archivos, nombrados por microtarea (`H*.S*.M*`), por revisor (`REV-*`) y por banco de mutantes (`banco-*`, `B*-mutantes-*`). Los veredictos de los revisores están en `sesiones/veredictos/`. Lo central del cierre:
 
 ```text
-$ python3 .claude/hooks/plan_status.py
-docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
-  Avance: 6/78 microtareas HECHO  (7.7%)
-  Estados: TODO=67  HECHO=6  DESCARTADO=5
+$ ./gradlew build webTest integrationTest contractTest sagaTest testBarrido --continue   # dev 1ddffa299, nube
+BUILD SUCCESSFUL in 19m 13s · 6357 tests, 0 fallos, 0 errores, 0 salteados      (evidencia/H6.S1.M2-e-backend.txt)
+
+$ gates/Kong/web/Flutter sobre 73928c4f8                                          (evidencia/H6.S1.M2-d-gates-web.txt)
+gates 19/19 · construir_produccion.sh 132 PASS / 0 FAIL · e2e web 36/36 · app 1331/1331 · goldens Linux 314/314
+
+$ autodespliegue de 75cc957 en TEST (contract AML)                                (evidencia/H4.S5.M6.txt)
+NOTICE: H4.S5.M6 contract regla_cumplimiento: auditoria.regla_cumplimiento eliminada (0 filas distintas)  [×5 tablas]
+esquema: 478 tablas en pasanaku (antes 483: −5) · esquema: listo
+
+$ humo de Kong en TEST, sin parche                                                (evidencia/H3.S4.M4-vps.txt)
+GET /api/v1/version → 200 · /api/v1/grupos sin token → 401 · 20 en paralelo → 10×429 · OOMKilled=false
 ```
 
 ## No cubierto
 
-- Que las cuatro sesiones de nube hayan arrancado: se programaron para las 01:58 UTC y este reporte se escribe antes. Se sigue con `RemoteTrigger list_runs`.
-- Que el tablero renderice sin fallas: su verificación (`check`) estaba en `checking` al escribir esto.
-- Los revisores todavía no se lanzaron: se lanzan cuando cada ejecutor abre su PR draft.
+- Newman autenticado contra TEST (H3.S4.M8): el camino con token se verificó en local, no en TEST.
+- La causa del intermitente de captura web (H6.S1.M10).
+- La reescritura del historial (H1.S3): ni el backup `--mirror` ni el filter-repo se ejecutaron.
+- La regresión de gates, web y Flutter corrió sobre `73928c4f8`. Entre ese commit y `1ddffa299` entraron #667 (solo un test de entregas, cubierto por la corrida de backend) y cambios del marketplace, que no son de este trabajo.
+- E2E del backoffice, patrol (iOS), imágenes Docker de todos los servicios, gitleaks y OSV: los cubre la CI de cada PR, no la regresión local.
+- En `test` faltan los 13 ejemplos del simulado de la tienda (#613), porque esa ola todavía no se promovió. Es la única diferencia entre dev y test que sale de este trabajo (#662), y la produce el generador.
 
 ## Desvíos del plan
 
@@ -235,6 +245,7 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - **2026-12-05 16:50 UTC — H3.S4.M4 HECHO:** humo de Kong en TEST con la imagen construida desde el repo y sin el parche de host (workers=2 desde la imagen, 0 OOM en 75 min, version 200, 401 sin token, CORS permitido y denegado, 429 en ráfaga). El newman con token de operador pasó a una microtarea propia, H3.S4.M8, que espera la cuenta de prueba de Pablo (total: 93). Respaldo de TEST para #609 verificado por restauración (`evidencia/H4.S5.M6.txt`).
 - **2026-12-05 17:35 UTC — H4.S5.M6 y H3.S4.M6 HECHO en TEST:** El contract de #609 corrió en el autodespliegue de `75cc957`: borró las 5 tablas con «0 filas distintas», el esquema quedó `listo` (de 483 a 478 tablas), los conteos de `cumplimiento` no cambiaron y los servicios están healthy. El guion `reconstruir-si-cambio.sh` está instalado en el host con el mismo sha256 que origin/test; `--verificar-cors` acepta el valor real de Coolify y rechaza vacío y `*`. Respaldo para revertir verificado: `/opt/aportaya/respaldos/pasanaku-test-20261205T1641Z-pre609.dump`.
 - **2026-12-05 18:55 UTC — Regresión final REG-H6c (Mac, dev `8a2643b8b`):** no hubo un PRODUCT_BUG demostrado, pero la corrida única **no salió limpia**: Gradle dio 6351 tests con 11 rojos, todos clasificados, y al repetir dio 6351/0. Gates 19/19, Kong 132/0, web y Flutter en verde (goldens contrastados en Linux). Se agregaron dos microtareas para no cerrar con un intermitente sin causa: **H6.S1.M6** (CU71 de transparencia, rango invertido, causa no demostrada) y **H6.S1.M7** (el simulador de `inversiones` invoca `python`). Se lanzaron en la nube de la cuenta nueva. El desfase entre los generados versionados en dev y lo que producen los contratos creció: de 3+18 a 4+31 archivos. Sigue sin dueño. Observación sobre `plan_status.py`: cuenta como HECHO una fila en A MEDIAS si la palabra «HECHO» aparece en su texto. Se reescribió la nota para que el conteo sea correcto; el candado no se corrigió porque está fuera de alcance.
+- **2026-12-06 04:05 UTC — H6.S1.M2 HECHO:** la corrida única de Gradle sobre dev `1ddffa299` dio 6357 tests, 0 fallos; gates, Kong, web (con e2e) y Flutter (con goldens en Linux) en verde. La regresión pasó de 11 rojos (REG-H6c) a 1 (REG-H6d) y a 0, corrigiendo cada causa demostrada. Sobre el camino aparecieron un PRODUCT_BUG real (CU-71 con relojes desfasados, #654) y deuda de datos (generados desfasados, #658, ahora con control de CI). **Observación sin dueño:** `apps/web test:e2e` escribe 24 líneas en un archivo versionado de evidencia de otro trabajo (`docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-E3/capturas-mock.jsonl`). La sesión lo restauró y no lo commiteó. Un test no debería escribir en archivos versionados.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
