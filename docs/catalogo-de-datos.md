@@ -8017,7 +8017,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
 | `tipo` | VARCHAR(15) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(15), obligatoria. | NINGUNA |
-| `identificador` | VARCHAR(150) | Atributo que representa identificador en el modelo de `canal_vinculado`. | VARCHAR(150), obligatoria, restricción única. | NINGUNA |
+| `identificador` | VARCHAR(255) | Atributo que representa identificador en el modelo de `canal_vinculado`. | VARCHAR(255), obligatoria, restricción única. | NINGUNA |
 | `verificado` | BOOLEAN | Atributo que representa verificado en el modelo de `canal_vinculado`. | BOOLEAN, obligatoria. | NINGUNA |
 | `verificado_en` | TIMESTAMPTZ | Marca temporal o fecha de verificado en `canal_vinculado`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `opt_in_en` | TIMESTAMPTZ | Marca temporal o fecha de opt in en `canal_vinculado`. | TIMESTAMPTZ, opcional. | NINGUNA |
@@ -8026,6 +8026,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `ventana_conversacion_hasta` | TIMESTAMPTZ | Atributo que representa ventana conversacion hasta en el modelo de `canal_vinculado`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `rebotes_consecutivos` | SMALLINT | Atributo que representa rebotes consecutivos en el modelo de `canal_vinculado`. | SMALLINT, obligatoria. | NINGUNA |
 | `estado` | VARCHAR(25) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(25), obligatoria, índice b-tree. | NINGUNA |
+| `plataforma` | VARCHAR(10) | Atributo que representa plataforma en el modelo de `canal_vinculado`. | VARCHAR(10), opcional. | NINGUNA |
 
 ### `cola_envio`
 
@@ -8119,7 +8120,7 @@ Eso permite responder la pregunta que decide el presupuesto de la operación: **
 | `version_plantilla_id` | UUID | Referencia por clave foránea a la entidad `version_plantilla`. | UUID, obligatoria, referencia a `version_plantilla`. | NINGUNA |
 | `canal_vinculado_id` | UUID | Referencia por clave foránea a la entidad `canal_vinculado`. | UUID, opcional, referencia a `canal_vinculado`. | NINGUNA |
 | `canal` | VARCHAR(15) | Atributo que representa canal en el modelo de `envio_notificacion`. | VARCHAR(15), obligatoria. | NINGUNA |
-| `destinatario` | VARCHAR(150) | Atributo que representa destinatario en el modelo de `envio_notificacion`. | VARCHAR(150), obligatoria. | NINGUNA |
+| `destinatario` | VARCHAR(255) | Atributo que representa destinatario en el modelo de `envio_notificacion`. | VARCHAR(255), obligatoria. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(120) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(120), obligatoria. | NINGUNA |
 | `encolado_en` | TIMESTAMPTZ | Marca temporal o fecha de encolado en `envio_notificacion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `contenido_enviado` | TEXT | Atributo que representa contenido enviado en el modelo de `envio_notificacion`. | TEXT, obligatoria. | NINGUNA |
@@ -8253,7 +8254,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `identificador` | VARCHAR(150) | Atributo que representa identificador en el modelo de `lista_supresion`. | VARCHAR(150), obligatoria, restricción única. | NINGUNA |
+| `identificador` | VARCHAR(255) | Atributo que representa identificador en el modelo de `lista_supresion`. | VARCHAR(255), obligatoria, restricción única. | NINGUNA |
 | `canal` | VARCHAR(15) | Atributo que representa canal en el modelo de `lista_supresion`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `motivo` | VARCHAR(25) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(25), obligatoria. | NINGUNA |
 | `categoria` | VARCHAR(20) | Atributo que representa categoria en el modelo de `lista_supresion`. | VARCHAR(20), obligatoria, índice b-tree. | NINGUNA |
