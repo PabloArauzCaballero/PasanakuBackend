@@ -1115,6 +1115,14 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
           description: AP-CU143-09 SOLO_SERVICIO
+        '503':
+          description: >-
+            AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · la fuente de las listas no respondio en su timeout; no se crea
+            ningun cribado y publicidad falla cerrado (el expediente no avanza). Nunca se devuelve SIN_COINCIDENCIA
+            por defecto.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '503':

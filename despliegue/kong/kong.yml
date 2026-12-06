@@ -238,6 +238,32 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+- name: conversaciones
+  protocol: http
+  host: conversaciones.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: conversaciones--conversaciones
+    paths:
+    - ~/api/v1(?<camino>/conversaciones(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
 - name: cumplimiento
   protocol: http
   host: cumplimiento.upstream
@@ -1758,6 +1784,12 @@ upstreams:
   healthchecks: *id001
   targets:
   - target: auditoria:8080
+    weight: 100
+- name: conversaciones.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: conversaciones:8080
     weight: 100
 - name: cumplimiento.upstream
   algorithm: round-robin

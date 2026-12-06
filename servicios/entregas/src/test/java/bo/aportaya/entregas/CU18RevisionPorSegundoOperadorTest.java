@@ -49,13 +49,7 @@ class CU18RevisionPorSegundoOperadorTest extends BaseDeVerificacionPorOperador {
                         id, r.cuenta().titularId()))
                 .isEqualTo(1);
         assertThat(eventos(id, "entregas.cuenta_destino_revision_pedida")).isEqualTo(1);
-        assertThat(contar(
-                        """
-                        SELECT count(*) FROM entregas.evento_dominio WHERE agregado_id = ?
-                        AND tipo = 'entregas.cuenta_destino_revision_pedida'
-                        AND (payload::text LIKE '%6677%' OR payload::text LIKE '%6100200%'
-                             OR payload::text LIKE '%Sintetico%')""",
-                        id))
+        assertThat(eventosConDatosDeLaCuenta(id, "entregas.cuenta_destino_revision_pedida"))
                 .isZero();
         // Pedirla otra vez no duplica nada (el UPDATE con la precondicion deja pasar uno).
         assertThat(reRegistrar(r.cuenta())).isEqualTo("EN_REVISION");

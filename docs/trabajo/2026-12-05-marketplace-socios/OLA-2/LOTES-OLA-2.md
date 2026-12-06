@@ -64,36 +64,6 @@ infra/seeders/dev/28-socios-demo.json
 infra/seeders/dev/manifiesto.json
 sql/61_dev/28-socios-demo.sql
 sql/61_dev/sembrar_dev.sql
-packages/simulado/ejemplos/publicidad/descargarPlantillaDeCatalogo.json
-packages/simulado/ejemplos/publicidad/listarMisSocios.json
-packages/simulado/ejemplos/publicidad/abrirExpedienteDeSocio.json
-packages/simulado/ejemplos/publicidad/listarExpedientesDeSocio.json
-packages/simulado/ejemplos/publicidad/verExpedienteDeSocio.json
-packages/simulado/ejemplos/publicidad/subirDocumentoDeSocio.json
-packages/simulado/ejemplos/publicidad/designarRepresentanteLegal.json
-packages/simulado/ejemplos/publicidad/solicitarCribadoDeSocio.json
-packages/simulado/ejemplos/publicidad/resolverExpedienteDeSocio.json
-packages/simulado/ejemplos/publicidad/cargarImportacionDeCatalogo.json
-packages/simulado/ejemplos/publicidad/verImportacionDeCatalogo.json
-packages/simulado/ejemplos/publicidad/confirmarImportacionDeCatalogo.json
-packages/simulado/ejemplos/publicidad/descartarImportacionDeCatalogo.json
-packages/simulado/ejemplos/publicidad/verPerfilDelPortal.json
-packages/simulado/ejemplos/publicidad/editarPerfilDelSocio.json
-packages/simulado/ejemplos/publicidad/listarUsuariosDelSocio.json
-packages/simulado/ejemplos/publicidad/invitarUsuarioDelSocio.json
-packages/simulado/ejemplos/publicidad/cambiarRolDeUsuarioDelSocio.json
-packages/simulado/ejemplos/publicidad/revocarUsuarioDelSocio.json
-packages/simulado/ejemplos/publicidad/listarProductosDelSocio.json
-packages/simulado/ejemplos/publicidad/crearProductoDelSocio.json
-packages/simulado/ejemplos/publicidad/editarProductoDelSocio.json
-packages/simulado/ejemplos/publicidad/subirImagenDeProducto.json
-packages/simulado/ejemplos/publicidad/cambiarEstadoDeProducto.json
-packages/simulado/ejemplos/publicidad/listarVentasDelSocio.json
-packages/simulado/ejemplos/publicidad/verAnaliticaDelSocio.json
-packages/simulado/ejemplos/publicidad/listarResenasDelPortal.json
-packages/simulado/ejemplos/publicidad/responderResenaDesdeElPortal.json
-packages/simulado/ejemplos/publicidad/listarSugerenciasDelPortal.json
-packages/simulado/ejemplos/publicidad/consultarRepresentacion.json
 docs/trabajo/2026-12-05-marketplace-socios/OLA-2/L1/
 ```
 
@@ -112,13 +82,6 @@ servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestr
 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/infraestructura/GuardiaDeRetirosDeSocioTest.java
 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/web/BilleterasDeSocioControllerWebTest.java
 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/socios/
-packages/simulado/ejemplos/nucleo-financiero/consultarBilleteraDeSocio.json
-packages/simulado/ejemplos/nucleo-financiero/listarMovimientosDeSocio.json
-packages/simulado/ejemplos/nucleo-financiero/consultarCuentaBancariaDeSocio.json
-packages/simulado/ejemplos/nucleo-financiero/registrarCuentaBancariaDeSocio.json
-packages/simulado/ejemplos/nucleo-financiero/verificarCuentaBancariaDeSocio.json
-packages/simulado/ejemplos/nucleo-financiero/solicitarRetiroDeSocio.json
-packages/simulado/ejemplos/nucleo-financiero/listarRetirosDeSocio.json
 docs/trabajo/2026-12-05-marketplace-socios/OLA-2/L2/
 ```
 
@@ -141,11 +104,6 @@ apps/backoffice/src/app/rutas/publicidad/publicidad.routes.ts
 apps/backoffice/src/app/rutas/publicidad/publicidad.routes.spec.ts
 apps/backoffice/src/app/nucleo/menu.ts
 apps/backoffice/e2e/socios/
-packages/simulado/ejemplos/identidad/invitarUsuarioDeSocio.json
-packages/simulado/ejemplos/identidad/revocarAccesoDeSocio.json
-packages/simulado/ejemplos/cumplimiento/cribarContraparte.json
-packages/simulado/ejemplos/cumplimiento/consultarCribado.json
-packages/simulado/ejemplos/cumplimiento/resolverCribado.json
 docs/trabajo/2026-12-05-marketplace-socios/OLA-2/L3/
 ```
 
@@ -167,6 +125,9 @@ Notas de la lista:
 - L1 es el **único** que toca `gradle/libs.versions.toml` y su lockfile (librería de lectura de XLSX: justificarla
   antes de agregarla, regla 90.4.2, con versión verificada contra su documentación). L4 es el **único** que toca
   `yarn.lock` y `.github/workflows/ci.yml`.
+- `packages/simulado/ejemplos/**` lo GENERA `yarn workspace @aportaya/simulado build` desde los contratos (la CI exige
+  que esté al día: «Contratos y clientes generados»); la orquestadora ya versionó los 44 ejemplos de la Ola 2 y
+  **ningún** lote los escribe a mano (si un ejemplo no alcanza para un estado, se registra como brecha de contrato).
 - `apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json` lo regenera
   `generar_catalogo_operaciones.py` desde los contratos: **ningún** lote lo toca.
 
@@ -258,7 +219,6 @@ Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 10, 20 plan, 30 eviden
    - Semilla de demostración SINTÉTICA declarada (infra/seeders/dev/28-socios-demo.json): un socio con expediente
      APROBADO, sus usuarios ADMIN/VENTAS/ATENCION y productos; regenerá con python3 scripts/generar_semillas.py (solo
      pueden cambiar los archivos de dev de tu lista). Sin datos de personas reales.
-   - Ejemplos del simulado de tus operaciones, válidos contra el esquema.
 5. Pruebas (regla 80, 90, 91): unitarios de TipoRealDeArchivo, ValidadorDeFila, MotorDeSentimiento, RolDelSocio
    (correcto, límite, inválido); webTest reemplazando SociosControllerWebTest por la matriz negativa completa de cada
    operación (sin token 401, sin PORTAL_SOCIO 403, otro socio 404, rol insuficiente 403, cada AP-CU14x con su estado);

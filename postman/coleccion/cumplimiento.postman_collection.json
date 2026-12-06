@@ -2520,7 +2520,7 @@
           ],
           "variable": []
         },
-        "description": "## [CONTRATO · SOLO SERVICIO] Coteja una empresa (y su representante) contra las listas vigentes\n\nNombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con coincidencias → COINCIDENCIA_POTENCIAL y una alerta de cumplimiento para el oficial (CU-44); sin → SIN_COINCIDENCIA. Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `cribarContraparte` |\n| **Ruta** | `POST /api/v1/cribados` |\n| **Permiso** | `SERVICIO_PUBLICIDAD` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-09` | Solo servicio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## [CONTRATO · SOLO SERVICIO] Coteja una empresa (y su representante) contra las listas vigentes\n\nNombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con coincidencias → COINCIDENCIA_POTENCIAL y una alerta de cumplimiento para el oficial (CU-44); sin → SIN_COINCIDENCIA. Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `cribarContraparte` |\n| **Ruta** | `POST /api/v1/cribados` |\n| **Permiso** | `SERVICIO_PUBLICIDAD` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `403`, `503`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-09` | Solo servicio |\n| `AP-CU143-08` | Dependencia no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"tipoContraparte\": \"PERSONA_JURIDICA\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"razonSocial\": \"razonSocial-de-prueba\",\n  \"nit\": \"11111\",\n  \"representanteUsuarioId\": \"{{representanteUsuarioId}}\"\n}",
@@ -2539,7 +2539,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 401, 403, 422];",
+              "const esperadas = [201, 401, 403, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
