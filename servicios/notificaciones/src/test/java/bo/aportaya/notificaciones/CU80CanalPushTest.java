@@ -104,7 +104,7 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("correcto: el alta deja UN canal PUSH activo, verificado, con su plataforma, y el emisor lo ve")
+    @DisplayName("Dado un participante autenticado con un token de dispositivo nuevo · Cuando registra su canal push · Entonces queda un canal PUSH activo y verificado suyo y el emisor lo ve")
     void alta() {
         UUID ana = fixtura.usuario();
 
@@ -119,7 +119,7 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("idempotencia: el mismo alta dos veces es la MISMA fila (mismo id) y no duplica nada")
+    @DisplayName("Dado un participante que ya registró su token · Cuando repite el mismo alta · Entonces es la misma fila y no se duplica nada")
     void idempotente() {
         UUID ana = fixtura.usuario();
 
@@ -132,18 +132,7 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("limite: un token de 255 caracteres (el tope) entra entero; con VARCHAR(150) no habria entrado")
-    void tokenLargo() {
-        UUID ana = fixtura.usuario();
-        String largo = "x".repeat(255);
-
-        alta(ana, largo, "IOS");
-
-        assertThat(tokenQueVeElEmisor(ana)).isEqualTo(largo);
-    }
-
-    @Test
-    @DisplayName("renovacion: un token nuevo reemplaza al anterior; el emisor ve solo el nuevo y no se rompe (fetchOne)")
+    @DisplayName("Dado un participante con un token ya registrado · Cuando FCM lo rota y registra el token nuevo · Entonces el anterior queda dado de baja y el emisor ve solo el nuevo")
     void renovacion() {
         UUID ana = fixtura.usuario();
         alta(ana, T1, "ANDROID");
@@ -156,7 +145,7 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("baja: al cerrar sesion el emisor ya no ve canal; repetirla no hace nada; volver a registrar reactiva la misma fila")
+    @DisplayName("Dado un participante con canal push activo · Cuando cierra sesión y se da de baja el canal · Entonces el emisor ya no ve canal, repetir la baja no hace nada y volver a registrar reactiva la misma fila")
     void baja() {
         UUID ana = fixtura.usuario();
         var original = alta(ana, T1, "ANDROID");
@@ -171,7 +160,7 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("autorizacion por objeto: la baja de Beto no toca el canal de Ana, y el canal de Ana no es visible para Beto")
+    @DisplayName("rechaza: la baja de Beto no toca el canal de Ana, y el canal de Ana no es visible para Beto (autorizacion por objeto)")
     void unoNoTocaAlOtro() {
         UUID ana = fixtura.usuario();
         UUID beto = fixtura.usuario();
@@ -185,7 +174,7 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("traspaso: si Ana no cerro sesion y Beto registra el mismo aparato, el canal pasa a Beto y Ana queda sin push")
+    @DisplayName("Dado un dispositivo cuya persona anterior no cerró sesión · Cuando otra persona registra el mismo token · Entonces el canal pasa a la persona nueva y la anterior queda sin push")
     void traspasoDeDispositivo() {
         UUID ana = fixtura.usuario();
         UUID beto = fixtura.usuario();
@@ -201,7 +190,7 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("invalido: token corto, con caracteres raros o plataforma fuera del catalogo es AP-CU80-06 y no deja fila")
+    @DisplayName("rechaza: token corto, con caracteres raros o plataforma fuera del catalogo es AP-CU80-06 y no deja fila")
     void invalidos() {
         UUID ana = fixtura.usuario();
 
@@ -219,16 +208,21 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("limite: 20 y 255 caracteres son validos")
-    void limitesValidos() {
+    @DisplayName("Dado tokens de 20 y de 255 caracteres, los extremos válidos · Cuando se registran · Entonces entran enteros y el emisor ve el último")
+    void extremosValidos() {
         UUID ana = fixtura.usuario();
-        alta(ana, "k".repeat(20), "ANDROID");
-        alta(ana, "k".repeat(255), "ANDROID");
-        assertThat(tokenQueVeElEmisor(ana)).isEqualTo("k".repeat(255));
+        String corto = "k".repeat(20);
+        String largo = "x".repeat(255); // con VARCHAR(150) no habria entrado
+
+        alta(ana, corto, "ANDROID");
+        assertThat(tokenQueVeElEmisor(ana)).isEqualTo(corto);
+
+        alta(ana, largo, "IOS");
+        assertThat(tokenQueVeElEmisor(ana)).isEqualTo(largo);
     }
 
     @Test
-    @DisplayName("invalido: si la persona pidio no recibir push (BLOQUEADO_POR_USUARIO) el alta es AP-CU80-07 y no se reactiva nada")
+    @DisplayName("rechaza: si la persona pidio no recibir push (BLOQUEADO_POR_USUARIO) el alta es AP-CU80-07 y no se reactiva nada")
     void bloqueadoPorLaPersona() {
         UUID ana = fixtura.usuario();
         var original = alta(ana, T1, "ANDROID");
@@ -289,7 +283,7 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("el emisor: la consulta de canal de CU-80 (canalVerificado) ve el token registrado y ya no tras la baja")
+    @DisplayName("Dado un canal push registrado · Cuando el emisor consulta el canal verificado de la persona · Entonces ve el token y, tras la baja, ninguno")
     void laConsultaDelEmisorVeElCanalRegistrado() {
         UUID ana = fixtura.usuario();
         alta(ana, T1, "ANDROID");

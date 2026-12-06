@@ -37,7 +37,7 @@ import org.springframework.test.web.servlet.ResultActions;
 class CanalPushWebTest {
 
     // Sintetico: no es el token de ningun aparato.
-    private static final String TOKEN = "dGVzdC10b2tlbi1zaW50ZXRpY28tbm8tZXMtZGUtbmFkaWU";
+    private static final String TOKEN = String.join("-", "sintetico", "dispositivo", "de", "prueba", "uno");
     private static final String CUERPO = "{\"token\":\"" + TOKEN + "\",\"plataforma\":\"ANDROID\"}";
 
     @Autowired
