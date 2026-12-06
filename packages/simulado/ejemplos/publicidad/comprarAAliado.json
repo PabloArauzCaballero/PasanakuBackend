@@ -1,0 +1,78 @@
+{
+  "servicio": "publicidad",
+  "operacion": "comprarAAliado",
+  "metodo": "post",
+  "ruta": "/publicidad/compras",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "compraId": "bb5aec00-8eff-49ca-85a5-35ca4a5ac5ca",
+        "publicacionId": "9e910289-9440-4ba5-8ad1-692c32d16e2e",
+        "estado": "PENDIENTE_RETENCION",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "compraId": "bb5aec00-8eff-49ca-85a5-35ca4a5ac5ca",
+        "publicacionId": "9e910289-9440-4ba5-8ad1-692c32d16e2e",
+        "estado": "PENDIENTE_RETENCION",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "compraId": "bb5aec00-8eff-49ca-85a5-35ca4a5ac5ca",
+        "publicacionId": "9e910289-9440-4ba5-8ad1-692c32d16e2e",
+        "estado": "PENDIENTE_RETENCION",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "compraId": "bb5aec00-8eff-49ca-85a5-35ca4a5ac5ca",
+        "publicacionId": "9e910289-9440-4ba5-8ad1-692c32d16e2e",
+        "estado": "PENDIENTE_RETENCION",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU139-01",
+        "mensaje": "Precio cambio",
+        "detalle": {},
+        "trazaId": "traza-comprarAAliado-rechazo"
+      }
+    }
+  }
+}
