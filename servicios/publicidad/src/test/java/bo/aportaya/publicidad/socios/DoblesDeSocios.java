@@ -42,6 +42,8 @@ final class DoblesDeSocios {
     static final class Cumplimiento implements CribadoDeCumplimiento {
         String resultado = "SIN_COINCIDENCIA";
         boolean caida;
+        /** Corre dentro de {@code cribar}, en la ventana de la llamada remota (para intercalar otra operacion). */
+        Runnable durante = () -> {};
         final Map<String, Cribado> porClave = new HashMap<>();
         final List<Pedido> pedidos = new ArrayList<>();
 
@@ -51,6 +53,7 @@ final class DoblesDeSocios {
                 return Optional.empty();
             }
             pedidos.add(pedido);
+            durante.run();
             return Optional.of(porClave.computeIfAbsent(clave, c -> new Cribado(UUID.randomUUID(), resultado)));
         }
     }

@@ -152,9 +152,22 @@ public class CU143AltaDeSocioConKyb {
                         new CribadoDeCumplimiento.Pedido(socioId, f.razonSocial(), f.nit(), f.representanteLegalId()),
                         clave)
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
-        tx.en(
+        int guardado = tx.en(
                 ctx,
-                dsl -> expedientes.guardarCribado(dsl, socioId, resultado.cribadoId(), resultado.resultado(), ahora()));
+                dsl -> expedientes.guardarCribado(
+                        dsl, socioId, f.representanteLegalId(), resultado.cribadoId(), resultado.resultado(), ahora()));
+        if (guardado == 0) {
+            Ficha ahoraFicha = tx.en(ctx, dsl -> expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado));
+            if (yaResuelto(ahoraFicha)) {
+                return lectura.ver(socioId, ctx); // resuelto mientras cumplimiento respondia: nada que guardar
+            }
+            // R1-641 #1: el representante cambio durante la llamada remota; ese cribado era de otra persona
+            throw new ErrorDeSocio(
+                    409,
+                    "AP-CU143-05",
+                    "El representante legal cambio mientras se cribaba: hay que pedir el cribado de nuevo.",
+                    Map.of("faltantes", List.of("CRIBADO")));
+        }
         return lectura.ver(socioId, ctx);
     }
 

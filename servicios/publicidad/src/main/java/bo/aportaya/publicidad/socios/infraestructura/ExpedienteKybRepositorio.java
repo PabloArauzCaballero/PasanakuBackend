@@ -154,9 +154,17 @@ public class ExpedienteKybRepositorio {
 
     /**
      * Guarda el cribado y mueve el estado: limpio → EN_REVISION, con coincidencia → OBSERVADO. Una observacion del
-     * OPERADOR ({@code motivo_decision} no nulo) no la levanta un cribado: sigue OBSERVADO (R0-641 #4).
+     * OPERADOR ({@code motivo_decision} no nulo) no la levanta un cribado: sigue OBSERVADO (R0-641 #4). El cribado solo se
+     * guarda si el representante del socio SIGUE siendo el que se cribo (la condicion va en el UPDATE, R1-641 #1); si
+     * cambio mientras cumplimiento respondia, devuelve 0 y el cribado de la otra persona no entra.
      */
-    public int guardarCribado(DSLContext dsl, UUID socioId, UUID cribadoId, String resultado, OffsetDateTime ahora) {
+    public int guardarCribado(
+            DSLContext dsl,
+            UUID socioId,
+            UUID representanteCribadoId,
+            UUID cribadoId,
+            String resultado,
+            OffsetDateTime ahora) {
         String estado =
                 "SIN_COINCIDENCIA".equals(resultado) || "DESCARTADA".equals(resultado) ? "EN_REVISION" : "OBSERVADO";
         return dsl.execute(
@@ -166,12 +174,16 @@ public class ExpedienteKybRepositorio {
                        estado = CASE WHEN estado = 'OBSERVADO' AND motivo_decision IS NOT NULL THEN estado ELSE ? END,
                        actualizado_en = ?::timestamptz
                  WHERE socio_comercial_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
+                   AND EXISTS (SELECT 1 FROM publicidad.socio_comercial s
+                                WHERE s.id = expediente_kyb_socio.socio_comercial_id
+                                  AND s.representante_legal_id = ?::uuid)
                 """,
                 cribadoId,
                 resultado,
                 estado,
                 ahora,
-                socioId);
+                socioId,
+                representanteCribadoId);
     }
 
     /** El evento de cumplimiento: actualiza el expediente de ESE cribado si todavia no esta resuelto. */
