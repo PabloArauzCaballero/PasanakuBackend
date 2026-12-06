@@ -1,0 +1,20 @@
+App — goldens (Linux)	skipped
+App — navegación en simulador iOS (macOS)	skipped
+Release iOS (macOS)	skipped
+Punta a punta — solo en main	skipped
+Trivy	success
+Punta a punta financiero — nucleo-financiero y outbox	skipped
+bootJar y docker build, multietapa y sin root	success
+Los cinco corredores	success
+Frontend — Flutter y Angular (ADR-044)	success
+osv-scanner	success
+Dependencias vulnerables (OSV-Scanner) / osv-scan	failure
+Dependencias, secretos e imagen	success
+Portal del socio — lint, test, build, E2E y capturas	success
+Formato, reglas propias y compilacion	success
+Contratos y clientes generados	success
+Base efimera, semillas y permisos	success
+La boveda y el esquema no divergen	success
+Detectar impacto del cambio	success
+Esquema, semillas y prueba de humo sobre PostgreSQL real	success
+Bóveda, seguridad, carriles y despliegue coherentes	success

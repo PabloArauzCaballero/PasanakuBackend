@@ -7,8 +7,26 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
-        "usuarioId": "61b3aa22-c921-5606-bd62-c9fee038823d",
+        "socioId": "c76cbace-0725-48a4-8049-d26ace922372",
+        "usuarioId": "2c4d490d-e69d-48fb-8ad0-d1f612eae208",
+        "rol": "ADMIN",
+        "estadoSocio": "POSTULADO"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "c76cbace-0725-48a4-8049-d26ace922372",
+        "usuarioId": "2c4d490d-e69d-48fb-8ad0-d1f612eae208",
+        "rol": "ADMIN",
+        "estadoSocio": "POSTULADO"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "c76cbace-0725-48a4-8049-d26ace922372",
+        "usuarioId": "2c4d490d-e69d-48fb-8ad0-d1f612eae208",
         "rol": "ADMIN",
         "estadoSocio": "POSTULADO"
       }
@@ -20,14 +38,6 @@
         "mensaje": "Representacion no verificable",
         "detalle": {},
         "trazaId": "traza-consultarRepresentacion-rechazo"
-      }
-    },
-    "intermitente": {
-      "estado": 503,
-      "cuerpo": {
-        "codigo": "AP-GW-503",
-        "mensaje": "El servicio no respondió",
-        "trazaId": "traza-intermitente"
       }
     }
   }

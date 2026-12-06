@@ -7,22 +7,49 @@
     "ok": {
       "estado": 201,
       "cuerpo": {
-        "documentoId": "242d5fd5-c2b1-5236-b28d-278ba25c9b10",
+        "documentoId": "a58f2298-e2b0-4d86-873f-cf1e8840101e",
         "tipo": "NIT",
         "tipoContenido": "application/pdf",
         "tamanoBytes": 1,
-        "huellaSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
         "estado": "VIGENTE",
-        "creadoEn": "2026-12-05T12:00:00Z"
+        "creadoEn": "2026-01-15T10:30:00Z"
       }
     },
-    "rechazo": {
-      "estado": 422,
+    "vacio": {
+      "estado": 201,
       "cuerpo": {
-        "codigo": "AP-CU143-02",
-        "mensaje": "Ejemplo sintético del rechazo",
-        "detalle": {},
-        "trazaId": "traza-subirDocumentoDeSocio-rechazo"
+        "documentoId": "a58f2298-e2b0-4d86-873f-cf1e8840101e",
+        "tipo": "NIT",
+        "tipoContenido": "application/pdf",
+        "tamanoBytes": 1,
+        "huellaSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "estado": "VIGENTE",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "documentoId": "a58f2298-e2b0-4d86-873f-cf1e8840101e",
+        "tipo": "NIT",
+        "tipoContenido": "application/pdf",
+        "tamanoBytes": 1,
+        "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
+        "estado": "VIGENTE",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "documentoId": "a58f2298-e2b0-4d86-873f-cf1e8840101e",
+        "tipo": "NIT",
+        "tipoContenido": "application/pdf",
+        "tamanoBytes": 1,
+        "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
+        "estado": "VIGENTE",
+        "creadoEn": "2026-01-15T10:30:00Z"
       }
     },
     "intermitente": {
@@ -31,6 +58,16 @@
         "codigo": "AP-GW-503",
         "mensaje": "El servicio no respondió",
         "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU143-02",
+        "mensaje": "Clave de otra operacion",
+        "detalle": {},
+        "trazaId": "traza-subirDocumentoDeSocio-rechazo"
       }
     }
   }

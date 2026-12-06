@@ -7,48 +7,89 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "publicacionId": "419be38a-9534-5590-99c3-e24cd10943f6",
-        "titulo": "Taza de demostración",
-        "texto": "Texto sintético de demostración",
+        "publicacionId": "c048ce26-b1ac-4a4a-81e4-046c71f59870",
+        "titulo": "titulo",
+        "texto": "texto",
+        "imagenUrl": "https://ejemplo.bo/recurso",
         "precio": {
-          "monto": "45.00",
-          "moneda": "BOB"
-        },
-        "stock": 1,
-        "stockReservado": 0,
-        "entregaEstimadaDias": 1,
-        "categoria": "Ejemplo sintético",
-        "estado": "BORRADOR",
-        "estadoModeracion": "EN_REVISION",
-        "creadaEn": "2026-12-05T12:00:00Z"
-      }
-    },
-    "vacio": {
-      "estado": 200,
-      "cuerpo": {
-        "publicacionId": "419be38a-9534-5590-99c3-e24cd10943f6",
-        "titulo": "Taza de demostración",
-        "texto": "Texto sintético de demostración",
-        "precio": {
-          "monto": "45.00",
+          "monto": "4.44",
           "moneda": "BOB"
         },
         "stock": 0,
         "stockReservado": 0,
         "entregaEstimadaDias": 1,
-        "categoria": "Ejemplo sintético",
+        "categoria": "categoria",
         "estado": "BORRADOR",
         "estadoModeracion": "EN_REVISION",
-        "creadaEn": "2026-12-05T12:00:00Z"
+        "motivoRechazo": "motivoRechazo",
+        "vigenteHasta": "2026-01-15",
+        "creadaEn": "2026-01-15T10:30:00Z"
       }
     },
-    "rechazo": {
-      "estado": 422,
+    "vacio": {
+      "estado": 200,
       "cuerpo": {
-        "codigo": "AP-CU147-05",
-        "mensaje": "Ejemplo sintético del rechazo",
-        "detalle": {},
-        "trazaId": "traza-subirImagenDeProducto-rechazo"
+        "publicacionId": "c048ce26-b1ac-4a4a-81e4-046c71f59870",
+        "titulo": "titulo",
+        "texto": "texto",
+        "imagenUrl": "https://ejemplo.bo/recurso",
+        "precio": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "stock": 0,
+        "stockReservado": 0,
+        "entregaEstimadaDias": 1,
+        "categoria": "categoria",
+        "estado": "BORRADOR",
+        "estadoModeracion": "EN_REVISION",
+        "motivoRechazo": "motivoRechazo",
+        "vigenteHasta": "2026-01-15",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "publicacionId": "c048ce26-b1ac-4a4a-81e4-046c71f59870",
+        "titulo": "titulo",
+        "texto": "texto",
+        "imagenUrl": "https://ejemplo.bo/recurso",
+        "precio": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "stock": 0,
+        "stockReservado": 0,
+        "entregaEstimadaDias": 1,
+        "categoria": "categoria",
+        "estado": "BORRADOR",
+        "estadoModeracion": "EN_REVISION",
+        "motivoRechazo": "motivoRechazo",
+        "vigenteHasta": "2026-01-15",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "publicacionId": "c048ce26-b1ac-4a4a-81e4-046c71f59870",
+        "titulo": "titulo",
+        "texto": "texto",
+        "imagenUrl": "https://ejemplo.bo/recurso",
+        "precio": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "stock": 0,
+        "stockReservado": 0,
+        "entregaEstimadaDias": 1,
+        "categoria": "categoria",
+        "estado": "BORRADOR",
+        "estadoModeracion": "EN_REVISION",
+        "motivoRechazo": "motivoRechazo",
+        "vigenteHasta": "2026-01-15",
+        "creadaEn": "2026-01-15T10:30:00Z"
       }
     },
     "intermitente": {
@@ -57,6 +98,16 @@
         "codigo": "AP-GW-503",
         "mensaje": "El servicio no respondió",
         "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU147-05",
+        "mensaje": "Imagen no admitida",
+        "detalle": {},
+        "trazaId": "traza-subirImagenDeProducto-rechazo"
       }
     }
   }

@@ -1,0 +1,13 @@
+@import '@aportaya/ui/estilos.css';
+
+/* `router-outlet` es un ancla vacía: si cuenta como hija de una grilla con `gap`, suma un hueco fantasma arriba de cada pantalla. */
+router-outlet { display: none; }
+
+/* Mismo criterio de botones que el backoffice: un solo botón con color por pantalla (el primario); el resto, neutros. */
+ap-boton.v-secundario { --c: var(--surface); --tinta: var(--text); }
+ap-boton.v-secundario button { border-color: var(--field-border); }
+ap-boton.v-fantasma, ap-acciones-de-fila { --brand: var(--field-border); --brand-texto: var(--text); --brand-bg: var(--surface-2); }
+
+/* Enlace a «saltar al contenido»: invisible hasta que recibe foco con el teclado. */
+.saltar { position: absolute; left: var(--s3); top: calc(var(--s7) * -2); z-index: 100; padding: var(--s2) var(--s3); border-radius: var(--r-md); background: var(--surface); color: var(--text); font: var(--t-cuerpo-fuerte); }
+.saltar:focus-visible { top: var(--s3); outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
