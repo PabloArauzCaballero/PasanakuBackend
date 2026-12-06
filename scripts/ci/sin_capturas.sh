@@ -25,6 +25,10 @@ ALLOWLIST='(^|/)goldens/|AppIcon[^/]*\.appiconset/|(^|/)mipmap-[^/]+/|LaunchImag
 # (.webp, minúscula), sin subcarpetas más allá de 2.0x/ y 3.0x/; un PNG en esa carpeta o un WebP en cualquier otra
 # parte sigue fallando. El guard no tiene tamaño máximo; el tope de 60 KB por ícono lo verifica el bucle `identify` de L4.
 EXCEPCION_ICONOS='^packages/diseno_flutter/assets/categorias/(2\.0x/|3\.0x/)?[^/]+\.webp$'
+# EXCEPCIÓN ACOTADA 2 (decisión explícita de Pablo, 2026-12-06 ~03:25 UTC, PR #614, «Permitir esa carpeta»): solo los PNG
+# maestros de los íconos 3D, directamente en herramientas/iconos-3d/maestros/ (sin subcarpetas). Solo .png minúscula; un WebP
+# ahí, un PNG en herramientas/iconos-3d/ fuera de maestros/ o un PNG en cualquier otra carpeta sigue fallando.
+EXCEPCION_MAESTROS='^herramientas/iconos-3d/maestros/[^/]+\.png$'
 
 REF="${1:-}"
 if [ -z "$REF" ] && [ -n "${BASE_REF:-}" ]; then
@@ -48,7 +52,8 @@ NUEVAS="$(git diff --no-renames --name-only --diff-filter=A -z "$BASE" HEAD \
   | tr '\0' '\n' \
   | grep -iE "$EXTENSIONES" \
   | grep -vE "$ALLOWLIST" \
-  | grep -vE "$EXCEPCION_ICONOS" || true)"
+  | grep -vE "$EXCEPCION_ICONOS" \
+  | grep -vE "$EXCEPCION_MAESTROS" || true)"
 
 if [ -n "$NUEVAS" ]; then
   CANTIDAD="$(printf '%s\n' "$NUEVAS" | wc -l | tr -d ' ')"
