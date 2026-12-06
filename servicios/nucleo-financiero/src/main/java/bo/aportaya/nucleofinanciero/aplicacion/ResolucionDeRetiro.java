@@ -113,7 +113,6 @@ final class ResolucionDeRetiro {
                     ahora);
             // orden_retiro.transaccion_id dice que asiento pago la orden: repetir el despacho devuelve ese id.
             ordenes.vincularTransaccion(dsl, orden.id(), transaccionId);
-
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -121,12 +120,13 @@ final class ResolucionDeRetiro {
                             "orden_retiro",
                             orden.id(),
                             Map.of(
+                                    "transaccionId",
+                                    transaccionId.toString(),
                                     "cuentaBilleteraId",
                                     orden.cuentaId().toString(),
                                     "monto",
                                     orden.solicitado().toString()),
                             UUID.fromString(ctx.traza().id())));
-
             var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             return new CU11RetirarSaldo.SalidaPago(orden.id(), transaccionId, despues.disponible());
         });

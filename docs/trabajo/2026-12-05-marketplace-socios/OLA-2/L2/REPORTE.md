@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L2: billetera y retiros del socio (nucleo-financiero)
 
-> **AVANCE R0 (ronda de arreglos H2.S1): 10 / 14 — 71,4 %.** Dos A MEDIAS dependen de una decisión (mayor contable, glob de `verificar_criterios`) y M11/M12 quedan abiertas; ver «Ronda R0 de #636».
+> **AVANCE R1 (rondas H2.S1 + H2.S2): 15 / 19 — 78,9 %.** Una `DECISION_REQUIRED` abierta (cuenta del plan de la obligación con aliados), M3 y M11 A MEDIAS y M12 sin cerrar; ver «Ronda R1 de #636».
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L2-billetera` (desde `origin/claude/marketplace-ola2-plan`, PR #620)
 - Relevos: la sesión 1 empujó solo el PLAN; la sesión 2 cerró H1.S1.M1–M2 y dejó M3 en WIP (`da9a10a14`); esta sesión (relevo 2)
@@ -197,3 +197,52 @@ negocio · H1.S2.M3 retiro · H1.S2.M4 bandera · H1.S2.M5 lista de retiros · H
 2. *`scripts/verificar_criterios.py`* (guarda fuera del carril, no se tocó): `rglob(f"CU{nn}*Test.java")` y `rglob(f"CU{nn}*.java")` hacen que CU-14 absorba las pruebas de CU-148/149. Parche de dos líneas: filtrar con `re.match(rf"CU{nn}(?!\d)", f.name)`. Con ese filtro (copia temporal) el verificador da `Sin divergencias` (`evidencia/R0-M5-verificar-criterios-glob-corregido.txt`).
 3. *`motivo` al RECHAZAR* una cuenta del negocio: necesita una columna nueva (DDL fuera del carril).
 4. *Despliegue (B-L2-3)*: `SOCIOS_CUENTAS_PIMIENTA`, `NUCLEO_FINANCIERO_SERVICIO_TOKEN`/`_CLAVE` ya no tienen valor en el yml; el compose debe cargarlas o el endpoint responde 503 (falla cerrado).
+
+
+## Ronda R1 de #636 — decisiones de Pablo (2026-12-06)
+
+Peldaño de evidencia: **TESTED / VERIFIED contra dobles** en PostgreSQL 16 real (no `REGRESSION_VERIFIED`: queda una `DECISION_REQUIRED`).
+
+**(A) `verificar_criterios.py`** — HECHO (H2.S1.M5): `git merge origin/claude/fix-verificar-criterios-cu` (#679), el script no se tocó;
+`python3 scripts/verificar_criterios.py` → `Sin divergencias entre la boveda y el codigo.` EXIT 0 ([R1-gates.txt](evidencia/R1-gates.txt)).
+
+**(B) Mayor contable: «que lo asiente billetera»** — HECHO el mecanismo (H2.S2.M1–M4), A MEDIAS en producción (H2.S1.M3).
+- Patrón seguido: `ConsumoDeAsientos` (marca `evento_consumido` + asiento en la misma transacción; reversa por `CU24.reversar`),
+  `ConsumoDeAportes` (lógica `SALDO_USUARIOS`) y el outbox existente de `CU13PagarAlAliado` y `ResolucionDeRetiro`.
+- Qué cambió: `pago_a_aliado_asentado` y `retiro_pagado` suman `transaccionId` (campo aditivo; esquemas en `contratos/esquemas-eventos`);
+  `AsentarEnElMayorLoDelSocio` (+ `LibroDelSocioParaElMayorRepositorio`, `ConsumidorDeMayorDeSociosKafka`) asienta con CU-24 las patas del
+  libro y, ante `transaccion_reversada`, el contra-asiento. Solo transacciones con una cuenta `SOCIO_COMERCIAL` (alcance de L2); el resto se
+  marca consumido sin asiento. Sin UPDATE/DELETE sobre el mayor (la base los rechaza, probado). Apagado por omisión.
+- Evidencia 91.6 (PG real, [R1-mayor-del-socio.txt](evidencia/R1-mayor-del-socio.txt), cuentas del plan **sintéticas** `T148-*`):
+  1. **Asientos**: pago 120.00 (comisión 5.35) → `USR DEBE 120.00 | ING HABER 5.35 | OBL HABER 114.65 | SUMA debe=120.00 haber=120.00`;
+     retiro 300.00 → `OBL DEBE 300.00 | PTE HABER 300.00 | SUMA 300.00 = 300.00`.
+  2. **Idempotencia**: mismo `event_id` → `DUPLICADO`; otro `event_id` del mismo pago → `YA_ASENTADO`; asientos del pago = 1.
+  3. **Cuadre** desde el mayor: `SELECT COALESCE(SUM(haber - debe), 0) FROM nucleo_financiero.movimiento_contable WHERE cuenta_id = <obligación>`
+     = -185.35 = libro (`SUM(CREDITO - DEBITO)` de `SOCIO_COMERCIAL` de esas dos transacciones: 114.65 - 300.00). Consulta completa en la evidencia.
+  4. **Reversa**: CU-14 real (cuatro ojos) del retiro → contra-asiento `PTE DEBE 300.00 | OBL HABER 300.00`, mayor de la obligación vuelve a 114.65,
+     repetir la reversa → `YA_REVERSADO`.
+  5. **Redondeo**: la comisión se fija a 2 decimales HALF_EVEN y el aliado recibe `precio - comisión`; no hay división, no queda residuo
+     (99.99 con comisión 3.34 → 96.65 + 3.34 cuadra).
+- Tres niveles (regla 65): correcto (flujo completo), límite (venta sin socio → `SIN_SOCIO`, importe impar), inválido (billetera sin cuenta del plan →
+  AP-CU24-02 sin marcar y reproceso del mismo `event_id` asienta; sin lógica; transacción inexistente, tipo ajeno y carga sin id → AP-CU24-07;
+  reversa antes del asiento → AP-CU24-06 sin marcar).
+
+**DECISION_REQUIRED (contabilidad / Pablo)** — H2.S2.M5: el **código de la cuenta del plan** de la obligación con aliados / `SOCIO_COMERCIAL`.
+El plan MÍNIMO no la trae y la billetera `OBLIGACION_ALIADOS` no se siembra; no se adivina (97.5.4; `2.3.01` «proveedores» sería una conjetura).
+Hasta que exista, `aportaya.contabilidad.consumo-de-socios.habilitado=false` (`CONSUMO_DE_SOCIOS_HABILITADO`) y, si alguien lo enciende, cada evento
+se rechaza sin marcarse (nada se asienta mal). Al definirla: declararla a la billetera de sistema y encender el consumo.
+
+**Desvíos**: `CU148PagoAlSocioTest.cuadre` (TEST_BUG, mío) asumía que en la base compartida ningún crédito a una cuenta de socio era un REVERSO; la prueba
+nueva de reversa lo hace legítimo. Se amplió su suma de créditos a `COMPRA_A_ALIADO` y `REVERSO` (no se debilitó la aserción: sigue exigiendo igualdad exacta).
+`ResolucionDeRetiro.java` quedó en 299 líneas (guarda de 300) quitando dos líneas en blanco.
+
+**No cubierto**: consumo real por Kafka (el listener existe pero está apagado y no se probó contra un broker); plan de cuentas real; pago a un aliado SIN socio
+y `retiro_pagado` de una persona (siguen sin asiento: fuera de L2, antes ya no lo tenían); `motivo` al RECHAZAR (columna nueva, DDL fuera del carril);
+mutantes M4/M5/M14; publicidad e identidad reales (dobles).
+
+**Seguridad (90.6)**: el consumidor usa el rol de sistema, lee solo identificadores e importes y no registra datos de personas; el evento sin `transaccionId`
+válido se rechaza. Riesgo residual: encenderlo sin cuenta del plan (rechaza, no asienta).
+
+**Gates**: [R1-gates.txt](evidencia/R1-gates.txt): `spotlessCheck`, `check`, `webTest`, `integrationTest`, `contractTest` BUILD SUCCESSFUL (test 145, webTest 154,
+integrationTest 638, testBarrido 4, contractTest 12; 0 rojos); `generar_ddl` sin diff en `sql/`; `verificar_boveda`, `verificar_seguridad`, `verificar_criterios` EXIT 0.
+`registrar_esquemas extraer --verificar` informa deriva en `retencion_ejecutada` y `retencion_liberada` (preexistente, archivos que no toqué).
