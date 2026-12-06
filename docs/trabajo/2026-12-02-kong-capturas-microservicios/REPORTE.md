@@ -1,4 +1,4 @@
-> **AVANCE: 76 / 98 — 77,6 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H1.S3.M5 y H6.S1.M10; 5 TODO: H1.S3.M1–M4 y H3.S4.M8)
+> **AVANCE: 76 / 99 — 76,8 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H1.S3.M5 y H6.S1.M10; 7 TODO: H1.S3.M1–M4, H3.S4.M8, H6.S1.M3 y H6.S1.M11)
 
 - Fecha: 2026-12-02 → 2026-12-06 (UTC) · Plan: [PLAN.md](./PLAN.md) · Rama del trabajo: `pablo/plataforma/kong-capturas-microservicios` (en `origin` y `frontend-mirror`; su contenido está en `dev` y en `test`)
 - Peldaño de evidencia alcanzado: **REGRESSION_VERIFIED** para H2, H3, H4, H5 y H6.S1.M1–M9: cada microtarea tiene un revisor independiente o su DoD ejecutado con salida en `evidencia/`, y la regresión final está en verde (backend 6357/0 en una sola corrida; gates, Kong, web con e2e y Flutter con goldens en Linux). H1.S3 (reescritura del historial) sigue en `UNKNOWN`: no se ejecutó, por decisión de Pablo.
