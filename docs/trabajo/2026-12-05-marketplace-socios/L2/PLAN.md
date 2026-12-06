@@ -136,6 +136,7 @@ falla con el mutante y pasa con el código del lote; el PR queda sin conflicto c
 | H1.S8.M9 | H2 · brecha `marcarSugerenciasLeidas` con repetidos (decide la dueña del contrato, #613/Pablo) | registrada como ambigüedad AMB-L2-12 con supuesto | REPORTE.md «Decisiones y ambigüedades» | HECHO — AMB-L2-12 en este PLAN y en REPORTE («Decisiones y ambigüedades», «Riesgos residuales»); sin cambio de código (contrato congelado) |
 | H1.S8.M10 | DoD completo de L2 sobre el head nuevo | todos EXIT=0 | comandos de LOTES-OLA-1 §L2 → `evidencia/r0-dod-*.txt` | HECHO — `r0-dod-1` (gen=0, deriva=0, aplicar=0), `r0-dod-2` (EXIT=0, con `testBarrido`: test 38, webTest 52, integrationTest 122, 0 fallas, cobertura OK) · los 9 mutantes otra vez sobre el código integrado: `r0-mutantes-head-final.txt` (todos MUERTOS), `r0-dod-3` (4 verificadores EXIT=0) |
 | H1.S8.M11 | CI del PR #630 en el head nuevo | sin rojos reales | `gh api …/check-runs` pegado | HECHO — `evidencia/r0-ci-head.txt` (head `413fb3d94`: 11 success, 7 skipped, 0 rojos; PR `mergeable_state: clean`) |
+| H1.S9.M1 | R1-1 · `denunciarResena`: 404 antes que 409 si la reseña ya no está visible | `CU141RechazosTest.denunciarDeNuevoUnaOcultaYaDenunciadaDa404` verde; con el orden anterior rojo | `integrationTest --tests '*CU141*' --tests '*CU142*'` | HECHO — `evidencia/r1-1-denunciar-404.txt` (verde con el arreglo; mutante: 16 tests, 1 failed) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
