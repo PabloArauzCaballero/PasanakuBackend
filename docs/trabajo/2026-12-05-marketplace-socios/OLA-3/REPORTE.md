@@ -1,4 +1,4 @@
-> **AVANCE: 27 / 55 — 49,1 %.**
+> **AVANCE: 44 / 55 — 80,0 %.**
 
 # Reporte — Ola 3 del marketplace: chat cliente ↔ socio (orquestadora)
 
@@ -15,6 +15,7 @@
   Merge de `origin/dev` (#613 y #609) en `051cdcbc1`; N-1 `75d8a3736`, N-2 `40a67a427`, N-3 `4b2eb0544`, N-4 `caf564d59`.
   Esquema e invariantes R-CHT-01/07 en `VERIFIED` contra PostgreSQL 16 real (dos conexiones reales para la carrera;
   81 PASS / 0 FAIL; M19–M21 muertos); servicio y contratos en `TESTED`. N-4 es documental (lo ejecuta L1).
+- **Plan al día (2026-12-06):** H3.S1, S3 y S4 reflejan los PR mergeados a `dev` (#638 L1, #640 L3, #633 L4) con la evidencia de cada línea; H3.S2 sigue TODO porque su PR #642 (L2) está abierto. L3 y L4 se verificaron contra dobles declarados (regla 65), no contra TEST ni Firebase real: peldaño de esas áreas `TESTED`, no `VERIFIED`. Antes/después de `plan_status.py` en `evidencia/plan-al-dia.txt`.
 - Cálculo del avance: `python3 .claude/hooks/plan_status.py --path …/OLA-3/PLAN.md` → `evidencia/h3-avance.txt`.
 
 ## Completado
@@ -52,16 +53,17 @@
 | H3.S7.M5 | Regresión local del servicio, contratos, verificadores y generadores; CI del head R1 sin rojos | `:servicios:conversaciones:test webTest integrationTest` · `contractTest` · check-runs | PASS: 5/5 · 60/60 · 2/2 · 22/22; humo 0 FALLA en base nueva; CI `0e8f38a1a` 14 success / 5 skipped / 0 rojos · `evidencia/r1-arreglos-regresion.txt`, `evidencia/r1-arreglos-ci.txt` |
 ## A medias
 
-Ninguna.
+### H3.S1.M3 — Adjuntos en MinIO (L1, PR #638)
+- Qué anda: tipo real por contenido, topes exactos, `.exe` como `.jpg` → 422 `AP-CU152-03`, multipart 10/11 MB, URL temporal con `registro_acceso_datos` — contra `AlmacenDeEnsayo` (doble en tres niveles). Evidencia: `L1/evidencia/L1.M3-adjuntos.txt`, `L1/evidencia/L1.R0.M1-multipart.txt`.
+- Qué no anda: no se ejercitó MinIO real; `AlmacenS3Adaptador` con ámbito CHAT sin probar.
+- Qué falta exactamente: `integrationTest` con MinIO (Testcontainers) para los tres tamaños del DoD; las imágenes de MinIO estaban bloqueadas en el entorno de L1 (L1-A5).
+- Dónde quedó: mergeado en `dev` por #638; compila y los tests dirigidos contra el doble pasan.
 
 ## Pendiente
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M1–M9 | TODO | Ejecutora del lote L1 con el prompt de `LOTES-OLA-3.md` |
-| H3.S2.M1–M7 | TODO | Ejecutora del lote L2 |
-| H3.S3.M1–M6 | TODO | Ejecutora del lote L3 |
-| H3.S4.M1–M3 | TODO | Ejecutora del lote L4 (y el esqueleto `apps/portal-socios` de la Ola 2 para montarlo) |
+| H3.S2.M1–M7 | TODO — en PR #642 abierto | Merge de #642 con su evidencia; el push va contra doble hasta tener Firebase (A4) |
 | H3.S5.M1 | BLOQUEADO — `DECISION_REQUIRED` | Proyecto Firebase/APNs de Pablo (A4). Mientras tanto el push corre contra un doble declarado en tres niveles en L2 (regla 65) |
 | H3.S5.M2 | TODO | Pantalla de moderación de denuncias en el backoffice (fuera del tope de cuatro lotes; el backend queda en L1) |
 | H3.S5.M3 | TODO | TestFlight de la Ola 3, después de L1–L4 en TEST |
