@@ -1,0 +1,33 @@
+# H2.S1.M8 — R0-637 H9: medidas sueltas a tokens / propiedades con nombre; verificador ampliado
+scripts/verificar_frontend.py (archivo L4, no scripts/ci/*): chequeo nuevo solo para portal-socios «sin medida suelta en minmax/trazo/radio».
+
+## ANTES (verificador ampliado, código previo)
+$ python3 scripts/verificar_frontend.py portal-socios
+  FALLA · sin medida suelta en minmax/trazo/radio ['apps/portal-socios/src/app/rutas/productos/formulario-de-producto.ts:52', 'apps/portal-socios/src/app/rutas/billetera/vista-de-billetera.ts:112', 'apps/portal-socios/src/app/rutas/importar/vista-previa-de-importacion.ts:56', 'apps/portal-socios/src/app/rutas/sugerencias/vista-de-sugerencias.ts:68', 'apps/portal-socios/src/app/rutas/retirar/vista
+1 FALLAS
+EXIT=1
+-- todas las coincidencias --
+apps/portal-socios/src/app/rutas/productos/formulario-de-producto.ts:52:    .par { display: grid; grid-templat
+apps/portal-socios/src/app/rutas/billetera/vista-de-billetera.ts:112:    .saldos { display: grid; grid-templat
+apps/portal-socios/src/app/rutas/importar/vista-previa-de-importacion.ts:56:    .resumen { display: grid; grid
+apps/portal-socios/src/app/rutas/sugerencias/vista-de-sugerencias.ts:68:    .lista { display: grid; grid-templ
+apps/portal-socios/src/app/rutas/retirar/vista-de-retiro.ts:88:    .resumen { display: grid; grid-template-col
+apps/portal-socios/src/app/rutas/analitica/vista-de-analitica.ts:88:    .kpis { display: grid; grid-template-c
+apps/portal-socios/src/app/rutas/analitica/vista-de-analitica.ts:89:    .fila { display: grid; grid-template-c
+apps/portal-socios/src/app/rutas/analitica/grafico-de-tendencia.ts:27:        <circle class="punto" [attr.cx]=
+apps/portal-socios/src/app/rutas/analitica/grafico-de-tendencia.ts:41:    .guia { stroke: var(--border); strok
+apps/portal-socios/src/app/rutas/analitica/grafico-de-tendencia.ts:46:    .linea { fill: none; stroke: var(--b
+apps/portal-socios/src/app/rutas/analitica/grafico-de-tendencia.ts:47:    .punto { fill: var(--surface); strok
+apps/portal-socios/src/app/rutas/analitica/barras.ts:47:    .filas li { display: grid; grid-template-columns: 
+
+## DESPUÉS
+$ python3 scripts/verificar_frontend.py portal-socios
+  OK    · sin medida suelta en minmax/trazo/radio 
+TODO OK
+EXIT=0
+$ python3 scripts/verificar_frontend.py backoffice   (no se ve afectado: el chequeo nuevo es solo del portal)
+TODO OK
+
+Vitest 122/122 y capturas analítica datos+extremo verdes; mirada analitica--extremo--escritorio--claro: puntos (r por CSS = --s1 + --borde-fino) y trazo (--borde-foco) iguales a antes.
+
+Deuda registrada (no corregida): ALTO=240 y los márgenes M del SVG de tendencia son geometría del sistema de coordenadas en TS, con nombre propio; pasarlos a tokens exige leer CSS desde TS (getComputedStyle). Dueño: L4.

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Las reglas propias del frontend como barrido de texto (docs/planes/10 §6).
 
-    python3 scripts/verificar_frontend.py diseno|ui|movil|backoffice|web|todo
+    python3 scripts/verificar_frontend.py diseno|ui|movil|backoffice|web|portal-socios|todo
 
 Corre en el `lint` de cada app hasta que F1 las escriba como custom_lint (Flutter) y
 reglas de angular-eslint (Angular). Enumera; no revisa.
 
   1 · sin red en vista        dio/http/HttpClient/fetch fuera de dominio/ y nucleo/
   2 · sin literal de diseno   Color(0x, Colors., EdgeInsets.all(N), fontFamily:, hex, px sueltos fuera de tokens
+      (portal-socios, además: rem/px dentro de minmax(), stroke-width y r="N" de SVG)
   3 · sin formato de dinero   NumberFormat, toStringAsFixed, toFixed, Intl.NumberFormat fuera de Monto/formatear
   4 · sin plataforma en vista Platform.is* fuera de infraestructura/ (ADR-036)
   5 · tamano                  archivo de pantalla/componente > 200 lineas bloquea
@@ -104,6 +105,11 @@ def angular(app):
     barrer("sin formato de dinero", raiz, {".ts", ".html"}, r"(toFixed\(|Intl\.NumberFormat|'Bs '|\"Bs \")",
            lambda p: p.name.startswith("monto") or p.name.startswith("formatear"))
     barrer("sin console", raiz, {".ts"}, r"console\.(log|warn|error)\(", lambda p: p.name == "main.ts")
+    if app == "portal-socios":
+        # R0-637 H9: medidas sueltas que el patrón de arriba no ve — rem/px dentro de minmax(), grosor de trazo y radio de
+        # SVG. Van como token (--s*, --borde-*) o como propiedad CSS con nombre propio declarada en el componente.
+        barrer("sin medida suelta en minmax/trazo/radio", raiz, {".ts", ".html", ".css"},
+               r"(minmax\([^;]*?(?<![\w-])\d+(\.\d+)?(rem|px)|stroke-width:\s*\d|\sr=\"\d)", lambda p: False)
     grandes = [f"{p.relative_to(R)} ({len(p.read_text(encoding='utf-8', errors='ignore').splitlines())})" for p in archivos(raiz, {".ts", ".html"})
                if len(p.read_text(encoding="utf-8", errors="ignore").splitlines()) > 200]
     check(not grandes, f"ningún archivo de más de 200 líneas {grandes or ''}")
@@ -182,6 +188,8 @@ def main():
         angular("backoffice")
     if que in ("web", "todo"):
         angular("web")
+    if que in ("portal-socios", "todo"):
+        angular("portal-socios")
     print()
     if fallas:
         print(f"{len(fallas)} FALLAS")

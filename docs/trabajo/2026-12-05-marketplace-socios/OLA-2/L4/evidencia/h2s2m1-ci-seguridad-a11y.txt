@@ -1,0 +1,11 @@
+$ yarn workspace @aportaya/portal-socios test:a11y
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/PasanakuBackend/apps/portal-socios[39m
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+$ python3 scripts/verificar_seguridad.py (bloque 4)
+=== 4 · SECRETOS ===
+  OK    · ningún secreto versionado
+  OK    · ningún archivo .env en el árbol de trabajo
+  OK    · .gitignore excluye los archivos de entorno
+
+=== 5 · EL CICLO ESTÁ CABLEADO ===

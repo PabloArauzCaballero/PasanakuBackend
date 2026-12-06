@@ -1,0 +1,28 @@
+# H2 — regresión local antes del push final (head d793c037c)
+
+$ yarn install
+➤ YN0000: · Done with warnings in 1s 572ms
+$ yarn workspace @aportaya/portal-socios lint
+TODO OK
+$ yarn workspace @aportaya/portal-socios test
+ Test Files  16 passed (16)
+      Tests  122 passed (122)
+$ yarn workspace @aportaya/portal-socios build
+Application bundle generation complete. [7.511 seconds] - 2026-12-05T19:54:41.783Z
+$ python3 scripts/verificar_rutas_frontend.py --app portal-socios
+rutas distintas que usa el frontend: 34 · con contrato: 34 · sin contrato: 0
+TODO OK
+
+$ PORTAL_CHROMIUM=<chromium preinstalado> yarn playwright test --trace off   (1 worker; backend SIMULADO: doble declarado + simulado de contratos, NO integración real)
+  46 passed (3.0m)
+capturas generadas: 224 (200 + 24 del nivel extremo); miradas: ventas/productos/analítica/billetera extremo, billetera error móvil oscuro, ventas error escritorio claro
+
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 111
+pendientes de implementar (18): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-143 (publicidad), CU-144 (publicidad), CU-145 (publicidad), CU-146 (publicidad) …
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+
+$ ./gradlew testBarrido --no-parallel   (PostgreSQL 16 en Docker :5433 con sql/aplicar.sql, TESTCONTAINERS_RYUK_DISABLED=true)
+BUILD SUCCESSFUL in 2m 42s
+151 actionable tasks: 111 executed, 40 up-to-date

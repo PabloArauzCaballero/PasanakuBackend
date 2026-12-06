@@ -1,0 +1,22 @@
+# H2.S1.M7 — R0-637 H8: sin «Volver a intentar» en 403/404/501; un único error en Billetera
+
+Los specs previos de analítica, ventas, perfil y usuarios EXIGÍAN «Volver a intentar» tras 501/403/404, que es justo el defecto que marca R0 H8: se reescribieron para exigir lo contrario más una salida a otra vista. El reintento de 503 sigue probado (perfil «503 → Volver a intentar pide de nuevo», shell, billetera).
+
+## ANTES (specs nuevos con el código previo, vía git stash)
+     × errores: 501 → «todavía no disponible»; AP-CU150-01 → período no válido, sin el texto del servidor 27ms
+       × 403 sin «Volver a intentar» y con salida a Analítica; un 503 sí ofrece reintentar 27ms
+       × las tres lecturas en 501: un único estado de error, no tres apilados 21ms
+     × error 501 → «todavía no disponible» sin reintento inútil (R0-637 H8), sin el texto del servidor 35ms
+     × 403 AP-CU148-01 se explica; 501 «todavía no disponible» 21ms
+     × error 501 → «todavía no disponible», sin reintento inútil y con otra salida (R0-637 H8) 14ms
+     × 404 → sin confirmar que existe, y qué hacer 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  7 failed | 115 passed (122)
+
+## DESPUÉS
+$ yarn ng test --watch=false
+ Test Files  16 passed (16)
+      Tests  122 passed (122)
+EXIT=0
+$ yarn lint
+TODO OK
