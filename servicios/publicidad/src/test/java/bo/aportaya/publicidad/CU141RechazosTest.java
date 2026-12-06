@@ -159,6 +159,20 @@ class CU141RechazosTest extends FixturaDeResenas {
 
     @Test
     @DisplayName(
+            "Dada una reseña que yo ya denuncié y que después se oculta · Cuando la denuncio otra vez con otra clave · Entonces recibe 404 y no 409")
+    void denunciarDeNuevoUnaOcultaYaDenunciadaDa404() {
+        ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 2, 2, null);
+        UUID otro = fixtura.usuario();
+        cu141.denunciar(r.resenaId(), clave(), "OFENSIVA", null, contextoDe(otro));
+        moderar(r.resenaId(), "OCULTA");
+        assertThatThrownBy(() -> cu141.denunciar(r.resenaId(), clave(), "OFENSIVA", null, contextoDe(otro)))
+                .as("oculta: no está visible, el 404 manda sobre el 409 de ya denunciada")
+                .isInstanceOf(NoEncontrado.class);
+        assertThat(denunciasDe(r.resenaId())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
             "Dada una reseña publicada de un socio · Cuando un representante activo de ese socio la denuncia · Entonces recibe 422 AP-CU141-08, no se crea denuncia y la reseña sigue PUBLICADA")
     void elSocioNoDenunciaLasSuyas() {
         ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 1, 1, "Malo");
