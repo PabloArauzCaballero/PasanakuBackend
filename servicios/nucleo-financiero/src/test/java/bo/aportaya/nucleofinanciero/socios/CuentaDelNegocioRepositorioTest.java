@@ -3,7 +3,7 @@ package bo.aportaya.nucleofinanciero.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio.EntradaCuenta;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio.EntradaCuenta;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

@@ -1,9 +1,9 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.web.ErroresDeSocios;
 import bo.aportaya.nucleofinanciero.socios.web.RespuestasDeSocio;
@@ -47,16 +47,16 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     // TODOS los controladores y dobla a mano solo los casos de uso que conoce. Resolverlos al atender deja que la
     // guardia
     // responda 401/403 sin que el contexto dependa de ellos; en produccion son los mismos singletons.
-    private final ObjectProvider<ConsultarBilleteraDeSocio> billetera;
-    private final ObjectProvider<CuentaDelNegocioDeSocio> cuentaDelNegocio;
-    private final ObjectProvider<RetirosDeSocio> retiros;
+    private final ObjectProvider<CU148ConsultarBilleteraDeSocio> billetera;
+    private final ObjectProvider<CU149CuentaDelNegocioDeSocio> cuentaDelNegocio;
+    private final ObjectProvider<CU149RetirarSaldoDelSocio> retiros;
     private final ObjectProvider<BanderaDeRetirosDeSocio> bandera;
 
     public BilleterasDeSocioController(
             SesionDeLaPeticion sesion,
-            ObjectProvider<ConsultarBilleteraDeSocio> billetera,
-            ObjectProvider<CuentaDelNegocioDeSocio> cuentaDelNegocio,
-            ObjectProvider<RetirosDeSocio> retiros,
+            ObjectProvider<CU148ConsultarBilleteraDeSocio> billetera,
+            ObjectProvider<CU149CuentaDelNegocioDeSocio> cuentaDelNegocio,
+            ObjectProvider<CU149RetirarSaldoDelSocio> retiros,
             ObjectProvider<BanderaDeRetirosDeSocio> bandera) {
         this.sesion = sesion;
         this.billetera = billetera;
@@ -137,7 +137,7 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
                 .getObject()
                 .registrar(
                         socioId,
-                        new CuentaDelNegocioDeSocio.EntradaCuenta(
+                        new CU149CuentaDelNegocioDeSocio.EntradaCuenta(
                                 e.getEntidadFinanciera(),
                                 e.getNumeroCuenta(),
                                 e.getTitularNombre(),

@@ -1,0 +1,13 @@
+casos de uso implementados y verificados: 113
+pendientes de implementar (16): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-143 (publicidad), CU-144 (publicidad), CU-145 (publicidad), CU-146 (publicidad) …
+
+9 FALLAS:
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «Dada una compra al socio confirmada y liberada por 100.00 BOB con comisión 0 · Cuando el ADMIN consulta la billetera · Entonces ve 100.00 disponible y el mayor cuadra con la cuenta del socio»
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «Dada una compra al socio RETENIDA por 50.00 BOB · Cuando el ADMIN consulta la billetera · Entonces ve 50.00 por liberar y 0.00 disponible»
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «Dado un usuario ATENCION del socio · Cuando consulta la billetera · Entonces recibe 403 AP-CU148-01»
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «Dado publicidad apagado · Cuando el ADMIN consulta la billetera · Entonces recibe 503 AP-CU148-02 y ningún importe»
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «Dado el ADMIN del socio con la cuenta del negocio ya verificada · Cuando la cambia sin evidencia de step-up · Entonces recibe 422 AP-CU11-02 y la cuenta registrada sigue siendo la anterior»
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «Dado un socio con 100.00 BOB disponibles y la cuenta verificada fuera del enfriamiento · Cuando el ADMIN retira 100.00 dos veces con la misma clave y su segundo factor · Entonces hay una sola orden con costo 0.00 y el disponible queda en 0.00»
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «Dado un usuario VENTAS del socio · Cuando intenta retirar · Entonces recibe 403 AP-CU149-02»
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «Dada la bandera de retiros del socio apagada · Cuando el ADMIN intenta retirar · Entonces recibe 409 AP-CU149-01 y nada se retiene»
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «Dada una cuenta del negocio registrada hace menos de 72 horas · Cuando el ADMIN intenta retirar · Entonces recibe 422 AP-CU11-03»

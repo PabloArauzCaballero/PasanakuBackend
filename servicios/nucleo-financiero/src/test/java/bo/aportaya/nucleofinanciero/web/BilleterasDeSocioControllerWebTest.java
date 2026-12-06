@@ -9,10 +9,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.dominio.SaldoDeSocio;
@@ -41,20 +41,20 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(value = BilleterasDeSocioController.class, properties = "aportaya.socios.retiros.habilitados=true")
 @org.springframework.context.annotation.Import(
         bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio.class)
-@MockitoBean(types = {ConsultarBilleteraDeSocio.class, CuentaDelNegocioDeSocio.class, RetirosDeSocio.class})
+@MockitoBean(types = {CU148ConsultarBilleteraDeSocio.class, CU149CuentaDelNegocioDeSocio.class, CU149RetirarSaldoDelSocio.class})
 class BilleterasDeSocioControllerWebTest {
 
     @Autowired
     private MockMvc mvc;
 
     @Autowired
-    private ConsultarBilleteraDeSocio billetera;
+    private CU148ConsultarBilleteraDeSocio billetera;
 
     @Autowired
-    private CuentaDelNegocioDeSocio cuentaDelNegocio;
+    private CU149CuentaDelNegocioDeSocio cuentaDelNegocio;
 
     @Autowired
-    private RetirosDeSocio retiros;
+    private CU149RetirarSaldoDelSocio retiros;
 
     private static CuentaDelNegocio cuenta(String estado) {
         return new CuentaDelNegocio(
@@ -87,9 +87,9 @@ class BilleterasDeSocioControllerWebTest {
 
     private static final UUID SOCIO = UUID.fromString("00000000-0000-4000-8000-0000000000aa");
 
-    private static ConsultarBilleteraDeSocio.Billetera billeteraDe(String disponible) {
+    private static CU148ConsultarBilleteraDeSocio.Billetera billeteraDe(String disponible) {
         Dinero cero = Dinero.cero(Moneda.BOB);
-        return new ConsultarBilleteraDeSocio.Billetera(
+        return new CU148ConsultarBilleteraDeSocio.Billetera(
                 SOCIO,
                 Optional.of(UUID.fromString("00000000-0000-4000-8000-0000000000cc")),
                 Moneda.BOB,
@@ -138,7 +138,7 @@ class BilleterasDeSocioControllerWebTest {
     @DisplayName("CU-148 · movimientos: 200 paginado; sin PORTAL_SOCIO 403 y no llega al caso de uso")
     void movimientos() throws Exception {
         when(billetera.movimientos(eq(SOCIO), any(), any(), eq(2), any(), any()))
-                .thenReturn(new ConsultarBilleteraDeSocio.Pagina(java.util.List.of(), Optional.of("cursor-x")));
+                .thenReturn(new CU148ConsultarBilleteraDeSocio.Pagina(java.util.List.of(), Optional.of("cursor-x")));
 
         mvc.perform(get("/billeteras-de-socio/{id}/movimientos", SOCIO)
                         .param("limite", "2")
@@ -227,7 +227,7 @@ class BilleterasDeSocioControllerWebTest {
     @Test
     @DisplayName("CU-149 · registrar desde el portal: evidenciaMfa llega al caso de uso; sin ella 422 AP-CU11-02")
     void registrarCuentaConStepUp() throws Exception {
-        var entrada = org.mockito.ArgumentCaptor.forClass(CuentaDelNegocioDeSocio.EntradaCuenta.class);
+        var entrada = org.mockito.ArgumentCaptor.forClass(CU149CuentaDelNegocioDeSocio.EntradaCuenta.class);
         when(cuentaDelNegocio.registrar(eq(SOCIO), entrada.capture(), any(), eq(QuienOpera.PORTAL), any(), any()))
                 .thenReturn(cuenta("PENDIENTE"))
                 .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(CodigoError.de(11, 2), "step-up"));

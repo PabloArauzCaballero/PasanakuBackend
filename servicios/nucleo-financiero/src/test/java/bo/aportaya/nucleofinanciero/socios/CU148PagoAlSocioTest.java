@@ -78,7 +78,7 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "correcto: con socio abre la cuenta SOCIO_COMERCIAL, la acredita por precio - comision, la obligacion no se"
+            "cuadre: con socio abre la cuenta SOCIO_COMERCIAL, la acredita por precio - comision, la obligacion no se"
                     + " toca, el asiento cuadra y la cuenta del socio apunta a la cuenta contable de la obligacion")
     void acreditaAlSocio() {
         BigDecimal obligacionAntes = saldoDelLibro(obligacion);
@@ -109,7 +109,8 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "limite: la misma clave y el mismo hecho con otra clave devuelven la misma transaccion, sin otro asiento")
+            "reintento: la misma clave y el mismo hecho con otra clave devuelven la misma transaccion, sin otro asiento"
+                    + " (R-BIL-24 se paga una sola vez; R-BIL-33 una transaccion, su asiento)")
     void idempotente() {
         UUID retencion = retenerCompra(persona, cuenta, "80.00", UUID.randomUUID(), Optional.of(socio));
 
@@ -125,6 +126,15 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
                 "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'COMPRA_A_ALIADO' AND origen_id = ?",
                 retencion);
         assertThat(asientos).isEqualTo(1);
+        assertThat(contar(
+                        """
+                        SELECT count(*) FROM (
+                            SELECT asiento_contable_id FROM nucleo_financiero.transaccion_billetera
+                            WHERE asiento_contable_id IS NOT NULL GROUP BY asiento_contable_id HAVING count(*) > 1
+                        ) compartidos
+                        """))
+                .as("R-BIL-33: ningun asiento del mayor lo comparten dos transacciones de billetera")
+                .isZero();
         assertThat(saldoDelLibro(cuentaDelSocio(socio))).isEqualByComparingTo("80.00");
         System.out.println("IDEMPOTENCIA | pagarAlAliado con socio x3 (misma clave, misma clave, otra clave) -> id "
                 + primera.transaccionId() + " las tres veces | transacciones del hecho = " + asientos
@@ -133,7 +143,7 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "limite: dos ventas del mismo socio van a UNA cuenta y se suman; redondeo HALF_EVEN sin residuo perdido")
+            "cuadre: dos ventas del mismo socio van a UNA cuenta y se suman; redondeo HALF_EVEN sin residuo perdido")
     void unaCuentaYRedondeo() {
         UUID primera = retenerCompra(persona, cuenta, "100.00", UUID.randomUUID(), Optional.of(socio));
         UUID segunda = retenerCompra(persona, cuenta, "33.35", UUID.randomUUID(), Optional.of(socio));
@@ -164,7 +174,7 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("limite: dos pagos simultaneos de un socio nuevo abren UNA sola cuenta (ON CONFLICT, R-BIL-34)")
+    @DisplayName("concurrencia: dos pagos simultaneos de un socio nuevo abren UNA sola cuenta (ON CONFLICT, R-BIL-34)")
     void dosAperturasUnaCuenta() throws Exception {
         UUID nuevo = UUID.randomUUID();
         UUID r1 = retenerCompra(persona, cuenta, "10.00", UUID.randomUUID(), Optional.of(nuevo));
@@ -195,7 +205,7 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("correcto sin socio (1.9.0): acredita OBLIGACION_ALIADOS y no abre ninguna cuenta de socio")
+    @DisplayName("cuadre sin socio (1.9.0): acredita OBLIGACION_ALIADOS y no abre ninguna cuenta de socio")
     void sinSocioComoAntes() {
         BigDecimal antes = saldoDelLibro(obligacion);
         UUID retencion = retenerCompra(persona, cuenta, "20.00", UUID.randomUUID(), Optional.empty());
@@ -214,7 +224,7 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("invalido: tarifas no responde → AP-CU13-11, no se abre la cuenta del socio ni se asienta nada")
+    @DisplayName("rechaza: tarifas no responde → AP-CU13-11, no se abre la cuenta del socio ni se asienta nada")
     void tarifasCaida() {
         UUID nuevo = UUID.randomUUID();
         UUID retencion = retenerCompra(persona, cuenta, "30.00", UUID.randomUUID(), Optional.of(nuevo));

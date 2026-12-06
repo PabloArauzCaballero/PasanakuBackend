@@ -9,10 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
 import bo.aportaya.nucleofinanciero.web.BilleterasDeSocioController;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -37,7 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @PruebaWeb(value = BilleterasDeSocioController.class, properties = "aportaya.socios.retiros.habilitados=true")
 @Import(BanderaDeRetirosDeSocio.class)
-@MockitoBean(types = {ConsultarBilleteraDeSocio.class, CuentaDelNegocioDeSocio.class, RetirosDeSocio.class})
+@MockitoBean(types = {CU148ConsultarBilleteraDeSocio.class, CU149CuentaDelNegocioDeSocio.class, CU149RetirarSaldoDelSocio.class})
 class RetirosDeSocioWebTest {
 
     private static final UUID SOCIO = UUID.fromString("00000000-0000-4000-8000-0000000000aa");
@@ -46,15 +46,15 @@ class RetirosDeSocioWebTest {
     private MockMvc mvc;
 
     @Autowired
-    private RetirosDeSocio retiros;
+    private CU149RetirarSaldoDelSocio retiros;
 
     private static final String RETIRO = "{\"monto\":{\"monto\":\"300.00\",\"moneda\":\"BOB\"},"
             + "\"evidenciaMfa\":\"step-up-sintetico-valido-0001\"}";
 
-    private static RetirosDeSocio.Solicitado solicitado() {
+    private static CU149RetirarSaldoDelSocio.Solicitado solicitado() {
         var cero = Dinero.cero(Moneda.BOB);
         var monto = Dinero.de("300.00", Moneda.BOB);
-        return new RetirosDeSocio.Solicitado(
+        return new CU149RetirarSaldoDelSocio.Solicitado(
                 new bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo.SalidaRetiro(
                         UUID.fromString("00000000-0000-4000-8000-0000000000ee"),
                         "AUTORIZADA",
@@ -163,7 +163,7 @@ class RetirosDeSocioWebTest {
                 OffsetDateTime.parse("2026-12-05T12:00:00Z"),
                 Optional.of(OffsetDateTime.parse("2026-12-05T13:00:00Z")));
         when(retiros.listar(eq(SOCIO), eq(20), any(), any()))
-                .thenReturn(new RetirosDeSocio.Pagina(java.util.List.of(fila), Optional.of("cursor-r")))
+                .thenReturn(new CU149RetirarSaldoDelSocio.Pagina(java.util.List.of(fila), Optional.of("cursor-r")))
                 .thenThrow(new ErrorDeSocio(HttpStatus.FORBIDDEN, CodigoError.de(148, 1), "rol"));
         var pedido = get("/billeteras-de-socio/{id}/retiros", SOCIO).with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"));
 

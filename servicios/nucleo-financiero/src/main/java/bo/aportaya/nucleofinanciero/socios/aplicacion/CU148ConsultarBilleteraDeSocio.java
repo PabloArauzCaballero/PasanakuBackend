@@ -30,7 +30,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * lectura abre su transaccion con {@link TransactionTemplate} despues de la llamada a publicidad (hallazgo H1 de R0 #636).
  */
 @Service
-public class ConsultarBilleteraDeSocio {
+public class CU148ConsultarBilleteraDeSocio {
 
     static final Set<RolDelSocio> VEN_LA_BILLETERA = Set.of(RolDelSocio.ADMIN, RolDelSocio.VENTAS);
     static final Moneda MONEDA = Moneda.BOB;
@@ -43,7 +43,7 @@ public class ConsultarBilleteraDeSocio {
     private final BanderaDeRetirosDeSocio bandera;
     private final Reloj reloj;
 
-    public ConsultarBilleteraDeSocio(
+    public CU148ConsultarBilleteraDeSocio(
             Datos datos,
             PlatformTransactionManager transacciones,
             AccesoDeSocio acceso,

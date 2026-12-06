@@ -11,10 +11,10 @@ import bo.aportaya.nucleofinanciero.infraestructura.ProveedorDeRetiroLocal;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.AccesoDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio.EntradaCuenta;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio.EntradaCuenta;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.BilleteraDeSocioRepositorio;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.CuentaDelNegocioRepositorio;
@@ -47,10 +47,10 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
 
     RepresentacionDoble representacion;
     DatosDelSocioDoble datosDelSocio;
-    RetirosDeSocio retirosCU;
+    CU149RetirarSaldoDelSocio retirosCU;
     CU11RetirarSaldo retiroCU;
-    ConsultarBilleteraDeSocio billeteraCU;
-    CuentaDelNegocioDeSocio cuentaCU;
+    CU148ConsultarBilleteraDeSocio billeteraCU;
+    CU149CuentaDelNegocioDeSocio cuentaCU;
     /** Los limites del catalogo que ESTA prueba inserto (H9 de R0 #636): se borran en {@link #limpiarLimites()}. */
     final List<UUID> limitesInsertados = new ArrayList<>();
 
@@ -106,7 +106,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 new ProveedorDeRetiroLocal(new BigDecimal("666.66"), new BigDecimal("111.11")),
                 new SimpleMeterRegistry(),
                 null);
-        billeteraCU = new ConsultarBilleteraDeSocio(
+        billeteraCU = new CU148ConsultarBilleteraDeSocio(
                 new Datos(dsl),
                 transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
@@ -114,7 +114,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 new BilleteraDeSocioRepositorio(),
                 new BanderaDeRetirosDeSocio(true),
                 Reloj.delSistema());
-        cuentaCU = new CuentaDelNegocioDeSocio(
+        cuentaCU = new CU149CuentaDelNegocioDeSocio(
                 new Datos(dsl),
                 transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
@@ -184,14 +184,14 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
         limitesInsertados.clear();
     }
 
-    RetirosDeSocio retiros(boolean habilitados) {
+    CU149RetirarSaldoDelSocio retiros(boolean habilitados) {
         var limites = new CU40EvaluarLimites(
                 new Datos(dsl),
                 new CuentaBilleteraRepositorio(),
                 new LimiteRepositorio(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
-        return new RetirosDeSocio(
+        return new CU149RetirarSaldoDelSocio(
                 new Datos(dsl),
                 transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
@@ -235,15 +235,15 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 instrumento);
     }
 
-    RetirosDeSocio.Solicitado retirar(RetirosDeSocio cu, String monto, String evidencia, String clave) {
+    CU149RetirarSaldoDelSocio.Solicitado retirar(CU149RetirarSaldoDelSocio cu, String monto, String evidencia, String clave) {
         return cu.solicitar(socio, Dinero.de(monto, Moneda.BOB), evidencia, clave, admin);
     }
 
-    RetirosDeSocio.Solicitado retirar(String monto, String clave) {
+    CU149RetirarSaldoDelSocio.Solicitado retirar(String monto, String clave) {
         return retirar(retirosCU, monto, STEP_UP_VALIDO, clave);
     }
 
-    ConsultarBilleteraDeSocio.Billetera billetera() {
+    CU148ConsultarBilleteraDeSocio.Billetera billetera() {
         return billeteraCU.consultar(socio, admin);
     }
 
