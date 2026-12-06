@@ -21,6 +21,21 @@ public final class PlantillaCorreoDeInvitacion {
         };
     }
 
+    /** MKT Ola 2 (CU-145, R0-H4): el asunto del usuario de un socio; no menciona el backoffice interno. */
+    public static String asuntoDeSocio() {
+        return "Tu acceso al portal de socios de AportaYa";
+    }
+
+    /** MKT Ola 2 (CU-145, R0-H4): el correo del usuario de un socio, con el mismo cuerpo seguro que el del operador. */
+    public static String htmlDeSocio(String enlace, Duration vigencia) {
+        return cuerpo(
+                enlace,
+                asuntoDeSocio(),
+                "Tu empresa te dio acceso al portal de socios. Elige tu clave y enrola tu aplicacion autenticadora"
+                        + " para entrar por primera vez.",
+                vigencia);
+    }
+
     public static String html(String enlace, AlcanceDeCuenta alcance, Duration vigencia) {
         String instruccion =
                 switch (alcance) {
@@ -30,6 +45,10 @@ public final class PlantillaCorreoDeInvitacion {
                         "Una persona de seguridad aprobo tu pedido. Vas a necesitar tu clave actual para"
                                 + " enrolar tu aplicacion autenticadora nueva.";
                 };
+        return cuerpo(enlace, asunto(alcance), instruccion, vigencia);
+    }
+
+    private static String cuerpo(String enlace, String asunto, String instruccion, Duration vigencia) {
         long horas = Math.max(1, vigencia.toHours());
         String destino = escapar(enlace);
         return """
@@ -57,7 +76,7 @@ public final class PlantillaCorreoDeInvitacion {
                   </table>
                 </body></html>
                 """
-                .replace("{{ASUNTO}}", escapar(asunto(alcance)))
+                .replace("{{ASUNTO}}", escapar(asunto))
                 .replace("{{INSTRUCCION}}", escapar(instruccion))
                 .replace("{{ENLACE}}", destino)
                 .replace("{{HORAS}}", Long.toString(horas));

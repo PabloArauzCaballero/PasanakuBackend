@@ -8,48 +8,48 @@
       "estado": 201,
       "cuerpo": {
         "cribadoId": "9bddb70f-c2a7-4f63-897a-786c5e858672",
-        "referenciaId": "f8525123-b4de-4075-8c8c-1156ad309198",
+        "referenciaId": "2f6a8b90-3c4d-4e5f-8a1b-2c3d4e5f6a73",
         "resultado": "SIN_COINCIDENCIA",
         "coincidencias": 0,
-        "versionesListas": "versionesListas",
-        "resueltoEn": "2026-01-15T10:30:00Z",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "versionesListas": "ONU-2026-11-30;OFAC-2026-12-01;UIF-BO-2026-11-28",
+        "resueltoEn": "2026-12-05T14:00:00Z",
+        "creadoEn": "2026-12-05T14:00:00Z"
       }
     },
     "vacio": {
       "estado": 201,
       "cuerpo": {
         "cribadoId": "9bddb70f-c2a7-4f63-897a-786c5e858672",
-        "referenciaId": "f8525123-b4de-4075-8c8c-1156ad309198",
+        "referenciaId": "2f6a8b90-3c4d-4e5f-8a1b-2c3d4e5f6a73",
         "resultado": "SIN_COINCIDENCIA",
         "coincidencias": 0,
-        "versionesListas": "versionesListas",
-        "resueltoEn": "2026-01-15T10:30:00Z",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "versionesListas": "ONU-2026-11-30;OFAC-2026-12-01;UIF-BO-2026-11-28",
+        "resueltoEn": "2026-12-05T14:00:00Z",
+        "creadoEn": "2026-12-05T14:00:00Z"
       }
     },
     "adverso": {
       "estado": 201,
       "cuerpo": {
-        "cribadoId": "9bddb70f-c2a7-4f63-897a-786c5e858672",
-        "referenciaId": "f8525123-b4de-4075-8c8c-1156ad309198",
-        "resultado": "SIN_COINCIDENCIA",
-        "coincidencias": 0,
-        "versionesListas": "versionesListas",
-        "resueltoEn": "2026-01-15T10:30:00Z",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "cribadoId": "4e7f9a1b-2c3d-4e5f-9a6b-7c8d9e0f1a24",
+        "referenciaId": "2f6a8b90-3c4d-4e5f-8a1b-2c3d4e5f6a73",
+        "resultado": "COINCIDENCIA_POTENCIAL",
+        "coincidencias": 1,
+        "versionesListas": "ONU-2026-11-30;OFAC-2026-12-01;UIF-BO-2026-11-28",
+        "resueltoEn": null,
+        "creadoEn": "2026-12-05T14:00:00Z"
       }
     },
     "aceptado": {
       "estado": 202,
       "cuerpo": {
         "cribadoId": "9bddb70f-c2a7-4f63-897a-786c5e858672",
-        "referenciaId": "f8525123-b4de-4075-8c8c-1156ad309198",
+        "referenciaId": "2f6a8b90-3c4d-4e5f-8a1b-2c3d4e5f6a73",
         "resultado": "SIN_COINCIDENCIA",
         "coincidencias": 0,
-        "versionesListas": "versionesListas",
-        "resueltoEn": "2026-01-15T10:30:00Z",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "versionesListas": "ONU-2026-11-30;OFAC-2026-12-01;UIF-BO-2026-11-28",
+        "resueltoEn": "2026-12-05T14:00:00Z",
+        "creadoEn": "2026-12-05T14:00:00Z"
       }
     },
     "intermitente": {
@@ -64,8 +64,8 @@
     "rechazo": {
       "estado": 422,
       "cuerpo": {
-        "codigo": "AP-CU06-01",
-        "mensaje": "Sin calificacion vigente",
+        "codigo": "AP-CU143-09",
+        "mensaje": "Solo servicio",
         "detalle": {},
         "trazaId": "traza-cribarContraparte-rechazo"
       }

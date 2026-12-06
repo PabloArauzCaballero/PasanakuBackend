@@ -1,0 +1,64 @@
+Entorno: yarn 4.18.0 via corepack (COREPACK_NPM_REGISTRY=https://registry.npmjs.org); clientes/angular generados con ./gradlew generateOpenApiClients; tokens con yarn workspace @aportaya/tokens build.
+
+$ cd apps/backoffice && yarn ng test --include='src/app/rutas/publicidad/socios/**/*.spec.ts' --include='src/app/rutas/publicidad/publicidad.routes.spec.ts' --watch=false --reporters=verbose
+EXIT=0
+ ✓  backoffice  src/app/rutas/publicidad/socios/ficha-de-socio.spec.ts > FichaDeSocio · CU-143 > aceptado · muestra datos, representante con KYC, lo que falta y la cuenta vacía con su formulario
+ ✓  backoffice  src/app/rutas/publicidad/socios/ficha-de-socio.spec.ts > FichaDeSocio · CU-143 > aceptado · pedir cribado vuelve a pedir el expediente y muestra el resultado sin motivo
+ ✓  backoffice  src/app/rutas/publicidad/socios/ficha-de-socio.spec.ts > FichaDeSocio · CU-143 > inválido · cribado con la dependencia caída (503) explica que no cambió nada
+ ✓  backoffice  src/app/rutas/publicidad/socios/ficha-de-socio.spec.ts > FichaDeSocio · CU-143 > límite · aprobado: no ofrece decidir ni subir y sí «Enviar credenciales»
+ ✓  backoffice  src/app/rutas/publicidad/socios/ficha-de-socio.spec.ts > FichaDeSocio · CU-143 > inválido · 404 dice que no existe; 403 dice que no tenés acceso
+ ✓  backoffice  src/app/rutas/publicidad/socios/ficha-de-socio.spec.ts > FichaDeSocio · CU-143 > inválido · un 500 ofrece reintentar y no muestra el cuerpo crudo
+ ✓  backoffice  src/app/rutas/publicidad/socios/bandeja-de-socios.spec.ts > BandejaDeSocios · CU-143 > aceptado · pide de a 50, muestra estado con texto y lo que falta
+ ✓  backoffice  src/app/rutas/publicidad/socios/bandeja-de-socios.spec.ts > BandejaDeSocios · CU-143 > aceptado · el estado viaja al servidor y reinicia el cursor
+ ✓  backoffice  src/app/rutas/publicidad/socios/bandeja-de-socios.spec.ts > BandejaDeSocios · CU-143 > límite · «Cargar más» manda el cursor opaco tal cual y suma las filas
+ ✓  backoffice  src/app/rutas/publicidad/socios/bandeja-de-socios.spec.ts > BandejaDeSocios · CU-143 > límite · vacío orienta (dice por qué y qué hacer)
+ ✓  backoffice  src/app/rutas/publicidad/socios/bandeja-de-socios.spec.ts > BandejaDeSocios · CU-143 > inválido · un 500 muestra un error accionable con reintento, sin el cuerpo crudo
+ ✓  backoffice  src/app/rutas/publicidad/socios/bandeja-de-socios.spec.ts > BandejaDeSocios · CU-143 > aceptado · la fila abre la ficha del expediente
+ ✓  backoffice  src/app/rutas/publicidad/socios/pantalla-de-importacion.spec.ts > PantallaDeImportacion · CU-144 > aceptado · la celda con error lleva ícono y el texto del error, no solo color; con errores no se ofrece confirmar
+ ✓  backoffice  src/app/rutas/publicidad/socios/pantalla-de-importacion.spec.ts > PantallaDeImportacion · CU-144 > aceptado · LISTA: confirmar una sola vez aunque se pulse dos, y avisa lo creado
+ ✓  backoffice  src/app/rutas/publicidad/socios/pantalla-de-importacion.spec.ts > PantallaDeImportacion · CU-144 > límite · «Ver más filas» pide con el cursor y suma; descartar cierra sin crear nada
+ ✓  backoffice  src/app/rutas/publicidad/socios/pantalla-de-importacion.spec.ts > PantallaDeImportacion · CU-144 > inválido · 422 AP-CU144-01 va junto a la planilla y lo elegido se conserva para reintentar
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-decision.spec.ts > SeccionDeDecision · CU-143 > inválido · observar sin motivo no envía y marca el campo
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-decision.spec.ts > SeccionDeDecision · CU-143 > aceptado · rechazar manda decisión y motivo, una sola vez aunque se pulse dos
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-decision.spec.ts > SeccionDeDecision · CU-143 > límite · aprobar pide confirmación y recién entonces envía, sin motivo
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-decision.spec.ts > SeccionDeDecision · CU-143 > inválido · 409 AP-CU143-05 explica que faltan requisitos, conserva el motivo y pide refrescar la ficha
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-decision.spec.ts > SeccionDeDecision · CU-143 > límite · quien abrió el expediente no ve «Aprobar» y se le explica por qué
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-cuenta.spec.ts > SeccionDeCuenta · CU-149 > inválido · sin datos no envía y marca cada campo
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-cuenta.spec.ts > SeccionDeCuenta · CU-149 > aceptado · registra con PUT e Idempotency-Key, una sola vez, y avisa el cambio
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-cuenta.spec.ts > SeccionDeCuenta · CU-149 > inválido · 422 AP-CU149-05 va junto al titular y lo escrito se conserva
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-cuenta.spec.ts > SeccionDeCuenta · CU-149 > límite · pendiente: muestra el enmascarado, el fin del enfriamiento y quién verifica
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-cuenta.spec.ts > SeccionDeCuenta · CU-149 > inválido · verificar quien la registró → 403 AP-CU149-04 explicado; rechazar exige motivo
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-credenciales.spec.ts > SeccionDeCredenciales · CU-145 > límite · sin aprobar no ofrece enviar
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-credenciales.spec.ts > SeccionDeCredenciales · CU-145 > aceptado · doble clic → UN pedido con rol ADMIN; confirma con el correo enmascarado
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-credenciales.spec.ts > SeccionDeCredenciales · CU-145 > inválido · 409 AP-CU145-02 explica qué falta y conserva lo escrito
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-credenciales.spec.ts > SeccionDeCredenciales · CU-145 > inválido · correo mal escrito no envía; AP-CU145-07 va junto al correo
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-documentos.spec.ts > SeccionDeDocumentos · CU-143 > aceptado · lista con el tipo real y estado escrito; vacío orienta
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-documentos.spec.ts > SeccionDeDocumentos · CU-143 > inválido · sin archivo o con más de 10 MB no sube y lo dice junto al campo
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-documentos.spec.ts > SeccionDeDocumentos · CU-143 > aceptado · sube multipart con tipo y archivo, con Idempotency-Key, y avisa
+ ✓  backoffice  src/app/rutas/publicidad/socios/seccion-de-documentos.spec.ts > SeccionDeDocumentos · CU-143 > límite · reintentar el MISMO archivo reusa la clave; 422 AP-CU143-03 va junto al archivo
+ ✓  backoffice  src/app/rutas/publicidad/socios/dominio/rechazos.spec.ts > traducirRechazo · alta del socio > aceptado · AP-CU149-05 va al titular con el texto propio, no el del servidor
+ ✓  backoffice  src/app/rutas/publicidad/socios/dominio/rechazos.spec.ts > traducirRechazo · alta del socio > límite · un 413 es del archivo que se subió (o de la planilla, si se indica)
+ ✓  backoffice  src/app/rutas/publicidad/socios/dominio/rechazos.spec.ts > traducirRechazo · alta del socio > límite · un 503 sin código propio explica que no se cambió nada
+ ✓  backoffice  src/app/rutas/publicidad/socios/dominio/rechazos.spec.ts > traducirRechazo · alta del socio > inválido · algo que no es un error traducido no filtra nada crudo
+ ✓  backoffice  src/app/rutas/publicidad/socios/dominio/rechazos.spec.ts > traducirRechazo · alta del socio > inválido · un código desconocido conserva el mensaje del catálogo general y no inventa campo
+ ✓  backoffice  src/app/rutas/publicidad/publicidad.routes.spec.ts > rutasPublicidad · segregación de funciones en campañas > la ruta de gestión y la de aprobación existen por separado, cada una con su propio canMatch
+ ✓  backoffice  src/app/rutas/publicidad/publicidad.routes.spec.ts > rutasPublicidad · segregación de funciones en campañas > las cinco pantallas del alcance del carril están cargadas
+ ✓  backoffice  src/app/rutas/publicidad/publicidad.routes.spec.ts > rutasPublicidad · segregación de funciones en campañas > MKT Ola 2 · L3: bandeja, ficha e importación del socio existen, con canMatch
+ ✓  backoffice  src/app/rutas/publicidad/publicidad.routes.spec.ts > rutasPublicidad · segregación de funciones en campañas > cada ruta con canMatch lo trae (ninguna pantalla queda sin guarda de permiso)
+ Test Files  9 passed (9)
+      Tests  43 passed (43)
+
+(antes: 1 rojo en bandeja «Cargar más» — TEST_BUG: HttpTestingController compara la URL sin codificar (cursor=opaco==); se corrigio la expectativa, no el producto.)
+
+$ yarn lint   (ng lint + scripts/verificar_frontend.py backoffice)
+EXIT=0
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin formato de dinero 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin red fuera del puerto 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
