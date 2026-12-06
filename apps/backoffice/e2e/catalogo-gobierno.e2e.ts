@@ -148,7 +148,8 @@ test('columnas: revisar desde el cajón exige motivo al rechazar y guarda con la
   await page.getByRole('button', { name: 'Revisar' }).first().click()
   const cajon = page.getByRole('dialog', { name: 'Revisar columna id' })
   await expect(cajon).toBeVisible()
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
+  // `finished` se RECHAZA con AbortError si la animacion se cancela (p. ej. una transicion de hover que otro cambio de estilo reemplaza): se espera a que se asienten, no a que ninguna se cancele.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)))
   await todas(page, P, 'revision')
 
   await cajon.getByRole('combobox', { name: 'Decisión' }).selectOption('RECHAZADA')

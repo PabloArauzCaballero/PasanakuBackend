@@ -1,0 +1,23 @@
+H6.S1.M11 — AbortError en catalogo-gobierno.e2e.ts:151 (page.evaluate sobre Animation.finished)
+Clasificacion: TEST_BUG (el producto no tiene un bug: una CSSTransition se cancela de forma legitima).
+
+1) CITA DE LA DOC — NO OBTENIDA. developer.mozilla.org y www.w3.org no resuelven desde esta sesion
+   (getaddrinfo ENOTFOUND: hosts fuera de la red permitida). No se cita texto que no se pudo leer.
+   Evidencia empirica en su lugar (punto 2). La hipotesis de la spec queda sin confirmar contra la doc oficial.
+
+2) REPRODUCCION ANTES DEL ARREGLO (tasa medida, chromium, 1 worker, --retries 0, --repeat-each 40):
+   7 failed / 33 passed (3.2m), todas en e2e/catalogo-gobierno.e2e.ts:151 (17,5 %).
+   Instrumentando el test (temporal, revertido) para atrapar el rechazo de cada finished (otra corrida de 40):
+   11 DIAG ["AbortError|CSSTransition|background-color|BUTTON.|connected=true"]
+   => la animacion cancelada es una CSSTransition de background-color de un <button>, aun conectado al DOM
+      (no es el cajon ni un overlay). Promise.all propaga el rechazo.
+   No determinista forzado: no se hizo el experimento de cancel() mínimo.
+
+3) ARREGLO: Promise.all -> Promise.allSettled en el mismo patron (se espera a que se asienten, sin quitar la espera):
+   apps/backoffice/e2e/catalogo-gobierno.e2e.ts:152
+   apps/backoffice/e2e/inactividad-visual.e2e.ts:18 (helper sinAnimaciones, mismo patron)
+   apps/backoffice/e2e/apoyo/recorrido-del-shell.mjs:60 usa waitForFunction + .catch: no aplica.
+
+4) DESPUES: --repeat-each 60 --retries 0: "60 passed (4.8m)".
+5) E2E completo del backoffice (yarn test:e2e, como f6 de ci.yml): "434 passed (9.9m)", EXIT=0.
+No cubierto: CI real; la cita de la doc; el hueco de inactividad-visual (no se repitio 50x).
