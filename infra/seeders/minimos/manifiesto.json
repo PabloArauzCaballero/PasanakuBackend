@@ -28,6 +28,7 @@
     "25-parametros-financieros.json",
     "26-politica-medida-cuenta.json",
     "27-categorias-comerciales.json",
-    "28-terminos-sentimiento.json"
+    "28-terminos-sentimiento.json",
+    "31-plantillas-del-chat.json"
   ]
 }

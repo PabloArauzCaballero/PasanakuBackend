@@ -1,0 +1,21 @@
+# H3.S2.R1 · hallazgo 1 · permitAll() fuera de la guardia central
+
+## Antes (SeguridadDelSocket borrado, guardia central sin la ruta): el handshake da 401
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*CU153ArranqueDelSocket*"
+CU153ArranqueDelSocketTest > Rechaza: un boleto invalido con el contexto entero — sin JWT el upgrade llega al socket (101) y se cierra 4401 FAILED
+    java.util.concurrent.ExecutionException: jakarta.websocket.DeploymentException: Failed to handle HTTP response code [401]. Unsupported Authentication scheme [Bearer] returned in response
+        jakarta.websocket.DeploymentException: Failed to handle HTTP response code [401]. Unsupported Authentication scheme [Bearer] returned in response
+EXIT=1
+
+## Despues (ruta abierta en ConfiguracionDeSeguridad + RUTAS_PUBLICAS)
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*CU153ArranqueDelSocket*" --tests "*CU153SocketTest*" :plataforma:comun-web:test
+BUILD SUCCESSFUL in 29s
+EXIT=0
+testsuite name="bo.aportaya.conversaciones.tiempo_real.CU153ArranqueDelSocketTest" tests="1" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.conversaciones.tiempo_real.CU153SocketTest" tests="7" skipped="0" failures="0" errors="0"
+
+$ uv run --with pyyaml python3 scripts/verificar_seguridad.py
+=== 3b · RUTAS ABIERTAS, ENUMERADAS ===
+  OK    · el permiso de acceso abierto vive en un solo archivo
+  OK    · las 6 rutas abiertas son las declaradas y ninguna mas
+TODO OK · 12 aviso(s)

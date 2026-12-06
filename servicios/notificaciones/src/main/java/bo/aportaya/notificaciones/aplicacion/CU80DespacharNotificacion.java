@@ -9,6 +9,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -75,7 +76,7 @@ public class CU80DespacharNotificacion {
 
     /** CU-80 dentro de la transaccion y el contexto de quien llama (el consumidor ya los abrio). */
     public SalidaDespacho despacharEn(DSLContext dsl, EntradaDespacho entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        OffsetDateTime ahora = reloj.ahora().truncatedTo(ChronoUnit.MICROS).atOffset(ZoneOffset.UTC);
         DespachoDeAviso.Paso paso = despacho.puertas(dsl, entrada, ctx, ahora);
         if (paso.salida() != null) {
             return paso.salida();
@@ -104,7 +105,7 @@ public class CU80DespacharNotificacion {
      * Idempotente por {@code claveDeduplicacion}. Las puertas se evaluan al confirmar, no aca.
      */
     public Optional<UUID> prepararEn(DSLContext dsl, EntradaDespacho entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        OffsetDateTime ahora = reloj.ahora().truncatedTo(ChronoUnit.MICROS).atOffset(ZoneOffset.UTC);
         var evento = despacho.eventoDe(dsl, entrada);
         // Un no obligatorio de alguien dado de baja ni se prepara: la base rechazaria el INSERT (R-NOT-03).
         if (!entrada.esObligatorio()
@@ -137,7 +138,7 @@ public class CU80DespacharNotificacion {
      * materializa (bandeja, envio, cola). Las ya confirmadas no se tocan: confirmar dos veces deja un solo envio.
      */
     public List<SalidaDespacho> confirmarEn(DSLContext dsl, String prefijoDelHecho, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        OffsetDateTime ahora = reloj.ahora().truncatedTo(ChronoUnit.MICROS).atOffset(ZoneOffset.UTC);
         List<SalidaDespacho> salidas = new ArrayList<>();
         List<EntradaYPendiente> pendientes = new ArrayList<>();
         for (var p : notificaciones.pendientesDe(dsl, prefijoDelHecho)) {
@@ -195,7 +196,7 @@ public class CU80DespacharNotificacion {
 
     /** R12-15: el externo elegido se entrego; los respaldos que esperaban en {@code CREADA} ya no hacen falta. */
     public int suprimirRespaldosEn(DSLContext dsl, String prefijoDelHecho, String canalQueSalio, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        OffsetDateTime ahora = reloj.ahora().truncatedTo(ChronoUnit.MICROS).atOffset(ZoneOffset.UTC);
         int suprimidos = 0;
         for (var p : notificaciones.pendientesDe(dsl, prefijoDelHecho)) {
             EntradaDespacho e = entradaDe(p);
@@ -221,7 +222,7 @@ public class CU80DespacharNotificacion {
 
     /** El hecho no se confirmo (el mayor no aplico el aporte): sus avisos pendientes no salen. */
     public int cancelarEn(DSLContext dsl, String prefijoDelHecho) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        OffsetDateTime ahora = reloj.ahora().truncatedTo(ChronoUnit.MICROS).atOffset(ZoneOffset.UTC);
         int canceladas = 0;
         for (var pendiente : notificaciones.pendientesDe(dsl, prefijoDelHecho)) {
             if (notificaciones.pasar(dsl, pendiente.id(), "CREADA", "CANCELADA", ahora)) {
