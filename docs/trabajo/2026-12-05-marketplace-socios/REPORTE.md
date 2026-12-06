@@ -1,8 +1,7 @@
 # Reporte — Ola 1 del marketplace: orquestadora (contrato primero)
 
-> **AVANCE: 19 / 34 — 55,9 %.** (microtareas HECHO / total del PLAN; las 14 subtareas de las Olas 2 y 3 todavía no
-> están descompuestas en microtareas y `plan_status.py` las marca «sin contar»: el número no las incluye.)
-> **Arreglos R0 (veredicto FAIL de #613): 10 / 10 HECHO, listo para la revisión R1, sin merge.**
+> **AVANCE: 32 / 34 — 94,1 %.**
+> Puesta al día de la Ola 1 con los PRs de las líneas ya mergeados a `dev` (#614 L4, #616 L1, #618 L3, #622 categorías, #630 L2). Faltan H1.S5.M5 (A MEDIAS: sin E2E contra TEST) y H1.S5.M6 (TODO: dev→test y TestFlight pendientes). Las 14 subtareas de las Olas 2 y 3 siguen sin descomponer y no entran en el número.
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Lotes: [LOTES-OLA-1.md](./LOTES-OLA-1.md) · Rama: `claude/marketplace-ola1-plan` → PR a `dev`
 - Peldaño de evidencia alcanzado:
@@ -37,25 +36,36 @@
 | H1.S6.M9 | Hallazgo 9: `listarSugerenciasDelSocio` sin efecto + `POST …/sugerencias/leidas` (`marcarSugerenciasLeidas`, ids, idempotente por estado, 501 con `@Permiso` hasta L2); contrato 1.4.0 | `generateOpenApiClients` · webTest | EXIT=0 · 37/0 · `evidencia/r0-arreglos-clientes.txt` |
 | H1.S6.M10 | Gates y regresión de publicidad tras R0 | `verificar_boveda`, `verificar_criterios`, `verificar_pruebas_web`, `verificar_seguridad`, `verificar_narrativas`, `generar_ddl` sin diff, gradle test/webTest/integrationTest | todos EXIT=0 · test 19/0 · webTest 37/0 · integrationTest 81/0 · «estado fuera de contrato» 23 (igual que `dev`) · `evidencia/r0-arreglos-gates.txt`, `evidencia/r0-arreglos-publicidad-gradle.txt` |
 | H1.S0.M2 | PR #613 a `dev` con la CI verde completa, sin merge | `gh api …/commits/2db7ca0f7/check-runs` | 12 success · 6 skipped por diseño · mergeable clean · `evidencia/h1-ci.txt` |
+| H1.S1.M4 | 14 íconos 3D: 42 WebP 96/192/288 ≤ 60 KB, maestros 1080 px (PR #614) | `identify` + script PIL | 42 PASS / 0 FAIL · `L4/evidencia/identify.txt`, `L4/evidencia/r0-pil.txt` |
+| H1.S2.M2, H1.S2.M3 | Búsqueda normalizada con índice, filtros y orden por lista blanca (PR #616) | `gradle integrationTest/webTest` de L1 | EXIT=0 · `L1/evidencia/l1-s5-m1-gradle.txt`, `L1/evidencia/l1-s2-m5-explain-busqueda.txt` |
+| H1.S3.M2, H1.S3.M3 | Perfil público del socio y catálogo por socio (PR #616) | `gradle integrationTest/webTest` de L1 | EXIT=0 · `L1/evidencia/l1-s5-m1-gradle.txt`, `L1/evidencia/l1-s3-m2-rls-ventas-comoSistema.txt` |
+| H1.S4.M3 – H1.S4.M6 | Elegibilidad en la escritura, filtro y denuncia, agregados, «Mis compras» (PR #630) | `integrationTest` CU141/CU142 y `webTest` de L2 | verde · `L2/evidencia/h1-s2-s3-integracion-cu141-cu142.txt`, `h1-s1-m1-filtro-de-texto.txt`, `h1-s4-webtest.txt` |
+| H1.S5.M1 – H1.S5.M4 | Carrusel, buscador y filtros, tarjeta, página del socio (PR #618), **contra el doble del contrato 1.3.0** | `flutter test` dirigidos y goldens | verde · `L3/evidencia/l3-dod-app.txt`, `l3-s1-m3-goldens-moleculas.txt`, `l3-s5-m2-regresion-app.txt` |
 
 ## A medias
 
-Ninguna.
+### H1.S5.M5 — Mis compras, calificar, reseñar y sugerir (app)
+- Qué anda: widget tests de «Mis compras» y de las hojas de calificar y sugerir, en verde contra el doble del contrato 1.3.0 (PR #618, `L3/evidencia/l3-dod-app.txt`).
+- Qué no anda: el E2E contra TEST no se corrió; L1 y L2 no están desplegados en TEST.
+- Qué falta exactamente: desplegar dev→test y correr el E2E calificar → reseña publicada con la tienda real.
+- Dónde quedó: código mergeado a `dev` por #618. Una verificación de L3 (L3.S6.M5, CI de #618) quedó BLOQUEADA con DECISION_REQUIRED para Pablo.
+
+### H1.S1 / H1.S5 / H1 — subtareas e hito
+- Qué anda: M1–M4 de H1.S1 y M1–M4 de H1.S5; H1.S2, H1.S3 y H1.S4 en HECHO.
+- Qué no anda: H1.S1 no cumple «cada publicación tiene una categoría» (`categoria_id` nace NULL); H1.S5 y H1 sin E2E, despliegue ni TestFlight.
+- Qué falta exactamente: contraer `categoria_id` en la Ola 2; H1.S5.M5 y H1.S5.M6.
+- Dónde quedó: `PLAN.md` de esta carpeta, rama `claude/mkt-ola1-plan-al-dia`.
 
 ## Pendiente
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M4 | TODO | Lote L4 (sesión `claude/mkt-iconos-3d`, rama aún no publicada al escribir esto); contrato de assets en LOTES-OLA-1.md |
-| H1.S2.M2, H1.S2.M3, H1.S3.M2, H1.S3.M3 | TODO | Lote L1 (prompt listo) |
-| H1.S4.M3 – H1.S4.M6 | TODO | Lote L2 (prompt listo) |
-| H1.S5.M1 – H1.S5.M5 | TODO | Lote L3 (prompt listo); contra un doble hasta que L1/L2 estén en TEST |
-| H1.S5.M6 | TODO | L1–L4 mergeados por la mergeadora; despliegue en TEST y TestFlight |
-| Primer merge de la semilla de categorías (H1.S1.M3, PR #622 DRAFT) | BLOQUEADO (`DECISION_REQUIRED`) | OK de Pablo a la lista de 14 categorías **antes del primer merge** (A1, D7). Es una decisión de negocio, no de ejecución. #613 ya no lleva la semilla |
-| Revisión R1 de #613 | TODO | Una revisora independiente sobre el head nuevo (no lo hace esta sesión) |
+| H1.S5.M6 | TODO | dev→test y TestFlight pendientes: despliegue en TEST de L1–L4 y build `processingState=VALID` en App Store Connect |
 | H2.S1 – H2.S7, H3.S1 – H3.S7 | TODO | Orquestadoras de las Olas 2 y 3 (descomponen antes de ejecutar) |
 
 ## Evidencia
+
+- `evidencia/plan-al-dia-ola1.txt`: salida literal de `plan_status.py` antes (19/34) y después (32/34) de esta puesta al día. La evidencia por microtarea vive en `L1/`, `L2/`, `L3/` y `L4/evidencia/`.
 
 Todo en `evidencia/` de esta carpeta:
 
