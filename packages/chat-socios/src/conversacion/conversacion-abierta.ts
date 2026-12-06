@@ -124,11 +124,13 @@ export class ConversacionAbierta {
     }
   }
 
+  /** El intento salió. El campo se vacía solo si sigue diciendo lo enviado: lo que la persona editó después no se pierde. */
   private darPorEnviado(): void {
+    const enviado = this.intento?.texto
     this.intento = null
-    this.borrador.set('')
     this.errorDeEnvio.set(undefined)
-    this.datos.guardarBorrador(this.datos.conversacionId(), { texto: '', intento: null })
+    if (this.borrador().trim() === enviado) this.borrador.set('')
+    this.datos.guardarBorrador(this.datos.conversacionId(), { texto: this.borrador(), intento: null })
   }
 
   protected async reaccionar(e: { mensaje: Mensaje; reaccion: Reaccion | null }): Promise<void> {
