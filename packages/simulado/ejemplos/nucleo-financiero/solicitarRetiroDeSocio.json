@@ -7,32 +7,32 @@
     "ok": {
       "estado": 201,
       "cuerpo": {
-        "ordenRetiroId": "5c1e0000-0000-4000-8000-00000000e001",
-        "estado": "AUTORIZADA",
+        "ordenRetiroId": "0f4dc389-129b-4951-8dd6-ead821e8ecda",
+        "estado": "PENDIENTE",
         "monto": {
-          "monto": "300.00",
+          "monto": "4.44",
           "moneda": "BOB"
         },
         "costoRetiro": {
-          "monto": "0.00",
+          "monto": "4.44",
           "moneda": "BOB"
         },
         "montoNeto": {
-          "monto": "300.00",
+          "monto": "4.44",
           "moneda": "BOB"
         },
-        "destinoEnmascarado": "****4821",
-        "solicitadoEn": "2026-12-05T14:00:00Z",
-        "pagadoEn": null
+        "destinoEnmascarado": "destinoEnmascarado",
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "pagadoEn": "2026-01-15T10:30:00Z"
       }
     },
     "vacio": {
       "estado": 201,
       "cuerpo": {
-        "ordenRetiroId": "5c1e0000-0000-4000-8000-00000000e002",
-        "estado": "AUTORIZADA",
+        "ordenRetiroId": "0f4dc389-129b-4951-8dd6-ead821e8ecda",
+        "estado": "PENDIENTE",
         "monto": {
-          "monto": "0.01",
+          "monto": "0.00",
           "moneda": "BOB"
         },
         "costoRetiro": {
@@ -40,34 +40,34 @@
           "moneda": "BOB"
         },
         "montoNeto": {
-          "monto": "0.01",
+          "monto": "0.00",
           "moneda": "BOB"
         },
-        "destinoEnmascarado": "****4821",
-        "solicitadoEn": "2026-12-05T14:00:00Z",
-        "pagadoEn": null
+        "destinoEnmascarado": "destinoEnmascarado",
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "pagadoEn": "2026-01-15T10:30:00Z"
       }
     },
     "adverso": {
       "estado": 201,
       "cuerpo": {
-        "ordenRetiroId": "5c1e0000-0000-4000-8000-00000000e003",
-        "estado": "EN_REVISION",
+        "ordenRetiroId": "0f4dc389-129b-4951-8dd6-ead821e8ecda",
+        "estado": "PENDIENTE",
         "monto": {
-          "monto": "6000.00",
+          "monto": "4.44",
           "moneda": "BOB"
         },
         "costoRetiro": {
-          "monto": "0.00",
+          "monto": "4.44",
           "moneda": "BOB"
         },
         "montoNeto": {
-          "monto": "6000.00",
+          "monto": "4.44",
           "moneda": "BOB"
         },
-        "destinoEnmascarado": "****4821",
-        "solicitadoEn": "2026-12-05T14:00:00Z",
-        "pagadoEn": null
+        "destinoEnmascarado": "destinoEnmascarado",
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "pagadoEn": "2026-01-15T10:30:00Z"
       }
     },
     "aceptado": {
@@ -102,10 +102,10 @@
       "luego": "ok"
     },
     "rechazo": {
-      "estado": 409,
+      "estado": 404,
       "cuerpo": {
         "codigo": "AP-CU149-01",
-        "mensaje": "Los retiros del saldo del socio todavia no estan habilitados.",
+        "mensaje": "Retiros deshabilitados",
         "detalle": {},
         "trazaId": "traza-solicitarRetiroDeSocio-rechazo"
       }
