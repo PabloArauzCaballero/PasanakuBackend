@@ -55,7 +55,7 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.M1 | `flutter pub add firebase_core firebase_messaging` | resuelven 5.2.x / 17.1.x | `flutter pub get` exit 0 + `grep -A3 'firebase_' pubspec.lock` | TODO |
+| H2.M1 | `flutter pub add firebase_core firebase_messaging` | resuelven 5.2.x / 17.1.x | `flutter pub get` exit 0 + `grep -A3 'firebase_' pubspec.lock` | HECHO |
 
 ## H3 — Android nativo
 **CA:** Dado el proyecto Android, cuando existe `app/google-services.json` se aplica el plugin de Google Services; cuando no existe, el build compila igual.
