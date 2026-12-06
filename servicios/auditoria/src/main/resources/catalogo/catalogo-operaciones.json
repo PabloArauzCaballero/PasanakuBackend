@@ -44067,6 +44067,184 @@
     }
   },
   {
+    "id": "src-registrarCanalPush",
+    "servicio": "src",
+    "metodo": "PUT",
+    "ruta": "/notificaciones/canal-push",
+    "operationId": "registrarCanalPush",
+    "modulo": "src",
+    "cu": "CU-80",
+    "proposito": "Registra o renueva el token de avisos del dispositivo de la persona autenticada",
+    "explicacionNegocio": "Alta y renovacion IDEMPOTENTE (CU-80 ampliado): repetir la misma llamada deja UNA sola fila y contesta lo mismo. La persona es la de la sesion, nunca la del cuerpo. El token viaja en el CUERPO y no en la URL (regla 90.2.2), y no se devuelve ni se registra en ningun log. Hoy hay UN canal PUSH activo por persona: registrar otro token deja de usar el anterior (renovacion del token de FCM, o un dispositivo nuevo). Si el token ya estaba vinculado a otra persona porque aquella no cerro sesion, pasa a la persona autenticada: el token identifica al aparato, no a la persona.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaCanalPush",
+      "campos": [
+        {
+          "nombre": "token",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[A-Za-z0-9:_.\\-]+$; Máx: 255",
+          "descripcion": "Token de registro de FCM del dispositivo. Es una credencial de envio."
+        },
+        {
+          "nombre": "plataforma",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ANDROID, IOS",
+          "descripcion": "Campo plataforma de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCanalPush",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "plataforma",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ANDROID, IOS",
+          "descripcion": "Campo plataforma de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVO",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "token": "Ejemplo de texto",
+      "plataforma": "ANDROID"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "plataforma": "ANDROID",
+      "estado": "ACTIVO"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `registrarCanalPush`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-80-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-darDeBajaCanalPush",
+    "servicio": "src",
+    "metodo": "DELETE",
+    "ruta": "/notificaciones/canal-push",
+    "operationId": "darDeBajaCanalPush",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Da de baja el canal de avisos de la persona autenticada (al cerrar sesion)",
+    "explicacionNegocio": "Idempotente: sin canal activo tambien contesta 204. Solo toca los canales PUSH de la persona de la sesion.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": null,
+    "payloadEjemplo": null,
+    "payloadRespuesta": null,
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `darDeBajaCanalPush`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-consultarCuentaPropia",
     "servicio": "src",
     "metodo": "GET",
