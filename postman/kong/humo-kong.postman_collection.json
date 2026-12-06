@@ -361,7 +361,7 @@
           }
         },
         {
-          "name": "cumplimiento · /cumplimiento sin token -> 401 de Kong",
+          "name": "cumplimiento · /cribados sin token -> 401 de Kong",
           "event": [
             {
               "listen": "test",
@@ -379,14 +379,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/cumplimiento",
+              "raw": "{{base_url}}/api/v1/cribados",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "cumplimiento"
+                "cribados"
               ]
             }
           }

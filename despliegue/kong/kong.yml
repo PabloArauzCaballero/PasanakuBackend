@@ -247,6 +247,23 @@ services:
   write_timeout: 15000
   retries: 2
   routes:
+  - name: cumplimiento--cribados
+    paths:
+    - ~/api/v1(?<camino>/cribados(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: cumplimiento--cumplimiento
     paths:
     - ~/api/v1(?<camino>/cumplimiento(?:/.*)?)$
@@ -715,6 +732,23 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: identidad--usuarios-de-socio
+    paths:
+    - ~/api/v1(?<camino>/usuarios\-de\-socio(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
   - name: identidad--usuarios-internos
     paths:
     - ~/api/v1(?<camino>/usuarios\-internos(?:/.*)?)$
@@ -1305,6 +1339,34 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+  - name: nucleo-financiero--billeteras-de-socio
+    paths:
+    - ~/api/v1(?<camino>/billeteras\-de\-socio(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
   - name: nucleo-financiero--contabilidad
     paths:
     - ~/api/v1(?<camino>/contabilidad(?:/.*)?)$
@@ -1462,6 +1524,23 @@ services:
   - name: publicidad--publicidad
     paths:
     - ~/api/v1(?<camino>/publicidad(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: publicidad--socios
+    paths:
+    - ~/api/v1(?<camino>/socios(?:/.*)?)$
     strip_path: false
     preserve_host: false
     regex_priority: 100
