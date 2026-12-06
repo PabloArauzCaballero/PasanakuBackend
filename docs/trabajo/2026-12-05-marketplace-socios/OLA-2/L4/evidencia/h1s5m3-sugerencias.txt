@@ -1,0 +1,21 @@
+$ yarn workspace @aportaya/portal-socios test --include='src/app/rutas/sugerencias/**/*.spec.ts' --reporters=verbose
+ ✓  portal-socios  src/app/rutas/sugerencias/vista-de-sugerencias.spec.ts > Sugerencias (CU-150) > abre en «Sin leer» (estado=RECIBIDA) y cambia el filtro en el servidor 119ms
+ ✓  portal-socios  src/app/rutas/sugerencias/vista-de-sugerencias.spec.ts > Sugerencias (CU-150) > cargando → esqueleto; datos: tipo en palabras, estado con texto e ícono (no solo color) 47ms
+ ✓  portal-socios  src/app/rutas/sugerencias/vista-de-sugerencias.spec.ts > Sugerencias (CU-150) > marcar como leída: POST a /lectura, bloquea los demás mientras viaja y recarga 45ms
+ ✓  portal-socios  src/app/rutas/sugerencias/vista-de-sugerencias.spec.ts > Sugerencias (CU-150) > un error al marcar se explica sin el texto del servidor; 501 al listar → «todavía no disponible» 52ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios lint
+TODO OK
+exit=0
+
+$ yarn workspace @aportaya/portal-socios test
+ Test Files  14 passed (14)
+      Tests  101 passed (101)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios build
+Application bundle generation complete. [5.675 seconds]
+exit=0
