@@ -1,0 +1,101 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarResenasDeSocio",
+  "metodo": "get",
+  "ruta": "/publicidad/socios/{socioId}/resenas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "resenaId": "d563a5e4-195f-4508-8c3c-40eceec38aec",
+            "publicacionId": "902c7327-3de3-4c11-8dcf-1f36ce0fdf38",
+            "socioId": "9bc3cb29-bd08-4789-86cb-9ca058cc22b2",
+            "autor": "autor",
+            "estrellasProducto": 1,
+            "estrellasSocio": 1,
+            "texto": "texto",
+            "textoFiltrado": true,
+            "estado": "PUBLICADA",
+            "respuestaSocio": "respuestaSocio",
+            "respondidaEn": "2026-01-15T10:30:00Z",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "resumen": {
+          "promedio": "3.4",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "resumen": {
+          "promedio": "1.0",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "resenaId": "d563a5e4-195f-4508-8c3c-40eceec38aec",
+            "publicacionId": "902c7327-3de3-4c11-8dcf-1f36ce0fdf38",
+            "socioId": "9bc3cb29-bd08-4789-86cb-9ca058cc22b2",
+            "autor": "autor",
+            "estrellasProducto": 1,
+            "estrellasSocio": 1,
+            "texto": "texto",
+            "textoFiltrado": true,
+            "estado": "PUBLICADA",
+            "respuestaSocio": "respuestaSocio",
+            "respondidaEn": "2026-01-15T10:30:00Z",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "resumen": {
+          "promedio": "3.4",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU140-05",
+        "mensaje": "Cursor invalido",
+        "detalle": {},
+        "trazaId": "traza-listarResenasDeSocio-rechazo"
+      }
+    }
+  }
+}
