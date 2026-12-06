@@ -33,7 +33,7 @@
 de categorías 3D, busca por texto, filtra, entra a la página del socio con sus tarjetas y estadísticas,
 y solo si recibió una compra puede calificar con estrellas, reseñar y sugerir.
 **DoD:** CI verde en dev y test · revisión PASS por PR · E2E del recorrido contra TEST · capturas en 3 viewports y 2 temas · TestFlight VALID.
-**Estado:** TODO
+**Estado:** A MEDIAS — S0, S1–S4, S6 cerradas o con su salvedad; S5 A MEDIAS. Faltan E2E contra TEST, despliegue en TEST y TestFlight (H1.S5.M6)
 
 ### H1.S0 — Orquestadora de la Ola 1 (contrato primero)
 **CA:** Dado el PLAN y las decisiones de Pablo, cuando la orquestadora termina, entonces existen los CU-140/141/142, el modelo y el DDL generado, la semilla interna de categorías, el contrato OpenAPI aditivo con clientes y Postman regenerados, y `LOTES-OLA-1.md` con cuatro lotes disjuntos en archivos y su prompt listo.
@@ -69,64 +69,64 @@ Fuera de alcance de R0 (registrados como deuda, el veredicto los admite): #10 (c
 ### H1.S1 — Categorías (modelo, semilla, íconos 3D)
 **CA:** El catálogo de categorías existe como concepto codificado administrable y cada publicación tiene una.
 **DoD:** `python3 scripts/generar_ddl.py` + `sql/aplicar.sql` en PostgreSQL real EXIT=0, deriva en verde, semilla idempotente (2.ª corrida 0 filas).
-**Estado:** EN CURSO — M1–M3 HECHO (orquestadora); M4 en L4. `categoria_id` nace NULL (expandir): «cada publicación tiene una» se cumple cuando L1 asigna las de demo y la Ola 2 obliga la columna (contraer). — lista propuesta a confirmar por Pablo (A1): Almacén y abarrotes · Tecnología · Hogar · Salud y farmacia · Belleza y cuidado personal · Moda y calzado · Educación y librería · Bebés y niños · Mascotas · Deportes · Ferretería y construcción · Restaurantes y comida · Movilidad y repuestos · Servicios.
+**Estado:** A MEDIAS — M1–M4 HECHO (PRs #613, #622, #614). Falta que «cada publicación tenga una» categoría: `categoria_id` nace NULL (expandir) y la Ola 2 lo obliga (contraer). Lista A1 cerrada: OK de Pablo 2026-12-06 (D7).
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | CU-140 «Explorar la tienda por categorías, búsqueda y filtros» en la bóveda | CU con flujo, errores y reglas; índice de casos completo | `python3 -I scripts/verificar_boveda.py` EXIT=0 | HECHO — `evidencia/h1-gates-ci-locales.txt` (verificar_boveda: 0 fallas) |
 | H1.S1.M2 | Entidad `categoria_comercial` (código estable, nombre, orden, ícono, activa) + `publicacion_comercial.categoria_id` en el modelo | DDL generado con FK e índice con nombre | generar_ddl + aplicar en PG real EXIT=0, deriva OK | HECHO — `evidencia/h1-esquema-aplicar.txt`, `evidencia/h1-invariantes-resena-sugerencia.txt` |
 | H1.S1.M3 | Semilla interna de las 14 categorías (catálogo interno declarado, D7) | 2.ª corrida no inserta | salida de las dos corridas | HECHO — `evidencia/h1-semilla-categorias-dos-corridas.txt`; desde R0 vive en `claude/mkt-semilla-categorias`, PR #622 DRAFT, OK de Pablo 2026-12-06 (D7; A1 cerrada), pendiente R1 y merge |
-| H1.S1.M4 | Íconos 3D por script Blender, PNG/WebP @1x/@2x/@3x, licencia propia declarada | 14 íconos ≥ 1080 px, peso ≤ 60 KB WebP | script + `identify` de cada archivo | TODO — lote L4, sesión `claude/mkt-iconos-3d` (contrato de assets en LOTES-OLA-1.md) |
+| H1.S1.M4 | Íconos 3D por script Blender, PNG/WebP @1x/@2x/@3x, licencia propia declarada | 14 íconos ≥ 1080 px, peso ≤ 60 KB WebP | script + `identify` de cada archivo | HECHO — PR #614, `L4/evidencia/identify.txt` (42 WebP 96/192/288 ≤ 60 KB) y `L4/evidencia/r0-pil.txt` (PASS 42 / FAIL 0); 14 maestros 1080 px en `herramientas/iconos-3d/maestros/` |
 
 ### H1.S2 — Búsqueda y filtros en el catálogo (publicidad)
 **CA:** `GET /publicidad/catalogo` acepta `q`, `categoria`, `socio`, `precioMin`, `precioMax`, `calificacionMin`, `orden` (lista blanca) con paginación por cursor estable.
 **DoD:** contrato OpenAPI + tests web/integración en PG real + contractTest verdes.
-**Estado:** TODO
+**Estado:** HECHO — M1–M3 HECHO (PR #616)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Contrato OpenAPI de filtros y `q` (versión menor, aditiva) | lint del contrato y clientes generados | `./gradlew generateOpenApiClients` EXIT=0 | HECHO — `evidencia/h1-clientes-generados.txt` |
-| H1.S2.M2 | Búsqueda normalizada (unaccent + lower) sobre título, texto, socio y categoría con índice trigram con nombre | `q=cafe` encuentra «Café» | integrationTest dirigido verde | TODO — lote L1 (LOTES-OLA-1.md) |
-| H1.S2.M3 | Filtros y orden por lista blanca con desempate por id | orden inválido → 400 del contrato | webTest dirigido verde | TODO — lote L1 (LOTES-OLA-1.md) |
+| H1.S2.M2 | Búsqueda normalizada (unaccent + lower) sobre título, texto, socio y categoría con índice trigram con nombre | `q=cafe` encuentra «Café» | integrationTest dirigido verde | HECHO — PR #616, `L1/evidencia/l1-s5-m1-gradle.txt` (CU140TiendaTest) y `L1/evidencia/l1-s2-m5-explain-busqueda.txt` |
+| H1.S2.M3 | Filtros y orden por lista blanca con desempate por id | orden inválido → 400 del contrato | webTest dirigido verde | HECHO — PR #616, `L1/evidencia/l1-s5-m1-gradle.txt` (CatalogoDeAliadosWebTest, TiendaWebTest, CU140RechazosTest) |
 
 ### H1.S3 — Página del socio y estadísticas
 **CA:** `GET /publicidad/socios/{id}` devuelve perfil público (nombre, logo, descripción, categoría, calificación, ventas confirmadas, tiempo de entrega promedio) y sus publicaciones paginadas; sin datos sensibles.
 **DoD:** tests verdes + respuesta mínima revisada (regla 90.1.8).
-**Estado:** TODO
+**Estado:** HECHO — M1–M3 HECHO (PR #616)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Campos públicos del socio (logo, descripción) en el modelo | DDL y deriva OK | generar_ddl + aplicar EXIT=0 | HECHO — `evidencia/h1-esquema-aplicar.txt` |
-| H1.S3.M2 | Endpoint perfil público + estadísticas desde datos propios de publicidad | socio inexistente → 404; suspendido → 404 | webTest + integrationTest verdes | TODO — lote L1 (LOTES-OLA-1.md) |
-| H1.S3.M3 | Catálogo filtrado por socio (reusa H1.S2) | solo publicaciones PUBLICADAS y vigentes del socio | integrationTest verde | TODO — lote L1 (LOTES-OLA-1.md) |
+| H1.S3.M2 | Endpoint perfil público + estadísticas desde datos propios de publicidad | socio inexistente → 404; suspendido → 404 | webTest + integrationTest verdes | HECHO — PR #616, `L1/evidencia/l1-s5-m1-gradle.txt` y `L1/evidencia/l1-s3-m2-rls-ventas-comoSistema.txt` |
+| H1.S3.M3 | Catálogo filtrado por socio (reusa H1.S2) | solo publicaciones PUBLICADAS y vigentes del socio | integrationTest verde | HECHO — PR #616, `L1/evidencia/l1-s5-m1-gradle.txt` (TiendaWebTest 404 igual; CU140TiendaTest) |
 
 ### H1.S4 — Calificaciones, reseñas y sugerencias (verificadas)
 **CA:** Solo quien tiene una compra con entrega confirmada califica ese producto (y al socio), una vez por compra; se publica con filtro automático; el socio responde; cualquiera denuncia. Sugerencias cliente→socio con 1–5 estrellas solo si le compró algo.
 **DoD:** autorización negativa (sin compra, compra no entregada, otro usuario, sin token) → 403/409 del contrato; idempotencia por clave; tests en PG real.
-**Estado:** TODO
+**Estado:** HECHO — M1–M6 HECHO (PRs #613 y #630)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S4.M1 | CU-141 «Calificar y reseñar una compra» y CU-142 «Sugerir al socio» en la bóveda | verificador de bóveda verde | `verificar_boveda.py` EXIT=0 | HECHO — `evidencia/h1-gates-ci-locales.txt` (verificar_boveda: 0 fallas) |
 | H1.S4.M2 | Tablas `resena_compra` (producto 1–5, socio 1–5, texto, estado de moderación, respuesta del socio) y `sugerencia_socio` en publicidad; UNIQUE por compra | sin compra no hay fila posible (FK a `compra_a_aliado`) | generar_ddl + aplicar + deriva OK | HECHO — `evidencia/h1-invariantes-resena-sugerencia.txt` (23 PASS / 0 FAIL) |
-| H1.S4.M3 | Elegibilidad en la escritura (`compra.estado IN ('ENTREGA_CONFIRMADA','PAGADA') AND comprada_por = actor`, A6) | compra ajena o no entregada → 409 | integrationTest rojo→verde | TODO — lote L2 (LOTES-OLA-1.md) |
-| H1.S4.M4 | Filtro automático (groserías, teléfonos, correos, documentos) y denuncia | texto con teléfono → se publica enmascarado o rechazado según regla | unitarios verdes | TODO — lote L2 (LOTES-OLA-1.md) |
-| H1.S4.M5 | Agregados de calificación por producto y socio (promedio, conteo, distribución) | coinciden con las reseñas publicadas | integrationTest verde | TODO — lote L2 (LOTES-OLA-1.md) |
-| H1.S4.M6 | `GET /publicidad/compras/mias` para «Mis compras» (punto de entrada a calificar) | solo las del actor, paginado | webTest con matriz negativa verde | TODO — lote L2 (LOTES-OLA-1.md) |
+| H1.S4.M3 | Elegibilidad en la escritura (`compra.estado IN ('ENTREGA_CONFIRMADA','PAGADA') AND comprada_por = actor`, A6) | compra ajena o no entregada → 409 | integrationTest rojo→verde | HECHO — PR #630, `L2/evidencia/h1-s2-s3-integracion-cu141-cu142.txt` (L2.H1.S2.M1, H1.S3.M1) |
+| H1.S4.M4 | Filtro automático (groserías, teléfonos, correos, documentos) y denuncia | texto con teléfono → se publica enmascarado o rechazado según regla | unitarios verdes | HECHO — PR #630, `L2/evidencia/h1-s1-m1-filtro-de-texto.txt` y `L2/evidencia/r0-h5-filtro-7-digitos.txt`; denuncia: `L2/evidencia/r0-h3-clave-denuncia-ajena.txt` |
+| H1.S4.M5 | Agregados de calificación por producto y socio (promedio, conteo, distribución) | coinciden con las reseñas publicadas | integrationTest verde | HECHO — PR #630, `L2/evidencia/h1-s2-s3-integracion-cu141-cu142.txt` («cuadre: agregado = conteo PUBLICADAS») |
+| H1.S4.M6 | `GET /publicidad/compras/mias` para «Mis compras» (punto de entrada a calificar) | solo las del actor, paginado | webTest con matriz negativa verde | HECHO — PR #630, `L2/evidencia/h1-s4-webtest.txt` (MisComprasWebTest, matriz negativa) y `L2/evidencia/h1-s2-s3-integracion-cu141-cu142.txt` |
 
 ### H1.S5 — App: la tienda nueva
 **CA:** Carrusel horizontal de categorías 3D arriba, buscador multicampo, chips de filtros, tarjetas con imagen y estrellas, página del socio con tarjetas y estadísticas, Mis compras, calificar/reseñar/sugerir con estrellas; 4 estados por vista; claro/oscuro; reduce motion.
 **DoD:** `flutter test` dirigido + goldens Linux (docker, memoria goldens-linux-docker) + capturas 3 viewports × 2 temas inspeccionadas + E2E contra TEST.
-**Estado:** TODO
+**Estado:** A MEDIAS — M1–M4 HECHO contra doble (PR #618); M5 sin E2E contra TEST; M6 TODO (dev→test y TestFlight pendientes)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | Componente `CarruselDeCategorias` en diseno_flutter (scroll X, ícono 3D, seleccionado accesible) | golden + semántica de botón | widget test + golden verdes | TODO — lote L3 (LOTES-OLA-1.md) |
-| H1.S5.M2 | Buscador con debounce y filtros (chips + hoja) conectados al cliente generado | consulta enviada con `q` y filtros | widget test verde | TODO — lote L3 (LOTES-OLA-1.md) |
-| H1.S5.M3 | Tarjeta de producto con imagen, precio, estrellas y socio tocable | golden claro/oscuro | goldens verdes | TODO — lote L3 (LOTES-OLA-1.md) |
-| H1.S5.M4 | Página del socio (cabecera, estadísticas, grilla de productos) | 4 estados | widget tests verdes | TODO — lote L3 (LOTES-OLA-1.md) |
-| H1.S5.M5 | Mis compras + calificar/reseñar (estrellas producto y socio) + sugerir | sin compra entregada el botón no aparece y el servidor igual rechaza | widget test + E2E contra TEST | TODO — lote L3 (LOTES-OLA-1.md) |
-| H1.S5.M6 | Despliegue en TEST + TestFlight de la Ola 1 | build VALID en App Store Connect | consulta ASC con `processingState=VALID` | TODO |
+| H1.S5.M1 | Componente `CarruselDeCategorias` en diseno_flutter (scroll X, ícono 3D, seleccionado accesible) | golden + semántica de botón | widget test + golden verdes | HECHO — PR #618, `L3/evidencia/l3-s1-moleculas-widget.txt`, `l3-s1-m3-goldens-moleculas.txt` (contra doble del contrato 1.3.0) |
+| H1.S5.M2 | Buscador con debounce y filtros (chips + hoja) conectados al cliente generado | consulta enviada con `q` y filtros | widget test verde | HECHO — PR #618, `L3/evidencia/l3-dod-app.txt` (tienda_filtros_test; contra doble) |
+| H1.S5.M3 | Tarjeta de producto con imagen, precio, estrellas y socio tocable | golden claro/oscuro | goldens verdes | HECHO — PR #618, `L3/evidencia/l3-dod-app.txt`, `l3-s5-m2-regresion-app.txt` (contra doble) |
+| H1.S5.M4 | Página del socio (cabecera, estadísticas, grilla de productos) | 4 estados | widget tests verdes | HECHO — PR #618, `L3/evidencia/l3-dod-app.txt` (socio_test; contra doble) |
+| H1.S5.M5 | Mis compras + calificar/reseñar (estrellas producto y socio) + sugerir | sin compra entregada el botón no aparece y el servidor igual rechaza | widget test + E2E contra TEST | A MEDIAS — PR #618, widget tests verdes contra doble (`L3/evidencia/l3-dod-app.txt`). Falta el E2E contra TEST (L1/L2 sin desplegar en TEST) |
+| H1.S5.M6 | Despliegue en TEST + TestFlight de la Ola 1 | build VALID en App Store Connect | consulta ASC con `processingState=VALID` | TODO — dev→test y TestFlight pendientes |
 
 ## H2 — Ola 2: socios (alta KYB/KYP, portal, billetera, retiros, analítica)
 **CA:** Un operador da de alta un socio con KYB/KYP y su catálogo desde el backoffice; el backend envía las credenciales por correo; el socio entra a `apps/portal-socios`, edita lo no sensible, gestiona productos, ve ventas, saldo liberado y retira (TEST), y ve un tablero de calificaciones y sentimiento.
