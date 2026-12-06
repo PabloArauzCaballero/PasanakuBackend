@@ -99,3 +99,10 @@ tablas del chat (L1-A8); el control real es `AccesoPorBase`. Recomendado: polít
 
 Registradas en el [PLAN](./PLAN.md) §Ambigüedades: L1-A1 … L1-A9 y L1-B1 … L1-B3, cada una con el supuesto tomado y a quién confirmarla
 (orquestadora, Pablo, Ola 2, identidad). Las que piden cambio de contrato o de esquema (L1-A2, L1-A3, L1-A9, L1-B1, L1-B3) quedan para el PR de contrato de la orquestadora.
+
+## Ronda R1 (arreglos)
+
+- R1-1 (CI «Contratos y clientes generados»): los 27 ejemplos de `packages/simulado/ejemplos/conversaciones/` no estaban versionados. Se regeneraron con `yarn workspace @aportaya/simulado build` y se commitearon (8da59b79f). `clientes/` no cambia (es artefacto de CI, no versionado).
+- R1-3 (contrato): `conversaciones.yaml` describe ahora los dos casos de `AP-CU158-01` (mensaje propio y de un colega del mismo lado).
+- **Desvío declarado R1-4 (costo, aceptado):** el tope de adjuntos por conversación se verifica antes de subir (sin candado, barato) y de nuevo bajo candado al registrar. Con subidas concurrentes por encima del tope, todas pueden llegar al almacén (hasta 10 MB cada una) y las que exceden se dan de baja después (`darDeBaja`). El tope de FILAS es exacto (`CU152LimiteConcurrenteTest`); lo no acotado es solo el tráfico transitorio hacia el almacén. Reservar el cupo antes de subir exigiría una fila PENDIENTE de reserva: cambio de modelo fuera de alcance; se anota como deuda.
+- R1-2 (OSV-Scanner minimatch): rojo del mismo advisory en `dev`; lo arregla otra sesión; no se toca la guarda.
