@@ -6,8 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.AccesoDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio.EntradaCuenta;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio.EntradaCuenta;
 import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.DatosDelSocio.Identificado;
 import bo.aportaya.nucleofinanciero.socios.dominio.DatosDelSocio.NoVerificable;
@@ -46,7 +46,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
 
     final SegundoFactor stepUpDoble = (usuario, evidencia) ->
             evidencia.startsWith("step-up-sintetico-valido-") && evidenciasUsadas.add(evidencia);
-    CuentaDelNegocioDeSocio cuentaCU;
+    CU149CuentaDelNegocioDeSocio cuentaCU;
     UUID socio;
     ContextoSesion operador;
     ContextoSesion otroOperador;
@@ -63,8 +63,8 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
         admin = contextoDe(usuario());
     }
 
-    CuentaDelNegocioDeSocio caso(String pimienta) {
-        return new CuentaDelNegocioDeSocio(
+    CU149CuentaDelNegocioDeSocio caso(String pimienta) {
+        return new CU149CuentaDelNegocioDeSocio(
                 new Datos(dsl),
                 transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
@@ -98,7 +98,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     }
 
     CuentaDelNegocio registrar(
-            CuentaDelNegocioDeSocio cu,
+            CU149CuentaDelNegocioDeSocio cu,
             String numero,
             String titular,
             String nit,
@@ -126,7 +126,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "correcto: el operador registra → PENDIENTE, enfriamiento de 72 h, enmascarado, sin el numero en la base")
+            "cuadre: el operador registra → PENDIENTE, enfriamiento de 72 h, enmascarado, sin el numero en la base")
     void registraElOperador() {
         String numero = numeroSintetico();
         OffsetDateTime antes = OffsetDateTime.now(ZoneOffset.UTC);
@@ -149,7 +149,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("limite: titular con otras mayusculas, acentos y espacios, NIT con espacios → coincide")
+    @DisplayName("cuadre: titular con otras mayusculas, acentos y espacios, NIT con espacios → coincide")
     void titularLimite() {
         var c = registrar(
                 cuentaCU,
@@ -163,7 +163,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("invalido: titular que no es el socio → 422 AP-CU149-05 y no se escribe nada")
+    @DisplayName("rechaza el titular que no es el socio → 422 AP-CU149-05 y no se escribe nada")
     void titularInvalido() {
         assertThatThrownBy(() -> registrar(
                         cuentaCU, numeroSintetico(), "Otra Persona", NIT, "k1", QuienOpera.OPERADOR, operador))
@@ -175,7 +175,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("invalido: la misma cuenta en otro socio → 409 AP-CU11-04 (R-BIL-35)")
+    @DisplayName("rechaza la misma cuenta en otro socio → 409 AP-CU11-04 (R-BIL-35)")
     void mismaCuentaOtroSocio() {
         String numero = numeroSintetico();
         registrar(numero, UUID.randomUUID().toString(), QuienOpera.OPERADOR, operador);
@@ -190,7 +190,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("limite: la misma clave devuelve la misma cuenta; la clave con otro cuerpo → 422 AP-CU11-13")
+    @DisplayName("reintento: la misma clave devuelve la misma cuenta; la clave con otro cuerpo → 422 AP-CU11-13")
     void idempotente() {
         String clave = UUID.randomUUID().toString();
         String numero = numeroSintetico();
@@ -224,7 +224,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("limite: cambiar la cuenta deja la anterior VENCIDO y no principal; la nueva vuelve a enfriamiento")
+    @DisplayName("cuadre: cambiar la cuenta deja la anterior VENCIDO y no principal; la nueva vuelve a enfriamiento")
     void cambiarLaCuenta() {
         var vieja = registrar(numeroSintetico(), UUID.randomUUID().toString(), QuienOpera.OPERADOR, operador);
         var nueva = registrar(numeroSintetico(), UUID.randomUUID().toString(), QuienOpera.OPERADOR, operador);
@@ -244,7 +244,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("portal: ADMIN registra; VENTAS → 403 AP-CU149-02; publicidad sin respuesta → 503 sin escribir")
+    @DisplayName("rechaza desde el portal: ADMIN registra; VENTAS → 403 AP-CU149-02; publicidad sin respuesta → 503 sin escribir")
     void desdeElPortal() {
         representacion.veredicto.set(new Representa(RolDelSocio.VENTAS, "ACTIVO"));
         assertThatThrownBy(() -> registrar(numeroSintetico(), "p1", QuienOpera.PORTAL, admin))
@@ -272,7 +272,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("invalido: sin pimienta configurada → 503 y no se escribe (un hash sin secreto es reversible)")
+    @DisplayName("rechaza sin pimienta configurada → 503 y no se escribe (un hash sin secreto es reversible)")
     void sinPimienta() {
         assertThatThrownBy(
                         () -> registrar(caso(""), numeroSintetico(), RAZON, NIT, "s1", QuienOpera.OPERADOR, operador))
@@ -338,7 +338,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     // ---------------------------------------------------------------- M2: verificar
 
     @Test
-    @DisplayName("M2 · cuatro ojos: quien registro no verifica (403 AP-CU149-04); otro operador VERIFICA sin acortar")
+    @DisplayName("rechaza M2 · cuatro ojos: quien registro no verifica (403 AP-CU149-04); otro operador VERIFICA sin acortar")
     void verificarCuatroOjos() {
         var registrada = registrar(numeroSintetico(), UUID.randomUUID().toString(), QuienOpera.OPERADOR, operador);
 
@@ -353,7 +353,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "M2 · limite: misma clave devuelve lo mismo; decidir otra vez una cuenta ya decidida → 409 AP-CU149-03")
+            "reintento M2 · misma clave devuelve lo mismo; decidir otra vez una cuenta ya decidida → 409 AP-CU149-03")
     void verificarIdempotente() {
         registrar(numeroSintetico(), UUID.randomUUID().toString(), QuienOpera.OPERADOR, operador);
         String clave = UUID.randomUUID().toString();
@@ -367,7 +367,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("M2 · invalido: sin cuenta registrada → 404; sin rastro de quien registro → 403 (falla cerrado)")
+    @DisplayName("rechaza M2 · sin cuenta registrada → 404; sin rastro de quien registro → 403 (falla cerrado)")
     void verificarSinCuentaOSinRastro() {
         assertThatThrownBy(() -> verificar(true, UUID.randomUUID().toString(), otroOperador))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU148-03"));

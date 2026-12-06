@@ -1,6 +1,6 @@
 package bo.aportaya.nucleofinanciero.socios.web;
 
-import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.MovimientoDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.BilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
@@ -30,7 +30,7 @@ public final class RespuestasDeSocio {
         return salida;
     }
 
-    public static BilleteraDeSocio billetera(ConsultarBilleteraDeSocio.Billetera b) {
+    public static BilleteraDeSocio billetera(CU148ConsultarBilleteraDeSocio.Billetera b) {
         var r = new BilleteraDeSocio();
         r.setSocioId(b.socioId());
         r.setCuentaBilleteraId(b.cuentaBilleteraId().orElse(null));
@@ -43,7 +43,7 @@ public final class RespuestasDeSocio {
         return r;
     }
 
-    public static PaginaDeMovimientosDeSocio movimientos(ConsultarBilleteraDeSocio.Pagina pagina, Moneda moneda) {
+    public static PaginaDeMovimientosDeSocio movimientos(CU148ConsultarBilleteraDeSocio.Pagina pagina, Moneda moneda) {
         var r = new PaginaDeMovimientosDeSocio();
         r.setItems(pagina.items().stream().map(m -> movimiento(m, moneda)).toList());
         r.setProximoCursor(pagina.proximoCursor().orElse(null));
@@ -94,7 +94,7 @@ public final class RespuestasDeSocio {
     }
 
     public static bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroDeSocio retiro(
-            bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio.Solicitado s,
+            bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio.Solicitado s,
             java.time.OffsetDateTime solicitadoEn) {
         var r = new bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroDeSocio();
         r.setOrdenRetiroId(s.salida().ordenRetiroId());
@@ -109,7 +109,7 @@ public final class RespuestasDeSocio {
     }
 
     public static PaginaDeRetirosDeSocio retiros(
-            bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio.Pagina p) {
+            bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio.Pagina p) {
         var r = new PaginaDeRetirosDeSocio();
         r.setItems(p.items().stream().map(RespuestasDeSocio::retiro).toList());
         r.setProximoCursor(p.proximoCursor().orElse(null));

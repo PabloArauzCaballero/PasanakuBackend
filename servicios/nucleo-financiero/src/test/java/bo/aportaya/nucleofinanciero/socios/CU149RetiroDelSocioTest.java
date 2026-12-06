@@ -3,7 +3,7 @@ package bo.aportaya.nucleofinanciero.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
 
     @Test
-    @DisplayName("correcto: retiro sin comision → AUTORIZADA; instruido y confirmado → PAGADA con asiento cuadrado")
+    @DisplayName("cuadre: retiro sin comision → AUTORIZADA; instruido y confirmado → PAGADA con asiento cuadrado")
     void retiroPagado() {
         UUID destino = cuentaLista();
         var r = retirar("300.00", UUID.randomUUID().toString());
@@ -61,7 +61,34 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName("limite: la misma clave devuelve la misma orden y una sola retencion; otra suma con la clave → 422")
+    @DisplayName(
+            "Dado un socio con 100.00 BOB disponibles y la cuenta verificada fuera del enfriamiento · Cuando el ADMIN"
+                    + " retira 100.00 dos veces con la misma clave y su segundo factor · Entonces hay una sola orden con"
+                    + " costo 0.00 y el disponible queda en 0.00")
+    void retiraDosVecesConLaMismaClave() {
+        socio = UUID.randomUUID();
+        UUID persona = usuario();
+        ventaLiberada(persona, billetera(persona, "500.00"), socio, "100.00");
+        cuentaDelSocio = dslFixtura
+                .fetchOne("SELECT id FROM nucleo_financiero.cuenta_billetera WHERE socio_comercial_id = ?", socio)
+                .get(0, UUID.class);
+        cuentaLista();
+        String clave = UUID.randomUUID().toString();
+
+        var primera = retirar("100.00", clave);
+        var segunda = retirar("100.00", clave);
+
+        assertThat(segunda.salida().ordenRetiroId()).isEqualTo(primera.salida().ordenRetiroId());
+        assertThat(contar(
+                        "SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE cuenta_billetera_id = ?",
+                        cuentaDelSocio))
+                .isEqualTo(1);
+        assertThat(primera.salida().costoRetiro().monto()).isEqualByComparingTo("0.00");
+        assertThat(billetera().saldo().disponible().monto()).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    @DisplayName("reintento: la misma clave devuelve la misma orden y una sola retencion; otra suma con la clave → 422")
     void idempotente() {
         cuentaLista();
         String clave = UUID.randomUUID().toString();
@@ -88,7 +115,7 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName("limite: dos retiros simultaneos por el total → uno pasa y el otro AP-CU11-01, sin saldo negativo")
+    @DisplayName("concurrencia: dos retiros simultaneos por el total → uno pasa y el otro AP-CU11-01, sin saldo negativo")
     void dosRetirosPorElTotal() throws Exception {
         cuentaLista();
         var largada = new CountDownLatch(1);
@@ -111,7 +138,7 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
                 vistos.add(f.get(60, TimeUnit.SECONDS));
             }
             long ok = vistos.stream()
-                    .filter(RetirosDeSocio.Solicitado.class::isInstance)
+                    .filter(CU149RetirarSaldoDelSocio.Solicitado.class::isInstance)
                     .count();
             assertThat(ok).isEqualTo(1);
             assertThat(vistos).anySatisfy(v -> assertThat(String.valueOf(v)).matches("AP-CU1[13]-01"));
@@ -127,7 +154,7 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName("reversa: el proveedor rechaza → orden RECHAZADA, retencion LIBERADA y el saldo vuelve entero")
+    @DisplayName("compensa: el proveedor rechaza → orden RECHAZADA, retencion LIBERADA y el saldo vuelve entero")
     void proveedorRechaza() {
         cuentaLista();
         var r = retirar("666.66", UUID.randomUUID().toString());

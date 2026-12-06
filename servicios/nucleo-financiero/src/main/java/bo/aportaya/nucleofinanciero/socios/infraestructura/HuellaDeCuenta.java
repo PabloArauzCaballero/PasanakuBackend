@@ -20,7 +20,7 @@ public class HuellaDeCuenta {
 
     private final byte[] pimienta;
 
-    public HuellaDeCuenta(@Value("${aportaya.socios.cuentas.pimienta:}") String pimienta) {
+    public HuellaDeCuenta(@Value("${aportaya.socios.cuentas.pimienta:${SOCIOS_CUENTAS_PIMIENTA:}}") String pimienta) {
         this.pimienta = pimienta == null ? new byte[0] : pimienta.strip().getBytes(StandardCharsets.UTF_8);
     }
 

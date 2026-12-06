@@ -48,7 +48,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * {@code @Transactional} y abren la transaccion con {@link TransactionTemplate} despues (hallazgo H1 de R0 #636).
  */
 @Service
-public class CuentaDelNegocioDeSocio {
+public class CU149CuentaDelNegocioDeSocio {
 
     static final Set<RolDelSocio> SOLO_ADMIN = Set.of(RolDelSocio.ADMIN);
     static final String OPERACION_VERIFICAR = "VERIFICAR_CUENTA_SOCIO";
@@ -71,7 +71,7 @@ public class CuentaDelNegocioDeSocio {
     private final Reloj reloj;
     private final Duration enfriamiento;
 
-    public CuentaDelNegocioDeSocio(
+    public CU149CuentaDelNegocioDeSocio(
             Datos datos,
             PlatformTransactionManager transacciones,
             AccesoDeSocio acceso,
@@ -211,9 +211,9 @@ public class CuentaDelNegocioDeSocio {
      * El circuito {@code datosDelSocio} ya traduce la falla a {@code NoVerificable}; esto cubre al adaptador sin proxy o
      * una excepcion que se escape: nunca se toma como «coincide» ni termina en 500 (falla cerrado, 503).
      */
-    private DatosDelSocio.Respuesta datosDelSocioSinFallar(UUID socioId, QuienOpera quien, String token) {
+    private DatosDelSocio.Respuesta datosDelSocioSinFallar(UUID socioId, QuienOpera quien, String credencialDeQuienPide) {
         try {
-            return datosDelSocio.consultar(socioId, quien, token);
+            return datosDelSocio.consultar(socioId, quien, credencialDeQuienPide);
         } catch (RuntimeException sinRespuesta) {
             return new DatosDelSocio.NoVerificable(sinRespuesta.getClass().getSimpleName());
         }

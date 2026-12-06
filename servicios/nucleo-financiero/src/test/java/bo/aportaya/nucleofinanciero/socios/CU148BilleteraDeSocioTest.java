@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.AccesoDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios.NoRepresenta;
 import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios.NoVerificable;
@@ -33,7 +33,7 @@ import org.springframework.http.HttpStatus;
 class CU148BilleteraDeSocioTest extends BaseDeSocios {
 
     RepresentacionDoble publicidad;
-    ConsultarBilleteraDeSocio billeteraCU;
+    CU148ConsultarBilleteraDeSocio billeteraCU;
     UUID persona;
     UUID cuenta;
     UUID socio;
@@ -45,7 +45,7 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
         cuentaDeSistema("OBLIGACION_ALIADOS");
         cuentaDeSistema("PLATAFORMA_INGRESOS");
         publicidad = new RepresentacionDoble();
-        billeteraCU = new ConsultarBilleteraDeSocio(
+        billeteraCU = new CU148ConsultarBilleteraDeSocio(
                 new Datos(dsl),
                 transaccion.getTransactionManager(),
                 new AccesoDeSocio(publicidad),
@@ -59,11 +59,11 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
         admin = contextoDe(usuario());
     }
 
-    ConsultarBilleteraDeSocio.Billetera consultar(ContextoSesion ctx) {
+    CU148ConsultarBilleteraDeSocio.Billetera consultar(ContextoSesion ctx) {
         return billeteraCU.consultar(socio, ctx);
     }
 
-    ConsultarBilleteraDeSocio.Pagina pagina(int limite, Optional<String> cursor) {
+    CU148ConsultarBilleteraDeSocio.Pagina pagina(int limite, Optional<String> cursor) {
         return billeteraCU.movimientos(socio, Optional.empty(), Optional.empty(), limite, cursor, admin);
     }
 
@@ -77,7 +77,7 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("correcto: ADMIN ve disponible del libro, por liberar de las compras vigentes y en retiro en cero")
+    @DisplayName("cuadre: ADMIN ve disponible del libro, por liberar de las compras vigentes y en retiro en cero")
     void adminVeLaBilletera() {
         ventaLiberada(persona, cuenta, socio, "120.00");
         ventaLiberada(persona, cuenta, socio, "30.50");
@@ -100,7 +100,59 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("limite: VENTAS ve; socio sin cuenta todavia ve ceros; ventas de OTRO socio no se mezclan")
+    @DisplayName(
+            "Dada una compra al socio confirmada y liberada por 100.00 BOB con comisión 0 · Cuando el ADMIN consulta la"
+                    + " billetera · Entonces ve 100.00 disponible y el mayor cuadra con la cuenta del socio")
+    void compraLiberadaEsDisponible() {
+        ventaLiberada(persona, cuenta, socio, "100.00");
+
+        var b = consultar(admin);
+
+        assertThat(b.saldo().disponible().monto()).isEqualByComparingTo("100.00");
+        assertThat(b.saldo().disponible().moneda().name()).isEqualTo("BOB");
+        assertThat(saldoDelLibro(b.cuentaBilleteraId().orElseThrow()))
+                .isEqualByComparingTo(b.saldo().disponible().monto());
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una compra al socio RETENIDA por 50.00 BOB · Cuando el ADMIN consulta la billetera · Entonces ve"
+                    + " 50.00 por liberar y 0.00 disponible")
+    void compraRetenidaEsPorLiberar() {
+        retenerCompra(persona, cuenta, "50.00", UUID.randomUUID(), Optional.of(socio));
+
+        var b = consultar(admin);
+
+        assertThat(b.saldo().porLiberar().monto()).isEqualByComparingTo("50.00");
+        assertThat(b.saldo().disponible().monto()).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un usuario ATENCION del socio · Cuando consulta la billetera · Entonces recibe 403 AP-CU148-01")
+    void atencionRecibe403() {
+        publicidad.veredicto.set(new Representa(RolDelSocio.ATENCION, "ACTIVO"));
+
+        assertThat(rechazo(() -> consultar(admin))).isEqualTo("403 AP-CU148-01");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado publicidad apagado · Cuando el ADMIN consulta la billetera · Entonces recibe 503 AP-CU148-02 y"
+                    + " ningún importe")
+    void publicidadApagadaEs503SinImporte() {
+        ventaLiberada(persona, cuenta, socio, "10.00");
+        publicidad.veredicto.set(new NoVerificable("doble: apagado"));
+
+        assertThatThrownBy(() -> consultar(admin)).isInstanceOfSatisfying(ErrorDeSocio.class, e -> {
+            assertThat(e.estado()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+            assertThat(e.codigo().valor()).isEqualTo("AP-CU148-02");
+            assertThat(e.getMessage()).doesNotContainPattern("[0-9]");
+        });
+    }
+
+    @Test
+    @DisplayName("rls: VENTAS ve; socio sin cuenta todavia ve ceros; ventas de OTRO socio no se mezclan")
     void ventasYSinCuenta() {
         publicidad.veredicto.set(new Representa(RolDelSocio.VENTAS, "ACTIVO"));
         var vacia = consultar(admin);
@@ -113,7 +165,7 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("limite: ATENCION 403 AP-CU148-01; sin vinculo 404; nada se lee de la base")
+    @DisplayName("rechaza ATENCION con 403 AP-CU148-01 y sin vinculo con 404; nada se lee de la base")
     void rolesQueNoAlcanzan() {
         ventaLiberada(persona, cuenta, socio, "10.00");
         publicidad.veredicto.set(new Representa(RolDelSocio.ATENCION, "ACTIVO"));
@@ -126,7 +178,7 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("invalido: publicidad no responde o explota → 503 AP-CU148-02 sin ningun numero")
+    @DisplayName("rechaza con 503 AP-CU148-02 sin ningun numero si publicidad no responde o explota")
     void fallaCerrado() {
         ventaLiberada(persona, cuenta, socio, "10.00");
         publicidad.veredicto.set(new NoVerificable("doble: no responde"));
@@ -144,7 +196,7 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("correcto: movimientos del mas nuevo al mas viejo, cursor estable sin repetidos ni huecos")
+    @DisplayName("cuadre del listado: movimientos del mas nuevo al mas viejo, cursor estable sin repetidos ni huecos")
     void movimientosPaginados() {
         for (int i = 1; i <= 5; i++) {
             ventaLiberada(persona, cuenta, socio, i + ".00");
@@ -170,7 +222,7 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("invalido: un cursor ilegible es 422, nunca un 500 ni la lista desde el principio")
+    @DisplayName("rechaza un cursor ilegible con 422, nunca un 500 ni la lista desde el principio")
     void cursorIlegible() {
         assertThatThrownBy(() -> pagina(2, Optional.of("%%no-es-un-cursor%%")))
                 .isInstanceOfSatisfying(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class, e -> assertThat(e)

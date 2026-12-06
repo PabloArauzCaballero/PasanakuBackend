@@ -25,7 +25,7 @@ import org.springframework.web.client.RestClient;
  * Hallazgo H7 de la revision R0 de #636 (regla 65): el cliente de la razon social y el NIT del socio contra un servidor
  * HTTP LOCAL que hace de DOBLE de publicidad 1.4.0 ({@code verExpedienteDeSocio} y {@code verPerfilDelPortal}), en tres
  * niveles. Lo invalido se PROPAGA (el circuito {@code datosDelSocio} lo cuenta y su fallback da {@code NoVerificable};
- * {@code CuentaDelNegocioDeSocio} ademas traduce cualquier excepcion a 503, ver {@code CU149CuentaDelNegocioTest}); el
+ * {@code CU149CuentaDelNegocioDeSocio} ademas traduce cualquier excepcion a 503, ver {@code CU149CuentaDelNegocioTest}); el
  * token vacio no sale. Razon social y NIT SINTETICOS.
  */
 class DatosDelSocioPorHttpTest {

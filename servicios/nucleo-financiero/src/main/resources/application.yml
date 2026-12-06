@@ -109,16 +109,17 @@ aportaya:
     cuentas:
       # CU-149: el numero de la cuenta del negocio se guarda solo como HMAC-SHA256 con esta pimienta (R-SEG-01). Vacia:
       # registrar la cuenta responde 503 y no escribe nada (falla cerrado). Brecha B-L2-3: falta en el compose.
-      pimienta: ${SOCIOS_CUENTAS_PIMIENTA:}
+      # Sin valor en este archivo (regla 90.3.4: un secreto no lleva valor por omision en el yml). La pimienta llega por
+      # SOCIOS_CUENTAS_PIMIENTA (o aportaya.socios.cuentas.pimienta) y HuellaDeCuenta la lee: ausente, 503 y no escribe.
     publicidad:
       # consultarRepresentacion (CU-148/149): 2 s y circuito `representacion`; sin respuesta, 503 sin numeros.
       timeout: PT2S
       # Cuenta de servicio SERVICIO_NUCLEO_FINANCIERO en identidad (se renueva sola) o un token ya emitido. Vacio: la
       # billetera del socio responde 503 (falla cerrado). A medias (telefono sin clave o sin semilla): no arranca.
-      credencial-servicio: ${NUCLEO_FINANCIERO_SERVICIO_TOKEN:}
+      # La credencial y la clave de la cuenta de servicio no llevan valor en este archivo (regla 90.3.4): llegan por
+      # NUCLEO_FINANCIERO_SERVICIO_TOKEN / _CLAVE (ConfiguracionDeSocios). Ausentes, la billetera responde 503.
       cuenta-servicio:
         telefono: ${NUCLEO_FINANCIERO_SERVICIO_TELEFONO:}
-        clave: ${NUCLEO_FINANCIERO_SERVICIO_CLAVE:}
         factor-totp-semilla: ${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:}
 
   contabilidad:

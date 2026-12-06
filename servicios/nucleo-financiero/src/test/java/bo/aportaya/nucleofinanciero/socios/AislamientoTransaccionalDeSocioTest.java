@@ -2,10 +2,10 @@ package bo.aportaya.nucleofinanciero.socios;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio.EntradaCuenta;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio.EntradaCuenta;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -42,7 +42,7 @@ class AislamientoTransaccionalDeSocioTest extends BaseDeRetiroDeSocio {
     @Test
     @DisplayName("invariante 6: consultar la billetera y sus movimientos pregunta a publicidad sin transaccion abierta")
     void billeteraSinTransaccion() {
-        ConsultarBilleteraDeSocio cu = comoEnProduccion(billeteraCU);
+        CU148ConsultarBilleteraDeSocio cu = comoEnProduccion(billeteraCU);
 
         var billetera = cu.consultar(socio, admin);
         cu.movimientos(socio, Optional.empty(), Optional.empty(), 10, Optional.empty(), admin);
@@ -58,7 +58,7 @@ class AislamientoTransaccionalDeSocioTest extends BaseDeRetiroDeSocio {
     @DisplayName(
             "invariante 6: registrar y consultar la cuenta del negocio pregunta a publicidad sin transaccion abierta")
     void cuentaSinTransaccion() {
-        CuentaDelNegocioDeSocio cu = comoEnProduccion(cuentaCU);
+        CU149CuentaDelNegocioDeSocio cu = comoEnProduccion(cuentaCU);
 
         var registrada = cu.registrar(
                 socio,
@@ -90,7 +90,7 @@ class AislamientoTransaccionalDeSocioTest extends BaseDeRetiroDeSocio {
     @DisplayName("invariante 6: retirar y listar retiros verifican rol y step-up sin transaccion abierta")
     void retiroSinTransaccion() {
         cuentaLista();
-        RetirosDeSocio cu = comoEnProduccion(retirosCU);
+        CU149RetirarSaldoDelSocio cu = comoEnProduccion(retirosCU);
         representacion.llamadaConTransaccion.set(false);
         stepUpConTransaccion.set(false);
 

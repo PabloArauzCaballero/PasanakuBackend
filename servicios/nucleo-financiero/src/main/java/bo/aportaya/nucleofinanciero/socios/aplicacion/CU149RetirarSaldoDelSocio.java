@@ -45,7 +45,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * la abren con {@link TransactionTemplate} recien cuando ya no queda nada que preguntar afuera (hallazgo H1 de R0 #636).
  */
 @Service
-public class RetirosDeSocio {
+public class CU149RetirarSaldoDelSocio {
 
     static final Set<RolDelSocio> VEN_LOS_RETIROS = Set.of(RolDelSocio.ADMIN, RolDelSocio.VENTAS);
 
@@ -63,7 +63,7 @@ public class RetirosDeSocio {
     private final BigDecimal desdeCuandoSonDosFirmas;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
-    public RetirosDeSocio(
+    public CU149RetirarSaldoDelSocio(
             Datos datos,
             PlatformTransactionManager transacciones,
             AccesoDeSocio acceso,
@@ -110,7 +110,7 @@ public class RetirosDeSocio {
     public Solicitado solicitar(UUID socioId, Dinero monto, String evidenciaMfa, String clave, ContextoSesion ctx) {
         bandera.exigir();
         exigirPositivo(monto);
-        acceso.exigir(socioId, ctx, CuentaDelNegocioDeSocio.SOLO_ADMIN, CodigoError.de(149, 2));
+        acceso.exigir(socioId, ctx, CU149CuentaDelNegocioDeSocio.SOLO_ADMIN, CodigoError.de(149, 2));
         boolean conEvidencia = evidenciaMfa != null && !evidenciaMfa.isBlank();
         boolean mfa = conEvidencia && segundoFactor.verificado(ctx.usuarioId(), evidenciaMfa);
         boolean dosFirmas = monto.monto().compareTo(desdeCuandoSonDosFirmas) >= 0;
@@ -133,7 +133,7 @@ public class RetirosDeSocio {
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(11, 1), "El socio todavia no tiene saldo liberado para retirar."));
             CuentaDelNegocio destino =
-                    cuentasDelNegocio.vigente(dsl, socioId).orElseThrow(RetirosDeSocio::sinVerificar);
+                    cuentasDelNegocio.vigente(dsl, socioId).orElseThrow(CU149RetirarSaldoDelSocio::sinVerificar);
             return new Preparado(cuenta, destino);
         });
         CU11RetirarSaldo.SalidaRetiro salida;

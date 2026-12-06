@@ -25,9 +25,9 @@ class ConfiguracionDeSocios {
     CredencialDeServicio credencialHaciaPublicidad(
             @Value("${aportaya.servicios.identidad}") URI identidad,
             @Value("${aportaya.socios.publicidad.timeout:PT2S}") Duration timeout,
-            @Value("${aportaya.socios.publicidad.credencial-servicio:}") String tokenEmitido,
+            @Value("${aportaya.socios.publicidad.credencial-servicio:${NUCLEO_FINANCIERO_SERVICIO_TOKEN:}}") String tokenEmitido,
             @Value("${aportaya.socios.publicidad.cuenta-servicio.telefono:}") String telefono,
-            @Value("${aportaya.socios.publicidad.cuenta-servicio.clave:}") String clave,
+            @Value("${aportaya.socios.publicidad.cuenta-servicio.clave:${NUCLEO_FINANCIERO_SERVICIO_CLAVE:}}") String clave,
             @Value("${aportaya.socios.publicidad.cuenta-servicio.factor-totp-semilla:}") String semilla) {
         return CredencialDeServicioConfigurada.de(
                 "nucleo-financiero", "NUCLEO_FINANCIERO", identidad, timeout, tokenEmitido, telefono, clave, semilla);

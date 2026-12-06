@@ -17,7 +17,7 @@ class CU148RetencionConSocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "correcto: COMPRA_A_ALIADO con socio guarda socio_comercial_id en la fila y en la lectura del repositorio")
+            "cuadre de la fila: COMPRA_A_ALIADO con socio guarda socio_comercial_id en la fila y en la lectura del repositorio")
     void guardaElSocio() {
         UUID persona = usuario();
         UUID cuenta = billetera(persona, "300.00");
@@ -37,7 +37,7 @@ class CU148RetencionConSocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "limite: sin socio (forma 1.9.0) la fila queda con socio NULL y la misma clave repite sin otra retencion")
+            "reintento: sin socio (forma 1.9.0) la fila queda con socio NULL y la misma clave repite sin otra retencion")
     void sinSocioComoAntes() {
         UUID persona = usuario();
         UUID cuenta = billetera(persona, "300.00");
@@ -60,7 +60,7 @@ class CU148RetencionConSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("limite: la misma clave con OTRO socio es otra peticion y se rechaza (la huella incluye al socio)")
+    @DisplayName("rechaza la misma clave con OTRO socio: es otra peticion (la huella incluye al socio)")
     void mismaClaveOtroSocio() {
         UUID persona = usuario();
         UUID cuenta = billetera(persona, "300.00");
@@ -75,7 +75,7 @@ class CU148RetencionConSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("invalido: un socio con otro motivo (INVERSION_VOLUNTARIA) → AP-CU13-05 y nada retenido")
+    @DisplayName("rechaza un socio con otro motivo (INVERSION_VOLUNTARIA) → AP-CU13-05 y nada retenido")
     void otroMotivoConSocio() {
         UUID persona = usuario();
         UUID cuenta = billetera(persona, "300.00");
