@@ -1,0 +1,66 @@
+{
+  "servicio": "entregas",
+  "operacion": "verificarCuentaDePrueba",
+  "metodo": "post",
+  "ruta": "/cuentas-bancarias/{cuentaId}/verificacion-de-prueba",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentaId": "075d5037-e1fd-48a7-86a0-8890e95b28de",
+        "numeroEnmascarado": "numeroEnmascarado",
+        "estado": "PENDIENTE",
+        "disponibleDesde": "2026-01-15T10:30:00Z",
+        "esNueva": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentaId": "075d5037-e1fd-48a7-86a0-8890e95b28de",
+        "numeroEnmascarado": "numeroEnmascarado",
+        "estado": "PENDIENTE",
+        "disponibleDesde": "2026-01-15T10:30:00Z",
+        "esNueva": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentaId": "075d5037-e1fd-48a7-86a0-8890e95b28de",
+        "numeroEnmascarado": "numeroEnmascarado",
+        "estado": "PENDIENTE",
+        "disponibleDesde": "2026-01-15T10:30:00Z",
+        "esNueva": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "cuentaId": "075d5037-e1fd-48a7-86a0-8890e95b28de",
+        "numeroEnmascarado": "numeroEnmascarado",
+        "estado": "PENDIENTE",
+        "disponibleDesde": "2026-01-15T10:30:00Z",
+        "esNueva": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU18-01",
+        "mensaje": "Titular no coincide",
+        "detalle": {},
+        "trazaId": "traza-verificarCuentaDePrueba-rechazo"
+      }
+    }
+  }
+}
