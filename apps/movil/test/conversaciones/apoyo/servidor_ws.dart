@@ -46,7 +46,13 @@ class ServidorWsDePrueba {
 
 class SocketDePrueba {
   SocketDePrueba(this._ws, this.uri) {
-    _ws.listen((d) => _recibidos.add(d as String), onDone: _recibidos.close);
+    _ws.listen(
+      (d) => _recibidos.add(d as String),
+      onDone: () {
+        if (!_cerrado.isCompleted) _cerrado.complete(_ws.closeCode ?? 0);
+        unawaited(_recibidos.close());
+      },
+    );
   }
 
   final WebSocket _ws;
@@ -60,6 +66,13 @@ class SocketDePrueba {
   }
 
   void mandar(String marco) => _ws.add(marco);
+
+  /// El código con que el cliente cerró (`null` si todavía está abierto).
+  int? get codigoDeCierre => _ws.closeCode;
+
+  Future<int> get cerradoPorElCliente => _cerrado.future;
+  final _cerrado = Completer<int>();
+
   Future<void> cerrar(int codigo, [String? motivo]) =>
       _ws.close(codigo, motivo);
 }

@@ -36,7 +36,10 @@ void main() {
   late ConductorDelCanal conductor;
   var reanudar = <({String conversacionId, int version})>[];
 
-  ConductorDelCanal nuevo({ObtenerBoleto? pedir}) {
+  ConductorDelCanal nuevo({
+    ObtenerBoleto? pedir,
+    Duration silencio = const Duration(seconds: 60),
+  }) {
     var n = 0;
     return ConductorDelCanal(
       canal: CanalEnVivoWebSocket(servidor.url),
@@ -49,6 +52,7 @@ void main() {
           },
       reanudar: () => reanudar,
       esperar: (_) async {},
+      silencioMaximo: silencio,
     );
   }
 
@@ -197,6 +201,60 @@ void main() {
       await servidor.siguiente();
       expect(esperas, [const Duration(seconds: 7)]);
     });
+  });
+
+  group('vigilancia del silencio (R0 #8)', () {
+    const silencio = Duration(milliseconds: 300);
+
+    test(
+      'correcto: sin ningún marco en el plazo cierra con 4000 y reconecta',
+      () async {
+        conductor = nuevo(silencio: silencio)..iniciar();
+        final s1 = await servidor.siguiente();
+        await s1.recibir();
+        expect(
+          await s1.cerradoPorElCliente.timeout(const Duration(seconds: 5)),
+          4000,
+        );
+        final s2 = await servidor.siguiente();
+        expect(_json(await s2.recibir())['boleto'], boletos.last);
+        expect(boletos, hasLength(2), reason: 'boleto nuevo en la reconexión');
+      },
+    );
+
+    test(
+      'límite: cada marco reinicia el plazo y el socket sigue abierto',
+      () async {
+        conductor = nuevo(silencio: const Duration(milliseconds: 600))
+          ..iniciar();
+        final s = await servidor.siguiente();
+        await s.recibir();
+        for (var n = 1; n <= 6; n++) {
+          s.mandar('{"tipo":"ping","n":$n}');
+          await s.recibir(); // el pong: el conductor atendió ese marco
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+        }
+        expect(
+          s.codigoDeCierre,
+          isNull,
+          reason: '1,2 s con un ping cada 0,2 s',
+        );
+        expect(boletos, hasLength(1));
+      },
+    );
+
+    test(
+      'inválido: tras detener() la vigilancia no reabre el socket',
+      () async {
+        conductor = nuevo(silencio: silencio)..iniciar();
+        final s = await servidor.siguiente();
+        await s.recibir();
+        await conductor.detener();
+        await s.cerradoPorElCliente.timeout(const Duration(seconds: 5));
+        await Future<void>.delayed(silencio * 2);
+        expect(boletos, hasLength(1));
+      },
+    );
   });
 
   group('inválido', () {

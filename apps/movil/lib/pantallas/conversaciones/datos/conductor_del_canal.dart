@@ -13,6 +13,10 @@ typedef EsperarDuracion = Future<void> Function(Duration);
 /// boleto nuevo por intento, lo manda en el **primer marco** con `reanudar`,
 /// contesta `pong` y publica el resto de los marcos. El boleto nunca se guarda ni se
 /// loguea (regla 90.2).
+///
+/// Vigila el silencio: el servidor manda `ping` de forma periódica, así que un
+/// socket que no entrega ningún marco en [silencioMaximo] está medio muerto (red que
+/// cambió sin avisar). Se cierra con 4000 y el autómata reconecta con boleto nuevo.
 class ConductorDelCanal {
   ConductorDelCanal({
     required this._canal,
@@ -20,8 +24,12 @@ class ConductorDelCanal {
     required this._reanudar,
     AutomataDeConexion? automata,
     EsperarDuracion? esperar,
+    this.silencioMaximo = const Duration(seconds: 60),
   }) : _automata = automata ?? AutomataDeConexion(),
        _esperar = esperar ?? Future<void>.delayed;
+
+  /// Sin ningún marco durante este tiempo, el socket se da por caído.
+  final Duration silencioMaximo;
 
   final CanalEnVivo _canal;
   final ObtenerBoleto _pedirBoleto;
@@ -119,8 +127,21 @@ class ConductorDelCanal {
     _conexion = conexion;
     _ejecutar(_automata.abierto(), vuelta);
     conexion.enviar(MarcosDelCliente.autenticar(boleto, _reanudar()));
-    final escucha = conexion.marcos.listen((t) => _alRecibir(t, vuelta));
+    Timer? vigia;
+    void vigilar() {
+      vigia?.cancel();
+      vigia = Timer(silencioMaximo, () {
+        if (vuelta == _vuelta) unawaited(conexion.cerrar(4000));
+      });
+    }
+
+    vigilar();
+    final escucha = conexion.marcos.listen((t) {
+      vigilar();
+      _alRecibir(t, vuelta);
+    });
     final cierre = await conexion.cerrada;
+    vigia?.cancel();
     await escucha.cancel();
     if (vuelta != _vuelta) return;
     _conexion = null;
