@@ -53,7 +53,7 @@ test.describe('portal del socio · backend simulado', () => {
       completar = r.request().postDataJSON()
       return json(r, { alcance: 'INVITACION_SOCIO', sesionesCerradas: 0 })
     })
-    await page.goto('/invitacion#token=tok-sintetico-e2e')
+    await page.goto('/invitacion#token=tok-ejemplo')
     await expect(page).not.toHaveURL(/token=/)
     await page.getByRole('button', { name: 'Generar mi código QR' }).click()
     await expect(page.getByRole('img', { name: /Código QR/ })).toBeVisible()
@@ -62,7 +62,7 @@ test.describe('portal del socio · backend simulado', () => {
     await page.getByLabel('Repetí la clave').fill('una-clave-larga-sintetica-2026')
     await page.getByRole('button', { name: 'Activar mi acceso' }).click()
     await expect(page.getByRole('button', { name: 'Ir al ingreso' })).toBeVisible()
-    expect(completar).toMatchObject({ token: 'tok-sintetico-e2e', claveNueva: 'una-clave-larga-sintetica-2026' })
+    expect(completar).toMatchObject({ token: 'tok-ejemplo', claveNueva: 'una-clave-larga-sintetica-2026' })
     vigia.verificar()
   })
 
