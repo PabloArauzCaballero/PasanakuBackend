@@ -1,5 +1,11 @@
 > **AVANCE: 13 / 16 — 81,3 %. CI de #614 sigue en ROJO, solo por `scripts/ci/sin_capturas.sh` (hallazgo 1, DECISION_REQUIRED de Pablo / dueño del guard): los 56 archivos que rechaza son los 42 WebP del contrato y los 14 maestros, no capturas. Hallazgos 2, 3 y 4 resueltos y verificados; hallazgo 5 sin cambio (lo indica el veredicto).**
 
+## R1-excepcion-2 — Pablo: «Permitir esa carpeta» (maestros PNG) (2026-12-06)
+
+- **Decisión (Pablo, 2026-12-06 ~03:25 UTC, sesión del orquestador, respuesta a la pregunta sobre los 14 maestros):** «Permitir esa carpeta». Excepción a exactamente `herramientas/iconos-3d/maestros/`, solo `.png`; cualquier otra imagen del repo sigue fallando. Comentada en #614.
+- **Aplicado:** `EXCEPCION_MAESTROS='^herramientas/iconos-3d/maestros/[^/]+\.png$'` (sin subcarpetas). Nada más cambia en la guarda.
+- **Prueba:** repo sintético + repo real (exit 0). Salida literal: `evidencia/r1-excepcion-maestros.txt`. Peldaño: guard TESTED; CI del head: ver comentario `LISTO PARA R1`.
+
 ## R1-excepcion — decisión de Pablo sobre el hallazgo 1 (2026-12-06)
 
 - **Decisión (Pablo, 2026-12-06 ~03:00 UTC, sesión del orquestador):** opción recomendada = excepción ACOTADA en `scripts/ci/sin_capturas.sh` solo para la carpeta de íconos de categorías; la regla sigue igual en el resto del repo. Comentada en #614.
