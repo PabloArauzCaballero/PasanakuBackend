@@ -33,14 +33,15 @@ class FixturaDeOrganizador {
     }
 
     /**
-     * Una verificacion de identidad aprobada: lo que la postulacion exige por clave
-     * foranea, y lo que la norma exige antes de dejar administrar plata ajena.
+     * Una verificacion de identidad aprobada en kyc: lo que la norma exige antes de dejar administrar plata ajena
+     * (R-UIF-09). Desde el corte la postulacion no la ve por clave foranea: se la pregunta a kyc (aca, al doble
+     * {@link KycDePrueba}, que lee esta fila).
      */
     UUID kycAprobado(UUID usuarioId) {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
-                INSERT INTO identidad.verificacion_kyc
+                INSERT INTO kyc.verificacion_kyc
                     (id, usuario_id, nivel_solicitado, estado, proveedor, iniciada_en, resuelta_en,
                      vigente_hasta)
                 VALUES (?, ?, 'AVANZADO', 'APROBADA', 'simulador', now() - interval '5 days', now(),
@@ -205,13 +206,14 @@ class FixturaDeOrganizador {
             {"organizador", "capacitacion_organizador"},
             {"organizador", "organizador"},
             {"organizador", "solicitud_organizador"},
+            {"organizador", "diligencia_reforzada_comprobada"},
             {"organizador", "requisito_habilitacion"},
             {"organizador", "evento_dominio"},
             {"organizador", "evento_consumido"},
             {"grupos", "grupo"},
             {"identidad", "token_verificacion"},
             {"identidad", "politica_token"},
-            {"identidad", "verificacion_kyc"}
+            {"kyc", "verificacion_kyc"}
         }) {
             dsl.deleteFrom(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name(tabla[0], tabla[1])))
                     .execute();

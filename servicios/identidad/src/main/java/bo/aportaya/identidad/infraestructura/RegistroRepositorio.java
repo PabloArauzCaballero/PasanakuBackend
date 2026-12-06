@@ -2,11 +2,8 @@ package bo.aportaya.identidad.infraestructura;
 
 import static bo.aportaya.identidad.generado.Tables.CONSENTIMIENTO;
 import static bo.aportaya.identidad.generado.Tables.CREDENCIAL_ACCESO;
-import static bo.aportaya.identidad.generado.Tables.DOCUMENTO_IDENTIDAD;
 import static bo.aportaya.identidad.generado.Tables.USUARIO;
-import static bo.aportaya.identidad.generado.Tables.VERIFICACION_KYC;
 
-import bo.aportaya.identidad.dominio.DocumentoDeIdentidad;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -64,34 +61,6 @@ public class RegistroRepositorio {
         return dsl.fetchExists(query);
     }
 
-    public boolean documentoYaRegistradoPorOtro(
-            DSLContext dsl, String hashNumero, String lugarExpedicion, UUID exceptoUsuarioId) {
-        var query = dsl.selectFrom(DOCUMENTO_IDENTIDAD)
-                .where(DOCUMENTO_IDENTIDAD.HASH_NUMERO.eq(hashNumero))
-                .and(
-                        lugarExpedicion == null
-                                ? DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION.isNull()
-                                : DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION.eq(lugarExpedicion));
-        if (exceptoUsuarioId != null) {
-            query = query.and(DOCUMENTO_IDENTIDAD.USUARIO_ID.ne(exceptoUsuarioId));
-        }
-        return dsl.fetchExists(query);
-    }
-
-    /**
-     * El duplicado se mide por numero Y lugar de expedicion: el mismo numero de CI
-     * existe en dos departamentos y pertenece a dos personas distintas. Preguntar
-     * solo por el numero le negaba la cuenta a la segunda.
-     */
-    public boolean documentoYaRegistrado(DSLContext dsl, String hashNumero, String lugarExpedicion) {
-        return dsl.fetchExists(dsl.selectFrom(DOCUMENTO_IDENTIDAD)
-                .where(DOCUMENTO_IDENTIDAD.HASH_NUMERO.eq(hashNumero))
-                .and(
-                        lugarExpedicion == null
-                                ? DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION.isNull()
-                                : DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION.eq(lugarExpedicion)));
-    }
-
     public UUID crearUsuario(
             DSLContext dsl,
             String codigoPublico,
@@ -146,43 +115,6 @@ public class RegistroRepositorio {
     }
 
     /**
-     * El numero va cifrado; lo que se indexa es su hash. Nunca el numero en claro.
-     *
-     * <p><b>Sin foto y sin hash de archivo.</b> Esta fila nace con lo que la persona
-     * escribio; el anverso llega despues, por {@code CU02GuardarFotoDelExpediente}, que
-     * es quien escribe {@code url_anverso} y {@code hash_archivo} con el objeto ya
-     * subido. Mientras esas columnas fueron {@code NOT NULL} aca se inventaba una clave
-     * que apuntaba a nada y un hash de sesenta y cuatro ceros solo para poder insertar,
-     * y la cola de verificacion leia eso como «tiene anverso».
-     */
-    public UUID guardarDocumento(DSLContext dsl, UUID usuarioId, DocumentoDeIdentidad documento, String numeroCifrado) {
-        return dsl.insertInto(DOCUMENTO_IDENTIDAD)
-                .set(DOCUMENTO_IDENTIDAD.USUARIO_ID, usuarioId)
-                .set(DOCUMENTO_IDENTIDAD.TIPO, documento.tipo().name())
-                .set(DOCUMENTO_IDENTIDAD.NUMERO_CIFRADO, numeroCifrado)
-                .set(DOCUMENTO_IDENTIDAD.VERSION_LLAVE, (short) 1)
-                .set(DOCUMENTO_IDENTIDAD.HASH_NUMERO, documento.hashNumero())
-                .set(DOCUMENTO_IDENTIDAD.FECHA_EXPIRACION, documento.fechaExpiracion())
-                .set(DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION, documento.lugarExpedicion())
-                .set(DOCUMENTO_IDENTIDAD.PAIS_EMISION, documento.paisEmision())
-                .set(DOCUMENTO_IDENTIDAD.ESTADO, "EN_REVISION")
-                .returning(DOCUMENTO_IDENTIDAD.ID)
-                .fetchOne(DOCUMENTO_IDENTIDAD.ID);
-    }
-
-    public UUID iniciarVerificacion(
-            DSLContext dsl, UUID usuarioId, UUID documentoId, String nivel, OffsetDateTime ahora) {
-        return dsl.insertInto(VERIFICACION_KYC)
-                .set(VERIFICACION_KYC.USUARIO_ID, usuarioId)
-                .set(VERIFICACION_KYC.DOCUMENTO_ID, documentoId)
-                .set(VERIFICACION_KYC.NIVEL_SOLICITADO, nivel)
-                .set(VERIFICACION_KYC.ESTADO, "EN_REVISION")
-                .set(VERIFICACION_KYC.INICIADA_EN, ahora)
-                .returning(VERIFICACION_KYC.ID)
-                .fetchOne(VERIFICACION_KYC.ID);
-    }
-
-    /**
      * La cuenta abierta sin documento pasa a revision. La precondicion va en el UPDATE: dos
      * envios simultaneos no abren dos verificaciones, el segundo no cambia ninguna fila.
      */
@@ -192,6 +124,22 @@ public class RegistroRepositorio {
                         .set(USUARIO.VERSION, USUARIO.VERSION.plus(1))
                         .where(USUARIO.ID.eq(usuarioId))
                         .and(USUARIO.ESTADO.eq("INCOMPLETO_KYC"))
+                        .execute()
+                == 1;
+    }
+
+    /**
+     * H4.S3.M4 (AMB-F11) · la compensacion del alta: la cuenta se abrio PENDIENTE_VERIFICACION pero kyc no pudo
+     * registrar su documento. Vuelve a INCOMPLETO_KYC —el estado de la cuenta abierta sin documento—, desde el que la
+     * persona envia el documento cuando quiera (CU-02 diferido). La precondicion va en el UPDATE: si otra cosa ya movio
+     * la cuenta, no se pisa.
+     */
+    public boolean volverAIncompletoSiPendiente(DSLContext dsl, UUID usuarioId) {
+        return dsl.update(USUARIO)
+                        .set(USUARIO.ESTADO, "INCOMPLETO_KYC")
+                        .set(USUARIO.VERSION, USUARIO.VERSION.plus(1))
+                        .where(USUARIO.ID.eq(usuarioId))
+                        .and(USUARIO.ESTADO.eq("PENDIENTE_VERIFICACION"))
                         .execute()
                 == 1;
     }

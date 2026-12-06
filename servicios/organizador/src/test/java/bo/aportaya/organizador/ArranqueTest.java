@@ -40,6 +40,8 @@ class ArranqueTest {
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
+        // R-UIF-09: la clave de la cuenta de servicio hacia kyc es obligatoria (vacia = sin credencial, falla cerrado).
+        registro.add("ORGANIZADOR_SERVICIO_CLAVE", () -> "");
     }
 
     @Autowired

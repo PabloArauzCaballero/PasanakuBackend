@@ -40,6 +40,21 @@ public class OrganizadorRepositorio {
                 .fetchOptional(FilasDeOrganizador::aSolicitud);
     }
 
+    /**
+     * R-UIF-09: deja constancia LOCAL de que kyc confirmo esa verificacion para esa persona, antes de la solicitud que la
+     * cita ({@code fk_solicitud_organizador_kyc_reforzado_id} apunta aca, no a kyc: regla 98.1.1). Idempotente.
+     */
+    public void anotarDiligenciaComprobada(
+            DSLContext dsl, UUID verificacionId, UUID usuarioId, String nivel, OffsetDateTime ahora) {
+        dsl.insertInto(DSL.table(DSL.name("organizador", "diligencia_reforzada_comprobada")))
+                .set(DSL.field("id", UUID.class), verificacionId)
+                .set(DSL.field("usuario_id", UUID.class), usuarioId)
+                .set(DSL.field("nivel", String.class), nivel)
+                .set(DSL.field("comprobada_en", OffsetDateTime.class), ahora)
+                .onConflictDoNothing()
+                .execute();
+    }
+
     public UUID postular(
             DSLContext dsl,
             UUID usuarioId,

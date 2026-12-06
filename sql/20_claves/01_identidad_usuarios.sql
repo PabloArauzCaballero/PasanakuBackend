@@ -94,11 +94,6 @@ ALTER TABLE identidad.dispositivo
   ADD CONSTRAINT fk_dispositivo_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
-ALTER TABLE identidad.documento_identidad DROP CONSTRAINT IF EXISTS fk_documento_identidad_usuario_id;
-ALTER TABLE identidad.documento_identidad
-  ADD CONSTRAINT fk_documento_identidad_usuario_id
-  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
 ALTER TABLE identidad.evidencia_medida_cuenta DROP CONSTRAINT IF EXISTS fk_evidencia_medida_cuenta_aportada_por;
 ALTER TABLE identidad.evidencia_medida_cuenta
   ADD CONSTRAINT fk_evidencia_medida_cuenta_aportada_por
@@ -292,19 +287,4 @@ ALTER TABLE identidad.token_verificacion
 ALTER TABLE identidad.usuario_interno DROP CONSTRAINT IF EXISTS fk_usuario_interno_usuario_id;
 ALTER TABLE identidad.usuario_interno
   ADD CONSTRAINT fk_usuario_interno_usuario_id
-  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE identidad.verificacion_kyc DROP CONSTRAINT IF EXISTS fk_verificacion_kyc_documento_id;
-ALTER TABLE identidad.verificacion_kyc
-  ADD CONSTRAINT fk_verificacion_kyc_documento_id
-  FOREIGN KEY (documento_id) REFERENCES identidad.documento_identidad (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE identidad.verificacion_kyc DROP CONSTRAINT IF EXISTS fk_verificacion_kyc_revisada_por;
-ALTER TABLE identidad.verificacion_kyc
-  ADD CONSTRAINT fk_verificacion_kyc_revisada_por
-  FOREIGN KEY (revisada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE identidad.verificacion_kyc DROP CONSTRAINT IF EXISTS fk_verificacion_kyc_usuario_id;
-ALTER TABLE identidad.verificacion_kyc
-  ADD CONSTRAINT fk_verificacion_kyc_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;

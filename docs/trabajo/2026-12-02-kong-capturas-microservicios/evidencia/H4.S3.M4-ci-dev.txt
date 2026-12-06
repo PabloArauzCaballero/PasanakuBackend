@@ -1,0 +1,138 @@
+# H4.S3.M4 · CI del PR #601 contra dev (EJEC-F10, 2026-12-04)
+# Rama claude/kong-f-separacion, base d131264f6. Salidas literales recortadas. Sin PII ni secretos.
+
+## Rojo de partida (CI de d131264f6, run 47451850322)
+    Expecting empty but was: ["servicios/kyc/src/main/java/bo/aportaya/kyc/web/KycController.java:71  URL  «getCorreo»"]
+    Expecting empty but was: ["KYC_CREDENCIAL_SERVICIO", "KYC_SERVICIO_CLAVE"]
+##[error]src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts(5,3): error TS2724: '"clientes/angular/identidad"' has no exported member named 'ExpedienteEnRevisionEstado
+##[error]src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts(6,8): error TS2305: Module '"clientes/angular/identidad"' has no exported member 'DecisionDeVerificacion'.
+##[error]src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts(7,8): error TS2305: Module '"clientes/angular/identidad"' has no exported member 'EnlaceDeFoto'.
+##[error]src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts(8,8): error TS2305: Module '"clientes/angular/identidad"' has no exported member 'ExpedienteEnRevision'.
+  (... 17 errores TS, todos del mismo origen)
+RuleID:      generic-api-key
+File:        apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Line:        26887
+  (... 6 hallazgos generic-api-key, commit 83561b561)
+
+## 1 · testBarrido
+$ ./gradlew :plataforma:comun-pruebas:testBarrido --rerun -q
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+exit=0
+
+$ ./gradlew :servicios:kyc:check :servicios:kyc:webTest :servicios:kyc:contractTest
+> Task :servicios:kyc:testClasses
+> Task :servicios:kyc:contractTest
+> Task :servicios:kyc:test
+> Task :servicios:kyc:webTest
+> Task :servicios:kyc:spotlessCheck
+> Task :servicios:kyc:testBarrido
+> Task :servicios:kyc:check
+BUILD SUCCESSFUL in 50s
+exit=0
+
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 110
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+exit=0
+
+## 2 · Frontend (backoffice)
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache -q   # como el job contratos
+exit=0
+$ yarn install --immutable
+exit=0
+$ yarn workspace @aportaya/tokens build && yarn workspace @aportaya/simulado build
+exit=0
+$ (apps/backoffice) yarn typecheck
+exit=0
+$ (apps/backoffice) yarn lint
+  OK    · sin red fuera del puerto 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+exit=0
+$ (apps/backoffice) yarn test:front
+ Test Files  214 passed (214)
+      Tests  1571 passed (1571)
+exit=0
+$ (apps/backoffice) yarn test:a11y
+ Test Files  49 passed (49)
+      Tests  105 passed (105)
+exit=0
+$ yarn workspace @aportaya/backoffice build && grep noindex dist/.../index.html
+exit=0 · noindex presente
+$ (apps/backoffice) CI=1 yarn playwright test e2e/verificacion-de-identidad.e2e.ts --workers=1 --max-failures=1   # Prism (simulado), sin backend real
+  ✓  1 [chromium] › e2e/verificacion-de-identidad.e2e.ts:54:5 › correcto: la cola es una tabla; «Revisar» abre la ficha con sus pestañas; aprobar resuelve y la cola se actualiza (2.6s)
+  ✓  2 [chromium] › e2e/verificacion-de-identidad.e2e.ts:76:5 › límite e inválido: el menú fija «Plataforma»; un expediente sin fotos ni fecha explica por qué no se aprueba; un id inexistente lo dice (1.5s)
+  ✓  3 [chromium] › e2e/verificacion-de-identidad.e2e.ts:98:9 › capturas — movil × light (2.1s)
+  ✓  4 [chromium] › e2e/verificacion-de-identidad.e2e.ts:98:9 › capturas — movil × dark (1.6s)
+  ✓  5 [chromium] › e2e/verificacion-de-identidad.e2e.ts:98:9 › capturas — tablet × light (2.0s)
+  ✓  6 [chromium] › e2e/verificacion-de-identidad.e2e.ts:98:9 › capturas — tablet × dark (1.9s)
+  ✓  7 [chromium] › e2e/verificacion-de-identidad.e2e.ts:98:9 › capturas — escritorio × light (1.7s)
+  ✓  8 [chromium] › e2e/verificacion-de-identidad.e2e.ts:98:9 › capturas — escritorio × dark (1.8s)
+  8 passed (55.5s)
+exit=0
+
+## 3 · gitleaks
+$ gitleaks detect --redact --exit-code=2 --log-opts="--no-merges --first-parent 6638602d74d4^..HEAD"   # gitleaks 8.30.1 local; CI usa 8.24.3
+8:33PM INF 42 commits scanned.
+8:33PM INF scanned ~1855269 bytes (1.86 MB) in 1.36s
+8:33PM INF no leaks found
+exit=0
+
+## Gates transversales
+$ python3 scripts/verificar_seguridad.py
+
+TODO OK · 11 aviso(s)
+exit=0
+$ python3 scripts/generar_ddl.py; generar_semillas.py; generar_compose.py --coolify; generar_gateway.py --verificar; generar_postman.py; generar_catalogo_operaciones.py
+exit=0 en los seis · git status: sin diff en archivos versionados (solo artefactos de clientes/simulado generados localmente, no commiteados)
+$ python3 scripts/test_generar_gateway.py
+Ran 28 tests ... OK · exit=0 (con -I falla localmente por ModuleNotFoundError: yaml, el PyYAML local esta en el site de usuario: ENVIRONMENT, no del cambio)
+
+## 4 · Segunda vuelta de CI (run 47455557747, head bb6328007)
+Verdes: Formato, reglas propias y compilacion · Dependencias, secretos e imagen (gitleaks) · Contratos · bootJar/docker.
+Rojo: Frontend, en app · pruebas. Salida de CI:
+PathNotFoundException: Cannot open file, path = '/home/runner/work/PasanakuBackend/PasanakuBackend/packages/simulado/ejemplos/identidad/consultarEstadoDeVerificacion.json' (OS Error: No such file or directory, errno = 2)
+##[error]1317 tests passed, 1 failed.
+Causa (PRODUCT_BUG del corte): 27e86564b movio el ejemplo a packages/simulado/ejemplos/kyc/ y estado_de_verificacion_test.dart lo seguia leyendo de identidad/. Fix: ejemplo('kyc', ...).
+$ (apps/movil) flutter test test/unidad/estado_de_verificacion_test.dart
+00:00 +9: All tests passed!
+exit=0
+$ yarn workspace @aportaya/diseno-flutter build && yarn workspace @aportaya/movil build && yarn workspace @aportaya/movil typecheck
+Analyzing movil... No issues found! · exit=0
+$ (apps/movil) yarn test:front   # en la Mac
+02:34 +1304 -14: Some tests failed.
+  14 rojos en la Mac: goldens y capturas (paso_capturas, pautas_publicas_golden, ilustracion_de_pauta_golden, h4_ci_icono_visual,
+  componentes_de_fase, nota_de_custodia_visible x6) y motivo_de_salida_en_ingreso x2. Clase ENVIRONMENT: los goldens se generan en
+  Linux (pasanaku-flutter-linux:3.44.8), no en Mac. En la CI Linux del mismo arbol salieron 1317 verdes y 1 rojo, el que se corrigio arriba.
+  No se tocaron esos tests.
+
+## 5 · Los cinco corredores (antes salteado; corre desde que los jobs previos quedaron verdes)
+Run 47457848793 (25fe4fc69):
+ConsumidorDeAperturasKafkaTest > pacto · productores (estatico): identidad publica identidad.usuario_registrado con usuarioId y grupos publica grupos.grupo_creado con grup
+    to contain:
+      ""identidad.usuario_registrado"" 
+Fix: el pacto lee servicios/identidad/.../AperturaDelAlta.java (productor real, linea 198). Misma asercion.
+$ (Postgres 16 efimero en 5433 + sql/aplicar.sql exit 0) ./gradlew test --continue
+154 actionable tasks: 102 executed, 52 up-to-date
+exit=0 · 173 informes, failures=0 en todos · ConsumidorDeAperturasKafkaTest tests=3 failures=0
+$ ./gradlew webTest --continue -q
+exit=0
+$ ./gradlew spotlessCheck -q   (tras spotlessApply del pacto; CI 9bad2ad02 lo marco)
+exit=0
+
+Run 47461399326 (46c102b20): todo verde salvo Los cinco corredores:
+CU90RechazosTest > rechaza por R-UIF-09 FAILED
+128 tests completed, 1 failed
+$ ./gradlew :servicios:organizador:integrationTest --tests "*CU90RechazosTest" --rerun
+6 tests completed, 1 failed · exit=1 · Expecting actual: "" to contain: "fk_solicitud_organizador_kyc_reforzado_id" (CU90RechazosTest.java:172)
+Clase: PRODUCT_BUG del corte H4.S3.M3 (FK cruzada cortada por 98.1.1, migracion_h4s3m3_expediente_a_kyc.sql:27) -> DECISION_REQUIRED. Test NO modificado.
+$ ./gradlew integrationTest --continue   (local)
+> Task :servicios:identidad:integrationTest FAILED
+> Task :servicios:organizador:integrationTest FAILED
+identidad: ArranqueEntradaMalFormadaTest 4 rojos (404) solo en la corrida completa local; aislada (--tests, --rerun) 6/6 verde y el log muestra
+  'Mapped to UsuariosController#registrarUsuario' + 'Completed 400 BAD_REQUEST'. En CI no fallo. Clase ENVIRONMENT (Mac).

@@ -72,7 +72,7 @@ ALTER TABLE organizador.sancion_organizador
 ALTER TABLE organizador.solicitud_organizador DROP CONSTRAINT IF EXISTS fk_solicitud_organizador_kyc_reforzado_id;
 ALTER TABLE organizador.solicitud_organizador
   ADD CONSTRAINT fk_solicitud_organizador_kyc_reforzado_id
-  FOREIGN KEY (kyc_reforzado_id) REFERENCES identidad.verificacion_kyc (id) ON DELETE SET NULL ON UPDATE CASCADE;
+  FOREIGN KEY (kyc_reforzado_id) REFERENCES organizador.diligencia_reforzada_comprobada (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE organizador.solicitud_organizador DROP CONSTRAINT IF EXISTS fk_solicitud_organizador_revisada_por;
 ALTER TABLE organizador.solicitud_organizador

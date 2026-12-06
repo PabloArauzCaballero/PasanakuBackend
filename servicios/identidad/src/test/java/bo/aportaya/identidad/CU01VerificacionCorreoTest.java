@@ -73,6 +73,15 @@ class CU01VerificacionCorreoTest {
     @MockitoBean
     private CorreoDeVerificacion correo;
 
+    // H4.S3.M4: el documento y el borrador son de kyc, otro servicio. Aca lo reemplaza el DOBLE declarado (regla 65):
+    // esta prueba recorre la parte de identidad del alta, no la integracion con kyc (eso es H4.S3.M6).
+    @org.springframework.test.context.bean.override.convention.TestBean
+    private bo.aportaya.identidad.dominio.puertos.ExpedienteEnKyc kyc;
+
+    static bo.aportaya.identidad.dominio.puertos.ExpedienteEnKyc kyc() {
+        return new KycEnMemoria();
+    }
+
     // El doble de arriba reemplaza el bean unico de correo: el de la invitacion del operador se dobla aparte.
     @MockitoBean
     private bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta correoDeCuenta;

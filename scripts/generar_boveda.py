@@ -157,6 +157,8 @@ OVERRIDES = {
 }
 # FK por modulo cuando el nombre es ambiguo
 POR_MODULO = {
+    # R-UIF-09 (H4.S3.M4, EJEC-F10): la FK de la solicitud apunta a la constancia LOCAL, no a kyc (98.1.1).
+    ("07", "kyc_reforzado_id"): "diligencia_reforzada_comprobada",
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
     ("05", "proveedor_id"): "proveedor_mensajeria",
     ("10", "proveedor_id"): "proveedor_pago", ("11", "proveedor_id"): "proveedor_pago",
@@ -168,6 +170,8 @@ POR_MODULO = {
     ("05", "evento_id"): "evento_notificable",
     ("08", "politica_id"): "politica_sancion",
     ("13", "plantilla_id"): "asiento_plantilla",
+    # MKT Ola 1 (H1.S1.M2): la categoria de la tienda (M14); mismo mapa que modelo.py.
+    ("14", "categoria_id"): "categoria_comercial",
 }
 # columnas de actor -> usuario
 ACTOR_A_USUARIO = re.compile(

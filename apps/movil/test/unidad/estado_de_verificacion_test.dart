@@ -159,7 +159,7 @@ void main() {
         '/usuarios/$usuario/verificacion',
         (s) => s.reply(
           200,
-          ejemplo('identidad', 'consultarEstadoDeVerificacion', 'ok')['cuerpo'],
+          ejemplo('kyc', 'consultarEstadoDeVerificacion', 'ok')['cuerpo'],
         ),
         headers: {'Token-De-Alta': 'tok-real'},
       );
