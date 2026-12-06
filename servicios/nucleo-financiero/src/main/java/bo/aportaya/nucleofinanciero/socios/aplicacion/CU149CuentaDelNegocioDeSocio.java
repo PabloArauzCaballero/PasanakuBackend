@@ -112,7 +112,7 @@ public class CU149CuentaDelNegocioDeSocio {
         if (quien == QuienOpera.PORTAL) {
             acceso.exigir(socioId, ctx, SOLO_ADMIN, ROL_INSUFICIENTE);
         }
-        String hash = huella.de(entrada.numeroCuenta()).orElseThrow(ErrorDeSocio::noVerificable);
+        String hash = huella.de(entrada.numeroCuenta()).orElseThrow(ErrorDeSocio::registroNoDisponible);
         switch (datosDelSocioSinFallar(socioId, quien, token)) {
             case DatosDelSocio.NoVerificable nv -> throw ErrorDeSocio.noVerificable();
             case DatosDelSocio.NoExiste ne -> throw ErrorDeSocio.noRepresenta();
@@ -211,7 +211,8 @@ public class CU149CuentaDelNegocioDeSocio {
      * El circuito {@code datosDelSocio} ya traduce la falla a {@code NoVerificable}; esto cubre al adaptador sin proxy o
      * una excepcion que se escape: nunca se toma como «coincide» ni termina en 500 (falla cerrado, 503).
      */
-    private DatosDelSocio.Respuesta datosDelSocioSinFallar(UUID socioId, QuienOpera quien, String credencialDeQuienPide) {
+    private DatosDelSocio.Respuesta datosDelSocioSinFallar(
+            UUID socioId, QuienOpera quien, String credencialDeQuienPide) {
         try {
             return datosDelSocio.consultar(socioId, quien, credencialDeQuienPide);
         } catch (RuntimeException sinRespuesta) {

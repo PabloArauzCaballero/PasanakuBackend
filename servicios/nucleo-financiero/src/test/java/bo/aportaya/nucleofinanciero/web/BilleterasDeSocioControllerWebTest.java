@@ -11,8 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.dominio.SaldoDeSocio;
@@ -41,7 +41,12 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(value = BilleterasDeSocioController.class, properties = "aportaya.socios.retiros.habilitados=true")
 @org.springframework.context.annotation.Import(
         bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio.class)
-@MockitoBean(types = {CU148ConsultarBilleteraDeSocio.class, CU149CuentaDelNegocioDeSocio.class, CU149RetirarSaldoDelSocio.class})
+@MockitoBean(
+        types = {
+            CU148ConsultarBilleteraDeSocio.class,
+            CU149CuentaDelNegocioDeSocio.class,
+            CU149RetirarSaldoDelSocio.class
+        })
 class BilleterasDeSocioControllerWebTest {
 
     @Autowired

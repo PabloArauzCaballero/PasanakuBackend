@@ -244,7 +244,8 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("rechaza desde el portal: ADMIN registra; VENTAS → 403 AP-CU149-02; publicidad sin respuesta → 503 sin escribir")
+    @DisplayName(
+            "rechaza desde el portal: ADMIN registra; VENTAS → 403 AP-CU149-02; publicidad sin respuesta → 503 sin escribir")
     void desdeElPortal() {
         representacion.veredicto.set(new Representa(RolDelSocio.VENTAS, "ACTIVO"));
         assertThatThrownBy(() -> registrar(numeroSintetico(), "p1", QuienOpera.PORTAL, admin))
@@ -276,7 +277,9 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     void sinPimienta() {
         assertThatThrownBy(
                         () -> registrar(caso(""), numeroSintetico(), RAZON, NIT, "s1", QuienOpera.OPERADOR, operador))
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU148-02"));
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU148-02"))
+                .hasMessageNotContaining("acceso")
+                .hasMessageContaining("registro de la cuenta");
         assertThat(filasDelSocio()).isZero();
     }
 
@@ -338,7 +341,8 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     // ---------------------------------------------------------------- M2: verificar
 
     @Test
-    @DisplayName("rechaza M2 · cuatro ojos: quien registro no verifica (403 AP-CU149-04); otro operador VERIFICA sin acortar")
+    @DisplayName(
+            "rechaza M2 · cuatro ojos: quien registro no verifica (403 AP-CU149-04); otro operador VERIFICA sin acortar")
     void verificarCuatroOjos() {
         var registrada = registrar(numeroSintetico(), UUID.randomUUID().toString(), QuienOpera.OPERADOR, operador);
 

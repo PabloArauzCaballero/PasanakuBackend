@@ -14,8 +14,8 @@ import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.SolicitudReversoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -76,7 +76,8 @@ class CU149ReversaDeRetiroPagadoTest extends BaseDeRetiroDeSocio {
                 .isEqualTo(1);
         System.out.println("REVERSA | retiro PAGADO 300.00 reversado (CU-14, cuatro ojos): espejo de la transaccion "
                 + "del pago" + AsientoDelLibro.de(dslFixtura, reverso.transaccionReversoId())
-                + " | saldo del socio 700.00 -> " + saldoDelLibro(cuentaDelSocio).toPlainString()
+                + " | saldo del socio 700.00 -> "
+                + saldoDelLibro(cuentaDelSocio).toPlainString()
                 + " | asiento del mayor enlazado: ninguno (el retiro no lo trae, ver REPORTE)");
     }
 }

@@ -23,10 +23,12 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.jooq.impl.DSL;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -162,7 +164,14 @@ public class CU149RetirarSaldoDelSocio {
             }
             throw e;
         }
-        return new Solicitado(salida, monto, preparado.destino().enmascarado());
+        // El instante real de la orden (columna solicitada_en), no la hora de la respuesta: el reintento idempotente
+        // devuelve el mismo valor que la primera vez (B4 de R0 #636).
+        OffsetDateTime solicitadoEn =
+                datos.conContexto(ctx, dsl -> dsl.select(DSL.field("solicitada_en", OffsetDateTime.class))
+                        .from(DSL.table(DSL.name("nucleo_financiero", "orden_retiro")))
+                        .where(DSL.field("id", UUID.class).eq(salida.ordenRetiroId()))
+                        .fetchOne(0, OffsetDateTime.class));
+        return new Solicitado(salida, monto, preparado.destino().enmascarado(), solicitadoEn);
     }
 
     public Pagina listar(UUID socioId, int limite, Optional<String> cursor, ContextoSesion ctx) {
@@ -208,7 +217,11 @@ public class CU149RetirarSaldoDelSocio {
 
     private record Preparado(UUID cuenta, CuentaDelNegocio destino) {}
 
-    public record Solicitado(CU11RetirarSaldo.SalidaRetiro salida, Dinero monto, String destinoEnmascarado) {}
+    public record Solicitado(
+            CU11RetirarSaldo.SalidaRetiro salida,
+            Dinero monto,
+            String destinoEnmascarado,
+            OffsetDateTime solicitadoEn) {}
 
     public record Pagina(List<RetiroDelSocio> items, Optional<String> proximoCursor) {}
 }

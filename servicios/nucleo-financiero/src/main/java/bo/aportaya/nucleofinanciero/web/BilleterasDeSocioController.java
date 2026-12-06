@@ -168,7 +168,7 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
                         idempotencyKey.toString(),
                         sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(RespuestasDeSocio.retiro(solicitado, java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC)));
+                .body(RespuestasDeSocio.retiro(solicitado, solicitado.solicitadoEn()));
     }
 
     @Override

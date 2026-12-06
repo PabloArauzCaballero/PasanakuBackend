@@ -11,8 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
-import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
 import bo.aportaya.nucleofinanciero.web.BilleterasDeSocioController;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -37,7 +37,12 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @PruebaWeb(value = BilleterasDeSocioController.class, properties = "aportaya.socios.retiros.habilitados=true")
 @Import(BanderaDeRetirosDeSocio.class)
-@MockitoBean(types = {CU148ConsultarBilleteraDeSocio.class, CU149CuentaDelNegocioDeSocio.class, CU149RetirarSaldoDelSocio.class})
+@MockitoBean(
+        types = {
+            CU148ConsultarBilleteraDeSocio.class,
+            CU149CuentaDelNegocioDeSocio.class,
+            CU149RetirarSaldoDelSocio.class
+        })
 class RetirosDeSocioWebTest {
 
     private static final UUID SOCIO = UUID.fromString("00000000-0000-4000-8000-0000000000aa");
@@ -62,7 +67,8 @@ class RetirosDeSocioWebTest {
                         monto,
                         UUID.fromString("00000000-0000-4000-8000-0000000000ef")),
                 monto,
-                "****1234");
+                "****1234",
+                java.time.OffsetDateTime.parse("2026-12-05T10:15:30Z"));
     }
 
     @Test

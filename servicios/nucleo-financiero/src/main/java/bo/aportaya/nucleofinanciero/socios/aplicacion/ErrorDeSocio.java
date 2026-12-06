@@ -30,6 +30,14 @@ public class ErrorDeSocio extends ErrorDeNegocio {
                 "No pudimos confirmar tu acceso al socio en este momento. Volve a intentar en unos minutos.");
     }
 
+    /** 503: el servicio no puede guardar la cuenta (falta su configuracion): no es un problema del acceso de quien pide. */
+    static ErrorDeSocio registroNoDisponible() {
+        return new ErrorDeSocio(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                CodigoError.de(148, 2),
+                "El registro de la cuenta del negocio no esta disponible por ahora. Volve a intentar en unos minutos.");
+    }
+
     /** 404 sin decir si el socio existe: contarlo ya seria filtrar que existe (BOLA). */
     static ErrorDeSocio noRepresenta() {
         return new ErrorDeSocio(
