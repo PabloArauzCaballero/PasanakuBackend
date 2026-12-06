@@ -1,0 +1,30 @@
+# R0 cierre — head tras merge de origin/dev (e30cee476)
+$ yarn workspace @aportaya/chat-socios typecheck
+exit=0
+$ yarn workspace @aportaya/chat-socios lint
+=== packages/chat-socios (Angular) ===
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+
+TODO OK
+exit=0
+$ yarn workspace @aportaya/chat-socios test:front
+
+
+ Test Files  9 passed (9)
+      Tests  79 passed (79)
+   Start at  02:32:02
+   Duration  3.38s (transform 240ms, setup 223ms, import 266ms, tests 2.47s, environment 318ms)
+
+exit=0
+$ yarn workspace @aportaya/chat-socios test:a11y
+
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  02:32:09
+   Duration  9.05s (transform 229ms, setup 193ms, import 327ms, tests 8.04s, environment 391ms)
+
+exit=0
