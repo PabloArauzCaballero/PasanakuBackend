@@ -1,0 +1,13 @@
+$ cd apps/movil && flutter pub get >/dev/null 2>&1; echo "flutter pub get exit=$?"; grep -A3 -E "^  firebase_(core|messaging):" pubspec.lock
+flutter pub get exit=0
+  firebase_core:
+    dependency: "direct main"
+    description:
+      name: firebase_core
+--
+  firebase_messaging:
+    dependency: "direct main"
+    description:
+      name: firebase_messaging
+[exit=0]
+
