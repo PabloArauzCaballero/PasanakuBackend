@@ -48,6 +48,8 @@
 | **#636** | `verificar_seguridad.py`: SQL concatenado en `servicios/nucleo-financiero/src/test/.../socios/CU149ReversaDeRetiroPagadoTest.java:73` | Parametrizar la consulta del test |
 | **#636** | `verificar_criterios.py`: CU-14 · «cuenta del negocio registrada hace menos de 72 horas … 422 AP-CU11-03» sin criterio en la bóveda | Agregar el criterio al CU, o ajustar el nombre del test |
 | **#630** | `verificar_criterios.py` (ya falla en su propio head): CU-141 · «reseña ya denunciada que se oculta … 404 y no 409» sin criterio | Igual |
+| #636 | `spotlessJavaCheck` de nucleo-financiero (5+ archivos de `socios/`, p. ej. `CU149CuentaDelNegocioDeSocio.java`, `ConfiguracionDeSocios.java`) y `testBarrido` (tamaño de archivo ≤ 300 líneas): `CU149CuentaDelNegocioTest.java` 382 | `./gradlew :servicios:nucleo-financiero:spotlessApply`; partir el test |
+| #639 | `testBarrido` (≤ 300 líneas): cumplimiento `CU143CribadoDeContraparteTest.java` 462 y `CribadosControllerWebTest.java` 305; identidad `InvitacionesDeCuenta.java` 363 y `BaseDeInvitacionDeSocio.java` 322 | Partir esos archivos (los de identidad pueden venir de #641/#639: confirmar al corregir) |
 | #641, #639 | Con las variables que ya traen sus heads, el compose generado **no falla** en la integración (el bloqueo de `ORDEN-DE-MERGE.md` §3.1 ya no aparece para ellos); el de #639 une `CRIBADO_DOBLE_*` con `SOCIOS_KYB_*` y hay que repetir esa unión si #639 entra antes que #641 | `merge origin/dev` y regenerar compose |
 | #642 | Su CI estaba rojo por `docs/Seguridad.md` (cifra de restricciones): resuelto por las cifras de §2 una vez mergeado #619 | `merge origin/dev` tras #619 |
 | #638, #640, #633 | Entran limpios sobre #619; sin arreglos propios detectados | `merge origin/dev` para que corra su CI |
@@ -86,4 +88,15 @@ sql/61_dev/sembrar_dev.sql      sin app.entorno: "SEMILLAS DE DEV BLOQUEADAS" (g
 
 ## 6. Resultado de `./gradlew build -x test`
 
-(ver sección final, se completa al terminar el build)
+Comando: `./gradlew build -x test -x jacocoTestCoverageVerification --continue --no-daemon` con PG16 en `127.0.0.1:5433` (esquema + semillas aplicados; jOOQ lo necesita). Sin `-x jacocoTestCoverageVerification` falla `comun-web` por cobertura 0,39 < 0,57, que es un artefacto de saltear los tests.
+
+```text
+BUILD FAILED in 38s · 337 actionable tasks
+compilación: sin errores en ningún módulo (todos los compileJava/compileKotlin/assemble/bootJar del log en verde)
+FAILED  :servicios:nucleo-financiero:spotlessJavaCheck   [#636]
+FAILED  :servicios:cumplimiento:testBarrido              [#639]  tamano-archivo: 2 archivos > 300 líneas
+FAILED  :servicios:identidad:testBarrido                 [#639]  tamano-archivo: 2 archivos > 300 líneas
+FAILED  :servicios:nucleo-financiero:testBarrido         [#636]  tamano-archivo: 1 archivo > 300 líneas
+```
+
+Veredicto: **compila todo**; el `build` completo queda en rojo por 4 gates de estilo/tamaño de lotes de la Ola 2 (§3). Nota: la primera corrida cortó a mitad por el entorno; la segunda completó.
