@@ -23,6 +23,10 @@
 | L1.M11 | DoD completo: Gradle (`comun-archivos:test`, `test`, `webTest`, `integrationTest`, `testBarrido`) EXIT=0 con 127 pruebas del servicio y 0 fallos; verificadores Python verdes; concurrencia y caida de publicidad de punta a punta; prueba `rls` | comandos del DoD de LOTES | PASS · [L1.M11-dod-gradle.txt](evidencia/L1.M11-dod-gradle.txt) · [L1.M11-verificadores.txt](evidencia/L1.M11-verificadores.txt) |
 | L1.M10 | Esquemas `conversaciones.*.json` (4) extraídos del código; compose desplegado con `ARCHIVOS_*`; límites de compose verdes; postman sin cambios | `registrar_esquemas.py extraer` · `generar_compose.py --coolify` · `verificar_limites_compose.py` | PASS para el lote (ver Desvíos: 3 derivas preexistentes de nucleo_financiero) · [L1.M10-esquemas-compose-postman.txt](evidencia/L1.M10-esquemas-compose-postman.txt) |
 
+## Arreglos R0 (veredicto #649)
+
+H-1…H-8 corregidos de raíz, un commit por hallazgo (`255927f06`, `4bedab9c5`, `a25876a5e`, `223ff2b3a`, `4e69c0215`, `fe1c853cd`, `9bc4c2eac`, `009985349`); gates locales en [evidencia/L1.R0.M9-gates-locales.txt](evidencia/L1.R0.M9-gates-locales.txt). CI del head: todo verde salvo OSV-Scanner (minimatch GHSA-3924-r96c-gp9w, presente en `dev`; [evidencia](evidencia/L1.R0.M9-ci-head.txt)). Pendiente: R1.
+
 ## A medias
 
 ninguna
