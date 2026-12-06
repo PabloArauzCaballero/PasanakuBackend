@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "kyc.verificacion_iniciada",
+  "description": "Carga de aportaya.kyc.verificacion_iniciada. Extraido de: servicios/kyc/src/main/java/bo/aportaya/kyc/aplicacion/AvisoDeVerificacionIniciada.java",
+  "type": "object",
+  "properties": {
+    "iniciadaEn": {},
+    "nivelSolicitado": {},
+    "usuarioId": {
+      "type": "string"
+    },
+    "verificacionId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "iniciadaEn",
+    "nivelSolicitado",
+    "usuarioId",
+    "verificacionId"
+  ],
+  "additionalProperties": false
+}

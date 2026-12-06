@@ -65,6 +65,14 @@ PUERTO = 8080
 PRIORIDAD_PUBLICA = 300
 PRIORIDAD_SENSIBLE = 200
 PRIORIDAD_GENERAL = 100
+# H4.S3.M4 (kyc sale de identidad): un prefijo de un servicio que vive DEBAJO del prefijo de otro
+# (`/usuarios/{usuarioId}/documentos` de kyc bajo `/usuarios` de identidad) es su propia route y tiene que
+# ganarle al general. Queda por encima del sub-prefijo sensible (200) y por debajo de las publicas (300), que
+# son un metodo + un camino exacto sacados del contrato de su propio dueno. Kong ordena las routes con regex
+# por `regex_priority` (mayor primero) y en `traditional_compatible` NO desempata por `created_at`
+# (https://developer.konghq.com/gateway/routing/traditional/): dos routes que matchean con la misma
+# prioridad son un defecto, y test_generar_gateway.py lo comprueba camino por camino.
+PRIORIDAD_ANIDADA = 250
 
 # H3.S2.M6 · la pasarela simulada de aportes (EJEC-18, CU-100) solo existe fuera de produccion: el
 # controlador es @Profile({"local","test"}) y su contrato dice «en cualquier otro entorno la ruta no
@@ -260,14 +268,49 @@ def operaciones_publicas() -> dict[str, list[tuple[str, str, str]]]:
     return publicas
 
 
+def _cuerpo(camino: str) -> str:
+    """El camino como regex: cada segmento `{param}` es `[^/]+` (un segmento, nunca una barra) y el resto,
+    literal. Es lo que permite un prefijo con parametro (`/usuarios/{usuarioId}/documentos`, H4.S3.M4)."""
+    partes = re.split(r"(\{[^}]+\})", camino)
+    return "".join("[^/]+" if p.startswith("{") else re.escape(p) for p in partes)
+
+
 def _regex_prefijo(prefijo: str) -> str:
-    return f"~{PREFIJO_PUBLICO}(?<camino>{re.escape(prefijo)}(?:/.*)?)$"
+    return f"~{PREFIJO_PUBLICO}(?<camino>{_cuerpo(prefijo)}(?:/.*)?)$"
+
+
+def _segmentos(camino: str) -> list[str]:
+    return [s for s in camino.split("/") if s]
+
+
+def _cubre(general: str, especifico: str) -> bool:
+    """True si `especifico` esta estrictamente debajo de `general`, segmento por segmento (un `{param}` de
+    `general` acepta cualquier segmento). `/usuarios` cubre `/usuarios/{usuarioId}/documentos`; no cubre
+    `/usuarios-internos` ni a si mismo."""
+    g, e = _segmentos(general), _segmentos(especifico)
+    return len(g) < len(e) and all(a == b or a.startswith("{") for a, b in zip(g, e))
+
+
+def anidado_bajo_otro(servicio: str, prefijo: str, prefijos: dict | None = None) -> bool:
+    """True si `prefijo` de `servicio` vive debajo del prefijo de OTRO servicio (H4.S3.M4)."""
+    prefijos = PREFIJOS if prefijos is None else prefijos
+    return any(_cubre(otro, prefijo) for svc, ps in prefijos.items() if svc != servicio for otro in ps)
+
+
+def prioridad_de_prefijo(servicio: str, prefijo: str, prefijos: dict | None = None,
+                         sensibles: dict | None = None) -> int:
+    """La regex_priority de la route de un prefijo (o sub-prefijo sensible) de `servicio`."""
+    prefijos = PREFIJOS if prefijos is None else prefijos
+    sensibles = RUTAS_SENSIBLES if sensibles is None else sensibles
+    if anidado_bajo_otro(servicio, prefijo, prefijos):
+        return PRIORIDAD_ANIDADA
+    if prefijo in sensibles.get(servicio, []) and prefijo not in prefijos[servicio]:
+        return PRIORIDAD_SENSIBLE
+    return PRIORIDAD_GENERAL
 
 
 def _regex_exacto(camino: str) -> str:
-    partes = re.split(r"(\{[^}]+\})", camino)
-    cuerpo = "".join("[^/]+" if p.startswith("{") else re.escape(p) for p in partes)
-    return f"~{PREFIJO_PUBLICO}(?<camino>{cuerpo})$"
+    return f"~{PREFIJO_PUBLICO}(?<camino>{_cuerpo(camino)})$"
 
 
 def caminos_del_simulador() -> list[str]:
@@ -432,7 +475,7 @@ def configuracion(entorno: str) -> dict:
                 "paths": [_regex_prefijo(prefijo)],
                 "strip_path": False,
                 "preserve_host": False,
-                "regex_priority": PRIORIDAD_SENSIBLE if sensible and prefijo not in PREFIJOS[servicio] else PRIORIDAD_GENERAL,
+                "regex_priority": prioridad_de_prefijo(servicio, prefijo),
                 "plugins": plugins,
             })
         for operacion, metodo, camino in publicas.get(servicio, []):

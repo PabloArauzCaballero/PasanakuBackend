@@ -217,9 +217,9 @@ def documento_del_titular(usuario_id: str, numero: str) -> None:
     """El KYC aprobado de una persona SINTETICA (numero inventado): identidad lo guarda como hash con pimienta y entregas
     lo cotejara al registrar una cuenta de destino (R-SEG-02). Ningun servicio lo crea por HTTP en este conjunto."""
     hash_ = hashlib.sha256((numero + E["SEGURIDAD_PIMIENTA"]).encode()).hexdigest()
-    psql(f"""INSERT INTO identidad.documento_identidad (usuario_id, tipo, numero_cifrado, version_llave, hash_numero, pais_emision, estado)
+    psql(f"""INSERT INTO kyc.documento_identidad (usuario_id, tipo, numero_cifrado, version_llave, hash_numero, pais_emision, estado)
              SELECT {lit(usuario_id)}, 'CI', 'enc:v1:int-sintetico', 1, {lit(hash_)}, 'BO', 'APROBADA'
-              WHERE NOT EXISTS (SELECT 1 FROM identidad.documento_identidad WHERE usuario_id = {lit(usuario_id)})""")
+              WHERE NOT EXISTS (SELECT 1 FROM kyc.documento_identidad WHERE usuario_id = {lit(usuario_id)})""")
 
 
 def terminar_enfriamiento(cuenta_id: str) -> None:

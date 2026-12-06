@@ -130,6 +130,26 @@ evaluación ni registro de quién autorizó qué.
 
 ---
 
+### `DiligenciaReforzadaComprobada` / `diligencia_reforzada_comprobada`
+
+**Qué es.** La constancia local de que `kyc` confirmó, para una persona, la verificación que presentó como
+diligencia reforzada al postular.
+
+**Para qué sirve (negocio).** R-UIF-09: sin diligencia reforzada no se administra plata ajena. Desde que el
+expediente vive en `kyc` (H4.S3.M3), organizador no puede apuntar una FK a su tabla (regla 98.1.1). Antes de
+aceptar la postulación le pregunta a `kyc` y deja acá lo que le contestaron. `solicitud_organizador.kyc_reforzado_id`
+apunta a esta tabla, así que la base sigue rechazando un identificador que nadie comprobó.
+
+**Por qué debe existir.** Sin ella, cualquier UUID pasaba como diligencia reforzada una vez cortada la FK: el control
+quedaba solo en el código y una escritura directa lo salteaba.
+
+- `id`: el identificador de la verificación en `kyc`, referencia lógica y no FK.
+- `usuarioId`: la persona para la que `kyc` dijo que la verificación es suya.
+- `nivel`: el nivel que informó `kyc`. Queda vacío en las filas heredadas de antes del corte.
+- `comprobadaEn`: cuándo se comprobó, o la fecha de la solicitud en las filas heredadas.
+
+---
+
 ### `RequisitoHabilitacion` / `requisito_habilitacion` — Política configurable
 
 **Qué es.** El catálogo de requisitos por nivel: KYC, reputación, antigüedad,

@@ -3,31 +3,23 @@ package bo.aportaya.identidad.web;
 import bo.aportaya.identidad.aplicacion.ActivarRolOrganizador;
 import bo.aportaya.identidad.aplicacion.BuscarPorTelefono;
 import bo.aportaya.identidad.aplicacion.CU01RegistrarUsuario;
-import bo.aportaya.identidad.aplicacion.CU02ActualizarFechaExpiracion;
-import bo.aportaya.identidad.aplicacion.CU02ConsultarEstadoDeVerificacion;
-import bo.aportaya.identidad.aplicacion.CU02GuardarFotoDelExpediente;
-import bo.aportaya.identidad.aplicacion.CU02IniciarVerificacion;
 import bo.aportaya.identidad.aplicacion.ConfirmarVerificacionCorreo;
 import bo.aportaya.identidad.aplicacion.ConsultarMiPerfil;
 import bo.aportaya.identidad.aplicacion.ConsultarNivelKyc;
 import bo.aportaya.identidad.aplicacion.ConsumirInvitacion;
+import bo.aportaya.identidad.aplicacion.EmitirTokenDeAlta;
 import bo.aportaya.identidad.aplicacion.EmitirTokenDeInvitacion;
-import bo.aportaya.identidad.aplicacion.GuardarBorradorOnboarding;
 import bo.aportaya.identidad.aplicacion.SolicitarVerificacionCorreo;
 import bo.aportaya.identidad.aplicacion.ValidarTokenDeInvitacion;
-import bo.aportaya.identidad.aplicacion.VerificarTitularidad;
-import bo.aportaya.identidad.web.generado.modelo.BorradorOnboarding;
 import bo.aportaya.identidad.web.generado.modelo.ConfirmacionVerificacionCorreo;
 import bo.aportaya.identidad.web.generado.modelo.EntradaBusquedaPorTelefono;
 import bo.aportaya.identidad.web.generado.modelo.EntradaRegistro;
 import bo.aportaya.identidad.web.generado.modelo.EntradaRolOrganizador;
-import bo.aportaya.identidad.web.generado.modelo.EntradaTitularidad;
 import bo.aportaya.identidad.web.generado.modelo.EntradaTokenDeInvitacion;
 import bo.aportaya.identidad.web.generado.modelo.EntradaValidacionInvitacion;
 import bo.aportaya.identidad.web.generado.modelo.NivelKyc;
 import bo.aportaya.identidad.web.generado.modelo.RolOrganizadorActivado;
 import bo.aportaya.identidad.web.generado.modelo.SalidaRegistro;
-import bo.aportaya.identidad.web.generado.modelo.SalidaTitularidad;
 import bo.aportaya.identidad.web.generado.modelo.SalidaTokenDeInvitacion;
 import bo.aportaya.identidad.web.generado.modelo.SalidaValidacionInvitacion;
 import bo.aportaya.identidad.web.generado.modelo.SolicitudVerificacionCorreo;
@@ -35,13 +27,10 @@ import bo.aportaya.identidad.web.generado.modelo.UsuarioEncontrado;
 import bo.aportaya.identidad.web.generado.modelo.VerificacionCorreoConfirmada;
 import bo.aportaya.identidad.web.generado.modelo.VerificacionCorreoSolicitada;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.http.HttpServletRequest;
-import java.time.Duration;
 import java.time.ZoneOffset;
 import java.util.Objects;
 import java.util.UUID;
@@ -58,13 +47,12 @@ import org.springframework.web.bind.annotation.RestController;
  * decirle al cliente que tiene algo que todavia nadie abrio.
  */
 @RestController
-public class UsuariosController extends ExpedienteController {
+public class UsuariosController extends PerfilController {
 
     /** El «usuario» del contexto mientras todavia no hay usuario. */
     private static final UUID PROCESO_DE_ALTA = UUID.fromString("00000000-0000-4000-8000-000000000001");
 
     private final CU01RegistrarUsuario cu01;
-    private final VerificarTitularidad titularidad;
     private final EmitirTokenDeInvitacion tokens;
     private final ValidarTokenDeInvitacion validacionDeInvitacion;
     private final BuscarPorTelefono busqueda;
@@ -74,16 +62,10 @@ public class UsuariosController extends ExpedienteController {
     private final SesionDeLaPeticion sesion;
     private final HttpServletRequest peticion;
     private final String pimienta;
-    private final LimiteDeConsultas limiteDeTitularidad;
     private final ActivarRolOrganizador rolOrganizador;
-    private final GuardarBorradorOnboarding guardarBorrador;
 
     public UsuariosController(
             CU01RegistrarUsuario cu01,
-            VerificarTitularidad titularidad,
-            CU02GuardarFotoDelExpediente fotos,
-            CU02ConsultarEstadoDeVerificacion estadoDeVerificacion,
-            CU02ActualizarFechaExpiracion actualizarFechaExpiracion,
             EmitirTokenDeInvitacion tokens,
             ValidarTokenDeInvitacion validacionDeInvitacion,
             ConsumirInvitacion consumo,
@@ -91,41 +73,23 @@ public class UsuariosController extends ExpedienteController {
             ConsultarNivelKyc nivelesKyc,
             SolicitarVerificacionCorreo solicitarCorreo,
             ConfirmarVerificacionCorreo confirmarCorreo,
-            GuardarBorradorOnboarding guardarBorrador,
             ActivarRolOrganizador rolOrganizador,
             ConsultarMiPerfil miPerfil,
-            CU02IniciarVerificacion iniciarVerificacion,
             SesionDeLaPeticion sesion,
             HttpServletRequest peticion,
             @Value("${aportaya.seguridad.pimienta}") String pimienta,
-            Reloj reloj,
-            @Value("${identidad.alta.vigencia-token:PT30M}") Duration vigenciaTokenDeAlta,
-            @Value("${aportaya.titularidad.consultas-por-minuto:120}") int titularidadPorMinuto) {
-        super(
-                consumo,
-                sesion,
-                peticion,
-                fotos,
-                estadoDeVerificacion,
-                actualizarFechaExpiracion,
-                miPerfil,
-                iniciarVerificacion,
-                pimienta,
-                reloj,
-                vigenciaTokenDeAlta);
+            EmitirTokenDeAlta tokenDeAlta) {
+        super(consumo, sesion, peticion, miPerfil, tokenDeAlta);
         this.cu01 = cu01;
-        this.titularidad = titularidad;
         this.tokens = tokens;
         this.validacionDeInvitacion = validacionDeInvitacion;
         this.busqueda = busqueda;
         this.nivelesKyc = nivelesKyc;
         this.solicitarCorreo = solicitarCorreo;
         this.confirmarCorreo = confirmarCorreo;
-        this.guardarBorrador = guardarBorrador;
         this.sesion = sesion;
         this.peticion = peticion;
         this.pimienta = pimienta;
-        this.limiteDeTitularidad = new LimiteDeConsultas(reloj, titularidadPorMinuto, Duration.ofMinutes(1));
         this.rolOrganizador = rolOrganizador;
     }
 
@@ -204,24 +168,6 @@ public class UsuariosController extends ExpedienteController {
         return ResponseEntity.ok(new SalidaValidacionInvitacion().valido(valido));
     }
 
-    /**
-     * Si el nombre y el documento declarados son los del titular: SOLO contesta si o no, jamas el dato.
-     *
-     * <p>Dos puertas. {@code DATOS_SENSIBLES_LEER} es de quien lee documentos de clientes (backoffice) y NO de un
-     * participante. La otra es la credencial de SERVICIO de {@code entregas} ({@code SERVICIO_ENTREGAS}).
-     */
-    @Override
-    @Permiso("DATOS_SENSIBLES_LEER")
-    @PermisoAlternativo("SERVICIO_ENTREGAS")
-    public ResponseEntity<SalidaTitularidad> verificarTitularidad(UUID usuarioId, EntradaTitularidad cuerpo) {
-        bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-01", usuarioId.toString());
-        limiteDeTitularidad.registrar(sesion.actual().usuarioId());
-        var respuesta = new SalidaTitularidad();
-        respuesta.setCoincide(
-                titularidad.coincide(usuarioId, cuerpo.getNombreCompleto(), cuerpo.getDocumento(), sesion.actual()));
-        return ResponseEntity.ok(respuesta);
-    }
-
     /** Cada quien lee su nivel; el de otra persona lo leen solo backoffice o el sistema. */
     @Override
     @Permiso("PARTICIPANTE")
@@ -270,15 +216,6 @@ public class UsuariosController extends ExpedienteController {
             confirmada.setBorrador(MapeoDelBorrador.aModelo(resultado.borrador()));
         }
         return ResponseEntity.ok(confirmada);
-    }
-
-    @Override
-    @Publico("CU-01: guardar borrador de avance del alta")
-    public ResponseEntity<BorradorOnboarding> guardarBorradorOnboarding(
-            UUID verificacionId, BorradorOnboarding cuerpo) {
-        bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-01", "guardar-borrador");
-        var guardado = guardarBorrador.ejecutar(verificacionId, MapeoDelBorrador.aDominio(cuerpo), contextoDelAlta());
-        return ResponseEntity.ok(MapeoDelBorrador.aModelo(guardado));
     }
 
     /**

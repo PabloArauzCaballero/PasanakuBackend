@@ -53,6 +53,27 @@ class ServidorAdversoTest(unittest.TestCase):
         finally:
             conexion.close()
 
+    def test_toda_respuesta_anuncia_que_cierra_la_conexion(self) -> None:
+        """El servidor cierra tras responder; si no lo anuncia, el cliente reusa un socket muerto."""
+        for metodo, ruta, cuerpo, clave in (
+            ("GET", "/health", None, None),
+            ("GET", "/control/estado", None, CONTROL),
+            ("POST", "/control/fallo", b'{"modo":"PERDER_ANTES","cantidad":1}', CONTROL),
+            ("GET", "/no-existe", None, API),
+        ):
+            with self.subTest(ruta=ruta):
+                conexion = http.client.HTTPConnection("127.0.0.1", self.servidor.server_port, timeout=5)
+                try:
+                    cabeceras = {"Content-Type": "application/json"}
+                    if clave:
+                        cabeceras["Authorization"] = "Bearer " + clave
+                    conexion.request(metodo, ruta, body=cuerpo, headers=cabeceras)
+                    respuesta = conexion.getresponse()
+                    respuesta.read()
+                    self.assertEqual(respuesta.getheader("Connection"), "close")
+                finally:
+                    conexion.close()
+
     def crear(self, cuerpo: bytes, extra: dict[str, str] | None = None) -> tuple[int, dict]:
         cabeceras = {"Content-Type": "application/json", "Authorization": "Bearer " + API, "Idempotency-Key": self.ref}
         cabeceras.update(extra or {})

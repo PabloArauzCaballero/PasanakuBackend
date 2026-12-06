@@ -45,6 +45,27 @@ y solo si recibió una compra puede calificar con estrellas, reseñar y sugerir.
 | H1.S0.M1 | `LOTES-OLA-1.md`: L1–L4 con archivos exactos, microtareas, CA, DoD y prompt completo | ningún archivo aparece en dos lotes | script de disjunción sobre las listas → 0 repetidos | HECHO — `evidencia/h1-s0-m1-disjuncion.txt` |
 | H1.S0.M2 | PR a dev «MKT Ola 1: contratos, modelo y CU (orquestadora)» con CI esperada | CI sin rojos atribuibles al cambio | `gh api …/check-runs` pegado | HECHO — PR #613, CI verde en `2db7ca0f7` · `evidencia/h1-ci.txt` |
 
+### H1.S6 — Arreglos R0 (veredicto FAIL del PR #613)
+**Origen:** `docs/trabajo/2026-12-05-marketplace-socios/veredictos/R0-613.md` (rama `claude/mkt-rev-613`, head revisado `70e287c7d`). Decisiones de la sesión coordinadora con supuesto conservador hasta que Pablo confirme (A10, A11 en DECISIONES.md).
+**CA:** Dado el veredicto R0 con 9 hallazgos a resolver, cuando la ejecutora termina, entonces cada hallazgo tiene su commit, su evidencia `evidencia/r0-arreglos-*.txt` y el PR queda listo para R1 sin merge.
+**DoD:** `python3 -I scripts/verificar_boveda.py` EXIT=0 · `generar_ddl.py` sin diff tras regenerar · `h1-invariantes.sql` todos PASS y mutantes M1–M7 muertos · `./gradlew :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest` verde · `verificar_criterios.py` y `verificar_pruebas_web.py` EXIT=0.
+**Estado:** HECHO — los 10 DoD con salida en `evidencia/r0-arreglos-*.txt`; espera la revisión R1 (sin merge)
+
+| ID | Microtarea (hallazgo) | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S6.M1 | #1 Sacar la semilla 27 de categorías de este PR a la rama `claude/mkt-semilla-categorias` con PR DRAFT a dev; REPORTE dice «primer merge» | el diff de #613 contra dev no contiene `27-categorias-comerciales.*` ni su `\ir`; existe el PR draft | `git diff --name-only origin/dev...HEAD \| grep -c 27-categorias` → 0 · `gh api …/pulls?head=…` draft=true | HECHO — commit `6dfeba061`; semilla en `claude/mkt-semilla-categorias`, PR #622 DRAFT · `evidencia/r0-arreglos-gates.txt` (deriva) y `git diff --name-only` sin `27-categorias` |
+| H1.S6.M2 | #2 A11 en DECISIONES: la denuncia no oculta; el representante del socio no denuncia (422 `AP-CU141-08`) en CU-141, contrato y prompt L2 | CU-141 paso 6 y flujo 6c, `denunciarResena` y LOTES dicen lo mismo | `verificar_criterios.py` EXIT=0 · `grep -c AP-CU141-08` en los tres archivos ≥ 1 | HECHO — `d4c89504f` · `evidencia/r0-arreglos-gates.txt` (verificar_criterios EXIT=0) |
+| H1.S6.M3 | #3 `denuncia_resena.clave_idempotencia` NOT NULL + UQ y `resena_compra.clave_respuesta` NULL + índice único parcial; `ck_resena_compra_respuesta` con cuatro columnas; DDL regenerado | `\d` muestra las columnas e índices; respuesta sin clave → rechazo del CHECK | `generar_ddl.py` + `git status` · `aplicar.sql` EXIT=0 · casos en `h1-invariantes.sql` PASS | HECHO — `71fa76f7e` · `evidencia/r0-arreglos-esquema-aplicar.txt`, casos 21–24 y 28–31 de `evidencia/r0-arreglos-invariantes.txt` |
+| H1.S6.M4 | #4 `fn_pub_sugerencia_inmutable` BEFORE UPDATE en `docs/Restricciones.md` (R-PUB-11) | los 3 UPDATE del hallazgo se rechazan con `R-PUB-11` | casos en `h1-invariantes.sql` PASS | HECHO — `71fa76f7e` · casos 45–49 de `evidencia/r0-arreglos-invariantes.txt` |
+| H1.S6.M5 | #5 `h1-invariantes.sql` con los casos exactos del hallazgo y corrida de los mutantes M1–M7 | 0 FAIL y los 7 mutantes mueren (cada uno ≥ 1 FAIL) | `psql -f h1-invariantes.sql` + script de mutantes → `evidencia/r0-arreglos-invariantes.txt`, `r0-arreglos-mutantes.txt` | HECHO — `71fa76f7e` · 52 PASS / 0 FAIL `evidencia/r0-arreglos-invariantes.txt`; 12/12 mutantes mueren `evidencia/r0-arreglos-mutantes.txt` |
+| H1.S6.M6 | #6 A10 en DECISIONES; `autor` = «Comprador verificado» por defecto en `ResenaPublica` y `SalidaSugerencia`, CU-141/142 | ninguna description del contrato ni CU promete nombre de pila | `grep -c 'nombre de pila'` en contrato y CU-141/142 → 0 | HECHO — `d4c89504f` · `grep 'nombre de pila'` → 0 en contrato y CU-141/142 |
+| H1.S6.M7 | #7 `fn_pub_resena_inmutable` impide sobrescribir la respuesta (y su clave) | UPDATE de una respuesta ya escrita → `R-PUB-10` | caso en `h1-invariantes.sql` PASS | HECHO — `71fa76f7e` · casos 25–27 de `evidencia/r0-arreglos-invariantes.txt`; mutante M9 muere |
+| H1.S6.M8 | #8 Quitar `activa` de `actualizar` en el JSON de la semilla (en la rama de la semilla) | resiembra no reactiva una categoría desactivada | en `claude/mkt-semilla-categorias`: desactivar, resembrar, `activa=false` → `evidencia/r0-arreglos-semilla.txt` | HECHO — `e03c7d258` en `claude/mkt-semilla-categorias` (PR #622) · `evidencia/r0-arreglos-semilla.txt` |
+| H1.S6.M9 | #9 `listarSugerenciasDelSocio` (GET) sin efecto + `POST /publicidad/socios/{socioId}/sugerencias/leidas` (ids, idempotente por estado); contrato 1.4.0, clientes/Postman/catálogo regenerados | el GET no promete cambio; la operación nueva existe con `@Permiso` y 501 hasta L2 | `generateOpenApiClients` EXIT=0 · webTest verde | HECHO — `d4c89504f` · `evidencia/r0-arreglos-clientes.txt`, `evidencia/r0-arreglos-publicidad-gradle.txt` (webTest 37/0) |
+| H1.S6.M10 | Gates, regresión de publicidad, REPORTE, push y comentarios en #613 (y en el PR de L2 si existe) | todos los DoD de H1.S6 en verde; comentario «LISTO PARA R1» con el SHA | salidas en `evidencia/r0-arreglos-gates.txt` | HECHO — `evidencia/r0-arreglos-gates.txt`, `evidencia/r0-arreglos-publicidad-gradle.txt` (test 19/0, webTest 37/0, integrationTest 81/0); comentario «LISTO PARA R1» en #613 |
+
+Fuera de alcance de R0 (registrados como deuda, el veredicto los admite): #10 (códigos 422 en comentarios YAML, salvo en las operaciones que esta subtarea toca) y #11 (texto de H1.S4.M3, corregido abajo por ser una palabra).
+
 ### H1.S1 — Categorías (modelo, semilla, íconos 3D)
 **CA:** El catálogo de categorías existe como concepto codificado administrable y cada publicación tiene una.
 **DoD:** `python3 scripts/generar_ddl.py` + `sql/aplicar.sql` en PostgreSQL real EXIT=0, deriva en verde, semilla idempotente (2.ª corrida 0 filas).
@@ -54,7 +75,7 @@ y solo si recibió una compra puede calificar con estrellas, reseñar y sugerir.
 |---|---|---|---|---|
 | H1.S1.M1 | CU-140 «Explorar la tienda por categorías, búsqueda y filtros» en la bóveda | CU con flujo, errores y reglas; índice de casos completo | `python3 -I scripts/verificar_boveda.py` EXIT=0 | HECHO — `evidencia/h1-gates-ci-locales.txt` (verificar_boveda: 0 fallas) |
 | H1.S1.M2 | Entidad `categoria_comercial` (código estable, nombre, orden, ícono, activa) + `publicacion_comercial.categoria_id` en el modelo | DDL generado con FK e índice con nombre | generar_ddl + aplicar en PG real EXIT=0, deriva OK | HECHO — `evidencia/h1-esquema-aplicar.txt`, `evidencia/h1-invariantes-resena-sugerencia.txt` |
-| H1.S1.M3 | Semilla interna de las 14 categorías (catálogo interno declarado, D7) | 2.ª corrida no inserta | salida de las dos corridas | HECHO — `evidencia/h1-semilla-categorias-dos-corridas.txt` (merge sujeto al OK de Pablo, A1) |
+| H1.S1.M3 | Semilla interna de las 14 categorías (catálogo interno declarado, D7) | 2.ª corrida no inserta | salida de las dos corridas | HECHO — `evidencia/h1-semilla-categorias-dos-corridas.txt`; desde R0 vive en `claude/mkt-semilla-categorias`, PR #622 DRAFT, sin merge hasta el OK de Pablo (A1, D7) |
 | H1.S1.M4 | Íconos 3D por script Blender, PNG/WebP @1x/@2x/@3x, licencia propia declarada | 14 íconos ≥ 1080 px, peso ≤ 60 KB WebP | script + `identify` de cada archivo | TODO — lote L4, sesión `claude/mkt-iconos-3d` (contrato de assets en LOTES-OLA-1.md) |
 
 ### H1.S2 — Búsqueda y filtros en el catálogo (publicidad)
@@ -88,7 +109,7 @@ y solo si recibió una compra puede calificar con estrellas, reseñar y sugerir.
 |---|---|---|---|---|
 | H1.S4.M1 | CU-141 «Calificar y reseñar una compra» y CU-142 «Sugerir al socio» en la bóveda | verificador de bóveda verde | `verificar_boveda.py` EXIT=0 | HECHO — `evidencia/h1-gates-ci-locales.txt` (verificar_boveda: 0 fallas) |
 | H1.S4.M2 | Tablas `resena_compra` (producto 1–5, socio 1–5, texto, estado de moderación, respuesta del socio) y `sugerencia_socio` en publicidad; UNIQUE por compra | sin compra no hay fila posible (FK a `compra_a_aliado`) | generar_ddl + aplicar + deriva OK | HECHO — `evidencia/h1-invariantes-resena-sugerencia.txt` (23 PASS / 0 FAIL) |
-| H1.S4.M3 | Elegibilidad en la escritura (`compra.estado = ENTREGA_CONFIRMADA AND comprada_por = actor`) | compra ajena o no entregada → 409 | integrationTest rojo→verde | TODO — lote L2 (LOTES-OLA-1.md) |
+| H1.S4.M3 | Elegibilidad en la escritura (`compra.estado IN ('ENTREGA_CONFIRMADA','PAGADA') AND comprada_por = actor`, A6) | compra ajena o no entregada → 409 | integrationTest rojo→verde | TODO — lote L2 (LOTES-OLA-1.md) |
 | H1.S4.M4 | Filtro automático (groserías, teléfonos, correos, documentos) y denuncia | texto con teléfono → se publica enmascarado o rechazado según regla | unitarios verdes | TODO — lote L2 (LOTES-OLA-1.md) |
 | H1.S4.M5 | Agregados de calificación por producto y socio (promedio, conteo, distribución) | coinciden con las reseñas publicadas | integrationTest verde | TODO — lote L2 (LOTES-OLA-1.md) |
 | H1.S4.M6 | `GET /publicidad/compras/mias` para «Mis compras» (punto de entrada a calificar) | solo las del actor, paginado | webTest con matriz negativa verde | TODO — lote L2 (LOTES-OLA-1.md) |
@@ -140,7 +161,7 @@ y solo si recibió una compra puede calificar con estrellas, reseñar y sugerir.
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Categorías sin confirmar (A1) | bloquea merge de H1.S1.M3 | se trabaja contra la lista propuesta; merge tras el OK |
+| Categorías sin confirmar (A1) | bloquea el merge de PR #622 (la semilla salió de #613) y la demo de L1, que referencia `ALMACEN` | PR #622 en DRAFT hasta el OK; L1 usa categorías sintéticas o espera #622 |
 | L-11 sin dictamen | retiros en producción | bandera apagada; TEST completo (D4) |
 | Firebase sin proyecto (A4) | push real | doble declarado en 3 niveles (regla 65) |
 | Conflictos con Kong (pasanaku-75) y la carpeta `infra/` en dev | merges | la mergeadora avisa a pasanaku-75 antes de cada merge a dev |

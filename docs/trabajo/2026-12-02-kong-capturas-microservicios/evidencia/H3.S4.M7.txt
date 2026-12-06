@@ -1,0 +1,153 @@
+H3.S4.M7 — Kong con workers acotados al contenedor y healthcheck que prueba el proxy
+Fecha: 2026-12-05 · Rama: claude/kong-h3s4m7-workers (desde origin/dev deb486156) · Commit del arreglo: 2976d8cc8
+Maquina: Mac (Docker Desktop, nproc=10 dentro del contenedor). Un solo contenedor a la vez.
+
+== 0. Verificacion de la propiedad en la imagen instalada (kong:3.9.1) ==
+$ docker run --rm --entrypoint sh kong:3.9.1 -c 'grep -n nginx_worker_processes .../kong_defaults.lua; grep /etc/kong/kong.conf.default; which curl wget; kong version'
+/etc/kong/kong.conf.default:681:#nginx_worker_processes = auto   # Determines the number of worker processes spawned by Nginx.
+kong/templates/kong_defaults.lua:81:nginx_worker_processes = auto
+which curl wget -> nada (la imagen no trae curl ni wget); /bin/bash, /usr/bin/perl y resty si.
+kong version -> 3.9.1
+Variable de entorno: KONG_<PROPIEDAD EN MAYUSCULAS> (convencion de kong.conf) -> KONG_NGINX_WORKER_PROCESSES.
+Confirmado en runtime: con la imagen nueva `ps` muestra exactamente 2 workers (seccion 2).
+
+Puerto real del proxy en el compose de Coolify: KONG_PROXY_LISTEN: 0.0.0.0:8080 (docker-compose.coolify.yml); status en
+0.0.0.0:8100. salud.sh toma el puerto del primer listener de KONG_PROXY_LISTEN (8080 en Coolify/base, 8000 en estas pruebas).
+
+Medicion previa (con swap del VM de Docker Desktop, --memory 512m sin --memory-swap): auto -> 10 workers, contenedor en
+498-510 MiB / 512 MiB, memory.events max=1016 (apretado contra el limite y paginando a swap), RSS medio ~56 MiB por worker.
+
+== 1. CASO MALO (imagen de origin/dev, auto) ==
+### CASO MALO: imagen de origin/dev (nginx_worker_processes=auto), docker run --memory 512m --memory-swap 512m --cpus 0.5
+$ docker exec kong-m7 nproc ; ps workers ; memory.events
+10
+workers vivos: 0
+oom_kill 924
+$ docker logs kong-m7 | grep -c 'signal 9'
+924
+2026/12/05 10:39:32 [alert] 1#0: worker process 2829 exited on signal 9
+2026/12/05 10:39:32 [alert] 1#0: worker process 2836 exited on signal 9
+2026/12/05 10:39:33 [alert] 1#0: worker process 2837 exited on signal 9
+$ 50 x curl /api/v1/version (codigos)
+  50 000
+$ healthcheck de la imagen base (kong health)
+Health=healthy
+nginx.......running
+
+Kong is healthy at /usr/local/kong
+kong health exit=0
+$ salud.sh nuevo (copiado al contenedor malo, KONG_PROXY_LISTEN=0.0.0.0:8000)
+proxy en :8000 sin 200 en /api/v1/version: sin respuesta
+salud.sh exit=1
+
+== 2. CASO BUENO (imagen nueva, 2 workers) ==
+### CASO BUENO: aportaya/kong:h3s4m7-test (CONFIG=kong.test.yml, KONG_NGINX_WORKER_PROCESSES=2 de la imagen), docker run --memory 512m --memory-swap 512m --cpus 0.5 --read-only --tmpfs /tmp, health-cmd /opt/aportaya/salud.sh
+$ docker exec kong-m7 env | grep WORKER ; nproc ; ps
+KONG_NGINX_WORKER_PROCESSES=2
+10
+    1 60720 nginx: master process /usr/local/openresty/nginx/sbin/nginx -p /tmp/kong -c nginx.conf
+ 1435 97428 nginx: worker process
+ 1436 98476 nginx: worker process
+$ docker stats
+211.6MiB / 512MiB 9.96%
+$ 50 x GET /api/v1/version + 10 x POST protegida (sin token)
+  50 200
+  10 401
+$ logs y cgroup tras la carga
+signal 9 en log: 0
+Too many references: 0
+max 0
+oom_kill 0
+Health=healthy OOMKilled=false RestartCount=0
+salud.sh exit=0
+
+== 3. HEALTHCHECK EN ROJO con el proxy sin responder ==
+### ROJO 1: el proxy no responde (workers detenidos con SIGSTOP; el master sigue vivo)
+$ docker inspect health (health-cmd /opt/aportaya/salud.sh, interval 5s, retries 2)
+Health=unhealthy FailingStreak=25
+exit=1 proxy en :8000 sin 200 en /api/v1/version: sin respuesta
+
+$ timeout 10 kong health (el healthcheck viejo), mismo momento
+
+Kong is healthy at /tmp/kong
+kong health exit=
+tras SIGCONT: Health=healthy
+
+### ROJO 2: :8100 (status) responde y el puerto del proxy no (salud.sh con KONG_PROXY_LISTEN=0.0.0.0:8081, donde no escucha nadie)
+$ curl :8100/status -> 200
+/opt/aportaya/salud.sh: connect: Connection refused
+/opt/aportaya/salud.sh: line 18: /dev/tcp/127.0.0.1/8081: Connection refused
+salud.sh exit=1
+### ROJO 1b: exit codes con los workers en SIGSTOP (estado T)
+ 1435 T    nginx: worker process
+ 1436 T    nginx: worker process
+kong health exit=0
+proxy en :8000 sin 200 en /api/v1/version: sin respuesta
+salud.sh exit=1
+salud.sh tras SIGCONT exit=0
+
+== 4. construir_produccion.sh h3s4m7 -> probar_guardia.sh (corrida final, tras el ultimo cambio del Dockerfile) ==
+$ despliegue/kong/construir_produccion.sh h3s4m7
+== correcto
+== limite
+== invalido
+GUARDIA OK: aportaya/kong:h3s4m7 no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:h3s4m7 trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+exit=0
+PASS: 132  FALLA: 0
+PASS  produccion sin simulador (entorno=produccion, exit 3)
+PASS  produccion sin simulador, sin la variable (entorno=AUSENTE, exit 3)
+PASS  contenedor produccion sin simulador (entorno=produccion, estado=running version=200 simulador=404 simulador-uuid=404 verificacion-de-prueba=404)
+...
+PASS  contenedor R10-16 (healthcheck y opentelemetry a verificacion-de-prueba) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R10-08 (ajena abierta con hosts) (entorno=produccion, estado=exited exit=4)
+$ docker image inspect -f {{json .Config.Env}} aportaya/kong:h3s4m7 | grep WORKER
+"KONG_NGINX_WORKER_PROCESSES=2"
+
+== 5. Generador y tests ==
+$ python3 scripts/generar_compose.py --coolify   (segunda corrida, tras regenerar)
+compose desplegado (Coolify): 16 servicios -> docker-compose.coolify.yml
+  front backoffice -> despliegue/coolify/backoffice.yml
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+exit=0
+$ git status --short (tras la segunda corrida: solo los cambios de esta microtarea)
+ M despliegue/compose/base.yml
+ M despliegue/kong/Dockerfile
+ M despliegue/kong/construir_produccion.sh
+ M docker-compose.coolify.yml
+ M scripts/generar_compose.py
+ M scripts/test_generar_gateway.py
+?? despliegue/kong/salud.sh
+$ git diff --stat
+ despliegue/compose/base.yml             | 2 +-
+ despliegue/kong/Dockerfile              | 9 +++++++++
+ despliegue/kong/construir_produccion.sh | 3 ++-
+ docker-compose.coolify.yml              | 4 +++-
+ scripts/generar_compose.py              | 4 +++-
+ scripts/test_generar_gateway.py         | 4 +++-
+ 6 files changed, 21 insertions(+), 5 deletions(-)
+$ python3 -m unittest scripts/test_generar_compose.py
+Ran 7 tests in 0.201s
+
+OK
+$ python3 -m unittest scripts/test_generar_gateway.py
+Ran 35 tests in 45.655s
+
+OK
+exit=0
+$ bash -n despliegue/kong/salud.sh
+exit=0
+$ (tras el commit) python3 scripts/generar_compose.py --coolify && git status --short
+(vacio: sin diff)
+
+== 6. Limpieza ==
+docker rm -f kong-m7; docker image rm aportaya/kong:h3s4m7-antes aportaya/kong:h3s4m7 aportaya/kong:h3s4m7-test -> sin contenedores ni imagenes de esta prueba.
+
+== No cubierto ==
+- No se probo en el host de TEST (12 nucleos, Coolify, Traefik): solo en la Mac con 10 nucleos visibles y sin swap (--memory-swap 512m).
+- Las secciones 1-3 usan la imagen de TEST construida ANTES del ultimo cambio del Dockerfile, que fue solo de comentario
+  (las instrucciones son identicas); la seccion 4 es la corrida tras ese cambio.
+- "Rojo" se provoco con SIGSTOP a los workers y apuntando salud.sh a un puerto sin listener; no con un OOM real de la imagen nueva.
+- El manifiesto de k8s (scripts/generar_k8s.py) no declara probes del gateway: no se agrego ninguna.
+- `Too many references` no aparecio en la Mac; si signal 9 (924 en ~7 min).

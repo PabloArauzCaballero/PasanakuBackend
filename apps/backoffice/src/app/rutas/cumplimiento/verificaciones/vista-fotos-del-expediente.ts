@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core'
 import { Icono } from '@aportaya/ui/icono/icono'
-import type { ExpedienteEnRevision } from 'clientes/angular/identidad'
+import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { CARAS_DEL_EXPEDIENTE, caraEnPalabras, explicacionDeLaCara } from '../dominio/cu02-presentacion'
 import { textosVerificaciones } from './textos-verificaciones'
 import { TiraDeFotos } from './tira-de-fotos'

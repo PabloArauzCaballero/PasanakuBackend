@@ -101,27 +101,34 @@ def main():
 
     for p in sorted(CU_DIR.glob("CU-*.md")):
         texto = p.read_text(encoding="utf-8")
-        m = RE_CONTRATO.search(texto)
-        if not m:
+        # H4.S3.M4: un caso de uso puede cruzar servicios (CU-01: el alta en identidad, el
+        # expediente en kyc). Cada servicio que expone una parte declara su propia cabecera
+        # "## Contrato"; el primero es el dueno del caso (el que decide si esta implementado)
+        # y las pruebas y los codigos de error se buscan en todos. Con una sola cabecera,
+        # el comportamiento es el de siempre.
+        contratos = RE_CONTRATO.findall(texto)
+        if not contratos:
             fallas.append(f"{p.stem}: sin cabecera '## Contrato · `openapi/<servicio>.yaml`'")
             continue
-        servicio, nn = m.group(1), cu_num(p)
-        if args.servicio and servicio != args.servicio:
+        servicio, nn = contratos[0], cu_num(p)
+        if args.servicio and args.servicio not in contratos:
             continue
-
         if clase_de_aplicacion(servicio, nn) is None:
             pendientes.append(f"CU-{nn} ({servicio})")
             continue
-
         verificados += 1
         etiqueta = f"CU-{nn} · {servicio}"
-        archivos, nombres, cuerpo = pruebas_de(servicio, nn)
-        if archivos is None:
+        archivos, nombres, cuerpo = [], [], ""
+        for s_ in contratos:
+            a_, n_, c_ = pruebas_de(s_, nn)
+            if a_:
+                archivos += a_
+                nombres += n_
+                cuerpo += "\n" + c_
+        if not archivos:
             fallas.append(f"{etiqueta}: implementado, sin archivo CU{nn}*Test.java")
             continue
-
         vistos = {normalizar(n) for n in nombres}
-
         # 1 · un criterio de aceptacion, una prueba con el mismo nombre
         for esc in escenarios_gherkin(texto):
             if normalizar(esc) not in vistos:
@@ -134,20 +141,17 @@ def main():
                     ("rechaza", "reintento", "concurrencia", "cuadre", "compensa",
                      "evento duplicado", "fuera de orden", "rls")):
                 fallas.append(f"{etiqueta}: prueba sin criterio en la boveda — «{n}»")
-
         # 2 · cada restriccion citada, con su prueba de rechazo
         for r in sorted(set(re.findall(r"(?<![A-Za-z])R-[A-Z]{2,4}-\d{2}", texto))):
             if r not in cuerpo:
                 fallas.append(f"{etiqueta}: {r} citado sin prueba de rechazo")
-
-        # 3 · cada codigo de error, declarado en el contrato
-        yaml = SERVICIOS / servicio / f"src/main/resources/openapi/{servicio}.yaml"
-        if yaml.exists():
-            spec = yaml.read_text(encoding="utf-8")
+        # 3 · cada codigo de error, declarado en el contrato (en el de alguno de sus servicios)
+        specs = [SERVICIOS / s_ / f"src/main/resources/openapi/{s_}.yaml" for s_ in contratos]
+        specs = [y.read_text(encoding="utf-8") for y in specs if y.exists()]
+        if specs:
             for c in sorted(set(re.findall(rf"AP-CU{int(nn)}-\d+", texto))):
-                if c not in spec:
-                    fallas.append(f"{etiqueta}: {c} no declarado en openapi/{servicio}.yaml")
-
+                if not any(c in spec for spec in specs):
+                    fallas.append(f"{etiqueta}: {c} no declarado en openapi/{'.yaml ni openapi/'.join(contratos)}.yaml")
     print(f"casos de uso implementados y verificados: {verificados}")
     if pendientes:
         print(f"pendientes de implementar ({len(pendientes)}): "

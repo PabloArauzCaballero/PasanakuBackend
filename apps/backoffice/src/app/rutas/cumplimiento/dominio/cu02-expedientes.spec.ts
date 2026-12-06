@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ExpedienteEnRevisionEstadoEnum, type ExpedienteEnRevision } from 'clientes/angular/identidad'
+import { ExpedienteEnRevisionEstadoEnum, type ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { carpetaDelExpediente, colaVacia, coincideConBusqueda, esperaDecision, POR_DECIDIR, recortar, vencimientoDe } from './cu02-expedientes'
 
 const USUARIO = '9f2c1e4a-0000-4000-8000-000000000001'

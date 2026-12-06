@@ -397,6 +397,14 @@ entity "solicitud_organizador" as solorg {
   fecha_resolucion : TIMESTAMPTZ <<NULL>>
 }
 
+entity "diligencia_reforzada_comprobada" as dilref {
+  * id : UUID <<PK>>
+  --
+  usuario_id : UUID <<IDX>>
+  nivel : VARCHAR(15) <<NULL>>
+  comprobada_en : TIMESTAMPTZ
+}
+
 entity "decision_habilitacion" as dechab {
   * id : UUID <<PK>>
   --
@@ -548,6 +556,7 @@ entity "ejecucion_tarea" as ejec {
 }
 
 org ||--o| solorg : "postula con"
+dilref ||--o{ solorg : "respalda"
 org ||--o{ capac : "se capacita"
 org ||--o{ contorg : "firma"
 org ||--o{ evaldes : "es evaluado"

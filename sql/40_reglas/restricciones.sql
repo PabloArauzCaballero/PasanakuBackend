@@ -1745,8 +1745,10 @@ ALTER TABLE cuenta_bancaria_beneficiario
   ADD CONSTRAINT ck_cuenta_bancaria_sin_claro CHECK (
       numero_enmascarado !~ '[0-9]{9,}' AND length(hash_numero_cuenta) = 64
   );
-ALTER TABLE documento_identidad DROP CONSTRAINT IF EXISTS ck_documento_hash_completo;
-ALTER TABLE documento_identidad
+-- H4.S3.M3 · `documento_identidad` va CALIFICADA: se mudó de `identidad` a `kyc` y, hasta el contract,
+-- conviven las dos copias; el search_path pone `identidad` primero.
+ALTER TABLE kyc.documento_identidad DROP CONSTRAINT IF EXISTS ck_documento_hash_completo;
+ALTER TABLE kyc.documento_identidad
   ADD CONSTRAINT ck_documento_hash_completo CHECK (length(hash_numero) = 64);
 
 -- R-SEG-01b · todo texto cifrado dice con qué llave se cifró
@@ -1755,8 +1757,8 @@ ALTER TABLE documento_identidad
 -- una sola ventana atómica. En la práctica eso significa no rotar nunca, que es
 -- el hallazgo estándar de toda auditoría. Con la versión al lado, conviven dos
 -- generaciones y la rotación es incremental.
-ALTER TABLE documento_identidad DROP CONSTRAINT IF EXISTS ck_documento_version_llave;
-ALTER TABLE documento_identidad
+ALTER TABLE kyc.documento_identidad DROP CONSTRAINT IF EXISTS ck_documento_version_llave;
+ALTER TABLE kyc.documento_identidad
   ADD CONSTRAINT ck_documento_version_llave CHECK (version_llave >= 1);
 ALTER TABLE cuenta_bancaria_beneficiario DROP CONSTRAINT IF EXISTS ck_cuenta_bancaria_version_llave;
 ALTER TABLE cuenta_bancaria_beneficiario

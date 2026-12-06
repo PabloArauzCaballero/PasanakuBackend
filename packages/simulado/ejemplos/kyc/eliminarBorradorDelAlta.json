@@ -1,0 +1,42 @@
+{
+  "servicio": "kyc",
+  "operacion": "eliminarBorradorDelAlta",
+  "metodo": "post",
+  "ruta": "/kyc/borradores/eliminacion",
+  "escenarios": {
+    "ok": {
+      "estado": 204,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 204,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 204,
+      "cuerpo": null
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": null
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU01-08",
+        "mensaje": "Expediente ya resuelto",
+        "detalle": {},
+        "trazaId": "traza-eliminarBorradorDelAlta-rechazo"
+      }
+    }
+  }
+}

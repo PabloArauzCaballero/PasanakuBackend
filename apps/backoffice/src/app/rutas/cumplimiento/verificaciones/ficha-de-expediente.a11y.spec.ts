@@ -6,7 +6,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router'
 import { RouterTestingHarness } from '@angular/router/testing'
 import { axe } from 'vitest-axe'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { ExpedienteEnRevision } from 'clientes/angular/identidad'
+import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { FichaDeExpediente } from './ficha-de-expediente'
 

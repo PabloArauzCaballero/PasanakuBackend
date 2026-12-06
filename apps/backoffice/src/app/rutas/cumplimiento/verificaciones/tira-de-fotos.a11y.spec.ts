@@ -4,7 +4,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestBed } from '@angular/core/testing'
 import { axe } from 'vitest-axe'
 import { describe, expect, it } from 'vitest'
-import { ExpedienteEnRevisionEstadoEnum, type ExpedienteEnRevision } from 'clientes/angular/identidad'
+import { ExpedienteEnRevisionEstadoEnum, type ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { TiraDeFotos } from './tira-de-fotos'
 

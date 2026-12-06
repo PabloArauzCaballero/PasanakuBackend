@@ -157,6 +157,8 @@ OVERRIDES = {
 }
 # FK por modulo cuando el nombre es ambiguo
 POR_MODULO = {
+    # R-UIF-09 (H4.S3.M4, EJEC-F10): la FK de la solicitud apunta a la constancia LOCAL, no a kyc (98.1.1).
+    ("07", "kyc_reforzado_id"): "diligencia_reforzada_comprobada",
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
     ("05", "proveedor_id"): "proveedor_mensajeria",
     ("10", "proveedor_id"): "proveedor_pago", ("11", "proveedor_id"): "proveedor_pago",
