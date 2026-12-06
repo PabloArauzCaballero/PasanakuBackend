@@ -1,0 +1,51 @@
+# H3.S6.M10 · CI de GitHub sobre el head 3d9511d4e (run 47512543293) — 2026-12-05T11:45:38Z
+$ gh api repos/…/commits/3d9511d4e/check-runs
+App — goldens (Linux)	skipped	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145661116046
+Release iOS (macOS)	skipped	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145661115654
+App — navegación en simulador iOS (macOS)	skipped	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145661115569
+Punta a punta — solo en main	skipped	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145659004659
+Trivy	success	https://github.com/PabloArauzCaballero/PasanakuBackend/runs/145654849883
+Punta a punta financiero — nucleo-financiero y outbox	skipped	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145653391586
+Los cinco corredores	failure	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145653390487
+bootJar y docker build, multietapa y sin root	success	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145653390454
+Frontend — Flutter y Angular (ADR-044)	success	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145651813019
+osv-scanner	success	https://github.com/PabloArauzCaballero/PasanakuBackend/runs/145651196740
+Dependencias vulnerables (OSV-Scanner) / osv-scan	success	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145651069884
+Base efimera, semillas y permisos	success	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145651069852
+Dependencias, secretos e imagen	success	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145651069845
+Contratos y clientes generados	success	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145651069824
+Formato, reglas propias y compilacion	success	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145651069818
+La boveda y el esquema no divergen	success	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145651069805
+Detectar impacto del cambio	success	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145650945423
+Bóveda, seguridad, carriles y despliegue coherentes	success	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543065/job/145650860738
+Esquema, semillas y prueba de humo sobre PostgreSQL real	success	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543065/job/145650860586
+
+
+## Clasificación del rojo (regla 80.4): «Los cinco corredores»
+
+CU11ServidorRealTest > Dada una orden despachada que el proveedor real rechaza · Cuando se resuelve la orden · Entonces el dinero vuelve a estar disponible y no queda nada retenido · Y el libro no registra ningún déb
+    java.lang.IllegalStateException: Control /control/resolver respondio 404
+        at bo.aportaya.nucleofinanciero.ProveedorPythonLocal.control(ProveedorPythonLocal.java:109)
+        at bo.aportaya.nucleofinanciero.ProveedorPythonLocal.resolver(ProveedorPythonLocal.java:115)
+        at bo.aportaya.nucleofinanciero.CU11ServidorRealTest.rechazoDelProveedor(CU11ServidorRealTest.java:131)
+577 tests completed, 1 failed
+
+
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+
+- La rama no toca servicios/nucleo-financiero ni herramientas/proveedor_simulado (git diff --stat origin/dev...HEAD → vacío).
+- El 404 de /control/resolver es OPERACION_NO_ENCONTRADA (herramientas/proveedor_simulado/modelo.py:176-177): la orden despachada todavía no estaba en la base del simulador.
+- dev (deb486156) tiene «Los cinco corredores» en success con el mismo código.
+- Reproducción local en el mismo head, 3 corridas:
+  $ ./gradlew :servicios:nucleo-financiero:integrationTest --tests CU11ServidorRealTest --rerun → BUILD SUCCESSFUL · tests=5 failures=0
+  $ ./gradlew :servicios:nucleo-financiero:integrationTest --tests CU11ServidorRealTest --rerun → BUILD SUCCESSFUL · tests=5 failures=0
+  $ ./gradlew :servicios:nucleo-financiero:integrationTest --tests CU11ServidorRealTest --rerun → BUILD SUCCESSFUL · tests=5 failures=0
+Clase: fallo intermitente PREEXISTENTE de nucleo-financiero (carrera despacho→simulador), NO atribuible a este PR. Fuera de alcance: se registra como riesgo, no se toca el test ni se agregan reintentos.
+Acción: re-ejecución sólo del job fallido para tener veredicto sobre este head (gh api -X POST …/actions/runs/47512543293/rerun-failed-jobs).
+
+## Re-ejecución del job fallido
+$ gh api repos/…/actions/runs/47512543293/jobs  (Los cinco corredores)
+completed success
+145661889772 success https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145661889772
+
+$ resumen de check-runs del head 3d9511d4e → ["skipped:5","success:14"] (0 rojos)

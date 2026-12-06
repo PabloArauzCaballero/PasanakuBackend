@@ -2,15 +2,18 @@
 
 > No editar a mano: se regenera con `python3 scripts/inventario_endpoints.py`. El CI falla (`--check`) si un endpoint implementado no esta en su OpenAPI, o viceversa (H2.S1 del carril PR4-seguridad).
 
-**Total de endpoints relevados:** 404.
+**Total de endpoints relevados:** 459.
 
 | Service | Method | Path | Permission | Ownership | Idempotency | Rate limit | MFA | Audit | Tests | Sensible |
 |---|---|---|---|---|---|---|---|---|---|---|
 | aportes | GET | `/aportes/grupos/{grupoId}/morosos` | SERVICIO_GRUPOS | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | aportes | GET | `/aportes/grupos/{grupoId}/primera-cuota` | SERVICIO_GRUPOS | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| aportes | GET | `/aportes/obligaciones/{obligacionId}` | BILLETERA_VER | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | aportes | POST | `/aportes/obligaciones/{obligacionId}/pago-con-saldo` | SIN_ANOTACION | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | aportes | POST | `/aportes/obligaciones/{obligacionId}/pagos` | BILLETERA_OPERAR | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | aportes | GET | `/aportes/participantes/{participanteId}/estado` | BILLETERA_VER | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| aportes | GET | `/aportes/participantes/{participanteId}/obligaciones-abiertas` | BILLETERA_VER | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| aportes | GET | `/aportes/periodos/{periodoId}/cuotas` | SERVICIO_GRUPOS | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | aportes | POST | `/aportes/periodos/{periodoId}/obligaciones` | ADMIN_PLATAFORMA | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | aportes | GET | `/aportes/periodos/{periodoId}/recaudo` | SIN_ANOTACION | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | aportes | GET | `/aportes/recaudo-diario` | SIN_ANOTACION | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
@@ -23,6 +26,10 @@
 | aportes | POST | `/pagos/{pagoId}/disputas` | SOPORTE | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | aportes | POST | `/pagos/{pagoId}/reembolsos` | BILLETERA_OPERAR | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | aportes | POST | `/qr/simulador/avisos-de-pago` | ADMIN_PLATAFORMA | n/a | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
+| aportes | POST | `/qr/simulador/grupos/{grupoId}/avisos-de-pago` | ADMIN_PLATAFORMA | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
+| aportes | GET | `/qr/simulador/grupos/{grupoId}/pagos` | ADMIN_PLATAFORMA | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
+| aportes | GET | `/qr/simulador/pagos/{pagoId}` | BILLETERA_VER | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
+| aportes | POST | `/qr/simulador/pagos/{pagoId}/aviso` | BILLETERA_OPERAR | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | auditoria | GET | `/auditoria/bitacora` | AUDITORIA_LEER | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | auditoria | GET | `/auditoria/bitacora/{id}` | AUDITORIA_LEER | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | auditoria | GET | `/auditoria/catalogos` | SIN_ANOTACION | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
@@ -45,6 +52,33 @@
 | auditoria | GET | `/reportes/ejecuciones` | AUDITORIA_LEER | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | auditoria | POST | `/reportes/exportaciones/{exportacionId}/descargas` | AUDITORIA_LEER | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | auditoria | POST | `/reportes/{definicionId}/ejecuciones` | AUDITORIA_LEER | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | GET | `/conversaciones` | PARTICIPANTE | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | POST | `/conversaciones` | PARTICIPANTE | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | GET | `/conversaciones/denuncias` | CONVERSACIONES_MODERAR | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | POST | `/conversaciones/denuncias/{denunciaId}/resolucion` | CONVERSACIONES_MODERAR | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | GET | `/conversaciones/preferencias` | PARTICIPANTE | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | PUT | `/conversaciones/preferencias` | PARTICIPANTE | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | GET | `/conversaciones/socios/{socioId}/bandeja` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | GET | `/conversaciones/socios/{socioId}/carpetas` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | POST | `/conversaciones/socios/{socioId}/carpetas` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | DELETE | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | PATCH | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | POST | `/conversaciones/tiempo-real/boletos` | PARTICIPANTE | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | GET | `/conversaciones/{conversacionId}` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | POST | `/conversaciones/{conversacionId}/adjuntos` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | GET | `/conversaciones/{conversacionId}/adjuntos/{adjuntoId}` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | DELETE | `/conversaciones/{conversacionId}/bloqueo` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | PUT | `/conversaciones/{conversacionId}/bloqueo` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | PUT | `/conversaciones/{conversacionId}/carpeta` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | GET | `/conversaciones/{conversacionId}/eventos` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | POST | `/conversaciones/{conversacionId}/lectura` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | GET | `/conversaciones/{conversacionId}/mensajes` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | POST | `/conversaciones/{conversacionId}/mensajes` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | POST | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/borrado` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | POST | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/denuncia` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | DELETE | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | PUT | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| conversaciones | PUT | `/conversaciones/{conversacionId}/preferencias` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | cumplimiento | GET | `/cumplimiento/alertas` | CUMPLIMIENTO_ALERTAS | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | cumplimiento | GET | `/cumplimiento/casos` | CUMPLIMIENTO_CASOS | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | cumplimiento | POST | `/cumplimiento/casos` | CUMPLIMIENTO_CASOS | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
@@ -75,9 +109,11 @@
 | cumplimiento | POST | `/uif/requerimientos` | OFICIAL_CUMPLIMIENTO | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | cumplimiento | POST | `/uif/requerimientos/{requerimientoId}/respuesta` | OFICIAL_CUMPLIMIENTO | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | entregas | POST | `/cuentas-bancarias` | BILLETERA_OPERAR | n/a | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
+| entregas | GET | `/cuentas-bancarias/mia` | BILLETERA_OPERAR | n/a | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | entregas | GET | `/cuentas-bancarias/{cuentaId}/disponibilidad` | BILLETERA_OPERAR | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | entregas | POST | `/cuentas-bancarias/{cuentaId}/principal` | BILLETERA_OPERAR | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | entregas | POST | `/cuentas-bancarias/{cuentaId}/verificacion` | BILLETERA_OPERAR | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
+| entregas | POST | `/cuentas-bancarias/{cuentaId}/verificacion-de-prueba` | SIN_ANOTACION | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | entregas | POST | `/cuentas-bancarias/{cuentaId}/verificacion-operador` | VERIFICACION_RESOLVER | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | entregas | GET | `/desembolsos` | SIN_ANOTACION | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | entregas | POST | `/desembolsos` | ENTREGA_EJECUTAR | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
@@ -126,7 +162,7 @@
 | erp | POST | `/erp/presupuestos` | CONTABILIDAD_ERP_PRESUPUESTO | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | erp | POST | `/erp/presupuestos/{presupuestoId}/aprobacion` | CONTABILIDAD_ERP_PRESUPUESTO | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | erp | POST | `/erp/terceros` | CONTABILIDAD_ERP_COMPRAS | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
-| garantia | GET | `/cobranza/restricciones/vigentes/{usuarioId}` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| garantia | GET | `/cobranza/restricciones/vigentes/{usuarioId}` | SIN_ANOTACION | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | garantia | POST | `/cobranza/restricciones/{restriccionId}/levantamiento` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | garantia | POST | `/garantia/disoluciones/{disolucionId}/cierre` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | garantia | POST | `/garantia/fondos/{grupoId}/devolucion` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
@@ -143,7 +179,7 @@
 | garantia | POST | `/incumplimientos/{expedienteId}/aval/ejecucion` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | garantia | POST | `/incumplimientos/{expedienteId}/cobertura` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | garantia | POST | `/incumplimientos/{expedienteId}/descargo` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
-| garantia | POST | `/incumplimientos/{expedienteId}/descargo/resolucion` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| garantia | POST | `/incumplimientos/{expedienteId}/descargo/resolucion` | INCUMPLIMIENTO_RESOLVER | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | garantia | POST | `/incumplimientos/{expedienteId}/reemplazo` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | garantia | POST | `/incumplimientos/{expedienteId}/restriccion` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | grupos | GET | `/acuerdos` | PARTICIPANTE | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
@@ -171,11 +207,8 @@
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/resoluciones` | ADMIN_PLATAFORMA | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | grupos | GET | `/grupos/sorteos/{sorteoId}/paquete` | PUBLICO | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | grupos | POST | `/grupos/{grupoId}/administrador/sustitucion` | ADMIN_PLATAFORMA | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
-| grupos | GET | `/grupos/{grupoId}/cupos/{cupoId}/subastabilidad` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | grupos | POST | `/grupos/{grupoId}/cupos/{cupoId}/traspasos` | PARTICIPANTE | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
-| grupos | POST | `/grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta` | SERVICIO_ENTREGAS | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | grupos | GET | `/grupos/{grupoId}/detalle` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
-| grupos | GET | `/grupos/{grupoId}/elegibilidad-para-subasta` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | grupos | POST | `/grupos/{grupoId}/enlace-del-grupo` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | grupos | POST | `/grupos/{grupoId}/enlace-del-grupo/anulacion` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | grupos | POST | `/grupos/{grupoId}/inicio` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
@@ -187,9 +220,6 @@
 | grupos | POST | `/grupos/{grupoId}/reglamento/firma` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | grupos | POST | `/grupos/{grupoId}/retiros` | PARTICIPANTE | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | si (retiro) | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | grupos | GET | `/grupos/{grupoId}/solicitudes` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
-| grupos | POST | `/grupos/{grupoId}/sorteo` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
-| grupos | POST | `/grupos/{grupoId}/sorteo/revelacion` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
-| grupos | POST | `/turnos/permutas` | PARTICIPANTE | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | identidad | POST | `/cuenta/clave` | SIN_ANOTACION | n/a | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | identidad | POST | `/cuenta/invitacion/completar` | PUBLICO | n/a | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | identidad | POST | `/cuenta/invitacion/consultar` | PUBLICO | n/a | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
@@ -311,7 +341,10 @@
 | nucleo-financiero | POST | `/billetera/recargas/{ordenId}/acreditacion` | TESORERIA | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | nucleo-financiero | POST | `/billetera/retenciones` | BILLETERA_OPERAR | n/a | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/cierre` | BILLETERA_OPERAR | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/ejecucion-pendiente` | SERVICIO_PUBLICIDAD | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-compra` | SERVICIO_PUBLICIDAD | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-mercado` | SERVICIO_ENTREGAS | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/pago-a-aliado` | SERVICIO_PUBLICIDAD | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/pago-a-tercero` | SERVICIO_ENTREGAS | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | nucleo-financiero | GET | `/billetera/retiros` | RETIRO_APROBAR | n/a | no | borde (gateway, H7.S4 — Pablo) | si (retiro) | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | nucleo-financiero | POST | `/billetera/retiros` | BILLETERA_OPERAR | n/a | si | borde (gateway, H7.S4 — Pablo) | si (retiro) | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
@@ -320,11 +353,14 @@
 | nucleo-financiero | POST | `/billetera/reversos` | REVERSO_AUTORIZAR | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | nucleo-financiero | POST | `/billetera/reversos/{solicitudId}/autorizacion` | REVERSO_AUTORIZAR | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | nucleo-financiero | POST | `/billetera/transferencias` | BILLETERA_OPERAR | n/a | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
+| nucleo-financiero | GET | `/billetera/{cuentaId}/consumo-de-limites` | SERVICIO_CUMPLIMIENTO | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | nucleo-financiero | GET | `/billetera/{cuentaId}/extracto` | BILLETERA_VER | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | nucleo-financiero | GET | `/billetera/{cuentaId}/movimientos` | BILLETERA_VER | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | nucleo-financiero | GET | `/billetera/{cuentaId}/saldo` | BILLETERA_VER | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | nucleo-financiero | GET | `/contabilidad/cierres-diarios` | AUDITORIA_LEER | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | nucleo-financiero | POST | `/contabilidad/cierres-diarios` | CONTABILIDAD | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| nucleo-financiero | GET | `/contabilidad/cuentas-contables` | SERVICIO_ERP | n/a | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
+| nucleo-financiero | GET | `/contabilidad/periodos/{periodoId}/saldos-del-libro` | SERVICIO_ERP | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | nucleo-financiero | GET | `/contabilidad/reversos` | AUDITORIA_LEER | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | nucleo-financiero | GET | `/custodia/conciliaciones` | AUDITORIA_LEER | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | nucleo-financiero | POST | `/custodia/conciliaciones` | TESORERIA | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
@@ -350,6 +386,7 @@
 | organizador | POST | `/organizadores/yo/habilitacion-basica` | PARTICIPANTE | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | organizador | POST | `/organizadores/yo/habilitacion-basica/firma` | PARTICIPANTE | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | organizador | POST | `/organizadores/{organizadorId}/contratos` | ADMIN_PLATAFORMA | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| organizador | GET | `/organizadores/{organizadorId}/estado` | SERVICIO_PUBLICIDAD | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | organizador | POST | `/organizadores/{organizadorId}/evaluaciones` | ADMIN_PLATAFORMA | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | organizador | GET | `/organizadores/{organizadorId}/habilitacion` | SIN_ANOTACION | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | organizador | POST | `/organizadores/{organizadorId}/habilitacion` | ADMIN_PLATAFORMA | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
@@ -361,6 +398,15 @@
 | publicidad | POST | `/publicidad/campanas` | PUBLICIDAD_CAMPANA_GESTIONAR | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | publicidad | POST | `/publicidad/campanas/{campanaId}/aprobacion` | PUBLICIDAD_APROBAR_CAMPANA | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | publicidad | POST | `/publicidad/campanas/{campanaId}/rechazo` | PUBLICIDAD_APROBAR_CAMPANA | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
+| publicidad | GET | `/publicidad/catalogo` | PARTICIPANTE | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | GET | `/publicidad/catalogo/{publicacionId}` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | GET | `/publicidad/catalogo/{publicacionId}/resenas` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | GET | `/publicidad/categorias` | PARTICIPANTE | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | POST | `/publicidad/compras` | PARTICIPANTE | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | GET | `/publicidad/compras/mias` | PARTICIPANTE | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | POST | `/publicidad/compras/{compraId}/cancelacion` | PARTICIPANTE | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | POST | `/publicidad/compras/{compraId}/entrega` | PARTICIPANTE | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | POST | `/publicidad/compras/{compraId}/resena` | PARTICIPANTE | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | publicidad | POST | `/publicidad/conversiones` | PUBLICIDAD_CAMPANA_GESTIONAR | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | publicidad | GET | `/publicidad/cuentas/{cuentaId}/consumo` | PUBLICIDAD_ANUNCIANTES | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | publicidad | POST | `/publicidad/cuentas/{cuentaId}/liquidaciones` | PUBLICIDAD_LIQUIDAR | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
@@ -369,8 +415,16 @@
 | publicidad | GET | `/publicidad/piezas-creativas` | PUBLICIDAD_MODERAR | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | publicidad | POST | `/publicidad/piezas-creativas` | PUBLICIDAD_ANUNCIANTES | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | publicidad | POST | `/publicidad/piezas-creativas/{piezaId}/revision` | PUBLICIDAD_MODERAR | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | POST | `/publicidad/resenas/{resenaId}/denuncia` | PARTICIPANTE | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | POST | `/publicidad/resenas/{resenaId}/respuesta` | PARTICIPANTE | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | publicidad | POST | `/publicidad/socios-comerciales` | PUBLICIDAD_ANUNCIANTES | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | publicidad | POST | `/publicidad/socios-comerciales/{socioId}/verificacion` | PUBLICIDAD_ANUNCIANTES | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | GET | `/publicidad/socios/{socioId}` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | GET | `/publicidad/socios/{socioId}/catalogo` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | GET | `/publicidad/socios/{socioId}/resenas` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | GET | `/publicidad/socios/{socioId}/sugerencias` | PARTICIPANTE | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | POST | `/publicidad/socios/{socioId}/sugerencias` | PARTICIPANTE | revisar (id en la ruta) | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| publicidad | GET | `/publicidad/sugerencias/mias` | PARTICIPANTE | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | tarifas | POST | `/comisiones/cotizaciones` | BILLETERA_OPERAR | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | tarifas | POST | `/comisiones/cotizaciones/{cotizacionId}/aceptacion` | BILLETERA_OPERAR | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | tarifas | POST | `/comisiones/devengos` | BILLETERA_OPERAR | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
@@ -393,6 +447,7 @@
 | transparencia | GET | `/publico/grupos/{grupoId}/verificacion` | PUBLICO | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | transparencia | GET | `/publico/sorteos/{sorteoId}/verificacion` | PUBLICO | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | transparencia | POST | `/reputacion/bloques` | AUDITORIA_LEER | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
+| transparencia | GET | `/reputacion/calificaciones/de-personas` | SERVICIO_GRUPOS | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | transparencia | POST | `/reputacion/certificados` | PARTICIPANTE | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | transparencia | POST | `/reputacion/certificados/{codigo}/revocacion` | PARTICIPANTE | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | transparencia | GET | `/reputacion/etapas` | SIN_ANOTACION | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
