@@ -35,3 +35,17 @@ tenés acceso; si no, queda `A MEDIAS` con el comando exacto para el orquestador
 
 ## Acuerdo con el MVP (posterior al lanzamiento)
 `despliegue/nginx/aportaya.conf`, `scripts/modelo.py` y `docker-compose.coolify.yml` también los cambian todas las ramas del MVP: esperá conflictos. El PR no mergea hasta #562 y la tanda 2; después va H3.S4.M5 (rebase + regenerar rutas con los endpoints nuevos).
+
+## Insumo del MVP para H3.S4.M5 y H3.S2.M6 (2026-12-03 11:50 UTC)
+- Generar Kong con el `scripts/modelo.py` de **dev después del merge de la tanda 2** (cambia en nice-mayer).
+- H3.S2.M6: rutas de la pasarela simulada (EJEC-18, en `aportes.yaml`), solo fuera de producción:
+  `/qr/simulador/pagos/{pagoId}`, `/qr/simulador/pagos/{pagoId}/aviso`, `/qr/simulador/grupos/{grupoId}/pagos`,
+  `/qr/simulador/grupos/{grupoId}/avisos-de-pago`.
+- Altas de la tanda 2: `/cuentas-bancarias/{cuentaId}/verificacion-operador`, `/entregas/mi-cobro`, `/entregas/{entregaId}`,
+  `/desembolsos/estado-de-las-firmas`, `/desembolsos/{ordenId}/anulacion`, `/entregas/{entregaId}/refondeo`,
+  `/billetera/retiros/{ordenId}`, `/reputacion/calificaciones/de-personas`.
+- Bajas (EJEC-11): `/grupos/{grupoId}/sorteo`, `/grupos/{grupoId}/sorteo/revelacion`, `/turnos/permutas`,
+  `/grupos/{grupoId}/cupos/{cupoId}/subastabilidad`, `/grupos/{grupoId}/elegibilidad-para-subasta`,
+  `/grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta`.
+- Ninguna rama del MVP toca `despliegue/` ni `nginx/aportaya.conf`: el retiro de B no choca.
+- Orden de merge acordado: A, D, B, I, después del merge de la tanda 2 a dev y test.
