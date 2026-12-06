@@ -59,12 +59,18 @@ def normalizar(s):
     return re.sub(r"\s+", " ", s)
 
 
+def es_del_cu(archivo, nn):
+    """True si el archivo es del CU `nn` y no de otro que empieza igual (CU14 vs CU148)."""
+    return re.match(rf"CU{nn}(?!\d)", archivo.name) is not None
+
+
 def pruebas_de(servicio, nn):
     """Nombres declarados en @DisplayName dentro de las pruebas del CU."""
     d = SERVICIOS / servicio / "src/test/java"
     if not d.exists():
         return None, [], ""
-    archivos = [f for f in d.rglob(f"CU{nn}*Test.java")]
+    # `CU14*` tambien encuentra CU140…CU149: el numero se compara entero.
+    archivos = [f for f in d.rglob(f"CU{nn}*Test.java") if es_del_cu(f, nn)]
     if not archivos:
         return None, [], ""
     texto = "\n".join(f.read_text(encoding="utf-8") for f in archivos)
@@ -88,7 +94,7 @@ def clase_de_aplicacion(servicio, nn):
     d = SERVICIOS / servicio / "src/main/java"
     if not d.exists():
         return None
-    hits = list(d.rglob(f"CU{nn}*.java"))
+    hits = [f for f in d.rglob(f"CU{nn}*.java") if es_del_cu(f, nn)]
     return hits[0] if hits else None
 
 
