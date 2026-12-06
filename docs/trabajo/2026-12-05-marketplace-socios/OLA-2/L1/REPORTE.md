@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L1: socios en publicidad (KYB, catálogo, usuarios, perfil, productos, ventas, analítica)
 
-> **AVANCE: 38 / 41 — 92,7 %.** (24 del lote + 17 de los arreglos R0; A MEDIAS: L1.M23 y R0.M16 hasta tener la CI del head verde; BLOQUEADO · DECISION_REQUIRED: R0.M15. Peldaño TESTED, contra dobles.)
+> **AVANCE: 40 / 41 — 97,6 %.** (24 del lote + 17 de los arreglos R0; BLOQUEADO · DECISION_REQUIRED: R0.M15. CI del head `5ed68636e` verde salvo OSV-Scanner, rojo de `dev` ajeno a este PR (`evidencia/R0.M16-ci-head.txt`). Peldaño TESTED, contra dobles.)
 
 ## Arreglos de la revisión R0 (veredicto FAIL sobre `4b0f0fc80`, `veredictos/R0-641.md` en #644) — relevo 3
 
@@ -149,3 +149,8 @@ Relevo 3 (R0), sin confirmación, con el supuesto tomado:
 Registradas con su supuesto y a quién confirmar en la tabla «Ambigüedades y brechas» del [PLAN.md](./PLAN.md): L1-A1…A22 y L1-B1…B13. Las que piden un cambio en un archivo congelado (contrato, modelo, generador, compose) llevan el cambio exacto para la orquestadora: B1 (`pieza_creativa.texto` 300→1000), B2 (ámbitos de archivo en plataforma), B3/B4 (clave de idempotencia en publicación/pieza/representante), B5 (ruta de imágenes), B6 (organismo CU-141), B7 (`ARCHIVOS_*`/`URL_CUMPLIMIENTO` en compose), B9 (nombre de pila desde identidad), B10 (`categoria_principal_id`), B11 (`url_recurso` NULL en PENDIENTE), B12 (`@Size` sobre `URI` en el generador), B13 (estados de venta).
 
 Sin datos personales: todas las personas, comercios, NIT, correos y teléfonos de pruebas, semillas y ejemplos son sintéticos y declarados.
+
+
+## Relevo R0 (4ª sesión): CI del head y merge con dev
+
+Ver `evidencia/R0.M16-ci-head.txt`: merge de `origin/dev` (`aa8edf9ef`), clasificación de los rojos, arreglos propios (compose, barrido de salidas y de secretos con `ARCHIVOS_CLAVE` sin default, barril Dart y ejemplos del simulado regenerados) y el rojo ajeno de OSV-Scanner. El simulado generó para `verPerfilDelPortal` (404) el rechazo `AP-CU146-01` por una heurística del generador (comparte ruta con el PATCH): es salida del generador, a revisar por la orquestadora.
