@@ -1,0 +1,4 @@
+  (1568 archivos revisados; 0 bloquean, 14 son aviso)
+
+TODO OK · 16 aviso(s)
+EXIT=0

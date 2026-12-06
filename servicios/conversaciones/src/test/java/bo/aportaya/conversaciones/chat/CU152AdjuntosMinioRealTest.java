@@ -21,7 +21,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.HexFormat;
-import java.util.Random;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -41,7 +40,9 @@ class CU152AdjuntosMinioRealTest extends BaseDelChat {
 
     private static byte[] relleno(long bytes, byte[] firma) {
         byte[] b = new byte[(int) bytes];
-        new Random(152).nextBytes(b);
+        for (int i = 0; i < b.length; i++) {
+            b[i] = (byte) ((i * 2654435761L) >>> 13); // determinista y no uniforme: el hash compara contenido real
+        }
         System.arraycopy(firma, 0, b, 0, firma.length);
         return b;
     }
