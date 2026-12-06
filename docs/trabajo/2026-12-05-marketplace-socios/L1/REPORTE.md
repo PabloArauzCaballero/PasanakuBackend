@@ -199,7 +199,7 @@ BUILD SUCCESSFUL in 14s
 | AMB-L1-6 | Sin la semilla 27 (#622 en borrador) la demo publica sus 5 ofertas **sin categoría** en vez de crear un catálogo propio o fallar; el ensayo lo avisa. Cuando #622 entre, la resiembra las asigna. | Pablo (D7, junto con #622) |
 | D-L1-1 | Sin filtros nuevos (y orden por omisión) el pedido sigue por CU-138; con cualquiera, por CU-140. Las dos rutas devuelven la misma fila (probado) y el `proximoCursor` de 1.1.0 sigue por CU-140 (probado). | — |
 | D-L1-2 | `listarCatalogoDeAliados` devuelve `proximoFecha`/`proximoId` solo en RECIENTES; `proximoCursor` en todos los órdenes. | — |
-| D-L1-3 | Los ejemplos del simulado se escribieron a mano (no hay `node_modules` en la sesión) y se validaron con jsonschema Draft 2020-12; el CI los vuelve a validar con AJV (`ejemplos-contra-esquema.spec.ts`). | — |
+| D-L1-3 | Los ejemplos del simulado se escribieron a mano y se validaron con jsonschema Draft 2020-12; el CI los vuelve a validar con AJV (`ejemplos-contra-esquema.spec.ts`). | — |
 
 Datos: todo lo pegado es sintético (ids `c47a0000-`/`e1000000-`, documentos `DEMO-ALIADO-`/`NIT-VOL-`/`NIT-TIENDA-`,
 correos `.invalid`). Ningún dato de personas.
@@ -210,3 +210,13 @@ correos `.invalid`). Ningún dato de personas.
 - Sobre el merge, contra PostgreSQL 16 real con `sql/aplicar.sql` (EXIT=0): `:servicios:publicidad:spotlessCheck test webTest integrationTest` EXIT=0; test 40/0/0/0, webTest 49/0/0/0, integrationTest 102/0/0/0.
 - CI del head 4a2d3daeb: todos los jobs no omitidos en success (incluido «Los cinco corredores»).
 - No cubierto: HTTP real y Kong contra TEST.
+
+## R3 (#616) — hallazgo 1: ejemplos del simulado de L1 descartados
+
+- **Por qué R2 no alcanzaba:** el veredicto R2 pedía «tomar la versión de dev» para resolver el conflicto textual; eso borró los 4 ejemplos escritos por L1 y dejó el relleno genérico (promedio 3.4 con cantidad 0, página vacía con cursor, 401 con `AP-CU140-01`). El comentario de INTEGRACIÓN ANTICIPADA pedía lo contrario: se toman los de L1.
+- **Arreglo:** `git checkout 4938b1a02 -- packages/simulado/ejemplos/publicidad/{listarCatalogoDeAliados,listarCatalogoDelSocio,listarCategoriasDeLaTienda,verPerfilDeSocio}.json`, luego `git merge origin/dev` (limpio; dev no volvió a tocar esos 4 archivos).
+- **Causa raíz adicional:** `generar-ejemplos.mjs` (`alinearRechazo`, venido de dev) reescribía el 404 sin cuerpo de `verPerfilDeSocio` con `AP-CU140-01 «Orden no admitido»` en cada corrida. Ahora no toca un rechazo `null` cuyo estado el contrato declara sin contenido, y `catalogo-de-errores.spec.ts` solo admite rechazos sin cuerpo bajo esa misma condición (y 4xx); un rechazo con cuerpo sigue exigiendo código del catálogo. No se debilita la exigencia: se acota a lo que el contrato declara.
+- **Evidencia:** `validar_ejemplos` (contrato 1.5.0) 15/15 OK, fallas 0; `yarn workspace @aportaya/simulado build` → «0 creados · 0 borrados · 0 reescritos por retiro · 484 conservados · 0 rechazos alineados», `git status` sin diff en ejemplos; vitest simulado 525/525.
+- **Gradle** sobre PG16 real con `sql/aplicar.sql` EXIT=0: `:servicios:publicidad:spotlessCheck test webTest integrationTest` EXIT=0; test 40/0/0/0, webTest 58/0/0/0 (incluye los de `SociosController` traídos de dev), integrationTest 102/0/0/0.
+- **Nota:** `generar_boveda.py` sobre este árbol regenera ~110 notas de `docs/Modelos` que ya difieren en `origin/dev` (deriva previa de dev, no de este PR; la rama no toca `docs/Modelos`); no se incluyó. `verificar_boveda.py` y `verificar_seguridad.py`: TODO OK.
+- **No cubierto:** HTTP real y Kong contra TEST; consumo del simulado desde `apps/movil` (no tocada).
