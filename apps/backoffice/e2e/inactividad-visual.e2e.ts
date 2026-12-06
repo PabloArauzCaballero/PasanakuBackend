@@ -15,7 +15,7 @@ const VIEWPORTS = [
 
 const EVIDENCIA = '../../docs/trabajo/2026-11-24-gu-e/evidencia'
 /** Las animaciones corren con el tiempo real del compositor, no con `page.clock`: se espera a que terminen. */
-const sinAnimaciones = (page: import('@playwright/test').Page) => page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
+const sinAnimaciones = (page: import('@playwright/test').Page) => page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)))
 
 const TOKEN = `e2e.${Buffer.from(JSON.stringify({ permisos: [], rol: 'oficial', sub: 'e2e' })).toString('base64url')}.firma`
 
