@@ -7,40 +7,40 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "instrumentoId": "9e03b85e-1202-4000-8c01-685eb006885e",
-        "entidadFinanciera": "entidadFinanciera",
-        "enmascarado": "enmascarado",
-        "titularNombre": "titularNombre",
+        "instrumentoId": "5c1e0000-0000-4000-8000-00000000c001",
+        "entidadFinanciera": "Banco Sintetico",
+        "enmascarado": "****4821",
+        "titularNombre": "Comercial Sintetica S.R.L.",
         "moneda": "BOB",
         "estadoVerificacion": "PENDIENTE",
-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
-        "verificadoEn": "2026-01-15T10:30:00Z"
+        "bloqueadoHasta": "2026-12-08T15:00:00Z",
+        "verificadoEn": null
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "instrumentoId": "9e03b85e-1202-4000-8c01-685eb006885e",
-        "entidadFinanciera": "entidadFinanciera",
-        "enmascarado": "enmascarado",
-        "titularNombre": "titularNombre",
+        "instrumentoId": "5c1e0000-0000-4000-8000-00000000c001",
+        "entidadFinanciera": "Banco Sintetico",
+        "enmascarado": "****4821",
+        "titularNombre": "Comercial Sintetica S.R.L.",
         "moneda": "BOB",
         "estadoVerificacion": "PENDIENTE",
-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
-        "verificadoEn": "2026-01-15T10:30:00Z"
+        "bloqueadoHasta": "2026-12-08T15:00:00Z",
+        "verificadoEn": null
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
-        "instrumentoId": "9e03b85e-1202-4000-8c01-685eb006885e",
-        "entidadFinanciera": "entidadFinanciera",
-        "enmascarado": "enmascarado",
-        "titularNombre": "titularNombre",
+        "instrumentoId": "5c1e0000-0000-4000-8000-00000000c001",
+        "entidadFinanciera": "Banco Sintetico",
+        "enmascarado": "****4821",
+        "titularNombre": "Comercial Sintetica S.R.L.",
         "moneda": "BOB",
         "estadoVerificacion": "PENDIENTE",
-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
-        "verificadoEn": "2026-01-15T10:30:00Z"
+        "bloqueadoHasta": "2026-12-08T15:00:00Z",
+        "verificadoEn": null
       }
     },
     "aceptado": {
@@ -66,10 +66,10 @@
       "luego": "ok"
     },
     "rechazo": {
-      "estado": 404,
+      "estado": 409,
       "cuerpo": {
-        "codigo": "AP-CU149-05",
-        "mensaje": "Titular no es el socio",
+        "codigo": "AP-CU11-04",
+        "mensaje": "Esa cuenta ya esta registrada para otro negocio: una cuenta es de un solo socio.",
         "detalle": {},
         "trazaId": "traza-registrarCuentaBancariaDeSocio-rechazo"
       }

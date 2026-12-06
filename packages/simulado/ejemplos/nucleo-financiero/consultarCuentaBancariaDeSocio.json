@@ -7,47 +7,47 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "instrumentoId": "576e5662-4226-4798-8548-61fa99948dfa",
-        "entidadFinanciera": "entidadFinanciera",
-        "enmascarado": "enmascarado",
-        "titularNombre": "titularNombre",
+        "instrumentoId": "5c1e0000-0000-4000-8000-00000000c001",
+        "entidadFinanciera": "Banco Sintetico",
+        "enmascarado": "****4821",
+        "titularNombre": "Comercial Sintetica S.R.L.",
         "moneda": "BOB",
-        "estadoVerificacion": "PENDIENTE",
-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
-        "verificadoEn": "2026-01-15T10:30:00Z"
+        "estadoVerificacion": "VERIFICADO",
+        "bloqueadoHasta": "2026-12-08T15:00:00Z",
+        "verificadoEn": "2026-12-06T11:00:00Z"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "instrumentoId": "576e5662-4226-4798-8548-61fa99948dfa",
-        "entidadFinanciera": "entidadFinanciera",
-        "enmascarado": "enmascarado",
-        "titularNombre": "titularNombre",
+        "instrumentoId": "5c1e0000-0000-4000-8000-00000000c001",
+        "entidadFinanciera": "Banco Sintetico",
+        "enmascarado": "****4821",
+        "titularNombre": "Comercial Sintetica S.R.L.",
         "moneda": "BOB",
         "estadoVerificacion": "PENDIENTE",
-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
-        "verificadoEn": "2026-01-15T10:30:00Z"
+        "bloqueadoHasta": "2026-12-08T15:00:00Z",
+        "verificadoEn": null
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
-        "instrumentoId": "576e5662-4226-4798-8548-61fa99948dfa",
-        "entidadFinanciera": "entidadFinanciera",
-        "enmascarado": "enmascarado",
-        "titularNombre": "titularNombre",
+        "instrumentoId": "5c1e0000-0000-4000-8000-00000000c001",
+        "entidadFinanciera": "Banco Sintetico",
+        "enmascarado": "****4821",
+        "titularNombre": "Comercial Sintetica S.R.L.",
         "moneda": "BOB",
-        "estadoVerificacion": "PENDIENTE",
-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
-        "verificadoEn": "2026-01-15T10:30:00Z"
+        "estadoVerificacion": "RECHAZADO",
+        "bloqueadoHasta": "2026-12-08T15:00:00Z",
+        "verificadoEn": null
       }
     },
     "rechazo": {
-      "estado": 404,
+      "estado": 503,
       "cuerpo": {
         "codigo": "AP-CU148-02",
-        "mensaje": "Representacion no verificable",
+        "mensaje": "No pudimos confirmar tu acceso al socio en este momento. Volve a intentar en unos minutos.",
         "detalle": {},
         "trazaId": "traza-consultarCuentaBancariaDeSocio-rechazo"
       }

@@ -9,29 +9,44 @@
       "cuerpo": {
         "items": [
           {
-            "movimientoId": "ad61509c-83be-4cf6-8edf-4c6a311f6d92",
-            "tipo": "VENTA_LIBERADA",
+            "movimientoId": "5c1e0000-0000-4000-8000-00000000d002",
+            "tipo": "RETIRO",
             "importe": {
-              "monto": "4.44",
+              "monto": "-300.00",
               "moneda": "BOB"
             },
             "saldoDespues": {
-              "monto": "4.44",
+              "monto": "1250.50",
               "moneda": "BOB"
             },
-            "compraId": "9579b0e7-7306-490d-867f-a9ea087fc9f4",
-            "ordenRetiroId": "5558a8bc-d0e5-4cf0-85bd-044c263e55ac",
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "compraId": null,
+            "ordenRetiroId": "5c1e0000-0000-4000-8000-00000000e001",
+            "creadoEn": "2026-12-05T14:10:00Z"
+          },
+          {
+            "movimientoId": "5c1e0000-0000-4000-8000-00000000d001",
+            "tipo": "VENTA_LIBERADA",
+            "importe": {
+              "monto": "1550.50",
+              "moneda": "BOB"
+            },
+            "saldoDespues": {
+              "monto": "1550.50",
+              "moneda": "BOB"
+            },
+            "compraId": "5c1e0000-0000-4000-8000-00000000f001",
+            "ordenRetiroId": null,
+            "creadoEn": "2026-12-04T10:00:00Z"
           }
         ],
-        "proximoCursor": "proximoCursor"
+        "proximoCursor": null
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
         "items": [],
-        "proximoCursor": "proximoCursor"
+        "proximoCursor": null
       }
     },
     "adverso": {
@@ -39,29 +54,29 @@
       "cuerpo": {
         "items": [
           {
-            "movimientoId": "ad61509c-83be-4cf6-8edf-4c6a311f6d92",
-            "tipo": "VENTA_LIBERADA",
+            "movimientoId": "5c1e0000-0000-4000-8000-00000000d003",
+            "tipo": "REVERSA",
             "importe": {
-              "monto": "4.44",
+              "monto": "-45.00",
               "moneda": "BOB"
             },
             "saldoDespues": {
-              "monto": "4.44",
+              "monto": "0.00",
               "moneda": "BOB"
             },
-            "compraId": "9579b0e7-7306-490d-867f-a9ea087fc9f4",
-            "ordenRetiroId": "5558a8bc-d0e5-4cf0-85bd-044c263e55ac",
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "compraId": null,
+            "ordenRetiroId": null,
+            "creadoEn": "2026-12-05T09:00:00Z"
           }
         ],
-        "proximoCursor": "proximoCursor"
+        "proximoCursor": "MjAyNi0xMi0wNVQwOTowMDowMFp8NWMxZTAwMDA"
       }
     },
     "rechazo": {
-      "estado": 404,
+      "estado": 403,
       "cuerpo": {
         "codigo": "AP-CU148-01",
-        "mensaje": "Rol insuficiente",
+        "mensaje": "Tu rol en el socio no permite esta operacion.",
         "detalle": {},
         "trazaId": "traza-listarMovimientosDeSocio-rechazo"
       }

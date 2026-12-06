@@ -1,0 +1,214 @@
+package bo.aportaya.nucleofinanciero.socios.aplicacion;
+
+import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
+import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
+import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites;
+import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRetiro;
+import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
+import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.RetiroDelSocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
+import bo.aportaya.nucleofinanciero.socios.infraestructura.BilleteraDeSocioRepositorio;
+import bo.aportaya.nucleofinanciero.socios.infraestructura.CuentaDelNegocioRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * CU-149 · El ADMIN del socio retira saldo liberado a la cuenta verificada del negocio, con segundo factor y sin
+ * comision (D15). Reusa {@link SolicitudDeRetiro} de CU-11: retencion primero, orden despues, misma idempotencia por
+ * (cuenta, clave) y mismas condiciones duras. El proveedor NO se instruye aca (H8-01 / F3.S5.M2): la orden queda
+ * AUTORIZADA (o EN_REVISION sobre el umbral de dos firmas) igual que el retiro de la persona.
+ *
+ * <p>Orden de los controles: bandera (409 AP-CU149-01, sin tocar nada) → rol por publicidad (solo ADMIN, 403
+ * AP-CU149-02) → segundo factor → la transaccion. Rol y segundo factor son llamadas remotas (publicidad, el consumo
+ * del {@code jti}) y van FUERA de la transaccion (invariante 6, ADR-022): los metodos no llevan {@code @Transactional},
+ * la abren con {@link TransactionTemplate} recien cuando ya no queda nada que preguntar afuera (hallazgo H1 de R0 #636).
+ */
+@Service
+public class CU149RetirarSaldoDelSocio {
+
+    static final Set<RolDelSocio> VEN_LOS_RETIROS = Set.of(RolDelSocio.ADMIN, RolDelSocio.VENTAS);
+
+    private final Datos datos;
+    private final TransactionTemplate escritura;
+    private final TransactionTemplate lectura;
+    private final AccesoDeSocio acceso;
+    private final BanderaDeRetirosDeSocio bandera;
+    private final SegundoFactor segundoFactor;
+    private final CuentaBilleteraRepositorio cuentas;
+    private final CuentaDelNegocioRepositorio cuentasDelNegocio;
+    private final BilleteraDeSocioRepositorio libro;
+    private final SolicitudDeRetiro solicitud;
+    private final Dinero comision;
+    private final BigDecimal desdeCuandoSonDosFirmas;
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public CU149RetirarSaldoDelSocio(
+            Datos datos,
+            PlatformTransactionManager transacciones,
+            AccesoDeSocio acceso,
+            BanderaDeRetirosDeSocio bandera,
+            SegundoFactor segundoFactor,
+            CuentaBilleteraRepositorio cuentas,
+            CuentaDelNegocioRepositorio cuentasDelNegocio,
+            BilleteraDeSocioRepositorio libro,
+            OrdenRetiroRepositorio ordenes,
+            CU13RetenerSaldo retenciones,
+            CU40EvaluarLimites limites,
+            Outbox outbox,
+            Reloj reloj,
+            MeterRegistry metricas,
+            @Value("${aportaya.socios.retiros.comision:0.00}") BigDecimal comision,
+            @Value("${aportaya.retiro.doble-aprobacion-desde}") BigDecimal desdeCuandoSonDosFirmas) {
+        this.datos = datos;
+        this.escritura = new TransactionTemplate(transacciones);
+        this.lectura = new TransactionTemplate(transacciones);
+        this.lectura.setReadOnly(true);
+        this.acceso = acceso;
+        this.bandera = bandera;
+        this.segundoFactor = segundoFactor;
+        this.cuentas = cuentas;
+        this.cuentasDelNegocio = cuentasDelNegocio;
+        this.libro = libro;
+        // Las mismas metricas de negocio que el retiro de la persona (mismo nombre: el registro devuelve el mismo
+        // contador), para que el tablero de retiros cuente tambien los del socio.
+        this.solicitud = new SolicitudDeRetiro(
+                datos,
+                cuentas,
+                ordenes,
+                retenciones,
+                limites,
+                outbox,
+                reloj,
+                Counter.builder("withdrawal_requested_total").register(metricas),
+                Counter.builder("withdrawal_approved_total").register(metricas),
+                Counter.builder("withdrawal_failed_total").register(metricas));
+        this.comision = Dinero.de(comision, Moneda.BOB);
+        this.desdeCuandoSonDosFirmas = desdeCuandoSonDosFirmas;
+    }
+
+    public Solicitado solicitar(UUID socioId, Dinero monto, String evidenciaMfa, String clave, ContextoSesion ctx) {
+        bandera.exigir();
+        exigirPositivo(monto);
+        acceso.exigir(socioId, ctx, CU149CuentaDelNegocioDeSocio.SOLO_ADMIN, CodigoError.de(149, 2));
+        boolean conEvidencia = evidenciaMfa != null && !evidenciaMfa.isBlank();
+        boolean mfa = conEvidencia && segundoFactor.verificado(ctx.usuarioId(), evidenciaMfa);
+        boolean dosFirmas = monto.monto().compareTo(desdeCuandoSonDosFirmas) >= 0;
+        // La cuenta y el destino se leen en la MISMA transaccion que escribe la orden: entre una y otra no entra otro
+        // cambio de la cuenta del negocio.
+        return escritura.execute(t -> solicitarEnTransaccion(socioId, monto, clave, mfa, conEvidencia, dosFirmas, ctx));
+    }
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    private Solicitado solicitarEnTransaccion(
+            UUID socioId,
+            Dinero monto,
+            String clave,
+            boolean mfa,
+            boolean conEvidencia,
+            boolean dosFirmas,
+            ContextoSesion ctx) {
+        var preparado = datos.conContexto(ctx, dsl -> {
+            UUID cuenta = cuentas.deSocio(dsl, socioId, monto.moneda())
+                    .orElseThrow(() -> new ErrorDeNegocio(
+                            CodigoError.de(11, 1), "El socio todavia no tiene saldo liberado para retirar."));
+            CuentaDelNegocio destino =
+                    cuentasDelNegocio.vigente(dsl, socioId).orElseThrow(CU149RetirarSaldoDelSocio::sinVerificar);
+            return new Preparado(cuenta, destino);
+        });
+        CU11RetirarSaldo.SalidaRetiro salida;
+        try {
+            salida = solicitud.solicitarDeSocio(
+                    new CU11RetirarSaldo.EntradaRetiro(
+                            clave,
+                            preparado.cuenta(),
+                            monto,
+                            comision,
+                            preparado.destino().id(),
+                            mfa,
+                            conEvidencia,
+                            dosFirmas,
+                            Optional.empty()),
+                    socioId,
+                    new SolicitudDeRetiro.DestinoDelSocio(
+                            preparado.destino().socioId(),
+                            preparado.destino().verificada(),
+                            preparado.destino().titularCoincide(),
+                            preparado.destino().bloqueadoHasta()),
+                    ctx);
+        } catch (ErrorDeNegocio e) {
+            if (e.codigo().equals(CodigoError.de(149, 3))) {
+                throw sinVerificar();
+            }
+            throw e;
+        }
+        return new Solicitado(salida, monto, preparado.destino().enmascarado());
+    }
+
+    public Pagina listar(UUID socioId, int limite, Optional<String> cursor, ContextoSesion ctx) {
+        var despuesDe = cursor.map(CursorDeSocio::leer);
+        acceso.exigir(socioId, ctx, VEN_LOS_RETIROS, CodigoError.de(148, 1));
+        return lectura.execute(t -> datos.conContexto(ctx, dsl -> {
+            var cuenta = cuentas.deSocio(dsl, socioId, Moneda.BOB);
+            if (cuenta.isEmpty()) {
+                return new Pagina(List.of(), Optional.empty());
+            }
+            var filas = libro.retirosDe(dsl, cuenta.get(), despuesDe, limite);
+            if (filas.size() <= limite) {
+                return new Pagina(filas, Optional.empty());
+            }
+            var pagina = filas.subList(0, limite);
+            var ultimo = pagina.get(limite - 1);
+            return new Pagina(
+                    List.copyOf(pagina),
+                    Optional.of(CursorDeSocio.escribir(
+                            new bo.aportaya.nucleofinanciero.socios.dominio.MovimientoDeSocio.Cursor(
+                                    ultimo.solicitadoEn(), ultimo.ordenRetiroId()))));
+        }));
+    }
+
+    /**
+     * Un retiro de 0.00 cumple el patron del contrato pero no es una operacion: 400 AP-VAL-01 en el campo {@code monto},
+     * igual que un importe negativo ({@code MapeoDeBilletera}), y no un 500 desde {@code CostoDeOperacion} (H4 de R0
+     * #636). El controlador lo rechaza antes con 400 AP-VAL-01 en el campo; aca es la defensa en capas (AP-VAL-02).
+     */
+    private static void exigirPositivo(Dinero monto) {
+        if (monto.monto().signum() <= 0) {
+            throw new jakarta.validation.ConstraintViolationException(
+                    "monto: un retiro tiene que ser mayor que 0.00", Set.of());
+        }
+    }
+
+    private static ErrorDeSocio sinVerificar() {
+        return new ErrorDeSocio(
+                HttpStatus.CONFLICT,
+                CodigoError.de(149, 3),
+                "La cuenta del negocio todavia no esta verificada por un operador: no se puede retirar.");
+    }
+
+    private record Preparado(UUID cuenta, CuentaDelNegocio destino) {}
+
+    public record Solicitado(CU11RetirarSaldo.SalidaRetiro salida, Dinero monto, String destinoEnmascarado) {}
+
+    public record Pagina(List<RetiroDelSocio> items, Optional<String> proximoCursor) {}
+}

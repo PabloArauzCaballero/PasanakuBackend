@@ -1,0 +1,17 @@
+# H2.S1.M13 · rojo de CI en 9d98ebe0 (merge de dev): «SQL concatenado (prohibicion 2)» en 8 lineas de L2
+Clasificacion (regla 80.4): PRODUCT_BUG/TEST_BUG propio de L2 frente a una guarda nueva de dev; arreglo: text blocks, sin tocar la guarda.
+$ python3 scripts/verificar_seguridad.py   # ANTES (local, tras el merge)
+  FALLA · patrones prohibidos: CuentaDelNegocioRepositorio.java:93, BaseDeSocios.java:139, CU148PagoAlSocioTest.java:65, BaseDeRetiroDeSocio.java:74/140/203, CU149CuentaDelNegocioTest.java:142/214 — SQL concatenado (prohibicion 2)
+$ python3 scripts/verificar_seguridad.py   # DESPUES
+EXIT=0
+  OK    · 4406 archivos de código sin patrones prohibidos
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*AislamientoTransaccionalDeSocioTest' --tests '*CU148*' --tests '*CU149*'
+EXIT=0
+integrationTest AislamientoTransaccionalDeSocioTest: tests=3 failures=0 errors=0 skipped=0
+integrationTest CU148BilleteraDeSocioTest: tests=6 failures=0 errors=0 skipped=0
+integrationTest CU148CuadreDelMayorTest: tests=1 failures=0 errors=0 skipped=0
+integrationTest CU148PagoAlSocioTest: tests=7 failures=0 errors=0 skipped=0
+integrationTest CU148RetencionConSocioTest: tests=4 failures=0 errors=0 skipped=0
+integrationTest CU149CuentaDelNegocioTest: tests=14 failures=0 errors=0 skipped=0
+integrationTest CU149RetiroDelSocioTest: tests=4 failures=0 errors=0 skipped=0
+integrationTest CU149RetiroRechazosTest: tests=4 failures=0 errors=0 skipped=0
