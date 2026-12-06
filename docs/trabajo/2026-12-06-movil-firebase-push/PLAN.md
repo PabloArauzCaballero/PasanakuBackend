@@ -112,7 +112,7 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 |---|---|---|---|---|
 | H7.S1.M1 | Paso opcional en `apk-de-prueba.yml` y `ci.yml` (`release-ios`) que decodifica `FIREBASE_ANDROID_JSON_B64` / `FIREBASE_IOS_PLIST_B64` solo si están definidos | no debilita guardas existentes | parseo YAML de ambos archivos | HECHO |
 | H7.S1.M2 | Cargar los dos secretos sin imprimir su valor | aparecen en el repo | `gh secret list -R PabloArauzCaballero/PasanakuBackend \| grep FIREBASE_` | HECHO |
-| H7.S1.M3 | Plazo del paso iOS «deep link (simulador)» 20→30 min, con causa medida (SwiftPM compila Firebase; en dev ya tardaba 17 min 26 s) | el job «Release iOS (macOS)» termina en verde | check-run «Release iOS (macOS)» del nuevo head = success; evidencia `evidencia/H7-plazo-ios.txt` | EN CURSO |
+| H7.S1.M3 | Plazo del paso iOS «deep link (simulador)» 20→30 min, con causa medida (SwiftPM compila Firebase; en dev ya tardaba 17 min 26 s) | el job «Release iOS (macOS)» termina en verde | check-run «Release iOS (macOS)» del nuevo head = success; evidencia `evidencia/H7-plazo-ios.txt` | EN CURSO — también el paso de portada/registro (20→30, job 146271988045) |
 
 ## H8 — Regresión y cierre
 **CA:** La suite de la app sigue verde y el PR queda abierto a `dev` sin los archivos.
