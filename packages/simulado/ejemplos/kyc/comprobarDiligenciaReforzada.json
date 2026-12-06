@@ -1,0 +1,62 @@
+{
+  "servicio": "kyc",
+  "operacion": "comprobarDiligenciaReforzada",
+  "metodo": "post",
+  "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "existe": true,
+        "aprobada": true,
+        "delTitular": true,
+        "nivel": "NINGUNO"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "existe": false,
+        "aprobada": false,
+        "delTitular": false,
+        "nivel": "NINGUNO"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "existe": true,
+        "aprobada": true,
+        "delTitular": true,
+        "nivel": "NINGUNO"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "existe": true,
+        "aprobada": true,
+        "delTitular": true,
+        "nivel": "NINGUNO"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU01-08",
+        "mensaje": "Expediente ya resuelto",
+        "detalle": {},
+        "trazaId": "traza-comprobarDiligenciaReforzada-rechazo"
+      }
+    }
+  }
+}
