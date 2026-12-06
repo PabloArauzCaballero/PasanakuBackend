@@ -78,7 +78,10 @@ class BurbujaDeMensaje extends StatelessWidget {
     const tope = Espacio.s7 * 10;
     final ancho = proporcional < tope ? proporcional : tope;
     return Align(
-      alignment: esMia ? Alignment.centerRight : Alignment.centerLeft,
+      // Direccional: en RTL (árabe, hebreo) las mías quedan a la izquierda.
+      alignment: esMia
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: ancho),
         child: Column(
@@ -98,15 +101,13 @@ class BurbujaDeMensaje extends StatelessWidget {
                         ? Colors.transparent
                         : (esMia ? t.brandBg : t.surface2),
                     border: r != null ? Border.all(color: t.border) : null,
-                    borderRadius: BorderRadius.only(
-                      topLeft: const Radius.circular(Radios.lg),
-                      topRight: const Radius.circular(Radios.lg),
-                      bottomLeft: Radius.circular(
+                    borderRadius: BorderRadiusDirectional.only(
+                      topStart: const Radius.circular(Radios.lg),
+                      topEnd: const Radius.circular(Radios.lg),
+                      bottomStart: Radius.circular(
                         esMia ? Radios.lg : Radios.sm,
                       ),
-                      bottomRight: Radius.circular(
-                        esMia ? Radios.sm : Radios.lg,
-                      ),
+                      bottomEnd: Radius.circular(esMia ? Radios.sm : Radios.lg),
                     ),
                   ),
                   child: Padding(
