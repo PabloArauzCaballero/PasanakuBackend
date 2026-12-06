@@ -23,6 +23,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.GestionarCanalPush gestionarCanalPush;
+
+    @MockitoBean
     private CU82ProcesarRespuesta cu82ProcesarRespuesta;
 
     @MockitoBean
