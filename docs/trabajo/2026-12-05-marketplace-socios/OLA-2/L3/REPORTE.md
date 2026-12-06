@@ -70,6 +70,9 @@ cumplimiento e identidad sin los nuevos casos de uso mockeados (TEST_BUG → D1)
 (PRODUCT_BUG, corregidos y re-verificados).
 
 ## No cubierto
+- **R0 H6 / L3-A10 (BLOQUEANTE para producción, no cerrado en L3):** una `COINCIDENCIA_POTENCIAL` no llega a ningún oficial: no hay
+  alerta, listado de pendientes ni pantalla. El camino operativo del debido proceso (91.4) **no existe**; se registra con el contrato
+  exacto en el PLAN (L3-A10). Lo destraba Pablo/orquestadora (contrato `cumplimiento.yaml`) y el dueño de cumplimiento.
 
 - **Integración real** backoffice ↔ publicidad/núcleo: todo el front está verificado contra `doble-del-alta.ts` y
   `HttpTestingController` (dobles declarados). Ninguna afirmación de este reporte vale para el servicio real.
