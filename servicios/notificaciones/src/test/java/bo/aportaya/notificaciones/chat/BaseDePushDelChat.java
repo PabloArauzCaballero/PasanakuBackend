@@ -32,6 +32,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -88,7 +89,7 @@ abstract class BaseDePushDelChat {
         // contexto de Spring cacheado, visto en la suite completa: «app=notificaciones-encendido»). Solo el lote de
         // esta prueba, con este reloj, los ve disponibles: sin carrera por la cola compartida.
         private final AtomicReference<Instant> ahora =
-                new AtomicReference<>(Instant.now().plus(Duration.ofDays(365)));
+                new AtomicReference<>(Instant.now().plus(Duration.ofDays(365)).truncatedTo(ChronoUnit.MICROS));
 
         @Override
         public Instant ahora() {
@@ -96,7 +97,7 @@ abstract class BaseDePushDelChat {
         }
 
         void adelantar(Duration cuanto) {
-            ahora.updateAndGet(i -> i.plus(cuanto));
+            ahora.updateAndGet(i -> i.plus(cuanto).truncatedTo(ChronoUnit.MICROS));
         }
     }
 
