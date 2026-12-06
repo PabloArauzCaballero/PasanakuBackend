@@ -281,8 +281,8 @@ public class NotificacionesController implements NotificacionesApi {
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<SalidaCanalPush> registrarCanalPush(EntradaCanalPush cuerpo) {
-        var registrado = canalPush.registrar(
-                cuerpo.getToken(), cuerpo.getPlataforma().getValue(), sesion.actual());
+        var registrado =
+                canalPush.registrar(cuerpo.getToken(), cuerpo.getPlataforma().getValue(), sesion.actual());
         return ResponseEntity.ok(new SalidaCanalPush()
                 .id(registrado.id())
                 .plataforma(SalidaCanalPush.PlataformaEnum.fromValue(registrado.plataforma()))
