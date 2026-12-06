@@ -44,6 +44,7 @@ final class DoblesDeSocios {
         boolean caida;
         /** Corre dentro de {@code cribar}, en la ventana de la llamada remota (para intercalar otra operacion). */
         Runnable durante = () -> {};
+
         final Map<String, Cribado> porClave = new HashMap<>();
         final List<Pedido> pedidos = new ArrayList<>();
 
