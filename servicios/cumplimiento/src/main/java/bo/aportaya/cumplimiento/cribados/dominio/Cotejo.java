@@ -44,7 +44,13 @@ public final class Cotejo {
         COINCIDENCIA_POTENCIAL
     }
 
-    public record Veredicto(Resultado resultado, int coincidencias) {}
+    public record Veredicto(Resultado resultado, int coincidencias) {
+        /** El veredicto de cotejar a dos partes en un mismo cribado: las coincidencias se suman. */
+        public Veredicto sumar(Veredicto otro) {
+            int total = coincidencias + otro.coincidencias;
+            return new Veredicto(total == 0 ? Resultado.SIN_COINCIDENCIA : Resultado.COINCIDENCIA_POTENCIAL, total);
+        }
+    }
 
     public static Veredicto cotejar(
             NombreNormalizado nombre, String nit, Instantanea listas, double umbralDeSimilitud) {

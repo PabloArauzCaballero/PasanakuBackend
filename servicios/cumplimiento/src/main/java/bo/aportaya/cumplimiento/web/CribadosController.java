@@ -67,7 +67,9 @@ public class CribadosController implements CribadosApi {
                         entrada.getReferenciaId(),
                         entrada.getRazonSocial(),
                         entrada.getNit(),
-                        entrada.getRepresentanteUsuarioId()),
+                        entrada.getRepresentanteUsuarioId(),
+                        entrada.getRepresentanteNombre(),
+                        entrada.getRepresentanteDocumento()),
                 sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(aContrato(ficha));
     }

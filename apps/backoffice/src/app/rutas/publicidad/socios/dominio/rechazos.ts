@@ -29,14 +29,25 @@ const DE_CAMPO: Readonly<Record<string, Campo>> = {
   'AP-CU145-07': 'correo',
 }
 
-/** Un 413 es siempre del archivo que se subió; un 422 sin código conocido, del formulario entero. */
-export function traducirRechazo(e: unknown, campoDe413: Campo = 'archivo'): Rechazo {
+/**
+ * Un 413 es siempre del archivo que se subió. Un 422 SIN texto propio del contrato (validación del cuerpo, p. ej. un
+ * motivo fuera de 5–500 caracteres) va a `campoDe422` si la pantalla lo indica (R1-6): quien manda el motivo sabe que
+ * el 422 es suyo. Sin eso, o con un código con texto propio y sin campo, queda arriba del formulario.
+ */
+export function traducirRechazo(e: unknown, campoDe413: Campo = 'archivo', campoDe422?: Campo): Rechazo {
   if (!e || typeof e !== 'object' || typeof (e as ErrorTraducido).mensaje !== 'string') return { mensaje: mensajeDe(undefined, 500) }
   const t = e as ErrorTraducido
   const propio = t.codigo ? textosSocios.errores[t.codigo] : undefined
   const porEstado = t.estado === 413 || t.estado === 503 ? textosSocios.errores[String(t.estado)] : undefined
   const mensaje = propio ?? porEstado ?? t.mensaje
-  const campo = t.estado === 413 ? campoDe413 : t.codigo ? DE_CAMPO[t.codigo] : undefined
+  const campo =
+    t.estado === 413
+      ? campoDe413
+      : t.codigo && DE_CAMPO[t.codigo]
+        ? DE_CAMPO[t.codigo]
+        : t.estado === 422 && !propio
+          ? campoDe422
+          : undefined
   return { ...t, mensaje, ...(campo ? { campo } : {}) }
 }
 
