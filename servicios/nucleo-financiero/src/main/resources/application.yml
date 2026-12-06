@@ -133,6 +133,11 @@ aportaya:
       # ENCENDIDO por omision: es el camino normal del aporte, no una funcion opcional (sin el, el aporte queda PAGADO en
       # `aportes` y no se refleja en la billetera ni en el mayor). Independiente de `consumo-de-asientos` (que espera el mapeo A5).
       habilitado: ${CONSUMO_DE_APORTES_HABILITADO:true}
+    consumo-de-socios:
+      # MKT Ola 2 · L2 (decision B): el pago al socio, su retiro y la reversa se asientan en el mayor por evento (outbox).
+      # APAGADO por omision: la billetera SOCIO_COMERCIAL hereda la cuenta del plan de la obligacion con aliados y el plan
+      # MINIMO no la trae (DECISION_REQUIRED de contabilidad). Sin ella cada evento se rechaza, sin marcarse, y se reprocesa.
+      habilitado: ${CONSUMO_DE_SOCIOS_HABILITADO:false}
     # Cuenta logica -> codigo del plan, por moneda (ambiguedad A5, decision de contabilidad). Vacio = sin mapeo.
     # El entorno TEST trae un mapeo SINTETICO (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json) con
     # apto-produccion=false: con el perfil `production` y el consumo encendido, el arranque se NIEGA salvo que

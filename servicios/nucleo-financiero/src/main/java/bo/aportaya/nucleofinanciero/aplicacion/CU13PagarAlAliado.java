@@ -210,6 +210,7 @@ public class CU13PagarAlAliado {
                             "transaccion_billetera",
                             transaccionId,
                             Map.of(
+                                    "transaccionId", transaccionId.toString(),
                                     "retencionId", retencion.id().toString(),
                                     "compraId",
                                             retencion

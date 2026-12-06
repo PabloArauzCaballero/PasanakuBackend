@@ -258,13 +258,16 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
         BigDecimal billeteras = dslFixtura.fetch(consulta).stream()
                 .map(f -> f.get(1, BigDecimal.class))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+        // El REVERSO de CU-14 (pruebas del mayor y de la reversa del retiro, en esta misma base) devuelve al socio lo
+        // que
+        // el retiro le saco: es un credito legitimo del libro y entra en la cuenta, igual que la compra.
         BigDecimal acreditadoAAliados = decimal(
                 """
                 SELECT COALESCE(SUM(m.monto), 0)
                   FROM nucleo_financiero.movimiento_billetera m
                   JOIN nucleo_financiero.transaccion_billetera t ON t.id = m.transaccion_id
                   JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
-                 WHERE t.tipo = 'COMPRA_A_ALIADO' AND m.sentido = 'CREDITO'
+                 WHERE t.tipo IN ('COMPRA_A_ALIADO', 'REVERSO') AND m.sentido = 'CREDITO'
                    AND c.tipo IN ('SOCIO_COMERCIAL', 'OBLIGACION_ALIADOS') AND c.moneda = 'BOB'
                 """);
         BigDecimal debitosDeLiquidacion = decimal(
