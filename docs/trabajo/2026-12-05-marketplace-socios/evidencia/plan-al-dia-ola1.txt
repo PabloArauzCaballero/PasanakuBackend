@@ -1,0 +1,51 @@
+## ANTES (origin/dev)
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-05-marketplace-socios/PLAN.md
+
+docs/trabajo/2026-12-05-marketplace-socios/PLAN.md
+  Avance: 19/34 microtareas HECHO  (55.9%)  <-- NO CONFIABLE: 14 fila(s) sin contar
+  Estados: TODO=15  HECHO=19
+  REPORTE.md: completo
+  Avisos de formato:
+    ! fila ignorada: 'H2.S1' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H2.S2' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H2.S3' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H2.S4' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H2.S5' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H2.S6' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H2.S7' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S1' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S2' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S3' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S4' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S5' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S6' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S7' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+
+TOTAL: 19/34 microtareas HECHO (55.9%)
+
+## DESPUÉS
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-05-marketplace-socios/PLAN.md
+
+docs/trabajo/2026-12-05-marketplace-socios/PLAN.md
+  Avance: 32/34 microtareas HECHO  (94.1%)  <-- NO CONFIABLE: 14 fila(s) sin contar
+  Estados: TODO=1  HECHO=32  A MEDIAS=1
+  Sin cerrar:
+    - H1.S5.M5: A MEDIAS
+  REPORTE.md: completo
+  Avisos de formato:
+    ! fila ignorada: 'H2.S1' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H2.S2' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H2.S3' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H2.S4' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H2.S5' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H2.S6' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H2.S7' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S1' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S2' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S3' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S4' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S5' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S6' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+    ! fila ignorada: 'H3.S7' no es un ID de microtarea valido (se espera H<n>.S<n>.M<n>; la regla 20 exige las tres capas)
+
+TOTAL: 32/34 microtareas HECHO (94.1%)
