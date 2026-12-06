@@ -22,3 +22,12 @@ Clasificacion: TEST_BUG (el producto no tiene un bug: una CSSTransition se cance
 4) DESPUES: --repeat-each 60 --retries 0: "60 passed (4.8m)".
 5) E2E completo del backoffice (yarn test:e2e, como f6 de ci.yml): "434 passed (9.9m)", EXIT=0.
 No cubierto: CI real; el hueco de inactividad-visual (no se repitio 50x).
+
+== Agregado por pasanaku-75 (2026-12-06)
+Cita de la doc oficial que faltaba: https://developer.mozilla.org/en-US/docs/Web/API/Animation/cancel
+«This method doesn't directly throw exceptions; however, if the animation's playState is anything but "idle"
+when canceled, the current finished promise is rejected with a DOMException named AbortError.»
+#620 (marketplace) entró antes con el mismo allSettled en catalogo-gobierno.e2e.ts: #674 mergeó dev, tomó
+esa versión y conservó su cambio propio en inactividad-visual.e2e.ts (merge 71e288061). CI de #674 en verde
+(Frontend — Flutter y Angular incluido); #674 mergeado a dev (f56330c53). A test: #675 (cherry-pick de #674
++ la misma línea de catalogo-gobierno que dev recibió con #620).
