@@ -75,7 +75,7 @@ Fuera de alcance de R0 (registrados como deuda, el veredicto los admite): #10 (c
 |---|---|---|---|---|
 | H1.S1.M1 | CU-140 «Explorar la tienda por categorías, búsqueda y filtros» en la bóveda | CU con flujo, errores y reglas; índice de casos completo | `python3 -I scripts/verificar_boveda.py` EXIT=0 | HECHO — `evidencia/h1-gates-ci-locales.txt` (verificar_boveda: 0 fallas) |
 | H1.S1.M2 | Entidad `categoria_comercial` (código estable, nombre, orden, ícono, activa) + `publicacion_comercial.categoria_id` en el modelo | DDL generado con FK e índice con nombre | generar_ddl + aplicar en PG real EXIT=0, deriva OK | HECHO — `evidencia/h1-esquema-aplicar.txt`, `evidencia/h1-invariantes-resena-sugerencia.txt` |
-| H1.S1.M3 | Semilla interna de las 14 categorías (catálogo interno declarado, D7) | 2.ª corrida no inserta | salida de las dos corridas | HECHO — `evidencia/h1-semilla-categorias-dos-corridas.txt`; desde R0 vive en `claude/mkt-semilla-categorias`, PR #622 DRAFT, sin merge hasta el OK de Pablo (A1, D7) |
+| H1.S1.M3 | Semilla interna de las 14 categorías (catálogo interno declarado, D7) | 2.ª corrida no inserta | salida de las dos corridas | HECHO — `evidencia/h1-semilla-categorias-dos-corridas.txt`; desde R0 vive en `claude/mkt-semilla-categorias`, PR #622 DRAFT, OK de Pablo 2026-12-06 (D7; A1 cerrada), pendiente R1 y merge |
 | H1.S1.M4 | Íconos 3D por script Blender, PNG/WebP @1x/@2x/@3x, licencia propia declarada | 14 íconos ≥ 1080 px, peso ≤ 60 KB WebP | script + `identify` de cada archivo | TODO — lote L4, sesión `claude/mkt-iconos-3d` (contrato de assets en LOTES-OLA-1.md) |
 
 ### H1.S2 — Búsqueda y filtros en el catálogo (publicidad)
