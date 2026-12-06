@@ -1,0 +1,24 @@
+# H6.S1.M2 — regresion FINAL backend en la nube sobre origin/dev · REG-H6d-backend · 2026-12-06
+# Commit verificado: 73928c4f8dd3007b4c887759d034e7ab5bdf7712 (head de origin/dev al arrancar;
+#   "Merge pull request #659 claude/kong-h6m10-e2e-captura"; incluye #652, #653, #654, #658, #659)
+# Rama de evidencia: claude/kong-reg-h6d-backend (= origin/dev + este archivo). Rol: solo verificar.
+# No se toco codigo de producto, PLAN.md ni REPORTE.md.
+
+## VEREDICTO
+EN CURSO — corrida Gradle lanzada; este archivo se actualiza al terminar.
+
+## Entorno
+- Contenedor Linux de la nube (Claude Code remoto), 4 CPU, 15 GiB RAM, java en /usr/bin/java, `python` y `python3` en /usr/local/bin.
+- dockerd local; postgres:16 desde mirror.gcr.io (Docker Hub da 429), retag a postgres:16.
+- Postgres propio (descartable): docker run -d --name reg-h6d-pg --network host -e POSTGRES_DB=pasanaku
+    -e POSTGRES_USER=pasanaku -e POSTGRES_PASSWORD=pasanaku -e PGPORT=55476 postgres:16   (usuario/clave = ci.yml:40-42)
+  cd sql && psql -v ON_ERROR_STOP=1 -f aplicar.sql            exit=0
+  ALTER DATABASE pasanaku SET app.entorno='dev'               exit=0
+  sql/60_semillas/sembrar.sql x2                              exit=0 / exit=0
+  sql/61_dev/sembrar_dev.sql x2                               exit=0 / exit=0
+- env Gradle: BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:55476/pasanaku BD_USUARIO_ADMIN=pasanaku BD_CLAVE_ADMIN=pasanaku
+- Testcontainers sobre el dockerd local.
+
+## 1. Gradle (mismo comando que REG-H6c)
+$ ./gradlew build webTest integrationTest contractTest sagaTest testBarrido --continue
+(en curso)
