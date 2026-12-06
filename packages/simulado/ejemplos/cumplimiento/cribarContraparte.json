@@ -1,0 +1,74 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "cribarContraparte",
+  "metodo": "post",
+  "ruta": "/cribados",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "cribadoId": "9bddb70f-c2a7-4f63-897a-786c5e858672",
+        "referenciaId": "f8525123-b4de-4075-8c8c-1156ad309198",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "cribadoId": "9bddb70f-c2a7-4f63-897a-786c5e858672",
+        "referenciaId": "f8525123-b4de-4075-8c8c-1156ad309198",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "cribadoId": "9bddb70f-c2a7-4f63-897a-786c5e858672",
+        "referenciaId": "f8525123-b4de-4075-8c8c-1156ad309198",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "cribadoId": "9bddb70f-c2a7-4f63-897a-786c5e858672",
+        "referenciaId": "f8525123-b4de-4075-8c8c-1156ad309198",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU06-01",
+        "mensaje": "Sin calificacion vigente",
+        "detalle": {},
+        "trazaId": "traza-cribarContraparte-rechazo"
+      }
+    }
+  }
+}

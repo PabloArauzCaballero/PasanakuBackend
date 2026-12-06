@@ -1,0 +1,68 @@
+# H6.S1.M2 — regresion FINAL backend grupo A (REG-H6d-A) · 2026-12-06
+# SHA verificado: 73928c4f8dd3007b4c887759d034e7ab5bdf7712 (origin/dev). Rol: solo verificar; sin cambios de producto, PLAN.md ni REPORTE.md.
+
+## VEREDICTO: PASS (exit=0, 0 fallos, 0 errores, 0 salteados)
+Peldaño: TESTED (backend, grupo A).
+
+## Comando
+./gradlew  :plataforma:comun-archivos:build :plataforma:comun-archivos:contractTest :plataforma:comun-archivos:integrationTest :plataforma:comun-archivos:sagaTest :plataforma:comun-archivos:testBarrido :plataforma:comun-archivos:webTest :plataforma:comun-datos:build :plataforma:comun-datos:contractTest :plataforma:comun-datos:integrationTest :plataforma:comun-datos:sagaTest :plataforma:comun-datos:testBarrido :plataforma:comun-datos:webTest :plataforma:comun-dominio:build :plataforma:comun-dominio:contractTest :plataforma:comun-dominio:integrationTest :plataforma:comun-dominio:sagaTest :plataforma:comun-dominio:testBarrido :plataforma:comun-dominio:webTest :plataforma:comun-mensajeria:build :plataforma:comun-mensajeria:contractTest :plataforma:comun-mensajeria:integrationTest :plataforma:comun-mensajeria:sagaTest :plataforma:comun-mensajeria:testBarrido :plataforma:comun-mensajeria:webTest :plataforma:comun-pruebas:build :plataforma:comun-pruebas:contractTest :plataforma:comun-pruebas:integrationTest :plataforma:comun-pruebas:sagaTest :plataforma:comun-pruebas:testBarrido :plataforma:comun-pruebas:webTest :plataforma:comun-web:build :plataforma:comun-web:contractTest :plataforma:comun-web:integrationTest :plataforma:comun-web:sagaTest :plataforma:comun-web:testBarrido :plataforma:comun-web:webTest :servicios:identidad:build :servicios:identidad:contractTest :servicios:identidad:integrationTest :servicios:identidad:sagaTest :servicios:identidad:testBarrido :servicios:identidad:webTest :servicios:kyc:build :servicios:kyc:contractTest :servicios:kyc:integrationTest :servicios:kyc:sagaTest :servicios:kyc:testBarrido :servicios:kyc:webTest :servicios:cumplimiento:build :servicios:cumplimiento:contractTest :servicios:cumplimiento:integrationTest :servicios:cumplimiento:sagaTest :servicios:cumplimiento:testBarrido :servicios:cumplimiento:webTest :servicios:auditoria:build :servicios:auditoria:contractTest :servicios:auditoria:integrationTest :servicios:auditoria:sagaTest :servicios:auditoria:testBarrido :servicios:auditoria:webTest --continue
+Las 6 tareas (build webTest integrationTest contractTest sagaTest testBarrido) existen en los 10 modulos (verificado con :mod:tasks --all).
+Inicio 2026-12-06T02:23:32Z · fin 2026-12-06T02:30:13Z · exit=0 · BUILD SUCCESSFUL in 6m 40s (159 tasks: 150 executed, 9 up-to-date)
+No hubo rojo de clases OpenAPI faltantes: no hizo falta repetir.
+sagaTest: ninguno de los 10 modulos genera resultados (sin tests de saga en el grupo; igual que REG-H6c, que solo los tuvo en inversiones).
+
+## Entorno
+Linux sandbox, Docker 29.9.3 (dockerd propio), Postgres 16 propio --network host puerto 55476, base pasanaku:
+sql/aplicar.sql exit 0 · ALTER DATABASE SET app.entorno='dev' · sembrar.sql exit 0 · sembrar_dev.sql exit 0.
+BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:55476/pasanaku BD_USUARIO_ADMIN=pasanaku (clave como ci.yml:40-42). python/python3 presentes.
+
+## Conteo por modulo y tarea (build/test-results/**/TEST-*.xml)
+modulo                                        tarea               tests fail err skip
+plataforma/comun-archivos                     test                   7    0   0    0
+plataforma/comun-datos                        integrationTest       10    0   0    0
+plataforma/comun-datos                        test                   2    0   0    0
+plataforma/comun-dominio                      test                  93    0   0    0
+plataforma/comun-mensajeria                   integrationTest       19    0   0    0
+plataforma/comun-mensajeria                   test                  32    0   0    0
+plataforma/comun-mensajeria                   testBarrido            2    0   0    0
+plataforma/comun-pruebas                      contractTest          22    0   0    0
+plataforma/comun-pruebas                      integrationTest       15    0   0    0
+plataforma/comun-pruebas                      test                  64    0   0    0
+plataforma/comun-pruebas                      testBarrido            7    0   0    0
+plataforma/comun-web                          contractTest           9    0   0    0
+plataforma/comun-web                          integrationTest       10    0   0    0
+plataforma/comun-web                          test                  52    0   0    0
+plataforma/comun-web                          testBarrido            3    0   0    0
+plataforma/comun-web                          webTest               68    0   0    0
+servicios/auditoria                           integrationTest       81    0   0    0
+servicios/auditoria                           test                  66    0   0    0
+servicios/auditoria                           testBarrido            2    0   0    0
+servicios/auditoria                           webTest               82    0   0    0
+servicios/cumplimiento                        integrationTest      367    0   0    0
+servicios/cumplimiento                        test                  24    0   0    0
+servicios/cumplimiento                        testBarrido            2    0   0    0
+servicios/cumplimiento                        webTest               99    0   0    0
+servicios/identidad                           contractTest          21    0   0    0
+servicios/identidad                           integrationTest      324    0   0    0
+servicios/identidad                           test                 210    0   0    0
+servicios/identidad                           testBarrido            3    0   0    0
+servicios/identidad                           webTest              180    0   0    0
+servicios/kyc                                 contractTest          13    0   0    0
+servicios/kyc                                 integrationTest       55    0   0    0
+servicios/kyc                                 test                  25    0   0    0
+servicios/kyc                                 testBarrido            2    0   0    0
+servicios/kyc                                 webTest               97    0   0    0
+TOTAL                                                             2068    0   0    0
+
+## Comparacion con REG-H6c (8a2643b8b, 2026-12-05)
+Todas las filas del grupo A coinciden en conteo con H6.S1.M2-c.txt (suma 2068 en ambas).
+Diferencia unica: plataforma/comun-web test: REG-H6c 52 tests / 1 fallo (CredencialDeServicioConfiguradaTest, ENVIRONMENT:
+plazo de 5 s vencido con maquina saturada); ahora 52 / 0.
+comun-archivos y comun-datos y comun-dominio y comun-mensajeria: sin tareas de contrato/web en resultados, igual que en H6c.
+
+## Rojos
+Ninguno. Clasificacion: no aplica.
+
+## No cubierto
+Modulos fuera del grupo A (otras sesiones); sagaTest sin tests en este grupo; tests contra Testcontainers/BD local, no contra VPS ni BD compartida.
+Pasada unica: la intermitencia de CredencialDeServicioConfiguradaTest no se re-estudio (paso en verde, sin evidencia de causa mas alla de H6c).

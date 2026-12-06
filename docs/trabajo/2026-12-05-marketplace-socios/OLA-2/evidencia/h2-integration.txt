@@ -1,0 +1,12 @@
+$ ./gradlew :servicios:publicidad:integrationTest :servicios:nucleo-financiero:integrationTest --no-daemon --continue   # PostgreSQL 16 real (Testcontainers)
+BUILD FAILED in 3m 23s
+publicidad: integrationTest 81 pruebas, 1 fallas/errores, 0 omitidas
+nucleo-financiero: integrationTest 577 pruebas, 0 fallas/errores, 0 omitidas
+# corrida anterior: publicidad integrationTest 81/1 — ArranqueTest (TEST_BUG: su copia de los prefijos de modelo.PREFIJOS no tenia /socios); se alinearon las copias de los 4 servicios
+$ ./gradlew :servicios:{publicidad,cumplimiento,identidad,nucleo-financiero}:spotlessCheck + integrationTest --tests *ArranqueTest --no-daemon --continue
+EXIT=0
+BUILD SUCCESSFUL in 31s
+publicidad: ArranqueTest 1 pruebas, 0 fallas
+cumplimiento: ArranqueTest 1 pruebas, 0 fallas
+identidad: ArranqueTest 1 pruebas, 0 fallas
+nucleo-financiero: ArranqueTest 2 pruebas, 0 fallas
