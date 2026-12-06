@@ -100,3 +100,13 @@ tiene una prueba que falla sin el arreglo y pasa con él.
 | H3.S2.R9b | 9 · BAJA · `boleto_tiempo_real` sin purga | boletos consumidos o vencidos hace > 1 día se purgan por lote | prueba del trabajo de purga | BLOQUEADO — `DECISION_REQUIRED`: `svc_conversaciones` no tiene DELETE sobre la tabla (sql/00_base/03_permisos.sql:17); conceder el permiso es un cambio de esquema fuera del lote. Destraba: orquestadora/Pablo (ver evidencia R9) |
 | H3.S2.R10 | 10 · BAJA · REPORTE abre con 100 % y la CI roja | la primera línea del REPORTE refleja el avance calculado y el estado de la CI | lectura de `REPORTE.md` línea 3 contra `gh pr checks 642` | HECHO (línea 3 de [REPORTE](REPORTE.md)) |
 | H3.S2.R11 | Cierre: gates locales, CI del head, comentario «LISTO PARA R1» | CI toda verde y sin conflicto | `gh pr checks 642` | TODO |
+
+## H3 — Arreglo de la revisión R1 de #642 (veredicto FAIL, head `acbd0db9f`)
+
+**CA:** Dado `PushDelChatResilienciaTest`, cuando se corre 10 veces seguidas con `--rerun`, entonces las 10 salen verdes (antes 8 de 12 rojas).
+**DoD:** 10 corridas exit 0, merge de `dev` sin diff tras regenerar, gates Gradle de notificaciones y conversaciones en verde.
+**Estado:** HECHO
+
+| ID | Hallazgo | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S2.R12 | R1-1 · ALTA · TEST_BUG · prueba intermitente: el reloj fijo conserva nanosegundos y Postgres redondea a µs, `disponible_en` queda 1 µs después del `ahora` del lote | el reloj de la prueba y el despachador trabajan en microsegundos; sin tocar timeouts ni reintentos | 10 × `./gradlew -q :servicios:notificaciones:integrationTest --tests '*PushDelChatResilienciaTest' --rerun` exit 0 | HECHO ([evidencia](evidencia/R1-1-diez-corridas.txt)) |
