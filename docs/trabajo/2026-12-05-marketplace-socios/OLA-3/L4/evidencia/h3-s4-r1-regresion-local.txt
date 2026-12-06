@@ -1,0 +1,21 @@
+Regresión R1 sobre f67908f23 (merge de origin/dev 9e0ea756d), Mac, 2026-12-06. Todo contra el doble de L1/L2 (regla 65).
+
+$ git merge --no-edit origin/dev   → sin conflictos
+$ yarn install --immutable           → exit 0
+$ ./gradlew generateOpenApiClients --no-parallel → exit 0 (git status limpio)
+$ python3 scripts/verificar_boveda.py → TODO OK
+$ python3 scripts/verificar_seguridad.py → TODO OK · 12 aviso(s)
+$ yarn workspace @aportaya/chat-socios typecheck → exit 0
+$ yarn workspace @aportaya/chat-socios lint → exit 0
+All files pass linting.
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+TODO OK
+$ yarn workspace @aportaya/chat-socios test:front → exit 0
+ Test Files  9 passed (9)
+      Tests  80 passed (80)
+$ yarn workspace @aportaya/chat-socios test:a11y → exit 0
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
