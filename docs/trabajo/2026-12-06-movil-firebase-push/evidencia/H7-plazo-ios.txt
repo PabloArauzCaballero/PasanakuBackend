@@ -1,0 +1,18 @@
+H7.S1.M3 · causa del corte del paso «release-ios · deep link (simulador)» (2026-12-06)
+
+Duracion del paso (GitHub API, jobs/<id>.steps):
+  dev / #642  job 146238974567  20:56:29-21:13:55  = 17 min 26 s  success
+  #685        job 146248400582  21:26:44-21:46:58  = 20 min 14 s  failure (timeout 20)
+
+Lo que agrega #685 en ese paso (log del job 146248400582, recorte):
+2026-12-06T21:29:24 	  Fetching from https://github.com/firebase/nanopb.git...       
+2026-12-06T21:29:56 	  Fetching from https://github.com/firebase/firebase-ios-sdk...     
+2026-12-06T21:29:57 	  Fetching from https://github.com/google/grpc-binary.git...     
+2026-12-06T21:32:01 	  Fetching from https://github.com/firebase/leveldb.git...      
+
+Resultado de los recorridos dentro del paso (log, recorte):
+2026-12-06T21:46:34 		 Executed 2 tests, with 0 failures (0 unexpected) in 41.904 (41.911) seconds
+2026-12-06T21:46:34 		 Executed 2 tests, with 0 failures (0 unexpected) in 41.904 (41.912) seconds
+2026-12-06T21:46:34 		 Executed 2 tests, with 0 failures (0 unexpected) in 41.904 (41.914) seconds
+2026-12-06T21:46:36 ❌ Failed: 0
+2026-12-06T21:46:58 ##[error]The action 'release-ios · deep link (simulador)' has timed out after 20 minutes.
