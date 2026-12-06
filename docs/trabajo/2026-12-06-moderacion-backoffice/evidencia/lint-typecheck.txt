@@ -21,4 +21,4 @@ TODO OK
 exit=0
 
 $ yarn typecheck
-exit=0 (sin salida)
+exit=0
