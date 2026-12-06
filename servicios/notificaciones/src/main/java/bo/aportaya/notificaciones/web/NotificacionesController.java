@@ -4,10 +4,12 @@ import bo.aportaya.notificaciones.aplicacion.CU82ProcesarRespuesta;
 import bo.aportaya.notificaciones.aplicacion.ConsultarMensajeria;
 import bo.aportaya.notificaciones.aplicacion.ConsultarSupresion;
 import bo.aportaya.notificaciones.aplicacion.GestionarAvisosInternos;
+import bo.aportaya.notificaciones.aplicacion.GestionarCanalPush;
 import bo.aportaya.notificaciones.aplicacion.SolicitarAviso;
 import bo.aportaya.notificaciones.web.generado.NotificacionesApi;
 import bo.aportaya.notificaciones.web.generado.modelo.AvisoInterno;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaAvisoInterno;
+import bo.aportaya.notificaciones.web.generado.modelo.EntradaCanalPush;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaConsultaSupresion;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaNotificacion;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaRespuesta;
@@ -16,6 +18,7 @@ import bo.aportaya.notificaciones.web.generado.modelo.PaginaDeAvisosInternos;
 import bo.aportaya.notificaciones.web.generado.modelo.PaginaDeEnvios;
 import bo.aportaya.notificaciones.web.generado.modelo.PaginaDePlantillas;
 import bo.aportaya.notificaciones.web.generado.modelo.ProveedorDeMensajeriaResumen;
+import bo.aportaya.notificaciones.web.generado.modelo.SalidaCanalPush;
 import bo.aportaya.notificaciones.web.generado.modelo.SalidaMarcarTodosLeidos;
 import bo.aportaya.notificaciones.web.generado.modelo.SalidaNotificacion;
 import bo.aportaya.notificaciones.web.generado.modelo.SalidaRespuesta;
@@ -62,6 +65,7 @@ public class NotificacionesController implements NotificacionesApi {
     private final CU82ProcesarRespuesta cu82;
     private final ConsultarMensajeria mensajeria;
     private final GestionarAvisosInternos avisosInternos;
+    private final GestionarCanalPush canalPush;
     private final SesionDeLaPeticion sesion;
     private final LimiteDeConsultas limiteDeConsultas;
 
@@ -71,6 +75,7 @@ public class NotificacionesController implements NotificacionesApi {
             CU82ProcesarRespuesta cu82,
             ConsultarMensajeria mensajeria,
             GestionarAvisosInternos avisosInternos,
+            GestionarCanalPush canalPush,
             SesionDeLaPeticion sesion,
             Reloj reloj,
             @Value("${aportaya.supresion.consultas-por-minuto:30}") int consultasPorMinuto) {
@@ -79,6 +84,7 @@ public class NotificacionesController implements NotificacionesApi {
         this.cu82 = cu82;
         this.mensajeria = mensajeria;
         this.avisosInternos = avisosInternos;
+        this.canalPush = canalPush;
         this.sesion = sesion;
         this.limiteDeConsultas = new LimiteDeConsultas(reloj, consultasPorMinuto, Duration.ofMinutes(1));
     }
@@ -270,5 +276,23 @@ public class NotificacionesController implements NotificacionesApi {
         }
         var salida = avisosInternos.marcarTodosLeidos(contexto.usuarioId(), roles, contexto);
         return ResponseEntity.ok(salida);
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<SalidaCanalPush> registrarCanalPush(EntradaCanalPush cuerpo) {
+        var registrado = canalPush.registrar(
+                cuerpo.getToken(), cuerpo.getPlataforma().getValue(), sesion.actual());
+        return ResponseEntity.ok(new SalidaCanalPush()
+                .id(registrado.id())
+                .plataforma(SalidaCanalPush.PlataformaEnum.fromValue(registrado.plataforma()))
+                .estado(SalidaCanalPush.EstadoEnum.ACTIVO));
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<Void> darDeBajaCanalPush() {
+        canalPush.darDeBaja(sesion.actual());
+        return ResponseEntity.noContent().build();
     }
 }
