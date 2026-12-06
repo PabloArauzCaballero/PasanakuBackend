@@ -1,0 +1,11 @@
+$ ./gradlew :servicios:publicidad:test --tests '*LectorDePlanillaTest' :servicios:publicidad:webTest --tests '*PlantillaDeCatalogoWebTest' --no-daemon -q  -> EXIT=0
+<testsuite name="bo.aportaya.publicidad.socios.LectorDePlanillaTest" tests="5" skipped="0" failures="0" errors="0"
+  testcase name="inválido: encabezados ajenos, columnas de más, comillas sin cerrar o un binario como CSV"
+  testcase name="límite: 500 filas exactas entran; 501 son 422"
+  testcase name="correcto: la plantilla CSV y la XLSX se leen con los encabezados del contrato y cero filas"
+  testcase name="correcto: una fila CSV con comillas y una coma adentro conserva el texto tal cual (12,5 sigue siendo 12,5)"
+  testcase name="inválido: un XLSX sin hoja o con una DTD de entidad externa (XXE) no se lee"
+<testsuite name="bo.aportaya.publicidad.socios.PlantillaDeCatalogoWebTest" tests="3" skipped="0" failures="0" errors="0"
+  testcase name="plantilla sin sesión 401, sin permiso 403 y con un formato desconocido 400"
+  testcase name="plantilla CSV desde el portal: 200 con los encabezados del contrato"
+  testcase name="plantilla XLSX para el operador: 200 con el tipo de hoja de cálculo"

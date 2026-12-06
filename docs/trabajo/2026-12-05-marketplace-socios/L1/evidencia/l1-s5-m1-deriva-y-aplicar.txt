@@ -1,0 +1,17 @@
+$ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/   # sin deriva (L1 no toca el esquema)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sql/ generado: 374 tablas · 754 claves foráneas · 869 índices · 596 CHECK
+Sin pendientes a nivel de datos.
+EXIT(diff sql/ salvo el dev 21 de la lista)=0
+ sql/61_dev/21-catalogo-aliados-demo.sql | 30 ++++++++++++++++--------------
+ 1 file changed, 16 insertions(+), 14 deletions(-)
+
+$ (cd sql && psql -h 127.0.0.1 -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -q -f aplicar.sql)
+EXIT=0
+NOTICE (idempotencia de DROP IF EXISTS): 1613
+ fn_seg_aplicar_rls 
+--------------------
+ 
+(1 row)
+

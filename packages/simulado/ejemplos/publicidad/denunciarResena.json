@@ -7,32 +7,32 @@
     "ok": {
       "estado": 201,
       "cuerpo": {
-        "denunciaId": "0e058ca1-7107-4673-8f02-0ad27f0d1314",
-        "resenaId": "36dfed52-7a4b-47bc-8c94-7aeeb12b850e",
+        "denunciaId": "5e7a0000-0000-4000-8000-000000000300",
+        "resenaId": "5e7a0000-0000-4000-8000-000000000102",
         "estado": "ABIERTA"
       }
     },
     "vacio": {
       "estado": 201,
       "cuerpo": {
-        "denunciaId": "0e058ca1-7107-4673-8f02-0ad27f0d1314",
-        "resenaId": "36dfed52-7a4b-47bc-8c94-7aeeb12b850e",
+        "denunciaId": "5e7a0000-0000-4000-8000-000000000300",
+        "resenaId": "5e7a0000-0000-4000-8000-000000000102",
         "estado": "ABIERTA"
       }
     },
     "adverso": {
       "estado": 201,
       "cuerpo": {
-        "denunciaId": "0e058ca1-7107-4673-8f02-0ad27f0d1314",
-        "resenaId": "36dfed52-7a4b-47bc-8c94-7aeeb12b850e",
+        "denunciaId": "5e7a0000-0000-4000-8000-000000000300",
+        "resenaId": "5e7a0000-0000-4000-8000-000000000102",
         "estado": "ABIERTA"
       }
     },
     "aceptado": {
       "estado": 202,
       "cuerpo": {
-        "denunciaId": "0e058ca1-7107-4673-8f02-0ad27f0d1314",
-        "resenaId": "36dfed52-7a4b-47bc-8c94-7aeeb12b850e",
+        "denunciaId": "5e7a0000-0000-4000-8000-000000000300",
+        "resenaId": "5e7a0000-0000-4000-8000-000000000102",
         "estado": "ABIERTA"
       }
     },
@@ -46,10 +46,10 @@
       "luego": "ok"
     },
     "rechazo": {
-      "estado": 404,
+      "estado": 409,
       "cuerpo": {
-        "codigo": "AP-CU141-07",
-        "mensaje": "No se denuncia la propia",
+        "codigo": "AP-CU141-05",
+        "mensaje": "Ya denunciaste esta resena.",
         "detalle": {},
         "trazaId": "traza-denunciarResena-rechazo"
       }

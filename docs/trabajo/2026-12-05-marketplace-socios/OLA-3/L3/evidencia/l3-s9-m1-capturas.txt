@@ -1,0 +1,11 @@
+## L3.S9.M1 — capturas fuera de test/conversaciones (R0 #1)
+ANTES (esta sesión, árbol 42da06f2d = b2e8497e6 + merges de #619 y dev, sin PNG en evidencia/capturas): flutter test test/conversaciones test/goldens/conversaciones -> 00:14 +138 -24: Some tests failed. (24 x 'Could not be compared against non-existent file')
+
+$ rm -rf evidencia/capturas && flutter test test/conversaciones test/goldens/conversaciones
+00:12 +139: All tests passed!
+EXIT=0
+
+$ flutter test --update-goldens test/capturas/conversaciones_capturas_test.dart
+00:04 +24: All tests passed!
+EXIT=0
+24

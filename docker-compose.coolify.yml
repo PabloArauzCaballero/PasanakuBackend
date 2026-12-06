@@ -215,6 +215,10 @@ services:
         condition: service_completed_successfully
     environment:
       APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
+      ARCHIVOS_BUCKET: "aportaya-archivos"
+      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_URL: "http://minio:9000"
+      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
@@ -879,6 +883,10 @@ services:
       notificaciones:
         condition: service_healthy
     environment:
+      ARCHIVOS_BUCKET: "aportaya-archivos"
+      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_URL: "http://minio:9000"
+      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
@@ -886,6 +894,10 @@ services:
       PUBLICIDAD_SERVICIO_CLAVE: "${PUBLICIDAD_SERVICIO_CLAVE:-}"
       PUBLICIDAD_SERVICIO_TELEFONO: "${PUBLICIDAD_SERVICIO_TELEFONO:-}"
       PUBLICIDAD_SERVICIO_TOTP_SEMILLA: "${PUBLICIDAD_SERVICIO_TOTP_SEMILLA:-}"
+      SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS: "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}"
+      SOCIOS_KYB_NIVEL_KYC_MINIMO: "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}"
+      SOCIOS_URL_IMAGENES: "${SOCIOS_URL_IMAGENES:-}"
+      URL_CUMPLIMIENTO: "http://cumplimiento:8080"
       URL_IDENTIDAD: "http://identidad:8080"
       URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
       URL_ORGANIZADOR: "http://organizador:8080"

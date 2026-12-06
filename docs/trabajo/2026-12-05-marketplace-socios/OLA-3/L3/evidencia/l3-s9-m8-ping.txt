@@ -1,0 +1,13 @@
+## L3.S9.M8 — vigilancia de ping en el conductor del canal (R0 #8)
+ANTES: ConductorDelCanal no medía el silencio; un socket medio muerto quedaba «listo» para siempre. Los tests nuevos
+no compilan contra el head R0 (`silencioMaximo` no existía).
+DESPUÉS: temporizador por conexión, reiniciado con cada marco; a los 60 s (`silencioMaximo`) cierra con 4000 y el
+autómata reconecta con boleto nuevo (rama `default` de `cerrado`).
+$ flutter test test/conversaciones/unidad/canal_test.dart   (servidor WebSocket local real, plazo 300 ms en la prueba)
+00:02 +17: All tests passed!
+  correcto: sin marcos → el servidor ve cierre 4000 y llega un segundo boleto/conexión
+  límite:   ping cada 0,2 s con plazo 0,6 s durante 1,2 s → sin cierre, 1 boleto
+  inválido: tras detener() no se reabre el socket (1 boleto)
+$ flutter test test/conversaciones test/goldens/conversaciones   -> 00:22 +169: All tests passed!
+$ dart analyze --fatal-infos -> No issues found!
+No cubierto: el plazo real de 60 s (la prueba usa 300 ms inyectado); el ping real del gateway.

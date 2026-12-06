@@ -1,0 +1,27 @@
+$ npx ng test --include=src/**/*.regresiones.spec.ts --include=src/bandeja-del-socio/bandeja-del-socio.spec.ts --reporters=verbose   (747a2c7c0 + cambios de la microtarea, contra el doble)
+ ×  src/bandeja-del-socio/bandeja-del-socio.regresiones.spec.ts > Bandeja · regresiones R0 contra el doble > S1 · mover la conversación abierta fuera de la carpeta filtrada conserva la conversación y el borrador 227ms
+ ×  src/bandeja-del-socio/bandeja-del-socio.regresiones.spec.ts > Bandeja · regresiones R0 contra el doble > S1 · con «Solo sin leer», leer la conversación abierta no la cierra ni pierde el borrador 123ms
+ ×  src/bandeja-del-socio/bandeja-del-socio.regresiones.spec.ts > Bandeja · regresiones R0 contra el doble > S1 · volver a la bandeja y reabrir la misma conversación recupera su borrador; otra conversación no lo arrastra 116ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.regresiones.spec.ts > Bandeja · regresiones R0 contra el doble > S2 · un fallo al RE-leer la bandeja no tira la lista ni la conversación abierta y ofrece reintentar 78ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.regresiones.spec.ts > Bandeja · regresiones R0 contra el doble > S2 · si la PRIMERA lectura falla, sí se ve el estado de error con reintento 37ms
+ ×  src/bandeja-del-socio/bandeja-del-socio.regresiones.spec.ts > Bandeja · regresiones R0 contra el doble > S3 · límite: 230 conversaciones se alcanzan de a 50 con «Cargar más conversaciones» 201ms
+ ×  src/bandeja-del-socio/bandeja-del-socio.regresiones.spec.ts > Bandeja · regresiones R0 contra el doble > S3 · cambiar de carpeta reinicia la acumulación de páginas 112ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.regresiones.spec.ts > Bandeja · regresiones R0 contra el doble > S5 · un mensaje llegado durante el corte del socket aparece en el hilo abierto tras reconectar 116ms
+ ×  src/bandeja-del-socio/bandeja-del-socio.regresiones.spec.ts > Bandeja · regresiones R0 contra el doble > S6 · el servidor guardó el mensaje y la respuesta se perdió: al llegar el evento con el mismo idCliente se limpian borrador y error 68ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > cargando · muestra el esqueleto antes de que llegue la bandeja 13ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > correcto · carpetas con no leídas y la lista de conversaciones 24ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > límite · bandeja vacía orienta (por qué y qué pasa después) 13ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > límite · carpeta vacía: vacío por filtro con «Ver todas» que lo quita 37ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > límite · 30 carpetas: «Nueva carpeta» deshabilitado y dice por qué 58ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > inválido · miembro VENTAS (404): estado sin permiso que dice a quién pedir el rol, sin lista 18ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > inválido · red caída: error accionable con reintento que vuelve a pedir la bandeja 41ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · carpetas y «Mover a…» > inválido · nombre repetido: el 409 queda en el campo y lo escrito no se pierde 39ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · carpetas y «Mover a…» > correcto · crear una carpeta cierra el diálogo y avisa 45ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · carpetas y «Mover a…» > renombrar parte del nombre actual y guarda el nuevo 39ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · carpetas y «Mover a…» > borrar pide confirmación; al confirmar, sus conversaciones quedan sin carpeta 31ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · carpetas y «Mover a…» > «Mover a…» con teclado: elegir destino en el select y confirmar mueve la conversación 44ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · carpetas y «Mover a…» > abrir una conversación la marca como actual (aria-current), no solo con color 50ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  6 failed | 16 passed (22)
+EXIT 1
