@@ -4392,6 +4392,20 @@ CREATE OR REPLACE FUNCTION conversaciones.fn_cht_denuncia_bloquea_purga() RETURN
 DECLARE
   v_purgado TIMESTAMPTZ;
 BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    -- R2 H-1: la denuncia no se mueve de mensaje ni se reabre; solo ABIERTA -> PROCEDENTE/IMPROCEDENTE.
+    -- Sin reabrir ni mover no hay forma de crear una ABIERTA nueva por UPDATE, asi que no hace falta
+    -- el candado del mensaje (el INSERT es el unico camino que crea denuncias ABIERTAS).
+    IF NEW.mensaje_chat_id IS DISTINCT FROM OLD.mensaje_chat_id
+       OR NEW.denunciada_por IS DISTINCT FROM OLD.denunciada_por
+       OR NEW.motivo IS DISTINCT FROM OLD.motivo THEN
+      RAISE EXCEPTION 'R-CHT-01: la denuncia % no cambia de mensaje, denunciante ni motivo', OLD.id;
+    END IF;
+    IF OLD.estado <> 'ABIERTA' AND NEW.estado IS DISTINCT FROM OLD.estado THEN
+      RAISE EXCEPTION 'R-CHT-01: la denuncia % ya esta resuelta (%) y no se reabre', OLD.id, OLD.estado;
+    END IF;
+    RETURN NEW;
+  END IF;
   SELECT contenido_purgado_en INTO v_purgado FROM conversaciones.mensaje_chat
    WHERE id = NEW.mensaje_chat_id FOR UPDATE;
   IF v_purgado IS NOT NULL THEN
@@ -4401,7 +4415,7 @@ BEGIN
 END $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER tg_denuncia_mensaje_bloquea_purga
-  BEFORE INSERT ON conversaciones.denuncia_mensaje
+  BEFORE INSERT OR UPDATE ON conversaciones.denuncia_mensaje
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_denuncia_bloquea_purga();
 
 -- R-CHT-01 · la retencion empieza despues del envio: un mensaje no nace ya vencido.
