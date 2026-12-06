@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 121
+total_casos: 137
 fecha: 2026-08-14
 ---
 
@@ -227,6 +227,27 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-140 Explorar la tienda por categorías, búsqueda y filtros]] | Recorrer la tienda por categorías, buscar, filtrar y ver la página del socio | Participante | Política comercial · Regla 96.6 |
 | [[CU-141 Calificar y reseñar una compra]] | Estrellas y reseñas solo de quien recibió la compra, una por compra | Participante · Socio comercial · Moderador | Política comercial · Regla 90 |
 | [[CU-142 Sugerir al socio]] | El cliente le sugiere al socio con estrellas, en privado | Participante · Socio comercial | Política comercial |
+| [[CU-143 Dar de alta un socio comercial con su expediente KYB]] | El socio queda activo solo con expediente KYB aprobado por otra persona | Operaciones · Oficial de cumplimiento | UIF debida diligencia · D11 |
+| [[CU-144 Cargar el catálogo de un socio]] | Planilla con vista previa por celda; nada se crea sin confirmar | Operaciones · Socio comercial | Política comercial · D12 |
+| [[CU-145 Invitar y administrar a los usuarios del socio]] | Credenciales por correo de un uso y roles ADMIN, VENTAS, ATENCIÓN | Operaciones · Socio comercial | Regla 90.1.11 · D14 |
+| [[CU-146 Editar el perfil del socio]] | Edita lo público; lo del expediente no | Socio comercial | Regla 90.1.5 |
+| [[CU-147 Gestionar los productos del socio]] | Alta, precio, pausa y baja con moderación previa | Socio comercial · Operaciones | Política comercial |
+| [[CU-148 Consultar las ventas y la billetera del socio]] | Saldo por socio desde el mayor | Socio comercial | Regla 91.1.5 · ADR-065 |
+| [[CU-149 Retirar el saldo del socio]] | Retiro a cuenta verificada con enfriamiento y segundo factor, solo en TEST | Socio comercial · Operaciones | Regla 91.3.3 · D4 · D15 |
+| [[CU-150 Ver la analítica y el sentimiento del socio]] | Calificaciones y sentimiento por reglas, sin IA | Socio comercial | D3 |
+
+### Conversaciones del marketplace
+
+| Código | Caso de uso | Actor | Normativa que lo obliga |
+| --- | --- | --- | --- |
+| [[CU-151 Iniciar una conversación con un socio]] | Escribirle al socio desde su tienda o un producto, siempre al mismo hilo | Participante · Socio comercial | D2 · Regla 98.2 |
+| [[CU-152 Enviar un mensaje al socio o al cliente]] | Texto, fotos, instantáneas, audios y ubicación, en orden y sin duplicar | Participante · Socio comercial | ADR-034 · Regla 90.1.6 |
+| [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] | En vivo y sin perder ni duplicar tras un corte; visto selectivo | Participante · Socio comercial · Sistema | ADR-071 · A3 |
+| [[CU-154 Reaccionar a un mensaje]] | Una reacción de una lista cerrada por persona y mensaje | Participante · Socio comercial | Regla 97.4.7 |
+| [[CU-155 Organizar la bandeja del socio en carpetas]] | Carpetas compartidas del equipo del socio, invisibles para el cliente | Socio comercial | D14 |
+| [[CU-156 Bloquear, silenciar y apagar el visto]] | Cada lado controla su privacidad en la conversación | Participante · Socio comercial | A3 |
+| [[CU-157 Borrar un mensaje]] | Para mí siempre; para todos hasta 1 h; retención 2 años | Participante · Socio comercial · Sistema | D16 |
+| [[CU-158 Denunciar un mensaje y moderarlo]] | Denuncia con decisión de una persona y rastro de lectura | Participante · Moderador | D16 · Regla 90.2.7 |
 
 ### Inversiones voluntarias
 

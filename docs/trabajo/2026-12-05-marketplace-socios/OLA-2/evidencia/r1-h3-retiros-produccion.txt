@@ -1,0 +1,32 @@
+$ PERFIL_SPRING=production docker compose -f docker-compose.coolify.yml config   (ANTES, head dac2ad16 / 978ffb386)
+      SOCIOS_RETIROS_HABILITADOS: "true"   <- veredicto R0
+
+$ PERFIL_SPRING=production docker compose -f docker-compose.coolify.yml config   (DESPUES)
+EXIT=0
+servicios con SPRING_PROFILES_ACTIVE: production = 16
+755:      SOCIOS_RETIROS_DICTAMEN_L11: "false"
+756:      SOCIOS_RETIROS_ENFRIAMIENTO: PT72H
+757:      SOCIOS_RETIROS_HABILITADOS: "false"
+
+$ python3 -I scripts/test_generar_compose.py
+----------------------------------------------------------------------
+Ran 8 tests in 0.188s
+
+OK
+
+$ MUTANTE: generar_compose.py con ${SOCIOS_RETIROS_HABILITADOS:-true} -> test_generar_compose.py
+FAIL: test_retiros_del_socio_apagados_por_omision_en_coolify (servicio=nucleo-financiero, variable=SOCIOS_RETIROS_HABILITADOS)
+AssertionError: 'true' != 'false'
+Ran 8 tests ... FAILED (failures=1)   -> MUERE
+
+$ ./gradlew :servicios:nucleo-financiero:test --tests *GuardiaDeRetirosDeSocioTest --tests *GuardiaDeCuentasLogicasTest
+BUILD SUCCESSFUL in 1m 15s
+testsuite name="bo.aportaya.nucleofinanciero.infraestructura.GuardiaDeRetirosDeSocioTest" tests="6" skipped="0" failures="2" errors="0"
+
+$ MUTANTE: GuardiaDeRetirosDeSocio con if (false && !dictamenL11) -> mismo test
+GuardiaDeRetirosDeSocioTest > invalido: rechaza arrancar en produccion con los retiros encendidos y el dictamen en false explicito FAILED
+GuardiaDeRetirosDeSocioTest > invalido: rechaza arrancar en produccion con los retiros encendidos y sin dictamen L-11 FAILED
+11 tests completed, 2 failed
+> Task :servicios:nucleo-financiero:test FAILED
+BUILD FAILED in 11s
+MUT_EXIT=1 -> MUERE

@@ -441,3 +441,15 @@ CREATE INDEX IF NOT EXISTS ix_coincidencia_lista_usuario_id
 
 CREATE INDEX IF NOT EXISTS ix_coincidencia_lista_estado
   ON cumplimiento.coincidencia_lista (estado);
+
+CREATE INDEX IF NOT EXISTS ix_cribado_contraparte_referencia_id
+  ON cumplimiento.cribado_contraparte (referencia_id);
+
+CREATE INDEX IF NOT EXISTS ix_cribado_contraparte_usuario_id
+  ON cumplimiento.cribado_contraparte (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_cribado_contraparte_resultado
+  ON cumplimiento.cribado_contraparte (resultado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cribado_contraparte_clave_idempotencia
+  ON cumplimiento.cribado_contraparte (clave_idempotencia);

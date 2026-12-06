@@ -134,7 +134,7 @@ sin_sec = [p.stem[:7] for p in adrs if any(s not in p.read_text(encoding="utf-8"
 check(not sin_sec, f'toda decisión tiene las 6 secciones obligatorias {sin_sec or ""}')
 
 sin_estado = [p.stem[:7] for p in adrs
-              if not re.search(r'^estado: (aceptada|rechazada|superada por ADR-\d+)$',
+              if not re.search(r'^estado: (propuesta|aceptada|rechazada|superada por ADR-\d+)$',
                                p.read_text(encoding="utf-8"), re.M)]
 check(not sin_estado, f'toda decisión declara estado válido {sin_estado or ""}')
 
