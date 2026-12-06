@@ -29,6 +29,12 @@ describe('rutasPublicidad · segregación de funciones en campañas', () => {
     }
   })
 
+  it('MKT Ola 3 · H3.S5.M2: las denuncias del chat existen y exigen su propio permiso', () => {
+    const ruta = rutasPublicidad.find((r) => r.path === 'chat')
+    expect(ruta?.canMatch?.length).toBeGreaterThan(0)
+    expect(ruta?.canMatch).not.toBe(rutasPublicidad.find((r) => r.path === 'moderacion')?.canMatch)
+  })
+
   it('cada ruta con canMatch lo trae (ninguna pantalla queda sin guarda de permiso)', () => {
     for (const r of rutasPublicidad) {
       if (r.path === '') continue
