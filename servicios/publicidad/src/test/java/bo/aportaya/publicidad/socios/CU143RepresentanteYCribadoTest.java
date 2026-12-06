@@ -106,7 +106,7 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "carrera R1-641 #1: si el representante cambia mientras cumplimiento criba, el cribado de A no se guarda (409) y B no se aprueba sin cribar")
+            "concurrencia R1-641 #1 (orden secuencial): si el representante cambia mientras cumplimiento criba, el cribado de A no se guarda (409) y B no se aprueba sin cribar")
     void representanteCambiaDuranteElCribado() {
         UUID operador = usuario();
         UUID socio = abrir(operador);
@@ -131,6 +131,60 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         assertThat(ok.ficha().cribadoId()).isNotNull();
         assertThat(ok.faltantes()).doesNotContain("CRIBADO");
         System.out.println("CARRERA | cribado de A descartado (409), re-cribado de B guardado");
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia R2-641 #1: con designarRepresentante(B) en vuelo (sin confirmar), guardarCribado de A espera, relee y no escribe (0 filas)")
+    void cribadoConDesignacionEnVuelo() throws Exception {
+        UUID operador = usuario();
+        UUID socio = abrir(operador);
+        UUID a = usuario();
+        UUID b = usuario();
+        identidad.niveles.put(a, "COMPLETO");
+        identidad.niveles.put(b, "COMPLETO");
+        cu143.designarRepresentante(socio, a, sesionDe(operador));
+        var c = bo.aportaya.plataforma.pruebas.BaseDePrueba.contenedor();
+        var enVuelo = java.sql.DriverManager.getConnection(c.getJdbcUrl(), c.getUsername(), c.getPassword());
+        enVuelo.setAutoCommit(false);
+        var hilo = java.util.concurrent.Executors.newSingleThreadExecutor();
+        try {
+            // Sesion 1: la designacion de B corre su SQL real y queda SIN confirmar, con las filas bloqueadas.
+            expedientesRepo.designarRepresentante(
+                    org.jooq.impl.DSL.using(enVuelo, org.jooq.SQLDialect.POSTGRES),
+                    socio,
+                    b,
+                    true,
+                    java.time.OffsetDateTime.now());
+            // Sesion 2 (otra conexion): el guardado del cribado de A; arranca con la instantanea que aun ve a A.
+            var guardado = hilo.submit(() -> tx.en(
+                    sesionDe(operador),
+                    d -> expedientesRepo.guardarCribado(
+                            d, socio, a, UUID.randomUUID(), "SIN_COINCIDENCIA", java.time.OffsetDateTime.now())));
+            // Se confirma la sesion 1 recien cuando la base muestra a la 2 esperando el bloqueo (condicion, no tiempo).
+            while (contar(
+                            """
+                            SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'
+                            AND query LIKE 'UPDATE publicidad.expediente_kyb_socio%SET cribado_id%'
+                            """)
+                    < 1) {
+                if (guardado.isDone()) {
+                    break;
+                }
+                Thread.onSpinWait();
+            }
+            enVuelo.commit();
+            assertThat(guardado.get(30, java.util.concurrent.TimeUnit.SECONDS)).isZero();
+        } finally {
+            enVuelo.close();
+            hilo.shutdown();
+        }
+        assertThat(uno("SELECT representante_legal_id FROM publicidad.socio_comercial WHERE id = ?", socio))
+                .isEqualTo(b.toString());
+        assertThat(uno("SELECT cribado_id FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", socio))
+                .isEqualTo("null");
+        System.out.println(
+                "CONCURRENCIA | guardarCribado(A) con designarRepresentante(B) en vuelo -> 0 filas, cribado_id NULL");
     }
 
     @Test

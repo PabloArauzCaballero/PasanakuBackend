@@ -166,7 +166,7 @@ public class CU143AltaDeSocioConKyb {
             throw new ErrorDeSocio(
                     409,
                     "AP-CU143-05",
-                    "El representante legal cambio mientras se cribaba: hay que pedir el cribado de nuevo.",
+                    "El representante legal cambio mientras se cribaba: hay que pedir el cribado de nuevo con una Idempotency-Key nueva.",
                     Map.of("faltantes", List.of("CRIBADO")));
         }
         return lectura.ver(socioId, ctx);
