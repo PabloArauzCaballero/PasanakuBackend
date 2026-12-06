@@ -203,3 +203,10 @@ BUILD SUCCESSFUL in 14s
 
 Datos: todo lo pegado es sintético (ids `c47a0000-`/`e1000000-`, documentos `DEMO-ALIADO-`/`NIT-VOL-`/`NIT-TIENDA-`,
 correos `.invalid`). Ningún dato de personas.
+
+## R2 (#616) — hallazgo 1: conflicto con dev
+
+- Merge `origin/dev` (4a2d3daeb), nunca rebase. Los 4 ejemplos de `packages/simulado/ejemplos/publicidad/` se tomaron de dev (generados por 53544d013) y se re-corrió el generador (`contratos-a-json` + `generar-ejemplos` + `inyectar-ejemplos`): 0 creados, 0 reescritos, 440 conservados, sin diff residual.
+- Sobre el merge, contra PostgreSQL 16 real con `sql/aplicar.sql` (EXIT=0): `:servicios:publicidad:spotlessCheck test webTest integrationTest` EXIT=0; test 40/0/0/0, webTest 49/0/0/0, integrationTest 102/0/0/0.
+- CI del head 4a2d3daeb: todos los jobs no omitidos en success (incluido «Los cinco corredores»).
+- No cubierto: HTTP real y Kong contra TEST.
