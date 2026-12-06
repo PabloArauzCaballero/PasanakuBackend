@@ -159,7 +159,7 @@ class CU141RechazosTest extends FixturaDeResenas {
 
     @Test
     @DisplayName(
-            "Dada una reseña que yo ya denuncié y que después se oculta · Cuando la denuncio otra vez con otra clave · Entonces recibe 404 y no 409")
+            "rechaza con 404 (y no 409) volver a denunciar con otra clave una reseña que ya denuncié y que moderación ocultó después")
     void denunciarDeNuevoUnaOcultaYaDenunciadaDa404() {
         ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 2, 2, null);
         UUID otro = fixtura.usuario();
