@@ -7,43 +7,40 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "socioId": "fba168b2-2b4c-4b78-80ed-43ca26ed942a",
-        "nombre": "nombre",
-        "logoUrl": "logoUrl",
-        "descripcion": "descripcion",
+        "socioId": "c47a0000-0000-4000-8000-0000000000a1",
+        "nombre": "Aliado de demostración 1 · Almacén",
+        "logoUrl": "https://cdn.ejemplo.invalid/logo.webp",
+        "descripcion": "Aliado de DEMOSTRACIÓN: almacén de barrio con canastas y verduras. Texto sintético.",
         "categoriaPrincipal": {
-          "codigo": "MSSSSSSSSSSSSSSSSSSSS",
-          "nombre": "nombre"
+          "codigo": "ALMACEN",
+          "nombre": "Almacén y abarrotes"
         },
         "calificacion": {
-          "promedio": "3.4",
-          "cantidad": 0,
+          "promedio": "4.0",
+          "cantidad": 1,
           "distribucion": {
             "1": 0,
             "2": 0,
             "3": 0,
-            "4": 0,
+            "4": 1,
             "5": 0
           }
         },
-        "ventasConfirmadas": 0,
-        "entregaPromedioDias": "4.4",
-        "publicacionesActivas": 0
+        "ventasConfirmadas": 2,
+        "entregaPromedioDias": "1.5",
+        "publicacionesActivas": 2
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "socioId": "fba168b2-2b4c-4b78-80ed-43ca26ed942a",
-        "nombre": "nombre",
-        "logoUrl": "logoUrl",
-        "descripcion": "descripcion",
-        "categoriaPrincipal": {
-          "codigo": "AA",
-          "nombre": "nombre"
-        },
+        "socioId": "c47a0000-0000-4000-8000-0000000000a1",
+        "nombre": "Aliado de demostración 1 · Almacén",
+        "logoUrl": null,
+        "descripcion": null,
+        "categoriaPrincipal": null,
         "calificacion": {
-          "promedio": "1.0",
+          "promedio": null,
           "cantidad": 0,
           "distribucion": {
             "1": 0,
@@ -54,45 +51,40 @@
           }
         },
         "ventasConfirmadas": 0,
-        "entregaPromedioDias": "0.0",
+        "entregaPromedioDias": null,
         "publicacionesActivas": 0
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
-        "socioId": "fba168b2-2b4c-4b78-80ed-43ca26ed942a",
-        "nombre": "nombre",
-        "logoUrl": "logoUrl",
-        "descripcion": "descripcion",
+        "socioId": "c47a0000-0000-4000-8000-0000000000a1",
+        "nombre": "Aliado de demostración 1 · Almacén",
+        "logoUrl": null,
+        "descripcion": null,
         "categoriaPrincipal": {
-          "codigo": "MSSSSSSSSSSSSSSSSSSSS",
-          "nombre": "nombre"
+          "codigo": "TECNOLOGIA",
+          "nombre": "Tecnología"
         },
         "calificacion": {
-          "promedio": "3.4",
-          "cantidad": 0,
+          "promedio": "1.0",
+          "cantidad": 3,
           "distribucion": {
-            "1": 0,
+            "1": 3,
             "2": 0,
             "3": 0,
             "4": 0,
             "5": 0
           }
         },
-        "ventasConfirmadas": 0,
-        "entregaPromedioDias": "4.4",
-        "publicacionesActivas": 0
+        "ventasConfirmadas": 3,
+        "entregaPromedioDias": "30.0",
+        "publicacionesActivas": 1
       }
     },
     "rechazo": {
       "estado": 404,
-      "cuerpo": {
-        "codigo": "AP-CU140-01",
-        "mensaje": "Orden no admitido",
-        "detalle": {},
-        "trazaId": "traza-verPerfilDeSocio-rechazo"
-      }
+      "cuerpo": null
     }
   }
 }

@@ -1,0 +1,52 @@
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest --no-daemon
+> Task :servicios:publicidad:spotlessJava UP-TO-DATE
+> Task :servicios:publicidad:spotlessJavaApply UP-TO-DATE
+> Task :servicios:publicidad:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:publicidad:spotlessKotlinGradleApply UP-TO-DATE
+> Task :servicios:publicidad:spotlessApply UP-TO-DATE
+> Task :servicios:publicidad:test
+> Task :servicios:publicidad:webTest
+> Task :servicios:publicidad:integrationTest
+BUILD SUCCESSFUL in 59s
+EXIT=0
+
+$ ./gradlew :servicios:publicidad:testBarrido --no-daemon   (tope de 300 lineas por archivo, sin umbral literal)
+> Task :servicios:publicidad:testBarrido
+BUILD SUCCESSFUL in 14s
+EXIT=0
+
+# Resumen de los informes JUnit (build/test-results/<corredor>/*.xml):
+test             tests=39 skipped=0 failures+errors=0
+webTest          tests=49 skipped=0 failures+errors=0
+integrationTest  tests=97 skipped=0 failures+errors=0
+testBarrido      tests=2 skipped=0 failures+errors=0
+
+# Clases dirigidas de L1 y guardas del servicio:
+testsuite name="bo.aportaya.publicidad.ArranqueTest" tests="1" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.CU138CatalogoDeAliadosTest" tests="7" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.CU140RechazosTest" tests="9" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.CU140TiendaTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.ArquitecturaTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.dominio.CalificacionAgregadaTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.dominio.CursorDelCatalogoTest" tests="11" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.dominio.OrdenDelCatalogoTest" tests="9" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.BarridoTest" tests="2" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.web.CatalogoDeAliadosWebTest" tests="10" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.web.SeguridadWebTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.web.TiendaWebTest" tests="9" skipped="0" failures="0" errors="0"
+
+# Mutantes sobre el codigo final (se aplican, se corre ./gradlew :servicios:publicidad:integrationTest --tests '*CU140*', se restaura):
+#   159c159
+#   <             case PRECIO_ASC -> "t.precio ASC, t.id ASC";
+#   ---
+#   >             case PRECIO_ASC -> "t.precio ASC";
+#   231c231
+#   <             return texto.replace("\", "\\").replace("%", "\%").replace("_", "\_");
+#   ---
+#   >             return texto;
+# EXIT del corredor con los mutantes = 1 (esperado != 0). Pruebas que los mataron:
+#   CU140RechazosTest > rechaza los comodines de LIKE: «50%» y «a_b» buscan el texto literal; y la búsqueda también encuentra por razón social y por nombre de categoría (R-PUB-09) FAILED
+#   CU140TiendaTest > cuadre: 45 ofertas con el mismo precio y la misma fecha se recorren de a 20 en los cuatro órdenes sin repetir ni perder ninguna (desempate por id) FAILED
+#   > Task :servicios:publicidad:integrationTest FAILED
+#   BUILD FAILED in 28s
+# Archivo restaurado: cmp identico byte a byte a la version con la que corrio la suite verde de arriba.

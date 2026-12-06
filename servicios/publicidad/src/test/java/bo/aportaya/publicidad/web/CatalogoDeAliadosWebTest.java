@@ -3,12 +3,15 @@ package bo.aportaya.publicidad.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import bo.aportaya.publicidad.aplicacion.CU110AltaDeAnunciante;
@@ -17,8 +20,13 @@ import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
 import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
+import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados.CategoriaDeLaFila;
 import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados.FilaDelCatalogo;
+import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda;
+import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda.Consulta;
+import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda.FiltroInvalido;
 import bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad;
+import bo.aportaya.publicidad.dominio.CalificacionAgregada;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -27,6 +35,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,6 +45,9 @@ import org.springframework.test.web.servlet.MockMvc;
  * nada del socio que no sea su nombre comercial, el cursor completo o ninguno, y 404 sin contar
  * por que. La matriz negativa generica (sin token 401, sin rol 403) la recorre SeguridadWebTest.
  * Lo que hace la consulta contra la base: CU138CatalogoDeAliadosTest. Datos SINTETICOS.
+ *
+ * <p>MKT Ola 1 (CU-140): con un filtro nuevo el pedido va a {@link CU140ExplorarLaTienda} (aca un DOBLE; la
+ * validacion real contra la base la prueban CU140TiendaTest y CU140RechazosTest) y cada AP-CU140-0x sale 400.
  */
 @PruebaWeb(PublicidadController.class)
 class CatalogoDeAliadosWebTest {
@@ -68,6 +80,9 @@ class CatalogoDeAliadosWebTest {
     @MockitoBean
     private CU138ConsultarCatalogoDeAliados catalogo;
 
+    @MockitoBean
+    private CU140ExplorarLaTienda cu140;
+
     private static FilaDelCatalogo fila() {
         return new FilaDelCatalogo(
                 PUBLICACION,
@@ -80,7 +95,10 @@ class CatalogoDeAliadosWebTest {
                 "BOB",
                 3,
                 DESDE,
-                Optional.empty());
+                Optional.empty(),
+                Optional.empty(),
+                Optional.of(new CategoriaDeLaFila("ALMACEN", "Almacén y abarrotes")),
+                new CalificacionAgregada(0, 0, 0, 1, 2));
     }
 
     @Test
@@ -88,7 +106,7 @@ class CatalogoDeAliadosWebTest {
     void listado() throws Exception {
         when(catalogo.pagina(any(), any(), eq(20), any()))
                 .thenReturn(new CU138ConsultarCatalogoDeAliados.Pagina(
-                        List.of(fila()), Optional.of(DESDE), Optional.of(PUBLICACION)));
+                        List.of(fila()), Optional.of(DESDE), Optional.of(PUBLICACION), Optional.of("cursor-opaco")));
 
         String cuerpo = mvc.perform(get("/publicidad/catalogo").with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isOk())
@@ -97,6 +115,10 @@ class CatalogoDeAliadosWebTest {
                 .andExpect(jsonPath("$.items[0].aliado.nombre").value("Aliado de demostracion 1"))
                 .andExpect(jsonPath("$.items[0].imagenUrl").doesNotExist())
                 .andExpect(jsonPath("$.proximoId").value(PUBLICACION.toString()))
+                .andExpect(jsonPath("$.proximoCursor").value("cursor-opaco"))
+                .andExpect(jsonPath("$.items[0].categoria.codigo").value("ALMACEN"))
+                .andExpect(jsonPath("$.items[0].calificacion.promedio").value("4.7"))
+                .andExpect(jsonPath("$.items[0].calificacion.cantidad").value(3))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
@@ -158,18 +180,85 @@ class CatalogoDeAliadosWebTest {
         verifyNoInteractions(catalogo);
     }
 
-    /**
-     * MKT Ola 1 (contrato 1.3.0): mientras el lote L1 no implemente los filtros de CU-140, un
-     * pedido que los use responde 501 sin consultar; nunca un catalogo sin filtrar como si lo
-     * estuviera. L1 reemplaza esta prueba por las de CU-140.
-     */
     @Test
-    @DisplayName("501: un filtro de CU-140 todavia sin implementar no devuelve el catalogo sin filtrar")
-    void filtroDeLaOla1SinImplementar() throws Exception {
-        for (String filtro : List.of("q=cafe", "categoria=ALMACEN", "orden=PRECIO_ASC", "precioMin=1.00", "cursor=x")) {
-            mvc.perform(get("/publicidad/catalogo?" + filtro).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
-                    .andExpect(status().isNotImplemented());
-        }
+    @DisplayName("CU-140: sin filtros nuevos responde como 1.1.0 por CU-138 y no pasa por CU-140")
+    void sinFiltrosNuevosEsLaRutaDe110() throws Exception {
+        when(catalogo.pagina(any(), any(), eq(20), any()))
+                .thenReturn(new CU138ConsultarCatalogoDeAliados.Pagina(
+                        List.of(), Optional.empty(), Optional.empty(), Optional.empty()));
+        mvc.perform(get("/publicidad/catalogo")
+                        .param("orden", "RECIENTES")
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
+        verifyNoInteractions(cu140);
+    }
+
+    @Test
+    @DisplayName("CU-140: un filtro nuevo va por CU-140 con todo lo pedido y responde su pagina con proximoCursor")
+    void conFiltrosEsCu140() throws Exception {
+        when(cu140.pagina(any(), any()))
+                .thenReturn(new CU138ConsultarCatalogoDeAliados.Pagina(
+                        List.of(fila()), Optional.empty(), Optional.empty(), Optional.of("siguiente")));
+        mvc.perform(get("/publicidad/catalogo")
+                        .param("q", "cafe")
+                        .param("categoria", "ALMACEN")
+                        .param("socio", SOCIO.toString())
+                        .param("precioMin", "10.00")
+                        .param("precioMax", "200.00")
+                        .param("entregaMaxDias", "5")
+                        .param("calificacionMin", "4")
+                        .param("orden", "PRECIO_ASC")
+                        .param("limite", "7")
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].precio.monto").value("120.50"))
+                .andExpect(jsonPath("$.proximoCursor").value("siguiente"))
+                .andExpect(jsonPath("$.proximoFecha").doesNotExist());
+        var pedido = ArgumentCaptor.forClass(Consulta.class);
+        verify(cu140).pagina(pedido.capture(), any());
+        var c = pedido.getValue();
+        assertThat(c.q()).contains("cafe");
+        assertThat(c.categoria()).contains("ALMACEN");
+        assertThat(c.socio()).contains(SOCIO);
+        assertThat(c.precioMin()).contains("10.00");
+        assertThat(c.precioMax()).contains("200.00");
+        assertThat(c.entregaMaxDias()).contains(5);
+        assertThat(c.calificacionMin()).contains(4);
+        assertThat(c.orden()).contains("PRECIO_ASC");
+        assertThat(c.limite()).isEqualTo(7);
         verifyNoInteractions(catalogo);
+    }
+
+    @Test
+    @DisplayName("400 AP-CU140-01..05: cada filtro que CU-140 rechaza sale 400 con su codigo, sin SQL ni la entrada")
+    void cadaRechazoDeCu140Es400() throws Exception {
+        for (int n = 1; n <= 5; n++) {
+            String codigo = "AP-CU140-0" + n;
+            doThrow(new FiltroInvalido(new CodigoError(codigo), "Mensaje " + n))
+                    .when(cu140)
+                    .pagina(any(), any());
+            String cuerpo = mvc.perform(get("/publicidad/catalogo")
+                            .param("q", "zzz-entrada")
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.codigo").value(codigo))
+                    .andExpect(jsonPath("$.mensaje").value("Mensaje " + n))
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString();
+            assertThat(cuerpo).doesNotContain("zzz-entrada").doesNotContainIgnoringCase("select");
+        }
+    }
+
+    @Test
+    @DisplayName("400 AP-VAL-02: el contrato rechaza el precio sin dos decimales y la categoria en minusculas")
+    void loQueRechazaElContrato() throws Exception {
+        for (String filtro : List.of("precioMin=10.5", "precioMax=abc", "categoria=almacen", "calificacionMin=6")) {
+            mvc.perform(get("/publicidad/catalogo?" + filtro).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.codigo").value("AP-VAL-02"));
+        }
+        verifyNoInteractions(cu140, catalogo);
     }
 }
