@@ -8,10 +8,19 @@ import 'textos_de_la_tienda.dart';
 /// «Ver más ofertas» al pie de la lista. Si la página siguiente falla, lo dice acá abajo y
 /// deja todo lo ya cargado a la vista (no reemplaza la lista por un error).
 class PieDelCatalogo extends StatefulWidget {
-  const PieDelCatalogo({super.key, required this.cargarMas});
+  const PieDelCatalogo({
+    super.key,
+    required this.cargarMas,
+    this.texto = TextosDeLaTienda.cargarMas,
+    this.textoDeFallo = TextosDeLaTienda.cargarMasFallo,
+  });
 
   /// Devuelve `false` si no pudo traer la página siguiente.
   final Future<bool> Function() cargarMas;
+
+  /// Lo que dice el botón y lo que dice si falla (la tienda y «Mis compras»).
+  final String texto;
+  final String textoDeFallo;
 
   @override
   State<PieDelCatalogo> createState() => _PieDelCatalogoState();
@@ -42,7 +51,7 @@ class _PieDelCatalogoState extends State<PieDelCatalogo> {
       children: [
         if (_fallo) ...[
           Text(
-            TextosDeLaTienda.cargarMasFallo,
+            widget.textoDeFallo,
             textAlign: TextAlign.center,
             style: Tipo.cuerpoChico.copyWith(color: t.errTexto),
           ),
@@ -50,7 +59,7 @@ class _PieDelCatalogoState extends State<PieDelCatalogo> {
         ],
         Boton(
           key: const ValueKey('tienda-ver-mas'),
-          texto: TextosDeLaTienda.cargarMas,
+          texto: widget.texto,
           variante: BotonVariante.secundario,
           cargando: _cargando,
           expandido: true,
