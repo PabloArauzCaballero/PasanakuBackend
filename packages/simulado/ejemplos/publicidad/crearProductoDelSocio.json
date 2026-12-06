@@ -7,89 +7,48 @@
     "ok": {
       "estado": 201,
       "cuerpo": {
-        "publicacionId": "3b033efd-b5fd-4e89-8efe-8074f100fd86",
-        "titulo": "titulo",
-        "texto": "texto",
-        "imagenUrl": "https://ejemplo.bo/recurso",
+        "publicacionId": "419be38a-9534-5590-99c3-e24cd10943f6",
+        "titulo": "Taza de demostración",
+        "texto": "Texto sintético de demostración",
         "precio": {
-          "monto": "4.44",
+          "monto": "45.00",
           "moneda": "BOB"
         },
-        "stock": 0,
+        "stock": 1,
         "stockReservado": 0,
         "entregaEstimadaDias": 1,
-        "categoria": "categoria",
+        "categoria": "Ejemplo sintético",
         "estado": "BORRADOR",
         "estadoModeracion": "EN_REVISION",
-        "motivoRechazo": "motivoRechazo",
-        "vigenteHasta": "2026-01-15",
-        "creadaEn": "2026-01-15T10:30:00Z"
+        "creadaEn": "2026-12-05T12:00:00Z"
       }
     },
     "vacio": {
       "estado": 201,
       "cuerpo": {
-        "publicacionId": "3b033efd-b5fd-4e89-8efe-8074f100fd86",
-        "titulo": "titulo",
-        "texto": "texto",
-        "imagenUrl": "https://ejemplo.bo/recurso",
+        "publicacionId": "419be38a-9534-5590-99c3-e24cd10943f6",
+        "titulo": "Taza de demostración",
+        "texto": "Texto sintético de demostración",
         "precio": {
-          "monto": "0.00",
+          "monto": "45.00",
           "moneda": "BOB"
         },
         "stock": 0,
         "stockReservado": 0,
         "entregaEstimadaDias": 1,
-        "categoria": "categoria",
+        "categoria": "Ejemplo sintético",
         "estado": "BORRADOR",
         "estadoModeracion": "EN_REVISION",
-        "motivoRechazo": "motivoRechazo",
-        "vigenteHasta": "2026-01-15",
-        "creadaEn": "2026-01-15T10:30:00Z"
+        "creadaEn": "2026-12-05T12:00:00Z"
       }
     },
-    "adverso": {
-      "estado": 201,
+    "rechazo": {
+      "estado": 422,
       "cuerpo": {
-        "publicacionId": "3b033efd-b5fd-4e89-8efe-8074f100fd86",
-        "titulo": "titulo",
-        "texto": "texto",
-        "imagenUrl": "https://ejemplo.bo/recurso",
-        "precio": {
-          "monto": "4.44",
-          "moneda": "BOB"
-        },
-        "stock": 0,
-        "stockReservado": 0,
-        "entregaEstimadaDias": 1,
-        "categoria": "categoria",
-        "estado": "BORRADOR",
-        "estadoModeracion": "EN_REVISION",
-        "motivoRechazo": "motivoRechazo",
-        "vigenteHasta": "2026-01-15",
-        "creadaEn": "2026-01-15T10:30:00Z"
-      }
-    },
-    "aceptado": {
-      "estado": 202,
-      "cuerpo": {
-        "publicacionId": "3b033efd-b5fd-4e89-8efe-8074f100fd86",
-        "titulo": "titulo",
-        "texto": "texto",
-        "imagenUrl": "https://ejemplo.bo/recurso",
-        "precio": {
-          "monto": "4.44",
-          "moneda": "BOB"
-        },
-        "stock": 0,
-        "stockReservado": 0,
-        "entregaEstimadaDias": 1,
-        "categoria": "categoria",
-        "estado": "BORRADOR",
-        "estadoModeracion": "EN_REVISION",
-        "motivoRechazo": "motivoRechazo",
-        "vigenteHasta": "2026-01-15",
-        "creadaEn": "2026-01-15T10:30:00Z"
+        "codigo": "AP-CU147-03",
+        "mensaje": "Ejemplo sintético del rechazo",
+        "detalle": {},
+        "trazaId": "traza-crearProductoDelSocio-rechazo"
       }
     },
     "intermitente": {
@@ -98,16 +57,6 @@
         "codigo": "AP-GW-503",
         "mensaje": "El servicio no respondió",
         "trazaId": "traza-intermitente"
-      },
-      "luego": "ok"
-    },
-    "rechazo": {
-      "estado": 404,
-      "cuerpo": {
-        "codigo": "AP-CU147-03",
-        "mensaje": "Categoria desconocida",
-        "detalle": {},
-        "trazaId": "traza-crearProductoDelSocio-rechazo"
       }
     }
   }

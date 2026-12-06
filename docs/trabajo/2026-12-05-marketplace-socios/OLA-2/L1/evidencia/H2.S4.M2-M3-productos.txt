@@ -1,0 +1,17 @@
+$ ./gradlew :servicios:publicidad:webTest --tests '*ProductosDelSocioWebTest' :servicios:publicidad:integrationTest --tests '*CU147*' --no-daemon -q (dos corridas, EXIT=0 cada una)  -> EXIT=0
+<testsuite name="bo.aportaya.publicidad.socios.ProductosDelSocioWebTest" tests="5" skipped="0" failures="0" errors="0"
+  testcase name="imagen: 200 con la de tipo real; un PDF 422 AP-CU147-05; más de 5 MB 413"
+  testcase name="crear: ATENCION 403 AP-CU147-04, otro socio 404, categoría 422 AP-CU147-03"
+  testcase name="listar 200 con cursor; editar retirado 409 AP-CU147-01; estado sin aprobar 409 AP-CU147-02"
+  testcase name="crear con precio 12,5 o un campo desconocido: 400; sin sesión 401; sin permiso 403"
+  testcase name="crear: 201 con el precio en cadena y BOB, EN_REVISION y sin la clave del objeto"
+<testsuite name="bo.aportaya.publicidad.socios.CU147ProductosDelSocioTest" tests="7" skipped="0" failures="0" errors="0"
+  testcase name="rechaza publicar o reanudar sin la pieza APROBADA y editar el texto la manda a moderación y pausa (R-PUB-04)"
+  testcase name="Dado un usuario ATENCION del socio · Cuando intenta crear un producto · Entonces recibe 403 AP-CU147-04"
+  testcase name="Dado un producto PUBLICADA · Cuando dos usuarios lo pausan y lo retiran al mismo tiempo · Entonces una de las dos acciones gana y la otra recibe 409 AP-CU147-01"
+  testcase name="reintento: la misma clave devuelve el mismo producto; la imagen se valida por su tipo real"
+  testcase name="Dado un producto BORRADOR con la pieza APROBADA · Cuando el ADMIN lo publica · Entonces el producto queda PUBLICADA y aparece en la tienda"
+  testcase name="Dado un producto BORRADOR con la pieza EN_REVISION · Cuando el ADMIN intenta publicarlo · Entonces recibe 409 AP-CU147-02 y sigue en BORRADOR"
+  testcase name="rechaza una categoría inexistente (422 AP-CU147-03, R-PUB-09) y una vigencia pasada (400, R-PUB-07); el precio queda en BOB"
+  CONCURRENCIA | cambiarEstadoDeProducto PAUSAR || RETIRAR -> [PAUSADA, AP-CU147-01] final=PAUSADA
+  IDEMPOTENCIA | crearProductoDelSocio x2 misma clave -> bf73ed34-7bdc-31eb-bfd3-52bdb45e7769 / bf73ed34-7bdc-31eb-bfd3-52bdb45e7769

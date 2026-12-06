@@ -8,21 +8,12 @@
       "estado": 200,
       "cuerpo": null
     },
-    "vacio": {
-      "estado": 200,
-      "cuerpo": null
-    },
-    "adverso": {
-      "estado": 200,
-      "cuerpo": null
-    },
-    "rechazo": {
-      "estado": 401,
+    "intermitente": {
+      "estado": 503,
       "cuerpo": {
-        "codigo": "AP-CU143-01",
-        "mensaje": "Documento del socio repetido",
-        "detalle": {},
-        "trazaId": "traza-descargarPlantillaDeCatalogo-rechazo"
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
       }
     }
   }

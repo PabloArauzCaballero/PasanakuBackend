@@ -9,53 +9,40 @@
       "cuerpo": {
         "items": [
           {
-            "sugerenciaId": "bf72f4e9-0972-46a5-8600-124cc8e5db8e",
-            "socioId": "69ec7fce-cbe9-4100-8205-0ece35d5f0ce",
-            "autor": "autor",
+            "sugerenciaId": "c42196b5-675e-5595-ba64-37c445d048ef",
+            "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
+            "autor": "Cliente de AportaYa",
             "tipo": "PRODUCTO",
             "estrellas": 1,
-            "texto": "texto",
-            "textoFiltrado": true,
+            "texto": "Texto sintético de demostración",
+            "textoFiltrado": false,
             "estado": "RECIBIDA",
-            "creadaEn": "2026-01-15T10:30:00Z"
+            "creadaEn": "2026-12-05T12:00:00Z"
           }
-        ],
-        "proximoCursor": "proximoCursor"
+        ]
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "items": [],
-        "proximoCursor": "proximoCursor"
-      }
-    },
-    "adverso": {
-      "estado": 200,
-      "cuerpo": {
-        "items": [
-          {
-            "sugerenciaId": "bf72f4e9-0972-46a5-8600-124cc8e5db8e",
-            "socioId": "69ec7fce-cbe9-4100-8205-0ece35d5f0ce",
-            "autor": "autor",
-            "tipo": "PRODUCTO",
-            "estrellas": 1,
-            "texto": "texto",
-            "textoFiltrado": true,
-            "estado": "RECIBIDA",
-            "creadaEn": "2026-01-15T10:30:00Z"
-          }
-        ],
-        "proximoCursor": "proximoCursor"
+        "items": []
       }
     },
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU150-01",
-        "mensaje": "Rango invalido",
+        "codigo": "AP-VAL-05",
+        "mensaje": "No encontramos lo que buscas.",
         "detalle": {},
         "trazaId": "traza-listarSugerenciasDelPortal-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
       }
     }
   }
