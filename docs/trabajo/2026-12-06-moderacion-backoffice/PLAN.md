@@ -13,7 +13,7 @@
 
 ## H1 — Moderación del chat en el backoffice
 **CA:** Dado un operador con `CONVERSACIONES_MODERAR`, cuando abre «Denuncias del chat», entonces ve las denuncias abiertas (o un vacío que le dice por qué y qué hacer, o un error accionable con «Volver a intentar»), abre una y ve el mensaje con dos mensajes antes y dos después, y al decidir con motivo y confirmar la denuncia sale de la cola solo después del 2xx; sin el permiso no ve la entrada ni la ruta.
-**DoD:** `yarn install --immutable`, `yarn lint`, `yarn typecheck`, specs de la pantalla en verde, `test:a11y` de la pantalla, E2E Playwright (backend simulado declarado) en verde, capturas 3 viewports × 2 temas inspeccionadas, `verificar_frontend.py backoffice`, regresión del backoffice en serie. **Estado:** TODO
+**DoD:** `yarn install --immutable`, `yarn lint`, `yarn typecheck`, specs de la pantalla en verde, `test:a11y` de la pantalla, E2E Playwright (backend simulado declarado) en verde, capturas 3 viewports × 2 temas inspeccionadas, `verificar_frontend.py backoffice`, regresión del backoffice en serie. **Estado:** HECHO
 
 ### H1.S1 — Acceso: permiso, ruta y menú
 **CA:** la entrada «Denuncias del chat» aparece solo con `CONVERSACIONES_MODERAR` y la ruta la exige.
@@ -55,7 +55,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S5.M1 | lint + typecheck + `verificar_frontend.py backoffice` + regresión del backoffice en serie | verdes | salidas pegadas en `evidencia/` | HECHO — `install.txt`, `lint-typecheck.txt` (incluye `verificar_frontend.py`), `regresion-test-front.txt` (1642), `regresion-test-a11y.txt` (109), `regresion-e2e.txt` (29) |
-| H1.S5.M2 | REPORTE.md y PR a `dev` (sin mergear) | existe | `gh api …/pulls` devuelve la URL | TODO |
+| H1.S5.M2 | REPORTE.md y PR a `dev` (sin mergear) | existe | `gh api …/pulls` devuelve la URL | HECHO — PR #691 (https://github.com/PabloArauzCaballero/PasanakuBackend/pull/691), `REPORTE.md` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
