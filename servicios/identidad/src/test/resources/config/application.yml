@@ -1,0 +1,6 @@
+# Solo del classpath de PRUEBAS de identidad (no entra al jar). R0-H10 de #639: application.yml ya no trae un valor por
+# defecto para la URL del portal de socios (fuera de local, identidad no arranca sin ella), y los contextos completos de
+# las pruebas (Arranque*Test, CU01VerificacionCorreoTest) corren sin perfil. Dominio .invalid: nunca resuelve.
+aportaya:
+  acceso:
+    url-portal-socios: https://portal-socios.ejemplo.invalid
