@@ -1,0 +1,176 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "enviarMensaje",
+  "metodo": "post",
+  "ruta": "/conversaciones/{conversacionId}/mensajes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "mensajeId": "d80f49db-3118-40ff-8917-29240927aada",
+        "conversacionId": "31cd63ac-b4f2-42e4-853f-a148e6c02690",
+        "secuencia": 1,
+        "version": 1,
+        "idCliente": "ac20f8c2-3f5f-493e-837f-51fceb80a200",
+        "lado": "CLIENTE",
+        "esMio": true,
+        "tipo": "TEXTO",
+        "texto": "texto",
+        "adjunto": {
+          "adjuntoId": "7533cf7c-51ab-409a-8498-efe6c6def016",
+          "tipoDetectado": "image/jpeg",
+          "bytes": 1,
+          "duracionMs": 1,
+          "ancho": 1,
+          "alto": 1,
+          "estado": "PENDIENTE"
+        },
+        "ubicacion": {
+          "latitud": "4",
+          "longitud": "44",
+          "etiqueta": "etiqueta"
+        },
+        "estado": "VISIBLE",
+        "entregado": true,
+        "visto": true,
+        "reacciones": [
+          {
+            "reaccion": "ME_GUSTA",
+            "cantidad": 1,
+            "mia": true
+          }
+        ],
+        "enviadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "mensajeId": "d80f49db-3118-40ff-8917-29240927aada",
+        "conversacionId": "31cd63ac-b4f2-42e4-853f-a148e6c02690",
+        "secuencia": 1,
+        "version": 1,
+        "idCliente": "ac20f8c2-3f5f-493e-837f-51fceb80a200",
+        "lado": "CLIENTE",
+        "esMio": false,
+        "tipo": "TEXTO",
+        "texto": "texto",
+        "adjunto": {
+          "adjuntoId": "7533cf7c-51ab-409a-8498-efe6c6def016",
+          "tipoDetectado": "image/jpeg",
+          "bytes": 1,
+          "duracionMs": 1,
+          "ancho": 1,
+          "alto": 1,
+          "estado": "PENDIENTE"
+        },
+        "ubicacion": {
+          "latitud": "0",
+          "longitud": "0",
+          "etiqueta": "etiqueta"
+        },
+        "estado": "VISIBLE",
+        "entregado": false,
+        "visto": false,
+        "reacciones": [],
+        "enviadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "mensajeId": "d80f49db-3118-40ff-8917-29240927aada",
+        "conversacionId": "31cd63ac-b4f2-42e4-853f-a148e6c02690",
+        "secuencia": 1,
+        "version": 1,
+        "idCliente": "ac20f8c2-3f5f-493e-837f-51fceb80a200",
+        "lado": "CLIENTE",
+        "esMio": true,
+        "tipo": "TEXTO",
+        "texto": "texto",
+        "adjunto": {
+          "adjuntoId": "7533cf7c-51ab-409a-8498-efe6c6def016",
+          "tipoDetectado": "image/jpeg",
+          "bytes": 1,
+          "duracionMs": 1,
+          "ancho": 1,
+          "alto": 1,
+          "estado": "PENDIENTE"
+        },
+        "ubicacion": {
+          "latitud": "4",
+          "longitud": "44",
+          "etiqueta": "etiqueta"
+        },
+        "estado": "VISIBLE",
+        "entregado": true,
+        "visto": true,
+        "reacciones": [
+          {
+            "reaccion": "ME_GUSTA",
+            "cantidad": 1,
+            "mia": true
+          }
+        ],
+        "enviadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "mensajeId": "d80f49db-3118-40ff-8917-29240927aada",
+        "conversacionId": "31cd63ac-b4f2-42e4-853f-a148e6c02690",
+        "secuencia": 1,
+        "version": 1,
+        "idCliente": "ac20f8c2-3f5f-493e-837f-51fceb80a200",
+        "lado": "CLIENTE",
+        "esMio": true,
+        "tipo": "TEXTO",
+        "texto": "texto",
+        "adjunto": {
+          "adjuntoId": "7533cf7c-51ab-409a-8498-efe6c6def016",
+          "tipoDetectado": "image/jpeg",
+          "bytes": 1,
+          "duracionMs": 1,
+          "ancho": 1,
+          "alto": 1,
+          "estado": "PENDIENTE"
+        },
+        "ubicacion": {
+          "latitud": "4",
+          "longitud": "44",
+          "etiqueta": "etiqueta"
+        },
+        "estado": "VISIBLE",
+        "entregado": true,
+        "visto": true,
+        "reacciones": [
+          {
+            "reaccion": "ME_GUSTA",
+            "cantidad": 1,
+            "mia": true
+          }
+        ],
+        "enviadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU151-01",
+        "mensaje": "Conversacion bloqueada",
+        "detalle": {},
+        "trazaId": "traza-enviarMensaje-rechazo"
+      }
+    }
+  }
+}

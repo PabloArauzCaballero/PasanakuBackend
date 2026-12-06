@@ -1,0 +1,158 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "listarBandejaDelSocio",
+  "metodo": "get",
+  "ruta": "/conversaciones/socios/{socioId}/bandeja",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "conversacionId": "fe556b00-abe0-4e50-85b5-f550aa360950",
+            "socioId": "ab48d825-60ab-41a5-8be3-e9800bf409ca",
+            "nombreSocio": "nombreSocio",
+            "logoSocioUrl": "logoSocioUrl",
+            "nombreCliente": "nombreCliente",
+            "publicacionOrigenId": "a26811a1-cde2-4e9f-8f8a-ef3e704b1040",
+            "miLado": "CLIENTE",
+            "estado": "ACTIVA",
+            "bloqueadaPorMi": true,
+            "bloqueadaPorElOtroLado": true,
+            "silencio": {
+              "silencio": "NINGUNO",
+              "silenciadaHasta": "2026-01-15T10:30:00Z",
+              "vistoDesactivado": true
+            },
+            "carpetaId": "fd1c4584-532d-4aec-8e31-9f68504a2070",
+            "ultimaSecuencia": 0,
+            "ultimaVersion": 0,
+            "noLeidos": 0,
+            "ultimoMensaje": {
+              "mensajeId": "09b33d0a-3051-46c4-89e2-4bce3a04b3ce",
+              "conversacionId": "feb5a0a3-14b7-4d0b-8a02-9da8136cddae",
+              "secuencia": 1,
+              "version": 1,
+              "idCliente": "6d3b5263-3e98-4f03-83a3-ed60abd41166",
+              "lado": "CLIENTE",
+              "esMio": true,
+              "tipo": "TEXTO",
+              "texto": "texto",
+              "adjunto": {
+                "adjuntoId": "55796ec5-3d77-443f-880e-9afa92f16304",
+                "tipoDetectado": "image/jpeg",
+                "bytes": 1,
+                "duracionMs": 1,
+                "ancho": 1,
+                "alto": 1,
+                "estado": "PENDIENTE"
+              },
+              "ubicacion": {
+                "latitud": "4",
+                "longitud": "44",
+                "etiqueta": "etiqueta"
+              },
+              "estado": "VISIBLE",
+              "entregado": true,
+              "visto": true,
+              "reacciones": [
+                {
+                  "reaccion": "ME_GUSTA",
+                  "cantidad": 1,
+                  "mia": true
+                }
+              ],
+              "enviadoEn": "2026-01-15T10:30:00Z"
+            },
+            "ultimoMensajeEn": "2026-01-15T10:30:00Z",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "conversacionId": "fe556b00-abe0-4e50-85b5-f550aa360950",
+            "socioId": "ab48d825-60ab-41a5-8be3-e9800bf409ca",
+            "nombreSocio": "nombreSocio",
+            "logoSocioUrl": "logoSocioUrl",
+            "nombreCliente": "nombreCliente",
+            "publicacionOrigenId": "a26811a1-cde2-4e9f-8f8a-ef3e704b1040",
+            "miLado": "CLIENTE",
+            "estado": "ACTIVA",
+            "bloqueadaPorMi": true,
+            "bloqueadaPorElOtroLado": true,
+            "silencio": {
+              "silencio": "NINGUNO",
+              "silenciadaHasta": "2026-01-15T10:30:00Z",
+              "vistoDesactivado": true
+            },
+            "carpetaId": "fd1c4584-532d-4aec-8e31-9f68504a2070",
+            "ultimaSecuencia": 0,
+            "ultimaVersion": 0,
+            "noLeidos": 0,
+            "ultimoMensaje": {
+              "mensajeId": "09b33d0a-3051-46c4-89e2-4bce3a04b3ce",
+              "conversacionId": "feb5a0a3-14b7-4d0b-8a02-9da8136cddae",
+              "secuencia": 1,
+              "version": 1,
+              "idCliente": "6d3b5263-3e98-4f03-83a3-ed60abd41166",
+              "lado": "CLIENTE",
+              "esMio": true,
+              "tipo": "TEXTO",
+              "texto": "texto",
+              "adjunto": {
+                "adjuntoId": "55796ec5-3d77-443f-880e-9afa92f16304",
+                "tipoDetectado": "image/jpeg",
+                "bytes": 1,
+                "duracionMs": 1,
+                "ancho": 1,
+                "alto": 1,
+                "estado": "PENDIENTE"
+              },
+              "ubicacion": {
+                "latitud": "4",
+                "longitud": "44",
+                "etiqueta": "etiqueta"
+              },
+              "estado": "VISIBLE",
+              "entregado": true,
+              "visto": true,
+              "reacciones": [
+                {
+                  "reaccion": "ME_GUSTA",
+                  "cantidad": 1,
+                  "mia": true
+                }
+              ],
+              "enviadoEn": "2026-01-15T10:30:00Z"
+            },
+            "ultimoMensajeEn": "2026-01-15T10:30:00Z",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU154-01",
+        "mensaje": "Carpeta duplicada",
+        "detalle": {},
+        "trazaId": "traza-listarBandejaDelSocio-rechazo"
+      }
+    }
+  }
+}

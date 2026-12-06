@@ -1,0 +1,70 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "resolverDenunciaDeMensaje",
+  "metodo": "post",
+  "ruta": "/conversaciones/denuncias/{denunciaId}/resolucion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "denunciaId": "e7b9d3b0-832d-41b8-8494-22086ae7c568",
+        "mensajeId": "ae9a9412-6e61-4f92-80fb-2b801cfc53a4",
+        "motivo": "ACOSO",
+        "estado": "ABIERTA",
+        "creadaEn": "2026-01-15T10:30:00Z",
+        "resueltaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "denunciaId": "e7b9d3b0-832d-41b8-8494-22086ae7c568",
+        "mensajeId": "ae9a9412-6e61-4f92-80fb-2b801cfc53a4",
+        "motivo": "ACOSO",
+        "estado": "ABIERTA",
+        "creadaEn": "2026-01-15T10:30:00Z",
+        "resueltaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "denunciaId": "e7b9d3b0-832d-41b8-8494-22086ae7c568",
+        "mensajeId": "ae9a9412-6e61-4f92-80fb-2b801cfc53a4",
+        "motivo": "ACOSO",
+        "estado": "ABIERTA",
+        "creadaEn": "2026-01-15T10:30:00Z",
+        "resueltaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "denunciaId": "e7b9d3b0-832d-41b8-8494-22086ae7c568",
+        "mensajeId": "ae9a9412-6e61-4f92-80fb-2b801cfc53a4",
+        "motivo": "ACOSO",
+        "estado": "ABIERTA",
+        "creadaEn": "2026-01-15T10:30:00Z",
+        "resueltaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU157-03",
+        "mensaje": "Denuncia ya resuelta",
+        "detalle": {},
+        "trazaId": "traza-resolverDenunciaDeMensaje-rechazo"
+      }
+    }
+  }
+}

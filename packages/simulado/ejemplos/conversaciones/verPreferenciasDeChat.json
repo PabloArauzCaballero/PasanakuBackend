@@ -1,0 +1,35 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "verPreferenciasDeChat",
+  "metodo": "get",
+  "ruta": "/conversaciones/preferencias",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "vistoDesactivadoGlobal": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "vistoDesactivadoGlobal": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "vistoDesactivadoGlobal": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU155-01",
+        "mensaje": "Bloqueo del otro lado",
+        "detalle": {},
+        "trazaId": "traza-verPreferenciasDeChat-rechazo"
+      }
+    }
+  }
+}

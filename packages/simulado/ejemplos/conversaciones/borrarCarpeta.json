@@ -1,0 +1,42 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "borrarCarpeta",
+  "metodo": "delete",
+  "ruta": "/conversaciones/socios/{socioId}/carpetas/{carpetaId}",
+  "escenarios": {
+    "ok": {
+      "estado": 204,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 204,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 204,
+      "cuerpo": null
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": null
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU154-01",
+        "mensaje": "Carpeta duplicada",
+        "detalle": {},
+        "trazaId": "traza-borrarCarpeta-rechazo"
+      }
+    }
+  }
+}
