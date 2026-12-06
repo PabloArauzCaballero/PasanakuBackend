@@ -30,41 +30,41 @@
 **DoD:** `generar_boveda.py` sin_resolver [], `generar_ddl.py` "Sin pendientes", `verificar_boveda.py` TODO OK.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Ensanchar `identificador` (canal_vinculado, lista_supresion) y `destinatario` (envio_notificacion) a VARCHAR(255) en el .puml (2 bloques) | los .puml dicen 255 | `grep -n "VARCHAR(255)" docs/entidades/05_notificaciones.puml` | TODO |
-| H1.S1.M2 | Regenerar bóveda + DDL + semillas | solo cambian las 3 columnas | `python3 scripts/generar_boveda.py && python3 scripts/generar_ddl.py && python3 scripts/verificar_boveda.py` | TODO |
+| H1.S1.M1 | Ensanchar `identificador` (canal_vinculado, lista_supresion) y `destinatario` (envio_notificacion) a VARCHAR(255) en el .puml (2 bloques) | los .puml dicen 255 | `grep -n "VARCHAR(255)" docs/entidades/05_notificaciones.puml` | HECHO |
+| H1.S1.M2 | Regenerar bóveda + DDL + semillas | solo cambian las 3 columnas | `python3 scripts/generar_boveda.py && python3 scripts/generar_ddl.py && python3 scripts/verificar_boveda.py` | HECHO |
 
 ### H1.S2 — Contrato
 **CA:** el OpenAPI publica alta/renovación y baja; el token va en el cuerpo; `plataforma` ANDROID/IOS; lista blanca; errores del contrato.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Operaciones `registrarCanalPush` (PUT) y `darDeBajaCanalPush` (DELETE) + esquemas | generan interfaz sin error | `./gradlew :servicios:notificaciones:compileJava` → exit 0 | TODO |
+| H1.S2.M1 | Operaciones `registrarCanalPush` (PUT) y `darDeBajaCanalPush` (DELETE) + esquemas | generan interfaz sin error | `./gradlew :servicios:notificaciones:compileJava` → exit 0 | HECHO |
 
 ### H1.S3 — Implementación
 **CA:** idempotente, atómica, sin token en logs, autorización por objeto.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Repositorio jOOQ `CanalPushRepositorio` (upsert bajo bloqueo asesor, baja, traspaso) | PUT×2 = 1 fila | test de integración Postgres | TODO |
-| H1.S3.M2 | Caso de uso + controlador (`@Permiso("PARTICIPANTE")`, usuario de la sesión) | 200/204/422/401/403 | tests web | TODO |
-| H1.S3.M3 | Tests: unitarios, integración, matriz negativa, idempotencia, concurrencia, token no logueado | todos verdes | `./gradlew :servicios:notificaciones:check` | TODO |
-| H1.S3.M4 | Prueba del emisor: CU-80 usa el canal registrado y no el dado de baja | despacha / no despacha | test dirigido | TODO |
+| H1.S3.M1 | Repositorio jOOQ `CanalPushRepositorio` (upsert bajo bloqueo asesor, baja, traspaso) | PUT×2 = 1 fila | test de integración Postgres | HECHO |
+| H1.S3.M2 | Caso de uso + controlador (`@Permiso("PARTICIPANTE")`, usuario de la sesión) | 200/204/422/401/403 | tests web | HECHO |
+| H1.S3.M3 | Tests: unitarios, integración, matriz negativa, idempotencia, concurrencia, token no logueado | todos verdes | `./gradlew :servicios:notificaciones:check` | HECHO |
+| H1.S3.M4 | Prueba del emisor: CU-80 usa el canal registrado y no el dado de baja | despacha / no despacha | test dirigido | A MEDIAS |
 
 ### H1.S4 — Gateway y cliente
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | `generar_gateway.py` expone la ruta (con autenticación) | ruta en Kong y sin diff al regenerar | `python3 scripts/generar_gateway.py` + `git diff --stat` | TODO |
-| H1.S4.M2 | Cliente Dart regenerado | trae `registrarCanalPush` | tarea Gradle del cliente + `git diff --stat clientes/dart/notificaciones` | TODO |
+| H1.S4.M1 | `generar_gateway.py` expone la ruta (con autenticación) | ruta en Kong y sin diff al regenerar | `python3 scripts/generar_gateway.py` + `git diff --stat` | HECHO |
+| H1.S4.M2 | Cliente Dart regenerado | trae `registrarCanalPush` | tarea Gradle del cliente + `git diff --stat clientes/dart/notificaciones` | HECHO |
 
 ### H1.S5 — App
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | `RegistroDeDispositivoNotificaciones` sobre el cliente generado; falla → `fallaTransitoria`/`rechazado`, nunca excepción; token fuera de logs | 3 niveles (correcto/límite/inválido) | `flutter test` del adaptador | TODO |
-| H1.S5.M2 | Cablear en producción en lugar de `SinEndpoint`; baja al cerrar sesión | la app usa el adaptador real | `dart analyze --fatal-infos` | TODO |
+| H1.S5.M1 | `RegistroDeDispositivoNotificaciones` sobre el cliente generado; falla → `fallaTransitoria`/`rechazado`, nunca excepción; token fuera de logs | 3 niveles (correcto/límite/inválido) | `flutter test` del adaptador | HECHO |
+| H1.S5.M2 | Cablear en producción en lugar de `SinEndpoint`; baja al cerrar sesión | la app usa el adaptador real | `dart analyze --fatal-infos` | HECHO |
 
 ### H1.S6 — Gates y cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S6.M1 | `verificar_boveda.py`, `verificar_seguridad.py`, `verificar_criterios.py`, generadores sin diff | todos OK | salidas pegadas | TODO |
-| H1.S6.M2 | REPORTE.md, PR a dev (sin mergear) | PR abierto | `gh api` | TODO |
+| H1.S6.M1 | `verificar_boveda.py`, `verificar_seguridad.py`, `verificar_criterios.py`, generadores sin diff | todos OK | salidas pegadas | HECHO |
+| H1.S6.M2 | REPORTE.md, PR a dev (sin mergear) | PR abierto | `gh api` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

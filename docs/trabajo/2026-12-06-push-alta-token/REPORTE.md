@@ -1,54 +1,59 @@
-> **AVANCE: 5 / 13 — 38,5 %.**
+> **AVANCE: 12 / 13 — 92,3 %.**
 
-# Reporte — Alta del token de dispositivo para push (estado intermedio de sesión)
+# Reporte — Alta del token de dispositivo para push (notificaciones + app)
 
-- Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/push-alta-token-dispositivo` (incluye la fusión de `origin/claude/movil-firebase-push`, #685 no estaba mergeado)
-- Peldaño de evidencia: backend `TESTED` (corridas previas a renombrar tests: web 8/8, integración con rol real 14/14); app `WRITTEN`; el trabajo queda en el más bajo: `WRITTEN`.
+- Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/push-alta-token-dispositivo` (incluye la fusión de `origin/claude/movil-firebase-push`: #685 no estaba mergeado al correr)
+- Peldaño de evidencia: backend y app `TESTED` (tests dirigidos y regresión del servicio en verde; sin E2E contra FCM/APNs reales ni stack completo con la app). El trabajo queda en `TESTED`, no `VERIFIED`.
+
+## Qué cambió
+- **Emisor/tabla (descubrimiento):** el emisor de #642 lee `notificaciones.canal_vinculado` (`tipo='PUSH'`, `verificado`, `estado='ACTIVO'`) con `fetchOne` (una fila PUSH activa por persona). No se creó tabla nueva; `identidad.dispositivo.token_push` es de otro servicio (regla 98.1) y el emisor no lo usa.
+- **Bóveda (97.1):** `identificador` (canal_vinculado, lista_supresion) y `destinatario` (envio_notificacion) VARCHAR(150)→(255) (un token FCM mide ~163 y habría dado 500); `canal_vinculado.plataforma` VARCHAR(10) CK `ANDROID|IOS`, nullable. Regenerado con `generar_boveda` y `generar_ddl`.
+- **Contrato:** `PUT/DELETE /notificaciones/canal-push` (token en el cuerpo, lista blanca, errores `AP-CU80-06`/`07`), escenarios en el CU-80.
+- **Servicio:** `GestionarCanalPush` + `CanalPushRepositorio` (jOOQ), persona siempre de la sesión (`@Permiso("PARTICIPANTE")`), bloqueo asesor por token y por persona, traspaso de dispositivo como sistema acotado (`Datos.comoSistema`).
+- **Gateway:** sin cambio (Kong ya cubre `/notificaciones/**` con JWT; `generar_gateway --verificar` exit 0).
+- **App:** `RegistroDeDispositivoNotificaciones` sobre el cliente generado reemplaza a `RegistroDeDispositivoSinEndpoint` (retirado, junto al valor `sinEndpoint`); baja del canal al cerrar sesión; degradación: cualquier falla → sin push, la bandeja sigue.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1/M2 | `canal_vinculado.identificador`, `lista_supresion.identificador`, `envio_notificacion.destinatario` a VARCHAR(255) y `canal_vinculado.plataforma` (CK ANDROID/IOS) por la bóveda; regenerado | `generar_boveda.py`, `generar_ddl.py` ("Sin pendientes"), `verificar_boveda.py` | TODO OK |
-| H1.S2.M1 | Contrato `PUT/DELETE /notificaciones/canal-push` | `./gradlew :servicios:notificaciones:compileJava` | compila |
-| H1.S4.M1 | Kong ya cubre `/notificaciones/**` con JWT; no hace falta cambio | `python3 scripts/generar_gateway.py --verificar` | exit 0 |
-| H1.S4.M2 | Cliente Dart regenerado (barrel con 2 exports nuevos) | `./gradlew :servicios:notificaciones:generarClienteDart` | OK |
+| H1.S1.M1/M2 | Esquema por la bóveda | `generar_boveda.py` (`sin_resolver: []`), `generar_ddl.py` ("Sin pendientes"), `verificar_boveda.py` | TODO OK |
+| H1.S2.M1 | Contrato y servidor generado | `./gradlew :servicios:notificaciones:compileJava` | exit 0 |
+| H1.S3.M1–M3 | Alta/renovación/baja idempotentes, traspaso, concurrencia, RLS real, matriz negativa | `./gradlew :servicios:notificaciones:check :…:integrationTest :…:contractTest` | exit 0; webTest 55/0 fallos, test 93/0, testBarrido 2/0, integrationTest 166/0 (conteos de los XML de Gradle) |
+| H1.S4.M1 | Ruta ya expuesta por Kong | `python3 scripts/generar_gateway.py --verificar` | exit 0 |
+| H1.S4.M2 | Cliente Dart regenerado (barrel +2 exports) | `./gradlew :servicios:notificaciones:generarClienteDart` + `build_runner` | OK |
+| H1.S5.M1/M2 | Adaptador y baja en la app | `dart format --set-exit-if-changed`, `dart analyze --fatal-infos` ("No issues found!"), `flutter test` (6 archivos) | 43 pruebas pasan |
+| H1.S6.M1 | Gates | `verificar_boveda`, `verificar_seguridad`, `verificar_criterios` | exit 0 los tres; generadores (ddl, semillas, postman, catálogo, gateway) sin diff |
+| H1.S6.M2 | PR a `dev`, sin mergear | `gh api …/pulls` | ver el PR |
+
+### Evidencia 97.7 y 90.6
+- **Deriva:** `bd:aplicar` aplicó el DDL generado; en Postgres `identificador`=255, `plataforma`=10; `verificar_boveda` OK. Consultas: filas huérfanas (usuario inexistente) 0; (tipo, identificador) duplicados 0; personas con >1 PUSH ACTIVO 0. No se tocaron seeds (segunda corrida: n/a).
+- **Amenaza → control → test:** alta/baja a nombre de otra persona → usuario solo de `SesionDeLaPeticion`, `usuarioId` en el cuerpo da 400 (`CanalPushWebTest`), RLS `svc_notificaciones` (`CU80CanalPushTest`: «rechaza: la baja de Beto no toca el canal de Ana»); sin token 401, rol sin `PARTICIPANTE` 403; token en logs/URL/respuesta → no se devuelve ni se registra (verificado en web test y mensajes de error); carrera/duplicado → bloqueo asesor + `UNIQUE (tipo, identificador)` (8 altas paralelas = 1 fila; 8 tokens paralelos = 1 activo; 2 personas = 1 fila).
+- **Idempotencia:** mismo alta dos veces → mismo `id`, una fila (`CU80CanalPushTest`).
+- **Riesgo residual:** quien conozca el token de un aparato puede reclamarlo (traspaso); un solo dispositivo por persona.
 
 ## A medias
-### H1.S3.M1–M3 — Implementación y tests backend
-- Qué anda: alta/renovación/baja idempotentes, traspaso de dispositivo, concurrencia (bloqueo asesor), RLS real. `webTest` 8/8 y `integrationTest` 14/14 (XML de Gradle) con el rol `svc_notificaciones`.
-- Qué no anda: nada en rojo conocido. Después de esas corridas renombré `@DisplayName` y fusioné dos tests de límite para alinear con `verificar_criterios` (que ahora da OK): esa evidencia venció.
-- Qué falta: re-correr `webTest`, `integrationTest`, `contractTest` y `check` de `:servicios:notificaciones` y pegar conteos.
-- Dónde quedó: commits en la rama; compila.
-
-### H1.S3.M4 — El emisor usa el canal
-- Qué anda: la consulta `canalVerificado` del emisor ve el token registrado y ninguno tras la baja.
-- Qué no anda / falta: no se ejercitó un despacho CU-80/CU-83 completo con un token registrado por esta vía.
-
-### H1.S5.M1/M2 — App
-- Qué anda: adaptador `RegistroDeDispositivoNotificaciones`, baja al cerrar sesión, `SinEndpoint` retirado; tests escritos (adaptador 3 niveles, cierre con baja).
-- Qué no anda / falta: `dart analyze --fatal-infos` y `flutter test` sin ejecutar (esperando `build_runner` de los 12 clientes). Se retiró el test «sinEndpoint» y se convirtió en uno sobre el adaptador real (el hueco ya no existe).
+### H1.S3.M4 — El emisor usa el canal registrado
+- Qué anda: la consulta `canalVerificado` del emisor ve el token registrado y ninguno tras la baja (test dirigido).
+- Qué no anda: no se ejercitó un despacho CU-80/CU-83 completo con un token registrado por este endpoint.
+- Qué falta exactamente: un test de integración que registre por `GestionarCanalPush` y despache un aviso por PUSH hasta el proveedor (doble) y su `marcarNoAlcanzable`.
+- Dónde quedó: rama `claude/push-alta-token-dispositivo`, compila y todo en verde.
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S6.M1 | TODO (parcial: `verificar_boveda` OK, `verificar_criterios` OK, `verificar_seguridad` OK, generadores regenerados y commiteados) | correr `:check` y análisis Dart |
-| H1.S6.M2 | TODO | PR a `dev` (sin mergear) |
-
-## Evidencia
-Salidas en esta sesión (no pegadas literalmente aún en `evidencia/`): conteos de XML de Gradle citados arriba; deriva: esquema aplicado con `bd:aplicar` y columnas verificadas en Postgres (`identificador` 255, `plataforma` 10).
+Ninguno aparte de lo anterior.
 
 ## No cubierto
-Despacho real con FCM/APNs; multi-dispositivo; prueba visual (no hay cambio de UI); drift automatizado completo; suite de regresión del módulo.
+Entrega real por FCM/APNs; app contra un backend real (los tests de la app usan un transporte HTTP doble, declarado); multi-dispositivo; prueba visual (sin cambio de UI); suites completas de `apps/movil` (solo los 6 archivos relacionados + `dart analyze` global); regresión de otros servicios.
 
 ## Desvíos del plan
-- No se creó tabla: se usó `canal_vinculado`. Se añadió columna `plataforma`.
-- Sin cambio en Kong (ya cubierto). Sin id de instalación: el recurso es el canal de la persona de la sesión.
-- El catálogo de operaciones y Postman se regeneraron (el generador del catálogo escribe `servicio: "src"`, igual que las entradas ya existentes: defecto previo, no tocado).
-
-## Riesgos residuales
-Quien conozca el token de un aparato puede reclamarlo (traspaso); un solo dispositivo por persona.
+- Sin id de instalación: el recurso es el canal de la persona de la sesión (el emisor admite una fila por persona).
+- Sin cambio en Kong (ya cubierto).
+- Se añadió la columna `plataforma` (el pedido la exigía como concepto codificado).
+- Se partió el test de integración en tres archivos por el límite de 300 líneas; se fusionaron dos tests de límite en uno sin quitar aserciones; se retiró el test «sinEndpoint» y se convirtió en uno sobre el adaptador real (el hueco dejó de existir).
+- `SeguridadWebTest` y 6 web tests existentes recibieron un `@MockitoBean` del nuevo servicio (el controlador lo inyecta).
+- Defecto previo no tocado: `generar_catalogo_operaciones.py` escribe `servicio: "src"` (igual que las entradas existentes); y `dev` tenía deriva entre `docs/Modelos` y su generador (79 archivos), por lo que solo se commitearon las notas de las entidades afectadas.
 
 ## Decisiones y ambigüedades
-- A1 DECISION_REQUIRED (Pablo): multi-dispositivo exige fan-out en el emisor.
-- A2: `opt_in_en` queda NULL; confirmar con cumplimiento.
-- A3: traspaso de token entre personas (confirmar con Pablo).
+- **A1 DECISION_REQUIRED (Pablo):** multi-dispositivo exige fan-out en CU-80/83.
+- **A2:** `opt_in_en` queda NULL (el consentimiento lo da el permiso del sistema operativo; el emisor no lo exige). Confirmar con cumplimiento.
+- **A3:** traspaso del token a la persona autenticada si la anterior no cerró sesión. Confirmar con Pablo.
+- Observación: `destinatario` de `envio_notificacion` guarda el token (existente); revisar minimización (regla 90.2.1).
