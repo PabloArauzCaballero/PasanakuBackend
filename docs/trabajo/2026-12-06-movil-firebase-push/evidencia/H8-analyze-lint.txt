@@ -1,0 +1,21 @@
+$ cd apps/movil && dart analyze --fatal-infos 2>&1 | tail -2; dart format --output=none --set-exit-if-changed lib test; echo "format exit=$?"; python3 -I ../../scripts/verificar_frontend.py movil 2>&1 | tail -15
+Analyzing movil...
+No issues found!
+Formatted 931 files (0 changed) in 0.75 seconds.
+format exit=0
+=== apps/movil (Flutter) ===
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin formato de dinero 
+  OK    · sin plataforma en vista 
+  OK    · sin print 
+  OK    · selects y fechas solo con el sistema de diseño 
+  OK    · selects con hoja también en diseno_flutter 
+  OK    · ningún archivo de más de 200 líneas (texto_del_contrato.dart es dato y queda fuera) 
+  OK    · el shell tiene navegacion/rutas.dart
+  OK    · el shell tiene dominio/cliente.dart
+  OK    · el shell tiene proveedores/sesion.dart
+
+TODO OK
+[exit=0]
+

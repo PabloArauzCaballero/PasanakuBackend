@@ -95,7 +95,7 @@ class AvisosPushFirebase implements AvisosPush {
   /// `android` o `ios`: viaja con el token para que el backend sepa por dónde mandar.
   final String plataforma;
 
-  /// Tope para cada llamada al SDK y al backend: un SDK colgado no puede colgar la app.
+  /// Tope para pedir permiso, pedir el token y registrarlo en el backend.
   final Duration plazo;
 
   final PasarelaFirebase _pasarela;
@@ -148,7 +148,11 @@ class AvisosPushFirebase implements AvisosPush {
 
   Future<bool> _inicializar() async {
     try {
-      await _pasarela.inicializar().timeout(plazo);
+      // Sin `.timeout` a propósito: nadie espera este futuro en un camino de la
+      // interfaz (los llamadores no lo esperan), así que un SDK colgado solo deja la app
+      // sin push. Un temporizador acá quedaría vivo en cada prueba widget que arma la
+      // app real, donde el canal nativo de Firebase nunca contesta.
+      await _pasarela.inicializar();
     } catch (_) {
       // Sin configuración de Firebase o SDK caído: la app sigue sin push.
       return false;

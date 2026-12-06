@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aportaya_movil/dominio/puertos/registro_de_dispositivo.dart';
 import 'package:aportaya_movil/infraestructura/avisos_push_firebase.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,14 +77,30 @@ void main() {
     },
   );
 
-  test('la inicialización que cuelga vence el plazo y degrada', () async {
-    final avisos = AvisosPushFirebase(
-      plataforma: 'ios',
-      pasarela: PasarelaQueCuelga(),
-      registro: RegistroFalso(),
-      plazo: plazoCorto,
-    );
-    expect(await avisos.token(), isNull);
-    await avisos.cerrar();
-  });
+  test(
+    'la inicialización que cuelga no pide permiso, no registra ni emite toques',
+    () async {
+      final pasarela = PasarelaQueCuelga();
+      final registro = RegistroFalso();
+      final avisos = AvisosPushFirebase(
+        plataforma: 'ios',
+        pasarela: pasarela,
+        registro: registro,
+        plazo: plazoCorto,
+      );
+      final rutas = <String>[];
+      final sub = avisos.toques.listen(rutas.add);
+      var terminado = false;
+      unawaited(avisos.token().then((_) => terminado = true));
+      pasarela.toquesVivos.add({'ruta': '/billetera'});
+      await Future<void>.delayed(plazoCorto * 2);
+
+      expect(terminado, isFalse);
+      expect(pasarela.pedidosDePermiso, 0);
+      expect(registro.llamadas, isEmpty);
+      expect(rutas, isEmpty);
+      await sub.cancel();
+      await avisos.cerrar();
+    },
+  );
 }
