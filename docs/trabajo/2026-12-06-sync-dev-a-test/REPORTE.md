@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 7 — 71,4 %.**
+> **AVANCE: 9 / 11 — 81,8 %.**
 
 # Reporte — Sincronización dev → test (marketplace Olas 1-3)
 
@@ -59,3 +59,13 @@ plataforma/comun-pruebas     test=64  integrationTest=15 contractTest=22
 ## Decisiones y ambigüedades
 - Decisión técnica: `git merge -X theirs` (no rebase, no force-push). Justificación: los commits de test del marketplace (CU-138/139, tienda, F1-bis) están también en dev, ya evolucionados por las Olas; Kong y la separación de kyc están en ambos lados.
 - DECISION_REQUIRED: ninguna.
+
+## Segunda sincronización (R2) — re-merge de `origin/dev`
+- Qué entró de dev: #639 (MKT Ola 2 · L3 identidad, cumplimiento, backoffice), #681/#682/#683 (planes) y #636 (billetera de socios). Servicios tocados: nucleo-financiero (70 archivos), identidad (26), cumplimiento (23), auditoria (1).
+- Conflictos: **ninguno**; `git merge origin/dev` limpio. `git merge-base --is-ancestor origin/dev HEAD` rc=0 y `origin/test` rc=0. Marcadores: 0.
+- Generadores (ddl, semillas, catálogo de operaciones, postman, gateway, metadata, catálogo de datos, compose y `--coolify`, clientes OpenAPI): sin diff. Un diff transitorio en el cliente Dart de aportes se debió a modelos obsoletos ignorados por git; tras limpiar y regenerar, cero diff.
+- Gates Python: bóveda TODO OK (137 CU, 393 tablas), seguridad TODO OK (16 avisos), criterios sin divergencias, gateway `--verificar` rc=0, 35 + 3 pruebas OK.
+- BD: `bd:aplicar` y `bd:semillas` rc=0 (7887 filas de semilla; 499 tablas base en la instancia). `build -x test` rc=0 (se añadió `-x jacocoTestCoverageVerification`: sin tests ese umbral no puede cumplirse; se mide en `check`).
+- `check` con test, webTest, integrationTest, contractTest y sagaTest: BUILD SUCCESSFUL, cobertura incluida. Conteos en `evidencia/conteos-tests-r2.txt` (0 fallos, 0 omitidos).
+- Peldaño: `TESTED` en backend. No cubierto: Dart/Flutter, E2E y regresión de los demás servicios (los cubre el CI).
+- Evidencia: `regen-y-verificadores-r2.txt`, `openapi-clients-r2.txt`, `bd-aplicar-semillas-r2.txt`, `conteo-tablas-r2.txt`, `build-r2.txt`, `servicios-tocados-r2.txt`, `check-r2.txt`, `conteos-tests-r2.txt`.
