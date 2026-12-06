@@ -1,0 +1,66 @@
+{
+  "servicio": "entregas",
+  "operacion": "verificarCuentaPorOperador",
+  "metodo": "post",
+  "ruta": "/cuentas-bancarias/{cuentaId}/verificacion-operador",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentaId": "20548a3a-39c1-4448-8995-ce725a15ce82",
+        "verificacionId": "d776ec1a-7f73-4790-8805-3b8a56eac3aa",
+        "estado": "VERIFICADA",
+        "disponibleDesde": "2026-01-15T10:30:00Z",
+        "esNueva": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentaId": "20548a3a-39c1-4448-8995-ce725a15ce82",
+        "verificacionId": "d776ec1a-7f73-4790-8805-3b8a56eac3aa",
+        "estado": "VERIFICADA",
+        "disponibleDesde": "2026-01-15T10:30:00Z",
+        "esNueva": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentaId": "20548a3a-39c1-4448-8995-ce725a15ce82",
+        "verificacionId": "d776ec1a-7f73-4790-8805-3b8a56eac3aa",
+        "estado": "VERIFICADA",
+        "disponibleDesde": "2026-01-15T10:30:00Z",
+        "esNueva": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "cuentaId": "20548a3a-39c1-4448-8995-ce725a15ce82",
+        "verificacionId": "d776ec1a-7f73-4790-8805-3b8a56eac3aa",
+        "estado": "VERIFICADA",
+        "disponibleDesde": "2026-01-15T10:30:00Z",
+        "esNueva": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU18-15",
+        "mensaje": "La operación fue rechazada por la regla AP-CU18-15.",
+        "detalle": {},
+        "trazaId": "traza-verificarCuentaPorOperador-rechazo"
+      }
+    }
+  }
+}
