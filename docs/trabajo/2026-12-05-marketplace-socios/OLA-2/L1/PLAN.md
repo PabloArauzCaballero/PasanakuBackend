@@ -196,3 +196,15 @@ dirigido en verde, la CI del head está toda verde y el PR no tiene conflicto co
 | R0.M14 | BAJA-3: bordes CU-144 (desborde de referencia de celda, índice de sharedStrings fuera de rango → error, tope de entradas del ZIP, categoría desactivada al confirmar) | cada borde con su test | `test --tests '*LectorDePlanillaTest'` + CU144 | HECHO (desborde, sharedStrings, tope de entradas y categoría; el resto de BAJA-3 queda en el REPORTE; `evidencia/R0.M2-M7-M11-M14-planilla.txt`) |
 | R0.M15 | BAJA-4: invitar a un usuario ya vinculado ACTIVO no manda la invitación de identidad | 409 AP-CU145-01 sin llamada a identidad | `integrationTest --tests '*CU145*'` | BLOQUEADO · DECISION_REQUIRED (orquestadora): publicidad no guarda el correo (brecha B9) e `invitarUsuarioDeSocio` de identidad manda el correo al crear; no hay forma de saber ANTES que el correo ya es de un usuario activo del socio sin cambiar el contrato de identidad (p. ej. que reciba `socioId` y no envíe si ya está vinculado). No es un bloqueo de ejecución que se pueda simular: es qué contrato se quiere |
 | R0.M16 | #12: gates locales (spotless, testBarrido, verificar_criterios, suite de publicidad) y CI del head verde; comentario `## LISTO PARA R1` | CI toda verde, sin conflicto | `gh pr checks 641` | HECHO (head `5ed68636e`: todos los checks verdes salvo «Dependencias vulnerables (OSV-Scanner)», rojo de `dev` por minimatch 11.0.9, demostrado en `evidencia/R0.M16-ci-head.txt`; sin conflicto con dev) |
+
+## H4-L1 — Arreglos de las revisiones R1 y R2 (#641)
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| R1.M1 | R1 #1: el cribado solo se guarda si el representante sigue siendo el cribado (EXISTS en el UPDATE, commits `782e453db`/`ec8f73258`) | representante cambia durante la llamada remota → 409 AP-CU143-05 `CRIBADO` | `integrationTest --tests '*CU143RepresentanteYCribadoTest'` | HECHO (orden secuencial; la carrera en vuelo se cerró en R2.M1, `evidencia/R2.M1-M5-r2-641.txt`) |
+| R2.M1 | R2 #1 ALTA: `FOR SHARE` en el EXISTS de `guardarCribado` + test de concurrencia real con dos conexiones | `designarRepresentante(B)` en vuelo → `guardarCribado(A)` da 0 filas; sin el arreglo el test falla | test falla sin el arreglo (`expected: 0`) y pasa con él | HECHO (`evidencia/R2.M1-M5-r2-641.txt`) |
+| R2.M2 | R2 #2: el test nuevo se admite en el gate de criterios (prefijo «concurrencia»), script intacto | `verificar_criterios --servicio publicidad` EXIT=0 | `python3 scripts/verificar_criterios.py --servicio publicidad` | HECHO |
+| R2.M3 | R2 #3: `git merge origin/dev` y los 30 add/add de ejemplos regenerados con el generador, sin perder los de ninguna rama | merge sin conflictos; generadores sin diff | `yarn workspace @aportaya/simulado build` + generadores | HECHO (generado == dev en los 30) |
+| R2.M4 | R2 #4 BAJA: el contrato dice que tras el 409 el reintento exige `Idempotency-Key` nueva (sin cambiar comportamiento) | texto en `publicidad.yaml` y en el mensaje | `verificar_criterios` + `check` | HECHO |
+| R2.M5 | R2 #5 BAJA: estas microtareas con su evidencia en PLAN/REPORTE | PLAN y REPORTE actualizados | este archivo | HECHO |
+
