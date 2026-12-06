@@ -1,0 +1,108 @@
+{
+  "servicio": "publicidad",
+  "operacion": "editarPerfilDelSocio",
+  "metodo": "patch",
+  "ruta": "/socios/{socioId}/perfil",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "aef7adb8-b08a-4c9c-8e7d-b1245f81ca54",
+        "razonSocial": "razonSocial",
+        "nit": "nit",
+        "matriculaSeprec": "matriculaSeprec",
+        "domicilioLegal": "domicilioLegal",
+        "representanteLegal": "representanteLegal",
+        "logoUrl": "https://ejemplo.bo/recurso",
+        "descripcion": "descripcion",
+        "rubro": "rubro",
+        "categoriaPrincipal": "categoriaPrincipal",
+        "emailContacto": "emailContacto",
+        "telefonoContacto": "telefonoContacto",
+        "estado": "POSTULADO",
+        "camposProtegidos": [
+          "numeroDocumento"
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "aef7adb8-b08a-4c9c-8e7d-b1245f81ca54",
+        "razonSocial": "razonSocial",
+        "nit": "nit",
+        "matriculaSeprec": "matriculaSeprec",
+        "domicilioLegal": "domicilioLegal",
+        "representanteLegal": "representanteLegal",
+        "logoUrl": "https://ejemplo.bo/recurso",
+        "descripcion": "descripcion",
+        "rubro": "rubro",
+        "categoriaPrincipal": "categoriaPrincipal",
+        "emailContacto": "emailContacto",
+        "telefonoContacto": "telefonoContacto",
+        "estado": "POSTULADO",
+        "camposProtegidos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "aef7adb8-b08a-4c9c-8e7d-b1245f81ca54",
+        "razonSocial": "razonSocial",
+        "nit": "nit",
+        "matriculaSeprec": "matriculaSeprec",
+        "domicilioLegal": "domicilioLegal",
+        "representanteLegal": "representanteLegal",
+        "logoUrl": "https://ejemplo.bo/recurso",
+        "descripcion": "descripcion",
+        "rubro": "rubro",
+        "categoriaPrincipal": "categoriaPrincipal",
+        "emailContacto": "emailContacto",
+        "telefonoContacto": "telefonoContacto",
+        "estado": "POSTULADO",
+        "camposProtegidos": [
+          "numeroDocumento"
+        ]
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "socioId": "aef7adb8-b08a-4c9c-8e7d-b1245f81ca54",
+        "razonSocial": "razonSocial",
+        "nit": "nit",
+        "matriculaSeprec": "matriculaSeprec",
+        "domicilioLegal": "domicilioLegal",
+        "representanteLegal": "representanteLegal",
+        "logoUrl": "https://ejemplo.bo/recurso",
+        "descripcion": "descripcion",
+        "rubro": "rubro",
+        "categoriaPrincipal": "categoriaPrincipal",
+        "emailContacto": "emailContacto",
+        "telefonoContacto": "telefonoContacto",
+        "estado": "POSTULADO",
+        "camposProtegidos": [
+          "numeroDocumento"
+        ]
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU146-01",
+        "mensaje": "Campo protegido",
+        "detalle": {},
+        "trazaId": "traza-editarPerfilDelSocio-rechazo"
+      }
+    }
+  }
+}

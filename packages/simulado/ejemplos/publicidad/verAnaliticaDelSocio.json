@@ -1,0 +1,171 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verAnaliticaDelSocio",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/analitica",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "calificacionSocio": {
+          "promedio": "3.4",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "calificacionProductos": {
+          "promedio": "3.4",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "sentimiento": {
+          "positivas": 0,
+          "neutras": 0,
+          "negativas": 0
+        },
+        "tendencia": [
+          {
+            "semana": "2026-01-15",
+            "resenas": 0,
+            "promedio": "3.4",
+            "positivas": 0,
+            "negativas": 0
+          }
+        ],
+        "terminosFrecuentes": [
+          {
+            "termino": "termino",
+            "polaridad": "POSITIVA",
+            "menciones": 1
+          }
+        ],
+        "sugerencias": {
+          "recibidas": 0,
+          "sinLeer": 0,
+          "promedioEstrellas": "3.4"
+        },
+        "ventasConfirmadas": 0
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "calificacionSocio": {
+          "promedio": "1.0",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "calificacionProductos": {
+          "promedio": "1.0",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "sentimiento": {
+          "positivas": 0,
+          "neutras": 0,
+          "negativas": 0
+        },
+        "tendencia": [],
+        "terminosFrecuentes": [],
+        "sugerencias": {
+          "recibidas": 0,
+          "sinLeer": 0,
+          "promedioEstrellas": "1.0"
+        },
+        "ventasConfirmadas": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "calificacionSocio": {
+          "promedio": "3.4",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "calificacionProductos": {
+          "promedio": "3.4",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "sentimiento": {
+          "positivas": 0,
+          "neutras": 0,
+          "negativas": 0
+        },
+        "tendencia": [
+          {
+            "semana": "2026-01-15",
+            "resenas": 0,
+            "promedio": "3.4",
+            "positivas": 0,
+            "negativas": 0
+          }
+        ],
+        "terminosFrecuentes": [
+          {
+            "termino": "termino",
+            "polaridad": "POSITIVA",
+            "menciones": 1
+          }
+        ],
+        "sugerencias": {
+          "recibidas": 0,
+          "sinLeer": 0,
+          "promedioEstrellas": "3.4"
+        },
+        "ventasConfirmadas": 0
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU150-01",
+        "mensaje": "Rango invalido",
+        "detalle": {},
+        "trazaId": "traza-verAnaliticaDelSocio-rechazo"
+      }
+    }
+  }
+}

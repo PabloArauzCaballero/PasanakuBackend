@@ -1,0 +1,78 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verPerfilDelPortal",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/perfil",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "0a232137-f1d9-4885-8bfa-e9b2fbfce9bc",
+        "razonSocial": "razonSocial",
+        "nit": "nit",
+        "matriculaSeprec": "matriculaSeprec",
+        "domicilioLegal": "domicilioLegal",
+        "representanteLegal": "representanteLegal",
+        "logoUrl": "https://ejemplo.bo/recurso",
+        "descripcion": "descripcion",
+        "rubro": "rubro",
+        "categoriaPrincipal": "categoriaPrincipal",
+        "emailContacto": "emailContacto",
+        "telefonoContacto": "telefonoContacto",
+        "estado": "POSTULADO",
+        "camposProtegidos": [
+          "numeroDocumento"
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "0a232137-f1d9-4885-8bfa-e9b2fbfce9bc",
+        "razonSocial": "razonSocial",
+        "nit": "nit",
+        "matriculaSeprec": "matriculaSeprec",
+        "domicilioLegal": "domicilioLegal",
+        "representanteLegal": "representanteLegal",
+        "logoUrl": "https://ejemplo.bo/recurso",
+        "descripcion": "descripcion",
+        "rubro": "rubro",
+        "categoriaPrincipal": "categoriaPrincipal",
+        "emailContacto": "emailContacto",
+        "telefonoContacto": "telefonoContacto",
+        "estado": "POSTULADO",
+        "camposProtegidos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "0a232137-f1d9-4885-8bfa-e9b2fbfce9bc",
+        "razonSocial": "razonSocial",
+        "nit": "nit",
+        "matriculaSeprec": "matriculaSeprec",
+        "domicilioLegal": "domicilioLegal",
+        "representanteLegal": "representanteLegal",
+        "logoUrl": "https://ejemplo.bo/recurso",
+        "descripcion": "descripcion",
+        "rubro": "rubro",
+        "categoriaPrincipal": "categoriaPrincipal",
+        "emailContacto": "emailContacto",
+        "telefonoContacto": "telefonoContacto",
+        "estado": "POSTULADO",
+        "camposProtegidos": [
+          "numeroDocumento"
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU146-01",
+        "mensaje": "Campo protegido",
+        "detalle": {},
+        "trazaId": "traza-verPerfilDelPortal-rechazo"
+      }
+    }
+  }
+}
