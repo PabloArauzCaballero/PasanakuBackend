@@ -40,6 +40,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU143CribarContraparte {
 
+    /** AP-CU143-08 (contrato): la fuente de las listas no respondio; el cribado falla cerrado. */
+    public static final CodigoError DEPENDENCIA_NO_DISPONIBLE = CodigoError.de(143, 8);
+
     static final String SOLICITANTE = "SERVICIO_PUBLICIDAD";
     private static final String PREFIJO_CLAVE = "CRIBADO:";
 
@@ -81,7 +84,7 @@ public class CU143CribarContraparte {
     public static final class RepresentanteSinDatos extends ErrorDeNegocio {
         private static final long serialVersionUID = 1L;
 
-        RepresentanteSinDatos() {
+        public RepresentanteSinDatos() {
             super(
                     CodigoError.de(143, 12),
                     "Con representante legal debe venir su nombre para cotejarlo: sin eso el cribado no se hace.");
@@ -91,7 +94,9 @@ public class CU143CribarContraparte {
     @Transactional
     public FichaDeCribado ejecutar(UUID clave, Entrada entrada, ContextoSesion ctx) {
         boolean conRepresentante = entrada.representanteUsuarioId() != null;
-        if (conRepresentante && (entrada.representanteNombre() == null || entrada.representanteNombre().isBlank())) {
+        if (conRepresentante
+                && (entrada.representanteNombre() == null
+                        || entrada.representanteNombre().isBlank())) {
             throw new RepresentanteSinDatos();
         }
         String claveGuardada = PREFIJO_CLAVE + clave;

@@ -94,7 +94,9 @@ abstract class BaseDeCribados {
 
     static FichaDeCribado cribarCon(UUID clave, UUID referencia, String razonSocial, String nit) {
         return transaccion.execute(t -> cribar.ejecutar(
-                clave, new CU143CribarContraparte.Entrada(referencia, razonSocial, nit, null, null, null), publicidad()));
+                clave,
+                new CU143CribarContraparte.Entrada(referencia, razonSocial, nit, null, null, null),
+                publicidad()));
     }
 
     static FichaDeCribado coincidencia() {
