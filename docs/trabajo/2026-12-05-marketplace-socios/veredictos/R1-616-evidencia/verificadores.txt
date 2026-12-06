@@ -1,0 +1,27 @@
+$ python3 -I scripts/verificar_boveda.py
+          cifras vigentes: 121 casos de uso · 375 tablas · 349 entidades · 211 restricciones · 62 ADR
+
+TODO OK
+EXIT=0
+$ python3 -I scripts/verificar_criterios.py --servicio publicidad
+casos de uso implementados y verificados: 8
+pendientes de implementar (2): CU-141 (publicidad), CU-142 (publicidad)
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+$ python3 -I scripts/verificar_pruebas_web.py
+operaciones con el estado HTTP fuera de su contrato: 23
+servicios con sabana de seguridad: 16
+La capa web esta cubierta segun ADR-043.
+EXIT=0
+$ python3 -I scripts/verificar_seguridad.py
+  File "/tmp/claude-0/-home-user-PasanakuBackend/f03fbe97-27fb-56d5-94b1-e3b43449a6dd/scratchpad/l1/scripts/verificar_seguridad.py", line 41, in <module>
+    import modelo
+ModuleNotFoundError: No module named 'modelo'
+EXIT=1
+$ python3 scripts/verificar_seguridad.py   (-I no aplica: importa scripts/modelo.py)
+  (1357 archivos revisados; 0 bloquean, 10 son aviso)
+
+TODO OK · 12 aviso(s)
+EXIT=0
+$ (re-corrida sobre 7d3b16212, worktree limpio)
+verificar_boveda TODO OK EXIT=0 · verificar_criterios Sin divergencias EXIT=0 · verificar_pruebas_web cubierta (fuera de contrato 23) EXIT=0 · verificar_seguridad 0 bloquean EXIT=0
