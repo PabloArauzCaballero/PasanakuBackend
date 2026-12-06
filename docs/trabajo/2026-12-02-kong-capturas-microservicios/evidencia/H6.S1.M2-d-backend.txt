@@ -22,3 +22,10 @@ EN CURSO — corrida Gradle lanzada; este archivo se actualiza al terminar.
 ## 1. Gradle (mismo comando que REG-H6c)
 $ ./gradlew build webTest integrationTest contractTest sagaTest testBarrido --continue
 (en curso)
+
+### Rojo observado durante la corrida (parcial, antes del fin)
+> Task :servicios:entregas:integrationTest FAILED
+CU18VerificacionPorOperadorTest > Dada una cuenta destino PENDIENTE · ... se anuncia sin datos de la cuenta FAILED
+    org.opentest4j.AssertionFailedError: expected: 0 but was: 1
+        at bo.aportaya.entregas.CU18VerificacionPorOperadorTest.operadorVerifica(CU18VerificacionPorOperadorTest.java:85)
+Clasificacion preliminar: TEST_BUG (falso positivo por subcadena sobre un UUID aleatorio). Detalle al final de la corrida.
