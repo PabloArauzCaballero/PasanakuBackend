@@ -1,0 +1,122 @@
+$ cd apps/movil && flutter test test/unidad/avisos_push_firebase_test.dart test/unidad/avisos_push_firebase_fallas_test.dart test/unidad/capacidades_test.dart --timeout 60s -r expanded 2>&1 | sed "s#$PWD/##g"
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  gsettings 0.2.8 (0.2.9 available)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.6 available)
+  petitparser 7.0.2 (7.3.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.2.0 available)
+Got dependencies!
+59 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading test/unidad/avisos_push_firebase_test.dart
+00:00 +0: test/unidad/avisos_push_firebase_test.dart: correcto con permiso, devuelve el token y lo registra una vez
+00:00 +1: test/unidad/avisos_push_firebase_test.dart: correcto el toque con la app viva emite la ruta de data.ruta
+00:00 +2: test/unidad/avisos_push_firebase_test.dart: correcto el aviso que abrió la app desde cerrada llega sin pedir permiso
+00:00 +3: test/unidad/avisos_push_firebase_test.dart: límite al rotar el token se registra el nuevo
+00:00 +4: test/unidad/avisos_push_firebase_test.dart: límite pedir el token dos veces no duplica la escucha de rotación
+00:00 +5: test/unidad/avisos_push_firebase_test.dart: límite permiso denegado: token nulo y no registra nada
+00:00 +6: test/unidad/avisos_push_firebase_test.dart: límite sin archivo de configuración (initializeApp lanza): token nulo, toques mudo
+00:00 +7: test/unidad/avisos_push_firebase_test.dart: límite FCM sin token (null o vacío): token nulo y sin registro
+00:00 +8: test/unidad/avisos_push_firebase_test.dart: límite el endpoint de alta no existe: el token se obtiene y queda sinEndpoint
+00:00 +9: test/unidad/avisos_push_firebase_test.dart: límite la web espejo no tiene push: token nulo y toques mudo
+00:00 +10: test/unidad/avisos_push_firebase_fallas_test.dart: un aviso sin data.ruta, o con ruta que no es texto, no emite nada
+00:00 +11: test/unidad/avisos_push_firebase_fallas_test.dart: el SDK lanza al pedir el token: token nulo, sin crash
+00:00 +12: test/unidad/avisos_push_firebase_fallas_test.dart: backend 4xx (rechazado): el token se devuelve igual
+00:00 +13: test/unidad/avisos_push_firebase_fallas_test.dart: backend 5xx (lanza): queda fallaTransitoria, sin crash
+00:00 +14: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +15: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +16: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +17: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +18: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +19: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +20: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +21: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +22: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +23: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +24: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +25: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +26: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +27: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +28: test/unidad/avisos_push_firebase_fallas_test.dart: la inicialización que cuelga vence el plazo y degrada
+00:00 +29: All tests passed!
+[exit=0]
+
+$ echo "## Re-corrida tras el arreglo del temporizador (la evidencia anterior quedó vencida)"; cd apps/movil && flutter test test/unidad/avisos_push_firebase_test.dart test/unidad/avisos_push_firebase_fallas_test.dart test/unidad/capacidades_test.dart --timeout 60s -r expanded 2>&1 | sed "s#$PWD/##g" | grep -E "avisos_push_firebase|All tests|failed" | tail -25
+## Re-corrida tras el arreglo del temporizador (la evidencia anterior quedó vencida)
+00:00 +0: loading test/unidad/avisos_push_firebase_test.dart
+00:00 +0: test/unidad/avisos_push_firebase_fallas_test.dart: un aviso sin data.ruta, o con ruta que no es texto, no emite nada
+00:00 +1: test/unidad/avisos_push_firebase_test.dart: correcto con permiso, devuelve el token y lo registra una vez
+00:00 +2: test/unidad/avisos_push_firebase_test.dart: correcto con permiso, devuelve el token y lo registra una vez
+00:00 +3: test/unidad/avisos_push_firebase_fallas_test.dart: backend 4xx (rechazado): el token se devuelve igual
+00:00 +4: test/unidad/avisos_push_firebase_test.dart: correcto el toque con la app viva emite la ruta de data.ruta
+00:00 +5: test/unidad/avisos_push_firebase_test.dart: correcto el toque con la app viva emite la ruta de data.ruta
+00:00 +6: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +7: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +8: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +9: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +10: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +11: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +12: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +13: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +14: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +15: test/unidad/avisos_push_firebase_fallas_test.dart: la inicialización que cuelga no pide permiso, no registra ni emite toques
+00:00 +29: All tests passed!
+[exit=0]
+
