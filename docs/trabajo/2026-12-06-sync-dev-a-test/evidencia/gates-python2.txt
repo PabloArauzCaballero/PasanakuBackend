@@ -1,0 +1,183 @@
+### scripts/verificar_boveda.py
+
+=== CASOS DE USO ===
+  OK    · 137 casos de uso encontrados
+  OK    · todos con las 13 secciones de la plantilla 
+  OK    · todos con tabla de errores 
+  OK    · códigos de error correlativos 
+  OK    · cada código con su fila y su CU 
+  OK    · ≥3 escenarios Gherkin por caso 
+  OK    · ≥4 flujos alternativos por caso 
+  OK    · "Ver también" recíproco 
+
+=== COBERTURA DEL MODELO ===
+  OK    · 355 entidades en el modelo
+  OK    · toda entidad tiene al menos un caso de uso 
+
+=== RESTRICCIONES ===
+  OK    · 224 restricciones definidas
+  OK    · toda restricción citada existe 
+  OK    · toda restricción está citada por un caso 
+
+=== ÍNDICES ===
+  OK    · índice de casos completo (sobran [], faltan [])
+  OK    · total_casos: 137 en el frontmatter
+  OK    · índice de skills completo (299 skills)
+  OK    · frontmatter de cada skill coincide con su carpeta
+
+=== ARQUITECTURA ===
+  OK    · 65 decisiones registradas
+  OK    · toda decisión está en el índice 
+  OK    · toda decisión tiene las 6 secciones obligatorias 
+  OK    · toda decisión declara estado válido 
+  OK    · sin números de ADR repetidos 
+
+=== ESQUEMAS POR SERVICIO ===
+  OK    · 393 tablas con esquema asignado (modelo: 393)
+  OK    · todo esquema es uno de los declarados 
+  OK    · el libro contable entero en nucleo_financiero 
+  OK    · movimiento_billetera con el libro: partida doble en una transaccion
+  OK    · bitacoras en el esquema comun 
+  OK    · el outbox salio de comun (ADR-027)
+  OK    · outbox por esquema en 15_infra 
+  OK    · estado_saga en los esquemas orquestadores 
+  OK    · el esquema de cada tabla coincide con su modulo 
+  OK    · 392 claves foraneas cruzan esquemas y las verifica el motor
+  OK    · 17 roles de servicio creados
+  OK    · cada rol con permiso sobre su esquema 
+  OK    · ningun servicio LEE el rastro ajeno 
+
+=== ENLACES ===
+  OK    · ningún wikilink roto en la bóveda 
+  OK    · ningún wikilink roto en las skills 
+
+=== CIFRAS CITADAS ===
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 137 casos de uso · 393 tablas · 355 entidades · 224 restricciones · 65 ADR
+
+TODO OK
+exit=0
+### scripts/verificar_seguridad.py
+=== 1 · EL ESTÁNDAR ES COHERENTE ===
+  OK    · el estándar tiene sus nueve secciones
+  OK    · los 51 controles declaran cómo se verifican
+  OK    · las 12 restricciones citadas existen en el catálogo
+  OK    · las 9 brechas declaradas están numeradas sin huecos
+  OK    · la cifra de restricciones del estándar está al día (224)
+
+=== 2 · ACCESO ADMINISTRATIVO ===
+  OK    · ADR-038 registrado
+  OK    · ADR-038 vigente
+  OK    · R-SEG-10 está en la bóveda y llegó al SQL generado
+  OK    · R-SEG-11 está en la bóveda y llegó al SQL generado
+  OK    · R-SEG-12 está en la bóveda y llegó al SQL generado
+  OK    · los disparadores de operador no dependen de una función que el search_path puede no ver
+  OK    · los 81 permisos sembrados respetan R-SEG-12
+  OK    · el permiso SEGURIDAD_ACCESO_RESTABLECER está sembrado
+  OK    · el permiso SEGURIDAD_FACTOR_REINSCRIBIR está sembrado
+  OK    · los 4 operadores de dev tienen TOTP y pueden entrar
+
+=== 3 · PATRONES PROHIBIDOS ===
+  OK    · 4908 archivos de código sin patrones prohibidos
+
+=== 3b · RUTAS ABIERTAS, ENUMERADAS ===
+  OK    · el permiso de acceso abierto vive en un solo archivo
+  OK    · las 6 rutas abiertas son las declaradas y ninguna mas
+
+=== 4 · SECRETOS ===
+  OK    · ningún secreto versionado
+  OK    · ningún archivo .env en el árbol de trabajo
+  OK    · .gitignore excluye los archivos de entorno
+
+=== 5 · EL CICLO ESTÁ CABLEADO ===
+  OK    · la skill seguridad-aplicacion existe
+  OK    · la skill está en el índice de skills
+  OK    · el contrato de implementación exige este gate
+  OK    · el contrato de implementación remite al estándar de seguridad
+  OK    · el CI ejecuta el gate de seguridad
+
+=== 6 · CATÁLOGO COHERENTE CON LA ESPECIFICACIÓN ===
+  AVISO · S-8 · 4 permisos que un CU exige y el catálogo no tiene: ACTIVO, ADMIN, SOCIO_COMERCIAL, VENTAS
+  AVISO · S-9 · 5 propósitos de token sin canal activo (INICIO_SESION_SIN_CONTRASENA, VERIFICACION_TELEFONO, CAMBIO_CORREO, REFRESCO_SESION, FIRMA_CONTRATO): un flujo trabado invita a encender SMS
+
+=== 7 · SQL CON ENTRADA DINÁMICA (SQL-SEGURO) ===
+  AVISO · servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/Sql.java:20 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/DesembolsoRepositorio.java:65 — DSL.condition(...) — condición SQL cruda (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/RetencionDeOrdenRepositorio.java:214 — DSL.condition(...) — condición SQL cruda (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/RetencionDeOrdenRepositorio.java:226 — DSL.condition(...) — condición SQL cruda (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/RetencionDeOrdenRepositorio.java:294 — DSL.condition(...) — condición SQL cruda (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/chat/CarpetaRepositorio.java:101 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/chat/CarpetaRepositorio.java:106 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/chat/ParticipanteRepositorio.java:89 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/chat/ConversacionRepositorio.java:152 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/ReversoRepositorio.java:107 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/DestinoRepositorio.java:48 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/DestinoRepositorio.java:62 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:56 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:57 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1568 archivos revisados; 0 bloquean, 14 son aviso)
+
+TODO OK · 16 aviso(s)
+exit=0
+### scripts/verificar_criterios.py
+casos de uso implementados y verificados: 130
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+exit=0
+### scripts/generar_gateway.py --verificar
+exit=0
+### scripts/test_generar_gateway.py
+test_cada_operacion_de_cada_contrato_llega_a_su_dueno (__main__.GenerarGatewayTest.test_cada_operacion_de_cada_contrato_llega_a_su_dueno) ... ok
+test_cors_local_y_desplegado_sin_origenes_fijos (__main__.GenerarGatewayTest.test_cors_local_y_desplegado_sin_origenes_fijos) ... ok
+test_el_bloqueo_de_produccion_cubre_mayusculas_y_variantes_codificadas (__main__.GenerarGatewayTest.test_el_bloqueo_de_produccion_cubre_mayusculas_y_variantes_codificadas) ... ok
+test_el_camino_se_reescribe_como_strip_prefix_2 (__main__.GenerarGatewayTest.test_el_camino_se_reescribe_como_strip_prefix_2) ... ok
+test_el_canal_en_vivo_es_una_route_exacta_get_sin_jwt_con_limite_por_ip (__main__.GenerarGatewayTest.test_el_canal_en_vivo_es_una_route_exacta_get_sin_jwt_con_limite_por_ip) ... ok
+test_el_canal_en_vivo_gana_al_prefijo_y_el_boleto_sigue_con_jwt (__main__.GenerarGatewayTest.test_el_canal_en_vivo_gana_al_prefijo_y_el_boleto_sigue_con_jwt) ... ok
+test_el_patron_lua_acepta_uuid_y_32_hex_y_nada_mas (__main__.GenerarGatewayTest.test_el_patron_lua_acepta_uuid_y_32_hex_y_nada_mas) ... ok
+test_el_servicio_del_canal_en_vivo_tolera_dos_latidos (__main__.GenerarGatewayTest.test_el_servicio_del_canal_en_vivo_tolera_dos_latidos) ... ok
+test_el_simulador_sale_del_contrato_de_aportes (__main__.GenerarGatewayTest.test_el_simulador_sale_del_contrato_de_aportes) ... ok
+test_el_sub_prefijo_sensible_gana_al_prefijo (__main__.GenerarGatewayTest.test_el_sub_prefijo_sensible_gana_al_prefijo) ... ok
+test_error_del_borde_con_el_contrato_de_la_casa (__main__.GenerarGatewayTest.test_error_del_borde_con_el_contrato_de_la_casa) ... ok
+test_error_del_borde_valida_el_traza_id_como_el_pre_function (__main__.GenerarGatewayTest.test_error_del_borde_valida_el_traza_id_como_el_pre_function) ... ok
+test_es_deterministico (__main__.GenerarGatewayTest.test_es_deterministico) ... ok
+test_kyc_gana_sus_sub_rutas_e_identidad_conserva_las_vecinas (__main__.GenerarGatewayTest.test_kyc_gana_sus_sub_rutas_e_identidad_conserva_las_vecinas) ... ok
+test_la_clave_publica_no_se_versiona (__main__.GenerarGatewayTest.test_la_clave_publica_no_se_versiona) ... ok
+test_la_coleccion_de_humo_cubre_cada_servicio_y_cada_publica (__main__.GenerarGatewayTest.test_la_coleccion_de_humo_cubre_cada_servicio_y_cada_publica) ... ok
+test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador (__main__.GenerarGatewayTest.test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador) ... ok
+test_la_prioridad_modelada_es_la_de_kong_3_9_1 (__main__.GenerarGatewayTest.test_la_prioridad_modelada_es_la_de_kong_3_9_1) ... ok
+test_las_publicas_salen_de_publico_y_no_llevan_jwt (__main__.GenerarGatewayTest.test_las_publicas_salen_de_publico_y_no_llevan_jwt) ... ok
+test_las_routes_que_cortan_en_produccion_no_pasan_por_la_reescritura_global (__main__.GenerarGatewayTest.test_las_routes_que_cortan_en_produccion_no_pasan_por_la_reescritura_global) ... ok
+test_las_rutas_protegidas_llevan_jwt_por_kid_sin_query_ni_cookie (__main__.GenerarGatewayTest.test_las_rutas_protegidas_llevan_jwt_por_kid_sin_query_ni_cookie) ... ok
+test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador (__main__.GenerarGatewayTest.test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador) ... ok
+test_lo_versionado_esta_al_dia (__main__.GenerarGatewayTest.test_lo_versionado_esta_al_dia) ... ok
+test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador (__main__.GenerarGatewayTest.test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador) ... ok
+test_opentelemetry_al_collector_como_kong_con_w3c (__main__.GenerarGatewayTest.test_opentelemetry_al_collector_como_kong_con_w3c) ... ok
+test_prefijo_con_parametro_es_un_segmento (__main__.GenerarGatewayTest.test_prefijo_con_parametro_es_un_segmento) ... ok
+test_prioridad_del_prefijo_anidado_con_modelo_sintetico (__main__.GenerarGatewayTest.test_prioridad_del_prefijo_anidado_con_modelo_sintetico) ... ok
+test_produccion_corta_cada_ruta_solo_test_y_test_la_reenvia (__main__.GenerarGatewayTest.test_produccion_corta_cada_ruta_solo_test_y_test_la_reenvia) ... ok
+test_produccion_no_tiene_ninguna_ruta_del_simulador (__main__.GenerarGatewayTest.test_produccion_no_tiene_ninguna_ruta_del_simulador) ... ok
+test_rate_limit_en_toda_route_bajo_rutas_sensibles (__main__.GenerarGatewayTest.test_rate_limit_en_toda_route_bajo_rutas_sensibles) ... ok
+test_replicas_solo_en_local (__main__.GenerarGatewayTest.test_replicas_solo_en_local) ... ok
+test_test_y_local_tienen_el_simulador_con_jwt (__main__.GenerarGatewayTest.test_test_y_local_tienen_el_simulador_con_jwt) ... ok
+test_toda_route_captura_camino (__main__.GenerarGatewayTest.test_toda_route_captura_camino) ... ok
+test_un_service_y_un_upstream_por_servicio (__main__.GenerarGatewayTest.test_un_service_y_un_upstream_por_servicio) ... ok
+test_una_route_por_prefijo_real_y_nada_mas (__main__.GenerarGatewayTest.test_una_route_por_prefijo_real_y_nada_mas) ... ok
+test_una_ruta_solo_test_que_el_contrato_no_declara_no_se_genera (__main__.GenerarGatewayTest.test_una_ruta_solo_test_que_el_contrato_no_declara_no_se_genera) ... ok
+test_upstreams_con_salud_activa_y_pasiva (__main__.GenerarGatewayTest.test_upstreams_con_salud_activa_y_pasiva) ... ok
+test_x_request_id_se_valida_antes_de_correlation_id_en_los_tres_perfiles (__main__.GenerarGatewayTest.test_x_request_id_se_valida_antes_de_correlation_id_en_los_tres_perfiles) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 26.515s
+
+OK
+exit=0
+### scripts/test_verificar_criterios.py
+test_correcto_las_pruebas_del_cu_se_encuentran (__main__.CuPorNumeroEntero.test_correcto_las_pruebas_del_cu_se_encuentran) ... ok
+test_invalido_la_clase_de_otro_cu_no_cuenta_como_implementacion (__main__.CuPorNumeroEntero.test_invalido_la_clase_de_otro_cu_no_cuenta_como_implementacion) ... ok
+test_limite_un_cu_que_empieza_igual_no_se_suma (__main__.CuPorNumeroEntero.test_limite_un_cu_que_empieza_igual_no_se_suma) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.008s
+
+OK
+exit=0

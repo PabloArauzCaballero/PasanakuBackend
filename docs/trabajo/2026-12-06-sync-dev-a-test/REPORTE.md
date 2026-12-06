@@ -69,3 +69,14 @@ plataforma/comun-pruebas     test=64  integrationTest=15 contractTest=22
 - `check` con test, webTest, integrationTest, contractTest y sagaTest: BUILD SUCCESSFUL, cobertura incluida. Conteos en `evidencia/conteos-tests-r2.txt` (0 fallos, 0 omitidos).
 - Peldaño: `TESTED` en backend. No cubierto: Dart/Flutter, E2E y regresión de los demás servicios (los cubre el CI).
 - Evidencia: `regen-y-verificadores-r2.txt`, `openapi-clients-r2.txt`, `bd-aplicar-semillas-r2.txt`, `conteo-tablas-r2.txt`, `build-r2.txt`, `servicios-tocados-r2.txt`, `check-r2.txt`, `conteos-tests-r2.txt`.
+
+## Tercera sincronización (R3) — re-merge de `origin/dev` tras #642
+- Qué entró de dev: #642 (Ola 3 · L2 tiempo real, Kong y push; notificaciones/chat, proveedores de push, plantillas del chat, gateway).
+- Conflictos: **uno**, `.gitleaksignore` (ambos lados agregaron huellas al final). Resuelto como unión exacta: las 7 huellas solo-de-test de la R1 y la huella `private-key` de #642 (`CU80ProveedoresDePushTest.java:73`, clave de prueba generada en memoria). Ningún otro archivo en conflicto; `git merge-base --is-ancestor origin/dev HEAD` y `origin/test` rc=0 (se verifican tras el commit). Marcadores: 0.
+- Generadores (ddl, semillas, catálogo de operaciones, postman, gateway, metadata, catálogo de datos, compose y `--coolify`, clientes OpenAPI): sin diff (`evidencia/generadores2.txt`, `clientes2.txt`).
+- Gates Python: bóveda, seguridad, criterios, `generar_gateway --verificar` rc=0; 38 pruebas de gateway y 3 de criterios OK (`evidencia/gates-python2.txt`).
+- BD: `bd:aplicar` y `bd:semillas` rc=0 (7892 filas de semilla).
+- `build -x test -x jacocoTestCoverageVerification` rc=0. Sin el `-x`, `comun-web` falla cobertura (0,39 < 0,57) por no haber corrido tests: mismo criterio que R2.
+- `:servicios:notificaciones:check` BUILD SUCCESSFUL tras correr test, webTest, integrationTest y testBarrido: test 93, webTest 47, integrationTest 153, testBarrido 2; 0 fallos, 0 omitidos. Un primer `check` sin integrationTest falló cobertura (0,27 < 0,86), efecto de no haber corrido esa suite.
+- Peldaño: `TESTED` en backend. No cubierto: Dart/Flutter, E2E, regresión de los demás servicios (CI).
+- Evidencia: `generadores2.txt`, `gates-python2.txt`, `clientes2.txt`, `docker2.txt`, `bd-aplicar-semillas2.txt`, `gradle-build2.txt`, `notificaciones-tests.txt`, `notificaciones-check.txt`.
