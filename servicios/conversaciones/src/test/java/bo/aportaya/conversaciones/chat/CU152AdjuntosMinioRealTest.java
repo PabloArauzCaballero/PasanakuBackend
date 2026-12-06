@@ -115,8 +115,7 @@ class CU152AdjuntosMinioRealTest extends BaseDelChat {
 
     @Test
     @DisplayName(
-            "imagen: 10 MB - 1 y 10 MB exactos quedan en MinIO con su tamano y SHA-256; 10 MB + 1 da 422 AP-CU152-03"
-                    + " y no deja objeto")
+            "rechaza una imagen de 10 MB + 1 con 422 AP-CU152-03 y sin objeto; 10 MB - 1 y 10 MB exactos quedan en MinIO con su tamano y SHA-256")
     void imagenEnLosTresTamanos() throws Exception {
         UUID cliente = usuario();
         UUID conversacion = conversacion(cliente, usuario());
@@ -136,8 +135,8 @@ class CU152AdjuntosMinioRealTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName("audio: 5 MB - 1 y 5 MB exactos quedan en MinIO con su tamano y SHA-256; 5 MB + 1 da 422 AP-CU152-03"
-            + " y no deja objeto")
+    @DisplayName(
+            "rechaza un audio de 5 MB + 1 con 422 AP-CU152-03 y sin objeto; 5 MB - 1 y 5 MB exactos quedan en MinIO con su tamano y SHA-256")
     void audioEnLosTresTamanos() throws Exception {
         UUID cliente = usuario();
         UUID conversacion = conversacion(cliente, usuario());
@@ -154,7 +153,7 @@ class CU152AdjuntosMinioRealTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName("un ejecutable renombrado como foto da 422 AP-CU152-03 y MinIO no recibe nada")
+    @DisplayName("rechaza un ejecutable renombrado como foto con 422 AP-CU152-03 y MinIO no recibe nada")
     void ejecutableRenombrado() {
         UUID cliente = usuario();
         UUID conversacion = conversacion(cliente, usuario());
@@ -172,7 +171,7 @@ class CU152AdjuntosMinioRealTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName("MinIO inalcanzable: 503 AP-CU152-07, sin fila de adjunto")
+    @DisplayName("rechaza con 503 AP-CU152-07 si MinIO es inalcanzable, sin fila de adjunto")
     void almacenInalcanzable() {
         UUID cliente = usuario();
         UUID conversacion = conversacion(cliente, usuario());
@@ -196,9 +195,7 @@ class CU152AdjuntosMinioRealTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName(
-            "la URL temporal sirve el archivo a quien la tiene, se rechaza si se altera la firma y deja de servir al"
-                    + " vencer")
+    @DisplayName("rechaza la URL temporal con la firma alterada o vencida; la vigente sirve el archivo")
     void urlTemporalSirveYVence() throws Exception {
         UUID cliente = usuario();
         UUID atencion = usuario();
@@ -233,8 +230,7 @@ class CU152AdjuntosMinioRealTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName(
-            "la baja logica contra MinIO real no falla y no borra bytes (las etiquetas no se inspeccionan: ver REPORTE)")
+    @DisplayName("compensa con la baja logica contra MinIO real: no falla y no borra bytes")
     void bajaLogicaEtiquetaElObjeto() throws Exception {
         UUID cliente = usuario();
         UUID conversacion = conversacion(cliente, usuario());

@@ -52,6 +52,8 @@ Declaración de doble: este trabajo **no** usa doble para el almacén en la prue
 - H1.S1.M6 agregada durante la ejecución (regla 20 §6.6) por el defecto 503/422.
 - Se levantó un PostgreSQL desechable en el puerto 5433 solo para `generateJooq` (lo exige el build); no es parte del cambio.
 
+- CI del PR (job «La boveda y el esquema no divergen»): `verificar_criterios.py` rechazó los 6 `@DisplayName` nuevos (cada prueba de un CU debe corresponder a un criterio de la bóveda o empezar por `rechaza`/`compensa`/…). Nombres reescritos con esos prefijos; `verificar_criterios.py` → «Sin divergencias» y la clase sigue 6/6 verde. No lo detecté antes porque no corrí ese verificador local.
+
 ## Riesgos residuales
 
 - La prueba depende de la imagen `bitnamilegacy` (Bitnami retiró sus imágenes del catálogo principal; el repositorio `bitnamilegacy` no recibe actualizaciones). Fijar tag evita sorpresas, pero conviene migrar a la oficial.
