@@ -51,7 +51,7 @@ los seis tipos llegan en tiempo real, una vez y en orden tras reconexión; el so
 silencian, apagan el visto, borran y denuncian; con la app cerrada llega un push.
 **DoD:** CI verde · revisión PASS por PR · prueba de caída del servicio y de Kafka (regla 98.8) · latencia p95 medida ·
 capturas 3 viewports × 2 temas · E2E contra TEST.
-**Estado:** EN CURSO — H3.S0 (orquestadora) en este PR; el resto lo cierran los lotes L1–L4.
+**Estado:** EN CURSO — S0, S3 y S4 HECHO; S1 A MEDIAS (M3); S2 en PR #642 abierto; S5 pendiente.
 
 ### H3.S0 — Orquestadora: contrato primero
 **CA:** Dado este plan, cuando la orquestadora termina, entonces existen ADR-070/071, CU-151…158, el modelo 17 con DDL sin
@@ -129,56 +129,56 @@ check-runs del head pegados · evidencia en `evidencia/r1-arreglos-*.txt`.
 
 ### H3.S1 — Conversaciones REST, adjuntos, moderación y retención (lote L1)
 **CA:** las operaciones REST de CU-151, 152, 154, 155, 156, 157 y 158 implementadas con autorización por objeto, idempotencia y adjuntos validados.
-**DoD:** webTest con matriz negativa + integrationTest en PostgreSQL real + MinIO real en integración. **Estado:** TODO
+**DoD:** webTest con matriz negativa + integrationTest en PostgreSQL real + MinIO real en integración. **Estado:** A MEDIAS — M1, M2, M4–M9 HECHO (PR #638); M3 A MEDIAS: MinIO solo contra doble
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Iniciar conversación idempotente por (cliente, socio) con contexto de producto (CU-151) | 2.º inicio devuelve la misma; socio inexistente → 404 | integrationTest | TODO — L1 |
-| H3.S1.M2 | Enviar mensaje texto/ubicación con `idCliente` idempotente y secuencia por conversación (CU-152) | reintento = mismo `mensajeId`; 2 envíos concurrentes → secuencias 1 y 2 | integrationTest de concurrencia | TODO — L1 |
-| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-152); `spring.servlet.multipart.max-file-size: 10MB` y `max-request-size: 11MB` (R1 N-4) | `.exe` renombrado a `.jpg` → 422 `AP-CU152-03`; imagen de 10 MB llega a la validación y se acepta; 10 MB + 1 B → 422 `AP-CU152-03` (no 413/500) | integrationTest con MinIO (Testcontainers) con los tres tamaños | TODO — L1 |
-| H3.S1.M4 | Reacciones (CU-154) | una por persona y mensaje; cambiar reemplaza | webTest + integrationTest | TODO — L1 |
-| H3.S1.M5 | Carpetas del socio (CU-155) | cliente → 403/404; VENTAS → 404 | webTest matriz | TODO — L1 |
-| H3.S1.M6 | Bloquear, silenciar y visto por conversación y global (CU-156) | bloqueada → enviar 409 `AP-CU152-01` | integrationTest | TODO — L1 |
-| H3.S1.M7 | Borrar para mí / para todos ≤ 1 h; trabajo de retención 2 años (CU-157) | a los 61 min → 409 `AP-CU157-01` | integrationTest con reloj fijo | TODO — L1 |
-| H3.S1.M8 | Denuncia y moderación con rastro de lectura (CU-158) | doble denuncia → 409; operador sin permiso → 403 | webTest + integrationTest | TODO — L1 |
-| H3.S1.M9 | Rate limit de envío | el mensaje 31 del minuto → 429 `AP-CU152-05` | webTest | TODO — L1 |
+| H3.S1.M1 | Iniciar conversación idempotente por (cliente, socio) con contexto de producto (CU-151) | 2.º inicio devuelve la misma; socio inexistente → 404 | integrationTest | HECHO — PR #638, `L1/evidencia/L1.M1-cu151.txt` |
+| H3.S1.M2 | Enviar mensaje texto/ubicación con `idCliente` idempotente y secuencia por conversación (CU-152) | reintento = mismo `mensajeId`; 2 envíos concurrentes → secuencias 1 y 2 | integrationTest de concurrencia | HECHO — PR #638, `L1/evidencia/L1.M2-cu152-enviar.txt` (+ `L1/evidencia/L1.R0.M2-limite-concurrente.txt`) |
+| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-152); `spring.servlet.multipart.max-file-size: 10MB` y `max-request-size: 11MB` (R1 N-4) | `.exe` renombrado a `.jpg` → 422 `AP-CU152-03`; imagen de 10 MB llega a la validación y se acepta; 10 MB + 1 B → 422 `AP-CU152-03` (no 413/500) | integrationTest con MinIO (Testcontainers) con los tres tamaños | A MEDIAS — PR #638. Qué anda: tipo real, topes exactos, `.exe` como `.jpg` → 422 `AP-CU152-03`, multipart 10/11 MB (`L1/evidencia/L1.M3-adjuntos.txt`, `L1/evidencia/L1.R0.M1-multipart.txt`) contra `AlmacenDeEnsayo` (doble en 3 niveles). Qué no anda: no se ejercitó MinIO real. Falta: `integrationTest` con MinIO (Testcontainers) y los tres tamaños; imagen bloqueada en el entorno (L1-A5) |
+| H3.S1.M4 | Reacciones (CU-154) | una por persona y mensaje; cambiar reemplaza | webTest + integrationTest | HECHO — PR #638, `L1/evidencia/L1.M4-reacciones.txt` |
+| H3.S1.M5 | Carpetas del socio (CU-155) | cliente → 403/404; VENTAS → 404 | webTest matriz | HECHO — PR #638, `L1/evidencia/L1.M5-carpetas.txt` (miembros del socio contra réplica sembrada, doble de la Ola 2) |
+| H3.S1.M6 | Bloquear, silenciar y visto por conversación y global (CU-156) | bloqueada → enviar 409 `AP-CU152-01` | integrationTest | HECHO — PR #638, `L1/evidencia/L1.M6-bloqueo-visto.txt` |
+| H3.S1.M7 | Borrar para mí / para todos ≤ 1 h; trabajo de retención 2 años (CU-157) | a los 61 min → 409 `AP-CU157-01` | integrationTest con reloj fijo | HECHO — PR #638, `L1/evidencia/L1.M7-borrado-retencion.txt` |
+| H3.S1.M8 | Denuncia y moderación con rastro de lectura (CU-158) | doble denuncia → 409; operador sin permiso → 403 | webTest + integrationTest | HECHO — PR #638, `L1/evidencia/L1.M8-denuncias.txt` |
+| H3.S1.M9 | Rate limit de envío | el mensaje 31 del minuto → 429 `AP-CU152-05` | webTest | HECHO — PR #638, `L1/evidencia/L1.M9-limite.txt` |
 
 ### H3.S2 — Tiempo real, reanudación y push (lote L2)
 **CA:** WebSocket por Kong autenticado con boleto de un uso; eventos ordenados por versión; reanudación sin pérdida ni duplicado; fan-out entre réplicas; push por notificaciones contra doble (A4).
-**DoD:** integrationTest del socket + prueba de 2 réplicas + caída de Kafka + latencia p95. **Estado:** TODO
+**DoD:** integrationTest del socket + prueba de 2 réplicas + caída de Kafka + latencia p95. **Estado:** TODO — en PR #642 abierto (L2)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S2.M1 | Boleto de tiempo real (hash, un uso, 60 s) | boleto reusado → cierre 4401 | integrationTest | TODO — L2 |
-| H3.S2.M2 | Handler WebSocket (`aportaya.chat.v1`): autenticar, enviar, ack, ping, límites | frame inválido → `error` sin cerrar; > 64 KB → cierre 1009; `escribiendo`/`enviar`/`leido` en conversación ajena → `error AP-RT-02`; miembro desactivado → 0 eventos tras el cambio de réplica (cierre 4403 si no le queda ninguna) | integrationTest con cliente WS real | TODO — L2 |
-| H3.S2.M3 | Reanudación por versión de conversación (CU-153) | cortar a mitad y reanudar → 0 perdidos, 0 duplicados | integrationTest | TODO — L2 |
-| H3.S2.M4 | Fan-out entre réplicas por Kafka (`aportaya.conversaciones.evento_publicado`) | mensaje en réplica A llega a socket en réplica B | prueba con 2 instancias | TODO — L2 |
-| H3.S2.M5 | Entregado/visto con preferencia selectiva (A3) | visto apagado → el otro lado no recibe `visto` | integrationTest | TODO — L2 |
-| H3.S2.M6 | Ruta WebSocket en Kong (sin `jwt` de borde, autenticación en el servicio) | upgrade 101 por Kong; sin boleto → 4401 | `generar_gateway.py --verificar` + humo contra Kong | TODO — L2 |
-| H3.S2.M7 | Push en notificaciones: consumidor + puerto `ProveedorDePush` (FCM/APNs) con doble 3 niveles | silenciada → sin push; token inválido → se marca, no reintenta infinito | test de notificaciones | TODO — L2 |
+| H3.S2.M1 | Boleto de tiempo real (hash, un uso, 60 s) | boleto reusado → cierre 4401 | integrationTest | TODO — en PR #642 abierto |
+| H3.S2.M2 | Handler WebSocket (`aportaya.chat.v1`): autenticar, enviar, ack, ping, límites | frame inválido → `error` sin cerrar; > 64 KB → cierre 1009; `escribiendo`/`enviar`/`leido` en conversación ajena → `error AP-RT-02`; miembro desactivado → 0 eventos tras el cambio de réplica (cierre 4403 si no le queda ninguna) | integrationTest con cliente WS real | TODO — en PR #642 abierto |
+| H3.S2.M3 | Reanudación por versión de conversación (CU-153) | cortar a mitad y reanudar → 0 perdidos, 0 duplicados | integrationTest | TODO — en PR #642 abierto |
+| H3.S2.M4 | Fan-out entre réplicas por Kafka (`aportaya.conversaciones.evento_publicado`) | mensaje en réplica A llega a socket en réplica B | prueba con 2 instancias | TODO — en PR #642 abierto |
+| H3.S2.M5 | Entregado/visto con preferencia selectiva (A3) | visto apagado → el otro lado no recibe `visto` | integrationTest | TODO — en PR #642 abierto |
+| H3.S2.M6 | Ruta WebSocket en Kong (sin `jwt` de borde, autenticación en el servicio) | upgrade 101 por Kong; sin boleto → 4401 | `generar_gateway.py --verificar` + humo contra Kong | TODO — en PR #642 abierto |
+| H3.S2.M7 | Push en notificaciones: consumidor + puerto `ProveedorDePush` (FCM/APNs) con doble 3 niveles | silenciada → sin push; token inválido → se marca, no reintenta infinito | test de notificaciones | TODO — en PR #642 abierto |
 
 ### H3.S3 — App Flutter (lote L3)
 **CA:** lista de chats, conversación, adjuntos (galería, cámara), audio, mapa OSM, reacciones, bloquear/silenciar/visto, borrar, denunciar; 4 estados; claro/oscuro; reduce motion.
-**DoD:** `flutter test` + goldens Linux + capturas 3×2 inspeccionadas. **Estado:** TODO
+**DoD:** `flutter test` + goldens Linux + capturas 3×2 inspeccionadas. **Estado:** HECHO — M1–M6 HECHO (PR #640; contra dobles, push real pendiente de A4)
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S3.M1 | Puerto y cliente de conversaciones (REST generado + socket con reanudación) | reconexión con backoff y dedupe por (conversación, versión) | unit tests con doble 3 niveles | TODO — L3 |
-| H3.S3.M2 | Lista de chats y entrada «Escribir al socio» desde tienda/producto | 4 estados | widget tests | TODO — L3 |
-| H3.S3.M3 | Conversación: burbujas, estados enviado/entregado/visto, reacciones, borrar | sin solo-color; ≥ 48 dp | widget + golden | TODO — L3 |
-| H3.S3.M4 | Adjuntos: galería, cámara (instantánea), audio (grabar/escuchar) | permiso denegado → explica y ofrece Ajustes | widget tests | TODO — L3 |
-| H3.S3.M5 | Ubicación: mapa OSM, punto GPS o elegido, texto, abrir en Maps | sin permiso → elegir en mapa | widget tests | TODO — L3 |
-| H3.S3.M6 | Preferencias: bloquear, silenciar, visto (conversación y global), denunciar | estados reflejan el servidor | widget tests | TODO — L3 |
+| H3.S3.M1 | Puerto y cliente de conversaciones (REST generado + socket con reanudación) | reconexión con backoff y dedupe por (conversación, versión) | unit tests con doble 3 niveles | HECHO — PR #640, `L3/evidencia/l3-s1-m6-api.txt` · `L3/evidencia/l3-s1-m4-automata.txt` · `L3/evidencia/l3-s1-m5-canal.txt` (contra doble 3 niveles) |
+| H3.S3.M2 | Lista de chats y entrada «Escribir al socio» desde tienda/producto | 4 estados | widget tests | HECHO — PR #640, `L3/evidencia/l3-s2-m2-lista.txt` · `L3/evidencia/l3-s2-m3-boton.txt` |
+| H3.S3.M3 | Conversación: burbujas, estados enviado/entregado/visto, reacciones, borrar | sin solo-color; ≥ 48 dp | widget + golden | HECHO — PR #640, `L3/evidencia/l3-s3-m1-burbuja.txt` · `L3/evidencia/l3-s3-m2-reacciones.txt` · `L3/evidencia/l3-s7-m1-goldens.txt` |
+| H3.S3.M4 | Adjuntos: galería, cámara (instantánea), audio (grabar/escuchar) | permiso denegado → explica y ofrece Ajustes | widget tests | HECHO — PR #640, `L3/evidencia/l3-s4-m4-adjuntos.txt` · `L3/evidencia/l3-s4-m3-grabacion.txt` · `L3/evidencia/l3-s4-m2-reproductor.txt` |
+| H3.S3.M5 | Ubicación: mapa OSM, punto GPS o elegido, texto, abrir en Maps | sin permiso → elegir en mapa | widget tests | HECHO — PR #640, `L3/evidencia/l3-s5-m3-mapa.txt` · `L3/evidencia/l3-s5-m2-ubicacion.txt` |
+| H3.S3.M6 | Preferencias: bloquear, silenciar, visto (conversación y global), denunciar | estados reflejan el servidor | widget tests | HECHO — PR #640, `L3/evidencia/l3-s6-m1-preferencias.txt` · `L3/evidencia/l3-s6-m2-denuncia.txt` |
 
 ### H3.S4 — Portal del socio: bandeja con carpetas (lote L4)
 **CA:** bandeja del socio con carpetas, conversación y tiempo real en `apps/portal-socios` (o carpeta propia si la Ola 2 no publicó el esqueleto).
-**DoD:** `ng test` + build + capturas 3×2 inspeccionadas + axe. **Estado:** TODO
+**DoD:** `ng test` + build + capturas 3×2 inspeccionadas + axe. **Estado:** HECHO — M1–M3 HECHO (PR #633; contra el doble de L1/L2)
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S4.M1 | Servicio de datos y socket del portal (boleto, reanudación) | dedupe por versión | unit tests | TODO — L4 |
-| H3.S4.M2 | Bandeja con carpetas (crear, renombrar, mover, filtrar) | VENTAS no ve la bandeja | component tests | TODO — L4 |
-| H3.S4.M3 | Conversación del socio (texto, adjuntos, ubicación, reacciones, bloquear, silenciar, visto) | 4 estados, a11y | component tests + capturas | TODO — L4 |
+| H3.S4.M1 | Servicio de datos y socket del portal (boleto, reanudación) | dedupe por versión | unit tests | HECHO — PR #633, `L4/evidencia/h3-s4-m1-dominio.txt` (contra el doble) |
+| H3.S4.M2 | Bandeja con carpetas (crear, renombrar, mover, filtrar) | VENTAS no ve la bandeja | component tests | HECHO — PR #633, `L4/evidencia/h3-s4-m2-bandeja.txt` |
+| H3.S4.M3 | Conversación del socio (texto, adjuntos, ubicación, reacciones, bloquear, silenciar, visto) | 4 estados, a11y | component tests + capturas | HECHO — PR #633, `L4/evidencia/h3-s4-m3-conversacion.txt` · `L4/evidencia/h3-s4-m4-a11y.txt` · `L4/evidencia/h3-s4-m5-capturas.txt` |
 
 ### H3.S5 — Integración y despliegue (mergeadora/despachadora, fuera de los lotes)
 | ID | Microtarea | Estado |
