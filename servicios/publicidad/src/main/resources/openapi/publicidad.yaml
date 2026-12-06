@@ -1318,7 +1318,11 @@ paths:
               schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
         '404': { description: El socio no existe }
         '409':
-          description: AP-CU143-05 EXPEDIENTE_INCOMPLETO (sin representante legal) · AP-CU143-07
+          description: >-
+            AP-CU143-05 EXPEDIENTE_INCOMPLETO (sin representante legal, o el representante cambio mientras se cribaba:
+            `detalle.faltantes = [CRIBADO]`) · AP-CU143-07. Falla cerrada: reintentar con la MISMA `Idempotency-Key`
+            devuelve el mismo cribado (el de la persona anterior) y vuelve a dar 409; para cribar al representante
+            nuevo el cliente DEBE enviar una `Idempotency-Key` NUEVA.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

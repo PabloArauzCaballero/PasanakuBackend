@@ -1,0 +1,21 @@
+## L3.S9.M2 — ANTES (ExcludeSemantics envolviendo el contenido; solo se agregó el parámetro descripcion)
+$ flutter test test/widget/chat/burbuja_semantica_test.dart
+Expected: has semantics with tooltip: Reproducir audio de 0:42 with actions: [tap]  with flags:
+  Actual: SemanticsNode:<SemanticsNode#5(Rect.fromLTRB(16.0, 16.0, 240.0, 111.0), label: "Socio.
+   Which: tooltip was
+00:00 +0 -1: el audio dentro de la burbuja se puede reproducir con lector [E]
+Expected: exactly one matching candidate
+  Actual: _DescendantWidgetFinder:<Found 0 widgets with a semantics label named "Mapa de Plaza"
+   Which: means none were found but one was expected
+00:00 +0 -2: la ubicación dentro de la burbuja se lee y sus salidas también [E]
+00:00 +0 -2: Some tests failed.
+EXIT=1
+
+## DESPUÉS
+$ flutter test test/widget/chat test/goldens/chat
+00:04 +25: All tests passed!
+EXIT=0
+
+$ (apps/movil) flutter test test/conversaciones/widget/contenido_test.dart  # test nuevo R0 #2 en la app
+00:01 +4: All tests passed!
+EXIT=0
