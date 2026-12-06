@@ -1,0 +1,5 @@
+$ yarn workspace @aportaya/chat-socios test:front
+ Test Files  9 passed (9)
+      Tests  80 passed (80)
+   Duration  1.45s (transform 107ms, setup 104ms, import 117ms, tests 921ms, environment 255ms)
+exit=0
