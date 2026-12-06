@@ -44,17 +44,17 @@
 
 ### H1.S4 — E2E y prueba visual
 **CA:** el flujo completo contra backend simulado y capturas 3×2 con consola/red limpias.
-**DoD:** `yarn workspace @aportaya/backoffice test:e2e` del archivo nuevo, serial. **Estado:** TODO
+**DoD:** `yarn workspace @aportaya/backoffice test:e2e` del archivo nuevo, serial. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S4.M1 | E2E: abrir, revisar, resolver procedente e improcedente, 409, sin permiso, error 500 con reintento | pasan; sin errores de consola ni 4xx/5xx no provocados | `playwright test e2e/chat/` | HECHO — 7/7 contra backend SIMULADO, `evidencia/e2e-moderacion.txt` |
-| H1.S4.M2 | Capturas móvil/tablet/escritorio × claro/oscuro (lista, ficha, diálogo, vacío, error), mirándolas | sin desborde, contraste legible | PNG + inspección declarada | TODO |
+| H1.S4.M2 | Capturas móvil/tablet/escritorio × claro/oscuro (lista, ficha, diálogo, vacío, error), mirándolas | sin desborde, contraste legible | PNG + inspección declarada | HECHO — 18/18, 30 capturas miradas, `evidencia/e2e-visual.txt` (PNG ignorados por `.gitignore`, se regeneran con el E2E) |
 
 ### H1.S5 — Gates, regresión, reporte, PR
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | lint + typecheck + `verificar_frontend.py backoffice` + regresión del backoffice en serie | verdes | salidas pegadas en `evidencia/` | TODO |
+| H1.S5.M1 | lint + typecheck + `verificar_frontend.py backoffice` + regresión del backoffice en serie | verdes | salidas pegadas en `evidencia/` | HECHO — `install.txt`, `lint-typecheck.txt` (incluye `verificar_frontend.py`), `regresion-test-front.txt` (1642), `regresion-test-a11y.txt` (109), `regresion-e2e.txt` (29) |
 | H1.S5.M2 | REPORTE.md y PR a `dev` (sin mergear) | existe | `gh api …/pulls` devuelve la URL | TODO |
 
 ## Riesgos y bloqueos previstos
