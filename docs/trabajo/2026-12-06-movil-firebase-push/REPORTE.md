@@ -2,7 +2,7 @@
 
 > **AVANCE: 21 / 22 — 95,5 %.**
 
-- Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/movil-firebase-push` (desde `origin/dev` 7f067aba0) · PR a `dev` (sin mergear)
+- Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/movil-firebase-push` (desde `origin/dev` 7f067aba0) · PR #685 a `dev` (sin mergear)
 - Peldaño de evidencia alcanzado: **`TESTED`** para el adaptador Dart (dobles, tres niveles) y **`RUNS`** para Android/iOS (builds con y sin configuración en exit 0). **No** `VERIFIED`: no hubo dispositivo real ni entrega de un aviso de punta a punta.
 - **En rojo:** 14 pruebas de la suite fallan, todas goldens comparados en Mac (ver A medias, H8.S1.M2). Ninguna toca push.
 
