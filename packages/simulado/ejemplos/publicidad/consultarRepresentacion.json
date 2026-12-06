@@ -16,8 +16,8 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-VAL-05",
-        "mensaje": "No encontramos lo que buscas.",
+        "codigo": "AP-CU148-02",
+        "mensaje": "Representacion no verificable",
         "detalle": {},
         "trazaId": "traza-consultarRepresentacion-rechazo"
       }
