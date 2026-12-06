@@ -45,7 +45,10 @@ const ESPERADO: Record<string, string[]> = {
   SERVICIO_ERP: [],
   SERVICIO_GARANTIA: [],
   SERVICIO_GRUPOS: [],
+  SERVICIO_IDENTIDAD: [],
   SERVICIO_INVERSIONES: [],
+  SERVICIO_KYC: [],
+  SERVICIO_ORGANIZADOR: [],
   SERVICIO_PUBLICIDAD: [],
   // Roles internos de Atlas adaptados a Pasanaku (H6):
   INTERNAL_IDENTITY_ADMIN: ['sistemas'],
@@ -63,8 +66,8 @@ const ESPERADO: Record<string, string[]> = {
 }
 
 describe('matriz de roles · qué secciones abre cada rol del catálogo', () => {
-  it('el catálogo parseado tiene los treinta y siete roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
-    expect(CATALOGO.roles.size).toBe(37)
+  it('el catálogo parseado tiene los cuarenta roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
+    expect(CATALOGO.roles.size).toBe(40)
     expect([...CATALOGO.roles].sort()).toEqual(Object.keys(ESPERADO).sort())
   })
 

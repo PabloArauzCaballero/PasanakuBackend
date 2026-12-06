@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
 /**
- * H13.S1.M2 · La matriz de autorizacion de los quince servicios, leida de las fuentes.
+ * H13.S1.M2 · La matriz de autorizacion de los dieciseis servicios (kyc desde H4.S3.M4), leida de las fuentes.
  *
  * <p>La sabana de cada servicio prueba EN VIVO que sin sesion es 401 y sin permiso es
  * 403. Esto prueba lo que ninguna sabana puede ver: que las <b>doscientas trece</b>
@@ -49,11 +49,11 @@ class MatrizDeAutorizacionContratoTest {
     }
 
     @Test
-    @DisplayName("la matriz recorre los quince servicios y mas de doscientas operaciones (no una lista vacia)")
+    @DisplayName("la matriz recorre los dieciseis servicios y mas de doscientas operaciones (no una lista vacia)")
     void recorreTodo() {
         assertThat(operaciones.stream().map(Operacion::servicio).distinct().count())
                 .as("servicios con contrato")
-                .isEqualTo(15);
+                .isEqualTo(16);
         assertThat(operaciones).as("operaciones de todos los contratos").hasSizeGreaterThan(200);
     }
 

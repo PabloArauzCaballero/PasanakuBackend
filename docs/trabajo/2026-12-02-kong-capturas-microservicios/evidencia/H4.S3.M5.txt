@@ -1,0 +1,65 @@
+# H4.S3.M5 — autorización negativa + auditoría de lectura (90.2.7) · EJEC-F6 · 2026-12-04
+# Nube: Docker 29.9.3 (dockerd levantado en la sesión, mirror.gcr.io por 429 de Docker Hub), PostgreSQL 16 de Testcontainers.
+# Datos sintéticos. Sin PII: las salidas sólo traen UUID aleatorios de prueba.
+
+## 1. Mecanismo existente reusado (no se crea otro)
+comun.registro_acceso_datos — sql/10_tablas/09_auditoria_reportes/registro_acceso_datos.sql (append-only, particionada)
+Ya lo escriben: identidad ParticipantesRepositorio#registrarLectura (CU-134), entregas LecturaDelBeneficiarioRepositorio.
+GRANT INSERT a svc_kyc: sql/00_base/03_permisos.sql:54 · REVOKE UPDATE, DELETE: sql/00_base/03_permisos.sql:187
+
+## 2. Política de fila de la bitácora bajo los roles REALES (psql contra el esquema de la rama, puerto 5433)
+$ psql ... -c "select polname, polcmd, pg_get_expr(polqual..), pg_get_expr(polwithcheck..) from pg_policy where polrelid='comun.registro_acceso_datos'::regclass"
+pol_registro_acceso_datos_reservado|*|aportes.fn_seg_rol_privilegiado()|aportes.fn_seg_rol_privilegiado()
+pol_registro_acceso_datos_propio|a||((usuario_consultor_id = aportes.fn_seg_usuario_actual()) AND (usuario_afectado_id = aportes.fn_seg_usuario_actual()))
+$ psql -f rls.sql   (INSERT bajo SET LOCAL ROLE + app.rol; cada bloque en ROLLBACK)
+== svc_kyc, app.rol=BACKOFFICE (operador) ==
+== svc_kyc, app.rol=SERVICIO_ENTREGAS (credencial de servicio) ==
+psql:/tmp/claude-0/ev/rls.sql:11: ERROR:  new row violates row-level security policy for table "registro_acceso_datos"
+== svc_kyc, app.rol=sistema (Datos.comoSistema) ==
+psql:/tmp/claude-0/ev/rls.sql:15: ERROR:  new row violates row-level security policy for table "registro_acceso_datos"
+== svc_identidad, app.rol=sistema (identidad ConsultarTitulares) ==
+psql:/tmp/claude-0/ev/rls.sql:19: ERROR:  new row violates row-level security policy for table "registro_acceso_datos"
+== svc_kyc, propia: consultor = afectado = app.usuario_id, rol sistema ==
+(sin ERROR = el INSERT pasa). Conclusión: operador (rol=BACKOFFICE) y lectura propia pasan; app.rol=sistema o SERVICIO_* NO.
+
+## 3. Tests dirigidos (contexto Spring entero, PostgreSQL real, app conectada como svc_kyc)
+$ ./gradlew :servicios:kyc:integrationTest --tests '*AutorizacionNegativaTest' --tests '*CUVerificarTitularidadTest' --tests '*CU02RevisionTest'
+BUILD SUCCESSFUL in 51s
+exit=0
+
+## 4. Kill-tests (mutantes, revertidos después)
+a) sin el registrarLectura de la foto:  portalDeRiesgoRegistraCadaLectura FAILED (exit=1)
+AutorizacionNegativaTest > portal de riesgo: el operador con permiso lee y CADA lectura deja su fila (cola, foto, bytes, decision) FAILED
+    but could not find the following elements:
+b) estado propio con el contexto del proceso en vez del de la persona (lo que había escrito primero):
+CU02ExpedienteAutorizacionNegativaTest > expediente propio: la persona lee su estado con su token de alta y la lectura queda a su nombre FAILED
+    java.lang.AssertionError: Status expected:<200> but was:<500>
+   → la política de fila rechaza el rastro: 500. Por eso el fix usa ContextoSesion.de(persona, PARTICIPANTE, traza).
+
+## 5. Primera corrida en rojo (registrada, regla 80.4)
+run1: 8/9 FAILED — uq_documento_identidad_lugar_expedicion_hash_numero: el fixture repetía el mismo hash → TEST_BUG, corregido (número sintético por escenario).
+regresión 1: CUVerificarTitularidadTest 2 FAILED 'new row violates row-level security policy for table registro_acceso_datos'
+  → la prueba usaba rol=SERVICIO_ENTREGAS, que identidad no emite: la cuenta de servicio entra por /sesiones y, con rol de
+    ámbito GLOBAL, recibe rol=BACKOFFICE (SesionesController:56,222; PerfilDeAcceso.AMBITO_OPERADOR=GLOBAL; semilla 10-roles-y-permisos.sql:14).
+    Se corrigió el reclamo de la prueba al real. BarridoTest: AutorizacionNegativaTest 418 líneas → partido en base + 2 clases.
+
+## 6. Regresión de kyc
+$ ./gradlew :servicios:kyc:check :servicios:kyc:integrationTest :servicios:kyc:contractTest --continue
+BUILD SUCCESSFUL in 2m 4s
+exit=0
+test             tests=  23 fallas=0 skip=0
+webTest          tests=  92 fallas=0 skip=0
+integrationTest  tests=  52 fallas=0 skip=0
+contractTest     tests=   9 fallas=0 skip=0
+testBarrido      tests=   2 fallas=0 skip=0
+bo.aportaya.kyc.AutorizacionNegativaTest
+   PASS internas de identidad: sin token 401; participante, operador y OTRO servicio (entregas) 403
+   PASS portal de riesgo: el operador con permiso lee y CADA lectura deja su fila (cola, foto, bytes, decision)
+   PASS portal de riesgo: sin token 401; participante (incluso el titular) y otra persona 403; nada se lee
+   PASS portal de riesgo: una foto de un expediente que no existe no deja rastro de nadie
+bo.aportaya.kyc.CU02ExpedienteAutorizacionNegativaTest
+   PASS expediente ajeno: sin token, con el token de alta de OTRA persona o su sesion, y con un rol del backoffice, 403 (o 401 donde exige sesion); nada se escribe ni se lee
+   PASS titularidad: sin token 401; el propio titular, otra persona y el operador sin el permiso, 403
+   PASS borrador: con la verificacion de correo de OTRA persona, 422 AP-CU01-09 y no se escribe nada
+   PASS titularidad: entregas pregunta, la respuesta es solo si/no y la lectura queda a nombre de su cuenta
+   PASS expediente propio: la persona lee su estado con su token de alta y la lectura queda a su nombre

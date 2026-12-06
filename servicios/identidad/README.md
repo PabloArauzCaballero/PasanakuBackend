@@ -18,7 +18,7 @@ Modulo 01 de la boveda — Identidad, Usuarios y Seguridad.
 | CU | Nombre | Estado |
 | --- | --- | --- |
 | CU-01 | Registro y apertura de billetera | **Implementado** |
-| CU-02 | Revisar el expediente de identidad | **Implementado** |
+| CU-02 | Revisar el expediente de identidad | Pasó a [`kyc`](../kyc/README.md) (H4.S3.M4); `identidad` consume `kyc.verificacion_resuelta` y habilita la cuenta |
 | CU-04 | Autenticar con MFA y registrar dispositivo | **Implementado** |
 | CU-07 | Foto de perfil propia: subirla y verla (`CU07FotoDePerfil`). **El prefijo no coincide con la bóveda:** allí CU-07 es «Ejercer derechos sobre datos personales», que implementa `auditoria` (`CU07EjercerDerechos`) | **Implementado** (solo la foto) |
 | CU-08 | Asignar y revocar roles de operador | **Implementado** |

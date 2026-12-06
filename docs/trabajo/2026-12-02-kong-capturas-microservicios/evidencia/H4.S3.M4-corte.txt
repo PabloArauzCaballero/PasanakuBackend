@@ -1,0 +1,160 @@
+# H4.S3.M4 — corte de codigo kyc <- identidad (EJEC-F4, 2026-12-04)
+Rama claude/kong-f-separacion (PR #601). Maquina: Mac compartida con otra sesion (load average ~17-22).
+Base de jOOQ: PostgreSQL 16 efimero de Homebrew en :55435, creado con sql/aplicar.sql de ESTA rama (sin datos reales).
+Las pruebas de integracion corren contra PostgreSQL real (Testcontainers + sql/aplicar.sql). Salidas recortadas, no parafraseadas.
+
+## 0. Merges pedidos
+$ git merge origin/claude/kong-f-esqueleto  -> CONFLICT solo en sesiones/entregas/F.md; se conservaron las dos historias (16757fd92)
+$ git merge origin/dev                      -> sin conflictos (abf007d5c)
+$ python3 scripts/generar_ddl.py && python3 scripts/generar_semillas.py && git status --short  -> (vacio)
+
+## 1. identidad — DoD completo (--rerun en cada corredor)
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:55435/pasanaku ./gradlew :servicios:identidad:check :servicios:identidad:{test,webTest,integrationTest,contractTest} --rerun --continue
+BUILD SUCCESSFUL in 2m 47s
+  identidad test: tests=206 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.infraestructura.clientes.KycPorHttpTest: tests=5 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.web.MapeoDelBorradorTest: tests=8 failures=0 errors=0 skipped=0
+  identidad webTest: tests=179 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.web.RutasParaKycWebTest: tests=6 failures=0 errors=0 skipped=0
+  identidad integrationTest: tests=317 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.BorradorOnboardingRepositorioTest: tests=5 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.CU01AltaSinDocumentoTest: tests=5 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.CU01CredencialTest: tests=4 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.CU01CuentaYaExisteTest: tests=2 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.CU01DocumentoEnKycTest: tests=5 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.CU01Test: tests=20 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.CU01VerificacionCorreoTest: tests=2 failures=0 errors=0 skipped=0
+  identidad contractTest: tests=17 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.TokenDeAltaPactoContratoTest: tests=3 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.consumo.VerificacionIniciadaPactoContratoTest: tests=3 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.consumo.VerificacionResueltaPactoContratoTest: tests=3 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.infraestructura.clientes.BorradorDelAltaPactoContratoTest: tests=4 failures=0 errors=0 skipped=0
+    bo.aportaya.identidad.infraestructura.clientes.GruposPorHttpPactoContratoTest: tests=4 failures=0 errors=0 skipped=0
+
+## 2. kyc — DoD completo (--rerun en cada corredor)
+$ BD_URL_ADMIN=... ./gradlew :servicios:kyc:check :servicios:kyc:{test,webTest,integrationTest,contractTest} --rerun --continue
+BUILD SUCCESSFUL in 1m 2s
+  kyc test: tests=23 failures=0 errors=0 skipped=0
+    bo.aportaya.kyc.web.TokenDeAltaFirmadoTest: tests=4 failures=0 errors=0 skipped=0
+  kyc webTest: tests=92 failures=0 errors=0 skipped=0
+    bo.aportaya.kyc.web.BorradorDelAltaPactoWebTest: tests=3 failures=0 errors=0 skipped=0
+    bo.aportaya.kyc.web.UsuariosTitularidadLimiteWebTest: tests=2 failures=0 errors=0 skipped=0
+    bo.aportaya.kyc.web.UsuariosTitularidadWebTest: tests=8 failures=0 errors=0 skipped=0
+  kyc integrationTest: tests=43 failures=0 errors=0 skipped=0
+    bo.aportaya.kyc.ArranqueTest: tests=3 failures=0 errors=0 skipped=0
+    bo.aportaya.kyc.CU01IniciarVerificacionTest: tests=6 failures=0 errors=0 skipped=0
+    bo.aportaya.kyc.CU02DecisionDelServidorTest: tests=2 failures=0 errors=0 skipped=0
+    bo.aportaya.kyc.CU02RevisionTest: tests=5 failures=0 errors=0 skipped=0
+    bo.aportaya.kyc.CUVerificarTitularidadTest: tests=4 failures=0 errors=0 skipped=0
+  kyc contractTest: tests=9 failures=0 errors=0 skipped=0
+    bo.aportaya.kyc.VerificacionIniciadaPactoContratoTest: tests=3 failures=0 errors=0 skipped=0
+    bo.aportaya.kyc.VerificacionResueltaPactoContratoTest: tests=3 failures=0 errors=0 skipped=0
+    bo.aportaya.kyc.web.TokenDeAltaPactoContratoTest: tests=3 failures=0 errors=0 skipped=0
+
+### 2.1 Rojo intermedio y su causa (regla 80.4): TokenDeAltaFirmadoTest > initializationError
+Primera corrida completa: 'java.util.concurrent.TimeoutException: armar() timed out after 5 seconds' (corredor test, 5s por metodo).
+Reproduccion aislada (:servicios:kyc:test --rerun x3, ANTES del arreglo): pasa, pero la clase tarda 1.666s / 3.811s / 3.625s con load average 18.87.
+Causa: dos claves RSA-2048 generadas en el MISMO @BeforeAll comparten un unico presupuesto de 5s. Clase: TEST_BUG destapado por carga (ENVIRONMENT).
+Arreglo (sin subir plazos ni reintentos): la clave del falsificador se genera dentro de la prueba que la usa. DESPUES (x3):
+  corrida 1 total=3.715s (forjado 0.993s) · corrida 2 total=2.889s (forjado 0.45s) · corrida 3 total=1.19s (forjado 0.117s), las 4 pruebas en verde
+Re-corrida completa con los corredores en paralelo: arriba (§2), test 23/0.
+
+## 3. Contrato kyc <-> identidad, los dos lados
+| pacto | productor (prueba) | consumidor (prueba) |
+| kyc-identidad-verificacion-resuelta.json | kyc VerificacionResueltaPactoContratoTest 3/0 | identidad VerificacionResueltaPactoContratoTest 3/0 + CUActivacionPorKycTest (integrationTest, duplicado) |
+| kyc-identidad-verificacion-iniciada.json | kyc VerificacionIniciadaPactoContratoTest 3/0 | identidad VerificacionIniciadaPactoContratoTest 3/0 (NUEVA) + CU01AltaSinDocumentoTest 5/0 |
+| identidad-kyc-token-de-alta.json (NUEVO, AMB-F4) | identidad TokenDeAltaPactoContratoTest 3/0 (emisor y JWKS reales) | kyc TokenDeAltaPactoContratoTest 3/0 (validador real) |
+| identidad-kyc-borrador-del-alta.json (NUEVO, AMB-F5 a) | kyc BorradorDelAltaPactoWebTest 3/0 (controlador real) | identidad BorradorDelAltaPactoContratoTest 4/0 («Continuar mi registro», cliente real) |
+
+### 3.1 Kill-test del pacto del borrador: 'pasoPendiente' -> 'pasoPendient' en el JSON del pacto
+$ ./gradlew :servicios:identidad:contractTest --tests '*BorradorDelAltaPacto*'   -> exit=1
+BorradorDelAltaPactoContratoTest > pacto · productor: kyc.yaml publica consultarBorradorDelAlta con exactamente los campos que el pacto usa, y el registro de identidad los conoce a todos FAILED
+BorradorDelAltaPactoContratoTest > pacto · correcto: Continuar mi registro, la confirmacion del correo devuelve el borrador que kyc guardo, pedido con la credencial de servicio y el correo en el cuerpo FAILED
+$ ./gradlew :servicios:kyc:webTest --tests '*BorradorDelAltaPacto*' --rerun     -> exit=1
+BorradorDelAltaPactoWebTest > pacto · correcto: con borrador y documento, kyc responde exactamente el ejemplo del pacto y el numero del documento no viaja FAILED
+Pacto restaurado: los dos en verde (exit=0). Nota: sin --rerun Gradle da la tarea por UP-TO-DATE (el pacto no es entrada declarada).
+
+## 4. API del backoffice via Kong: mismas rutas, mismo contrato
+operaciones de kyc.yaml que existian en identidad.yaml (base): 10
+  actualizarFechaExpiracionDocumento       PUT    /usuarios/{usuarioId}/documento/fecha-expiracion        ruta=IGUAL contrato=IGUAL
+  consultarEstadoDeVerificacion            GET    /usuarios/{usuarioId}/verificacion                      ruta=IGUAL contrato=DISTINTO difiere en: parameters
+  guardarBorradorOnboarding                PUT    /usuarios/verificaciones/correo/{verificacionId}/borrador ruta=IGUAL contrato=IGUAL
+  iniciarVerificacion                      POST   /usuarios/{usuarioId}/verificacion                      ruta=IGUAL contrato=IGUAL
+  listarVerificaciones                     GET    /identidad/verificaciones                               ruta=IGUAL contrato=IGUAL
+  resolverVerificacion                     POST   /identidad/verificaciones/{verificacionId}/decision     ruta=IGUAL contrato=IGUAL
+  subirDocumento                           POST   /usuarios/{usuarioId}/documentos                        ruta=IGUAL contrato=DISTINTO difiere en: parameters
+  verContenidoDeFoto                       GET    /identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido ruta=IGUAL contrato=IGUAL
+  verFotoDelExpediente                     GET    /identidad/verificaciones/{verificacionId}/fotos/{cara} ruta=IGUAL contrato=IGUAL
+  verificarTitularidad                     POST   /usuarios/{usuarioId}/titularidad/verificacion          ruta=IGUAL contrato=IGUAL
+operaciones nuevas en kyc.yaml (internas): ['consultarBorradorDelAlta', 'consultarDisponibilidadDeDocumento', 'eliminarBorradorDelAlta', 'registrarDocumentoDelAlta']
+Unica diferencia en 'parameters': Token-De-Alta maxLength 200 -> 2048 (ahora es un JWT): ampliacion compatible.
+$ python3 scripts/generar_gateway.py --verificar   (antes de regenerar) -> exit=1, desactualizado
+$ python3 scripts/generar_gateway.py               -> 16 servicios, 84 routes (kong.yml)
+$ python3 scripts/generar_gateway.py --verificar   -> exit=0
+  kong.yml identidad: identidad--identidad prio= 100
+  kong.yml identidad: identidad--usuarios prio= 100
+  kong.yml kyc: kyc--identidad-verificaciones prio= 250 
+  kong.yml kyc: kyc--kyc prio= 100 
+  kong.yml kyc: kyc--usuarios-verificaciones-correo-verificacionid-borrador prio= 250 
+  kong.yml kyc: kyc--usuarios-usuarioid-documento-fecha-expiracion prio= 250 
+  kong.yml kyc: kyc--usuarios-usuarioid-documentos prio= 250 
+  kong.yml kyc: kyc--usuarios-usuarioid-titularidad-verificacion prio= 250 
+  kong.yml kyc: kyc--usuarios-usuarioid-verificacion prio= 250 
+  kong.yml kyc: kyc--publico--actualizarfechaexpiraciondocumento prio= 300 ['PUT']
+  kong.yml kyc: kyc--publico--consultarestadodeverificacion prio= 300 ['GET']
+  kong.yml kyc: kyc--publico--guardarborradoronboarding prio= 300 ['PUT']
+  kong.yml kyc: kyc--publico--subirdocumento prio= 300 ['POST']
+
+## 5. Gates de la boveda y de ci.yml (locales)
+  generar_ddl_sin_diff exit=0
+  generar_semillas_sin_diff exit=0
+  verificar_boveda exit=0
+  verificar_seguridad exit=0
+  verificar_carriles exit=0
+  verificar_maqueta exit=0
+  verificar_criterios exit=0
+  narrativas exit=0
+  test_catalogo exit=0
+  catalogo_sin_diff exit=0
+  test_generar_gateway exit=0
+  gateway_verificar exit=0
+  pruebas_web exit=0
+  validar_flujos exit=0
+  k8s exit=0
+  compose_sin_diff exit=0
+  postman_sin_diff exit=0
+  catalogo_ops_sin_diff exit=0
+  inventario_endpoints exit=0
+  contratos_limites exit=0
+  registrar_esquemas exit=0
+  verificar_criterios: Sin divergencias entre la boveda y el codigo.
+  verificar_seguridad:   (1332 archivos revisados; 0 bloquean, 10 son aviso)
+  test_generar_gateway con 'python3 -I' (como ci.yml) falla con ModuleNotFoundError: yaml: en esta Mac PyYAML esta en el sitio de usuario (ENVIRONMENT); sin -I: OK
+
+## 6. Plataforma y entregas
+$ ./gradlew :plataforma:comun-pruebas:contractTest :plataforma:comun-pruebas:test
+BUILD SUCCESSFUL in 8s
+  (primera corrida: 2 rojos -> MatrizDeAutorizacion 'el control ... ya no esta en servicios/identidad/...' x4 y DocumentacionViva 'kyc: implementa [02] y su README no los nombra'; arreglados apuntando a kyc y con el README)
+$ ./gradlew :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:contractTest
+BUILD SUCCESSFUL in 51s
+  entregas test: tests=68 failures=0 errors=0 skipped=0
+    bo.aportaya.entregas.infraestructura.TitularPorHttpTest: tests=3 failures=0 errors=0 skipped=0
+  entregas webTest: tests=111 failures=0 errors=0 skipped=0
+  entregas contractTest: tests=4 failures=0 errors=0 skipped=0
+
+## 7. Regla 97 — deriva, semillas dos veces, verificaciones y humo (base :55435)
+$ python3 -I deriva.py <repo> 55435   (scratchpad; modelo.cargar() vs information_schema: tabla ausente, columna ausente, obligatoria no mapeada, nulabilidad)
+tablas del modelo revisadas: 367
+tablas del modulo kyc en la base: kyc.documento_identidad, kyc.verificacion_kyc
+problemas: 0
+$ psql -f sql/60_semillas/sembrar.sql  (x2)   conteo roles|roles_servicio|rol_permiso
+  antes: 0|0|0 · 1a corrida exit=0: 39|2|176 · 2a corrida exit=0: 39|2|176 (la segunda no inserta nada)
+$ psql -f sql/50_verificacion/verificaciones.sql -> exit=0
+$ psql -f sql/50_verificacion/prueba_humo.sql   -> 165 lineas que empiezan con OK (la leyenda final tambien dice OK: 166 coincidencias) / 0 FALLA
+ORM: jOOQ por introspeccion de la base viva; identidad y kyc compilan contra este esquema (§1, §2).
+
+## 8. No cubierto
+- Proceso real de kyc e identidad hablando entre si (HTTP y Kafka reales, via Kong): H4.S3.M6. Todo lo de arriba es contra dobles declarados o un solo lado.
+- Caida real de kyc con el contenedor apagado: H4.S3.M7.
+- Contratos HTTP internos sin pacto compartido: consultarDisponibilidadDeDocumento, registrarDocumentoDelAlta, eliminarBorradorDelAlta (identidad->kyc) y consultarTitulares, comprobarVerificacionDeCorreo (kyc->identidad): cubiertos por cada lado por separado (KycPorHttpTest, KycControllerWebTest, IdentidadPorHttpTest, RutasParaKycWebTest).
+- Kafka real: los consumidores se prueban con ConsumerRecord armados con el ejemplo del pacto.

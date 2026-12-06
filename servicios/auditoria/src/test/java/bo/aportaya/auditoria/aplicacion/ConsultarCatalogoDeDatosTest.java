@@ -197,7 +197,7 @@ class ConsultarCatalogoDeDatosTest {
         // La infraestructura no la nombra ningún caso de uso: sin operaciones, y el contrato lo admite vacío.
         var borrador = new ObjectMapper()
                 .treeToValue(
-                        consulta.tabla("identidad", "borrador_onboarding", null)
+                        consulta.tabla("kyc", "borrador_onboarding", null)
                                 .orElseThrow()
                                 .tabla(),
                         TablaDelCatalogo.class);
@@ -213,7 +213,7 @@ class ConsultarCatalogoDeDatosTest {
 
         var borrador = new ObjectMapper()
                 .treeToValue(
-                        consulta.tabla("identidad", "borrador_onboarding", null)
+                        consulta.tabla("kyc", "borrador_onboarding", null)
                                 .orElseThrow()
                                 .tabla(),
                         TablaDelCatalogo.class);

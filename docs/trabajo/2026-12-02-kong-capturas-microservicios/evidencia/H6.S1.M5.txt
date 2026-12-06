@@ -1,0 +1,101 @@
+H6.S1.M5 — Intermitente de nucleo-financiero CU10/CU11ServidorRealTest
+Fecha: 2026-12-05 · Rama: claude/kong-h6-nucleo-intermitente (desde origin/dev ccf39e71f) · Mac local, JDK 26 (toolchain Gradle 21), Python 3.14
+
+== 1. Sintoma (CI, jobs 145641635480 y 145549899133, recortado)
+CU10ServidorRealTest > ... FAILED
+    java.io.IOException: HTTP/1.1 header parser received no bytes
+        at ...ProveedorPythonLocal.control(ProveedorPythonLocal.java:101)
+        at ...ProveedorPythonLocal.resolver(ProveedorPythonLocal.java:115)
+        at ...CU10ServidorRealTest.cicloCompletoContraElProcesoReal(CU10ServidorRealTest.java:100)   <- POST justo despues del GET resumen() de la linea 99
+        Caused by: java.io.EOFException: EOF reached while reading
+CU11ServidorRealTest > corteAntesDeLlegar ... FAILED  (misma traza, ProveedorPythonLocal.java:101 via resolver, CU11ServidorRealTest.java:121)
+
+== 2. Causa (demostrada)
+herramientas/proveedor_simulado/servidor.py usa BaseHTTPRequestHandler con protocol_version por omision (HTTP/1.0):
+cierra el socket despues de cada respuesta pero NO manda "Connection: close". Respuesta cruda:
+  HTTP/1.0 200 OK / Server / Date / Content-Type / Cache-Control / X-Pasanaku-Simulado / Content-Length: 31   (sin Connection)
+  -- el servidor cerro el socket (recv vacio)
+java.net.http solo mira la cabecera Connection para decidir si devuelve la conexion al pool: la devuelve.
+El pedido siguiente del mismo HttpClient sale por ese socket si el FIN todavia no fue procesado por el selector
+-> "header parser received no bytes". Los GET los reintenta el JDK solo (idempotentes); los POST de control() no:
+por eso siempre falla control() y siempre despues de otro pedido.
+
+Experimento (scratch Repro.java: GET /control/estado + POST /control/fallo con el mismo HttpClient, N pares):
+  sin entrelazado forzado, antes del arreglo:          2000 pares -> IOException en POST: 0   (la carrera casi nunca se gana en local)
+  entrelazado forzado (servidor tarda 50 ms en cerrar tras responder, monkeypatch de finish() fuera del repo), ANTES:
+    primer fallo en i=0: java.io.IOException: HTTP/1.1 header parser received no bytes
+    respuesta GET: HTTP_1_1 Connection=(ausente) | pares GET+POST: 200 | IOException en POST: 200
+  mismo entrelazado forzado, DESPUES del arreglo:
+    respuesta GET: HTTP_1_1 Connection=close | pares GET+POST: 200 | IOException en POST: 0
+  sin forzar, DESPUES:
+    respuesta GET: HTTP_1_1 Connection=close | pares GET+POST: 2000 | IOException en POST: 0
+Clase: TEST_BUG (el doble de proveedor de herramientas/; ClienteProveedorSimulado de produccion no se toco: contra un
+servidor que anuncia el cierre no reutiliza la conexion).
+
+== 3. Segundo intermitente encontrado al reproducir (local, primera corrida dirigida)
+CU11ServidorRealTest.preparar -> ProveedorPythonLocal.arrancar(ProveedorPythonLocal.java:79):
+  IllegalStateException: El proveedor ficticio termino al arrancar: ... OSError: [Errno 48] Address already in use
+Era el PRIMER arranque: el puerto se elegia con ServerSocket(0) en Java, se soltaba y Python lo bindeaba despues (TOCTOU).
+Causa probable (no reproducida a voluntad): otro socket tomo el puerto en esa ventana. Arreglo: Python bindea --port 0 y
+Java lee el puerto de la linea "Proveedor SIMULADO en 127.0.0.1:<p>;" que servidor.py imprime despues del bind.
+Clase: TEST_BUG.
+
+== 4. Cambios
+- herramientas/proveedor_simulado/servidor.py: responder() agrega "Connection: close".
+- herramientas/proveedor_simulado/test_servidor_adverso.py: test_toda_respuesta_anuncia_que_cierra_la_conexion.
+- servicios/nucleo-financiero/src/test/.../ProveedorPythonLocal.java: el puerto lo elige el servidor (sin ServerSocket(0)).
+Sin reintentos, sin timeouts nuevos, sin @Disabled.
+
+== 5. Test Python dirigido (kill-test: sin el arreglo falla)
+$ python3 -m unittest ...test_servidor_adverso.ServidorAdversoTest.test_toda_respuesta_anuncia_que_cierra_la_conexion   (servidor.py sin arreglo)
+AssertionError: None != 'close'   (x3 subtests)
+$ python3 -m unittest herramientas.proveedor_simulado.test_servidor_adverso herramientas.proveedor_simulado.test_proveedor herramientas.proveedor_simulado.test_escenario_publicado
+Ran 30 tests in 11.793s
+OK
+
+== 6. DoD: CU10ServidorRealTest + CU11ServidorRealTest, 20 corridas seguidas
+Cada corrida: base recien clonada de una plantilla (Postgres 16 efimero, 127.0.0.1:55600, sql/aplicar.sql aplicado,
+BD_URL_ADMIN exportado como en ci.yml; APORTAYA_TEST_DB_URL apunta al clon) y
+./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU10ServidorRealTest' --tests '*CU11ServidorRealTest' --rerun
+corrida 1 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 2 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 3 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 4 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 5 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 6 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 7 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 8 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 9 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 10 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 11 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 12 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 13 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 14 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 15 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 16 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 17 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 18 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 19 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+corrida 20 exit=0 CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0 CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0 
+Conteo: 20/20 corridas en verde (13 tests cada una, 260 ejecuciones, 0 fallos)
+
+== 7. DoD: integrationTest completo (Testcontainers, como el CI; el Postgres de la seccion 6 ya bajado)
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --rerun
+> Task :servicios:nucleo-financiero:generateJooq UP-TO-DATE
+BUILD SUCCESSFUL in 7m 21s
+exit=0
+Resultados XML: clases=107 tests=577 failures=0 errors=0 skipped=0
+
+== 8. Formato
+$ ./gradlew :servicios:nucleo-financiero:spotlessCheck  -> primera vez exit=1 (faltaba una linea en blanco en ProveedorPythonLocal.java)
+Agregada la linea en blanco (solo formato, sin cambio de comportamiento).
+$ ./gradlew :servicios:nucleo-financiero:spotlessCheck :servicios:nucleo-financiero:compileTestJava -> exit=0
+
+== No cubierto
+- La carrera de keep-alive no se reprodujo con las clases reales sin forzar (en local nunca se gana sola); la prueba
+  causal es el Repro con entrelazado forzado + el test Python. La confirmacion final es el CI repetido.
+- "Address already in use": causa por inferencia (puerto elegido y soltado); no se reprodujo a voluntad.
+- Rearranque del proveedor (reinicioDelProveedorConservaElEstado) sigue reusando el mismo puerto a proposito: ventana
+  residual mientras el proceso esta caido.
+- El "HikariPool ... Interrupted during connection acquisition" del primer job no se investigo aparte; es posterior al fallo.
+- Corrido en macOS/JDK 26 local, no en el runner Linux/JDK 21.

@@ -9,6 +9,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -30,28 +33,37 @@ import org.springframework.web.client.RestClient;
  * el dato) y este servicio sigue atando la pregunta a la persona de la sesion en curso (la identidad sale del token,
  * nunca del cuerpo). Sin credencial configurada la respuesta es <b>no</b> y no sale ninguna peticion (fail closed).
  * Que otros roles puedan verificar es una decision de Seguridad sobre el modelo de roles, no de este adaptador.
+ *
+ * <p><b>H4.S3.M4 (AMB-F3).</b> {@code verificarTitularidad} se mudo de identidad a {@code kyc}, con la misma ruta, el
+ * mismo contrato y el mismo permiso alternativo {@code SERVICIO_ENTREGAS}: la pregunta va ahora a kyc. La credencial de
+ * servicio la sigue emitiendo identidad ({@link CredencialDeServicio}), y kyc la valida con el JWKS.
+ *
+ * <p><b>AMB-F15 (P-F6-2).</b> Ademas viaja, en {@code Token-Del-Operador}, el token de acceso de la PERSONA que
+ * registra su cuenta (el de esta peticion, patron {@code ClienteDeServicio.propagarElToken}): kyc lo reenvia a
+ * identidad, que deja el rastro de la lectura de su nombre como lectura propia. El {@code Authorization} sigue siendo
+ * la credencial de servicio. Sin la sesion de la persona no sale ninguna peticion (falla cerrado).
  */
 @Component
 public class TitularPorHttp implements TitularDeLaBilletera {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(TitularPorHttp.class);
 
-    private final ClienteConCircuito identidad;
+    private final ClienteConCircuito kyc;
     private final CredencialDeServicio servicio;
 
     @Autowired
     public TitularPorHttp(
             RestClient.Builder constructor,
-            @Value("${aportaya.servicios.identidad}") String urlDeIdentidad,
+            @Value("${aportaya.servicios.kyc}") String urlDeKyc,
             ConfiguracionDeCircuito circuito,
             CredencialDeServicio servicio) {
-        this.identidad = new ClienteConCircuito(constructor, urlDeIdentidad, "identidad", circuito);
+        this.kyc = new ClienteConCircuito(constructor, urlDeKyc, "kyc", circuito);
         this.servicio = servicio;
     }
 
     /** Con los parametros del plan de resiliencia: la usan las pruebas del adaptador. */
-    TitularPorHttp(RestClient.Builder constructor, String urlDeIdentidad, CredencialDeServicio servicio) {
-        this(constructor, urlDeIdentidad, ConfiguracionDeCircuito.porOmision(), servicio);
+    TitularPorHttp(RestClient.Builder constructor, String urlDeKyc, CredencialDeServicio servicio) {
+        this(constructor, urlDeKyc, ConfiguracionDeCircuito.porOmision(), servicio);
     }
 
     @Override
@@ -63,10 +75,16 @@ public class TitularPorHttp implements TitularDeLaBilletera {
             BITACORA.warn("verificar titularidad sin credencial de servicio: no coincide");
             return false;
         }
+        Authentication sesion = SecurityContextHolder.getContext().getAuthentication();
+        if (sesion == null || !(sesion.getPrincipal() instanceof Jwt persona)) {
+            BITACORA.warn("verificar titularidad sin la sesion de la persona: no coincide");
+            return false;
+        }
         try {
-            var respuesta = identidad.ejecutar(rest -> rest.post()
+            var respuesta = kyc.ejecutar(rest -> rest.post()
                     .uri("/usuarios/{id}/titularidad/verificacion", usuarioId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
+                    .header("Token-Del-Operador", persona.getTokenValue())
                     .body(Map.of("nombreCompleto", nombreDeclarado, "documento", documentoDeclarado))
                     .retrieve()
                     .body(Veredicto.class));

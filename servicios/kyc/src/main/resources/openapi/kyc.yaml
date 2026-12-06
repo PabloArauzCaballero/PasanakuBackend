@@ -1,0 +1,776 @@
+# Contrato de kyc — OpenAPI 3.1
+# SE ESCRIBE PRIMERO, antes que la implementacion (ADR-020). Es lo que permite que
+# otro carril genere el cliente y programe contra vos sin esperar a que termines.
+#
+# Prefijos reservados de este servicio: /kyc y las subrutas del expediente que salieron de identidad
+#   (scripts/modelo.py, PREFIJOS). Una ruta fuera de ellos es un rechazo automatico.
+#
+# H4.S3.M4 (lote F): las diez operaciones del expediente se MUDARON de identidad.yaml sin cambiar su ruta
+#   publica ni su forma (98.1.3): Kong manda la subruta mas especifica a kyc. Los bloques se copiaron crudos.
+#   `x-cliente-dart: identidad` marca las que la app consume con el cliente Dart de identidad: ese cliente las
+#   sigue generando desde aca hasta la fecha de retiro (AMB-F5, AMB-F12), sin tocar la app.
+#   Las rutas /kyc/... son INTERNAS: solo las llama identidad, con su credencial de servicio (SERVICIO_IDENTIDAD).
+openapi: 3.1.0
+info:
+  title: kyc
+  version: 1.0.0
+  description: >-
+    Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el
+    borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.
+
+servers:
+  - url: /api/v1
+
+paths:
+  /usuarios/verificaciones/correo/{verificacionId}/borrador:
+    put:
+      operationId: guardarBorradorOnboarding
+      x-cliente-dart: identidad   # convivencia H4.S3.M4: el cliente Dart de identidad la sigue trayendo hasta 2027-03-31
+      summary: Guardar avance del onboarding incompleto
+      description: >-
+        Permite persistir los datos ingresados en el formulario de alta para que la
+        persona pueda retomar su proceso tras validar nuevamente su correo.
+      parameters:
+        - name: verificacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BorradorOnboarding' }
+      responses:
+        '200':
+          description: Borrador guardado exitosamente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BorradorOnboarding' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /identidad/verificaciones:
+    get:
+      operationId: listarVerificaciones
+      summary: La cola de expedientes esperando una decision humana
+      description: >-
+        El portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene
+        cargadas — nunca las fotos en si, que se piden una por una y quedan en la
+        bitacora como cualquier lectura de dato personal.
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema: { type: string, enum: [PENDIENTE, EN_REVISION, APROBADA, RECHAZADA] }
+      responses:
+        '200':
+          description: Los expedientes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ExpedienteEnRevision' }
+
+  /identidad/verificaciones/{verificacionId}/fotos/{cara}:
+    get:
+      operationId: verFotoDelExpediente
+      summary: Un enlace de vigencia corta para mirar una foto del expediente
+      description: >-
+        Devuelve una URL temporal, no el binario: asi el servidor no proxea megabytes
+        y el enlace muere solo. Cada llamada es una lectura de dato personal y queda
+        registrada.
+      parameters:
+        - name: verificacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: cara
+          in: path
+          required: true
+          schema: { type: string, enum: [ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO, PERFIL_DERECHO] }
+      responses:
+        '200':
+          description: El enlace
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EnlaceDeFoto' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido:
+    get:
+      operationId: verContenidoDeFoto
+      summary: Los bytes de una foto del expediente, servidos por el servicio dueno
+      description: >-
+        El binario, no un enlace. `verFotoDelExpediente` devuelve una URL prefirmada
+        contra el almacen, y el almacen NO es publico: vive en la red interna, sin
+        puerto publicado ni dominio, que es como lo quiere el ADR-034 —«el binario no
+        se sirve nunca directo»—. Esa URL sirve entre servicios y es inservible en un
+        navegador, que no resuelve `minio:9000`.
+
+        Aca lo entrega el servicio dueno de la tabla, que valida sesion y permiso
+        antes de leer un solo byte, y la lectura queda en la bitacora como cualquier
+        otra lectura de dato personal. Son fotos de cedula de a una, no megabytes de
+        video: proxearlas cuesta menos que abrir el almacen al mundo.
+      parameters:
+        - name: verificacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: cara
+          in: path
+          required: true
+          schema: { type: string, enum: [ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO, PERFIL_DERECHO] }
+      responses:
+        '200':
+          description: La foto
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /identidad/verificaciones/{verificacionId}/decision:
+    post:
+      operationId: resolverVerificacion
+      summary: Aprobar o rechazar la verificacion, a mano
+      description: >-
+        La decision es de una persona y queda con su nombre: `revisada_por` guarda
+        quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite —
+        a quien le rechazan la cuenta tiene derecho a saber por que.
+      parameters:
+        - name: verificacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionDeVerificacion' }
+      responses:
+        '200':
+          description: Resuelta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteEnRevision' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # Se valida en el servidor, no solo en la pantalla (la UI no es barrera):
+          # AP-CU01-08 EXPEDIENTE_YA_RESUELTO · AP-CU01-09 FOTOS_INCOMPLETAS (APROBAR)
+          # AP-CU01-10 DOCUMENTO_SIN_VENCIMIENTO (APROBAR) · AP-CU01-11 DOCUMENTO_VENCIDO (APROBAR)
+          # (CU-01 flujo 4b, revision manual del expediente: no AP-CU02-*, que es de cumplimiento)
+
+  /usuarios/{usuarioId}/documentos:
+    post:
+      operationId: subirDocumento
+      x-cliente-dart: identidad   # convivencia H4.S3.M4: el cliente Dart de identidad la sigue trayendo hasta 2027-03-31
+      summary: Sube una foto del documento o la prueba de vida
+      description: >-
+        La foto NO se guarda en el disco del servicio: va al servidor de archivos y en
+        la fila queda una clave de objeto (ADR-034). El tipo se decide leyendo los
+        primeros bytes, no por la extension ni por el Content-Type que manda el
+        cliente. Devuelve la clave y el SHA-256 para que el expediente quede trazable.
+
+        Quien sube tiene que ser la persona: o presenta el `tokenDeAlta` que devolvio SU alta
+        (cabecera `Token-De-Alta`), o es su propia sesion. Cualquier otro caso —token de otro
+        usuario, vencido, mal formado, ausente, o un UUID que no existe— responde el MISMO 403,
+        sin decir si el usuario existe.
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+        - name: Token-De-Alta
+          in: header
+          required: false
+          description: El `tokenDeAlta` de la respuesta del alta. Opcional solo si hay sesion propia.
+          schema: { type: string, maxLength: 2048 }   # JWT firmado por identidad desde H4.S3.M4 (AMB-F4); antes HMAC de ~80
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [cara, archivo]
+              properties:
+                cara:
+                  type: string
+                  enum: [ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO, PERFIL_DERECHO]
+                  description: Que parte del expediente es esta foto.
+                archivo:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Guardada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ArchivoDelExpediente' }
+        '403':
+          description: No es la persona ni presenta el token de su alta (idéntico exista o no el usuario)
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /usuarios/{usuarioId}/documento/fecha-expiracion:
+    put:
+      operationId: actualizarFechaExpiracionDocumento
+      x-cliente-dart: identidad   # convivencia H4.S3.M4: el cliente Dart de identidad la sigue trayendo hasta 2027-03-31
+      summary: Completa la fecha de vencimiento del documento propio
+      description: >-
+        Solo el titular autenticado puede completar o corregir la fecha de su documento.
+        Se admite mientras el expediente siga PENDIENTE o EN_REVISION; la persona revisora
+        valida la fecha contra el documento fotografiado y esta operacion no aprueba el KYC.
+        El usuarioId de la ruta debe coincidir con el sujeto de la sesion.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FechaExpiracionDocumento' }
+      responses:
+        '204':
+          description: Fecha guardada; la aprobacion sigue siendo manual
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: La sesión pertenece a otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /usuarios/{usuarioId}/verificacion:
+    get:
+      operationId: consultarEstadoDeVerificacion
+      x-cliente-dart: identidad   # convivencia H4.S3.M4: el cliente Dart de identidad la sigue trayendo hasta 2027-03-31
+      summary: El estado de la verificacion de quien acaba de registrarse
+      description: >-
+        Ruta sin sesion obligatoria, igual que `subirDocumento`: el alta no abre sesion, y
+        quien recien se registro necesita saber si su cuenta quedo verificada sin tener
+        que ingresar primero.
+
+        Pero el `usuarioId` de la URL NO autoriza nada: lo consulta solo la persona. O
+        presenta el `tokenDeAlta` que devolvio SU alta (cabecera `Token-De-Alta`), o es su
+        propia sesion. Cualquier otro caso —token de otro usuario, vencido, mal formado,
+        ausente, sesion de otra persona, o un UUID que no existe— responde el MISMO 403,
+        sin decir si el usuario existe, y se decide antes de leer el expediente. La
+        respuesta es minima — ni nombre ni documento — y el motivo del rechazo solo viaja
+        cuando el estado es RECHAZADA (la persona tiene derecho a saber por que).
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: Token-De-Alta
+          in: header
+          required: false
+          description: El `tokenDeAlta` de la respuesta del alta. Opcional solo si hay sesion propia.
+          schema: { type: string, maxLength: 2048 }   # JWT firmado por identidad desde H4.S3.M4 (AMB-F4); antes HMAC de ~80
+      responses:
+        '200':
+          description: El estado del expediente, sin datos personales
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeVerificacion' }
+        '403':
+          description: No es la persona ni presenta el token de su alta (idéntico exista o no el usuario)
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU02-xx NO_HAY_EXPEDIENTE
+    post:
+      operationId: iniciarVerificacion
+      x-cliente-dart: identidad   # convivencia H4.S3.M4: el cliente Dart de identidad la sigue trayendo hasta 2027-03-31
+      summary: La persona ya registrada envia su documento y abre su verificacion
+      description: >-
+        Para la cuenta que se abrio sin documento (INCOMPLETO_KYC): la verificacion de
+        identidad se pide recien cuando la persona quiere operar con dinero (crear o
+        unirse a un grupo, mover su billetera), no al crear la cuenta (2026-10-17).
+
+        Solo el titular con su propia sesion; el `usuarioId` de la ruta debe coincidir con
+        el sujeto de la sesion (el mismo 403 en cualquier otro caso). Guarda el documento,
+        abre la verificacion BASICO y pasa la cuenta a PENDIENTE_VERIFICACION en la misma
+        transaccion. Despues, las fotos se suben con `POST /usuarios/{usuarioId}/documentos`
+        y la aprobacion sigue siendo de una persona revisora.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Documento' }
+      responses:
+        '202':
+          description: Verificacion abierta, sin fotos todavia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeVerificacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: La sesión pertenece a otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU01-03 CUENTA_YA_EXISTE (detalle.campo = documento)
+          # AP-CU01-07 DOCUMENTO_VENCIDO · AP-CU01-10 sin fecha de vencimiento
+          # AP-CU01-12 VERIFICACION_YA_INICIADA: la cuenta ya tiene su verificacion
+
+  /usuarios/{usuarioId}/titularidad/verificacion:
+    post:
+      operationId: verificarTitularidad
+      summary: Si el nombre y el documento declarados son los del titular
+      description: >-
+        Contesta si coinciden; NO dice cuales son. Devolver el nombre y el documento
+        guardados convertiria esta ruta en un directorio de clientes para cualquier
+        servicio comprometido. El documento ademas se guarda como hash con pimienta:
+        lo que se comparan son dos hashes, nunca dos numeros.
+
+        La usa `entregas` antes de registrar una cuenta bancaria — R-SEG-02 exige que
+        la cuenta sea de quien la registra, y ese dato vive aca.
+
+        AMB-F15 (P-F6-2): entregas reenvia en Token-Del-Operador el token de acceso de la
+        persona que registra SU cuenta, y kyc lo pasa a identidad al pedir el nombre del
+        titular: el rastro de esa lectura queda como lectura propia de la persona. Sin la
+        cabecera, kyc pregunta con el token de su propia peticion (convivencia).
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: Token-Del-Operador
+          in: header
+          required: false
+          description: >-
+            El token de acceso (JWT de identidad) de la persona que origino el cotejo en entregas. kyc no lo
+            interpreta: lo reenvia a identidad, que lo verifica. Nunca va al log.
+          schema: { type: string, maxLength: 4096 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaTitularidad' }
+      responses:
+        '200':
+          description: Si coincide o no
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaTitularidad' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          description: Demasiadas verificaciones de este actor en el ultimo minuto (el si/no repetido es un oraculo)
+          headers:
+            Retry-After:
+              description: Segundos hasta poder volver a preguntar
+              schema: { type: integer }
+
+  /kyc/documentos/disponibilidad:
+    post:
+      operationId: consultarDisponibilidadDeDocumento
+      summary: "[INTERNA · SOLO identidad] Si un documento ya esta registrado por otra persona"
+      description: >-
+        Lo pregunta identidad durante el alta CU-01, ANTES de crear la cuenta (AMB-F11): un documento repetido
+        devuelve el mismo AP-CU01-03 de siempre sin que se escriba nada. Viaja el hash con pimienta, nunca el
+        numero. Exige la identidad de servicio SERVICIO_IDENTIDAD; cualquier otra sesion recibe 403.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaDeDocumento' }
+      responses:
+        '200':
+          description: Si esta libre
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DisponibilidadDeDocumento' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: No es la identidad de servicio de identidad
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /kyc/altas/{usuarioId}/documento:
+    post:
+      operationId: registrarDocumentoDelAlta
+      summary: "[INTERNA · SOLO identidad] El documento del alta CU-01, reenviado por identidad"
+      description: >-
+        identidad recibe el alta (la app no cambia, AMB-F11) y, DESPUES de crear la cuenta, reenvia aca el
+        documento ya hasheado y cifrado. kyc lo guarda y abre la verificacion BASICO. Idempotente: la misma
+        persona con el mismo documento devuelve la misma verificacion (200), asi un reintento no duplica. Otro
+        titular con el mismo documento: 422 AP-CU01-03 (el indice UNIQUE de kyc decide, AMB-F2).
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DocumentoDelAlta' }
+      responses:
+        '201':
+          description: Documento guardado y verificacion abierta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VerificacionAbierta' }
+        '200':
+          description: Ya estaba registrado para esta persona (reintento)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VerificacionAbierta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: No es la identidad de servicio de identidad
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU01-03 CUENTA_YA_EXISTE (detalle.campo = documento)
+
+  /kyc/borradores/consulta:
+    post:
+      operationId: consultarBorradorDelAlta
+      summary: "[INTERNA · SOLO identidad] El borrador del alta y el documento de una cuenta incompleta"
+      description: >-
+        Lo pide identidad al confirmar el codigo de correo, para seguir devolviendo el borrador mientras conviven
+        las dos versiones (AMB-F5, opcion a). El correo viaja en el cuerpo, nunca en la URL (90.2.2).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaDeBorrador' }
+      responses:
+        '200':
+          description: Lo que kyc sabe de ese alta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BorradorDelAlta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: No es la identidad de servicio de identidad
+
+  /kyc/borradores/eliminacion:
+    post:
+      operationId: eliminarBorradorDelAlta
+      summary: "[INTERNA · SOLO identidad] Borra el borrador de un alta que ya se completo"
+      description: >-
+        El alta lo borraba en su misma transaccion. Separados los servicios, identidad lo pide despues del commit;
+        si falla, el borrador vence solo a los siete dias (no es un paso irreversible ni critico).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaDeBorrador' }
+      responses:
+        '204':
+          description: Borrado (o no habia)
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: No es la identidad de servicio de identidad
+
+  /kyc/diligencias-reforzadas/comprobacion:
+    post:
+      operationId: comprobarDiligenciaReforzada
+      summary: "[INTERNA · SOLO organizador] Si una verificacion existe, esta aprobada y es de esa persona"
+      description: >-
+        R-UIF-09 (decision de Pablo 2026-12-04, H4.S3.M4): desde el corte la FK de organizador a la verificacion ya no
+        existe (98.1.1), y organizador le pregunta a kyc antes de aceptar una postulacion (CU-90). Contesta solo lo que
+        hace falta para decidir: si existe, si esta APROBADA, si es de la persona indicada y el nivel. Ningun dato
+        personal ni el documento. Los dos identificadores viajan en el cuerpo. Exige la identidad de servicio
+        SERVICIO_ORGANIZADOR; cualquier otra sesion recibe 403.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaDeDiligenciaReforzada' }
+      responses:
+        '200':
+          description: Lo que kyc sabe de esa verificacion (existe = false si no hay ninguna con ese id)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DiligenciaReforzada' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: No es la identidad de servicio de organizador
+
+components:
+  parameters:
+    ClaveIdempotencia:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: >-
+        Toda operacion con efecto la exige. La red duplica; reintentar tiene que ser
+        seguro, y la clave se valida ANTES de escribir (invariante 7).
+      schema: { type: string, format: uuid }
+  schemas:
+    ArchivoDelExpediente:
+      type: object
+      additionalProperties: false
+      required: [cara, claveObjeto, hashArchivo]
+      description: >-
+        Lo que queda del archivo: donde esta y como comprobar que es el mismo. Nunca
+        una URL publica — el binario lo entrega el servicio, con sesion y permisos.
+      properties:
+        cara:        { type: string, enum: [ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO, PERFIL_DERECHO] }
+        claveObjeto: { type: string, example: 's3://identidad/2026/09/9f2c1e4a.jpg' }
+        hashArchivo: { type: string, minLength: 64, maxLength: 64 }
+        tipoMime:    { type: string }
+        bytes:       { type: integer, format: int64 }
+    BorradorOnboarding:
+      type: object
+      additionalProperties: false
+      properties:
+        correo: { type: string, format: email, maxLength: 150 }
+        telefonoE164: { type: string, pattern: '^\+591[67]\d{7}$' }
+        nombres: { type: string, maxLength: 80 }
+        apellidos: { type: string, maxLength: 80 }
+        fechaNacimiento: { type: string, format: date }
+        tipoDocumento: { type: string, enum: [CI, PASAPORTE, CARNET_EXTRANJERO] }
+        numeroDocumento: { type: string, maxLength: 30 }
+        lugarExpedicion: { type: string, maxLength: 5 }
+        fechaExpiracion: { type: string, format: date }
+        actividadEconomica: { type: string, maxLength: 10 }
+        detalleActividad: { type: string, maxLength: 100 }
+        origenDeFondos: { type: string, maxLength: 20 }
+        detalleOrigen: { type: string, maxLength: 100 }
+        montoMensualEstimado: { type: string }
+        pasoPendiente: { type: string, enum: [cuenta, correo, documento, datos, actividad, contrato] }
+    CaraDelExpediente:
+      type: string
+      description: >-
+        Que parte del expediente es esta foto. Es un schema propio -- y no un enum
+        repetido en cada lugar que lista fotos -- porque dos arreglos con el mismo
+        enum inline generaban una colision de nombres en el cliente Dart (el tipo
+        del campo no coincidia con la clase que el generador emitia).
+      enum: [ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO, PERFIL_DERECHO]
+    DecisionDeVerificacion:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [APROBAR, RECHAZAR] }
+        motivo:   { type: string, maxLength: 160, description: 'Obligatorio al rechazar.' }
+    Documento:
+      type: object
+      additionalProperties: false
+      required: [tipo, numero]
+      description: >-
+        El numero de la cedula boliviana NO es unico por si solo: se repite entre
+        departamentos, y lo que lo desambigua es el lugar de expedicion. Sin el, la
+        segunda persona con el mismo numero —de otro departamento— chocaba contra la
+        unicidad del documento y no podia abrir cuenta.
+      properties:
+        tipo:   { type: string, enum: [CI, CEX, PASAPORTE] }
+        numero: { type: string, minLength: 5, maxLength: 20 }
+        lugarExpedicion:
+          type: string
+          enum: [LP, SC, CB, OR, PT, TJ, CH, BE, PD]
+          description: >-
+            La extension del carnet: el departamento que lo emitio. Obligatoria para
+            `CI` —el servicio la exige— y sin sentido para un pasaporte, que ya es
+            unico por numero. No se declara `required` aca porque depende del tipo.
+        fechaExpiracion:
+          type: string
+          format: date
+          description: >-
+            Hasta cuando vale el documento, tal como figura en el carnet (la escribe la
+            persona en el alta). Un documento ya vencido no abre cuenta (AP-CU01-07), y
+            sin esta fecha el expediente no se puede aprobar (AP-CU01-10): no hay forma de
+            comprobar que el documento este vigente. Opcional en el contrato solo por
+            compatibilidad con clientes anteriores; la app la exige.
+    EnlaceDeFoto:
+      type: object
+      additionalProperties: false
+      required: [url, vigenteHasta]
+      properties:
+        url:          { type: string }
+        vigenteHasta: { type: string, format: date-time }
+    EntradaTitularidad:
+      type: object
+      additionalProperties: false
+      required: [nombreCompleto, documento]
+      properties:
+        nombreCompleto: { type: string, minLength: 3, maxLength: 120 }
+        documento:      { type: string, minLength: 5, maxLength: 30 }
+    Error:
+      type: object
+      additionalProperties: false
+      required: [codigo, mensaje, trazaId]
+      properties:
+        codigo:   { type: string, pattern: '^AP-CU\d+-\d{2}$' }
+        mensaje:  { type: string }
+        detalle:  { type: object }
+        trazaId:  { type: string }
+    EstadoDeVerificacion:
+      type: object
+      additionalProperties: false
+      required: [verificacionId, estado, fotos]
+      description: >-
+        El estado minimo que el propio participante puede consultar con el token de su
+        alta o con su sesion. A proposito no trae nombre, documento ni nada que identifique
+        a otra persona; `motivoRechazo` solo viaja cuando el estado es RECHAZADA.
+      properties:
+        verificacionId: { type: string, format: uuid }
+        estado:         { type: string, enum: [PENDIENTE, EN_REVISION, APROBADA, RECHAZADA] }
+        motivoRechazo:  { type: string, maxLength: 160 }
+        fechaExpiracionDocumento:
+          type: string
+          format: date
+          description: Fecha declarada por el titular; solo se muestra en su expediente para completar datos faltantes.
+        fotos:
+          type: array
+          description: Que caras tiene cargadas hasta ahora.
+          items: { $ref: '#/components/schemas/CaraDelExpediente' }
+    ExpedienteEnRevision:
+      type: object
+      additionalProperties: false
+      required: [verificacionId, usuarioId, nombreCompleto, telefono, estado, iniciadaEn, fotos, documentoVigente]
+      properties:
+        verificacionId: { type: string, format: uuid }
+        usuarioId:      { type: string, format: uuid }
+        nombreCompleto: { type: string }
+        telefono:      { type: string, description: 'Telefono E.164 de la persona para localizar el expediente en el backoffice.' }
+        correo:        { type: string, description: 'Correo declarado por la persona para contacto del operador de verificacion. Ausente en cuentas antiguas sin correo.' }
+        documento:      { type: string, description: 'Tipo y lugar de expedicion; el numero NUNCA viaja.' }
+        estado:         { type: string, enum: [PENDIENTE, EN_REVISION, APROBADA, RECHAZADA] }
+        iniciadaEn:     { type: string, format: date-time }
+        resueltaEn:     { type: string, format: date-time }
+        motivoRechazo:  { type: string }
+        fechaExpiracionDocumento:
+          type: string
+          format: date
+          description: Hasta cuando vale el documento. Ausente si el alta no la trajo.
+        documentoVigente:
+          type: boolean
+          description: >-
+            Lo calcula el servidor con la fecha de hoy en La Paz. Falso si el documento
+            esta vencido o no tiene fecha: en los dos casos el expediente no se aprueba.
+        fotos:
+          type: array
+          description: Que caras tiene cargadas. Un expediente sin las cinco no se puede aprobar.
+          items: { $ref: '#/components/schemas/CaraDelExpediente' }
+    FechaExpiracionDocumento:
+      type: object
+      additionalProperties: false
+      required: [fechaExpiracionDocumento]
+      properties:
+        fechaExpiracionDocumento:
+          type: string
+          format: date
+          description: Fecha que figura en el documento; una persona la verificará antes de aprobar.
+    SalidaTitularidad:
+      type: object
+      additionalProperties: false
+      required: [coincide]
+      properties:
+        coincide: { type: boolean }
+    ConsultaDeDocumento:
+      type: object
+      additionalProperties: false
+      required: [hashNumero]
+      properties:
+        hashNumero:      { type: string, pattern: '^[0-9a-f]{64}$', description: 'SHA-256 con pimienta: el numero nunca viaja.' }
+        lugarExpedicion: { type: string, enum: [LP, SC, CB, OR, PT, TJ, CH, BE, PD] }
+        exceptoUsuarioId:
+          type: string
+          format: uuid
+          description: La cuenta incompleta que se esta retomando; su propio documento no cuenta como repetido.
+    DisponibilidadDeDocumento:
+      type: object
+      additionalProperties: false
+      required: [disponible]
+      properties:
+        disponible: { type: boolean }
+    DocumentoDelAlta:
+      type: object
+      additionalProperties: false
+      required: [tipo, hashNumero, numeroCifrado, paisEmision]
+      properties:
+        tipo:            { type: string, enum: [CI, CARNET_EXTRANJERIA, PASAPORTE] }
+        hashNumero:      { type: string, pattern: '^[0-9a-f]{64}$' }
+        numeroCifrado:   { type: string, maxLength: 200 }
+        paisEmision:     { type: string, pattern: '^[A-Z]{2}$' }
+        lugarExpedicion: { type: string, enum: [LP, SC, CB, OR, PT, TJ, CH, BE, PD] }
+        fechaExpiracion: { type: string, format: date }
+    VerificacionAbierta:
+      type: object
+      additionalProperties: false
+      required: [verificacionId]
+      properties:
+        verificacionId: { type: string, format: uuid }
+    ConsultaDeDiligenciaReforzada:
+      type: object
+      additionalProperties: false
+      required: [verificacionId, usuarioId]
+      properties:
+        verificacionId: { type: string, format: uuid }
+        usuarioId:
+          type: string
+          format: uuid
+          description: la persona que presenta esa verificacion como suya
+    DiligenciaReforzada:
+      type: object
+      additionalProperties: false
+      required: [existe, aprobada, delTitular]
+      description: >-
+        Solo hechos para decidir. Si no existe, aprobada y delTitular son false y no hay nivel.
+      properties:
+        existe: { type: boolean }
+        aprobada:
+          type: boolean
+          description: el estado de la verificacion es APROBADA
+        delTitular:
+          type: boolean
+          description: la verificacion es de la persona indicada en usuarioId
+        nivel:
+          type: string
+          enum: [NINGUNO, BASICO, INTERMEDIO, AVANZADO]
+          description: el nivel solicitado de la verificacion; ausente si no existe
+    ConsultaDeBorrador:
+      type: object
+      additionalProperties: false
+      required: [correo]
+      properties:
+        correo:    { type: string, format: email, maxLength: 150 }
+        usuarioId:
+          type: string
+          format: uuid
+          description: La cuenta incompleta con ese correo, si identidad la tiene; kyc devuelve su documento.
+    BorradorDelAlta:
+      type: object
+      additionalProperties: false
+      properties:
+        borrador: { $ref: '#/components/schemas/BorradorOnboarding' }
+        documento: { $ref: '#/components/schemas/DocumentoResumido' }
+    DocumentoResumido:
+      type: object
+      additionalProperties: false
+      description: Tipo, lugar y vencimiento; el numero no viaja.
+      properties:
+        tipo:            { type: string }
+        lugarExpedicion: { type: string }
+        fechaExpiracion: { type: string, format: date }
+
+  responses:
+    ReglaDeNegocio:
+      description: Regla de negocio de la aplicacion (422, no 400)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NoAutenticado:
+      description: Sin sesion valida
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

@@ -1,0 +1,268 @@
+# H6.S1.M6 — intermitente CU71RechazosTest «rechaza por R-REP-03» · EJEC-H6M6 (nube) · 2026-12-05
+# Base: origin/dev (8a2643b8b+) · rama claude/kong-h6m6-cu71 · Linux, dockerd local, postgres:16 (Testcontainers)
+# Clasificacion: TEST_BUG (causa demostrada). Disparador del rojo de la Mac: reloj de la VM de Docker Desktop
+# atrasado respecto de la JVM en mas de ~20 ms. Hallazgo aparte (NO es la causa de este rojo): riesgo latente de
+# PRODUCTO en CU-71 con dos relojes de JVM distintos (E9), registrado, no corregido.
+
+== 0. Sintoma original (REG-H6c, Mac, commit 8ac952f22)
+CU71RechazosTest > rechaza por R-REP-03 FAILED
+  Expecting actual: "ERROR: range lower bound must be less than or equal to range upper bound" to contain: "R-REP-03"
+  at CU71RechazosTest.java:129
+
+== 1. Mecanismo (hechos con ruta)
+- CU71RecalcularPuntaje.java:76  ahora = reloj.ahora()  (Reloj.delSistema() = reloj de la JVM, BaseDeTransparencia.java:139)
+  -> vigente_desde = ahora (ReputacionRepositorio.guardarPuntaje), en una transaccion que CONFIRMA antes de seguir.
+- CU71RechazosTest.java:115 (antes)  UPDATE ... SET vigente_hasta = now()   -> reloj de la BASE, otra transaccion.
+- sql/40_reglas/restricciones.sql:2779-2784  ex_puntaje_vigente EXCLUDE ... tstzrange(vigente_desde, vigente_hasta,'[)')
+  (la linea 1082 citada en la regresion es ex_tarifario_vigente; la de puntaje es 2783). tstzrange(a,b) con b<a lanza
+  «range lower bound must be less than or equal to range upper bound» al escribir, ANTES de que el disparador diferido
+  tg_puntaje_cuadra (R-REP-03) llegue a correr con SET CONSTRAINTS ALL IMMEDIATE.
+- BaseDeTransparencia.java:111-115  DriverManagerDataSource + DataSourceTransactionManager: conexion nueva por
+  transaccion; pgjdbc manda BEGIN con la primera sentencia.
+
+== 2. Experimento (clase temporal CU71RelojExperimentoTest, NO commiteada; fuente al final de este archivo)
+$ ./gradlew :servicios:transparencia:integrationTest --tests 'bo.aportaya.transparencia.CU71RelojExperimentoTest' -q
+exit=0  (salida System.out del XML, ordenada)
+E1 now()-apertura_template_ms=303 now()==xact_start=true
+E2 margen now()_test - vigente_desde (us) en 30 corridas: min=18970 max=28497
+E3 desfase JVM-base=+2s, SQL original -> ERROR: range lower bound must be less than or equal to range upper bound
+E4 desfase JVM-base=-2s, SQL original -> ERROR: R-REP-03: el puntaje <uuid> no cuadra con sus componentes (625.00 vs 0.0000)
+E5 desfase JVM-base=+5ms, SQL original -> ERROR: R-REP-03: el puntaje <uuid> no cuadra con sus componentes (625.00 vs 0.0000)
+E6 desfase JVM-base=+2s, SQL corregido -> ERROR: R-REP-03: el puntaje <uuid> no cuadra con sus componentes (625.00 vs 0.0000)
+E7 desfase JVM-base=-2s, SQL corregido -> ERROR: R-REP-03: el puntaje <uuid> no cuadra con sus componentes (625.00 vs 0.0000)
+E8 desfase 0, SQL corregido -> ERROR: R-REP-03: el puntaje <uuid> no cuadra con sus componentes (625.00 vs 0.0000)
+E9 segundo recalculo con reloj 2 s atrasado -> ERROR: range lower bound must be less than or equal to range upper bound
+(primera corrida, mismo experimento sin E6-E9: E1 302 ms/true · E2 min=20905 max=35481 us · E3/E4/E5 identicos)
+(<uuid> = id sintetico del puntaje de prueba, abreviado)
+
+Lectura:
+- Hipotesis «now() = inicio de la TRANSACCION» (sin desfase): DESCARTADA. E1: now() queda fijado en la primera
+  sentencia (303 ms despues de abrir el TransactionTemplate; now()==xact_start), y la transaccion del test arranca
+  despues del commit del CU. E2: con relojes alineados now() del test supera a vigente_desde en 19–35 ms, siempre >0.
+- Hipotesis «desfase de reloj JVM vs base»: DEMOSTRADA. El reloj del CU corrido +2 s respecto de la base equivale a
+  la base 2 s atrasada: E3 reproduce el mensaje exacto de la Mac, de forma determinista. E5 (+5 ms, por debajo del
+  margen de E2) no invierte: el umbral es el margen entre transacciones, coherente con un rojo raro.
+- En la Mac la base corre en la VM de Docker Desktop (reloj propio); en Linux comparten reloj de kernel, por eso aca
+  no se ve espontaneo. No se pudo atrasar el reloj del contenedor sin CAP_SYS_TIME: el desfase se simula del lado
+  JVM con un Reloj corrido (mismo efecto relativo).
+
+== 3. Arreglo (commit 8205603e8, solo el test; la asercion sigue exigiendo R-REP-03)
+CU71RechazosTest.rechazaRREP03: UPDATE ... SET vigente_hasta = greatest(now(), vigente_desde) y el puntaje nuevo usa
+vigente_hasta del cerrado como vigente_desde/calculado_en (y +30 dias para proximo_recalculo_en). Un solo reloj de
+referencia para los dos extremos del rango. E6/E7/E8: con +2 s, -2 s y 0 llega a R-REP-03.
+
+== 4. Test afectado x30 (@RepeatedTest(30) temporal, NO commiteado, revertido con git checkout)
+$ ./gradlew :servicios:transparencia:integrationTest --tests 'bo.aportaya.transparencia.CU71RechazosTest' -q
+exit=0
+XML: {'tests': '34', 'failures': '0', 'errors': '0', 'skipped': '0'}  · 30 casos «rechaza por R-REP-03» (repeticiones) + 4 del resto
+
+== 5. DoD del modulo (arbol limpio: experimento fuera, test sin @RepeatedTest)
+$ ./gradlew :servicios:transparencia:check :servicios:transparencia:integrationTest
+> Task :servicios:transparencia:integrationTest
+> Task :servicios:transparencia:test
+> Task :servicios:transparencia:spotlessCheck
+> Task :servicios:transparencia:jacocoTestCoverageVerification
+> Task :servicios:transparencia:check
+BUILD SUCCESSFUL in 55s · 43 actionable tasks: 12 executed, 31 up-to-date · exit=0
+Conteo XML: test 27/0 fallos (4 clases) · integrationTest 166/0 fallos/0 errores/0 skipped (27 clases)
+(166 = mismo conteo de integrationTest de transparencia en REG-H6c: no se agrego ni se quito ningun test)
+Entorno: generateJooq introspecciona una base viva en 127.0.0.1:5433; se levanto un postgres:16 descartable local
+(contenedor pk-h6m6-pg, sql/aplicar.sql exit=0), bajado al terminar. Ninguna base compartida ni el VPS.
+
+== 6. Hallazgo aparte: riesgo latente de PRODUCTO (E9) — NO corregido aca
+CU-71 cierra el puntaje anterior con SU reloj (cerrarVigencia(dsl, usuario, ahora), ReputacionRepositorio.java:202).
+Si el puntaje vigente lo escribio otra JVM con el reloj adelantado (dos replicas desfasadas, o un salto NTP hacia
+atras), ahora < vigente_desde y el recalculo falla con el mismo «range lower bound…» (E9, determinista). Mismo patron
+que R6-12 en cumplimiento (bea1352d6: instanteDeCambio = max(reloj, vigente_desde)). No es la causa de este rojo (el
+test usa un solo CU con un solo reloj) y cambiar el instante del recalculo es una decision del dueño de transparencia:
+se registra para que lo tome con su test (el E9 sirve de rojo).
+
+No cubierto:
+- El desfase real de la VM de Docker Desktop no se reprodujo (no hay Mac aca); se reprodujo el efecto con un Reloj
+  corrido. La medicion de la Mac (deriva <3 ms en reposo) es compatible: el rojo exige deriva >~20 ms, puntual.
+- CU71RecalcularRolRealTest.java:161 tambien usa SET vigente_hasta = now(), pero espera 0 filas por RLS (el UPDATE no
+  toca ninguna fila y no construye rango); no es fuente de este intermitente. No se toco.
+- Ningun otro modulo se corrio.
+
+== Fuente del experimento (temporal, no commiteado)
+package bo.aportaya.transparencia;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion.EntradaEvento;
+import bo.aportaya.transparencia.aplicacion.CU71RecalcularPuntaje;
+import bo.aportaya.transparencia.aplicacion.CU71RecalcularPuntaje.EntradaPuntaje;
+import bo.aportaya.transparencia.dominio.IndicadoresDeReputacion;
+import bo.aportaya.transparencia.dominio.PuntajeDeReputacion;
+import bo.aportaya.transparencia.infraestructura.ModeloRepositorio;
+import bo.aportaya.transparencia.infraestructura.ReputacionRepositorio;
+import bo.aportaya.transparencia.infraestructura.SnapshotRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+/** EXPERIMENTO TEMPORAL H6.S1.M6 — NO SE COMMITEA. */
+class CU71RelojExperimentoTest extends BaseDeTransparencia {
+
+    static final IndicadoresDeReputacion IND = new IndicadoresDeReputacion(
+            new BigDecimal("0.90"), new BigDecimal("0.05"), new BigDecimal("6000.00"), 2, 0, 0, 14);
+
+    static final String SQL_ORIGINAL = """
+            WITH cerrado AS (
+                UPDATE transparencia.puntaje_reputacion SET vigente_hasta = now()
+                 WHERE id = ? RETURNING *)
+            INSERT INTO transparencia.puntaje_reputacion
+                (usuario_id, modelo_id, puntaje, nivel_confianza, indice_puntualidad,
+                 tasa_incumplimiento, grupos_completados, grupos_abandonados,
+                 incumplimientos_abiertos, antiguedad_meses, eventos_considerados,
+                 modelo_version, vigente_desde, calculado_en, proximo_recalculo_en)
+            SELECT usuario_id, modelo_id, puntaje + 100, nivel_confianza, indice_puntualidad,
+                   tasa_incumplimiento, grupos_completados, grupos_abandonados,
+                   incumplimientos_abiertos, antiguedad_meses, eventos_considerados,
+                   modelo_version, now(), now(), now() + interval '30 days'
+              FROM cerrado
+            """;
+
+    record Caso(UUID usuario, ContextoSesion ctx) {}
+
+    Caso conHistorial() {
+        UUID usuario = fixtura.usuario();
+        UUID grupo = fixtura.grupo();
+        UUID participante = fixtura.participante(grupo, usuario);
+        var ctx = contextoDe(usuario);
+        String[] tipos = {"APORTE_ANTICIPADO", "APORTE_PUNTUAL", "DEUDA_CASTIGADA"};
+        String[] refs = {"OBLIGACION_APORTE", "OBLIGACION_APORTE", "REGISTRO_INCUMPLIMIENTO"};
+        for (int i = 0; i < 3; i++) {
+            int k = i;
+            transaccion.execute(t -> eventoCU.registrar(
+                    new EntradaEvento(usuario, grupo, participante, tipos[k], refs[k], UUID.randomUUID(), "Hecho " + k,
+                            true, OffsetDateTime.now(ZoneOffset.UTC)), ctx));
+        }
+        return new Caso(usuario, ctx);
+    }
+
+    static List<PuntajeDeReputacion.Medicion> med() {
+        return List.of(
+                new PuntajeDeReputacion.Medicion("PUNTUALIDAD_DE_APORTE", new BigDecimal("18"), new BigDecimal("0.9000")),
+                new PuntajeDeReputacion.Medicion("MORA_ACUMULADA", new BigDecimal("3"), new BigDecimal("0.1000")));
+    }
+
+    /** CU-71 con un reloj de JVM corrido `desfase` respecto del de la base (= base atrasada en `desfase`). */
+    static CU71RecalcularPuntaje cuConDesfase(Duration desfase) {
+        Reloj sistema = Reloj.delSistema();
+        Reloj corrido = () -> sistema.ahora().plus(desfase);
+        return new CU71RecalcularPuntaje(new Datos(dsl), new ReputacionRepositorio(), new ModeloRepositorio(),
+                new SnapshotRepositorio(), new Outbox("transparencia"), corrido, PERIODO_DE_RECALCULO,
+                ESCALA_DE_CONFIANZA);
+    }
+
+    String correr(Duration desfase, String sql) {
+        Caso c = conHistorial();
+        var cu = cuConDesfase(desfase);
+        var salida = transaccion.execute(t -> cu.recalcular(new EntradaPuntaje(c.usuario(), med(), List.of(), IND), c.ctx()));
+        return rechazaAlConfirmar(sql, salida.puntajeId());
+    }
+
+    @Test
+    void e1_nowEsElPrimerStatementNoElInicioDelTemplate() {
+        // Hipotesis "now() = inicio de la transaccion": se toma el instante JVM al abrir el TransactionTemplate,
+        // se espera 300 ms SIN sentencias y recien ahi se pide now().
+        String r = transaccion.execute(t -> {
+            Instant abierto = Instant.now();
+            try { Thread.sleep(300); } catch (InterruptedException e) { throw new RuntimeException(e); }
+            OffsetDateTime ahoraBase = dsl.fetchSingle("SELECT now()").get(0, OffsetDateTime.class);
+            OffsetDateTime inicioTx = dsl.fetchSingle("SELECT xact_start FROM pg_stat_activity WHERE pid = pg_backend_pid()").get(0, OffsetDateTime.class);
+            long ms = Duration.between(abierto, ahoraBase.toInstant()).toMillis();
+            return "E1 now()-apertura_template_ms=" + ms + " now()==xact_start=" + ahoraBase.isEqual(inicioTx);
+        });
+        System.out.println(r);
+    }
+
+    @Test
+    void e2_margenConRelojesAlineados() {
+        long min = Long.MAX_VALUE, max = Long.MIN_VALUE;
+        for (int i = 0; i < 30; i++) {
+            Caso c = conHistorial();
+            var salida = transaccion.execute(t -> puntajeCU.recalcular(new EntradaPuntaje(c.usuario(), med(), List.of(), IND), c.ctx()));
+            Long us = transaccion.execute(t -> dsl.fetchSingle(
+                    "SELECT (extract(epoch FROM now() - vigente_desde) * 1000000)::bigint FROM transparencia.puntaje_reputacion WHERE id = ?",
+                    salida.puntajeId()).get(0, Long.class));
+            min = Math.min(min, us); max = Math.max(max, us);
+        }
+        System.out.println("E2 margen now()_test - vigente_desde (us) en 30 corridas: min=" + min + " max=" + max);
+    }
+
+    @Test
+    void e3_baseAtrasada2s_sqlOriginal() {
+        System.out.println("E3 desfase JVM-base=+2s, SQL original -> " + correr(Duration.ofSeconds(2), SQL_ORIGINAL));
+    }
+
+    @Test
+    void e4_baseAdelantada2s_sqlOriginal() {
+        System.out.println("E4 desfase JVM-base=-2s, SQL original -> " + correr(Duration.ofSeconds(-2), SQL_ORIGINAL));
+    }
+
+    @Test
+    void e5_baseAtrasada5ms_sqlOriginal() {
+        System.out.println("E5 desfase JVM-base=+5ms, SQL original -> " + correr(Duration.ofMillis(5), SQL_ORIGINAL));
+    }
+
+    static final String SQL_CORREGIDO = """
+            WITH cerrado AS (
+                UPDATE transparencia.puntaje_reputacion
+                   SET vigente_hasta = greatest(now(), vigente_desde)
+                 WHERE id = ? RETURNING *)
+            INSERT INTO transparencia.puntaje_reputacion
+                (usuario_id, modelo_id, puntaje, nivel_confianza, indice_puntualidad,
+                 tasa_incumplimiento, grupos_completados, grupos_abandonados,
+                 incumplimientos_abiertos, antiguedad_meses, eventos_considerados,
+                 modelo_version, vigente_desde, calculado_en, proximo_recalculo_en)
+            SELECT usuario_id, modelo_id, puntaje + 100, nivel_confianza, indice_puntualidad,
+                   tasa_incumplimiento, grupos_completados, grupos_abandonados,
+                   incumplimientos_abiertos, antiguedad_meses, eventos_considerados,
+                   modelo_version, vigente_hasta, vigente_hasta, vigente_hasta + interval '30 days'
+              FROM cerrado
+            """;
+
+    @Test
+    void e6_baseAtrasada2s_sqlCorregido() {
+        System.out.println("E6 desfase JVM-base=+2s, SQL corregido -> " + correr(Duration.ofSeconds(2), SQL_CORREGIDO));
+    }
+
+    @Test
+    void e7_baseAdelantada2s_sqlCorregido() {
+        System.out.println("E7 desfase JVM-base=-2s, SQL corregido -> " + correr(Duration.ofSeconds(-2), SQL_CORREGIDO));
+    }
+
+    @Test
+    void e8_alineados_sqlCorregido() {
+        System.out.println("E8 desfase 0, SQL corregido -> " + correr(Duration.ZERO, SQL_CORREGIDO));
+    }
+
+    @Test
+    void e9_productoDosRelojesDeJvm() {
+        // Riesgo latente del PRODUCTO (no es la causa de este rojo): dos recalculos del mismo usuario desde relojes
+        // JVM distintos (p. ej. dos replicas), el segundo 2 s por detras del primero.
+        Caso c = conHistorial();
+        var adelantado = cuConDesfase(Duration.ofSeconds(2));
+        transaccion.execute(t -> adelantado.recalcular(new EntradaPuntaje(c.usuario(), med(), List.of(), IND), c.ctx()));
+        String r;
+        try {
+            transaccion.execute(t -> puntajeCU.recalcular(new EntradaPuntaje(c.usuario(), med(), List.of(), IND), c.ctx()));
+            r = "sin error";
+        } catch (RuntimeException e) {
+            Throwable x = e; while (x.getCause() != null) x = x.getCause();
+            r = x.getMessage().lines().findFirst().orElse("");
+        }
+        System.out.println("E9 segundo recalculo con reloj 2 s atrasado -> " + r);
+    }
+}

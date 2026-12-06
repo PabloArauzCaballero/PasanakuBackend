@@ -37,6 +37,8 @@ abstract class BaseDeCU01 {
     protected static DoblesDeLaCoreografia dobles;
     protected static Consumidos consumidos;
     protected static long eventosAlEmpezar;
+    /** H4.S3.M4: kyc, el dueno del documento, como DOBLE declarado (regla 65). Uno nuevo por clase de prueba. */
+    protected static KycEnMemoria kyc;
 
     @BeforeAll
     static void armar() {
@@ -57,7 +59,8 @@ abstract class BaseDeCU01 {
                 new Argon2Hasheador("pimienta-de-prueba"),
                 org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio.class),
                 8,
-                5);
+                5,
+                kyc = new KycEnMemoria());
         dobles = new DoblesDeLaCoreografia(DSL.using(fuente, SQLDialect.POSTGRES));
         consumidos = new Consumidos("identidad");
         eventosAlEmpezar = contarEventos("identidad.usuario_registrado");

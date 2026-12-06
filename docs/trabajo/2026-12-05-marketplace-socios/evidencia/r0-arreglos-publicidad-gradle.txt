@@ -1,0 +1,21 @@
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:publicidad:spotlessCheck :servicios:publicidad:test :servicios:publicidad:webTest --no-daemon
+> Task :plataforma:comun-web:erroresCatalogo
+catalogo de errores: 327 restricciones -> 171 reglas · errores-restricciones.properties
+mensajes de regla: 207 · errores-reglas.properties
+> Task :servicios:publicidad:spotlessJava UP-TO-DATE
+> Task :servicios:publicidad:spotlessJavaCheck UP-TO-DATE
+> Task :servicios:publicidad:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:publicidad:spotlessKotlinGradleCheck UP-TO-DATE
+> Task :servicios:publicidad:spotlessCheck UP-TO-DATE
+> Task :servicios:publicidad:testClasses
+> Task :servicios:publicidad:test
+> Task :servicios:publicidad:webTest
+BUILD SUCCESSFUL in 1m 6s
+EXIT=0
+test: 19 tests · 0 fallas · 0 errores · 0 omitidas
+webTest: 37 tests · 0 fallas · 0 errores · 0 omitidas
+$ BD_URL_ADMIN=… TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:publicidad:integrationTest --no-daemon   # Testcontainers PostgreSQL 16
+> Task :servicios:publicidad:integrationTest
+BUILD SUCCESSFUL in 38s
+EXIT=0
+integrationTest: 81 tests · 0 fallas · 0 errores · 0 omitidas

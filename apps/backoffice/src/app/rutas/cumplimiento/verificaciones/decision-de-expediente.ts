@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Campo } from '@aportaya/ui/campo/campo'
-import { DecisionDeVerificacionDecisionEnum } from 'clientes/angular/identidad'
+import { DecisionDeVerificacionDecisionEnum } from 'clientes/angular/kyc'
 import type { Vencimiento } from '../dominio/cu02-expedientes'
 import { textosCumplimiento } from '../textos'
 
