@@ -1,0 +1,78 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarProductosDelSocio",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/productos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "publicacionId": "601fcca3-0861-4e21-887e-b28268814ac4",
+            "titulo": "titulo",
+            "texto": "texto",
+            "imagenUrl": "https://ejemplo.bo/recurso",
+            "precio": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "stock": 0,
+            "stockReservado": 0,
+            "entregaEstimadaDias": 1,
+            "categoria": "categoria",
+            "estado": "BORRADOR",
+            "estadoModeracion": "EN_REVISION",
+            "motivoRechazo": "motivoRechazo",
+            "vigenteHasta": "2026-01-15",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "publicacionId": "601fcca3-0861-4e21-887e-b28268814ac4",
+            "titulo": "titulo",
+            "texto": "texto",
+            "imagenUrl": "https://ejemplo.bo/recurso",
+            "precio": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "stock": 0,
+            "stockReservado": 0,
+            "entregaEstimadaDias": 1,
+            "categoria": "categoria",
+            "estado": "BORRADOR",
+            "estadoModeracion": "EN_REVISION",
+            "motivoRechazo": "motivoRechazo",
+            "vigenteHasta": "2026-01-15",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU147-01",
+        "mensaje": "Transicion no admitida",
+        "detalle": {},
+        "trazaId": "traza-listarProductosDelSocio-rechazo"
+      }
+    }
+  }
+}

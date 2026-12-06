@@ -438,6 +438,8 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-31 | Un alta de proveedor por clave de idempotencia: reintentar el alta devuelve el mismo proveedor | Idempotencia de las operaciones con efecto (regla 91.1.4, 91.2.4) | [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]] |
 | R-BIL-32 | El bloqueo de saldo por autoridad lo levanta una persona distinta de quien lo registró, cada una desde su token, y al levantarlo vuelve el saldo retenido | Segregación de funciones (R-SEG-04, regla 91.4) | [[CU-17 Bloquear saldo por orden de autoridad]] |
 | R-BIL-33 | Una transacción de billetera enlaza su propio asiento: dos transacciones no comparten el mismo asiento del mayor | Contabilidad · 91.1.5 (billetera y mayor 1:1, sin sobre-reversa) | [[CU-14 Reversar una transacción]] |
+| R-BIL-34 | Una cuenta de billetera de tipo SOCIO_COMERCIAL lleva su socio y solo ella lo lleva; una viva por socio y moneda | Saldo por socio desde el mayor (regla 91.1.5) · ADR-065 | [[CU-148 Consultar las ventas y la billetera del socio]] |
+| R-BIL-35 | Un instrumento de fondeo es de una persona o de un socio, nunca de los dos ni de ninguno, y la cuenta del negocio es de un solo socio | Retiro a cuenta verificada (regla 91.3.3) · ADR-065 | [[CU-149 Retirar el saldo del socio]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -1046,6 +1048,24 @@ END $chequeo_r_bil_33$;
 CREATE UNIQUE INDEX uq_transaccion_billetera_asiento
   ON transaccion_billetera (asiento_contable_id)
   WHERE asiento_contable_id IS NOT NULL;
+
+-- R-BIL-34 · saldo por socio (MKT Ola 2, ADR-065): la cuenta SOCIO_COMERCIAL lleva su socio,
+-- ninguna otra lo lleva, y hay una viva por socio y moneda. pagarAlAliado la abre si falta: sin
+-- el indice, dos aperturas simultaneas partirian el saldo del socio en dos cuentas.
+ALTER TABLE nucleo_financiero.cuenta_billetera
+  ADD CONSTRAINT ck_cuenta_billetera_socio_coherente CHECK (
+        (tipo = 'SOCIO_COMERCIAL') = (socio_comercial_id IS NOT NULL));
+CREATE UNIQUE INDEX uq_cuenta_billetera_socio_moneda
+  ON nucleo_financiero.cuenta_billetera (socio_comercial_id, moneda)
+  WHERE tipo = 'SOCIO_COMERCIAL' AND estado <> 'CERRADA';
+
+-- R-BIL-35 · cuenta del negocio de un socio (MKT Ola 2, CU-149): de una persona o de un socio,
+-- exactamente uno. Que la misma cuenta (por su hash) no se registre para dos socios ni dos veces
+-- para el mismo lo hace YA uq_instrumento_fondeo_usuario_id_hash_identificador: es NULLS NOT
+-- DISTINCT y en la fila de un socio usuario_id es NULL. Una cuenta bancaria es de un solo negocio
+-- (decision A2-12, a confirmar con cumplimiento): compartirla entre socios es el patron de fraude.
+ALTER TABLE nucleo_financiero.instrumento_fondeo
+  ADD CONSTRAINT ck_instrumento_fondeo_un_titular CHECK (num_nonnulls(usuario_id, socio_comercial_id) = 1);
 ```
 
 ---
@@ -1415,6 +1435,7 @@ CREATE TRIGGER tg_cargo_comision_moneda_del_devengo
 | R-UIF-10 | Un PEP exige diligencia reforzada y doble revisión | UIF | [[CU-03 Declaración PEP y beneficiario final]] |
 | R-UIF-11 | Una sola calificación de riesgo vigente por cliente | UIF | [[CU-02 Elevar nivel de debida diligencia]] |
 | R-UIF-12 | Un solo oficial de cumplimiento titular activo | UIF designación | [[CU-49 Designar al oficial de cumplimiento y capacitar]] |
+| R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, el de una persona natural dice quién es, SIN_COINCIDENCIA equivale a cero coincidencias, y solo una coincidencia potencial se resuelve (una vez): lo resuelto o limpio no cambia más | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 
 ```sql
 -- R-UIF-01 · umbrales versionados con su cita normativa
@@ -1670,6 +1691,44 @@ ALTER TABLE oficial_cumplimiento
         (activo AND fecha_baja IS NULL) OR (NOT activo AND fecha_baja IS NOT NULL)),
   ADD CONSTRAINT ck_oficial_baja_posterior CHECK (
         fecha_baja IS NULL OR fecha_baja >= fecha_designacion);
+
+-- R-UIF-14 · cribado de contraparte (MKT Ola 2, CU-143): lo resuelto tiene autor y fecha (una
+-- coincidencia potencial la resuelve una persona, nunca una regla) y la persona natural dice quien es.
+ALTER TABLE cumplimiento.cribado_contraparte
+  ADD CONSTRAINT ck_cribado_contraparte_resuelto CHECK (
+        resultado NOT IN ('CONFIRMADA', 'DESCARTADA')
+     OR (resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
+  ADD CONSTRAINT ck_cribado_contraparte_persona CHECK (
+        tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL),
+  -- sin coincidencias <=> SIN_COINCIDENCIA: un resultado limpio con coincidencias es un resultado mentido (H6 de R0 #620)
+  ADD CONSTRAINT ck_cribado_contraparte_coincidencias_resultado CHECK (
+        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0));
+
+-- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
+-- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
+-- arriba), y nada mas de la fila cambia. Un cribado resuelto o limpio no cambia nunca: un error se
+-- corrige con un cribado nuevo, que deja rastro.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cribado_transicion() RETURNS trigger AS $$
+BEGIN
+  IF OLD.resultado <> 'COINCIDENCIA_POTENCIAL' THEN
+    RAISE EXCEPTION 'R-UIF-14: el cribado % ya esta %; no cambia mas', OLD.id, OLD.resultado;
+  END IF;
+  IF NEW.resultado NOT IN ('CONFIRMADA', 'DESCARTADA') THEN
+    RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
+  END IF;
+  IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias,
+      NEW.versiones_listas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
+     IS DISTINCT FROM
+     (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias,
+      OLD.versiones_listas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
+    RAISE EXCEPTION 'R-UIF-14: al resolver el cribado % solo cambian resultado, resuelto_por y resuelto_en', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_cribado_contraparte_transicion
+  BEFORE UPDATE ON cumplimiento.cribado_contraparte
+  FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_cribado_transicion();
 ```
 
 ---
@@ -4058,6 +4117,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 | R-PUB-09 | Una categoría de la tienda es un concepto codificado con código e ícono de forma estable, y la búsqueda del catálogo se respalda con índices de texto normalizado (sin acentos ni mayúsculas) | Regla 97.4.7 (conceptos codificados) · 96.6.4 (búsqueda normalizada con índice) | MKT Ola 1 H1.S1–H1.S2 · `CatalogoDeAliadosTest` |
 | R-PUB-10 | Una reseña existe solo para una compra con la entrega confirmada, la escribe quien compró, es una por compra, copia producto y socio de la compra, no cambia de autor ni de compra, su respuesta es una sola y no se edita, y una persona denuncia una reseña una sola vez | Regla 91.2 (invariante en la base) · 90.1.3 (objeto) · D8 | MKT Ola 1 H1.S4 · `ResenaDeCompraTest` |
 | R-PUB-11 | Una sugerencia al socio la habilita una compra entregada del mismo socio y de quien sugiere, y no cambia de compra, socio, autor ni clave | Regla 91.2 (invariante en la base) · D1 | MKT Ola 1 H1.S4 · `SugerenciaAlSocioTest` |
+| R-PUB-12 | Un socio con expediente KYB se activa solo con el expediente APROBADO (también al insertarlo); aprobar exige cribado limpio y referenciado, KYC del representante y un operador distinto de quien lo abrió; APROBADO y RECHAZADO son terminales y un socio ACTIVO no tiene un expediente sin aprobar | D11 · segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-13 | Un documento vigente por tipo y socio (salvo OTRO) | Evidencia sin ambigüedad (D11) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
 
 ```sql
 -- R-PUB-01 · exactamente una referencia según el tipo de anunciante
@@ -4314,6 +4376,92 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_sugerencia_socio_inmutable
   BEFORE UPDATE ON publicidad.sugerencia_socio
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sugerencia_inmutable();
+
+-- R-PUB-12 · expediente KYB (MKT Ola 2, CU-143): aprobar exige cribado limpio, KYC del
+-- representante y un operador distinto de quien abrio el expediente; y un socio CON expediente
+-- pasa a ACTIVO solo si ese expediente esta APROBADO. Expandir (97.3.5): los socios sin
+-- expediente (alta de CU-110 anterior a la Ola 2) siguen el camino viejo hasta que L1 lo retire.
+ALTER TABLE publicidad.expediente_kyb_socio
+  ADD CONSTRAINT ck_expediente_kyb_socio_aprobado CHECK (
+        estado <> 'APROBADO'
+     OR (resultado_cribado IN ('SIN_COINCIDENCIA', 'DESCARTADA')
+         -- el resultado sale de un cribado_contraparte de cumplimiento, no se escribe a mano (H5 de R0 #620);
+         -- la FK no cruza servicios, la referencia por valor si es obligatoria
+         AND cribado_id IS NOT NULL
+         AND kyc_representante_aprobado
+         AND resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
+  ADD CONSTRAINT ck_expediente_kyb_socio_cuatro_ojos CHECK (
+        resuelto_por IS NULL OR resuelto_por <> abierto_por);
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_socio_activo_con_expediente() RETURNS trigger AS $$
+BEGIN
+  -- INSERT incluido (hallazgo H4 de R0 #620): en un INSERT, OLD es NULL y cuenta como «no era ACTIVO».
+  IF NEW.estado = 'ACTIVO' AND (TG_OP = 'INSERT' OR OLD.estado IS DISTINCT FROM 'ACTIVO')
+     AND EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e WHERE e.socio_comercial_id = NEW.id)
+     AND NOT EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e
+                      WHERE e.socio_comercial_id = NEW.id AND e.estado = 'APROBADO') THEN
+    RAISE EXCEPTION 'R-PUB-12: el socio % no tiene el expediente KYB aprobado', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_socio_comercial_activo_con_expediente
+  BEFORE INSERT OR UPDATE OF estado ON publicidad.socio_comercial
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_socio_activo_con_expediente();
+
+-- R-PUB-12 · el otro lado (hallazgo H4 de R0 #620): APROBADO y RECHAZADO son terminales (CU-143 6c,
+-- AP-CU143-07) y la decision no se reescribe; y un socio ACTIVO no puede tener un expediente que no
+-- este APROBADO (un expediente nuevo sobre un socio ya activo, o uno que deja de estar aprobado).
+-- Reverificar a un socio activo exige suspenderlo antes, en la misma transaccion (A2-R1-1).
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_kyb_coherente() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.estado IN ('APROBADO', 'RECHAZADO')
+     AND (NEW.estado, NEW.socio_comercial_id, NEW.cribado_id, NEW.resultado_cribado,
+          NEW.kyc_representante_aprobado, NEW.motivo_decision, NEW.abierto_por, NEW.resuelto_por,
+          NEW.resuelto_en, NEW.clave_idempotencia)
+         IS DISTINCT FROM
+         (OLD.estado, OLD.socio_comercial_id, OLD.cribado_id, OLD.resultado_cribado,
+          OLD.kyc_representante_aprobado, OLD.motivo_decision, OLD.abierto_por, OLD.resuelto_por,
+          OLD.resuelto_en, OLD.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-PUB-12: el expediente % ya esta %; la decision no cambia', OLD.id, OLD.estado;
+  END IF;
+  IF NEW.estado <> 'APROBADO'
+     AND EXISTS (SELECT 1 FROM publicidad.socio_comercial s
+                  WHERE s.id = NEW.socio_comercial_id AND s.estado = 'ACTIVO') THEN
+    RAISE EXCEPTION 'R-PUB-12: el socio % esta ACTIVO; su expediente no puede quedar %',
+          NEW.socio_comercial_id, NEW.estado;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_expediente_kyb_socio_coherente
+  BEFORE INSERT OR UPDATE ON publicidad.expediente_kyb_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_expediente_kyb_coherente();
+
+-- R-PUB-13 · un documento vigente por tipo y socio: el nuevo reemplaza al anterior (OTRO admite varios).
+CREATE UNIQUE INDEX uq_documento_socio_comercial_vigente
+  ON publicidad.documento_socio_comercial (socio_comercial_id, tipo)
+  WHERE estado = 'VIGENTE' AND tipo <> 'OTRO';
+
+-- R-PUB-14 · importacion de catalogo (MKT Ola 2, CU-144): las filas cuadran, se confirma solo sin
+-- errores y con autor, y CONFIRMADA o DESCARTADA son terminales.
+ALTER TABLE publicidad.importacion_catalogo
+  ADD CONSTRAINT ck_importacion_catalogo_filas CHECK (filas_validas + filas_con_error = filas_total),
+  ADD CONSTRAINT ck_importacion_catalogo_confirmada CHECK (
+        estado <> 'CONFIRMADA'
+     OR (filas_con_error = 0 AND confirmada_por IS NOT NULL AND confirmada_en IS NOT NULL));
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_importacion_terminal() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado IN ('CONFIRMADA', 'DESCARTADA') THEN
+    RAISE EXCEPTION 'R-PUB-14: la importacion % ya esta %; no cambia mas', OLD.id, OLD.estado;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_importacion_catalogo_terminal
+  BEFORE UPDATE ON publicidad.importacion_catalogo
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
 ```
 
 ---

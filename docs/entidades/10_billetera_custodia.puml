@@ -61,6 +61,7 @@ package "Cuentas de billetera" {
     LIQUIDACION_PROVEEDOR
     CUSTODIA_INVERSION
     OBLIGACION_ALIADOS
+    SOCIO_COMERCIAL
   }
 
   enum EstadoBilletera {
@@ -79,6 +80,7 @@ package "Cuentas de billetera" {
     - tipo: TipoCuentaBilletera
     - titularUsuarioId: UUID <<null en cuentas de sistema>>
     - grupoId: UUID <<null salvo cuentas de grupo>>
+    - socioComercialId: UUID <<null salvo SOCIO_COMERCIAL; referencia por valor a publicidad>>
     - moneda: String <<ISO-4217>>
     - estado: EstadoBilletera
     - nivelDebidaDiligencia: String <<SIMPLIFICADA | ESTANDAR | AMPLIADA | REFORZADA>>
@@ -220,6 +222,7 @@ package "Libro de movimientos (append-only)" {
     - expiraEn: DateTime
     - liberadaEn: DateTime
     - ejecucionPendiente: Boolean <<CORR-C H5: el vencimiento no la libera>>
+    - socioComercialId: UUID <<MKT Ola 2: el socio de la compra retenida>>
     --
     + ejecutar(transaccion)
     + liberar(motivo)
@@ -264,7 +267,8 @@ package "Entrada y salida de dinero" {
 
   class InstrumentoFondeo {
     - id: UUID
-    - usuarioId: UUID
+    - usuarioId: UUID <<null en la cuenta del negocio de un socio>>
+    - socioComercialId: UUID <<MKT Ola 2: exactamente uno de los dos>>
     - tipo: String <<CUENTA_BANCARIA | TARJETA | QR_BANCARIO>>
     - entidadFinanciera: String
     - tokenProveedor: String <<nunca el PAN ni el numero completo>>
@@ -635,6 +639,7 @@ entity "cuenta_billetera" as ctabill {
   tipo : VARCHAR(35) <<CK, IDX>>
   # usuario_id : UUID <<FK, NULL, IDX>>
   # grupo_id : UUID <<FK, NULL, IDX>>
+  socio_comercial_id : UUID <<NULL, IDX, polimorfica>>
   # politica_billetera_id : UUID <<FK, NULL>>
   # cuenta_contable_id : UUID <<FK, NULL, M3>>
   moneda : CHAR(3)
@@ -713,6 +718,7 @@ entity "retencion_saldo" as reten {
   estado : VARCHAR(12) <<CK, IDX>>
   expira_en : TIMESTAMPTZ <<NULL, IDX>>
   ejecucion_pendiente : BOOLEAN
+  socio_comercial_id : UUID <<NULL, IDX, polimorfica>>
   creada_en : TIMESTAMPTZ
   liberada_en : TIMESTAMPTZ <<NULL>>
 }
@@ -749,7 +755,8 @@ entity "solicitud_reverso" as solrev {
 entity "instrumento_fondeo" as instr {
   * id : UUID <<PK>>
   --
-  # usuario_id : UUID <<FK, IDX>>
+  # usuario_id : UUID <<FK, NULL, IDX>>
+  socio_comercial_id : UUID <<NULL, IDX, polimorfica>>
   tipo : VARCHAR(20) <<CK>>
   entidad_financiera : VARCHAR(60)
   token_proveedor : VARCHAR(255) <<NULL>>

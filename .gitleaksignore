@@ -805,3 +805,10 @@ e8d8289791182a33ee3bcc041c04dcc9bd368058:docs/trabajo/2026-12-04-corr-b-alta/evi
 83561b5613fa596b6e9c37fb6401ee72767f84a0:servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:generic-api-key:26887
 83561b5613fa596b6e9c37fb6401ee72767f84a0:servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:generic-api-key:26997
 83561b5613fa596b6e9c37fb6401ee72767f84a0:servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:generic-api-key:27129
+# 2026-12-05: MKT Ola 2 (#620). Mismos falsos positivos generic-api-key: el catálogo de operaciones regenerado con las
+# 44 operaciones nuevas reordenó las líneas. Son el UUID de ejemplo de `tokenFirmaId` (identificador según el contrato
+# OpenAPI, no material de autenticación), el mismo valor ya ignorado arriba.
+dae991d981ce3ff5b6b1e43db9bc9b904c3302aa:apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:generic-api-key:46215
+dae991d981ce3ff5b6b1e43db9bc9b904c3302aa:apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json:generic-api-key:47637
+dae991d981ce3ff5b6b1e43db9bc9b904c3302aa:servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:generic-api-key:46215
+dae991d981ce3ff5b6b1e43db9bc9b904c3302aa:servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:generic-api-key:47637

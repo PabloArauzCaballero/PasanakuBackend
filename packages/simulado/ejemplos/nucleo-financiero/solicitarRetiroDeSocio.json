@@ -1,0 +1,114 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "solicitarRetiroDeSocio",
+  "metodo": "post",
+  "ruta": "/billeteras-de-socio/{socioId}/retiros",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "ordenRetiroId": "0f4dc389-129b-4951-8dd6-ead821e8ecda",
+        "estado": "PENDIENTE",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "costoRetiro": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "montoNeto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "destinoEnmascarado": "destinoEnmascarado",
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "pagadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "ordenRetiroId": "0f4dc389-129b-4951-8dd6-ead821e8ecda",
+        "estado": "PENDIENTE",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "costoRetiro": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "montoNeto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "destinoEnmascarado": "destinoEnmascarado",
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "pagadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "ordenRetiroId": "0f4dc389-129b-4951-8dd6-ead821e8ecda",
+        "estado": "PENDIENTE",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "costoRetiro": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "montoNeto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "destinoEnmascarado": "destinoEnmascarado",
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "pagadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "ordenRetiroId": "0f4dc389-129b-4951-8dd6-ead821e8ecda",
+        "estado": "PENDIENTE",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "costoRetiro": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "montoNeto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "destinoEnmascarado": "destinoEnmascarado",
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "pagadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU149-01",
+        "mensaje": "Retiros deshabilitados",
+        "detalle": {},
+        "trazaId": "traza-solicitarRetiroDeSocio-rechazo"
+      }
+    }
+  }
+}

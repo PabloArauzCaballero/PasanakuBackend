@@ -7,10 +7,12 @@ CREATE TABLE IF NOT EXISTS publicidad.representante_socio_comercial (
   socio_comercial_id                 UUID NOT NULL,
   usuario_id                         UUID NOT NULL,
   estado                             VARCHAR(10) NOT NULL,
+  rol                                VARCHAR(10),
   registrado_por                     UUID NOT NULL,
   creado_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
   CONSTRAINT pk_representante_socio_comercial PRIMARY KEY (id),
-  CONSTRAINT ck_representante_socio_comercial_estado CHECK (estado IN ('ACTIVO', 'REVOCADO'))
+  CONSTRAINT ck_representante_socio_comercial_estado CHECK (estado IN ('ACTIVO', 'REVOCADO')),
+  CONSTRAINT ck_representante_socio_comercial_rol CHECK (rol IN ('ADMIN', 'ATENCION', 'VENTAS'))
 );
 
 COMMENT ON TABLE publicidad.representante_socio_comercial IS 'Módulo 14 — Publicidad y Campañas. el vínculo entre un usuario y el socio comercial al que representa, ACTIVO o REVOCADO, con quién lo registró.

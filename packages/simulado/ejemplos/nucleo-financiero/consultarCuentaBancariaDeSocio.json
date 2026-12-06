@@ -1,0 +1,56 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarCuentaBancariaDeSocio",
+  "metodo": "get",
+  "ruta": "/billeteras-de-socio/{socioId}/cuenta-bancaria",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "instrumentoId": "576e5662-4226-4798-8548-61fa99948dfa",
+        "entidadFinanciera": "entidadFinanciera",
+        "enmascarado": "enmascarado",
+        "titularNombre": "titularNombre",
+        "moneda": "BOB",
+        "estadoVerificacion": "PENDIENTE",
+        "bloqueadoHasta": "2026-01-15T10:30:00Z",
+        "verificadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "instrumentoId": "576e5662-4226-4798-8548-61fa99948dfa",
+        "entidadFinanciera": "entidadFinanciera",
+        "enmascarado": "enmascarado",
+        "titularNombre": "titularNombre",
+        "moneda": "BOB",
+        "estadoVerificacion": "PENDIENTE",
+        "bloqueadoHasta": "2026-01-15T10:30:00Z",
+        "verificadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "instrumentoId": "576e5662-4226-4798-8548-61fa99948dfa",
+        "entidadFinanciera": "entidadFinanciera",
+        "enmascarado": "enmascarado",
+        "titularNombre": "titularNombre",
+        "moneda": "BOB",
+        "estadoVerificacion": "PENDIENTE",
+        "bloqueadoHasta": "2026-01-15T10:30:00Z",
+        "verificadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU148-02",
+        "mensaje": "Representacion no verificable",
+        "detalle": {},
+        "trazaId": "traza-consultarCuentaBancariaDeSocio-rechazo"
+      }
+    }
+  }
+}

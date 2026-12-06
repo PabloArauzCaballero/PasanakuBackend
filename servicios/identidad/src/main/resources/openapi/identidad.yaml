@@ -11,10 +11,15 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 1.3.0   # H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 1.4.0   # 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.4.0 (2026-12-05) · MARKETPLACE OLA 2 (CU-145; ADR-065), aditivo: prefijo propio `/usuarios-de-socio` con
+    `invitarUsuarioDeSocio` y `revocarAccesoDeSocio`, solo `SERVICIO_PUBLICIDAD`. La aceptacion reusa la de la invitacion
+    de operador con el proposito nuevo INVITACION_SOCIO. Ninguna operacion existente cambia.
 
 servers:
   - url: /api/v1
@@ -1925,6 +1930,70 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  # =====================================================================================================
+  # MKT OLA 2 · USUARIOS DEL SOCIO (1.3.0, aditivo). Prefijo propio `/usuarios-de-socio` (modelo.PREFIJOS):
+  # genera `UsuariosDeSocioApi`, aparte de los controladores existentes. SOLO `SERVICIO_PUBLICIDAD` (el vinculo
+  # socio-usuario y su rol son de publicidad; identidad pone la cuenta, el rol global ANUNCIANTE y el correo).
+  # La aceptacion reusa `consultarInvitacion` / `iniciarFactorDeInvitacion` / `completarInvitacion` con el
+  # proposito INVITACION_SOCIO (politica sembrada: 72 h, un uso, solo CORREO). El enlace apunta al portal:
+  # `${aportaya.portal-socios.url}/acceso/invitacion#token=...` (el token en el fragmento, nunca en la query).
+  #
+  # CU-145 · Invitar y administrar a los usuarios del socio (lado identidad)
+  #   AP-CU145-06  SOLO_SERVICIO              · una sesion de persona no invita ni revoca por esta via (403)
+  #   AP-CU145-07  CORREO_DE_PERSONAL_INTERNO · el correo es de un operador interno: no recibe el rol ANUNCIANTE
+  #   AP-CU145-08  CLAVE_DE_OTRA_OPERACION    · la Idempotency-Key ya identifica otra invitacion
+  # =====================================================================================================
+
+  /usuarios-de-socio/invitaciones:
+    post:
+      operationId: invitarUsuarioDeSocio          # CU-145 (1.3.0)
+      summary: "[CONTRATO · SOLO SERVICIO] Crea (o reusa) la cuenta del usuario del socio y le manda la invitacion"
+      description: >-
+        Idempotente por `Idempotency-Key`: la misma clave devuelve el mismo usuario y NO manda otro correo. Si el correo
+        ya es de un participante, se reusa su cuenta y se le agrega ANUNCIANTE (`yaExistia = true`); si es de personal
+        interno → 422 AP-CU145-07 (RolesParaPersonalInterno). El token se emite con `EmisorDeInvitaciones` (hash con
+        pepper, invalida los anteriores del mismo proposito) y el correo sale DESPUES del commit. Respuesta minima: ni
+        el token ni el correo vuelven.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaInvitacionDeSocio' }
+      responses:
+        '201':
+          description: Invitado (o el mismo si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaInvitacionDeSocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU145-07 CORREO_DE_PERSONAL_INTERNO · AP-CU145-08 CLAVE_DE_OTRA_OPERACION
+        '403':
+          description: AP-CU145-06 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /usuarios-de-socio/{usuarioId}/revocacion:
+    post:
+      operationId: revocarAccesoDeSocio           # CU-145 (1.3.0)
+      summary: "[CONTRATO · SOLO SERVICIO] Quita el acceso al portal cuando el usuario ya no representa a ningun socio"
+      description: >-
+        publicidad la pide al revocar el ultimo vinculo ACTIVO del usuario: se revoca la asignacion ANUNCIANTE y se
+        cierran sus sesiones del portal. Idempotente (revocar dos veces no falla). Un participante conserva su cuenta
+        y sus otros roles.
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '204': { description: Revocado (o ya lo estaba) }
+        '404': { description: El usuario no existe }
+        '403':
+          description: AP-CU145-06 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -3191,6 +3260,23 @@ components:
         retenerEntrega: { type: boolean }
         expedienteId:   { type: string, format: uuid }
 
+    # ---- MKT Ola 2 · usuarios del socio (1.3.0) --------------------------------------------------------
+    EntradaInvitacionDeSocio:
+      type: object
+      additionalProperties: false
+      required: [correo, nombre, socioComercialId]
+      properties:
+        correo: { type: string, format: email, maxLength: 120 }
+        nombre: { type: string, minLength: 2, maxLength: 120 }
+        socioComercialId: { type: string, format: uuid, description: Solo para el texto del correo y la auditoria; el vinculo vive en publicidad }
+    SalidaInvitacionDeSocio:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, yaExistia, invitacionEnviada]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        yaExistia: { type: boolean, description: El correo ya tenia cuenta (se le agrego ANUNCIANTE) }
+        invitacionEnviada: { type: boolean, description: false si la cuenta ya estaba activa y no hace falta credencial nueva }
   responses:
     Retirada:
       description: >-

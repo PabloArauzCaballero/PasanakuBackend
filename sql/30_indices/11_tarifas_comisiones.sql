@@ -193,6 +193,14 @@ CREATE INDEX IF NOT EXISTS ix_factura_electronica_estado_fiscal
 CREATE INDEX IF NOT EXISTS ix_nota_credito_debito_factura_id
   ON tarifas.nota_credito_debito (factura_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'tarifas' AND c.relname = 'uq_liquidacion_ingresos_moneda_periodo'
+               AND NOT i.indnullsnotdistinct) THEN
+    DROP INDEX tarifas.uq_liquidacion_ingresos_moneda_periodo;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_liquidacion_ingresos_moneda_periodo
   ON tarifas.liquidacion_ingresos (moneda, periodo) NULLS NOT DISTINCT;
 

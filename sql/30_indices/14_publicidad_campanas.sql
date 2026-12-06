@@ -4,6 +4,9 @@
 CREATE UNIQUE INDEX IF NOT EXISTS uq_socio_comercial_numero_documento
   ON publicidad.socio_comercial (numero_documento);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_socio_comercial_matricula_seprec
+  ON publicidad.socio_comercial (matricula_seprec);
+
 CREATE INDEX IF NOT EXISTS ix_socio_comercial_estado
   ON publicidad.socio_comercial (estado);
 
@@ -84,6 +87,42 @@ CREATE INDEX IF NOT EXISTS ix_representante_socio_comercial_socio_comercial_id
 
 CREATE INDEX IF NOT EXISTS ix_representante_socio_comercial_usuario_id
   ON publicidad.representante_socio_comercial (usuario_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_expediente_kyb_socio_socio_comercial_id
+  ON publicidad.expediente_kyb_socio (socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_expediente_kyb_socio_estado
+  ON publicidad.expediente_kyb_socio (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_expediente_kyb_socio_clave_idempotencia
+  ON publicidad.expediente_kyb_socio (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_documento_socio_comercial_socio_comercial_id
+  ON publicidad.documento_socio_comercial (socio_comercial_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_documento_socio_comercial_clave_objeto
+  ON publicidad.documento_socio_comercial (clave_objeto);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_documento_socio_comercial_clave_idempotencia
+  ON publicidad.documento_socio_comercial (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_importacion_catalogo_socio_comercial_id
+  ON publicidad.importacion_catalogo (socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_importacion_catalogo_estado
+  ON publicidad.importacion_catalogo (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_importacion_catalogo_clave_idempotencia
+  ON publicidad.importacion_catalogo (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_fila_importacion_catalogo_importacion_catalogo_id
+  ON publicidad.fila_importacion_catalogo (importacion_catalogo_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_fila_importacion_catalogo_importacion_catalogo_id_n_8bc80a
+  ON publicidad.fila_importacion_catalogo (importacion_catalogo_id, numero_fila);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_termino_sentimiento_termino
+  ON publicidad.termino_sentimiento (termino);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_categoria_comercial_codigo
   ON publicidad.categoria_comercial (codigo);

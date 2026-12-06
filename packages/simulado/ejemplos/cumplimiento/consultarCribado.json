@@ -1,0 +1,53 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "consultarCribado",
+  "metodo": "get",
+  "ruta": "/cribados/{cribadoId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "c01bf3f3-6e2c-4ea3-8e37-3d502e48c296",
+        "referenciaId": "012d86a7-d1c5-4235-80e8-4492d2f348dc",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "c01bf3f3-6e2c-4ea3-8e37-3d502e48c296",
+        "referenciaId": "012d86a7-d1c5-4235-80e8-4492d2f348dc",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "c01bf3f3-6e2c-4ea3-8e37-3d502e48c296",
+        "referenciaId": "012d86a7-d1c5-4235-80e8-4492d2f348dc",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU143-09",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-consultarCribado-rechazo"
+      }
+    }
+  }
+}

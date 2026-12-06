@@ -1,0 +1,94 @@
+{
+  "servicio": "publicidad",
+  "operacion": "responderResenaDesdeElPortal",
+  "metodo": "post",
+  "ruta": "/socios/{socioId}/resenas/{resenaId}/respuesta",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "resenaId": "d17eeceb-62ab-4115-83d5-0dfe342ace00",
+        "publicacionId": "560b014a-0137-4ed0-873c-ff9a5743001a",
+        "socioId": "823c4eb0-80f9-48f0-82c5-f640033607a0",
+        "autor": "autor",
+        "estrellasProducto": 1,
+        "estrellasSocio": 1,
+        "texto": "texto",
+        "textoFiltrado": true,
+        "estado": "PUBLICADA",
+        "respuestaSocio": "respuestaSocio",
+        "respondidaEn": "2026-01-15T10:30:00Z",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "resenaId": "d17eeceb-62ab-4115-83d5-0dfe342ace00",
+        "publicacionId": "560b014a-0137-4ed0-873c-ff9a5743001a",
+        "socioId": "823c4eb0-80f9-48f0-82c5-f640033607a0",
+        "autor": "autor",
+        "estrellasProducto": 1,
+        "estrellasSocio": 1,
+        "texto": "texto",
+        "textoFiltrado": false,
+        "estado": "PUBLICADA",
+        "respuestaSocio": "respuestaSocio",
+        "respondidaEn": "2026-01-15T10:30:00Z",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "resenaId": "d17eeceb-62ab-4115-83d5-0dfe342ace00",
+        "publicacionId": "560b014a-0137-4ed0-873c-ff9a5743001a",
+        "socioId": "823c4eb0-80f9-48f0-82c5-f640033607a0",
+        "autor": "autor",
+        "estrellasProducto": 1,
+        "estrellasSocio": 1,
+        "texto": "texto",
+        "textoFiltrado": true,
+        "estado": "PUBLICADA",
+        "respuestaSocio": "respuestaSocio",
+        "respondidaEn": "2026-01-15T10:30:00Z",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "resenaId": "d17eeceb-62ab-4115-83d5-0dfe342ace00",
+        "publicacionId": "560b014a-0137-4ed0-873c-ff9a5743001a",
+        "socioId": "823c4eb0-80f9-48f0-82c5-f640033607a0",
+        "autor": "autor",
+        "estrellasProducto": 1,
+        "estrellasSocio": 1,
+        "texto": "texto",
+        "textoFiltrado": true,
+        "estado": "PUBLICADA",
+        "respuestaSocio": "respuestaSocio",
+        "respondidaEn": "2026-01-15T10:30:00Z",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU141-04",
+        "mensaje": "Resena ya respondida",
+        "detalle": {},
+        "trazaId": "traza-responderResenaDesdeElPortal-rechazo"
+      }
+    }
+  }
+}

@@ -254,9 +254,12 @@ PREFIJOS = {
     # validez; CU-04 y el flujo del backoffice usan `POST /sesiones` para abrirla.
     # La reserva listaba solo el primero, y por eso el contrato de identidad no
     # pasaba su propia prueba de prefijos.
-    "identidad":         ["/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/cuenta"],
+    # MKT Ola 2 (ADR-065): un prefijo propio por servicio para lo de los socios, asi el generador de OpenAPI
+    # arma una interfaz aparte (UsuariosDeSocioApi, BilleterasDeSocioApi, CribadosApi, SociosApi) y los lotes de
+    # la Ola 2 no comparten controladores con los de la Ola 1.
+    "identidad":         ["/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/cuenta", "/usuarios-de-socio"],
     "grupos":            ["/grupos", "/turnos", "/acuerdos"],
-    "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba"],
+    "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio"],
     "aportes":           ["/aportes", "/pagos", "/qr", "/conciliacion"],
     "entregas":          ["/entregas", "/desembolsos", "/cuentas-bancarias"],
     "notificaciones":    ["/notificaciones"],
@@ -265,9 +268,9 @@ PREFIJOS = {
     "garantia":          ["/garantia", "/incumplimientos", "/cobranza"],
     "auditoria":         ["/auditoria", "/reportes", "/indicadores"],
     "tarifas":           ["/tarifas", "/comisiones", "/facturas"],
-    "cumplimiento":      ["/cumplimiento", "/uif", "/reclamos", "/licencia"],
+    "cumplimiento":      ["/cumplimiento", "/uif", "/reclamos", "/licencia", "/cribados"],
     "erp":               ["/erp"],
-    "publicidad":        ["/publicidad", "/campanas", "/anunciantes"],
+    "publicidad":        ["/publicidad", "/campanas", "/anunciantes", "/socios"],
     "inversiones":       ["/inversiones"],
     # H4.S3.M4: el expediente y su revision del backoffice salen de identidad con las MISMAS rutas publicas
     # (98.1.3: ningun cliente cambia). Por eso kyc es dueno de sub-rutas que viven debajo de `/identidad` y de
@@ -299,7 +302,8 @@ RUTAS_PUBLICAS = ["/publico", "/verificar"]
 # una linea; inventarles una ruta ahora violaria la regla 00 (anti-invencion).
 RUTAS_SENSIBLES = {
     "identidad":         ["/sesiones", "/usuarios", "/cuenta"],  # login, registro, invitacion y recuperacion de acceso (GU-C)
-    "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias"],
+    # MKT Ola 2 (CU-149): el retiro del socio corta por tasa igual que el de la persona.
+    "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias", "/billeteras-de-socio"],
     # H4.S3.M4: las rutas de kyc que estaban bajo `/usuarios` de identidad (sensible) conservan el mismo corte
     # por tasa; las de `/identidad/verificaciones` (backoffice) y `/kyc` (internas) no lo tenian y no lo ganan.
     "kyc":               ["/usuarios/{usuarioId}/documentos", "/usuarios/{usuarioId}/documento/fecha-expiracion",
@@ -625,6 +629,8 @@ POR_MODULO = {
     # MKT Ola 1 (H1.S1.M2): publicacion_comercial.categoria_id apunta al catalogo de
     # categorias de la tienda (M14), no a una categoria de activo fijo (M13).
     ("14", "categoria_id"): "categoria_comercial",
+    # MKT Ola 2 (CU-143): el representante legal del socio es un usuario con KYC (M1).
+    ("14", "representante_legal_id"): "usuario",
 }
 
 ACTOR_A_USUARIO = re.compile(

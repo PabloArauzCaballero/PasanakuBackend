@@ -1,0 +1,19 @@
+R1 #620 — F1 (guardia de retiros), F2 (evento sin contrato), F3 (503 sin declarar). Corrida del 2026-12-06.
+
+F1  ./gradlew :servicios:nucleo-financiero:test --tests '*GuardiaDeRetirosDeSocioTest'   (PG16 real para jOOQ)
+    codigo NUEVO : <testsuite name="...GuardiaDeRetirosDeSocioTest" tests="20" skipped="0" failures="0" errors="0">
+    codigo VIEJO (mutante: git show HEAD~:GuardiaDeRetirosDeSocio.java) con los tests nuevos:
+                   "25 tests completed, 7 failed"  (1/on/yes en production = 3; true/1/on/yes en staging = 4)
+    => los tests nuevos matan la evasion; el arreglo la cierra.
+
+F2  contratos/pactos/cumplimiento-publicidad-cribado-resuelto.json (pacto v1, doble declarado, regla 65).
+    El esquema de contratos/esquemas-eventos/ lo EXTRAE registrar_esquemas.py del codigo del productor; hoy no hay
+    `new EventoDominio(` de este tipo (lote L3), y escribirlo a mano lo dejaria en deriva.
+    `registrar_esquemas.py extraer --verificar` -> "225 esquemas en el codigo, 226 en disco, 3 con deriva":
+    las 3 (pago_a_aliado_asentado, retencion_ejecutada, retencion_liberada) estan IGUALES en origin/dev
+    (worktree de origin/dev: misma salida). Es deriva preexistente de dev, no de este PR.
+
+F3  cumplimiento.yaml: cribarContraparte declara 503 AP-CU143-08 (falla cerrado; ya catalogado en CU-143).
+    generar_postman regenerado (2 archivos de cumplimiento). generar_gateway --verificar EXIT=0,
+    verificar_contratos_limites EXIT=0, verificar_criterios "Sin divergencias", verificar_boveda "TODO OK".
+    ./gradlew :servicios:cumplimiento:test :servicios:cumplimiento:webTest -> 128 tests, 0 fallas, 0 errores.

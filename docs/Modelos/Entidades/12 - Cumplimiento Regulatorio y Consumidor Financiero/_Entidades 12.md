@@ -66,3 +66,4 @@ Las **52 tablas** de este módulo. Justificación de negocio en [[12_cumplimient
 | [[reporte_operacion_sospechosa]] | 10 | 2 | 2 |
 | [[lista_restrictiva_externa]] | 5 | 0 | 1 |
 | [[coincidencia_lista]] | 8 | 3 | 0 |
+| [[cribado_contraparte]] | 12 | 2 | 0 |

@@ -1,0 +1,78 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "registrarCuentaBancariaDeSocio",
+  "metodo": "put",
+  "ruta": "/billeteras-de-socio/{socioId}/cuenta-bancaria",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "instrumentoId": "9e03b85e-1202-4000-8c01-685eb006885e",
+        "entidadFinanciera": "entidadFinanciera",
+        "enmascarado": "enmascarado",
+        "titularNombre": "titularNombre",
+        "moneda": "BOB",
+        "estadoVerificacion": "PENDIENTE",
+        "bloqueadoHasta": "2026-01-15T10:30:00Z",
+        "verificadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "instrumentoId": "9e03b85e-1202-4000-8c01-685eb006885e",
+        "entidadFinanciera": "entidadFinanciera",
+        "enmascarado": "enmascarado",
+        "titularNombre": "titularNombre",
+        "moneda": "BOB",
+        "estadoVerificacion": "PENDIENTE",
+        "bloqueadoHasta": "2026-01-15T10:30:00Z",
+        "verificadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "instrumentoId": "9e03b85e-1202-4000-8c01-685eb006885e",
+        "entidadFinanciera": "entidadFinanciera",
+        "enmascarado": "enmascarado",
+        "titularNombre": "titularNombre",
+        "moneda": "BOB",
+        "estadoVerificacion": "PENDIENTE",
+        "bloqueadoHasta": "2026-01-15T10:30:00Z",
+        "verificadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "instrumentoId": "9e03b85e-1202-4000-8c01-685eb006885e",
+        "entidadFinanciera": "entidadFinanciera",
+        "enmascarado": "enmascarado",
+        "titularNombre": "titularNombre",
+        "moneda": "BOB",
+        "estadoVerificacion": "PENDIENTE",
+        "bloqueadoHasta": "2026-01-15T10:30:00Z",
+        "verificadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU149-05",
+        "mensaje": "Titular no es el socio",
+        "detalle": {},
+        "trazaId": "traza-registrarCuentaBancariaDeSocio-rechazo"
+      }
+    }
+  }
+}

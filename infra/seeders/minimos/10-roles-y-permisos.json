@@ -327,6 +327,14 @@
           "es_sistema": true,
           "departamento": "COMERCIAL",
           "descripcion": "Aprueba o rechaza campañas publicitarias; no da de alta anunciantes ni modera piezas (P-3, segregación de funciones)"
+        },
+        {
+          "codigo": "SERVICIO_NUCLEO_FINANCIERO",
+          "nombre": "Identidad de servicio: nucleo-financiero (socios)",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Identidad de servicio: nucleo-financiero pregunta a publicidad si una persona representa a un socio y con que rol (MKT Ola 2, CU-148/149), nunca con el token de una persona"
         }
       ]
     },
@@ -1046,6 +1054,15 @@
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": true
+        },
+        {
+          "codigo": "PORTAL_SOCIO",
+          "descripcion": "Entrar al portal del socio comercial (apps/portal-socios); lo que ve y hace lo decide su rol en el socio (ADMIN, VENTAS, ATENCION)",
+          "recurso": "socio_comercial",
+          "accion": "OPERAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -2816,6 +2833,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PARTICIPANTES_MEDIDA_VIGENTE_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANUNCIANTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PORTAL_SOCIO"
           }
         }
       ]

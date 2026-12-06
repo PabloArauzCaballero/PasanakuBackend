@@ -61,10 +61,11 @@ append_only: false
 | --- | --- | :-: | --- |
 | [[compra_a_aliado]] | `publicacion_comercial_id` | 14 | [[compra_a_aliado.publicacion_comercial_id → publicacion_comercial]] |
 | [[resena_compra]] | `publicacion_comercial_id` | 14 | [[resena_compra.publicacion_comercial_id → publicacion_comercial]] |
+| [[fila_importacion_catalogo]] | `publicacion_comercial_id` | 14 | [[fila_importacion_catalogo.publicacion_comercial_id → publicacion_comercial]] |
 
 ## Entidades vecinas
 
-[[categoria_comercial]] · [[compra_a_aliado]] · [[pieza_creativa]] · [[resena_compra]] · [[socio_comercial]]
+[[categoria_comercial]] · [[compra_a_aliado]] · [[fila_importacion_catalogo]] · [[pieza_creativa]] · [[resena_compra]] · [[socio_comercial]]
 
 ## Notas del modelo
 
