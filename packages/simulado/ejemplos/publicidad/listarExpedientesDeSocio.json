@@ -27,8 +27,8 @@
     "rechazo": {
       "estado": 400,
       "cuerpo": {
-        "codigo": "AP-VAL-02",
-        "mensaje": "Ejemplo sintético del rechazo",
+        "codigo": "AP-CU143-09",
+        "mensaje": "Solo servicio",
         "detalle": {},
         "trazaId": "traza-listarExpedientesDeSocio-rechazo"
       }

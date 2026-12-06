@@ -36,8 +36,8 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-VAL-05",
-        "mensaje": "No encontramos lo que buscas.",
+        "codigo": "AP-CU147-01",
+        "mensaje": "Transicion no admitida",
         "detalle": {},
         "trazaId": "traza-listarProductosDelSocio-rechazo"
       }

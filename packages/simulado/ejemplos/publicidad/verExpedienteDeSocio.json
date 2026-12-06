@@ -77,8 +77,8 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-VAL-05",
-        "mensaje": "No encontramos lo que buscas.",
+        "codigo": "AP-CU143-09",
+        "mensaje": "Solo servicio",
         "detalle": {},
         "trazaId": "traza-verExpedienteDeSocio-rechazo"
       }

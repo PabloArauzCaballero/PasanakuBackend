@@ -31,8 +31,8 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-VAL-05",
-        "mensaje": "No encontramos lo que buscas.",
+        "codigo": "AP-CU150-01",
+        "mensaje": "Rango invalido",
         "detalle": {},
         "trazaId": "traza-listarSugerenciasDelPortal-rechazo"
       }
