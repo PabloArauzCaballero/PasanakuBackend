@@ -1,0 +1,122 @@
+{
+  "descripcion": "Chat del marketplace (Ola 3, lote L2, CU-153): el aviso push de mensaje nuevo. Sin texto del mensaje ni nombre de quien lo manda (C4): el aviso solo dice que hay un mensaje y abre la bandeja de conversaciones.",
+  "entorno": "minimo",
+  "estado": "listo — catalogo INTERNO de AportaYa (no oficial): texto redactado por el lote L2; categoria SOPORTE y no obligatorio por la ambiguedad L2-A1 (a confirmar con Pablo)",
+  "procedencia": {
+    "fuente": "Decisiones del marketplace (docs/trabajo/2026-12-05-marketplace-socios/DECISIONES.md, C4) y LOTES-OLA-3.md (L2)",
+    "tipo": "catalogo interno",
+    "obtenido_en": "2026-12-05"
+  },
+  "bloques": [
+    {
+      "tabla": "evento_notificable",
+      "conflicto": [
+        "tipo"
+      ],
+      "comentario": "Un mensaje nuevo en una conversacion del marketplace. No es marketing ni seguridad: la persona lo puede silenciar (por conversacion en conversaciones, o por categoria aca).",
+      "filas": [
+        {
+          "tipo": "CHAT_MENSAJE_NUEVO",
+          "descripcion": "Llego un mensaje nuevo en una conversacion del marketplace",
+          "categoria": "SOPORTE",
+          "es_obligatorio": false,
+          "prioridad": "NORMAL",
+          "es_transaccional": false,
+          "permite_agrupacion": true,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH",
+          "cadena_respaldo": "PUSH",
+          "activo": true
+        }
+      ]
+    },
+    {
+      "tabla": "plantilla_mensaje",
+      "conflicto": [
+        "codigo"
+      ],
+      "comentario": "PUSH sin proveedor de plantillas (id_plantilla_proveedor nulo, como TICKET_ACTUALIZADO_PUSH): APROBADA porque el texto es fijo y no lleva datos de nadie.",
+      "filas": [
+        {
+          "codigo": "CHAT_MENSAJE_NUEVO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CHAT_MENSAJE_NUEVO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Mensaje nuevo en el chat (sin contenido)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CHAT_MENSAJE_NUEVO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CHAT_MENSAJE_NUEVO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Mensaje nuevo en el chat (sin contenido)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        }
+      ]
+    },
+    {
+      "tabla": "version_plantilla",
+      "conflicto": [
+        "plantilla_id",
+        "idioma",
+        "version"
+      ],
+      "comentario": "Texto fijo, sin variables: ni el texto del mensaje ni el nombre de quien escribe (C4).",
+      "filas": [
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CHAT_MENSAJE_NUEVO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tenés un mensaje nuevo",
+          "cuerpo": "Tenés un mensaje nuevo en tus conversaciones de AportaYa.",
+          "variables": {},
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver mensajes",
+              "ruta": "/conversaciones"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-12-05T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CHAT_MENSAJE_NUEVO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tenés un mensaje nuevo",
+          "cuerpo": "Tenés un mensaje nuevo en tus conversaciones de AportaYa.",
+          "variables": {},
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver mensajes",
+              "ruta": "/conversaciones"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-12-05T00:00:00-04:00",
+          "vigente_hasta": null
+        }
+      ]
+    }
+  ]
+}

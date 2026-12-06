@@ -59,6 +59,16 @@ public class ConfiguracionDeSeguridad {
                         // comprobar la sesion. Solo la publica: la privada no sale de
                         // identidad.
                         .permitAll()
+                        .requestMatchers("/conversaciones/tiempo-real")
+                        // El handshake del WebSocket del chat (ADR-071 §3). No pasa por
+                        // un controlador, asi que @Publico no lo alcanza, y el JWT no
+                        // puede viajar ahi (un navegador no pone cabeceras en un
+                        // WebSocket y la URL esta prohibida para credenciales, 90.2.2).
+                        // La credencial es el boleto de un uso del primer marco: sin
+                        // boleto valido el socket cierra 4401/4408 sin entregar nada.
+                        // Solo existe en conversaciones; en los demas servicios no hay
+                        // nada en esa ruta y da 404.
+                        .permitAll()
                         .anyRequest()
                         // Lo que declara @Publico entra sin sesion; el resto no entra.
                         // Ahi viven las rutas de verificacion publica (CU-61, CU-72,

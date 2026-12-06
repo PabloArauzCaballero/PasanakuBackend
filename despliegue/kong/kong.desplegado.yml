@@ -158,8 +158,8 @@ services:
   host: conversaciones.upstream
   port: 8080
   connect_timeout: 3000
-  read_timeout: 15000
-  write_timeout: 15000
+  read_timeout: 75000
+  write_timeout: 75000
   retries: 2
   routes:
   - name: conversaciones--conversaciones
@@ -179,6 +179,26 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: conversaciones--en-vivo--conversaciones-tiempo-real
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/conversaciones/tiempo\-real)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        minute: 60
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
 - name: cumplimiento
   protocol: http
   host: cumplimiento.upstream

@@ -64,6 +64,21 @@ aportaya:
         ventana: 10
         umbral-de-fallos: 50
         espera-abierto: PT30S
+    # Ola 3 · L2 (H3.S2.M7): push del chat (ConsumidorDeMensajesDeChatKafka → CU-80 por PUSH, plantilla
+    # CHAT_MENSAJE_NUEVO). El consumidor se apaga con chat.habilitado=false.
+    chat:
+      habilitado: true
+      max-destinatarios: 20         # contrato de mensaje_recibido (LOTES-OLA-3.md): una carga con mas se rechaza
+    push:
+      # APAGADO: no hay proyecto de FCM ni de APNs todavia (A4, DECISION_REQUIRED de Pablo). Apagado sale el proveedor
+      # SIMULADO. Encendido, proveedor = fcm | apns y sus credenciales llegan SOLO por entorno, sin valor por omision
+      # (ver ConfiguracionDePush): si falta una, no arranca (regla 90.3.4).
+      habilitado: false
+      proveedor: simulado
+      tiempo-maximo: PT5S
+      # Texto FIJO y sin datos de nadie (C4): CU-83 no le pasa la plantilla renderizada al adaptador.
+      titulo: "AportaYa"
+      cuerpo: "Tenés una novedad en la app."
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   servicios:

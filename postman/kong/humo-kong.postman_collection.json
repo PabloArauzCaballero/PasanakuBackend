@@ -160,6 +160,38 @@
           }
         },
         {
+          "name": "conversaciones · canal en vivo /conversaciones/tiempo-real sin token -> llega al servicio (no 401 de Kong)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Kong no exige jwt en el handshake del socket', () => pm.expect(pm.response.code).to.not.eql(401));",
+                  "pm.test('Kong la enruta (hay route)', () => pm.expect(pm.response.text()).to.not.include('no Route matched'));",
+                  "pm.test('limite por IP propio', () => pm.expect(pm.response.headers.get('RateLimit-Limit')).to.exist);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/conversaciones/tiempo-real",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "conversaciones",
+                "tiempo-real"
+              ]
+            }
+          }
+        },
+        {
           "name": "fuera de /api/v1 (actuator) -> 404",
           "event": [
             {

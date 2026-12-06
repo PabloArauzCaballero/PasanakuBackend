@@ -1,0 +1,33 @@
+$ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true
+$ ./gradlew :servicios:conversaciones:spotlessApply :servicios:conversaciones:webTest --tests '*TiempoReal*' :servicios:conversaciones:integrationTest --tests '*CU153Boleto*' --no-daemon
+> Task :servicios:conversaciones:webTest
+> Task :servicios:conversaciones:integrationTest
+BUILD SUCCESSFUL in 42s
+EXIT=0
+
+# Resultados JUnit (build/test-results)
+testsuite name="bo.aportaya.conversaciones.web.EsqueletoDeTiempoRealWebTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.conversaciones.web.TiempoRealWebTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.conversaciones.tiempo_real.CU153BoletoTest" tests="8" skipped="0" failures="0" errors="0"
+
+# Casos
+testcase name="listarEventosDeConversacion"
+testcase name="marcarLectura"
+testcase name="emitirBoletoDeTiempoReal"
+testcase name="listarEventosDeConversacion"
+testcase name="marcarLectura"
+testcase name="401: sin sesion no se emite boleto"
+testcase name="429: una app que reconecta en bucle choca con el tope de boletos por minuto"
+testcase name="Escenario: emitir un boleto — 201 con boleto, vencimiento, ruta por Kong y subprotocolo"
+testcase name="403: sin el permiso de participante no se emite boleto"
+testcase name="401: un token sin sesion_id no canjea boleto (no habria sesion que revocar)"
+testcase name="Escenario: un boleto de una sesion revocada no autentica"
+testcase name="Escenario: el boleto es de 256 bits y la base guarda solo su SHA-256"
+testcase name="Escenario: un boleto vencido no autentica"
+testcase name="Limite: un boleto inexistente o sin forma no llega a la base y no autentica"
+testcase name="Escenario: un boleto vale una sola vez — el segundo autenticar con el mismo boleto se rechaza (4401)"
+testcase name="Limite: mas boletos por minuto que el tope → 429 (la app en bucle no llena la tabla)"
+testcase name="Invalido: la base no deja re-armar un boleto consumido (R-CHT-07)"
+testcase name="Escenario: dos conexiones con el mismo boleto a la vez — solo una autentica (precondicion en el UPDATE)"
+
+# Corrida previa (TEST_BUG clasificado): 7/8 rojos por fk_boleto_tiempo_real_usuario_id — la prueba usaba un usuario inexistente; se corrigio con fixtura.usuario() sin debilitar asercion.

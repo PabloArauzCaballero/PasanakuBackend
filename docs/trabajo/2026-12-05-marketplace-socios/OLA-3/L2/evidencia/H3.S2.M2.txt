@@ -1,0 +1,40 @@
+H3.S2.M2 — Manejador WebSocket aportaya.chat.v1 (relevo 2, 2026-12-05)
+L1 = DOBLE DECLARADO (DoblesDeL1): nada de esto queda verificado contra L1 real.
+
+$ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true
+$ ./gradlew :servicios:conversaciones:spotlessApply :servicios:conversaciones:integrationTest --tests '*CU153Socket*' --no-daemon -q
+EXIT=0
+$ grep -o 'tests=... errors=...' build/test-results/integrationTest/TEST-*CU153SocketTest.xml
+tests="18" skipped="0" failures="0" errors="0"
+testcase name="Escenario: enviar a una conversacion bloqueada responde el error del caso de uso sin cerrar"
+testcase name="Escenario: con la dependencia de acceso caida el socket falla cerrado (AP-RT-02, nada se guarda)"
+testcase name="Escenario: un marco antes de autenticar responde AP-RT-03 sin cerrar"
+testcase name="Escenario: el otro lado conectado en la misma replica recibe el mensaje en vivo"
+testcase name="Escenario: un boleto de una sesion revocada cierra el socket con 4401"
+testcase name="Escenario: un marco invalido responde AP-RT-01 sin cerrar; tres en 10 s cierran con 1008"
+testcase name="Escenario: un boleto reusado cierra el socket con 4401"
+testcase name="Escenario: enviar por el socket responde ack y el mismo idCliente dos veces deja una sola fila"
+testcase name="Escenario: sin autenticar dentro del plazo el socket se cierra con 4408"
+testcase name="Escenario: corte a mitad de 100 mensajes y reanudar: 100 aplicados, 0 perdidos, 0 duplicados"
+testcase name="Escenario: enviar por encima del limite responde AP-CU152-05"
+testcase name="Escenario: un miembro pasado a VENTAS deja de recibir eventos y, sin otra conversacion, se cierra 4403"
+testcase name="Escenario: reanudar desde una version fuera del feed responde resincronizar"
+testcase name="Escenario: un marco mayor a 64 KB cierra el socket con 1009"
+testcase name="Escenario: enviar, leido o escribiendo sobre una conversacion ajena responde AP-RT-02"
+testcase name="Escenario: otro subprotocolo se rechaza con 1002"
+testcase name="Escenario: escribiendo llega al otro lado y no se persiste"
+testcase name="Escenario: el dispositivo se autentica con el boleto en el primer marco y recibe listo"
+
+Regresion del modulo tras agregar el socket (cadena de seguridad propia SOLO para /conversaciones/tiempo-real):
+$ ./gradlew :servicios:conversaciones:test :servicios:conversaciones:webTest :servicios:conversaciones:integrationTest --tests '*Arranque*' --no-daemon
+BUILD SUCCESSFUL in 55s
+integrationTest ArranqueTest tests="2" skipped="0" failures="0" errors="0"
+test ArquitecturaTest tests="5" skipped="0" failures="0" errors="0"
+webTest web.EsqueletoDeTiempoRealWebTest tests="3" skipped="0" failures="0" errors="0"
+webTest web.EsqueletoWebTest tests="48" skipped="0" failures="0" errors="0"
+webTest web.SeguridadWebTest tests="6" skipped="0" failures="0" errors="0"
+webTest web.TiempoRealWebTest tests="10" skipped="0" failures="0" errors="0"
+
+No cubierto: ping 25 s / dos ping sin pong → 1001 y revalidacion cada 5 min no se ejercitan con reloj real
+(tiempos de produccion); 4429 por tope de conexiones por usuario no tiene prueba dedicada; escribiendo entre
+replicas distintas NO se difunde (solo dentro de la replica: brecha registrada en el REPORTE).

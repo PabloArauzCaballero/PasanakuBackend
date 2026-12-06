@@ -1,0 +1,315 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=35139 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins
+> Task :buildSrc:generateScriptPluginAdapters
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:compilePluginsBlocks
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors
+> Task :buildSrc:compileKotlin
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+> Task :plataforma:comun-datos:processResources
+> Task :plataforma:comun-archivos:processResources
+> Task :plataforma:comun-mensajeria:processResources
+> Task :plataforma:comun-pruebas:processResources
+> Task :spotlessInternalRegisterDependencies
+
+> Task :plataforma:comun-web:erroresCatalogo
+catalogo de errores: 340 restricciones -> 179 reglas · errores-restricciones.properties
+mensajes de regla: 220 · errores-reglas.properties
+  AVISO: 4 reglas con restriccion y sin fila en la boveda: R-BIL-21, R-BIL-22, R-SEG-17, R-UIF-13
+
+> Task :plataforma:comun-web:processResources
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-dominio:compileJava
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes
+> Task :plataforma:comun-dominio:jar
+> Task :plataforma:comun-datos:compileJava
+> Task :plataforma:comun-datos:classes
+> Task :plataforma:comun-datos:jar
+> Task :plataforma:comun-pruebas:compileJava
+> Task :plataforma:comun-pruebas:classes
+> Task :plataforma:comun-pruebas:jar
+> Task :plataforma:comun-mensajeria:compileJava
+> Task :plataforma:comun-mensajeria:classes
+> Task :plataforma:comun-mensajeria:jar
+> Task :plataforma:comun-web:compileJava
+> Task :plataforma:comun-web:classes
+> Task :plataforma:comun-web:jar
+> Task :plataforma:comun-web:compileTestFixturesJava
+> Task :plataforma:comun-web:testFixturesClasses
+> Task :plataforma:comun-web:testFixturesJar
+
+> Task :servicios:conversaciones:generarServidorOpenApi
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+Failed to get the schema name: null
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/PasanakuBackend/servicios/conversaciones/build/generated/openapi
+
+> Task :servicios:conversaciones:generateJooq
+> Task :servicios:conversaciones:processResources
+> Task :servicios:conversaciones:processTestResources
+> Task :servicios:conversaciones:sinJpa
+> Task :servicios:conversaciones:spotlessJava
+> Task :servicios:conversaciones:spotlessJavaCheck
+> Task :servicios:conversaciones:spotlessKotlinGradle
+> Task :servicios:conversaciones:spotlessKotlinGradleCheck
+> Task :servicios:conversaciones:spotlessCheck
+> Task :plataforma:comun-archivos:compileJava
+> Task :plataforma:comun-archivos:classes
+> Task :plataforma:comun-archivos:jar
+> Task :servicios:conversaciones:compileJava
+> Task :servicios:conversaciones:classes
+> Task :servicios:conversaciones:compileTestJava
+> Task :servicios:conversaciones:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:conversaciones:integrationTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=35139 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+2026-12-06 15:10:21.677 [kafka-1] INFO  o.s.k.l.KafkaMessageListenerContainer [app=conversaciones traza=sin-traza cu= usr=] - conversaciones-tiempo-real-local: Consumer stopped
+2026-12-06 15:10:21.680 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=conversaciones traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06 15:10:21.683 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=conversaciones traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-06 15:10:21.981 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:21.982 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:22.094 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:22.094 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:22.622 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:22.622 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:22.982 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:22.982 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:23.095 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:23.095 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:23.162 [lector-de-revocaciones] WARN  b.a.p.w.s.LectorDeRevocaciones [app=conversaciones traza=sin-traza cu= usr=] - lector de revocaciones: TimeoutException — se reintenta
+2026-12-06 15:10:23.983 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:23.983 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:24.096 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:24.096 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:24.962 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:24.962 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:25.000 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:25.000 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:25.165 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:25.165 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:25.246 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:25.246 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:25.413 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:25.413 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:25.834 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:25.834 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:25.965 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:25.966 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:26.004 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:26.004 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:26.785 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:26.785 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:26.969 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:26.969 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:27.004 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:27.005 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:27.714 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:27.714 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:27.822 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:27.822 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:28.054 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:28.054 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:28.675 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:28.675 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:29.054 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:29.054 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:29.600 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:29.600 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Consumer clientId=conversaciones-revocaciones-bf950137-714d-45da-96af-d87ff10a590a, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:29.675 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:29.675 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:29.957 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:29.958 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:30.166 [lector-de-revocaciones] WARN  b.a.p.w.s.LectorDeRevocaciones [app=conversaciones traza=sin-traza cu= usr=] - lector de revocaciones: TimeoutException — se reintenta
+2026-12-06 15:10:30.634 [scheduling-1] ERROR o.s.k.s.LoggingProducerListener [app=conversaciones traza=sin-traza cu= usr=] - Exception thrown when sending a message with key='d9915a05-0a3b-49c5-b5a0-98a24e378b42' and payload='{"socioId": "a1cf965a-9e1f-4a4a-8285-d18e320e5913", "version": 28, "clienteId": "14883649-d769-461d-...' to topic aportaya.conversaciones.evento_publicado:
+org.apache.kafka.common.errors.TimeoutException: Topic aportaya.conversaciones.evento_publicado not present in metadata after 60000 ms.
+2026-12-06 15:10:30.638 [scheduling-1] ERROR o.s.s.s.TaskUtils$LoggingErrorHandler [app=conversaciones traza=sin-traza cu= usr=] - Unexpected error occurred in scheduled task
+org.springframework.kafka.KafkaException: Send failed
+	at org.springframework.kafka.core.KafkaTemplate.doSend(KafkaTemplate.java:863)
+	at org.springframework.kafka.core.KafkaTemplate.observeSend(KafkaTemplate.java:820)
+	at org.springframework.kafka.core.KafkaTemplate.send(KafkaTemplate.java:636)
+	at bo.aportaya.plataforma.mensajeria.Relevo.publicarYMarcar(Relevo.java:177)
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75)
+	at bo.aportaya.plataforma.mensajeria.Relevo.relevar(Relevo.java:101)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:360)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at net.javacrumbs.shedlock.core.DefaultLockingTaskExecutor.executeWithLock(DefaultLockingTaskExecutor.java:70)
+	at net.javacrumbs.shedlock.spring.aop.MethodProxyScheduledLockAdvisor$LockingInterceptor.invoke(MethodProxyScheduledLockAdvisor.java:84)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:728)
+	at bo.aportaya.plataforma.mensajeria.Relevo$$SpringCGLIB$$0.relevar(<generated>)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.runInternal(ScheduledMethodRunnable.java:130)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.lambda$run$2(ScheduledMethodRunnable.java:124)
+	at io.micrometer.observation.Observation.observe(Observation.java:498)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.run(ScheduledMethodRunnable.java:124)
+	at org.springframework.scheduling.config.Task$OutcomeTrackingRunnable.run(Task.java:87)
+	at org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run(DelegatingErrorHandlingRunnable.java:54)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:358)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329)
+Caused by: org.apache.kafka.common.errors.TimeoutException: Topic aportaya.conversaciones.evento_publicado not present in metadata after 60000 ms.
+2026-12-06 15:10:30.647 [SpringApplicationShutdownHook] INFO  b.a.c.web.tiempo_real.SocketsEnVivo [app=conversaciones traza=sin-traza cu= usr=] - sockets cerrados por apagado: 2026-12-06T15:10:30.647329050Z
+2026-12-06 15:10:30.647 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=conversaciones traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown initiated...
+2026-12-06 15:10:30.650 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=conversaciones traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown completed.
+2026-12-06 15:10:30.656 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=conversaciones traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06 15:10:30.657 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=conversaciones traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-06 15:10:30.961 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:30.961 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:32.001 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:32.001 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:33.005 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:33.005 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:34.005 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:34.006 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:35.005 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:35.006 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:36.009 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:36.009 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:36.917 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:36.917 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:37.917 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:37.917 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:38.921 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:38.922 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:39.775 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:39.776 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:40.825 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:40.825 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:41.679 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:41.679 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:42.570 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:42.570 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:43.575 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:43.575 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:44.576 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:44.576 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:45.561 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:45.561 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:46.565 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:46.565 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:47.570 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:47.570 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:48.571 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:48.571 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:49.425 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:49.425 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:50.425 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:50.425 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:51.426 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:51.426 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:52.427 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:52.427 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:53.280 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:53.280 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:54.234 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:54.234 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:55.239 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:55.239 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:56.143 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:56.143 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:56.997 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:56.997 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:57.850 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:57.850 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:58.854 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:58.854 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:10:59.855 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 15:10:59.856 [kafka-producer-network-thread | conversaciones-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=conversaciones traza=sin-traza cu= usr=] - [Producer clientId=conversaciones-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 15:11:00.662 [SpringApplicationShutdownHook] INFO  o.s.c.s.DefaultLifecycleProcessor [app=conversaciones traza=sin-traza cu= usr=] - Shutdown phase ****1823 ends with 1 bean still running after timeout of 30000ms: [taskScheduler]
+2026-12-06 15:11:00.665 [SpringApplicationShutdownHook] INFO  b.a.c.web.tiempo_real.SocketsEnVivo [app=conversaciones traza=sin-traza cu= usr=] - sockets cerrados por apagado: 2026-12-06T15:11:00.665740438Z
+2026-12-06 15:11:00.666 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=conversaciones traza=sin-traza cu= usr=] - HikariPool-2 - Shutdown initiated...
+2026-12-06 15:11:00.666 [scheduling-1] WARN  com.zaxxer.hikari.pool.PoolBase [app=conversaciones traza=sin-traza cu= usr=] - HikariPool-2 - Failed to validate connection org.postgresql.jdbc.PgConnection@5e39edf (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-06 15:11:00.667 [scheduling-1] WARN  com.zaxxer.hikari.pool.PoolBase [app=conversaciones traza=sin-traza cu= usr=] - HikariPool-2 - Failed to validate connection org.postgresql.jdbc.PgConnection@a574d38 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-06 15:11:00.668 [scheduling-1] WARN  com.zaxxer.hikari.pool.PoolBase [app=conversaciones traza=sin-traza cu= usr=] - HikariPool-2 - Failed to validate connection org.postgresql.jdbc.PgConnection@730986d4 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-06 15:11:00.671 [scheduling-1] ERROR o.s.s.s.TaskUtils$LoggingErrorHandler [app=conversaciones traza=sin-traza cu= usr=] - Unexpected error occurred in scheduled task
+org.springframework.transaction.CannotCreateTransactionException: Could not open JDBC Connection for transaction
+	at org.springframework.jdbc.datasource.DataSourceTransactionManager.doBegin(DataSourceTransactionManager.java:320)
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.startTransaction(AbstractPlatformTransactionManager.java:532)
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.getTransaction(AbstractPlatformTransactionManager.java:405)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at net.javacrumbs.shedlock.provider.jdbctemplate.JdbcTemplateStorageAccessor.execute(JdbcTemplateStorageAccessor.java:122)
+	at net.javacrumbs.shedlock.provider.jdbctemplate.JdbcTemplateStorageAccessor.doUnlock(JdbcTemplateStorageAccessor.java:117)
+	at net.javacrumbs.shedlock.provider.jdbctemplate.JdbcTemplateStorageAccessor.unlock(JdbcTemplateStorageAccessor.java:106)
+	at net.javacrumbs.shedlock.support.StorageBasedLockProvider$StorageLock.doUnlock(StorageBasedLockProvider.java:112)
+	at net.javacrumbs.shedlock.core.AbstractSimpleLock.unlock(AbstractSimpleLock.java:30)
+	at net.javacrumbs.shedlock.core.DefaultLockingTaskExecutor.executeWithLock(DefaultLockingTaskExecutor.java:75)
+	at net.javacrumbs.shedlock.spring.aop.MethodProxyScheduledLockAdvisor$LockingInterceptor.invoke(MethodProxyScheduledLockAdvisor.java:84)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:728)
+	at bo.aportaya.plataforma.mensajeria.Relevo$$SpringCGLIB$$0.relevar(<generated>)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.runInternal(ScheduledMethodRunnable.java:130)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.lambda$run$2(ScheduledMethodRunnable.java:124)
+	at io.micrometer.observation.Observation.observe(Observation.java:498)
+	at org.springframework.scheduling.support.ScheduledMethodRunnable.run(ScheduledMethodRunnable.java:124)
+	at org.springframework.scheduling.config.Task$OutcomeTrackingRunnable.run(Task.java:87)
+	at org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run(DelegatingErrorHandlingRunnable.java:54)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:358)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329)
+Caused by: java.sql.SQLException: HikariPool-2 - Interrupted during connection acquisition
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:188)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.zaxxer.hikari.HikariDataSource.getConnection(HikariDataSource.java:127)
+	at org.springframework.jdbc.datasource.DataSourceTransactionManager.doBegin(DataSourceTransactionManager.java:271)
+	... 27 common frames omitted
+Caused by: java.lang.InterruptedException
+	at java.base/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:340)
+	at com.zaxxer.hikari.util.ConcurrentBag.borrow(ConcurrentBag.java:162)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:160)
+	... 30 common frames omitted
+2026-12-06 15:11:00.672 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=conversaciones traza=sin-traza cu= usr=] - HikariPool-2 - Shutdown completed.
+2026-12-06 15:11:00.676 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=conversaciones traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06 15:11:00.677 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=conversaciones traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-06 15:11:00.681 [SpringApplicationShutdownHook] INFO  b.a.c.web.tiempo_real.SocketsEnVivo [app=conversaciones traza=sin-traza cu= usr=] - sockets cerrados por apagado: 2026-12-06T15:11:00.681010221Z
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:conversaciones:test
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=35139 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:conversaciones:webTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=35139 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+> Task :servicios:conversaciones:jacocoTestCoverageVerification SKIPPED
+> Task :servicios:conversaciones:cobertura UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:conversaciones:testBarrido
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=35139 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+> Task :servicios:conversaciones:check
+
+BUILD SUCCESSFUL in 2m 49s
+45 actionable tasks: 45 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
