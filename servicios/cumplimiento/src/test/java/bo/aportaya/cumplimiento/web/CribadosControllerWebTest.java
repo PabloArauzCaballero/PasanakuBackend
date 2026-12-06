@@ -144,8 +144,6 @@ class CribadosControllerWebTest {
         sinTocarCasosDeUso();
     }
 
-    // ---- cribar
-
     @Test
     @DisplayName(
             "SERVICIO_PUBLICIDAD criba: 201 con resultado, cantidad y versiones; sin nombre ni NIT en la respuesta")
@@ -197,8 +195,6 @@ class CribadosControllerWebTest {
         sinTocarCasosDeUso();
     }
 
-    // ---- consultar
-
     @Test
     @DisplayName("consultar: publicidad y el oficial leen 200; inexistente 404")
     void consultar() throws Exception {
@@ -215,8 +211,6 @@ class CribadosControllerWebTest {
         mvc.perform(consultarCribado().with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isNotFound());
     }
-
-    // ---- resolver
 
     @Test
     @DisplayName("el oficial resuelve: 200 con DESCARTADA y resueltoEn; el fundamento no vuelve en la respuesta")

@@ -15,6 +15,7 @@ import bo.aportaya.identidad.infraestructura.SecretoDeInvitacion;
 import bo.aportaya.identidad.infraestructura.TokensDeCuentaRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.identidad.infraestructura.VerificadorTotp;
+import bo.aportaya.identidad.socios.aplicacion.AceptacionDeSocio;
 import bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio;
 import bo.aportaya.identidad.socios.infraestructura.BitacoraDeSocio;
 import bo.aportaya.identidad.socios.infraestructura.TokensDeInvitacionDeSocio;
@@ -33,7 +34,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import javax.sql.DataSource;
-import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
@@ -52,7 +52,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>{@code sql/aplicar.sql} no siembra catalogos: el rol {@code ANUNCIANTE} y la politica {@code INVITACION_SOCIO}
  * se insertan aca con los mismos valores que {@code infra/seeders/minimos} (72 h, un uso, solo CORREO).
  */
-abstract class BaseDeInvitacionDeSocio {
+abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
 
     static final String PORTAL = "https://portal-socios.ejemplo.invalid";
     private static final String LLAVE = "llave-sintetica-de-integracion-32-caracteres";
@@ -85,7 +85,6 @@ abstract class BaseDeInvitacionDeSocio {
         }
     }
 
-    protected static DSLContext dsl;
     protected static TransactionTemplate transaccion;
     protected static Argon2Hasheador hasheador;
 
@@ -155,8 +154,7 @@ abstract class BaseDeInvitacionDeSocio {
                 Reloj.delSistema(),
                 10,
                 5,
-                tokensDeSocio,
-                new BitacoraDeSocio());
+                new AceptacionDeSocio(tokensDeSocio, new BitacoraDeSocio()));
         servicio = usuario(null);
     }
 
@@ -290,33 +288,5 @@ abstract class BaseDeInvitacionDeSocio {
         } catch (ErrorDeNegocio rechazo) {
             return rechazo.codigo().valor();
         }
-    }
-
-    // ---- lecturas
-
-    protected static List<String> rolesVivos(UUID usuario) {
-        return dsl.fetch(
-                        """
-                        SELECT r.codigo FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id
-                        WHERE a.usuario_id = ? AND a.revocada_en IS NULL ORDER BY r.codigo
-                        """,
-                        usuario)
-                .getValues(0, String.class);
-    }
-
-    protected static List<String> estadosDeTokensDeSocio(UUID usuario) {
-        return dsl.fetch(
-                        """
-                        SELECT estado FROM identidad.token_verificacion
-                        WHERE usuario_id = ? AND proposito = 'INVITACION_SOCIO' ORDER BY emitido_en
-                        """,
-                        usuario)
-                .getValues(0, String.class);
-    }
-
-    protected static int sesionesVivas(UUID usuario) {
-        return dsl.fetchCount(
-                DSL.table("identidad.sesion"),
-                DSL.field("usuario_id").eq(usuario).and(DSL.field("revocada_en").isNull()));
     }
 }
