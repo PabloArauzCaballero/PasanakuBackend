@@ -135,8 +135,11 @@ aportaya:
       habilitado: ${CONSUMO_DE_APORTES_HABILITADO:true}
     consumo-de-socios:
       # MKT Ola 2 · L2 (decision B): el pago al socio, su retiro y la reversa se asientan en el mayor por evento (outbox).
-      # APAGADO por omision: la billetera SOCIO_COMERCIAL hereda la cuenta del plan de la obligacion con aliados y el plan
-      # MINIMO no la trae (DECISION_REQUIRED de contabilidad). Sin ella cada evento se rechaza, sin marcarse, y se reprocesa.
+      # La billetera SOCIO_COMERCIAL hereda la cuenta 2.3.02 «Cuentas por pagar — socios comerciales» (decision de Pablo,
+      # 2026-12-06), sembrada en el plan MINIMO y declarada por la billetera de sistema OBLIGACION_ALIADOS.
+      # Valor por omision (y de PRODUCCION/STAGING): false. Se enciende en local y test (application-local/test.yml) y en
+      # produccion solo con CONSUMO_DE_SOCIOS_HABILITADO=true, cuando el mapeo SALDO_USUARIOS (cuentas-logicas) sea real:
+      # sin el, cada evento se rechaza sin marcarse y se reprocesa (nada se asienta mal).
       habilitado: ${CONSUMO_DE_SOCIOS_HABILITADO:false}
     # Cuenta logica -> codigo del plan, por moneda (ambiguedad A5, decision de contabilidad). Vacio = sin mapeo.
     # El entorno TEST trae un mapeo SINTETICO (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json) con

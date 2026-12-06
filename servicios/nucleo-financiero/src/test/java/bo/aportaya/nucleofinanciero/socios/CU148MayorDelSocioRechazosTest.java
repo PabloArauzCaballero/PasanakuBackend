@@ -38,7 +38,7 @@ class CU148MayorDelSocioRechazosTest extends BaseDeMayorDelSocio {
         UUID tx = ventaLiberada(persona, comprador, socio, "99.99");
         var salida = consumir(UUID.randomUUID(), PAGO, eventoDeBandeja(PAGO, "transaccionId", tx));
         String lineas = lineas(salida.asientoId().orElseThrow());
-        assertThat(lineas).contains("OBL HABER 96.65", "ING HABER 3.34").endsWith("SUMA debe=99.99 haber=99.99");
+        assertThat(lineas).contains("2.3.02 HABER 96.65", "ING HABER 3.34").endsWith("SUMA debe=99.99 haber=99.99");
         System.out.println(
                 "LIMITE | venta sin socio -> " + ajeno.resultado() + " (0 asientos) | importe impar 99.99 con comision"
                         + " 3.34 (no hay division: aliado = precio - comision, asi que no queda residuo que repartir)"

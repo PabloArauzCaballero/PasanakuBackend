@@ -34,7 +34,7 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
         var primero = consumir(e1, AsentarEnElMayorLoDelSocio.PAGO_AL_SOCIO, evento);
         assertThat(primero.resultado()).isEqualTo(Resultado.ASENTADO);
         String lineasDelPago = lineas(primero.asientoId().orElseThrow());
-        assertThat(lineasDelPago).contains("USR DEBE 120.00", "OBL HABER 114.65", "ING HABER 5.35");
+        assertThat(lineasDelPago).contains("USR DEBE 120.00", "2.3.02 HABER 114.65", "ING HABER 5.35");
         assertThat(lineasDelPago).endsWith("SUMA debe=120.00 haber=120.00");
         System.out.println(
                 "ASIENTO PAGO AL SOCIO (BOB; redondeo: la comision se fija a 2 decimales HALF_EVEN y el aliado recibe"
@@ -62,7 +62,7 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
                 eventoDeBandeja(AsentarEnElMayorLoDelSocio.RETIRO_PAGADO, "transaccionId", retiro));
         assertThat(delRetiro.resultado()).isEqualTo(Resultado.ASENTADO);
         String lineasDelRetiro = lineas(delRetiro.asientoId().orElseThrow());
-        assertThat(lineasDelRetiro).contains("OBL DEBE 300.00", "PTE HABER 300.00");
+        assertThat(lineasDelRetiro).contains("2.3.02 DEBE 300.00", "PTE HABER 300.00");
         assertThat(lineasDelRetiro).endsWith("SUMA debe=300.00 haber=300.00");
         System.out.println("ASIENTO RETIRO DEL SOCIO" + lineasDelRetiro);
 
@@ -75,7 +75,7 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
                  WHERE c.tipo = 'SOCIO_COMERCIAL' AND m.transaccion_id IN (?, ?)
                 """;
         var delLibro = decimal(consultaLibro, pago, retiro);
-        var delMayor = saldoDelMayor(ctbObligacion);
+        var delMayor = movidoEnLaObligacion();
         assertThat(delLibro).isEqualByComparingTo("-185.35");
         assertThat(delMayor).isEqualByComparingTo(delLibro);
         System.out.println(
@@ -98,8 +98,8 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
         var contra = consumir(UUID.randomUUID(), AsentarEnElMayorLoDelSocio.REVERSA, evReversa);
         assertThat(contra.resultado()).isEqualTo(Resultado.REVERSADO);
         String lineasContra = lineas(contra.asientoId().orElseThrow());
-        assertThat(lineasContra).contains("OBL HABER 300.00", "PTE DEBE 300.00");
-        assertThat(saldoDelMayor(ctbObligacion)).isEqualByComparingTo("114.65");
+        assertThat(lineasContra).contains("2.3.02 HABER 300.00", "PTE DEBE 300.00");
+        assertThat(movidoEnLaObligacion()).isEqualByComparingTo("114.65");
         assertThat(contar(
                         "SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE asiento_reversa_id = ?",
                         delRetiro.asientoId().orElseThrow()))
@@ -107,7 +107,7 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
         var repetida = consumir(UUID.randomUUID(), AsentarEnElMayorLoDelSocio.REVERSA, evReversa);
         assertThat(repetida.resultado()).isEqualTo(Resultado.YA_REVERSADO);
         System.out.println("CONTRA-ASIENTO (reversa del retiro)" + lineasContra + " | mayor de la obligacion vuelve a "
-                + saldoDelMayor(ctbObligacion) + " | repetir la reversa -> " + repetida.resultado());
+                + movidoEnLaObligacion() + " | repetir la reversa -> " + repetida.resultado());
 
         // 6. El mayor es append-only: ni UPDATE ni DELETE (regla 91.1.3), lo dice la base.
         UUID movimiento = dslFixtura

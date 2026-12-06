@@ -19,3 +19,8 @@ aportaya:
   retiro-local:
     monto-rechazado: 666.66
     monto-en-timeout: 111.11
+  contabilidad:
+    consumo-de-socios:
+      # MKT Ola 2 · L2: encendido en dev/test; la cuenta 2.3.02 (decision de Pablo, 2026-12-06) viene en el plan MINIMO y la
+      # billetera de sistema OBLIGACION_ALIADOS la declara. En produccion/staging manda application.yml (apagado por omision).
+      habilitado: ${CONSUMO_DE_SOCIOS_HABILITADO:true}
