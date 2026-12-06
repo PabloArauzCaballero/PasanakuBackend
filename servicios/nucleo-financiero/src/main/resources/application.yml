@@ -59,6 +59,9 @@ aportaya:
     aportes: ${URL_APORTES:http://aportes:8080}
     grupos: ${URL_GRUPOS:http://grupos:8080}
     entregas: ${URL_ENTREGAS:http://entregas:8080}
+    # MKT Ola 2 (ADR-065): publicidad dice quien representa a un socio; identidad emite el token de servicio de nucleo.
+    publicidad: ${URL_PUBLICIDAD:http://publicidad:8080}
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
   tarifas:
     codigo-tarifario: GENERAL
   retiro:
@@ -103,6 +106,21 @@ aportaya:
       enfriamiento: ${SOCIOS_RETIROS_ENFRIAMIENTO:PT72H}
       minimo: "0.00"
       comision: "0.00"
+    cuentas:
+      # CU-149: el numero de la cuenta del negocio se guarda solo como HMAC-SHA256 con esta pimienta (R-SEG-01). Vacia:
+      # registrar la cuenta responde 503 y no escribe nada (falla cerrado). Brecha B-L2-3: falta en el compose.
+      # Sin valor en este archivo (regla 90.3.4: un secreto no lleva valor por omision en el yml). La pimienta llega por
+      # SOCIOS_CUENTAS_PIMIENTA (o aportaya.socios.cuentas.pimienta) y HuellaDeCuenta la lee: ausente, 503 y no escribe.
+    publicidad:
+      # consultarRepresentacion (CU-148/149): 2 s y circuito `representacion`; sin respuesta, 503 sin numeros.
+      timeout: PT2S
+      # Cuenta de servicio SERVICIO_NUCLEO_FINANCIERO en identidad (se renueva sola) o un token ya emitido. Vacio: la
+      # billetera del socio responde 503 (falla cerrado). A medias (telefono sin clave o sin semilla): no arranca.
+      # La credencial y la clave de la cuenta de servicio no llevan valor en este archivo (regla 90.3.4): llegan por
+      # NUCLEO_FINANCIERO_SERVICIO_TOKEN / _CLAVE (ConfiguracionDeSocios). Ausentes, la billetera responde 503.
+      cuenta-servicio:
+        telefono: ${NUCLEO_FINANCIERO_SERVICIO_TELEFONO:}
+        factor-totp-semilla: ${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:}
 
   contabilidad:
     consumo-de-asientos:
@@ -115,6 +133,14 @@ aportaya:
       # ENCENDIDO por omision: es el camino normal del aporte, no una funcion opcional (sin el, el aporte queda PAGADO en
       # `aportes` y no se refleja en la billetera ni en el mayor). Independiente de `consumo-de-asientos` (que espera el mapeo A5).
       habilitado: ${CONSUMO_DE_APORTES_HABILITADO:true}
+    consumo-de-socios:
+      # MKT Ola 2 · L2 (decision B): el pago al socio, su retiro y la reversa se asientan en el mayor por evento (outbox).
+      # La billetera SOCIO_COMERCIAL hereda la cuenta 2.3.02 «Cuentas por pagar — socios comerciales» (decision de Pablo,
+      # 2026-12-06), sembrada en el plan MINIMO y declarada por la billetera de sistema OBLIGACION_ALIADOS.
+      # Valor por omision (y de PRODUCCION/STAGING): false. Se enciende en local y test (application-local/test.yml) y en
+      # produccion solo con CONSUMO_DE_SOCIOS_HABILITADO=true, cuando el mapeo SALDO_USUARIOS (cuentas-logicas) sea real:
+      # sin el, cada evento se rechaza sin marcarse y se reprocesa (nada se asienta mal).
+      habilitado: ${CONSUMO_DE_SOCIOS_HABILITADO:false}
     # Cuenta logica -> codigo del plan, por moneda (ambiguedad A5, decision de contabilidad). Vacio = sin mapeo.
     # El entorno TEST trae un mapeo SINTETICO (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json) con
     # apto-produccion=false: con el perfil `production` y el consumo encendido, el arranque se NIEGA salvo que
@@ -159,6 +185,22 @@ resilience4j:
         exponential-backoff-multiplier: 2
   circuitbreaker:
     instances:
+      # MKT Ola 2: publicidad.consultarRepresentacion. El 404 (no representa) es respuesta, no falla.
+      representacion:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+      # MKT Ola 2: publicidad verExpedienteDeSocio / verPerfilDelPortal (razon social y NIT del socio, CU-149).
+      datosDelSocio:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
       cotizador:
         sliding-window-type: COUNT_BASED
         sliding-window-size: 10

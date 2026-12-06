@@ -1084,6 +1084,7 @@ paths:
   #   AP-CU143-09  SOLO_SERVICIO        · cribarContraparte solo la pide SERVICIO_PUBLICIDAD
   #   AP-CU143-10  CRIBADO_YA_RESUELTO  · una coincidencia se resuelve una vez (R-UIF-14)
   #   AP-CU143-11  NADA_QUE_RESOLVER    · solo se resuelve una COINCIDENCIA_POTENCIAL
+  #   AP-CU143-12  REPRESENTANTE_SIN_DATOS · con representante legal debe venir su nombre (422)
   # =====================================================================================================
 
   /cribados:
@@ -1093,8 +1094,10 @@ paths:
       description: >-
         Nombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por
         `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con
-        coincidencias → COINCIDENCIA_POTENCIAL y una alerta de cumplimiento para el oficial (CU-44); sin →
-        SIN_COINCIDENCIA. Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.
+        representante legal (`representanteUsuarioId`) coteja tambien su nombre y documento en el mismo cribado y suma
+        las coincidencias. Con coincidencias → COINCIDENCIA_POTENCIAL: esa fila ES el pendiente del oficial (no se
+        levanta una alerta CU-44: brecha L3-A3, hoy no existe tal alerta); sin → SIN_COINCIDENCIA. Las listas sin
+        respuesta → 503 con `Retry-After`, sin fila (falla cerrado). Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -1116,7 +1119,9 @@ paths:
           description: >-
             AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · la fuente de las listas no respondio en su timeout; no se crea
             ningun cribado y publicidad falla cerrado (el expediente no avanza). Nunca se devuelve SIN_COINCIDENCIA
-            por defecto.
+            por defecto. Lleva `Retry-After`: reintentar con la misma clave.
+          headers:
+            Retry-After: { description: Segundos antes de reintentar, schema: { type: integer } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1981,7 +1986,9 @@ components:
         referenciaId: { type: string, format: uuid, description: 'El socio comercial (publicidad), por valor' }
         razonSocial: { type: string, minLength: 2, maxLength: 150 }
         nit: { type: string, pattern: '^\d{5,15}$' }
-        representanteUsuarioId: { type: [string, 'null'], format: uuid, description: 'Si viene, se coteja tambien a la persona por su expediente de identidad' }
+        representanteUsuarioId: { type: [string, 'null'], format: uuid, description: 'Si viene, se coteja tambien al representante legal: exige `representanteNombre` (si falta → 422 AP-CU143-12). No se persiste' }
+        representanteNombre: { type: [string, 'null'], minLength: 2, maxLength: 150, description: 'Nombre completo del representante, tomado de su expediente de identidad por publicidad. Viaja en el cuerpo y no se persiste' }
+        representanteDocumento: { type: [string, 'null'], pattern: '^[A-Za-z0-9-]{4,20}$', description: 'Documento del representante (se coteja contra el identificador de cada registro). Opcional. No se persiste' }
     Cribado:
       type: object
       additionalProperties: false

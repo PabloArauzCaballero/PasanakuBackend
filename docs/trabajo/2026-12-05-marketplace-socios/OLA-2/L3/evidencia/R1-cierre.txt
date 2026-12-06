@@ -1,0 +1,34 @@
+# R1 #639 · evidencia (head tras merge con dev)
+
+$ ./gradlew :servicios:cumplimiento:spotlessApply :servicios:cumplimiento:check :servicios:cumplimiento:integrationTest --no-daemon
+BUILD SUCCESSFUL in 1m 46s
+cumplimiento test tests 44 fallos 0 errores 0 omitidos 0
+cumplimiento webTest tests 121 fallos 0 errores 0 omitidos 0
+cumplimiento integrationTest tests 394 fallos 0 errores 0 omitidos 0
+
+$ ./gradlew :servicios:identidad:spotlessApply :servicios:identidad:check :servicios:identidad:integrationTest --no-daemon
+BUILD SUCCESSFUL in 3m 7s
+identidad test tests 217 fallos 0 errores 0 omitidos 0
+identidad webTest tests 197 fallos 0 errores 0 omitidos 0
+identidad integrationTest tests 347 fallos 0 errores 0 omitidos 0
+
+$ generar_ddl / generar_semillas / generar_catalogo_operaciones / generar_postman: sin diff salvo operaciones.json, catalogo-operaciones.json y postman de cumplimiento/identidad (contratos de R1)
+$ generateOpenApiClients: rc=0, sin diff
+$ packages/simulado yarn build: 0 creados, 511 conservados, sin diff
+$ python3 scripts/verificar_boveda.py -> rc=0 · TODO OK
+$ python3 scripts/verificar_seguridad.py -> rc=0 · TODO OK · 12 aviso(s)
+$ python3 scripts/verificar_criterios.py -> rc=0 · Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_pruebas_web.py -> rc=0 · La capa web esta cubierta segun ADR-043.
+$ python3 scripts/verificar_contratos_limites.py -> rc=0 · Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+$ python3 scripts/verificar_frontend.py -> rc=0 · TODO OK
+$ generar_compose.py --coolify -> rc=0
+$ yarn lint -> rc=0
+ Test Files  222 passed (222)
+      Tests  1617 passed (1617)
+(a11y)
+ Test Files  49 passed (49)
+      Tests  105 passed (105)
+$ yarn playwright test e2e/socios --workers=1 --retries=0
+  15 passed (1.4m)
+
+Capturas miradas: ficha.escritorio.light.png y ficha.movil.dark.png (control de archivo en español; sin campo Motivo del rechazo hasta pulsar Rechazar cuenta).

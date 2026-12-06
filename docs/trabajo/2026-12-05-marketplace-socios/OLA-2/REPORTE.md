@@ -1,6 +1,6 @@
 # Reporte — Ola 2 del marketplace: orquestadora (contrato primero)
 
-> **AVANCE: 22 / 60 — 36,7 %.** (microtareas HECHO / total del [PLAN.md](./PLAN.md) de la Ola 2; las 38 de H2.S1–H2.S7 son de los lotes L1–L4; H2.S8 son los arreglos de la revisión R0 de #620.)
+> **AVANCE: 44 / 60 — 73,3 %.** (microtareas HECHO / total del [PLAN.md](./PLAN.md) de la Ola 2; 22 de la orquestadora (H2.S0, H2.S8) + 22 de los lotes mergeados L1 (#641) y L4 (#637). A medias: 2. TODO: 14, en #636 y #639, abiertos. Salida de `plan_status.py` antes y después en `evidencia/plan-al-dia.txt`.)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Lotes: [LOTES-OLA-2.md](./LOTES-OLA-2.md) · Rama: `claude/marketplace-ola2-plan`
   → PR #620 a `dev`. Ola 1 (#613) y #609 ya están en `dev`: la rama los trae por **merge** de `origin/dev` (`978ffb386`).
@@ -67,21 +67,32 @@
 | H2.S8.M6 | H5: aprobar exige `cribado_id` | `r1-mutantes.sql` | PASS — MU3 muere; `evidencia/r1-h5-cribado-id.txt` |
 | H2.S8.M7 | H6: cribado resuelto no se reescribe | `r1-mutantes.sql` + `h2-invariantes.sql` | PASS — MU5 y MU6 mueren; 54/0 en vacía y existente; `evidencia/r1-h6-cribado.txt` |
 | H2.S8.M8 | H7: step-up al registrar la cuenta del negocio (contrato) | `generateOpenApiClients` + `compileTestJava` | PASS — EXIT=0, el modelo generado trae `evidenciaMfa`; `evidencia/r1-h7-step-up-cuenta.txt` |
+| H2.S1.M1–M5, H2.S2.M1–M4, H2.S3.M4–M5, H2.S4.M1–M3, H2.S5.M4–M5, H2.S7.M1–M3 | Lote L1 (PR #641, mergeado): cada una con su DoD y su salida literal en `L1/evidencia/` (según su `L1/PLAN.md`); las que cruzan servicios quedaron contra dobles en 3 niveles (identidad, cumplimiento, nucleo-financiero) | `gradle test/integrationTest/webTest` de L1 | PASS · `L1/evidencia/H2.S*.txt` · `L1/evidencia/L1.M22-gradle.txt` |
+| H2.S4.M4, H2.S5.M6, H2.S7.M4 | Lote L4 (PR #637, mergeado): portal del socio; vitest, axe y capturas 3×2 miradas | `yarn workspace @aportaya/portal-socios test` + `test:e2e` | PASS · `L4/evidencia/h1s1m*.txt`, `h1s3m*.txt`, `h1s5m1-analitica.txt`, `h1s6m2-accesibilidad.txt`, `h1s6m3-capturas.md` (contra backend simulado) |
 | H2.S8.M9 | Suites del veredicto sobre el head arreglado | `./gradlew …:{test,webTest,integrationTest}` (4 servicios) | PASS — BUILD SUCCESSFUL; 0 fallas; `evidencia/r1-gradle.txt` |
 | H2.S8.M10 | Comentarios a los PR de los lotes y «LISTO PARA R1» en #620 | `gh api …/issues/{n}/comments` | PASS — #641, #636, #639, #637 y #620 |
 
 ## A medias
 
-Ninguna.
+### H2.S4.M5 — Portal: perfil y productos
+- Qué anda: vitest de perfil, productos e importación (`L4/evidencia/h1s2m1-perfil.txt`, `h1s2m2-productos.txt`, `h1s2m3-importacion.txt`) y E2E contra backend simulado (`L4/evidencia/h1s6m1-e2e.txt`).
+- Qué no anda: el DoD exige E2E contra TEST; no se ejercitó.
+- Qué falta exactamente: desplegar `apps/portal-socios` en TEST y correr el E2E contra el backend real.
+- Dónde quedó: PR #637 mergeado; compila y sus tests pasan contra el doble.
+
+### H2.S6.M6 — Portal: retirar con segundo factor
+- Qué anda: vitest de retirar (`L4/evidencia/h1s4m1-retirar.txt`) y E2E del retiro con segundo factor contra backend simulado.
+- Qué no anda: E2E contra TEST; el backend de retiros (L2, #636) sigue abierto.
+- Qué falta exactamente: mergear L2 (H2.S6.M1–M5), desplegar el portal en TEST y correr el E2E.
+- Dónde quedó: PR #637 mergeado; compila y sus tests pasan contra el doble.
 
 ## Pendiente
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S1.M1–M5, H2.S2.M1–M4, H2.S3.M4–M5, H2.S4.M1–M3, H2.S5.M4–M5, H2.S7.M1–M3 | TODO | Lote L1 (prompt listo en LOTES-OLA-2.md) |
-| H2.S5.M1–M3, H2.S6.M1–M5 | TODO | Lote L2 (prompt listo) |
-| H2.S1.M6–M7, H2.S2.M5, H2.S3.M1–M3 | TODO | Lote L3 (prompt listo) |
-| H2.S4.M4–M5, H2.S5.M6, H2.S6.M6, H2.S7.M4 | TODO | Lote L4 (prompt listo) |
+| H2.S5.M1–M3, H2.S6.M1–M5 | TODO — en PR #636 abierto | Merge de L2 (#636) |
+| H2.S1.M6–M7, H2.S2.M5, H2.S3.M1–M3 | TODO — en PR #639 abierto | Merge de L3 (#639) |
+| L1.R0.M15 (BAJA-4, invitar a un usuario ya activo) | BLOQUEADO (`DECISION_REQUIRED`) | Orquestadora / Pablo: cambio del contrato de identidad (ver `L1/REPORTE.md`) |
 | Despliegue de `apps/portal-socios` en TEST (compose/Coolify/Kong de un front nuevo) | TODO | Orquestadora o despachadora tras L4 (no es de ningún lote para no compartir `generar_compose.py`) |
 | Reclasificación del saldo histórico de `OBLIGACION_ALIADOS` a las cuentas de socio | BLOQUEADO (`DECISION_REQUIRED`) | Contabilidad decide si se reclasifica y con qué contra-asiento (ADR-065, Consecuencias) |
 | Retiros del socio en producción | BLOQUEADO (`DECISION_REQUIRED`, legal) | Dictamen L-11 (D4, ADR-057); hasta entonces la bandera queda apagada por omisión |
@@ -93,6 +104,8 @@ Ninguna.
 | Contenido real de las listas restrictivas para el cribado | BLOQUEADO (`DECISION_REQUIRED`) | Fuente y licencia de los datasets (UIF/ONU/OFAC) a confirmar por cumplimiento (A2-11); L3 trabaja contra un doble declarado en tres niveles |
 
 ## Evidencia
+
+- `evidencia/plan-al-dia.txt`: salida de `plan_status.py` antes (22/60) y después (44/60) de esta actualización.
 
 Todo en `evidencia/` de esta carpeta (texto; no hay capturas: esta sesión no tiene cambio visual).
 

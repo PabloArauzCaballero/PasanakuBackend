@@ -1,0 +1,32 @@
+# H1.S2.M1/M2 — cuenta del negocio del socio (CU-149) · 2026-12-05T15:38:08Z
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU149CuentaDelNegocioTest" --no-daemon → EXIT=0 (PG 16 real). Intentos previos: 9 rojos PRODUCT_BUG (OffsetDateTime enlazado como texto en SQL plano → CAST(? AS timestamptz)); 1 rojo TEST_BUG (assertThatThrownBy por assertThatCode). Ambos corregidos.
+$ ./gradlew :servicios:nucleo-financiero:webTest --tests "*BilleterasDeSocioControllerWebTest" --no-daemon → EXIT=0
+
+== bo.aportaya.nucleofinanciero.socios.CU149CuentaDelNegocioTest tests=11 skipped=0 failures=0 errors=0
+  PASS M2 · cuatro ojos: quien registro no verifica (403 AP-CU149-04); otro operador VERIFICA sin acortar
+  PASS invalido: titular que no es el socio → 422 AP-CU149-05 y no se escribe nada
+  PASS correcto: el operador registra → PENDIENTE, enfriamiento de 72 h, enmascarado, sin el numero en la base
+  PASS invalido: sin pimienta configurada → 503 y no se escribe (un hash sin secreto es reversible)
+  PASS limite: cambiar la cuenta deja la anterior VENCIDO y no principal; la nueva vuelve a enfriamiento
+  PASS portal: ADMIN registra; VENTAS → 403 AP-CU149-02; publicidad sin respuesta → 503 sin escribir
+  PASS M2 · limite: misma clave devuelve lo mismo; decidir otra vez una cuenta ya decidida → 409 AP-CU149-03
+  PASS limite: la misma clave devuelve la misma cuenta; la clave con otro cuerpo → 422 AP-CU11-13
+  PASS limite: titular con otras mayusculas, acentos y espacios, NIT con espacios → coincide
+  PASS M2 · invalido: sin cuenta registrada → 404; sin rastro de quien registro → 403 (falla cerrado)
+  PASS invalido: la misma cuenta en otro socio → 409 AP-CU11-04 (R-BIL-35)
+  IDEMPOTENCIA | registrarCuentaBancariaDeSocio x2 misma clave -> fd4916b9-3e88-487f-a755-a49b1f33d8ec = fd4916b9-3e88-487f-a755-a49b1f33d8ec | filas del socio = 1
+
+== bo.aportaya.nucleofinanciero.web.BilleterasDeSocioControllerWebTest tests=11 skipped=0 failures=0 errors=0
+  PASS CU-148 · movimientos: 200 paginado; sin PORTAL_SOCIO 403 y no llega al caso de uso
+  PASS sin sesion: la billetera del socio responde 401
+  PASS participante sin PORTAL_SOCIO: 403
+  PASS BFLA: el usuario del portal no verifica la cuenta del negocio
+  PASS CU-149 · el operador verifica la cuenta del negocio: 200 con el estado, sin el numero
+  PASS BFLA: el operador no retira por el socio
+  PASS permiso alternativo: SERVICIO_PUBLICIDAD consulta la cuenta del negocio como SERVICIO (sin publicidad)
+  PASS CU-148 · ATENCION 403 AP-CU148-01; otro socio 404; publicidad caida 503 AP-CU148-02 sin importes
+  PASS CU-149 · registrar: numero fuera del patron → 400 y no llega al caso de uso; sin clave → 400
+  PASS CU-148 · ADMIN/VENTAS: 200 con disponible, por liberar y en retiro como cadena con moneda
+  PASS CU-149 · registrar: el ADMIN del portal llega como PORTAL; VENTAS 403 AP-CU149-02; titular ajeno 422
+
+Dobles (regla 65): RepresentacionDoble + DatosDelSocioDoble (publicidad verExpedienteDeSocio/verPerfilDelPortal). Numeros de cuenta y NIT sinteticos. No verificado contra L1 real.

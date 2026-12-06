@@ -8,6 +8,7 @@
       "conflicto": [
         "codigo"
       ],
+      "comentario": "PROCEDENCIA de 2.3.02 «Cuentas por pagar — socios comerciales» (PASIVO, ACREEDORA, hija de 2.3): decisión de negocio de Pablo (contabilidad), 2026-12-06, MKT Ola 2 · L2. Es la cuenta del plan de la obligación con aliados que hereda SOCIO_COMERCIAL (billetera de sistema OBLIGACION_ALIADOS, 22-cuentas-de-sistema.json). No es dato oficial externo: es catálogo interno por decisión del responsable de negocio.",
       "filas": [
         {
           "codigo": "1",
@@ -465,6 +466,19 @@
         {
           "codigo": "2.3.01",
           "nombre": "Cuentas por pagar — proveedores",
+          "tipo": "PASIVO",
+          "naturaleza": "ACREEDORA",
+          "saldo": 0,
+          "cuenta_padre_id": {
+            "$ref": "cuenta_contable",
+            "codigo": "2.3"
+          },
+          "nivel": 3,
+          "es_cuenta_de_movimiento": true
+        },
+        {
+          "codigo": "2.3.02",
+          "nombre": "Cuentas por pagar — socios comerciales",
           "tipo": "PASIVO",
           "naturaleza": "ACREEDORA",
           "saldo": 0,
