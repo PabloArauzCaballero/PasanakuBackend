@@ -1,0 +1,119 @@
+# H-2 · renumeración Ola 3 CU-150…157 → CU-151…158 (decisión de la coordinadora) — 2026-12-05T10:50:55Z
+$ git mv CU-15n → CU-15(n+1) en orden descendente (157→158 … 150→151); reemplazo CU-15n/AP-CU15n-xx/ErroresCU15n/EntradaCU15n/CU15nX → +1 en fuentes; generados regenerados
+## generar_ddl
+Guardado mapa de esquemas: /home/user/ola3/scripts/metadata_enriquecida.json
+sql/ generado: 387 tablas · 772 claves foráneas · 909 índices · 616 CHECK
+Sin pendientes a nivel de datos.
+## generar_semillas
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/ola3/scripts/metadata_enriquecida.json
+## inyectar_metadata
+Generado: /home/user/ola3/sql/60_semillas/24-metadata-comentarios.sql (4675 líneas, 387 tablas, 4190 columnas)
+Guardado mapa de esquemas: /home/user/ola3/scripts/metadata_enriquecida.json
+## generar_ddl (2)
+sql/ generado: 387 tablas · 772 claves foráneas · 909 índices · 616 CHECK
+Sin pendientes a nivel de datos.
+## catalogo_de_datos
+443 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+## generar_gateway
+despliegue/kong/kong.desplegado.yml — 17 servicios, 83 routes, 17 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+## generar_compose
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+## generar_k8s
+conexiones en el pico: 758 de 1000 que acepta PgBouncer
+total: 40 archivos generados · reglas de ADR-037 verificadas
+## generar_postman
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite
+  nucleo-financiero: consultarRetiro
+## generar_catalogo_operaciones
+ok
+
+$ git grep -n -E "CU-?150|AP-CU150"   (se esperan sólo las notas de evidencia y el bloque H3.S6 del PLAN que describe la decisión)
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:77:Decisiones de la coordinadora (2026-12-05): H-2 → la Ola 2 conserva CU-143…CU-150; la Ola 3 se r
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:78:CU-150…157 → **CU-151…158** (+1 en archivos, índice, `AP-CU15x-nn`, gherkin, contrato, ADR, P
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:91:| H3.S6.M2 | H-2: renumeración CU-150…157 → CU-151…158 y `AP-CU15x-nn` → +1 | 0 referencia
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/evidencia/h3-cableado-catalogos.txt:1:# NOTA R0 H-2 (2026-12-05): los numeros de CU de este archivo se renumera
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/evidencia/h3-gates-ci-locales.txt:1:# NOTA R0 H-2 (2026-12-05): los numeros de CU de este archivo se renumeraro
+
+$ git grep -ho "AP-CU15[0-9]-[0-9]*" | sort | uniq -c
+      5 AP-CU151-01
+      7 AP-CU151-02
+     15 AP-CU151-03
+      1 AP-CU152-0
+     10 AP-CU152-01
+      8 AP-CU152-02
+      7 AP-CU152-03
+      6 AP-CU152-04
+     10 AP-CU152-05
+      6 AP-CU152-06
+      6 AP-CU152-07
+      4 AP-CU153-01
+      7 AP-CU153-02
+      6 AP-CU153-03
+      3 AP-CU153-04
+      6 AP-CU154-01
+      5 AP-CU154-02
+      8 AP-CU155-01
+      5 AP-CU155-02
+      7 AP-CU155-03
+      6 AP-CU156-01
+      6 AP-CU156-02
+      8 AP-CU157-01
+      7 AP-CU157-02
+      5 AP-CU157-03
+      6 AP-CU158-01
+      7 AP-CU158-02
+      5 AP-CU158-03
+
+$ ls docs/CasosDeUso | grep "^CU-15[0-9] "
+CU-151 Iniciar una conversación con un socio.md
+CU-152 Enviar un mensaje al socio o al cliente.md
+CU-153 Recibir mensajes en tiempo real y reanudar tras un corte.md
+CU-154 Reaccionar a un mensaje.md
+CU-155 Organizar la bandeja del socio en carpetas.md
+CU-156 Bloquear, silenciar y apagar el visto.md
+CU-157 Borrar un mensaje.md
+CU-158 Denunciar un mensaje y moderarlo.md
+
+$ python3 -I scripts/verificar_boveda.py
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 129 casos de uso · 387 tablas · 349 entidades · 216 restricciones · 64 ADR
+
+TODO OK
+EXIT=0
+
+$ python3 -I scripts/verificar_criterios.py
+casos de uso implementados y verificados: 111
+pendientes de implementar (18): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-151 (conversaciones), CU-152 (conversaciones), CU-153 (conversaciones), CU-154 (conversaciones) …
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+
+$ python3 -I scripts/verificar_narrativas.py
+  OK    · tablas con ficha: 443/443
+  OK    · columnas con explicación de negocio: 4228/4647 (piso 3734)
+
+Sin fallas.
+EXIT=0
+
+$ python3 -I scripts/test_catalogo_de_datos.py
+----------------------------------------------------------------------
+Ran 13 tests in 0.156s
+
+OK
+EXIT=0
+
+$ python3 scripts/verificar_pruebas_web.py
+controladores: 48 · con matriz propia: 48 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 23
+servicios con sabana de seguridad: 17
+La capa web esta cubierta segun ADR-043.
+EXIT=0
+
+$ python3 scripts/validar_flujos.py
+  OK    · recarga-y-retiro.yaml: 6 pasos, 3 validos, 5 limite, 6 invalidos
+  AVISO · recarga-y-retiro.yaml: paso `instruir-pago` SIN CABLEAR — H8-01 · Ningún trabajo, endpoint ni consumidor llama a RetirosConProveedor.despachar ni a CU11RetirarSaldo.instruirPago en producción; el evento nucleo_financiero.retiro_autorizado se publica y nadie lo consume. Una orden AUTORIZADA queda retenida sin instruirse. Decisión tomada (P-09, ADR-055 E9): instrucción automática con controles; falta el código (F3.S5.M2).
+
+Sin fallas.
+EXIT=0

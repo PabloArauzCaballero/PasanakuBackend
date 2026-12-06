@@ -54,7 +54,7 @@ main() {
 # >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/dev/19-proveedor-qr-interop-activo-test.json
 # search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
 IFS= read -r -d '' SEMILLA_SQL <<'SQL_SEMILLA_PROVEEDOR_QR' || true
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 -- Activa el proveedor de pago QR_INTEROP SOLO en DEV y TEST, para que la pasarela simulada de aportes pueda recorrer orden → aviso → conciliacion (el aviso simulado exige un proveedor activo con webhook).
 -- GENERADO desde infra/seeders/dev/19-proveedor-qr-interop-activo-test.json — no editar a mano.
 

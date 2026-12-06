@@ -1,0 +1,7 @@
+$ (cd sql && psql -h 127.0.0.1 -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -q -f aplicar.sql)  # PostgreSQL 16 (mirror.gcr.io/library/postgres:16), 2026-12-05T05:29:33Z
+ fn_seg_aplicar_rls 
+--------------------
+ 
+(1 row)
+
+EXIT=0

@@ -1,0 +1,17 @@
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > errores · traducción sin texto del backend > un 501 se dice «todavía no disponible», nunca el mensaje crudo 2ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > errores · traducción sin texto del backend > 403 y 404 dan el mismo texto: no confirman que el recurso exista 0ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > errores · traducción sin texto del backend > un código del catálogo gana sobre el estado 0ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > errores · traducción sin texto del backend > sin red, plazo o 5xx es «no sabemos si llegó»; un 4xx es definitivo 0ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > roles · matriz de vistas (D14, CU-145 a CU-150) > VENTAS no ve Usuarios ni Retirar 0ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > roles · matriz de vistas (D14, CU-145 a CU-150) > ATENCIÓN no ve Billetera, Productos, Importar ni Ventas 0ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > roles · matriz de vistas (D14, CU-145 a CU-150) > ADMIN ve todo y nadie sin rol ve nada 0ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > clave de idempotencia por operación > se conserva si no sabemos si llegó y se renueva ante una respuesta definitiva 1ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > cadena de red > pone Bearer, traza e Idempotency-Key, y entrega el error traducido 18ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > cadena de red > un 401 dispara UN refresco y UN reintento con el token nuevo 5ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > cadena de red > si el refresco falla, la sesión se cierra y la petición ve su 401 2ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > socio activo > con un solo negocio queda elegido y el rol sale de listarMisSocios 17ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > socio activo > con dos negocios no elige solo; al elegir, cambia el rol 10ms
+ ✓  portal-socios  src/app/nucleo/nucleo.spec.ts > socio activo > Retirar se ofrece al ADMIN solo con retirosHabilitados = true 17ms
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+EXIT=0
