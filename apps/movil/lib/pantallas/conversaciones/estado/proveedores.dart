@@ -9,6 +9,8 @@ import '../../../infraestructura/grabadora_de_audio_record.dart';
 import '../../../infraestructura/ubicacion_geolocator.dart';
 import '../datos/api_de_conversaciones_dio.dart';
 import '../dominio/mapas.dart';
+import '../dominio/permiso_de_camara.dart';
+import '../infraestructura/permiso_de_camara_handler.dart';
 import '../dominio/reproduccion.dart';
 import '../infraestructura/abridor_url_launcher.dart';
 import '../infraestructura/reproductor_just_audio.dart';
@@ -51,6 +53,11 @@ final urlDeAdjuntoProvider = FutureProvider.autoDispose
           .watch(apiDeConversacionesProvider)
           .verAdjunto(a.conversacionId, a.adjuntoId),
     );
+
+/// El permiso de la cámara (plugin `permission_handler`); las pruebas dan un doble.
+final permisoDeCamaraProvider = Provider<PermisoDeCamara>(
+  (_) => const PermisoDeCamaraHandler(),
+);
 
 /// El GPS (plugin `geolocator`); las pruebas dan un doble.
 final ubicacionDelDispositivoProvider = Provider<UbicacionDelDispositivo>(

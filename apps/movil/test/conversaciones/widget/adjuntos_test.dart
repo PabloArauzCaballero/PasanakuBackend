@@ -43,6 +43,7 @@ void main() {
         api: api,
         extra: [
           camaraProvider.overrideWithValue(camara),
+          permisoDeCamaraProvider.overrideWithValue(PermisoDeCamaraFalso()),
           grabadoraDeAudioProvider.overrideWithValue(grabadora),
           ajustesDelSistemaProvider.overrideWithValue(ajustes),
         ],

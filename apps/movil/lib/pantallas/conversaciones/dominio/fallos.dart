@@ -82,6 +82,7 @@ class FalloDelChat implements Exception, ConEstadoHttp, ErrorPresentable {
       (_, final MotivoDelFallo conocido) => conocido,
       (401, _) => MotivoDelFallo.sesionVencida,
       (403 || 404, _) => MotivoDelFallo.noEncontrada,
+      (413, _) => MotivoDelFallo.adjuntoNoAdmitido,
       (429, _) => MotivoDelFallo.limiteDeEnvio,
       (503, _) => MotivoDelFallo.servicioNoDisponible,
       _ => MotivoDelFallo.desconocido,

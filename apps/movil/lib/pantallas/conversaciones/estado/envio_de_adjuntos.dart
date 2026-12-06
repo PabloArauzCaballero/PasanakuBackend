@@ -6,6 +6,9 @@ typedef LeerBytes = Future<List<int>> Function(String ruta);
 
 Future<List<int>> leerArchivo(String ruta) => File(ruta).readAsBytes();
 
+/// Tope de un adjunto (multipart de `subirAdjunto`): 10 MiB.
+const topeDeAdjuntoEnBytes = 10 * 1024 * 1024;
+
 /// Un adjunto listo para subir; si falla, se conserva para reintentar sin volver
 /// a elegirlo (regla 95.3.3).
 class AdjuntoPorEnviar {
@@ -29,6 +32,10 @@ Future<FalloDelChat?> enviarAdjunto(
   ColaDeEnvio cola,
   AdjuntoPorEnviar a,
 ) async {
+  // El servidor corta en 10 MiB con un 413 (CU-152); la app lo dice antes de subir.
+  if (a.bytes.length > topeDeAdjuntoEnBytes) {
+    return const FalloDelChat(MotivoDelFallo.adjuntoNoAdmitido);
+  }
   final Adjunto subido;
   try {
     subido = await api.subirAdjunto(

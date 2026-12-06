@@ -32,9 +32,14 @@ class Borrador extends Notifier<String> {
     return '';
   }
 
+  /// Lo que la persona va tecleando (lo anota la barra).
   void fijar(String texto) {
     if (texto != state) state = texto;
   }
+
+  /// Devuelve a la barra un texto que no se pudo mandar; la barra lo muestra.
+  /// Si ya hay algo escrito, lo recuperado va primero y lo nuevo no se pierde.
+  void poner(String texto) => state = state.isEmpty ? texto : '$texto $state';
 }
 
 final borradorProvider = NotifierProvider.family<Borrador, String, String>(

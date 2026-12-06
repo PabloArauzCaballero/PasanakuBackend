@@ -128,6 +128,7 @@ void main() {
         _error('AP-CU152-03'),
         MotivoDelFallo.adjuntoNoAdmitido,
       ),
+      ('413 archivo grande', 413, null, MotivoDelFallo.adjuntoNoAdmitido),
       ('404 BOLA', 404, null, MotivoDelFallo.noEncontrada),
       ('503 sin código', 503, null, MotivoDelFallo.servicioNoDisponible),
       (
