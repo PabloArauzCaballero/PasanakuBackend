@@ -38,5 +38,6 @@ BEGIN;
 \ir 25-parametros-financieros.sql
 \ir 26-politica-medida-cuenta.sql
 \ir 28-terminos-sentimiento.sql
+\ir 31-plantillas-del-chat.sql
 
 COMMIT;

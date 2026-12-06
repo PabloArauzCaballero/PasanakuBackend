@@ -1,0 +1,89 @@
+$ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sql/ generado: 387 tablas · 772 claves foráneas · 909 índices · 616 CHECK
+Sin pendientes a nivel de datos.
+EXIT=0
+
+$ (cd sql && psql -v ON_ERROR_STOP=1 -q -f aplicar.sql)
+EXIT=0
+
+$ (cd sql/60_semillas && psql -v ON_ERROR_STOP=1 -q -f sembrar.sql)  # x2: la segunda no inserta
+EXIT=0
+evento=1
+plantillas=2
+versiones=2
+psql:31-plantillas-del-chat.sql:7: ERROR:  relation "evento_notificable" does not exist
+LINE 1: INSERT INTO evento_notificable (tipo, descripcion, categoria...
+
+$ python3 scripts/generar_semillas.py && python3 scripts/generar_semillas.py && git diff --exit-code -- sql/
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+EXIT=0
+
+$ python3 scripts/generar_gateway.py && python3 scripts/generar_gateway.py --verificar && python3 scripts/test_generar_gateway.py
+despliegue/kong/kong.yml — 17 servicios, 86 routes, 18 targets
+despliegue/kong/kong.test.yml — 17 servicios, 86 routes, 17 targets
+despliegue/kong/kong.desplegado.yml — 17 servicios, 84 routes, 17 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+verificar EXIT=0
+Ran 38 tests in 35.722s
+
+OK
+
+$ python3 scripts/verificar_pruebas_web.py
+controladores: 48 · con matriz propia: 48 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 23
+servicios con sabana de seguridad: 17
+La capa web esta cubierta segun ADR-043.
+EXIT=0
+
+$ python3 scripts/verificar_criterios.py --servicio conversaciones   (PRIMERA corrida, ANTES del fix de nombres: ver abajo la segunda)
+  - CU-153 · conversaciones: prueba sin criterio en la boveda — «Escenario: un mensaje guardado en la replica A llega al socket conectado en la replica B»
+  - CU-153 · conversaciones: prueba sin criterio en la boveda — «Escenario: latencia envio→evento entre replicas con 50 mensajes (p95 medido, relevo PT1S)»
+  - CU-153 · conversaciones: prueba sin criterio en la boveda — «Escenario: con Kafka caido el envio se guarda y la reanudacion completa; al volver, llega en vivo»
+  - CU-153 · conversaciones: prueba sin criterio en la boveda — «Escenario: corte a mitad de una rafaga de 100 — la reanudacion entrega 100, 0 perdidos, 0 duplicados, en orden»
+  - CU-153 · conversaciones: prueba sin criterio en la boveda — «Limite: version igual a la ultima → pagina vacia con ultimaVersion (nada que reanudar)»
+  - CU-153 · conversaciones: prueba sin criterio en la boveda — «Escenario: version fuera del feed (faltan mas que el tope) → AP-CU153-02»
+  - CU-153 · conversaciones: prueba sin criterio en la boveda — «Escenario: el primer evento que falta es mas viejo que la ventana de 30 dias → AP-CU153-02»
+  - CU-153 · conversaciones: prueba sin criterio en la boveda — «Invalido: conversacion ajena o inexistente → 404 igual (BOLA)»
+  - CU-153 · conversaciones: prueba sin criterio en la boveda — «Invalido: miembro pasado a VENTAS ya no lee el feed; el acceso caido falla cerrado»
+  - CU-153 · conversaciones: prueba sin criterio en la boveda — «Escenario: el mensaje del evento depende de quien mira — idCliente solo para el autor»
+  - CU-153 · conversaciones: prueba sin criterio en la boveda — «Limite: carpetaId viaja solo hacia el lado del socio»
+  - CU-153 · conversaciones: R-CHT-03 citado sin prueba de rechazo
+EXIT=1
+
+$ python3 scripts/listar_topicos.py
+aportaya.identidad.usuario_registrado.DLT
+aportaya.inversiones.indicador_calculado.DLT
+aportaya.kyc.indicador_calculado.DLT
+aportaya.kyc.verificacion_iniciada.DLT
+aportaya.kyc.verificacion_resuelta.DLT
+aportaya.nucleo_financiero.aporte_aplicado.DLT
+aportaya.nucleo_financiero.aporte_no_aplicado.DLT
+aportaya.nucleo_financiero.indicador_calculado.DLT
+aportaya.nucleo_financiero.retencion_liberada.DLT
+aportaya.nucleo_financiero.transaccion_reversada.DLT
+aportaya.organizador.habilitacion_revocada.DLT
+aportaya.tarifas.tarifa_congelada.DLT
+EXIT=0
+
+Sin divergencias entre la boveda y el codigo.
+
+$ python3 scripts/verificar_criterios.py --servicio conversaciones   (SEGUNDA corrida, despues del fix)
+casos de uso implementados y verificados: 1
+pendientes de implementar (7): CU-151 (conversaciones), CU-152 (conversaciones), CU-154 (conversaciones), CU-155 (conversaciones), CU-156 (conversaciones), CU-157 (conversaciones), CU-158 (conversaciones)
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+$ python3 scripts/verificar_criterios.py   (todo el repo, lo que corre el CI)
+Sin divergencias entre la boveda y el codigo.
+
+Nota: la linea 'psql:31-plantillas-del-chat.sql:7: ERROR: relation "evento_notificable" does not exist' es un error de MI comando
+(corri el archivo suelto sin el search_path que fija sembrar.sql); sembrar.sql completo dio EXIT=0 y los conteos de arriba.
+
+=== Post-merge de origin/dev (#613), relevo 2
+$ psql -d pasanaku -f aplicar.sql   (base local con el esquema PREVIO al merge)
+EXIT=3 — psql:10_tablas/14_publicidad_campanas/resena_compra.sql:45: ERROR:  column "clave_respuesta" of relation "publicidad.resena_compra" does not exist
+Clasificacion: ENVIRONMENT (base descartable vieja; aplicar.sql crea, no migra en caliente: la Ola 1 agrego la columna). No es de L2.
+$ createdb pasanaku_fresca && psql -d pasanaku_fresca -f aplicar.sql
+aplicar.sql sobre base NUEVA (post-merge) EXIT=0
+sembrar 1 EXIT=0 · sembrar 2 EXIT=0 · plantillas CHAT_MENSAJE_NUEVO = 2
