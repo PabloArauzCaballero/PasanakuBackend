@@ -117,6 +117,16 @@ check-runs del head pegados · evidencia en `evidencia/r1-arreglos-*.txt`.
 | H3.S7.M4 | N-4: multipart 10 MB / 11 MB en el lote L1 y en el DoD de H3.S1.M3 | `grep multipart` en LOTES y PLAN ≥ 1 | `grep -n "max-file-size" LOTES-OLA-3.md PLAN.md` | HECHO — `evidencia/r1-arreglos-n4-multipart.txt` (texto en LOTES L1 y DoD de H3.S1.M3; `application.yml` es de L1, se le avisa en #638) |
 | H3.S7.M5 | Regresión del servicio, gates y CI del head nuevo; comentario «LISTO PARA R2» | todo verde | `:servicios:conversaciones:test webTest integrationTest` · `verificar_*` · check-runs | HECHO — local `evidencia/r1-arreglos-regresion.txt` (5/5 · 60/60 · 2/2 · contractTest 22/22 · humo 0 FALLA en base nueva); CI de `0e8f38a1a`: 14 success / 5 skipped / 0 rojos (`evidencia/r1-arreglos-ci.txt`); comentario LISTO PARA R2 en #619 |
 
+### H3.S8 — Arreglos R2 (veredicto FAIL sobre el head `a88524248`)
+**CA:** Dado una denuncia de mensaje, cuando alguien intenta reabrirla, moverla a otro mensaje o cambiar denunciante o motivo por `UPDATE`, entonces la base lo rechaza y nunca hay `purgado=true` con una denuncia ABIERTA.
+**DoD:** `h3-invariantes.sql` 0 FAIL · mutantes M21–M24 muertos · carrera de dos conexiones PASS · generados sin deriva.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S8.M1 | R2 H-1: `tg_denuncia_mensaje_bloquea_purga` pasa a `BEFORE INSERT OR UPDATE`; el UPDATE no cambia mensaje, denunciante ni motivo y el estado solo pasa de ABIERTA a PROCEDENTE/IMPROCEDENTE (fuente `docs/Restricciones.md`, regenerado con `generar_ddl`) | reabrir, mover, cambiar denunciante y cambiar motivo → rechazo; editar detalle y resolver → acepta | `psql -f evidencia/h3-invariantes.sql` 0 FAIL (88 PASS) · `python3 -I evidencia/r1-mutantes.py …` M21–M24 MUERTOS · `bash evidencia/r1-n1-carrera-purga-denuncia.sh` EXIT 0 | HECHO — `evidencia/r2-arreglos-h1-denuncia-update.txt` |
+| H3.S8.M2 | R2 H-2 (BAJA): deuda registrada, `modelo.py` 763→776, `inyectar_metadata.py` 355→361, `nuevo_servicio.py` 564→565 líneas (ya pasaban de 300 en dev; son altas de registro del servicio) | la deuda figura en REPORTE «Riesgos residuales» | `grep -n "R2 H-2" REPORTE.md` ≥ 1 | HECHO |
+
 ### H3.S1 — Conversaciones REST, adjuntos, moderación y retención (lote L1)
 **CA:** las operaciones REST de CU-151, 152, 154, 155, 156, 157 y 158 implementadas con autorización por objeto, idempotencia y adjuntos validados.
 **DoD:** webTest con matriz negativa + integrationTest en PostgreSQL real + MinIO real en integración. **Estado:** TODO
