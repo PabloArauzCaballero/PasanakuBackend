@@ -1,0 +1,17 @@
+# H2.S1.M4 · H4 de R0-636 · retiro de 0.00
+## ANTES (pruebas nuevas contra el codigo del head revisado)
+$ ./gradlew :servicios:nucleo-financiero:webTest --tests '*RetirosDeSocioWebTest' :servicios:nucleo-financiero:integrationTest --tests '*CU149RetiroRechazosTest'
+webTest RetirosDeSocioWebTest: tests=5 failures=1 errors=0 skipped=0
+   FALLA CU-149 · retiro: limite 0.00 → 400 AP-VAL-01 con el campo, sin caso de uso; 0.01 → 201 (H4 de R0) -> java.lang.AssertionError: Status expected:&lt;400&gt; but was:&lt;500&gt;
+integrationTest CU149RetiroRechazosTest: tests=5 failures=1 errors=0 skipped=0
+   FALLA rechaza el retiro de 0.00 en el caso de uso (limite del contrato, H4 de R0): 400 sin orden ni retencion -> java.lang.AssertionError:  | Expecting actual throwable to be an instance of: |   jakarta.validation.ConstraintViolationException | but was: |   java.lang.IllegalArgumentException: El costo del retiro no puede igualar ni superar el monto: 0.0
+
+## DESPUES (borde: 400 AP-VAL-01 monto.monto sin caso de uso; caso de uso: ConstraintViolation -> 400 AP-VAL-02, sin orden)
+$ ./gradlew :servicios:nucleo-financiero:webTest --tests '*RetirosDeSocioWebTest' --tests '*BilleterasDeSocio*' --tests '*RetirosCon*' :servicios:nucleo-financiero:integrationTest --tests '*CU149Retiro*'
+EXIT=0
+webTest RetirosConBanderaApagadaWebTest: tests=1 failures=0 errors=0 skipped=0
+webTest RetirosConBanderaEncendidaWebTest: tests=1 failures=0 errors=0 skipped=0
+webTest RetirosDeSocioWebTest: tests=5 failures=0 errors=0 skipped=0
+webTest BilleterasDeSocioControllerWebTest: tests=12 failures=0 errors=0 skipped=0
+integrationTest CU149RetiroDelSocioTest: tests=4 failures=0 errors=0 skipped=0
+integrationTest CU149RetiroRechazosTest: tests=5 failures=0 errors=0 skipped=0

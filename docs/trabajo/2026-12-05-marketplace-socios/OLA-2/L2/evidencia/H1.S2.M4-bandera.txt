@@ -1,0 +1,31 @@
+# H1.S2.M4 — bandera aportaya.socios.retiros.habilitados (D4) · 2026-12-05T15:48:39Z
+$ ./gradlew :servicios:nucleo-financiero:test --tests "*BanderaDeRetirosDeSocioTest" :servicios:nucleo-financiero:webTest --tests "*RetirosConBandera*" --tests "*BilleterasDeSocioControllerWebTest" --no-daemon → EXIT=0
+
+== bo.aportaya.nucleofinanciero.socios.BanderaDeRetirosDeSocioTest tests=3 skipped=0 failures=0 errors=0
+  PASS invalido: apagada → 409 AP-CU149-01
+  PASS correcto: encendida deja pasar y lo informa
+  PASS limite: el valor por omision del componente (sin propiedad) es APAGADA, como produccion hasta L-11
+
+== bo.aportaya.nucleofinanciero.socios.RetirosConBanderaApagadaWebTest tests=1 skipped=0 failures=0 errors=0
+  PASS bandera false: el retiro del ADMIN
+
+== bo.aportaya.nucleofinanciero.socios.RetirosConBanderaEncendidaWebTest tests=1 skipped=0 failures=0 errors=0
+  PASS bandera true: el retiro del ADMIN
+
+== bo.aportaya.nucleofinanciero.web.BilleterasDeSocioControllerWebTest tests=14 skipped=0 failures=0 errors=0
+  PASS CU-148 · movimientos: 200 paginado; sin PORTAL_SOCIO 403 y no llega al caso de uso
+  PASS sin sesion: la billetera del socio responde 401
+  PASS participante sin PORTAL_SOCIO: 403
+  PASS BFLA: el usuario del portal no verifica la cuenta del negocio
+  PASS CU-149 · el operador verifica la cuenta del negocio: 200 con el estado, sin el numero
+  PASS BFLA: el operador no retira por el socio
+  PASS permiso alternativo: SERVICIO_PUBLICIDAD consulta la cuenta del negocio como SERVICIO (sin publicidad)
+  PASS CU-148 · ATENCION 403 AP-CU148-01; otro socio 404; publicidad caida 503 AP-CU148-02 sin importes
+  PASS CU-149 · retiro: VENTAS 403 AP-CU149-02; cuenta sin verificar 409 AP-CU149-03; sin step-up 422
+  PASS CU-149 · registrar: numero fuera del patron → 400 y no llega al caso de uso; sin clave → 400
+  PASS CU-148 · ADMIN/VENTAS: 200 con disponible, por liberar y en retiro como cadena con moneda
+  PASS CU-149 · registrar: el ADMIN del portal llega como PORTAL; VENTAS 403 AP-CU149-02; titular ajeno 422
+  PASS CU-149 · retiro del ADMIN: 201 con costo 0.00, neto y destino enmascarado
+  PASS CU-149 · retiro: sin evidenciaMfa en el cuerpo → 400 sin llegar al caso de uso; sin sesion 401
+
+Integracion (bandera apagada sin efecto ni consulta a publicidad): CU149RetiroDelSocioTest 'rol y bandera' PASS, ver H1.S2.M3-retiro-del-socio.txt

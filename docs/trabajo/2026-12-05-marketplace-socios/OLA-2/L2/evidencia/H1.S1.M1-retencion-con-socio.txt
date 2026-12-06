@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU148RetencionConSocioTest" --no-daemon
+    IDEMPOTENCIA | retencion sin socio repetida con la misma clave -> mismo id db97bf4f-2b2c-49cc-87c6-d73f62cf32bb | retenciones de la cuenta = 1
+BUILD SUCCESSFUL in 26s
+bo.aportaya.nucleofinanciero.socios.CU148RetencionConSocioTest: tests=4 skipped=0 failures=0 errors=0
+  - invalido: un socio con otro motivo (INVERSION_VOLUNTARIA) → AP-CU13-05 y nada retenido
+  - correcto: COMPRA_A_ALIADO con socio guarda socio_comercial_id en la fila y en la lectura del repositorio
+  - limite: sin socio (forma 1.9.0) la fila queda con socio NULL y la misma clave repite sin otra retencion
+  - limite: la misma clave con OTRO socio es otra peticion y se rechaza (la huella incluye al socio)
+   IDEMPOTENCIA | retencion sin socio repetida con la misma clave -> mismo id db97bf4f-2b2c-49cc-87c6-d73f62cf32bb | retenciones de la cuenta = 1

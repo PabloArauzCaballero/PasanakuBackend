@@ -9,11 +9,15 @@
     },
     "monto": {
       "type": "string"
+    },
+    "transaccionId": {
+      "type": "string"
     }
   },
   "required": [
     "cuentaBilleteraId",
-    "monto"
+    "monto",
+    "transaccionId"
   ],
   "additionalProperties": false
 }

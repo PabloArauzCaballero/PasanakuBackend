@@ -1,0 +1,39 @@
+# H1.S2.M3 — retiro del socio (CU-149) sobre SolicitudDeRetiro · 2026-12-05T15:46:46Z
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU149RetiroDelSocioTest" --no-daemon → EXIT=0 (PG 16 real). Rojos previos: TEST_BUG x3 (puente duplicada en fixture; instruirPago sin transaccion de prueba como hacen CU11*Test) y ENTORNO/DATA (base de prueba sin catalogo de limites: fixture copiada de infra/seeders/minimos/03-limites-operativos.json RETIRO/ESTANDAR).
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU11*" --no-daemon → EXIT=0 · regresion CU-11 sin tocar sus pruebas: 14 clases, 86 tests, 0 failures, 0 errors
+$ ./gradlew :servicios:nucleo-financiero:webTest --tests "*BilleterasDeSocioControllerWebTest" --no-daemon → EXIT=0
+
+(re-ejecutado 2026-12-05T15:47:28Z tras la regresion CU11*, que limpia los resultados) → EXIT=0
+
+== bo.aportaya.nucleofinanciero.socios.CU149RetiroDelSocioTest tests=8 skipped=0 failures=0 errors=0
+  PASS M5 · listar: del mas nuevo al mas viejo, cursor estable; VENTAS ve; ATENCION 403 AP-CU148-01
+  PASS invalido: cuenta sin verificar 409 AP-CU149-03; en enfriamiento 422 AP-CU11-03; sin cuenta 409
+  PASS reversa: el proveedor rechaza → orden RECHAZADA, retencion LIBERADA y el saldo vuelve entero
+  PASS limite: la misma clave devuelve la misma orden y una sola retencion; otra suma con la clave → 422
+  PASS invalido: sin step-up 422 AP-CU11-02; step-up invalido AP-CU11-07; mas que el disponible AP-CU11-01
+  PASS rol y bandera: VENTAS 403 AP-CU149-02; bandera apagada 409 AP-CU149-01 sin consultar a publicidad
+  PASS correcto: retiro sin comision → AUTORIZADA; instruido y confirmado → PAGADA con asiento cuadrado
+  PASS limite: dos retiros simultaneos por el total → uno pasa y el otro AP-CU11-01, sin saldo negativo
+  REVERSA | proveedor rechaza 666.66 -> orden RECHAZADA, retencion LIBERADA, asientos del retiro=0 (nada que contra-asentar), disponible vuelve a 1000.00
+  IDEMPOTENCIA | solicitarRetiroDeSocio x2 misma clave -> orden 80b792c4-d44a-4c6e-8552-265814355b8e = 80b792c4-d44a-4c6e-8552-265814355b8e | ordenes=1 retenciones=1 | disponible=900.00
+  ASIENTO | retiro del socio PAGADO 300.00 costo 0.00 | 1 SOCIO_COMERCIAL DEBE 300.00 | 2 PUENTE_CUSTODIA HABER 300.00 | SUMA debe=300.00 haber=300.00
+  CUADRE | socio: 1000.00 vendido - 300.00 retirado = libro 700.00 = billetera disponible 700.00
+  CONCURRENCIA | dos retiros simultaneos de 1000.00 sobre 1000.00 -> aprobados=1 | el otro=[AP-CU11-01] | disponible=0.00
+
+== bo.aportaya.nucleofinanciero.web.BilleterasDeSocioControllerWebTest tests=14 skipped=0 failures=0 errors=0
+  PASS CU-148 · movimientos: 200 paginado; sin PORTAL_SOCIO 403 y no llega al caso de uso
+  PASS sin sesion: la billetera del socio responde 401
+  PASS participante sin PORTAL_SOCIO: 403
+  PASS BFLA: el usuario del portal no verifica la cuenta del negocio
+  PASS CU-149 · el operador verifica la cuenta del negocio: 200 con el estado, sin el numero
+  PASS BFLA: el operador no retira por el socio
+  PASS permiso alternativo: SERVICIO_PUBLICIDAD consulta la cuenta del negocio como SERVICIO (sin publicidad)
+  PASS CU-148 · ATENCION 403 AP-CU148-01; otro socio 404; publicidad caida 503 AP-CU148-02 sin importes
+  PASS CU-149 · retiro: VENTAS 403 AP-CU149-02; cuenta sin verificar 409 AP-CU149-03; sin step-up 422
+  PASS CU-149 · registrar: numero fuera del patron → 400 y no llega al caso de uso; sin clave → 400
+  PASS CU-148 · ADMIN/VENTAS: 200 con disponible, por liberar y en retiro como cadena con moneda
+  PASS CU-149 · registrar: el ADMIN del portal llega como PORTAL; VENTAS 403 AP-CU149-02; titular ajeno 422
+  PASS CU-149 · retiro del ADMIN: 201 con costo 0.00, neto y destino enmascarado
+  PASS CU-149 · retiro: sin evidenciaMfa en el cuerpo → 400 sin llegar al caso de uso; sin sesion 401
+
+Dobles (regla 65): RepresentacionDoble, DatosDelSocioDoble, SegundoFactor (lambda: solo 'step-up-sintetico-valido-0001'), ProveedorDeRetiroLocal (doble de CU-11, rechaza 666.66). Sin instruccion real al proveedor (H8-01).

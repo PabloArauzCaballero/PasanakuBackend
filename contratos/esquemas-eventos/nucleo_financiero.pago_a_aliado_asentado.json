@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.pago_a_aliado_asentado",
+  "description": "Carga de aportaya.nucleo_financiero.pago_a_aliado_asentado. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU13PagarAlAliado.java",
+  "type": "object",
+  "properties": {
+    "comision": {},
+    "compraId": {},
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {},
+    "montoAlAliado": {},
+    "retencionId": {
+      "type": "string"
+    },
+    "transaccionId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "comision",
+    "compraId",
+    "moneda",
+    "monto",
+    "montoAlAliado",
+    "retencionId",
+    "transaccionId"
+  ],
+  "additionalProperties": false
+}

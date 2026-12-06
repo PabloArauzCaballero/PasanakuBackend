@@ -1,0 +1,14 @@
+# H2.S1.M9 · H10 de R0-636 · mutantes M6 y M8
+## M6: RepresentacionPorHttp sin el control de usuarioId (linea 73 comentada)
+Causa de que sobreviviera: TEST_BUG en RepresentacionPorHttpTest (servidor de un hilo, los casos despues del lento vencian por timeout y daban 503 por la razon equivocada) + faltaba el caso de OTRA persona.
+$ ./gradlew :servicios:nucleo-financiero:test --tests '*RepresentacionPorHttpTest'   # con el mutante
+test RepresentacionPorHttpTest: tests=4 failures=1 errors=0 skipped=0
+   FALLA invalido: 500, lento, otro socio, otra persona, rol desconocido y sin credencial terminan en 503 AP-CU148-02 -> org.opentest4j.AssertionFailedError:  | expected: "503 SERVICE_UNAVAILABLE AP-CU148-02" |  but was: ADMIN
+## M8: huella del registro sin titular ni NIT
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU149CuentaDelNegocioTest'   # con el mutante
+integrationTest CU149CuentaDelNegocioTest: tests=15 failures=1 errors=0 skipped=0
+   FALLA rechaza la misma clave con otro titular u otro NIT de la misma cuenta: 422 AP-CU11-13 (H10 · M8) -> java.lang.AssertionError:  | Expecting code to raise a throwable.
+## Sin mutantes (codigo restaurado, git diff vacio sobre main)
+test DatosDelSocioPorHttpTest: tests=3 failures=0 errors=0 skipped=0
+test RepresentacionPorHttpTest: tests=4 failures=0 errors=0 skipped=0
+integrationTest CU149CuentaDelNegocioTest: tests=15 failures=0 errors=0 skipped=0

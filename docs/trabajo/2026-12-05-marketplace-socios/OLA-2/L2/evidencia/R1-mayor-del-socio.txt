@@ -1,0 +1,24 @@
+R1 · decision B (mayor del socio por evento, outbox) — salida literal
+comando: ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU148MayorDelSocio*' --tests '*CU148PagoAlSocioTest' --tests '*CU149*' --tests '*CU11*' -i · PostgreSQL 16 real · EXIT 0
+
+    INVALIDO | sin cuenta logica -> AP-CU24-02 | transaccion inexistente, tipo ajeno y carga sin transaccionId -> AP-CU24-07 | reversa antes del asiento -> AP-CU24-06 sin marcar (se reintenta)
+    LIMITE | venta sin socio -> SIN_SOCIO (0 asientos) | importe impar 99.99 con comision 3.34 (no hay division: aliado = precio - comision, asi que no queda residuo que repartir) | T148-USR DEBE 99.99 | T148-ING HABER 3.34 | T148-OBL HABER 96.65 | SUMA debe=99.99 haber=99.99
+    INVALIDO | billetera del socio sin cuenta del plan -> AP-CU24-02, evento NO consumido, 0 asientos; con la cuenta declarada, el reproceso del MISMO event_id -> ASENTADO
+    ASIENTO PAGO AL SOCIO (BOB; redondeo: la comision se fija a 2 decimales HALF_EVEN y el aliado recibe precio - comision: no hay division, no queda residuo) | T148-USR DEBE 120.00 | T148-ING HABER 5.35 | T148-OBL HABER 114.65 | SUMA debe=120.00 haber=120.00
+    IDEMPOTENCIA | mismo event_id -> DUPLICADO | otro event_id, mismo pago -> YA_ASENTADO | asientos del pago = 1
+    ASIENTO RETIRO DEL SOCIO | T148-OBL DEBE 300.00 | T148-PTE HABER 300.00 | SUMA debe=300.00 haber=300.00
+    CUADRE | libro: SELECT COALESCE(SUM(CASE WHEN m.sentido = 'CREDITO' THEN m.monto ELSE -m.monto END), 0) FROM nucleo_financiero.movimiento_billetera m JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id WHERE c.tipo = 'SOCIO_COMERCIAL' AND m.transaccion_id IN (?, ?) -> -185.35 | mayor: SELECT COALESCE(SUM(haber - debe), 0) FROM nucleo_financiero.movimiento_contable WHERE cuenta_id = <cuenta del plan de la obligacion> -> -185.35 | esperado 114.65 - 300.00 = -185.35
+    CONTRA-ASIENTO (reversa del retiro) | T148-PTE DEBE 300.00 | T148-OBL HABER 300.00 | SUMA debe=300.00 haber=300.00 | mayor de la obligacion vuelve a 114.65 | repetir la reversa -> YA_REVERSADO
+    APPEND-ONLY | UPDATE y DELETE sobre movimiento_contable rechazados por la base
+    ASIENTO | pagarAlAliado con socio y comision | 1 USUARIO DEBE 33.35 | 2 SOCIO_COMERCIAL HABER 32.52 | 3 PLATAFORMA_INGRESOS HABER 0.83 | SUMA debe=33.35 haber=33.35
+    CUADRE | consulta: SELECT c.cuenta_contable_id, SUM(CASE WHEN m.sentido = 'CREDITO' THEN m.monto ELSE -m.monto END) AS saldo_billeteras FROM nucleo_financiero.cuenta_billetera c JOIN nucleo_financiero.movimiento_billetera m ON m.cuenta_billetera_id = c.id WHERE c.tipo IN ('SOCIO_COMERCIAL', 'OBLIGACION_ALIADOS') AND c.moneda = 'BOB' GROUP BY c.cuenta_contable_id
+    CUADRE | grupos por cuenta contable = 1 | Σ billeteras (socios + obligacion) = 4498.82 | Σ acreditado a aliados - Σ debitado (retiros/liquidaciones) = 4498.82 | diferencia = 0.00
+    ASIENTO | pagarAlAliado con socio, comision 0 | 1 USUARIO DEBE 120.00 | 2 SOCIO_COMERCIAL HABER 120.00 | SUMA debe=120.00 haber=120.00
+    CUADRE | socio=120.00 (esperado 120.00) | persona=380.00 (esperado 380.00 = 500 - 120) | obligacion sin cambio=0 | cuenta_contable socio = obligacion: true
+    IDEMPOTENCIA | pagarAlAliado con socio x3 (misma clave, misma clave, otra clave) -> id e2afdc7d-ee86-473b-98a3-37f61e937016 las tres veces | transacciones del hecho = 1 | saldo del socio = 80.00
+    IDEMPOTENCIA | registrarCuentaBancariaDeSocio x2 misma clave -> d3f6a9f3-2251-4a1d-85ab-1949f08c331b = d3f6a9f3-2251-4a1d-85ab-1949f08c331b | filas del socio = 1
+    IDEMPOTENCIA | solicitarRetiroDeSocio x2 misma clave -> orden 4f9c9085-5e23-4b1f-8abc-320e070cfee5 = 4f9c9085-5e23-4b1f-8abc-320e070cfee5 | ordenes=1 retenciones=1 | disponible=900.00
+    ASIENTO | retiro del socio PAGADO 300.00 costo 0.00 | 1 SOCIO_COMERCIAL DEBE 300.00 | 2 PUENTE_CUSTODIA HABER 300.00 | SUMA debe=300.00 haber=300.00
+    CUADRE | socio: 1000.00 vendido - 300.00 retirado = libro 700.00 = billetera disponible 700.00
+
+BUILD SUCCESSFUL in 1m

@@ -1,0 +1,4 @@
+casos de uso implementados y verificados: 113
+pendientes de implementar (16): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-143 (publicidad), CU-144 (publicidad), CU-145 (publicidad), CU-146 (publicidad) …
+Sin divergencias entre la boveda y el codigo.
+EXIT 0
