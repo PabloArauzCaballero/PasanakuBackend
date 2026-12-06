@@ -682,6 +682,7 @@ ALTER TABLE notificaciones.bandeja_entrada ALTER COLUMN url_accion DROP NOT NULL
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN motivo_opt_out DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN opt_in_en DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN opt_out_en DROP NOT NULL;
+ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN plataforma DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN ventana_conversacion_hasta DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN verificado_en DROP NOT NULL;
 ALTER TABLE notificaciones.cola_envio ALTER COLUMN bloqueada_hasta DROP NOT NULL;
