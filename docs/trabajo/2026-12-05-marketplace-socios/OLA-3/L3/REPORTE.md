@@ -131,14 +131,23 @@ versionados en `packages/diseno_flutter/test/goldens/chat/imagenes/` y `apps/mov
 
 ### Dependencias nuevas (regla 90.4.2)
 
-| Paquete (resuelta) | Qué resuelve | Licencia | Mantenimiento |
-|---|---|---|---|
-| `web_socket_channel` 3.0.3 | Canal en vivo con subprotocolo `aportaya.chat.v1` | BSD-3 | Equipo de Dart |
-| `flutter_map` 8.4.0 + `latlong2` 0.10.1 | Mapa OSM sin clave, atribución y User-Agent propio | BSD-3 / Apache-2.0 | fleaflet, activo |
-| `record` 7.2.0 | Grabar AAC/m4a ≤ 5 min | BSD-3 | llfbandit, activo |
-| `just_audio` 0.10.6 | Reproducir el audio por URL temporal | MIT | ryanheise, activo |
-| `geolocator` 14.1.2 | GPS con estado de permiso | MIT | Baseflow, activo |
-| `url_launcher` 6.3.3 | Abrir Google/Apple Maps (ya era transitiva) | BSD-3 | Equipo de Flutter |
+«Tamaño» es el código Dart que se compila (`lib/` del paquete publicado en pub.dev, medido en el caché de `pub get`) y
+el total del paquete con ejemplos y nativos; **no** es el peso en el APK/IPA, que no se midió. «Superficie» es lo que
+el paquete abre en la app: red, permisos, código nativo.
+
+| Paquete (resuelta) | Qué resuelve | Tamaño (`lib/` / total) | Licencia | Mantenimiento | Superficie que abre |
+|---|---|---|---|---|---|
+| `web_socket_channel` 3.0.3 | Canal en vivo con subprotocolo `aportaya.chat.v1` | 56 KB / 124 KB | BSD-3 | Equipo de Dart | Un socket saliente `wss://` al gateway; sin permisos ni código nativo. El boleto va en el primer marco, nunca en la URL |
+| `flutter_map` 8.4.0 | Mapa OSM sin clave, atribución y User-Agent propio | 1,1 MB / 3,3 MB | BSD-3 | fleaflet, activo | Pide teselas a `tile.openstreetmap.org` (la IP del teléfono llega a OSM); sin permisos; Dart puro |
+| `latlong2` 0.10.1 | Tipo `LatLng` del mapa (solo en la vista) | 80 KB / 5,2 MB (datos de prueba) | Apache-2.0 | fleaflet, activo | Ninguna: Dart puro, sin red |
+| `record` 7.2.0 | Grabar AAC/m4a ≤ 5 min | 56 KB / 1,3 MB | BSD-3 | llfbandit, activo | Permiso de **micrófono** (`RECORD_AUDIO`, `NSMicrophoneUsageDescription`); código nativo en Android/iOS; el audio sale solo si la persona lo manda |
+| `just_audio` 0.10.6 | Reproducir el audio por URL temporal | 168 KB / 1,6 MB | MIT | ryanheise, activo | Red hacia la URL temporal (5 min) del adjunto; código nativo (ExoPlayer/AVPlayer); sin permisos |
+| `geolocator` 14.1.2 | GPS con estado de permiso | 20 KB / 1,1 MB | MIT | Baseflow, activo | Permiso de **ubicación** (`ACCESS_FINE_LOCATION`, `NSLocationWhenInUse…`); código nativo; la coordenada sale solo si la persona la envía |
+| `url_launcher` 6.3.3 | Abrir Google/Apple Maps (ya era transitiva) | 56 KB / 1,0 MB | BSD-3 | Equipo de Flutter | Abre otra app o el navegador con una URL de mapas; sin permisos propios |
+| `permission_handler` (ya estaba) | Pedir el permiso de cámara antes de la foto del chat (R0 #7) | — | MIT | Baseflow | Sin dependencia nueva: ya la usa `camara_en_vivo_plugin.dart` |
+
+Alertas de vulnerabilidades (regla 90.4.3): OSV-Scanner no marca ninguna de estas dependencias de Flutter (ver el
+comentario del PR sobre `minimatch`, que es de `yarn.lock` y no de este PR). El lockfile `pubspec.lock` va versionado.
 
 Permisos: `RECORD_AUDIO`, `ACCESS_FINE_LOCATION` (Android) y `NSMicrophoneUsageDescription`,
 `NSLocationWhenInUseUsageDescription` (iOS), con texto que dice para qué y qué pasa si se niega. Sin datos personales
