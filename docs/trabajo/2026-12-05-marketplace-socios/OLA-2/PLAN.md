@@ -57,7 +57,7 @@ socio ADMIN entra al portal, edita lo no sensible (lo sensible → 422), gestion
 liberado igual al mayor, retira en TEST (doble envío no duplica) y ve su analítica.
 **DoD:** CI verde en dev y test · revisión PASS por PR · evidencia regla 91.6 (asientos, idempotencia, cuadre,
 reversa, redondeo) para saldo y retiros · capturas 3 viewports × 2 temas del backoffice y del portal · E2E contra TEST.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS — ver subtareas
 
 ### H2.S0 — Orquestadora: contrato primero (esta sesión)
 **CA:** Dado el PLAN y las decisiones, cuando la orquestadora termina, entonces existen ADR-065, CU-143…150, el
@@ -67,7 +67,7 @@ y `LOTES-OLA-2.md` con cuatro lotes disjuntos y su prompt.
 2.ª corrida de semillas sin inserts · `verificar_boveda.py` EXIT=0 · `verificar_criterios.py` EXIT=0 ·
 `compileJava` de publicidad, nucleo-financiero, identidad y cumplimiento EXIT=0 · `generateOpenApiClients` EXIT=0 ·
 `generar_gateway.py --verificar`, `generar_postman.py`, `generar_catalogo_operaciones.py` sin diff · CI del PR sin rojos reales.
-**Estado:** EN CURSO
+**Estado:** HECHO — M1–M12 HECHO (PR #620)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -112,104 +112,104 @@ representante legal con KYC aprobado, pide el cribado y aprueba; sin cribado lim
 obligatorios la aprobación → 409; el socio queda ACTIVO solo con expediente APROBADO (R-PUB-12 en la base).
 **DoD:** webTest con matriz negativa + integrationTest PG real + contrato consumidor de cumplimiento e identidad
 contra dobles en 3 niveles · capturas del backoffice.
-**Estado:** TODO
+**Estado:** A MEDIAS — anda: M1–M5 (L1, #641 mergeado); falta: M6 y M7 (L3, #639 abierto)
 
 | ID | Microtarea | CA (binario) | DoD | Lote | Estado |
 |---|---|---|---|---|---|
-| H2.S1.M1 | `abrirExpedienteDeSocio` / `listarExpedientesDeSocio` / `verExpedienteDeSocio` | NIT repetido → 409 AP-CU143-01; misma clave → mismo socio | webTest + integrationTest | L1 | TODO |
-| H2.S1.M2 | `subirDocumentoDeSocio` y `descargarDocumentoDeSocio` sobre `AlmacenDeArchivos` | PDF con extensión de imagen → 422 AP-CU143-03; > 10 MB → 413 | integrationTest con MinIO de prueba | L1 | TODO |
-| H2.S1.M3 | `designarRepresentanteLegal` consultando `consultarNivelKyc` (identidad) | KYC no aprobado → 409 AP-CU143-04; identidad caída → 503 (falla cerrado) | webTest + doble en 3 niveles | L1 | TODO |
-| H2.S1.M4 | `solicitarCribadoDeSocio` → `cribarContraparte` (cumplimiento) y consumo de `cumplimiento.cribado_resuelto` | coincidencia potencial deja el expediente OBSERVADO | integrationTest + doble en 3 niveles | L1 | TODO |
-| H2.S1.M5 | `resolverExpedienteDeSocio` con R-PUB-12 y segregación (quien abre no aprueba) | aprobar sin cribado limpio → 409 AP-CU143-05; abridor aprueba → 403 AP-CU143-06 | integrationTest PG real | L1 | TODO |
-| H2.S1.M6 | `cribarContraparte` / `consultarCribado` / `resolverCribado` en cumplimiento sobre `lista_restrictiva_externa` | misma clave → mismo cribado; nombre normalizado con coincidencia → COINCIDENCIA_POTENCIAL | integrationTest PG real | L3 | TODO |
-| H2.S1.M7 | Backoffice: lista y ficha del expediente, subida de documentos, cribado, decisión | 4 estados, errores por campo, doble envío bloqueado | vitest + capturas 3×2 | L3 | TODO |
+| H2.S1.M1 | `abrirExpedienteDeSocio` / `listarExpedientesDeSocio` / `verExpedienteDeSocio` | NIT repetido → 409 AP-CU143-01; misma clave → mismo socio | webTest + integrationTest | L1 | HECHO — PR #641, `L1/evidencia/H2.S1.M1-expediente.txt` |
+| H2.S1.M2 | `subirDocumentoDeSocio` y `descargarDocumentoDeSocio` sobre `AlmacenDeArchivos` | PDF con extensión de imagen → 422 AP-CU143-03; > 10 MB → 413 | integrationTest con MinIO de prueba | L1 | HECHO — PR #641, `L1/evidencia/H2.S1.M2-documentos.txt` |
+| H2.S1.M3 | `designarRepresentanteLegal` consultando `consultarNivelKyc` (identidad) | KYC no aprobado → 409 AP-CU143-04; identidad caída → 503 (falla cerrado) | webTest + doble en 3 niveles | L1 | HECHO — PR #641, `L1/evidencia/H2.S1.M3-M5-representante-cribado-resolver.txt; contra doble de identidad en 3 niveles` |
+| H2.S1.M4 | `solicitarCribadoDeSocio` → `cribarContraparte` (cumplimiento) y consumo de `cumplimiento.cribado_resuelto` | coincidencia potencial deja el expediente OBSERVADO | integrationTest + doble en 3 niveles | L1 | HECHO — PR #641, `L1/evidencia/H2.S1.M3-M5-representante-cribado-resolver.txt; contra doble de cumplimiento en 3 niveles` |
+| H2.S1.M5 | `resolverExpedienteDeSocio` con R-PUB-12 y segregación (quien abre no aprueba) | aprobar sin cribado limpio → 409 AP-CU143-05; abridor aprueba → 403 AP-CU143-06 | integrationTest PG real | L1 | HECHO — PR #641, `L1/evidencia/H2.S1.M3-M5-representante-cribado-resolver.txt` |
+| H2.S1.M6 | `cribarContraparte` / `consultarCribado` / `resolverCribado` en cumplimiento sobre `lista_restrictiva_externa` | misma clave → mismo cribado; nombre normalizado con coincidencia → COINCIDENCIA_POTENCIAL | integrationTest PG real | L3 | TODO — en PR #639 abierto |
+| H2.S1.M7 | Backoffice: lista y ficha del expediente, subida de documentos, cribado, decisión | 4 estados, errores por campo, doble envío bloqueado | vitest + capturas 3×2 | L3 | TODO — en PR #639 abierto |
 
 ### H2.S2 — Carga de catálogo (CU-144) — L1 y L3 (pantalla del backoffice); el portal la reusa en L4
 **CA:** planilla CSV/XLSX (+ ZIP de imágenes opcional) → vista previa con errores por celda; nada se publica sin
 confirmar; confirmar crea publicaciones BORRADOR con pieza EN_REVISION.
 **DoD:** unitarios del validador (correcto/límite/inválido), integrationTest de confirmar idempotente.
-**Estado:** TODO
+**Estado:** A MEDIAS — anda: M1–M4 (L1, #641); falta: M5 backoffice (L3, #639 abierto)
 
 | ID | Microtarea | CA (binario) | DoD | Lote | Estado |
 |---|---|---|---|---|---|
-| H2.S2.M1 | `descargarPlantillaDeCatalogo` (CSV y XLSX con encabezados del contrato) | encabezados = columnas del contrato | webTest | L1 | TODO |
-| H2.S2.M2 | `cargarImportacionDeCatalogo` con validación por celda (precio decimal 2 cifras, categoría existente, imagen presente en el ZIP) | precio `12,5` → error en (fila, columna `precio`) | unitarios + integrationTest | L1 | TODO |
-| H2.S2.M3 | `verImportacionDeCatalogo` paginada | filas con su lista de errores | webTest | L1 | TODO |
-| H2.S2.M4 | `confirmarImportacionDeCatalogo` / `descartarImportacionDeCatalogo` (R-PUB-14) | con errores → 409 AP-CU144-02; dos confirmaciones → una sola creación | integrationTest PG real | L1 | TODO |
-| H2.S2.M5 | Backoffice: importar, vista previa, confirmar | errores por celda visibles y accesibles | vitest + capturas | L3 | TODO |
+| H2.S2.M1 | `descargarPlantillaDeCatalogo` (CSV y XLSX con encabezados del contrato) | encabezados = columnas del contrato | webTest | L1 | HECHO — PR #641, `L1/evidencia/H2.S2.M1-plantilla.txt` |
+| H2.S2.M2 | `cargarImportacionDeCatalogo` con validación por celda (precio decimal 2 cifras, categoría existente, imagen presente en el ZIP) | precio `12,5` → error en (fila, columna `precio`) | unitarios + integrationTest | L1 | HECHO — PR #641, `L1/evidencia/H2.S2.M2-M4-catalogo.txt` |
+| H2.S2.M3 | `verImportacionDeCatalogo` paginada | filas con su lista de errores | webTest | L1 | HECHO — PR #641, `L1/evidencia/H2.S2.M2-M4-catalogo.txt` |
+| H2.S2.M4 | `confirmarImportacionDeCatalogo` / `descartarImportacionDeCatalogo` (R-PUB-14) | con errores → 409 AP-CU144-02; dos confirmaciones → una sola creación | integrationTest PG real | L1 | HECHO — PR #641, `L1/evidencia/H2.S2.M2-M4-catalogo.txt` |
+| H2.S2.M5 | Backoffice: importar, vista previa, confirmar | errores por celda visibles y accesibles | vitest + capturas | L3 | TODO — en PR #639 abierto |
 
 ### H2.S3 — Credenciales y usuarios del socio (CU-145) — L1 (publicidad) y L3 (identidad)
 **CA:** con la versión inicial lista el operador invita al ADMIN; el correo lleva un enlace con token de un uso
 que vence (política `INVITACION_SOCIO`); el ADMIN invita VENTAS/ATENCIÓN, cambia roles y revoca.
 **DoD:** integrationTest del token (vence, un uso, otro propósito → rechazo) + webTest de la matriz de roles.
-**Estado:** TODO
+**Estado:** A MEDIAS — anda: M4–M5 (L1, #641); falta: M1–M3 de identidad (L3, #639 abierto)
 
 | ID | Microtarea | CA (binario) | DoD | Lote | Estado |
 |---|---|---|---|---|---|
-| H2.S3.M1 | identidad `invitarUsuarioDeSocio` (solo `SERVICIO_PUBLICIDAD`) reusando `EmisorDeInvitaciones` con propósito `INVITACION_SOCIO` y enlace al portal | misma clave → mismo usuario, un solo correo | integrationTest | L3 | TODO |
-| H2.S3.M2 | Aceptación: `consultarInvitacion`/`iniciarFactorDeInvitacion`/`completarInvitacion` aceptan `INVITACION_SOCIO` | token vencido → rechazo del contrato existente | integrationTest | L3 | TODO |
-| H2.S3.M3 | identidad `revocarAccesoDeSocio` | el usuario revocado no abre sesión en el portal | integrationTest | L3 | TODO |
-| H2.S3.M4 | publicidad `invitarUsuarioDelSocio` (precondición A2-3), `listarUsuariosDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`, `listarMisSocios` | VENTAS invita → 403 AP-CU145-03; sin catálogo → 409 AP-CU145-02; último ADMIN no se revoca → 409 AP-CU145-04 | webTest + doble de identidad en 3 niveles | L1 | TODO |
-| H2.S3.M5 | publicidad `consultarRepresentacion` (interna, para nucleo-financiero) | usuario sin vínculo → 404 | webTest | L1 | TODO |
+| H2.S3.M1 | identidad `invitarUsuarioDeSocio` (solo `SERVICIO_PUBLICIDAD`) reusando `EmisorDeInvitaciones` con propósito `INVITACION_SOCIO` y enlace al portal | misma clave → mismo usuario, un solo correo | integrationTest | L3 | TODO — en PR #639 abierto |
+| H2.S3.M2 | Aceptación: `consultarInvitacion`/`iniciarFactorDeInvitacion`/`completarInvitacion` aceptan `INVITACION_SOCIO` | token vencido → rechazo del contrato existente | integrationTest | L3 | TODO — en PR #639 abierto |
+| H2.S3.M3 | identidad `revocarAccesoDeSocio` | el usuario revocado no abre sesión en el portal | integrationTest | L3 | TODO — en PR #639 abierto |
+| H2.S3.M4 | publicidad `invitarUsuarioDelSocio` (precondición A2-3), `listarUsuariosDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`, `listarMisSocios` | VENTAS invita → 403 AP-CU145-03; sin catálogo → 409 AP-CU145-02; último ADMIN no se revoca → 409 AP-CU145-04 | webTest + doble de identidad en 3 niveles | L1 | HECHO — PR #641, `L1/evidencia/H2.S3.M4-M5-usuarios.txt` |
+| H2.S3.M5 | publicidad `consultarRepresentacion` (interna, para nucleo-financiero) | usuario sin vínculo → 404 | webTest | L1 | HECHO — PR #641, `L1/evidencia/H2.S3.M4-M5-usuarios.txt` |
 
 ### H2.S4 — Portal: perfil y productos (CU-146, CU-147) — L1 y L4
 **CA:** el socio edita solo la lista blanca (sensible → 422 AP-CU146-01); crea, edita precio, pausa, reanuda y
 retira productos; el precio de compras ya hechas no cambia.
 **DoD:** webTest de lista blanca campo por campo + integrationTest de transiciones con precondición en la escritura.
-**Estado:** TODO
+**Estado:** A MEDIAS — anda: M1–M4; falta: M5, E2E contra TEST del portal
 
 | ID | Microtarea | CA (binario) | DoD | Lote | Estado |
 |---|---|---|---|---|---|
-| H2.S4.M1 | `verPerfilDelPortal` / `editarPerfilDelSocio` con lista blanca | `razonSocial` en el cuerpo → 422 AP-CU146-01 | webTest | L1 | TODO |
-| H2.S4.M2 | `listarProductosDelSocio`, `crearProductoDelSocio`, `subirImagenDeProducto`, `editarProductoDelSocio` | precio `0.00` → 422; ATENCIÓN → 403 AP-CU147-04 | webTest + integrationTest | L1 | TODO |
-| H2.S4.M3 | `cambiarEstadoDeProducto` (PUBLICAR exige pieza APROBADA) | publicar sin aprobar → 409 AP-CU147-02; carrera pausar/retirar → una gana | integrationTest concurrencia | L1 | TODO |
-| H2.S4.M4 | `apps/portal-socios` (Angular, `@aportaya/ui`, menú lateral fijo), login con el flujo de invitación, guardas por rol | 4 estados por vista, claro/oscuro, reduce motion | vitest + capturas 3×2 | L4 | TODO |
-| H2.S4.M5 | Portal: perfil y productos (incluye importación reusando el contrato de CU-144) | errores del servidor mapeados al campo | vitest + E2E contra TEST | L4 | TODO |
+| H2.S4.M1 | `verPerfilDelPortal` / `editarPerfilDelSocio` con lista blanca | `razonSocial` en el cuerpo → 422 AP-CU146-01 | webTest | L1 | HECHO — PR #641, `L1/evidencia/H2.S4.M1-perfil.txt` |
+| H2.S4.M2 | `listarProductosDelSocio`, `crearProductoDelSocio`, `subirImagenDeProducto`, `editarProductoDelSocio` | precio `0.00` → 422; ATENCIÓN → 403 AP-CU147-04 | webTest + integrationTest | L1 | HECHO — PR #641, `L1/evidencia/H2.S4.M2-M3-productos.txt` |
+| H2.S4.M3 | `cambiarEstadoDeProducto` (PUBLICAR exige pieza APROBADA) | publicar sin aprobar → 409 AP-CU147-02; carrera pausar/retirar → una gana | integrationTest concurrencia | L1 | HECHO — PR #641, `L1/evidencia/H2.S4.M2-M3-productos.txt` |
+| H2.S4.M4 | `apps/portal-socios` (Angular, `@aportaya/ui`, menú lateral fijo), login con el flujo de invitación, guardas por rol | 4 estados por vista, claro/oscuro, reduce motion | vitest + capturas 3×2 | L4 | HECHO — PR #637, `L4/evidencia/h1s1m1-ingreso.txt, h1s1m2-invitacion.txt, h1s1m3-shell.txt, h1s6m3-capturas.md` |
+| H2.S4.M5 | Portal: perfil y productos (incluye importación reusando el contrato de CU-144) | errores del servidor mapeados al campo | vitest + E2E contra TEST | L4 | A MEDIAS — PR #637: anda el vitest de perfil, productos e importación (`L4/evidencia/h1s2m1-perfil.txt`, `h1s2m2-productos.txt`, `h1s2m3-importacion.txt`) y el E2E contra backend simulado; no anda/falta el E2E contra TEST (el DoD lo exige, solo existe contra doble); falta correrlo cuando el portal se despliegue en TEST |
 
 ### H2.S5 — Ventas y billetera (CU-148) — L2 (nucleo-financiero) y L1 (ventas)
 **CA:** el saldo disponible del socio es su `cuenta_billetera` SOCIO_COMERCIAL calculada del mayor; «por
 liberar» son las retenciones vigentes de compras de ese socio; `pagarAlAliado` acredita la cuenta del socio.
 **DoD:** regla 91.6 completa (asiento, idempotencia, cuadre `SUM(cuentas socio) + OBLIGACION_ALIADOS` = cuenta
 contable de la obligación, reversa, redondeo HALF_EVEN).
-**Estado:** TODO
+**Estado:** A MEDIAS — anda: M4–M6; falta: M1–M3 de nucleo-financiero (L2, #636 abierto)
 
 | ID | Microtarea | CA (binario) | DoD | Lote | Estado |
 |---|---|---|---|---|---|
-| H2.S5.M1 | Retención de compra con `socioComercialId` (opcional, aditivo) | la retención guarda el socio | integrationTest | L2 | TODO |
-| H2.S5.M2 | `pagarAlAliado` acredita la cuenta SOCIO_COMERCIAL (la abre si falta, R-BIL-34); sin socio → OBLIGACION_ALIADOS como hoy | asiento cuadra; repetición sin segundo asiento | integrationTest PG real + asiento pegado | L2 | TODO |
-| H2.S5.M3 | `consultarBilleteraDeSocio` y `listarMovimientosDeSocio` con autorización por `consultarRepresentacion` (falla cerrado) | VENTAS ve, ATENCIÓN → 404; publicidad caída → 503 | webTest + doble 3 niveles | L2 | TODO |
-| H2.S5.M4 | publicidad `listarVentasDelSocio` (registros, sin totales) | otro socio → 404 | webTest | L1 | TODO |
-| H2.S5.M5 | Publicidad manda `socioComercialId` al retener (`BilleteraPorHttp`) | la compra nueva queda atribuida | integrationTest contra doble | L1 | TODO |
-| H2.S5.M6 | Portal: ventas y billetera | consistencia eventual mostrada («procesando») | vitest + capturas | L4 | TODO |
+| H2.S5.M1 | Retención de compra con `socioComercialId` (opcional, aditivo) | la retención guarda el socio | integrationTest | L2 | TODO — en PR #636 abierto |
+| H2.S5.M2 | `pagarAlAliado` acredita la cuenta SOCIO_COMERCIAL (la abre si falta, R-BIL-34); sin socio → OBLIGACION_ALIADOS como hoy | asiento cuadra; repetición sin segundo asiento | integrationTest PG real + asiento pegado | L2 | TODO — en PR #636 abierto |
+| H2.S5.M3 | `consultarBilleteraDeSocio` y `listarMovimientosDeSocio` con autorización por `consultarRepresentacion` (falla cerrado) | VENTAS ve, ATENCIÓN → 404; publicidad caída → 503 | webTest + doble 3 niveles | L2 | TODO — en PR #636 abierto |
+| H2.S5.M4 | publicidad `listarVentasDelSocio` (registros, sin totales) | otro socio → 404 | webTest | L1 | HECHO — PR #641, `L1/evidencia/H2.S5.M4-ventas.txt` |
+| H2.S5.M5 | Publicidad manda `socioComercialId` al retener (`BilleteraPorHttp`) | la compra nueva queda atribuida | integrationTest contra doble | L1 | HECHO — PR #641, `L1/evidencia/H2.S5.M5-retencion-con-socio.txt; contra doble de nucleo-financiero` |
+| H2.S5.M6 | Portal: ventas y billetera | consistencia eventual mostrada («procesando») | vitest + capturas | L4 | HECHO — PR #637, `L4/evidencia/h1s3m1-ventas.txt, h1s3m2-billetera.txt, h1s6m3-capturas.md` |
 
 ### H2.S6 — Retiros (CU-149) — L2 y L4
 **CA:** solo ADMIN, con step-up, solo saldo disponible, a la cuenta del negocio verificada y fuera de las 72 h de
 enfriamiento, sin comisión; doble envío no duplica; con la bandera apagada → 409 AP-CU149-01.
 **DoD:** regla 91.6 completa + concurrencia (dos retiros simultáneos por el total → uno) + bandera on/off.
-**Estado:** TODO
+**Estado:** A MEDIAS — anda: nada completo; M6 sin E2E contra TEST; falta: M1–M5 (L2, #636 abierto)
 
 | ID | Microtarea | CA (binario) | DoD | Lote | Estado |
 |---|---|---|---|---|---|
-| H2.S6.M1 | `registrarCuentaBancariaDeSocio` / `consultarCuentaBancariaDeSocio` sobre `instrumento_fondeo` (R-BIL-35), enfriamiento configurable 72 h | cambio de cuenta → `bloqueado_hasta = ahora + 72 h` | integrationTest | L2 | TODO |
-| H2.S6.M2 | `verificarCuentaBancariaDeSocio` (operador distinto de quien registró) | mismo operador → 403 | integrationTest | L2 | TODO |
-| H2.S6.M3 | `solicitarRetiroDeSocio` reusando `SolicitudDeRetiro` (CU-11) con costo 0 | en enfriamiento → 422 AP-CU11-03; VENTAS → 404; sin step-up → 422 AP-CU11-02 | integrationTest PG real + concurrencia | L2 | TODO |
-| H2.S6.M4 | Bandera `aportaya.socios.retiros.habilitados` (false por defecto; true en TEST) | apagada → 409 AP-CU149-01 | webTest con la propiedad en los dos valores | L2 | TODO |
-| H2.S6.M5 | `listarRetirosDeSocio` | orden estable con desempate por id | webTest | L2 | TODO |
-| H2.S6.M6 | Portal: retirar con segundo factor | botón bloqueado mientras envía; errores accionables | vitest + E2E TEST | L4 | TODO |
+| H2.S6.M1 | `registrarCuentaBancariaDeSocio` / `consultarCuentaBancariaDeSocio` sobre `instrumento_fondeo` (R-BIL-35), enfriamiento configurable 72 h | cambio de cuenta → `bloqueado_hasta = ahora + 72 h` | integrationTest | L2 | TODO — en PR #636 abierto |
+| H2.S6.M2 | `verificarCuentaBancariaDeSocio` (operador distinto de quien registró) | mismo operador → 403 | integrationTest | L2 | TODO — en PR #636 abierto |
+| H2.S6.M3 | `solicitarRetiroDeSocio` reusando `SolicitudDeRetiro` (CU-11) con costo 0 | en enfriamiento → 422 AP-CU11-03; VENTAS → 404; sin step-up → 422 AP-CU11-02 | integrationTest PG real + concurrencia | L2 | TODO — en PR #636 abierto |
+| H2.S6.M4 | Bandera `aportaya.socios.retiros.habilitados` (false por defecto; true en TEST) | apagada → 409 AP-CU149-01 | webTest con la propiedad en los dos valores | L2 | TODO — en PR #636 abierto |
+| H2.S6.M5 | `listarRetirosDeSocio` | orden estable con desempate por id | webTest | L2 | TODO — en PR #636 abierto |
+| H2.S6.M6 | Portal: retirar con segundo factor | botón bloqueado mientras envía; errores accionables | vitest + E2E TEST | L4 | A MEDIAS — PR #637: anda el vitest de retirar (`L4/evidencia/h1s4m1-retirar.txt`) y el E2E del retiro con segundo factor contra backend simulado (`L4/evidencia/h1s6m1-e2e.txt`); falta el E2E contra TEST, que además depende del backend de L2 (#636, abierto) |
 
 ### H2.S7 — Analítica, sentimiento, reseñas y sugerencias (CU-150) — L1 y L4
 **CA:** el tablero muestra promedio y distribución de estrellas, tendencia semanal, sentimiento por reglas
 (términos internos, D3) y palabras clave, y las métricas cuadran con las reseñas PUBLICADAS; el socio responde
 reseñas y marca sugerencias leídas desde el portal.
 **DoD:** integrationTest que inserta reseñas y compara agregados · capturas del tablero.
-**Estado:** TODO
+**Estado:** HECHO — M1–M4 HECHO (PR #641 y #637)
 
 | ID | Microtarea | CA (binario) | DoD | Lote | Estado |
 |---|---|---|---|---|---|
-| H2.S7.M1 | Motor de sentimiento por reglas (normaliza, cuenta términos, negación simple) | «no me gustó» → negativo | unitarios 3 niveles | L1 | TODO |
-| H2.S7.M2 | `verAnaliticaDelSocio` (rango ≤ 366 días) | rango invertido → 400 AP-CU150-01; agregados = reseñas | integrationTest | L1 | TODO |
-| H2.S7.M3 | `listarResenasDelPortal`, `responderResenaDesdeElPortal` (reusa el organismo de CU-141 de L2 Ola 1), `listarSugerenciasDelPortal`, `marcarSugerenciaLeida` | ATENCIÓN responde; VENTAS → 403 | webTest | L1 | TODO |
-| H2.S7.M4 | Portal: tablero de analítica y bandejas | el mejor UX/UI: estados, a11y, gráficos accesibles sin solo color | capturas 3×2 + axe | L4 | TODO |
+| H2.S7.M1 | Motor de sentimiento por reglas (normaliza, cuenta términos, negación simple) | «no me gustó» → negativo | unitarios 3 niveles | L1 | HECHO — PR #641, `L1/evidencia/H2.S7.M1-sentimiento.txt` |
+| H2.S7.M2 | `verAnaliticaDelSocio` (rango ≤ 366 días) | rango invertido → 400 AP-CU150-01; agregados = reseñas | integrationTest | L1 | HECHO — PR #641, `L1/evidencia/H2.S7.M2-M3-analitica.txt` |
+| H2.S7.M3 | `listarResenasDelPortal`, `responderResenaDesdeElPortal` (reusa el organismo de CU-141 de L2 Ola 1), `listarSugerenciasDelPortal`, `marcarSugerenciaLeida` | ATENCIÓN responde; VENTAS → 403 | webTest | L1 | HECHO — PR #641, `L1/evidencia/H2.S7.M2-M3-analitica.txt; respuesta por adaptador TRANSITORIO de CU-141` |
+| H2.S7.M4 | Portal: tablero de analítica y bandejas | el mejor UX/UI: estados, a11y, gráficos accesibles sin solo color | capturas 3×2 + axe | L4 | HECHO — PR #637, `L4/evidencia/h1s5m1-analitica.txt, h1s6m2-accesibilidad.txt, h1s6m3-capturas.md` |
 
 ## Riesgos y bloqueos previstos
 
