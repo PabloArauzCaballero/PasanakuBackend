@@ -40,7 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li><b>Reversa = contra-asiento</b>: {@code transaccion_reversada} (CU-14) reversa con CU-24 el asiento de la
  *       transaccion original ({@code asiento_reversa_id}); nunca un {@code UPDATE} ni un {@code DELETE} sobre el mayor.
  *   <li><b>Sin cuenta no se asienta</b>: una billetera sin cuenta del plan (la de {@code SOCIO_COMERCIAL} hereda la de la
- *       obligacion con aliados, que el plan MINIMO no trae: DECISION_REQUIRED de contabilidad) rechaza el evento SIN
+ *       obligacion con aliados, 2.3.02 del plan MINIMO por decision de Pablo, 2026-12-06) rechaza el evento SIN
  *       marcarlo, para que el reproceso lo asiente cuando la cuenta exista. No se inventa un codigo (regla 97.5.4).
  *   <li><b>Alcance</b>: solo transacciones donde interviene una cuenta {@code SOCIO_COMERCIAL}; las demas ({@code
  *       retiro_pagado} de una persona, pago a un aliado sin socio) se marcan consumidas sin asiento: su asiento no es de L2.

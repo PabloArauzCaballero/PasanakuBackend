@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L2: billetera y retiros del socio (nucleo-financiero)
 
-> **AVANCE R1 (rondas H2.S1 + H2.S2): 15 / 19 — 78,9 %.** Una `DECISION_REQUIRED` abierta (cuenta del plan de la obligación con aliados), M3 y M11 A MEDIAS y M12 sin cerrar; ver «Ronda R1 de #636».
+> **AVANCE R2 (rondas H2.S1 + H2.S2): 18 / 21 — 85,7 %.** Cerrada la decisión de la cuenta del plan (2.3.02); M11 A MEDIAS (DDL fuera del carril, mutantes) y M12 (cierre) sin cerrar; ver «Ronda R2 de #636».
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L2-billetera` (desde `origin/claude/marketplace-ola2-plan`, PR #620)
 - Relevos: la sesión 1 empujó solo el PLAN; la sesión 2 cerró H1.S1.M1–M2 y dejó M3 en WIP (`da9a10a14`); esta sesión (relevo 2)
@@ -246,3 +246,39 @@ válido se rechaza. Riesgo residual: encenderlo sin cuenta del plan (rechaza, no
 **Gates**: [R1-gates.txt](evidencia/R1-gates.txt): `spotlessCheck`, `check`, `webTest`, `integrationTest`, `contractTest` BUILD SUCCESSFUL (test 145, webTest 154,
 integrationTest 638, testBarrido 4, contractTest 12; 0 rojos); `generar_ddl` sin diff en `sql/`; `verificar_boveda`, `verificar_seguridad`, `verificar_criterios` EXIT 0.
 `registrar_esquemas extraer --verificar` informa deriva en `retencion_ejecutada` y `retencion_liberada` (preexistente, archivos que no toqué).
+
+
+## Ronda R2 de #636 — cuenta 2.3.02 (decisión de Pablo, 2026-12-06)
+
+Peldaño de evidencia: **VERIFIED contra dobles** (publicidad/identidad) en PostgreSQL 16 real, con la cuenta del plan **real**; `REGRESSION_VERIFIED` del módulo
+nucleo-financiero (gates abajo). No es «listo» de todo #636: quedan abiertos `motivo`, M4/M5/M14 y B-L2-3.
+
+**Decisión registrada** (autor: Pablo; fecha: 2026-12-06; contabilidad): crear `2.3.02` «Cuentas por pagar — socios comerciales», PASIVO, ACREEDORA, hija de `2.3`.
+Procedencia: decisión de negocio de Pablo (catálogo interno, no dato oficial externo), anotada en `infra/seeders/minimos/01-plan-de-cuentas.json` y en la bóveda de decisiones del
+carril (este PLAN/REPORTE). **Qué cambió en la fuente de verdad** (regla 97.7): `01-plan-de-cuentas.json` (+`2.3.02`), `22-cuentas-de-sistema.json`
+(+billetera de sistema `OBLIGACION_ALIADOS` BOB `…c7` con cuenta `2.3.02`) y `scripts/generar_semillas.py` (`OBLIGACION_ALIADOS` entra en `TIPOS_DE_SISTEMA_EN_MINIMOS`: es una cuenta de
+sistema sin dueño, una activa por moneda, `uq_cuenta_obligacion_aliados_moneda`); SQL regenerado, sin SQL a mano.
+**Herencia**: CU-13 abre cada `SOCIO_COMERCIAL` con `cuentaContableDe(obligacionConAliados)`, así que hereda `2.3.02` (probado en `ObligacionConAliadosSemillaRepositorioTest`).
+**Consumo**: `CONSUMO_DE_SOCIOS_HABILITADO` queda **true** en `application-local.yml` y `application-test.yml`; **false** por omisión (production/staging, valor documentado en `application.yml` y el README del
+servicio) hasta que el mapeo `SALDO_USUARIOS` sea real. Las pruebas de «sin cuenta del plan» siguen (inválido).
+**Pruebas**: la obligación usa la `2.3.02` real (se inserta con los mismos atributos si la base de integración no trae semillas; la semilla se prueba aparte) y se mide por diferencia; usuarios/ingresos/puente siguen `T148-*`
+sintéticas (sin decisión de contabilidad).
+
+Evidencia: [R2-cuenta-2.3.02.txt](evidencia/R2-cuenta-2.3.02.txt) (semilla; **segunda corrida: conteos idénticos, 0 inserciones**; jerarquía sin huérfanos),
+[R2-mayor-cuenta-real.txt](evidencia/R2-mayor-cuenta-real.txt) (91.6 con la cuenta real), [R2-gates.txt](evidencia/R2-gates.txt).
+1. **Asientos**: pago 120.00 → `USR DEBE 120.00 | 2.3.02 HABER 114.65 | ING HABER 5.35 | SUMA debe=120.00 haber=120.00`; retiro 300.00 → `2.3.02 DEBE 300.00 | PTE HABER 300.00 | SUMA 300.00 = 300.00`.
+2. **Idempotencia**: mismo `event_id` → `DUPLICADO`; otro `event_id` del mismo pago → `YA_ASENTADO`; asientos del pago = 1.
+3. **Cuadre** desde el mayor (`SELECT COALESCE(SUM(haber - debe), 0) FROM nucleo_financiero.movimiento_contable WHERE cuenta_id = <2.3.02>`, por diferencia con la línea base) = -185.35 = libro (consulta completa en la evidencia).
+4. **Reversa**: CU-14 real → contra-asiento `PTE DEBE 300.00 | 2.3.02 HABER 300.00`; el mayor vuelve a +114.65; repetir → `YA_REVERSADO`; UPDATE/DELETE sobre el mayor rechazados por la base.
+5. **Redondeo**: comisión a 2 decimales HALF_EVEN, aliado = precio − comisión; sin residuo (99.99 = 96.65 + 3.34).
+
+**Gates** (nucleo-financiero, `--rerun-tasks`, BUILD SUCCESSFUL 5m 21s): test 145, webTest 154, integrationTest 639, contractTest 12, testBarrido 4; 0 fallos, 0 skipped.
+`generar_ddl`, `generar_semillas`, `generar_catalogo_operaciones`, `generar_postman`, `generar_gateway`, `inyectar_metadata`, `catalogo_de_datos --escribir` sin diff; `verificar_boveda`, `verificar_seguridad`,
+`verificar_criterios` EXIT 0. `git merge origin/dev` hecho (merge, sin rebase; trae #614, #616, #630, #633, #638, #679 entre otros).
+**Deriva de esquema**: la base y el DDL generado coinciden (semillas aplicadas dos veces sin error); `registrar_esquemas extraer --verificar` sigue informando deriva en los esquemas de evento `retencion_ejecutada` y
+`retencion_liberada` (preexistente: archivos que este trabajo no toca; `git diff origin/dev -- contratos` solo trae `pago_a_aliado_asentado` y `retiro_pagado`). Se declara, no se oculta.
+
+**Sigue abierto** (declarado como antes): `motivo` al RECHAZAR (columna nueva, DDL fuera del carril), mutantes M4/M5/M14 (H2.S1.M11 A MEDIAS), compose B-L2-3 (despachadora; el compose no se tocó), cierre H2.S1.M12 (CI del head).
+**No cubierto**: consumo real por Kafka contra un broker (listener ahora encendido en local/test, pero las pruebas lo ejercitan por llamada directa, no por topic); mapeo `SALDO_USUARIOS`/ingresos/puente reales; USD (no hay cuenta `2.3.02` en USD: una cuenta contable es de una moneda);
+publicidad e identidad reales (dobles).
+**Desvíos**: se tocó `scripts/generar_semillas.py` (una palabra en una lista de tipos permitidos) por la guarda del generador; la clase de prueba de la semilla se llama `*RepositorioTest` para caer en el corredor de integración sin ser un `CU*Test` (que `verificar_criterios` exige con criterio de bóveda).

@@ -19,10 +19,11 @@ import org.springframework.stereotype.Component;
  * {@code correlation_id}; cuerpo JSON) y se lo entrega. Un mensaje ilegible se RECHAZA, no se ignora: perder en silencio un
  * asiento es el peor fallo de un libro.
  *
- * <p><b>Apagado por omision</b> ({@code aportaya.contabilidad.consumo-de-socios.habilitado}): la billetera del socio hereda
- * la cuenta del plan de la obligacion con aliados y el plan MINIMO no la trae (DECISION_REQUIRED de contabilidad, regla
- * 97.5.4). Sin esa cuenta cada evento se rechazaria; se enciende cuando contabilidad la define. Un rechazo NO marca el
- * evento como consumido: reprocesar el tema repite solo lo que falto.
+ * <p><b>Apagado por omision</b> ({@code aportaya.contabilidad.consumo-de-socios.habilitado}); encendido en los perfiles
+ * {@code local} y {@code test}. La billetera del socio hereda la cuenta 2.3.02 del plan MINIMO (decision de Pablo,
+ * 2026-12-06); en produccion se enciende con {@code CONSUMO_DE_SOCIOS_HABILITADO=true} cuando el mapeo de
+ * {@code SALDO_USUARIOS} sea real. Un rechazo NO marca el evento como consumido: reprocesar el tema repite solo lo que
+ * falto.
  */
 @Component
 @ConditionalOnProperty(name = "aportaya.contabilidad.consumo-de-socios.habilitado", havingValue = "true")

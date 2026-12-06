@@ -32,16 +32,20 @@ import org.junit.jupiter.api.BeforeEach;
 /**
  * El armado de las pruebas del mayor del socio (MKT Ola 2 · L2, decision B de Pablo) contra PostgreSQL real.
  *
- * <p>El plan de cuentas de la base de prueba no trae las cuentas de la obligacion con aliados (DECISION_REQUIRED de
- * contabilidad): esta base inserta cuentas SINTETICAS de prueba (codigos «T148-…») y se las declara a las billeteras; al
- * terminar devuelve cada billetera a lo que tenia. Los eventos que el consumidor recibe NO se inventan: se leen de la
+ * <p>La obligacion con aliados usa la cuenta REAL 2.3.02 del plan MINIMO (decision de Pablo, 2026-12-06). El resto del
+ * mapeo (usuarios, ingresos, puente) sigue sin decision de contabilidad: esta base inserta cuentas SINTETICAS de prueba
+ * (codigos «T148-…») y se las declara a las billeteras; al terminar devuelve cada billetera a lo que tenia. Los eventos que el consumidor recibe NO se inventan: se leen de la
  * bandeja {@code evento_dominio}, donde la linea de billetera los escribio por outbox en la misma transaccion del libro.
  */
 abstract class BaseDeMayorDelSocio extends BaseDeRetiroDeSocio {
 
     static final ObjectMapper JSON = new ObjectMapper();
 
+    /** 2.3.02 «Cuentas por pagar — socios comerciales»: la que hereda SOCIO_COMERCIAL (Pablo, 2026-12-06). */
+    static final String CUENTA_OBLIGACION_CON_ALIADOS = "2.3.02";
+
     String codObligacion;
+    BigDecimal baseObligacion;
     String codUsuarios;
     UUID ctbObligacion;
     UUID ctbIngresos;
@@ -52,9 +56,19 @@ abstract class BaseDeMayorDelSocio extends BaseDeRetiroDeSocio {
     @BeforeEach
     void planDePrueba() {
         String s = UUID.randomUUID().toString().substring(0, 8);
-        codObligacion = "T148-OBL-" + s;
+        codObligacion = CUENTA_OBLIGACION_CON_ALIADOS;
         codUsuarios = "T148-USR-" + s;
-        ctbObligacion = cuentaContable(codObligacion, "PASIVO", "ACREEDORA");
+        // La cuenta REAL del plan MINIMO (decision de Pablo, 2026-12-06), compartida entre pruebas: se mide por
+        // diferencia.
+        // La base de integracion no trae las semillas (ver BaseDePrueba): si falta se inserta con los MISMOS atributos
+        // que
+        // la semilla, y CU24SemillasTest comprueba que la semilla generada los declara (PASIVO, ACREEDORA, hija de
+        // 2.3).
+        ctbObligacion = dslFixtura
+                .fetchOptional("SELECT id FROM nucleo_financiero.cuenta_contable WHERE codigo = ?", codObligacion)
+                .map(r -> r.get(0, UUID.class))
+                .orElseGet(this::sembrarLaCuentaDeLaObligacion);
+        baseObligacion = saldoDelMayor(ctbObligacion);
         cuentaContable(codUsuarios, "PASIVO", "ACREEDORA");
         ctbIngresos = cuentaContable("T148-ING-" + s, "INGRESO", "ACREEDORA");
         ctbPuente = cuentaContable("T148-PTE-" + s, "ACTIVO", "DEUDORA");
@@ -68,6 +82,21 @@ abstract class BaseDeMayorDelSocio extends BaseDeRetiroDeSocio {
     void devolverLasBilleteras() {
         restaurar.forEach(Runnable::run);
         restaurar.clear();
+    }
+
+    private UUID sembrarLaCuentaDeLaObligacion() {
+        UUID id = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO nucleo_financiero.cuenta_contable
+                    (id, codigo, nombre, tipo, naturaleza, moneda, nivel, es_cuenta_de_movimiento, saldo)
+                VALUES (?, '2.3.02', 'Cuentas por pagar — socios comerciales', 'PASIVO', 'ACREEDORA', 'BOB', 3, true, 0.00)
+                ON CONFLICT (codigo) DO NOTHING
+                """,
+                id);
+        return dslFixtura
+                .fetchOne("SELECT id FROM nucleo_financiero.cuenta_contable WHERE codigo = '2.3.02'")
+                .get(0, UUID.class);
     }
 
     private UUID cuentaContable(String codigo, String tipo, String naturaleza) {
@@ -145,6 +174,11 @@ abstract class BaseDeMayorDelSocio extends BaseDeRetiroDeSocio {
                 cuentaContable);
     }
 
+    /** Lo que ESTA prueba movio en la cuenta real de la obligacion: saldo del mayor menos el de antes de empezar. */
+    BigDecimal movidoEnLaObligacion() {
+        return saldoDelMayor(ctbObligacion).subtract(baseObligacion);
+    }
+
     int asientosDe(UUID transaccion) {
         return contar(
                 """
@@ -169,7 +203,10 @@ abstract class BaseDeMayorDelSocio extends BaseDeRetiroDeSocio {
         for (var f : filas) {
             debe = debe.add(f.get(1, BigDecimal.class));
             haber = haber.add(f.get(2, BigDecimal.class));
-            texto.append(" | ").append(f.get(0, String.class).replaceAll("-[0-9a-f]{8}$", ""));
+            texto.append(" | ")
+                    .append(f.get(0, String.class)
+                            .replaceAll("-[0-9a-f]{8}$", "")
+                            .replaceFirst("^T148-", ""));
             texto.append(f.get(1, BigDecimal.class).signum() > 0 ? " DEBE " : " HABER ")
                     .append(
                             f.get(1, BigDecimal.class).signum() > 0
