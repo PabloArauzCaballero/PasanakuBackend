@@ -86,9 +86,10 @@ class CatalogoDeDatosTest(unittest.TestCase):
         self.assertEqual([c["nombre"] for c in consumo["columnas"] if c["pk"]], ["id_evento", "consumidor"])
 
     def test_borrador_de_onboarding_catalogado_con_datos_personales(self):
-        b = self.por_nombre[("identidad", "borrador_onboarding")]
+        # H4.S3.M3: el borrador es expediente a medio cargar y paso de `identidad` a `kyc` (AMB-F5, AMB-F6).
+        b = self.por_nombre[("kyc", "borrador_onboarding")]
         self.assertEqual(b["tipo"], "INFRAESTRUCTURA")
-        self.assertEqual(b["servicio"], "identidad")
+        self.assertEqual(b["servicio"], "kyc")
         self.assertTrue(b["negocio"]["negocio"])
         # «Qué es» sale del COMMENT ON TABLE que el generador del DDL escribe: la descripción oficial, no un encabezado.
         self.assertEqual(b["negocio"]["queEs"], "Datos de un alta a medio llenar para retomarla; se borra al completar el alta.")

@@ -732,26 +732,6 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
-  - name: identidad--publico--actualizarfechaexpiraciondocumento
-    methods:
-    - PUT
-    paths:
-    - ~/api/v1(?<camino>/usuarios/[^/]+/documento/fecha\-expiracion)$
-    strip_path: false
-    preserve_host: false
-    regex_priority: 300
-    plugins:
-    - name: rate-limiting
-      config:
-        second: 10
-        policy: redis
-        limit_by: ip
-        fault_tolerant: false
-        hide_client_headers: false
-        redis:
-          host: aportaya-redis
-          port: 6379
-          timeout: 1000
   - name: identidad--publico--autenticar
     methods:
     - POST
@@ -812,51 +792,11 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
-  - name: identidad--publico--consultarestadodeverificacion
-    methods:
-    - GET
-    paths:
-    - ~/api/v1(?<camino>/usuarios/[^/]+/verificacion)$
-    strip_path: false
-    preserve_host: false
-    regex_priority: 300
-    plugins:
-    - name: rate-limiting
-      config:
-        second: 10
-        policy: redis
-        limit_by: ip
-        fault_tolerant: false
-        hide_client_headers: false
-        redis:
-          host: aportaya-redis
-          port: 6379
-          timeout: 1000
   - name: identidad--publico--consultarinvitacion
     methods:
     - POST
     paths:
     - ~/api/v1(?<camino>/cuenta/invitacion/consultar)$
-    strip_path: false
-    preserve_host: false
-    regex_priority: 300
-    plugins:
-    - name: rate-limiting
-      config:
-        second: 10
-        policy: redis
-        limit_by: ip
-        fault_tolerant: false
-        hide_client_headers: false
-        redis:
-          host: aportaya-redis
-          port: 6379
-          timeout: 1000
-  - name: identidad--publico--guardarborradoronboarding
-    methods:
-    - PUT
-    paths:
-    - ~/api/v1(?<camino>/usuarios/verificaciones/correo/[^/]+/borrador)$
     strip_path: false
     preserve_host: false
     regex_priority: 300
@@ -960,26 +900,6 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
-  - name: identidad--publico--subirdocumento
-    methods:
-    - POST
-    paths:
-    - ~/api/v1(?<camino>/usuarios/[^/]+/documentos)$
-    strip_path: false
-    preserve_host: false
-    regex_priority: 300
-    plugins:
-    - name: rate-limiting
-      config:
-        second: 10
-        policy: redis
-        limit_by: ip
-        fault_tolerant: false
-        hide_client_headers: false
-        redis:
-          host: aportaya-redis
-          port: 6379
-          timeout: 1000
 - name: inversiones
   protocol: http
   host: inversiones.upstream
@@ -1006,6 +926,269 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+- name: kyc
+  protocol: http
+  host: kyc.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: kyc--identidad-verificaciones
+    paths:
+    - ~/api/v1(?<camino>/identidad/verificaciones(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 250
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: kyc--kyc
+    paths:
+    - ~/api/v1(?<camino>/kyc(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: kyc--usuarios-verificaciones-correo-verificacionid-borrador
+    paths:
+    - ~/api/v1(?<camino>/usuarios/verificaciones/correo/[^/]+/borrador(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 250
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: kyc--usuarios-usuarioid-documento-fecha-expiracion
+    paths:
+    - ~/api/v1(?<camino>/usuarios/[^/]+/documento/fecha\-expiracion(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 250
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: kyc--usuarios-usuarioid-documentos
+    paths:
+    - ~/api/v1(?<camino>/usuarios/[^/]+/documentos(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 250
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: kyc--usuarios-usuarioid-titularidad-verificacion
+    paths:
+    - ~/api/v1(?<camino>/usuarios/[^/]+/titularidad/verificacion(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 250
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: kyc--usuarios-usuarioid-verificacion
+    paths:
+    - ~/api/v1(?<camino>/usuarios/[^/]+/verificacion(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 250
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: kyc--publico--actualizarfechaexpiraciondocumento
+    methods:
+    - PUT
+    paths:
+    - ~/api/v1(?<camino>/usuarios/[^/]+/documento/fecha\-expiracion)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: kyc--publico--consultarestadodeverificacion
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/usuarios/[^/]+/verificacion)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: kyc--publico--guardarborradoronboarding
+    methods:
+    - PUT
+    paths:
+    - ~/api/v1(?<camino>/usuarios/verificaciones/correo/[^/]+/borrador)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: kyc--publico--subirdocumento
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/usuarios/[^/]+/documentos)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
 - name: notificaciones
   protocol: http
   host: notificaciones.upstream
@@ -1538,6 +1721,12 @@ upstreams:
   healthchecks: *id001
   targets:
   - target: inversiones:8080
+    weight: 100
+- name: kyc.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: kyc:8080
     weight: 100
 - name: notificaciones.upstream
   algorithm: round-robin

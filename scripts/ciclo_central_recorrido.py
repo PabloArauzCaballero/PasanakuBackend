@@ -421,7 +421,7 @@ def paso1_alta_y_kyc(prep: dict) -> None:
     inv2 = http("POST", f"/identidad/verificaciones/{n['ver']}/decision", token=tok_p, cuerpo={"decision": "APROBAR"}, idem=True,
                 etiqueta="INVALIDO decide una participante")
     ok = aprobar(n)
-    fila = sql(f"SELECT estado, revisada_por IS NOT NULL FROM identidad.verificacion_kyc WHERE id = '{n['ver']}'")
+    fila = sql(f"SELECT estado, revisada_por IS NOT NULL FROM kyc.verificacion_kyc WHERE id = '{n['ver']}'")
     nivel = uno(f"SELECT nivel_kyc || '/' || estado FROM identidad.usuario WHERE id = '{n['uid']}'")
     B.linea(f"  base: verificacion_kyc(estado, revisada_por)={fila} usuario(nivel_kyc/estado)={nivel}")
     oi, ol = CTX["otp_invalido"], CTX["otp_limite"]

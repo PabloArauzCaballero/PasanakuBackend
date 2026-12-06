@@ -1,0 +1,79 @@
+{
+  "consumidor": "organizador",
+  "productor": "kyc",
+  "version": 1,
+  "estado": "VIGENTE en la rama del corte (H4.S3.M4, lote F; R-UIF-09, decision de Pablo 2026-12-04: llamada directa a kyc). Consumidor: KycPorHttp.comprobar (organizador), llamado por CU90PostularOrganizador. Productor: comprobarDiligenciaReforzada en kyc.yaml (KycController). Pruebas: DiligenciaReforzadaPactoContratoTest (organizador, cliente real contra un servidor HTTP del JDK que responde este archivo, y el archivo comparado con el kyc.yaml REAL) y DiligenciaReforzadaPactoWebTest (kyc, el controlador real devuelve exactamente los campos del ejemplo). NO existe todavia una prueba contra el proceso real de los dos servicios (H4.S3.M6).",
+  "descripcion": "Desde el corte (H4.S3.M3) la FK de organizador.solicitud_organizador.kyc_reforzado_id a la verificacion de kyc ya no existe (98.1.1). Antes de aceptar una postulacion (CU-90), organizador le pregunta a kyc si la verificacion presentada existe, esta APROBADA, es de quien postula y de que nivel. kyc no devuelve datos de la persona. Si kyc no responde, organizador falla cerrado (AP-CU90-07), nunca acepta a ciegas.",
+  "identidades": {
+    "SERVICIO_ORGANIZADOR": "Authorization: Bearer <credencial de servicio de organizador, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "aprobada-propia",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+        "identidad": "SERVICIO_ORGANIZADOR",
+        "cabeceras": ["Authorization", "X-Request-Id"],
+        "ejemplo": { "verificacionId": "f7000000-0000-4000-8000-000000000001", "usuarioId": "f7000000-0000-4000-8000-000000000101" }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": { "existe": true, "aprobada": true, "delTitular": true, "nivel": "AVANZADO" }
+      }
+    },
+    {
+      "id": "de-otra-persona",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+        "identidad": "SERVICIO_ORGANIZADOR",
+        "cabeceras": ["Authorization", "X-Request-Id"],
+        "ejemplo": { "verificacionId": "f7000000-0000-4000-8000-000000000001", "usuarioId": "f7000000-0000-4000-8000-000000000102" }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": { "existe": true, "aprobada": true, "delTitular": false, "nivel": "AVANZADO" }
+      }
+    },
+    {
+      "id": "pendiente",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+        "identidad": "SERVICIO_ORGANIZADOR",
+        "cabeceras": ["Authorization", "X-Request-Id"],
+        "ejemplo": { "verificacionId": "f7000000-0000-4000-8000-000000000002", "usuarioId": "f7000000-0000-4000-8000-000000000101" }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": { "existe": true, "aprobada": false, "delTitular": true, "nivel": "AVANZADO" }
+      }
+    },
+    {
+      "id": "inexistente",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+        "identidad": "SERVICIO_ORGANIZADOR",
+        "cabeceras": ["Authorization", "X-Request-Id"],
+        "ejemplo": { "verificacionId": "f7000000-0000-4000-8000-000000000099", "usuarioId": "f7000000-0000-4000-8000-000000000101" }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": { "existe": false, "aprobada": false, "delTitular": false }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+        "identidad": "SERVICIO_ENTREGAS",
+        "cabeceras": ["Authorization", "X-Request-Id"],
+        "ejemplo": { "verificacionId": "f7000000-0000-4000-8000-000000000001", "usuarioId": "f7000000-0000-4000-8000-000000000101" }
+      },
+      "respuesta": { "estado": 403, "ejemplo": { "codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso." } }
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   ExpedienteEnRevisionEstadoEnum,
   type ExpedienteEnRevision,
-} from 'clientes/angular/identidad'
+} from 'clientes/angular/kyc'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
 import { trazaInterceptor } from '../../../nucleo/traza.interceptor'

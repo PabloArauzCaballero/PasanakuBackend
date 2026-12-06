@@ -42,6 +42,8 @@ aportaya:
     # A quien se le pregunta. Un servicio no lee la base de otro (invariante 11):
     # pregunta por su contrato, y fuera de la transaccion (invariante 6).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
+    # H4.S3.M4 (AMB-F3): la titularidad del documento vive en kyc (misma ruta y mismo contrato que tenia identidad).
+    kyc: ${URL_KYC:http://kyc:8080}
     aportes: ${URL_APORTES:http://aportes:8080}        # afirma cuanto del pozo es caja confirmada
     # Sin uso desde el retiro de la cesion de turnos (D-L2-1); se quitan con la contraccion, junto al compose generado.
     grupos: ${URL_GRUPOS:http://grupos:8080}

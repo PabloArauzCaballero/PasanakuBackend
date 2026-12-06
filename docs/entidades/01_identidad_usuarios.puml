@@ -1022,45 +1022,6 @@ entity "restriccion_usuario" as restr {
   motivo_levantamiento : VARCHAR(160) <<NULL>>
 }
 
-entity "documento_identidad" as docid {
-  * id : UUID <<PK>>
-  --
-  # usuario_id : UUID <<FK, IDX>>
-  tipo : VARCHAR(25) <<CK>>
-  numero_cifrado : VARCHAR(255)
-  version_llave : SMALLINT
-  hash_numero : VARCHAR(64) <<UQ+lugar_expedicion, busqueda sin descifrar>>
-  lugar_expedicion : VARCHAR(2) <<NULL, CK>>
-  complemento : VARCHAR(10) <<NULL>>
-  pais_emision : CHAR(2)
-  fecha_emision : DATE <<NULL>>
-  fecha_expiracion : DATE <<NULL>>
-  url_anverso : VARCHAR(255) <<NULL, llega con la foto, no con el alta>>
-  url_reverso : VARCHAR(255) <<NULL>>
-  hash_archivo : VARCHAR(64) <<NULL, es el hash del anverso>>
-  estado : VARCHAR(20) <<CK>>
-}
-
-entity "verificacion_kyc" as kyc {
-  * id : UUID <<PK>>
-  --
-  # usuario_id : UUID <<FK, IDX>>
-  # documento_id : UUID <<FK, NULL>>
-  nivel_solicitado : VARCHAR(15) <<CK>>
-  estado : VARCHAR(20) <<CK>>
-  proveedor : VARCHAR(40) <<NULL>>
-  referencia_proveedor : VARCHAR(80) <<NULL>>
-  puntaje_biometrico : DECIMAL(5,2) <<NULL>>
-  url_selfie : VARCHAR(255) <<NULL>>
-  url_perfil_izquierdo : VARCHAR(255) <<NULL, perfil izquierdo de la prueba de vida>>
-  url_perfil_derecho : VARCHAR(255) <<NULL, perfil derecho de la prueba de vida>>
-  motivo_rechazo : VARCHAR(160) <<NULL>>
-  # revisada_por : UUID <<FK, NULL>>
-  iniciada_en : TIMESTAMPTZ
-  resuelta_en : TIMESTAMPTZ <<NULL>>
-  vigente_hasta : DATE <<NULL>>
-}
-
 entity "alcance_invitacion" as alcanceinv {
   * id : UUID <<PK>>
   --
@@ -1363,8 +1324,6 @@ usuario ||--o{ sesion : "abre"
 usuario ||--o{ intaut : "intenta"
 usuario ||--o{ bloq : "sufre"
 usuario ||--o{ restr : "limitado por"
-usuario ||--o{ docid : "acredita"
-usuario ||--o{ kyc : "verifica"
 usuario ||--o{ refper : "declara"
 usuario ||--o{ asigrol : "asume"
 usuario ||--o{ cons : "consiente"
@@ -1383,7 +1342,6 @@ poltok ||--o{ token : "parametriza"
 token ||--o{ intok : "registra"
 token }o--o| disp : "atado a"
 disp ||--o{ sesion : "soporta"
-docid ||--o{ kyc : "sustenta"
 rol ||--o{ rolperm : ""
 perm ||--o{ rolperm : ""
 rol ||--o{ asigrol : "se asigna en"
@@ -1410,13 +1368,6 @@ note bottom of restr
   referencia_origen_id apunta a
   registro_incumplimiento.id (modulo 8)
   cuando origen = 'INCUMPLIMIENTO'.
-end note
-
-note bottom of docid
-  numero_cifrado usa cifrado a nivel de columna
-  (pgcrypto / KMS). hash_numero permite buscar
-  duplicados sin descifrar: evita que la misma
-  cedula abra dos cuentas.
 end note
 
 @enduml
