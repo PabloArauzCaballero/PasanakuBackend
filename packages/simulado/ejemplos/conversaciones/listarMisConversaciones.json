@@ -148,7 +148,7 @@
     "rechazo": {
       "estado": 400,
       "cuerpo": {
-        "codigo": "AP-CU150-01",
+        "codigo": "AP-CU151-01",
         "mensaje": "No se escribe a si mismo",
         "detalle": {},
         "trazaId": "traza-listarMisConversaciones-rechazo"

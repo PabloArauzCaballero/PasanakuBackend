@@ -200,7 +200,7 @@
     "rechazo": {
       "estado": 400,
       "cuerpo": {
-        "codigo": "AP-CU157-01",
+        "codigo": "AP-CU158-01",
         "mensaje": "No se denuncia el propio",
         "detalle": {},
         "trazaId": "traza-listarDenunciasDeMensajes-rechazo"

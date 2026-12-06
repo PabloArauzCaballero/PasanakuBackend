@@ -32,7 +32,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU154-03",
+        "codigo": "AP-CU155-03",
         "mensaje": "Carpeta no disponible",
         "detalle": {},
         "trazaId": "traza-moverConversacionACarpeta-rechazo"

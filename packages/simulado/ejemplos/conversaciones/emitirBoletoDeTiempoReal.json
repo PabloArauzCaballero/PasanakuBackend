@@ -52,7 +52,7 @@
     "rechazo": {
       "estado": 429,
       "cuerpo": {
-        "codigo": "AP-CU152-01",
+        "codigo": "AP-CU153-01",
         "mensaje": "Boleto invalido",
         "detalle": {},
         "trazaId": "traza-emitirBoletoDeTiempoReal-rechazo"

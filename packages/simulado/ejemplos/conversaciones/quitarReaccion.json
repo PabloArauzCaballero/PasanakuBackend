@@ -32,7 +32,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU153-01",
+        "codigo": "AP-CU154-01",
         "mensaje": "Mensaje no reaccionable",
         "detalle": {},
         "trazaId": "traza-quitarReaccion-rechazo"

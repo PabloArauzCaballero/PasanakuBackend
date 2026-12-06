@@ -48,7 +48,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU155-02",
+        "codigo": "AP-CU156-02",
         "mensaje": "Silencio invalido",
         "detalle": {},
         "trazaId": "traza-cambiarPreferenciasDeConversacion-rechazo"

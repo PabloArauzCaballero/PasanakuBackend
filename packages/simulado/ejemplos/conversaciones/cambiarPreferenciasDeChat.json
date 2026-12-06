@@ -40,7 +40,7 @@
     "rechazo": {
       "estado": 401,
       "cuerpo": {
-        "codigo": "AP-CU155-01",
+        "codigo": "AP-CU156-01",
         "mensaje": "Bloqueo del otro lado",
         "detalle": {},
         "trazaId": "traza-cambiarPreferenciasDeChat-rechazo"

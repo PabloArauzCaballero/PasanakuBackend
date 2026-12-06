@@ -118,7 +118,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU152-02",
+        "codigo": "AP-CU153-02",
         "mensaje": "Version fuera del feed",
         "detalle": {},
         "trazaId": "traza-listarEventosDeConversacion-rechazo"
