@@ -7,6 +7,10 @@
 - Peldaño de evidencia: **`TESTED` + `VERIFIED` contra el doble declarado** (regla 65) en frontend. **No** hay integración real: el backend de la Ola 2 responde 501 y no está en TEST. Prueba visual hecha (3 viewports × 2 temas × 3 niveles, capturas miradas).
 - Sesiones: este lote se hizo en tres relevos (dos cortes por límite de uso). Lo de los relevos 1–2 que llegó a empujarse está en `git log`; lo perdido se rehizo.
 
+## Actualización CI (relevo 4)
+
+Rojos de `105aab90b` clasificados con su log: (1) «Bóveda, seguridad, carriles…» y «La bóveda y el esquema no divergen» = `verificar_seguridad.py` bloque 4, tokens `tok-sintetico*` → **de este PR**, arreglado (`tok-ejemplo`); (2) «Frontend — Flutter y Angular» = `portal-socios:test:a11y` «No tests found» → **de este PR**, arreglado con 3 specs a11y (4 tests); (3) OSV-Scanner = `minimatch` 11.0.9 en `yarn.lock`, idéntico en `origin/dev` → **de dev**, sin tapar. Segundo merge de `origin/dev` (conflicto solo en un generado, regenerado sin diferencia). Local: `test:front` 122/122, `test:a11y` 4/4, build OK, verificadores OK, E2E+axe+capturas 46/46 (capturas miradas). Evidencia: `evidencia/h2s2m1-*.txt`.
+
 ## Completado
 
 | ID | Qué se logró (observable) | Comando | Resultado |
