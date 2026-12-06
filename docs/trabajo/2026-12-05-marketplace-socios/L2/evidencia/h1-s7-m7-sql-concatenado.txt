@@ -1,0 +1,13 @@
+# H1.S7.M7 · rojo de CI «Bóveda, seguridad, carriles y despliegue coherentes» (run 47544471829, job 145749870077, head 685f54b8a)
+# Causa (clasificacion PRODUCT_BUG del lote): verificar_seguridad.py §3 prohibe SQL armado con "…" + …; 7 sitios de L2 concatenaban
+# fragmentos CONSTANTES (columna de lista blanca, cursor opcional). Arreglo: sentencias completas y fijas (enum Ambito con
+# la sentencia entera por ambito; cursor opcional por bind nulo) y text blocks en las pruebas. Sin debilitar el verificador.
+
+$ python3 scripts/verificar_seguridad.py   # ANTES (reproducido en local sobre 685f54b8a)
+  FALLA · patrones prohibidos: [... CU141RechazosTest.java:230, :259, CU142RechazosTest.java:59, :141, SugerenciaAlSocioRepositorio.java:118, ResenaDeCompraRepositorio.java:151, :164 — SQL concatenado (prohibición 2)]
+1 FALLAS
+
+$ python3 scripts/verificar_seguridad.py   # DESPUES
+  OK    · 4360 archivos de código sin patrones prohibidos
+TODO OK · 12 aviso(s)
+EXIT=0

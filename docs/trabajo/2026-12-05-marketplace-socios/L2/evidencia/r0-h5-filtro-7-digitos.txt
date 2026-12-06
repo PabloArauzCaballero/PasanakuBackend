@@ -1,0 +1,14 @@
+# R0 #630 · hallazgo 5 (F1): borde de 7 dígitos de FiltroDeTexto
+## con el código del lote (NUMERO_LARGO {6,} = 7 dígitos o más)
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test --tests *FiltroDeTextoTest --no-daemon
+EXIT=0
+## mutante F1: NUMERO_LARGO {6,} -> {7,} (desde 8 dígitos); se espera MUERTO (suite en rojo)
+-    private static final Pattern NUMERO_LARGO = Pattern.compile("\\+?\\(?\\d(?:[\\s.()-]{0,2}\\d){6,}");
++    private static final Pattern NUMERO_LARGO = Pattern.compile("\\+?\\(?\\d(?:[\\s.()-]{0,2}\\d){7,}");
+$ ./gradlew :servicios:publicidad:test --tests *FiltroDeTextoTest --no-daemon
+24 tests completed, 1 failed
+  FALLA: FiltroDeTextoTest$Limite > «seis dígitos pasan; siete con separadores…»: [siete dígitos seguidos sin sigla (un fijo o un carnet) ya se enmascaran] expected: "llamá al ***" but was: "llamá al 2245678"
+BUILD FAILED in 20s
+EXIT=1
+## mutante revertido (git diff --stat del archivo vacío)
+VEREDICTO F1: MUERTO

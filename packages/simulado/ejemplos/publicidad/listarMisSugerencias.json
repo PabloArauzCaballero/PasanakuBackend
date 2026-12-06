@@ -9,25 +9,36 @@
       "cuerpo": {
         "items": [
           {
-            "sugerenciaId": "763b4c25-137a-4369-8541-cf4c89b5cf8e",
-            "socioId": "690bcfaa-d052-4c0c-8959-63a6395e7bb6",
-            "autor": "autor",
+            "sugerenciaId": "5e7a0000-0000-4000-8000-000000000401",
+            "socioId": "5e7a0000-0000-4000-8000-000000000002",
+            "autor": "Comprador verificado",
             "tipo": "PRODUCTO",
-            "estrellas": 1,
-            "texto": "texto",
+            "estrellas": 5,
+            "texto": "Traigan café molido en bolsa de medio kilo.",
+            "textoFiltrado": false,
+            "estado": "RECIBIDA",
+            "creadaEn": "2026-12-03T14:20:00Z"
+          },
+          {
+            "sugerenciaId": "5e7a0000-0000-4000-8000-000000000402",
+            "socioId": "5e7a0000-0000-4000-8000-000000000002",
+            "autor": "Comprador verificado",
+            "tipo": "MEJORA",
+            "estrellas": 2,
+            "texto": "Avisen antes de llegar al ***",
             "textoFiltrado": true,
             "estado": "RECIBIDA",
-            "creadaEn": "2026-01-15T10:30:00Z"
+            "creadaEn": "2026-12-03T14:20:00Z"
           }
         ],
-        "proximoCursor": "proximoCursor"
+        "proximoCursor": "c3VnZXJlbmNpYXMtc29jaW98MjAyNi0xMi0wM1QxNDoyMFp8NWU3YQ"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
         "items": [],
-        "proximoCursor": "proximoCursor"
+        "proximoCursor": null
       }
     },
     "adverso": {
@@ -35,26 +46,25 @@
       "cuerpo": {
         "items": [
           {
-            "sugerenciaId": "763b4c25-137a-4369-8541-cf4c89b5cf8e",
-            "socioId": "690bcfaa-d052-4c0c-8959-63a6395e7bb6",
-            "autor": "autor",
-            "tipo": "PRODUCTO",
-            "estrellas": 1,
-            "texto": "texto",
+            "sugerenciaId": "5e7a0000-0000-4000-8000-000000000402",
+            "socioId": "5e7a0000-0000-4000-8000-000000000002",
+            "autor": "Comprador verificado",
+            "tipo": "MEJORA",
+            "estrellas": 2,
+            "texto": "Avisen antes de llegar al ***",
             "textoFiltrado": true,
             "estado": "RECIBIDA",
-            "creadaEn": "2026-01-15T10:30:00Z"
+            "creadaEn": "2026-12-03T14:20:00Z"
           }
         ],
-        "proximoCursor": "proximoCursor"
+        "proximoCursor": null
       }
     },
     "rechazo": {
       "estado": 400,
       "cuerpo": {
         "codigo": "AP-CU140-05",
-        "mensaje": "Cursor invalido",
-        "detalle": {},
+        "mensaje": "Ese cursor no corresponde a esta lista.",
         "trazaId": "traza-listarMisSugerencias-rechazo"
       }
     }

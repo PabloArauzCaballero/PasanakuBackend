@@ -9,32 +9,46 @@
       "cuerpo": {
         "items": [
           {
-            "resenaId": "b46125d6-f780-4dc8-83e1-381eabe1439e",
-            "publicacionId": "dd7d7d5d-07f6-4051-8a8b-ed0ce5740dae",
-            "socioId": "d574d983-0014-41c9-8560-684ad5898b4c",
-            "autor": "autor",
-            "estrellasProducto": 1,
-            "estrellasSocio": 1,
-            "texto": "texto",
+            "resenaId": "5e7a0000-0000-4000-8000-000000000101",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socioId": "5e7a0000-0000-4000-8000-000000000002",
+            "autor": "Comprador verificado",
+            "estrellasProducto": 5,
+            "estrellasSocio": 4,
+            "texto": "Muy rico y llegó a tiempo.",
+            "textoFiltrado": false,
+            "estado": "PUBLICADA",
+            "respuestaSocio": null,
+            "respondidaEn": null,
+            "creadaEn": "2026-12-03T14:20:00Z"
+          },
+          {
+            "resenaId": "5e7a0000-0000-4000-8000-000000000102",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socioId": "5e7a0000-0000-4000-8000-000000000002",
+            "autor": "Comprador verificado",
+            "estrellasProducto": 4,
+            "estrellasSocio": 5,
+            "texto": "Buen café, escribime al ***",
             "textoFiltrado": true,
             "estado": "PUBLICADA",
-            "respuestaSocio": "respuestaSocio",
-            "respondidaEn": "2026-01-15T10:30:00Z",
-            "creadaEn": "2026-01-15T10:30:00Z"
+            "respuestaSocio": null,
+            "respondidaEn": null,
+            "creadaEn": "2026-12-03T14:20:00Z"
           }
         ],
         "resumen": {
-          "promedio": "3.4",
-          "cantidad": 0,
+          "promedio": "4.5",
+          "cantidad": 2,
           "distribucion": {
             "1": 0,
             "2": 0,
             "3": 0,
-            "4": 0,
-            "5": 0
+            "4": 1,
+            "5": 1
           }
         },
-        "proximoCursor": "proximoCursor"
+        "proximoCursor": "cmVzZW5hcy1zb2Npb3wyMDI2LTEyLTAzVDE0OjIwWnw1ZTdh"
       }
     },
     "vacio": {
@@ -42,7 +56,7 @@
       "cuerpo": {
         "items": [],
         "resumen": {
-          "promedio": "1.0",
+          "promedio": null,
           "cantidad": 0,
           "distribucion": {
             "1": 0,
@@ -52,7 +66,7 @@
             "5": 0
           }
         },
-        "proximoCursor": "proximoCursor"
+        "proximoCursor": null
       }
     },
     "adverso": {
@@ -60,40 +74,39 @@
       "cuerpo": {
         "items": [
           {
-            "resenaId": "b46125d6-f780-4dc8-83e1-381eabe1439e",
-            "publicacionId": "dd7d7d5d-07f6-4051-8a8b-ed0ce5740dae",
-            "socioId": "d574d983-0014-41c9-8560-684ad5898b4c",
-            "autor": "autor",
-            "estrellasProducto": 1,
-            "estrellasSocio": 1,
-            "texto": "texto",
-            "textoFiltrado": true,
+            "resenaId": "5e7a0000-0000-4000-8000-000000000103",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socioId": "5e7a0000-0000-4000-8000-000000000002",
+            "autor": "Comprador verificado",
+            "estrellasProducto": 3,
+            "estrellasSocio": 3,
+            "texto": null,
+            "textoFiltrado": false,
             "estado": "PUBLICADA",
-            "respuestaSocio": "respuestaSocio",
-            "respondidaEn": "2026-01-15T10:30:00Z",
-            "creadaEn": "2026-01-15T10:30:00Z"
+            "respuestaSocio": "¡Gracias por tu compra!",
+            "respondidaEn": "2026-12-04T09:05:00Z",
+            "creadaEn": "2026-12-03T14:20:00Z"
           }
         ],
         "resumen": {
-          "promedio": "3.4",
-          "cantidad": 0,
+          "promedio": "2.0",
+          "cantidad": 2,
           "distribucion": {
-            "1": 0,
+            "1": 1,
             "2": 0,
-            "3": 0,
+            "3": 1,
             "4": 0,
             "5": 0
           }
         },
-        "proximoCursor": "proximoCursor"
+        "proximoCursor": null
       }
     },
     "rechazo": {
       "estado": 400,
       "cuerpo": {
         "codigo": "AP-CU140-05",
-        "mensaje": "Cursor invalido",
-        "detalle": {},
+        "mensaje": "Ese cursor no corresponde a esta lista.",
         "trazaId": "traza-listarResenasDePublicacion-rechazo"
       }
     }

@@ -1,0 +1,55 @@
+# H1.S5.M1 · 9 ejemplos del simulado validados contra publicidad 1.3.0 (packages/simulado/generado/publicidad.json)
+# Generados con `node scripts/contratos-a-json.mjs && node scripts/generar-ejemplos.mjs` (solo los 9 de L2 se conservaron) y editados a mano con datos SINTETICOS.
+# Validador: replica de pruebas/ejemplos-contra-esquema.spec.ts con Ajv2020 + ajv-formats (vitest no se pudo instalar: corepack no llega a repo.yarnpkg.com, ver REPORTE).
+$ node validar-ejemplos.mjs packages/simulado/generado packages/simulado/ejemplos/publicidad <9 operaciones> ; echo EXIT=$?
+PASS listarMisCompras/ok (200)
+PASS listarMisCompras/vacio (200)
+PASS listarMisCompras/adverso (200)
+PASS listarMisCompras/rechazo (400)
+PASS calificarCompra/ok (201)
+PASS calificarCompra/vacio (201)
+PASS calificarCompra/adverso (201)
+  calificarCompra/aceptado (202): lo agrega el simulado, no el contrato (igual que la spec)
+  calificarCompra/intermitente (503): lo agrega el simulado, no el contrato (igual que la spec)
+PASS calificarCompra/rechazo (409)
+PASS listarResenasDePublicacion/ok (200)
+PASS listarResenasDePublicacion/vacio (200)
+PASS listarResenasDePublicacion/adverso (200)
+PASS listarResenasDePublicacion/rechazo (400)
+PASS listarResenasDeSocio/ok (200)
+PASS listarResenasDeSocio/vacio (200)
+PASS listarResenasDeSocio/adverso (200)
+PASS listarResenasDeSocio/rechazo (400)
+PASS responderResena/ok (200)
+PASS responderResena/vacio (200)
+PASS responderResena/adverso (200)
+  responderResena/aceptado (202): lo agrega el simulado, no el contrato (igual que la spec)
+  responderResena/intermitente (503): lo agrega el simulado, no el contrato (igual que la spec)
+PASS responderResena/rechazo (409)
+PASS denunciarResena/ok (201)
+PASS denunciarResena/vacio (201)
+PASS denunciarResena/adverso (201)
+  denunciarResena/aceptado (202): lo agrega el simulado, no el contrato (igual que la spec)
+  denunciarResena/intermitente (503): lo agrega el simulado, no el contrato (igual que la spec)
+PASS denunciarResena/rechazo (409)
+PASS sugerirAlSocio/ok (201)
+PASS sugerirAlSocio/vacio (201)
+PASS sugerirAlSocio/adverso (201)
+  sugerirAlSocio/aceptado (202): lo agrega el simulado, no el contrato (igual que la spec)
+  sugerirAlSocio/intermitente (503): lo agrega el simulado, no el contrato (igual que la spec)
+PASS sugerirAlSocio/rechazo (409)
+PASS listarSugerenciasDelSocio/ok (200)
+PASS listarSugerenciasDelSocio/vacio (200)
+PASS listarSugerenciasDelSocio/adverso (200)
+PASS listarSugerenciasDelSocio/rechazo (400)
+PASS listarMisSugerencias/ok (200)
+PASS listarMisSugerencias/vacio (200)
+PASS listarMisSugerencias/adverso (200)
+PASS listarMisSugerencias/rechazo (400)
+fallas=0
+EXIT=0
+
+# El validador sabe fallar: copia de calificarCompra con estrellasProducto=7
+FAIL calificarCompra/ok (201): data/estrellasProducto must be <= 5
+FAIL calificarCompra/vacio (201): data/estrellasProducto must be <= 5
+fallas=2

@@ -7,7 +7,7 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "marcadas": 0
+        "marcadas": 2
       }
     },
     "vacio": {
@@ -38,11 +38,10 @@
       "luego": "ok"
     },
     "rechazo": {
-      "estado": 400,
+      "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU142-01",
-        "mensaje": "Sin compra entregada al socio",
-        "detalle": {},
+        "codigo": "AP-VAL-05",
+        "mensaje": "No existe o no esta disponible.",
         "trazaId": "traza-marcarSugerenciasLeidas-rechazo"
       }
     }

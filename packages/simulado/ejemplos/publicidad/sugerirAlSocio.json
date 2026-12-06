@@ -7,57 +7,57 @@
     "ok": {
       "estado": 201,
       "cuerpo": {
-        "sugerenciaId": "7d4e1128-f1b5-47c8-8cfb-86e06f03a8f0",
-        "socioId": "143833b9-b112-4af9-852a-4940c54aaeb2",
-        "autor": "autor",
+        "sugerenciaId": "5e7a0000-0000-4000-8000-000000000401",
+        "socioId": "5e7a0000-0000-4000-8000-000000000002",
+        "autor": "Comprador verificado",
         "tipo": "PRODUCTO",
-        "estrellas": 1,
-        "texto": "texto",
-        "textoFiltrado": true,
+        "estrellas": 5,
+        "texto": "Traigan café molido en bolsa de medio kilo.",
+        "textoFiltrado": false,
         "estado": "RECIBIDA",
-        "creadaEn": "2026-01-15T10:30:00Z"
+        "creadaEn": "2026-12-03T14:20:00Z"
       }
     },
     "vacio": {
       "estado": 201,
       "cuerpo": {
-        "sugerenciaId": "7d4e1128-f1b5-47c8-8cfb-86e06f03a8f0",
-        "socioId": "143833b9-b112-4af9-852a-4940c54aaeb2",
-        "autor": "autor",
-        "tipo": "PRODUCTO",
-        "estrellas": 1,
-        "texto": "texto",
+        "sugerenciaId": "5e7a0000-0000-4000-8000-000000000403",
+        "socioId": "5e7a0000-0000-4000-8000-000000000002",
+        "autor": "Comprador verificado",
+        "tipo": "OTRO",
+        "estrellas": 3,
+        "texto": "Sigan así.",
         "textoFiltrado": false,
         "estado": "RECIBIDA",
-        "creadaEn": "2026-01-15T10:30:00Z"
+        "creadaEn": "2026-12-03T14:20:00Z"
       }
     },
     "adverso": {
       "estado": 201,
       "cuerpo": {
-        "sugerenciaId": "7d4e1128-f1b5-47c8-8cfb-86e06f03a8f0",
-        "socioId": "143833b9-b112-4af9-852a-4940c54aaeb2",
-        "autor": "autor",
-        "tipo": "PRODUCTO",
-        "estrellas": 1,
-        "texto": "texto",
+        "sugerenciaId": "5e7a0000-0000-4000-8000-000000000402",
+        "socioId": "5e7a0000-0000-4000-8000-000000000002",
+        "autor": "Comprador verificado",
+        "tipo": "MEJORA",
+        "estrellas": 2,
+        "texto": "Avisen antes de llegar al ***",
         "textoFiltrado": true,
         "estado": "RECIBIDA",
-        "creadaEn": "2026-01-15T10:30:00Z"
+        "creadaEn": "2026-12-03T14:20:00Z"
       }
     },
     "aceptado": {
       "estado": 202,
       "cuerpo": {
-        "sugerenciaId": "7d4e1128-f1b5-47c8-8cfb-86e06f03a8f0",
-        "socioId": "143833b9-b112-4af9-852a-4940c54aaeb2",
-        "autor": "autor",
+        "sugerenciaId": "5e7a0000-0000-4000-8000-000000000401",
+        "socioId": "5e7a0000-0000-4000-8000-000000000002",
+        "autor": "Comprador verificado",
         "tipo": "PRODUCTO",
-        "estrellas": 1,
-        "texto": "texto",
-        "textoFiltrado": true,
+        "estrellas": 5,
+        "texto": "Traigan café molido en bolsa de medio kilo.",
+        "textoFiltrado": false,
         "estado": "RECIBIDA",
-        "creadaEn": "2026-01-15T10:30:00Z"
+        "creadaEn": "2026-12-03T14:20:00Z"
       }
     },
     "intermitente": {
@@ -70,10 +70,10 @@
       "luego": "ok"
     },
     "rechazo": {
-      "estado": 404,
+      "estado": 409,
       "cuerpo": {
         "codigo": "AP-CU142-01",
-        "mensaje": "Sin compra entregada al socio",
+        "mensaje": "Todavia no recibiste ninguna compra de este socio.",
         "detalle": {},
         "trazaId": "traza-sugerirAlSocio-rechazo"
       }

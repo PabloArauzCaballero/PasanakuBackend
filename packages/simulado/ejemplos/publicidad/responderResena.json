@@ -7,69 +7,69 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "resenaId": "87afa674-d6b7-4d18-8118-1b6c5e67638c",
-        "publicacionId": "48d41857-d9ef-43c1-813b-fb9622c3fc18",
-        "socioId": "c0e09539-08ef-43b9-880f-9680c9cf98f2",
-        "autor": "autor",
-        "estrellasProducto": 1,
-        "estrellasSocio": 1,
-        "texto": "texto",
-        "textoFiltrado": true,
+        "resenaId": "5e7a0000-0000-4000-8000-000000000101",
+        "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+        "socioId": "5e7a0000-0000-4000-8000-000000000002",
+        "autor": "Comprador verificado",
+        "estrellasProducto": 5,
+        "estrellasSocio": 4,
+        "texto": "Muy rico y llegó a tiempo.",
+        "textoFiltrado": false,
         "estado": "PUBLICADA",
-        "respuestaSocio": "respuestaSocio",
-        "respondidaEn": "2026-01-15T10:30:00Z",
-        "creadaEn": "2026-01-15T10:30:00Z"
+        "respuestaSocio": "¡Gracias, Ana! Te esperamos de nuevo.",
+        "respondidaEn": "2026-12-04T09:05:00Z",
+        "creadaEn": "2026-12-03T14:20:00Z"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "resenaId": "87afa674-d6b7-4d18-8118-1b6c5e67638c",
-        "publicacionId": "48d41857-d9ef-43c1-813b-fb9622c3fc18",
-        "socioId": "c0e09539-08ef-43b9-880f-9680c9cf98f2",
-        "autor": "autor",
-        "estrellasProducto": 1,
-        "estrellasSocio": 1,
-        "texto": "texto",
+        "resenaId": "5e7a0000-0000-4000-8000-000000000104",
+        "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+        "socioId": "5e7a0000-0000-4000-8000-000000000002",
+        "autor": "Comprador verificado",
+        "estrellasProducto": 5,
+        "estrellasSocio": 5,
+        "texto": null,
         "textoFiltrado": false,
         "estado": "PUBLICADA",
-        "respuestaSocio": "respuestaSocio",
-        "respondidaEn": "2026-01-15T10:30:00Z",
-        "creadaEn": "2026-01-15T10:30:00Z"
+        "respuestaSocio": "Gracias.",
+        "respondidaEn": "2026-12-04T09:05:00Z",
+        "creadaEn": "2026-12-03T14:20:00Z"
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
-        "resenaId": "87afa674-d6b7-4d18-8118-1b6c5e67638c",
-        "publicacionId": "48d41857-d9ef-43c1-813b-fb9622c3fc18",
-        "socioId": "c0e09539-08ef-43b9-880f-9680c9cf98f2",
-        "autor": "autor",
-        "estrellasProducto": 1,
-        "estrellasSocio": 1,
-        "texto": "texto",
+        "resenaId": "5e7a0000-0000-4000-8000-000000000102",
+        "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+        "socioId": "5e7a0000-0000-4000-8000-000000000002",
+        "autor": "Comprador verificado",
+        "estrellasProducto": 4,
+        "estrellasSocio": 5,
+        "texto": "Buen café, escribime al ***",
         "textoFiltrado": true,
-        "estado": "PUBLICADA",
-        "respuestaSocio": "respuestaSocio",
-        "respondidaEn": "2026-01-15T10:30:00Z",
-        "creadaEn": "2026-01-15T10:30:00Z"
+        "estado": "EN_REVISION",
+        "respuestaSocio": "Gracias por avisarnos.",
+        "respondidaEn": "2026-12-04T09:05:00Z",
+        "creadaEn": "2026-12-03T14:20:00Z"
       }
     },
     "aceptado": {
       "estado": 202,
       "cuerpo": {
-        "resenaId": "87afa674-d6b7-4d18-8118-1b6c5e67638c",
-        "publicacionId": "48d41857-d9ef-43c1-813b-fb9622c3fc18",
-        "socioId": "c0e09539-08ef-43b9-880f-9680c9cf98f2",
-        "autor": "autor",
-        "estrellasProducto": 1,
-        "estrellasSocio": 1,
-        "texto": "texto",
-        "textoFiltrado": true,
+        "resenaId": "5e7a0000-0000-4000-8000-000000000101",
+        "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+        "socioId": "5e7a0000-0000-4000-8000-000000000002",
+        "autor": "Comprador verificado",
+        "estrellasProducto": 5,
+        "estrellasSocio": 4,
+        "texto": "Muy rico y llegó a tiempo.",
+        "textoFiltrado": false,
         "estado": "PUBLICADA",
-        "respuestaSocio": "respuestaSocio",
-        "respondidaEn": "2026-01-15T10:30:00Z",
-        "creadaEn": "2026-01-15T10:30:00Z"
+        "respuestaSocio": "¡Gracias, Ana! Te esperamos de nuevo.",
+        "respondidaEn": "2026-12-04T09:05:00Z",
+        "creadaEn": "2026-12-03T14:20:00Z"
       }
     },
     "intermitente": {
@@ -82,10 +82,10 @@
       "luego": "ok"
     },
     "rechazo": {
-      "estado": 404,
+      "estado": 409,
       "cuerpo": {
-        "codigo": "AP-CU141-06",
-        "mensaje": "Clave de otra operacion",
+        "codigo": "AP-CU141-04",
+        "mensaje": "Esta resena ya tiene respuesta del socio.",
         "detalle": {},
         "trazaId": "traza-responderResena-rechazo"
       }

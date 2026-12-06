@@ -9,33 +9,71 @@
       "cuerpo": {
         "items": [
           {
-            "compraId": "707370b9-a65a-4f41-8629-bff816ce3ffa",
-            "publicacionId": "8d8a1e6a-4d90-4d52-801a-9338db1aabbc",
+            "compraId": "5e7a0000-0000-4000-8000-000000000501",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
             "socio": {
-              "socioId": "75f915b9-7270-42bf-8789-e706e86a0878",
-              "nombre": "nombre",
-              "logoUrl": "logoUrl"
+              "socioId": "5e7a0000-0000-4000-8000-000000000002",
+              "nombre": "Café de Caranavi S.R.L.",
+              "logoUrl": null
             },
-            "titulo": "titulo",
-            "imagenUrl": "imagenUrl",
+            "titulo": "Café de altura en grano 500 g",
+            "imagenUrl": "https://cdn.ejemplo.bo/demo/cafe-500g.webp",
             "monto": {
-              "monto": "4.44",
+              "monto": "120.00",
               "moneda": "BOB"
             },
-            "estado": "PENDIENTE_RETENCION",
-            "creadaEn": "2026-01-15T10:30:00Z",
+            "estado": "PAGADA",
+            "creadaEn": "2026-12-03T14:20:00Z",
             "puedeCalificar": true,
-            "resenaId": "1235e08b-2a6a-44fb-885f-24703ca0a586"
+            "resenaId": null
+          },
+          {
+            "compraId": "5e7a0000-0000-4000-8000-000000000502",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socio": {
+              "socioId": "5e7a0000-0000-4000-8000-000000000002",
+              "nombre": "Café de Caranavi S.R.L.",
+              "logoUrl": null
+            },
+            "titulo": "Café de altura en grano 500 g",
+            "imagenUrl": "https://cdn.ejemplo.bo/demo/cafe-500g.webp",
+            "monto": {
+              "monto": "120.00",
+              "moneda": "BOB"
+            },
+            "estado": "ENTREGA_CONFIRMADA",
+            "creadaEn": "2026-12-03T14:20:00Z",
+            "puedeCalificar": false,
+            "resenaId": "5e7a0000-0000-4000-8000-000000000101"
+          },
+          {
+            "compraId": "5e7a0000-0000-4000-8000-000000000503",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socio": {
+              "socioId": "5e7a0000-0000-4000-8000-000000000002",
+              "nombre": "Café de Caranavi S.R.L.",
+              "logoUrl": null
+            },
+            "titulo": "Café de altura en grano 500 g",
+            "imagenUrl": "https://cdn.ejemplo.bo/demo/cafe-500g.webp",
+            "monto": {
+              "monto": "120.00",
+              "moneda": "BOB"
+            },
+            "estado": "RETENIDA",
+            "creadaEn": "2026-12-03T14:20:00Z",
+            "puedeCalificar": false,
+            "resenaId": null
           }
         ],
-        "proximoCursor": "proximoCursor"
+        "proximoCursor": "bWlzLWNvbXByYXN8MjAyNi0xMi0wM1QxNDoyMFp8NWU3YQ"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
         "items": [],
-        "proximoCursor": "proximoCursor"
+        "proximoCursor": null
       }
     },
     "adverso": {
@@ -43,34 +81,52 @@
       "cuerpo": {
         "items": [
           {
-            "compraId": "707370b9-a65a-4f41-8629-bff816ce3ffa",
-            "publicacionId": "8d8a1e6a-4d90-4d52-801a-9338db1aabbc",
+            "compraId": "5e7a0000-0000-4000-8000-000000000504",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
             "socio": {
-              "socioId": "75f915b9-7270-42bf-8789-e706e86a0878",
-              "nombre": "nombre",
-              "logoUrl": "logoUrl"
+              "socioId": "5e7a0000-0000-4000-8000-000000000002",
+              "nombre": "Café de Caranavi S.R.L.",
+              "logoUrl": null
             },
-            "titulo": "titulo",
-            "imagenUrl": "imagenUrl",
+            "titulo": "Café de altura en grano 500 g",
+            "imagenUrl": "https://cdn.ejemplo.bo/demo/cafe-500g.webp",
             "monto": {
-              "monto": "4.44",
+              "monto": "120.00",
               "moneda": "BOB"
             },
-            "estado": "PENDIENTE_RETENCION",
-            "creadaEn": "2026-01-15T10:30:00Z",
-            "puedeCalificar": true,
-            "resenaId": "1235e08b-2a6a-44fb-885f-24703ca0a586"
+            "estado": "LIBERADA",
+            "creadaEn": "2026-12-03T14:20:00Z",
+            "puedeCalificar": false,
+            "resenaId": null
+          },
+          {
+            "compraId": "5e7a0000-0000-4000-8000-000000000505",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socio": {
+              "socioId": "5e7a0000-0000-4000-8000-000000000002",
+              "nombre": "Café de Caranavi S.R.L.",
+              "logoUrl": null
+            },
+            "titulo": "Canasta de abarrotes",
+            "imagenUrl": "https://cdn.ejemplo.bo/demo/cafe-500g.webp",
+            "monto": {
+              "monto": "95.50",
+              "moneda": "BOB"
+            },
+            "estado": "PAGO_FALLIDO",
+            "creadaEn": "2026-12-03T14:20:00Z",
+            "puedeCalificar": false,
+            "resenaId": null
           }
         ],
-        "proximoCursor": "proximoCursor"
+        "proximoCursor": null
       }
     },
     "rechazo": {
       "estado": 400,
       "cuerpo": {
         "codigo": "AP-CU140-05",
-        "mensaje": "Cursor invalido",
-        "detalle": {},
+        "mensaje": "Ese cursor no corresponde a esta lista.",
         "trazaId": "traza-listarMisCompras-rechazo"
       }
     }

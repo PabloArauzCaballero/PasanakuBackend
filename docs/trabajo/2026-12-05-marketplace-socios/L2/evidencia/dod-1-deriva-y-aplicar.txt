@@ -1,0 +1,10 @@
+$ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/ ; echo EXIT=$?
+sql/ generado: 374 tablas · 754 claves foráneas · 870 índices · 596 CHECK
+Sin pendientes a nivel de datos.
+EXIT=0
+
+$ (cd sql && psql ... -v ON_ERROR_STOP=1 -q -f aplicar.sql) ; echo EXIT=$?   # base NUEVA (contenedor recreado) con el esquema 1.4.0
+EXIT=0 (errores: 0)
+$ psql -tAc "select table_name||'.'||column_name ... clave_respuesta / denuncia_resena.clave_idempotencia"
+resena_compra.clave_respuesta
+denuncia_resena.clave_idempotencia
