@@ -1,0 +1,2 @@
+$ git diff --cached --name-only origin/claude/marketplace-ola1-plan  -> 78 archivos
+fuera de «archivos L3» o compartidos con otro lote: []
