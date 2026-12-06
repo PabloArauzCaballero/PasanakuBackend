@@ -1,6 +1,6 @@
 # Reporte — Ola 3 · L4: bandeja del socio con carpetas (Angular)
 
-> **AVANCE: 21 / 21 — 100 %.** (CI de `5ee91068c` sin rojos. El rojo previo de OSV-Scanner, `minimatch` 11.0.9, venía de `dev` y lo corrigió #664; ver `evidencia/h3-s4-r0-osv-minimatch.txt`.) Todo verificado **contra el doble declarado** de L1/L2 (regla 65), no contra TEST: el hito queda en `VERIFIED_FUNCTIONAL` + prueba visual contra el doble, **no** en `REGRESSION_VERIFIED` (falta la integración real; ver «No cubierto»).
+> **AVANCE: 23 / 23 — 100 %.** (R1 de `986449b0c` dio FAIL por N1; corregido en H3.S4.M21 y cerrado en M22, ver abajo.) Todo verificado **contra el doble declarado** de L1/L2 (regla 65), no contra TEST: el hito queda en `VERIFIED_FUNCTIONAL` + prueba visual contra el doble, **no** en `REGRESSION_VERIFIED` (falta la integración real; ver «No cubierto»). El rojo previo de OSV-Scanner (`minimatch` 11.0.9) venía de `dev` y lo corrigió #664 (`evidencia/h3-s4-r0-osv-minimatch.txt`).
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola3-L4-portal` · PR: #633 (a `dev`, no draft; aviso en #619)
 - Sesiones: tres. Las dos primeras se cortaron por límite de uso (07:23 y 14:36 UTC) después de empujar M0–M2 y M7; la tercera (relevo 2) hizo M3–M6. Nada se rehízo: todo lo previo estaba empujado.
@@ -22,6 +22,8 @@
 | H3.S4.M5 | Página de prueba (`demo/`) y 60 capturas: 3 viewports × 2 temas × 10 estados, **miradas**; 5 defectos visuales encontrados y corregidos | `yarn demo && node pruebas/capturas.mjs <dir>` | PASS: «60 capturas», «consola: 0 errores» — [evidencia](evidencia/h3-s4-m5-capturas.txt) |
 | H3.S4.M6 | Este reporte, PLAN al día y PR #633 a `dev` (no draft) | `python3 .claude/hooks/plan_status.py --path …/L4/PLAN.md` + `gh api …/pulls/633` | PASS — [evidencia](evidencia/h3-s4-m6-cierre.txt) |
 | H3.S4.M8 | Rojo de CI del PR (job de seguridad): `Math.random` en el jitter del backoff reemplazado por `crypto.getRandomValues` | `python3 scripts/verificar_seguridad.py` | PASS: antes `FALLA … puertos.ts:41 — aleatoriedad no criptográfica`, después `TODO OK` — [evidencia](evidencia/h3-s4-m8-ci-seguridad.txt) |
+| H3.S4.M21 | R1 · N1: con un envío guardado y la respuesta perdida, si la persona edita el texto y después llega `MENSAJE_NUEVO` con ese `idCliente`, el campo conserva lo editado y el error desaparece; sin edición el campo se vacía (S6). `darPorEnviado()` compara `borrador().trim()` con el texto del intento | `npx ng test --include=src/bandeja-del-socio/bandeja-del-socio.regresiones.spec.ts` | PASS: S7 rojo antes («expected '' to be 'otra cosa distinta'», 1 failed / 10 passed), 11/11 después — [evidencia](evidencia/h3-s4-m21-n1-borrador-editado.txt) (contra el doble, falla `enviarPersisteYCae`) |
+| H3.S4.M22 | Cierre R1: merge de `origin/dev` (`9e0ea756d`) sin conflictos y regresión del paquete | `yarn workspace @aportaya/chat-socios typecheck && lint && test:front && test:a11y` + `verificar_boveda.py` + `verificar_seguridad.py` | PASS: typecheck 0, lint OK, front 80/80, a11y 20/20, bóveda y seguridad OK — [evidencia](evidencia/h3-s4-r1-regresion-local.txt) |
 
 ## A medias
 
@@ -58,6 +60,8 @@ salidas: [`evidencia/h3-s4-m18-montaje.txt`](evidencia/h3-s4-m18-montaje.txt).
 `SOCIO_DEL_PORTAL` es un valor fijo al crear el componente: si la Ola 2 permite cambiar de socio sin salir de la ruta, la ruta tiene que recrearse (p. ej. `runGuardsAndResolvers: 'always'` o una clave en la URL `chats/:socioId`). Registrado como riesgo.
 
 ## Evidencia
+
+R1: `h3-s4-m21-n1-borrador-editado.txt` (rojo/verde de S7) y `h3-s4-r1-regresion-local.txt` (regresión tras el merge de `dev`).
 
 Índice de `evidencia/`: `h3-s4-m0-esqueleto.txt`, `h3-s4-m1-dominio.txt`, `h3-s4-m1r-adaptacion-r0.txt` (M7), `h3-s4-m2-bandeja.txt`, `h3-s4-m3-conversacion.txt`, `h3-s4-m4-a11y.txt`, `h3-s4-m5-capturas.txt`. Las capturas no se versionan (regla 95.7.1). **Brecha:** la versión vigente de la regla 95.7.1 / 40 §3 exige publicarlas como artifact de CI o adjunto del PR y enlazarlas acá; quedaron solo en el scratchpad de la sesión (efímero) porque subir un artifact exige tocar `.github/workflows/ci.yml` (fuera de la lista L4) y la API no permite adjuntar imágenes a un PR. Se reproducen con `yarn workspace @aportaya/chat-socios capturas` (o `yarn demo && node pruebas/capturas.mjs <dir>`).
 - Artifact de capturas: **ninguno** (ver brecha arriba).
@@ -102,6 +106,8 @@ TODO OK                                                  ← exit 0 SIN revisar 
 - **El PR tiene conflicto con `dev`** (`mergeable_state: dirty`) en 10 archivos ajenos a L4 (README, `docs/catalogo-de-datos.md`, `docs/planes/*`, `scripts/metadata_enriquecida.json`, `catalogo-datos.json` de auditoría). Son **los mismos** que tiene la rama de la orquestadora (#619) contra `dev` (`git merge-tree origin/dev origin/claude/marketplace-ola3-plan`). Lo destraba la orquestadora mergeando `dev` y regenerando con sus generadores; después L4 mergea la orquestadora.
 
 ## Desvíos del plan
+
+- R1 (2026-12-06): en las celdas de estado de M9 y M20 del PLAN, «todo verde» y «lint TODO OK» hacían que `plan_status.py` las contara como `TODO` (daba 19/21 cuando el REPORTE decía 21/21). Se reescribieron como «en verde» y «lint OK», sin cambiar los hechos; ahora `plan_status.py` da 23/23.
 
 - La CI del PR encontró `Math.random` (prohibición 6 de `verificar_seguridad.py`) en código de M1; se agregó H3.S4.M8. Ese verificador no estaba en el DoD de L4 y no se había corrido localmente.
 
