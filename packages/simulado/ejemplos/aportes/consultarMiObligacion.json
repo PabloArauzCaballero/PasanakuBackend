@@ -1,0 +1,62 @@
+{
+  "servicio": "aportes",
+  "operacion": "consultarMiObligacion",
+  "metodo": "get",
+  "ruta": "/aportes/obligaciones/{obligacionId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "obligacionId": "0f702adf-d824-44bb-8754-ce64e7950f9a",
+        "grupoId": "44ff3aaf-bcfc-40a3-8803-3a0c01fb3b52",
+        "periodoId": "d0385a8c-48d0-4002-88e8-5a8e19085a8e",
+        "tipo": "AJUSTE_MANUAL",
+        "pendiente": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "estado": "ANULADO",
+        "vence": "2026-01-15"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "obligacionId": "0f702adf-d824-44bb-8754-ce64e7950f9a",
+        "grupoId": "44ff3aaf-bcfc-40a3-8803-3a0c01fb3b52",
+        "periodoId": "d0385a8c-48d0-4002-88e8-5a8e19085a8e",
+        "tipo": "AJUSTE_MANUAL",
+        "pendiente": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "estado": "ANULADO",
+        "vence": "2026-01-15"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "obligacionId": "0f702adf-d824-44bb-8754-ce64e7950f9a",
+        "grupoId": "44ff3aaf-bcfc-40a3-8803-3a0c01fb3b52",
+        "periodoId": "d0385a8c-48d0-4002-88e8-5a8e19085a8e",
+        "tipo": "AJUSTE_MANUAL",
+        "pendiente": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "estado": "ANULADO",
+        "vence": "2026-01-15"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU21-07",
+        "mensaje": "No verificable",
+        "detalle": {},
+        "trazaId": "traza-consultarMiObligacion-rechazo"
+      }
+    }
+  }
+}
