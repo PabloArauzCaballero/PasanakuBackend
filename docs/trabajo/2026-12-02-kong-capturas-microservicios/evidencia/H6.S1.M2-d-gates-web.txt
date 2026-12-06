@@ -6,7 +6,15 @@
 # No se toco codigo de producto, PLAN.md ni REPORTE.md.
 
 ## VEREDICTO
-(en curso — se completa al terminar)
+PASS — todo en verde en la PRIMERA corrida, sin re-corridas ni rojos que clasificar (alcance: todo salvo el Gradle de servicios).
+- Gates Python: 19/19 exit 0 · paso de CI #658 (clientes Dart y ejemplos del simulado sin divergencia): exit 0, divergencia vacia.
+- Kong: config parse x3 exit 0 · construir_produccion.sh 132 PASS / 0 FAIL exit 0 · test_generar_gateway 35 OK.
+- Web: install, f0d, lint (10/10, 0 cache), typecheck (14/14), test:front (14/14), test:a11y (14/14), builds backoffice y web, e2e
+  Playwright web 36/36: todos exit 0.
+- Flutter 3.44.8 Linux: dart format (800 archivos, 0 cambios), typecheck movil sin issues, test:front movil 1331/1331 (incluye los 14
+  goldens que en la Mac fallaban por render), diseno_flutter 195/195, test:a11y movil 6 y diseno 16, goldens diseno_flutter 20/20 y
+  app 294/294.
+Peldaño: TESTED para gates, Kong, web y app Flutter en este SHA. El Gradle de servicios lo cubre otra sesion (no incluido aca).
 
 ## Entorno
 - Contenedor Linux x86_64 (4 vCPU, 15 GB) · Node v22.23.5 · yarn 4.18.0 (corepack, NODE_USE_ENV_PROXY=1 + COREPACK_NPM_REGISTRY=npmjs)
@@ -62,3 +70,64 @@ $ f0d (ci.yml:390-395): tokens build && simulado build && diseno-flutter build &
     git status tras f0d: limpio
 $ yarn lint                                      exit=0 · Tasks: 10 successful, 10 total · Cached: 0 cached
 $ yarn typecheck                                 exit=0 · Tasks: 14 successful, 14 total · diseno-flutter y movil: "No issues found!"
+$ yarn test:front --continue --concurrency=1    exit=0 · Tasks: 14 successful, 14 total
+    @aportaya/dominio-cliente 44 · ui 233 · simulado 480 · tokens 52 · tutoriales 9 · backoffice 1572 · web 74 (todos passed)
+    @aportaya/diseno-flutter: 00:33 +195: All tests passed!
+    @aportaya/movil:          03:55 +1331: All tests passed!     (REG-H6c Mac: +1317 -14; los 14 eran goldens de render macOS)
+$ yarn test:a11y --continue --concurrency=1     exit=0 · Tasks: 14 successful, 14 total
+    ui 9 · diseno-flutter +16 · movil +6 · backoffice 105 · web 8 (todos passed)
+$ yarn workspace @aportaya/backoffice build     exit=0 · grep noindex en dist/backoffice/browser/index.html -> ok (paso f4)
+$ yarn workspace @aportaya/web build            exit=0
+  avisos (WARNING, no error; los mismos 3 de presupuesto que REG-H6/REG-H6c): tabla-de-datos.css 4.48 kB/4 kB ·
+  bundle initial 516.61 kB/500 kB · pantalla-de-parametros-financieros.scss 6.26 kB/6 kB
+  + aviso NG8113 "Campo is not used within the template of AbrirCaso" (backoffice, solo WARNING).
+$ yarn workspace @aportaya/web playwright install --with-deps chromium    exit=0 (Playwright 1.63.0)
+$ yarn workspace @aportaya/web test:e2e        exit=0 · 36 passed (41.6s) · 0 flaky, 0 failed
+
+## 4. Flutter 3.44.8 (Linux x86_64)
+$ cd apps/movil && dart format --output=none --set-exit-if-changed lib test    exit=0 · Formatted 800 files (0 changed)
+$ yarn workspace @aportaya/movil typecheck      (dart analyze --fatal-infos) exit=0 · No issues found!
+$ test:front / test:a11y de movil y diseno_flutter: ver §3 (1331/1331 · 195/195 · 6 · 16)
+$ yarn workspace @aportaya/diseno-flutter test:goldens   exit=0 · 00:04 +20: All tests passed!
+$ yarn workspace @aportaya/movil test:goldens            exit=0 · 00:57 +294: All tests passed!   (paso "goldens · la app" de ci.yml:548)
+Ningun golden regenerado.
+
+## Comparacion con REG-H6c (Mac, 8a2643b8b) -> REG-H6d (nube Linux, 73928c4f8)
+| Etapa                       | REG-H6c                                      | REG-H6d                                  |
+|-----------------------------|----------------------------------------------|------------------------------------------|
+| Gates Python                | 19/19 (intento 1: 17/19 por pyyaml, ENV)     | 19/19 al primer intento                  |
+| Paso #658 sin divergencia   | no existia; deriva DATA 4 M + 31 ??          | exit 0, 0 M / 0 ??                       |
+| Kong config parse           | x3 exit 0                                    | x3 exit 0                                |
+| construir_produccion.sh     | 132 PASS / 0 FAIL                            | 132 PASS / 0 FAIL                        |
+| test_generar_gateway        | 35 OK                                        | 35 OK                                    |
+| yarn lint                   | exit 0 (10/10)                               | exit 0 (10/10, 0 cache)                  |
+| yarn typecheck              | exit 0 (14/14)                               | exit 0 (14/14)                           |
+| vitest test:front           | 44/52/480/233/9/74/1572                      | 44/52/480/233/9/74/1572 (identico)       |
+| diseno_flutter test:front   | 195                                          | 195                                      |
+| movil test:front            | 1317 PASS + 14 golden Mac (ENV)              | 1331 PASS, 0 FAIL                        |
+| test:a11y                   | ui 9 · web 8 · bo 105 · movil 6 · diseno 16  | identico                                 |
+| goldens Linux               | 7 archivos, 32/32 (contraprueba)             | suite completa: diseno 20/20, app 294/294|
+| builds backoffice / web     | exit 0 (3 avisos presupuesto)                | exit 0 (mismos 3 avisos)                 |
+| e2e Playwright web          | no corrido                                   | 36/36                                    |
+Sin diferencias de conteo en vitest/diseno; movil +14 PASS = los 14 goldens que en la Mac fallaban por plataforma.
+
+## Rojos y clase
+Ninguno.
+
+## Observaciones (no rojos)
+- DATA/efecto lateral: `yarn workspace @aportaya/web test:e2e` agrega 24 lineas a un archivo VERSIONADO de otra evidencia:
+  docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-E3/capturas-mock.jsonl (A-invitacion-lista-* y
+  A-invitacion-codigo-invalido-* x 3 viewports x 2 temas, url 127.0.0.1:4173). Se restauro con git checkout; no se commiteo.
+  Un e2e no deberia ensuciar el arbol versionado: sugerencia al dueño de apps/web (no aplicada) escribir en capturas/ o en un tmp.
+- Stop hook blocker_gate reclama H9.S1.M5 [BLOQUEADO] de docs/trabajo/2026-12-04-corr-b-alta/PLAN.md: plan AJENO a este trabajo;
+  no se edito (consigna).
+
+## No cubierto
+- Gradle de servicios (build/webTest/integrationTest/contractTest/sagaTest/testBarrido): otra sesion en paralelo.
+- e2e de backoffice (ci.yml:461-462), patrol/integration_test de movil, flujos e2e con simulado (ci.yml:618/729), imagenes bootJar/docker,
+  smoke Postman/newman, escaneos gitleaks/OSV, job "base" (semillas/permisos): fuera del pedido.
+- Navegacion en simulador iOS/Android real.
+
+## Limpieza
+Imagen aportaya/kong:regh6d borrada · capturas-mock.jsonl restaurado · sin servidores ni procesos en background propios al cerrar
+  (queda dockerd y el daemon de Gradle del contenedor efimero). Ninguna base compartida, VPS ni PasanakuFrontend tocados.
