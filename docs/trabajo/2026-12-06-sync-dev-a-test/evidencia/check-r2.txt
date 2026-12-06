@@ -1,0 +1,312 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42667 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+> Task :plataforma:comun-dominio:compileJava UP-TO-DATE
+> Task :plataforma:comun-datos:compileJava UP-TO-DATE
+> Task :plataforma:comun-datos:processResources UP-TO-DATE
+> Task :plataforma:comun-datos:classes UP-TO-DATE
+> Task :plataforma:comun-datos:jar UP-TO-DATE
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes UP-TO-DATE
+> Task :plataforma:comun-dominio:jar UP-TO-DATE
+> Task :plataforma:comun-mensajeria:compileJava UP-TO-DATE
+> Task :plataforma:comun-mensajeria:processResources UP-TO-DATE
+> Task :plataforma:comun-mensajeria:classes UP-TO-DATE
+> Task :plataforma:comun-mensajeria:jar UP-TO-DATE
+> Task :plataforma:comun-pruebas:compileJava UP-TO-DATE
+> Task :plataforma:comun-pruebas:processResources UP-TO-DATE
+> Task :plataforma:comun-pruebas:classes UP-TO-DATE
+> Task :plataforma:comun-pruebas:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileJava UP-TO-DATE
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+> Task :plataforma:comun-web:processResources UP-TO-DATE
+> Task :plataforma:comun-web:classes UP-TO-DATE
+> Task :plataforma:comun-web:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+> Task :servicios:nucleo-financiero:generarServidorOpenApi UP-TO-DATE
+> Task :servicios:nucleo-financiero:generateJooq UP-TO-DATE
+> Task :servicios:nucleo-financiero:compileJava UP-TO-DATE
+> Task :servicios:nucleo-financiero:processResources UP-TO-DATE
+> Task :servicios:nucleo-financiero:classes UP-TO-DATE
+> Task :servicios:nucleo-financiero:compileTestJava UP-TO-DATE
+> Task :servicios:nucleo-financiero:processTestResources UP-TO-DATE
+> Task :servicios:nucleo-financiero:testClasses UP-TO-DATE
+> Task :servicios:nucleo-financiero:test UP-TO-DATE
+> Task :servicios:nucleo-financiero:webTest UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:nucleo-financiero:integrationTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42667 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+{"timestamp":"2026-12-06T20:24:45.991Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-usuarios-4, groupId=nucleo-financiero-usuarios] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:45.991Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-usuarios-4, groupId=nucleo-financiero-usuarios] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.018Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-aportes-16, groupId=nucleo-financiero-aportes] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.019Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-aportes-16, groupId=nucleo-financiero-aportes] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.025Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-2","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-usuarios-15, groupId=nucleo-financiero-usuarios] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.026Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-4","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-grupos-17, groupId=nucleo-financiero-grupos] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.027Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-4","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-grupos-17, groupId=nucleo-financiero-grupos] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.026Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-2","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-usuarios-15, groupId=nucleo-financiero-usuarios] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.080Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-f0390ec7-bd20-4ef4-9f7c-93e76f100971, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.081Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-f0390ec7-bd20-4ef4-9f7c-93e76f100971, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.146Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"bo.aportaya.plataforma.web.seguridad.LectorDeRevocaciones","trazaId":"","cu":"","usuarioId":"","mensaje":"lector de revocaciones: TimeoutException — se reintenta","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.189Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-f0390ec7-bd20-4ef4-9f7c-93e76f100971, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.189Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-f0390ec7-bd20-4ef4-9f7c-93e76f100971, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.192Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-8fa5f746-2970-4979-8f2d-d6c7d9c353e5, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.193Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-8fa5f746-2970-4979-8f2d-d6c7d9c353e5, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.200Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-mayor-de-socios-14, groupId=nucleo-financiero-mayor-de-socios] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.200Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-mayor-de-socios-14, groupId=nucleo-financiero-mayor-de-socios] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.219Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-grupos-9, groupId=nucleo-financiero-grupos] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.219Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-grupos-9, groupId=nucleo-financiero-grupos] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.221Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-admin-client-thread | adminclient-7","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[AdminClient clientId=adminclient-7] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.227Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-usuarios-7, groupId=nucleo-financiero-usuarios] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.227Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-usuarios-7, groupId=nucleo-financiero-usuarios] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.234Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.234Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-4","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-grupos-13, groupId=nucleo-financiero-grupos] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.237Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.235Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-4","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-grupos-13, groupId=nucleo-financiero-grupos] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.239Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.241Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.247Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.262Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-1 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.274Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-aportes-12, groupId=nucleo-financiero-aportes] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.274Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-aportes-12, groupId=nucleo-financiero-aportes] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.276Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-1 - Shutdown completed.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.300Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-aportes-20, groupId=nucleo-financiero-aportes] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.300Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.300Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-aportes-20, groupId=nucleo-financiero-aportes] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.300Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.307Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.307Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.312Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.320Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-2 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.327Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-2 - Shutdown completed.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.328Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-mayor-de-socios-22, groupId=nucleo-financiero-mayor-de-socios] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.328Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-mayor-de-socios-22, groupId=nucleo-financiero-mayor-de-socios] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.344Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-eaf6e8e3-5d7a-48f5-913d-12cfe841ea39, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.346Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-eaf6e8e3-5d7a-48f5-913d-12cfe841ea39, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.358Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.360Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.361Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.363Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.366Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.370Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-mayor-de-socios-18, groupId=nucleo-financiero-mayor-de-socios] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.370Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-mayor-de-socios-18, groupId=nucleo-financiero-mayor-de-socios] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.371Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-3 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.374Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-3 - Shutdown completed.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.383Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-f0390ec7-bd20-4ef4-9f7c-93e76f100971, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.383Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-f0390ec7-bd20-4ef4-9f7c-93e76f100971, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.409Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.411Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-4","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.411Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-mayor-de-socios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.412Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.412Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.414Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.418Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-aportes-24, groupId=nucleo-financiero-aportes] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.418Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-aportes-24, groupId=nucleo-financiero-aportes] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.419Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-4 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.425Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-4 - Shutdown completed.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.442Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-4","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.446Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.450Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-mayor-de-socios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.452Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.452Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.453Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.459Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-5 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.467Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-5 - Shutdown completed.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.479Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-4","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-grupos-25, groupId=nucleo-financiero-grupos] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.479Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-4","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-grupos-25, groupId=nucleo-financiero-grupos] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.483Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-756aba25-a4d3-448c-829f-35075618bd63, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.483Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-756aba25-a4d3-448c-829f-35075618bd63, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.490Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.493Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.497Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-mayor-de-socios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.500Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-4","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.501Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.505Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.511Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-6 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.522Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-6 - Shutdown completed.","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.541Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-4","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.541Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.544Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.546Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-mayor-de-socios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.551Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.554Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.560Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-7 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-06T20:24:46.569Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-7 - Shutdown completed.","excepcion":""}
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:nucleo-financiero:contractTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42667 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+> Task :servicios:nucleo-financiero:sagaTest NO-SOURCE
+> Task :servicios:nucleo-financiero:jacocoTestCoverageVerification
+> Task :servicios:nucleo-financiero:cobertura
+> Task :servicios:nucleo-financiero:sinJpa
+> Task :spotlessInternalRegisterDependencies UP-TO-DATE
+> Task :servicios:nucleo-financiero:spotlessJava UP-TO-DATE
+> Task :servicios:nucleo-financiero:spotlessJavaCheck UP-TO-DATE
+> Task :servicios:nucleo-financiero:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:nucleo-financiero:spotlessKotlinGradleCheck UP-TO-DATE
+> Task :servicios:nucleo-financiero:spotlessCheck UP-TO-DATE
+> Task :servicios:nucleo-financiero:testBarrido UP-TO-DATE
+> Task :servicios:nucleo-financiero:check
+> Task :plataforma:comun-archivos:compileJava UP-TO-DATE
+> Task :plataforma:comun-archivos:processResources UP-TO-DATE
+> Task :plataforma:comun-archivos:classes UP-TO-DATE
+> Task :plataforma:comun-archivos:jar UP-TO-DATE
+> Task :servicios:identidad:generarServidorOpenApi UP-TO-DATE
+> Task :servicios:identidad:generateJooq UP-TO-DATE
+> Task :servicios:identidad:compileJava UP-TO-DATE
+> Task :servicios:identidad:processResources UP-TO-DATE
+> Task :servicios:identidad:classes UP-TO-DATE
+> Task :servicios:identidad:compileTestJava UP-TO-DATE
+> Task :servicios:identidad:processTestResources UP-TO-DATE
+> Task :servicios:identidad:testClasses UP-TO-DATE
+> Task :servicios:identidad:test UP-TO-DATE
+> Task :servicios:identidad:webTest UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:identidad:integrationTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42667 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+2026-12-06 20:26:10.997 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Consumer clientId=consumer-identidad-verificaciones-iniciadas-1, groupId=identidad-verificaciones-iniciadas] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 20:26:10.997 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Consumer clientId=consumer-identidad-verificaciones-iniciadas-1, groupId=identidad-verificaciones-iniciadas] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 20:26:11.009 [kafka-2] INFO  o.s.k.l.KafkaMessageListenerContainer [app=identidad traza=sin-traza cu= usr=] - identidad-verificaciones-resueltas: Consumer stopped
+2026-12-06 20:26:11.011 [kafka-1] INFO  o.s.k.l.KafkaMessageListenerContainer [app=identidad traza=sin-traza cu= usr=] - identidad-verificaciones-iniciadas: Consumer stopped
+2026-12-06 20:26:11.014 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06 20:26:11.014 [kafka-admin-client-thread | adminclient-1] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 20:26:11.021 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-06 20:26:11.029 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown initiated...
+2026-12-06 20:26:11.041 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown completed.
+2026-12-06 20:26:11.078 [kafka-producer-network-thread | identidad-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Producer clientId=identidad-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 20:26:11.078 [kafka-producer-network-thread | identidad-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Producer clientId=identidad-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 20:26:11.159 [vigia-de-revocaciones] WARN  b.a.i.i.VigiaDeRevocaciones [app=identidad traza=sin-traza cu= usr=] - vigia de revocaciones: InterruptException — se reintenta
+2026-12-06 20:26:11.160 [vigia-de-revocaciones] WARN  b.a.i.i.VigiaDeRevocaciones [app=identidad traza=sin-traza cu= usr=] - vigia de revocaciones: InterruptException — se reintenta
+2026-12-06 20:26:11.162 [kafka-1] INFO  o.s.k.l.KafkaMessageListenerContainer [app=identidad traza=sin-traza cu= usr=] - identidad-verificaciones-iniciadas: Consumer stopped
+2026-12-06 20:26:11.163 [kafka-2] INFO  o.s.k.l.KafkaMessageListenerContainer [app=identidad traza=sin-traza cu= usr=] - identidad-verificaciones-resueltas: Consumer stopped
+2026-12-06 20:26:11.163 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06 20:26:11.164 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-06 20:26:11.166 [kafka-admin-client-thread | adminclient-5] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-5] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 20:26:11.169 [kafka-producer-network-thread | identidad-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Producer clientId=identidad-producer-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-06 20:26:11.169 [kafka-producer-network-thread | identidad-producer-1] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Producer clientId=identidad-producer-1] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-06 20:26:11.183 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-2 - Shutdown initiated...
+2026-12-06 20:26:11.188 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-2 - Shutdown completed.
+2026-12-06 20:26:11.198 [vigia-de-revocaciones] WARN  b.a.i.i.VigiaDeRevocaciones [app=identidad traza=sin-traza cu= usr=] - vigia de revocaciones: InterruptException — se reintenta
+2026-12-06 20:26:11.201 [kafka-1] INFO  o.s.k.l.KafkaMessageListenerContainer [app=identidad traza=sin-traza cu= usr=] - identidad-verificaciones-iniciadas: Consumer stopped
+2026-12-06 20:26:11.204 [kafka-2] INFO  o.s.k.l.KafkaMessageListenerContainer [app=identidad traza=sin-traza cu= usr=] - identidad-verificaciones-resueltas: Consumer stopped
+2026-12-06 20:26:11.206 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06 20:26:11.210 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=identidad traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-06 20:26:11.274 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-4 - Shutdown initiated...
+2026-12-06 20:26:11.277 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-4 - Shutdown completed.
+2026-12-06 20:26:11.288 [vigia-de-revocaciones] WARN  b.a.i.i.VigiaDeRevocaciones [app=identidad traza=sin-traza cu= usr=] - vigia de revocaciones: InterruptException — se reintenta
+2026-12-06 20:26:11.291 [kafka-1] INFO  o.s.k.l.KafkaMessageListenerContainer [app=identidad traza=sin-traza cu= usr=] - identidad-verificaciones-iniciadas: Consumer stopped
+2026-12-06 20:26:11.293 [kafka-2] INFO  o.s.k.l.KafkaMessageListenerContainer [app=identidad traza=sin-traza cu= usr=] - identidad-verificaciones-resueltas: Consumer stopped
+2026-12-06 20:26:11.313 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-5 - Shutdown initiated...
+2026-12-06 20:26:11.315 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-5 - Shutdown completed.
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:identidad:contractTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42667 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+> Task :servicios:identidad:sagaTest NO-SOURCE
+> Task :servicios:identidad:jacocoTestCoverageVerification
+> Task :servicios:identidad:cobertura
+> Task :servicios:identidad:sinJpa
+> Task :servicios:identidad:spotlessJava UP-TO-DATE
+> Task :servicios:identidad:spotlessJavaCheck UP-TO-DATE
+> Task :servicios:identidad:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:identidad:spotlessKotlinGradleCheck UP-TO-DATE
+> Task :servicios:identidad:spotlessCheck UP-TO-DATE
+> Task :servicios:identidad:testBarrido UP-TO-DATE
+> Task :servicios:identidad:check
+> Task :servicios:cumplimiento:generarServidorOpenApi UP-TO-DATE
+> Task :servicios:cumplimiento:generateJooq UP-TO-DATE
+> Task :servicios:cumplimiento:compileJava UP-TO-DATE
+> Task :servicios:cumplimiento:processResources UP-TO-DATE
+> Task :servicios:cumplimiento:classes UP-TO-DATE
+> Task :servicios:cumplimiento:compileTestJava UP-TO-DATE
+> Task :servicios:cumplimiento:processTestResources UP-TO-DATE
+> Task :servicios:cumplimiento:testClasses UP-TO-DATE
+> Task :servicios:cumplimiento:test UP-TO-DATE
+> Task :servicios:cumplimiento:webTest UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:cumplimiento:integrationTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42667 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+2026-12-06 20:27:16.570 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=cumplimiento traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06 20:27:16.575 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=cumplimiento traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-06 20:27:16.597 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=cumplimiento traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown initiated...
+2026-12-06 20:27:16.603 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=cumplimiento traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown completed.
+
+> Task :servicios:cumplimiento:contractTest NO-SOURCE
+> Task :servicios:cumplimiento:sagaTest NO-SOURCE
+> Task :servicios:cumplimiento:jacocoTestCoverageVerification
+> Task :servicios:cumplimiento:cobertura
+> Task :servicios:cumplimiento:sinJpa
+> Task :servicios:cumplimiento:spotlessJava UP-TO-DATE
+> Task :servicios:cumplimiento:spotlessJavaCheck UP-TO-DATE
+> Task :servicios:cumplimiento:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:cumplimiento:spotlessKotlinGradleCheck UP-TO-DATE
+> Task :servicios:cumplimiento:spotlessCheck UP-TO-DATE
+> Task :servicios:cumplimiento:testBarrido UP-TO-DATE
+> Task :servicios:cumplimiento:check
+> Task :servicios:auditoria:generarServidorOpenApi UP-TO-DATE
+> Task :servicios:auditoria:generateJooq UP-TO-DATE
+> Task :servicios:auditoria:compileJava UP-TO-DATE
+> Task :servicios:auditoria:processResources UP-TO-DATE
+> Task :servicios:auditoria:classes UP-TO-DATE
+> Task :servicios:auditoria:compileTestJava UP-TO-DATE
+> Task :servicios:auditoria:processTestResources UP-TO-DATE
+> Task :servicios:auditoria:testClasses UP-TO-DATE
+> Task :servicios:auditoria:test UP-TO-DATE
+> Task :servicios:auditoria:webTest UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:auditoria:integrationTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42667 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+2026-12-06 20:27:41.994 [kafka-2] INFO  o.s.k.l.KafkaMessageListenerContainer [app=auditoria traza=sin-traza cu= usr=] - auditoria-indicadores: Consumer stopped
+2026-12-06 20:27:41.996 [kafka-1] INFO  o.s.k.l.KafkaMessageListenerContainer [app=auditoria traza=sin-traza cu= usr=] - auditoria-bitacora-de-accesos: Consumer stopped
+2026-12-06 20:27:42.001 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=auditoria traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06 20:27:42.004 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=auditoria traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-06 20:27:42.013 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=auditoria traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown initiated...
+2026-12-06 20:27:42.019 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=auditoria traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown completed.
+
+> Task :servicios:auditoria:contractTest NO-SOURCE
+> Task :servicios:auditoria:sagaTest NO-SOURCE
+> Task :servicios:auditoria:jacocoTestCoverageVerification
+> Task :servicios:auditoria:cobertura
+> Task :servicios:auditoria:sinJpa
+> Task :servicios:auditoria:spotlessJava UP-TO-DATE
+> Task :servicios:auditoria:spotlessJavaCheck UP-TO-DATE
+> Task :servicios:auditoria:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:auditoria:spotlessKotlinGradleCheck UP-TO-DATE
+> Task :servicios:auditoria:spotlessCheck UP-TO-DATE
+> Task :servicios:auditoria:testBarrido UP-TO-DATE
+> Task :servicios:auditoria:check
+
+BUILD SUCCESSFUL in 7m 15s
+96 actionable tasks: 14 executed, 82 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html

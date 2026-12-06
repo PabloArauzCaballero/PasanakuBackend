@@ -37,3 +37,15 @@
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | Docker/gradle no disponibles en el entorno | gates BD sin ejecutar | declarar BLOQUEADO con evidencia |
+
+## H2 — Segunda sincronización (R2): re-merge de `origin/dev` 7f067aba0 → e3f36df98
+**CA:** Dado que R1 dio FAIL porque `origin/dev` avanzó (#639, #681, #682, #683, #636), cuando se hace `git merge origin/dev`, entonces dev y test son ancestros del head, sin marcadores, generadores sin diff y gates en verde.
+**DoD:** `merge-base --is-ancestor` rc=0 (ambos); gates Python; BD aplicada; `build -x test`; `check` con todas las suites de los servicios tocados.
+**Estado:** HECHO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.M1 | `git merge origin/dev` (sin conflictos) | ambos ancestros | `--is-ancestor` rc=0 x2; `git grep` marcadores vacío | HECHO |
+| H2.M2 | Regenerar generados y clientes | sin diff | `evidencia/regen-y-verificadores-r2.txt`, `openapi-clients-r2.txt` | HECHO |
+| H2.M3 | Gates Python | OK | `evidencia/regen-y-verificadores-r2.txt` | HECHO |
+| H2.M4 | BD + build + check (nucleo-financiero, identidad, cumplimiento, auditoria) | verde | `bd-aplicar-semillas-r2.txt`, `build-r2.txt`, `check-r2.txt`, `conteos-tests-r2.txt` | HECHO |
