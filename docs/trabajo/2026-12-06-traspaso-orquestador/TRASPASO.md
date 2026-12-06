@@ -9,9 +9,9 @@
 - **Kong** (`docs/trabajo/2026-12-02-kong-capturas-microservicios/`): lo lleva **otro fork** de la misma conversación,
   «continua sin parar carajo (Branch)» [f3c93b] (PLAN, REPORTE, regresión final, documentos a dev/test). No tocar.
 - **Tablero:** «Avance total · AportaYa» https://claude.ai/artifact/F7k811tXuFwownoDB4apbi (slug
-  `7250fa59-bddb-412d-b018-f563c8df8f11`). Última versión 06/12 00:02: **264 / 378 (69,8 %)**.
+  `7250fa59-bddb-412d-b018-f563c8df8f11`). Última versión (del fork de Kong, después de las 00:05): **265 / 378 (70,1 %)**, versión `1796529889-1f48`.
   Cifras con `.claude/hooks/plan_status.py --path <PLAN>` sobre la copia más reciente de cada plan (dev, test o rama de la ola):
-  celular = suma de los 6 `docs/trabajo/2026-12-04-corr-*/PLAN.md` (121/131); Kong 75/98; Ola 1 `2026-12-05-marketplace-socios/PLAN.md` 19/34;
+  celular = suma de los 6 `docs/trabajo/2026-12-04-corr-*/PLAN.md` (121/131); Kong 76/98 (regresión final en verde y REPORTE final, según el fork de Kong); Ola 1 `2026-12-05-marketplace-socios/PLAN.md` 19/34;
   Ola 2 `…/OLA-2/PLAN.md` 22/60 (rama `claude/marketplace-ola2-plan`); Ola 3 `…/OLA-3/PLAN.md` 27/55 (rama `claude/marketplace-ola3-plan`).
   Ojo: `plan_status.py` cuenta HECHO si la palabra aparece en el texto de una fila A MEDIAS.
 
@@ -24,6 +24,9 @@
 - Firebase para push del chat: «ahorita lo consigo». Hasta entonces, sustituto declarado (regla 65).
 - Sesiones de nube en **Sonnet** (`claude-sonnet-5-5`), lo más rápido posible.
 - Kong: #609 ya aplicado en TEST con su OK; H1.S3 (reescritura del historial) al final.
+
+## Acuerdo con el fork de Kong
+Si la sesión nueva del marketplace tarda, el fork de Kong [f3c93b] mergea **#620** cuando tenga R2 PASS con CI en verde y, después, **#637**. No toca nada más del marketplace. Antes de mergear vos, fijate si ya lo hizo (`gh pr view 620 --json state`).
 
 ## Ya en dev
 #613 (contrato y modelo Ola 1), #618 (tienda nueva en la app, R1 PASS), #622 (semilla de 14 categorías, R1 PASS),
