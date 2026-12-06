@@ -48,7 +48,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | E2E: abrir, revisar, resolver procedente e improcedente, 409, sin permiso, error 500 con reintento | pasan; sin errores de consola ni 4xx/5xx no provocados | `playwright test e2e/chat/` | TODO |
+| H1.S4.M1 | E2E: abrir, revisar, resolver procedente e improcedente, 409, sin permiso, error 500 con reintento | pasan; sin errores de consola ni 4xx/5xx no provocados | `playwright test e2e/chat/` | HECHO — 7/7 contra backend SIMULADO, `evidencia/e2e-moderacion.txt` |
 | H1.S4.M2 | Capturas móvil/tablet/escritorio × claro/oscuro (lista, ficha, diálogo, vacío, error), mirándolas | sin desborde, contraste legible | PNG + inspección declarada | TODO |
 
 ### H1.S5 — Gates, regresión, reporte, PR

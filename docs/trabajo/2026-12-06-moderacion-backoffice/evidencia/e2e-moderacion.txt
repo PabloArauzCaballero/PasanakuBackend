@@ -1,0 +1,20 @@
+$ yarn playwright test e2e/chat/moderacion-del-chat.e2e.ts --trace off --retries=0   (backend SIMULADO: e2e/chat/doble-de-denuncias.ts)
+[WebServer] ▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+[WebServer] 
+[WebServer]     /home/user/wt-moderacion/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[WebServer]       22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+[WebServer]          ╵                      ~~~~~
+[WebServer] 
+[WebServer] 
+
+Running 7 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/chat/moderacion-del-chat.e2e.ts:31:7 › moderación del chat · backoffice › el moderador abre la pantalla desde el menú de Publicidad, ve las abiertas y revisa una con el teclado (1.6s)
+  ✓  2 [chromium] › e2e/chat/moderacion-del-chat.e2e.ts:59:7 › moderación del chat · backoffice › procedente: sin motivo no envía; con motivo y un doble clic sale UNA resolución y la denuncia deja la cola (1.9s)
+  ✓  3 [chromium] › e2e/chat/moderacion-del-chat.e2e.ts:78:7 › moderación del chat · backoffice › improcedente: el mensaje queda visible y lo decidido se consulta con el filtro de estado, sin acciones (1.9s)
+  ✓  4 [chromium] › e2e/chat/moderacion-del-chat.e2e.ts:93:7 › moderación del chat · backoffice › 409: otra persona la resolvió antes; el diálogo lo dice, conserva el motivo y la fila no se quita (1.9s)
+  ✓  5 [chromium] › e2e/chat/moderacion-del-chat.e2e.ts:107:7 › moderación del chat · backoffice › estados: error de la lista con reintento, vacío que orienta y segunda página por cursor (1.6s)
+  ✓  6 [chromium] › e2e/chat/moderacion-del-chat.e2e.ts:126:7 › moderación del chat · backoffice › sin CONVERSACIONES_MODERAR la ruta no abre y la entrada no existe (1.4s)
+  ✓  7 [chromium] › e2e/chat/moderacion-del-chat.e2e.ts:135:7 › moderación del chat · backoffice › 403 al resolver: el servidor manda; se muestra el mensaje traducido y nada sale de la cola (1.9s)
+
+  7 passed (56.8s)

@@ -85,6 +85,19 @@ describe('PantallaDeDenunciasDelChat · CU-158', () => {
     expect(texto(f)).toContain('Cuando alguien denuncie un mensaje del chat, aparece acá para que lo revises.')
   })
 
+  it('vacío · al mirar lo ya decidido sin resultados, el listado lo dice y ofrece quitar el filtro (no habla de «abiertas»)', async () => {
+    const http = configurar(['CONVERSACIONES_MODERAR'])
+    const f = await montar(PantallaDeDenunciasDelChat)
+    lote(http, 'ABIERTA').flush(pagina([denuncia(1)]))
+    await esperar(f)
+    await elegir(f, 'Estado de la denuncia', 'IMPROCEDENTE')
+    lote(http, 'IMPROCEDENTE').flush(pagina([]))
+    await esperar(f)
+    expect(texto(f)).toContain('Ningún registro coincide con la búsqueda o los filtros.')
+    expect(boton(f.nativeElement, 'Quitar filtros')).toBeDefined()
+    expect(texto(f)).not.toContain('No hay denuncias abiertas.')
+  })
+
   it('error · 500 en la lista: alerta traducida sin el cuerpo crudo y «Volver a intentar» repite el pedido', async () => {
     const http = configurar(['CONVERSACIONES_MODERAR'])
     const f = await montar(PantallaDeDenunciasDelChat)
