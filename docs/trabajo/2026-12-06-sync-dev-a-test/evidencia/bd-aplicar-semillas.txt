@@ -1,0 +1,26 @@
+psql:/repo/sql/40_reglas/restricciones.sql:4919: NOTICE:  constraint "ck_comision_exito_marca" of relation "comision_exito" does not exist, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4920: NOTICE:  constraint "ck_comision_exito_sin_base" of relation "comision_exito" does not exist, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4921: NOTICE:  constraint "ck_comision_exito_tope" of relation "comision_exito" does not exist, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4939: NOTICE:  trigger "tg_posicion_inversion_marca_no_decrece" for relation "posicion_inversion" does not exist, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4945: NOTICE:  constraint "ck_conciliacion_interes_periodo" of relation "conciliacion_interes" does not exist, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4957: NOTICE:  constraint "ck_devengo_dpf_acumulado" of relation "devengo_dpf" does not exist, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4962: NOTICE:  constraint "ck_distribucion_interes_periodo" of relation "distribucion_interes" does not exist, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4963: NOTICE:  constraint "ck_distribucion_interes_esperado" of relation "distribucion_interes" does not exist, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4964: NOTICE:  constraint "ck_distribucion_interes_neto" of relation "distribucion_interes" does not exist, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:5002: NOTICE:  trigger "tg_distribucion_interes_coherente" for relation "distribucion_interes" does not exist, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:5008: NOTICE:  constraint "ck_corrida_trabajo_fin" of relation "corrida_trabajo" does not exist, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:5009: NOTICE:  constraint "ck_corrida_trabajo_error" of relation "corrida_trabajo" does not exist, skipping
+minimos  → sql/60_semillas: 27 archivos, 1173 filas
+dev      → sql/61_dev: 22 archivos, 676 filas
+volumen  → sql/62_volumen: 12 archivos, 6036 filas
+         → despliegue/ensayos/sembrar_test.sh: bloque SQL-GENERADO al dia (67 lineas)
+         → despliegue/ensayos/sandbox_licencia_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/politica_invitacion_test.sh: bloque SQL-GENERADO al dia (47 lineas)
+         → despliegue/ensayos/proveedor_qr_test.sh: bloque SQL-GENERADO al dia (5 lineas)
+         → despliegue/ensayos/tipo_cambio_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/catalogo_aliados_test.sh: bloque SQL-GENERADO al dia (56 lineas)
+total: 7885 filas de semilla · validadas contra el modelo
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4754 líneas, 393 tablas, 4263 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+exit=0
