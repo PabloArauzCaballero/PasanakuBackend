@@ -19,7 +19,9 @@
   - **AMB-L2-12 Ids repetidos en `marcarSugerenciasLeidas`** (R0 #630, hallazgo 2): el contrato 1.4.0 promete 400 y el
     modelo generado (`uniqueItems: true` → `Set`) los descarta antes de validar → 200. Resolverlo exige cambiar
     `publicidad.yaml` (congelado, dueña #613). **Supuesto:** se mantiene 200 (marcar es idempotente, sin daño de datos);
-    brecha registrada · Pablo / dueña del contrato.
+    brecha registrada · Pablo / dueña del contrato. **RESUELTA por Pablo el 2026-12-06 (R2-1 de #630): se cumple el
+    contrato tal como está — repetidos → 400 `AP-VAL-02`, sin tocar `publicidad.yaml`; resultó posible sin cambiar el
+    contrato con un mix-in de Jackson en L2 (H1.S10).**
   - **AMB-L2-1 Autor público.** Resuelta por la orquestadora en 1.4.0 (A10): siempre «Comprador verificado»; el
     nombre no se pide ni se lee (no hay consentimiento registrado). El puerto y su doble se quitaron (H1.S7.M1).
   - **AMB-L2-2 Eventos** `publicidad.resena_publicada` / `resena_denunciada` / `sugerencia_recibida`: exigen su esquema en
@@ -133,10 +135,24 @@ falla con el mutante y pasa con el código del lote; el PR queda sin conflicto c
 | H1.S8.M6 | H7 · `CU142Test`: OCULTA no sale en `delSocio` y sí en `mias` (J20) | verde; J20 rojo | `integrationTest --tests '*CU142Test'` ×2 | HECHO — `evidencia/r0-h7-oculta-no-sale.txt` (EXIT=0; J20 EXIT=1, MUERTO) |
 | H1.S8.M7 | H8 · prueba de repositorio: `insertarSiCalifica` ajena/RETENIDA y `responder` ya respondida → `false` sin excepción (J2, J3, J4) | verde; J2, J3, J4 rojos | `integrationTest --tests '*CU141RechazosTest'` ×4 | HECHO — `evidencia/r0-h8-escritura-filtra.txt` (EXIT=0; J2, J3 y J4 EXIT=1, MUERTOS) |
 | H1.S8.M8 | H9 · `evidencia/seguridad.md`: referencias de línea vigentes | cada `archivo:línea` citado apunta a la línea del control | `grep -n` de cada control pegado | HECHO — `evidencia/r0-h9-referencias.txt` (las 17 referencias impresas apuntan al control) |
-| H1.S8.M9 | H2 · brecha `marcarSugerenciasLeidas` con repetidos (decide la dueña del contrato, #613/Pablo) | registrada como ambigüedad AMB-L2-12 con supuesto | REPORTE.md «Decisiones y ambigüedades» | HECHO — AMB-L2-12 en este PLAN y en REPORTE («Decisiones y ambigüedades», «Riesgos residuales»); sin cambio de código (contrato congelado) |
+| H1.S8.M9 | H2 · brecha `marcarSugerenciasLeidas` con repetidos (decide la dueña del contrato, #613/Pablo) | registrada como ambigüedad AMB-L2-12 con supuesto | REPORTE.md «Decisiones y ambigüedades» | HECHO — AMB-L2-12 en este PLAN y en REPORTE; **resuelta por Pablo el 2026-12-06 (cumplir el contrato): arreglo en H1.S10** |
 | H1.S8.M10 | DoD completo de L2 sobre el head nuevo | todos EXIT=0 | comandos de LOTES-OLA-1 §L2 → `evidencia/r0-dod-*.txt` | HECHO — `r0-dod-1` (gen=0, deriva=0, aplicar=0), `r0-dod-2` (EXIT=0, con `testBarrido`: test 38, webTest 52, integrationTest 122, 0 fallas, cobertura OK) · los 9 mutantes otra vez sobre el código integrado: `r0-mutantes-head-final.txt` (todos MUERTOS), `r0-dod-3` (4 verificadores EXIT=0) |
 | H1.S8.M11 | CI del PR #630 en el head nuevo | sin rojos reales | `gh api …/check-runs` pegado | HECHO — `evidencia/r0-ci-head.txt` (head `413fb3d94`: 11 success, 7 skipped, 0 rojos; PR `mergeable_state: clean`) |
 | H1.S9.M1 | R1-1 · `denunciarResena`: 404 antes que 409 si la reseña ya no está visible | `CU141RechazosTest.denunciarDeNuevoUnaOcultaYaDenunciadaDa404` verde; con el orden anterior rojo | `integrationTest --tests '*CU141*' --tests '*CU142*'` | HECHO — `evidencia/r1-1-denunciar-404.txt` (verde con el arreglo; mutante: 16 tests, 1 failed) |
+
+### H1.S10 — R2-1 de #630: `marcarSugerenciasLeidas` rechaza ids repetidos (decisión de Pablo 2026-12-06 sobre AMB-L2-12)
+**CA:** Dado un representante ACTIVO del socio, cuando manda `sugerenciaIds` con un id repetido (también el mismo UUID
+escrito en mayúsculas y minúsculas), entonces recibe 400 `AP-VAL-02` y el caso de uso no se invoca; con ids distintos
+(1 o 50) sigue 200. El contrato `publicidad.yaml` no se toca.
+**DoD:** `webTest --tests '*MisComprasWebTest'` verde y rojo sin el arreglo (mutante); merge de `dev` + generadores sin
+diff + 3 verificadores; `:servicios:publicidad:spotlessApply check integrationTest` EXIT=0.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S10.M1 | Mix-in de Jackson (`@JsonMixin`) sobre `EntradaSugerenciasLeidas`: deserializa `sugerenciaIds` como lista y rechaza repetidos (→ `HttpMessageNotReadableException` → 400 `AP-VAL-02` del manejador común) | `MisComprasWebTest` correcto (2 distintos, 200), límite (1 y 50, 200), inválido (repetido, repetido por mayúsculas, 51, vacío → 400 `AP-VAL-02`, caso de uso sin llamar) verde; sin el mix-in, rojo | `./gradlew :servicios:publicidad:webTest --tests '*MisComprasWebTest'` (con y sin mix-in) | HECHO — `evidencia/r2-1-ids-repetidos.txt` (SugerenciasLeidasWebTest 6/6 y MisComprasWebTest 8/8 verdes; mutante sin el mix-in: 6 tests, 3 failed, MUERTO) |
+| H1.S10.M2 | `git merge origin/dev` + generadores sin diff + verificadores | `git status --short` limpio tras generar; 3 verificadores EXIT=0 | generadores + `verificar_boveda/seguridad/criterios.py` | HECHO — `evidencia/r2-1-merge-y-generadores.txt` (merge `e76b1f70b` con dev `9e0ea756d` sin conflictos; 7 generadores EXIT=0 sin diff; 3 verificadores EXIT=0 antes y después del código) |
+| H1.S10.M3 | DoD gradle del servicio sobre el head nuevo | EXIT=0, 0 fallas | `./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:check :servicios:publicidad:integrationTest` | HECHO — `evidencia/r2-1-dod-gradle.txt` (EXIT=0; test 38, webTest 67, integrationTest 123, testBarrido 2; 0 fallas; cobertura OK) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 1 · L2: reseñas, sugerencias y «Mis compras»
 
-> **AVANCE: 33 / 33 — 100,0 %.** (R1-2 / AMB-L2-12 sigue como DECISION_REQUIRED: no es una microtarea ejecutable por L2.)
+> **AVANCE: 36 / 36 — 100,0 %.** (AMB-L2-12 / R2-1 resuelta por Pablo el 2026-12-06 y arreglada en H1.S10: ids repetidos → 400 `AP-VAL-02`.)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola1-L2-resenas` · PR #630 a `dev` (sin merge)
 - Base: `origin/claude/marketplace-ola1-plan` (PR #613 de la orquestadora, sin mergear), traída de nuevo con la revisión
@@ -11,7 +11,8 @@
 - Peldaño de evidencia alcanzado: backend publicidad **`TESTED`** tras los arreglos de R0 #630 (dirigidos verdes contra
   PostgreSQL 16 real + capa web + regresión del módulo: test 38, webTest 52, integrationTest 122, 0 fallas; piso de
   cobertura OK; `testBarrido` y los 4 verificadores EXIT=0; los 9 mutantes que sobrevivían a R0 —F1, J22, J15, J17, J24,
-  J20, J2, J3, J4— mueren) **+ CI del PR verde** en el head `413fb3d94` (0 rojos). No llega a `VERIFIED`: no se
+  J20, J2, J3, J4— mueren) **+ CI del PR verde** en el head `413fb3d94` (0 rojos). Tras R2-1 (H1.S10, merge con dev
+  `9e0ea756d`): test 38, webTest 67, integrationTest 123, testBarrido 2, 0 fallas (`evidencia/r2-1-dod-gradle.txt`). No llega a `VERIFIED`: no se
   ejercitó el proceso arrancado por HTTP ni TEST. «HECHO» acá es por microtarea; el cierre del lote lo da R1.
 
 ## Completado
@@ -48,6 +49,9 @@
 | H1.S8.M8 | R0 #630 H9: las referencias `archivo:línea` de `seguridad.md` apuntan al control (revalidadas tras `0c186e006`) | `sed -n` de cada referencia | PASS · `evidencia/r0-h9-referencias.txt` |
 | H1.S8.M9 | R0 #630 H2: brecha de contrato registrada (AMB-L2-12) | — | registrada como AMB-L2-12 (ver «Decisiones y ambigüedades») |
 | H1.S8.M10 | DoD de L2 completo tras los arreglos | `generar_ddl.py` + `git diff --exit-code sql/`, `aplicar.sql`, gradle (spotless, test, webTest, integrationTest, cobertura, `--rerun`), 4 verificadores | todos EXIT=0 · `evidencia/r0-dod-1…3` (integrationTest 122/0, con `testBarrido`) · 9 mutantes MUERTOS sobre el código integrado: `r0-mutantes-head-final.txt` |
+| H1.S10.M1 | R2-1: `marcarSugerenciasLeidas` con un id repetido (también el mismo UUID con otra caja, y 50 ids con un repetido) → 400 `AP-VAL-02` sin llamar al caso de uso; 1 y 50 ids distintos → 200. Mix-in `IdsSinRepetidos` (`@JsonMixin`) sobre el modelo generado; contrato sin tocar | `webTest --tests '*SugerenciasLeidasWebTest' --tests '*MisComprasWebTest'` + mutante sin el mix-in | PASS 6/6 y 8/8; mutante 3 de 6 rojos (MUERTO) · `evidencia/r2-1-ids-repetidos.txt` |
+| H1.S10.M2 | Merge de `origin/dev` (`9e0ea756d`) sin conflictos; 7 generadores sin diff; 3 verificadores | generadores + `git status --short` + `verificar_boveda/seguridad/criterios.py` | PASS, todos EXIT=0 · `evidencia/r2-1-merge-y-generadores.txt` |
+| H1.S10.M3 | DoD gradle del servicio sobre el head nuevo | `./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:check :servicios:publicidad:integrationTest` | EXIT=0 · test 38, webTest 67, integrationTest 123, testBarrido 2, 0 fallas · `evidencia/r2-1-dod-gradle.txt` |
 | H1.S8.M11 / H1.S6.M3 | PR #630 a `dev` sin conflictos y con la CI verde en el head de los arreglos (sin merge) | `gh api …/commits/413fb3d94/check-runs` | PASS: 11 success, 7 skipped, 0 rojos; `mergeable_state: clean` · `evidencia/r0-ci-head.txt` |
 
 ## A medias
@@ -111,7 +115,11 @@ verificó sin diff (`dod-1`).
 
 - **Mutantes S3, S7 y S9** (invariantes del esquema de #613): no son de L2; los cubre el guion de invariantes de la
   orquestadora, que no corre en CI (riesgo residual de #613, según R0 #630).
-- **H2 de R0 #630** (ids repetidos → 200 en vez de 400): sin arreglo ni prueba en L2; ver AMB-L2-12.
+- **Código de los 400 por tamaño en `marcarSugerenciasLeidas`** (lista vacía, 51 ids): la prueba exige 400 sin llamar al
+  caso de uso, pero no fija el código. Hipótesis sin verificar: sale `AP-VAL-01` (Bean Validation `@Size` del modelo
+  generado → `MethodArgumentNotValidException`), mientras el texto del contrato dice `AP-VAL-02`. No es R2-1; queda para
+  la revisora / dueña del contrato.
+- **CI del PR sobre el head de R2-1**: no se miró en este reporte (se pega en el comentario del PR cuando corra).
 - **La carrera de concurrencia por HTTP contra el proceso arrancado**: se probó a nivel de caso de uso contra
   PostgreSQL real y por separado que la web traduce el `Conflicto` a 409.
 - **Despliegue en TEST y E2E desde la app**: fuera de este lote (H1.S5.M6 de la mergeadora/despachadora).
@@ -123,6 +131,9 @@ verificó sin diff (`dod-1`).
 
 ## Desvíos del plan
 
+- **R2-1 (H1.S10)**: el supuesto anterior decía que arreglarlo exigía tocar el contrato o el generador; no hizo falta:
+  un `@JsonMixin` en el paquete web de publicidad cambia solo cómo se lee `sugerenciaIds`. Las pruebas nuevas van en
+  `SugerenciasLeidasWebTest` y no en `MisComprasWebTest` para no pasar el tope de 300 líneas de `testBarrido`.
 - **Arreglos de R0 #630 en paralelo con otra sesión** sobre la misma rama (`0c186e006`, `cbcaf041a`, `d28db4d59`: SQL
   sin concatenar, nombre de una prueba para `verificar_criterios`, y `CU141RechazosTest` partido bajo el tope de 300
   líneas). Se integró siempre con merge (nunca rebase ni force) y, como cambió código ya verificado, se re-corrieron el
@@ -149,11 +160,10 @@ verificó sin diff (`dod-1`).
 
 ## Riesgos residuales
 
-- **Ids repetidos en `marcarSugerenciasLeidas`** (R0 #630, hallazgo 2; AMB-L2-12): reproducido por la revisora (200 en vez de 400).
-  El contrato dice 400 por repetidos (`uniqueItems`), pero el modelo
-  generado los recibe como `Set<UUID>` y Jackson los deduplica en silencio. El efecto es inocuo (idempotente por
-  estado), pero no es el 400 del contrato. Rechazarlo exige configurar el deserializador fuera de la lista de L2: queda
-  para la orquestadora.
+- **Ids repetidos en `marcarSugerenciasLeidas`** (AMB-L2-12, R2-1): **arreglado** en H1.S10 con un mix-in de Jackson
+  local a publicidad (`IdsSinRepetidos`). Riesgo residual: si el generador cambia el nombre o el tipo del setter
+  (`setSugerenciaIds(Set<UUID>)`), el mix-in deja de aplicar en silencio; lo detecta `SugerenciasLeidasWebTest`
+  (el mutante sin el mix-in deja 3 pruebas en rojo).
 - **400 de `marcarSugerenciasLeidas` y el esquema `Error`**: el contrato declara `AP-VAL-02` con el esquema `Error`,
   cuyo `codigo` exige `^AP-CU\d+-\d{2}$`; `AP-VAL-02` no cumple ese patrón (le pasa a todos los 400 de validación del
   servicio). Por eso el ejemplo de rechazo del simulado es el 404. Brecha de contrato para la orquestadora.
@@ -183,4 +193,4 @@ verificó sin diff (`dod-1`).
 | AMB-L2-9 | Las sugerencias `OCULTA` no se muestran al socio; en «mis sugerencias» la persona ve las suyas en cualquier estado | Pablo |
 | AMB-L2-10 | Ejemplos del simulado con datos SINTÉTICOS (socio «Café de Caranavi S.R.L.», URL `cdn.ejemplo.bo`), no reales | — |
 | AMB-L2-11 | El detalle de una denuncia que queda vacío tras el filtro se guarda vacío (no es error: el contrato no declara 422-03 ahí) | Pablo |
-| AMB-L2-12 | Ids repetidos en `marcarSugerenciasLeidas` (R0 #630, hallazgo 2): el contrato 1.4.0 promete 400, el modelo generado (`Set<UUID>` por `uniqueItems`) los deduplica → 200. Arreglarlo exige cambiar `publicidad.yaml` (congelado, dueña #613): o documentar «los repetidos cuentan una vez», o generar `List` y rechazar en L2 con 400 `AP-VAL-02`. **Supuesto:** se mantiene el 200 (idempotente, sin daño de datos) hasta que decida la dueña del contrato; L2 no agrega una prueba que fije un comportamiento contrario al contrato | Pablo / dueña del contrato (#613) |
+| AMB-L2-12 | Ids repetidos en `marcarSugerenciasLeidas` (R0 #630, hallazgo 2): el contrato 1.4.0 promete 400, el modelo generado (`Set<UUID>` por `uniqueItems`) los deduplica → 200. Arreglarlo exige cambiar `publicidad.yaml` (congelado, dueña #613): o documentar «los repetidos cuentan una vez», o generar `List` y rechazar en L2 con 400 `AP-VAL-02`. **Supuesto:** se mantiene el 200 (idempotente, sin daño de datos) hasta que decida la dueña del contrato; L2 no agrega una prueba que fije un comportamiento contrario al contrato. **RESUELTA 2026-12-06 por Pablo: cumplir el contrato tal como está (400 `AP-VAL-02`), sin tocar `publicidad.yaml`; hecho en H1.S10 sin cambiar el contrato ni el generador (mix-in local).** | Pablo (decidido) |
