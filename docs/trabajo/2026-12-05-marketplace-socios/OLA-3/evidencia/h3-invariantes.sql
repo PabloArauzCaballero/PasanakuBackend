@@ -70,6 +70,14 @@ SELECT pg_temp.probar('R-CHT-01 purga con la denuncia ya resuelta', 'correcto', 
 
 SELECT pg_temp.probar('R-CHT-01 (R1 N-1) denuncia sobre un mensaje ya purgado', 'inválido', format($q$INSERT INTO denuncia_mensaje (mensaje_chat_id, denunciada_por, motivo, estado) VALUES (%L,%L,'FRAUDE','ABIERTA')$q$, m4, u1), 'ya fue purgado y no admite denuncia') FROM ctx;
 SELECT pg_temp.probar('R-CHT-01 (R1 N-1) denuncia sobre un mensaje todavía sin purgar', 'correcto', format($q$INSERT INTO denuncia_mensaje (mensaje_chat_id, denunciada_por, motivo, estado) VALUES (%L,%L,'SPAM','ABIERTA')$q$, m5, u2), 'ok') FROM ctx;
+-- R-CHT-01 (R2 H-1) · la denuncia no se reabre ni se mueve de mensaje por UPDATE (la purga confia en que una ABIERTA solo nace por INSERT).
+SELECT pg_temp.probar('R-CHT-01 (R2 H-1) editar el detalle de una denuncia ABIERTA', 'límite', format($q$UPDATE denuncia_mensaje SET detalle = 'ampliado' WHERE mensaje_chat_id = %L AND denunciada_por = %L$q$, m5, u2), 'ok') FROM ctx;
+SELECT pg_temp.probar('R-CHT-01 (R2 H-1) reabrir una denuncia PROCEDENTE', 'inválido', format($q$UPDATE denuncia_mensaje SET estado = 'ABIERTA', resuelta_por = NULL, resuelta_en = NULL WHERE mensaje_chat_id = %L$q$, m6), 'no se reabre') FROM ctx;
+SELECT pg_temp.probar('R-CHT-01 (R2 H-1) cambiar una denuncia resuelta de PROCEDENTE a IMPROCEDENTE', 'inválido', format($q$UPDATE denuncia_mensaje SET estado = 'IMPROCEDENTE' WHERE mensaje_chat_id = %L$q$, m6), 'no se reabre') FROM ctx;
+SELECT pg_temp.probar('R-CHT-01 (R2 H-1) mover una denuncia ABIERTA a un mensaje purgado', 'inválido', format($q$UPDATE denuncia_mensaje SET mensaje_chat_id = %L WHERE mensaje_chat_id = %L AND denunciada_por = %L$q$, m4, m5, u2), 'no cambia de mensaje') FROM ctx;
+SELECT pg_temp.probar('R-CHT-01 (R2 H-1) cambiar el denunciante', 'inválido', format($q$UPDATE denuncia_mensaje SET denunciada_por = %L WHERE mensaje_chat_id = %L AND denunciada_por = %L$q$, u1, m5, u2), 'no cambia de mensaje') FROM ctx;
+SELECT pg_temp.probar('R-CHT-01 (R2 H-1) cambiar el motivo', 'inválido', format($q$UPDATE denuncia_mensaje SET motivo = 'ACOSO' WHERE mensaje_chat_id = %L AND denunciada_por = %L$q$, m5, u2), 'no cambia de mensaje') FROM ctx;
+SELECT pg_temp.probar('R-CHT-01 (R2 H-1) resolver una denuncia ABIERTA (IMPROCEDENTE)', 'correcto', format($q$UPDATE denuncia_mensaje SET estado = 'IMPROCEDENTE', resuelta_por = %L, resuelta_en = now() WHERE mensaje_chat_id = %L AND denunciada_por = %L$q$, u1, m5, u2), 'ok') FROM ctx;
 
 -- R-CHT-03 · feed append-only con versión única
 SELECT pg_temp.probar('R-CHT-03 evento versión 1', 'correcto', format($q$INSERT INTO evento_conversacion (conversacion_id, version, tipo, mensaje_chat_id, datos, ocurrido_en) VALUES (%L,1,'MENSAJE_NUEVO',%L,'{}',now())$q$, conv, m1), 'ok') FROM ctx;

@@ -24,7 +24,12 @@ Las **22 tablas** de este módulo. Justificación de negocio en [[14_publicidad_
 | [[pieza_creativa]] | 8 | 1 | 3 |
 | [[publicacion_comercial]] | 13 | 3 | 2 |
 | [[compra_a_aliado]] | 15 | 3 | 3 |
-| [[representante_socio_comercial]] | 6 | 3 | 0 |
+| [[representante_socio_comercial]] | 7 | 3 | 0 |
+| [[expediente_kyb_socio]] | 13 | 3 | 0 |
+| [[documento_socio_comercial]] | 11 | 2 | 0 |
+| [[importacion_catalogo]] | 15 | 3 | 1 |
+| [[fila_importacion_catalogo]] | 7 | 2 | 0 |
+| [[termino_sentimiento]] | 6 | 0 | 0 |
 | [[categoria_comercial]] | 7 | 0 | 1 |
 | [[resena_compra]] | 17 | 5 | 1 |
 | [[denuncia_resena]] | 8 | 2 | 0 |
