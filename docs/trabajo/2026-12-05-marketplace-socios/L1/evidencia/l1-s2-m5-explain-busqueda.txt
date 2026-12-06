@@ -1,0 +1,164 @@
+# EXPLAIN de la consulta de CatalogoDeAliadosRepositorio.buscar con q (texto extraido del fuente; parametros $1..$4).
+# Base desechable pg-l1 (PostgreSQL 16): semilla de demo + VOLUMEN SINTETICO de 20000 piezas y 5000 socios
+# ('Volumen sintetico N', NIT-VOL-N, correos .invalid) para que el planificador tenga con que elegir.
+
+$ cat explain_run.sql
+PREPARE buscar(timestamptz, timestamptz, text, int) AS
+SELECT * FROM (            SELECT p.id, p.socio_comercial_id, s.razon_social, s.logo_url, c.titulo, c.texto,
+                   CASE WHEN c.tipo_recurso = 'IMAGEN' THEN c.url_recurso END AS imagen_url,
+                   p.precio, p.moneda, p.entrega_estimada_dias, p.vigente_desde, p.vigente_hasta,
+                   cat.codigo AS categoria_codigo, cat.nombre AS categoria_nombre,
+                   r.uno, r.dos, r.tres, r.cuatro, r.cinco, r.cantidad,
+                   CASE WHEN r.cantidad > 0 THEN round(r.suma::numeric / r.cantidad, 1) ELSE -1 END AS promedio_orden
+              FROM publicidad.publicacion_comercial p
+              JOIN publicidad.socio_comercial s
+                ON s.id = p.socio_comercial_id AND s.estado = 'ACTIVO'
+              JOIN publicidad.pieza_creativa c
+                ON c.id = p.pieza_creativa_id AND c.estado_moderacion = 'APROBADA'
+              JOIN publicidad.anunciante a
+                ON a.id = c.anunciante_id AND a.estado = 'ACTIVO'
+               AND a.socio_comercial_id = p.socio_comercial_id
+              LEFT JOIN publicidad.categoria_comercial cat ON cat.id = p.categoria_id
+             CROSS JOIN LATERAL (
+                   SELECT count(*) FILTER (WHERE rc.estrellas_producto = 1) AS uno,
+                          count(*) FILTER (WHERE rc.estrellas_producto = 2) AS dos,
+                          count(*) FILTER (WHERE rc.estrellas_producto = 3) AS tres,
+                          count(*) FILTER (WHERE rc.estrellas_producto = 4) AS cuatro,
+                          count(*) FILTER (WHERE rc.estrellas_producto = 5) AS cinco,
+                          count(*) AS cantidad,
+                          coalesce(sum(rc.estrellas_producto), 0) AS suma
+                     FROM publicidad.resena_compra rc
+                    WHERE rc.publicacion_comercial_id = p.id
+                      AND rc.estado_moderacion = 'PUBLICADA') r
+             WHERE p.estado = 'PUBLICADA'
+               AND p.vigente_desde <= $1::timestamptz
+               AND (p.vigente_hasta IS NULL OR p.vigente_hasta > $2::timestamptz)             AND (p.pieza_creativa_id IN (
+                      SELECT pc.id FROM publicidad.pieza_creativa pc
+                       WHERE publicidad.normalizar_busqueda(pc.titulo || ' ' || coalesce(pc.texto, ''))
+                             LIKE '%' || publicidad.normalizar_busqueda($3) || '%')
+                  OR p.socio_comercial_id IN (
+                      SELECT sc.id FROM publicidad.socio_comercial sc
+                       WHERE publicidad.normalizar_busqueda(sc.razon_social)
+                             LIKE '%' || publicidad.normalizar_busqueda($3) || '%')
+                  OR p.categoria_id IN (
+                      SELECT cc.id FROM publicidad.categoria_comercial cc
+                       WHERE publicidad.normalizar_busqueda(cc.nombre)
+                             LIKE '%' || publicidad.normalizar_busqueda($3) || '%'))
+) t WHERE TRUE ORDER BY t.vigente_desde DESC, t.id DESC LIMIT $4;
+EXPLAIN (COSTS OFF) EXECUTE buscar(now(), now(), 'cafe', 20);
+EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF) EXECUTE buscar(now(), now(), 'demostracion', 20);
+
+$ psql -v ON_ERROR_STOP=1 -q -f explain_run.sql
+                                                                                                          QUERY PLAN                                                                                                           
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit
+   ->  Nested Loop
+         ->  Nested Loop Left Join
+               Join Filter: (cat.id = p.categoria_id)
+               ->  Nested Loop
+                     Join Filter: (c.anunciante_id = a.id)
+                     ->  Nested Loop
+                           ->  Nested Loop
+                                 Join Filter: (p.socio_comercial_id = a.socio_comercial_id)
+                                 ->  Index Scan using ix_publicacion_comercial_catalogo on publicacion_comercial p
+                                       Index Cond: (vigente_desde <= '2026-12-05 05:31:57.614787+00'::timestamp with time zone)
+                                       Filter: (((vigente_hasta IS NULL) OR (vigente_hasta > '2026-12-05 05:31:57.614787+00'::timestamp with time zone)) AND ((hashed SubPlan 1) OR (hashed SubPlan 2) OR (hashed SubPlan 3)))
+                                       SubPlan 1
+                                         ->  Bitmap Heap Scan on pieza_creativa pc
+                                               Recheck Cond: (publicidad.normalizar_busqueda((((titulo)::text || ' '::text) || (COALESCE(texto, ''::character varying))::text)) ~~ '%cafe%'::text)
+                                               ->  Bitmap Index Scan on ix_pieza_creativa_busqueda
+                                                     Index Cond: (publicidad.normalizar_busqueda((((titulo)::text || ' '::text) || (COALESCE(texto, ''::character varying))::text)) ~~ '%cafe%'::text)
+                                       SubPlan 2
+                                         ->  Seq Scan on socio_comercial sc
+                                               Filter: (publicidad.normalizar_busqueda((razon_social)::text) ~~ '%cafe%'::text)
+                                       SubPlan 3
+                                         ->  Seq Scan on categoria_comercial cc
+                                               Filter: (publicidad.normalizar_busqueda((nombre)::text) ~~ '%cafe%'::text)
+                                 ->  Materialize
+                                       ->  Index Scan using ix_anunciante_estado on anunciante a
+                                             Index Cond: ((estado)::text = 'ACTIVO'::text)
+                           ->  Index Scan using pk_socio_comercial on socio_comercial s
+                                 Index Cond: (id = p.socio_comercial_id)
+                                 Filter: ((estado)::text = 'ACTIVO'::text)
+                     ->  Index Scan using pk_pieza_creativa on pieza_creativa c
+                           Index Cond: (id = p.pieza_creativa_id)
+                           Filter: ((estado_moderacion)::text = 'APROBADA'::text)
+               ->  Seq Scan on categoria_comercial cat
+         ->  Aggregate
+               ->  Index Scan using ix_resena_compra_estado_moderacion on resena_compra rc
+                     Index Cond: ((estado_moderacion)::text = 'PUBLICADA'::text)
+                     Filter: (publicacion_comercial_id = p.id)
+(37 rows)
+
+                                                                                                          QUERY PLAN                                                                                                           
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual rows=5 loops=1)
+   ->  Nested Loop (actual rows=5 loops=1)
+         ->  Nested Loop Left Join (actual rows=5 loops=1)
+               Join Filter: (cat.id = p.categoria_id)
+               Rows Removed by Join Filter: 4
+               ->  Nested Loop (actual rows=5 loops=1)
+                     Join Filter: (c.anunciante_id = a.id)
+                     ->  Nested Loop (actual rows=5 loops=1)
+                           ->  Nested Loop (actual rows=5 loops=1)
+                                 Join Filter: (p.socio_comercial_id = a.socio_comercial_id)
+                                 Rows Removed by Join Filter: 10
+                                 ->  Index Scan using ix_publicacion_comercial_catalogo on publicacion_comercial p (actual rows=5 loops=1)
+                                       Index Cond: (vigente_desde <= '2026-12-05 05:31:57.619265+00'::timestamp with time zone)
+                                       Filter: (((vigente_hasta IS NULL) OR (vigente_hasta > '2026-12-05 05:31:57.619265+00'::timestamp with time zone)) AND ((hashed SubPlan 1) OR (hashed SubPlan 2) OR (hashed SubPlan 3)))
+                                       SubPlan 1
+                                         ->  Bitmap Heap Scan on pieza_creativa pc (actual rows=5 loops=1)
+                                               Recheck Cond: (publicidad.normalizar_busqueda((((titulo)::text || ' '::text) || (COALESCE(texto, ''::character varying))::text)) ~~ '%demostracion%'::text)
+                                               Heap Blocks: exact=1
+                                               ->  Bitmap Index Scan on ix_pieza_creativa_busqueda (actual rows=5 loops=1)
+                                                     Index Cond: (publicidad.normalizar_busqueda((((titulo)::text || ' '::text) || (COALESCE(texto, ''::character varying))::text)) ~~ '%demostracion%'::text)
+                                       SubPlan 2
+                                         ->  Seq Scan on socio_comercial sc (never executed)
+                                               Filter: (publicidad.normalizar_busqueda((razon_social)::text) ~~ '%demostracion%'::text)
+                                       SubPlan 3
+                                         ->  Seq Scan on categoria_comercial cc (never executed)
+                                               Filter: (publicidad.normalizar_busqueda((nombre)::text) ~~ '%demostracion%'::text)
+                                 ->  Materialize (actual rows=3 loops=5)
+                                       ->  Index Scan using ix_anunciante_estado on anunciante a (actual rows=3 loops=1)
+                                             Index Cond: ((estado)::text = 'ACTIVO'::text)
+                           ->  Index Scan using pk_socio_comercial on socio_comercial s (actual rows=1 loops=5)
+                                 Index Cond: (id = p.socio_comercial_id)
+                                 Filter: ((estado)::text = 'ACTIVO'::text)
+                     ->  Index Scan using pk_pieza_creativa on pieza_creativa c (actual rows=1 loops=5)
+                           Index Cond: (id = p.pieza_creativa_id)
+                           Filter: ((estado_moderacion)::text = 'APROBADA'::text)
+               ->  Seq Scan on categoria_comercial cat (actual rows=2 loops=5)
+         ->  Aggregate (actual rows=1 loops=5)
+               ->  Index Scan using ix_resena_compra_estado_moderacion on resena_compra rc (actual rows=0 loops=5)
+                     Index Cond: ((estado_moderacion)::text = 'PUBLICADA'::text)
+                     Filter: (publicacion_comercial_id = p.id)
+(40 rows)
+
+EXIT=0
+
+# Segunda corrida: socios llevados a 60000 (sinteticos) + ANALYZE; despues, la misma consulta con enable_seqscan=off
+# (DECLARADO: solo para demostrar que la expresion de cada subconsulta es la indexada; produccion no lo usa).
+$ psql -v ON_ERROR_STOP=1 -q -f explain_run2.sql   (mismo PREPARE + EXPLAIN; luego SET enable_seqscan = off + EXPLAIN)
+                                                                                                          QUERY PLAN                                                                                                          
+                                       Filter: (((vigente_hasta IS NULL) OR (vigente_hasta > '2026-12-05 05:32:08.48026+00'::timestamp with time zone)) AND ((hashed SubPlan 1) OR (hashed SubPlan 2) OR (hashed SubPlan 3)))
+                                       SubPlan 1
+                                         ->  Bitmap Heap Scan on pieza_creativa pc
+                                               ->  Bitmap Index Scan on ix_pieza_creativa_busqueda
+                                       SubPlan 2
+                                         ->  Bitmap Heap Scan on socio_comercial sc
+                                               ->  Bitmap Index Scan on ix_socio_comercial_busqueda
+                                       SubPlan 3
+                                         ->  Seq Scan on categoria_comercial cc
+(39 rows)
+                                                                                                          QUERY PLAN                                                                                                           
+                                       Filter: (((vigente_hasta IS NULL) OR (vigente_hasta > '2026-12-05 05:32:08.486298+00'::timestamp with time zone)) AND ((hashed SubPlan 1) OR (hashed SubPlan 2) OR (hashed SubPlan 3)))
+                                       SubPlan 1
+                                         ->  Bitmap Heap Scan on pieza_creativa pc
+                                               ->  Bitmap Index Scan on ix_pieza_creativa_busqueda
+                                       SubPlan 2
+                                         ->  Bitmap Heap Scan on socio_comercial sc
+                                               ->  Bitmap Index Scan on ix_socio_comercial_busqueda
+                                       SubPlan 3
+                                         ->  Seq Scan on categoria_comercial cc
+(39 rows)
+EXIT=0
