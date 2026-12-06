@@ -45,8 +45,8 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | Reglas en `.gitignore` para las dos rutas | `git check-ignore -v` las reconoce | `git check-ignore -v <las dos rutas>` → 2 líneas con `.gitignore:<n>` | TODO |
-| H1.M2 | Copiar los archivos (solo identificadores leídos) | existen, bundle/package correctos, ignorados | `plutil -extract BUNDLE_ID raw` = `bo.aportaya.aportayaMovil`; `jq` package = `bo.aportaya.aportaya_movil`; `git status --porcelain --ignored` los marca `!!` | TODO |
+| H1.M1 | Reglas en `.gitignore` para las dos rutas | `git check-ignore -v` las reconoce | `git check-ignore -v <las dos rutas>` → 2 líneas con `.gitignore:<n>` | HECHO |
+| H1.M2 | Copiar los archivos (solo identificadores leídos) | existen, bundle/package correctos, ignorados | `plutil -extract BUNDLE_ID raw` = `bo.aportaya.aportayaMovil`; `jq` package = `bo.aportaya.aportaya_movil`; `git status --porcelain --ignored` los marca `!!` | HECHO |
 
 ## H2 — Dependencias de Firebase
 **CA:** Dado el SDK de la app, cuando se agregan `firebase_core` y `firebase_messaging`, entonces `pub get` resuelve sin conflictos y el lock queda versionado.
