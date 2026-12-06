@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L2: billetera y retiros del socio (nucleo-financiero)
 
-> **AVANCE R2 (rondas H2.S1 + H2.S2): 17 / 20 — 85,0 %.** Cerrada la decisión de la cuenta del plan (2.3.02); M11 A MEDIAS (DDL fuera del carril, mutantes) y M12 (cierre) sin cerrar; ver «Ronda R2 de #636».
+> **AVANCE R2 (rondas H2.S1 + H2.S2): 18 / 21 — 85,7 %.** Cerrada la decisión de la cuenta del plan (2.3.02); M11 A MEDIAS (DDL fuera del carril, mutantes) y M12 (cierre) sin cerrar; ver «Ronda R2 de #636».
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L2-billetera` (desde `origin/claude/marketplace-ola2-plan`, PR #620)
 - Relevos: la sesión 1 empujó solo el PLAN; la sesión 2 cerró H1.S1.M1–M2 y dejó M3 en WIP (`da9a10a14`); esta sesión (relevo 2)
@@ -282,3 +282,9 @@ Evidencia: [R2-cuenta-2.3.02.txt](evidencia/R2-cuenta-2.3.02.txt) (semilla; **se
 **No cubierto**: consumo real por Kafka contra un broker (listener ahora encendido en local/test, pero las pruebas lo ejercitan por llamada directa, no por topic); mapeo `SALDO_USUARIOS`/ingresos/puente reales; USD (no hay cuenta `2.3.02` en USD: una cuenta contable es de una moneda);
 publicidad e identidad reales (dobles).
 **Desvíos**: se tocó `scripts/generar_semillas.py` (una palabra en una lista de tipos permitidos) por la guarda del generador; la clase de prueba de la semilla se llama `*RepositorioTest` para caer en el corredor de integración sin ser un `CU*Test` (que `verificar_criterios` exige con criterio de bóveda).
+
+
+## Ronda R3 de #636 — CI en rojo (compose y merge de dev)
+
+- H2.S2.M7 HECHO: `scripts/generar_compose.py` declara `CONSUMO_DE_SOCIOS_HABILITADO` (dev `true`, desplegado `${X:-false}`, como `SOCIOS_RETIROS_HABILITADOS`) y la cuenta de servicio de nucleo-financiero (`NUCLEO_FINANCIERO_SERVICIO_TELEFONO/_CLAVE/_TOTP_SEMILLA`: vacías en dev, `${X:-}` en el desplegado, sin valor secreto literal). Merge de `origin/dev` sin conflictos. Evidencia: [R3-ci-compose.txt](evidencia/R3-ci-compose.txt).
+- **No cubierto**: la cuenta de servicio SERVICIO_NUCLEO_FINANCIERO no se probó contra una identidad real; el valor de las credenciales lo carga quien opera Coolify. Los frontends (Flutter/Angular) no se corrieron localmente: el rojo era el a11y de chat-socios, que trae el merge de dev (#680).
