@@ -94,6 +94,15 @@ y `origin/dev` @ `f6a5b889f` sin conflictos (merge, no rebase) → head `fa6ae14
 | H3.S4.M19 | 10 · avance inconsistente y capturas no publicadas | cuerpo del PR y REPORTE con el mismo AVANCE (de `plan_status.py`); capturas regeneradas y miradas | `python3 .claude/hooks/plan_status.py` + capturas | HECHO — 60 capturas regeneradas (3 viewports × 2 temas × 10 estados), consola 0 errores, miradas (móvil oscuro con «Acciones» abierto, tableta clara, escritorio oscuro con error); AVANCE de REPORTE y cuerpo del PR = 21 microtareas. Evidencia: [regresión local](evidencia/h3-s4-r0-regresion-local.txt). Publicación como artifact de CI: brecha declarada (requiere tocar `ci.yml`, fuera de L4) |
 | H3.S4.M20 | cierre | regresión local (install, lint, test, e2e del paquete, testBarrido, verificar_criterios) y CI del head en verde; comentario `## LISTO PARA R1` | salidas en `evidencia/h3-s4-r0-*.txt` + `gh pr checks 633` | HECHO — regresión local ([evidencia](evidencia/h3-s4-r0-regresion-local.txt)): typecheck 0, lint TODO OK, front 79/79, a11y 20/20; CI de `817a8efeb` sin rojos propios |
 
+### Arreglo de la revisión R1 (veredicto FAIL sobre `986449b0c`, comentario 7459233225 del PR #633)
+
+Relevo 4 (2026-12-06): arregladora de R1. Hallazgo único N1 (medio, regla 95.3.3).
+
+| ID | Hallazgo R1 | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S4.M21 | N1 · el evento `MENSAJE_NUEVO` con el `idCliente` de un envío perdido vacía el campo aunque la persona ya editó el texto | dado un envío guardado con la respuesta perdida, cuando la persona edita el texto y después llega el evento con ese `idCliente`, entonces el campo conserva lo editado y desaparece el error; si el texto no cambió, el campo se vacía (S6) | spec S7 (nuevo, rojo antes) + S6 en `yarn workspace @aportaya/chat-socios test:front` | TODO |
+| H3.S4.M22 | cierre R1 | merge de `origin/dev` sin rebase; typecheck, lint, test:front y test:a11y del paquete en verde; comentario `## LISTO PARA R2` | salidas en `evidencia/h3-s4-r1-*.txt` | TODO |
+
 ### Doble declarado (regla 65) — contrato de L1 (REST 0.1.0) y L2 (`aportaya.chat.v1`)
 
 Vive en `packages/chat-socios/src/doble/` y se declara en el código y en el REPORTE. Niveles:

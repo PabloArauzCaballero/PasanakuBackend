@@ -6,7 +6,7 @@ import { proveerDoble, type Doble } from '../doble/proveer-doble'
 import { BandejaDelSocioComponent } from './bandeja-del-socio'
 
 /**
- * Regresiones de la revisión R0 del PR #633 (veredicto `veredictos/R0-633.md`, hallazgos 1, 2, 3, 4 y 6).
+ * Regresiones de la revisión R0 del PR #633 (veredicto `veredictos/R0-633.md`, hallazgos 1, 2, 3, 4 y 6) y de R1 (N1, caso S7).
  * Cada caso reproduce la sonda de la revisora. Todo contra el DOBLE declarado de L1/L2 (regla 65).
  */
 async function montarCon(prep?: (d: Doble) => void) {
@@ -162,5 +162,22 @@ describe('Bandeja · regresiones R0 contra el doble', () => {
     expect(campoDeMensaje(raiz)?.value).toBe('')
     expect(texto(raiz.querySelector('ap-chat-barra-de-composicion')!)).not.toContain('Sin conexión')
     expect(boton(raiz, 'Enviar').disabled).toBe(true)
+  })
+
+  it('S7 · (R1 · N1) envío guardado con la respuesta perdida, la persona EDITA el texto y después llega el evento: lo editado se conserva', async () => {
+    const { raiz, doble } = await montarCon()
+    await pulsar(raiz, 'Ana R.')
+    await escribir(raiz, 'Mensaje', 'hola, llegó?')
+    doble.backend.fallas.add('enviarPersisteYCae')
+    await pulsar(raiz, 'Enviar')
+    expect(texto(raiz.querySelector('ap-chat-barra-de-composicion')!)).toContain('Sin conexión')
+    await escribir(raiz, 'Mensaje', 'otra cosa distinta')
+    const ana = doble.backend.conversaciones[0]!
+    const guardado = doble.backend.mensajes.get(ana.conversacionId)!.at(-1)!
+    doble.sockets.ultimo().recibir({ tipo: 'evento', conversacionId: ana.conversacionId, version: guardado.version, tipoEvento: 'MENSAJE_NUEVO', mensajeId: guardado.mensajeId, mensaje: guardado, datos: {}, ocurridoEn: new Date().toISOString() })
+    await estable()
+    expect(campoDeMensaje(raiz)?.value).toBe('otra cosa distinta')
+    expect(texto(raiz.querySelector('ap-chat-barra-de-composicion')!)).not.toContain('Sin conexión')
+    expect(boton(raiz, 'Enviar').disabled).toBe(false)
   })
 })
