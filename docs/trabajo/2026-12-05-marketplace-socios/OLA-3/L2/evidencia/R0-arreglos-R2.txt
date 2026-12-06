@@ -1,0 +1,17 @@
+# H3.S2.R2 · hallazgo 2 · token de dispositivo en la URL de APNs
+
+Nota: la clave del archivo es <ruta>|<salida>|<dato> (SalidasSensibles.Hallazgo.clave), sin numero de linea;
+la linea propuesta en el veredicto (ruta:68  URL  «token») es el formato de describir() y no casaria.
+
+## Antes (sin la linea declarada)
+$ ./gradlew :plataforma:comun-pruebas:testBarrido
+SalidasSensiblesBarridoTest > barrido: ninguna salida nueva lleva PII ni credenciales; la deuda conocida esta declarada y vigente FAILED
+    Expecting empty but was: ["servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/infraestructura/push/ProveedorDePushApns.java:68  URL  «token»"]
+> Task :plataforma:comun-pruebas:testBarrido FAILED
+BUILD FAILED in 12s
+EXIT=1
+
+## Despues
+$ ./gradlew :plataforma:comun-pruebas:testBarrido
+BUILD SUCCESSFUL in 10s
+EXIT=0
