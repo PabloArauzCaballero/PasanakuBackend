@@ -1,0 +1,109 @@
+# H6.S1.M2 — yarn lint + app Flutter en la Mac sobre dev 3dce9d746 (2026-12-05, sesión Kong pasanaku-75)
+# Worktree /private/tmp/kong-h3s4m7 en detached origin/dev. Flutter 3.44.8 (macOS arm64).
+
+## Corrida 1 (14:11Z) — sin clientes Dart generados
+dev=3dce9d7464957845b0f3b4a94665931794343bdc
+### yarn install --immutable (14:11:17Z)
+### exit=0
+### builds de packages (14:11:25Z)
+### exit=0
+### yarn lint (14:15:07Z)
+### exit=0
+### app dart format (14:15:19Z)
+### exit=0
+### app typecheck (dart analyze --fatal-infos) (14:15:20Z)
+### exit=3
+### app test:front (14:15:27Z)
+### exit=1
+### app test:a11y (14:19:26Z)
+### exit=1
+### diseno-flutter test:front (14:19:31Z)
+### exit=0
+### diseno-flutter test:a11y (14:19:56Z)
+### exit=0
+-> app typecheck exit=3 / test:front exit=1 / test:a11y exit=1: ENVIRONMENT. Faltaban clientes/dart/*/lib/src (los genera
+   './gradlew generateOpenApiClients', paso 12 de .github/workflows/ci.yml:298-304). Ej.:
+../../clientes/dart/identidad/lib/aportaya_cliente_identidad.dart:5:1: Error: Error when reading '../../clientes/dart/identidad/lib/src/api.dart': No such file or directory
+../../clientes/dart/identidad/lib/aportaya_cliente_identidad.dart:6:1: Error: Error when reading '../../clientes/dart/identidad/lib/src/auth/api_key_auth.dart': No such file or directory
+
+## Generación de clientes (candado /private/tmp/pasanaku-gradle.lock tomado y liberado)
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache -q  -> gen_exit=0
+
+## Corrida 2 (14:20Z) — con clientes
+dev=3dce9d7464957845b0f3b4a94665931794343bdc (con clientes de generateOpenApiClients, gen_exit=0)
+### builds de packages (f0d) (14:20:59Z)
+### exit=0
+### yarn lint (14:21:41Z)
+### exit=0
+### app dart format (14:21:42Z)
+### exit=0
+### app typecheck (dart analyze --fatal-infos) (14:21:43Z)
+No issues found!
+### exit=0
+### app test:front (14:21:51Z)
+03:25 +1317 -14: Some tests failed.
+### exit=1
+### app test:a11y (14:25:22Z)
+00:01 +6: All tests passed!
+### exit=0
+
+## Las 14 fallas de app test:front (todas en 7 archivos), clasificadas
+test/identidad/componentes_de_fase_test.dart: captura la cabecera integrada de fase 2 a 360 por 800 [E]
+test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago [E]
+test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas [E]
+test/identidad/motivo_de_salida_en_ingreso_test.dart: informa una vez cuando la sesión se cerró por otra razón [E]
+test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 dark texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 light texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 light texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 dark texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 light texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+test/widget/ilustracion_de_pauta_golden_test.dart: golden de las nueve escenas de ejemplo [E]
+test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables [E]
+test/widget/paso_capturas_test.dart: el marco conserva las dos elevaciones tokenizadas [E]
+test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp [E]
+
+Mensajes (todos LocalFileComparator / 'Pixel test failed'):
+Actual: FlutterError:<Golden "goldens/anverso-360.png": Pixel test failed, 4.47%, 12870px diff
+Golden "goldens/cabecera_fase_2_360.png": Pixel test failed, 0.97%, 2785px diff detected.
+Golden "goldens/capturas_marco_claro_360.png": Pixel test failed, 1.03%, 2967px diff detected.
+Golden "goldens/capturas_marco_oscuro_360.png": Pixel test failed, 1.02%, 2942px diff detected.
+Golden "goldens/capturas_peek_360.png": Pixel test failed, 3.42%, 9012px diff detected.
+Golden "goldens/ilustracion_de_pauta_escenas.png": Pixel test failed, 1.01%, 3988px diff detected.
+Golden "goldens/pautas_publicas_360.png": Pixel test failed, 4.32%, 12456px diff detected.
+Pixel test failed, 1.84%, 21223px diff detected.
+Pixel test failed, 1.85%, 21290px diff detected.
+Pixel test failed, 2.70%, 21224px diff detected.
+Pixel test failed, 2.71%, 21289px diff detected.
+Pixel test failed, 4.19%, 14678px diff detected.
+Pixel test failed, 4.39%, 15367px diff detected.
+Pixel test failed, 7.36%, 21195px diff detected.
+Pixel test failed, 7.39%, 21275px diff detected.
+
+## Contraprueba en Linux (regla de la casa: los goldens se comparan en Linux amd64, Flutter 3.44.8)
+Imagen local pasanaku-flutter-linux:3.44.8, sin puertos, sobre una COPIA en el scratchpad (apps/movil, packages, clientes/dart,
+settings.gradle.kts como marcador de raíz y las dos carpetas de docs/trabajo que los tests leen).
+$ docker run --rm --platform linux/amd64 -v <copia>:/repo -w /repo/apps/movil pasanaku-flutter-linux:3.44.8 \
+    flutter test <los 7 archivos> --timeout 120s
+00:26 +32: All tests passed!
+exit=0
+Intentos previos de la contraprueba (descartados por causa demostrada de MI copia, no del producto):
+ - copia sin settings.gradle.kts: 'Bad state: no encuentro la raíz del repositorio' (test/comun.dart:134, raizDelRepositorio)
+ - copia sin docs/: 'Could not be compared against non-existent file: ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h1-ingreso-caducada.png'
+
+## Veredicto
+yarn lint PASS · app dart format PASS · app dart analyze --fatal-infos PASS (No issues found) · app test:a11y PASS (6)
+· diseno_flutter test:front PASS (195) · diseno_flutter test:a11y PASS (16)
+· app test:front en Mac: 1317 PASS + 14 FAIL, las 14 'Pixel test failed' de goldens -> en Linux los 7 archivos 32/32 PASS.
+  Clasificación: ENVIRONMENT (plataforma de render Mac vs Linux), no PRODUCT_BUG. No se regeneró ningún golden.
+CI en dev 3dce9d746 (run 47521229488) SALTEÓ 'Frontend — Flutter y Angular' y 'App — goldens (Linux)' por detección de impacto:
+esta corrida es la única evidencia de la app Flutter sobre ese SHA.
+
+## Hallazgo fuera de alcance (registrado, no corregido; regla 00 §3)
+Regenerar desde los contratos (generateOpenApiClients + yarn workspace @aportaya/simulado build) deja el árbol de dev con diferencias:
+   .../lib/aportaya_cliente_nucleofinanciero.dart     |   8 ++
+   .../lib/aportaya_cliente_organizador.dart          |   1 +
+   .../identidad/asignarRolesUsuarioInterno.json      | 121 +--------------------
+   3 files changed, 13 insertions(+), 117 deletions(-)
+  + 18 archivos nuevos sin versionar en packages/simulado/ejemplos/ (p. ej. aportes/consultarMiObligacion.json)
+Lo versionado en dev está desfasado de lo que generan los contratos. El CI no lo ve porque regenera antes de probar.
