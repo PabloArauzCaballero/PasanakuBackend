@@ -96,6 +96,10 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
         var segunda = retirar("100.00", clave);
 
         assertThat(segunda.salida().ordenRetiroId()).isEqualTo(primera.salida().ordenRetiroId());
+        assertThat(primera.solicitadoEn())
+                .as("B4: el instante de la orden, no el de la respuesta")
+                .isNotNull();
+        assertThat(segunda.solicitadoEn()).isEqualTo(primera.solicitadoEn());
         int ordenes = contar(
                 "SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE cuenta_billetera_id = ?", cuentaDelSocio);
         int retenciones = contar(
@@ -115,7 +119,8 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName("concurrencia: dos retiros simultaneos por el total → uno pasa y el otro AP-CU11-01, sin saldo negativo")
+    @DisplayName(
+            "concurrencia: dos retiros simultaneos por el total → uno pasa y el otro AP-CU11-01, sin saldo negativo")
     void dosRetirosPorElTotal() throws Exception {
         cuentaLista();
         var largada = new CountDownLatch(1);

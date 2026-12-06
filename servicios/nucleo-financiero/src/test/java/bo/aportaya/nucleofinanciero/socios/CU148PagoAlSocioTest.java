@@ -126,8 +126,9 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
                 "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'COMPRA_A_ALIADO' AND origen_id = ?",
                 retencion);
         assertThat(asientos).isEqualTo(1);
-        assertThat(contar(
-                        """
+        assertThat(
+                        contar(
+                                """
                         SELECT count(*) FROM (
                             SELECT asiento_contable_id FROM nucleo_financiero.transaccion_billetera
                             WHERE asiento_contable_id IS NOT NULL GROUP BY asiento_contable_id HAVING count(*) > 1

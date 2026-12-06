@@ -115,9 +115,8 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName(
-            "Dada una compra al socio RETENIDA por 50.00 BOB · Cuando el ADMIN consulta la billetera · Entonces ve"
-                    + " 50.00 por liberar y 0.00 disponible")
+    @DisplayName("Dada una compra al socio RETENIDA por 50.00 BOB · Cuando el ADMIN consulta la billetera · Entonces ve"
+            + " 50.00 por liberar y 0.00 disponible")
     void compraRetenidaEsPorLiberar() {
         retenerCompra(persona, cuenta, "50.00", UUID.randomUUID(), Optional.of(socio));
 
@@ -128,8 +127,7 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName(
-            "Dado un usuario ATENCION del socio · Cuando consulta la billetera · Entonces recibe 403 AP-CU148-01")
+    @DisplayName("Dado un usuario ATENCION del socio · Cuando consulta la billetera · Entonces recibe 403 AP-CU148-01")
     void atencionRecibe403() {
         publicidad.veredicto.set(new Representa(RolDelSocio.ATENCION, "ACTIVO"));
 
@@ -137,9 +135,8 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName(
-            "Dado publicidad apagado · Cuando el ADMIN consulta la billetera · Entonces recibe 503 AP-CU148-02 y"
-                    + " ningún importe")
+    @DisplayName("Dado publicidad apagado · Cuando el ADMIN consulta la billetera · Entonces recibe 503 AP-CU148-02 y"
+            + " ningún importe")
     void publicidadApagadaEs503SinImporte() {
         ventaLiberada(persona, cuenta, socio, "10.00");
         publicidad.veredicto.set(new NoVerificable("doble: apagado"));

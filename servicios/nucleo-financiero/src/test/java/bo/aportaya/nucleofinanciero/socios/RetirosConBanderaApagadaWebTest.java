@@ -30,7 +30,12 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @PruebaWeb(value = BilleterasDeSocioController.class, properties = "aportaya.socios.retiros.habilitados=false")
 @Import(BanderaDeRetirosDeSocio.class)
-@MockitoBean(types = {CU148ConsultarBilleteraDeSocio.class, CU149CuentaDelNegocioDeSocio.class, CU149RetirarSaldoDelSocio.class})
+@MockitoBean(
+        types = {
+            CU148ConsultarBilleteraDeSocio.class,
+            CU149CuentaDelNegocioDeSocio.class,
+            CU149RetirarSaldoDelSocio.class
+        })
 class RetirosConBanderaApagadaWebTest {
 
     private static final UUID SOCIO = UUID.fromString("00000000-0000-4000-8000-0000000000aa");
@@ -54,7 +59,8 @@ class RetirosConBanderaApagadaWebTest {
                                 monto,
                                 UUID.fromString("00000000-0000-4000-8000-0000000000ef")),
                         monto,
-                        "****1234"));
+                        "****1234",
+                        java.time.OffsetDateTime.parse("2026-12-05T10:15:30Z")));
 
         var respuesta = mvc.perform(post("/billeteras-de-socio/{id}/retiros", SOCIO)
                 .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000020")

@@ -235,7 +235,8 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 instrumento);
     }
 
-    CU149RetirarSaldoDelSocio.Solicitado retirar(CU149RetirarSaldoDelSocio cu, String monto, String evidencia, String clave) {
+    CU149RetirarSaldoDelSocio.Solicitado retirar(
+            CU149RetirarSaldoDelSocio cu, String monto, String evidencia, String clave) {
         return cu.solicitar(socio, Dinero.de(monto, Moneda.BOB), evidencia, clave, admin);
     }
 

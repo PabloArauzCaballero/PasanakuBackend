@@ -60,8 +60,7 @@ class CU149RetiroRechazosTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName(
-            "Dado un usuario VENTAS del socio · Cuando intenta retirar · Entonces recibe 403 AP-CU149-02")
+    @DisplayName("Dado un usuario VENTAS del socio · Cuando intenta retirar · Entonces recibe 403 AP-CU149-02")
     void ventasNoRetira() {
         cuentaLista();
         representacion.veredicto.set(new Representa(RolDelSocio.VENTAS, "ACTIVO"));
@@ -74,9 +73,8 @@ class CU149RetiroRechazosTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName(
-            "Dada la bandera de retiros del socio apagada · Cuando el ADMIN intenta retirar · Entonces recibe 409"
-                    + " AP-CU149-01 y nada se retiene")
+    @DisplayName("Dada la bandera de retiros del socio apagada · Cuando el ADMIN intenta retirar · Entonces recibe 409"
+            + " AP-CU149-01 y nada se retiene")
     void banderaApagada() {
         cuentaLista();
         representacion.veredicto.set(new Representa(RolDelSocio.ADMIN, "ACTIVO"));
@@ -91,9 +89,8 @@ class CU149RetiroRechazosTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName(
-            "Dada una cuenta del negocio registrada hace menos de 72 horas · Cuando el ADMIN intenta retirar ·"
-                    + " Entonces recibe 422 AP-CU11-03")
+    @DisplayName("Dada una cuenta del negocio registrada hace menos de 72 horas · Cuando el ADMIN intenta retirar ·"
+            + " Entonces recibe 422 AP-CU11-03")
     void cuentaEnEnfriamiento() {
         var operador = contextoDe(usuario());
         cuentaCU.registrar(
@@ -131,8 +128,7 @@ class CU149RetiroRechazosTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName(
-            "rechaza una segunda cuenta de billetera del mismo socio y moneda (R-BIL-34): la base lo impide")
+    @DisplayName("rechaza una segunda cuenta de billetera del mismo socio y moneda (R-BIL-34): la base lo impide")
     void unaCuentaDeSocioPorMoneda() {
         assertThatThrownBy(() -> dslFixtura.execute(
                         """
