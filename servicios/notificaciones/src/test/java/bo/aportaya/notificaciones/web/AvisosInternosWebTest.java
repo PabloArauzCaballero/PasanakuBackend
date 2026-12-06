@@ -45,6 +45,9 @@ class AvisosInternosWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.GestionarCanalPush gestionarCanalPush;
+
+    @MockitoBean
     private SolicitarAviso avisos;
 
     @MockitoBean
