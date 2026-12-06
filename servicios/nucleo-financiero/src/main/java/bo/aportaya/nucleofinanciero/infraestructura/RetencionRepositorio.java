@@ -34,6 +34,35 @@ public class RetencionRepositorio {
             Optional<UUID> referenciaId,
             Optional<OffsetDateTime> expiraEn,
             OffsetDateTime ahora) {
+        return retener(
+                dsl,
+                cuentaId,
+                monto,
+                motivo,
+                transaccionOrigenId,
+                referenciaTipo,
+                referenciaId,
+                expiraEn,
+                Optional.empty(),
+                ahora);
+    }
+
+    /**
+     * MKT Ola 2 (CU-148): la retencion de una compra en la tienda guarda su socio. Es de donde sale el {@code porLiberar}
+     * del portal (retenciones vigentes del socio) y a quien le acredita {@code pagarAlAliado}; nunca un SUM sobre las
+     * compras de publicidad (regla 91.1.5).
+     */
+    public UUID retener(
+            DSLContext dsl,
+            UUID cuentaId,
+            Dinero monto,
+            String motivo,
+            Optional<UUID> transaccionOrigenId,
+            Optional<String> referenciaTipo,
+            Optional<UUID> referenciaId,
+            Optional<OffsetDateTime> expiraEn,
+            Optional<UUID> socioComercialId,
+            OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
         // La retencion es parte del libro (R-BIL): la escribe el sistema, no el titular (B8).
@@ -48,6 +77,7 @@ public class RetencionRepositorio {
                     .set(DSL.field("monto", BigDecimal.class), monto.monto())
                     .set(DSL.field("estado", String.class), "VIGENTE")
                     .set(DSL.field("expira_en", OffsetDateTime.class), expiraEn.orElse(null))
+                    .set(DSL.field("socio_comercial_id", UUID.class), socioComercialId.orElse(null))
                     .set(DSL.field("creada_en", OffsetDateTime.class), ahora)
                     .execute();
             return null;
@@ -72,6 +102,7 @@ public class RetencionRepositorio {
                         DSL.field("r.expira_en", OffsetDateTime.class).as("expira_en"),
                         DSL.field("r.referencia_tipo", String.class).as("referencia_tipo"),
                         DSL.field("r.referencia_id", UUID.class).as("referencia_id"),
+                        DSL.field("r.socio_comercial_id", UUID.class).as("socio_comercial_id"),
                         DSL.field("c.moneda", String.class).as("moneda"))
                 .from(r)
                 .join(c)
@@ -87,7 +118,8 @@ public class RetencionRepositorio {
                         f.get("estado", String.class),
                         Optional.ofNullable(f.get("expira_en", OffsetDateTime.class)),
                         Optional.ofNullable(f.get("referencia_tipo", String.class)),
-                        Optional.ofNullable(f.get("referencia_id", UUID.class))));
+                        Optional.ofNullable(f.get("referencia_id", UUID.class)),
+                        Optional.ofNullable(f.get("socio_comercial_id", UUID.class))));
     }
 
     /**
@@ -230,5 +262,6 @@ public class RetencionRepositorio {
             String estado,
             Optional<OffsetDateTime> expiraEn,
             Optional<String> referenciaTipo,
-            Optional<UUID> referenciaId) {}
+            Optional<UUID> referenciaId,
+            Optional<UUID> socioComercialId) {}
 }

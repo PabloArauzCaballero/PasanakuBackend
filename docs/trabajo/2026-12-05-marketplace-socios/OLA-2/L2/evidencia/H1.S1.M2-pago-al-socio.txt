@@ -1,0 +1,60 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU148PagoAlSocioTest' --tests '*CU13PagoAlAliado*' --tests '*CU13CierreDeCompraAAliadoTest' --no-daemon
+BUILD SUCCESSFUL in 31s
+bo.aportaya.nucleofinanciero.socios.CU148PagoAlSocioTest: tests=7 skipped=0 failures=0 errors=0
+  - limite: dos ventas del mismo socio van a UNA cuenta y se suman; redondeo HALF_EVEN sin residuo perdido
+  - cuadre del mayor: Σ cuentas SOCIO_COMERCIAL + OBLIGACION_ALIADOS por cuenta contable = lo acreditado a aliados en el libro
+  - correcto: con socio abre la cuenta SOCIO_COMERCIAL, la acredita por precio - comision, la obligacion no se toca, el asiento cuadra y la cuenta del socio apunta a la cuenta contable de la obligacion
+  - invalido: tarifas no responde → AP-CU13-11, no se abre la cuenta del socio ni se asienta nada
+  - correcto sin socio (1.9.0): acredita OBLIGACION_ALIADOS y no abre ninguna cuenta de socio
+  - limite: la misma clave y el mismo hecho con otra clave devuelven la misma transaccion, sin otro asiento
+  - limite: dos pagos simultaneos de un socio nuevo abren UNA sola cuenta (ON CONFLICT, R-BIL-34)
+   REDONDEO | precio 33.35, comision cruda 0.83375 -> HALF_EVEN 0.83 | al socio 32.52 + comision 0.83 = 33.35 exacto (residuo del lado del aliado) | Dinero.de(0.005) se rechaza: no entra un tercer decimal al libro
+   ASIENTO | pagarAlAliado con socio y comision | 1 USUARIO DEBE 33.35 | 2 SOCIO_COMERCIAL HABER 32.52 | 3 PLATAFORMA_INGRESOS HABER 0.83 | SUMA debe=33.35 haber=33.35
+   CUADRE | consulta: SELECT c.cuenta_contable_id, SUM(CASE WHEN m.sentido = 'CREDITO' THEN m.monto ELSE -m.monto END) AS saldo_billeteras FROM nucleo_financiero.cuenta_billetera c JOIN nucleo_financiero.movimiento_billetera m ON m.cuenta_billetera_id = c.id WHERE c.tipo IN ('SOCIO_COMERCIAL', 'OBLIGACION_ALIADOS') AND c.moneda = 'BOB' GROUP BY c.cuenta_contable_id
+   CUADRE | grupos por cuenta contable = 1 | Σ billeteras (socios + obligacion) = 177.52 | Σ acreditado a aliados - Σ debitado (retiros/liquidaciones) = 177.52 | diferencia = 0.00
+   ASIENTO | pagarAlAliado con socio, comision 0 | 1 USUARIO DEBE 120.00 | 2 SOCIO_COMERCIAL HABER 120.00 | SUMA debe=120.00 haber=120.00
+   CUADRE | socio=120.00 (esperado 120.00) | persona=380.00 (esperado 380.00 = 500 - 120) | obligacion sin cambio=0 | cuenta_contable socio = obligacion: true
+   IDEMPOTENCIA | pagarAlAliado con socio x3 (misma clave, misma clave, otra clave) -> id 2fd7497c-1d79-49e5-b666-8cc1e34efe94 las tres veces | transacciones del hecho = 1 | saldo del socio = 80.00
+   CARRERA | dos pagarAlAliado simultaneos de un socio sin cuenta -> cuentas SOCIO_COMERCIAL = 1 | saldo = 25.00
+bo.aportaya.nucleofinanciero.CU13PagoAlAliadoCarreraTest: tests=4 skipped=0 failures=0 errors=0
+  - rechaza que el titular libere por /cierre una retención con la entrega ya confirmada (revisión F1 y F1-bis): AP-CU13-05 y el pago al aliado sigue asentando
+  - concurrencia: sin la marca, la compra se puede cancelar (publicidad libera antes de la entrega) y el pago posterior responde AP-CU13-03
+  - concurrencia con el reloj: la retención vencida SIN marca se libera y publica retencion_liberada; CON marca no vence y se paga
+  - concurrencia: confirmar (marca + pago) contra el vencimiento en dos hilos — gana uno solo, nunca liberada y pagada
+   EVENTO | retencion_liberada por vencimiento -> {"monto": "50.00", "motivo": "COMPRA_A_ALIADO", "cerradaEn": "2026-12-13T14:30:29.523153737Z", "retencionId": "53ecc40c-c58a-4cef-afb3-92e95b719086", "referenciaId": "238a2180-1c1b-42ad-961c-aa8fb0d86f24", "referenciaTipo": "COMPRA_A_ALIADO", "cuentaBilleteraId": "2856a534-3231-4c3e-aa89-f2c06df132c0"}
+   CARRERA | vuelta 0 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+   CARRERA | vuelta 1 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+   CARRERA | vuelta 2 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+   CARRERA | vuelta 3 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+   CARRERA | vuelta 4 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+bo.aportaya.nucleofinanciero.CU13PagoAlAliadoTest: tests=9 skipped=0 failures=0 errors=0
+  - rechaza a un usuario final (aunque sea el titular) y a otro servicio (AP-CU13-09): nada se mueve
+  - rechaza pagar si tarifas no responde (AP-CU13-11): la retención sigue VIGENTE, falla cerrado
+  - rechaza una comisión igual al precio: no se asienta y la retención sigue VIGENTE
+  - compensa la devolución después de pagar con un contra-asiento (CU-14): debe la obligación con aliados, haber la persona; el original queda intacto
+  - cuadre: pagar al aliado Bs 120 con comisión 0 deja un solo asiento cuadrado — debe la persona 120, haber la obligación con aliados 120
+  - reintento: la misma clave dos veces y otra clave sobre la misma retención devuelven la misma transacción, un solo asiento
+  - rechaza una comisión con más de 2 decimales: Dinero no la construye y no hay residuo que absorber
+  - cuadre: con comisión de Bs 3,33 (redondeada por tarifas) el aliado recibe 116,67 y el asiento cuadra en 120
+  - rechaza pagar a un aliado una retención de inversión (AP-CU13-05)
+   ASIENTO | contra-asiento de pagarAlAliado (CU-14) | tx=b6cfb52c-7210-4716-bf97-3c5511af1573
+   ASIENTO |   1 CREDITO USUARIO 120.00 BOB
+   ASIENTO |   2 DEBITO OBLIGACION_ALIADOS 120.00 BOB
+   ASIENTO |   SUMA debitos=120.00 creditos=120.00
+   ASIENTO | pagarAlAliado 120.00 BOB comision 0 | tx=b39cf840-f258-40cc-a1a6-17ccbfcb0c4e
+   ASIENTO |   1 DEBITO USUARIO 120.00 BOB
+   ASIENTO |   2 CREDITO OBLIGACION_ALIADOS 120.00 BOB
+   ASIENTO |   SUMA debitos=120.00 creditos=120.00
+   CUADRE | persona=380.00 (esperado 380.00: 500 - 120) obligacion+=120.00 (esperado 120.00) | consulta: SUM(CASE sentido WHEN 'CREDITO' THEN monto ELSE -monto END) FROM movimiento_billetera WHERE cuenta_billetera_id = ?
+   IDEMPOTENCIA | pagarAlAliado x3 (2 claves) -> mismo transaccionId=794bed20-52f5-4b6d-bf0b-fa2d1a954d77 asientos=1
+   ASIENTO | pagarAlAliado 120.00 BOB comision 3.33 | tx=208ed2c9-81fa-46f0-b3c3-803e68bc915b
+   ASIENTO |   1 DEBITO USUARIO 120.00 BOB
+   ASIENTO |   2 CREDITO OBLIGACION_ALIADOS 116.67 BOB
+   ASIENTO |   3 CREDITO PLATAFORMA_INGRESOS 3.33 BOB
+   ASIENTO |   SUMA debitos=120.00 creditos=120.00
+bo.aportaya.nucleofinanciero.CU13CierreDeCompraAAliadoTest: tests=5 skipped=0 failures=0 errors=0
+  - concurrencia: publicidad libera (cancela) una retención de compra sin la entrega confirmada: LIBERADA, la plata vuelve y se publica retencion_liberada
+  - rechaza la liberación de compra para otro motivo (AP-CU13-05) y si la pide un usuario final u otro servicio (AP-CU13-09)
+  - concurrencia: una retención de otro motivo (DISPUTA, APORTE_PROGRAMADO) se sigue cerrando por /cierre del titular, LIBERADA y EJECUTADA (no regresión de F1-bis)
+  - rechaza que publicidad libere una retención con la entrega confirmada: AP-CU13-03 y el pago al aliado sigue asentando
+  - rechaza que el titular cierre por /cierre una retención COMPRA_A_ALIADO, LIBERADA o EJECUTADA, antes y después de la confirmación (F1-bis): AP-CU13-05, saldos intactos y el aliado cobra

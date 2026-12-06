@@ -1,0 +1,12 @@
+# H2.S1.M7 · H7 de R0-636 · DatosDelSocioPorHttp en tres niveles (servidor HTTP local = DOBLE de publicidad 1.4.0, regla 65)
+Antes: no habia ninguna prueba que ejercitara DatosDelSocioPorHttp (grep -rl DatosDelSocioPorHttp src/test -> vacio).
+Rojo intermedio: TEST_BUG (servidor de un hilo: el pedido lento dejaba en cola al siguiente -> ResourceAccessException); arreglo: ejecutor por pedido.
+$ ./gradlew :servicios:nucleo-financiero:test --tests '*RepresentacionPorHttpTest' --tests '*DatosDelSocioPorHttpTest'
+EXIT=0
+test DatosDelSocioPorHttpTest: tests=3 failures=0 errors=0 skipped=0
+test RepresentacionPorHttpTest: tests=4 failures=0 errors=0 skipped=0
+Defensa agregada: CuentaDelNegocioDeSocio traduce una excepcion del adaptador a NoVerificable -> 503 AP-CU148-02 sin escribir (caso p4 en CU149CuentaDelNegocioTest > portal).
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU149CuentaDelNegocioTest'
+EXIT=0
+integrationTest CU149CuentaDelNegocioTest: tests=15 failures=0 errors=0 skipped=0
+No cubierto: el circuito real de resilience4j (fallback por anotacion) no se levanta en esta prueba unitaria; publicidad real (L1) no.

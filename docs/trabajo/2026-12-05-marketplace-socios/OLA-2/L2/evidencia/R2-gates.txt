@@ -1,0 +1,25 @@
+# R2-gates (cuenta 2.3.02 real) — cabeza: b15a0daf3+cambios locales
+## Gradle nucleo-financiero (spotlessCheck check webTest integrationTest contractTest testBarrido, --rerun-tasks): BUILD SUCCESSFUL in 5m 21s, EXIT 0
+test tests 145 fallos 0 errores 0 skipped 0
+webTest tests 154 fallos 0 errores 0 skipped 0
+integrationTest tests 639 fallos 0 errores 0 skipped 0
+contractTest tests 12 fallos 0 errores 0 skipped 0
+testBarrido tests 4 fallos 0 errores 0 skipped 0
+## Generadores sin diff
+generar_ddl.py EXIT 0
+generar_semillas.py EXIT 0
+generar_catalogo_operaciones.py EXIT 0
+generar_postman.py EXIT 0
+generar_gateway.py EXIT 0
+inyectar_metadata.py EXIT 0
+catalogo_de_datos.py --escribir EXIT 0
+git diff --stat sobre generados (sql/ contratos/ postman gateway catalogo):
+(vacio = sin diff)
+verificar_boveda EXIT 0: TODO OK
+verificar_seguridad EXIT 0: TODO OK · 16 aviso(s)
+verificar_criterios EXIT 0: Sin divergencias entre la boveda y el codigo.
+## Deriva de esquema
+DERIVA nucleo_financiero.retencion_ejecutada
+DERIVA nucleo_financiero.retencion_liberada
+sitios `new EventoDominio(` leidos=245 · resueltos=245 · descartes=0 · tipos sin payload estable=52
+extraer --verificar: 229 esquemas en el codigo, 231 en disco, 2 con deriva
