@@ -1,0 +1,62 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarMisSugerencias",
+  "metodo": "get",
+  "ruta": "/publicidad/sugerencias/mias",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "sugerenciaId": "763b4c25-137a-4369-8541-cf4c89b5cf8e",
+            "socioId": "690bcfaa-d052-4c0c-8959-63a6395e7bb6",
+            "autor": "autor",
+            "tipo": "PRODUCTO",
+            "estrellas": 1,
+            "texto": "texto",
+            "textoFiltrado": true,
+            "estado": "RECIBIDA",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "sugerenciaId": "763b4c25-137a-4369-8541-cf4c89b5cf8e",
+            "socioId": "690bcfaa-d052-4c0c-8959-63a6395e7bb6",
+            "autor": "autor",
+            "tipo": "PRODUCTO",
+            "estrellas": 1,
+            "texto": "texto",
+            "textoFiltrado": true,
+            "estado": "RECIBIDA",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU140-05",
+        "mensaje": "Cursor invalido",
+        "detalle": {},
+        "trazaId": "traza-listarMisSugerencias-rechazo"
+      }
+    }
+  }
+}
