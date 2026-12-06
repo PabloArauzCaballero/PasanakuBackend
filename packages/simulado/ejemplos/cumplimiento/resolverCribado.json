@@ -1,0 +1,74 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "resolverCribado",
+  "metodo": "post",
+  "ruta": "/cribados/{cribadoId}/resolucion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "4a91286e-54ad-41ae-8e3c-39c09f3e3a1c",
+        "referenciaId": "374639a0-d4ce-43c6-8388-6a660c148d66",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "4a91286e-54ad-41ae-8e3c-39c09f3e3a1c",
+        "referenciaId": "374639a0-d4ce-43c6-8388-6a660c148d66",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "4a91286e-54ad-41ae-8e3c-39c09f3e3a1c",
+        "referenciaId": "374639a0-d4ce-43c6-8388-6a660c148d66",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "cribadoId": "4a91286e-54ad-41ae-8e3c-39c09f3e3a1c",
+        "referenciaId": "374639a0-d4ce-43c6-8388-6a660c148d66",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU143-11",
+        "mensaje": "Nada que resolver",
+        "detalle": {},
+        "trazaId": "traza-resolverCribado-rechazo"
+      }
+    }
+  }
+}
