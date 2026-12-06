@@ -1,0 +1,1174 @@
+# Contrato de conversaciones — OpenAPI 3.1
+# SE ESCRIBE PRIMERO, antes que la implementacion (ADR-020). Es lo que permite que
+# otro carril genere el cliente y programe contra vos sin esperar a que termines.
+#
+# Prefijos reservados de este servicio: /conversaciones
+#   Una ruta fuera de ellos es un rechazo automatico, no una discusion de diseno.
+#   Toda ruta exige sesion: 401 sin token, 403 con rol insuficiente.
+#   El WebSocket GET /conversaciones/tiempo-real NO esta en este contrato (no es una operacion REST):
+#   su protocolo vive en src/main/resources/protocolo/tiempo-real-v1.md (ADR-071).
+#
+# Autorizacion por objeto (regla 98.6, 90.1.3): una conversacion la ven SOLO su cliente y los miembros
+# ACTIVOS del socio con rol ADMIN o ATENCION (D14). Todo lo demas es 404, sin contar por que.
+#
+# Idempotencia, por operacion:
+#   enviarMensaje      · idCliente del cuerpo, UNIQUE (autor, idCliente): el reintento devuelve el mismo mensaje (200)
+#   iniciarConversacion· UNIQUE (cliente, socio): la segunda vez devuelve la misma (200)
+#   reaccionar/quitar  · PUT/DELETE de la reaccion propia, idempotentes por definicion
+#   borrarMensaje      · borrar dos veces no emite un segundo evento
+#   denunciarMensaje   · UNIQUE (mensaje, denunciante)
+#   crearCarpeta       · UNIQUE (socio, nombre)
+#   subirAdjunto       · un reintento deja un PENDIENTE huerfano que la retencion da de baja a las 24 h
+#   resolverDenuncia   · precondicion estado = ABIERTA en la escritura
+#
+# Codigos de error de los ocho casos de uso, tal como los nombra la boveda.
+# scripts/verificar_criterios.py los busca en este archivo.
+#
+# CU-151 · Iniciar una conversacion con un socio
+#   AP-CU151-01  NO_SE_ESCRIBE_A_SI_MISMO    · quien inicia es miembro del socio
+#   AP-CU151-02  PUBLICACION_DE_OTRO_SOCIO   · el producto no es de ese socio o no esta publicado
+#   AP-CU151-03  SOCIO_NO_VERIFICABLE        · publicidad no respondio: no se crea nada (falla cerrado)
+#
+# CU-152 · Enviar un mensaje al socio o al cliente
+#   AP-CU152-01  CONVERSACION_BLOQUEADA      · uno de los dos lados bloqueo la conversacion
+#   AP-CU152-02  CONTENIDO_INCOHERENTE       · el contenido no coincide con el tipo o esta fuera de rango (R-CHT-02)
+#   AP-CU152-03  ADJUNTO_NO_ADMITIDO         · tipo real, tamano o duracion fuera de lo admitido (ambito CHAT)
+#   AP-CU152-04  ID_CLIENTE_DE_OTRO_MENSAJE  · el idCliente ya identifica un mensaje propio en otra conversacion
+#   AP-CU152-05  LIMITE_DE_ENVIO             · mas de 30 mensajes o 10 adjuntos por minuto (429, Retry-After)
+#   AP-CU152-06  ADJUNTO_NO_DISPONIBLE       · el adjunto no esta PENDIENTE, es de otra conversacion o de otra persona
+#   AP-CU152-07  ALMACEN_NO_DISPONIBLE       · MinIO no respondio (503)
+#
+# CU-153 · Recibir mensajes en tiempo real y reanudar tras un corte
+#   AP-CU153-01  BOLETO_INVALIDO             · boleto inexistente, vencido, usado o de sesion revocada (cierre 4401)
+#   AP-CU153-02  VERSION_FUERA_DEL_FEED      · la version pedida ya no esta en el feed (30 dias) o faltan > 500
+#   AP-CU153-03  LECTURA_FUERA_DE_RANGO      · hastaSecuencia mayor que la ultima secuencia
+#   AP-CU153-04  DEMASIADAS_CONVERSACIONES   · reanudar mas de 200 conversaciones en un marco
+#
+# CU-154 · Reaccionar a un mensaje
+#   AP-CU154-01  MENSAJE_NO_REACCIONABLE     · borrado para todos, retirado, purgado o de sistema
+#   AP-CU154-02  CONVERSACION_BLOQUEADA      · uno de los lados bloqueo la conversacion
+#
+# CU-155 · Organizar la bandeja del socio en carpetas
+#   AP-CU155-01  CARPETA_DUPLICADA           · ya hay una carpeta con ese nombre en el socio
+#   AP-CU155-02  LIMITE_DE_CARPETAS          · el socio ya tiene 30 carpetas activas
+#   AP-CU155-03  CARPETA_NO_DISPONIBLE       · la carpeta esta desactivada o es de otro socio
+#
+# CU-156 · Bloquear, silenciar y apagar el visto
+#   AP-CU156-01  BLOQUEO_DEL_OTRO_LADO       · cada lado levanta solo su bloqueo
+#   AP-CU156-02  SILENCIO_INVALIDO           · duracion de silencio no admitida
+#
+# CU-157 · Borrar un mensaje
+#   AP-CU157-01  FUERA_DE_LA_VENTANA         · paso el plazo para borrar para todos (1 h, configurable)
+#   AP-CU157-02  SOLO_EL_AUTOR               · borrar para todos solo lo hace quien escribio
+#   AP-CU157-03  MENSAJE_EN_REVISION         · el mensaje tiene una denuncia abierta
+#
+# CU-158 · Denunciar un mensaje y moderarlo
+#   AP-CU158-01  NO_SE_DENUNCIA_EL_PROPIO    · la autora no denuncia su propio mensaje
+#   AP-CU158-02  MENSAJE_YA_DENUNCIADO       · una denuncia por persona y mensaje
+#   AP-CU158-03  DENUNCIA_YA_RESUELTA        · la denuncia ya tiene decision
+openapi: 3.1.0
+info:
+  title: conversaciones
+  version: 0.1.0
+  description: >-
+    Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace.
+    Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.
+
+
+    0.1.0 (2026-12-05) · MARKETPLACE OLA 3, primer contrato (orquestadora). Las operaciones existen y
+    responden 501 hasta que los lotes L1 y L2 las implementen; el contrato no cambia por eso.
+
+servers:
+  - url: /api/v1
+
+paths:
+  /conversaciones:
+    post:
+      operationId: iniciarConversacion             # CU-151
+      summary: El cliente inicia (o recupera) su conversacion con un socio
+      description: >-
+        Una conversacion por par (cliente, socio): la segunda vez devuelve la misma con 200. Verifica el socio en
+        publicidad con timeout; si no responde, 503 AP-CU151-03 y nada se crea. Desde un producto agrega un mensaje
+        SISTEMA de contexto.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaIniciarConversacion' }
+      responses:
+        '201':
+          description: Creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Conversacion' }
+        '200':
+          description: Ya existia; es la misma
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Conversacion' }
+        '404':
+          description: El socio no existe o no esta ACTIVO
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU151-01 NO_SE_ESCRIBE_A_SI_MISMO · AP-CU151-02 PUBLICACION_DE_OTRO_SOCIO
+        '503':
+          $ref: '#/components/responses/DependenciaNoDisponible'
+          # AP-CU151-03 SOCIO_NO_VERIFICABLE
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+    get:
+      operationId: listarMisConversaciones         # CU-151
+      summary: Las conversaciones del cliente, mas recientes primero
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina de conversaciones (orden ultimoMensajeEn DESC, id DESC)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeConversaciones' }
+        '400':
+          description: AP-VAL-02 · cursor ilegible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}:
+    get:
+      operationId: verConversacion                 # CU-151
+      summary: Una conversacion, para su cliente o un miembro ADMIN/ATENCION del socio
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+      responses:
+        '200':
+          description: La conversacion vista desde el lado de quien pregunta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Conversacion' }
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}/mensajes:
+    post:
+      operationId: enviarMensaje                   # CU-152
+      summary: Envia un mensaje de texto, imagen, instantanea, audio o ubicacion
+      description: >-
+        Idempotente por idCliente (UUID generado por el dispositivo antes del primer intento): el reintento devuelve
+        el mismo mensaje con 200. La secuencia y la version se asignan con la conversacion bloqueada (ADR-071). El
+        mismo cuerpo viaja en el marco `enviar` del WebSocket.
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaMensaje' }
+      responses:
+        '201':
+          description: Enviado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensaje' }
+        '200':
+          description: Reintento del mismo idCliente; es el mismo mensaje
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensaje' }
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '409':
+          description: AP-CU152-01 CONVERSACION_BLOQUEADA · AP-CU152-06 ADJUNTO_NO_DISPONIBLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU152-02 CONTENIDO_INCOHERENTE · AP-CU152-04 ID_CLIENTE_DE_OTRO_MENSAJE
+        '429':
+          $ref: '#/components/responses/LimiteDeEnvio'
+          # AP-CU152-05 LIMITE_DE_ENVIO
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+    get:
+      operationId: listarMensajes                  # CU-152
+      summary: Mensajes por secuencia, hacia atras o hacia adelante
+      description: >-
+        Sin parametros devuelve los ultimos. `antesDeSecuencia` pagina hacia atras; `despuesDeSecuencia` hacia
+        adelante (reanudar). No se usan los dos a la vez. Oculta los borrados para la persona; los borrados para
+        todos, retirados o purgados viajan sin contenido.
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+        - { name: antesDeSecuencia, in: query, required: false, schema: { type: integer, format: int64, minimum: 1 } }
+        - { name: despuesDeSecuencia, in: query, required: false, schema: { type: integer, format: int64, minimum: 0 } }
+        - $ref: '#/components/parameters/Limite'
+      responses:
+        '200':
+          description: Pagina de mensajes en orden de secuencia ascendente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMensajes' }
+        '400':
+          description: AP-VAL-02 · antesDeSecuencia y despuesDeSecuencia juntos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}/adjuntos:
+    post:
+      operationId: subirAdjunto                    # CU-152
+      summary: Sube una foto, instantanea o audio para un mensaje posterior
+      description: >-
+        El tipo se decide por los primeros bytes (nunca por la extension ni el Content-Type): imagen JPEG/PNG/WebP
+        hasta 10 MB; audio M4A/AAC u Ogg-Opus hasta 5 MB y 5 minutos. Se guarda en MinIO con clave opaca y SHA-256
+        (ADR-034). Queda PENDIENTE hasta que un mensaje lo use.
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo:
+                  type: string
+                  format: binary
+                duracionMs:
+                  type: integer
+                  minimum: 1
+                  maximum: 300000
+                  description: Duracion declarada de un audio; el servidor la acota y la verifica cuando puede.
+      responses:
+        '201':
+          description: Guardado, PENDIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Adjunto' }
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '409':
+          description: AP-CU152-01 CONVERSACION_BLOQUEADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU152-03 ADJUNTO_NO_ADMITIDO
+        '429':
+          $ref: '#/components/responses/LimiteDeEnvio'
+        '503':
+          $ref: '#/components/responses/DependenciaNoDisponible'
+          # AP-CU152-07 ALMACEN_NO_DISPONIBLE
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}/adjuntos/{adjuntoId}:
+    get:
+      operationId: verAdjunto                      # CU-152
+      summary: URL temporal (5 minutos) para descargar un adjunto
+      description: Solo para participantes; la lectura queda en registro_acceso_datos (regla 90.2.7).
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+        - $ref: '#/components/parameters/AdjuntoId'
+      responses:
+        '200':
+          description: URL temporal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UrlTemporal' }
+        '404':
+          description: No existe, no es de esa conversacion, esta de baja o la persona no participa
+        '503':
+          $ref: '#/components/responses/DependenciaNoDisponible'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion:
+    put:
+      operationId: reaccionarAMensaje              # CU-154
+      summary: Pone o reemplaza la reaccion propia
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+        - $ref: '#/components/parameters/MensajeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReaccion' }
+      responses:
+        '200':
+          description: Reaccion vigente del mensaje
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensaje' }
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '409':
+          description: AP-CU154-01 MENSAJE_NO_REACCIONABLE · AP-CU154-02 CONVERSACION_BLOQUEADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+    delete:
+      operationId: quitarReaccion                  # CU-154
+      summary: Quita la reaccion propia (idempotente)
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+        - $ref: '#/components/parameters/MensajeId'
+      responses:
+        '204':
+          description: Sin reaccion propia
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}/mensajes/{mensajeId}/borrado:
+    post:
+      operationId: borrarMensaje                   # CU-157
+      summary: Borra un mensaje para mi (siempre) o para todos (autor, dentro de la ventana)
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+        - $ref: '#/components/parameters/MensajeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaBorrado' }
+      responses:
+        '204':
+          description: Borrado (o ya lo estaba)
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '409':
+          description: AP-CU157-01 FUERA_DE_LA_VENTANA · AP-CU157-03 MENSAJE_EN_REVISION
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU157-02 SOLO_EL_AUTOR
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}/mensajes/{mensajeId}/denuncia:
+    post:
+      operationId: denunciarMensaje                # CU-158
+      summary: Denuncia un mensaje recibido
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+        - $ref: '#/components/parameters/MensajeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDenuncia' }
+      responses:
+        '201':
+          description: Denuncia ABIERTA; el mensaje pasa a EN_REVISION
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Denuncia' }
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '409':
+          description: AP-CU158-02 MENSAJE_YA_DENUNCIADO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU158-01 NO_SE_DENUNCIA_EL_PROPIO
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}/lectura:
+    post:
+      operationId: marcarLectura                   # CU-153
+      summary: Avanza las posiciones de entrega y lectura propias (nunca retroceden)
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLectura' }
+      responses:
+        '200':
+          description: Posicion vigente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PosicionDeLectura' }
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU153-03 LECTURA_FUERA_DE_RANGO
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}/eventos:
+    get:
+      operationId: listarEventosDeConversacion     # CU-153
+      summary: Los eventos de la conversacion posteriores a una version (rellenar un hueco o reanudar)
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+        - { name: desdeVersion, in: query, required: true, schema: { type: integer, format: int64, minimum: 0 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 500, default: 200 } }
+      responses:
+        '200':
+          description: Eventos con version > desdeVersion, en orden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEventos' }
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '409':
+          description: AP-CU153-02 VERSION_FUERA_DEL_FEED · recargar por listarMensajes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}/carpeta:
+    put:
+      operationId: moverConversacionACarpeta       # CU-155
+      summary: Pone la conversacion en una carpeta del socio, o la saca (sin carpetaId)
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaMoverACarpeta' }
+      responses:
+        '204':
+          description: Movida
+        '404':
+          description: No existe, o quien pide no es miembro ADMIN/ATENCION del socio (el cliente tambien recibe 404)
+        '409':
+          description: AP-CU155-03 CARPETA_NO_DISPONIBLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}/bloqueo:
+    put:
+      operationId: bloquearConversacion            # CU-156
+      summary: Bloquea la conversacion desde el lado de quien pide (idempotente)
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+      responses:
+        '200':
+          description: Bloqueada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Conversacion' }
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+    delete:
+      operationId: desbloquearConversacion         # CU-156
+      summary: Levanta el bloqueo propio
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+      responses:
+        '200':
+          description: Sin bloqueo propio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Conversacion' }
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '409':
+          description: AP-CU156-01 BLOQUEO_DEL_OTRO_LADO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}/preferencias:
+    put:
+      operationId: cambiarPreferenciasDeConversacion   # CU-156
+      summary: Silencio y visto de la persona en esta conversacion
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPreferenciasDeConversacion' }
+      responses:
+        '200':
+          description: Preferencias vigentes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PreferenciasDeConversacion' }
+        '404':
+          description: No existe o la persona no participa (BOLA)
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU156-02 SILENCIO_INVALIDO
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/preferencias:
+    get:
+      operationId: verPreferenciasDeChat           # CU-156
+      summary: Preferencias globales de chat de la persona
+      responses:
+        '200':
+          description: Preferencias globales (por omision, visto encendido)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PreferenciasDeChat' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+    put:
+      operationId: cambiarPreferenciasDeChat       # CU-156
+      summary: Apaga o enciende el visto en todas las conversaciones
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PreferenciasDeChat' }
+      responses:
+        '200':
+          description: Preferencias globales vigentes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PreferenciasDeChat' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/tiempo-real/boletos:
+    post:
+      operationId: emitirBoletoDeTiempoReal        # CU-153
+      summary: Boleto de un uso y 60 s para autenticar el WebSocket (nunca el token en la URL)
+      description: >-
+        El boleto se presenta en el primer marco `autenticar` del socket /conversaciones/tiempo-real (ADR-071).
+        La base guarda solo su SHA-256. No se loguea.
+      responses:
+        '201':
+          description: Boleto emitido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BoletoDeTiempoReal' }
+        '429':
+          $ref: '#/components/responses/LimiteDeEnvio'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/socios/{socioId}/bandeja:
+    get:
+      operationId: listarBandejaDelSocio           # CU-155
+      summary: Las conversaciones del socio, filtrables por carpeta y no leidas
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - name: carpeta
+          in: query
+          required: false
+          description: Identificador de carpeta, o SIN_CARPETA. Sin el parametro, todas.
+          schema: { type: string, maxLength: 36 }
+        - { name: soloNoLeidas, in: query, required: false, schema: { type: boolean, default: false } }
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina de conversaciones vistas desde el socio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeConversaciones' }
+        '400':
+          description: AP-VAL-02 · filtro o cursor invalido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: El socio no existe o la persona no es miembro ADMIN/ATENCION
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/socios/{socioId}/carpetas:
+    get:
+      operationId: listarCarpetasDelSocio          # CU-155
+      summary: Carpetas activas del socio, por orden, con no leidas
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+      responses:
+        '200':
+          description: Carpetas
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 30
+                items: { $ref: '#/components/schemas/Carpeta' }
+        '404':
+          description: El socio no existe o la persona no es miembro ADMIN/ATENCION
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+    post:
+      operationId: crearCarpeta                    # CU-155
+      summary: Crea una carpeta en la bandeja del socio
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCarpeta' }
+      responses:
+        '201':
+          description: Creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Carpeta' }
+        '404':
+          description: El socio no existe o la persona no es miembro ADMIN/ATENCION
+        '409':
+          description: AP-CU155-01 CARPETA_DUPLICADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU155-02 LIMITE_DE_CARPETAS
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/socios/{socioId}/carpetas/{carpetaId}:
+    patch:
+      operationId: editarCarpeta                   # CU-155
+      summary: Cambia nombre u orden de una carpeta
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/CarpetaId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEdicionCarpeta' }
+      responses:
+        '200':
+          description: Carpeta vigente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Carpeta' }
+        '404':
+          description: No existe, es de otro socio o la persona no es miembro ADMIN/ATENCION
+        '409':
+          description: AP-CU155-01 CARPETA_DUPLICADA · AP-CU155-03 CARPETA_NO_DISPONIBLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+    delete:
+      operationId: borrarCarpeta                   # CU-155
+      summary: Desactiva la carpeta; sus conversaciones quedan sin carpeta
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/CarpetaId'
+      responses:
+        '204':
+          description: Desactivada (o ya lo estaba)
+        '404':
+          description: No existe, es de otro socio o la persona no es miembro ADMIN/ATENCION
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/denuncias:
+    get:
+      operationId: listarDenunciasDeMensajes       # CU-158
+      summary: Denuncias para moderar, con el mensaje y su contexto inmediato (sin contacto)
+      description: Cada lectura queda en registro_acceso_datos (regla 90.2.7).
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema: { type: string, enum: [ABIERTA, PROCEDENTE, IMPROCEDENTE], default: ABIERTA }
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina de denuncias (creadaEn ASC, id ASC)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeDenuncias' }
+        '400':
+          description: AP-VAL-02 · filtro o cursor invalido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin permiso CONVERSACIONES_MODERAR
+        '401':
+          description: Sin sesion
+
+  /conversaciones/denuncias/{denunciaId}/resolucion:
+    post:
+      operationId: resolverDenunciaDeMensaje       # CU-158
+      summary: Decide una denuncia; procedente retira el mensaje
+      parameters:
+        - $ref: '#/components/parameters/DenunciaId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucion' }
+      responses:
+        '200':
+          description: Denuncia resuelta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Denuncia' }
+        '404':
+          description: No existe
+        '409':
+          description: AP-CU158-03 DENUNCIA_YA_RESUELTA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin permiso CONVERSACIONES_MODERAR
+        '401':
+          description: Sin sesion
+
+components:
+  parameters:
+    ConversacionId:
+      name: conversacionId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    MensajeId:
+      name: mensajeId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    AdjuntoId:
+      name: adjuntoId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    SocioId:
+      name: socioId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    CarpetaId:
+      name: carpetaId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    DenunciaId:
+      name: denunciaId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Limite:
+      name: limite
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+    CursorOpaco:
+      name: cursor
+      in: query
+      required: false
+      description: Cursor opaco devuelto como `proximoCursor`, atado al orden y a los filtros con que se emitio.
+      schema: { type: string, maxLength: 200 }
+  schemas:
+    EntradaIniciarConversacion:
+      type: object
+      additionalProperties: false
+      required: [socioId]
+      properties:
+        socioId: { type: string, format: uuid }
+        publicacionId: { type: string, format: uuid, description: Producto desde el que se inicia (opcional) }
+    Conversacion:
+      type: object
+      additionalProperties: false
+      required: [conversacionId, socioId, nombreSocio, nombreCliente, miLado, estado, bloqueadaPorMi, bloqueadaPorElOtroLado, ultimaSecuencia, ultimaVersion, noLeidos, creadaEn]
+      properties:
+        conversacionId: { type: string, format: uuid }
+        socioId: { type: string, format: uuid }
+        nombreSocio: { type: string, maxLength: 150 }
+        logoSocioUrl: { type: string, maxLength: 500, description: URL publica del logo del socio (la de publicidad), si tiene }
+        nombreCliente: { type: string, maxLength: 80, description: Nombre de pila e inicial del apellido (C7); nunca contacto }
+        publicacionOrigenId: { type: string, format: uuid }
+        miLado: { $ref: '#/components/schemas/Lado' }
+        estado: { type: string, enum: [ACTIVA, CERRADA] }
+        bloqueadaPorMi: { type: boolean }
+        bloqueadaPorElOtroLado: { type: boolean }
+        silencio: { $ref: '#/components/schemas/PreferenciasDeConversacion' }
+        carpetaId: { type: string, format: uuid, description: Solo viaja hacia el lado del socio }
+        ultimaSecuencia: { type: integer, format: int64, minimum: 0 }
+        ultimaVersion: { type: integer, format: int64, minimum: 0 }
+        noLeidos: { type: integer, minimum: 0 }
+        ultimoMensaje: { $ref: '#/components/schemas/Mensaje' }
+        ultimoMensajeEn: { type: string, format: date-time }
+        creadaEn: { type: string, format: date-time }
+    PaginaDeConversaciones:
+      type: object
+      additionalProperties: false
+      required: [elementos]
+      properties:
+        elementos:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/Conversacion' }
+        proximoCursor: { type: string, maxLength: 200 }
+    Lado:
+      type: string
+      enum: [CLIENTE, SOCIO]
+    TipoMensaje:
+      type: string
+      enum: [TEXTO, IMAGEN, INSTANTANEA, AUDIO, UBICACION, SISTEMA]
+    Ubicacion:
+      type: object
+      additionalProperties: false
+      required: [latitud, longitud]
+      description: Punto en el mapa (D10). Decimales como CADENA de hasta 5 decimales (~1 m); nunca number.
+      properties:
+        latitud: { type: string, pattern: '^-?\d{1,2}(\.\d{1,5})?$' }
+        longitud: { type: string, pattern: '^-?\d{1,3}(\.\d{1,5})?$' }
+        etiqueta: { type: string, maxLength: 200 }
+    EntradaMensaje:
+      type: object
+      additionalProperties: false
+      required: [idCliente, tipo]
+      description: >-
+        TEXTO exige texto; IMAGEN, INSTANTANEA y AUDIO exigen adjuntoId (texto opcional como pie, maximo 1000);
+        UBICACION exige ubicacion. Cualquier otra combinacion es AP-CU152-02. SISTEMA no se envia.
+      properties:
+        idCliente: { type: string, format: uuid }
+        tipo: { type: string, enum: [TEXTO, IMAGEN, INSTANTANEA, AUDIO, UBICACION] }
+        texto: { type: string, minLength: 1, maxLength: 4000 }
+        adjuntoId: { type: string, format: uuid }
+        ubicacion: { $ref: '#/components/schemas/Ubicacion' }
+    Reaccion:
+      type: string
+      enum: [ME_GUSTA, ME_ENCANTA, ME_DIVIERTE, ME_SORPRENDE, ME_ENTRISTECE, GRACIAS]
+    ConteoDeReaccion:
+      type: object
+      additionalProperties: false
+      required: [reaccion, cantidad, mia]
+      properties:
+        reaccion: { $ref: '#/components/schemas/Reaccion' }
+        cantidad: { type: integer, minimum: 1 }
+        mia: { type: boolean }
+    Mensaje:
+      type: object
+      additionalProperties: false
+      required: [mensajeId, conversacionId, secuencia, version, lado, esMio, tipo, estado, reacciones, enviadoEn]
+      properties:
+        mensajeId: { type: string, format: uuid }
+        conversacionId: { type: string, format: uuid }
+        secuencia: { type: integer, format: int64, minimum: 1 }
+        version: { type: integer, format: int64, minimum: 1, description: Version del evento MENSAJE_NUEVO }
+        idCliente: { type: string, format: uuid, description: Solo en los mensajes propios }
+        lado: { $ref: '#/components/schemas/Lado' }
+        esMio: { type: boolean }
+        tipo: { $ref: '#/components/schemas/TipoMensaje' }
+        texto: { type: string, maxLength: 4000 }
+        adjunto: { $ref: '#/components/schemas/Adjunto' }
+        ubicacion: { $ref: '#/components/schemas/Ubicacion' }
+        estado:
+          type: string
+          enum: [VISIBLE, EN_REVISION, BORRADO_PARA_TODOS, RETIRADO, PURGADO]
+          description: Fuera de VISIBLE y EN_REVISION el mensaje viaja sin contenido.
+        entregado: { type: boolean, description: El otro lado lo recibio (solo en los propios) }
+        visto: { type: boolean, description: El otro lado lo leyo; falso si cualquiera apago el visto (C3) }
+        reacciones:
+          type: array
+          maxItems: 6
+          items: { $ref: '#/components/schemas/ConteoDeReaccion' }
+        enviadoEn: { type: string, format: date-time }
+    PaginaDeMensajes:
+      type: object
+      additionalProperties: false
+      required: [elementos, hayAnteriores, hayPosteriores]
+      properties:
+        elementos:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/Mensaje' }
+        hayAnteriores: { type: boolean }
+        hayPosteriores: { type: boolean }
+    Adjunto:
+      type: object
+      additionalProperties: false
+      required: [adjuntoId, tipoDetectado, bytes, estado]
+      properties:
+        adjuntoId: { type: string, format: uuid }
+        tipoDetectado: { type: string, enum: [image/jpeg, image/png, image/webp, audio/mp4, audio/aac, audio/ogg] }
+        bytes: { type: integer, format: int64, minimum: 1 }
+        duracionMs: { type: integer, minimum: 1 }
+        ancho: { type: integer, minimum: 1 }
+        alto: { type: integer, minimum: 1 }
+        estado: { type: string, enum: [PENDIENTE, ADJUNTO, DE_BAJA] }
+    UrlTemporal:
+      type: object
+      additionalProperties: false
+      required: [url, venceEn]
+      properties:
+        url: { type: string, maxLength: 2000 }
+        venceEn: { type: string, format: date-time }
+    EntradaReaccion:
+      type: object
+      additionalProperties: false
+      required: [reaccion]
+      properties:
+        reaccion: { $ref: '#/components/schemas/Reaccion' }
+    EntradaBorrado:
+      type: object
+      additionalProperties: false
+      required: [alcance]
+      properties:
+        alcance: { type: string, enum: [PARA_MI, PARA_TODOS] }
+    EntradaDenuncia:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { $ref: '#/components/schemas/MotivoDenuncia' }
+        detalle: { type: string, maxLength: 500 }
+    MotivoDenuncia:
+      type: string
+      enum: [ACOSO, FRAUDE, CONTENIDO_SEXUAL, SPAM, DATOS_PERSONALES, OTRO]
+    Denuncia:
+      type: object
+      additionalProperties: false
+      required: [denunciaId, mensajeId, motivo, estado, creadaEn]
+      properties:
+        denunciaId: { type: string, format: uuid }
+        mensajeId: { type: string, format: uuid }
+        motivo: { $ref: '#/components/schemas/MotivoDenuncia' }
+        estado: { type: string, enum: [ABIERTA, PROCEDENTE, IMPROCEDENTE] }
+        creadaEn: { type: string, format: date-time }
+        resueltaEn: { type: string, format: date-time }
+    DenunciaParaModerar:
+      type: object
+      additionalProperties: false
+      required: [denuncia, mensaje, contexto]
+      properties:
+        denuncia: { $ref: '#/components/schemas/Denuncia' }
+        detalle: { type: string, maxLength: 500 }
+        mensaje: { $ref: '#/components/schemas/Mensaje' }
+        contexto:
+          type: array
+          maxItems: 4
+          description: Hasta dos mensajes antes y dos despues del denunciado; sin datos de contacto.
+          items: { $ref: '#/components/schemas/Mensaje' }
+    PaginaDeDenuncias:
+      type: object
+      additionalProperties: false
+      required: [elementos]
+      properties:
+        elementos:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/DenunciaParaModerar' }
+        proximoCursor: { type: string, maxLength: 200 }
+    EntradaResolucion:
+      type: object
+      additionalProperties: false
+      required: [decision, motivo]
+      properties:
+        decision: { type: string, enum: [PROCEDENTE, IMPROCEDENTE] }
+        motivo: { type: string, minLength: 1, maxLength: 500 }
+    EntradaLectura:
+      type: object
+      additionalProperties: false
+      required: [hastaSecuencia]
+      properties:
+        hastaSecuencia: { type: integer, format: int64, minimum: 0 }
+    PosicionDeLectura:
+      type: object
+      additionalProperties: false
+      required: [conversacionId, ultimaSecuenciaEntregada, ultimaSecuenciaLeida]
+      properties:
+        conversacionId: { type: string, format: uuid }
+        ultimaSecuenciaEntregada: { type: integer, format: int64, minimum: 0 }
+        ultimaSecuenciaLeida: { type: integer, format: int64, minimum: 0 }
+    TipoEvento:
+      type: string
+      enum: [MENSAJE_NUEVO, MENSAJE_BORRADO, MENSAJE_RETIRADO, REACCION, ENTREGADO, VISTO, CONVERSACION_ACTUALIZADA]
+    EventoDeConversacion:
+      type: object
+      additionalProperties: false
+      required: [conversacionId, version, tipoEvento, ocurridoEn]
+      properties:
+        conversacionId: { type: string, format: uuid }
+        version: { type: integer, format: int64, minimum: 1 }
+        tipoEvento: { $ref: '#/components/schemas/TipoEvento' }
+        mensajeId: { type: string, format: uuid }
+        mensaje: { $ref: '#/components/schemas/Mensaje' }
+        datos:
+          type: object
+          description: Identificadores y estados del cambio (reaccion, hastaSecuencia, bloqueo); nunca contacto.
+        ocurridoEn: { type: string, format: date-time }
+    PaginaDeEventos:
+      type: object
+      additionalProperties: false
+      required: [elementos, ultimaVersion]
+      properties:
+        elementos:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/EventoDeConversacion' }
+        ultimaVersion: { type: integer, format: int64, minimum: 0 }
+    EntradaMoverACarpeta:
+      type: object
+      additionalProperties: false
+      properties:
+        carpetaId: { type: string, format: uuid, description: Sin este campo, la conversacion queda sin carpeta }
+    Carpeta:
+      type: object
+      additionalProperties: false
+      required: [carpetaId, nombre, orden, noLeidas]
+      properties:
+        carpetaId: { type: string, format: uuid }
+        nombre: { type: string, maxLength: 40 }
+        orden: { type: integer, minimum: 0, maximum: 999 }
+        noLeidas: { type: integer, minimum: 0 }
+    EntradaCarpeta:
+      type: object
+      additionalProperties: false
+      required: [nombre, orden]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 40 }
+        orden: { type: integer, minimum: 0, maximum: 999 }
+    EntradaEdicionCarpeta:
+      type: object
+      additionalProperties: false
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 40 }
+        orden: { type: integer, minimum: 0, maximum: 999 }
+    Silencio:
+      type: string
+      enum: [NINGUNO, OCHO_HORAS, UNA_SEMANA, SIEMPRE]
+    EntradaPreferenciasDeConversacion:
+      type: object
+      additionalProperties: false
+      properties:
+        silencio: { $ref: '#/components/schemas/Silencio' }
+        vistoDesactivado: { type: boolean }
+    PreferenciasDeConversacion:
+      type: object
+      additionalProperties: false
+      required: [silencio, vistoDesactivado]
+      properties:
+        silencio: { $ref: '#/components/schemas/Silencio' }
+        silenciadaHasta: { type: string, format: date-time }
+        vistoDesactivado: { type: boolean }
+    PreferenciasDeChat:
+      type: object
+      additionalProperties: false
+      required: [vistoDesactivadoGlobal]
+      properties:
+        vistoDesactivadoGlobal: { type: boolean }
+    BoletoDeTiempoReal:
+      type: object
+      additionalProperties: false
+      required: [boleto, venceEn, ruta, subprotocolo]
+      properties:
+        boleto: { type: string, minLength: 43, maxLength: 64, description: Opaco, un uso; nunca se loguea }
+        venceEn: { type: string, format: date-time }
+        ruta: { type: string, enum: [/api/v1/conversaciones/tiempo-real] }
+        subprotocolo: { type: string, enum: [aportaya.chat.v1] }
+    Error:
+      type: object
+      additionalProperties: false
+      required: [codigo, mensaje, trazaId]
+      properties:
+        codigo:   { type: string, pattern: '^AP-CU\d+-\d{2}$' }
+        mensaje:  { type: string }
+        detalle:  { type: object }
+        trazaId:  { type: string }
+  responses:
+    ReglaDeNegocio:
+      description: Regla de negocio de la aplicacion (422, no 400)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    DependenciaNoDisponible:
+      description: Un servicio o almacen del que depende no respondio a tiempo; no se escribio nada
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    LimiteDeEnvio:
+      description: AP-CU152-05 LIMITE_DE_ENVIO — demasiados envios por minuto; reintentar despues de Retry-After
+      headers:
+        Retry-After:
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

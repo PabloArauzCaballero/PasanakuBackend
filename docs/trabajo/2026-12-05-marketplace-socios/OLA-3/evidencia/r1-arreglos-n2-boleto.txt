@@ -1,0 +1,28 @@
+# R1 N-2 · boleto: no se consume vencido ni se emite con fecha futura — PostgreSQL 16 real
+$ (cd sql && psql -v ON_ERROR_STOP=1 -q -f aplicar.sql) ×2
+corrida 1 EXIT=0
+corrida 2 EXIT=0
+$ psql -q -f OLA-3/evidencia/h3-invariantes.sql
+EXIT=0
+ correcto | R-CHT-07 (R1 N-2) emitido en now()                             | PASS (aceptó)
+ límite   | R-CHT-07 (R1 N-2) emitido en now() + 4 s (margen de reloj)     | PASS (aceptó)
+ límite   | R-CHT-07 (R1 N-2) emitido en now() + 6 s                       | PASS rechazo: R-CHT-07: el boleto 6776f225-08af-4277-adf5-3075afd26d21 no se emite con fecha f
+ inválido | R-CHT-07 (R1 N-2) emitido en now() + 365 días                  | PASS rechazo: R-CHT-07: el boleto 8a509d40-f0ee-4fc2-bb87-01da8f4381c3 no se emite con fecha f
+ correcto | R-CHT-07 (R1 N-2) boleto vencido hace 1 s, sin consumir        | PASS (aceptó)
+ inválido | R-CHT-07 (R1 N-2) consumir un boleto vencido                   | PASS rechazo: R-CHT-07: el boleto 7a7f8117-ddfc-43e7-9118-5e1520cef44b ya vencio
+ límite   | R-CHT-07 (R1 N-2) consumir en el instante exacto de vence_en   | PASS (aceptó)
+   81 |    0
+
+$ python3 -I OLA-3/evidencia/r1-mutantes.py OLA-3/evidencia/h3-invariantes.sql docs/Restricciones.md
+M19 boleto: consumo sin mirar vence_en: pass|fail = 80|1 → MUERTO
+    mata: R-CHT-07 (R1 N-2) consumir un boleto vencido
+M20 boleto: sin tg_boleto_tiempo_real_emision: pass|fail = 79|2 → MUERTO
+    mata: R-CHT-07 (R1 N-2) emitido en now() + 6 s
+    mata: R-CHT-07 (R1 N-2) emitido en now() + 365 días
+M21 denuncia: sin tg_denuncia_mensaje_bloquea_purga: pass|fail = 80|1 → MUERTO
+    mata: R-CHT-01 (R1 N-1) denuncia sobre un mensaje ya purgado
+EXIT=0
+$ python3 scripts/generar_ddl.py → sin diff tras regenerar
+Sin pendientes a nivel de datos.
+$ python3 -I scripts/verificar_boveda.py
+TODO OK
