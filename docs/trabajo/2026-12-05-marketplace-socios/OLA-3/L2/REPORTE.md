@@ -1,7 +1,16 @@
 # Reporte — MKT Ola 3 · L2: tiempo real, reanudación, Kong y push
 
-> **AVANCE: 17 / 20 — 85,0 %.** Arreglos de la revisión R0 de #642 aplicados (9 de 10 hallazgos cerrados con prueba roja→verde; la purga de boletos, H3.S2.R9b, queda BLOQUEADA por `DECISION_REQUIRED`). CI del head nuevo: pendiente (H3.S2.M8 y H3.S2.R11 abiertos hasta verla verde). Verificado contra DOBLES: L1, FCM/APNs y el origen de los tokens.
+> **AVANCE: 17 / 20 — 85,0 %.** R0 de #642: 9 de 10 hallazgos cerrados con prueba roja→verde; H3.S2.R9b (purga de boletos) BLOQUEADA por `DECISION_REQUIRED` (Pablo: DELETE sobre `boleto_tiempo_real`). CI del head `b88e041`: 2 rojos — `jacocoTestCoverageVerification` de notificaciones (ramas 0,80 < 0,82, DE ESTE PR: corregido con prueba del borde Kafka del chat, 0,8223) y OSV-Scanner `minimatch` 11.0.9 en `yarn.lock` (rojo de `dev`, otra sesión, sin tocar). CI del head nuevo: pendiente.
 
+
+### Rojos de CI del head `b88e041` (clasificación con el log)
+
+| Job | Causa | Clase | Qué se hizo |
+|---|---|---|---|
+| Los cinco corredores | `servicios:notificaciones:jacocoTestCoverageVerification`: «branches covered ratio is 0.80, expected 0.82». Reproducido localmente: 560/692 = 0,809; `ConsumidorDeMensajesDeChatKafka` (L2) tenía 13 de 28 ramas sin cubrir (validación del sobre y la carga) | PRODUCT/TEST de este PR | Prueba `ConsumidorDeMensajesDeChatLecturaTest` (correcto, límite, inválido): 569/692 = 0,8223. El piso no se tocó |
+| Dependencias vulnerables (OSV-Scanner) | GHSA-3924-r96c-gp9w, `minimatch` 11.0.9 → 11.0.10 en `yarn.lock` (CVSS 3.7). `git diff origin/dev HEAD -- yarn.lock` vacío: el mismo rojo está en `dev` | EXTERNAL (dev) | Documentado, sin tapar: lo arregla otra sesión |
+
+H3.S2.R9b: se **acepta por escrito** que `boleto_tiempo_real` crezca (una fila por conexión, hash + sesion_id, sin dato personal) hasta que Pablo decida conceder DELETE a `svc_conversaciones` (cambia permisos fuera del lote, regla 97.1).
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola3-L2-tiempo-real` (desde `origin/claude/marketplace-ola3-plan`, con `origin/dev` mergeado: #613, #621, #626, #627, #629)
 - Sesiones: relevo 2 de un lote que perdió dos sesiones por límite de uso (07:23 y 14:36 UTC). Lo que no se había empujado se rehízo; M1 y M3 ya estaban en la rama.
 - Peldaño de evidencia alcanzado (regla 30): **`VERIFIED` contra dobles declarados** para conversaciones (socket real, Kafka real, PostgreSQL real, Kong 3.9.1 real) y notificaciones (CU-80/CU-83 reales y semilla real). **No** llega a `REGRESSION_VERIFIED` contra L1 real, FCM/APNs reales ni la CI de GitHub: ver «No cubierto».
