@@ -1,0 +1,80 @@
+# R1 · regresión sobre el head final de arreglos (caf564d59) — PostgreSQL 16 real (docker postgres:16, --network host), TESTCONTAINERS_RYUK_DISABLED=true
+$ psql -v ON_ERROR_STOP=1 -f sql/50_verificacion/verificaciones.sql
+EXIT=0
+$ psql -v ON_ERROR_STOP=1 -f sql/50_verificacion/prueba_humo.sql
+EXIT=0 · líneas FALLA: 27
+$ psql -q -A -t -f OLA-3/evidencia/h3-invariantes.sql | tail -1   # pass|fail
+81|0
+$ bash OLA-3/evidencia/r1-n1-carrera-purga-denuncia.sh
+PASS orden 1 (purga primero, denuncia en paralelo) → purgado=true denuncias_abiertas=0
+PASS orden 2 (denuncia primero, purga en paralelo) → purgado=false denuncias_abiertas=1
+restos sintéticos: 0
+EXIT=0
+$ python3 -I OLA-3/evidencia/r1-mutantes.py …
+M19 boleto: consumo sin mirar vence_en: pass|fail = 80|1 → MUERTO
+M20 boleto: sin tg_boleto_tiempo_real_emision: pass|fail = 79|2 → MUERTO
+M21 denuncia: sin tg_denuncia_mensaje_bloquea_purga: pass|fail = 80|1 → MUERTO
+
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/postgres BD_USUARIO_ADMIN=postgres BD_CLAVE_ADMIN=postgres ./gradlew :servicios:conversaciones:test :servicios:conversaciones:webTest :servicios:conversaciones:integrationTest --no-daemon
+BUILD SUCCESSFUL in 55s
+EXIT=0
+test: tests=5 failures=0 errors=0 skipped=0 · webTest: tests=60 failures=0 errors=0 skipped=0 · integrationTest: tests=2 failures=0 errors=0 skipped=0 (build/test-results/*.xml)
+$ ./gradlew :plataforma:comun-pruebas:contractTest --no-daemon
+EXIT=0
+contractTest: tests=22 failures=0 errors=0 skipped=0
+$ python3 -m pytest -q scripts/test_generar_gateway.py
+35 passed in 24.48s
+EXIT=0
+
+$ python3 -I scripts/verificar_boveda.py
+
+TODO OK
+EXIT=0
+$ python3 -I scripts/verificar_criterios.py
+pendientes de implementar (18): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-151 (conversaciones), CU-152 (conversaciones), CU-153 (conversaciones), CU-154 (conversaciones) …
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+$ python3 -I scripts/verificar_narrativas.py
+
+Sin fallas.
+EXIT=0
+$ python3 scripts/generar_ddl.py
+sql/ generado: 387 tablas · 772 claves foráneas · 910 índices · 616 CHECK
+Sin pendientes a nivel de datos.
+EXIT=0
+$ python3 scripts/generar_gateway.py --verificar
+EXIT=0
+$ python3 scripts/generar_compose.py --coolify
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+EXIT=0
+$ python3 scripts/generar_k8s.py
+conexiones en el pico: 758 de 1000 que acepta PgBouncer
+total: 40 archivos generados · reglas de ADR-037 verificadas
+EXIT=0
+$ python3 scripts/inyectar_metadata.py
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4677 líneas, 387 tablas, 4192 columnas)
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+EXIT=0
+$ python3 scripts/catalogo_de_datos.py --escribir
+443 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+EXIT=0
+$ git status --short   # tras todos los generadores
+(vacío = sin diff)
+
+# Clasificación de las 27 FALLA de arriba: DATA (re-ejecución). prueba_humo.sql confirma datos y es para base desechable; era la SEGUNDA corrida sobre la misma base (la primera, tras N-1, dio 0 FALLA en r1-arreglos-n1-carrera.txt). Reproducción sobre base nueva:
+## base nueva r1fresca (la corrida anterior de prueba_humo dio 27 FALLA, todas 'duplicate key' o derivadas: la prueba de humo confirma datos y es para base DESECHABLE (README: «sobre una base DESECHABLE»); se re-corre sobre una base recién creada)
+$ (cd sql && psql -v ON_ERROR_STOP=1 -q -f aplicar.sql) ×2
+corrida 1 EXIT=0
+corrida 2 EXIT=0
+$ psql -v ON_ERROR_STOP=1 -f sql/50_verificacion/verificaciones.sql
+EXIT=0
+$ psql -v ON_ERROR_STOP=1 -f sql/50_verificacion/prueba_humo.sql
+EXIT=0 · líneas FALLA: 0
+$ psql -q -A -t -f OLA-3/evidencia/h3-invariantes.sql | tail -1
+81|0
+$ bash OLA-3/evidencia/r1-n1-carrera-purga-denuncia.sh
+PASS orden 1 (purga primero, denuncia en paralelo) → purgado=true denuncias_abiertas=0
+PASS orden 2 (denuncia primero, purga en paralelo) → purgado=false denuncias_abiertas=1
+restos sintéticos: 0
+EXIT=0
