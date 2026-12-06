@@ -28,6 +28,7 @@ export 'package:aportaya_cliente_organizador/src/model/entrada_resolucion_de_hab
 export 'package:aportaya_cliente_organizador/src/model/entrada_revision_de_habilitacion.dart';
 export 'package:aportaya_cliente_organizador/src/model/entrada_sancion.dart';
 export 'package:aportaya_cliente_organizador/src/model/error.dart';
+export 'package:aportaya_cliente_organizador/src/model/estado_de_organizador.dart';
 export 'package:aportaya_cliente_organizador/src/model/expediente_de_habilitacion.dart';
 export 'package:aportaya_cliente_organizador/src/model/faltante.dart';
 export 'package:aportaya_cliente_organizador/src/model/firmar_contrato_request.dart';
