@@ -1,0 +1,64 @@
+# H6.S1.M2 — regresion FINAL en la nube (todo salvo Gradle de servicios) · REG-H6d-gates-web · 2026-12-06
+# Commit verificado: 73928c4f8dd3007b4c887759d034e7ab5bdf7712 (head de origin/dev al arrancar;
+#   "Merge pull request #659 claude/kong-h6m10-e2e-captura")
+# Rama de evidencia: claude/kong-reg-h6d-gates-web (checkout -f -B desde origin/dev). Rol: solo verificar.
+# Gradle completo de servicios: lo corre OTRA sesion en paralelo; aca solo ./gradlew generateOpenApiClients.
+# No se toco codigo de producto, PLAN.md ni REPORTE.md.
+
+## VEREDICTO
+(en curso — se completa al terminar)
+
+## Entorno
+- Contenedor Linux x86_64 (4 vCPU, 15 GB) · Node v22.23.5 · yarn 4.18.0 (corepack, NODE_USE_ENV_PROXY=1 + COREPACK_NPM_REGISTRY=npmjs)
+- python3 3.13.18 + venv del scratchpad con pyyaml 6.0.4 (como el `pip install pyyaml` de ci.yml) · Docker 29.9.3 (dockerd local)
+- kong:3.9.1 desde mirror.gcr.io/library/kong:3.9.1 (retag local a kong:3.9.1)
+- Flutter 3.44.8 (flutter_linux_3.44.8-stable.tar.xz) · Dart 3.12.2 · CI=true
+
+## 1. Gates de Python (los 19 de REG-H6c, mismos comandos) — venv con pyyaml
+[1] python3 scripts/generar_ddl.py >/dev/null && git diff --exit-code --stat -- sql/	exit=0
+[2] python3 scripts/verificar_boveda.py	exit=0   | TODO OK
+[3] python3 scripts/verificar_seguridad.py	exit=0   | TODO OK · 12 aviso(s)
+[4] python3 scripts/verificar_carriles.py	exit=0   | TODO OK (con avisos)
+[5] python3 scripts/verificar_maqueta.py	exit=0   | TODO OK
+[6] python3 scripts/verificar_criterios.py	exit=0
+[7] python3 -I scripts/verificar_narrativas.py	exit=0   | columnas con explicacion de negocio: 4127/4523 (piso 3734)
+[8] python3 -I scripts/test_catalogo_de_datos.py	exit=0   | Ran 13 tests ... OK
+[9] python3 -I scripts/catalogo_de_datos.py --escribir >/dev/null && git diff --exit-code --stat -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json	exit=0
+[10] python3 -I scripts/test_generar_gateway.py	exit=0   | Ran 35 tests in 34.377s · OK
+[11] python3 scripts/generar_gateway.py --verificar	exit=0
+[12] python3 scripts/verificar_pruebas_web.py	exit=0
+[13] python3 scripts/validar_flujos.py	exit=0
+[14] python3 scripts/generar_k8s.py >/dev/null && git diff --exit-code --stat -- despliegue/k8s	exit=0
+[15] python3 -I scripts/test_generar_compose.py	exit=0   | Ran 7 tests ... OK
+[16] python3 scripts/generar_compose.py --coolify >/dev/null && git diff --exit-code --stat -- docker-compose.coolify.yml despliegue/coolify/	exit=0
+[17] python3 scripts/auditoria/verificar_limites_compose.py	exit=0
+[18] python3 scripts/generar_postman.py >/dev/null && git diff --exit-code --stat -- postman	exit=0
+[19] python3 scripts/generar_catalogo_operaciones.py >/dev/null && git diff --exit-code --stat -- servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json	exit=0
+Resumen: 19/19 exit=0 en el primer intento (REG-H6c: 17/19 en el intento 1 por pyyaml, 19/19 en el 2). git status limpio despues.
+
+### Paso nuevo de CI (#658) «Clientes Dart y ejemplos del simulado generados desde OpenAPI sin divergencia» (ci.yml:334-345)
+Previo, como en el job contratos: ./gradlew generateOpenApiClients --no-parallel --no-build-cache
+  BUILD SUCCESSFUL in 2m 3s · 42 actionable tasks: 42 executed · exit=0
+  test -s clientes/angular/identidad/index.ts && test -s clientes/dart/identidad/pubspec.yaml && grep "sdk: '>=3.8.0" -> ok
+  git status --porcelain tras generar: vacio
+$ bash -e <run de ci.yml:336-345>   (corepack enable; yarn install --immutable; yarn workspace @aportaya/simulado build;
+                                     git status --porcelain --untracked-files=all -- clientes/ packages/simulado/ejemplos/)
+  salida vacia (sin divergencia) · exit=0
+  -> La deriva DATA que REG-H6c observo (4 M + 31 ?? en clientes/dart y packages/simulado/ejemplos) ya NO aparece: 0 / 0.
+
+## 2. Kong
+$ for c in kong.yml kong.test.yml kong.desplegado.yml; do docker run --rm -v "$PWD/despliegue/kong:/k:ro" -e KONG_DATABASE=off kong:3.9.1 kong config parse "/k/$c"; done
+parse successful x3 · exit=0 x3
+$ despliegue/kong/construir_produccion.sh regh6d
+132 lineas PASS · 0 FAIL · exit=0
+GUARDIA OK: aportaya/kong:regh6d no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:regh6d trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+(imagen aportaya/kong:regh6d borrada al terminar)
+scripts/test_generar_gateway.py: gate [10] arriba, 35 tests OK.
+
+## 3. Web y app (yarn)
+$ yarn install --immutable                       exit=0 (Done with warnings in 18s)
+$ f0d (ci.yml:390-395): tokens build && simulado build && diseno-flutter build && movil build    exit=0
+    git status tras f0d: limpio
+$ yarn lint                                      exit=0 · Tasks: 10 successful, 10 total · Cached: 0 cached
+$ yarn typecheck                                 exit=0 · Tasks: 14 successful, 14 total · diseno-flutter y movil: "No issues found!"
