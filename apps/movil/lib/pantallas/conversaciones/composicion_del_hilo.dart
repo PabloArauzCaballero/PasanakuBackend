@@ -94,8 +94,13 @@ class _Estado extends ConsumerState<ComposicionDelHilo> {
       return widget.alPedirUbicacion?.call();
     }
     final camara = ref.read(camaraProvider);
+    if (origen == OrigenDeAdjunto.camara && !await _hayPermisoDeCamara()) {
+      return;
+    }
+    // `esDocumento: true` es lo único del puerto que elige la cámara trasera: la
+    // foto de un chat es de lo que tenés enfrente, no un selfi.
     final ruta = origen == OrigenDeAdjunto.camara
-        ? await camara.capturar(esDocumento: false)
+        ? await camara.capturar(esDocumento: true)
         : await camara.elegirDeLasFotos();
     if (ruta == null) return;
     await _subir(
@@ -107,6 +112,20 @@ class _Estado extends ConsumerState<ComposicionDelHilo> {
         nombre: nombreDeFoto(ruta),
       ),
     );
+  }
+
+  /// Pide la cámara; si se negó, explica y ofrece Ajustes (el sistema no vuelve a
+  /// preguntar) o seguir con una foto de la galería.
+  Future<bool> _hayPermisoDeCamara() async {
+    if (await ref.read(permisoDeCamaraProvider).concedido()) return true;
+    if (!mounted) return false;
+    final ir = await avisarPermiso(
+      context,
+      titulo: TextosDelChat.sinCamara,
+      explicacion: TextosDelChat.sinCamaraDetalle,
+    );
+    if (ir) await ref.read(ajustesDelSistemaProvider).abrir();
+    return false;
   }
 
   Future<void> _empezar() async {
@@ -149,6 +168,10 @@ class _Estado extends ConsumerState<ComposicionDelHilo> {
 
   @override
   Widget build(BuildContext context) {
+    // «Editar» en una burbuja fallida devuelve el texto al campo.
+    ref.listen(borradorProvider(widget.conversacionId), (_, texto) {
+      if (_texto.text != texto) _texto.text = texto;
+    });
     final hilo = ref.watch(hiloProvider(widget.conversacionId)).value;
     final t = _transcurrido;
     return BarraDeComposicion(

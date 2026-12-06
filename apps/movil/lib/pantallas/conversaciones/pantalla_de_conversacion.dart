@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'estado/envios.dart';
 import 'estado/hilo.dart';
 import 'presentacion/burbuja_del_hilo.dart';
 import 'presentacion/hoja_de_acciones.dart';
@@ -76,6 +77,7 @@ class PantallaDeConversacion extends ConsumerWidget {
                       .read(hiloProvider(conversacionId).notifier)
                       .cola
                       .reintentar(id),
+                  alEditar: (id) => _editar(ref, id),
                 ),
               ),
             ),
@@ -84,6 +86,19 @@ class PantallaDeConversacion extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// Saca el envío fallido de la cola y devuelve lo escrito al campo. Un adjunto no
+  /// tiene texto que editar: se descarta y se vuelve a elegir.
+  void _editar(WidgetRef ref, String idCliente) {
+    final entrada = ref
+        .read(hiloProvider(conversacionId).notifier)
+        .cola
+        .recuperar(idCliente);
+    final texto = entrada?.texto;
+    if (texto != null) {
+      ref.read(borradorProvider(conversacionId).notifier).poner(texto);
+    }
   }
 
   Future<void> _acciones(BuildContext context, WidgetRef ref, Mensaje m) async {
@@ -107,6 +122,7 @@ class _Mensajes extends StatelessWidget {
     required this.estado,
     required this.alTocarLargo,
     required this.alReintentar,
+    required this.alEditar,
     required this.alTope,
     this.contenido,
   });
@@ -114,6 +130,7 @@ class _Mensajes extends StatelessWidget {
   final EstadoDelHilo estado;
   final void Function(Mensaje) alTocarLargo;
   final void Function(String idCliente) alReintentar;
+  final void Function(String idCliente) alEditar;
   final Future<FalloDelChat?> Function() alTope;
   final ContenidoDe? contenido;
 
@@ -133,6 +150,7 @@ class _Mensajes extends StatelessWidget {
           return burbujaPendiente(
             p,
             onReintentar: () => alReintentar(p.idCliente),
+            onEditar: () => alEditar(p.idCliente),
           );
         }
         if (i == ms.length + ps.length) {

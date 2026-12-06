@@ -32,6 +32,9 @@ class BurbujaDeMensaje extends StatelessWidget {
     this.reacciones = const [],
     this.onAcciones,
     this.onReintentar,
+    this.motivoDelFallo,
+    this.onEditar,
+    this.etiquetaDeEditar = 'Editar',
   });
 
   final bool esMia;
@@ -48,11 +51,21 @@ class BurbujaDeMensaje extends StatelessWidget {
   final VoidCallback? onAcciones;
   final VoidCallback? onReintentar;
 
+  /// Por qué no se envió, en palabras de la persona (nunca el error crudo).
+  final String? motivoDelFallo;
+
+  /// Saca el envío fallido y devuelve lo escrito al campo para corregirlo.
+  final VoidCallback? onEditar;
+
+  /// «Editar» para un texto; «Descartar» para un adjunto, que no tiene qué editar.
+  final String etiquetaDeEditar;
+
   String get _etiqueta => [
     esMia ? 'Vos' : 'Socio',
     if (retirado == null) ...[?descripcion, ?texto] else retirado!.texto,
     hora,
     if (estado != null) estado!.texto,
+    ?motivoDelFallo,
   ].where((p) => p.isNotEmpty).join('. ');
 
   @override
@@ -142,17 +155,39 @@ class BurbujaDeMensaje extends StatelessWidget {
                 padding: const EdgeInsets.only(top: Espacio.s1),
                 child: ReaccionesDeBurbuja(reacciones: reacciones),
               ),
-            if (estado == EstadoDeEnvio.noSeEnvio && onReintentar != null)
-              TextButton(
-                onPressed: onReintentar,
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(Espacio.s7, Espacio.s7),
-                ),
-                child: const Text('Reintentar'),
-              ),
+            if (estado == EstadoDeEnvio.noSeEnvio) ..._falla(t, texto),
           ],
         ),
       ),
     );
   }
+
+  /// El motivo y las salidas de un envío fallido: «Reintentar» solo si repetirlo
+  /// puede salir bien, «Editar» siempre (lo escrito no se pierde, regla 95.3.3).
+  List<Widget> _falla(Tokens t, TextTheme texto) => [
+    if (motivoDelFallo != null)
+      Padding(
+        padding: const EdgeInsets.only(top: Espacio.s1),
+        child: Text(
+          motivoDelFallo!,
+          style: texto.bodySmall?.copyWith(color: t.errTexto),
+        ),
+      ),
+    Wrap(
+      children: [
+        for (final (etiqueta, accion) in [
+          ('Reintentar', onReintentar),
+          (etiquetaDeEditar, onEditar),
+        ])
+          if (accion != null)
+            TextButton(
+              onPressed: accion,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(Espacio.s7, Espacio.s7),
+              ),
+              child: Text(etiqueta),
+            ),
+      ],
+    ),
+  ];
 }

@@ -27,6 +27,11 @@ abstract final class TextosDelChat {
   static const camara = 'Sacar una foto';
   static const ahoraNo = 'Ahora no';
   static const abrirAjustes = 'Abrir Ajustes';
+  static const editar = 'Editar';
+  static const descartar = 'Descartar';
+  static const sinCamara = 'Falta el permiso de la cámara';
+  static const sinCamaraDetalle =
+      'Para sacar una foto, AportaYa necesita la cámara. Podés activarla en Ajustes, o elegir una foto de tu galería.';
   static const sinMicrofono = 'Falta el permiso del micrófono';
   static const sinMicrofonoDetalle =
       'Para grabar un audio, AportaYa necesita el micrófono. Podés activarlo en Ajustes, o escribir tu mensaje.';

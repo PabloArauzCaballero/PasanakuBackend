@@ -54,14 +54,29 @@ Widget burbujaDeMensaje(
 }
 
 /// Un envío que todavía no confirmó el servidor.
+///
+/// Si falló, dice **por qué** (nunca el error crudo): «Reintentar» solo cuando repetir
+/// lo mismo puede salir bien, y «Editar» siempre, para corregir o descartar sin
+/// perder lo escrito (regla 95.3).
 Widget burbujaPendiente(
   EnvioPendiente p, {
   required VoidCallback onReintentar,
-}) => BurbujaDeMensaje(
-  key: ValueKey(p.idCliente),
-  esMia: true,
-  hora: '',
-  texto: p.entrada.texto ?? TextosDelChat.adjuntoEnCamino,
-  estado: p.fallido ? EstadoDeEnvio.noSeEnvio : EstadoDeEnvio.enviando,
-  onReintentar: p.fallido ? onReintentar : null,
-);
+  required VoidCallback onEditar,
+}) {
+  final fallo = p.fallo;
+  return BurbujaDeMensaje(
+    key: ValueKey(p.idCliente),
+    esMia: true,
+    hora: '',
+    texto: p.entrada.texto ?? TextosDelChat.adjuntoEnCamino,
+    estado: fallo != null ? EstadoDeEnvio.noSeEnvio : EstadoDeEnvio.enviando,
+    motivoDelFallo: fallo?.mensaje,
+    onReintentar: fallo != null && fallo.motivo.reintentable
+        ? onReintentar
+        : null,
+    onEditar: fallo != null ? onEditar : null,
+    etiquetaDeEditar: p.entrada.texto != null
+        ? TextosDelChat.editar
+        : TextosDelChat.descartar,
+  );
+}
