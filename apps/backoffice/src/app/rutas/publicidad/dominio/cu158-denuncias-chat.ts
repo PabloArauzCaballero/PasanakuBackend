@@ -60,10 +60,11 @@ export function denunciasDelChat() {
   const siguiente = signal<string | null>(null)
   const cargandoMas = signal(false)
   const errorDeMas = signal<string | null>(null)
-  let estado: EstadoDeDenuncia = 'ABIERTA'
+  // Señal, no variable: la pantalla deriva de acá su texto de vacío y la cola que quita filas resueltas.
+  const estado = signal<EstadoDeDenuncia>('ABIERTA')
   let consulta = 0
 
-  const pedir = (cursor: string | null) => firstValueFrom(api.listarDenunciasDeMensajes(estado, TAMANO_DE_LOTE, cursor ?? undefined))
+  const pedir = (cursor: string | null) => firstValueFrom(api.listarDenunciasDeMensajes(estado(), TAMANO_DE_LOTE, cursor ?? undefined))
 
   async function primerLote(): Promise<void> {
     const id = ++consulta
@@ -109,10 +110,10 @@ export function denunciasDelChat() {
     hayMas: computed(() => siguiente() !== null),
     cargandoMas: cargandoMas.asReadonly(),
     errorDeMas: errorDeMas.asReadonly(),
-    estado: () => estado,
+    estado: estado.asReadonly(),
     /** Vuelve a pedir desde el primer lote; con `nuevo`, con ese estado. */
     recargar(nuevo?: EstadoDeDenuncia): void {
-      if (nuevo) estado = nuevo
+      if (nuevo) estado.set(nuevo)
       void tareas.run(primerLote)
     },
     cargarMas(): void {

@@ -38,7 +38,7 @@ const TONOS: Readonly<Record<EstadoDeDenuncia, 'aviso' | 'error' | 'ok'>> = { AB
     <section class="pantalla">
       <ap-cabecera-de-pagina [eyebrow]="t.eyebrow" [titulo]="t.titulo" [descripcion]="t.proposito" />
       @if (resultado(); as r) { <ap-alerta tono="ok">{{ r }}</ap-alerta> }
-      <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="lotes.carga()" [identidad]="porId" [exportable]="false" nombreDeRegistros="denuncias" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="vacio()" [explicacionVacio]="t.explicacionVacio" (reintentar)="lotes.recargar()">
+      <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="lotes.carga()" [identidad]="porId" [exportable]="false" nombreDeRegistros="denuncias" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.sinDenuncias" [explicacionVacio]="t.explicacionVacio" (reintentar)="lotes.recargar()">
         <ng-container accionesDeListado>
           @if (lotes.hayMas()) { <ap-boton icono="descargar" variante="fantasma" tamano="sm" [cargando]="lotes.cargandoMas()" (pulsado)="lotes.cargarMas()">{{ t.cargarMas }}</ap-boton> }
           @if (lotes.errorDeMas(); as e) { <span class="error" role="alert">{{ e }}</span> }
@@ -94,7 +94,6 @@ export class PantallaDeDenunciasDelChat {
       }
     }),
   )
-  protected readonly vacio = computed(() => (this.lotes.estado() === 'ABIERTA' ? t.sinDenuncias : t.sinDenunciasDecididas))
 
   protected readonly listado = crearListado<Fila>({
     filas: this.filas,

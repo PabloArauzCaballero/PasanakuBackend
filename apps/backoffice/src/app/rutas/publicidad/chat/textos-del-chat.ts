@@ -35,7 +35,6 @@ export const textosDelChat = {
   ayudaBusqueda: 'Busca por motivo o por el texto del mensaje, entre las denuncias cargadas.',
   sinDenuncias: 'No hay denuncias abiertas.',
   explicacionVacio: 'Cuando alguien denuncie un mensaje del chat, aparece acá para que lo revises. Para ver lo ya decidido, elegí «Procedentes» o «Improcedentes» en el filtro de estado.',
-  sinDenunciasDecididas: 'No hay denuncias en este estado.',
   revisar: 'Revisar',
   revisarDe: (motivo: string) => `Revisar la denuncia por ${motivo.toLowerCase()}`,
   cargarMas: 'Cargar más denuncias',
