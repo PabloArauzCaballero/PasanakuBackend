@@ -98,3 +98,25 @@ Try `flutter pub outdated` for more information.
 00:00 +29: All tests passed!
 [exit=0]
 
+$ echo "## Re-corrida tras el arreglo del temporizador (la evidencia anterior quedó vencida)"; cd apps/movil && flutter test test/unidad/avisos_push_firebase_test.dart test/unidad/avisos_push_firebase_fallas_test.dart test/unidad/capacidades_test.dart --timeout 60s -r expanded 2>&1 | sed "s#$PWD/##g" | grep -E "avisos_push_firebase|All tests|failed" | tail -25
+## Re-corrida tras el arreglo del temporizador (la evidencia anterior quedó vencida)
+00:00 +0: loading test/unidad/avisos_push_firebase_test.dart
+00:00 +0: test/unidad/avisos_push_firebase_fallas_test.dart: un aviso sin data.ruta, o con ruta que no es texto, no emite nada
+00:00 +1: test/unidad/avisos_push_firebase_test.dart: correcto con permiso, devuelve el token y lo registra una vez
+00:00 +2: test/unidad/avisos_push_firebase_test.dart: correcto con permiso, devuelve el token y lo registra una vez
+00:00 +3: test/unidad/avisos_push_firebase_fallas_test.dart: backend 4xx (rechazado): el token se devuelve igual
+00:00 +4: test/unidad/avisos_push_firebase_test.dart: correcto el toque con la app viva emite la ruta de data.ruta
+00:00 +5: test/unidad/avisos_push_firebase_test.dart: correcto el toque con la app viva emite la ruta de data.ruta
+00:00 +6: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +7: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +8: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +9: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +10: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +11: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +12: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +13: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +14: test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+00:00 +15: test/unidad/avisos_push_firebase_fallas_test.dart: la inicialización que cuelga no pide permiso, no registra ni emite toques
+00:00 +29: All tests passed!
+[exit=0]
+
