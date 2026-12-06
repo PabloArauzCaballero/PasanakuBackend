@@ -1,0 +1,36 @@
+{
+ "productor": "cumplimiento",
+ "consumidor": "publicidad",
+ "version": 1,
+ "descripcion": "R1 F2 de #620 (2026-12-06). CU-143, regla 98.1.3/98.1.4. Cumplimiento publica este evento por su outbox cuando el oficial resuelve una COINCIDENCIA_POTENCIAL (resolverCribado, R-UIF-14); publicidad lo consume idempotente para mover el expediente del socio. Hoy ninguno de los dos lados esta escrito (lotes L3 y L1): el contrato se declara ANTES y cada lado se prueba contra este ejemplo como doble declarado (regla 65), con los tres niveles: correcto (CONFIRMADA y DESCARTADA), limite (el mismo evento dos veces; carga con claves de mas) e invalido (resultado distinto de CONFIRMADA/DESCARTADA, uuid mal formado, falta una clave). El esquema JSON de contratos/esquemas-eventos/ lo extrae `scripts/registrar_esquemas.py extraer` del codigo del productor en cuanto L3 escriba el `new EventoDominio(`; escribirlo a mano ahora lo dejaria en deriva. Sin nombres, sin documentos ni el fundamento de la resolucion: deber de reserva.",
+ "topico": "aportaya.cumplimiento.cribado_resuelto",
+ "tipo": "cumplimiento.cribado_resuelto",
+ "agregado": "cribado_contraparte",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "campos": {
+  "cribadoId": "uuid del cribado resuelto (Cribado.cribadoId)",
+  "referenciaId": "uuid de lo cribado (el expediente o el socio que pidio publicidad)",
+  "resultado": "CONFIRMADA | DESCARTADA (nunca SIN_COINCIDENCIA ni COINCIDENCIA_POTENCIAL: esos no se publican)"
+ },
+ "consumidorExige": [
+  "cribadoId",
+  "referenciaId",
+  "resultado"
+ ],
+ "ejemplo": {
+  "cribadoId": "d0000000-0000-4000-8000-0000000000a1",
+  "referenciaId": "d0000000-0000-4000-8000-0000000000a2",
+  "resultado": "CONFIRMADA"
+ },
+ "garantias": [
+  "la carga es exactamente {cribadoId, referenciaId, resultado}: sin claves de mas (additionalProperties=false)",
+  "publicidad procesa UNA vez por event_id (entrega at-least-once, regla 98.3.4): el mismo evento dos veces no mueve el expediente dos veces",
+  "un resultado fuera de {CONFIRMADA, DESCARTADA}, un uuid mal formado o una clave faltante se rechaza sin tocar la base y va a la cola muerta",
+  "el evento no lleva nombres, documentos ni el fundamento de la resolucion (deber de reserva, regla 90.2)"
+ ],
+ "consumidorUsaSiViene": []
+}

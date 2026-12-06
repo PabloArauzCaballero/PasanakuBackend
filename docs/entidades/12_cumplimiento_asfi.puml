@@ -989,6 +989,23 @@ package "Prevencion AML: reglas, alertas, ROS y listas" {
     + revisar(decision, nota)
   }
 
+  class CribadoContraparte <<AR>> {
+    - id: UUID
+    - tipoContraparte: String <<PERSONA_JURIDICA | PERSONA_NATURAL>>
+    - referenciaId: UUID <<por valor: el socio comercial (M14)>>
+    - usuarioId: UUID <<el representante, si es persona natural>>
+    - resultado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA>>
+    - coincidencias: Integer
+    - versionesListas: String <<que versiones de listas se consultaron>>
+    - solicitadoPor: String <<servicio que lo pidio>>
+    - resueltoPor: UUID
+    - resueltoEn: DateTime
+    - claveIdempotencia: String
+    - creadoEn: DateTime
+    --
+    + resolver(oficial, decision)
+  }
+
   ReglaCumplimiento "1" *-- "0..*" AlertaCumplimiento
   AlertaCumplimiento "0..*" --> "0..1" ReporteOperacionSospechosa
   ListaRestrictivaExterna "1" *-- "0..*" CoincidenciaLista
@@ -1990,6 +2007,30 @@ entity "coincidencia_lista" as coinc {
 reglacump ||--o{ alertcump : "detecta"
 ros ||--o{ alertcump : "consolida"
 listaext ||--o{ coinc : "coincide en"
+
+entity "cribado_contraparte" as cribcon {
+  * id : UUID <<PK>>
+  --
+  tipo_contraparte : VARCHAR(20) <<CK>>
+  referencia_id : UUID <<IDX, polimorfica>>
+  # usuario_id : UUID <<FK, NULL, IDX>>
+  resultado : VARCHAR(25) <<CK, IDX>>
+  coincidencias : SMALLINT <<CK: >= 0>>
+  versiones_listas : VARCHAR(200)
+  solicitado_por : VARCHAR(40)
+  # resuelto_por : UUID <<FK, NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  creado_en : TIMESTAMPTZ
+}
+
+note bottom of cribcon
+  MKT Ola 2 (CU-143, D11): cribado de una contraparte
+  (socio comercial y su representante) contra las listas.
+  No guarda nombres ni documentos: solo el resultado y
+  que versiones se consultaron. Una COINCIDENCIA_POTENCIAL
+  la resuelve un oficial de cumplimiento (R-UIF-14).
+end note
 
 note bottom of alertcump
   operacion_id es polimorfica: pago.id (M3),

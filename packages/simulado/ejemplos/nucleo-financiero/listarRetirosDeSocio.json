@@ -1,0 +1,78 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarRetirosDeSocio",
+  "metodo": "get",
+  "ruta": "/billeteras-de-socio/{socioId}/retiros",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenRetiroId": "64561dec-32a2-48cc-86f4-a52096f8d6b8",
+            "estado": "PENDIENTE",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "costoRetiro": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "montoNeto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "destinoEnmascarado": "destinoEnmascarado",
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "pagadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenRetiroId": "64561dec-32a2-48cc-86f4-a52096f8d6b8",
+            "estado": "PENDIENTE",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "costoRetiro": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "montoNeto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "destinoEnmascarado": "destinoEnmascarado",
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "pagadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU148-01",
+        "mensaje": "Rol insuficiente",
+        "detalle": {},
+        "trazaId": "traza-listarRetirosDeSocio-rechazo"
+      }
+    }
+  }
+}
