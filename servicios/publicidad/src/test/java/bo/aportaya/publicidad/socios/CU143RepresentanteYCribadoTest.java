@@ -105,6 +105,35 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
     }
 
     @Test
+    @DisplayName(
+            "carrera R1-641 #1: si el representante cambia mientras cumplimiento criba, el cribado de A no se guarda (409) y B no se aprueba sin cribar")
+    void representanteCambiaDuranteElCribado() {
+        UUID operador = usuario();
+        UUID socio = abrir(operador);
+        UUID a = usuario();
+        UUID b = usuario();
+        identidad.niveles.put(a, "COMPLETO");
+        identidad.niveles.put(b, "COMPLETO");
+        cu143.designarRepresentante(socio, a, sesionDe(operador));
+        cumplimiento.durante = () -> cu143.designarRepresentante(socio, b, sesionDe(operador));
+        assertThatThrownBy(() -> cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(operador)))
+                .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
+                    assertThat(x.estado()).isEqualTo(409);
+                    assertThat(x.codigo()).isEqualTo("AP-CU143-05");
+                    assertThat(x.detalle()).containsEntry("faltantes", java.util.List.of("CRIBADO"));
+                });
+        assertThat(uno("SELECT cribado_id FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", socio))
+                .isEqualTo("null");
+        assertThat(uno("SELECT representante_legal_id FROM publicidad.socio_comercial WHERE id = ?", socio))
+                .isEqualTo(b.toString());
+        cumplimiento.durante = () -> {};
+        var ok = cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(operador)); // de nuevo, ya de B
+        assertThat(ok.ficha().cribadoId()).isNotNull();
+        assertThat(ok.faltantes()).doesNotContain("CRIBADO");
+        System.out.println("CARRERA | cribado de A descartado (409), re-cribado de B guardado");
+    }
+
+    @Test
     @DisplayName("evento duplicado: cribado_resuelto DESCARTADA vuelve el expediente a EN_REVISION una sola vez")
     void eventoDuplicado() {
         UUID operador = usuario();
