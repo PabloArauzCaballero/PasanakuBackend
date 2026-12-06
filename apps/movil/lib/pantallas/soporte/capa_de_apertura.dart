@@ -7,8 +7,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../navegacion/abridor_de_avisos.dart';
 import '../../proveedores/avisos_push.dart';
+import '../../proveedores/sesion.dart';
 
 /// Apertura de marca y listener de avisos push por encima del router.
+///
+/// Al pasar la sesión a activa pide el token de avisos (permiso + registro en el
+/// backend, `AvisosPushFirebase`). Sin sesión no se pide permiso: no hay a quién
+/// asociar el dispositivo. Si falla, la app sigue igual: la bandeja es la verdad.
 class CapaDeApertura extends ConsumerStatefulWidget {
   const CapaDeApertura({
     super.key,
@@ -27,6 +32,8 @@ class _CapaDeAperturaState extends ConsumerState<CapaDeApertura> {
   bool _mostrando = true;
   Timer? _respaldo;
   AbridorDeAvisos? _avisos;
+  Sesion? _sesion;
+  bool _tokenPedido = false;
 
   @override
   void initState() {
@@ -35,7 +42,22 @@ class _CapaDeAperturaState extends ConsumerState<CapaDeApertura> {
       toques: ref.read(avisosPushProvider).toques,
       abrir: (ruta) => widget.enrutador.push(ruta),
     )..iniciar();
+    final sesion = ref.read(sesionProvider)..addListener(_alCambiarLaSesion);
+    _sesion = sesion;
+    _alCambiarLaSesion();
     _respaldo = Timer(const Duration(seconds: 2), _ocultar);
+  }
+
+  /// Una vez por sesión activa: al salir se rearma para la próxima.
+  void _alCambiarLaSesion() {
+    final activa = _sesion?.activa ?? false;
+    if (!activa) {
+      _tokenPedido = false;
+      return;
+    }
+    if (_tokenPedido) return;
+    _tokenPedido = true;
+    unawaited(ref.read(avisosPushProvider).token());
   }
 
   void _ocultar() {
@@ -51,6 +73,7 @@ class _CapaDeAperturaState extends ConsumerState<CapaDeApertura> {
   void dispose() {
     _respaldo?.cancel();
     _avisos?.detener();
+    _sesion?.removeListener(_alCambiarLaSesion);
     super.dispose();
   }
 
