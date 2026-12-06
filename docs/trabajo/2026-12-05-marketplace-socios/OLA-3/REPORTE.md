@@ -1,4 +1,4 @@
-> **AVANCE: 25 / 53 — 47,2 %.**
+> **AVANCE: 27 / 55 — 49,1 %.**
 
 # Reporte — Ola 3 del marketplace: chat cliente ↔ socio (orquestadora)
 
@@ -138,6 +138,10 @@ M21 denuncia: sin tg_denuncia_mensaje_bloquea_purga: pass|fail = 80|1 → MUERTO
 Índice: `r1-arreglos-merge.txt` · `r1-arreglos-n1-carrera.txt` · `r1-arreglos-n2-boleto.txt` ·
 `r1-arreglos-n3-evidencia-literal.txt` · `r1-arreglos-n4-multipart.txt` · `r1-arreglos-regresion.txt` · `r1-arreglos-ci.txt`.
 
+## Evidencia (arreglos R2)
+
+- **R2 H-1 (MEDIA, bloqueante):** `tg_denuncia_mensaje_bloquea_purga` ahora es `BEFORE INSERT OR UPDATE`. El UPDATE rechaza cambiar mensaje, denunciante o motivo y reabrir una denuncia resuelta (la purga confía en que una ABIERTA solo nace por INSERT). Sin camino de reapertura no queda la versión concurrente del hallazgo. Fuente `docs/Restricciones.md`, regenerado con `generar_ddl`. Evidencia: `evidencia/r2-arreglos-h1-denuncia-update.txt` (88 PASS / 0 FAIL; M21–M24 muertos; carrera de dos conexiones PASS con el trigger y FAIL con `MUTANTE=1`).
+
 ## No cubierto
 
 - El esqueleto no tiene comportamiento: ninguna regla de negocio del chat está implementada ni probada de punta a punta.
@@ -206,6 +210,8 @@ M21 denuncia: sin tg_denuncia_mensaje_bloquea_purga: pass|fail = 80|1 → MUERTO
 - **Teselas de OpenStreetMap:** la política de uso del servidor público no admite tráfico intenso; si el chat crece,
   hace falta un proveedor de teselas con ADR.
 - **PR sobre la rama de #613:** el diff contra `dev` incluye los commits de la Ola 1 hasta que #613 se mergee.
+
+- **R2 H-2 (BAJA, deuda):** `scripts/modelo.py` (763→776 líneas), `scripts/inyectar_metadata.py` (355→361) y `scripts/nuevo_servicio.py` (564→565) ya pasaban de 300 líneas en `dev`; este PR las hace crecer por el alta de registro del servicio. Partirlos queda fuera de alcance.
 
 ## Decisiones y ambigüedades
 
