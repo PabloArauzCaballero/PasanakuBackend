@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS notificaciones.canal_vinculado (
   id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
   usuario_id                         UUID NOT NULL,
   tipo                               VARCHAR(15) NOT NULL,
-  identificador                      VARCHAR(150) NOT NULL,
+  identificador                      VARCHAR(255) NOT NULL,
   verificado                         BOOLEAN DEFAULT FALSE NOT NULL,
   verificado_en                      TIMESTAMPTZ,
   opt_in_en                          TIMESTAMPTZ,

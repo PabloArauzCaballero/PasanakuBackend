@@ -23,7 +23,7 @@ append_only: false
 | `id` | UUID | PK | no | PK |
 | `usuario_id` | UUID | FK IDX | no | FK, IDX |
 | `tipo` | VARCHAR(15) | — | no | CK |
-| `identificador` | VARCHAR(150) | UQ | no | UQ+tipo |
+| `identificador` | VARCHAR(255) | UQ | no | UQ+tipo |
 | `verificado` | BOOLEAN | — | no | — |
 | `verificado_en` | TIMESTAMPTZ | — | sí | NULL |
 | `opt_in_en` | TIMESTAMPTZ | — | sí | NULL |

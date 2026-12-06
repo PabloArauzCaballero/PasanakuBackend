@@ -4,7 +4,7 @@
 
 CREATE TABLE IF NOT EXISTS notificaciones.lista_supresion (
   id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
-  identificador                      VARCHAR(150) NOT NULL,
+  identificador                      VARCHAR(255) NOT NULL,
   canal                              VARCHAR(15) NOT NULL,
   motivo                             VARCHAR(25) NOT NULL,
   categoria                          VARCHAR(20) NOT NULL,
