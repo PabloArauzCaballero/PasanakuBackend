@@ -71,7 +71,7 @@ plataforma/comun-pruebas     test=64  integrationTest=15 contractTest=22
 - Evidencia: `regen-y-verificadores-r2.txt`, `openapi-clients-r2.txt`, `bd-aplicar-semillas-r2.txt`, `conteo-tablas-r2.txt`, `build-r2.txt`, `servicios-tocados-r2.txt`, `check-r2.txt`, `conteos-tests-r2.txt`.
 
 ## Tercera sincronización (R3) — re-merge de `origin/dev` tras #642
-- Qué entró de dev: #642 (Ola 3 · L2 tiempo real, Kong y push; notificaciones/chat, proveedores de push, plantillas del chat, gateway).
+- Qué entró de dev: #642 (Ola 3 · L2 tiempo real, Kong y push). Archivos tocados: conversaciones 44, notificaciones 15, despliegue/kong 3, plataforma 2.
 - Conflictos: **uno**, `.gitleaksignore` (ambos lados agregaron huellas al final). Resuelto como unión exacta: las 7 huellas solo-de-test de la R1 y la huella `private-key` de #642 (`CU80ProveedoresDePushTest.java:73`, clave de prueba generada en memoria). Ningún otro archivo en conflicto; `git merge-base --is-ancestor origin/dev HEAD` y `origin/test` rc=0 (se verifican tras el commit). Marcadores: 0.
 - Generadores (ddl, semillas, catálogo de operaciones, postman, gateway, metadata, catálogo de datos, compose y `--coolify`, clientes OpenAPI): sin diff (`evidencia/generadores2.txt`, `clientes2.txt`).
 - Gates Python: bóveda, seguridad, criterios, `generar_gateway --verificar` rc=0; 38 pruebas de gateway y 3 de criterios OK (`evidencia/gates-python2.txt`).
