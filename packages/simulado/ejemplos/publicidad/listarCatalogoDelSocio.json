@@ -9,87 +9,81 @@
       "cuerpo": {
         "items": [
           {
-            "publicacionId": "a023231c-3f31-4814-8f12-8b08df54cb30",
+            "publicacionId": "c47a0000-0000-4000-8000-0000000000d1",
             "aliado": {
-              "socioId": "3ad13cc2-0d4b-4c64-879a-00a6481c7926",
-              "nombre": "nombre",
-              "logoUrl": "logoUrl"
+              "socioId": "c47a0000-0000-4000-8000-0000000000a1",
+              "nombre": "Aliado de demostración 1 · Almacén",
+              "logoUrl": null
             },
-            "titulo": "titulo",
-            "descripcion": "descripcion",
-            "imagenUrl": "imagenUrl",
+            "titulo": "Canasta familiar de demostración",
+            "descripcion": "Oferta de DEMOSTRACIÓN (sintética).",
+            "imagenUrl": "https://cdn.ejemplo.invalid/demo.webp",
             "precio": {
-              "monto": "4.44",
+              "monto": "85.00",
+              "moneda": "BOB"
+            },
+            "entregaEstimadaDias": 2,
+            "publicadaDesde": "2026-12-04T12:00:00Z",
+            "vigenteHasta": null,
+            "categoria": {
+              "codigo": "ALMACEN",
+              "nombre": "Almacén y abarrotes"
+            },
+            "calificacion": {
+              "promedio": "4.5",
+              "cantidad": 2
+            }
+          },
+          {
+            "publicacionId": "c47a0000-0000-4000-8000-0000000000d2",
+            "aliado": {
+              "socioId": "c47a0000-0000-4000-8000-0000000000a1",
+              "nombre": "Aliado de demostración 1 · Almacén",
+              "logoUrl": null
+            },
+            "titulo": "Bolsa de verduras de demostración",
+            "descripcion": "Oferta de DEMOSTRACIÓN (sintética).",
+            "imagenUrl": "https://cdn.ejemplo.invalid/demo.webp",
+            "precio": {
+              "monto": "40.00",
               "moneda": "BOB"
             },
             "entregaEstimadaDias": 1,
-            "publicadaDesde": "2026-01-15T10:30:00Z",
-            "vigenteHasta": "2026-01-15T10:30:00Z",
+            "publicadaDesde": "2026-12-04T12:00:00Z",
+            "vigenteHasta": null,
             "categoria": {
-              "codigo": "MSSSSSSSSSSSSSSSSSSSS",
-              "nombre": "nombre"
+              "codigo": "ALMACEN",
+              "nombre": "Almacén y abarrotes"
             },
             "calificacion": {
-              "promedio": "3.4",
+              "promedio": null,
               "cantidad": 0
             }
           }
         ],
-        "proximoFecha": "2026-01-15T10:30:00Z",
-        "proximoId": "215883b5-0da5-46bb-8cfd-d50e2efdda70",
-        "proximoCursor": "proximoCursor"
+        "proximoFecha": null,
+        "proximoId": null,
+        "proximoCursor": null
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
         "items": [],
-        "proximoFecha": "2026-01-15T10:30:00Z",
-        "proximoId": "215883b5-0da5-46bb-8cfd-d50e2efdda70",
-        "proximoCursor": "proximoCursor"
+        "proximoFecha": null,
+        "proximoId": null,
+        "proximoCursor": null
       }
     },
     "adverso": {
-      "estado": 200,
-      "cuerpo": {
-        "items": [
-          {
-            "publicacionId": "a023231c-3f31-4814-8f12-8b08df54cb30",
-            "aliado": {
-              "socioId": "3ad13cc2-0d4b-4c64-879a-00a6481c7926",
-              "nombre": "nombre",
-              "logoUrl": "logoUrl"
-            },
-            "titulo": "titulo",
-            "descripcion": "descripcion",
-            "imagenUrl": "imagenUrl",
-            "precio": {
-              "monto": "4.44",
-              "moneda": "BOB"
-            },
-            "entregaEstimadaDias": 1,
-            "publicadaDesde": "2026-01-15T10:30:00Z",
-            "vigenteHasta": "2026-01-15T10:30:00Z",
-            "categoria": {
-              "codigo": "MSSSSSSSSSSSSSSSSSSSS",
-              "nombre": "nombre"
-            },
-            "calificacion": {
-              "promedio": "3.4",
-              "cantidad": 0
-            }
-          }
-        ],
-        "proximoFecha": "2026-01-15T10:30:00Z",
-        "proximoId": "215883b5-0da5-46bb-8cfd-d50e2efdda70",
-        "proximoCursor": "proximoCursor"
-      }
+      "estado": 404,
+      "cuerpo": null
     },
     "rechazo": {
       "estado": 400,
       "cuerpo": {
-        "codigo": "AP-CU140-01",
-        "mensaje": "Orden no admitido",
+        "codigo": "AP-CU140-05",
+        "mensaje": "Esa pagina ya no corresponde a lo que estas viendo. Volve al principio.",
         "detalle": {},
         "trazaId": "traza-listarCatalogoDelSocio-rechazo"
       }

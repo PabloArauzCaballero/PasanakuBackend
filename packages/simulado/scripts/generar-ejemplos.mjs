@@ -98,6 +98,9 @@ function alinearRechazo(destino, servicio, operationId, documento, operacion) {
   const archivo = JSON.parse(readFileSync(destino, 'utf8'))
   const rechazo = archivo.escenarios?.rechazo
   if (!rechazo) return
+  // Un estado que el contrato declara SIN cuerpo (p. ej. el 404 de verPerfilDeSocio) responde sin codigo: inventarle uno
+  // dejaria a la pantalla probando un mensaje que el backend nunca envia.
+  if (rechazo.cuerpo === null && Object.keys(resolver(documento, operacion.responses?.[String(rechazo.estado)] ?? {})?.content ?? {}).length === 0) return
   const propios = (catalogo.porOperacion.get(`${servicio}/${operationId}`) ?? []).map((e) => e.codigo)
   const actual = rechazo.cuerpo?.codigo
   const vigente = typeof actual === 'string' && (propios.length > 0 ? propios.includes(actual) : catalogo.global.has(actual))
