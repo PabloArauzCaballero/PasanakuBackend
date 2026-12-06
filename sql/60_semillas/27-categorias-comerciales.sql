@@ -1,7 +1,7 @@
 -- Categorías de la tienda de aliados (MKT Ola 1, CU-140): concepto codificado que alimenta el carrusel con íconos 3D y el filtro `categoria` del catálogo.
 -- GENERADO desde infra/seeders/minimos/27-categorias-comerciales.json — no editar a mano.
 
--- Procedencia: lista propuesta en docs/trabajo/2026-12-05-marketplace-socios/PLAN.md §H1.S1 (2026-12-05), catálogo interno de AportaYa, sin fuente externa. El código es estable y es la clave pública de la API; icono_clave es el nombre del ícono 3D en packages/diseno_flutter/assets/categorias/<icono_clave>.webp (contrato de assets del lote L4). Un cambio de nombre, orden o ícono se corrige acá y `actualizar` lo aplica sobre una base ya sembrada; el id no cambia. `activa` NO se actualiza: la administra el backoffice (D7) y una resiembra no puede deshacer la decisión del operador (R0 #613, hallazgo 8). Después del OK de Pablo, `actualizar` pasa a vacío (DO NOTHING).
+-- Procedencia: lista propuesta por Claude en docs/trabajo/2026-12-05-marketplace-socios/PLAN.md §H1.S1 (2026-12-05) y APROBADA por Pablo el 2026-12-06 (decisión D7, registrada en DECISIONES.md): catálogo interno de AportaYa, sin fuente externa. El código es estable y es la clave pública de la API; icono_clave es el nombre del ícono 3D en packages/diseno_flutter/assets/categorias/<icono_clave>.webp (contrato de assets del lote L4). Aprobada la lista, la resiembra no modifica filas existentes (DO NOTHING): el nombre, el orden y el ícono los administra el backoffice. `activa` NO se actualiza: la administra el backoffice (D7) y una resiembra no puede deshacer la decisión del operador (R0 #613, hallazgo 8).
 INSERT INTO categoria_comercial (codigo, nombre, orden, icono_clave, activa) VALUES
   ('ALMACEN', 'Almacén y abarrotes', 10, 'almacen', TRUE),
   ('TECNOLOGIA', 'Tecnología', 20, 'tecnologia', TRUE),
@@ -17,5 +17,4 @@ INSERT INTO categoria_comercial (codigo, nombre, orden, icono_clave, activa) VAL
   ('RESTAURANTES_COMIDA', 'Restaurantes y comida', 120, 'restaurantes_comida', TRUE),
   ('MOVILIDAD_REPUESTOS', 'Movilidad y repuestos', 130, 'movilidad_repuestos', TRUE),
   ('SERVICIOS', 'Servicios', 140, 'servicios', TRUE)
-ON CONFLICT (codigo) DO UPDATE SET nombre = EXCLUDED.nombre, orden = EXCLUDED.orden, icono_clave = EXCLUDED.icono_clave
-  WHERE categoria_comercial.nombre IS DISTINCT FROM EXCLUDED.nombre OR categoria_comercial.orden IS DISTINCT FROM EXCLUDED.orden OR categoria_comercial.icono_clave IS DISTINCT FROM EXCLUDED.icono_clave;
+ON CONFLICT (codigo) DO NOTHING;
