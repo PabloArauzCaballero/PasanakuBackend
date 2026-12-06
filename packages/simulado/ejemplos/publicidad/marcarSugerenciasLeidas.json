@@ -40,8 +40,9 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-VAL-05",
-        "mensaje": "No existe o no esta disponible.",
+        "codigo": "AP-CU142-01",
+        "mensaje": "Sin compra entregada al socio",
+        "detalle": {},
         "trazaId": "traza-marcarSugerenciasLeidas-rechazo"
       }
     }

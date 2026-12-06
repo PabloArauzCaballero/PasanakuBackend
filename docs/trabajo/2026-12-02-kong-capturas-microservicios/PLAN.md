@@ -4,7 +4,7 @@
 - Rama: `pablo/plataforma/kong-capturas-microservicios` (desde `origin/dev`) + una rama por lote de nube
 - Predecesor: ninguno. **Trabajo concurrente vivo**: MVP ciclo central, PR #562 (integración `claude/nice-mayer-29szbv`) y PRs #563, #565, #566, #568 y #569 (EJEC-3/7b/10/11/12)
 - Resultado observable: (1) el repo no versiona capturas y pesa menos; (2) la raíz queda ordenada; (3) todo el tráfico entra por **Kong**, que balancea entre réplicas y saca de rotación la que cae; (4) Pablo tiene un inventario de microservicios con propuesta justificada y la ejecuta después de aprobarla; (5) las trazas se ven de punta a punta en Grafana.
-- Kill-test: `git ls-files | grep -iE '\.(png|jpe?g|webp|gif|webm|mp4)$' | grep -vE 'goldens|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|web/favicon'` devuelve algo; **o** `curl -i <kong>/api/v1/...` con una réplica de `aportes` apagada da 5xx después del healthcheck.
+- Kill-test: `git ls-files | grep -iE '\.(png|jpe?g|webp|gif|webm|mp4)$' | grep -vE 'goldens|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|web/favicon|2026-10-11-alta-atlas-sesion-premium/evidencia'` devuelve algo (la última exclusión es la excepción P-A1: 284 PNG usadas como golden por tests Dart; deuda DT-A1, mover tras la tanda 2); **o** `curl -i <kong>/api/v1/...` con una réplica de `aportes` apagada da 5xx después del healthcheck.
 
 ## Decisiones de Pablo (2026-12-02, AskUserQuestion)
 
@@ -93,14 +93,13 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Inventariar los binarios versionados clasificados (captura / golden / asset) | Cada binario cae en una clase | `inventario/binarios.tsv` con conteos por clase; total = `git ls-files` de binarios (6024 al 2026-12-02) | TODO |
-| H1.S1.M2 | `git rm` de las capturas de evidencia | Ninguna captura en el árbol | kill-test → vacío | TODO |
-| H1.S1.M3 | Patrones en `.gitignore` para la evidencia binaria | Una captura nueva en `docs/trabajo/x/evidencia/` aparece como ignorada | `git check-ignore -v docs/trabajo/x/evidencia/a.png` → regla | TODO |
-| H1.S1.M4 | Guard de CI que falla si el PR **agrega** una captura respecto de su base (las existentes no lo hacen fallar; acordado con la sesión del MVP) | El job falla con una captura nueva y pasa con capturas preexistentes | script del guard: exit 1 con fixture y exit 0 sin ella (pegar ambas salidas) | TODO |
-| H1.S1.M5 | Goldens y assets intactos | Sin diff en goldens e íconos | `git diff --stat origin/dev -- '*goldens*' '*AppIcon*' '*mipmap*'` → vacío | TODO |
-| H1.S1.M6 | Reglas 40 y 95.7 y la skill `visual-proof` dicen "artifact de CI", no "evidencia/ en el repo" | No queda ninguna instrucción de versionar capturas | `grep -rn 'png' .claude/rules/40* .claude/rules/95* .claude/skills/visual-proof` sin la instrucción vieja | TODO |
-| H1.S1.M7 | Tras el merge de la tanda 2 del MVP: rebase de `claude/kong-a-capturas` sobre `dev` y repetir el `git rm` sobre las capturas que el MVP agregó (264 a 478 por rama, según su orquestadora) | Kill-test en 0 sobre el `dev` rebasado | kill-test sobre la rama rebasada → vacío | TODO |
-
+| H1.S1.M1 | Inventariar los binarios versionados clasificados (captura / golden / asset) | Cada binario cae en una clase | `inventario/binarios.tsv` con conteos por clase; total = `git ls-files` de binarios (6024 al 2026-12-02) | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S1.M2 | `git rm` de las capturas de evidencia | Ninguna captura en el árbol | kill-test → vacío | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S1.M3 | Patrones en `.gitignore` para la evidencia binaria | Una captura nueva en `docs/trabajo/x/evidencia/` aparece como ignorada | `git check-ignore -v docs/trabajo/x/evidencia/a.png` → regla | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S1.M4 | Guard de CI que falla si el PR **agrega** una captura respecto de su base (las existentes no lo hacen fallar; acordado con la sesión del MVP) | El job falla con una captura nueva y pasa con capturas preexistentes | script del guard: exit 1 con fixture y exit 0 sin ella (pegar ambas salidas) | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S1.M5 | Goldens y assets intactos | Sin diff en goldens e íconos | `git diff --stat origin/dev -- '*goldens*' '*AppIcon*' '*mipmap*'` → vacío | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S1.M6 | Reglas 40 y 95.7 y la skill `visual-proof` dicen "artifact de CI", no "evidencia/ en el repo" | No queda ninguna instrucción de versionar capturas | `grep -rn 'png' .claude/rules/40* .claude/rules/95* .claude/skills/visual-proof` sin la instrucción vieja | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S1.M7 | Tras el merge de la tanda 2 del MVP: rebase de `claude/kong-a-capturas` sobre `dev` y repetir el `git rm` sobre las capturas que el MVP agregó (264 a 478 por rama, según su orquestadora) | Kill-test en 0 sobre el `dev` rebasado | kill-test sobre la rama rebasada → vacío | HECHO — 845 capturas fuera y 6 goldens-en-evidencia restauradas (`831815329`, excepción P-A1); kill-test 0 y guard exit 0 sobre dev; CI del PR #571 verde por job (el e2e `catalogo-gobierno.e2e.ts:151` falló por un flaky ajeno y pasó al re-correr el job). Mergeado a dev `9a2b3eca4`. `evidencia/H1.S1.M7.txt` |
 ### H1.S2 — Capturas como artifact de CI
 **CA:** Un run que produce capturas las publica como artifact descargable y el REPORTE puede enlazarlo.
 **DoD:** `gh run view <id> --json artifacts` lista el artifact.
@@ -108,9 +107,8 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Paso `actions/upload-artifact` (versión verificada contra la doc) en los workflows que generan capturas | El artifact existe tras el run | `gh run view <id> --json artifacts` → nombre del artifact | TODO |
-| H1.S2.M2 | La plantilla del REPORTE enlaza el artifact | La sección Evidencia tiene un campo de enlace | `grep -n artifact .claude/rules/40-reporte-obligatorio.md` | TODO |
-
+| H1.S2.M1 | Paso `actions/upload-artifact` (versión verificada contra la doc) en los workflows que generan capturas | El artifact existe tras el run | `gh run view <id> --json artifacts` → nombre del artifact | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
+| H1.S2.M2 | La plantilla del REPORTE enlaza el artifact | La sección Evidencia tiene un campo de enlace | `grep -n artifact .claude/rules/40-reporte-obligatorio.md` | HECHO — REV-A3 PASS 8/8, `sesiones/veredictos/A.md` ronda 2 (rama `claude/kong-a-capturas`), PR #571; merge tras la tanda 2 |
 ### H1.S3 — Reescritura del historial (acción destructiva sobre algo compartido: requiere el OK de Pablo en el momento)
 **CA:** Dado un clon nuevo después de la reescritura, cuando se cuenta el pack, entonces el historial no contiene las capturas y todas las ramas vivas conservan su contenido de código.
 **DoD:** backup restaurado y verificado; `git count-objects -vH` antes y después; `git log --all -- '<ruta de captura>'` vacío; las 5 máquinas re-clonadas.
@@ -122,7 +120,35 @@
 | H1.S3.M2 | Confirmar la precondición y pedir el OK de Pablo | `gh pr list` sin ramas de trabajo + OK escrito | salida de `gh pr list` + mensaje de Pablo | TODO |
 | H1.S3.M3 | `git filter-repo` con la lista de rutas de H1.S1.M1 | El historial no contiene las capturas | `git log --all --oneline -- <muestra>` vacío; `count-objects` antes/después | TODO |
 | H1.S3.M4 | Force-push de todas las ramas y tags a los dos remotos | Los remotos coinciden con el local reescrito | `git ls-remote` de ambos = refs locales | TODO |
-| H1.S3.M5 | Guía de re-clonado para las 5 máquinas y pedido a GitHub Support por `refs/pull` (AMB-4) | Guía escrita y ticket abierto | archivo de guía + número de ticket | TODO |
+| H1.S3.M5 | Guía de re-clonado para las 5 máquinas y pedido a GitHub Support por `refs/pull` (AMB-4) | Guía escrita y ticket abierto | archivo de guía + número de ticket | A MEDIAS — Qué anda: la guía `GUIA-RECLONADO.md` está escrita y probada en un sandbox (#608, mergeado a dev `ee240a5be`; evidencia `H1.S3.M5.txt`). Qué falta: el ticket a GitHub Support por `refs/pull` (AMB-4), que se abre **después** de reescribir (H1.S3.M3–M4) y con el OK de Pablo |
+
+
+## Decisiones de Pablo sobre las ambigüedades de E y F (2026-12-04, por selección explícita)
+
+| ID | Decisión |
+|---|---|
+| AMB-E1 | `infra/` con subcarpetas (`infra/bd/`, `infra/seeders/`, `infra/carga/`…). Hay que reescribir las líneas que suben niveles. |
+| AMB-E2 | El proyecto Gradle conserva el nombre `:bd`; solo cambia `projectDir`. |
+| AMB-E3 | **`sql/` se queda en la raíz** (ADR-025/032 vigentes). Sale del movimiento de H2.S2.M2. |
+| AMB-E4 | `evidencia/` de la raíz → `docs/evidencia/`. |
+| AMB-E5 | `carga/` → `infra/carga/`. |
+| AMB-E6 | **`despliegue/` se queda por ahora**. Pasa a `infra/` en un paso posterior, coordinado con el servidor, cuando haya acceso al VPS (igual que H3.S4.M4). |
+| AMB-F1 | La foto de perfil (`perfil/`) se queda en identidad; a kyc pasan solo las del expediente (`identidad/<usuarioId>/`). |
+| AMB-F2 | kyc valida que el documento no se repita, con un índice `UNIQUE` en su base. |
+| AMB-F3 | `VerificarTitularidad` pasa a kyc; entregas la llama vía Kong. |
+| AMB-F4 | identidad emite el token del alta y kyc lo valida con el JWKS de identidad. |
+| AMB-F5 | `borrador_onboarding` pasa a kyc, después del merge de #590. **Restricción de contrato (pasanaku-c2, reglas 96.4 y 98.1.3):** retomar el alta (#586, en test y en TestFlight 3) depende de que la confirmación de correo devuelva el borrador (`BorradorOnboardingRepositorio.resolverResultado`; en la app, `AltaNotifier.confirmarCodigoCorreo`). Se aplica la opción (a): la confirmación lo sigue devolviendo mientras conviven las dos versiones, kyc lo expone por su lado, y se retira recién con la app migrada y una fecha de retiro declarada. El PR de F lleva test del flujo «Continuar mi registro», y pasanaku-c2 revisa ese punto. |
+| AMB-F6 | Solo pasan las 3 tablas (`documento_identidad`, `verificacion_kyc`, `borrador_onboarding`). |
+| AMB-F7 | `nivel_kyc` es de kyc, que publica `kyc.verificacion_resuelta`; identidad guarda una proyección. |
+| AMB-F8 | Bitácora de lecturas del expediente en kyc, salvo que exista otra equivalente (se verifica antes de crearla); se prueba en H4.S3.M5. |
+| AMB-F10 | kyc obtiene el nombre y el contacto del titular **consultando la API de identidad**: token de servicio, timeout y circuit breaker, sin copiar datos personales (decisión de Pablo, 2026-12-04). |
+| AMB-F11 | **identidad reenvía a kyc el documento del alta CU-01** con una llamada sincrónica idempotente. La app no cambia; un documento repetido devuelve el mismo error de contrato (decisión de Pablo, 2026-12-04). |
+| AMB-F12 | «Vía Kong» de AMB-F3: ningún servicio llama a otro por Kong. **Supuesto (EJEC-F4):** entregas llama directo a `http://kyc:8080` con token `SERVICIO_ENTREGAS`, timeout y circuito propio. **DECIDIDO por Pablo (2026-12-04): entregas llama directo a kyc (opción recomendada).** |
+| AMB-F13 | kyc comparte `SEGURIDAD_PIMIENTA` con identidad porque los hashes guardados la usan. **Supuesto:** se mantiene hasta una rotación planificada. **DECIDIDO por Pablo (2026-12-04): pimienta compartida hasta rotación planificada (opción recomendada).** |
+| AMB-F14 | Los criterios gherkin de CU-01 quedaron partidos por servicio (identidad + kyc). **Supuesto:** la conjunción equivale al original. **DECIDIDO por Pablo (2026-12-04): criterios de CU-01 partidos por servicio (opción recomendada).** |
+| AMB-F15 | Quién origina el cotejo de titularidad. **Cerrada con código (EJEC-F7):** la persona, con su token (`CuentasBancariasController.java:150-159`); se reenvía y el rastro queda como lectura propia. |
+| AMB-F16 | El rastro de lectura guarda la IP de kyc, no la del cliente: no hay mecanismo de IP real detrás de Kong (los servicios usan `getRemoteAddr()`, sin `forward-headers-strategy`). **Abierta: Pablo + Seguridad.** Riesgo: el rastro 90.2.7 no identifica el origen de red. |
+| B → test | Se promueve después de que Pablo termine la prueba de TestFlight 4. |
 
 ## H2 — Raíz ordenada, código quieto (lote E, después de #562 y de los lotes A, B y D)
 **CA:** Dado un clon, cuando se lista la raíz, entonces solo quedan entradas de código, configuración de build y un `docs/` y un `infra/` agrupadores; todo comando de CI, Gradle y Coolify sigue funcionando.
@@ -136,9 +162,8 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Mapa origen→destino (propuesta: `planes/`, `entregables/`, `evidencia/`, `PROGRESO.md` y `PENDIENTES.md` → `docs/`; `despliegue/`, `bd/`, `sql/`, `seeders/` y `carga/` → `infra/`; `tools/` + `herramientas/` → `herramientas/`) | Todas las entradas de la raíz tienen destino o "se queda" | `inventario/carpetas.md` | TODO |
-| H2.S1.M2 | Referencias por ruta en CI, Gradle, Coolify, scripts y docs | Lista completa | `grep -rn` por cada ruta → conteo en el mapa | TODO |
-
+| H2.S1.M1 | Mapa origen→destino (propuesta: `planes/`, `entregables/`, `evidencia/`, `PROGRESO.md` y `PENDIENTES.md` → `docs/`; `despliegue/`, `bd/`, `sql/`, `seeders/` y `carga/` → `infra/`; `tools/` + `herramientas/` → `herramientas/`) | Todas las entradas de la raíz tienen destino o "se queda" | `inventario/carpetas.md` | HECHO — REV-E1 PASS en M1 (#594, `60323a3c6`, `sesiones/veredictos/E.md` ronda 1; 48 entradas, 12 se mueven; AMB-E1…E6 abiertas) |
+| H2.S1.M2 | Referencias por ruta en CI, Gradle, Coolify, scripts y docs | Lista completa | `grep -rn` por cada ruta → conteo en el mapa | HECHO — REV-E3 PASS ronda 3 (#594, `22b2f7ae0`, `sesiones/veredictos/E.md`; kill-test `evidencia/H2.S2.M4-kill-test.py` con --autotest 16/16) |
 ### H2.S2 — Movimientos
 **CA:** Los movimientos preservan el historial (`git mv`) y no queda ninguna referencia vieja.
 **DoD:** grep de rutas viejas = 0.
@@ -146,11 +171,11 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Mover el grupo docs | Las rutas nuevas existen | `git log --follow` de un archivo movido muestra su historia | TODO |
-| H2.S2.M2 | Mover el grupo infra y actualizar `include(":bd")` | Gradle resuelve el proyecto de base | `./gradlew projects` exit 0 | TODO |
-| H2.S2.M3 | Unificar `tools/` y `herramientas/` | Una sola carpeta | `ls herramientas` | TODO |
-| H2.S2.M4 | Reescribir las referencias | Ninguna ruta vieja | `grep -rnE '(^|[^/])(despliegue|seeders|planes|entregables)/' --exclude-dir=node_modules` → 0 fuera de docs históricos | TODO |
-
+| H2.S2.M1 | Mover el grupo docs | Las rutas nuevas existen | `git log --follow` de un archivo movido muestra su historia | HECHO — REV-E4 PASS (#597, `beebf4075`, `sesiones/veredictos/E.md` «Ronda 1 — movimientos») |
+| H2.S2.M2 | Mover el grupo infra y actualizar `include(":bd")` | Gradle resuelve el proyecto de base | `./gradlew projects` exit 0 | HECHO — REV-E4 PASS (#597, `beebf4075`, `sesiones/veredictos/E.md` «Ronda 1 — movimientos») |
+| H2.S2.M3 | Unificar `tools/` y `herramientas/` | Una sola carpeta | `ls herramientas` | HECHO — REV-E4 PASS (#597, `beebf4075`, `sesiones/veredictos/E.md` «Ronda 1 — movimientos») |
+| H2.S2.M4 | Reescribir las referencias | Ninguna ruta vieja | `grep -rnE '(^|[^/])(despliegue|seeders|planes|entregables)/' --exclude-dir=node_modules` → 0 fuera de docs históricos | HECHO — REV-E4 PASS ronda 2 (#597, `11a0f5150`, `sesiones/veredictos/E.md`); #597 mergeado a dev (`dc0bd1dad`) |
+| H2.S2.M5 | Mover `seeders/` → `infra/seeders/` (agregada el 2026-12-04: quedó fuera de H2.S2.M2 porque #588 lo tocaba) | Sin referencias vivas a `seeders/` en la raíz | kill-test excluyendo solo `sql/` y `despliegue/` → exit 0; CI en verde | HECHO — REV-E5 PASS sobre `835199f7b` (`sesiones/veredictos/E.md`, rama `claude/kong-e-seeders` `64a491746`): kill-test exit 0, contra el árbol previo 274 (no ciego), 0 líneas fuera de alcance; CI 14 pass. Nit: `--autotest` 11/16 por los casos de `sql/`/`carga/` que la variante excluye (AMB-E3/E6) |
 ### H2.S3 — Verificación
 **CA:** CI, Gradle y Coolify funcionan con la estructura nueva.
 **DoD:** los tres comandos en verde.
@@ -158,10 +183,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S3.M1 | Gradle | Configura sin error | `./gradlew projects` exit 0 | TODO |
-| H2.S3.M2 | Compose | Todos validan | `docker compose -f <cada uno> config -q` exit 0 | TODO |
-| H2.S3.M3 | CI | PR verde | `gh pr checks <n>` todo pass | TODO |
-
+| H2.S3.M1 | Gradle | Configura sin error | `./gradlew projects` exit 0 | HECHO — REV-E4 PASS (#597, `beebf4075`, `sesiones/veredictos/E.md` «Ronda 1 — movimientos») |
+| H2.S3.M2 | Compose | Todos validan | `docker compose -f <cada uno> config -q` exit 0 | HECHO — REV-E4 PASS (#597, `beebf4075`, `sesiones/veredictos/E.md` «Ronda 1 — movimientos») |
+| H2.S3.M3 | CI | PR verde | `gh pr checks <n>` todo pass | HECHO — REV-E4 PASS ronda 2 (#597, `11a0f5150`, `sesiones/veredictos/E.md`); #597 mergeado a dev (`dc0bd1dad`) |
 ## H3 — Kong como gateway, con balanceo (lote B)
 **CA:** Dado el stack levantado, cuando un cliente llama a `/api/v1/...`, entonces Kong enruta al servicio correcto, aplica el rate limit en las rutas sensibles, rechaza sin JWT válido, propaga `correlationId`, reparte entre réplicas, y al caer una réplica deja de mandarle tráfico sin que el cliente vea 5xx después del healthcheck.
 **DoD:** `kong config parse` / `deck file validate` exit 0; matriz 401/429/200 pegada; distribución de 20 requests entre 2 réplicas; failover y recuperación ejercitados apagando un contenedor (98.8.4); traza con span de Kong; smoke en TEST.
@@ -174,8 +198,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | ADR "Kong OSS DB-less reemplaza a Spring Cloud Gateway" con la tabla de equivalencias y la resolución de AMB-3 (nginx) | Ninguna función queda sin equivalente o sin decisión | archivo ADR + `grep -c` de filas = filtros/rutas de `rutas.yml` y de `application.yml` | TODO |
-
+| H3.S1.M1 | ADR "Kong OSS DB-less reemplaza a Spring Cloud Gateway" con la tabla de equivalencias y la resolución de AMB-3 (nginx) | Ninguna función queda sin equivalente o sin decisión | archivo ADR + `grep -c` de filas = filtros/rutas de `rutas.yml` y de `application.yml` | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
 ### H3.S2 — Configuración generada
 **CA:** `kong.yml` sale del generador y cubre rutas, plugins y upstreams.
 **DoD:** validación de la config + matriz de pruebas.
@@ -183,13 +206,15 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S2.M1 | `generar_gateway.py` emite `despliegue/kong/kong.yml` (services, routes, upstreams, targets) desde `scripts/modelo.py` | Una ruta por prefijo real y nada más | `kong config parse kong.yml` exit 0 + test del generador | TODO |
-| H3.S2.M2 | `rate-limiting` (policy redis) en `RUTAS_SENSIBLES` | El request 11 de `/api/v1/sesiones` en 1 s → 429 | salida de curl en bucle | TODO |
-| H3.S2.M3 | Plugin `jwt` con la clave pública de `identidad` | Sin token → 401, vencido → 401, válido → 200 | salida de los tres curl (token enmascarado) | TODO |
-| H3.S2.M4 | `correlation-id` + `opentelemetry` | El mismo id aparece en el log de Kong y en el del servicio | grep del id en ambos logs | TODO |
-| H3.S2.M5 | `cors` con los orígenes actuales | Preflight del backoffice → 200 con los headers; un origen ajeno no recibe `Access-Control-Allow-Origin` | curl -X OPTIONS de los dos casos | TODO |
-| H3.S2.M6 | Las rutas de la pasarela SIMULADA (`PasarelaSimuladaController`, y la que sume EJEC-18) solo se generan en `kong.yml` de entornos no productivos; en producción no existen | El generador con perfil prod no emite la ruta; con perfil test sí | test del generador por perfil + `grep` sobre los dos `kong.yml` | TODO |
-
+| H3.S2.M1 | `generar_gateway.py` emite `despliegue/kong/kong.yml` (services, routes, upstreams, targets) desde `scripts/modelo.py` | Una ruta por prefijo real y nada más | `kong config parse kong.yml` exit 0 + test del generador | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S2.M2 | `rate-limiting` (policy redis) en `RUTAS_SENSIBLES` | El request 11 de `/api/v1/sesiones` en 1 s → 429 | salida de curl en bucle | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S2.M3 | Plugin `jwt` con la clave pública de `identidad` | Sin token → 401, vencido → 401, válido → 200 | salida de los tres curl (token enmascarado) | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S2.M4 | `correlation-id` + `opentelemetry` | El mismo id aparece en el log de Kong y en el del servicio | grep del id en ambos logs | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S2.M5 | `cors` con los orígenes actuales | Preflight del backoffice → 200 con los headers; un origen ajeno no recibe `Access-Control-Allow-Origin` | curl -X OPTIONS de los dos casos | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S2.M6 | Las rutas de la pasarela SIMULADA (`PasarelaSimuladaController`, y la que sume EJEC-18) solo se generan en `kong.yml` de entornos no productivos; en producción no existen | El generador con perfil prod no emite la ruta; con perfil test sí | test del generador por perfil + `grep` sobre los dos `kong.yml` | HECHO — REV-B8-L PASS (`862f68f7c`, `sesiones/veredictos/B.md` ronda 8, `evidencia/H3.REV-B8/`) |
+| H3.S2.M7 | Segunda defensa en el borde, agregada el 2026-12-04 después de REV-B8: (a) `/cuentas-bancarias/{id}/verificacion-de-prueba` (de TEST, de #591) no existe en `kong.desplegado.yml` y la guardia de arranque la rechaza fuera de local y test; (b) `terminadora()` (`inyectar.lua:62-83`) también mira `consumer`, `consumer_group` y `protocols` del `request-termination` (bypass X15 de REV-B8) | En producción, las dos rutas dan 404 en el borde y una config que las alcanza no arranca | `probar_guardia.sh` con los casos nuevos en verde, más su mutante en rojo; lanzar cuando TestFlight 4 esté en test (acuerdo con pasanaku-c2) | HECHO — REV-B11 PASS ronda R11 sobre `65617f1e9` (código `031ed7c7c`; veredicto `e001e87f1`, `sesiones/veredictos/B.md` «Ronda R11»): Z1, Z2 y R10-16 dan exit 4 y 10 variantes nuevas no pasan |
+| H3.S2.M8 | Errores del borde (502/503/504 por upstream caído, colgado o sin réplicas) con el contrato de errores de la casa (agregada el 2026-12-04, H4.S3.M7; decisión de Pablo «contrato de la casa») | Cuerpo `{codigo, mensaje, detalle, trazaId}` con código estable documentado en el ADR-060, sin texto de Kong | Kong 3.9.1 real: sano / colgado → 504 / apagado → 503 y 502, salidas pegadas; `generar_gateway.py --verificar` exit 0; `probar_guardia.sh` en verde | HECHO — REV-B13 PASS (#606, veredicto `8d8a2c731`): 503 `AP-BOR-02`, 504 `AP-BOR-03` y 502 `AP-BOR-01` con el contrato, también con `Accept: text/html`; guardia 85/0; `--verificar` 0 |
+| H3.S2.M9 | `generar_compose.py` emite entre comillas los valores de entorno que YAML tiparía (agregada el 2026-12-04, P-F6-1: identidad no arranca en compose por `IDENTIDAD_STEP_UP_V1_HASTA`) | Fechas, booleanos, ceros a la izquierda, `null` y `~` llegan como texto | test del generador + `docker compose config` + gate de compose en verde | HECHO — REV-B13 PASS (#606): `test_generar_compose.py` en verde y `docker compose config` con los valores como texto |
 ### H3.S3 — Balanceo de carga
 **CA:** Kong reparte entre réplicas y saca de rotación la que cae.
 **DoD:** distribución + failover + recuperación pegados.
@@ -197,11 +222,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S3.M1 | Upstream por servicio con algoritmo declarado y healthchecks activos (`/actuator/health/readiness`) y pasivos | La config los contiene y Kong los reporta | `curl :8001/upstreams/<u>/health` (admin, local) → targets HEALTHY | TODO |
-| H3.S3.M2 | 2 réplicas de `aportes` en compose como targets | 20 requests se reparten entre las dos | conteo por host en los logs | TODO |
-| H3.S3.M3 | Failover: `docker stop` de una réplica | Tras el healthcheck, 0 respuestas 5xx en 50 requests | salida del bucle + `/health` → UNHEALTHY | TODO |
-| H3.S3.M4 | Recuperación: `docker start` | La réplica vuelve a recibir tráfico | `/health` → HEALTHY + conteo | TODO |
-
+| H3.S3.M1 | Upstream por servicio con algoritmo declarado y healthchecks activos (`/actuator/health/readiness`) y pasivos | La config los contiene y Kong los reporta | `curl :8001/upstreams/<u>/health` (admin, local) → targets HEALTHY | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S3.M2 | 2 réplicas de `aportes` en compose como targets | 20 requests se reparten entre las dos | conteo por host en los logs | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S3.M3 | Failover: `docker stop` de una réplica | Tras el healthcheck, 0 respuestas 5xx en 50 requests | salida del bucle + `/health` → UNHEALTHY | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S3.M4 | Recuperación: `docker start` | La réplica vuelve a recibir tráfico | `/health` → HEALTHY + conteo | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
 ### H3.S4 — Despliegue y retiro del gateway viejo
 **CA:** Kong corre en local y en TEST; `plataforma/gateway` deja de existir sin romper nada.
 **DoD:** compose valida; smoke Postman contra Kong; `./gradlew projects` sin gateway; smoke en el VPS.
@@ -209,12 +233,14 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S4.M1 | Kong en `compose/base.yml` y `docker-compose.coolify.yml` | Compose válido y Kong arriba | `docker compose config -q` exit 0 + `curl :8000` → respuesta de Kong | TODO |
-| H3.S4.M2 | Colección Postman de smoke contra Kong | Todos los requests pasan | salida de `postman collection run` | TODO |
-| H3.S4.M3 | Quitar `plataforma/gateway` de `settings.gradle.kts` y del repo | Gradle configura sin el módulo | `./gradlew projects` exit 0 | TODO |
-| H3.S4.M4 | Despliegue en TEST (VPS) | Smoke en verde en el VPS | curl al dominio de TEST con las salidas | TODO |
-| H3.S4.M5 | Tras el merge de #562 y la tanda 2 del MVP: rebase de `claude/kong-b-gateway` sobre `dev`, resolver `despliegue/nginx/aportaya.conf`, `scripts/modelo.py` y `docker-compose.coolify.yml`, y regenerar `kong.yml` con los endpoints nuevos del MVP (entregas 2.10.0, step-up v2 de identidad 1.2.0, aportes, garantía) | Toda ruta de `modelo.py` del `dev` nuevo existe en Kong | test del generador + `kong config parse` + smoke Postman sobre la rama rebasada | TODO |
-
+| H3.S4.M1 | Kong en `compose/base.yml` y `docker-compose.coolify.yml` | Compose válido y Kong arriba | `docker compose config -q` exit 0 + `curl :8000` → respuesta de Kong | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S4.M2 | Colección Postman de smoke contra Kong | Todos los requests pasan | salida de `postman collection run` | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S4.M3 | Quitar `plataforma/gateway` de `settings.gradle.kts` y del repo | Gradle configura sin el módulo | `./gradlew projects` exit 0 | HECHO — REV-B PASS ronda 1 + REV-B3 PASS ronda 3 (failover round-robin 0 × 5xx, retiro del gateway viejo), `sesiones/veredictos/B.md` (rama `claude/kong-b-gateway`), PR #574; merge tras la tanda 2 |
+| H3.S4.M4 | Despliegue en TEST (VPS) | Smoke en verde en el VPS | curl al dominio de TEST con las salidas | HECHO — 2026-12-05 16:46Z, humo en el VPS de TEST desde el repo y **sin parche** (pasanaku-49; `evidencia/H3.S4.M4-vps.txt`). Gateway con imagen `aportaya/kong:test` `sha256:3e460bd03278…` (build de origin/test `9a287e6`), healthy, OOM=false, restarts=0; `KONG_NGINX_WORKER_PROCESSES=2` viene de la imagen (master + 2 workers); en 75 min de logs, 0 workers muertos, 0 `signal 9` y 0 OOM. `GET /api/v1/version` 200, `GET /api/v1/grupos` sin token 401, preflight CORS con el origen del backoffice 200 con `access-control-allow-origin`, con un origen no permitido sin la cabecera. Ráfaga en paralelo a `/api/v1/sesiones` con cuerpo sintético: 12 → 2×429, 20 → 10×429. Newman con token de operador pasó a H3.S4.M8 |
+| H3.S4.M8 | Newman `humo-kong` autenticado contra TEST | Dado un token real de operador de prueba, cuando corre la colección por el gateway de TEST, entonces todas las aserciones pasan | `newman run` contra el dominio de TEST con la salida pegada (token enmascarado) | TODO — falta la cuenta de prueba de operador que tiene que dar Pablo. El camino autenticado por Kong ya está cubierto en local con servicios reales (132 pruebas de Kong de REG-H6); esto es la confirmación en TEST |
+| H3.S4.M5 | Tras el merge de #562 y la tanda 2 del MVP: rebase de `claude/kong-b-gateway` sobre `dev`, resolver `despliegue/nginx/aportaya.conf`, `scripts/modelo.py` y `docker-compose.coolify.yml`, y regenerar `kong.yml` con los endpoints nuevos del MVP (entregas 2.10.0, step-up v2 de identidad 1.2.0, aportes, garantía) | Toda ruta de `modelo.py` del `dev` nuevo existe en Kong | test del generador + `kong config parse` + smoke Postman sobre la rama rebasada | HECHO — REV-B5 PASS (ronda 5, `sesiones/veredictos/B.md`, rama `claude/kong-b-gateway`, PR #574): 36/36 × 404 `AP-VAL-05` del `grupos` real compilado de la rama, 0 × 404 de Kong; kong.yml generado del modelo.py de dev, diff vacío; las 8 altas presentes |
+| H3.S4.M6 | `APORTAYA_CORS_ORIGENES` documentada para TEST y fail-closed antes del despliegue (incidente del 2026-12-05: la variable existía vacía en Coolify, Kong quedó en bucle de reinicio y la API de TEST se cayó) | Dado un entorno con la variable vacía o ausente, cuando se dispara la reconstrucción del host, entonces el script aborta antes de bajar el gateway que estaba corriendo, con un mensaje que nombra la variable. `despliegue/TEST.md` dice el valor exigido en TEST | `bash -n` + una corrida del chequeo con la variable vacía → exit != 0 y una con valor → exit 0, pegadas en `evidencia/H3.S4.M6.txt` | HECHO — #626 en dev y en test. Instalado en `/opt/aportaya/bin` del VPS de TEST (sha256 `4c081ab7…8b30` = origin/test; el anterior quedó respaldado). `leer_cors_de_coolify` lee el valor real. `--verificar-cors` da exit 0 con ese valor y exit 2 con vacío, `*` y una lista que contiene `*`. La primera corrida del temporizador con el guion nuevo dio `Result=success` (`evidencia/H3.S4.M6.txt`) |
+| H3.S4.M7 | Kong en TEST con workers acotados al límite del contenedor y healthcheck que prueba el proxy (incidente del 2026-12-05: `nginx_worker_processes=auto` levantó 12 workers con mem_limit 512m/cpus 0.5, el cgroup los mataba por OOM, Traefik daba 502 y el healthcheck en :8100 seguía diciendo healthy) | Dado el contenedor gateway con 512m y 0.5 CPU, cuando arranca Kong, entonces levanta la cantidad fija de workers declarada, no hay OOM con carga del humo, y el healthcheck queda unhealthy si el proxy en :8080 no responde, aunque :8100 responda | `docker run --memory 512m --cpus 0.5` de la imagen construida → `ps` con N workers, `dmesg`/logs sin `signal 9`, el humo con 200/401; healthcheck en rojo con el proxy caído; `generar_compose --verificar`; `probar_guardia.sh` 132 PASS (todo en `evidencia/H3.S4.M7.txt`) | HECHO — #627 en dev: `despliegue/kong/Dockerfile:31` con `KONG_NGINX_WORKER_PROCESSES=2` y healthcheck `salud.sh` (GET al proxy). Medido en la Mac con `--memory 512m --cpus 0.5`: con `auto` hubo 10 workers, 924 `signal 9` y 0 respuestas; con 2 workers, 50×200 + 10×401, 0 OOM y 212 MiB. El healthcheck pasa a rojo con los workers detenidos y con el proxy sin listener; `probar_guardia` 132 PASS (`evidencia/H3.S4.M7.txt`). En el host de TEST falta repetir el humo cuando entre #621 (eso queda en H3.S4.M4) |
 ## H4 — Inventario y división de microservicios (solo lo justificado)
 **CA:** Dado el sistema, cuando se separa `kyc` (de `identidad`) y se corrigen las fronteras que violan 98.1.1 y los contratos de eventos, entonces cada servicio es dueño de sus datos, corre detrás de Kong y cumple 98.8; el alta CU-01 y el cobro de aportes siguen funcionando de punta a punta; y nada más se separa ni se fusiona sin aprobación de Pablo.
 **DoD:** inventario en disco; decisión de Pablo citada; H4.S2 y H4.S3 con su evidencia 98.8 y 91.6; descartes registrados.
@@ -230,8 +256,8 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Matriz contextos × servicios: tablas, endpoints, eventos Kafka y dependencias sincrónicas por servicio, contrastados contra `docs/CasosDeUso`, `docs/Modelos` y `docs/entidades` | Cada tabla y cada endpoint tiene un dueño | `inventario/matriz.md` + conteo de tablas = conteo de tablas del modelo | TODO |
-| H4.S1.M2 | Propuesta (justificación 98.7) incluida la evaluación de fusiones (`organizador`+`grupos`, `publicidad`, `erp`, `notificaciones`, `garantia`), **solo como evaluación** | Cada propuesta y cada fusión con veredicto y evidencia | `inventario/propuesta.md` | TODO |
+| H4.S1.M1 | Matriz contextos × servicios: tablas, endpoints, eventos Kafka y dependencias sincrónicas por servicio, contrastados contra `docs/CasosDeUso`, `docs/Modelos` y `docs/entidades` | Cada tabla y cada endpoint tiene un dueño | `inventario/matriz.md` + conteo de tablas = conteo de tablas del modelo | HECHO — REV-C2 PASS (F1–F4 corregidos), `sesiones/veredictos/C.md` ronda 2 (rama `claude/kong-c-inventario`), PR #570 |
+| H4.S1.M2 | Propuesta (justificación 98.7) incluida la evaluación de fusiones (`organizador`+`grupos`, `publicidad`, `erp`, `notificaciones`, `garantia`), **solo como evaluación** | Cada propuesta y cada fusión con veredicto y evidencia | `inventario/propuesta.md` | HECHO — REV-C2 PASS (F1–F4 corregidos), `sesiones/veredictos/C.md` ronda 2 (rama `claude/kong-c-inventario`), PR #570 |
 | H4.S1.M3 | Decisión de Pablo registrada | Decisión citada en el plan | cita textual arriba (2026-12-02) | HECHO |
 | H4.S1.M4 | Contrastar la decisión con la matriz del lote C: confirma o contradice `pagos` y `kyc` | Veredicto por servicio; si contradice, consulta a Pablo antes de H4.S2/H4.S3 | `inventario/contraste-decision.md`: `kyc` confirmado; `pagos` **contradicho** (misma transacción, `CU21CobrarAporte` `@Transactional`) → consulta a Pablo 2026-12-03 | HECHO |
 
@@ -259,13 +285,13 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S3.M1 | Límite exacto: expediente, documento, fotos, verificación y borrador de onboarding pasan; cuentas, sesiones, roles, JWKS y step-up se quedan | Cada pieza con destino | `inventario/limite-kyc.md` + grep de cada clase listada | TODO |
-| H4.S3.M2 | Esqueleto `servicios/kyc` con `descriptor.yml` y nivel | El módulo compila | `./gradlew :servicios:kyc:build -x test` exit 0 | TODO |
-| H4.S3.M3 | Migración expand → migrate → contract de las tablas del expediente; los objetos en MinIO siguen en su carpeta por usuario y cambian de dueño, no de lugar | Sin deriva; conteos iguales; ningún objeto con URL pública | deriva + conteos + listado de políticas del bucket | TODO |
-| H4.S3.M4 | Contrato `kyc`→`identidad` (evento de verificación que habilita la cuenta) + test de contrato, **y la API de aprobación de KYC del backoffice que usa EJEC-3x** sigue igual vía Kong (o versión nueva con convivencia) | Ambos lados en verde; la aprobación del backoffice responde igual que antes | salida del test | TODO |
-| H4.S3.M5 | Autorización negativa (otro usuario, rol insuficiente, sin token) + auditoría de lectura (90.2.7) | 403/404 en los tres; cada lectura deja su registro | salida de los tests + consulta a la bitácora de lectura | TODO |
-| H4.S3.M6 | Alta CU-01 de punta a punta vía Kong con `identidad` + `kyc`, incluida la aprobación de KYC desde el backoffice (recorrido de EJEC-3x) | El alta completa con cuenta habilitada | salida de la colección Postman o el e2e contra el stack real | TODO |
-| H4.S3.M7 | Caída de `kyc`: el login y el step-up siguen; la carga del expediente responde un error del contrato, no 500 | Login 200 con `kyc` apagado; carga → error controlado | salidas con el contenedor apagado | TODO |
+| H4.S3.M1 | Límite exacto: expediente, documento, fotos, verificación y borrador de onboarding pasan; cuentas, sesiones, roles, JWKS y step-up se quedan | Cada pieza con destino | `inventario/limite-kyc.md` + grep de cada clase listada | HECHO — REV-F1 PASS (#593, `fbabccac3`, `sesiones/veredictos/F.md` ronda 1; ambigüedades AMB-F1…F8 abiertas para Pablo) |
+| H4.S3.M2 | Esqueleto `servicios/kyc` con `descriptor.yml` y nivel | El módulo compila | `./gradlew :servicios:kyc:build -x test` exit 0 | HECHO — REV-F2 PASS (veredicto `848e977e2`, ronda 2): `:servicios:kyc:build -x test` y `integrationTest --rerun` exit 0 sobre `a083c4c42` |
+| H4.S3.M3 | Migración expand → migrate → contract de las tablas del expediente; los objetos en MinIO siguen en su carpeta por usuario y cambian de dueño, no de lugar | Sin deriva; conteos iguales; ningún objeto con URL pública | deriva + conteos + listado de políticas del bucket | HECHO — migrate, deriva, semillas, humo y contract: REV-F2 PASS. Listado en vivo de las políticas (EJEC-F9, `3ecdde296`, `evidencia/H4.S3.M3-minio-vivo.txt` «EJEC-F9 (Mac)»): `aportaya-archivos` `private`, sin reglas anónimas; GET anónimo 403 y prefirmada 200 (control); mutante `set download` → 200 → restaurado 403. Imagen sustituta declarada: `cgr.dev/chainguard/minio` (`quay.io/minio` da 401) |
+| H4.S3.M4 | Contrato `kyc`→`identidad` (evento de verificación que habilita la cuenta) + test de contrato, **y la API de aprobación de KYC del backoffice que usa EJEC-3x** sigue igual vía Kong (o versión nueva con convivencia) | Ambos lados en verde; la aprobación del backoffice responde igual que antes | salida del test | HECHO — REV-F3 PASS rondas 3 y 3b sobre `0c2858ed7` (veredicto `6205daebf`, `sesiones/veredictos/F.md` «Ronda 3»; comentario en #601) |
+| H4.S3.M5 | Autorización negativa (otro usuario, rol insuficiente, sin token) + auditoría de lectura (90.2.7) | 403/404 en los tres; cada lectura deja su registro | salida de los tests + consulta a la bitácora de lectura | HECHO — REV-F3 PASS (veredicto `6205daebf`, comentario en #605). Desvío aceptado: sin token responde 401, el contrato de la casa (`GuardiaDePermiso`) |
+| H4.S3.M6 | Alta CU-01 de punta a punta vía Kong con `identidad` + `kyc`, incluida la aprobación de KYC desde el backoffice (recorrido de EJEC-3x) | El alta completa con cuenta habilitada | salida de la colección Postman o el e2e contra el stack real | HECHO — REV-F4 PASS (#605, `a5ea8c89a`): recorrido 10/10, las 20 llamadas por Kong y 0 × 5xx. Base consultada por el revisor: la cuenta queda ACTIVO/BASICO; el evento reinyectado 2 veces más da ACTIVADA/DUPLICADO/DUPLICADO, con 1 consumo y la DLT vacía; el cotejo da 201/200/422 y el rastro queda como lectura propia |
+| H4.S3.M7 | Caída de `kyc`: el login y el step-up siguen; la carga del expediente responde un error del contrato, no 500 | Login 200 con `kyc` apagado; carga → error controlado | salidas con el contenedor apagado | HECHO — REV-F4 PASS: con kyc apagado, login y step-up dan 200, nada da 500 y no quedan cuentas sin documento; con el Kong de #606 el 503 sale `AP-BOR-02` con el contrato. El cuerpo depende de que #606 entre a dev |
 
 ### H4.S5 — Correcciones de frontera sin servicio nuevo (lote I; aprobadas por Pablo el 2026-12-03: puntos 1, 3 y 4 del inventario)
 **CA:** Ningún servicio lee la base de otro; los eventos con consumidor tienen su productor (o el consumidor se retira con decisión registrada); las tablas AML tienen un solo dueño.
@@ -275,13 +301,12 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S5.M1 | `erp` deja de leer el libro de `nucleo-financiero`: API o proyección por evento | 0 consultas de `erp` al esquema ajeno | `grep` de `nucleo_financiero.` en `servicios/erp/src/main` → 0 + test de integración de `erp` en verde | EN CURSO — lote I en la nube desde 2026-12-03 ~05:00 UTC; SIMULACION-65: aceptado, limite e invalido contra doble HTTP del contrato (ver `sesiones/entregas/I.md` § Regla 65); falta la caída del proceso real del dueño |
-| H4.S5.M2 | `cumplimiento` deja de leer `nucleo_financiero.consumo_limite` y `cuenta_billetera` (`LimiteRepositorio.java:84,116`) | 0 consultas al esquema ajeno; la evaluación de límites da el mismo resultado | grep → 0 + test de CU40 contra base real, antes y después | EN CURSO — lote I en la nube desde 2026-12-03 ~05:00 UTC; SIMULACION-65: aceptado, limite e invalido contra doble HTTP del contrato (ver `sesiones/entregas/I.md` § Regla 65); falta la caída del proceso real del dueño |
-| H4.S5.M3 | `publicidad` deja de leer `organizador.organizador` (`CU110AltaDeAnunciante.java:177`, `CreativaRepositorio.java:94`) | 0 consultas al esquema ajeno | grep → 0 + test de CU110 en verde | EN CURSO — lote I en la nube desde 2026-12-03 ~05:00 UTC; SIMULACION-65: aceptado, limite e invalido contra doble HTTP del contrato (ver `sesiones/entregas/I.md` § Regla 65); falta la caída del proceso real del dueño |
+| H4.S5.M1 | `erp` deja de leer el libro de `nucleo-financiero`: API o proyección por evento | 0 consultas de `erp` al esquema ajeno | `grep` de `nucleo_financiero.` en `servicios/erp/src/main` → 0 + test de integración de `erp` en verde | HECHO — REV-I PASS (sin lecturas cruzadas, permisos de servicio, timeouts; I.M2.5 A MEDIAS aceptado por regla 65), `sesiones/veredictos/I.md` (rama `claude/kong-i-fronteras`), PR #575 |
+| H4.S5.M2 | `cumplimiento` deja de leer `nucleo_financiero.consumo_limite` y `cuenta_billetera` (`LimiteRepositorio.java:84,116`) | 0 consultas al esquema ajeno; la evaluación de límites da el mismo resultado | grep → 0 + test de CU40 contra base real, antes y después | HECHO — REV-I PASS (sin lecturas cruzadas, permisos de servicio, timeouts; I.M2.5 A MEDIAS aceptado por regla 65), `sesiones/veredictos/I.md` (rama `claude/kong-i-fronteras`), PR #575 |
+| H4.S5.M3 | `publicidad` deja de leer `organizador.organizador` (`CU110AltaDeAnunciante.java:177`, `CreativaRepositorio.java:94`) | 0 consultas al esquema ajeno | grep → 0 + test de CU110 en verde | HECHO — REV-I PASS (sin lecturas cruzadas, permisos de servicio, timeouts; I.M2.5 A MEDIAS aceptado por regla 65), `sesiones/veredictos/I.md` (rama `claude/kong-i-fronteras`), PR #575 |
 | H4.S5.M4 | `aportes.periodo_recaudado`: confirmar con el dueño si es un defecto (AMB-C4) y conectar el productor o retirar el consumidor. **Después de la tanda 2 del MVP** (toca `aportes` y `entregas`) | El evento se produce y la entrega automática se dispara, o el consumidor se retira con decisión escrita | test de integración: evento producido → consumido | DESCARTADO — transferida al MVP: pasanaku-c2 confirmó en `origin/dev` que es un **defecto** del ciclo central (`entregas` consume con `ConsumidorDePeriodoRecaudadoKafka` y existe el pacto `contratos/pactos/aportes-entregas-periodo-recaudado.json`, pero `aportes` no lo publica; además, una reversa no lo retracta, según el REPORTE de EJEC-8). Lo corrige el MVP en su carril de aportes + entregas; acá solo se sigue |
 | H4.S5.M5 | `entregas.derecho_cedido`: lo mismo. **Después de la tanda 2** | Ídem | ídem | DESCARTADO — no es un defecto: es alcance retirado. Pablo prohibió permutas y subastas de turno (P-17.1, 2026-12-02), así que `ConsumidorDeCesionesKafka` en `grupos` es código muerto, y lo retira el MVP en el carril de EJEC-11 / tanda 2 |
-| H4.S5.M6 | Mudar las tablas AML/listas/ROS de `auditoria` (09) a `cumplimiento` (12), expand → contract, con conteo en TEST antes del contract. **Después del merge de EJEC-7** (#566 cambia `12_cumplimiento_asfi.puml` y sus tablas) | Un solo dueño; sin deriva | deriva en verde + conteos antes y después | TODO |
-
+| H4.S5.M6 | Mudar las tablas AML/listas/ROS de `auditoria` (09) a `cumplimiento` (12), expand → contract, con conteo en TEST antes del contract. **Después del merge de EJEC-7** (#566 cambia `12_cumplimiento_asfi.puml` y sus tablas) | Un solo dueño; sin deriva | deriva en verde + conteos antes y después | HECHO — expand, migrate y contract aplicados en TEST. #609 entró a dev (`8a2643b8b`) con 3 revisiones independientes FAIL→corregido (F-1, F-2, F-3) y REV-I13 PASS; pasó a test por #643 (`75cc95729`) con el OK explícito de Pablo y un respaldo verificado por restauración antes (`/opt/aportaya/respaldos/pasanaku-test-20261205T1641Z-pre609.dump`). Autodespliegue de `75cc957` en TEST: las 5 tablas `eliminada (0 filas distintas)`, `esquema: listo`, de 483 a 478 tablas; `cumplimiento` con los mismos conteos (11/5/0/0/0) y los servicios cumplimiento y auditoria healthy (`evidencia/H4.S5.M6.txt`) |
 ### H4.S4 — Descartes registrados
 **CA:** Cada separación no hecha tiene su motivo escrito.
 **DoD:** esta tabla.
@@ -300,16 +325,15 @@
 **DoD:** consulta a Tempo con la traza; consulta a Loki con los logs; `curl /subjects` del registry; ADRs de lo descartado en disco.
 **Estado:** TODO
 
-### H5.S1 — Kafka y Schema Registry (lote G, después de EJEC-12 #565)
+### H5.S1 — Kafka y Schema Registry (lote G: arranca desde `nice-mayer`, que ya trae EJEC-12; mergea después de la tanda 2 — decisión de Pablo 2026-12-03)
 **CA:** Topics y consumidores inventariados; esquemas registrados.
 **DoD:** salidas de `kafka-topics` y del registry.
 **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Inventario de topics, productores y consumidores | Cada topic con dueño | `kafka-topics --list` + `inventario/kafka.md` | TODO |
-| H5.S1.M2 | Schema Registry en infra + registro de los esquemas existentes con compatibilidad BACKWARD | Subjects registrados | `curl :8081/subjects` | TODO |
-
+| H5.S1.M1 | Inventario de topics, productores y consumidores | Cada topic con dueño | `kafka-topics --list` + `inventario/kafka.md` | HECHO — REV-G5 PASS (ronda 5): `--verificar` mata los 15 mutantes de REV-G3/G4, los 10 del ejecutor y los nuevos del revisor; control sano exit 0. Veredicto en `sesiones/veredictos/G.md` (rama `claude/kong-g-schema-registry` @ `f55abe747`), PR #577 |
+| H5.S1.M2 | Schema Registry en infra + registro de los esquemas existentes con compatibilidad BACKWARD | Subjects registrados | `curl :8081/subjects` | HECHO — REV-G5 PASS (ronda 5): `extraer --verificar` 224/0 deriva, registro idempotente y tres niveles de compatibilidad contra Schema Registry real. Veredicto en `sesiones/veredictos/G.md`, PR #577 |
 ### H5.S2 — Observabilidad (lote D)
 **CA:** Trazas y logs visibles en Grafana.
 **DoD:** consultas pegadas.
@@ -317,10 +341,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S2.M1 | Tempo + Loki + Grafana en `despliegue/observabilidad/` y exporters del OTel Collector | Los tres arriba | `docker compose ... ps` healthy + `curl` de los ready | TODO |
-| H5.S2.M2 | Traza de punta a punta con span de Kong | Tempo devuelve la traza con ≥ 2 servicios | `curl tempo/api/traces/<id>` | TODO |
-| H5.S2.M3 | Logs sin PII en Loki | Consulta por `correlationId` con resultado; grep de patrones de PII = 0 | salidas | TODO |
-
+| H5.S2.M1 | Tempo + Loki + Grafana en `despliegue/observabilidad/` y exporters del OTel Collector | Los tres arriba | `docker compose ... ps` healthy + `curl` de los ready | HECHO — REV-D2 PASS, `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`), PR #572 |
+| H5.S2.M2 | Traza de punta a punta con span de Kong | Tempo devuelve la traza con ≥ 2 servicios | `curl tempo/api/traces/<id>` | HECHO — REV-D2 PASS, `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`), PR #572 |
+| H5.S2.M3 | Logs sin PII en Loki | Consulta por `correlationId` con resultado; grep de patrones de PII = 0 | salidas | HECHO — REV-D2 PASS, `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`), PR #572 |
 ### H5.S3 — Decisiones registradas (lote D)
 **CA:** Lo descartado tiene ADR y la autenticación entre servicios está verificada.
 **DoD:** ADRs en disco + test.
@@ -328,10 +351,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S3.M1 | ADR Debezium descartado | Existe con la evidencia del outbox | archivo | TODO |
-| H5.S3.M2 | ADR Vault descartado por ahora | Existe con el disparador de revisión | archivo | TODO |
-| H5.S3.M3 | Verificar la autenticación entre servicios; ADR mTLS/mesh | Una llamada sin credencial de servicio → 401 | salida del test; si falla, se agrega una microtarea de token de servicio | TODO |
-
+| H5.S3.M1 | ADR Debezium descartado | Existe con la evidencia del outbox | archivo | HECHO — REV-D2 PASS, `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`), PR #572 |
+| H5.S3.M2 | ADR Vault descartado por ahora | Existe con el disparador de revisión | archivo | HECHO — REV-D2 PASS, `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`), PR #572 |
+| H5.S3.M3 | Verificar la autenticación entre servicios; ADR mTLS/mesh | Una llamada sin credencial de servicio → 401 | salida del test; si falla, se agrega una microtarea de token de servicio | HECHO — REV-D2 PASS, `sesiones/veredictos/D.md` ronda 2 (rama `claude/kong-d-observabilidad`), PR #572 |
 ## H6 — Revisión estricta, regresión y cierre
 **CA:** Cada lote pasó un revisor independiente, la regresión completa y `yarn lint` corrieron antes del PR, `dev` y `test` quedaron iguales y el REPORTE existe.
 **DoD:** veredicto del revisor por lote; salida de la regresión; `git rev-list --count origin/dev..origin/test` = 0 y al revés; REPORTE.md.
@@ -339,8 +361,14 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H6.S1.M1 | Revisor A–D: veredicto PASS/FAIL por microtarea | Todas PASS o devueltas | `sesiones/veredictos/<lote>.md` | TODO |
-| H6.S1.M2 | Regresión completa + `yarn lint` por lote | Verde | salidas | TODO |
+| H6.S1.M1 | Revisor A–D: veredicto PASS/FAIL por microtarea | Todas PASS o devueltas | `sesiones/veredictos/<lote>.md` | HECHO — índice en `evidencia/H6.S1.M1.txt`: cada lote revisado cierra con una ronda final PASS (A, B, C, D, E, F, G, I). Excepción anotada: la revisión de R-UIF-09 (F10 ronda 2) sigue pendiente y se exige antes de mergear #601 |
+| H6.S1.M2 | Regresión completa + `yarn lint` por lote | Verde | salidas | A MEDIAS — qué anda: REG-H6 en la nube sobre dev `e340e05e8` (`evidencia/H6.S1.M2.txt` en la rama `claude/kong-h6-regresion`): Gradle 6178 tests, 19/19 gates Python, Kong 132 PASS, web lint/typecheck/test/a11y/builds exit 0. El único rojo, CU-64 intermitente, quedó clasificado TEST_BUG con evidencia y corregido en #617 (en dev `e3754ebe4`, `evidencia/H6.S1.M2-cu64.txt`). Qué no anda: Flutter BLOCKED en la nube por falta de SDK. Qué falta: `yarn lint` completo y la app Flutter en la Mac sobre el dev final (después de #609), y la regresión de nuevo con #601/#605 incluidos · 2026-12-05 14:40 UTC, Mac sobre dev `3dce9d746` (`evidencia/H6.S1.M2-mac.txt`): `yarn lint` PASS, app `dart format`/`dart analyze --fatal-infos`/`test:a11y` PASS, diseno_flutter 195+16 PASS; app `test:front` 1317 PASS + 14 goldens que fallan solo en Mac y en Linux (`pasanaku-flutter-linux:3.44.8`) dan 32/32 PASS → ENVIRONMENT. En la nube corre REG-H6b sobre el mismo SHA (`trig_01UFz2XhWhC9gK6WynavQ4q3`). Falta: REG-H6b en verde y, después de #609, repetir sobre el dev final · 17:25 UTC: REG-H6b (nube) quedó parado desde las 14:14 y no se puede vigilar desde la cuenta nueva. La regresión final corre en la Mac como subagente REG-H6c sobre dev `8a2643b8b` (incluye #609 y #613), en serie y con el candado de Gradle; evidencia en `evidencia/H6.S1.M2-c.txt` · 18:50 UTC, REG-H6c en la Mac sobre dev `8a2643b8b` (`evidencia/H6.S1.M2-c.txt`): Gradle 6351 tests con 11 rojos en la corrida única. Al repetir los 3 módulos: 6351/0. Gates 19/19, Kong 132/0, web y Flutter en verde; los 14 goldens que fallan en la Mac dan 32/32 en Linux. Rojos clasificados: inversiones 9 (ENVIRONMENT: el simulador invoca `python` y la Mac solo tiene `python3` → H6.S1.M7); comun-web 1 por el plazo de 5 s con carga de 13–18 (ENVIRONMENT, 3/3 al repetir); transparencia CU71 1 intermitente de rango invertido, con causa no demostrada → H6.S1.M6. **Sigue abierta hasta cerrar H6.S1.M6 y H6.S1.M7** · 19:33 UTC: regresión final REG-H6d en la nube (`trig_019ArDUiNWiVkwNCt8XqtTB3`) sobre dev + #654 mergeado en local, con Flutter nativo en Linux; evidencia en `evidencia/H6.S1.M2-d.txt` de la rama `claude/kong-h6-regresion-d` · 2026-12-06 02:11 UTC: con #652, #653, #654, #658 y #659 en dev (`73928c4f8`), la regresión final se repite en dos sesiones de nube en paralelo: REG-H6d-backend (Gradle completo, `trig_0151gUopn1uMyKVZZY2LvXBV`) y REG-H6d-gates-web (gates, Kong, web, e2e y Flutter con goldens en Linux, `trig_01LcGj8TFJFhFY3TTcXs5e5a`) |
+| H6.S1.M6 | Intermitente de `CU71RechazosTest` «rechaza por R-REP-03» (`range lower bound must be less than or equal to range upper bound`) | Causa demostrada con reproducción y arreglo sin debilitar el test | el test repetido N veces sin rojo + la reproducción del fallo antes del arreglo | HECHO — TEST_BUG con causa demostrada: el test cerraba el rango con el reloj de la base y el CU escribe con el de la JVM. Reproducción determinista con 2 s de desfase; arreglo en el test (`greatest(now(), vigente_desde)`); `@RepeatedTest(30)` 34/0; transparencia test 27/0 e IT 166/0; CI 10/10. #653 mergeado a dev (`f6a5b889f`), `evidencia/H6.S1.M6.txt` |
+| H6.S1.M8 | CU-71 recalcula aunque el puntaje anterior lo haya escrito una JVM con el reloj adelantado | Dado un puntaje vigente con `vigente_desde` posterior al reloj del CU, cuando se recalcula, entonces se cierra sin rango invertido y sin huecos ni solapes | test de integración nuevo, rojo antes del arreglo y verde después, más `:servicios:transparencia:integrationTest` | HECHO — PRODUCT_BUG corregido en #654 (`ef90f38b7` en dev). `greatest(:reloj, vigente_desde)` dentro del `UPDATE … RETURNING` y el puntaje nuevo arranca en el instante devuelto (patrón `bea1352d6`). El test nuevo da 4/6 rojo antes y 6/6 después. **REV-H6M8 PASS**: con 15 rondas de carrera y relojes a ±2 s hay un solo ganador y el perdedor falla limpio con 23505 → `DUPLICADO`, sin rangos invertidos, sin dos vigentes ni huecos; transparencia IT 172/0; CI 10/10; `evidencia/H6.S1.M8.txt` |
+| H6.S1.M9 | Lo versionado de los clientes generados y de los ejemplos del simulado coincide con lo que producen los contratos, y el CI lo vigila | Dado dev, cuando se regenera, entonces `git status` queda limpio; y una divergencia hace fallar el CI | regenerar dos veces → `git status` vacío + paso de CI probado en rojo y en verde | HECHO — lo versionado se regeneró desde los OpenAPI sin edición a mano: 2 barriles Dart, 31 ejemplos nuevos y 2 reescritos por reglas del generador (una operación retirada que ahora responde 410 y un código alineado al catálogo de errores). Regenerar dos veces deja `git status` vacío. Paso nuevo de CI «Clientes Dart y ejemplos del simulado generados desde OpenAPI sin divergencia» en el job `contratos`: probado en rojo con una divergencia a propósito y en verde, y en verde en la CI real de #658. simulado 480/0 y `yarn lint` 10/10 con Flutter. #658 en dev (`1dfbf9956`), `evidencia/H6.S1.M9.txt` |
+| H6.S1.M10 | Intermitente del e2e de `apps/web` `invitacion.e2e.ts:71` (`page.screenshot: Protocol error (Page.captureScreenshot)`) | Causa demostrada y arreglo sin debilitar el test | `--repeat-each` >= 50 sin rojo + `test:e2e` de web completo | A MEDIAS — qué anda: EJEC-H6M10 midió la tasa base (1 en 83 jobs Frontend de CI) y el fallo no se reprodujo: ~2000 capturas, 1250 corridas del archivo con la CPU saturada, sonda que replica `capturar()` 0/400 y amplificadores (proceso GPU muerto, navegación en medio, hilo ocupado) sin el mensaje. Se agregó diagnóstico: `trace: 'retain-on-failure'` y `screenshot: 'only-on-failure'` (faltaba la regla 80.3.8) y la subida de `.playwright/web/**` como artifact cuando falla (PR #659). Qué no anda: la causa sigue sin demostrar y no se aplicó ningún arreglo especulativo. Qué falta: que la próxima aparición en CI deje el trace y diagnosticar desde ahí. Dueño: orquestación Kong (pasanaku-75); revisar el 2026-12-12 |
+| H6.S1.M7 | El contrato del aliado simulado de `inversiones` corre donde solo hay `python3` | `AliadoSimulado*` 23/23 sin symlink en una máquina sin `python` | `./gradlew :servicios:inversiones:contractTest` sin `python` en el PATH | HECHO — TEST_BUG de portabilidad: el arnés elige `PYTHON_EJECUTABLE`, `python` o `python3`, con el patrón de `ProveedorPythonLocal.interprete()`. En la nube: 9 fallos antes y 23/23 después; solo con `python` 23/23. En la Mac, con un PATH que solo tiene `python3`: contractTest 23/0. CI 10/10; #652 mergeado a dev, `evidencia/H6.S1.M7.txt` |
+| H6.S1.M5 | Intermitente de `nucleo-financiero` `CU1xServidorRealTest` (CU10 y CU11): `IOException: HTTP/1.1 header parser received no bytes` en `ProveedorPythonLocal.control`. Rompió la CI de #601 y de #626, que no tocan el servicio | Dado el proveedor Python local de los tests, cuando corre `:servicios:nucleo-financiero:integrationTest` repetido, entonces no aparece la IOException y la causa queda demostrada y corregida sin reintentos ni timeouts a ciegas (regla 80.5) | la clase 20 veces seguidas en verde + `integrationTest` completo con exit 0 (`evidencia/H6.S1.M5.txt`) | HECHO — #629 en dev: `Connection: close` en el proveedor simulado (causa demostrada con un experimento: 200/200 POST fallidos antes, 0/200 después), CU10/CU11 ServidorReal 20/20 en verde, `integrationTest` completo 577/0 y CI de #629 en verde (`evidencia/H6.S1.M5.txt`) |
 | H6.S1.M3 | PRs a `dev` y `test`, mergeados; espejo sincronizado | Sin diferencias entre ramas ni remotos | `rev-list --count` = 0 en ambos sentidos | TODO |
 | H6.S1.M4 | REPORTE.md | Con las tres secciones y el avance primero | `report_gate.py` no bloquea | TODO |
 
