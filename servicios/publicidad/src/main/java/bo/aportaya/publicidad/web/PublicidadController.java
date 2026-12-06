@@ -83,12 +83,6 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
         this.catalogo = new CatalogoDeAliadosWeb(catalogo);
     }
 
-    @Override // tienda de aliados (CORR-C H4): lectura del participante, sin compra
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<PaginaDeCatalogo> listarCatalogoDeAliados(Integer limite, OffsetDateTime fecha, UUID id) {
-        return ResponseEntity.ok(catalogo.pagina(limite, fecha, id, sesion.actual()));
-    }
-
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<PublicacionDelCatalogo> verPublicacionDeAliado(UUID publicacionId) {

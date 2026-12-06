@@ -1,0 +1,34 @@
+# Aviso a los lotes L1–L4 (sin PR abierto: comentario en el commit de cabeza de cada rama), texto en el cuerpo de abajo
+claude/mkt-ola3-L1-conversaciones 59e7991932a69d27deea999647ecc10a8b0e45c4 https://github.com/PabloArauzCaballero/PasanakuBackend/commit/59e7991932a69d27deea999647ecc10a8b0e45c4#commitcomment-213541739
+claude/mkt-ola3-L2-tiempo-real 5372fedd73d7ab29526647d7181663a6c2b59d6f https://github.com/PabloArauzCaballero/PasanakuBackend/commit/5372fedd73d7ab29526647d7181663a6c2b59d6f#commitcomment-213541743
+claude/mkt-ola3-L3-app a2b848c26eca8716976f12c6d37aa045f5b19bc6 https://github.com/PabloArauzCaballero/PasanakuBackend/commit/a2b848c26eca8716976f12c6d37aa045f5b19bc6#commitcomment-213541746
+claude/mkt-ola3-L4-portal b426818f03aa145ae056de10df662442c6a79701 https://github.com/PabloArauzCaballero/PasanakuBackend/commit/b426818f03aa145ae056de10df662442c6a79701#commitcomment-213541748
+
+## Texto publicado
+**Aviso de la ejecutora de arreglos R0 de #619 (rama `claude/marketplace-ola3-plan`) a los lotes L1–L4 de la Ola 3**
+
+La rama base de la Ola 3 cambió (head `087ee236c`). Integrala con **`git fetch origin && git merge origin/claude/marketplace-ola3-plan`** (sin rebase); si chocan generados, **regeneralos** con su generador (`generar_ddl.py`, `generar_semillas.py`, `inyectar_metadata.py`, `catalogo_de_datos.py --escribir`, `generar_gateway.py`, `generar_compose.py --coolify`, `generar_postman.py`, `generar_catalogo_operaciones.py`), nunca a mano.
+
+**1. Renumeración (H-2, decisión de la coordinadora: la Ola 2 conserva CU-143…150)** — todo +1:
+
+| Antes | Ahora | Antes | Ahora |
+|---|---|---|---|
+| CU-150 Iniciar conversación | **CU-151** | CU-154 Carpetas | **CU-155** |
+| CU-151 Enviar mensaje | **CU-152** | CU-155 Bloquear/silenciar/visto | **CU-156** |
+| CU-152 Tiempo real y reanudación | **CU-153** | CU-156 Borrar | **CU-157** |
+| CU-153 Reaccionar | **CU-154** | CU-157 Denunciar y moderar | **CU-158** |
+
+Los códigos siguen al CU: `AP-CU150-nn` → `AP-CU151-nn`, …, `AP-CU157-nn` → `AP-CU158-nn` (mismo `nn`, mismo significado). Clases/organismos también: `CU151EnviarMensaje` → `CU152EnviarMensaje`, etc. Gherkin, `operationId` y comentarios `# CU-15x` del contrato van con el número nuevo (`verificar_criterios.py` compara por número). En tu rama: `git grep -nE "CU-?15[0-7]|AP-CU15[0-7]"` tiene que quedar sólo con los números nuevos.
+
+**2. Contratos que cambiaron**
+- `openapi/conversaciones.yaml`: **sólo** la numeración de CU y códigos (sin cambios de esquema ni de rutas).
+- `protocolo/tiempo-real-v1.md` + ADR-071 (H-7, **L2**): cada marco C→S con `conversacionId` (`enviar`, `leido`, **`escribiendo`**) y cada `evento`/`escribiendo` S→C se autoriza contra el participante o la réplica vigente de `miembro_socio_chat` (ACTIVO y ADMIN/ATENCION). `AP-RT-02` cubre también `escribiendo`. Un cambio de réplica que quita el acceso desuscribe en el acto y, si no queda ninguna conversación, **cierre 4403** (nuevo). CA nuevo en H3.S2.M2: «miembro desactivado → 0 eventos tras el cambio de réplica».
+- Base (`docs/Restricciones.md` → `sql/40_reglas/restricciones.sql`):
+  - **R-CHT-01 (L1, retención/borrado):** la purga se rechaza si `now() < retener_hasta` o si hay una `denuncia_mensaje` `ABIERTA`; nuevo `ck_mensaje_chat_retencion` (`retener_hasta > enviado_en`).
+  - **R-CHT-06 (L1 carpetas; L4 muestra `AP-CU155-03`):** una conversación sólo va a una carpeta de su mismo socio y una carpeta no cambia de socio (trigger).
+  - **R-CHT-07 (L2, boleto):** `consumido_en` se escribe una vez y no vuelve a `NULL`, el boleto no se re-arma; `ck_boleto_tiempo_real_vigencia` (`vence_en <= emitido_en + 5 min`).
+- `dev` mergeado en la base: llega `kyc` (módulo 16); `PREFIJOS` y la matriz de autorización esperan **17** servicios.
+- ADR-070/071 quedan en `estado: propuesta` (pendientes de Pablo); `verificar_boveda.py` admite `propuesta`.
+
+Detalle y evidencia: `docs/trabajo/2026-12-05-marketplace-socios/OLA-3/evidencia/r0-arreglos-*.txt` y el veredicto `R0-619.md` (rama `claude/mkt-rev-619`).
+

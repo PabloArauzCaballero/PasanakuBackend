@@ -1,0 +1,14 @@
+$ ./gradlew :servicios:publicidad:spotlessCheck :servicios:publicidad:compileJava :servicios:publicidad:test :servicios:publicidad:webTest --no-daemon   # corrida FINAL tras spotlessApply
+# corrida anterior: spotlessCheck en rojo por formato de CalificacionAgregadaTest y RutasDe*.java (PRODUCT_BUG de formato, mío); corregido con spotlessApply
+> Task :servicios:publicidad:testClasses
+> Task :servicios:publicidad:test
+> Task :servicios:publicidad:webTest
+BUILD SUCCESSFUL in 36s
+39 actionable tasks: 6 executed, 33 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+EXIT=0
+test publicidad: 19 pruebas, 0 fallas, 0 omitidas
+webTest publicidad: 37 pruebas, 0 fallas, 0 omitidas
+testcase name="limite: sin resenas no hay promedio, y 4.25 redondea HALF_UP a 4.3"
+testcase name="correcto: 4, 5 y 5 estrellas promedian 4.7 con tres resenas y suma 14"
+testcase name="invalido: un conteo negativo no construye un agregado"

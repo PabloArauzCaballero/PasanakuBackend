@@ -1,0 +1,24 @@
+# R1-excepcion: excepción acotada de sin_capturas.sh (decisión de Pablo 2026-12-06 ~03:00 UTC). Repo temporal sintético; paths ficticios.
+== WebP en la carpeta (pasa): packages/diseno_flutter/assets/categorias/3.0x/almacen.webp
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, dev) = 0a1060f2474651ac6eccde5c80dfb3e015868a9d.
+exit=0
+== PNG en la carpeta (falla): packages/diseno_flutter/assets/categorias/almacen.png
+sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, dev) = 0a1060f2474651ac6eccde5c80dfb3e015868a9d:
+  packages/diseno_flutter/assets/categorias/almacen.png
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+exit=1
+== WebP fuera (falla): packages/otro/assets/x.webp
+sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, dev) = 0a1060f2474651ac6eccde5c80dfb3e015868a9d:
+  packages/otro/assets/x.webp
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+exit=1
+== WebP en subcarpeta no prevista (falla): packages/diseno_flutter/assets/categorias/otra/x.webp
+sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, dev) = 0a1060f2474651ac6eccde5c80dfb3e015868a9d:
+  packages/diseno_flutter/assets/categorias/otra/x.webp
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+exit=1
+== repo real tras la excepción: bash scripts/ci/sin_capturas.sh origin/dev
+sin_capturas: el cambio agrega 14 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 29fcf32814d92ec1fa3088c87b0a007e5519eb55:
+  herramientas/iconos-3d/maestros/almacen.png
+exit=1
+14

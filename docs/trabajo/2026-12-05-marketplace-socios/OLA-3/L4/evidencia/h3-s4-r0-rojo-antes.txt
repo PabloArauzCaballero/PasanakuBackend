@@ -1,0 +1,17 @@
+     × S1 · mover la conversación abierta fuera de la carpeta filtrada conserva la conversación y el borrador 263ms
+     × S1 · con «Solo sin leer», leer la conversación abierta no la cierra ni pierde el borrador 151ms
+     × S1 · volver a la bandeja y reabrir la misma conversación recupera su borrador; otra conversación no lo arrastra 120ms
+     × S2 · un fallo al RE-leer la bandeja no tira la lista ni la conversación abierta y ofrece reintentar 74ms
+     × S3 · límite: 230 conversaciones se alcanzan de a 50 con «Cargar más conversaciones» 219ms
+     × S3 · cambiar de carpeta reinicia la acumulación de páginas 109ms
+     × S5 · un mensaje llegado durante el corte del socket aparece en el hilo abierto tras reconectar 114ms
+     × S6 · el servidor guardó el mensaje y la respuesta se perdió: al llegar el evento con el mismo idCliente se limpian borrador y error 68ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected undefined to be 'borrador importante' // Object.is equality
+AssertionError: expected undefined to be 'borrador importante' // Object.is equality
+AssertionError: expected '' to be 'para Ana' // Object.is equality
+AssertionError: expected +0 to be 4 // Object.is equality
+AssertionError: expected 230 to be 50 // Object.is equality
+AssertionError: expected 'Opciones del chatNotificacionesElegí …' to contain 'MENSAJE DURANTE EL CORTE'
+AssertionError: expected 'hola, llegó?' to be '' // Object.is equality
+      Tests  8 failed | 1 passed (9)

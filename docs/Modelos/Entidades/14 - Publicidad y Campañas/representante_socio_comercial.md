@@ -24,6 +24,7 @@ append_only: false
 | `socio_comercial_id` | UUID | FK IDX | no | FK, IDX |
 | `usuario_id` | UUID | FK IDX | no | FK, IDX |
 | `estado` | VARCHAR(10) | — | no | CK |
+| `rol` | VARCHAR(10) | — | sí | CK, NULL |
 | `registrado_por` | UUID | FK | no | FK |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
 

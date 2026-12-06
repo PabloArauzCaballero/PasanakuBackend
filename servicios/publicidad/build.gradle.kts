@@ -32,6 +32,9 @@ dependencies {
     implementation(libs.kafka)
     implementation(libs.shedlock)
     implementation(libs.resilience4j)
+    // MKT Ola 2 L1 (L1-B2): el almacen privado de documentos, planillas e imagenes del socio (ADR-034).
+    implementation(libs.minio)
+    compileOnly(libs.spotbugs.anotaciones) // las anotaciones de MinioClient; sin ellas -Werror corta la compilacion
     implementation(libs.micrometer)
 
     testImplementation(project(":plataforma:comun-pruebas"))

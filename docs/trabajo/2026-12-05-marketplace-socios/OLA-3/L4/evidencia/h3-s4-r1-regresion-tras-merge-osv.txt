@@ -1,0 +1,10 @@
+# Regresión local tras `git merge origin/dev` (08a2189a6, incluye #664: minimatch 11.0.10)
+$ yarn install --immutable                      -> Done with warnings (sin cambios al lockfile), exit 0
+$ ./gradlew generateOpenApiClients --no-parallel -> clientes/angular/* generados (entorno; gitignored)
+$ yarn typecheck (packages/chat-socios)          -> exit=0
+$ yarn lint                                      -> TODO OK, exit=0
+$ yarn test:front                                -> Test Files 9 passed (9) · Tests 79 passed (79)
+$ yarn test:a11y                                 -> Test Files 1 passed (1) · Tests 20 passed (20)
+$ yarn demo                                      -> Application bundle generation complete, exit=0
+Nota: el paquete no cambia con este merge (solo entra dev); las 60 capturas de h3-s4-r0-regresion-local.txt siguen vigentes.
+Contra el doble declarado (regla 65); no es integración real.

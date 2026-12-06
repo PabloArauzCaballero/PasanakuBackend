@@ -1,0 +1,96 @@
+-- Socio comercial de DEMOSTRACIÓN para el portal de socios (MKT Ola 2, lote L1): un socio ACTIVO con su expediente KYB APROBADO (cuatro ojos), tres documentos, sus usuarios ADMIN, VENTAS y ATENCION y dos productos (uno PUBLICADA con pieza APROBADA y uno BORRADOR con pieza PENDIENTE). Todo es SINTÉTICO.
+-- GENERADO desde infra/seeders/dev/28-socios-demo.json — no editar a mano.
+
+-- SINTETICO · apto_produccion=false. Cinco personas inventadas: los tres usuarios del portal y dos operadores de publicidad (quien abre el expediente y quien lo resuelve: cuatro ojos).
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO usuario (id, codigo_publico, nombres, apellidos, telefono_e164, correo, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES
+      ('5a5d0000-0000-4000-8000-000000000001', 'SINT-SOC-ADM', 'Admin', 'Socio Sintetico', '+59170009200', 'sint-soc-adm@example.invalid', '1990-01-01', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', now()),
+      ('5a5d0000-0000-4000-8000-000000000002', 'SINT-SOC-VEN', 'Ventas', 'Socio Sintetico', '+59170009201', 'sint-soc-ven@example.invalid', '1990-01-01', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', now()),
+      ('5a5d0000-0000-4000-8000-000000000003', 'SINT-SOC-ATE', 'Atencion', 'Socio Sintetico', '+59170009202', 'sint-soc-ate@example.invalid', '1990-01-01', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', now()),
+      ('5a5d0000-0000-4000-8000-000000000004', 'SINT-SOC-OPE', 'Operador', 'Publicidad Sintetico', '+59170009203', 'sint-soc-ope@example.invalid', '1990-01-01', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', now()),
+      ('5a5d0000-0000-4000-8000-000000000005', 'SINT-SOC-OP2', 'Operadora', 'Revisora Sintetica', '+59170009204', 'sint-soc-op2@example.invalid', '1990-01-01', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', now())
+    ON CONFLICT (codigo_publico) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · un socio de demostración con representante legal; entra POSTULADO y pasa a ACTIVO después de su expediente APROBADO (R-PUB-12).
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO socio_comercial (id, razon_social, numero_documento, rubro, descripcion, email_contacto, matricula_seprec, domicilio_legal, representante_legal_id, estado, verificado_por, creado_en) VALUES
+      ('5a5d0000-0000-4000-8000-0000000000a1', 'Socio de demostración · Portal', 'DEMO-SOCIO-0001', 'Hogar', 'Comercio SINTÉTICO de demostración del portal de socios.', 'demo-socio-1@ejemplo.invalid', 'DEMO-SOCIO-SEPREC-0001', 'Dirección de demostración, La Paz', '5a5d0000-0000-4000-8000-000000000001', 'POSTULADO', '5a5d0000-0000-4000-8000-000000000004', now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · el anunciante del socio (lo crea la aprobación del expediente).
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO anunciante (id, tipo, socio_comercial_id, razon_social_facturacion, estado, creado_en) VALUES
+      ('5a5d0000-0000-4000-8000-0000000000b1', 'SOCIO_COMERCIAL', '5a5d0000-0000-4000-8000-0000000000a1', 'Socio de demostración · Portal', 'ACTIVO', now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · expediente APROBADO: abierto por el operador sintético y resuelto por la operadora revisora sintética, que no es quien lo abrió ni el representante legal (cuatro ojos, R-PUB-12).
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO expediente_kyb_socio (id, socio_comercial_id, estado, cribado_id, resultado_cribado, kyc_representante_aprobado, abierto_por, resuelto_por, resuelto_en, clave_idempotencia, creado_en, actualizado_en) VALUES
+      ('5a5d0000-0000-4000-8000-0000000000e1', '5a5d0000-0000-4000-8000-0000000000a1', 'APROBADO', '5a5d0000-0000-4000-8000-0000000000f1', 'SIN_COINCIDENCIA', TRUE, '5a5d0000-0000-4000-8000-000000000004', '5a5d0000-0000-4000-8000-000000000005', now(), 'demo-socio-expediente-001', now(), now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · con el expediente APROBADO ya insertado, el socio de demostración pasa a ACTIVO (R-PUB-12). Solo si sigue POSTULADO: la segunda corrida no escribe nada.
+UPDATE socio_comercial SET estado = 'ACTIVO'
+ WHERE id = '5a5d0000-0000-4000-8000-0000000000a1' AND estado = 'POSTULADO';
+
+-- SINTETICO · los tres documentos obligatorios VIGENTES; la clave de objeto no existe en ningún almacén y la huella es de forma.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO documento_socio_comercial (id, socio_comercial_id, tipo, clave_objeto, tipo_contenido, tamano_bytes, huella_sha256, estado, subido_por, clave_idempotencia, creado_en) VALUES
+      ('5a5d0000-0000-4000-8000-0000000000d1', '5a5d0000-0000-4000-8000-0000000000a1', 'NIT', 'socios/demo/documentos/nit.pdf', 'application/pdf', 1024, '1111111111111111111111111111111111111111111111111111111111111111', 'VIGENTE', '5a5d0000-0000-4000-8000-000000000004', 'demo-socio-documento-001', now()),
+      ('5a5d0000-0000-4000-8000-0000000000d2', '5a5d0000-0000-4000-8000-0000000000a1', 'MATRICULA_SEPREC', 'socios/demo/documentos/matricula_seprec.pdf', 'application/pdf', 1024, '2222222222222222222222222222222222222222222222222222222222222222', 'VIGENTE', '5a5d0000-0000-4000-8000-000000000004', 'demo-socio-documento-002', now()),
+      ('5a5d0000-0000-4000-8000-0000000000d3', '5a5d0000-0000-4000-8000-0000000000a1', 'PODER_REPRESENTANTE', 'socios/demo/documentos/poder_representante.pdf', 'application/pdf', 1024, '3333333333333333333333333333333333333333333333333333333333333333', 'VIGENTE', '5a5d0000-0000-4000-8000-000000000004', 'demo-socio-documento-003', now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · los tres usuarios del portal con su rol.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, rol, registrado_por, creado_en) VALUES
+      ('5a5d0000-0000-4000-8000-0000000000c1', '5a5d0000-0000-4000-8000-0000000000a1', '5a5d0000-0000-4000-8000-000000000001', 'ACTIVO', 'ADMIN', '5a5d0000-0000-4000-8000-000000000004', now()),
+      ('5a5d0000-0000-4000-8000-0000000000c2', '5a5d0000-0000-4000-8000-0000000000a1', '5a5d0000-0000-4000-8000-000000000002', 'ACTIVO', 'VENTAS', '5a5d0000-0000-4000-8000-000000000004', now()),
+      ('5a5d0000-0000-4000-8000-0000000000c3', '5a5d0000-0000-4000-8000-0000000000a1', '5a5d0000-0000-4000-8000-000000000003', 'ACTIVO', 'ATENCION', '5a5d0000-0000-4000-8000-000000000004', now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · una pieza APROBADA y una PENDIENTE de moderación (CU-112).
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO pieza_creativa (id, anunciante_id, titulo, texto, url_recurso, tipo_recurso, estado_moderacion, creada_en) VALUES
+      ('5a5d0000-0000-4000-8000-000000000091', '5a5d0000-0000-4000-8000-0000000000b1', 'Taza de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'https://imagenes.ejemplo.invalid/demo/socio-taza.png', 'IMAGEN', 'APROBADA', now()),
+      ('5a5d0000-0000-4000-8000-000000000092', '5a5d0000-0000-4000-8000-0000000000b1', 'Jarra de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'socios/sin-imagen', 'IMAGEN', 'PENDIENTE', now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · un producto PUBLICADA y uno BORRADOR, en BOB (precio de forma, no un parámetro comercial).
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO publicacion_comercial (id, socio_comercial_id, pieza_creativa_id, categoria_id, precio, moneda, entrega_estimada_dias, vigente_desde, vigente_hasta, estado, stock_total, creada_en) VALUES
+      ('5a5d0000-0000-4000-8000-000000000081', '5a5d0000-0000-4000-8000-0000000000a1', '5a5d0000-0000-4000-8000-000000000091', (SELECT id FROM categoria_comercial WHERE codigo = 'HOGAR'), '45.00', 'BOB', 3, now() - interval '1 day', NULL, 'PUBLICADA', 20, now()),
+      ('5a5d0000-0000-4000-8000-000000000082', '5a5d0000-0000-4000-8000-0000000000a1', '5a5d0000-0000-4000-8000-000000000092', (SELECT id FROM categoria_comercial WHERE codigo = 'HOGAR'), '60.50', 'BOB', 5, now(), NULL, 'BORRADOR', NULL, now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;

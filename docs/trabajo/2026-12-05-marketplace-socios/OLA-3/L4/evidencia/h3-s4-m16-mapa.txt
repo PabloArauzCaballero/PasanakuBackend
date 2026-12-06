@@ -1,0 +1,31 @@
+ANTES (spec nueva contra el código con OpenStreetMap):
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL   chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · cuatro estados contra el doble > correcto · los seis tipos: texto, foto con alt, audio con duración, mapa, borrado y reaccione
+AssertionError: expected 'https://www.openstreetmap.org/?mlat=-…' to be 'https://www.google.com/maps/search/?a…' // Object.is equality
+ FAIL   chat-socios  src/conversacion/formato-de-mensaje.spec.ts > enlaceAMapa > correcto · arma el enlace universal de Google Maps con las coordenadas validadas
+AssertionError: expected 'https://www.openstreetmap.org/?mlat=-…' to be 'https://www.google.com/maps/search/?a…' // Object.is equality
+ FAIL   chat-socios  src/conversacion/formato-de-mensaje.spec.ts > enlaceAMapa > límite · polos y antimeridiano son válidos
+AssertionError: expected 'https://www.openstreetmap.org/?mlat=9…' to be 'https://www.google.com/maps/search/?a…' // Object.is equality
+      Tests  3 failed | 14 passed (17)
+
+$ npx ng test --include=src/conversacion/*.spec.ts --reporters=verbose   (16683233e + cambios de la microtarea, contra el doble)
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · cuatro estados contra el doble > cargando · esqueleto antes de que lleguen los mensajes 116ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · cuatro estados contra el doble > correcto · los seis tipos: texto, foto con alt, audio con duración, mapa, borrado y reacciones 92ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · cuatro estados contra el doble > correcto · al abrir avanza la lectura hasta el último mensaje cargado, una sola vez 56ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · cuatro estados contra el doble > límite · conversación sin mensajes orienta a escribir el primero 29ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · cuatro estados contra el doble > inválido · red caída al leer: error accionable y el reintento vuelve a pedir los mensajes 51ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · enviar sin perder lo escrito > correcto · enviar agrega el mensaje y vacía el campo 51ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · enviar sin perder lo escrito > límite · campo vacío o solo espacios: «Enviar» deshabilitado 55ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · enviar sin perder lo escrito > inválido · red caída al enviar: error en el campo, texto intacto, y el reintento reusa el idCliente (sin duplicar) 63ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · enviar sin perder lo escrito > inválido · el cliente bloqueó: no hay campo, se dice por qué y no se ofrece desbloquear 44ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · reaccionar, borrar, bloquear y preferencias > reaccionar: el selector marca con aria-pressed y «Me gusta» se envía al servidor 46ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · reaccionar, borrar, bloquear y preferencias > borrar un mensaje propio para todos deja solo el rastro 60ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · reaccionar, borrar, bloquear y preferencias > en un mensaje ajeno solo se ofrece «Solo para mí» 48ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · reaccionar, borrar, bloquear y preferencias > bloquear pide confirmación y, al confirmar, la barra explica cómo volver a escribir 47ms
+ ✓  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · reaccionar, borrar, bloquear y preferencias > apagar el visto llega al servidor; si la red falla, se avisa sin texto crudo 36ms
+ ✓  src/conversacion/formato-de-mensaje.spec.ts > enlaceAMapa > correcto · arma el enlace universal de Google Maps con las coordenadas validadas 0ms
+ ✓  src/conversacion/formato-de-mensaje.spec.ts > enlaceAMapa > límite · polos y antimeridiano son válidos 0ms
+ ✓  src/conversacion/formato-de-mensaje.spec.ts > enlaceAMapa > inválido · coordenadas fuera de rango o que no son números no generan enlace 0ms
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+EXIT 0
