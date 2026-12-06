@@ -67,8 +67,8 @@
     "rechazo": {
       "estado": 400,
       "cuerpo": {
-        "codigo": "AP-CU110-01",
-        "mensaje": "Organizador no habilitado",
+        "codigo": "AP-CU140-01",
+        "mensaje": "Orden no admitido",
         "detalle": {},
         "trazaId": "traza-listarCatalogoDeAliados-rechazo"
       }
