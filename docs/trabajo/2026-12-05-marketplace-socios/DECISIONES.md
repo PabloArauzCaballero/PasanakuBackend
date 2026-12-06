@@ -11,7 +11,7 @@ lo que no está acá es ambigüedad y se registra, no se adivina.
 | D4 | Billetera y retiros del socio | **Construir completo y activar en TEST**; en producción queda apagado (bandera) hasta el dictamen L-11 de ADR-057. |
 | D5 | Portal del socio | **App web nueva** `apps/portal-socios` (Angular, mismo sistema de diseño del backoffice), login propio y roles de socio. |
 | D6 | Íconos 3D de categorías | **Los genera Claude**: renders 3D por script (Blender) con la paleta de AportaYa, PNG/WebP @3x, versionados y declarados como assets propios. |
-| D7 | Categorías | **Claude propone la lista y Pablo la confirma antes del primer merge.** Catálogo interno administrable desde el backoffice. |
+| D7 | Categorías | **Claude propone la lista y Pablo la confirma antes del primer merge.** Catálogo interno administrable desde el backoffice. **APROBADA por Pablo el 2026-12-06 (~03:00 UTC), tal cual, las 14: Almacén, Tecnología, Hogar, Salud, Belleza, Moda, Educación, Bebés, Mascotas, Deportes, Ferretería, Restaurantes, Movilidad, Servicios.** La semilla `27-categorias-comerciales` usa los nombres extendidos de la propuesta (p. ej. «Almacén y abarrotes») y los códigos estables del PLAN. |
 | D8 | Reseñas | Califica producto y socio (1–5) **solo tras la entrega confirmada**; se publica al instante con filtro automático (groserías, datos personales), botón de denuncia, y respuesta del socio. Producto: solo si compró ese producto. Socio: solo si le compró algo. |
 | D9 | Tiempo real | **Servicio nuevo `conversaciones` (con ADR)**, WebSocket por Kong y push real Firebase/APNs. Firebase lo configura Pablo con su cuenta. |
 | D10 | Ubicación en el chat | **Punto en mapa** (GPS o elegido en OpenStreetMap) con texto opcional; se abre en Google/Apple Maps. |
@@ -34,7 +34,7 @@ lo que no está acá es ambigüedad y se registra, no se adivina.
 ## Ambigüedades abiertas (con supuesto)
 | # | Pregunta | Supuesto | Confirma |
 |---|---|---|---|
-| A1 | Lista exacta de categorías | Propuesta en el PLAN (H1.S1), sin merge hasta el OK | Pablo |
+| A1 | Lista exacta de categorías | **CERRADA 2026-12-06:** Pablo aprobó las 14 de la propuesta (D7) | Pablo |
 | A2 | Lista KYB/KYP y plazos de retiro y retención | D11, D15, D16 como configuración, no constantes | Legal / cumplimiento |
 | A3 | «Apagar selectivamente el visto» | Por conversación y global, para cliente y socio | Pablo |
 | A4 | Firebase | Proyecto de Pablo; hasta tenerlo, push queda contra un doble declarado (regla 65) | Pablo |

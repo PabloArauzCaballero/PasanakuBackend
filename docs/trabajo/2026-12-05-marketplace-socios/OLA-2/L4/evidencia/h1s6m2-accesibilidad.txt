@@ -1,0 +1,12 @@
+$ yarn workspace @aportaya/portal-socios test:e2e -g "accesibilidad"   # axe-core en 10 vistas + ingreso, claro y oscuro; teclado en Productos y Retirar
+Running 4 tests using 1 worker
+  ✓  1 [chromium] › e2e/accesibilidad.e2e.ts:40:9 › accesibilidad · backend simulado › axe en las diez vistas y el acceso (claro): 0 serias o críticas (8.5s)
+  ✓  2 [chromium] › e2e/accesibilidad.e2e.ts:40:9 › accesibilidad · backend simulado › axe en las diez vistas y el acceso (oscuro): 0 serias o críticas (8.4s)
+  ✓  3 [chromium] › e2e/accesibilidad.e2e.ts:61:7 › accesibilidad · backend simulado › teclado · Productos: abrir el cajón, foco adentro, Escape cierra y devuelve el foco; publicar con Enter (1.1s)
+  ✓  4 [chromium] › e2e/accesibilidad.e2e.ts:82:7 › accesibilidad · backend simulado › teclado · Retirar: monto, Enter, código y comprobante con el foco puesto (995ms)
+  4 passed (32.2s)
+exit=0
+
+# Diagnóstico de la primera corrida (claro, rojo): color-contrast medido en medio de la animación de entrada de la vista
+# (fg #65756b / #ab5c19 medidos vs. tokens #5F6F65 = 4,88:1 y #AA5915 = 4,62:1). Clase: TEST_BUG. Fix: esperarAnimaciones()
+# antes de axe y de las capturas (e2e/apoyo/doble.ts); la animación del producto NO se tocó.

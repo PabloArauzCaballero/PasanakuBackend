@@ -49,6 +49,8 @@ Las **112 claves foráneas** que salen de las tablas de este módulo.
 | [[contrato_adhesion.aprobado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[contrato_tercero.responsable_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[control_interno.responsable_id → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[cribado_contraparte.resuelto_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[cribado_contraparte.usuario_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[debida_diligencia.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[debida_diligencia.calificacion_riesgo_id → calificacion_riesgo_cliente]] | [[calificacion_riesgo_cliente]] | — | sí |
 | [[debida_diligencia.segunda_revision_por → usuario]] | [[usuario]] | ↗ 01 | sí |

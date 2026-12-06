@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:publicidad:spotlessCheck :servicios:publicidad:compileTestJava :servicios:publicidad:testBarrido :servicios:publicidad:webTest :servicios:nucleo-financiero:spotlessCheck :servicios:nucleo-financiero:compileTestJava :servicios:nucleo-financiero:testBarrido :servicios:nucleo-financiero:webTest :servicios:identidad:spotlessCheck :servicios:identidad:compileTestJava :servicios:identidad:testBarrido :servicios:identidad:webTest :servicios:cumplimiento:spotlessCheck :servicios:cumplimiento:compileTestJava :servicios:cumplimiento:testBarrido :servicios:cumplimiento:webTest --no-daemon --continue
+EXIT=0
+BUILD SUCCESSFUL in 1m 27s
+publicidad: webTest 46 pruebas, 0 fallas, 0 errores, 0 omitidas · SeguridadWebTest=6/0 SociosControllerWebTest=9/0
+nucleo-financiero: webTest 142 pruebas, 0 fallas, 0 errores, 0 omitidas · BilleterasDeSocioControllerWebTest=7/0 SeguridadWebTest=6/0
+identidad: webTest 240 pruebas, 0 fallas, 0 errores, 0 omitidas · SeguridadWebTest=6/0 UsuariosDeSocioControllerWebTest=3/0
+cumplimiento: webTest 104 pruebas, 0 fallas, 0 errores, 0 omitidas · CribadosControllerWebTest=5/0 SeguridadWebTest=6/0
