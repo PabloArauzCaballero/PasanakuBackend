@@ -60,7 +60,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU157-03",
+        "codigo": "AP-CU158-03",
         "mensaje": "Denuncia ya resuelta",
         "detalle": {},
         "trazaId": "traza-resolverDenunciaDeMensaje-rechazo"

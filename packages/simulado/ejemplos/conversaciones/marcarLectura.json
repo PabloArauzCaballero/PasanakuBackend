@@ -48,7 +48,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU152-03",
+        "codigo": "AP-CU153-03",
         "mensaje": "Lectura fuera de rango",
         "detalle": {},
         "trazaId": "traza-marcarLectura-rechazo"

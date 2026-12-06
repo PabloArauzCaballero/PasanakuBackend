@@ -258,7 +258,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU150-03",
+        "codigo": "AP-CU151-03",
         "mensaje": "Socio no verificable",
         "detalle": {},
         "trazaId": "traza-iniciarConversacion-rechazo"

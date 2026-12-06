@@ -64,7 +64,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU151-01",
+        "codigo": "AP-CU152-01",
         "mensaje": "Conversacion bloqueada",
         "detalle": {},
         "trazaId": "traza-subirAdjunto-rechazo"
