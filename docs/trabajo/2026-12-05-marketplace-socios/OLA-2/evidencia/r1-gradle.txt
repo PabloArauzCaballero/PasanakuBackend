@@ -1,0 +1,13 @@
+# head base de la corrida: 15402a1cc (codigo identico al head final; despues solo cambian PLAN/REPORTE/evidencia)
+$ ./gradlew :servicios:{publicidad,nucleo-financiero,identidad,cumplimiento}:{test,webTest} --no-parallel --continue
+BUILD SUCCESSFUL in 2m 26s
+UNIT_EXIT=0
+$ ./gradlew :servicios:{publicidad,nucleo-financiero,identidad,cumplimiento}:integrationTest --no-parallel --continue   # Testcontainers PG16, TESTCONTAINERS_RYUK_DISABLED=true
+BUILD SUCCESSFUL in 5m 40s
+INT_EXIT=0
+# conteo desde build/test-results/*.xml (corrida de hoy 17:1x UTC)
+publicidad: test 19 pruebas / 0 fallas / 0 errores / 0 omitidas · webTest 46 pruebas / 0 fallas / 0 errores / 0 omitidas · integrationTest 81 pruebas / 0 fallas / 0 errores / 0 omitidas
+nucleo-financiero: test 118 pruebas / 0 fallas / 0 errores / 0 omitidas · webTest 142 pruebas / 0 fallas / 0 errores / 0 omitidas · integrationTest 577 pruebas / 0 fallas / 0 errores / 0 omitidas
+identidad: test 210 pruebas / 0 fallas / 0 errores / 0 omitidas · webTest 183 pruebas / 0 fallas / 0 errores / 0 omitidas · integrationTest 324 pruebas / 0 fallas / 0 errores / 0 omitidas
+cumplimiento: test 24 pruebas / 0 fallas / 0 errores / 0 omitidas · webTest 104 pruebas / 0 fallas / 0 errores / 0 omitidas · integrationTest 367 pruebas / 0 fallas / 0 errores / 0 omitidas
+# identidad webTest 183 e integrationTest 324 (veredicto: 240 / 329): dev movio el expediente KYC a kyc (H4.S3.M4); nucleo test 118 = 112 + 6 de GuardiaDeRetirosDeSocioTest
