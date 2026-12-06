@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 3 · L2: tiempo real, reanudación, Kong y push
 
-> **AVANCE: 17 / 20 — 85,0 %.** R0 de #642: 9 de 10 hallazgos cerrados con prueba roja→verde; H3.S2.R9b (purga de boletos) BLOQUEADA por `DECISION_REQUIRED` (Pablo: DELETE sobre `boleto_tiempo_real`). CI del head `b88e041`: 2 rojos — `jacocoTestCoverageVerification` de notificaciones (ramas 0,80 < 0,82, DE ESTE PR: corregido con prueba del borde Kafka del chat, 0,8223) y OSV-Scanner `minimatch` 11.0.9 en `yarn.lock` (rojo de `dev`, otra sesión, sin tocar). CI del head nuevo: pendiente.
+> **AVANCE: 18 / 21 — 85,7 %.** R1 de #642: R1-1 (ALTA, TEST_BUG, `PushDelChatResilienciaTest` intermitente) cerrado con 10 corridas verdes seguidas; `dev` fusionado; gates Gradle de notificaciones y conversaciones en verde. H3.S2.R9b sigue BLOQUEADA (`DECISION_REQUIRED`). CI del head nuevo: pendiente.
 
 
 ### Rojos de CI del head `b88e041` (clasificación con el log)
@@ -165,3 +165,20 @@ No se disfrazó ninguno de los dos para pasar el gate.
 | L2-A7 | Ampliación de alcance para cerrar los hallazgos 1 y 2 de R0: `ConfiguracionDeSeguridad.java`, `scripts/modelo.py` (`RUTAS_PUBLICAS`) y `salidas-sensibles-conocidas.txt`, fuera de «archivos L2». No se tocó la lógica de ningún gate ni `scripts/ci/` | Orquestadora / Pablo |
 | L2-A8 | El exceso de marcos responde `error AP-CU152-05` (código existente de «límite de envío») en vez de un código nuevo, para no versionar el contrato congelado; valores por omisión 20 marcos/s, ráfaga 40, tolerancia a la caída del acceso PT30S (técnicos, no regulatorios) | Orquestadora (dueña de `tiempo-real-v1.md`) |
 | L2-A9 | Purga de `boleto_tiempo_real` (R0 h.9): requiere conceder DELETE a `svc_conversaciones` sobre esa tabla y crear `TrabajoDeBoletosYFeed` con lote acotado | Pablo / orquestadora (`DECISION_REQUIRED`) |
+
+## Arreglo de la revisión R1 de #642 (veredicto FAIL sobre `acbd0db9f`)
+
+**Causa (TEST_BUG, reproducida por la sesión previa y confirmada aquí por las 10 corridas):** el reloj fijo de la prueba conserva nanosegundos; Postgres guarda microsegundos, así que `disponible_en` quedaba 1 µs después del `ahora` del lote y el envío no se veía disponible.
+**Arreglo:** `truncatedTo(ChronoUnit.MICROS)` en `BaseDePushDelChat.RelojMovible` (inicio y `adelantar`) y en las cinco lecturas de `reloj.ahora()` de `CU80DespacharNotificacion`. Sin tocar timeouts ni reintentos.
+
+| Paso | Resultado | Evidencia |
+|---|---|---|
+| 10 corridas de `*PushDelChatResilienciaTest --rerun` | 10 × exit 0; XML: 7 tests, 0 fallos, 0 omitidos | [R1-1-diez-corridas.txt](evidencia/R1-1-diez-corridas.txt) |
+| Merge `origin/dev` | conflicto solo en semillas (`manifiesto.json`, `sembrar.sql`); conservadas 27, 28 y 31 | commit de merge |
+| Generadores (`generar_ddl`, `generar_semillas`, `generar_catalogo_operaciones`, `generar_postman`, `generar_gateway`, `inyectar_metadata`, `catalogo_de_datos --escribir`) | segunda pasada sin diff | [merge-generadores.txt](evidencia/merge-generadores.txt) |
+| `verificar_boveda`, `verificar_seguridad`, `generar_gateway --verificar`, `generar_compose --coolify`, `test_generar_gateway` | TODO OK · TODO OK (12 avisos) · exit 0 · exit 0 · 38 tests OK | [merge-verificadores.txt](evidencia/merge-verificadores.txt) |
+| Gradle notificaciones (`check test webTest integrationTest testBarrido --rerun-tasks`) | BUILD SUCCESSFUL · test 93 · webTest 47 · integrationTest 153 · testBarrido 2 · 0 fallos, 0 omitidos | [gradle-notificaciones.txt](evidencia/gradle-notificaciones.txt) |
+| Gradle conversaciones (ídem) | BUILD SUCCESSFUL · test 5 · webTest 71 · integrationTest 61 · testBarrido 2 · 0 fallos, 0 omitidos | [gradle-conversaciones.txt](evidencia/gradle-conversaciones.txt) |
+
+**No cubierto:** CI remota del head nuevo (pendiente); prueba contra proveedor real FCM/APNs (doble declarado); intermitencia bajo carga distinta de la de esta máquina (10 corridas no prueban ausencia de otra carrera).
+**Peldaño:** TESTED para el arreglo (10 corridas dirigidas verdes + suites de módulo); no se declara cerrado hasta la CI.
