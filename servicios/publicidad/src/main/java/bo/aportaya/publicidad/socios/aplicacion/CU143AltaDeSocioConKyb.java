@@ -157,7 +157,8 @@ public class CU143AltaDeSocioConKyb {
                 dsl -> expedientes.guardarCribado(
                         dsl, socioId, f.representanteLegalId(), resultado.cribadoId(), resultado.resultado(), ahora()));
         if (guardado == 0) {
-            Ficha ahoraFicha = tx.en(ctx, dsl -> expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado));
+            Ficha ahoraFicha =
+                    tx.en(ctx, dsl -> expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado));
             if (yaResuelto(ahoraFicha)) {
                 return lectura.ver(socioId, ctx); // resuelto mientras cumplimiento respondia: nada que guardar
             }
