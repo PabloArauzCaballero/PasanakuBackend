@@ -18,6 +18,19 @@
 | H7 MEDIA · cuenta del negocio sin step-up | `evidenciaMfa` en `EntradaCuentaBancariaDeSocio` (obligatoria para usuario del socio, AP-CU11-02/07), CU-149 1e + gherkin, prompt de L2 | `3fa43c8b8` | `r1-h7-step-up-cuenta.txt` | WRITTEN/RUNS (contrato; la verificación la implementa L2) |
 | H8 BAJA | `nit` con `minLength/maxLength`; D14 vs CU-150, términos PROPUESTOS activos e `Idempotency-Key` de `marcarSugerenciaLeida` → A2-R1-3/4/5 | `3fa43c8b8` | este REPORTE | — |
 
+### Arreglos de la revisión R1 de #620 (H2.S9)
+
+| Hallazgo | Arreglo | Evidencia | Peldaño |
+|---|---|---|---|
+| F1 MEDIA · la guardia de H3 se evadía con `1`/`on`/`yes` y no cubría `staging` | `GuardiaDeRetirosDeSocio` lee la bandera con `@Value boolean` (misma conversión que el consumidor) y se activa en `production` y `staging`; 13 casos nuevos | `evidencia/r1-f1-f3-guardia-y-contrato.txt`: 20/0 con el arreglo; 7 fallan con el código viejo | TESTED |
+| F2 MEDIA · `cumplimiento.cribado_resuelto` sin contrato | Pacto `contratos/pactos/cumplimiento-publicidad-cribado-resuelto.json` (doble declarado, regla 65). El esquema JSON lo extrae `registrar_esquemas.py` del código del productor (L3); a mano quedaría en deriva | mismo archivo | WRITTEN (el consumidor y el productor lo prueban L1/L3) |
+| F3 BAJA · `cribarContraparte` sin 503 | 503 `AP-CU143-08` declarado; Postman regenerado | mismo archivo; cumplimiento 128/0 | TESTED |
+| F4 BAJA · informativo | Sin cambio: el orden del expediente lo prueba el caso de uso de L1 (H2.S1.M5) | — | — |
+
+- Deriva preexistente de dev (no de este PR): `registrar_esquemas.py extraer --verificar` → 3 con deriva en
+  `nucleo_financiero.{pago_a_aliado_asentado,retencion_ejecutada,retencion_liberada}`, idéntico en `origin/dev`.
+- `GuardiaDeCuentasLogicas` tiene el mismo patrón `@ConditionalOnProperty` (preexistente, anotado, no tocado).
+
 - Peldaño de evidencia alcanzado, por área:
   - **Esquema, semillas e invariantes de base: VERIFIED** contra PostgreSQL 16 real recién creada (aplicar EXIT=0 en base
     vacía y en segunda aplicación, humo 0 FALLA, verificaciones EXIT=0, 2.ª corrida de semillas 0 filas, 37 invariantes en
