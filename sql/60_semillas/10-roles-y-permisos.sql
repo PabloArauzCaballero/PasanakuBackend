@@ -41,7 +41,8 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion) 
   ('QA_ENGINEER', 'Ingeniería de aseguramiento QA', 'GLOBAL', TRUE, 'SISTEMAS', 'Ingeniería de aseguramiento QA'),
   ('EXECUTIVE_READONLY', 'Acceso ejecutivo solo lectura', 'GLOBAL', TRUE, 'EJECUTIVO', 'Acceso ejecutivo solo lectura'),
   ('SUPERVISOR_CUMPLIMIENTO', 'Supervisor de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Levanta los bloqueos de saldo por orden de autoridad que registró otra persona; no los registra (P-3, segregación de funciones)'),
-  ('APROBADOR_PUBLICIDAD', 'Aprobador de publicidad', 'GLOBAL', TRUE, 'COMERCIAL', 'Aprueba o rechaza campañas publicitarias; no da de alta anunciantes ni modera piezas (P-3, segregación de funciones)')
+  ('APROBADOR_PUBLICIDAD', 'Aprobador de publicidad', 'GLOBAL', TRUE, 'COMERCIAL', 'Aprueba o rechaza campañas publicitarias; no da de alta anunciantes ni modera piezas (P-3, segregación de funciones)'),
+  ('SERVICIO_NUCLEO_FINANCIERO', 'Identidad de servicio: nucleo-financiero (socios)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: nucleo-financiero pregunta a publicidad si una persona representa a un socio y con que rol (MKT Ola 2, CU-148/149), nunca con el token de una persona')
 ON CONFLICT (codigo) DO NOTHING;
 
 -- `requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros.
@@ -77,6 +78,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('PUBLICIDAD_CAMPANA_GESTIONAR', 'Crear y editar campañas propias', 'campana_publicitaria', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('PUBLICIDAD_LIQUIDAR', 'Liquidar y facturar el gasto publicitario', 'factura_publicidad', 'GESTIONAR', TRUE, 'CRITICO', TRUE),
   ('PUBLICIDAD_MODERAR', 'Aprobar o rechazar piezas creativas', 'pieza_creativa', 'MODERAR', FALSE, 'MEDIO', FALSE),
+  ('CONVERSACIONES_MODERAR', 'Resolver denuncias de mensajes del chat del marketplace; ve solo el mensaje denunciado (CU-158, ADR-070)', 'mensaje_chat', 'MODERAR', FALSE, 'ALTO', TRUE),
   ('RECLAMO_ATENDER', 'Atender y responder reclamos', 'reclamo_cliente', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('RETIRO_APROBAR', 'Aprobar o rechazar un retiro que necesita doble aprobación (H3, ADR-049)', 'orden_retiro', 'APROBAR', TRUE, 'CRITICO', TRUE),
   ('REVERSO_AUTORIZAR', 'Autorizar el reverso de una transacción', 'transaccion_billetera', 'REVERSAR', TRUE, 'CRITICO', TRUE),
@@ -124,7 +126,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('PARTICIPANTES_LEER', 'Buscar participantes y abrir su ficha enmascarada con justificación (CU-134)', 'usuario', 'LEER', FALSE, 'MEDIO', TRUE),
   ('PARTICIPANTES_MEDIDA_PROPONER', 'Proponer una suspensión o un bloqueo cautelar de la cuenta de un participante (CU-134)', 'expediente_medida_cuenta', 'PROPONER', TRUE, 'ALTO', TRUE),
   ('PARTICIPANTES_MEDIDA_DECIDIR', 'Decidir con fundamento una medida sobre la cuenta propuesta por otra persona (CU-134)', 'expediente_medida_cuenta', 'DECIDIR', TRUE, 'CRITICO', TRUE),
-  ('PARTICIPANTES_APELACION_RESOLVER', 'Resolver en segunda instancia la apelación de una medida sobre la cuenta (CU-134)', 'apelacion_medida_cuenta', 'RESOLVER', TRUE, 'CRITICO', TRUE)
+  ('PARTICIPANTES_APELACION_RESOLVER', 'Resolver en segunda instancia la apelación de una medida sobre la cuenta (CU-134)', 'apelacion_medida_cuenta', 'RESOLVER', TRUE, 'CRITICO', TRUE),
+  ('PORTAL_SOCIO', 'Entrar al portal del socio comercial (apps/portal-socios); lo que ve y hace lo decide su rol en el socio (ADMIN, VENTAS, ATENCION)', 'socio_comercial', 'OPERAR', TRUE, 'MEDIO', FALSE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- Sin esta matriz los roles no otorgan nada y el guard de denegar por omisión rechaza todo. Dos separaciones de funciones están cableadas acá y no se negocian: quien AUTORIZA una entrega o un reverso no puede EJECUTARLO, y quien edita catálogos no toca dinero ni datos sensibles (control CI-04).
@@ -185,6 +188,7 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'OPERADOR_PUBLICIDAD'), (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_ANUNCIANTES')),
   ((SELECT id FROM rol WHERE codigo = 'OPERADOR_PUBLICIDAD'), (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_LIQUIDAR')),
   ((SELECT id FROM rol WHERE codigo = 'MODERADOR_CONTENIDO'), (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_MODERAR')),
+  ((SELECT id FROM rol WHERE codigo = 'MODERADOR_CONTENIDO'), (SELECT id FROM permiso WHERE codigo = 'CONVERSACIONES_MODERAR')),
   ((SELECT id FROM rol WHERE codigo = 'ANUNCIANTE'), (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_CAMPANA_GESTIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'VERIFICACION_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'VERIFICACION_RESOLVER')),
@@ -304,7 +308,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_DECIDIR')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_APELACION_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_APELACION_RESOLVER')),
-  ((SELECT id FROM rol WHERE codigo = 'SERVICIO_ENTREGAS'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_VIGENTE_LEER'))
+  ((SELECT id FROM rol WHERE codigo = 'SERVICIO_ENTREGAS'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_VIGENTE_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'ANUNCIANTE'), (SELECT id FROM permiso WHERE codigo = 'PORTAL_SOCIO'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).

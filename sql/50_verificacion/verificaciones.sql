@@ -7,7 +7,7 @@
 -- su esquema, y corren en su propia sesion de psql. Sin esta linea fallan con
 -- «relation "transaccion_billetera" does not exist» en cualquier base que no
 -- traiga el search_path puesto por ALTER DATABASE — el CI, por ejemplo.
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 
 -- 1) Transacciones descuadradas
 SELECT t.id FROM transaccion_billetera t

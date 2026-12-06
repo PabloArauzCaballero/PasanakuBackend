@@ -1,0 +1,44 @@
+{
+  "servicio": "publicidad",
+  "operacion": "consultarRepresentacion",
+  "metodo": "get",
+  "ruta": "/socios/interno/{socioId}/representantes/{usuarioId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "c76cbace-0725-48a4-8049-d26ace922372",
+        "usuarioId": "2c4d490d-e69d-48fb-8ad0-d1f612eae208",
+        "rol": "ADMIN",
+        "estadoSocio": "POSTULADO"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "c76cbace-0725-48a4-8049-d26ace922372",
+        "usuarioId": "2c4d490d-e69d-48fb-8ad0-d1f612eae208",
+        "rol": "ADMIN",
+        "estadoSocio": "POSTULADO"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "c76cbace-0725-48a4-8049-d26ace922372",
+        "usuarioId": "2c4d490d-e69d-48fb-8ad0-d1f612eae208",
+        "rol": "ADMIN",
+        "estadoSocio": "POSTULADO"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU148-02",
+        "mensaje": "Representacion no verificable",
+        "detalle": {},
+        "trazaId": "traza-consultarRepresentacion-rechazo"
+      }
+    }
+  }
+}

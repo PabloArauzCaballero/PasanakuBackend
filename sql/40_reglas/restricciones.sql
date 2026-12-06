@@ -1006,6 +1006,26 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_transaccion_billetera_asiento
   ON transaccion_billetera (asiento_contable_id)
   WHERE asiento_contable_id IS NOT NULL;
 
+-- R-BIL-34 · saldo por socio (MKT Ola 2, ADR-065): la cuenta SOCIO_COMERCIAL lleva su socio,
+-- ninguna otra lo lleva, y hay una viva por socio y moneda. pagarAlAliado la abre si falta: sin
+-- el indice, dos aperturas simultaneas partirian el saldo del socio en dos cuentas.
+ALTER TABLE nucleo_financiero.cuenta_billetera DROP CONSTRAINT IF EXISTS ck_cuenta_billetera_socio_coherente;
+ALTER TABLE nucleo_financiero.cuenta_billetera
+  ADD CONSTRAINT ck_cuenta_billetera_socio_coherente CHECK (
+        (tipo = 'SOCIO_COMERCIAL') = (socio_comercial_id IS NOT NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_billetera_socio_moneda
+  ON nucleo_financiero.cuenta_billetera (socio_comercial_id, moneda)
+  WHERE tipo = 'SOCIO_COMERCIAL' AND estado <> 'CERRADA';
+
+-- R-BIL-35 · cuenta del negocio de un socio (MKT Ola 2, CU-149): de una persona o de un socio,
+-- exactamente uno. Que la misma cuenta (por su hash) no se registre para dos socios ni dos veces
+-- para el mismo lo hace YA uq_instrumento_fondeo_usuario_id_hash_identificador: es NULLS NOT
+-- DISTINCT y en la fila de un socio usuario_id es NULL. Una cuenta bancaria es de un solo negocio
+-- (decision A2-12, a confirmar con cumplimiento): compartirla entre socios es el patron de fraude.
+ALTER TABLE nucleo_financiero.instrumento_fondeo DROP CONSTRAINT IF EXISTS ck_instrumento_fondeo_un_titular;
+ALTER TABLE nucleo_financiero.instrumento_fondeo
+  ADD CONSTRAINT ck_instrumento_fondeo_un_titular CHECK (num_nonnulls(usuario_id, socio_comercial_id) = 1);
+
 
 -- ---------------------------------------------------------------------
 -- R-LIM — Límites operativos
@@ -1623,6 +1643,48 @@ ALTER TABLE oficial_cumplimiento
         (activo AND fecha_baja IS NULL) OR (NOT activo AND fecha_baja IS NOT NULL)),
   ADD CONSTRAINT ck_oficial_baja_posterior CHECK (
         fecha_baja IS NULL OR fecha_baja >= fecha_designacion);
+
+-- R-UIF-14 · cribado de contraparte (MKT Ola 2, CU-143): lo resuelto tiene autor y fecha (una
+-- coincidencia potencial la resuelve una persona, nunca una regla) y la persona natural dice quien es.
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_resuelto;
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_persona;
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_coincidencias_resultado;
+ALTER TABLE cumplimiento.cribado_contraparte
+  ADD CONSTRAINT ck_cribado_contraparte_resuelto CHECK (
+        resultado NOT IN ('CONFIRMADA', 'DESCARTADA')
+     OR (resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
+  ADD CONSTRAINT ck_cribado_contraparte_persona CHECK (
+        tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL),
+  -- sin coincidencias <=> SIN_COINCIDENCIA: un resultado limpio con coincidencias es un resultado mentido (H6 de R0 #620)
+  ADD CONSTRAINT ck_cribado_contraparte_coincidencias_resultado CHECK (
+        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0));
+
+-- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
+-- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
+-- arriba), y nada mas de la fila cambia. Un cribado resuelto o limpio no cambia nunca: un error se
+-- corrige con un cribado nuevo, que deja rastro.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cribado_transicion() RETURNS trigger AS $$
+BEGIN
+  IF OLD.resultado <> 'COINCIDENCIA_POTENCIAL' THEN
+    RAISE EXCEPTION 'R-UIF-14: el cribado % ya esta %; no cambia mas', OLD.id, OLD.resultado;
+  END IF;
+  IF NEW.resultado NOT IN ('CONFIRMADA', 'DESCARTADA') THEN
+    RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
+  END IF;
+  IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias,
+      NEW.versiones_listas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
+     IS DISTINCT FROM
+     (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias,
+      OLD.versiones_listas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
+    RAISE EXCEPTION 'R-UIF-14: al resolver el cribado % solo cambian resultado, resuelto_por y resuelto_en', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_cribado_contraparte_transicion ON cumplimiento.cribado_contraparte;
+CREATE TRIGGER tg_cribado_contraparte_transicion
+  BEFORE UPDATE ON cumplimiento.cribado_contraparte
+  FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_cribado_transicion();
 
 
 -- ---------------------------------------------------------------------
@@ -4351,6 +4413,352 @@ DROP TRIGGER IF EXISTS tg_sugerencia_socio_inmutable ON publicidad.sugerencia_so
 CREATE TRIGGER tg_sugerencia_socio_inmutable
   BEFORE UPDATE ON publicidad.sugerencia_socio
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sugerencia_inmutable();
+
+-- R-PUB-12 · expediente KYB (MKT Ola 2, CU-143): aprobar exige cribado limpio, KYC del
+-- representante y un operador distinto de quien abrio el expediente; y un socio CON expediente
+-- pasa a ACTIVO solo si ese expediente esta APROBADO. Expandir (97.3.5): los socios sin
+-- expediente (alta de CU-110 anterior a la Ola 2) siguen el camino viejo hasta que L1 lo retire.
+ALTER TABLE publicidad.expediente_kyb_socio DROP CONSTRAINT IF EXISTS ck_expediente_kyb_socio_aprobado;
+ALTER TABLE publicidad.expediente_kyb_socio DROP CONSTRAINT IF EXISTS ck_expediente_kyb_socio_cuatro_ojos;
+ALTER TABLE publicidad.expediente_kyb_socio
+  ADD CONSTRAINT ck_expediente_kyb_socio_aprobado CHECK (
+        estado <> 'APROBADO'
+     OR (resultado_cribado IN ('SIN_COINCIDENCIA', 'DESCARTADA')
+         -- el resultado sale de un cribado_contraparte de cumplimiento, no se escribe a mano (H5 de R0 #620);
+         -- la FK no cruza servicios, la referencia por valor si es obligatoria
+         AND cribado_id IS NOT NULL
+         AND kyc_representante_aprobado
+         AND resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
+  ADD CONSTRAINT ck_expediente_kyb_socio_cuatro_ojos CHECK (
+        resuelto_por IS NULL OR resuelto_por <> abierto_por);
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_socio_activo_con_expediente() RETURNS trigger AS $$
+BEGIN
+  -- INSERT incluido (hallazgo H4 de R0 #620): en un INSERT, OLD es NULL y cuenta como «no era ACTIVO».
+  IF NEW.estado = 'ACTIVO' AND (TG_OP = 'INSERT' OR OLD.estado IS DISTINCT FROM 'ACTIVO')
+     AND EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e WHERE e.socio_comercial_id = NEW.id)
+     AND NOT EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e
+                      WHERE e.socio_comercial_id = NEW.id AND e.estado = 'APROBADO') THEN
+    RAISE EXCEPTION 'R-PUB-12: el socio % no tiene el expediente KYB aprobado', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_socio_comercial_activo_con_expediente ON publicidad.socio_comercial;
+CREATE TRIGGER tg_socio_comercial_activo_con_expediente
+  BEFORE INSERT OR UPDATE OF estado ON publicidad.socio_comercial
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_socio_activo_con_expediente();
+
+-- R-PUB-12 · el otro lado (hallazgo H4 de R0 #620): APROBADO y RECHAZADO son terminales (CU-143 6c,
+-- AP-CU143-07) y la decision no se reescribe; y un socio ACTIVO no puede tener un expediente que no
+-- este APROBADO (un expediente nuevo sobre un socio ya activo, o uno que deja de estar aprobado).
+-- Reverificar a un socio activo exige suspenderlo antes, en la misma transaccion (A2-R1-1).
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_kyb_coherente() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.estado IN ('APROBADO', 'RECHAZADO')
+     AND (NEW.estado, NEW.socio_comercial_id, NEW.cribado_id, NEW.resultado_cribado,
+          NEW.kyc_representante_aprobado, NEW.motivo_decision, NEW.abierto_por, NEW.resuelto_por,
+          NEW.resuelto_en, NEW.clave_idempotencia)
+         IS DISTINCT FROM
+         (OLD.estado, OLD.socio_comercial_id, OLD.cribado_id, OLD.resultado_cribado,
+          OLD.kyc_representante_aprobado, OLD.motivo_decision, OLD.abierto_por, OLD.resuelto_por,
+          OLD.resuelto_en, OLD.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-PUB-12: el expediente % ya esta %; la decision no cambia', OLD.id, OLD.estado;
+  END IF;
+  IF NEW.estado <> 'APROBADO'
+     AND EXISTS (SELECT 1 FROM publicidad.socio_comercial s
+                  WHERE s.id = NEW.socio_comercial_id AND s.estado = 'ACTIVO') THEN
+    RAISE EXCEPTION 'R-PUB-12: el socio % esta ACTIVO; su expediente no puede quedar %',
+          NEW.socio_comercial_id, NEW.estado;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_expediente_kyb_socio_coherente ON publicidad.expediente_kyb_socio;
+CREATE TRIGGER tg_expediente_kyb_socio_coherente
+  BEFORE INSERT OR UPDATE ON publicidad.expediente_kyb_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_expediente_kyb_coherente();
+
+-- R-PUB-13 · un documento vigente por tipo y socio: el nuevo reemplaza al anterior (OTRO admite varios).
+CREATE UNIQUE INDEX IF NOT EXISTS uq_documento_socio_comercial_vigente
+  ON publicidad.documento_socio_comercial (socio_comercial_id, tipo)
+  WHERE estado = 'VIGENTE' AND tipo <> 'OTRO';
+
+-- R-PUB-14 · importacion de catalogo (MKT Ola 2, CU-144): las filas cuadran, se confirma solo sin
+-- errores y con autor, y CONFIRMADA o DESCARTADA son terminales.
+ALTER TABLE publicidad.importacion_catalogo DROP CONSTRAINT IF EXISTS ck_importacion_catalogo_filas;
+ALTER TABLE publicidad.importacion_catalogo DROP CONSTRAINT IF EXISTS ck_importacion_catalogo_confirmada;
+ALTER TABLE publicidad.importacion_catalogo
+  ADD CONSTRAINT ck_importacion_catalogo_filas CHECK (filas_validas + filas_con_error = filas_total),
+  ADD CONSTRAINT ck_importacion_catalogo_confirmada CHECK (
+        estado <> 'CONFIRMADA'
+     OR (filas_con_error = 0 AND confirmada_por IS NOT NULL AND confirmada_en IS NOT NULL));
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_importacion_terminal() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado IN ('CONFIRMADA', 'DESCARTADA') THEN
+    RAISE EXCEPTION 'R-PUB-14: la importacion % ya esta %; no cambia mas', OLD.id, OLD.estado;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_importacion_catalogo_terminal ON publicidad.importacion_catalogo;
+CREATE TRIGGER tg_importacion_catalogo_terminal
+  BEFORE UPDATE ON publicidad.importacion_catalogo
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
+
+
+-- ---------------------------------------------------------------------
+-- R-CHT — Conversaciones del marketplace
+-- ---------------------------------------------------------------------
+
+-- R-CHT-01 · el contenido de un mensaje no se modifica (MKT Ola 3, CU-152/CU-157). Solo cambian
+-- estado_moderacion, borrado_para_todos_en (una vez) y la purga por retencion, que vacia texto y
+-- ubicacion junto con contenido_purgado_en (una vez), y solo con retener_hasta vencido y sin una
+-- denuncia ABIERTA sobre el mensaje (D16: la evidencia de una disputa no se purga). Todo calificado
+-- con su esquema.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_mensaje_inmutable() RETURNS trigger AS $$
+DECLARE
+  v_purga BOOLEAN := OLD.contenido_purgado_en IS NULL AND NEW.contenido_purgado_en IS NOT NULL;
+BEGIN
+  IF NEW.conversacion_id IS DISTINCT FROM OLD.conversacion_id
+     OR NEW.secuencia IS DISTINCT FROM OLD.secuencia
+     OR NEW.autor_id IS DISTINCT FROM OLD.autor_id
+     OR NEW.lado IS DISTINCT FROM OLD.lado
+     OR NEW.id_cliente IS DISTINCT FROM OLD.id_cliente
+     OR NEW.tipo IS DISTINCT FROM OLD.tipo
+     OR NEW.enviado_en IS DISTINCT FROM OLD.enviado_en
+     OR NEW.retener_hasta IS DISTINCT FROM OLD.retener_hasta THEN
+    RAISE EXCEPTION 'R-CHT-01: el mensaje % no cambia de autor, tipo ni lugar', OLD.id;
+  END IF;
+  IF OLD.contenido_purgado_en IS NOT NULL AND NEW.contenido_purgado_en IS DISTINCT FROM OLD.contenido_purgado_en THEN
+    RAISE EXCEPTION 'R-CHT-01: el mensaje % ya fue purgado', OLD.id;
+  END IF;
+  IF OLD.borrado_para_todos_en IS NOT NULL AND NEW.borrado_para_todos_en IS DISTINCT FROM OLD.borrado_para_todos_en THEN
+    RAISE EXCEPTION 'R-CHT-01: el mensaje % ya fue borrado para todos', OLD.id;
+  END IF;
+  IF v_purga THEN
+    IF now() < OLD.retener_hasta THEN
+      RAISE EXCEPTION 'R-CHT-01: el mensaje % se conserva hasta %', OLD.id, OLD.retener_hasta;
+    END IF;
+    IF EXISTS (SELECT 1 FROM conversaciones.denuncia_mensaje d
+                WHERE d.mensaje_chat_id = OLD.id AND d.estado = 'ABIERTA') THEN
+      RAISE EXCEPTION 'R-CHT-01: el mensaje % tiene una denuncia abierta y no se purga', OLD.id;
+    END IF;
+    IF NEW.texto IS NOT NULL OR NEW.latitud IS NOT NULL OR NEW.longitud IS NOT NULL
+       OR NEW.etiqueta_ubicacion IS NOT NULL THEN
+      RAISE EXCEPTION 'R-CHT-01: la purga del mensaje % vacia todo el contenido', OLD.id;
+    END IF;
+  ELSIF NEW.texto IS DISTINCT FROM OLD.texto
+     OR NEW.latitud IS DISTINCT FROM OLD.latitud
+     OR NEW.longitud IS DISTINCT FROM OLD.longitud
+     OR NEW.etiqueta_ubicacion IS DISTINCT FROM OLD.etiqueta_ubicacion THEN
+    RAISE EXCEPTION 'R-CHT-01: el contenido del mensaje % no se edita', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_mensaje_chat_inmutable ON conversaciones.mensaje_chat;
+CREATE TRIGGER tg_mensaje_chat_inmutable
+  BEFORE UPDATE ON conversaciones.mensaje_chat
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_mensaje_inmutable();
+
+-- R-CHT-01 · la denuncia y la purga se serializan sobre la fila del mensaje (R1 N-1). Con READ
+-- COMMITTED el EXISTS de la purga no ve una denuncia sin confirmar, y la FK de la denuncia solo toma
+-- FOR KEY SHARE, compatible con el UPDATE de la purga. El FOR UPDATE de aca hace esperar a una de las
+-- dos: si la purga gano, la denuncia se rechaza; si gano la denuncia, la purga re-evalua el EXISTS
+-- con una instantanea nueva y se rechaza. Supuesto (ambiguedad R1-A1, a confirmar con Pablo): la
+-- denuncia sobre un mensaje ya purgado se rechaza, porque no queda evidencia que revisar.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_denuncia_bloquea_purga() RETURNS trigger AS $$
+DECLARE
+  v_purgado TIMESTAMPTZ;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    -- R2 H-1: la denuncia no se mueve de mensaje ni se reabre; solo ABIERTA -> PROCEDENTE/IMPROCEDENTE.
+    -- Sin reabrir ni mover no hay forma de crear una ABIERTA nueva por UPDATE, asi que no hace falta
+    -- el candado del mensaje (el INSERT es el unico camino que crea denuncias ABIERTAS).
+    IF NEW.mensaje_chat_id IS DISTINCT FROM OLD.mensaje_chat_id
+       OR NEW.denunciada_por IS DISTINCT FROM OLD.denunciada_por
+       OR NEW.motivo IS DISTINCT FROM OLD.motivo THEN
+      RAISE EXCEPTION 'R-CHT-01: la denuncia % no cambia de mensaje, denunciante ni motivo', OLD.id;
+    END IF;
+    IF OLD.estado <> 'ABIERTA' AND NEW.estado IS DISTINCT FROM OLD.estado THEN
+      RAISE EXCEPTION 'R-CHT-01: la denuncia % ya esta resuelta (%) y no se reabre', OLD.id, OLD.estado;
+    END IF;
+    RETURN NEW;
+  END IF;
+  SELECT contenido_purgado_en INTO v_purgado FROM conversaciones.mensaje_chat
+   WHERE id = NEW.mensaje_chat_id FOR UPDATE;
+  IF v_purgado IS NOT NULL THEN
+    RAISE EXCEPTION 'R-CHT-01: el mensaje % ya fue purgado y no admite denuncia', NEW.mensaje_chat_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_denuncia_mensaje_bloquea_purga ON conversaciones.denuncia_mensaje;
+CREATE TRIGGER tg_denuncia_mensaje_bloquea_purga
+  BEFORE INSERT OR UPDATE ON conversaciones.denuncia_mensaje
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_denuncia_bloquea_purga();
+
+-- R-CHT-01 · la retencion empieza despues del envio: un mensaje no nace ya vencido.
+ALTER TABLE conversaciones.mensaje_chat DROP CONSTRAINT IF EXISTS ck_mensaje_chat_retencion;
+ALTER TABLE conversaciones.mensaje_chat
+  ADD CONSTRAINT ck_mensaje_chat_retencion CHECK (retener_hasta > enviado_en);
+
+-- R-CHT-02 · contenido coherente con el tipo. Un mensaje purgado no tiene contenido.
+ALTER TABLE conversaciones.mensaje_chat DROP CONSTRAINT IF EXISTS ck_mensaje_chat_contenido;
+ALTER TABLE conversaciones.mensaje_chat
+  ADD CONSTRAINT ck_mensaje_chat_contenido CHECK (
+      (contenido_purgado_en IS NOT NULL
+         AND texto IS NULL AND latitud IS NULL AND longitud IS NULL AND etiqueta_ubicacion IS NULL)
+   OR (contenido_purgado_en IS NULL AND tipo IN ('TEXTO', 'SISTEMA')
+         AND texto IS NOT NULL AND length(btrim(texto)) > 0
+         AND latitud IS NULL AND longitud IS NULL AND etiqueta_ubicacion IS NULL)
+   OR (contenido_purgado_en IS NULL AND tipo IN ('IMAGEN', 'INSTANTANEA', 'AUDIO')
+         AND latitud IS NULL AND longitud IS NULL AND etiqueta_ubicacion IS NULL)
+   OR (contenido_purgado_en IS NULL AND tipo = 'UBICACION'
+         AND latitud IS NOT NULL AND longitud IS NOT NULL
+         AND latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180));
+
+-- R-CHT-04 · los contadores y las posiciones de lectura nunca retroceden.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_contadores_monotonos() RETURNS trigger AS $$
+BEGIN
+  IF TG_TABLE_NAME = 'conversacion' THEN
+    IF NEW.ultima_secuencia < OLD.ultima_secuencia OR NEW.ultima_version < OLD.ultima_version THEN
+      RAISE EXCEPTION 'R-CHT-04: los contadores de la conversacion % no retroceden', OLD.id;
+    END IF;
+    IF NEW.cliente_id IS DISTINCT FROM OLD.cliente_id
+       OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id THEN
+      RAISE EXCEPTION 'R-CHT-04: la conversacion % no cambia de cliente ni de socio', OLD.id;
+    END IF;
+  ELSE
+    IF NEW.ultima_secuencia_entregada < OLD.ultima_secuencia_entregada
+       OR NEW.ultima_secuencia_leida < OLD.ultima_secuencia_leida THEN
+      RAISE EXCEPTION 'R-CHT-04: la lectura del participante % no retrocede', OLD.id;
+    END IF;
+    IF NEW.conversacion_id IS DISTINCT FROM OLD.conversacion_id
+       OR NEW.usuario_id IS DISTINCT FROM OLD.usuario_id OR NEW.lado IS DISTINCT FROM OLD.lado THEN
+      RAISE EXCEPTION 'R-CHT-04: el participante % no cambia de conversacion ni de lado', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_conversacion_contadores ON conversaciones.conversacion;
+CREATE TRIGGER tg_conversacion_contadores
+  BEFORE UPDATE ON conversaciones.conversacion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_contadores_monotonos();
+
+DROP TRIGGER IF EXISTS tg_participante_conversacion_lectura ON conversaciones.participante_conversacion;
+CREATE TRIGGER tg_participante_conversacion_lectura
+  BEFORE UPDATE ON conversaciones.participante_conversacion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_contadores_monotonos();
+
+-- R-CHT-05 · un adjunto se ata a un unico mensaje, de la misma conversacion y del mismo autor.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_adjunto_atado() RETURNS trigger AS $$
+DECLARE
+  v_conversacion UUID;
+  v_autor UUID;
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.mensaje_chat_id IS NOT NULL
+     AND NEW.mensaje_chat_id IS DISTINCT FROM OLD.mensaje_chat_id THEN
+    RAISE EXCEPTION 'R-CHT-05: el adjunto % ya esta atado a un mensaje', OLD.id;
+  END IF;
+  IF TG_OP = 'UPDATE' AND (NEW.conversacion_id IS DISTINCT FROM OLD.conversacion_id
+     OR NEW.subido_por IS DISTINCT FROM OLD.subido_por OR NEW.clave_objeto IS DISTINCT FROM OLD.clave_objeto
+     OR NEW.hash_archivo IS DISTINCT FROM OLD.hash_archivo) THEN
+    RAISE EXCEPTION 'R-CHT-05: el adjunto % no cambia de dueno ni de objeto', OLD.id;
+  END IF;
+  IF NEW.mensaje_chat_id IS NOT NULL THEN
+    SELECT conversacion_id, autor_id INTO v_conversacion, v_autor
+      FROM conversaciones.mensaje_chat WHERE id = NEW.mensaje_chat_id;
+    IF v_conversacion IS DISTINCT FROM NEW.conversacion_id OR v_autor IS DISTINCT FROM NEW.subido_por THEN
+      RAISE EXCEPTION 'R-CHT-05: el adjunto % no es de esa conversacion o de ese autor', NEW.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_adjunto_chat_atado ON conversaciones.adjunto_chat;
+CREATE TRIGGER tg_adjunto_chat_atado
+  BEFORE INSERT OR UPDATE ON conversaciones.adjunto_chat
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_adjunto_atado();
+
+-- R-CHT-06 · una conversacion solo va a una carpeta de su mismo socio, y la carpeta no cambia de
+-- socio (la FK simple carpeta_chat_id no lo impide: el generador no emite FK compuestas).
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_carpeta_del_socio() RETURNS trigger AS $$
+DECLARE
+  v_socio UUID;
+BEGIN
+  IF TG_TABLE_NAME = 'carpeta_chat' THEN
+    IF NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id THEN
+      RAISE EXCEPTION 'R-CHT-06: la carpeta % no cambia de socio', OLD.id;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF NEW.carpeta_chat_id IS NOT NULL THEN
+    SELECT socio_comercial_id INTO v_socio
+      FROM conversaciones.carpeta_chat WHERE id = NEW.carpeta_chat_id;
+    IF v_socio IS DISTINCT FROM NEW.socio_comercial_id THEN
+      RAISE EXCEPTION 'R-CHT-06: la carpeta % es de otro socio', NEW.carpeta_chat_id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_conversacion_carpeta_del_socio ON conversaciones.conversacion;
+CREATE TRIGGER tg_conversacion_carpeta_del_socio
+  BEFORE INSERT OR UPDATE OF carpeta_chat_id, socio_comercial_id ON conversaciones.conversacion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_carpeta_del_socio();
+
+DROP TRIGGER IF EXISTS tg_carpeta_chat_socio_fijo ON conversaciones.carpeta_chat;
+CREATE TRIGGER tg_carpeta_chat_socio_fijo
+  BEFORE UPDATE OF socio_comercial_id ON conversaciones.carpeta_chat
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_carpeta_del_socio();
+
+-- R-CHT-07 · boleto de tiempo real de un uso: consumido_en se escribe una vez y no vuelve a NULL;
+-- el resto del boleto no cambia; vigencia maxima de 5 minutos desde la emision; no se consume ya
+-- vencido (R1 N-2: el CHECK solo relaciona las dos columnas, no el reloj).
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_boleto_un_uso() RETURNS trigger AS $$
+BEGIN
+  IF OLD.consumido_en IS NOT NULL AND NEW.consumido_en IS DISTINCT FROM OLD.consumido_en THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % ya fue consumido', OLD.id;
+  END IF;
+  IF OLD.consumido_en IS NULL AND NEW.consumido_en IS NOT NULL AND now() > OLD.vence_en THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % ya vencio', OLD.id;
+  END IF;
+  IF NEW.usuario_id IS DISTINCT FROM OLD.usuario_id OR NEW.sesion_id IS DISTINCT FROM OLD.sesion_id
+     OR NEW.hash_boleto IS DISTINCT FROM OLD.hash_boleto OR NEW.emitido_en IS DISTINCT FROM OLD.emitido_en
+     OR NEW.vence_en IS DISTINCT FROM OLD.vence_en THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % no se re-arma', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_boleto_tiempo_real_un_uso ON conversaciones.boleto_tiempo_real;
+CREATE TRIGGER tg_boleto_tiempo_real_un_uso
+  BEFORE UPDATE ON conversaciones.boleto_tiempo_real
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_boleto_un_uso();
+
+-- R-CHT-07 · un boleto no se emite con fecha futura (R1 N-2): sin esto, emitido_en = now() + 365 dias
+-- con vence_en 5 min despues pasa el CHECK y deja un boleto valido por un ano. Margen de reloj: 5 s.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_boleto_emision() RETURNS trigger AS $$
+BEGIN
+  IF NEW.emitido_en > now() + interval '5 seconds' THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % no se emite con fecha futura', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_boleto_tiempo_real_emision ON conversaciones.boleto_tiempo_real;
+CREATE TRIGGER tg_boleto_tiempo_real_emision
+  BEFORE INSERT ON conversaciones.boleto_tiempo_real
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_boleto_emision();
+
+ALTER TABLE conversaciones.boleto_tiempo_real DROP CONSTRAINT IF EXISTS ck_boleto_tiempo_real_vigencia;
+ALTER TABLE conversaciones.boleto_tiempo_real
+  ADD CONSTRAINT ck_boleto_tiempo_real_vigencia
+  CHECK (vence_en > emitido_en AND vence_en <= emitido_en + interval '5 minutes');
 
 
 -- ---------------------------------------------------------------------
