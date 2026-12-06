@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 1 · L2: reseñas, sugerencias y «Mis compras»
 
-> **AVANCE: 32 / 32 — 100,0 %.**
+> **AVANCE: 33 / 33 — 100,0 %.** (R1-2 / AMB-L2-12 sigue como DECISION_REQUIRED: no es una microtarea ejecutable por L2.)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola1-L2-resenas` · PR #630 a `dev` (sin merge)
 - Base: `origin/claude/marketplace-ola1-plan` (PR #613 de la orquestadora, sin mergear), traída de nuevo con la revisión
