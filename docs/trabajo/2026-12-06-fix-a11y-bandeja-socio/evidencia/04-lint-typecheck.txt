@@ -1,0 +1,11 @@
+$ yarn workspace @aportaya/chat-socios lint
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+
+TODO OK
+exit=0
+
+$ yarn workspace @aportaya/chat-socios typecheck
+exit=0

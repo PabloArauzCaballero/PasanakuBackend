@@ -1,0 +1,59 @@
+$ yarn test:a11y   (raíz, turbo, los 16 workspaces, como el paso f3 de CI; con clientes OpenAPI generados y f0d corrido)
+@aportaya/diseno-flutter:test:a11y: 00:02 +16: All tests passed!
+@aportaya/portal-socios:test:a11y:  Test Files  3 passed (3)
+@aportaya/portal-socios:test:a11y:       Tests  4 passed (4)
+@aportaya/web:test:a11y:  Test Files  4 passed (4)
+@aportaya/web:test:a11y:       Tests  8 passed (8)
+@aportaya/movil:test:a11y: 00:01 +6: All tests passed!
+@aportaya/chat-socios:test:a11y:  Test Files  1 passed (1)
+@aportaya/chat-socios:test:a11y:       Tests  20 passed (20)
+@aportaya/ui:test:a11y:  Test Files  2 passed (2)
+@aportaya/ui:test:a11y:       Tests  9 passed (9)
+@aportaya/backoffice:test:a11y:  Test Files  49 passed (49)
+@aportaya/backoffice:test:a11y:       Tests  105 passed (105)
+ Tasks:    16 successful, 16 total
+exit=0
+
+$ yarn test:front   (raíz, turbo)
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/dominio-cliente:test:front:       Tests  44 passed (44)
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/simulado:test:front:  Test Files  6 passed (6)
+@aportaya/simulado:test:front:       Tests  552 passed (552)
+@aportaya/chat-socios:test:front:  Test Files  9 passed (9)
+@aportaya/chat-socios:test:front:       Tests  80 passed (80)
+@aportaya/web:test:front:  Test Files  16 passed (16)
+@aportaya/web:test:front:       Tests  74 passed (74)
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/ui:test:front:       Tests  233 passed (233)
+@aportaya/portal-socios:test:front:  Test Files  16 passed (16)
+@aportaya/portal-socios:test:front:       Tests  122 passed (122)
+@aportaya/diseno-flutter:test:front: 00:39 +246: All tests passed!
+@aportaya/backoffice:test:front:  Test Files  214 passed (214)
+@aportaya/backoffice:test:front:       Tests  1573 passed (1573)
+@aportaya/movil:test:front: 02:08 +1365 -14: Some tests failed.
+ Tasks:    15 successful, 16 total
+Failed:    @aportaya/movil#test:front
+exit=1
+
+Fallas de @aportaya/movil#test:front (14, todas en apps/movil, que este cambio no toca):
+test/identidad/componentes_de_fase_test.dart: captura la cabecera integrada de fase 2 a 360 por 800 [E]
+test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago [E]
+test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas [E]
+test/identidad/motivo_de_salida_en_ingreso_test.dart: informa una vez cuando la sesión se cerró por otra razón [E]
+test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 dark texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 light texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 light texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 dark texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 light texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+test/widget/ilustracion_de_pauta_golden_test.dart: golden de las nueve escenas de ejemplo [E]
+test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables [E]
+test/widget/paso_capturas_test.dart: el marco conserva las dos elevaciones tokenizadas [E]
+test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp [E]
+
+Contraste: en CI (Linux) el paso f2 · test:front de origin/dev 69997bd35 terminó en verde, job 146149662732:
+2026-12-06T16:23:40.1385285Z  Tasks:    16 successful, 16 total

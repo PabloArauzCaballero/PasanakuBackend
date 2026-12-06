@@ -1,0 +1,30 @@
+$ yarn workspace @aportaya/chat-socios test:a11y   (sin carga)
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Duration  3.99s (transform 97ms, setup 90ms, import 162ms, tests 3.53s, environment 165ms)
+exit=0
+
+$ yarn ng test --include=src/**/*.a11y.spec.ts --reporters=verbose   (con 30 procesos yes compitiendo por CPU)
+light · bandeja datos 2345ms
+light · bandeja vacía 417ms
+light · bandeja sin permiso 84ms
+light · bandeja error de red 405ms
+light · bandeja 30 carpetas 5802ms
+light · conversación abierta con los seis tipos y el selector de reacciones 2549ms
+light · diálogos «Mover a…», borrar mensaje y bloquear 695ms
+dark · bandeja datos 1324ms
+dark · bandeja vacía 329ms
+dark · bandeja sin permiso 140ms
+dark · bandeja error de red 295ms
+dark · bandeja 30 carpetas 5490ms
+dark · conversación abierta con los seis tipos y el selector de reacciones 2387ms
+dark · diálogos «Mover a…», borrar mensaje y bloquear 572ms
+«Mover a…» es un botón (sin arrastrar), alcanzable con Tab y con nombre que dice qué conversación mueve 37ms
+el foco vuelve al botón que abrió «Mover a…» al cancelar 68ms
+tras mover una conversación fuera de la carpeta filtrada, el foco queda en el título de la lista (no en <body>
+el historial de mensajes es un registro con nombre y enfocable para desplazarlo con teclado 35ms
+cada mensaje tiene UN botón «Acciones» (aria-expanded) y recién al abrirlo aparecen Reaccionar y Borrar: el re
+los botones de reacción tienen nombre propio y estado alternable (no solo un emoji) 105ms
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Duration  24.91s (transform 432ms, setup 489ms, import 594ms, tests 23.34s, environment 416ms)
