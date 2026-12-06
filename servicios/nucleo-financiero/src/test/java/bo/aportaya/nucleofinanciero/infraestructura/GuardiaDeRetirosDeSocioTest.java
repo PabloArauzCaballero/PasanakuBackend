@@ -75,26 +75,30 @@ class GuardiaDeRetirosDeSocioTest {
     @ValueSource(strings = {"true", "TRUE", "1", "on", "yes"})
     @DisplayName("invalido: cualquier valor que Spring lee como true enciende la guardia")
     void rechazaTodasLasFormasDeTrue(String valor) {
-        en("production").withPropertyValues(RETIROS + "=" + valor).run(c -> assertThat(c).hasFailed());
+        en("production").withPropertyValues(RETIROS + "=" + valor).run(c -> assertThat(c)
+                .hasFailed());
     }
 
     @ParameterizedTest(name = "limite: produccion arranca con la bandera ''{0}''")
     @ValueSource(strings = {"false", "0", "off", "no"})
     @DisplayName("limite: las formas de false no la encienden")
     void arrancaConTodasLasFormasDeFalse(String valor) {
-        en("production").withPropertyValues(RETIROS + "=" + valor).run(c -> assertThat(c).hasNotFailed());
+        en("production").withPropertyValues(RETIROS + "=" + valor).run(c -> assertThat(c)
+                .hasNotFailed());
     }
 
     @ParameterizedTest(name = "invalido: staging rechaza la bandera ''{0}'' sin dictamen")
     @ValueSource(strings = {"true", "1", "on", "yes"})
     @DisplayName("invalido: staging (entorno productivo) tambien rechaza arrancar sin dictamen")
     void rechazaStaging(String valor) {
-        en("staging").withPropertyValues(RETIROS + "=" + valor).run(c -> assertThat(c).hasFailed());
+        en("staging").withPropertyValues(RETIROS + "=" + valor).run(c -> assertThat(c)
+                .hasFailed());
     }
 
     @Test
     @DisplayName("limite: staging arranca con la bandera en 1 si el dictamen L-11 esta declarado")
     void arrancaStagingConDictamen() {
-        en("staging").withPropertyValues(RETIROS + "=1", DICTAMEN + "=true").run(c -> assertThat(c).hasNotFailed());
+        en("staging").withPropertyValues(RETIROS + "=1", DICTAMEN + "=true").run(c -> assertThat(c)
+                .hasNotFailed());
     }
 }
