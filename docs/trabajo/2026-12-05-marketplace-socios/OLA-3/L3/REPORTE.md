@@ -1,6 +1,6 @@
 # Reporte — Ola 3 · L3: el chat del cliente en la app Flutter
 
-> **AVANCE: 29 / 30 — 96,7 %.** (29 microtareas del lote HECHO; H3.S3.M7 PENDIENTE por diseño: es de la Ola 1.)
+> **AVANCE: 42 / 43 — 97,7 %.** (30 del lote original + 13 de la revisión R0 `L3.S9.M0–M12`; H3.S3.M7 PENDIENTE por diseño: es de la Ola 1.)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola3-L3-app` (desde `origin/claude/marketplace-ola3-plan`, PR #619)
 - Peldaño de evidencia alcanzado: **TESTED** contra dobles declarados (regla 65) + prueba visual (goldens Linux y 24
@@ -8,6 +8,23 @@
   verificó contra TEST ni en un teléfono.
 - Relevo: dos cortes por límite de uso (07:23 y 14:36 UTC). Esta sesión retomó en L3.S1.M6; commit + push tras cada
   microtarea. `git merge origin/claude/marketplace-ola3-plan` → «Already up to date».
+
+## Revisión R0 (veredicto FAIL, PR #648) — corregida en `L3.S9`
+
+| Hallazgo R0 | ID | Evidencia |
+|---|---|---|
+| 1 ALTA capturas contra PNG ignorados | L3.S9.M1 | `l3-s9-m1-capturas.txt` |
+| 2 ALTA el lector de pantalla no llega al contenido | L3.S9.M2 | `l3-s9-m2-semantica.txt` |
+| 3 ALTA el eco del socket no saca el pendiente | L3.S9.M3 | `l3-s9-m3-eco.txt` |
+| 4 MEDIA cola y borrador se pierden al salir | L3.S9.M4 | `l3-s9-m4-persistencia.txt` |
+| 5 MEDIA evento durante la carga se pierde | L3.S9.M5 | `l3-s9-m5-bufer.txt` |
+| 6 MEDIA sin paginación | L3.S9.M6 | `l3-s9-m6-paginacion.txt` |
+| 7 MEDIA permisos y errores | L3.S9.M7 | `l3-s9-m7-permisos-fallos.txt` |
+| 8 BAJA vigilancia de ping | L3.S9.M8 | `l3-s9-m8-ping.txt` |
+| 9 BAJA adaptador a mano sin prueba de todos los ejemplos | L3.S9.M9 | `l3-s9-m9-contrato.txt` |
+| 10 BAJA dependencias sin tamaño ni superficie | L3.S9.M10 | tabla de este reporte |
+| 11 BAJA RTL | L3.S9.M11 | `l3-s9-m11-rtl.txt` |
+| Merge con `dev` y generados | L3.S9.M0 · M12 | `l3-s9-m12-ci.txt` |
 
 ## Completado
 
@@ -94,8 +111,12 @@ versionados en `packages/diseno_flutter/test/goldens/chat/imagenes/` y `apps/mov
 - Goldens de macOS (`goldens-macos.yml`): no se generaron.
 - Emoji de reacciones en goldens/capturas salen como caja (sin fuente de emoji en el entorno de prueba).
 - El mapa sin teselas muestra la grilla de reserva de flutter_map; con red, OSM es claro también en tema oscuro.
-- Camara: el puerto existente devuelve `null` tanto al cancelar como al negar el permiso; el aviso con Ajustes se
-  ejercita con micrófono y ubicación, no con cámara.
+- Cámara: el aviso con Ajustes se ejercita contra `PermisoDeCamaraFalso` (regla 65); el diálogo real del sistema y la
+  cámara trasera en un teléfono no se probaron. La trasera se pide con `esDocumento: true` (único parámetro del puerto
+  `Camara` que elige el lente; cambiar el puerto está fuera de la lista L3).
+- Vigilancia de ping: se probó con plazo inyectado de 300 ms contra un servidor WebSocket local, no con los 60 s reales.
+- RTL: probado en el widget; la app no tiene localización RTL todavía (sin capturas RTL).
+- El tope de 10 MiB del adjunto (N-4) está en la app; el 413 del servidor real no se ejerció.
 - Web: `GrabadoraDeAudioRecord` usa `Directory.systemTemp` (solo Android/iOS).
 
 ## Desvíos del plan

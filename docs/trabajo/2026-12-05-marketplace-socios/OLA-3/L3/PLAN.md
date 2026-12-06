@@ -156,7 +156,7 @@ o registrados con razón; PR sin conflicto con `dev`; CI del nuevo head toda ver
 | L3.S9.M9 | 9 (BAJA) adaptador REST a mano | test que parsea TODOS los ejemplos del simulado | `flutter test test/conversaciones` (contrato) | HECHO (`evidencia/l3-s9-m9-contrato.txt`: +103 casos sobre los 27 ejemplos; mutación demostrada) |
 | L3.S9.M10 | 10 (BAJA) justificación de dependencias sin tamaño ni superficie | tabla con tamaño, licencia y superficie por dependencia en el REPORTE | revisión del REPORTE | HECHO (tabla con tamaño, licencia, mantenimiento y superficie en `REPORTE.md`; tamaño de `lib/` medido en el caché de pub, no el peso del APK) |
 | L3.S9.M11 | 11 (BAJA) burbujas no se espejan en RTL | burbujas usan `AlignmentDirectional`/`BorderRadiusDirectional`; test RTL | `flutter test test/widget/chat` (RTL) | HECHO (`evidencia/l3-s9-m11-rtl.txt`: antes -2, después +4) |
-| L3.S9.M12 | Verificación local completa + CI verde + comentario `LISTO PARA R1` | todo EXIT=0 y checks verdes | analyze, tests, goldens, testBarrido, verificar_criterios, `gh pr checks` | TODO |
+| L3.S9.M12 | Verificación local completa + CI verde + comentario `LISTO PARA R1` | todo EXIT=0 y checks verdes | analyze, tests, goldens, verificar_frontend/criterios, `gh pr checks` | HECHO (`evidencia/l3-s9-m12-ci.txt`: local verde; CI verde salvo OSV-Scanner, demostrado ajeno: yarn.lock idéntico a dev) |
 
 ### S8 = fuera del lote (declarado)
 
