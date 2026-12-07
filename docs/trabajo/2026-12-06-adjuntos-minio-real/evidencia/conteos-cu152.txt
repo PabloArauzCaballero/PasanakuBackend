@@ -1,0 +1,7 @@
+bo.aportaya.conversaciones.chat.CU152AdjuntoGrandePorHttpTest.xml [2, 0, 0, 0]
+bo.aportaya.conversaciones.chat.CU152AdjuntosMinioRealTest.xml [6, 0, 0, 0]
+bo.aportaya.conversaciones.chat.CU152AdjuntosTest.xml [5, 0, 0, 0]
+bo.aportaya.conversaciones.chat.CU152EnviarMensajeTest.xml [8, 0, 0, 0]
+bo.aportaya.conversaciones.chat.CU152LimiteConcurrenteTest.xml [2, 0, 0, 0]
+bo.aportaya.conversaciones.chat.CU152LimiteDeEnvioTest.xml [2, 0, 0, 0]
+TOTAL CU152* tests/skipped/failures/errors = [25, 0, 0, 0]

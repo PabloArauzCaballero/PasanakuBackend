@@ -102,7 +102,7 @@
 | H11.S1.M1 | R-B-14: el cierre de sesión dispara el borrado (oyente de `Sesion` en `fotosDeIdentidadProvider`) | cerrar → el archivo no existe, sin leer `altaProvider` | `flutter test test/identidad/fotos_de_identidad_test.dart` | HECHO (`fotos_de_identidad_test` sin leer el alta tras el cierre: `h11-dirigidos.txt` +23) |
 | H11.S1.M2 | R-B-15: `AP-CU04-08` es transitorio | 422 `AP-CU04-08` no cierra | `flutter test test/identidad/refresco_sin_respuesta_test.dart` | HECHO (`refresco_sin_respuesta_test`: 422 AP-CU04-08 no cierra; `h11-dirigidos.txt`) |
 | H11.S1.M3 | R-B-16: un borrado fallido queda en el registro | la ruta sigue anotada y el arranque siguiente la borra | `fotos_de_identidad_test.dart` | HECHO (`fotos_de_identidad_test` R-B-16; `h11-dirigidos.txt`) |
-| H11.S1.M4 | Checks del PR | sin rojos propios | `gh pr checks 590` | TODO |
+| H11.S1.M4 | Checks del PR | sin rojos propios | `gh pr checks 590` | A MEDIAS — qué anda: 16 success / 2 skipped en ce8de62fe. Qué no anda: 1 rojo en «Release iOS», paso deep link, con firma distinta del intermitente #465 (XCTest interrumpido al construir la suite tras 01). Qué falta: clasificarlo con reproducción; el mismo código pasa ese paso en 031803d2e. Dónde: `evidencia/h11-s1-m4-checks.txt` |
 
 ## H7 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |

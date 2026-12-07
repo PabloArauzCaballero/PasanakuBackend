@@ -1,0 +1,2 @@
+TEST-bo.aportaya.conversaciones.chat.CU152AdjuntosMinioRealTest.xml tests/skipped/failures/errors = [6, 0, 0, 0]
+TOTAL integrationTest conversaciones tests/skipped/failures/errors = [132, 0, 0, 0]

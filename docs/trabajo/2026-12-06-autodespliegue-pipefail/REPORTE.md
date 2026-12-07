@@ -1,4 +1,4 @@
-> **AVANCE: 1 / 3 — 33,3 %.**
+> **AVANCE: 2 / 3 — 66,7 %.**
 
 # Reporte — El autodespliegue de TEST salteaba Kong y los fronts en commits grandes
 
@@ -9,6 +9,7 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | `TODO_O` y la condición troncal sin `echo \| grep -q` bajo `pipefail` | función corregida sobre `git diff --name-only ade64a955 69fa42bb1` en el host | PASS — `evidencia/correccion.txt` (kong SI ×3, control negativo NO) |
+| H1.S1.M2 | Guion corregido instalado en el host desde `origin/test` y marca en ade64a955 | `cmp` contra `git show origin/test:…` | PASS — iguales; temporizador activo · `evidencia/instalacion.txt` |
 
 ## A medias
 ninguna
@@ -16,7 +17,6 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M2 | TODO | que el PR #694 entre a `test`; recién ahí se instala desde `git show origin/test:despliegue/host/reconstruir-si-cambio.sh` (el guion corre como root: nunca se instala desde una rama sin mergear) |
 | H1.S1.M3 | TODO | el despliegue de la tanda de #694 con `ultimo-construido` apuntando a ade64a955 |
 
 ## Evidencia
