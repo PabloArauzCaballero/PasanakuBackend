@@ -1,6 +1,6 @@
 # Reporte — Deep link intermitente con la app abierta (iOS «en caliente»)
 
-> **AVANCE: 13 / 16 — 81,2 %.**
+> **AVANCE: 15 / 16 — 93,8 %.** Falta solo H3.S1.M2 (verificación en iPhone real por TestFlight, Pablo).
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md)
 - Rama(s): `claude/celular-deep-link-intermitente` (PR #628, draft, diagnóstico, NO MERGEAR) · `claude/celular-deep-link-en-caliente` (PR #631, arreglo nativo) · `claude/celular-deep-link-arreglo` (esta sesión: arreglo nativo de #631 + arreglo Dart + test en Linux)
@@ -41,6 +41,8 @@ El arreglo nativo lo vuelve más probable, no menos: `isDisplayingFlutterUI` ya 
 | H1.S2.M2 | `deep_link_test 02` pasa con el arreglo nativo | `gh api …/jobs/145780673714/logs` | PASS (1 corrida) — `evidencia/04` |
 | H1.S2.M3 | Arreglo sin la instrumentación de #628 (sin `_soporte.dart` de diag, sin test 03, sin `ci.yml`, sin logs del enlace) | `git diff origin/dev --stat` | PASS — §Evidencia |
 | H1.S2.M6 | El enlace llega rápido aunque la cola BACKGROUND siga demorada | grep `enlace-diag` del job 145735520973 | PASS — `evidencia/03` |
+| H1.S2.M4 | 5/5 `Release iOS (macOS)` sobre el head mergeado de #656 (68072af40) | `gh api …/actions/jobs/<id>/logs \| grep deep_link_test` | PASS — 5 jobs, `01` y `02` passed en los 5 · `evidencia/05-cinco-corridas-656-68072af.txt` |
+| H1.S2.M5 | Arreglo mergeado por un solo PR; draft y duplicado cerrados | `gh pr view 656/628/631 --json state` | PASS — #656 MERGED, #628 CLOSED, #631 CLOSED |
 | H2.S1.M1 | Test del contrato `flutter/navigation` en 3 niveles. Rojo en el caso de la hidratación | `flutter test test/widget/enlace_en_caliente_test.dart` | PASS (rojo esperado `+5 -1`) — `evidencia/10` |
 | H2.S1.M2 | Arreglo Dart: el test completo en verde | mismo comando | PASS `+6: All tests passed!` — `evidencia/11` |
 | H2.S2.M1 | Formato y análisis sin issues | `dart format --set-exit-if-changed`, `dart analyze --fatal-infos`, `flutter analyze` | PASS — `evidencia/12` |
@@ -48,16 +50,11 @@ El arreglo nativo lo vuelve más probable, no menos: `isDisplayingFlutterUI` ya 
 | H3.S1.M1 | PR #656 (no draft) a `dev` y comentario en #628 | `gh api repos/pabloarauzcaballero/pasanakubackend/pulls/656 --jq .draft` | PASS `false` · comentario `#issuecomment-7443703839` |
 
 ## A medias
-### H1.S2.M5 — PR del arreglo + cerrar el draft
-- Qué anda: hay dos PR abiertos no draft con el mismo arreglo nativo: #631 y #656 (esta rama), que además trae el arreglo Dart y el test.
-- Qué no anda: #628 sigue abierto. Esta sesión tenía orden de comentar en #628, no de cerrarlo.
-- Qué falta exactamente: Pablo elige qué PR mergea (A3). Después se cierran #628 y el PR que sobre.
-- Dónde quedó: ramas en `origin`. Compilan. Sin cambios locales pendientes.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S2.M4 | TODO (1/5) | Relanzar `Release iOS (macOS)` 4 veces sobre el head del PR elegido y pegar los run ids. Depende de la elección de A3 |
 | H3.S1.M2 | TODO — **pendiente de verificación en dispositivo (TestFlight)** | Pablo, con los pasos de abajo |
 
 ### Pasos exactos para Pablo (iPhone, build de TestFlight con este PR)
@@ -114,9 +111,8 @@ $ git diff origin/dev --stat -- apps .github
 ## Riesgos residuales
 - `didPushRouteInformation` de `AppAportaYa` ahora toma **todos** los enlaces del SO y los entrega con `GoRouter.go`, en vez de dejarlos al observador del `GoRouteInformationProvider`. El efecto es el mismo (`NavigatingType.go`, mismo `redirect`), y 1337 tests de widget y los 6 del enlace lo confirman. Pero si una versión futura de go_router cambia cómo trata un enlace del SO, este camino no se va a enterar.
 - Antes del arreglo Dart, el `FlutterError` del enlace perdido llevaba el código de invitación (con el secreto) dentro de `RouteSettings`. Hoy no hay monitoreo de errores en `apps/movil/lib`: no se encontró `FlutterError.onError`, sentry ni crashlytics. Así que no salió del dispositivo. Con el arreglo ese error ya no se produce.
-- Las 5 corridas de `Release iOS` siguen sin hacerse (1/5).
 
 ## Decisiones y ambigüedades
-- **A3** — Ya existe #631 con el mismo arreglo nativo y el pedido decía «PR a dev». Supuesto: este PR lo **contiene** y lo amplía. Se mergea uno solo. **Confirmar con Pablo.**
+- **A3** — Ya existe #631 con el mismo arreglo nativo y el pedido decía «PR a dev». Supuesto: este PR lo **contiene** y lo amplía. Se mergea uno solo. Resuelto: se mergeó #656 (2026-12-07) y se cerró #631; el 5/5 se tomó sobre el head de #656.
 - **A4** — Reproducir «la causa» en Linux. La causa del rojo de CI es nativa. Supuesto: en Linux se demuestra la carrera Dart, que también pierde el enlace, y se prueba el contrato que usa el arreglo nativo. La causa nativa queda demostrada por el log de CI de #628. **Confirmar con Pablo** que esto alcanza.
 - A1 y A2 (sesión 1) siguen abiertas, sin cambios.
