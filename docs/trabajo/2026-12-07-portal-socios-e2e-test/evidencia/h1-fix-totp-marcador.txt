@@ -1,0 +1,13 @@
+## verificar_seguridad.py (la comprobacion que fallo en CI)
+  OK    · los 5 operadores de dev tienen TOTP y pueden entrar
+TODO OK · 16 aviso(s)
+## 1.a corrida
+[sembrar] antes:   usuarios=0 activos=0 roles_vigentes=0 factores_activos=0 vinculos_activos=0 credenciales=0 
+[sembrar] despues: usuarios=1 activos=1 roles_vigentes=1 factores_activos=0 vinculos_activos=1 credenciales=1 
+[sembrar] cambios: si (antes != despues)
+## 2.a corrida
+[sembrar] antes:   usuarios=1 activos=1 roles_vigentes=1 factores_activos=0 vinculos_activos=1 credenciales=1 
+[sembrar] despues: usuarios=1 activos=1 roles_vigentes=1 factores_activos=0 vinculos_activos=1 credenciales=1 
+[sembrar] cambios: 0 (idempotente)
+## factores (marcador debe quedar inactivo)
+TOTP|f|enc:v1:demo-
