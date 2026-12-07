@@ -1,4 +1,4 @@
-> **AVANCE: 30 / 32 — 93,8 %.** H5.S1.M1–M4 cerradas por el plan sucesor `2026-12-04-corr-c-h5-compra/` (PR #604 mergeado); abierta H4.S1.M6 (prueba contra TEST) y H2.S1.M2 descartada.
+> **AVANCE: 30 / 32 — 93,8 %.** H5.S1.M1–M4 cerradas por el plan sucesor `2026-12-04-corr-c-h5-compra/` (PR #604 mergeado); abierta H4.S1.M6 (catálogo ya aplicado en TEST; falta la captura con sesión) y H2.S1.M2 descartada.
 
 # Reporte — CORR-C: marketplace visible y usable en el celular
 
@@ -52,14 +52,15 @@ A-C2 **confirmada por Pablo** (2026-12-04): barra Inicio · Grupos · [QR] · Ti
 ## A medias
 ### H4 (hito) — Catálogo real de aliados
 - Qué anda: esquema, semilla, endpoints, cliente y pantallas, todo con tests en verde y la base real en los tests de integración.
-- Qué no anda: no se vio contra TEST. La semilla de demostración **no llega sola** a TEST (`seeders/dev` no se aplica ahí); sin correr el guion, la Tienda en TestFlight muestra el vacío «Todavía no hay ofertas de aliados».
-- Qué falta exactamente (H4.S1.M6): mergear #588 a `dev` y `test`, dejar que el host reconstruya el esquema (`publicacion_comercial` entra por `CREATE TABLE IF NOT EXISTS`), correr `ssh root@161.97.85.216 'bash -s' < despliegue/ensayos/catalogo_aliados_test.sh` y abrir la pestaña en TestFlight.
+- Qué anda además (2026-12-07): el guion corrió en TEST tras el despliegue de 551ffc8: 5 ofertas publicadas, 5 con categoría, 3 socios con descripción; la segunda corrida da «cambios: 0»; la ruta `/api/v1/publicidad/catalogo` responde 401 sin sesión (`evidencia/h4-catalogo-en-test.txt`).
+- Qué no anda: la pestaña no se vio con sesión: no hay cuenta sintética de participante en TEST.
+- Qué falta exactamente (H4.S1.M6): que Pablo cree la cuenta sintética de participante en TEST; con ella, abrir «Tienda» en TestFlight (o en app.aportaya…sslip.io) y guardar la captura en `evidencia/`.
 - Dónde quedó: rama `claude/corr-c-marketplace`, compila, gates en verde.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H4.S1.M6 | TODO | Merge y despliegue (no se mergea desde acá) + correr el guion por ssh |
+| H4.S1.M6 | A MEDIAS | Cuenta sintética de participante en TEST (Pablo) para la captura de la pestaña |
 | H5.S1.M1–M4 | TODO | Build siguiente (decisión de Pablo). Diseño listo en `evidencia/propuesta-contrato-tienda.md` |
 | H2.S1.M2 | DESCARTADO | Pantalla «Próximamente» reemplazada por el catálogo real (decisión de Pablo 2026-12-04) |
 
