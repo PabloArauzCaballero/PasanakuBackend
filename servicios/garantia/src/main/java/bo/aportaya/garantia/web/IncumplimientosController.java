@@ -1,6 +1,7 @@
 package bo.aportaya.garantia.web;
 
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
+import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
@@ -11,6 +12,8 @@ import bo.aportaya.garantia.web.generado.modelo.EntradaDescargo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaReemplazo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaResolucionDescargo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaRestriccion;
+import bo.aportaya.garantia.web.generado.modelo.PaginaDeDescargosPendientes;
+import bo.aportaya.garantia.web.generado.modelo.ResumenDeDescargoPendiente;
 import bo.aportaya.garantia.web.generado.modelo.SalidaCobertura;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDeclaracion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDescargo;
@@ -18,6 +21,9 @@ import bo.aportaya.garantia.web.generado.modelo.SalidaEjecucionAval;
 import bo.aportaya.garantia.web.generado.modelo.SalidaReemplazo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaResolucionDescargo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaRestriccion;
+import bo.aportaya.garantia.web.generado.modelo.VistaDeDescargo;
+import bo.aportaya.garantia.web.generado.modelo.VistaDeEvidencia;
+import bo.aportaya.garantia.web.generado.modelo.VistaDeExpediente;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -41,6 +47,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class IncumplimientosController implements IncumplimientosApi {
 
     private final CU25DeclararIncumplimiento cu25;
+    private final ConsultarExpediente lectura;
     private final CU27RestringirDeudor cu27;
     private final CU66ReemplazarParticipante cu66;
     private final ReclamosEnCurso reclamos;
@@ -48,11 +55,13 @@ public class IncumplimientosController implements IncumplimientosApi {
 
     public IncumplimientosController(
             CU25DeclararIncumplimiento cu25,
+            ConsultarExpediente lectura,
             CU27RestringirDeudor cu27,
             CU66ReemplazarParticipante cu66,
             ReclamosEnCurso reclamos,
             SesionDeLaPeticion sesion) {
         this.cu25 = cu25;
+        this.lectura = lectura;
         this.cu27 = cu27;
         this.cu66 = cu66;
         this.reclamos = reclamos;
@@ -113,6 +122,68 @@ public class IncumplimientosController implements IncumplimientosApi {
 
         var estado = salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(estado).body(respuesta);
+    }
+
+    /** P-12 · la cola de Cumplimiento: descargos presentados que nadie resolvio. Paginado, del mas antiguo al mas nuevo. */
+    @Override
+    @Permiso("INCUMPLIMIENTO_RESOLVER")
+    public ResponseEntity<PaginaDeDescargosPendientes> listarDescargosPendientes(Integer pagina, Integer limite) {
+        Traza.marcarCasoDeUso("CU-25", "descargos-pendientes");
+        var resultado = lectura.pendientes(pagina, limite, sesion.actual());
+        var salida = new PaginaDeDescargosPendientes();
+        salida.setPagina(pagina);
+        salida.setLimite(limite);
+        salida.setTotal(resultado.total());
+        salida.setItems(resultado.items().stream()
+                .map(d -> new ResumenDeDescargoPendiente(
+                        d.expedienteId(),
+                        d.codigoExpediente(),
+                        d.tipo(),
+                        d.severidad(),
+                        ResumenDeDescargoPendiente.EstadoDelDescargoEnum.fromValue(d.estadoDelDescargo()),
+                        MapeoDeGarantia.dinero(d.montoInvolucrado()),
+                        d.presentadoEn()))
+                .toList());
+        return ResponseEntity.ok(salida);
+    }
+
+    /** P-12 · el expediente con su descargo y su evidencia por referencia: lo que se lee antes de resolver (91.4). */
+    @Override
+    @Permiso("INCUMPLIMIENTO_RESOLVER")
+    public ResponseEntity<VistaDeExpediente> consultarExpediente(UUID expedienteId) {
+        Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
+        var v = lectura.expediente(expedienteId, sesion.actual());
+        var salida = new VistaDeExpediente(
+                v.expedienteId(),
+                v.codigoExpediente(),
+                v.tipo(),
+                v.severidad(),
+                v.estado(),
+                MapeoDeGarantia.dinero(v.montoInvolucrado()),
+                v.diasMoraAlDetectar(),
+                v.numeroReincidencia(),
+                v.notificadoEn(),
+                v.fechaLimiteSubsanacion(),
+                v.descargo()
+                        .map(d -> new VistaDeDescargo(
+                                d.id(),
+                                VistaDeDescargo.EstadoEnum.fromValue(d.estado()),
+                                d.argumento(),
+                                d.evidenciasJson(),
+                                d.presentadoEn(),
+                                d.resolucion(),
+                                d.resueltoEn()))
+                        .orElse(null),
+                v.evidencias().stream()
+                        .map(x -> new VistaDeEvidencia(
+                                x.id(),
+                                VistaDeEvidencia.TipoEnum.fromValue(x.tipo()),
+                                x.descripcion(),
+                                x.urlArchivo(),
+                                x.hashArchivo(),
+                                x.fechaHora()))
+                        .toList());
+        return ResponseEntity.ok(salida);
     }
 
     /**
