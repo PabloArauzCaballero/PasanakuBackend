@@ -4,7 +4,7 @@
 
 - Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/movil-firebase-push` (desde `origin/dev` 7f067aba0) · PR #685 a `dev` (sin mergear)
 - Peldaño de evidencia alcanzado: **`TESTED`** para el adaptador Dart (dobles, tres niveles) y **`RUNS`** para Android/iOS (builds con y sin configuración en exit 0). **No** `VERIFIED`: no hubo dispositivo real ni entrega de un aviso de punta a punta.
-- **En rojo:** el `flutter test` sin filtro (`-1907`, todo en `test/capturas/`, línea base ausente a propósito); ninguna prueba de los tres scripts de CI. H8.S1.M2 queda A MEDIAS por el alcance del DoD (ver A medias).
+- **En rojo:** el `flutter test` sin filtro (todo en `test/capturas/`; tras H8.S1.M4-M6 las fallas son SOLO línea base ausente: 2164 de 2164 «non-existent file»); ninguna prueba de los tres scripts de CI. H8.S1.M2 queda A MEDIAS por el alcance del DoD (ver A medias).
 
 ## Completado
 
@@ -37,9 +37,16 @@
 
 ### H8.S1.M2 — `flutter test` suite completa (DoD)
 - Qué anda: en Linux (Flutter 3.44.8, head cce618214) `test:front` +1422, `test:goldens` +322, `test:a11y` +6, exit 0, 0 omitidos (salida cruda: `evidencia/H8S1M2-salida-cruda-scripts-linux.txt`). El `flutter test` sin filtro tiene 0 fallas fuera de `test/capturas/`; sus únicos omitidos reales son 1 (`test/e2e_local/cliente_refresco_backend_test.dart`, requiere backend local). Las 14 fallas de Mac eran `ENVIRONMENT`; no se regeneró ninguna golden.
-- Qué no anda: `flutter test` sin sufijo → `09:45 +2077 ~1 -1907: Some tests failed.`, exit 1. Los 1907 están en `test/capturas/` (1894 con «Could not be compared against non-existent file»; 13 sin desglosar individualmente). Clasificación (regla 80.4): DATA — esas pruebas generan evidencia con `--update-goldens` y su PNG no se versiona (`scripts/ci/sin_capturas.sh`); ningún script ni job de CI las corre. Reconciliación: 1918 líneas `[E]` = 1907 nombres únicos + 11 repetidos; `-1907` es el conteo del runner. Evidencia: `evidencia/H8S1M2-flutter-test-sin-filtro.txt`.
+- Qué no anda: `flutter test` sin sufijo → `09:45 +2077 ~1 -1907: Some tests failed.`, exit 1. Los 1907 están en `test/capturas/` (1894 con «Could not be compared against non-existent file»; las otras 13 NO eran DATA: 6 PRODUCT_BUG `UnmountedRefException`, 6 TEST_BUG de variable de pintado, 1 TEST_BUG de inventario; corregidas en H8.S1.M4-M6, ver abajo). Clasificación (regla 80.4) de las 1894: DATA — esas pruebas generan evidencia con `--update-goldens` y su PNG no se versiona (`scripts/ci/sin_capturas.sh`); ningún script ni job de CI las corre. Reconciliación: 1918 líneas `[E]` = 1907 nombres únicos + 11 repetidos; `-1907` es el conteo del runner. Evidencia: `evidencia/H8S1M2-flutter-test-sin-filtro.txt`.
 - Qué falta exactamente: la decisión de Pablo (abajo) sobre el alcance del DoD. Si «completo» es todo `test/`, habría que generar las líneas base de captura, que se pidió no hacer.
 - Dónde quedó: solo docs, rama `claude/cierre-goldens-linux`; el DoD no se reescribió.
+
+### Corrección R2 de #709 (H8.S1.M4-M6, Linux Flutter 3.44.8)
+- M3a PRODUCT_BUG: `lib/pantallas/identidad/dominio/seguimiento_del_alta.dart` `liberarCapturas` ahora hace `if (!ref.mounted) return;`. Causa demostrada: el callback post-frame del `dispose` de la pantalla corre en el primer frame del test SIGUIENTE, con el alcance ya cerrado.
+- M3b TEST_BUG: `test/capturas/rediseno/matriz.dart` `addTearDown(() => debugDisableShadows = true)` en `montarRuta`. Causa: un test que falla antes de `salir` dejaba la variable en `false`; el contrato-de-organizador 100 % (sin `montarRuta`) fallaba en cascada. Aislado pasa; en cascada fallaba.
+- M3c TEST_BUG: 9 rutas agregadas a `pantallasDeCaptura` en `test/capturas/rediseno/inventario.dart` (sin .png, sin quitar rutas).
+- Resultado: `flutter test test/capturas --concurrency=1` → `+72 -2164`, 2164 únicas = 2164 «non-existent file»; 0 UnmountedRef, 0 variable de pintado, 0 inventario (`evidencia/H8S1M2-capturas-tras-correcciones.txt`). `test:front` +1422, `test:goldens` +322, `test:a11y` +6, exit 0 (`evidencia/H8S1M2-scripts-tras-correcciones.txt`; se corrieron los comandos `flutter test` de `apps/movil/package.json`, no `yarn`, por no haber node_modules en el entorno).
+- Sin concurrencia 1 una corrida completa se quedó sin memoria (proceso matado); no cubierto: las 9 rutas nuevas no tienen golden (sin baseline como el resto).
 
 ## Pendiente
 
@@ -132,5 +139,5 @@ $ git log --all --name-only --format= | grep -E 'google-services.json|GoogleServ
 
 ## Cierre parcial de H8.S1.M2 (2026-12-07; ver A medias)
 - Clasificación (regla 80.4): las 14 fallas de Mac eran `ENVIRONMENT` (rasterizador y medidas de texto de macOS); en Linux 0 fallan, no se regeneró ninguna golden ni se tocó ningún test.
-- Un `flutter test` sin filtro da `+2077 ~1 -1907` por `test/capturas/` sin imagen base (DATA); está en A medias, ya no en «No cubierto».
+- Un `flutter test` sin filtro da `+2077 ~1 -1907` por `test/capturas/` (1894 sin imagen base = DATA; 13 eran 2 TEST_BUG + 1 PRODUCT_BUG corregidos); está en A medias, ya no en «No cubierto».
 - No cubierto: `integration_test/` (simulador iOS) y los goldens de `packages/diseno_flutter`.
