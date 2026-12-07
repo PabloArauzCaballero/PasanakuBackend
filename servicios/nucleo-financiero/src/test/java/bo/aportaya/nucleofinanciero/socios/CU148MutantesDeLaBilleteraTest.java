@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  * B5 de la revision R0 de #636 (mutantes M4, M5 y M14 de la billetera del socio), contra PostgreSQL real: cada prueba
  * falla si se quita la condicion que protege. publicidad es el DOBLE {@link RepresentacionDoble}.
  */
-class BilleteraDeSocioMutantesTest extends BaseDeSocios {
+class CU148MutantesDeLaBilleteraTest extends BaseDeSocios {
 
     CU148ConsultarBilleteraDeSocio billeteraCU;
     UUID persona;
@@ -55,7 +55,7 @@ class BilleteraDeSocioMutantesTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("M4: una retencion del socio en una cuenta de OTRA moneda no suma en el por liberar de BOB")
+    @DisplayName("cuadre: M4: una retencion del socio en una cuenta de OTRA moneda no suma en el por liberar de BOB")
     void porLiberarSoloDeLaMoneda() {
         retenerCompra(persona, cuenta, "45.00", UUID.randomUUID(), Optional.of(socio));
         UUID usd = UUID.randomUUID();
@@ -89,7 +89,8 @@ class BilleteraDeSocioMutantesTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("M5: la cuenta CERRADA del socio no es su billetera: sin cuenta viva se ven ceros, no el saldo viejo")
+    @DisplayName(
+            "cuadre: M5: la cuenta CERRADA del socio no es su billetera: sin cuenta viva se ven ceros, no el saldo viejo")
     void cuentaCerradaNoCuenta() {
         UUID cerrada = UUID.randomUUID();
         dslFixtura.execute(
@@ -112,7 +113,8 @@ class BilleteraDeSocioMutantesTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("M14: con movimientos del mismo instante el desempate por id da paginas sin repetidos ni huecos")
+    @DisplayName(
+            "cuadre: M14: con movimientos del mismo instante el desempate por id da paginas sin repetidos ni huecos")
     void desempatePorId() {
         UUID cuentaSocio = UUID.randomUUID();
         UUID puente = UUID.randomUUID();
