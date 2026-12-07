@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L2: billetera y retiros del socio (nucleo-financiero)
 
-> **AVANCE: 29 / 31 — 93,5 %.** Cierre R5 (corrige el FAIL de R1): clase de mutantes renombrada para que corra en `integrationTest`; `test` 145/0 fallos sin `initializationError`, `integrationTest` 123 clases / 642 tests / 0 fallos; quedan A MEDIAS M11 (`motivo` al RECHAZAR: `DECISION_REQUIRED`) y M12 (CI del head).
+> **AVANCE: 30 / 31 — 96,8 %.** H2.S1.M12 cerrada: CI del head 017ac7f2b de #703 en verde (13 success, 6 skipped) y R2 PASS; mergeado en dev (09d5b7c7a). Queda H2.S1.M11 A MEDIAS (mutantes sin re-aplicar tras el renombre; `motivo` DECISION_REQUIRED). Antes: **AVANCE: 29 / 31 — 93,5 %.** Cierre R5 (corrige el FAIL de R1): clase de mutantes renombrada para que corra en `integrationTest`; `test` 145/0 fallos sin `initializationError`, `integrationTest` 123 clases / 642 tests / 0 fallos; quedan A MEDIAS M11 (`motivo` al RECHAZAR: `DECISION_REQUIRED`) y M12 (CI del head).
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L2-billetera` (desde `origin/claude/marketplace-ola2-plan`, PR #620)
 - Relevos: la sesión 1 empujó solo el PLAN; la sesión 2 cerró H1.S1.M1–M2 y dejó M3 en WIP (`da9a10a14`); esta sesión (relevo 2)
@@ -25,22 +25,13 @@
 
 ## A medias
 
-### H1.S3.M2 — DoD completo de L2
-- **Qué anda**: deriva sin cambios (`generar_ddl.py` EXIT 0, `git diff --exit-code -- sql/` EXIT 0); `aplicar.sql` en base nueva EXIT 0
-  con 0 líneas ERROR; Gradle `spotlessApply test webTest integrationTest testBarrido` BUILD SUCCESSFUL (test 122, webTest 152,
-  integrationTest 614, testBarrido 4; 0 rojos); `verificar_pruebas_web.py` y `verificar_boveda.py` EXIT 0; los cinco puntos de la
-  regla 91.6 abajo. Evidencia: [H1.S3.M2-dod-completo.txt](evidencia/H1.S3.M2-dod-completo.txt).
-- **Qué no anda**: `verificar_criterios.py --servicio nucleo-financiero` EXIT 1 con 35 fallas, **todas** «CU-14 · prueba sin criterio
-  en la bóveda» sobre los `@DisplayName` de `CU148*Test`/`CU149*Test`. Causa: `pruebas_de()` hace `rglob(f"CU{nn}*Test.java")` y con
-  `nn=14` también toma `CU148…`/`CU149…`. En la base el comando da EXIT 0. Este gate corre en CI (paso 6d), así que el PR va a quedar
-  rojo en ese paso hasta el arreglo.
-- **Qué falta exactamente**: que la orquestadora (dueña de `scripts/**`, congelado para los lotes) filtre por número exacto:
-  `archivos = [f for f in d.rglob(f"CU{nn}*Test.java") if re.match(rf"CU{nn}(?!\d)", f.name)]` (y lo mismo en
-  `clase_de_aplicacion`). Después, cuando exista una clase `CU148…`/`CU149…` en main, alinear los `@DisplayName` con los gherkin
-  de CU-148/149 (hoy quedan «pendientes de implementar» porque los casos de uso se llaman `ConsultarBilleteraDeSocio`,
-  `CuentaDelNegocioDeSocio`, `RetirosDeSocio`).
-- **Dónde quedó**: rama `claude/mkt-ola2-L2-billetera`, compila, todas las suites en verde. No se renombraron pruebas para esquivar el
-  gate.
+### H2.S1.M11 — mutantes M4/M5/M14 y `motivo` al RECHAZAR
+- **Qué anda**: `CU148MutantesDeLaBilleteraTest` (M4 moneda, M5 cuenta CERRADA, M14 desempate por id) corre en `integrationTest`: 3/3 PASS sobre PG16 real (R5, confirmado por la revisión R2 de #703).
+- **Qué no anda**: los mutantes no se re-aplicaron al código después del renombre de la clase; `motivo` al RECHAZAR no tiene columna.
+- **Qué falta exactamente**: re-aplicar M4/M5/M14 al código y pegar que cada uno pone la clase en rojo; la columna `motivo` es DDL fuera del carril y espera decisión (DECISION_REQUIRED).
+- **Dónde quedó**: `dev` (09d5b7c7a), compila, suites en verde.
+
+> La sección vieja de H1.S3.M2 se quitó de acá: pasó a HECHO en la corrección R5 (ver «Corrección R5» abajo); su detalle histórico sigue en «Cierre R4».
 
 ## Pendiente
 
