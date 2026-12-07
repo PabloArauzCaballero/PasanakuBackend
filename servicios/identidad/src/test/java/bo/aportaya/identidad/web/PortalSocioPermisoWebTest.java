@@ -97,7 +97,8 @@ class PortalSocioPermisoWebTest {
     @DisplayName("Dado ANUNCIANTE con PORTAL_SOCIO · Cuando abre el desafio del retiro · Entonces 201, no 403")
     void abreElDesafioDelRetiro() throws Exception {
         var desafio = UUID.fromString("cccccccc-0000-4000-8000-0000000000a1");
-        when(cu04StepUp.abrir(any(), any())).thenReturn(new CU04StepUp.Desafio(desafio, Instant.parse("2026-12-07T12:05:00Z")));
+        when(cu04StepUp.abrir(any(), any()))
+                .thenReturn(new CU04StepUp.Desafio(desafio, Instant.parse("2026-12-07T12:05:00Z")));
         mvc.perform(abrir(RETIRO).with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.desafioId").value(desafio.toString()));
@@ -107,27 +108,30 @@ class PortalSocioPermisoWebTest {
     @DisplayName("Dado ANUNCIANTE con PORTAL_SOCIO · Cuando verifica con su TOTP · Entonces 200 con la evidencia")
     void verificaElDesafio() throws Exception {
         when(cu04StepUp.verificar(any(), any(), any()))
-                .thenReturn(new CU04StepUp.Evidencia("evidencia.sintetica.jwt", Instant.parse("2026-12-07T12:05:00Z"), UUID.randomUUID()));
+                .thenReturn(new CU04StepUp.Evidencia(
+                        "evidencia.sintetica.jwt", Instant.parse("2026-12-07T12:05:00Z"), UUID.randomUUID()));
         mvc.perform(verificar().with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.evidencia").value("evidencia.sintetica.jwt"));
     }
 
     @Test
-    @DisplayName("Dado ANUNCIANTE con PORTAL_SOCIO · Cuando pide una evidencia ADMIN · Entonces 403 (es de BACKOFFICE) y no abre nada")
+    @DisplayName(
+            "Dado ANUNCIANTE con PORTAL_SOCIO · Cuando pide una evidencia ADMIN · Entonces 403 (es de BACKOFFICE) y no abre nada")
     void laEvidenciaAdminSigueSiendoDeOperador() throws Exception {
-        mvc.perform(abrir("{\"proposito\":\"ADMIN\"}")
-                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+        mvc.perform(abrir("{\"proposito\":\"ADMIN\"}").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(cu04StepUp);
     }
 
     @Test
-    @DisplayName("Dado el caso de uso que dice que el desafio no es suyo · Entonces el rechazo del dominio llega al cliente")
+    @DisplayName(
+            "Dado el caso de uso que dice que el desafio no es suyo · Entonces el rechazo del dominio llega al cliente")
     void elDesafioAjenoLoRechazaElDominio() throws Exception {
         when(cu04StepUp.verificar(any(), any(), any()))
                 .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
-                        bo.aportaya.plataforma.dominio.CodigoError.de(4, 8), "Ese desafio ya se uso, vencio o no es tuyo."));
+                        bo.aportaya.plataforma.dominio.CodigoError.de(4, 8),
+                        "Ese desafio ya se uso, vencio o no es tuyo."));
         mvc.perform(verificar().with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().is4xxClientError());
     }
