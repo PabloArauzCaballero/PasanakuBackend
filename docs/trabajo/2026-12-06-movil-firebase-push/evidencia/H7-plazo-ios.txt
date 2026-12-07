@@ -23,3 +23,9 @@ job 146271988045 (PR #685): paso 2026-12-06T22:37:12Z → corte por timeout 22:5
   ~19 min de compilación (SDK de Firebase por SwiftPM) antes del primer test; los tests corrían al corte.
 job 146238974648 (dev, sin Firebase): mismo paso 20:55:09Z → 21:04:45Z (9 min 36 s), success.
 Causa: compilación del SDK de Firebase, no los tests. Plazo 20 → 30 en ese paso, con comentario.
+
+== Cierre: head 031803d2e (merge #685 = 4fa1a02c0), checks iOS en verde
+Release iOS (macOS): success (job 146297527532, 2026-12-06T23:40:40Z→2026-12-07T00:27:51Z)
+App — navegación en simulador iOS (macOS): success (job 146297527526, 2026-12-06T23:40:40Z→2026-12-07T00:07:01Z)
+  release-ios · deep link (simulador): success 2026-12-06T23:54:18Z→2026-12-07T00:15:59Z
+  integracion · portada, tour y registro en simulador: success 2026-12-06T23:53:23Z→2026-12-07T00:06:29Z
