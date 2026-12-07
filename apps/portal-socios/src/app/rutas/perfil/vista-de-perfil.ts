@@ -20,6 +20,10 @@ import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 type Perfil = Plano<PerfilDelPortal>
 type Editable = 'descripcion' | 'rubro' | 'emailContacto' | 'telefonoContacto'
 const EDITABLES: readonly Editable[] = ['descripcion', 'rubro', 'emailContacto', 'telefonoContacto']
+/** Lo que `EntradaPerfilDelSocio` (publicidad.yaml) admite; el servidor lo vuelve a exigir, acá se avisa antes de enviar. */
+const TELEFONO = /^\+?\d{7,15}$/
+const MAXIMO_RUBRO = 60
+const MAXIMO_CORREO = 120
 
 /**
  * CU-146 · el perfil del negocio. Los datos legales (los `camposProtegidos` del contrato) se muestran de solo lectura
@@ -131,9 +135,18 @@ export class VistaDePerfil {
     this.error.set(null)
   }
 
+  private invalido(): { campo: Editable; mensaje: string } | null {
+    const telefono = this.telefonoContacto().trim()
+    if (!/^\S+@\S+\.\S+$/.test(this.emailContacto().trim()) || this.emailContacto().trim().length > MAXIMO_CORREO) return { campo: 'emailContacto', mensaje: 'Escribí un correo válido, por ejemplo ventas@tunegocio.com.' }
+    if (telefono && !TELEFONO.test(telefono)) return { campo: 'telefonoContacto', mensaje: 'Escribí solo números, de 7 a 15 dígitos, con el código de país si querés, por ejemplo +59171234567.' }
+    if (this.rubro().trim().length > MAXIMO_RUBRO) return { campo: 'rubro', mensaje: `El rubro admite hasta ${MAXIMO_RUBRO} caracteres.` }
+    return null
+  }
+
   protected guardar(): void {
     if (this.enviando() || !this.puedeEditar() || !this.hayCambios()) return
-    if (!/^\S+@\S+\.\S+$/.test(this.emailContacto().trim())) return this.error.set({ campo: 'emailContacto', mensaje: 'Escribí un correo válido, por ejemplo ventas@tunegocio.com.', sinConfirmar: false })
+    const invalido = this.invalido()
+    if (invalido) return this.error.set({ ...invalido, sinConfirmar: false })
     this.enviando.set(true)
     this.guardado.set(false)
     this.api.editarPerfil(this.cambios(), this.clave.valor()).subscribe({
@@ -146,7 +159,8 @@ export class VistaDePerfil {
       error: (e: ErrorTraducido) => {
         this.clave.cerrar(e)
         this.enviando.set(false)
-        this.error.set(errorDeFormulario(e, {}, EDITABLES))
+        const cambiados = Object.keys(this.cambios()) as Editable[]
+        this.error.set(errorDeFormulario(e, {}, EDITABLES, cambiados.length === 1 ? cambiados[0] : undefined))
       },
     })
   }
