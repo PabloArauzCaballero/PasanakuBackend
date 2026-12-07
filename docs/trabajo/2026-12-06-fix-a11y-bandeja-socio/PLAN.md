@@ -12,12 +12,12 @@
 ## H1 — El gate a11y de chat-socios mide accesibilidad, no el cronómetro
 **CA:** Dado el spec de a11y de la bandeja, cuando corre en CI bajo carga, entonces los 20 casos (claro/oscuro, incluido el borde de 30 carpetas) pasan axe sin violaciones y ninguno falla por plazo.
 **DoD:** test:a11y y test:front del paquete en verde; lint y typecheck en verde; evidencia en `evidencia/`.
-**Estado:** A MEDIAS (ver H1.S1.M7)
+**Estado:** HECHO
 
 ### H1.S1 — Causa demostrada y corrección mínima
 **CA:** La causa del exceso de 5 s está medida (dónde va el tiempo) y la corrección actúa sobre ella sin debilitar ningún caso.
 **DoD:** salidas de medición y de las suites pegadas en `evidencia/`.
-**Estado:** A MEDIAS (ver H1.S1.M7)
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@
 | H1.S1.M4 | test:front del paquete en verde | todos PASS | `yarn workspace @aportaya/chat-socios test:front` → `evidencia/03-test-front.txt` | HECHO |
 | H1.S1.M5 | lint y typecheck del paquete en verde | exit 0 | `yarn workspace @aportaya/chat-socios lint && ... typecheck` → `evidencia/04-lint-typecheck.txt` | HECHO |
 | H1.S1.M6 | (agregada en ejecución) test:a11y de la raíz, como el paso f3 de CI | 16/16 tareas de turbo en verde | `yarn test:a11y` → `evidencia/05-suites-raiz.txt` | HECHO |
-| H1.S1.M7 | (agregada en ejecución) test:front de la raíz, como el paso f2 de CI | 16/16 tareas de turbo en verde | `yarn test:front` → `evidencia/05-suites-raiz.txt` | A MEDIAS — 15/16 en verde; `@aportaya/movil` (Flutter, no tocado) da 14 fallas de goldens/medidas de texto solo en la Mac; en Linux CI f2 está verde sobre el mismo dev. Falta: que el CI del PR lo corra en Linux. |
+| H1.S1.M7 | (agregada en ejecución) test:front de la raíz, como el paso f2 de CI | 16/16 tareas de turbo en verde | `yarn test:front` → `evidencia/05-suites-raiz.txt` | HECHO — `@aportaya/movil` en Linux (Flutter 3.44.8, `origin/dev` 056be92bd): `test:front` +1422 sin fallas, exit 0 · `evidencia/06-test-front-movil-linux.txt`. Los otros 15 workspaces: verde en la corrida de Mac (`05-suites-raiz.txt`); la raíz completa no se re-corrió en esta pasada |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

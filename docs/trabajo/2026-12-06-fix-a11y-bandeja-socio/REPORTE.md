@@ -1,9 +1,9 @@
 # Reporte — test:a11y de la bandeja del socio vence por plazo en CI
 
-> **AVANCE: 6 / 7 — 85,7 %.**
+> **AVANCE: 7 / 7 — 100,0 %.**
 
 - Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/fix-a11y-bandeja-socio-plazo` (desde `origin/dev` 69997bd35)
-- Peldaño de evidencia: `TESTED` en local (suite dirigida, también con la CPU cargada). Falta el CI del PR en Linux para la regresión de `test:front` de la raíz (H1.S1.M7).
+- Peldaño de evidencia: `TESTED` en local (suite dirigida, también con la CPU cargada). H1.S1.M7 cerrada el 2026-12-07 corriendo `@aportaya/movil test:front` en Linux (+1422, 0 fallas).
 
 ## Causa raíz (medida)
 
@@ -32,14 +32,11 @@ Un solo archivo: `packages/chat-socios/src/bandeja-del-socio/bandeja-del-socio.a
 | H1.S1.M4 | test:front del paquete | `yarn workspace @aportaya/chat-socios test:front` | PASS — `Tests 80 passed (80)` — `evidencia/03-test-front.txt` |
 | H1.S1.M5 | lint (con `pruebas/verificar.py`) y typecheck | `yarn workspace @aportaya/chat-socios lint` / `typecheck` | PASS — `TODO OK`, exit 0 / exit 0 — `evidencia/04-lint-typecheck.txt` |
 | H1.S1.M6 | test:a11y de la raíz (paso f3) | `yarn test:a11y` | PASS — `Tasks: 16 successful, 16 total` — `evidencia/05-suites-raiz.txt` |
+| H1.S1.M7 | test:front de `@aportaya/movil` en Linux (las 14 fallas eran solo de Mac; 15/16 workspaces ya en verde en `05-suites-raiz.txt`) | `yarn workspace @aportaya/movil test:front` | PASS — `+1422: All tests passed!`, exit 0 · `evidencia/06-test-front-movil-linux.txt` |
 
 ## A medias
 
-### H1.S1.M7 — test:front de la raíz (paso f2)
-- Qué anda: 15 de 16 workspaces en verde, entre ellos `chat-socios` (80/80), `backoffice` (1573/1573), `ui` (233/233), `portal-socios` (122/122), `web` (74/74) y `diseno-flutter` (+246).
-- Qué no anda: `@aportaya/movil#test:front` da `+1365 -14` en la Mac, en goldens y medidas de texto (`nota_de_custodia_visible_test`, `*_golden_test`, `paso_capturas_test`, `motivo_de_salida_en_ingreso_test`, …). Clase `ENVIRONMENT`: los goldens de la app se generan en Linux, y en el CI de `origin/dev` 69997bd35 el mismo paso f2 terminó `16 successful, 16 total`. Este cambio no toca `apps/movil` ni nada que la app consuma.
-- Qué falta exactamente: que el CI del PR corra f2 en Linux y quede en verde.
-- Dónde quedó: rama `claude/fix-a11y-bandeja-socio-plazo`; compila; sin cambios en `apps/movil`.
+ninguna
 
 ## Pendiente
 
@@ -60,6 +57,7 @@ dark · bandeja 30 carpetas 5490ms
 ```
 
 ## No cubierto
+- La raíz completa (`yarn test:front`, 16 tareas) no se re-corrió en esta pasada: solo `@aportaya/movil`, en Linux. Los otros 15 son de la corrida de Mac.
 
 - No se corrió en un runner de GitHub: la carga de CI se simuló con 30 procesos `yes` en una Mac de 10 núcleos. El CI del PR es lo que lo confirma.
 - Para correr las suites en local hizo falta generar los clientes OpenAPI (`./gradlew generateOpenApiClients`) y los `.g.dart` (paso f0d). Son artefactos de build ignorados por git y no se commitean.
