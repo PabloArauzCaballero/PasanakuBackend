@@ -42,7 +42,7 @@ Siembra: `despliegue/TEST.md`, «E2E del portal del socio contra TEST».
 
 ## Evidencia
 `docs/trabajo/2026-12-07-portal-socios-e2e-test/evidencia/`: `h1-seed-22-dos-veces.txt`, `h1-guion-sembrar-socio-ensayo-local.txt`, `h2-typecheck.txt`, `h2-lint.txt`, `h2-test-front.txt`, `h2-playwright-list.txt`, `h2-totp-vectores-node.txt`, `h2-totp-playwright.txt`, `h2-proxy-guarda.txt`.
-Hallazgo medido: al aplicar el seed con un factor SMS, la base respondió `R-SEG-10: SMS no es un segundo factor admisible para un usuario con rol operativo; use TOTP` (psql: `22-socio-e2e-sintetico.sql:32`). Por eso el seed no siembra factor y el TOTP viene de `arrancar_totp_test.sh`.
+Hallazgo medido: al aplicar el seed con un factor SMS, la base respondió `R-SEG-10: SMS no es un segundo factor admisible para un usuario con rol operativo; use TOTP` (psql: `22-socio-e2e-sintetico.sql:32`). Por eso el seed solo lleva un TOTP marcador y el real viene de `arrancar_totp_test.sh`.
 
 ## No cubierto
 - Nada de esto corrió contra TEST ni contra los servicios Java reales: el guion se ejercitó con un `docker` de ensayo que enruta a un Postgres efímero. **Sin verificar contra el colaborador real**: la pimienta real del contenedor de identidad, la sonda `POST /sesiones` con `correo`, el vínculo (`representante_socio_comercial`) leído por publicidad y nucleo-financiero, el login con TOTP, y las 7 pruebas contra el backend.
@@ -54,7 +54,7 @@ Hallazgo medido: al aplicar el seed con un factor SMS, la base respondió `R-SEG
 
 ## Desvíos del plan
 - El encargo pedía `PORTAL_TEST_TELEFONO` y un usuario `SINT-E2E-SOCIO`. El portal inicia sesión con **correo** (`pantalla-de-ingreso.ts`; `EntradaAutenticacion.correo`) → `PORTAL_TEST_CORREO`; el teléfono `+59170009104` se sembró igual. `codigo_publico` es `VARCHAR(12)` → `SINT-E2E-SOC`. Ambos son supuestos a confirmar con el orquestador.
-- El seed no incluye el factor SMS que llevan A y B en el 17 (R-SEG-10, medido).
+- El seed no incluye el factor SMS de A y B (R-SEG-10, medido). Lleva un TOTP MARCADOR (`enc:v1:demo-…`, no autentica nada) porque `scripts/verificar_seguridad.py` exige TOTP en todo operador de dev (CI lo marcó en rojo en `1ec94a76b`); `sembrar_socio_test.sh` lo desactiva para que `arrancar_totp_test.sh` siembre el real. `evidencia/h1-fix-totp-marcador.txt`.
 - Se tocó `scripts/generar_semillas.py` (una entrada en `SIEMBRAS_DE_TEST`) para que el bloque SQL del guion sea generado, no escrito a mano (97.1). No se editaron `17-…json` ni `sembrar_test.sh`.
 - Se agregó `tsconfig.e2e-test.json` y se sumó al script `typecheck` para que las pruebas nuevas se tipen (antes `e2e/` no se tipaba).
 
