@@ -19,14 +19,14 @@
 ## H1 — El autodespliegue reconstruye lo que el commit toca
 **CA:** Dado un commit grande que toca `despliegue/kong/`, cuando corre el temporizador, entonces se construye `aportaya/kong:test`.
 **DoD:** reproducción con el guion corregido responde SI; despliegue en TEST con la ruta de conversaciones respondiendo 401 sin sesión.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Corrección y despliegue
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Reemplazar las dos tuberías por `grep -qE … <<< "$CAMBIOS"` | con la lista de 1735 archivos, `TODO_O '^despliegue/kong/'` → SI | `bash` en el host con la función corregida (evidencia/correccion.txt) | HECHO — kong SI ×3, backoffice SI, control negativo NO, troncal SI (10 archivos de `plataforma/comun-*`: debían rehacerse los 15 servicios y se rehicieron 7) |
 | H1.S1.M2 | Instalar el guion en el host desde `origin/test` y apuntar `ultimo-construido` a ade64a955 | el host corre el guion de test | `cmp` entre `git show origin/test:…` y `/opt/aportaya/bin/…` | HECHO — instalado tras el merge de #694 (5cc62d5df), `cmp` iguales, marca en ade64a955, temporizador activo · `evidencia/instalacion.txt` |
-| H1.S1.M3 | Despliegue con Kong y fronts reconstruidos | `/api/v1/conversaciones` sin sesión → 401 | `curl -o /dev/null -w '%{http_code}'` | TODO |
+| H1.S1.M3 | Despliegue con Kong y fronts reconstruidos | `/api/v1/conversaciones` sin sesión → 401 | `curl -o /dev/null -w '%{http_code}'` | HECHO — corrida de 551ffc8 «listo»; web y backoffice reconstruidas y recreadas; `/api/v1/conversaciones` sin sesión → 401 (`evidencia/despliegue-551ffc8.txt`) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

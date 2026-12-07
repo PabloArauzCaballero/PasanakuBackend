@@ -17,13 +17,13 @@
 ## H1 — Los fronts se construyen en TEST
 **CA:** Dado el árbol de `dev`, cuando se construyen las dos imágenes, entonces `yarn install --immutable` pasa y el build de Angular termina.
 **DoD:** `docker build` de las dos imágenes con salida 0 (tag de verificación, sin pisar las de TEST).
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Dockerfiles
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Copiar `apps/portal-socios/package.json` y `packages/chat-socios/package.json` en los dos Dockerfile | ningún workspace con `package.json` queda sin su `COPY` | bucle de comparación workspaces ↔ `COPY` → 0 FALTA (evidencia/workspaces.txt) | HECHO — 0 FALTA en los dos Dockerfile |
-| H1.S1.M2 | Construir las dos imágenes | exit 0 | `docker build -f apps/backoffice/docker/Dockerfile.backoffice -t aportaya/backoffice:verif .` y lo mismo con web (evidencia/build-*.txt) | TODO |
+| H1.S1.M2 | Construir las dos imágenes | exit 0 | `docker build -f apps/backoffice/docker/Dockerfile.backoffice -t aportaya/backoffice:verif .` y lo mismo con web (evidencia/build-*.txt) | HECHO — construidas por el autodespliegue en el host (no con tag `verif`): `aportaya/backoffice:test` 46263624e1d3 y `aportaya/web:test` e5879942a226, corrida «listo en 551ffc8», contenedores recreados y 200 (`evidencia/despliegue-551ffc8.txt`) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
