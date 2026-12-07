@@ -1,4 +1,4 @@
-> **AVANCE: 52 / 55 — 94,5 %.**
+> **AVANCE: 53 / 55 — 96,4 %.**
 
 # Reporte — Ola 3 del marketplace: chat cliente ↔ socio (orquestadora)
 
@@ -59,13 +59,11 @@
 | H3.S7.M4 | N-4: multipart 10 MB / 11 MB y caso 10 MB + 1 B → 422 en LOTES L1 y DoD de H3.S1.M3 | `grep -n max-file-size LOTES-OLA-3.md PLAN.md` | PASS · `evidencia/r1-arreglos-n4-multipart.txt` |
 
 | H3.S7.M5 | Regresión local del servicio, contratos, verificadores y generadores; CI del head R1 sin rojos | `:servicios:conversaciones:test webTest integrationTest` · `contractTest` · check-runs | PASS: 5/5 · 60/60 · 2/2 · 22/22; humo 0 FALLA en base nueva; CI `0e8f38a1a` 14 success / 5 skipped / 0 rojos · `evidencia/r1-arreglos-regresion.txt`, `evidencia/r1-arreglos-ci.txt` |
+| H3.S1.M3 | Adjuntos del chat contra MinIO real (Testcontainers): `.exe` como `.jpg` → 422 `AP-CU152-03`, 10 MB aceptado, 10 MB + 1 B → 422 | `./gradlew :servicios:conversaciones:integrationTest` · clase de MinIO 5 veces | PASS: 132 tests / 0 fallos / 0 omitidos; 5 corridas en verde; revisión R2 PASS sobre 0ed01feb7; PR #690 mergeado (37a719563) · `docs/trabajo/2026-12-06-adjuntos-minio-real/evidencia/conteos-cu152.txt`, `cinco-corridas-minio.txt` |
+
 ## A medias
 
-### H3.S1.M3 — Adjuntos en MinIO (L1, PR #638)
-- Qué anda: tipo real por contenido, topes exactos, `.exe` como `.jpg` → 422 `AP-CU152-03`, multipart 10/11 MB, URL temporal con `registro_acceso_datos` — contra `AlmacenDeEnsayo` (doble en tres niveles). Evidencia: `L1/evidencia/L1.M3-adjuntos.txt`, `L1/evidencia/L1.R0.M1-multipart.txt`.
-- Qué no anda: no se ejercitó MinIO real; `AlmacenS3Adaptador` con ámbito CHAT sin probar.
-- Qué falta exactamente: `integrationTest` con MinIO (Testcontainers) para los tres tamaños del DoD; las imágenes de MinIO estaban bloqueadas en el entorno de L1 (L1-A5).
-- Dónde quedó: mergeado en `dev` por #638; compila y los tests dirigidos contra el doble pasan.
+ninguna
 
 ## Pendiente
 

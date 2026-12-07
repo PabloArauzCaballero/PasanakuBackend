@@ -105,10 +105,10 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | `comprarAAliado` (retención CU-13 `COMPRA_A_ALIADO`, 7 días) | doble envío → mismo `compraId` | test de idempotencia con base real | TODO |
-| H5.S1.M2 | `pagarAlAliado` solo servicio (núcleo 1.9.0), comisión desde `tarifas` (hoy 0) | un asiento cuadrado | test de asientos + cuadre desde el mayor | TODO |
-| H5.S1.M3 | Confirmación de entrega (BOLA) con marca `ejecucion_pendiente` + evento `retencion_liberada` | carrera resuelta, stock devuelto una vez | test de concurrencia + reloj + evento repetido | TODO |
-| H5.S1.M4 | Botón «Comprar con mi saldo» con hoja de confirmación | doble envío bloqueado | test de widget | TODO |
+| H5.S1.M1 | `comprarAAliado` (retención CU-13 `COMPRA_A_ALIADO`, 7 días) | doble envío → mismo `compraId` | test de idempotencia con base real | HECHO — ejecutada en el plan sucesor `docs/trabajo/2026-12-04-corr-c-h5-compra/` (misma fila, HECHO con su evidencia); PR #604 mergeado en dev el 2026-12-05 |
+| H5.S1.M2 | `pagarAlAliado` solo servicio (núcleo 1.9.0), comisión desde `tarifas` (hoy 0) | un asiento cuadrado | test de asientos + cuadre desde el mayor | HECHO — ejecutada en el plan sucesor `docs/trabajo/2026-12-04-corr-c-h5-compra/` (misma fila, HECHO con su evidencia); PR #604 mergeado en dev el 2026-12-05 |
+| H5.S1.M3 | Confirmación de entrega (BOLA) con marca `ejecucion_pendiente` + evento `retencion_liberada` | carrera resuelta, stock devuelto una vez | test de concurrencia + reloj + evento repetido | HECHO — ejecutada en el plan sucesor `docs/trabajo/2026-12-04-corr-c-h5-compra/` (misma fila, HECHO con su evidencia); PR #604 mergeado en dev el 2026-12-05 |
+| H5.S1.M4 | Botón «Comprar con mi saldo» con hoja de confirmación | doble envío bloqueado | test de widget | HECHO — ejecutada en el plan sucesor `docs/trabajo/2026-12-04-corr-c-h5-compra/` (misma fila, HECHO con su evidencia); PR #604 mergeado en dev el 2026-12-05 |
 
 ## H3 — Gates y entrega
 **CA:** el cambio pasa los gates y queda en el PR #588 sin mergear.
