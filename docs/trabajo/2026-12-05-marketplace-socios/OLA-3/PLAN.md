@@ -183,8 +183,8 @@ check-runs del head pegados · evidencia en `evidencia/r1-arreglos-*.txt`.
 ### H3.S5 — Integración y despliegue (mergeadora/despachadora, fuera de los lotes)
 | ID | Microtarea | Estado |
 |---|---|---|
-| H3.S5.M1 | Despliegue en TEST, push real con el proyecto Firebase de Pablo (A4) | BLOQUEADO — `DECISION_REQUIRED`: el proyecto Firebase de Pablo ya existe (`pasanaku-4ca43`), la app tiene Firebase en el PR #685 y el alta del token del dispositivo se está haciendo; sigue bloqueado hasta que Pablo entregue la clave APNs y la cuenta de servicio; mientras tanto push contra el doble declarado (L2, H3.S2.M7) |
-| H3.S5.M2 | Pantalla de moderación en el backoffice | TODO — fuera del tope de 4 lotes; el backend queda en L1 |
+| H3.S5.M1 | Despliegue en TEST, push real con el proyecto Firebase de Pablo (A4) | BLOQUEADO — `DECISION_REQUIRED`: el proyecto Firebase de Pablo ya existe (`pasanaku-4ca43`), la app tiene Firebase en el PR #685 y el alta del token del dispositivo se está haciendo; la cuenta de servicio de Firebase ya está cargada en Coolify (FCM, 2026-12-06) y el alta del token entró con el PR #686; sigue bloqueado por la clave APNs (.p8) de Pablo para iOS; mientras tanto push contra el doble declarado (L2, H3.S2.M7) |
+| H3.S5.M2 | Pantalla de moderación en el backoffice | HECHO — PR #691 (mergeado en dev, 11bd773df); plan y reporte en `docs/trabajo/2026-12-06-moderacion-backoffice/` (11 / 11), evidencia `evidencia/e2e-moderacion.txt`, `evidencia/e2e-visual.txt`, `evidencia/regresion-e2e.txt` |
 | H3.S5.M3 | TestFlight de la Ola 3 | TODO |
 
 ## Riesgos y bloqueos previstos
