@@ -1,0 +1,41 @@
+### 1) --estado antes
+[estado] usuarios=4 activos=4 roles_vigentes=4 factores_activos=2 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=0 
+### 2) sin CUENTA_OP_CLAVE (compatibilidad A y B)
+[sembrar] antes:   usuarios=4 activos=4 roles_vigentes=4 factores_activos=2 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=0 
+[sembrar] credencial puesta a: SINT-E2E-A SINT-E2E-B 
+[sembrar] despues: usuarios=4 activos=4 roles_vigentes=4 factores_activos=2 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=2 
+[sembrar] cambios: si (antes != despues)
+[sonda] A:    (esperado: http=422 y AP-CU04-03 = credencial correcta, falta el segundo factor)
+[sonda] B:    (esperado: igual)
+[sonda] OP: omitida (sin CUENTA_OP_CLAVE; OP quedo sin credencial)
+[listo] cuentas SINTETICAS sembradas (apto_produccion=false). Telefonos, contrasenas y segundo factor: tu archivo cuentas-test.txt.
+### 3) segunda corrida igual
+[sembrar] antes:   usuarios=4 activos=4 roles_vigentes=4 factores_activos=2 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=2 
+[sembrar] no hay cuentas por acreditar (ya tenian credencial, o OP sin CUENTA_OP_CLAVE): no se tocaron (cambia la contrasena con el flujo normal si hace falta)
+[sembrar] despues: usuarios=4 activos=4 roles_vigentes=4 factores_activos=2 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=2 
+[sembrar] cambios: 0 (idempotente)
+[sonda] A:    (esperado: http=422 y AP-CU04-03 = credencial correcta, falta el segundo factor)
+[sonda] B:    (esperado: igual)
+[sonda] OP: omitida (sin CUENTA_OP_CLAVE; OP quedo sin credencial)
+[listo] cuentas SINTETICAS sembradas (apto_produccion=false). Telefonos, contrasenas y segundo factor: tu archivo cuentas-test.txt.
+### 4) con CUENTA_OP_CLAVE (OP recibe credencial)
+[sembrar] antes:   usuarios=4 activos=4 roles_vigentes=4 factores_activos=2 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=2 
+[sembrar] credencial puesta a: SINT-E2E-OP 
+[sembrar] despues: usuarios=4 activos=4 roles_vigentes=4 factores_activos=2 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=3 
+[sembrar] cambios: si (antes != despues)
+[sonda] A:    (esperado: http=422 y AP-CU04-03 = credencial correcta, falta el segundo factor)
+[sonda] B:    (esperado: igual)
+[sonda] OP:    (esperado: http=422; OP no tiene SMS, hasta arrancar_totp_test.sh no hay segundo factor)
+[listo] cuentas SINTETICAS sembradas (apto_produccion=false). Telefonos, contrasenas y segundo factor: tu archivo cuentas-test.txt.
+### 5) otra vez con OP
+[sembrar] antes:   usuarios=4 activos=4 roles_vigentes=4 factores_activos=2 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=3 
+[sembrar] no hay cuentas por acreditar (ya tenian credencial, o OP sin CUENTA_OP_CLAVE): no se tocaron (cambia la contrasena con el flujo normal si hace falta)
+[sembrar] despues: usuarios=4 activos=4 roles_vigentes=4 factores_activos=2 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=3 
+[sembrar] cambios: 0 (idempotente)
+[sonda] A:    (esperado: http=422 y AP-CU04-03 = credencial correcta, falta el segundo factor)
+[sonda] B:    (esperado: igual)
+[sonda] OP:    (esperado: http=422; OP no tiene SMS, hasta arrancar_totp_test.sh no hay segundo factor)
+[listo] cuentas SINTETICAS sembradas (apto_produccion=false). Telefonos, contrasenas y segundo factor: tu archivo cuentas-test.txt.
+### 6) CUENTA_OP_CLAVE corta -> rechazo
+ERROR: CUENTA_OP_CLAVE, si se pasa, debe tener 16 caracteres o mas
+rc=2

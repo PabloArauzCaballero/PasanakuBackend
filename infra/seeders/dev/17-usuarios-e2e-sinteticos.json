@@ -1,5 +1,5 @@
 {
-  "descripcion": "Dos cuentas SINTETICAS de prueba para recorrer de punta a punta «A organiza e invita, B acepta o rechaza» contra TEST: A (organizador habilitado) y B (invitado), mas un otorgante sin acceso que solo existe para firmar las asignaciones de rol.",
+  "descripcion": "Cuentas SINTETICAS de prueba para recorrer de punta a punta «A organiza e invita, B acepta o rechaza» contra TEST: A (organizador habilitado) y B (invitado), un operador de plataforma sintetico (OP, ADMIN_PLATAFORMA) para pruebas automatizadas del backoffice y un otorgante sin acceso que solo existe para firmar las asignaciones de rol.",
   "entorno": "dev",
   "sintetico": true,
   "apto_produccion": false,
@@ -9,12 +9,13 @@
     "licencia": "No aplica: contenido propio del proyecto, sin datos de terceros.",
     "autor": "carril S (6.a vuelta del endurecimiento integral)"
   },
-  "nota": "Las filas llevan identificadores estables (e2e00000-0000-4000-8000-…) y ON CONFLICT DO NOTHING: aplicarlas dos veces no cambia nada. Telefonos +59170009100/101/102 y correos @example.invalid (dominio reservado por la IANA: nadie los lee ni los recibe). La CREDENCIAL no esta aca a proposito: identidad hashea `contrasena + pimienta` y la pimienta de TEST es un secreto que no vive en el repositorio. La pone `despliegue/ensayos/sembrar_test.sh`, en el servidor, con la pimienta del propio contenedor de identidad y una contrasena que se genera fuera del repositorio. El segundo factor lo valida el perfil `local` de TEST (DesafioDeDesarrollo, codigo fijo de desarrollo): solo existe donde corre ese perfil.",
+  "nota": "Las filas llevan identificadores estables (e2e00000-0000-4000-8000-…) y ON CONFLICT DO NOTHING: aplicarlas dos veces no cambia nada. Telefonos +59170009100/101/102/103 y correos @example.invalid (dominio reservado por la IANA: nadie los lee ni los recibe). La CREDENCIAL no esta aca a proposito: identidad hashea `contrasena + pimienta` y la pimienta de TEST es un secreto que no vive en el repositorio. La pone `despliegue/ensayos/sembrar_test.sh`, en el servidor, con la pimienta del propio contenedor de identidad y una contrasena que se genera fuera del repositorio. El segundo factor lo valida el perfil `local` de TEST (DesafioDeDesarrollo, codigo fijo de desarrollo): solo existe donde corre ese perfil.",
   "advertencia": "SOLO DEV Y TEST. No es un catalogo, no es un dato de la plataforma y no existe en produccion: vive en infra/seeders/dev/, el orquestador de dev aborta si la base no esta marcada con app.entorno = 'dev' y sembrar_test.sh aborta si identidad no corre con el perfil `local`. Lo que estas cuentas SIMULAN, sin que haya pasado de verdad: el nivel de verificacion BASICO de A y de B (no hay documento, ni selfie, ni decision de una persona detras) y la habilitacion de A como organizador APRENDIZ (no hay solicitud ni capacitacion; el contrato de organizador es una fila sintetica, sin emision ni firma reales y apoyada en un token de firma sintetico ya consumido, que existe solo porque R-ORG-02 la exige para crear un grupo). Son el estado que dejaria ese tramo, declarado sintetico; no lo reemplazan.",
   "reglas_que_permite_probar": [
     "R-USR — inicio de sesion real contra credencial_acceso (Argon2id con pimienta) de una cuenta que no pasa por el alta con OTP de correo",
     "R-SEG — segundo factor enrolado (SMS) que el perfil local de TEST valida",
-    "R-ROL — A con ORGANIZADOR (GRUPO_CREAR, GRUPO_ADMINISTRAR) y PARTICIPANTE; B solo PARTICIPANTE",
+    "R-ROL — A con ORGANIZADOR (GRUPO_CREAR, GRUPO_ADMINISTRAR) y PARTICIPANTE; B solo PARTICIPANTE; OP con ADMIN_PLATAFORMA",
+    "R-SEG-10 — OP (rol de ambito GLOBAL) NO lleva factor SMS (tg_factor_operador_valido lo rechazaria); lleva un TOTP marcador que no autentica y no abre sesion hasta que arrancar_totp_test.sh siembra el TOTP real",
     "CU-20 — A pasa las precondiciones de crear grupo: habilitado por organizador, nivel de verificacion BASICO",
     "CU-69/CU-68 — A invita a B por su telefono; B (BASICO) postula con el enlace"
   ],
@@ -22,7 +23,7 @@
     {
       "tabla": "usuario",
       "conflicto": ["codigo_publico"],
-      "comentario": "SINTETICO · apto_produccion=false. Tres personas inventadas. nivel_kyc BASICO en A y B es una asignacion de la semilla, no el resultado de una verificacion (ver advertencia).",
+      "comentario": "SINTETICO · apto_produccion=false. Cuatro personas inventadas (otorgante, A, B y el operador OP). nivel_kyc BASICO en A y B es una asignacion de la semilla, no el resultado de una verificacion (ver advertencia).",
       "filas": [
         {
           "id": "e2e00000-0000-4000-8000-000000000000",
@@ -65,13 +66,27 @@
           "idioma": "es-BO",
           "zona_horaria": "America/La_Paz",
           "fecha_registro": { "$sql": "now()" }
+        },
+        {
+          "id": "e2e00000-0000-4000-8000-000000000003",
+          "codigo_publico": "SINT-E2E-OP",
+          "nombres": "Cuenta OP",
+          "apellidos": "Sintetica E2E (operador de plataforma)",
+          "telefono_e164": "+59170009103",
+          "correo": "sint-e2e-op@example.invalid",
+          "fecha_nacimiento": "1990-01-01",
+          "estado": "ACTIVO",
+          "nivel_kyc": "BASICO",
+          "idioma": "es-BO",
+          "zona_horaria": "America/La_Paz",
+          "fecha_registro": { "$sql": "now()" }
         }
       ]
     },
     {
       "tabla": "asignacion_rol",
       "conflicto": ["id"],
-      "comentario": "A: ORGANIZADOR (trae GRUPO_CREAR y GRUPO_ADMINISTRAR) y PARTICIPANTE; B: PARTICIPANTE. Ambito GLOBAL como en 15-usuarios-dev.json. Nadie se asigna un rol a si mismo (ck_asignacion_no_autoasignada): firma el otorgante sintetico.",
+      "comentario": "A: ORGANIZADOR (trae GRUPO_CREAR y GRUPO_ADMINISTRAR) y PARTICIPANTE; B: PARTICIPANTE. Ambito GLOBAL como en 15-usuarios-dev.json. OP: ADMIN_PLATAFORMA (rol GLOBAL; R-SEG-10 le exige TOTP: lleva un TOTP marcador, ver factor_mfa). Nadie se asigna un rol a si mismo (ck_asignacion_no_autoasignada): firma el otorgante sintetico SINT-E2E-0.",
       "filas": [
         {
           "id": "e2e00000-0000-4000-8000-0000000000a1",
@@ -102,13 +117,23 @@
           "otorgada_por": { "$ref": "usuario", "codigo_publico": "SINT-E2E-0" },
           "otorgada_en": { "$sql": "now() - interval '1 hour'" },
           "vigente_hasta": null
+        },
+        {
+          "id": "e2e00000-0000-4000-8000-0000000000a4",
+          "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-OP" },
+          "rol_id": { "$ref": "rol", "codigo": "ADMIN_PLATAFORMA" },
+          "ambito": "GLOBAL",
+          "ambito_id": null,
+          "otorgada_por": { "$ref": "usuario", "codigo_publico": "SINT-E2E-0" },
+          "otorgada_en": { "$sql": "now() - interval '1 hour'" },
+          "vigente_hasta": null
         }
       ]
     },
     {
       "tabla": "factor_mfa",
       "conflicto": ["id"],
-      "comentario": "Segundo factor SMS enrolado y confirmado: sin factor, el ingreso de un dispositivo nuevo termina en AP-CU04-04. El secreto es un marcador, no un secreto: el codigo lo decide el perfil local de TEST.",
+      "comentario": "A y B: segundo factor SMS. OP: NO lleva SMS (R-SEG-10) sino un TOTP MARCADOR (enc:v1:sintetico-…-pendiente) que cumple la exigencia de verificar_seguridad.py (todo operador de dev tiene TOTP) igual que el de USR000091 en 15-usuarios-dev, pero no descifra ni autentica nada: OP no puede entrar hasta que arrancar_totp_test.sh desactive el marcador y siembre el TOTP real. Segundo factor SMS enrolado y confirmado: sin factor, el ingreso de un dispositivo nuevo termina en AP-CU04-04. El secreto es un marcador, no un secreto: el codigo lo decide el perfil local de TEST.",
       "filas": [
         {
           "id": "e2e00000-0000-4000-8000-0000000000b1",
@@ -125,6 +150,16 @@
           "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-B" },
           "tipo": "SMS",
           "secreto_cifrado": "enc:v1:sintetico-e2e-sms-b",
+          "activo": true,
+          "es_principal": true,
+          "confirmado_en": { "$sql": "now() - interval '1 hour'" },
+          "version_llave": 1
+        },
+        {
+          "id": "e2e00000-0000-4000-8000-0000000000b3",
+          "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-OP" },
+          "tipo": "TOTP",
+          "secreto_cifrado": "enc:v1:sintetico-e2e-totp-op-pendiente",
           "activo": true,
           "es_principal": true,
           "confirmado_en": { "$sql": "now() - interval '1 hour'" },
