@@ -210,8 +210,8 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
     }
 
     @Test
-    @DisplayName("rechaza · MISMO acuerdo, el segundo lee el cupo despues del commit del primero: AP-CU64-06 porque "
-            + "el saliente ya no es titular; queda 1 traspaso")
+    @DisplayName("idempotente · MISMO acuerdo, el segundo llega despues del commit del primero: devuelve el mismo "
+            + "traspaso (no AP-CU64-06); queda 1 traspaso y 1 republicacion")
     void mismoAcuerdoLlegaDespues() throws Exception {
         Escenario e = escenarioConTurno();
         UUID ax = acuerdoAprobado(e.grupo(), e.cupo(), e.entrante());
@@ -220,13 +220,31 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
         assertThat(intento(listo, e, e.entrante(), ax, Optional.of(e.saliente())))
                 .isEqualTo("TRASPASADO");
         assertThat(intento(listo, e, e.entrante(), ax, Optional.of(e.saliente())))
-                .isEqualTo("AP-CU64-06");
+                .isEqualTo("TRASPASADO");
 
         assertThat(dsl.fetchCount(
                         DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
                 .isEqualTo(1);
         assertThat(titularDelCupo(e.cupo())).isEqualTo(e.entrante());
         assertThat(republicacionesDelCupo(e.grupo(), e.cupo())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rechaza · MISMO acuerdo ya usado, pedido por quien NO traspaso ni tiene el cupo: AP-CU64-06; el "
+            + "reintento idempotente es solo del saliente")
+    void mismoAcuerdoPorOtroEsRechazado() throws Exception {
+        Escenario e = escenarioConTurno();
+        UUID ax = acuerdoAprobado(e.grupo(), e.cupo(), e.entrante());
+        var listo = new CountDownLatch(0);
+
+        assertThat(intento(listo, e, e.entrante(), ax, Optional.of(e.saliente())))
+                .isEqualTo("TRASPASADO");
+        assertThat(intento(listo, e, e.entrante(), ax, Optional.of(UUID.randomUUID())))
+                .isEqualTo("AP-CU64-06");
+
+        assertThat(dsl.fetchCount(
+                        DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
+                .isEqualTo(1);
     }
 
     /** El intento del titular, anotando el pid de su conexion para esperar por condicion en pg_stat_activity. */

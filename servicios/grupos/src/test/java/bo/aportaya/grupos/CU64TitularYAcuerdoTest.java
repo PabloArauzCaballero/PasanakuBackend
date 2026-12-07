@@ -150,6 +150,22 @@ class CU64TitularYAcuerdoTest extends BaseDeCU64 {
     }
 
     @Test
+    @DisplayName("idempotencia: repetir el pedido ya traspasado con el MISMO acuerdo devuelve el mismo traspaso")
+    void reintentoDelMismoAcuerdoDevuelveElMismoTraspaso() {
+        Escenario escenario = escenarioConTurno();
+        UUID acuerdo = acuerdo(escenario.grupo(), escenario.cupo(), "APROBADO", escenario.entrante());
+
+        UUID primero = ejecutar(escenario, Optional.of(acuerdo), escenario.grupo(), escenario.saliente());
+        UUID segundo = ejecutar(escenario, Optional.of(acuerdo), escenario.grupo(), escenario.saliente());
+
+        assertThat(segundo).isEqualTo(primero);
+        assertThat(dsl.fetchCount(
+                        DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(escenario.cupo())))
+                .isEqualTo(1);
+        assertThat(titularDelCupo(escenario.cupo())).isEqualTo(escenario.entrante());
+    }
+
+    @Test
     @DisplayName("concurrencia: dos pedidos simultaneos con el MISMO acuerdo traspasan UNA vez")
     void mismoAcuerdoEnParalelo() throws Exception {
         Escenario escenario = escenarioConTurno();
@@ -165,12 +181,12 @@ class CU64TitularYAcuerdoTest extends BaseDeCU64 {
 
             // El perdedor depende de cuando lee (los caminos deterministas estan en CU64TraspasoConcurrenteTest):
             // - leyo el cupo antes del commit del ganador: espera el bloqueo del cupo y recibe el mismo traspaso;
-            // - leyo el cupo antes y el acuerdo despues (ya EJECUTADO): AP-CU64-05 ACUERDO_REQUERIDO;
-            // - leyo el cupo despues: quien llama ya no tiene el cupo, AP-CU64-06 NO_ES_TITULAR.
-            // Los tres son los del contrato de CU-64; nunca dos traspasos (lo dicen las aserciones de abajo).
+            // - leyo el cupo despues: el reintento del MISMO acuerdo devuelve el mismo traspaso (regla 96.3.3);
+            // - leyo el cupo antes y el acuerdo despues (ya EJECUTADO): AP-CU64-05 ACUERDO_REQUERIDO.
+            // Nunca AP-CU64-06 ni dos traspasos (lo dicen las aserciones de abajo).
             assertThat(List.of(fa.get(), fb.get()))
                     .contains("TRASPASADO")
-                    .allMatch(r -> r.equals("TRASPASADO") || r.equals("AP-CU64-05") || r.equals("AP-CU64-06"));
+                    .allMatch(r -> r.equals("TRASPASADO") || r.equals("AP-CU64-05"));
         } finally {
             hilos.shutdownNow();
         }
