@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -176,9 +177,16 @@ void _simularPermisos(EstadoDeCaptura estado) {
   });
   const camara = MethodChannel('plugins.flutter.io/camera');
   mensajero.setMockMethodCallHandler(camara, (llamada) async => <Object>[]);
+  // flutter_map pide el directorio de caché de teselas; en el banco no hay plugin nativo.
+  const rutas = MethodChannel('plugins.flutter.io/path_provider');
+  mensajero.setMockMethodCallHandler(
+    rutas,
+    (llamada) async => Directory.systemTemp.path,
+  );
   addTearDown(() {
     mensajero.setMockMethodCallHandler(permisos, null);
     mensajero.setMockMethodCallHandler(camara, null);
+    mensajero.setMockMethodCallHandler(rutas, null);
   });
 }
 
