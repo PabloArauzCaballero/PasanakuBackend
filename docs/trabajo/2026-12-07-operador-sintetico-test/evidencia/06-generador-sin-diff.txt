@@ -1,0 +1,5 @@
+ M despliegue/ensayos/arrancar_totp_test.sh
+ M despliegue/ensayos/sembrar_test.sh
+ M infra/seeders/dev/17-usuarios-e2e-sinteticos.json
+ M sql/61_dev/17-usuarios-e2e-sinteticos.sql
+?? docs/trabajo/2026-12-07-operador-sintetico-test/

@@ -1,0 +1,10 @@
+### estado tras SQL embebido x2 + guion x2 (corridas previas: usuarios=4 factores=3 en ambas)
+TOTP activo=true enc:v1:real-de-ensayo
+TOTP activo=false enc:v1:sintetico-e2e-totp-
+### reemplazo del marcador (mismo SQL que arrancar_totp_test.sh)
+TOTP activo=true enc:v1:real-de-ensayo
+TOTP activo=false enc:v1:sintetico-e2e-totp-
+### retirar + reactivar: el marcador NO revive junto al TOTP real
+TOTP activo=true enc:v1:real-de-ensayo
+TOTP activo=false enc:v1:sintetico-e2e-totp-
+(nota: la primera lectura ya muestra el TOTP real porque la corrida previa de este ensayo ya habia ejecutado el reemplazo; la sesion de OP con TOTP real no se ejercito)
