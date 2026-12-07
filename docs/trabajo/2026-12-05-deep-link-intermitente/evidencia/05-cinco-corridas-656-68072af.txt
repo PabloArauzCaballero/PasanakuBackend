@@ -1,0 +1,26 @@
+# H1.S2.M4 — 5 corridas de Release iOS (macOS) sobre el head mergeado de #656 (68072af40)
+# run 47557695786 (CI), attempt 1 original + 4 reruns del job (2026-12-07)
+
+$ gh api "repos/PabloArauzCaballero/PasanakuBackend/actions/runs/47557695786/attempts/<n>/jobs" --jq ...
+att1 145800795145 success
+att2 146529561226 success
+att3 146550091320 success
+att4 146576420764 success
+att5 146596932280 success
+
+$ gh api .../actions/jobs/<id>/logs | grep -E "deep_link_test 0[0-9].*(passed|failed)"
+== job 145800795145
+	Test Case '-[RunnerUITests deep_link_test 01 URI de inicio abre la pantalla de unirse]' passed (11.767 seconds).
+	Test Case '-[RunnerUITests deep_link_test 02 deep link con la app abierta navega sin reiniciar]' passed (10.990 seconds).
+== job 146529561226
+	Test Case '-[RunnerUITests deep_link_test 01 URI de inicio abre la pantalla de unirse]' passed (12.883 seconds).
+	Test Case '-[RunnerUITests deep_link_test 02 deep link con la app abierta navega sin reiniciar]' passed (11.104 seconds).
+== job 146550091320
+	Test Case '-[RunnerUITests deep_link_test 01 URI de inicio abre la pantalla de unirse]' passed (37.860 seconds).
+	Test Case '-[RunnerUITests deep_link_test 02 deep link con la app abierta navega sin reiniciar]' passed (10.703 seconds).
+== job 146576420764
+	Test Case '-[RunnerUITests deep_link_test 01 URI de inicio abre la pantalla de unirse]' passed (13.824 seconds).
+	Test Case '-[RunnerUITests deep_link_test 02 deep link con la app abierta navega sin reiniciar]' passed (11.148 seconds).
+== job 146596932280
+	Test Case '-[RunnerUITests deep_link_test 01 URI de inicio abre la pantalla de unirse]' passed (13.795 seconds).
+	Test Case '-[RunnerUITests deep_link_test 02 deep link con la app abierta navega sin reiniciar]' passed (9.865 seconds).
