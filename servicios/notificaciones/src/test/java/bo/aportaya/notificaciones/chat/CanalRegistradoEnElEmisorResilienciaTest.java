@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  * {@link BaseDePushDelChat} (regla 65). Tres niveles del contrato: correcto (registrado), limite (token rotado) e
  * invalido (baja, o nunca registrado). Tokens y usuarios SINTETICOS.
  */
-class CU80CanalRegistradoEnElEmisorTest extends BaseDePushDelChat {
+class CanalRegistradoEnElEmisorResilienciaTest extends BaseDePushDelChat {
 
     private String registrar(String token) {
         ContextoSesion ctx = ContextoSesion.de(

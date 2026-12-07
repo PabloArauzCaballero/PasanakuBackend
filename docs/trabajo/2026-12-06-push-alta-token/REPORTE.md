@@ -23,7 +23,7 @@
 | H1.S4.M2 | Cliente Dart regenerado (barrel +2 exports) | `./gradlew :servicios:notificaciones:generarClienteDart` + `build_runner` | OK |
 | H1.S5.M1/M2 | Adaptador y baja en la app | `dart format --set-exit-if-changed`, `dart analyze --fatal-infos` ("No issues found!"), `flutter test` (6 archivos) | 43 pruebas pasan |
 | H1.S6.M1 | Gates | `verificar_boveda`, `verificar_seguridad`, `verificar_criterios` | exit 0 los tres; generadores (ddl, semillas, postman, catálogo, gateway) sin diff |
-| H1.S3.M4 | El emisor REAL (consumidor → CU-80 → CU-83 → `EnrutadorDePush`) despacha por el canal registrado con `GestionarCanalPush` y no por el dado de baja | `./gradlew :servicios:notificaciones:integrationTest --tests '*CU80CanalRegistradoEnElEmisorTest'` | PASS: 5 tests, 0 fallos/errores (registrado recibe el push; token rotado → solo el nuevo; tras la baja no sale push; sin canal no sale; FCM rechaza el token → canal `NO_ALCANZABLE`). Contra DOBLE DECLARADO de FCM/APNs (`BaseDePushDelChat`, regla 65) |
+| H1.S3.M4 | El emisor REAL (consumidor → CU-80 → CU-83 → `EnrutadorDePush`) despacha por el canal registrado con `GestionarCanalPush` y no por el dado de baja | `./gradlew :servicios:notificaciones:integrationTest --tests '*CanalRegistradoEnElEmisorResilienciaTest'` | PASS: 5 tests, 0 fallos/errores (registrado recibe el push; token rotado → solo el nuevo; tras la baja no sale push; sin canal no sale; FCM rechaza el token → canal `NO_ALCANZABLE`). Contra DOBLE DECLARADO de FCM/APNs (`BaseDePushDelChat`, regla 65) |
 | H1.S6.M2 | PR a `dev`, sin mergear | `gh api …/pulls` | ver el PR |
 
 ### Evidencia 97.7 y 90.6
