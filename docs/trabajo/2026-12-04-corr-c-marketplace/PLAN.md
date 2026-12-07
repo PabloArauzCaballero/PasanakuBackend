@@ -96,7 +96,7 @@
 | H4.S1.M3 | `listarCatalogoDeAliados` / `verPublicacionDeAliado` (publicidad 1.1.0) + implementación | 200/400/401/403/404 | `evidencia/h4-backend-tests.txt` | HECHO |
 | H4.S1.M4 | Cliente Dart de publicidad (versionado como los demás) | compila | `evidencia/gates-dart.txt` | HECHO |
 | H4.S1.M5 | Tienda y detalle en la app con sus estados | estados probados | `evidencia/h4-app-tienda-tests.txt` (76 verdes) | HECHO |
-| H4.S1.M6 | Prueba contra TEST: desplegar, correr `despliegue/ensayos/catalogo_aliados_test.sh`, ver la pestaña | 5 ofertas en TEST | salida del guion + captura del teléfono | A MEDIAS — CA cumplido: 5 ofertas publicadas y categorizadas en TEST, segunda corrida «cambios: 0», `/api/v1/publicidad/catalogo` sin sesión → 401 (`evidencia/h4-catalogo-en-test.txt`). Falta la captura del teléfono: no hay cuenta sintética de participante en TEST (la crea Pablo) |
+| H4.S1.M6 | Prueba contra TEST: desplegar, correr `despliegue/ensayos/catalogo_aliados_test.sh`, ver la pestaña | 5 ofertas en TEST | salida del guion + captura del teléfono | HECHO — guion corrido en TEST (5 ofertas, «cambios: 0» en la segunda) y pestaña «Tienda» vista con sesión real (cuenta sintética SINT-E2E-A, app web de TEST, 390×844): catálogo y categorías desde TEST (`evidencia/h4-catalogo-en-test.txt`; captura inspeccionada, no versionada por `.gitignore:97`) |
 
 ## H5 — Compra con retención (build siguiente)
 **CA:** Dado un participante con saldo, cuando compra una publicación, entonces su saldo queda retenido 7 días; si el aliado confirma la entrega se le paga, y si no, la retención se libera sola.
