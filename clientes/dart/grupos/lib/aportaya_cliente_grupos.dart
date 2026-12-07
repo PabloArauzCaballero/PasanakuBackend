@@ -72,4 +72,5 @@ export 'package:aportaya_cliente_grupos/src/model/solicitud_de_admision.dart';
 export 'package:aportaya_cliente_grupos/src/model/solicitud_de_ingreso.dart';
 export 'package:aportaya_cliente_grupos/src/model/sorteo_del_detalle.dart';
 export 'package:aportaya_cliente_grupos/src/model/sustitucion_administrador.dart';
+export 'package:aportaya_cliente_grupos/src/model/titular_del_participante.dart';
 
