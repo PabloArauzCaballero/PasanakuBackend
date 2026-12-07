@@ -1,4 +1,4 @@
-> **AVANCE: 51 / 55 — 92,7 %.**
+> **AVANCE: 52 / 55 — 94,5 %.**
 
 # Reporte — Ola 3 del marketplace: chat cliente ↔ socio (orquestadora)
 
@@ -72,7 +72,7 @@
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H3.S5.M1 | BLOQUEADO — `DECISION_REQUIRED` | El proyecto Firebase de Pablo ya existe (`pasanaku-4ca43`), la app tiene Firebase en el PR #685 y el alta del token del dispositivo se está haciendo. Sigue bloqueado hasta que Pablo entregue la clave APNs y la cuenta de servicio. Mientras tanto el push corre contra el doble declarado de L2 (regla 65) |
-| H3.S5.M2 | TODO | Pantalla de moderación de denuncias en el backoffice (fuera del tope de cuatro lotes; el backend queda en L1) |
+| H3.S5.M2 | HECHO | Pantalla de moderación de denuncias en el backoffice: PR #691 mergeado en dev (11bd773df); reporte `docs/trabajo/2026-12-06-moderacion-backoffice/REPORTE.md` (11 / 11) |
 | H3.S5.M3 | TODO | TestFlight de la Ola 3, después de L1–L4 en TEST |
 
 ## Evidencia (arreglos R0)
