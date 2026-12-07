@@ -1,0 +1,18 @@
+$ flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion test/alianzas --timeout 60s
+03:21 +1337: All tests passed!
+exit=0
+$ flutter test test/goldens --timeout 60s
+00:50 +294: All tests passed!
+exit=0
+$ flutter test test/a11y --timeout 60s
+00:02 +6: All tests passed!
+exit=0
+
+$ flutter test --timeout 60s   # todo test/, incluidos los generadores de capturas
+08:57 +1696 ~1 -1883: Some tests failed.
+exit=1
+$ grep -E "\[E\]$" <salida> | grep -oE "apps/movil/test/[a-z0-9_]+/" | sort | uniq -c
+   1887 apps/movil/test/capturas/
+Causa (todas): «Could not be compared against non-existent file: ../docs/trabajo/<otro trabajo>/evidencia/.../*.png».
+test/capturas/ son generadores de capturas de evidencia que se corren con --update-goldens (ver cabecera de test/capturas/escritorio/escritorio_capturas_test.dart:14);
+el repo no versiona esas capturas (ci.yml «Sin capturas nuevas en el repo»). CI no los corre (test:front, test:goldens, test:a11y). Clase 80.4: ENVIRONMENT, ajeno a este cambio.

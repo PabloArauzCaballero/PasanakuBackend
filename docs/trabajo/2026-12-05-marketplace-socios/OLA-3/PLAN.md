@@ -145,17 +145,17 @@ check-runs del head pegados · evidencia en `evidencia/r1-arreglos-*.txt`.
 
 ### H3.S2 — Tiempo real, reanudación y push (lote L2)
 **CA:** WebSocket por Kong autenticado con boleto de un uso; eventos ordenados por versión; reanudación sin pérdida ni duplicado; fan-out entre réplicas; push por notificaciones contra doble (A4).
-**DoD:** integrationTest del socket + prueba de 2 réplicas + caída de Kafka + latencia p95. **Estado:** TODO — en PR #642 abierto (L2)
+**DoD:** integrationTest del socket + prueba de 2 réplicas + caída de Kafka + latencia p95. **Estado:** HECHO — PR #642 (L2), M1–M7 con evidencia en `L2/evidencia/`; push contra doble declarado
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S2.M1 | Boleto de tiempo real (hash, un uso, 60 s) | boleto reusado → cierre 4401 | integrationTest | TODO — en PR #642 abierto |
-| H3.S2.M2 | Handler WebSocket (`aportaya.chat.v1`): autenticar, enviar, ack, ping, límites | frame inválido → `error` sin cerrar; > 64 KB → cierre 1009; `escribiendo`/`enviar`/`leido` en conversación ajena → `error AP-RT-02`; miembro desactivado → 0 eventos tras el cambio de réplica (cierre 4403 si no le queda ninguna) | integrationTest con cliente WS real | TODO — en PR #642 abierto |
-| H3.S2.M3 | Reanudación por versión de conversación (CU-153) | cortar a mitad y reanudar → 0 perdidos, 0 duplicados | integrationTest | TODO — en PR #642 abierto |
-| H3.S2.M4 | Fan-out entre réplicas por Kafka (`aportaya.conversaciones.evento_publicado`) | mensaje en réplica A llega a socket en réplica B | prueba con 2 instancias | TODO — en PR #642 abierto |
-| H3.S2.M5 | Entregado/visto con preferencia selectiva (A3) | visto apagado → el otro lado no recibe `visto` | integrationTest | TODO — en PR #642 abierto |
-| H3.S2.M6 | Ruta WebSocket en Kong (sin `jwt` de borde, autenticación en el servicio) | upgrade 101 por Kong; sin boleto → 4401 | `generar_gateway.py --verificar` + humo contra Kong | TODO — en PR #642 abierto |
-| H3.S2.M7 | Push en notificaciones: consumidor + puerto `ProveedorDePush` (FCM/APNs) con doble 3 niveles | silenciada → sin push; token inválido → se marca, no reintenta infinito | test de notificaciones | TODO — en PR #642 abierto |
+| H3.S2.M1 | Boleto de tiempo real (hash, un uso, 60 s) | boleto reusado → cierre 4401 | integrationTest | HECHO — PR #642, `L2/evidencia/H3.S2.M1.txt` |
+| H3.S2.M2 | Handler WebSocket (`aportaya.chat.v1`): autenticar, enviar, ack, ping, límites | frame inválido → `error` sin cerrar; > 64 KB → cierre 1009; `escribiendo`/`enviar`/`leido` en conversación ajena → `error AP-RT-02`; miembro desactivado → 0 eventos tras el cambio de réplica (cierre 4403 si no le queda ninguna) | integrationTest con cliente WS real | HECHO — PR #642, `L2/evidencia/H3.S2.M2.txt` |
+| H3.S2.M3 | Reanudación por versión de conversación (CU-153) | cortar a mitad y reanudar → 0 perdidos, 0 duplicados | integrationTest | HECHO — PR #642, `L2/evidencia/H3.S2.M3.txt` |
+| H3.S2.M4 | Fan-out entre réplicas por Kafka (`aportaya.conversaciones.evento_publicado`) | mensaje en réplica A llega a socket en réplica B | prueba con 2 instancias | HECHO — PR #642, `L2/evidencia/H3.S2.M4.txt` |
+| H3.S2.M5 | Entregado/visto con preferencia selectiva (A3) | visto apagado → el otro lado no recibe `visto` | integrationTest | HECHO — PR #642, `L2/evidencia/H3.S2.M5.txt` |
+| H3.S2.M6 | Ruta WebSocket en Kong (sin `jwt` de borde, autenticación en el servicio) | upgrade 101 por Kong; sin boleto → 4401 | `generar_gateway.py --verificar` + humo contra Kong | HECHO — PR #642, `L2/evidencia/H3.S2.M6.txt` |
+| H3.S2.M7 | Push en notificaciones: consumidor + puerto `ProveedorDePush` (FCM/APNs) con doble 3 niveles | silenciada → sin push; token inválido → se marca, no reintenta infinito | test de notificaciones | HECHO — PR #642, `L2/evidencia/H3.S2.M7.txt` (contra el doble declarado de `ProveedorDePush`, no contra FCM/APNs reales; la entrega real queda en H3.S5.M1) |
 
 ### H3.S3 — App Flutter (lote L3)
 **CA:** lista de chats, conversación, adjuntos (galería, cámara), audio, mapa OSM, reacciones, bloquear/silenciar/visto, borrar, denunciar; 4 estados; claro/oscuro; reduce motion.
@@ -183,7 +183,7 @@ check-runs del head pegados · evidencia en `evidencia/r1-arreglos-*.txt`.
 ### H3.S5 — Integración y despliegue (mergeadora/despachadora, fuera de los lotes)
 | ID | Microtarea | Estado |
 |---|---|---|
-| H3.S5.M1 | Despliegue en TEST, push real con el proyecto Firebase de Pablo (A4) | BLOQUEADO — `DECISION_REQUIRED`: proyecto Firebase/APNs de Pablo; mientras tanto doble declarado (L2) |
+| H3.S5.M1 | Despliegue en TEST, push real con el proyecto Firebase de Pablo (A4) | BLOQUEADO — `DECISION_REQUIRED`: el proyecto Firebase de Pablo ya existe (`pasanaku-4ca43`), la app tiene Firebase en el PR #685 y el alta del token del dispositivo se está haciendo; sigue bloqueado hasta que Pablo entregue la clave APNs y la cuenta de servicio; mientras tanto push contra el doble declarado (L2, H3.S2.M7) |
 | H3.S5.M2 | Pantalla de moderación en el backoffice | TODO — fuera del tope de 4 lotes; el backend queda en L1 |
 | H3.S5.M3 | TestFlight de la Ola 3 | TODO |
 
@@ -192,6 +192,6 @@ check-runs del head pegados · evidencia en `evidencia/r1-arreglos-*.txt`.
 |---|---|---|
 | PR #596 (`kyc`, módulo 16) y este PR tocan los mismos generados (`sql/00_base`, `kong*.yml`, compose, `RutaEnPrefijoContratoTest`) | conflicto de merge | el que mergea segundo **regenera** (`generar_ddl`, `generar_gateway`, `generar_compose --coolify`) y sube el tamaño esperado de PREFIJOS; no se edita a mano |
 | Contrato de miembros del socio (Ola 2) sin publicar | autorización del lado socio | puerto + doble 3 niveles; brecha registrada |
-| Sin proyecto Firebase (A4) | push real | doble declarado; H3.S5.M1 bloqueado por decisión |
+| Sin clave APNs ni cuenta de servicio de Pablo (A4) | push real | doble declarado; H3.S5.M1 bloqueado por decisión (proyecto Firebase `pasanaku-4ca43` ya existe) |
 | Teselas OSM con uso intensivo | bloqueo del proveedor | atribución, caché, y ADR de proveedor si crece |
 | `compileJava` de jOOQ necesita la base viva | build | PostgreSQL 16 local con el esquema aplicado antes de compilar |
