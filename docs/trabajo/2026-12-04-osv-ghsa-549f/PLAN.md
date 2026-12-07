@@ -17,4 +17,4 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Aplicabilidad: buscar `EscapedErrors`, escape HTML y motores de vistas | 0 usos de producción | `git grep` en `evidencia/aplicabilidad.txt` | HECHO — exit 1, sin usos |
 | H1.S1.M2 | Agregar `EscapedErrors` y `setDefaultHtmlEscape` al barrido | el test falla si aparece | test en verde + prueba de mutación | HECHO — `barrido-verde.txt` exit 0; `barrido-mutacion-rojo.txt` exit 1 |
-| H1.S1.M3 | Excepción en `osv-scanner.toml` | entrada con motivo y `ignoreUntil` | CI del PR | A MEDIAS — entrada escrita; falta el CI del PR |
+| H1.S1.M3 | Excepción en `osv-scanner.toml` | entrada con motivo y `ignoreUntil` | CI del PR | HECHO — entrada en `.github/osv-scanner.toml` (#592, mergeado); en el PR el job OSV se salteó por filtro de rutas, así que se verifica en dev: OSV-Scanner success en 4fa1a02c0 con la excepción presente · `evidencia/ci-osv-dev.txt` |
