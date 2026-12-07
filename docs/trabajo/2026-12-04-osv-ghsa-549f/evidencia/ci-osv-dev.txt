@@ -1,0 +1,11 @@
+$ git show origin/dev:.github/osv-scanner.toml | grep -n -A3 549f
+48:id = "GHSA-549f-4rpc-3rw9"
+49-ignoreUntil = 2026-12-21
+50-reason = "CVE-2026-59281: XSS al renderizar errores de binding con escape HTML (EscapedErrors / Errors.getFieldErrors
+
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/commits/fe3ae36b0/check-runs (head de #592, mergeado 2026-12-04T02:50:31Z) → OSV:
+Dependencias vulnerables (OSV-Scanner) · skipped
+(en el PR el job se salteó por filtro de rutas)
+
+$ job OSV en dev con la excepción ya presente (4fa1a02c0, 2026-12-06):
+Dependencias vulnerables (OSV-Scanner) / osv-scan · success · 4fa1a02c0 · https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47722592026/job/146313709034
