@@ -9,7 +9,7 @@
     "licencia": "No aplica: contenido propio del proyecto, sin datos de terceros.",
     "autor": "portal-socios E2E contra TEST (MKT Ola 2, H2.S4.M5 y H2.S6.M6)"
   },
-  "nota": "Identificadores estables (e2e00000-0000-4000-8000-0000000000d…) y ON CONFLICT DO NOTHING: aplicarlo dos veces no cambia nada. Telefono +59170009104 y correo @example.invalid (dominio reservado: nadie lo lee). `codigo_publico` es VARCHAR(12): por eso SINT-E2E-SOC y no SINT-E2E-SOCIO. Depende de 17 (el otorgante SINT-E2E-0 firma el rol y el vinculo) y de 21 (el socio c47a…a1). NO siembra segundo factor: la base lo prohibe (R-SEG-10: un usuario con rol operativo, como ANUNCIANTE, no admite SMS y exige TOTP; medido al aplicar el seed con un factor SMS). La CREDENCIAL no esta aca: la pone despliegue/ensayos/sembrar_socio_test.sh con la pimienta del contenedor de identidad; el TOTP (obligatorio para entrar al portal) lo pone arrancar_totp_test.sh con SINT-E2E-SOC. No crea billetera ni asientos: el saldo es del mayor y no se inventa por SQL (regla 91).",
+  "nota": "Identificadores estables (e2e00000-0000-4000-8000-0000000000d…) y ON CONFLICT DO NOTHING: aplicarlo dos veces no cambia nada. Telefono +59170009104 y correo @example.invalid (dominio reservado: nadie lo lee). `codigo_publico` es VARCHAR(12): por eso SINT-E2E-SOC y no SINT-E2E-SOCIO. Depende de 17 (el otorgante SINT-E2E-0 firma el rol y el vinculo) y de 21 (el socio c47a…a1). Siembra solo un TOTP MARCADOR (R-SEG-10: un rol operativo como ANUNCIANTE no admite SMS y exige TOTP; medido; y verificar_seguridad.py lo exige en el seed). sembrar_socio_test.sh lo desactiva en TEST. La CREDENCIAL no esta aca: la pone despliegue/ensayos/sembrar_socio_test.sh con la pimienta del contenedor de identidad; el TOTP (obligatorio para entrar al portal) lo pone arrancar_totp_test.sh con SINT-E2E-SOC. No crea billetera ni asientos: el saldo es del mayor y no se inventa por SQL (regla 91).",
   "advertencia": "SOLO DEV Y TEST. El orquestador de dev aborta si la base no esta marcada con app.entorno = 'dev' y sembrar_socio_test.sh aborta si identidad no corre con el perfil `local`. Lo que esta cuenta SIMULA sin que haya pasado de verdad: que una persona represente al socio demo (no hay expediente KYB propio ni invitacion CU-145: el vinculo es una fila sintetica) y el nivel de verificacion BASICO (no hay documento ni selfie). No existe en produccion.",
   "reglas_que_permite_probar": [
     "CU-04 — ingreso al portal con correo, clave (Argon2id con pimienta) y TOTP",
@@ -70,6 +70,30 @@
             "$sql": "now() - interval '1 hour'"
           },
           "vigente_hasta": null
+        }
+      ]
+    },
+    {
+      "tabla": "factor_mfa",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "MARCADOR de TOTP (no autentica nada): R-SEG-10 le exige TOTP a un rol operativo y scripts/verificar_seguridad.py exige que el seed de dev lo declare. El secreto es un literal de demostracion. sembrar_socio_test.sh lo DESACTIVA en TEST para que arrancar_totp_test.sh siembre el TOTP real (si no, lo saltaria como «ya tiene TOTP»).",
+      "filas": [
+        {
+          "id": "e2e00000-0000-4000-8000-0000000000d3",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-SOC"
+          },
+          "tipo": "TOTP",
+          "secreto_cifrado": "enc:v1:demo-totp-socio-e2e",
+          "activo": true,
+          "es_principal": true,
+          "confirmado_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "version_llave": 1
         }
       ]
     },

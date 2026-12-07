@@ -211,8 +211,8 @@ Para correr `apps/portal-socios` (H2.S4.M5 y H2.S6.M6 de la Ola 2) contra el bac
 con login real. Es **una sola cuenta sintética**, `SINT-E2E-SOC` (`codigo_publico` es `VARCHAR(12)`: `SINT-E2E-SOCIO` no entra),
 vinculada como `ADMIN` al socio demo «Aliado de demostración 1» (`c47a…a1`, del 21). Seed:
 `infra/seeders/dev/22-socio-e2e-sintetico.json` (sintético, `apto_produccion=false`, correo `@example.invalid`, teléfono
-`+59170009104`, ids estables, idempotente). **No siembra segundo factor**: la base lo prohíbe a un rol operativo si no es TOTP
-(R-SEG-10, medido). El portal inicia sesión con **correo + clave + TOTP** (no con teléfono).
+`+59170009104`, ids estables, idempotente). Lleva un TOTP **marcador** (no autentica; el guion lo desactiva): la base exige TOTP a un rol operativo
+(R-SEG-10, medido) y `verificar_seguridad.py` lo pide en el seed. El real lo pone `arrancar_totp_test.sh`. El portal inicia sesión con **correo + clave + TOTP** (no con teléfono).
 
 ```bash
 # 0. prerrequisitos ya aplicados en TEST: sembrar_test.sh (otorgante SINT-E2E-0) y catalogo_aliados_test.sh (el socio demo)

@@ -5,7 +5,7 @@
 #
 # QUE HACE (y solo eso)
 #   · Aplica infra/seeders/dev/22-socio-e2e-sintetico.json (el SQL de abajo lo genera scripts/generar_semillas.py;
-#     no se edita): el usuario, su rol ANUNCIANTE (permiso PORTAL_SOCIO) y su vinculo ADMIN (sin factor: R-SEG-10 exige TOTP a un rol operativo; lo siembra arrancar_totp_test.sh)
+#     no se edita): el usuario, su rol ANUNCIANTE (permiso PORTAL_SOCIO), un TOTP MARCADOR que el guion desactiva (R-SEG-10 lo exige en el seed) y su vinculo ADMIN; el TOTP real lo siembra arrancar_totp_test.sh
 #     con el socio demo «Aliado de demostracion 1» (c47a0000-…-0a1, de 21-catalogo-aliados-demo).
 #   · Le pone credencial: Argon2id de `contrasena + pimienta`, igual que Argon2Hasheador. La pimienta se lee del entorno
 #     del contenedor de identidad (docker exec ... printenv): no pasa por la linea de comandos, no se imprime ni se guarda.
@@ -187,6 +187,16 @@ BEGIN
   END IF;
 END $siembra$;
 
+-- MARCADOR de TOTP (no autentica nada): R-SEG-10 le exige TOTP a un rol operativo y scripts/verificar_seguridad.py exige que el seed de dev lo declare. El secreto es un literal de demostracion. sembrar_socio_test.sh lo DESACTIVA en TEST para que arrancar_totp_test.sh siembre el TOTP real (si no, lo saltaria como «ya tiene TOTP»).
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO factor_mfa (id, usuario_id, tipo, secreto_cifrado, activo, es_principal, confirmado_en, version_llave) VALUES
+      ('e2e00000-0000-4000-8000-0000000000d3', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-E2E-SOC'), 'TOTP', 'enc:v1:demo-totp-socio-e2e', TRUE, TRUE, now() - interval '1 hour', 1)
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
 -- SINTETICO · vinculo ADMIN con el socio demo «Aliado de demostracion 1» (21). Es el control a nivel de objeto de publicidad y nucleo-financiero: sin esta fila el portal responde 404.
 DO $siembra$
 BEGIN
@@ -203,6 +213,14 @@ SQL_SEMILLA_SOCIO_E2E
   printf '%s\n' "$salida_sql" | grep -v -e '^NOTICE' -e '^$' | sed -E 's/^/[sembrar] /' || true
   [ "$rc_sql" = 0 ] || { echo "ERROR: la siembra fallo (una sola transaccion: no quedo nada a medias)" >&2; return 4; }
 
+  # 1a) el TOTP marcador del seed (secreto «enc:v1:demo-…», no autentica nada) se desactiva: si quedara activo,
+  #     arrancar_totp_test.sh saltaria la cuenta («ya tiene TOTP») y nunca habria una semilla real.
+  psql_pg <<SQL || { echo "ERROR: no pude desactivar el TOTP marcador" >&2; return 4; }
+UPDATE identidad.factor_mfa SET activo = false
+ WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE codigo_publico IN ($LISTA_SQL))
+   AND tipo = 'TOTP' AND activo AND secreto_cifrado LIKE 'enc:v1:demo-%';
+SQL
+
   # 1b) si una corrida anterior las retiro, esta las reactiva (solo toca lo que el retiro cambio)
   psql_pg <<SQL || { echo "ERROR: no pude reactivar" >&2; return 4; }
 BEGIN;
@@ -210,7 +228,8 @@ UPDATE identidad.usuario SET estado = 'ACTIVO', eliminado_en = NULL WHERE codigo
 UPDATE identidad.asignacion_rol SET revocada_en = NULL, motivo_revocacion = NULL
  WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE codigo_publico IN ($LISTA_SQL)) AND motivo_revocacion = '$MOTIVO_RETIRO';
 UPDATE identidad.factor_mfa SET activo = true
- WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE codigo_publico IN ($LISTA_SQL)) AND NOT activo;
+ WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE codigo_publico IN ($LISTA_SQL)) AND NOT activo
+   AND secreto_cifrado NOT LIKE 'enc:v1:demo-%';
 UPDATE publicidad.representante_socio_comercial SET estado = 'ACTIVO'
  WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE codigo_publico IN ($LISTA_SQL)) AND estado = 'REVOCADO';
 COMMIT;
