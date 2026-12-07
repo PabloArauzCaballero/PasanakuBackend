@@ -105,7 +105,7 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("P-12 · el estado es el CORRIENTE del historial, no el que tenia al detectar")
+    @DisplayName("rls: P-12 · el estado es el CORRIENTE del historial, no el que tenia al detectar")
     void elEstadoEsElCorriente() {
         Imputacion i = declarado();
         presentar(i, "Ya pague");
@@ -123,7 +123,7 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("P-12 · un expediente sin descargo se lee con descargo vacio")
+    @DisplayName("rls: P-12 · un expediente sin descargo se lee con descargo vacio")
     void sinDescargo() {
         Imputacion i = declarado();
 
@@ -155,7 +155,7 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("P-12 · la cola trae los pendientes, no los resueltos, y pagina del mas antiguo al mas reciente")
+    @DisplayName("rls: P-12 · la cola trae los pendientes, no los resueltos, y pagina del mas antiguo al mas reciente")
     void colaDePendientes() {
         Imputacion a = declarado();
         presentar(a, "Descargo A");
