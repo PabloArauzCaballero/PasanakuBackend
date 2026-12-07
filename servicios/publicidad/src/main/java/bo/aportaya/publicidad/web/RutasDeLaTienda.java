@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.web;
 
 import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
@@ -99,6 +100,7 @@ abstract class RutasDeLaTienda implements PublicidadApi {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<ListaDeCategorias> listarCategoriasDeLaTienda() {
         Traza.marcarCasoDeUso("CU-140", "categorias");
         return ResponseEntity.ok(
