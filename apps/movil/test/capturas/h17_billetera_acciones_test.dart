@@ -1,3 +1,6 @@
+@Tags(['capturas'])
+library;
+
 import 'package:aportaya_movil/pantallas/billetera/acciones_de_saldo.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_de_saldo.dart';
 import 'package:flutter/material.dart';
