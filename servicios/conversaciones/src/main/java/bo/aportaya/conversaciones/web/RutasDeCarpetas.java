@@ -8,6 +8,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.EntradaEdicionCarpeta;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaMoverACarpeta;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeConversaciones;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.List;
 import java.util.UUID;
@@ -36,6 +37,7 @@ abstract class RutasDeCarpetas extends RutasDeMensajes {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<PaginaDeConversaciones> listarBandejaDelSocio(
             UUID socioId, String carpeta, Boolean soloNoLeidas, Integer limite, String cursor) {
         Traza.marcarCasoDeUso("CU-155", socioId.toString());
@@ -45,6 +47,7 @@ abstract class RutasDeCarpetas extends RutasDeMensajes {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<List<Carpeta>> listarCarpetasDelSocio(UUID socioId) {
         Traza.marcarCasoDeUso("CU-155", socioId.toString());
         return ResponseEntity.ok(cu155.getObject().carpetas(socioId, sesion().actual()).stream()
@@ -54,6 +57,7 @@ abstract class RutasDeCarpetas extends RutasDeMensajes {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Carpeta> crearCarpeta(UUID socioId, EntradaCarpeta entrada) {
         Traza.marcarCasoDeUso("CU-155", socioId.toString());
         var v = cu155.getObject().crear(socioId, entrada.getNombre(), entrada.getOrden(), sesion().actual());
@@ -62,6 +66,7 @@ abstract class RutasDeCarpetas extends RutasDeMensajes {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Carpeta> editarCarpeta(UUID socioId, UUID carpetaId, EntradaEdicionCarpeta entrada) {
         Traza.marcarCasoDeUso("CU-155", carpetaId.toString());
         var v = cu155.getObject()
@@ -71,6 +76,7 @@ abstract class RutasDeCarpetas extends RutasDeMensajes {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Void> borrarCarpeta(UUID socioId, UUID carpetaId) {
         Traza.marcarCasoDeUso("CU-155", carpetaId.toString());
         cu155.getObject().borrar(socioId, carpetaId, sesion().actual());
@@ -79,6 +85,7 @@ abstract class RutasDeCarpetas extends RutasDeMensajes {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Void> moverConversacionACarpeta(UUID conversacionId, EntradaMoverACarpeta entrada) {
         Traza.marcarCasoDeUso("CU-155", conversacionId.toString());
         cu155.getObject().mover(conversacionId, entrada.getCarpetaId(), sesion().actual());

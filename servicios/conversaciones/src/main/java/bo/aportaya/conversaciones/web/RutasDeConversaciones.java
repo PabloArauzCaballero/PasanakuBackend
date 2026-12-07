@@ -11,6 +11,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeConversaciones;
 import bo.aportaya.conversaciones.web.generado.modelo.PreferenciasDeChat;
 import bo.aportaya.conversaciones.web.generado.modelo.PreferenciasDeConversacion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
@@ -68,6 +69,7 @@ abstract class RutasDeConversaciones implements ConversacionesApi {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Conversacion> verConversacion(UUID conversacionId) {
         Traza.marcarCasoDeUso("CU-151", conversacionId.toString());
         return ResponseEntity.ok(MapeoDeChat.conversacion(cu151.getObject().ver(conversacionId, sesion.actual())));
@@ -75,6 +77,7 @@ abstract class RutasDeConversaciones implements ConversacionesApi {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Conversacion> bloquearConversacion(UUID conversacionId) {
         Traza.marcarCasoDeUso("CU-156", conversacionId.toString());
         return ResponseEntity.ok(MapeoDeChat.conversacion(cu156.getObject().bloquear(conversacionId, sesion.actual())));
@@ -82,6 +85,7 @@ abstract class RutasDeConversaciones implements ConversacionesApi {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Conversacion> desbloquearConversacion(UUID conversacionId) {
         Traza.marcarCasoDeUso("CU-156", conversacionId.toString());
         return ResponseEntity.ok(
@@ -90,6 +94,7 @@ abstract class RutasDeConversaciones implements ConversacionesApi {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<PreferenciasDeConversacion> cambiarPreferenciasDeConversacion(
             UUID conversacionId, EntradaPreferenciasDeConversacion entrada) {
         Traza.marcarCasoDeUso("CU-156", conversacionId.toString());
@@ -106,6 +111,7 @@ abstract class RutasDeConversaciones implements ConversacionesApi {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<PreferenciasDeChat> verPreferenciasDeChat() {
         Traza.marcarCasoDeUso("CU-156", "preferencias");
         return ResponseEntity.ok(new PreferenciasDeChat(cu156.getObject().vistoGlobalApagado(sesion.actual())));
@@ -113,6 +119,7 @@ abstract class RutasDeConversaciones implements ConversacionesApi {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<PreferenciasDeChat> cambiarPreferenciasDeChat(PreferenciasDeChat preferencias) {
         Traza.marcarCasoDeUso("CU-156", "preferencias");
         return ResponseEntity.ok(new PreferenciasDeChat(
