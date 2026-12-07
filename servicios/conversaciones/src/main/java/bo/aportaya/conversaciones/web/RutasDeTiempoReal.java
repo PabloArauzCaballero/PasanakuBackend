@@ -16,6 +16,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.TipoEvento;
 import bo.aportaya.conversaciones.web.tiempo_real.RutaDelSocket;
 import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -60,6 +61,7 @@ abstract class RutasDeTiempoReal extends RutasDeModeracion {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<BoletoDeTiempoReal> emitirBoletoDeTiempoReal() {
         Traza.marcarCasoDeUso("CU-153", "boleto");
         var emitido = cu153Boleto.getObject().emitir(sesionDeTiempoReal.actual(), sesionDeTiempoReal.idDeLaSesion());
@@ -74,6 +76,7 @@ abstract class RutasDeTiempoReal extends RutasDeModeracion {
     // `limite` nunca llega nulo: el contrato fija default 200 y 1..500 (lo aplica la interfaz generada).
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     @SuppressWarnings({"unchecked", "rawtypes"})
     public ResponseEntity<PaginaDeEventos> listarEventosDeConversacion(
             UUID conversacionId, Long desdeVersion, Integer limite) {
@@ -106,6 +109,7 @@ abstract class RutasDeTiempoReal extends RutasDeModeracion {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<PosicionDeLectura> marcarLectura(UUID conversacionId, EntradaLectura entradaLectura) {
         Traza.marcarCasoDeUso("CU-153", conversacionId.toString());
         try {

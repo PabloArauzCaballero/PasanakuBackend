@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 /**
  * El lado SOCIO del chat con la sesion de un usuario de socio real (CU-145): rol global ANUNCIANTE con el permiso
  * PORTAL_SOCIO y SIN PARTICIPANTE. La guardia de ruta lo deja pasar; el acceso por objeto (AccesoPorBase, 404) lo
- * prueba AccesoDelLadoSocioTest contra base real. Los casos de uso son dobles: aqui se prueba solo la guardia.
+ * prueba AccesoDelLadoSocioRepositorioTest contra base real. Los casos de uso son dobles: aqui se prueba solo la guardia.
  */
 @PruebaWeb(ConversacionesController.class)
 class LadoSocioPermisoWebTest {
@@ -61,29 +61,46 @@ class LadoSocioPermisoWebTest {
     private CU152EnviarMensaje cu152;
 
     private static MockHttpServletRequestBuilder enviar() {
-        return post("/conversaciones/" + C + "/mensajes").contentType(MediaType.APPLICATION_JSON).content(JSON);
+        return post("/conversaciones/" + C + "/mensajes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(JSON);
     }
 
     private static Vistas.VistaMensaje vistaDelSocio() {
         return new Vistas.VistaMensaje(
-                M, C, 1, 1, ID_CLIENTE, Lado.SOCIO, true, "TEXTO", "hola", null, null, null, null, "VISIBLE", false,
-                false, List.of(), EN, false);
+                M,
+                C,
+                1,
+                1,
+                ID_CLIENTE,
+                Lado.SOCIO,
+                true,
+                "TEXTO",
+                "hola",
+                null,
+                null,
+                null,
+                null,
+                "VISIBLE",
+                false,
+                false,
+                List.of(),
+                EN,
+                false);
     }
 
     @Test
     @DisplayName("Dado ANUNCIANTE con PORTAL_SOCIO (sin PARTICIPANTE) · Cuando envia un mensaje · Entonces 201, no 403")
     void usuarioDeSocioEnvia() throws Exception {
         when(cu152.enviarComo(eq(C), any(), any())).thenReturn(vistaDelSocio());
-        mvc.perform(enviar().with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
-                .andExpect(status().isCreated());
+        mvc.perform(enviar().with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"))).andExpect(status().isCreated());
     }
 
     @Test
     @DisplayName("Dado ANUNCIANTE con PORTAL_SOCIO · Cuando el caso de uso dice 404 por objeto · Entonces 404")
     void elObjetoSigueDecidiendo() throws Exception {
         when(cu152.enviarComo(eq(C), any(), any())).thenThrow(ErroresDelChat.noEncontrado());
-        mvc.perform(enviar().with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
-                .andExpect(status().isNotFound());
+        mvc.perform(enviar().with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"))).andExpect(status().isNotFound());
     }
 
     /** Una operacion del lado SOCIO: nombre legible y fabrica (un builder se contamina al usar {@code with}). */
@@ -158,9 +175,8 @@ class LadoSocioPermisoWebTest {
     @Test
     @DisplayName("iniciarConversacion es solo del cliente: PORTAL_SOCIO recibe 403 y el cliente sigue pasando")
     void iniciarSigueSiendoDelCliente() throws Exception {
-        var inicio = post("/conversaciones")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"socioId\":\"" + S + "\"}");
+        var inicio =
+                post("/conversaciones").contentType(MediaType.APPLICATION_JSON).content("{\"socioId\":\"" + S + "\"}");
         mvc.perform(inicio.with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"))).andExpect(status().isForbidden());
         verifyNoInteractions(cu151);
         int estado = mvc.perform(inicio.with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
