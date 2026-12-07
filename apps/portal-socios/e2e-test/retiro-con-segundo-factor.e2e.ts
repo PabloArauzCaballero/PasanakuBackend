@@ -21,11 +21,14 @@ let page: Page
 let vigia: Vigia
 let token = ''
 let socioId = ''
+let cargaDeLaBilletera: Promise<unknown>
 
 test.beforeAll(async ({ browser }) => {
   contexto = await browser.newContext({ baseURL: 'http://127.0.0.1:4401', locale: 'es-BO', timezoneId: 'America/La_Paz', viewport: { width: 1280, height: 800 }, colorScheme: 'light' })
   page = await contexto.newPage()
   vigia = new Vigia(page)
+  // La billetera que el menú pide para decidir si ofrece «Retirar» (CU-149): se espera su respuesta, no un tiempo.
+  cargaDeLaBilletera = page.waitForResponse((r) => r.request().method() === 'GET' && /\/billeteras-de-socio\/[^/]+$/.test(new URL(r.url()).pathname)).catch(() => null)
   token = await iniciarSesion(page, vigia)
   const misSocios = await page.request.get('/api/v1/socios/mios', { headers: { Authorization: `Bearer ${token}` } })
   expect(misSocios.status(), 'GET /socios/mios con la sesión de la cuenta sintética').toBe(200)
@@ -51,7 +54,23 @@ async function esperarRechazo(r: { status(): number; json(): Promise<unknown> },
 }
 
 test.describe('portal del socio · backend REAL de TEST · retiro con segundo factor (saldo cero)', () => {
-  test('la pantalla Retirar resuelve su estado y, si no se puede retirar, lo dice con qué hacer; con monto fuera del disponible, el error va al campo', async () => {
+  test('CU-149: el menú ofrece «Retirar» solo si el contrato lo habilita; si lo habilita, la pantalla dice qué hacer y el monto fuera del disponible va al campo', async () => {
+    const billetera = await page.request.get(`/api/v1/billeteras-de-socio/${socioId}`, { headers: cabeceras() })
+    expect(billetera.status(), 'GET de la billetera del socio con el token de la sesión').toBe(200)
+    const { retirosHabilitados } = (await billetera.json()) as { retirosHabilitados: boolean }
+    expect(typeof retirosHabilitados, 'el contrato declara retirosHabilitados (bandera de entorno)').toBe('boolean')
+    await cargaDeLaBilletera
+    const menu = page.getByRole('navigation').first()
+    await expect(menu.getByRole('link', { name: 'Billetera' })).toBeVisible()
+    await page.evaluate(() => new Promise((listo) => requestAnimationFrame(listo)))
+    test.info().annotations.push({ type: 'retirosHabilitados (contrato)', description: String(retirosHabilitados) })
+    if (!retirosHabilitados) {
+      // El portal oculta «Retirar» (socio-activo.ts) y el servidor igual lo exige: se prueba abajo con un POST directo.
+      await expect(menu.getByRole('link', { name: 'Retirar' })).toHaveCount(0)
+      vigia.cerrar()
+      return
+    }
+    await expect(menu.getByRole('link', { name: 'Retirar' })).toBeVisible()
     await vigia.permitiendo([404], async () => {
       await irA(page, 'Retirar', 'Retirar')
       const bloqueo = page.getByText(MOTIVOS)
