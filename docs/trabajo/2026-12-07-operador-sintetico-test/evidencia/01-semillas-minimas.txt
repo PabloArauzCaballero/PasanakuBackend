@@ -1,2 +1,2 @@
 $ psql -f sql/60_semillas/sembrar.sql (x2, esquema real aplicar.sql rc=0)
-rc_ok
+(el rc de las semillas minimas esta en 05: semillas1 rc=0, semillas2 rc=0)
