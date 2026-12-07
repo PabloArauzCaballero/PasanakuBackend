@@ -1,0 +1,41 @@
+$ echo "## H6.M1 — APK debug CON google-services.json"; echo "(flutter build apk --debug falló 4 veces por ENVIRONMENT: disco lleno x2, cache de Gradle corrupta por ese corte, y el daemon compartido con el lock viejo; ver H6-apk-con-archivo-intento*.log. Se compiló con el mismo Gradle que invoca flutter, sin daemon, con el JDK de Android Studio)"; echo "\$ cd apps/movil/android && JAVA_HOME=<JBR de Android Studio> ./gradlew --no-daemon app:assembleDebug"; grep -E "GoogleServices|compileFlutterBuildDebug|BUILD (SUCCESSFUL|FAILED)" /private/tmp/claude-501/s/947192797243/scratchpad/apk-con6.log; tail -1 /private/tmp/claude-501/s/947192797243/scratchpad/apk-con6.log; ls -la apps/movil/build/app/outputs/apk/debug/app-debug.apk
+## H6.M1 — APK debug CON google-services.json
+(flutter build apk --debug falló 4 veces por ENVIRONMENT: disco lleno x2, cache de Gradle corrupta por ese corte, y el daemon compartido con el lock viejo; ver H6-apk-con-archivo-intento*.log. Se compiló con el mismo Gradle que invoca flutter, sin daemon, con el JDK de Android Studio)
+$ cd apps/movil/android && JAVA_HOME=<JBR de Android Studio> ./gradlew --no-daemon app:assembleDebug
+> Task :app:compileFlutterBuildDebug UP-TO-DATE
+> Task :app:processDebugGoogleServices UP-TO-DATE
+BUILD SUCCESSFUL in 29s
+exit=0
+-rw-r--r--@ 1 pablo  staff  228471653 Dec  6 16:20 apps/movil/build/app/outputs/apk/debug/app-debug.apk
+[exit=0]
+
+$ echo "## H6.M2 — APK debug SIN google-services.json (movido fuera del repo y restaurado)"; echo "\$ cd apps/movil/android && JAVA_HOME=<JBR de Android Studio> ./gradlew --no-daemon app:assembleDebug"; grep -E "ausente|GoogleServices|BUILD (SUCCESSFUL|FAILED)" /private/tmp/claude-501/s/947192797243/scratchpad/apk-sin.log; echo "tareas GoogleServices ejecutadas: $(grep -c GoogleServices /private/tmp/claude-501/s/947192797243/scratchpad/apk-sin.log)"; tail -1 /private/tmp/claude-501/s/947192797243/scratchpad/apk-sin.log; ls -la apps/movil/build/app/outputs/apk/debug/app-debug.apk; echo "archivo restaurado e ignorado:"; git status --porcelain --ignored -- apps/movil/android/app
+## H6.M2 — APK debug SIN google-services.json (movido fuera del repo y restaurado)
+$ cd apps/movil/android && JAVA_HOME=<JBR de Android Studio> ./gradlew --no-daemon app:assembleDebug
+google-services.json ausente: build SIN push (la bandeja sigue funcionando).
+BUILD SUCCESSFUL in 13s
+tareas GoogleServices ejecutadas: 0
+exit=0
+-rw-r--r--@ 1 pablo  staff  228469093 Dec  6 16:21 apps/movil/build/app/outputs/apk/debug/app-debug.apk
+archivo restaurado e ignorado:
+!! apps/movil/android/app/google-services.json
+!! apps/movil/android/app/src/main/java/
+[exit=0]
+
+$ echo "## H6.M3 — iOS debug sin firma, CON GoogleService-Info.plist"; echo "\$ cd apps/movil && flutter build ios --no-codesign --debug"; tail -5 /private/tmp/claude-501/s/947192797243/scratchpad/ios.log; grep -i "GoogleService-Info.plist copiado\|ausente" /private/tmp/claude-501/s/947192797243/scratchpad/ios.log; echo "--- bundle:"; ls apps/movil/build/ios/iphoneos/Runner.app | grep -E "GoogleService|^Info.plist"; plutil -extract BUNDLE_ID raw apps/movil/build/ios/iphoneos/Runner.app/GoogleService-Info.plist; plutil -extract UIBackgroundModes json -o - apps/movil/build/ios/iphoneos/Runner.app/Info.plist; echo; echo "--- Firebase por SwiftPM:"; jq -r ".pins[] | select(.identity==\"firebase-ios-sdk\") | \"\(.identity) \(.state.version)\"" apps/movil/ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved
+## H6.M3 — iOS debug sin firma, CON GoogleService-Info.plist
+$ cd apps/movil && flutter build ios --no-codesign --debug
+Running Xcode build...                                          
+Xcode build done.                                           51,5s
+✓ Built build/ios/iphoneos/Runner.app
+exit=0
+/dev/disk3s5   460Gi   416Gi   5.7Gi    99%    6.4M   59M   10%   /System/Volumes/Data
+--- bundle:
+GoogleService-Info.plist
+Info.plist
+bo.aportaya.aportayaMovil
+["remote-notification"]
+--- Firebase por SwiftPM:
+firebase-ios-sdk 13.2.0
+[exit=0]
+

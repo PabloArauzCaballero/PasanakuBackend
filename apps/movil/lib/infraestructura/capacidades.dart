@@ -77,10 +77,10 @@ class Capacidades {
 }
 
 /// Android es la implementación de referencia: los siete puertos declaran soporte
-/// PLENO (H2.S1.M1). El hueco de `AvisosPush` (sin SDK de Firebase todavía, ver
-/// `infraestructura/android/avisos_push_android.dart`) es un hueco de PRODUCTO
-/// —falta decidir el proveedor, ADR-035— no de PLATAFORMA: el canal está declarado y
-/// listo, así que sigue siendo "soportado" en el sentido de este mapa.
+/// PLENO (H2.S1.M1). `AvisosPush` corre sobre el SDK de Firebase
+/// (`infraestructura/avisos_push_firebase.dart`): FCM entrega directo en Android. Un
+/// build sin `google-services.json` degrada a token nulo en tiempo de ejecución —el
+/// valor "sin registrar" que el puerto ya prevé—, no cambia el grado de la plataforma.
 const _capacidadesAndroid = Capacidades(
   almacenSeguro: GradoDeSoporte.soportado,
   conectividad: GradoDeSoporte.soportado,
@@ -98,7 +98,7 @@ const _capacidadesAndroid = Capacidades(
 /// | AlmacenSeguro       | soportado   | `AlmacenSeguroIos` usa Keychain vía `flutter_secure_storage`, ya multiplataforma. |
 /// | Conectividad        | soportado   | `connectivity_plus` es un plugin federado con implementación iOS real (ver `docs/entregables/decision-conectividad.md`); la sonda al gateway es Dart puro. |
 /// | Biometria           | noSoportado | Sin `local_auth` (ni ningún paquete que resuelva `LocalAuthentication`) en `pubspec.yaml`: agregarlo sin decidirlo es una dependencia nueva sin justificar (regla 90.4.2, H2.S1.M5). Deuda declarada. |
-/// | AvisosPush          | noSoportado | El canal de Android no tiene receptor APNs; sin él, "soportado" sería fingir. `/notificaciones/bandeja` sigue siendo la fuente de verdad (ADR-035), así que la app funciona igual. |
+/// | AvisosPush          | degradado   | `AvisosPushFirebase` (FCM sobre APNs) con entitlement de push y `remote-notification`. Degradado porque la entrega real exige la clave APNs (.p8) cargada en Firebase, que todavía no está (depende de Pablo): hay token, pero el aviso puede no llegar. `/notificaciones/bandeja` sigue siendo la fuente de verdad (ADR-035). |
 /// | Camara              | soportado   | `image_picker` es multiplataforma real; no hay ningún `MethodChannel` propio detrás. |
 /// | ProteccionPantalla  | degradado   | iOS no tiene `FLAG_SECURE`: `AppDelegate.swift` atiende `bo.aportaya/proteccion_pantalla` colgando la ventana del lienzo seguro de un `UITextField`, que tapa capturas y grabaciones. Degradado porque es un comportamiento de UIKit no documentado como API de privacidad. Es CRÍTICA (`seguridadCriticaSoportada`). |
 /// | Haptica             | soportado   | `HapticaFlutter` mapea acciones semánticas al SDK de Flutter desde un único adaptador. |
@@ -106,7 +106,7 @@ const _capacidadesIos = Capacidades(
   almacenSeguro: GradoDeSoporte.soportado,
   conectividad: GradoDeSoporte.soportado,
   biometria: GradoDeSoporte.noSoportado,
-  avisosPush: GradoDeSoporte.noSoportado,
+  avisosPush: GradoDeSoporte.degradado,
   camara: GradoDeSoporte.soportado,
   proteccionPantalla: GradoDeSoporte.degradado,
   haptica: GradoDeSoporte.soportado,

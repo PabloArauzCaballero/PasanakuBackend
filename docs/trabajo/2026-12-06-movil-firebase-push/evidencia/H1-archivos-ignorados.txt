@@ -1,0 +1,10 @@
+$ git check-ignore -v --no-index apps/movil/android/app/google-services.json apps/movil/ios/Runner/GoogleService-Info.plist; plutil -extract BUNDLE_ID raw apps/movil/ios/Runner/GoogleService-Info.plist; jq -r ".project_info.project_id, (.client[].client_info.android_client_info.package_name)" apps/movil/android/app/google-services.json; git status --porcelain --ignored -- apps/movil/android/app apps/movil/ios/Runner
+.gitignore:69:apps/movil/android/app/google-services.json	apps/movil/android/app/google-services.json
+.gitignore:70:apps/movil/ios/Runner/GoogleService-Info.plist	apps/movil/ios/Runner/GoogleService-Info.plist
+bo.aportaya.aportayaMovil
+pasanaku-4ca43
+bo.aportaya.aportaya_movil
+!! apps/movil/android/app/google-services.json
+!! apps/movil/ios/Runner/GoogleService-Info.plist
+[exit=0]
+
