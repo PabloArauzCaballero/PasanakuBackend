@@ -1,4 +1,4 @@
-> **AVANCE: 28 / 31 — 90,3 %.** Abiertas: H9.S1.M5 (BLOQUEADO: ciclo de tokens contra TEST sin cuenta con clave y segundo factor) y H11.S1.M4 (A MEDIAS: un rojo de «Release iOS» en #590 sin clasificar, `evidencia/h11-s1-m4-checks.txt`). La línea anterior decía 30 / 31 y no coincidía con el plan (2026-12-07).
+> **AVANCE: 31 / 31 — 100,0 %.** H9.S1.M5 (ciclo real de tokens contra TEST) y H11.S1.M4 (rojo de «Release iOS» clasificado ENVIRONMENT) cerradas el 2026-12-07 (y H6.S1.M2, ya HECHO, mal leída como TODO por la palabra «TODO» de su celda: se reescribió la celda): `evidencia/h9-rb01-ciclo-real-test.txt`, `evidencia/h11-s1-m4-clasificacion.txt`.
 
 ## Ronda 4 — pasada 3 de REV-B (2026-12-04)
 
@@ -100,6 +100,8 @@ Se corrigieron 1 y 3. La 2 queda como riesgo residual (no hay preset 4:3 útil; 
 | H8.S1.M1 | Código de correo fijo solo con `local`/`test` + `CODIGO_CORREO_FIJO`; con `production`/`staging` es aleatorio; un valor inválido no arranca y no se muestra | `./gradlew :servicios:identidad:test -x generateJooq --tests '*CodigoDeCorreoPorPerfilTest'` + `testBarrido spotlessCheck` | 4/4 · `h8-identidad-*.txt` |
 | H7.S1.M1 | Lint, análisis y regresión | `flutter test test/identidad test/widget test/unidad test/navegacion --timeout 60s` | `+901 −15` (los 15 son goldens) |
 | H7.S1.M3 | PR | `gh pr create` | #590 |
+| H9.S1.M5 | Ciclo real de tokens contra TEST: el refresco válido rota, el reuso fuera de la gracia y el inventado dan 401, y el reuso revoca la familia | guion en el VPS con SINT-E2E-A | PASS — `evidencia/h9-rb01-ciclo-real-test.txt` |
+| H11.S1.M4 | Sin rojos propios en #590: el rojo de Release iOS es del simulador (ENVIRONMENT) y no se repite en 11 corridas | `gh api …/jobs/145098442658/logs` + 11 jobs verdes | PASS — `evidencia/h11-s1-m4-clasificacion.txt` |
 
 ## A medias
 ninguna
@@ -109,7 +111,7 @@ ninguna
 |---|---|---|
 | H7.S1.M2 — goldens de Linux | BLOQUEADO (ENVIRONMENT) | Docker sano (`docker info` da 500 y después se cuelga). Comando: `docker run --rm -v "$PWD":/repo -w /repo/apps/movil pasanaku-flutter-linux:3.44.8 flutter test --update-goldens test/widget/silueta_de_cara_test.dart test/goldens/h10_alta_{contrato,actividad,correo,cuenta,documento,datos}_visual_test.dart test/goldens/h10_camara_visual_test.dart test/goldens/h10_prueba_vida_visual_test.dart test/goldens/h8_alta_oscura_test.dart test/goldens/h8_camara_identidad_permiso_oscuro_test.dart test/goldens/h8_break_ui_test.dart test/goldens/h8_prueba_vida_oscura_test.dart`. No hay contrato que simular (regla 65): es regenerar imágenes. |
 | Prueba en el teléfono | TODO | Pablo, con TestFlight 4 |
-| `CODIGO_CORREO_FIJO` en Coolify | TODO | operador (`despliegue/TEST.md`) |
+| `CODIGO_CORREO_FIJO` en Coolify | TODO | operador (`despliegue/TEST.md`). Ya no hace falta para H9.S1.M5: se usó la cuenta sintética SINT-E2E-A |
 
 ## Evidencia
 En `evidencia/`: H4 `h4-causa.md`, `h4-01-rojo.txt` (EXIT 1), `h4-02-verde.txt` (`+18`) · H5/H6 `h5-causa.md`, `h5-h6-dirigidos.txt` (4 fallas de los tests nuevos, corregidas), `h5-h6-dirigidos-2.txt` (`+24`) · análisis `analisis-1..4.txt`, `formato.txt`, `lint-movil.txt` · visual `capturas-1/2.txt`, `h6-revision-ui.md` · goldens `goldens-tocados-mac.txt` · regresión `regresion-identidad-widget-unidad.txt` · backend `h8-identidad-codigo-fijo.txt`, `h8-identidad-barrido.txt`.
@@ -117,12 +119,14 @@ En `evidencia/`: H4 `h4-causa.md`, `h4-01-rojo.txt` (EXIT 1), `h4-02-verde.txt` 
 Los 15 rojos de la regresión son todos `LocalFileComparator`: 6 de la silueta (cambio buscado, a regenerar en Linux) y 9 de ENVIRONMENT (referencias de Linux comparadas en la Mac, sobre pantallas que no se tocaron). No se comprobó corriendo `origin/dev` en la Mac.
 
 ## No cubierto
+- H9.S1.M5: el JWT de acceso ya emitido sigue valiendo hasta su vencimiento después de revocar la familia (validación sin estado contra el JWKS, ADR-024). Observado, no clasificado como defecto.
 Teléfono real (llavero, cámara, preset y foco). El servidor de H4 es un doble en tres niveles (regla 65); TEST solo se consultó con `curl` para el 401. Los goldens en Linux. La integración de P2 contra Postgres: se usaron fuentes jOOQ copiadas de otro worktree. `yarn lint` de la raíz: solo el de movil. Los pasos 2–4 del alta no tuvieron rediseño propio: solo heredan el contenedor.
 
 ## Desvíos del plan
 P2 entró a mitad del trabajo como H8.S1.M1. H4 no descarta el token sobrante, porque borrarlo cerraría sesiones legítimas; el plan quedó corregido. `paso_contrasena_test` cambió «se pide una vez» por «se pide dos veces», por el cambio de requisito de Pablo. Se tocó `pantalla_registro.dart` por la revisión de UI. `flock` no existe en macOS: se usó un equivalente sobre los mismos archivos de candado.
 
 ## Riesgos residuales
+- El timeout de «background assertion» del simulador de iOS puede volver a dar un rojo aislado en «Release iOS» sin relación con el cambio; se reconoce por la firma de `evidencia/h11-s1-m4-clasificacion.txt`.
 El recorte 16:9 del preset. El token sobrante queda guardado y sin usar. Si alguien corre identidad en producción con el perfil `local`, el código fijo se activa. El check de goldens queda rojo hasta regenerarlos. Los diffs de `clientes/dart` no se commitearon.
 
 ## Decisiones y ambigüedades
