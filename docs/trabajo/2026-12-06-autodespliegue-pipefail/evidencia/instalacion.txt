@@ -1,0 +1,9 @@
+$ cmp <(git show origin/test:despliegue/host/reconstruir-si-cambio.sh) /opt/aportaya/bin/reconstruir-si-cambio.sh && echo iguales
+iguales
+origin/test = 5cc62d5df
+$ cat /opt/aportaya/ultimo-construido (corte a 9)
+ade64a955
+$ grep -n TODO_O\(\) /opt/aportaya/bin/reconstruir-si-cambio.sh
+122:TODO_O() { [ "$CAMBIOS" = "TODO" ] || grep -qE "$1" <<< "$CAMBIOS"; }
+$ systemctl is-active aportaya-autodespliegue.timer
+active
