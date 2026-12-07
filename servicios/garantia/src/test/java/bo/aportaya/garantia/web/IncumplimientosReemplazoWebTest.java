@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
+import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
@@ -50,6 +51,9 @@ class IncumplimientosReemplazoWebTest {
 
     @MockitoBean
     private ReclamosEnCurso reclamosEnCurso;
+
+    @MockitoBean
+    private ConsultarExpediente consultarExpediente;
 
     private static final String SIN_CANDIDATO =
             """

@@ -1,0 +1,10 @@
+# H8.M1-M3 · lectura del expediente en garantia 1.6.0 (peldaño TESTED, contra Postgres 16 real en Docker)
+$ ./gradlew :servicios:garantia:test --tests *LecturaDeExpedienteWebTest  (matriz 401/403/404/400, contrato)
+BUILD SUCCESSFUL in 7s
+testsuite name="bo.aportaya.garantia.ArquitecturaTest" tests="5" skipped="0" failures="0" errors="0"
+$ ./gradlew :servicios:garantia:integrationTest --tests *CU25LecturaDeExpedienteTest --tests *CU25ResolucionPorCumplimientoTest
+testsuite CU25LecturaDeExpedienteTest tests=7 skipped=0 failures=0 errors=0
+testsuite CU25ResolucionPorCumplimientoTest tests=4 skipped=0 failures=0 errors=0
+testsuite ArquitecturaTest tests=5 skipped=0 failures=0 errors=0
+Defecto propio hallado por el test con base real (alias jOOQ sin campos, NPE) y corregido antes del cierre.
+No cubierto: carga real por HTTP con el servicio arrancado; RLS con rol de operador por gateway.

@@ -80,7 +80,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 1.5.1
+  version: 1.6.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -140,6 +140,54 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDeclaracion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+    get:
+      operationId: listarDescargosPendientes    # CU-25 (P-12)
+      summary: Los expedientes con un descargo presentado que todavia nadie resolvio
+      description: >-
+        La cola de Cumplimiento: expedientes cuyo descargo esta PRESENTADO o EN_ANALISIS, del mas antiguo al mas
+        reciente (presentado_en, id). Paginado. Solo lectura de lo que ya persiste el modelo; no devuelve al imputado.
+        Exige `INCUMPLIMIENTO_RESOLVER`.
+      parameters:
+        - { name: pagina, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        '200':
+          description: Una pagina de pendientes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeDescargosPendientes' }
+        '400':
+          description: pagina o limite fuera de su dominio
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin permiso INCUMPLIMIENTO_RESOLVER
+
+  /incumplimientos/{expedienteId}:
+    get:
+      operationId: consultarExpediente          # CU-25 (P-12)
+      summary: El expediente con su descargo y su evidencia
+      description: >-
+        Lo que Cumplimiento tiene que leer antes de resolver (regla 91.4): estado corriente (del historial), plazos,
+        el argumento del descargo y la evidencia POR REFERENCIA (tipo, descripcion, hash), nunca el archivo. «No existe»
+        y «no es visible para quien pregunta» responden igual: 404. Exige `INCUMPLIMIENTO_RESOLVER`.
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El expediente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VistaDeExpediente' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin permiso INCUMPLIMIENTO_RESOLVER
+        '404':
+          description: El expediente no existe o no es visible para quien pregunta
 
   /incumplimientos/{expedienteId}/descargo:
     post:
@@ -878,6 +926,90 @@ components:
         descargoId: { type: string, format: uuid }
         estado:     { type: string }
         esNuevo:    { type: boolean }
+    ResumenDeDescargoPendiente:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, codigoExpediente, tipo, severidad, estadoDelDescargo, montoInvolucrado, presentadoEn]
+      properties:
+        expedienteId:      { type: string, format: uuid }
+        codigoExpediente:  { type: string }
+        tipo:              { type: string }
+        severidad:         { type: string }
+        estadoDelDescargo: { type: string, enum: [PRESENTADO, EN_ANALISIS] }
+        montoInvolucrado:  { $ref: '#/components/schemas/Dinero' }
+        presentadoEn:      { type: string, format: date-time }
+    PaginaDeDescargosPendientes:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/ResumenDeDescargoPendiente' }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total:  { type: integer, format: int64 }
+    VistaDeDescargo:
+      type: object
+      additionalProperties: false
+      required: [descargoId, estado, argumento, evidenciasJson, presentadoEn, resolucion, resueltoEn]
+      properties:
+        descargoId:     { type: string, format: uuid }
+        estado:         { type: string, enum: [PRESENTADO, EN_ANALISIS, ACEPTADO, RECHAZADO] }
+        argumento:      { type: string }
+        evidenciasJson: { type: string, description: 'Referencias que el participante adjunto, tal como las presento.' }
+        presentadoEn:   { type: string, format: date-time }
+        resolucion:     { type: [string, 'null'], maxLength: 400 }
+        resueltoEn:     { type: [string, 'null'], format: date-time }
+    VistaDeEvidencia:
+      type: object
+      additionalProperties: false
+      required: [evidenciaId, tipo, descripcion, urlArchivo, hashArchivo, fechaHora]
+      properties:
+        evidenciaId: { type: string, format: uuid }
+        tipo:
+          type: string
+          enum: [ACTA_ACUERDO, CAPTURA_ESTADO, COMUNICACION, DOCUMENTO, EXTRACTO, LOG_SISTEMA]
+        descripcion: { type: string }
+        urlArchivo:  { type: [string, 'null'], description: 'Referencia al archivo; el archivo no viaja.' }
+        hashArchivo: { type: [string, 'null'] }
+        fechaHora:   { type: string, format: date-time }
+    VistaDeExpediente:
+      type: object
+      additionalProperties: false
+      required:
+        - expedienteId
+        - codigoExpediente
+        - tipo
+        - severidad
+        - estado
+        - montoInvolucrado
+        - diasMoraAlDetectar
+        - numeroReincidencia
+        - notificadoEn
+        - fechaLimiteSubsanacion
+        - descargo
+        - evidencias
+      properties:
+        expedienteId:           { type: string, format: uuid }
+        codigoExpediente:       { type: string }
+        tipo:                   { type: string }
+        severidad:              { type: string }
+        estado:                 { type: string, description: 'El estado CORRIENTE, del historial; no el que tenia al detectar.' }
+        montoInvolucrado:       { $ref: '#/components/schemas/Dinero' }
+        diasMoraAlDetectar:     { type: integer }
+        numeroReincidencia:     { type: integer }
+        notificadoEn:           { type: [string, 'null'], format: date-time }
+        fechaLimiteSubsanacion: { type: [string, 'null'], format: date-time }
+        descargo:
+          oneOf:
+            - { $ref: '#/components/schemas/VistaDeDescargo' }
+            - { type: 'null' }
+        evidencias:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/VistaDeEvidencia' }
     EntradaResolucionDescargo:
       type: object
       additionalProperties: false
