@@ -1,0 +1,4 @@
+PortalCategoriasPermisoWebTest > Dado ANUNCIANTE con PORTAL_SOCIO (sin PARTICIPANTE) · Cuando pide las categorias · Entonces 200, no 403 FAILED
+        at bo.aportaya.publicidad.web.PortalCategoriasPermisoWebTest.elUsuarioDeSocioLasVe(PortalCategoriasPermisoWebTest.java:70)
+4 tests completed, 1 failed
+BUILD FAILED in 24s
