@@ -1,10 +1,10 @@
 # Reporte — Móvil: push real con Firebase (archivos de configuración fuera de git)
 
-> **AVANCE: 22 / 23 — 95,7 %.**
+> **AVANCE: 25 / 26 — 96,2 %.**
 
 - Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/movil-firebase-push` (desde `origin/dev` 7f067aba0) · PR #685 a `dev` (sin mergear)
 - Peldaño de evidencia alcanzado: **`TESTED`** para el adaptador Dart (dobles, tres niveles) y **`RUNS`** para Android/iOS (builds con y sin configuración en exit 0). **No** `VERIFIED`: no hubo dispositivo real ni entrega de un aviso de punta a punta.
-- **En rojo:** 14 pruebas de la suite fallan, todas goldens comparados en Mac (ver A medias, H8.S1.M2). Ninguna toca push.
+- **En rojo:** el `flutter test` sin filtro (todo en `test/capturas/`; tras H8.S1.M4-M6 las fallas son SOLO línea base ausente: 2164 de 2164 «non-existent file»); ninguna prueba de los tres scripts de CI. H8.S1.M2 queda A MEDIAS por el alcance del DoD (ver A medias).
 
 ## Completado
 
@@ -35,12 +35,18 @@
 
 ## A medias
 
-### H8.S1.M2 — Suite completa de la app
-- Qué anda: `flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion test/alianzas test/conversaciones` → **1648 en verde, 14 en rojo**; cero temporizadores colgados después del arreglo H5.S1.M5.
-- Qué no anda: las 14 fallas son **todas** comparaciones de goldens (`Pixel test failed`, 0,97 %–7,39 %) en `test/identidad/{componentes_de_fase,h4_ci_icono_visual,motivo_de_salida_en_ingreso,nota_de_custodia_visible}_test.dart` y `test/widget/{ilustracion_de_pauta_golden,paso_capturas,pautas_publicas_golden}_test.dart`. Ninguna de esas pantallas usa push.
-- Nota (2026-12-07): la revisión R1 de #685 corrió `flutter test test/goldens` en Linux → 322 en verde, y el check «App — goldens (Linux)» pasó en el head; eso NO cubre los 14 de `test/identidad` y `test/widget`, que siguen sin correrse en Linux.
-- Qué falta exactamente: correr esos goldens en la imagen Linux `pasanaku-flutter-linux:3.44.8` (las referencias se generan ahí, no en Mac) y confirmar que pasan sin regenerar nada. No se corrió acá: el disco de la Mac quedó lleno durante la sesión (ver Riesgos) y no hubo una línea base de `origin/dev` en Mac para comparar. Clasificación: `ENVIRONMENT` (supuesto, sin línea base: ver Decisiones).
-- Dónde quedó: rama `claude/movil-firebase-push`, compila, analizador limpio. Salida en `evidencia/H8-suite-completa.txt`. No se regeneró ningún golden.
+### H8.S1.M2 — `flutter test` suite completa (DoD)
+- Qué anda: en Linux (Flutter 3.44.8, head cce618214) `test:front` +1422, `test:goldens` +322, `test:a11y` +6, exit 0, 0 omitidos (salida cruda: `evidencia/H8S1M2-salida-cruda-scripts-linux.txt`). El `flutter test` sin filtro tiene 0 fallas fuera de `test/capturas/`; sus únicos omitidos reales son 1 (`test/e2e_local/cliente_refresco_backend_test.dart`, requiere backend local). Las 14 fallas de Mac eran `ENVIRONMENT`; no se regeneró ninguna golden.
+- Qué no anda: `flutter test` sin sufijo → `09:45 +2077 ~1 -1907: Some tests failed.`, exit 1. Los 1907 están en `test/capturas/` (1894 con «Could not be compared against non-existent file»; las otras 13 NO eran DATA: 6 PRODUCT_BUG `UnmountedRefException`, 6 TEST_BUG de variable de pintado, 1 TEST_BUG de inventario; corregidas en H8.S1.M4-M6, ver abajo). Clasificación (regla 80.4) de las 1894: DATA — esas pruebas generan evidencia con `--update-goldens` y su PNG no se versiona (`scripts/ci/sin_capturas.sh`); ningún script ni job de CI las corre. Reconciliación: 1918 líneas `[E]` = 1907 nombres únicos + 11 repetidos; `-1907` es el conteo del runner. Evidencia: `evidencia/H8S1M2-flutter-test-sin-filtro.txt`.
+- Qué falta exactamente: la decisión de Pablo (abajo) sobre el alcance del DoD. Si «completo» es todo `test/`, habría que generar las líneas base de captura, que se pidió no hacer.
+- Dónde quedó: solo docs, rama `claude/cierre-goldens-linux`; el DoD no se reescribió.
+
+### Corrección R2 de #709 (H8.S1.M4-M6, Linux Flutter 3.44.8)
+- M4 PRODUCT_BUG: `lib/pantallas/identidad/dominio/seguimiento_del_alta.dart` `liberarCapturas` ahora hace `if (!ref.mounted) return;`. Causa demostrada: el callback post-frame del `dispose` de la pantalla corre en el primer frame del test SIGUIENTE, con el alcance ya cerrado.
+- M5 TEST_BUG: `test/capturas/rediseno/matriz.dart` `addTearDown(() => debugDisableShadows = true)` en `montarRuta`. Causa: un test que falla antes de `salir` dejaba la variable en `false`; el contrato-de-organizador 100 % (sin `montarRuta`) fallaba en cascada. Aislado pasa; en cascada fallaba.
+- M6 TEST_BUG: 9 rutas agregadas a `pantallasDeCaptura` en `test/capturas/rediseno/inventario.dart` (sin .png, sin quitar rutas).
+- Resultado: `flutter test test/capturas --concurrency=1` → `+72 -2164`, 2164 únicas = 2164 «non-existent file»; 0 UnmountedRef, 0 variable de pintado, 0 inventario (`evidencia/H8S1M2-capturas-tras-correcciones.txt`). `test:front` +1422, `test:goldens` +322, `test:a11y` +6, exit 0 (`evidencia/H8S1M2-scripts-tras-correcciones.txt`; se corrieron los comandos `flutter test` de `apps/movil/package.json`, no `yarn`, por no haber node_modules en el entorno).
+- Sin concurrencia 1 una corrida completa se quedó sin memoria (proceso matado); no cubierto: las 9 rutas nuevas no tienen golden (sin baseline como el resto).
 
 ## Pendiente
 
@@ -98,7 +104,6 @@ $ git log --all --name-only --format= | grep -E 'google-services.json|GoogleServ
 - El build de iOS **sin** plist dentro de Xcode (la fase se ejercitó fuera de Xcode en los dos casos; dentro de Xcode solo con el plist).
 - `flutter build apk --debug` como comando literal: los builds de Android que pasaron son `./gradlew --no-daemon app:assembleDebug` (ver Desvíos).
 - Los pasos de CI nuevos no corrieron en GitHub Actions (el workflow de APK solo corre en `test` y ramas fijas; `release-ios` depende de `detectar-cambios`).
-- Goldens en Linux (H8.S1.M2).
 
 ## Desvíos del plan
 
@@ -126,5 +131,13 @@ $ git log --all --name-only --format= | grep -E 'google-services.json|GoogleServ
 | El toque navega por `data.ruta` → `rutaDelAviso` (lista blanca existente) | Clave que usa el emisor del PR #642 | Autor del PR #642 |
 | Solo se emite en el **toque** (`onMessageOpenedApp`, `getInitialMessage`), no al llegar un aviso con la app abierta | Navegar sola por un aviso en primer plano le saca la pantalla a la persona | Pablo |
 | La web espejo no tiene push (`AvisosPushSinSoporte`) | No hay configuración web ni service worker | Pablo |
-| Las 14 fallas de goldens se clasifican `ENVIRONMENT` (Mac vs. Linux) **sin línea base** de `origin/dev` en Mac | Las referencias se generan en Linux (memoria del proyecto); ninguna de esas pantallas usa push | Confirmar en la imagen Linux / CI |
+| [Resuelto 2026-12-07: pasan en Linux, `ENVIRONMENT` confirmado] Las 14 fallas de goldens se clasificaron `ENVIRONMENT` (Mac vs. Linux) **sin línea base** de `origin/dev` en Mac | Las referencias se generan en Linux (memoria del proyecto); ninguna de esas pantallas usa push | Confirmar en la imagen Linux / CI |
 | Android `soportado`, iOS `degradado` en `capacidades.dart` | En Android FCM entrega directo; en iOS falta la clave APNs | Pablo |
+
+## Decisión pendiente (para Pablo)
+- **Ambigüedad:** el DoD de H8.S1.M2 dice «`flutter test` suite completa». ¿Significa los tres scripts de CI de la app (verdes) o todo `apps/movil/test` incluido `test/capturas/` (que exige líneas base no versionadas)? Supuesto tomado: no se regeneran goldens ni capturas y no se reescribe el DoD; la microtarea queda A MEDIAS hasta que lo confirmes.
+
+## Cierre parcial de H8.S1.M2 (2026-12-07; ver A medias)
+- Clasificación (regla 80.4): las 14 fallas de Mac eran `ENVIRONMENT` (rasterizador y medidas de texto de macOS); en Linux 0 fallan, no se regeneró ninguna golden ni se tocó ningún test.
+- Un `flutter test` sin filtro da `+2077 ~1 -1907` por `test/capturas/` (1894 sin imagen base = DATA; 13 eran 2 TEST_BUG + 1 PRODUCT_BUG corregidos); está en A medias, ya no en «No cubierto».
+- No cubierto: `integration_test/` (simulador iOS) y los goldens de `packages/diseno_flutter`.
