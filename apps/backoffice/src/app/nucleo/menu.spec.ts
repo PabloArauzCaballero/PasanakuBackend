@@ -52,6 +52,17 @@ describe('menú del backoffice', () => {
     expect(riesgo?.grupo?.map((h) => h.texto)).toEqual(['Incidentes de seguridad'])
   })
 
+  it('MKT Ola 3 · H3.S5.M2: «Denuncias del chat» solo aparece con CONVERSACIONES_MODERAR; con solo ese permiso Publicidad abre en ella', () => {
+    const textosDePublicidad = (permisos: string[]) => pantallasVisibles(entrada('publicidad'), sesion(permisos)).map((p) => p.texto)
+    expect(textosDePublicidad(['CONVERSACIONES_MODERAR'])).toEqual(['Denuncias del chat'])
+    expect(destinoDe(entrada('publicidad'), sesion(['CONVERSACIONES_MODERAR']))).toBe('/publicidad/chat')
+    // Límite: la moderación de piezas no da la del chat, ni al revés.
+    expect(textosDePublicidad(['PUBLICIDAD_MODERAR'])).toEqual(['Moderación'])
+    // Inválido: sin ninguno de los dos, la sección no se dibuja.
+    expect(textos(sesion(['AUDITORIA_LEER']))).not.toContain('Publicidad')
+    expect(textosDePublicidad([])).toEqual([])
+  })
+
   it('inválido: una sección cuyas pestañas no puede abrir ninguna no se dibuja, aunque tenga el permiso de sección', () => {
     // `ver:operacion` por TESORERIA, sin AUDITORIA_LEER ni los permisos finos: ninguna pestaña de Operación abre.
     expect(textos(sesion(['TESORERIA']))).toEqual([])
