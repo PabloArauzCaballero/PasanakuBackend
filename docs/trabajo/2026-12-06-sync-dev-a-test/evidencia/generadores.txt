@@ -1,0 +1,36 @@
+### scripts/generar_catalogo_operaciones.py
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/PasanakuBackend/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+exit=0
+### scripts/generar_postman.py
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite
+  nucleo-financiero: consultarRetiro
+exit=0
+### scripts/generar_gateway.py
+  File "/home/user/PasanakuBackend/scripts/generar_gateway.py", line 39, in <module>
+    from modelo import PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES
+ModuleNotFoundError: No module named 'modelo'
+exit=1
+### scripts/inyectar_metadata.py
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4754 líneas, 393 tablas, 4263 columnas)
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+exit=0
+### scripts/catalogo_de_datos.py --escribir
+449 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+exit=0
+### scripts/generar_compose.py
+compose perfil `todo`: 17 servicios -> despliegue/compose/servicios.yml
+exit=0
+### scripts/generar_compose.py --coolify
+  front backoffice -> despliegue/coolify/backoffice.yml
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+exit=0
+despliegue/kong/kong.yml — 17 servicios, 89 routes, 18 targets
+despliegue/kong/kong.test.yml — 17 servicios, 89 routes, 17 targets
+despliegue/kong/kong.desplegado.yml — 17 servicios, 87 routes, 17 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+exit=0
+exit=0

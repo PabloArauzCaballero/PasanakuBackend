@@ -1,0 +1,20 @@
+mirror.gcr.io/library/postgres:16
+ Container aportaya-postgres Created 
+ Container aportaya-postgres Starting 
+ Container aportaya-postgres Started 
+psql:/repo/sql/40_reglas/restricciones.sql:5008: NOTICE:  constraint "ck_corrida_trabajo_fin" of relation "corrida_trabajo" does not exist, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:5009: NOTICE:  constraint "ck_corrida_trabajo_error" of relation "corrida_trabajo" does not exist, skipping
+minimos  → sql/60_semillas: 27 archivos, 1175 filas
+dev      → sql/61_dev: 22 archivos, 676 filas
+volumen  → sql/62_volumen: 12 archivos, 6036 filas
+         → despliegue/ensayos/sembrar_test.sh: bloque SQL-GENERADO al dia (67 lineas)
+         → despliegue/ensayos/sandbox_licencia_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/politica_invitacion_test.sh: bloque SQL-GENERADO al dia (47 lineas)
+         → despliegue/ensayos/proveedor_qr_test.sh: bloque SQL-GENERADO al dia (5 lineas)
+         → despliegue/ensayos/tipo_cambio_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/catalogo_aliados_test.sh: bloque SQL-GENERADO al dia (56 lineas)
+total: 7887 filas de semilla · validadas contra el modelo
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4754 líneas, 393 tablas, 4263 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+rc=0
