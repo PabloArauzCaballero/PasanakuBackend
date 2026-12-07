@@ -210,7 +210,7 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
     }
 
     @Test
-    @DisplayName("idempotente · MISMO acuerdo, el segundo llega despues del commit del primero: devuelve el mismo "
+    @DisplayName("reintento · MISMO acuerdo, el segundo llega despues del commit del primero: devuelve el mismo "
             + "traspaso (no AP-CU64-06); queda 1 traspaso y 1 republicacion")
     void mismoAcuerdoLlegaDespues() throws Exception {
         Escenario e = escenarioConTurno();

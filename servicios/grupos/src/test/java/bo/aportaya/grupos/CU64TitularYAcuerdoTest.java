@@ -150,7 +150,7 @@ class CU64TitularYAcuerdoTest extends BaseDeCU64 {
     }
 
     @Test
-    @DisplayName("idempotencia: repetir el pedido ya traspasado con el MISMO acuerdo devuelve el mismo traspaso")
+    @DisplayName("reintento: repetir el pedido ya traspasado con el MISMO acuerdo devuelve el mismo traspaso")
     void reintentoDelMismoAcuerdoDevuelveElMismoTraspaso() {
         Escenario escenario = escenarioConTurno();
         UUID acuerdo = acuerdo(escenario.grupo(), escenario.cupo(), "APROBADO", escenario.entrante());
