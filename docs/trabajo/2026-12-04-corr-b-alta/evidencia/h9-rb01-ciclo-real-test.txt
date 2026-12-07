@@ -1,0 +1,22 @@
+# H9.S1.M5 (R-B-01) — ciclo real de tokens contra TEST (2026-12-07, ~13:45 UTC)
+# Cuenta: SINT-E2E-A (sintetica, sembrada con despliegue/ensayos/sembrar_test.sh + arrancar_totp_test.sh;
+# clave y semilla TOTP solo en /opt/aportaya/cuentas-test.txt del VPS, modo 600). Gateway: https://api.aportaya.161.97.85.216.sslip.io/api/v1
+# El guion corre EN el VPS (ssh ... 'bash -s' < ciclo-refresco.sh) e imprime solo codigos y booleanos: ningun token sale del host.
+# RenovarSesion.GRACIA = 10 s (RenovarSesion.java:55): el reuso se hace 15 s despues para salir de la ventana de gracia.
+
+1 login ANDROID: http=200 acceso=True refresco=True
+2 GET /usuarios/yo/perfil con acceso 1: http=200
+3 refrescar con refresco 1 (valido): http=200 acceso_nuevo=True refresco_nuevo=True rota=True
+4 GET /usuarios/yo/perfil con acceso 2: http=200
+5 (15 s despues, fuera de la gracia de 10 s) refrescar REUSANDO refresco 1 (ya rotado): http=401 codigo=AP-SES-01
+6 refrescar con refresco inventado: http=401 codigo=AP-SES-01
+7 refrescar con refresco 2 tras el reuso de 1: http=401 codigo=AP-SES-01
+8 GET /usuarios/yo/perfil con acceso 2 tras revocar la familia: http=200
+
+# Corrida previa (reuso dentro de la gracia de 10 s): el reuso da 401 SIN revocar la familia, como dice el contrato:
+5 refrescar REUSANDO refresco 1 (ya rotado): http=401 codigo=AP-SES-01
+6 refrescar con refresco inventado: http=401 codigo=AP-SES-01
+7 refrescar con refresco 2 tras el reuso de 1: http=200 codigo=-
+
+# Observacion (no cubierto, no se clasifica como defecto): el JWT de acceso ya emitido sigue valiendo hasta su vencimiento
+# despues de revocar la familia (paso 8): los servicios lo validan contra el JWKS sin estado (ADR-024).
