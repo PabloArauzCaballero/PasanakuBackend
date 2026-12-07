@@ -35,7 +35,7 @@
 ### H1.S3 — Acceso por objeto (integracion, base real)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Test: miembro de OTRO socio, VENTAS, sin membresia -> 404 (noEncontrado); ADMIN -> envia | binario | `integrationTest --tests *AccesoDelLadoSocio*` (requiere Docker) | A MEDIAS |
+| H1.S3.M1 | Test: miembro de OTRO socio, VENTAS, sin membresia -> 404 (noEncontrado); ADMIN -> envia | binario | `integrationTest --tests *AccesoDelLadoSocio*` (requiere Docker) | HECHO — [evidencia/05](evidencia/05-integracion-testcontainers.txt), 3/3 contra Testcontainers |
 
 ### H1.S4 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
