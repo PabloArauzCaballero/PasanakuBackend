@@ -1,6 +1,6 @@
 # Reporte — EJEC-15 · portal backoffice al step-up v2 (B-59)
 
-> **AVANCE: 25 / 25 — 100,0 %** (H5.S1.M2 + 8 microtareas H8 de P-12 cerradas contra dobles en HTTP; el servicio corriendo no se ejercitó). Pendiente fuera de cuenta: R14-03.
+> **AVANCE: 29 / 33 — 87,9 %** (`plan_status.py`; H5.S1.M2 y las 8 de H8 cerradas contra dobles en HTTP; el servicio corriendo no se ejercitó). Las 4 filas que el script cuenta como TODO son una palabra «TODO OK» dentro del texto de filas ya HECHO de H7 (rareza previa del parser). Abierta: R14-03.
 
 - Fecha: 2026-12-02 (relevo e: 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec15-portal-stepup-v2`
 - Peldaño relevo f: correcciones de REV-15 `VERIFIED` **contra doble** (unit + E2E con red/consola vigiladas + capturas inspeccionadas), regresión del backoffice 1551/1551, E2E portal 13/13, ci_pasos 15/15. No `REGRESSION_VERIFIED` contra servicios integrados (EJEC-10 sin integrar).
