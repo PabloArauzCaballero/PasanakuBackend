@@ -1,6 +1,6 @@
 # Reporte — Móvil: push real con Firebase (archivos de configuración fuera de git)
 
-> **AVANCE: 21 / 22 — 95,5 %.**
+> **AVANCE: 22 / 23 — 95,7 %.**
 
 - Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/movil-firebase-push` (desde `origin/dev` 7f067aba0) · PR #685 a `dev` (sin mergear)
 - Peldaño de evidencia alcanzado: **`TESTED`** para el adaptador Dart (dobles, tres niveles) y **`RUNS`** para Android/iOS (builds con y sin configuración en exit 0). **No** `VERIFIED`: no hubo dispositivo real ni entrega de un aviso de punta a punta.
@@ -29,6 +29,7 @@
 | H6.S1.M3 | iOS debug sin firma con el plist | `flutter build ios --no-codesign --debug` | PASS exit 0, plist en `Runner.app` · `evidencia/H6-builds.txt` |
 | H7.S1.M1 | Pasos opcionales en `apk-de-prueba.yml` y `release-ios` de `ci.yml` | `ruby -ryaml` + `actionlint` | PASS YAML; `actionlint` solo marca líneas preexistentes (700, 811, 918; apk 137) · `evidencia/H7-ci.txt` |
 | H7.S1.M2 | Secretos `FIREBASE_ANDROID_JSON_B64` y `FIREBASE_IOS_PLIST_B64` cargados, sin imprimir el valor | `gh secret list … \| grep FIREBASE_` | PASS · `evidencia/H7-secretos.txt` |
+| H7.S1.M3 | Los dos pasos iOS que compilan Firebase (deep link; portada y registro) con plazo 30 y causa medida | check-runs del head 031803d2e | PASS — «Release iOS (macOS)» y «App — navegación en simulador iOS» success; #685 mergeado (4fa1a02c0) · `evidencia/H7-plazo-ios.txt` |
 | H8.S1.M1 | `dart analyze --fatal-infos`, `dart format`, `verificar_frontend.py movil` | ídem | PASS «No issues found!», 0 cambiados, «TODO OK» · `evidencia/H8-analyze-lint.txt` |
 | H8.S1.M3 | PR a `dev` abierto por REST; ninguna configuración en ningún commit | `gh api …/pulls` + `git log --all --name-only \| grep …` | PASS — grep sin coincidencias (rc=1) |
 
@@ -37,6 +38,7 @@
 ### H8.S1.M2 — Suite completa de la app
 - Qué anda: `flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion test/alianzas test/conversaciones` → **1648 en verde, 14 en rojo**; cero temporizadores colgados después del arreglo H5.S1.M5.
 - Qué no anda: las 14 fallas son **todas** comparaciones de goldens (`Pixel test failed`, 0,97 %–7,39 %) en `test/identidad/{componentes_de_fase,h4_ci_icono_visual,motivo_de_salida_en_ingreso,nota_de_custodia_visible}_test.dart` y `test/widget/{ilustracion_de_pauta_golden,paso_capturas,pautas_publicas_golden}_test.dart`. Ninguna de esas pantallas usa push.
+- Nota (2026-12-07): la revisión R1 de #685 corrió `flutter test test/goldens` en Linux → 322 en verde, y el check «App — goldens (Linux)» pasó en el head; eso NO cubre los 14 de `test/identidad` y `test/widget`, que siguen sin correrse en Linux.
 - Qué falta exactamente: correr esos goldens en la imagen Linux `pasanaku-flutter-linux:3.44.8` (las referencias se generan ahí, no en Mac) y confirmar que pasan sin regenerar nada. No se corrió acá: el disco de la Mac quedó lleno durante la sesión (ver Riesgos) y no hubo una línea base de `origin/dev` en Mac para comparar. Clasificación: `ENVIRONMENT` (supuesto, sin línea base: ver Decisiones).
 - Dónde quedó: rama `claude/movil-firebase-push`, compila, analizador limpio. Salida en `evidencia/H8-suite-completa.txt`. No se regeneró ningún golden.
 
