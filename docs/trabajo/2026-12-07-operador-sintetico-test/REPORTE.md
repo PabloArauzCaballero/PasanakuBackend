@@ -3,6 +3,7 @@
 # Reporte — Operador de plataforma sintético en TEST (SINT-E2E-OP)
 
 - Fecha: 2026-12-07 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/operador-sintetico-test`
+- Corrección tras CI rojo (head a8f334a02): `verificar_seguridad.py` exigía un TOTP en el seed de todo operador de dev. Fix: TOTP marcador para OP + `arrancar_totp_test.sh` lo reemplaza + `sembrar_test.sh` no lo reactiva si hay TOTP real (`evidencia/08`, `09`).
 - Peldaño de evidencia: seed + SQL del guion: `VERIFIED` contra Postgres 16 efímero con el esquema real. Guion completo: `TESTED` contra un **doble** de docker/identidad (regla 65). Contra TEST real: no se ejercitó (prohibido tocar la base de TEST). No se declara "cerrado en TEST".
 
 ## Completado
@@ -31,6 +32,7 @@ Ninguna.
 `evidencia/01…07`. Segunda corrida: `evidencia/02` (conteos antes = después) y `evidencia/03` (`cambios: 0` en los pasos 3 y 5). Hashes enmascarados (`<hash>`); claves de ensayo sintéticas, no las de TEST.
 
 ## No cubierto
+- Reemplazo del marcador: probado a nivel SQL (mismo texto que el guion) en Postgres efímero; `arrancar_totp_test.sh` no se ejecutó. La sesión de OP con TOTP real no se ejercitó.
 - Contra TEST real: nada (no se tocó). La **sonda** HTTP (`[sonda]`) salió vacía porque identidad fue simulada: no hay verificación del login de OP. Esperado a confirmar en TEST: `422`; el código exacto (`AP-CU04-03` o `-04`) para un usuario sin factor no está verificado.
 - `arrancar_totp_test.sh` solo con `bash -n`: no se ejecutó (necesita llaves MFA de identidad). Se probó a nivel SQL que el trigger admite un TOTP para OP.
 - Login real de OP y Newman autenticado (H3.S4.M8 del plan de Kong): pendiente de TEST.
@@ -44,5 +46,5 @@ Ninguno. El ensayo usó un doble de `docker` (`/var/tmp/shim`, fuera del repo) q
 - La baja deja a `SINT-E2E-0` como `SUSPENDIDO` (sin cambios).
 
 ## Decisiones y ambigüedades
-- Supuesto: OP se siembra sin factor porque R-SEG-10 prohíbe SMS a un rol GLOBAL (confirmar con quien opera TEST si quiere otro esquema de segundo factor).
+- Supuesto: OP no lleva SMS porque R-SEG-10 lo prohíbe a un rol GLOBAL; lleva un TOTP marcador por el gate de seguridad (confirmar con quien opera TEST si quiere otro esquema de segundo factor).
 - No hay cuatro ojos sobre `asignacion_rol` en el esquema; se cumple `ck_asignacion_no_autoasignada` con el otorgante sintético.

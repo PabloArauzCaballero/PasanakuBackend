@@ -14,7 +14,7 @@
 ## Alcance
 - IN: seed 17 (+usuario OP, +asignacion ADMIN_PLATAFORMA), regeneracion, `sembrar_test.sh`, `arrancar_totp_test.sh`, `despliegue/TEST.md`.
 - OUT: base de TEST, cuenta del operador humano, triggers/reglas, secretos.
-- Ambigüedades: ninguna bloqueante. Supuesto: el segundo factor de OP es solo TOTP (R-SEG-10); sin TOTP el login de OP falla a proposito.
+- Ambigüedades: ninguna bloqueante. Supuesto: el segundo factor de OP es solo TOTP (R-SEG-10). El gate `scripts/verificar_seguridad.py` exige un TOTP en el seed de todo operador de dev (fallo de CI en el primer push): se siembra un TOTP MARCADOR que no autentica y `arrancar_totp_test.sh` lo reemplaza.
 
 ## H1 — SINT-E2E-OP existe en la semilla y en el guion
 **CA:** Dado un Postgres con el esquema real, cuando se aplica el seeder dos veces, entonces `SINT-E2E-OP` existe con `ADMIN_PLATAFORMA` otorgado por `SINT-E2E-0` y la segunda corrida no cambia nada.
