@@ -1,6 +1,6 @@
 # Reporte — GHSA-3924-r96c-gp9w (minimatch 11.0.9)
 
-> **AVANCE: 2 / 3 — 66,7 %.**
+> **AVANCE: 3 / 3 — 100,0 %.** H1.S1.M3 cerrada con la CI de dev en 460441b16 (`evidencia/ci-frontend-dev.txt`).
 
 - Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/osv-dev-ghsa-3924-r96c-gp9w`
 - Peldaño de evidencia alcanzado: `TESTED` parcial (OSV local en verde, install inmutable y lint verdes). No se declara `VERIFIED`: falta la CI del PR y el typecheck/test de web y backoffice.
@@ -10,13 +10,11 @@
 |---|---|---|---|
 | H1.S1.M1 | `yarn.lock`: minimatch@npm:^11.0.1 pasa de 11.0.9 a 11.0.10 (solo ese bloque; sin cambio en package.json) | `yarn up -R minimatch` | PASS, `git diff --stat`: 1 archivo, 3+/3- |
 | H1.S1.M2 | OSV local: antes GHSA-3924-r96c-gp9w (CVSS 3.7) en 11.0.9; después «No issues found» con `--config=.github/osv-scanner.toml` | `osv-scanner scan source --offline-vulnerabilities -L yarn.lock` | PASS, `evidencia/osv-local.txt` |
+| H1.S1.M3 | Install inmutable, lint, tipos y tests de web y backoffice | job Frontend de dev en 460441b16 (contiene #664) | PASS — f0c `yarn install --immutable`, f1, f2, f3, f4 success · `evidencia/ci-frontend-dev.txt` |
 
 ## A medias
-### H1.S1.M3 — install inmutable, lint, typecheck, tests
-- Qué anda: `yarn install --immutable` exit 0; `turbo run lint` en 7 paquetes JS, 8/8 tareas OK («TODO OK»); typecheck y `test:front` pasan en `ui`, `dominio-cliente`, `simulado`, `tokens`, `tutoriales`.
-- Qué no anda: `typecheck` y `test:front` de `@aportaya/web` y `@aportaya/backoffice` fallan con TS2307 (`clientes/angular/{grupos,tarifas,transparencia}` inexistentes). Clase `ENVIRONMENT`: esos clientes están en `.gitignore` y los genera la CI; aquí no se pueden generar. No lo causa este cambio (solo toca `yarn.lock`), pero no lo demostré corriendo contra `dev` limpio con clientes.
-- Qué falta exactamente: que la CI del PR corra esos dos paquetes con clientes generados. Lint de Flutter (`dart`) tampoco corrió aquí (`command not found: dart`), ENVIRONMENT.
-- Dónde quedó: rama pusheada, compila el lockfile (`--immutable` OK).
+
+ninguna
 
 ## Pendiente
 Ninguna.
