@@ -257,7 +257,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('200', () => pm.response.to.have.status(200));",
-                  "pm.test('ACAO = origen', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql(pm.collectionVariables.get('origen_permitido')));"
+                  "pm.test('ACAO = origen', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql(pm.variables.get('origen_permitido')));"
                 ]
               }
             }
@@ -1781,7 +1781,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.environment.get('token') && !pm.collectionVariables.get('token')) { pm.test.skip('sin {{token}}', () => {}); return; }",
+                  "if (!pm.variables.get('token')) { pm.test.skip('sin {{token}}', () => {}); return; }",
                   "pm.test('200', () => pm.response.to.have.status(200));",
                   "pm.test('el servicio recibio /permisos (sin /api/v1)', () => pm.expect(pm.response.json()).to.be.an('array'));"
                 ]
@@ -1817,7 +1817,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.environment.get('token') && !pm.collectionVariables.get('token')) { pm.test.skip('sin {{token}}', () => {}); return; }",
+                  "if (!pm.variables.get('token')) { pm.test.skip('sin {{token}}', () => {}); return; }",
                   "pm.test('200', () => pm.response.to.have.status(200));"
                 ]
               }
