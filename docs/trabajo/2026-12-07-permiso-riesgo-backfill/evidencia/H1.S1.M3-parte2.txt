@@ -1,0 +1,19 @@
+## 4. segunda corrida: filas reescritas (xmin cambia si hay UPDATE) y huella
+sembrar.sql 2a exit 0
+xmin antes:  43975ffa4a386303297870daa981c239  despues:  43975ffa4a386303297870daa981c239
+0 filas cambiadas en la 2a corrida
+ 3cb2817c2be818861c0fa3f10aa82fbe
+
+## 5. consultas de verificacion
+    81 |     0 |          0
+
+                     0
+
+ ALTO         |    27
+ BAJO         |    13
+ CRITICO      |    26
+ MEDIO        |    15
+
+## 6. nivel limite: PORTAL_SOCIO (completa, BAJO/true != catalogo MEDIO/false) sigue intacta
+ PORTAL_SOCIO | BAJO         | t
+
