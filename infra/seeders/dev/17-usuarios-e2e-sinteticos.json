@@ -15,7 +15,7 @@
     "R-USR — inicio de sesion real contra credencial_acceso (Argon2id con pimienta) de una cuenta que no pasa por el alta con OTP de correo",
     "R-SEG — segundo factor enrolado (SMS) que el perfil local de TEST valida",
     "R-ROL — A con ORGANIZADOR (GRUPO_CREAR, GRUPO_ADMINISTRAR) y PARTICIPANTE; B solo PARTICIPANTE; OP con ADMIN_PLATAFORMA",
-    "R-SEG-10 — OP (rol de ambito GLOBAL) NO lleva factor SMS (tg_factor_operador_valido lo rechazaria) y no abre sesion sin TOTP confirmado: el TOTP lo pone despues arrancar_totp_test.sh",
+    "R-SEG-10 — OP (rol de ambito GLOBAL) NO lleva factor SMS (tg_factor_operador_valido lo rechazaria); lleva un TOTP marcador que no autentica y no abre sesion hasta que arrancar_totp_test.sh siembra el TOTP real",
     "CU-20 — A pasa las precondiciones de crear grupo: habilitado por organizador, nivel de verificacion BASICO",
     "CU-69/CU-68 — A invita a B por su telefono; B (BASICO) postula con el enlace"
   ],
@@ -86,7 +86,7 @@
     {
       "tabla": "asignacion_rol",
       "conflicto": ["id"],
-      "comentario": "A: ORGANIZADOR (trae GRUPO_CREAR y GRUPO_ADMINISTRAR) y PARTICIPANTE; B: PARTICIPANTE. Ambito GLOBAL como en 15-usuarios-dev.json. OP: ADMIN_PLATAFORMA (rol GLOBAL; R-SEG-10 le exige TOTP, ver factor_mfa). Nadie se asigna un rol a si mismo (ck_asignacion_no_autoasignada): firma el otorgante sintetico SINT-E2E-0.",
+      "comentario": "A: ORGANIZADOR (trae GRUPO_CREAR y GRUPO_ADMINISTRAR) y PARTICIPANTE; B: PARTICIPANTE. Ambito GLOBAL como en 15-usuarios-dev.json. OP: ADMIN_PLATAFORMA (rol GLOBAL; R-SEG-10 le exige TOTP: lleva un TOTP marcador, ver factor_mfa). Nadie se asigna un rol a si mismo (ck_asignacion_no_autoasignada): firma el otorgante sintetico SINT-E2E-0.",
       "filas": [
         {
           "id": "e2e00000-0000-4000-8000-0000000000a1",
@@ -133,7 +133,7 @@
     {
       "tabla": "factor_mfa",
       "conflicto": ["id"],
-      "comentario": "Solo A y B (OP no lleva SMS: R-SEG-10, su segundo factor es TOTP y lo pone arrancar_totp_test.sh). Segundo factor SMS enrolado y confirmado: sin factor, el ingreso de un dispositivo nuevo termina en AP-CU04-04. El secreto es un marcador, no un secreto: el codigo lo decide el perfil local de TEST.",
+      "comentario": "A y B: segundo factor SMS. OP: NO lleva SMS (R-SEG-10) sino un TOTP MARCADOR (enc:v1:sintetico-…-pendiente) que cumple la exigencia de verificar_seguridad.py (todo operador de dev tiene TOTP) igual que el de USR000091 en 15-usuarios-dev, pero no descifra ni autentica nada: OP no puede entrar hasta que arrancar_totp_test.sh desactive el marcador y siembre el TOTP real. Segundo factor SMS enrolado y confirmado: sin factor, el ingreso de un dispositivo nuevo termina en AP-CU04-04. El secreto es un marcador, no un secreto: el codigo lo decide el perfil local de TEST.",
       "filas": [
         {
           "id": "e2e00000-0000-4000-8000-0000000000b1",
@@ -150,6 +150,16 @@
           "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-B" },
           "tipo": "SMS",
           "secreto_cifrado": "enc:v1:sintetico-e2e-sms-b",
+          "activo": true,
+          "es_principal": true,
+          "confirmado_en": { "$sql": "now() - interval '1 hour'" },
+          "version_llave": 1
+        },
+        {
+          "id": "e2e00000-0000-4000-8000-0000000000b3",
+          "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-OP" },
+          "tipo": "TOTP",
+          "secreto_cifrado": "enc:v1:sintetico-e2e-totp-op-pendiente",
           "activo": true,
           "es_principal": true,
           "confirmado_en": { "$sql": "now() - interval '1 hour'" },
