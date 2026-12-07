@@ -1,0 +1,35 @@
+# R4 — cierre L2: DoD completo sobre origin/dev (056be92bd) + pruebas M4/M5/M14. PG 16 real (docker), 2026-12-07
+## Deriva de esquema y aplicar.sql
+generar_ddl EXIT=0 · git diff --exit-code -- sql/ EXIT=0 · aplicar.sql (base nueva) EXIT=0 · lineas ERROR=0 (/tmp/ev/aplicar.txt)
+## Gradle spotlessApply test webTest integrationTest contractTest testBarrido --rerun-tasks
+208:BUILD SUCCESSFUL in 5m 53s
+211:EXIT=0
+test: clases=30 tests=145 failures=0 errors=0 skipped=0
+webTest: clases=27 tests=154 failures=0 errors=0 skipped=0
+integrationTest: clases=123 tests=642 failures=0 errors=0 skipped=0
+contractTest: clases=2 tests=12 failures=0 errors=0 skipped=0
+testBarrido: clases=2 tests=4 failures=0 errors=0 skipped=0
+## Gates (verificar_criterios tras renombrar la clase nueva a *MutantesTest: EXIT 0)
+python3 scripts/verificar_pruebas_web.py EXIT=0 | La capa web esta cubierta segun ADR-043.
+python3 scripts/verificar_criterios.py --servicio nucleo-financiero EXIT=1 |   - CU-148 · nucleo-financiero: prueba sin criterio en la boveda — «M14: con movimientos del mismo instante el desem
+python3 -I scripts/verificar_boveda.py EXIT=0 | TODO OK
+python3 scripts/verificar_seguridad.py EXIT=0 | TODO OK · 16 aviso(s)
+casos de uso implementados y verificados: 12
+pendientes de implementar (1): CU-57 (nucleo-financiero)
+Sin divergencias entre la boveda y el codigo.
+## Deriva de esquemas de EVENTO (registrar_esquemas extraer --verificar) — PREEXISTENTE en origin/dev, no tocada
+DERIVA conversaciones.evento_publicado
+DERIVA cumplimiento.cribado_resuelto
+DERIVA nucleo_financiero.retencion_ejecutada
+DERIVA nucleo_financiero.retencion_liberada
+DERIVA publicidad.socio_comercial_activado
+sitios `new EventoDominio(` leidos=248 · resueltos=248 · descartes=0 · tipos sin payload estable=53
+extraer --verificar: 230 esquemas en el codigo, 231 en disco, 5 con deriva
+## 91.6 impreso por las pruebas en la corrida completa (full2, BUILD SUCCESSFUL; salida copiada del XML antes de que una corrida dirigida posterior lo reemplazara)
+ASIENTO | pagarAlAliado con socio y comision | 1 USUARIO DEBE 33.35 | 2 SOCIO_COMERCIAL HABER 32.52 | 3 PLATAFORMA_INGRESOS HABER 0.83 | SUMA debe=33.35 haber=33.35
+ASIENTO | pagarAlAliado con socio, comision 0 | 1 USUARIO DEBE 120.00 | 2 SOCIO_COMERCIAL HABER 120.00 | SUMA debe=120.00 haber=120.00
+IDEMPOTENCIA | pagarAlAliado con socio x3 (misma clave, misma clave, otra clave) -> mismo id las tres veces | transacciones del hecho = 1 | saldo del socio = 80.00
+CUADRE | grupos por cuenta contable = 1 | Σ billeteras (socios + obligacion) = 177.52 | Σ acreditado a aliados - Σ debitado = 177.52 | diferencia = 0.00
+REDONDEO | precio 33.35, comision cruda 0.83375 -> HALF_EVEN 0.83 | al socio 32.52 + comision 0.83 = 33.35 exacto (residuo del lado del aliado) | Dinero.de(0.005) se rechaza
+Mayor contable (asientos 2.3.02, idempotencia por event_id, cuadre desde movimiento_contable, contra-asiento CU-14): evidencia/R2-mayor-cuenta-real.txt (corrida R2) y las clases CU148MayorDelSocio*/CU148CuadreDelMayor/CU149ReversaDeRetiroPagado dentro de integrationTest 642/0 fallos de arriba.
+## Pruebas nuevas M4/M5/M14: BilleteraDeSocioMutantesTest 3/3 PASS (BUILD SUCCESSFUL); ver R4-M11-mutantes.txt

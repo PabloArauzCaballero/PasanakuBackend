@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L2: billetera y retiros del socio (nucleo-financiero)
 
-> **AVANCE R2 (rondas H2.S1 + H2.S2): 18 / 21 — 85,7 %.** Cerrada la decisión de la cuenta del plan (2.3.02); M11 A MEDIAS (DDL fuera del carril, mutantes) y M12 (cierre) sin cerrar; ver «Ronda R2 de #636».
+> **AVANCE: 29 / 31 — 93,5 %.** Cierre R4: DoD de L2 completo en verde sobre `origin/dev`; quedan A MEDIAS M11 (`motivo` al RECHAZAR: columna nueva, `DECISION_REQUIRED`) y M12 (CI del head).
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L2-billetera` (desde `origin/claude/marketplace-ola2-plan`, PR #620)
 - Relevos: la sesión 1 empujó solo el PLAN; la sesión 2 cerró H1.S1.M1–M2 y dejó M3 en WIP (`da9a10a14`); esta sesión (relevo 2)
@@ -288,3 +288,18 @@ publicidad e identidad reales (dobles).
 
 - H2.S2.M7 HECHO: `scripts/generar_compose.py` declara `CONSUMO_DE_SOCIOS_HABILITADO` (dev `true`, desplegado `${X:-false}`, como `SOCIOS_RETIROS_HABILITADOS`) y la cuenta de servicio de nucleo-financiero (`NUCLEO_FINANCIERO_SERVICIO_TELEFONO/_CLAVE/_TOTP_SEMILLA`: vacías en dev, `${X:-}` en el desplegado, sin valor secreto literal). Merge de `origin/dev` sin conflictos. Evidencia: [R3-ci-compose.txt](evidencia/R3-ci-compose.txt).
 - **No cubierto**: la cuenta de servicio SERVICIO_NUCLEO_FINANCIERO no se probó contra una identidad real; el valor de las credenciales lo carga quien opera Coolify. Los frontends (Flutter/Angular) no se corrieron localmente: el rojo era el a11y de chat-socios, que trae el merge de dev (#680).
+
+
+## Cierre R4 (2026-12-07) — lote L2 sobre `origin/dev` (056be92bd), rama `claude/cierre-ola2-l2`
+
+Peldaño de evidencia: **VERIFIED contra dobles** (publicidad/identidad) en PostgreSQL 16 real; `REGRESSION_VERIFIED` del módulo nucleo-financiero. No es «listo» de todo el lote: M11 y M12 siguen A MEDIAS.
+
+- **H1.S3.M2 HECHO**: deriva `generar_ddl` EXIT 0 + `git diff --exit-code -- sql/` EXIT 0; `aplicar.sql` EXIT 0 sin líneas ERROR; `spotlessApply test webTest integrationTest contractTest testBarrido --rerun-tasks` BUILD SUCCESSFUL 5m 53s:
+  test 145 · webTest 154 · integrationTest 642 · contractTest 12 · testBarrido 4 (0 fallos, 0 omitidos). `verificar_pruebas_web`, `verificar_criterios` (ya sin las 35 fallas: #679 está en dev), `verificar_boveda`, `verificar_seguridad` EXIT 0. [R4-dod-completo.txt](evidencia/R4-dod-completo.txt).
+- **H2.S1.M3 HECHO**: la pregunta de H3 (cuadre libro↔mayor y reversa de un retiro pagado) quedó respondida por R1 (mayor por evento, outbox) y R2 (cuenta real `2.3.02`); la 91.6 completa está en las secciones R1/R2 de arriba y se re-corrió verde. Declarado: en producción/staging el consumo del mayor sigue apagado hasta que el mapeo `SALDO_USUARIOS` sea real.
+- **H2.S1.M11 A MEDIAS**: se agregó `BilleteraDeSocioMutantesTest` (M4 moneda, M5 cuenta CERRADA, M14 desempate por id; 3/3 PASS) y los tres mutantes juntos dan 3/3 rojos ([R4-M11-mutantes.txt](evidencia/R4-M11-mutantes.txt)). Durante el cierre hubo un rojo propio, `CU148PagoAlSocioTest › cuadre` (+50.00): `TEST_BUG` de la fixtura de M14, que acreditaba por `RECARGA` y rompía el cuadre global; se corrigió con tipo `COMPRA_A_ALIADO` y la suite completa pasó. La clase se llama `*MutantesTest` (no `CU148*`) porque `verificar_criterios` exige criterio de bóveda a las `CU*Test`.
+  **Sigue abierto**: `motivo` al RECHAZAR — `instrumento_fondeo` no tiene la columna; agregarla es cambio de esquema (modelo `docs/entidades` → DDL generado, regla 97.1), fuera de este cierre. `DECISION_REQUIRED` de la orquestadora/Pablo.
+- **H2.S1.M12 A MEDIAS**: DoD local completo y en verde; falta observar la CI del head del PR de cierre y el comentario de revisión.
+- **Deriva de esquemas de EVENTO** (`registrar_esquemas extraer --verificar` EXIT 1, 5 esquemas: `conversaciones.evento_publicado`, `cumplimiento.cribado_resuelto`, `nucleo_financiero.retencion_ejecutada`, `nucleo_financiero.retencion_liberada`, `publicidad.socio_comercial_activado`): preexistente en `origin/dev`, esta rama no toca `contratos/`; no se corrigió por alcance (regla 00 §3), se declara.
+- **No cubierto**: publicidad/identidad reales (dobles); consumo por Kafka contra broker real (llamada directa); USD; la CI del PR nuevo al momento de escribir esto; la instrucción al proveedor de una orden AUTORIZADA en producción (H8-01, F3.S5.M2).
+- **Desvíos**: trabajo hecho en un `git worktree` aparte porque el árbol principal tenía un cambio local de fin de línea en `gradlew.bat` que no se descartó.
