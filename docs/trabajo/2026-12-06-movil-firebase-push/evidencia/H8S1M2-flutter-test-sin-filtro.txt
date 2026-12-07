@@ -1,0 +1,82 @@
+# H8.S1.M2 · 'flutter test' SIN filtro (todo apps/movil/test) en Linux — salida cruda y reconciliacion
+# Entorno: Linux 6.18.44-fc-v1252 · Flutter 3.44.8 · head cce618214 · comando: cd apps/movil && flutter test --timeout 60s -r expanded
+# Log completo: 72106 lineas (no se versiona). Cola cruda (60 lineas) a continuacion:
+09:36 +2030 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: muestra el avance y marca lo importante y lo recomendado
+09:36 +2031 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: el buscador recorta, y el vacío explica por qué
+09:36 +2032 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: el tema elegido recorta la lista con categorías del registro
+09:37 +2033 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+09:37 +2034 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+09:37 +2035 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+09:37 +2036 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: el globo se pinta dentro de un Material: sin él Flutter subraya el texto en amarillo
+09:37 +2037 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: avanza con el botón, retrocede, y no pasa del primero hacia atrás
+09:38 +2038 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+09:38 +2039 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+09:38 +2040 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+09:38 +2041 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: un paso de otra pantalla navega solo
+09:38 +2042 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: inválido: sin la guía en el catálogo devuelve false y no arranca nada
+09:38 +2043 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: un ancla que no aparece deja el problema a la vista y NO traba
+09:39 +2044 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: reintentar encuentra el ancla que llegó después
+09:39 +2045 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: salir en el primer paso cierra; a la mitad pregunta antes
+09:39 +2046 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/autolanzamiento_inicio_test.dart: correcto: primera vez, arranca la guía y deja su avance
+09:40 +2047 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: todas las entradas a la vista, cada una con ícono, sin «Inicio»
+09:40 +2048 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: todas las entradas a la vista, cada una con ícono, sin «Inicio»
+09:40 +2049 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: todas las entradas a la vista, cada una con ícono, sin «Inicio»
+09:40 +2050 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: todas las entradas a la vista, cada una con ícono, sin «Inicio»
+09:40 +2051 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: todas las entradas a la vista, cada una con ícono, sin «Inicio»
+09:40 +2052 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: el logo vuelve a la billetera y una entrada navega a su ruta
+09:40 +2053 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: con teclado: Tab llega a la entrada y Enter la elige
+09:41 +2054 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: la entrada actual se anuncia seleccionada, no solo por color
+09:41 +2055 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: destinoActivo: hojas de la billetera y dominios enteros
+09:41 +2056 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/conexion_test.dart: sin conexión se ve un estado, nunca una pantalla en blanco
+09:41 +2057 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: correcto: un QR de invitación abre unirse y reemplaza el visor
+09:42 +2058 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/paso_contrato_de_alta_test.dart: no inventa una referencia cuando no hay traza
+09:42 +2059 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: límite: la misma lectura repetida navega una sola vez
+09:42 +2060 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: límite: la misma lectura repetida navega una sola vez
+09:42 +2061 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: inválido: un QR que no es invitación se avisa y no navega
+09:42 +2062 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: inválido: cámara denegada → mensaje accionable y entrada manual
+09:42 +2063 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: correcto: pegar el enlace a mano lleva a unirse
+09:43 +2064 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: inválido: pegar un enlace cualquiera se rechaza en su lugar
+09:43 +2065 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+09:43 +2066 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+09:43 +2067 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+09:43 +2068 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+09:43 +2069 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+09:44 +2070 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante límite: sin catálogo se ve el nombre, sin número ni insignia
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GEN-503 traza=t
+09:44 +2071 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento correcto: el aviso lleva a la pantalla de firma
+09:44 +2072 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento límite: sin nada que aceptar no hay aviso
+09:44 +2073 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento correcto: en la firma se ve la versión y se manda su hash
+09:44 +2074 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento inválido: si la versión cambió, se dice, se trae la vigente y se firma esa
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-05 traza=traza-refirma
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-05 traza=traza-refirma
+09:45 +2075 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento inválido: AP-CU69-13 dice que no hay nada que firmar, sin texto ajeno
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-13 traza=t-13
+09:45 +2076 ~1 -1907: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento sin nada que firmar el botón queda apagado
+09:45 +2077 ~1 -1907: Some tests failed.
+
+Failing tests:
+  /home/user/PasanakuBackend/apps/movil/test/capturas/alta_retomar_capturas_test.dart: clave-al-final · escritorio · claro
+  /home/user/PasanakuBackend/apps/movil/test/capturas/alta_retomar_capturas_test.dart: clave-al-final · escritorio · oscuro
+  /home/user/PasanakuBackend/apps/movil/test/capturas/alta_retomar_capturas_test.dart: clave-al-final · movil · claro
+  /home/user/PasanakuBackend/apps/movil/test/capturas/alta_retomar_capturas_test.dart: clave-al-final · movil · oscuro
+  ... and 1903 more
+exit_flutter_test=1
+
+# ---- Reconciliacion (comandos sobre el log completo; derivado, rotulado como tal) ----
+# progreso final: 09:45 +2077 ~1 -1907: Some tests failed.  => 2077 pasan, 1 omitido, 1907 fallan (total 3985)
+# lineas '[E]' en el log: 1918; nombres unicos de test fallado: 1907 (11 descripciones repetidas explican 1918 vs 1907: el runner cuenta -1907)
+# fallas fuera de test/capturas/: 0
+# fallas dentro de test/capturas/: 1918
+# 'Could not be compared against non-existent file' (baseline inexistente): 1894
+# omitidos reales (Skip:):
+46420-04:58 +1081 -1222: apps/movil/test/e2e_local/cliente_refresco_backend_test.dart: access vencido renueva contra identidad y reintenta el recurso protegido
+46421:  Skip: requiere backend identidad local y JWT sintético vencido
+# 3 scripts de CI de movil (test/unidad.., test/goldens, test/a11y) = 1422 + 322 + 6 = 1750 pasan; el resto de los 2077 son tests de directorios que ningun script de CI corre (test/capturas con baseline, test/e2e_local, etc.)
+
+# Corrida de control: 2 archivos de capturas en solitario (misma causa)
+  /home/user/PasanakuBackend/apps/movil/test/capturas/conversaciones_capturas_test.dart: conversacion · 1280x800 · oscuro
+  /home/user/PasanakuBackend/apps/movil/test/capturas/conversaciones_capturas_test.dart: conversacion · 360x800 · claro
+  /home/user/PasanakuBackend/apps/movil/test/capturas/conversaciones_capturas_test.dart: conversacion · 360x800 · oscuro
+  ... and 28 more
+32
+# NOTA: 1894 de las 1907 fallas muestran 'non-existent file' (baseline ausente); las 13 restantes tambien estan bajo test/capturas/ pero su causa no se desglosó individualmente (el corte por mensaje no las separa con certeza; la corrida de control de 2 archivos dio 32/32 por baseline inexistente). Las 'omitidos/otros directorios' de la ultima linea son inferencia.
