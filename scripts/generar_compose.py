@@ -246,6 +246,27 @@ DE_DESARROLLO = {
     "APERTURA_USUARIOS_HABILITADO": "true",
     "APERTURA_GRUPOS_HABILITADO": "true",
     "APERTURA_ESTADO_INICIAL_USUARIO": "ACTIVA",
+    # notificaciones · push (ConfiguracionDePush): APAGADO y SIMULADO en desarrollo, nada sale a la red. Las credenciales de
+    # FCM solo se exigen con el interruptor encendido y proveedor fcm; vacias en el repo, la clave privada se carga en
+    # Coolify (o en el entorno del operador), nunca aqui.
+    "APORTAYA_NOTIFICACIONES_PUSH_HABILITADO": "false",
+    "APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR": "simulado",
+    "APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO": "",
+    "APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA": "",
+    "APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA": "",
+}
+
+# Variables que un servicio lee por ENLACE RELAJADO de Spring y que su application.yml no nombra con `${...}`:
+# `variables_de` solo ve las que el yml declara, asi que estas se listan aca para que el compose las propague.
+VARIABLES_SIN_PLACEHOLDER = {
+    # notificaciones · push (ConfiguracionDePush, PR #642): interruptor + proveedor + credenciales de FCM HTTP v1.
+    "notificaciones": [
+        "APORTAYA_NOTIFICACIONES_PUSH_HABILITADO",
+        "APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR",
+        "APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO",
+        "APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA",
+        "APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA",
+    ],
 }
 
 # ── El mismo cuadro, para un entorno DESPLEGADO (Coolify) ───────────────────
@@ -442,6 +463,16 @@ DE_ENTORNO = {
     "APERTURA_USUARIOS_HABILITADO": "${APERTURA_USUARIOS_HABILITADO:-true}",
     "APERTURA_GRUPOS_HABILITADO": "${APERTURA_GRUPOS_HABILITADO:-true}",
     "APERTURA_ESTADO_INICIAL_USUARIO": "${APERTURA_ESTADO_INICIAL_USUARIO:-ACTIVA}",
+    # notificaciones · push por FCM HTTP v1 (ConfiguracionDePush, PR #642). Interruptor y proveedor con default seguro
+    # (`false`/`simulado`: nada sale a la red). Las tres credenciales de FCM (proyecto, client_email, private_key de la cuenta
+    # de servicio) NO tienen valor por omision (`:-` vacio, como las cuentas de servicio de arriba: con `${X}` a secas Coolify
+    # las pediria siempre) y se cargan en Coolify, NUNCA en el repo; ConfiguracionDePush solo las exige con el push
+    # habilitado y proveedor fcm.
+    "APORTAYA_NOTIFICACIONES_PUSH_HABILITADO": "${APORTAYA_NOTIFICACIONES_PUSH_HABILITADO:-false}",
+    "APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR": "${APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR:-simulado}",
+    "APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO": "${APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO:-}",
+    "APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA": "${APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA:-}",
+    "APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA": "${APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA:-}",
 }
 
 
@@ -860,7 +891,8 @@ def variables_de(servicio):
     # Una linea comentada no declara variables.
     texto = "\n".join(linea.split("#", 1)[0] for linea in texto.splitlines())
     # Con digitos: `IDENTIDAD_STEP_UP_V1_HASTA` (REV-13 B7) no calzaba con [A-Z_]+ y el compose nunca la declaraba.
-    return sorted(set(re.findall(r"\$\{([A-Z][A-Z0-9_]*)[:}]", texto)))
+    declaradas = set(re.findall(r"\$\{([A-Z][A-Z0-9_]*)[:}]", texto))
+    return sorted(declaradas | set(VARIABLES_SIN_PLACEHOLDER.get(servicio, [])))
 
 
 def _sin_vacios_fijos():
