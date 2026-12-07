@@ -46,7 +46,7 @@
 | H1.S3.M1 | Repositorio jOOQ `CanalPushRepositorio` (upsert bajo bloqueo asesor, baja, traspaso) | PUT×2 = 1 fila | test de integración Postgres | HECHO |
 | H1.S3.M2 | Caso de uso + controlador (`@Permiso("PARTICIPANTE")`, usuario de la sesión) | 200/204/422/401/403 | tests web | HECHO |
 | H1.S3.M3 | Tests: unitarios, integración, matriz negativa, idempotencia, concurrencia, token no logueado | todos verdes | `./gradlew :servicios:notificaciones:check` | HECHO |
-| H1.S3.M4 | Prueba del emisor: CU-80 usa el canal registrado y no el dado de baja | despacha / no despacha | test dirigido | A MEDIAS |
+| H1.S3.M4 | Prueba del emisor: CU-80 usa el canal registrado y no el dado de baja | despacha / no despacha | test dirigido | HECHO — `chat/CanalRegistradoEnElEmisorResilienciaTest`: 5 tests, 0 fallos (registrado, rotado, baja, sin canal, token rechazado → NO_ALCANZABLE); contra doble de FCM declarado |
 
 ### H1.S4 — Gateway y cliente
 | ID | Microtarea | CA | DoD | Estado |

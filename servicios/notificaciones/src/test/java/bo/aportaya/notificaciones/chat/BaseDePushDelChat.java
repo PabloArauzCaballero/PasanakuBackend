@@ -5,12 +5,14 @@ import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.EntradaLote;
 import bo.aportaya.notificaciones.aplicacion.DespachoDeAviso;
 import bo.aportaya.notificaciones.aplicacion.EncoladoDeEnvio;
+import bo.aportaya.notificaciones.aplicacion.GestionarCanalPush;
 import bo.aportaya.notificaciones.aplicacion.RespaldoDeCanales;
 import bo.aportaya.notificaciones.consumo.ConsumidorDeMensajesDeChatKafka;
 import bo.aportaya.notificaciones.consumo.ConsumidorDeMensajesDeChatKafka.MensajeRecibido;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.dominio.VentanaDeEnvio;
 import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush;
+import bo.aportaya.notificaciones.infraestructura.CanalPushRepositorio;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.PlantillaRepositorio;
@@ -47,6 +49,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Armado de las pruebas del push del chat (Ola 3, L2) contra PostgreSQL real: CU-80 y CU-83 reales, la plantilla de la
@@ -60,6 +63,8 @@ abstract class BaseDePushDelChat {
     static DSLContext dslFixtura;
     static ConsumidorDeMensajesDeChatKafka consumidor;
     static CU83DespacharLote lote;
+    static GestionarCanalPush canalPush;
+    static TransactionTemplate tx;
     static final RelojMovible RELOJ = new RelojMovible();
     static final ProveedorDoble PROVEEDOR = new ProveedorDoble();
 
@@ -128,6 +133,8 @@ abstract class BaseDePushDelChat {
                 RELOJ,
                 new VentanaDeEnvio(LocalTime.of(0, 0), LocalTime.of(23, 59)));
         consumidor = new ConsumidorDeMensajesDeChatKafka(datos, notificaciones, cu80, transacciones, 20);
+        canalPush = new GestionarCanalPush(datos, new CanalPushRepositorio(), RELOJ);
+        tx = new TransactionTemplate(transacciones);
         var enrutador = new EnrutadorDePush(
                 new MensajeriaSimulada(),
                 PROVEEDOR,
