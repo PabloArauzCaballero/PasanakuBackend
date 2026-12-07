@@ -53,7 +53,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 | H1.S0.M1 | Workspace `@aportaya/portal-socios` (Angular 22, standalone, zoneless) que compila | build exit 0 | `yarn workspace @aportaya/portal-socios build` → exit 0 | HECHO ([evidencia](evidencia/h1s0m1-build.txt)) |
 | H1.S0.M2 | Núcleo: sesión en memoria, gateway por meta, interceptores (traza, errores, sesión+refresco, idempotencia), catálogo de errores, socio activo y matriz de roles | vitest núcleo verde | `yarn workspace @aportaya/portal-socios test` → pasan | HECHO ([evidencia](evidencia/h1s0m2-nucleo-vitest.txt)) |
 | H1.S0.M3 | `verificar_frontend.py portal-socios` y `verificar_rutas_frontend.py` cubren el portal | ambos TODO OK | los dos comandos → `TODO OK` | HECHO ([evidencia](evidencia/h1s0m3-verificadores.txt)) |
-| H1.S0.M4 | Job del portal en `ci.yml` (lint, test, build, E2E, capturas como artifact) | job verde | `gh api …/actions/runs/<id>/jobs` → `success` con p0–p5 `success` | HECHO ([evidencia](evidencia/cierre-ci-portal-dev.txt)): #637 mergeado en `dev` (`f57053c89`); corrida real con los seis pasos en verde = run 47600014124 (artifact `portal-socios-capturas`); corrida sobre esta rama: run 47758159729, job del portal success (p0–p5), artifact 16032887634 |
+| H1.S0.M4 | Job del portal en `ci.yml` (lint, test, build, E2E, capturas como artifact) | job verde en el PR | `gh api …/check-runs` → `success` | BLOQUEADO — job escrito y empujado; la CI no corre: #637 hereda el conflicto de #620 con `dev` (27 archivos de la orquestadora, ninguno de L4). Destraba: la orquestadora mergea `dev` en #620 (o #620 se mergea); luego L4 mergea #620. No es simulable: es la propia corrida de CI (regla 65 no aplica) |
 
 ### H1.S1 — Acceso y shell (H2.S4.M4)
 
@@ -101,7 +101,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 | H1.S6.M1 | E2E «backend simulado» (un worker): invitación, productos, importación, billetera, retiro con 2º factor, analítica | pasan | `yarn workspace @aportaya/portal-socios test:e2e` | HECHO ([evidencia](evidencia/h1s6m1-e2e.txt)) |
 | H1.S6.M2 | axe por vista (0 serias) + teclado en Productos y Retirar | pasan | `… test:e2e -g "accesibilidad"` | HECHO ([evidencia](evidencia/h1s6m2-accesibilidad.txt)) |
 | H1.S6.M3 | Capturas 3 viewports × 2 temas × (datos, vacío, error), MIRADAS | revisadas | `… test:e2e -g "capturas"` + inspección | HECHO ([evidencia](evidencia/h1s6m3-capturas.md)) |
-| H1.S6.M4 | REPORTE.md + PR a `dev` | PR abierto, CI verde | `gh api` del PR | HECHO — PR #706 a `dev`; CI de `70dec1bf5`: 0 rojos (portal, bóveda, esquema, detección = success; el resto `skipped` por impacto) |
+| H1.S6.M4 | REPORTE.md + PR a `dev` | PR abierto, CI verde | `gh api` del PR | EN CURSO — REPORTE escrito; PR #637 abierto a `dev` y aviso en #620; falta ver la CI |
 
 ## H2 — Arreglos de la revisión R0 (#637, veredicto en #645 `veredictos/R0-637.md`)
 
@@ -126,7 +126,7 @@ conflicto con `dev`, y la CI del head está toda en verde.
 | H2.S1.M9 | 10 (COORD.) | Coordinación con #633: registrar en REPORTE lo que falta (ruta `chats/:socioId`, `Vista`, `MATRIZ`, menú) y el riesgo de socio fijo; comentario en #633 | registro escrito | `git apply --check --exclude=yarn.lock` del parche de #633 | HECHO ([evidencia](evidencia/h2s1m9-coordinacion-633.txt)); registro en REPORTE y en el comentario de #637 (no se comenta en #633: fuera del encargo) |
 | H2.S2.M1 | 4 (gate) | CI del head toda en verde | 0 checks en rojo | `gh api …/commits/<head>/check-runs` | HECHO ([evidencia](evidencia/h2s2m1-check-runs-8db5cd9.txt)): 0 rojos propios; OSV = rojo de dev (minimatch 11.0.9, también en `origin/dev`), documentado |
 | H2.S2.M2 | 5 (gate) | REPORTE enlaza el artifact real de capturas con su run id | URL presente y el artifact existe | `gh api …/actions/runs/<id>/artifacts` | HECHO (run 47600014124, artifact 15966687818) |
-| H2.S2.M3 | — | Comentario «## LISTO PARA R1» en #637 con head SHA y tabla hallazgo → commit → evidencia | comentario publicado | `gh api …/issues/637/comments` | HECHO ([evidencia](evidencia/cierre-ci-portal-dev.txt)): comentario 7450768540 (head `a187b440d`), R1 PASS en 7450916454, #637 mergeado |
+| H2.S2.M3 | — | Comentario «## LISTO PARA R1» en #637 con head SHA y tabla hallazgo → commit → evidencia | comentario publicado | `gh api …/issues/637/comments` | TODO |
 
 ## Riesgos y bloqueos previstos
 

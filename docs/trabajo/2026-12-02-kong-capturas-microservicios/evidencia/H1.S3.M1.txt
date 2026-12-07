@@ -1,0 +1,23 @@
+# H1.S3.M1 — backup mirror de los dos remotos y prueba de restauracion (2026-12-07)
+# Ubicacion: /Users/pablo/Documents/GitHub/_respaldo-historial-20261207/ (Mac de Pablo; fuera del repo)
+# git clone --mirror <remoto> ; git fsck --full ; git clone --mirror <mirror> restaurado-<r> ; git fsck --full ; huella de for-each-ref
+== PasanakuBackend
+refs mirror: 1414
+count: 0
+size-pack: 782.68 MiB
+refs remoto (ls-remote): 1416
+fsck mirror exit=0
+fsck restaurado exit=0
+refs restaurado: 1414
+huella refs mirror=0a0dd3990063 restaurado=0a0dd3990063 IGUALES
+== PasanakuFrontend
+refs mirror: 160
+count: 0
+size-pack: 744.41 MiB
+refs remoto (ls-remote): 161
+fsck mirror exit=0
+fsck restaurado exit=0
+refs restaurado: 160
+huella refs mirror=149f0943867d restaurado=149f0943867d IGUALES
+
+(ls-remote cuenta tambien HEAD y refs creadas despues del clone: por eso supera en 1-2 a for-each-ref)

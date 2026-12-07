@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 3 · L2: tiempo real, reanudación, Kong y push
 
-> **AVANCE: 8 / 9 — 88,9 %.** (`plan_status.py`; las filas R* de las revisiones no entran en su conteo.) Cierre del lote tras el merge de #642: CI del head final y de `dev` sin rojos; suites re-corridas sobre `dev` en verde; contrato contra L1 real probado. H3.S2.M8 queda A MEDIAS por la traza distribuida (98.8.5); H3.S2.R9b sigue BLOQUEADA (`DECISION_REQUIRED`).
+> **AVANCE: 18 / 21 — 85,7 %.** R1 de #642: R1-1 (ALTA, TEST_BUG, `PushDelChatResilienciaTest` intermitente) cerrado con 10 corridas verdes seguidas; `dev` fusionado; gates Gradle de notificaciones y conversaciones en verde. H3.S2.R9b sigue BLOQUEADA (`DECISION_REQUIRED`). CI del head nuevo: pendiente.
 
 
 ### Rojos de CI del head `b88e041` (clasificación con el log)
@@ -54,20 +54,13 @@ cambió código en esta ronda (solo la línea del barrido de plataforma): sus su
 
 ## A medias
 
-### H3.S2.M8 — DoD de cierre del lote
-- **Qué anda:** CI remota del head final de #642 (`3da2246be`): 13 success, 5 skipped, 0 rojos; merge en `dev` (`89987256`): igual; `dev` actual (`056be92bd`): 22 success, 15 skipped, 0 rojos ([ci-remota](evidencia/H3.S2.M8-ci-remota.txt)). Re-corrida en esta sesión sobre `dev` + la prueba nueva: conversaciones `*CU153*` + contrato → 62 tests, 0 fallos, 0 omitidos; p95 entre réplicas 1048 ms (n=50); Kafka pausado → guardado=1, reanudación [1], 0 duplicados, publicado al volver; notificaciones push del chat 9/9 y 7/7 ([corridas](evidencia/H3.S2.M8-cierre-corridas.txt)). Seguridad 90.6 con salida en [seguridad](evidencia/H3.S2.M8-seguridad.txt).
-- **Qué no anda / falta de evidencia:** la traza distribuida punta a punta con `correlationId` (98.8.5) no tiene salida: no hay collector de trazas en la sesión. Tampoco se re-corrió la suite completa de notificaciones (solo las pruebas del chat), ni 4429 por tope de sockets, ni FCM/APNs reales.
-- **Qué falta exactamente:** (1) levantar un collector (o leer el log de las dos réplicas con `correlationId` impreso) y pegar la secuencia gateway → conversaciones → Kafka → notificaciones con el mismo id; (2) la suite completa de notificaciones en CI/local si se quiere el peldaño 6; (3) FCM/APNs reales: `DECISION_REQUIRED` (A4).
-- **Dónde quedó:** rama `claude/cierre-ola3-l2` (desde `origin/dev`), compila, pruebas nuevas en verde.
-
-## Cierre 2026-12-07 — qué cambió
-Se agregó `servicios/conversaciones/src/test/.../chat/ContratoConL1RealResilienciaTest.java` (H3.S2.M9, solo prueba; sin cambio de código de producción). Nota de entorno: la sesión levantó Postgres 16 y aplicó `sql/aplicar.sql` (EXIT=0) para `generateJooq`; no se tocó esquema ni semillas, por lo que no hay deriva que verificar. Un `gradlew.bat` con fin de línea modificado por el entorno quedó en un `git stash` local, sin comprometerse.
+ninguna
 
 ## Pendiente
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Socket/lectura de punta a punta contra los beans reales de L1 | L1 ya está en `dev`; el contrato de eventos sí se probó contra L1 real (H3.S2.M9), pero `CU153Socket*` sigue usando `DoblesDeL1` | Volver a correr `CU153*` con los beans reales (los dobles salen del contexto) |
+| Verificación contra L1 real (`EnvioDeMensajes`, `AccesoAConversaciones`, `MiembrosDelSocio`) | Fuera del lote: se cerró contra doble (regla 65) | Que el PR de L1 esté en `dev`; volver a correr `CU153*` con los beans reales (los dobles salen del contexto) |
 | FCM/APNs reales | `DECISION_REQUIRED` (A4) | Pablo: proyecto de Firebase y/o clave APNs; encender `aportaya.notificaciones.push.habilitado` con las variables de entorno (ver `ConfiguracionDePush`) |
 | Alta de tokens de dispositivo (`canal_vinculado` tipo PUSH) | Brecha: no hay contrato | Orquestadora: definir quién registra el token (identidad o notificaciones) y su endpoint |
 
@@ -98,7 +91,7 @@ $ python3 scripts/listar_topicos.py → EXIT=0
 ### Regla 98.8 — cambio que cruza servicios
 
 1. **Saltos.** (a) App → Kong → `conversaciones` `POST /conversaciones/tiempo-real/boletos` (JWT) → boleto. (b) App → Kong (route exacta, sin `jwt`, límite por IP) → `conversaciones` socket; `autenticar` canjea el boleto. (c) `enviar` → `EnvioDeMensajes` (L1) guarda mensaje + `evento_conversacion` + outbox `evento_publicado` y `mensaje_recibido` en una transacción. (d) Relevo del outbox → Kafka `aportaya.conversaciones.evento_publicado` → cada réplica de conversaciones (grupo propio) → sockets locales, que leen el evento del feed con la autorización de su persona. (e) Kafka `aportaya.conversaciones.mensaje_recibido` → `notificaciones` → CU-80 (PUSH) → CU-83 → `ProveedorDePush`.
-2. **Contrato.** Actualizado el 2026-12-07 (L1 ya está en `dev`): `ContratoConL1RealResilienciaTest` (3/3) toma las cargas que escribe el productor REAL (`CU152EnviarMensaje` → `EventosDelChat`, PostgreSQL real), las valida contra `contratos/esquemas-eventos/conversaciones.{evento_publicado,mensaje_recibido}.json` (requeridos, sin propiedades de más, tipos string) y alimenta con ellas al consumidor real del fan-out (`alRecibir`); límite: `version` viaja como cadena; inválido: carga ilegible, sin conversación o nula → rechazada. Del lado de notificaciones, `ConsumidorDeMensajesDeChatLecturaTest` lee la v1 con UUID en texto (compatible con lo que emite L1: lista de UUID en texto) pero **no** se capturó una fixtura del productor real para notificaciones. Salida: [cierre-corridas](evidencia/H3.S2.M8-cierre-corridas.txt).
+2. **Contrato.** Productor y consumidor contra el payload de `LOTES-OLA-3.md` («Eventos de outbox»): el doble de L1 escribe ese payload y los consumidores lo leen (`CU153DosReplicasTest`, `PushDelChatResilienciaTest`, `cargaInvalida`). **No hay** prueba consumer-driven contra `contratos/esquemas-eventos/conversaciones.*.json`: esos esquemas los genera L1 (ADR-064) y no están en `dev`. → No cubierto.
 3. **Duplicado.** Socket: el mismo `idCliente` dos veces → `ack repetido:true` y 1 fila; la misma versión por Kafka y por el camino corto → 0 repetidos (dedupe por versión). Push: el mismo `event_id` dos veces → 1 push; el mismo mensaje con otro `event_id` → 1 push.
 4. **Caída del dependido** (de verdad, no mock): Kafka **pausado** (`docker pause`) → el envío se guarda, la otra réplica completa al reanudar, al despausar el relevo publica y no se duplica. Proveedor push caído (doble en nivel «no disponible») → CU-83 reintenta y para en el tope (cola muerta, 3 intentos). `AccesoAConversaciones` caído → el socket falla cerrado (AP-RT-02, nada se guarda). L1 ausente del contexto → boleto inválido sigue en 4401 y uno válido cierra 1011.
 5. **Traza.** El consumidor del fan-out pone el `correlation_id` del sobre en el MDC; el push usa el `correlation_id` del sobre como traza de CU-80. **No** se recogió una traza distribuida punta a punta (no hay collector en la sesión) → No cubierto.

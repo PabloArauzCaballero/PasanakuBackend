@@ -116,7 +116,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Backup `git clone --mirror` de los dos remotos y prueba de restauración | El mirror restaurado pasa `fsck` | `git fsck --full` exit 0 sobre el restaurado | TODO |
+| H1.S3.M1 | Backup `git clone --mirror` de los dos remotos y prueba de restauración | El mirror restaurado pasa `fsck` | `git fsck --full` exit 0 sobre el restaurado | A MEDIAS — qué anda: el procedimiento está probado el 2026-12-07: mirror de los dos remotos, `fsck --full` exit 0 en mirror y restaurado, huella de refs igual (`evidencia/H1.S3.M1.txt`). Qué falta: repetirlo justo antes de reescribir (el plan lo exige así; un backup de hoy queda viejo). Dónde: `/Users/pablo/Documents/GitHub/_respaldo-historial-20261207/` |
 | H1.S3.M2 | Confirmar la precondición y pedir el OK de Pablo | `gh pr list` sin ramas de trabajo + OK escrito | salida de `gh pr list` + mensaje de Pablo | TODO |
 | H1.S3.M3 | `git filter-repo` con la lista de rutas de H1.S1.M1 | El historial no contiene las capturas | `git log --all --oneline -- <muestra>` vacío; `count-objects` antes/después | TODO |
 | H1.S3.M4 | Force-push de todas las ramas y tags a los dos remotos | Los remotos coinciden con el local reescrito | `git ls-remote` de ambos = refs locales | TODO |
