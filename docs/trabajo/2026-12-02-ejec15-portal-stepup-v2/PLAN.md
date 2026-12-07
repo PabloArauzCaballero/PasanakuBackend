@@ -108,6 +108,30 @@ muestra el neto vigente antes de pedir otra firma; P-25 firma un acto que está 
 | H7.S1.M9 | B6: rótulo de P-12 corregido (falta contrato de lectura del expediente en garantía + R14-03), no `DECISION_REQUIRED` | PLAN y REPORTE con el rótulo nuevo | revisión del texto | HECHO (PLAN H5.S1.M2 y A5, REPORTE §Pendiente: «BLOQUEADO · falta contrato de lectura del expediente en garantía + R14-03», sin `DECISION_REQUIRED`) |
 | H7.S2.M1 | Gates: `yarn lint`, `yarn test:front` (serie), E2E del portal, `ci_pasos.sh` 15/15, prueba visual de lo que cambió | todo verde; capturas mirada | comandos en `evidencia/h7-gates.txt` | HECHO (`evidencia/h7-gates.txt`: lint JS TODO OK; test:front backoffice 1551/1551 + ui/web/tokens/simulado/dominio/tutoriales verdes; a11y 105/105; E2E portal 13/13; ci_pasos 15/15 «FALLOS: ninguno» (`h7-ci-pasos.txt`); capturas d11 y d3 inspeccionadas. Flutter/dart ausentes: ENVIRONMENT, fuera del diff) |
 
+## H8 — P-12 extremo a extremo: lectura del expediente en garantía + pantalla de Cumplimiento (relevo g, 2026-12-07)
+Destraba H5.S1.M2: el bloqueo era un contrato inexistente, y el contrato es de `garantia`, que esta rama puede escribir
+(alcance del relevo: `servicios/garantia`, su contrato y artefactos, `apps/backoffice` rutas de cumplimiento, esta carpeta).
+**Descubrimiento (regla 96.1):** en `origin/dev` (garantia 1.5.1) no hay ningún `GET` de expediente ni de descargo
+(`grep "^    get:"` solo da `consultarRestriccion`); el modelo persiste lo necesario: `registro_incumplimiento`,
+`historial_estado_incumplimiento` (estado corriente), `descargo_participante` (argumento, evidencias, estado, resolución) y
+`evidencia_incumplimiento`. No se inventa ninguna columna. Garantía no tiene bitácora de lectura (a diferencia de
+`nucleo-financiero`): se registra como deuda, no se inventa una tabla.
+**CA:** Dado un expediente con descargo presentado, cuando un operador con `INCUMPLIMIENTO_RESOLVER` abre P-12, entonces ve la
+lista de pendientes, el detalle con argumento y evidencia por referencia, y resuelve con motivo; sin el permiso, 403.
+**DoD:** gates del encargo (gradle check de garantía, lint y ng test del backoffice, verificar_seguridad.py, verificar_boveda.py).
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H8.M1 | Contrato `garantia.yaml` 1.6.0 (menor, aditivo): `GET /incumplimientos` (pendientes de resolución, paginado `pagina`/`limite`) y `GET /incumplimientos/{expedienteId}` (estado, plazos, descargo, evidencia por referencia); 401/403/404 documentados; sin datos del imputado | el spec compila y el servidor genera las interfaces | `./gradlew :servicios:garantia:generarServidorOpenApi` → EXIT 0 | TODO |
+| H8.M2 | Caso de uso de lectura + repositorio sobre las tablas existentes; el estado sale del historial; 404 igual para «no existe» y «no es tuyo» (RLS) | test de integración contra Postgres real: pendiente aparece, resuelto no, id inexistente 404 | `./gradlew :servicios:garantia:test --tests '*Lectura*'` | TODO |
+| H8.M3 | Controlador con `@Permiso("INCUMPLIMIENTO_RESOLVER")`; matriz negativa: sin token 401, rol insuficiente 403, id inexistente/ajeno 404, `limite` fuera de dominio 400 | test web con la matriz en verde | ídem | TODO |
+| H8.M4 | Artefactos regenerados sin diff ajeno: Postman, catálogo de operaciones/datos, ejemplos del simulado, cliente Dart si es versionado | `git diff --stat` solo con las dos operaciones nuevas | `python3 scripts/generar_postman.py` · `python3 scripts/generar_catalogo_operaciones.py` | TODO |
+| H8.M5 | Backoffice, dominio: servicio HTTP de P-12 (lista, detalle, resolver) tipado con el contrato; errores AP-CU25-* al campo | spec 3 niveles: correcto, límite (motivo de 400), inválido (422 al campo, 403, 404) | `ng test --include='src/app/rutas/cumplimiento/descargos/dominio/*.spec.ts'` | TODO |
+| H8.M6 | Backoffice, pantalla `cumplimiento/descargos`: lista + detalle + resolver; cuatro estados, sin doble envío, menú lateral fijo con ícono (sin «Inicio»), ≤ 200 líneas por archivo | specs y a11y verdes; `menu.spec` verde | `ng test --include='src/app/rutas/cumplimiento/descargos/**/*.spec.ts'` · `yarn lint` | TODO |
+| H8.M7 | Gates: gradle check de garantía, lint, verificar_seguridad.py, verificar_boveda.py; REPORTE actualizado | todos en verde o BLOQUEADO con evidencia | comandos en `evidencia/h8-gates.txt` | TODO |
+| H8.M8 | R14-03 (la resolución no exige step-up v2: no hay acto en `identidad.yaml`) NO se inventa: queda anotado como pendiente con a quién confirmar | PLAN y REPORTE lo listan en «Pendiente» y «Decisiones y ambigüedades» | revisión del texto | TODO |
+
 ## Desvíos registrados
 - Relevo f: el primer `git pull --rebase` tras el merge de nice-mayer intentó linealizar el merge (rebase prohibido); se abortó al instante (`git rebase --abort`), la rama remota quedó con el merge intacto (`186e5c579`). Desde ahí: `git fetch` y push solo si el remoto es ancestro; si no, `git pull --rebase=merges`.
 - Relevo f · H7.S1.M7 (B4): la casilla `saldoRetenido` se retiró de la UI y del cuerpo; contra entregas 2.2.0 (integrado, donde es `required`) daría 400, igual que `evidenciaMfa` hoy: no agrega riesgo al orden de despliegue A3.
