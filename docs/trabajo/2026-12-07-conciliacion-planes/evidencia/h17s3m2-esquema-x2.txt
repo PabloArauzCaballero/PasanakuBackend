@@ -1,0 +1,5 @@
+Postgres 16 (puerto 5433), base nueva esquema2x @ 286644936
+aplicar.sql corrida 1 exit=0 ERROR=0
+aplicar.sql corrida 2 exit=0 ERROR=0
+tablas=499
+humo OK=166 FALLA=0
