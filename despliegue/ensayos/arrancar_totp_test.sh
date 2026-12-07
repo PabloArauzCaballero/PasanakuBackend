@@ -7,7 +7,7 @@
 #   gallina. Este guion rompe el ciclo UNA vez por cuenta, en TEST, sembrando un TOTP ya confirmado.
 #
 # QUE HACE (y solo eso)
-#   · Para cada codigo publico pedido (por omision: SINT-E2E-A y SINT-E2E-B), si la cuenta NO tiene un TOTP activo y
+#   · Para cada codigo publico pedido (por omision: SINT-E2E-A, SINT-E2E-B y SINT-E2E-OP), si la cuenta NO tiene un TOTP activo y
 #     confirmado: genera una semilla de 160 bits, la cifra con la llave vigente de identidad (AES-256-GCM, el mismo
 #     formato `enc:v1:` que CifradorSimetrico) e inserta el factor TOTP activo y principal. Los otros factores de esa
 #     cuenta dejan de ser principales (no se desactivan).
@@ -18,7 +18,7 @@
 #   · Si la cuenta ya tiene TOTP, no se toca: no se reemplaza un factor ajeno.
 #
 # COMO SE CORRE (desde tu maquina)
-#   ssh root@161.97.85.216 'bash -s'                         < despliegue/ensayos/arrancar_totp_test.sh   # SINT-E2E-A y B
+#   ssh root@161.97.85.216 'bash -s'                         < despliegue/ensayos/arrancar_totp_test.sh   # SINT-E2E-A, B y OP
 #   ssh root@161.97.85.216 'bash -s -- <CODIGO_PUBLICO> ...' < despliegue/ensayos/arrancar_totp_test.sh   # el operador
 #   ssh root@161.97.85.216 'bash -s -- --estado'             < despliegue/ensayos/arrancar_totp_test.sh   # solo cuenta
 #   El codigo publico del operador esta en /opt/aportaya/credenciales-admin-test.txt del VPS (nunca en el repositorio).
@@ -32,7 +32,7 @@
 #
 # Fuera de TEST no sirve ni debe correrse: aborta si identidad no corre con el perfil `local`.
 
-POR_OMISION=(SINT-E2E-A SINT-E2E-B)
+POR_OMISION=(SINT-E2E-A SINT-E2E-B SINT-E2E-OP)
 
 uso() {
   echo "uso: ssh <host> 'bash -s [-- CODIGO_PUBLICO ...]' < arrancar_totp_test.sh   siembra el TOTP (idempotente)"
