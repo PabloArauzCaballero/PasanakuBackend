@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L4: portal del socio (`apps/portal-socios`)
 
-> **AVANCE: 34 / 35 — 97,1 %.** Cierre de L4: el job del portal existe en `dev` y corrió de verdad en verde (run 47758159729, artifact 16032887634); #637 mergeado. Falta solo ver la CI del PR de cierre (H1.S6.M4).
+> **AVANCE: 35 / 35 — 100,0 %.** Cierre de L4: el job del portal existe en `dev` y corrió de verdad en verde (run 47758159729, artifact 16032887634); #637 mergeado; PR de cierre #706 con CI sin rojos.
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L4-portal-socios` (desde `origin/claude/marketplace-ola2-plan`, `dac2ad16b`; con `origin/claude/marketplace-ola2-plan` `8a6e8ab2e` (#620 tras su R0) y `origin/dev` mergeados, sin conflictos)
 - Revisión R0: FAIL sobre `2b63f55e6` ([veredicto en #645](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/645), `veredictos/R0-637.md`). Arreglos en H2 del PLAN.
@@ -49,14 +49,11 @@ Rojos de `105aab90b` clasificados con su log: (1) «Bóveda, seguridad, carriles
 | H2.S1.M9 | R0 #10: el parche de montaje de #633 sigue aplicando sobre L4 (los 6 archivos del portal); riesgo de socio fijo registrado | `git apply --check --exclude=yarn.lock` | PASS · [h2s1m9](evidencia/h2s1m9-coordinacion-633.txt) |
 | H1.S0.M4 | Job `portal-socios` de `ci.yml` existe en `dev` y corre de verdad: p0–p5 + artifact | `gh api …/actions/runs/<id>/jobs` | PASS · run 47600014124 (#637) y run 47758159729 (esta rama, artifact 16032887634) · [cierre-ci-portal-dev](evidencia/cierre-ci-portal-dev.txt) |
 | H2.S2.M3 | «## LISTO PARA R1» publicado en #637 (comentario 7450768540); R1 PASS (7450916454); #637 mergeado (`f57053c89`) | `gh api …/issues/637/comments` | PASS · [cierre-ci-portal-dev](evidencia/cierre-ci-portal-dev.txt) |
+| H1.S6.M4 | REPORTE + PR de cierre a `dev` (#706) | `gh api …/commits/70dec1bf5/check-runs` | PASS · 4 success (portal, bóveda, esquema, detección), 14 skipped, 0 failure |
 
 ## A medias
 
-### H1.S6.M4 — Reporte y PR de cierre
-- Qué anda: REPORTE y PLAN al día; #637 mergeado en `dev`; PR de cierre abierto a `dev`.
-- Qué no anda / no se sabe: la CI del PR de cierre todavía no se vio completa.
-- Qué falta exactamente: ver los checks del PR y registrar run id; el rojo «Dependencias, secretos e imagen» (gitleaks sobre documentos de otros lotes, ver evidencia) no es de L4.
-- Dónde quedó: rama `claude/cierre-ola2-l4`, empujada, solo `docs/`.
+ninguna.
 
 ## Pendiente
 
