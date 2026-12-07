@@ -48,8 +48,8 @@ Nota: las filas 27, 28, 30–34 que el script marcó REVISAR se resolvieron a ma
 |---|---|---|---|
 | 27 | autenticar | `@Publico` `SesionesController.java:94` | SI (ruta pública) |
 | 28 | renovarSesion | `@Publico` `SesionController.java:68` | SI (ruta pública, cookie de refresh) |
-| 30 | abrirDesafioDeStepUp | `@Permiso("PARTICIPANTE")` + `@PermisoAlternativo("BACKOFFICE")` `SesionesController.java:127-129` | **NO 403** |
-| 31 | verificarDesafioDeStepUp | `@Permiso("PARTICIPANTE")` + `@PermisoAlternativo("BACKOFFICE")` `SesionesController.java:159-161` | **NO 403** |
+| 30 | abrirDesafioDeStepUp | `@Permiso("PARTICIPANTE")` + `@PermisoAlternativo("BACKOFFICE")` `SesionesController.java:129-131` | **NO 403** |
+| 31 | verificarDesafioDeStepUp | `@Permiso("PARTICIPANTE")` + `@PermisoAlternativo("BACKOFFICE")` `SesionesController.java:161-163` | **NO 403** |
 | 32-34 | consultarInvitacion / iniciarFactorDeInvitacion / completarInvitacion | `@Publico` `CuentaController.java:76,90,104` | SI (ruta pública, token de un solo uso) |
 
 ## Resultado: operaciones del portal que hoy dan 403 al usuario de socio (4)
@@ -57,7 +57,7 @@ Nota: las filas 27, 28, 30–34 que el script marcó REVISAR se resolvieron a ma
 |---|---|---|---|
 | listarCategoriasDeLaTienda | GET /publicidad/categorias | «Nuevo producto» sin categorías (no se puede crear producto) | n/a: catálogo interno codificado, sin dato de persona ni parámetro de objeto |
 | cerrarSesion | DELETE /sesion | «Salir» no cierra la sesión en el servidor | `sesion.actual().usuarioId()` + `idDeLaSesion()` del token: solo la propia |
-| abrirDesafioDeStepUp | POST /sesiones/desafios | Retiro de billetera (CU-149) no puede abrir el desafío TOTP | el desafío se abre para `ctx.usuarioId()` (propio); `ADMIN` exige rol BACKOFFICE (`SesionesController.java:136`) |
+| abrirDesafioDeStepUp | POST /sesiones/desafios | Retiro de billetera (CU-149) no puede abrir el desafío TOTP | el desafío se abre para `ctx.usuarioId()` (propio); `ADMIN` exige rol BACKOFFICE (`SesionesController.java:136-139`) |
 | verificarDesafioDeStepUp | POST /sesiones/desafios/{id}/verificacion | idem: no se obtiene la evidencia | `CU04StepUp.verificar`: solo lo consume su dueño (`a.usuarioId().equals(ctx.usuarioId())`, REV-13 B3) |
 
 Las otras 30 llamadas pasan la guardia (PORTAL_SOCIO, o `@Publico`). Las 3 rutas de publicidad que #727 anotó como rotas (`responderResena`, `listarSugerenciasDelSocio`, `marcarSugerenciasLeidas`) NO las llama el portal: usa `responderResenaDesdeElPortal`, `listarSugerenciasDelPortal`, `marcarSugerenciaLeida` (PORTAL_SOCIO). Siguen con PARTICIPANTE y no se tocan.
