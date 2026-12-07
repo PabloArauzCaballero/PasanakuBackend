@@ -50,6 +50,8 @@ Ninguno.
 - Hallazgos BLOQUEANTES (operación del portal sin chequeo por objeto): **ninguno**; no hubo que dejar nada sin abrir.
 - `packages/chat-socios` → `servicios/conversaciones`: excluido, lo cubre #727.
 
+- Postman: CI («Contratos y clientes generados») falló en `git diff --exit-code -- postman/` con 0bf2bbe33; faltaba correr `python3 scripts/generar_postman.py` (identidad y publicidad). Corregido; segunda corrida sin diff.
+
 ## Desvíos del plan
 - El primer test ADMIN usaba un cuerpo inválido (400 por enum de `audiencia`) y pasaba antes del arreglo por la guardia, no por el control real; se corrigió y ahora prueba el 403 del controlador.
 
