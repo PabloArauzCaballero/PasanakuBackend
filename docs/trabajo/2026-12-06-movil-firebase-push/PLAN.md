@@ -117,12 +117,12 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 ## H8 — Regresión y cierre
 **CA:** La suite de la app sigue verde y el PR queda abierto a `dev` sin los archivos.
 **DoD:** `flutter analyze` 0 issues; `flutter test` completo con conteo; gitleaks sobre lo staged; PR abierto.
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H8.S1.M1 | `flutter analyze` y `dart format` | 0 issues | salida literal | HECHO |
-| H8.S1.M2 | `flutter test` suite completa | verde (goldens: se registran, no se regeneran) | salida con conteo | A MEDIAS |
+| H8.S1.M2 | `flutter test` suite completa | verde (goldens: se registran, no se regeneran) | salida con conteo | HECHO — cerrado en Linux (Flutter 3.44.8, `origin/dev` 056be92bd): `test:front` +1422, `test:goldens` +322, `test:a11y` +6, 0 fallas, 0 omitidos · `evidencia/H8S1M2-suite-linux.txt` |
 | H8.S1.M3 | PR a `dev` vía REST | PR abierto, sin config en ningún commit | `gh api .../pulls` + `git log --all --name-only \| grep …` vacío | HECHO |
 
 ## Riesgos y bloqueos previstos
