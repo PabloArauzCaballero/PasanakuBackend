@@ -62,6 +62,18 @@ public class Consultas {
         return datos.conContexto(ctx, dsl -> consultas.grupoDelAcuerdo(dsl, acuerdoId));
     }
 
+    /**
+     * De que usuario es un participante (EJEC-19d): lo pregunta {@code garantia} con su identidad de servicio para abrir
+     * el expediente automatico de CU-25. Solo el id del usuario: ni alias ni estado. Se lee con rol de sistema (la
+     * politica de fila deja ver solo lo propio) y la autorizacion de quien pregunta ya la hizo el permiso del endpoint.
+     */
+    @Transactional(readOnly = true)
+    public Optional<UUID> usuarioDelParticipante(UUID participanteId, ContextoSesion ctx) {
+        ContextoSesion interno =
+                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
+        return datos.conContexto(interno, dsl -> consultas.usuarioDelParticipante(dsl, participanteId));
+    }
+
     @Transactional(readOnly = true)
     public Optional<PoliticaDelGrupo> politicaDelGrupo(UUID grupoId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> consultas.politicaDelGrupo(dsl, grupoId));
