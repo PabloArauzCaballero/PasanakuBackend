@@ -60,6 +60,10 @@ class SeguimientoDelAlta extends Notifier<AltaEnSeguimiento?> {
   /// expediente sin sesión; sin el token, el servidor respondía 403 y la persona veía
   /// «No tenés acceso» justo al terminar de crear su cuenta.
   Future<void> liberarCapturas() async {
+    // La pantalla de subida lo llama desde un callback posterior al frame de su
+    // `dispose`: si el alcance ya se cerró, no queda alta que vaciar (mismo criterio
+    // que `AltaNotifier.abandonar`).
+    if (!ref.mounted) return;
     final actual = state;
     if (actual == null) return;
     state = AltaEnSeguimiento(

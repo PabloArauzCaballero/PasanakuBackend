@@ -68,6 +68,10 @@ Future<(AdaptadorPorContrato, Future<List<String>> Function())> montarRuta(
   // mostrar las reales, desenfocadas como en el teléfono (elevación de ADR-053).
   // Se restaura en `salir`: el binding exige que vuelva dentro del cuerpo del test.
   debugDisableShadows = false;
+  // Si el test falla antes de `salir`, el binding deja de verificar el valor y el
+  // siguiente test (que no pasa por acá) arrancaría con las sombras reales y fallaría
+  // con «A painting debug variable was changed by the test».
+  addTearDown(() => debugDisableShadows = true);
   _simularPermisos(estado);
 
   final sesion = p.sesion == SesionDeCaptura.activa
