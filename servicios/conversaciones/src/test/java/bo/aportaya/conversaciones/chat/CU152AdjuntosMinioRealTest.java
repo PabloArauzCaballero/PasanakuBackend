@@ -221,9 +221,11 @@ class CU152AdjuntosMinioRealTest extends BaseDelChat {
         String alterada = url.replaceFirst("X-Amz-Signature=[0-9a-f]{4}", "X-Amz-Signature=0000");
         assertThat(pedir(alterada).statusCode()).as("firma alterada").isEqualTo(403);
 
-        long limite = System.nanoTime() + Duration.ofSeconds(30).toNanos();
+        // Espera acotada por condicion: la URL vence a los 3 s; se consulta cada 500 ms, como mucho 10 s.
         int estado = 200;
-        while (estado == 200 && System.nanoTime() < limite) {
+        for (int intento = 0; intento < 20 && estado == 200; intento++) {
+            java.util.concurrent.locks.LockSupport.parkNanos(
+                    Duration.ofMillis(500).toNanos());
             estado = pedir(url).statusCode();
         }
         assertThat(estado).as("tras vencer los 3 s la misma URL ya no sirve").isEqualTo(403);
@@ -231,7 +233,7 @@ class CU152AdjuntosMinioRealTest extends BaseDelChat {
 
     @Test
     @DisplayName("compensa con la baja logica contra MinIO real: no falla y no borra bytes")
-    void bajaLogicaEtiquetaElObjeto() throws Exception {
+    void bajaLogicaNoFallaYConservaLosBytes() throws Exception {
         UUID cliente = usuario();
         UUID conversacion = conversacion(cliente, usuario());
         byte[] foto = jpeg(2048);
