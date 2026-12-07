@@ -23,26 +23,27 @@
 ### H1.S1 — Reproduccion y matriz de guardia (web)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Test web que reproduce el 403 (ANUNCIANTE+PORTAL_SOCIO envia mensaje) | falla antes del arreglo con 403 | `gradlew :servicios:conversaciones:webTest --tests *LadoSocio*` -> rojo | TODO |
-| H1.S1.M2 | Matriz negativa web: sin token 401, rol sin ambos 403, iniciarConversacion 403 para PORTAL_SOCIO, cliente igual | binario | mismo comando | TODO |
+| H1.S1.M1 | Test web que reproduce el 403 (ANUNCIANTE+PORTAL_SOCIO envia mensaje) | falla antes del arreglo con 403 | `gradlew :servicios:conversaciones:webTest --tests *LadoSocio*` -> rojo | HECHO |
+| H1.S1.M2 | Matriz negativa web: sin token 401, rol sin ambos 403, iniciarConversacion 403 para PORTAL_SOCIO, cliente igual | binario | mismo comando | HECHO |
 
 ### H1.S2 — Arreglo
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `@PermisoAlternativo("PORTAL_SOCIO")` en las rutas del lado SOCIO | M1 y M2 en verde | webTest en verde | TODO |
-| H1.S2.M2 | conversaciones.yaml: descripcion 403 de esas operaciones, sin cambiar el contrato | el generador compila | `gradlew :servicios:conversaciones:compileJava` exit 0 | TODO |
+| H1.S2.M1 | `@PermisoAlternativo("PORTAL_SOCIO")` en las rutas del lado SOCIO | M1 y M2 en verde | webTest en verde | HECHO |
+| H1.S2.M2 | conversaciones.yaml: descripcion 403 de esas operaciones, sin cambiar el contrato | el generador compila | `gradlew :servicios:conversaciones:compileJava` exit 0 | HECHO |
 
 ### H1.S3 — Acceso por objeto (integracion, base real)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Test: miembro de OTRO socio, VENTAS, sin membresia -> 404 (noEncontrado); ADMIN -> envia | binario | `integrationTest --tests *AccesoDelLadoSocio*` (requiere Docker) | TODO |
+| H1.S3.M1 | Test: miembro de OTRO socio, VENTAS, sin membresia -> 404 (noEncontrado); ADMIN -> envia | binario | `integrationTest --tests *AccesoDelLadoSocio*` (requiere Docker) | A MEDIAS |
 
 ### H1.S4 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Hallazgos en otros servicios del lado socio + gates + REPORTE.md + PR a dev | PR abierto, sin merge | `gh api` | TODO |
+| H1.S4.M1 | Hallazgos en otros servicios del lado socio + gates + REPORTE.md + PR a dev | PR abierto, sin merge | `gh api` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigacion |
 |---|---|---|
 | Sin Docker, integrationTest no corre | H1.S3 queda sin verificar en runtime | Declarar BLOQUEADO/A MEDIAS con evidencia; CI lo corre |
+
