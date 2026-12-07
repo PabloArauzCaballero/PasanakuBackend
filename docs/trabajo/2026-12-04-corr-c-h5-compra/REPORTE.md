@@ -1,3 +1,5 @@
+> **AVANCE: 17 / 17 — 100,0 %.** H5.S1.M9 cerrada con la CI del head final de #604 (`evidencia/s1-m9-ci-final.txt`).
+
 # Reporte — CORR-C H5: compra con retención en la tienda de aliados
 
 > **AVANCE: 16 / 17 — 94,1 %.** F1-bis de la revisión (ronda 2) corregido: el titular ya no cierra por `/cierre` una retención `COMPRA_A_ALIADO` con ningún desenlace (precondición en el `UPDATE`, rojo→verde, mutante muerto). La CI de `e9ac99572` está en verde en todos los jobs de backend; **«App — goldens (Linux)» quedó CANCELADO (entorno) y los dos jobs iOS seguían en curso** → H5.S1.M9 A MEDIAS. Peldaño del trabajo: **TESTED** (no «listo»).
