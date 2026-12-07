@@ -1,0 +1,36 @@
+$ yarn playwright test e2e/publicidad-anunciantes.e2e.ts e2e/shell.e2e.ts e2e/tablero-y-permisos.e2e.ts e2e/f2-posiciones-y-roles.e2e.ts e2e/socios/alta-de-socio.e2e.ts --trace off --retries=0
+
+Running 29 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/f2-posiciones-y-roles.e2e.ts:52:7 › [doble del contrato pedido] saldos y posiciones en el backoffice › posiciones separadas: gastable, comprometido en pozos y retenido, con cifras que reconcilian (3.1s)
+  ✓   2 [chromium] › e2e/f2-posiciones-y-roles.e2e.ts:69:7 › [doble del contrato pedido] saldos y posiciones en el backoffice › sin separar: con el ejemplo real del contrato (sin comprometidoEnPozos) NO se afirma ninguna cifra gastable (2.0s)
+  ✓   3 [chromium] › e2e/f2-posiciones-y-roles.e2e.ts:79:7 › [doble del contrato pedido] saldos y posiciones en el backoffice › comprometido mayor que el disponible: se acota, lo gastable queda en cero y se avisa (1.9s)
+  ✓   4 [chromium] › e2e/f2-posiciones-y-roles.e2e.ts:88:7 › [doble del contrato pedido] saldos y posiciones en el backoffice › saldo incoherente (monedas distintas): no se muestra ninguna cifra (1.7s)
+  ✓   5 [chromium] › e2e/f2-posiciones-y-roles.e2e.ts:97:7 › [doble del contrato pedido] saldos y posiciones en el backoffice › cuenta en cero, error del servidor y cargando (2.1s)
+  ✓   6 [chromium] › e2e/f2-posiciones-y-roles.e2e.ts:143:9 › [token de prueba, permisos del catálogo] recorrido por roles sin acciones ajenas › PARTICIPANTE: el menú ofrece solo ninguna sección (y Ayuda en el menú de usuario); lo ajeno no monta ni escribiendo la dirección (1.7s)
+  ✓   7 [chromium] › e2e/f2-posiciones-y-roles.e2e.ts:143:9 › [token de prueba, permisos del catálogo] recorrido por roles sin acciones ajenas › SOPORTE: el menú ofrece solo Operación, Cumplimiento (y Ayuda en el menú de usuario); lo ajeno no monta ni escribiendo la dirección (1.8s)
+  ✓   8 [chromium] › e2e/f2-posiciones-y-roles.e2e.ts:143:9 › [token de prueba, permisos del catálogo] recorrido por roles sin acciones ajenas › ADMIN_PLATAFORMA: el menú ofrece solo Operación, Cumplimiento, Sistemas, Configuración (y Ayuda en el menú de usuario); lo ajeno no monta ni escribiendo la dirección (1.9s)
+  ✓   9 [chromium] › e2e/f2-posiciones-y-roles.e2e.ts:143:9 › [token de prueba, permisos del catálogo] recorrido por roles sin acciones ajenas › CONTABILIDAD: el menú ofrece solo Operación, Contabilidad (y Ayuda en el menú de usuario); lo ajeno no monta ni escribiendo la dirección (2.1s)
+  ✓  10 [chromium] › e2e/f2-posiciones-y-roles.e2e.ts:172:7 › [token de prueba, permisos del catálogo] recorrido por roles sin acciones ajenas › una ruta ajena no deja ninguna acción ni ningún código interno de permiso a la vista: vuelve al tablero (1.8s)
+  ✓  11 [chromium] › e2e/publicidad-anunciantes.e2e.ts:22:7 › publicidad/anunciantes — tabla canónica › contra el contrato real (Prism): la página del listado se muestra en la tabla canónica, sin estado de error (1.6s)
+  ✓  12 [chromium] › e2e/publicidad-anunciantes.e2e.ts:32:7 › publicidad/anunciantes — tabla canónica › falla del servidor: se traduce a un estado de error visible, tabla oculta (no un estado mudo) (1.6s)
+  ✓  13 [chromium] › e2e/publicidad-anunciantes.e2e.ts:44:9 › publicidad/anunciantes — tabla canónica › con una página de dos anunciantes (interceptado, forma `PaginaDeAnunciantes` del contrato) › la lista cargada se muestra en la tabla canónica, con el botón de alta visible (1.6s)
+  ✓  14 [chromium] › e2e/publicidad-anunciantes.e2e.ts:69:7 › publicidad/anunciantes — el kit del listado (25 anunciantes SINTÉTICOS, forma del contrato) › pagina de a 10, «Ir a» la 3, busca sin coincidencias y el CSV baja solo lo filtrado (3.5s)
+  ✓  15 [chromium] › e2e/publicidad-anunciantes.e2e.ts:92:5 › sin el permiso PUBLICIDAD_ANUNCIANTES, la ruta redirige a /tablero (canMatch real) (1.5s)
+  ✓  16 [chromium] › e2e/shell.e2e.ts:15:5 › escritorio: grupos, pestañas de la sección activa, migas y título; capturas en 3 anchos × 2 temas (3.4s)
+  ✓  17 [chromium] › e2e/shell.e2e.ts:49:5 › cabecera: el menú de usuario muestra el rol y ofrece salir; el buscador abre una pantalla con el teclado (2.3s)
+  ✓  18 [chromium] › e2e/shell.e2e.ts:73:5 › celular: la hamburguesa abre el cajón con el menú y navegar lo cierra (1.9s)
+  ✓  19 [chromium] › e2e/socios/alta-de-socio.e2e.ts:40:7 › socios — alta completa (backend simulado) › bandeja → ficha → documentos → cribado → cuenta → aprobar → credenciales → importar catálogo (3.2s)
+  ✓  20 [chromium] › e2e/socios/alta-de-socio.e2e.ts:120:7 › socios — alta completa (backend simulado) › inválido: la bandeja con el servidor caído muestra un error accionable, sin el cuerpo crudo (1.5s)
+  ✓  21 [chromium] › e2e/socios/alta-de-socio.e2e.ts:133:7 › socios — alta completa (backend simulado) › sin PUBLICIDAD_ANUNCIANTES el menú no ofrece «Socios» y la navegación directa a la ruta redirige sin pedir datos (1.4s)
+  ✓  22 [chromium] › e2e/tablero-y-permisos.e2e.ts:30:7 › tablero — punto de entrada › carga, tiene un único h1 y no ofrece secciones sin permiso (316ms)
+  ✓  23 [chromium] › e2e/tablero-y-permisos.e2e.ts:37:7 › tablero — punto de entrada › la redirección "/" cae en /ingreso cuando no hay sesión (286ms)
+  ✓  24 [chromium] › e2e/tablero-y-permisos.e2e.ts:44:9 › tablero — punto de entrada › sin sesión, /operacion redirige a /ingreso preservando la ruta pedida (291ms)
+  ✓  25 [chromium] › e2e/tablero-y-permisos.e2e.ts:44:9 › tablero — punto de entrada › sin sesión, /cumplimiento redirige a /ingreso preservando la ruta pedida (266ms)
+  ✓  26 [chromium] › e2e/tablero-y-permisos.e2e.ts:44:9 › tablero — punto de entrada › sin sesión, /sistemas redirige a /ingreso preservando la ruta pedida (284ms)
+  ✓  27 [chromium] › e2e/tablero-y-permisos.e2e.ts:44:9 › tablero — punto de entrada › sin sesión, /contabilidad redirige a /ingreso preservando la ruta pedida (302ms)
+  ✓  28 [chromium] › e2e/tablero-y-permisos.e2e.ts:44:9 › tablero — punto de entrada › sin sesión, /publicidad redirige a /ingreso preservando la ruta pedida (284ms)
+  ✓  29 [chromium] › e2e/tablero-y-permisos.e2e.ts:51:7 › tablero — punto de entrada › el meta robots noindex está presente (defensa en profundidad; NGINX repite la cabecera en producción, docker/nginx.conf) (279ms)
+
+  29 passed (1.6m)
+exit=0
