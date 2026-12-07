@@ -6,11 +6,13 @@ COPY package.json yarn.lock .yarnrc.yml tsconfig.base.json turbo.json ./
 COPY apps/backoffice/package.json apps/backoffice/
 COPY apps/web/package.json apps/web/
 COPY apps/movil/package.json apps/movil/
+COPY apps/portal-socios/package.json apps/portal-socios/
 COPY packages/tokens packages/tokens
 COPY packages/ui packages/ui
 COPY packages/tutoriales packages/tutoriales
 COPY packages/simulado packages/simulado
 COPY packages/diseno_flutter/package.json packages/diseno_flutter/
+COPY packages/chat-socios/package.json packages/chat-socios/
 COPY packages/dominio-cliente packages/dominio-cliente
 COPY clientes/angular clientes/angular
 RUN corepack enable && yarn install --immutable
