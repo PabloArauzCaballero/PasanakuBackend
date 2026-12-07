@@ -1,6 +1,6 @@
 # Reporte — Móvil: push real con Firebase (archivos de configuración fuera de git)
 
-> **AVANCE: 25 / 26 — 96,2 %.**
+> **AVANCE: 27 / 27 — 100,0 %.**
 
 - Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/movil-firebase-push` (desde `origin/dev` 7f067aba0) · PR #685 a `dev` (sin mergear)
 - Peldaño de evidencia alcanzado: **`TESTED`** para el adaptador Dart (dobles, tres niveles) y **`RUNS`** para Android/iOS (builds con y sin configuración en exit 0). **No** `VERIFIED`: no hubo dispositivo real ni entrega de un aviso de punta a punta.
@@ -141,3 +141,12 @@ $ git log --all --name-only --format= | grep -E 'google-services.json|GoogleServ
 - Clasificación (regla 80.4): las 14 fallas de Mac eran `ENVIRONMENT` (rasterizador y medidas de texto de macOS); en Linux 0 fallan, no se regeneró ninguna golden ni se tocó ningún test.
 - Un `flutter test` sin filtro da `+2077 ~1 -1907` por `test/capturas/` (1894 sin imagen base = DATA; 13 eran 2 TEST_BUG + 1 PRODUCT_BUG corregidos); está en A medias, ya no en «No cubierto».
 - No cubierto: `integration_test/` (simulador iOS) y los goldens de `packages/diseno_flutter`.
+
+
+## Actualización 2026-12-07 — cierre de H8.S1.M2 (rama `claude/cierre-flutter-suite`)
+
+- **Suite definida:** `flutter test` sin filtro = comportamiento. Los 20 archivos generadores de `test/capturas` llevan `@Tags(['capturas'])` y `apps/movil/dart_test.yaml` los excluye. Resultado: `+2024 ~1: All tests passed!`, exit 0 (`evidencia/H8S1M2-suite-final-sin-filtro.txt`).
+- **Sin borrar ni saltear:** los generadores corren con `yarn workspace @aportaya/movil test:capturas` (`scripts/test_capturas.sh`, aparta la config porque `exclude_tags` no se puede anular desde `-t`): `+2236 All tests passed`, exit 0. `inventario_test` y `adaptador_por_contrato_test` quedan en la suite por defecto.
+- **Clasificación 80.4:** 2164 de 2164 fallas previas = DATA («non-existent file», línea base no versionada a propósito). Al correr los generadores aparecieron 32 TEST_BUG ocultos (doble de `record` y de `path_provider` faltantes en `matriz.dart`), corregidos (H8.S1.M7).
+- **Efecto colateral:** `test:capturas` modifica `docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/registro.tsv` (archivo versionado); no se commitea, hay que revertirlo tras correrlo.
+- **No cubierto:** los tres scripts de CI no se re-corrieron aparte (la suite por defecto los contiene); sin dispositivo real. Peldaño: `TESTED`.
