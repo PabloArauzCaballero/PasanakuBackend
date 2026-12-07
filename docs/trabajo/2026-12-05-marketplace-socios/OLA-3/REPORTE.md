@@ -1,4 +1,4 @@
-> **AVANCE: 44 / 55 — 80,0 %.**
+> **AVANCE: 51 / 55 — 92,7 %.**
 
 # Reporte — Ola 3 del marketplace: chat cliente ↔ socio (orquestadora)
 
@@ -16,6 +16,7 @@
   Esquema e invariantes R-CHT-01/07 en `VERIFIED` contra PostgreSQL 16 real (dos conexiones reales para la carrera;
   81 PASS / 0 FAIL; M19–M21 muertos); servicio y contratos en `TESTED`. N-4 es documental (lo ejecuta L1).
 - **Plan al día (2026-12-06):** H3.S1, S3 y S4 reflejan los PR mergeados a `dev` (#638 L1, #640 L3, #633 L4) con la evidencia de cada línea; H3.S2 sigue TODO porque su PR #642 (L2) está abierto. L3 y L4 se verificaron contra dobles declarados (regla 65), no contra TEST ni Firebase real: peldaño de esas áreas `TESTED`, no `VERIFIED`. Antes/después de `plan_status.py` en `evidencia/plan-al-dia.txt`.
+- **Plan al día v2 (2026-12-06):** #642 (L2) está mergeado a `dev` (`gh api …/pulls/642 --jq .merged` → `true`). H3.S2.M1–M7 pasan a `HECHO` con la evidencia literal de `L2/evidencia/` (cada ruta verificada con `git cat-file -e origin/dev:<ruta>`); H3.S2 queda `HECHO` (regla 20 §6.4). H3.S2.M7 es `HECHO` contra el doble declarado de `ProveedorDePush`, no contra FCM/APNs reales: la entrega real vive en H3.S5.M1. El avance sube de 44/55 a 51/55 (`evidencia/plan-al-dia-v2.txt`). Peldaño de L2: `VERIFIED` contra dobles declarados (socket, Kafka, PostgreSQL y Kong reales), no `REGRESSION_VERIFIED`: la CI del head de #642 (H3.S2.R11) y la purga de `boleto_tiempo_real` (H3.S2.R9b, `DECISION_REQUIRED`) siguen abiertas en el plan de L2.
 - Cálculo del avance: `python3 .claude/hooks/plan_status.py --path …/OLA-3/PLAN.md` → `evidencia/h3-avance.txt`.
 
 ## Completado
@@ -43,6 +44,13 @@
 
 | H3.S6.M10 | Regresión local del servicio, contratos y verificadores; CI del head R0 sin rojos atribuibles; aviso a L1–L4 | `./gradlew :servicios:conversaciones:test webTest integrationTest` · `contractTest` · check-runs | PASS: 5/5 · 60/60 · 2/2 · 22/22; CI 14 success / 0 rojos · `evidencia/r0-arreglos-regresion.txt`, `evidencia/r0-arreglos-ci.txt`, `evidencia/r0-arreglos-avisos-lotes.txt` |
 | H3.S0.M9 | PR #619 contra `dev`, MERGEABLE, CI sin rojos atribuibles | check-runs del head | PASS · `evidencia/r0-arreglos-ci.txt` |
+| H3.S2.M1 | Boleto de tiempo real (hash, un uso, 60 s): reusado → cierre 4401 | `:servicios:conversaciones:integrationTest --tests '*CU153Boleto*'` | PASS, PR #642 · `L2/evidencia/H3.S2.M1.txt` |
+| H3.S2.M2 | Manejador WebSocket `aportaya.chat.v1` (marco inválido, > 64 KB, ajeno → `AP-RT-02`) | `integrationTest --tests '*CU153Socket*'` + `webTest` | PASS, PR #642 · `L2/evidencia/H3.S2.M2.txt` |
+| H3.S2.M3 | Reanudación por versión: 100 aplicados, 0 perdidos, 0 duplicados | `integrationTest --tests '*CU153Reanudacion*'` | PASS, PR #642 · `L2/evidencia/H3.S2.M3.txt` |
+| H3.S2.M4 | Fan-out entre réplicas por Kafka real; Kafka pausado → se guarda y la reanudación completa | `integrationTest --tests '*CU153DosReplicas*'` | PASS, PR #642 · `L2/evidencia/H3.S2.M4.txt` |
+| H3.S2.M5 | Entregado/visto con preferencia selectiva | `integrationTest --tests '*CU153Lectura*'` + `webTest` | PASS, PR #642 · `L2/evidencia/H3.S2.M5.txt` |
+| H3.S2.M6 | Ruta WebSocket en Kong sin `jwt` de borde; upgrade 101 y 429 por límite | `python3 scripts/test_generar_gateway.py` + humo contra Kong en docker | PASS, PR #642 · `L2/evidencia/H3.S2.M6.txt` |
+| H3.S2.M7 | Push: consumidor + puerto `ProveedorDePush`; silenciada → ninguno; token inválido → marcado, sin reintento infinito (contra el doble declarado, no FCM/APNs reales) | `./gradlew :servicios:notificaciones:test webTest integrationTest` | PASS, PR #642 · `L2/evidencia/H3.S2.M7.txt` |
 
 | H3.S7.M0 | Merge de `origin/dev` (#613, #609); conflictos de prosa solo de cifras (se conserva 387 tablas), generados regenerados | `generar_ddl`·`inyectar_metadata`·`catalogo_de_datos --escribir` · `verificar_boveda.py` | PASS, EXIT=0, `git status` limpio · `evidencia/r1-arreglos-merge.txt` |
 | H3.S7.M1 | N-1: `tg_denuncia_mensaje_bloquea_purga` (FOR UPDATE sobre el mensaje) serializa la denuncia con la purga | `bash evidencia/r1-n1-carrera-purga-denuncia.sh` (dos conexiones) y `MUTANTE=1` | PASS en los dos órdenes; mutante → FAIL en los dos (`purgado=true denuncias_abiertas=1`) · `evidencia/r1-arreglos-n1-carrera.txt` |
@@ -63,8 +71,7 @@
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S2.M1–M7 | TODO — en PR #642 abierto | Merge de #642 con su evidencia; el push va contra doble hasta tener Firebase (A4) |
-| H3.S5.M1 | BLOQUEADO — `DECISION_REQUIRED` | Proyecto Firebase/APNs de Pablo (A4). Mientras tanto el push corre contra un doble declarado en tres niveles en L2 (regla 65) |
+| H3.S5.M1 | BLOQUEADO — `DECISION_REQUIRED` | El proyecto Firebase de Pablo ya existe (`pasanaku-4ca43`), la app tiene Firebase en el PR #685 y el alta del token del dispositivo se está haciendo. Sigue bloqueado hasta que Pablo entregue la clave APNs y la cuenta de servicio. Mientras tanto el push corre contra el doble declarado de L2 (regla 65) |
 | H3.S5.M2 | TODO | Pantalla de moderación de denuncias en el backoffice (fuera del tope de cuatro lotes; el backend queda en L1) |
 | H3.S5.M3 | TODO | TestFlight de la Ola 3, después de L1–L4 en TEST |
 

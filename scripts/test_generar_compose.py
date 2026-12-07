@@ -115,6 +115,25 @@ class ComposeGeneradoTest(unittest.TestCase):
         local = dict(((s, v), x) for s, v, x in self._entornos("local"))
         self.assertEqual(local[("nucleo-financiero", "SOCIOS_RETIROS_HABILITADOS")], "false")
 
+    def test_push_de_notificaciones_apagado_y_sin_credenciales_por_omision(self):
+        # ConfiguracionDePush (#642): interruptor y proveedor con default seguro; las credenciales de FCM sin valor
+        # por omision (se cargan en Coolify). Sin esto el compose no las pasaba y el push real no se podia encender.
+        credenciales = ("PROYECTO", "CUENTA", "CLAVEPRIVADA")
+        pref = "APORTAYA_NOTIFICACIONES_PUSH_"
+        local = dict(((s, v), x) for s, v, x in self._entornos("local"))
+        coolify = dict(((s, v), x) for s, v, x in self._entornos("coolify"))
+        self.assertEqual(local[("notificaciones", pref + "HABILITADO")], "false")
+        self.assertEqual(local[("notificaciones", pref + "PROVEEDOR")], "simulado")
+        self.assertEqual(coolify[("notificaciones", pref + "HABILITADO")], "${" + pref + "HABILITADO:-false}")
+        self.assertEqual(coolify[("notificaciones", pref + "PROVEEDOR")], "${" + pref + "PROVEEDOR:-simulado}")
+        for c in credenciales:
+            with self.subTest(credencial=c):
+                self.assertIsNone(local[("notificaciones", pref + "FCM_" + c)])
+                self.assertEqual(coolify[("notificaciones", pref + "FCM_" + c)], "${" + pref + "FCM_" + c + ":-}")
+        for nombre in ("local", "coolify"):
+            otros = [s for s, v, _ in self._entornos(nombre) if v.startswith(pref) and s != "notificaciones"]
+            self.assertEqual(otros, [], nombre)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
