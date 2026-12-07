@@ -498,6 +498,7 @@ SIEMBRAS_DE_TEST = [
     ("19-proveedor-qr-interop-activo-test", pathlib.Path("despliegue/ensayos/proveedor_qr_test.sh"), "SQL_SEMILLA_PROVEEDOR_QR", "dev"),
     ("20-tipo-cambio-test", pathlib.Path("despliegue/ensayos/tipo_cambio_test.sh"), "SQL_SEMILLA_TIPO_CAMBIO", "dev"),
     ("21-catalogo-aliados-demo", pathlib.Path("despliegue/ensayos/catalogo_aliados_test.sh"), "SQL_SEMILLA_CATALOGO", "dev"),
+    ("22-socio-e2e-sintetico", pathlib.Path("despliegue/ensayos/sembrar_socio_test.sh"), "SQL_SEMILLA_SOCIO_E2E", "dev"),
 ]
 
 

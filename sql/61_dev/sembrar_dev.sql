@@ -57,6 +57,7 @@ END $$;
 \ir 19-proveedor-qr-interop-activo-test.sql
 \ir 20-tipo-cambio-test.sql
 \ir 21-catalogo-aliados-demo.sql
+\ir 22-socio-e2e-sintetico.sql
 \ir 28-socios-demo.sql
 
 COMMIT;
