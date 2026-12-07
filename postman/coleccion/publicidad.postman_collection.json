@@ -433,7 +433,7 @@
           ],
           "variable": []
         },
-        "description": "## Las categorias activas de la tienda, en el orden del carrusel\n\nCatalogo interno codificado (R-PUB-09). `iconoClave` nombra el icono 3D del paquete de diseno (`assets/categorias/<iconoClave>.webp`). Lista corta y cerrada: sin paginacion.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarCategoriasDeLaTienda` |\n| **Ruta** | `GET /api/v1/publicidad/categorias` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Las categorias activas de la tienda, en el orden del carrusel\n\nCatalogo interno codificado (R-PUB-09). `iconoClave` nombra el icono 3D del paquete de diseno (`assets/categorias/<iconoClave>.webp`). Lista corta y cerrada: sin paginacion. La leen el participante (carrusel de la tienda) y el usuario de un socio con PORTAL_SOCIO (formulario «Nuevo producto»).\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarCategoriasDeLaTienda` |\n| **Ruta** | `GET /api/v1/publicidad/categorias` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
