@@ -19,3 +19,6 @@ $ curl -sk -o /dev/null -w '%{http_code}' https://api.aportaya.161.97.85.216.ssl
 401   (sin sesion: la ruta esta publicada en Kong y exige token)
 
 Captura del telefono: NO tomada. No hay cuenta sintetica de participante en TEST (pendiente de Pablo).
+
+## Captura con sesion (2026-12-07, ~14:00 UTC)
+Cuenta SINT-E2E-A, app web de TEST (movil-web de 551ffc8), Playwright en el VPS, 390x844. «Tienda de aliados» con categorias y la oferta demo «Juego de ollas de demostracion · Bs 460,50 · Entrega estimada: 4 dias»; arbol de accesibilidad con 2 tarjetas visibles en la primera pantalla (Juego de ollas, Telefono de demostracion). Llamadas: 200 GET /publicidad/categorias, 200 GET /publicidad/catalogo. Captura inspeccionada (no versionada: .gitignore:97)

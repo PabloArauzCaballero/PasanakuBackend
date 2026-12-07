@@ -1,4 +1,4 @@
-> **AVANCE: 53 / 55 — 96,4 %.**
+> **AVANCE: 54 / 55 — 98,2 %.** (2026-12-07: H3.S5.M3 TestFlight `VALID`.)
 
 # Reporte — Ola 3 del marketplace: chat cliente ↔ socio (orquestadora)
 
@@ -71,7 +71,7 @@ ninguna
 |---|---|---|
 | H3.S5.M1 | BLOQUEADO — `DECISION_REQUIRED` | El proyecto Firebase de Pablo ya existe (`pasanaku-4ca43`), la app tiene Firebase en el PR #685 y el alta del token del dispositivo se está haciendo. Sigue bloqueado hasta que Pablo entregue la clave APNs y la cuenta de servicio. Mientras tanto el push corre contra el doble declarado de L2 (regla 65) |
 | H3.S5.M2 | HECHO | Pantalla de moderación de denuncias en el backoffice: PR #691 mergeado en dev (11bd773df); reporte `docs/trabajo/2026-12-06-moderacion-backoffice/REPORTE.md` (11 / 11) |
-| H3.S5.M3 | TODO | TestFlight de la Ola 3, después de L1–L4 en TEST |
+| H3.S5.M3 | HECHO | Build 202612070941 `VALID` en App Store Connect (`evidencia/h3s5m3-testflight-202612070941.txt`) |
 
 ## Evidencia (arreglos R0)
 
