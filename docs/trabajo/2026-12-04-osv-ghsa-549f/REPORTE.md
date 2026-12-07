@@ -1,4 +1,4 @@
-> **AVANCE: 2 / 3 — 66,7 %.** H1.S1.M3 está A MEDIAS hasta que el CI del PR confirme que OSV-Scanner pasa.
+> **AVANCE: 3 / 3 — 100,0 %.** H1.S1.M3 cerrada: OSV-Scanner pasa en dev con la excepción presente (`evidencia/ci-osv-dev.txt`); en el PR #592 el job se había salteado por filtro de rutas.
 
 # Reporte — Triage de GHSA-549f-4rpc-3rw9 (spring-web 6.2.19)
 
@@ -9,13 +9,11 @@
 |---|---|---|---|
 | H1.S1.M1 | Sin `EscapedErrors`, escape HTML ni motores de vistas en producción; `ManejadorGlobalDeErrores:188` lee `BindingResult` y responde JSON | `git grep` (ver evidencia) | exit 1, sin coincidencias · `evidencia/aplicabilidad.txt` |
 | H1.S1.M2 | El barrido detecta `EscapedErrors`, `setDefaultHtmlEscape` y `defaultHtmlEscape` | `./gradlew :plataforma:comun-pruebas:testBarrido --tests '*SpringSinSuperficieVulnerableBarridoTest'` | verde (exit 0); con la mutación, rojo (exit 1) |
+| H1.S1.M3 | Excepción con motivo e `ignoreUntil` en `.github/osv-scanner.toml` | job OSV-Scanner en dev con la excepción presente | PASS — success en 4fa1a02c0 (job 146313709034) · `evidencia/ci-osv-dev.txt` |
 
 ## A medias
-### H1.S1.M3 — Excepción en `osv-scanner.toml`
-- Qué anda: la entrada está escrita, con motivo, evidencia e `ignoreUntil = 2026-12-21`, la misma fecha que las H17.
-- Qué no anda: todavía no se vio pasar el job de OSV-Scanner.
-- Qué falta exactamente: el CI del PR en verde.
-- Dónde quedó: `claude/osv-ghsa-549f`, compila.
+
+ninguna
 
 ## Pendiente
 ninguno
