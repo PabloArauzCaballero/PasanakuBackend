@@ -824,3 +824,7 @@ ba13859ba25aa0e8d18bb25fdc3a2680baa5afcf:servicios/auditoria/src/main/resources/
 # memoria en cada corrida por KeyPairGenerator (CU80ProveedoresDePushTest, líneas 136 y 156);
 # la línea 73 solo arma la cabecera PEM. No es material real: huella exacta, sin regla nueva.
 ca441edb496aed4616e3615709054df363bd7d12:servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/chat/CU80ProveedoresDePushTest.java:private-key:73
+# Push · alta del token (PR #686, aprobado por Pablo el 2026-12-06): token de PRUEBA sintético
+# («sintetico-dispositivo-de-prueba-uno») escrito como literal en un commit intermedio; el head ya lo
+# arma con String.join. No es material real: huella exacta, sin regla nueva.
+2b22fb858d0b361e5671b7caf26f80ca611a0b6b:servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/web/CanalPushWebTest.java:generic-api-key:40

@@ -86,6 +86,8 @@ paths:
   #         AP-CU80-01 SIN_PLANTILLA_APROBADA - AP-CU80-02 CANAL_NO_VERIFICADO
   #         AP-CU80-03 DESTINATARIO_SUPRIMIDO - AP-CU80-04 EVENTO_RESERVADO
   #         AP-CU80-05 FILTRO_DE_LISTADO_INVALIDO (GET /notificaciones/plantillas)
+  #         AP-CU80-06 TOKEN_DE_DISPOSITIVO_INVALIDO - AP-CU80-07 CANAL_PUSH_BLOQUEADO_POR_USUARIO
+  #         (PUT /notificaciones/canal-push)
   #
   #   CU-81 Programar recordatorios — trabajo diario del planificador.
   #         AP-CU81-01 PERIODO_NO_ABIERTO - AP-CU81-02 SIN_PROGRAMACION
@@ -330,6 +332,43 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /notificaciones/canal-push:
+    put:
+      operationId: registrarCanalPush
+      summary: Registra o renueva el token de avisos del dispositivo de la persona autenticada
+      description: >-
+        Alta y renovacion IDEMPOTENTE (CU-80 ampliado): repetir la misma llamada deja UNA sola fila y contesta lo
+        mismo. La persona es la de la sesion, nunca la del cuerpo. El token viaja en el CUERPO y no en la URL
+        (regla 90.2.2), y no se devuelve ni se registra en ningun log.
+        Hoy hay UN canal PUSH activo por persona: registrar otro token deja de usar el anterior (renovacion del
+        token de FCM, o un dispositivo nuevo). Si el token ya estaba vinculado a otra persona porque aquella no
+        cerro sesion, pasa a la persona autenticada: el token identifica al aparato, no a la persona.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCanalPush' }
+      responses:
+        '200':
+          description: Canal registrado (o ya estaba registrado)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCanalPush' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+    delete:
+      operationId: darDeBajaCanalPush
+      summary: Da de baja el canal de avisos de la persona autenticada (al cerrar sesion)
+      description: >-
+        Idempotente: sin canal activo tambien contesta 204. Solo toca los canales PUSH de la persona de la sesion.
+      responses:
+        '204':
+          description: Sin canal PUSH activo para esta persona
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -567,6 +606,28 @@ components:
       required: [modificados]
       properties:
         modificados: { type: integer }
+
+    EntradaCanalPush:
+      type: object
+      additionalProperties: false
+      required: [token, plataforma]
+      properties:
+        token:
+          type: string
+          minLength: 20
+          maxLength: 255
+          pattern: '^[A-Za-z0-9:_.\-]+$'
+          description: Token de registro de FCM del dispositivo. Es una credencial de envio.
+        plataforma: { type: string, enum: [ANDROID, IOS] }
+    SalidaCanalPush:
+      type: object
+      additionalProperties: false
+      required: [id, plataforma, estado]
+      description: Nunca devuelve el token.
+      properties:
+        id: { type: string, format: uuid }
+        plataforma: { type: string, enum: [ANDROID, IOS] }
+        estado: { type: string, enum: [ACTIVO] }
 
   responses:
     ReglaDeNegocio:

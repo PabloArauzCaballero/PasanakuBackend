@@ -77,7 +77,8 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'CONTABILIDAD_ERP_ACTIVOS_FIJOS',
     'CONTABILIDAD_ERP_REPORTES',
   ],
-  'ver:publicidad': ['PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_LIQUIDAR', 'PUBLICIDAD_MODERAR'],
+  // `CONVERSACIONES_MODERAR` (CU-158): las denuncias del chat se resuelven desde esta sección; quien solo tiene ese permiso también la abre.
+  'ver:publicidad': ['PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_LIQUIDAR', 'PUBLICIDAD_MODERAR', 'CONVERSACIONES_MODERAR'],
   // Tarifario, mensajería y reportes: `listarTarifarios` pide TARIFARIO_PUBLICAR o AUDITORIA_LEER (tarifas.yaml); los listados de
   // `notificaciones.yaml` y `auditoria.yaml` piden AUDITORIA_LEER. La sección la abren TARIFARIO_PUBLICAR y los roles a los que el
   // plan §3 da Reportes (oficial, auditor, riesgos); `TARIFARIO_ADMINISTRAR` abre la sección solo para CU-132.

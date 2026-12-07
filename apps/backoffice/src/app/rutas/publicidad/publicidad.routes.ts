@@ -38,6 +38,13 @@ export const rutasPublicidad: Routes = [
     loadComponent: () => import('./moderacion/cola-de-moderacion').then((m) => m.ColaDeModeracion),
     title: 'Moderación de piezas creativas · AportaYa',
   },
+  // MKT Ola 3 · H3.S5.M2 (CU-158): las denuncias de mensajes del chat. Listar y resolver exigen CONVERSACIONES_MODERAR en el servidor.
+  {
+    path: 'chat',
+    canMatch: [requierePermiso('CONVERSACIONES_MODERAR')],
+    loadComponent: () => import('./chat/pantalla-de-denuncias-del-chat').then((m) => m.PantallaDeDenunciasDelChat),
+    title: 'Denuncias del chat · AportaYa',
+  },
   {
     path: 'desempeno',
     canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],

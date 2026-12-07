@@ -115,7 +115,11 @@ if ! git checkout -q -f "$REMOTO" || [ "$(git rev-parse HEAD)" != "$REMOTO" ]; t
   exit 1
 fi
 # TODO tiene que alcanzar a todo, no solo a los servicios: cada condicion de abajo lo mira.
-TODO_O() { [ "$CAMBIOS" = "TODO" ] || echo "$CAMBIOS" | grep -qE "$1"; }
+# `<<<` y no `echo | grep -q`: con `pipefail`, `grep -q` sale en la primera coincidencia, `echo`
+# recibe SIGPIPE y la tuberia FALLA. Con una lista larga (69fa42b, PR #684: 1735 archivos) daba
+# «no» con la coincidencia en la linea 333, y Kong, los clientes, los fronts y el movil no se
+# reconstruyeron (docs/trabajo/2026-12-06-autodespliegue-pipefail/).
+TODO_O() { [ "$CAMBIOS" = "TODO" ] || grep -qE "$1" <<< "$CAMBIOS"; }
 # Una imagen que no esta en el host se reconstruye aunque el commit no la toque: el compose
 # las pide con `pull_policy: never`, y una faltante deja ese servicio caido despues del
 # despliegue. El 2026-10-29 la limpieza de Coolify borro backoffice y web entre el build y el
@@ -172,7 +176,7 @@ fi
 
 # Lo troncal (plataforma, esquema, gradle) obliga a rehacer los quince servicios.
 TRONCAL='^(plataforma/(comun-|$)|buildSrc/|gradle|settings.gradle|build.gradle|despliegue/Dockerfile$)'
-if [ "$CAMBIOS" = "TODO" ] || echo "$CAMBIOS" | grep -qE "$TRONCAL"; then
+if [ "$CAMBIOS" = "TODO" ] || grep -qE "$TRONCAL" <<< "$CAMBIOS"; then
   SERVICIOS=$(ls -d servicios/*/ | xargs -n1 basename)
 else
   SERVICIOS=$(echo "$CAMBIOS" | grep -oE '^servicios/[^/]+' | cut -d/ -f2 | sort -u)
