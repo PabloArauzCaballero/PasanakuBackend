@@ -94,7 +94,8 @@ class LecturaDeExpedienteWebTest {
     }
 
     @Test
-    @DisplayName("P-12 · cumplimiento lee el expediente: estado corriente, descargo y evidencia por referencia, sin el imputado")
+    @DisplayName(
+            "P-12 · cumplimiento lee el expediente: estado corriente, descargo y evidencia por referencia, sin el imputado")
     void cumplimientoLeeElExpediente() throws Exception {
         when(lectura.expediente(eq(EXPEDIENTE), any()))
                 .thenReturn(vista(
@@ -119,8 +120,7 @@ class LecturaDeExpedienteWebTest {
     @Test
     @DisplayName("P-12 · un expediente sin descargo responde descargo null (la pantalla no ofrece resolver)")
     void sinDescargoViajaNull() throws Exception {
-        when(lectura.expediente(eq(EXPEDIENTE), any()))
-                .thenReturn(vista("NOTIFICADO", Optional.empty(), List.of()));
+        when(lectura.expediente(eq(EXPEDIENTE), any())).thenReturn(vista("NOTIFICADO", Optional.empty(), List.of()));
 
         detalleCon(Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER"), EXPEDIENTE)
                 .andExpect(status().isOk())
@@ -164,7 +164,8 @@ class LecturaDeExpedienteWebTest {
     }
 
     @Test
-    @DisplayName("rechaza P-12 · 400: limite 0, limite 101 y pagina 0 estan fuera de dominio y no llegan al caso de uso")
+    @DisplayName(
+            "rechaza P-12 · 400: limite 0, limite 101 y pagina 0 estan fuera de dominio y no llegan al caso de uso")
     void limitesDeLaPaginacion() throws Exception {
         var sesion = Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER");
         listaCon(sesion, "?limite=0").andExpect(status().isBadRequest());

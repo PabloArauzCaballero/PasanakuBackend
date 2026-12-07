@@ -9,6 +9,7 @@ import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaResoluc
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente.ExpedienteNoEncontrado;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
+import bo.aportaya.garantia.infraestructura.LecturaDeExpedientes;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -31,7 +32,7 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
     }
 
     private ConsultarExpediente lectura() {
-        return new ConsultarExpediente(new Datos(dsl), new ExpedienteRepositorio());
+        return new ConsultarExpediente(new Datos(dsl), new ExpedienteRepositorio(), new LecturaDeExpedientes());
     }
 
     private static ContextoSesion sesionDe(UUID usuario, String rol) {
@@ -82,12 +83,14 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("rls: P-12 · cumplimiento lee el expediente con su descargo y su evidencia por referencia, sin el imputado")
+    @DisplayName(
+            "rls: P-12 · cumplimiento lee el expediente con su descargo y su evidencia por referencia, sin el imputado")
     void leeElExpedienteCompleto() {
         Imputacion i = declarado();
         presentar(i, "Ya pague, adjunto comprobante");
 
-        var vista = comoServicio(() -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE")));
+        var vista =
+                comoServicio(() -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE")));
 
         assertThat(vista.expedienteId()).isEqualTo(i.expedienteId());
         assertThat(vista.tipo()).isEqualTo("APORTE_IMPAGO");
@@ -110,7 +113,8 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
                 new EntradaResolucion(i.expedienteId(), true, "El comprobante coincide"),
                 sesionDe(fixtura.usuario(), "BACKOFFICE")));
 
-        var vista = comoServicio(() -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE")));
+        var vista =
+                comoServicio(() -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE")));
 
         assertThat(vista.estado()).isEqualTo("SUBSANADO");
         assertThat(vista.descargo().orElseThrow().estado()).isEqualTo("ACEPTADO");
@@ -123,7 +127,8 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
     void sinDescargo() {
         Imputacion i = declarado();
 
-        var vista = comoServicio(() -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE")));
+        var vista =
+                comoServicio(() -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE")));
 
         assertThat(vista.descargo()).isEmpty();
     }
@@ -138,7 +143,8 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("rechaza P-12 · con el rol real, el organizador no ve el expediente ajeno: responde igual que el inexistente")
+    @DisplayName(
+            "rechaza P-12 · con el rol real, el organizador no ve el expediente ajeno: responde igual que el inexistente")
     void elOrganizadorNoLoVe() {
         Imputacion i = declarado();
         presentar(i, "Ya pague");
@@ -163,7 +169,9 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
         var ctx = sesionDe(fixtura.usuario(), "BACKOFFICE");
 
         var todos = comoServicio(() -> lectura().pendientes(1, 100, ctx));
-        var ids = todos.items().stream().map(ConsultarExpediente.Pendiente::expedienteId).toList();
+        var ids = todos.items().stream()
+                .map(ConsultarExpediente.Pendiente::expedienteId)
+                .toList();
 
         assertThat(ids).contains(a.expedienteId(), b.expedienteId()).doesNotContain(resuelto.expedienteId());
         assertThat(ids.indexOf(a.expedienteId())).isLessThan(ids.indexOf(b.expedienteId()));
