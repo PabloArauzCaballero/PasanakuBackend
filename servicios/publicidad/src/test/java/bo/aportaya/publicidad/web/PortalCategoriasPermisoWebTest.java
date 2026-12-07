@@ -63,9 +63,11 @@ class PortalCategoriasPermisoWebTest {
     private CU140ExplorarLaTienda cu140;
 
     @Test
-    @DisplayName("Dado ANUNCIANTE con PORTAL_SOCIO (sin PARTICIPANTE) · Cuando pide las categorias · Entonces 200, no 403")
+    @DisplayName(
+            "Dado ANUNCIANTE con PORTAL_SOCIO (sin PARTICIPANTE) · Cuando pide las categorias · Entonces 200, no 403")
     void elUsuarioDeSocioLasVe() throws Exception {
-        when(cu140.categorias(any())).thenReturn(List.of(new Categoria("ALMACEN", "Almacén y abarrotes", 10, "almacen")));
+        when(cu140.categorias(any()))
+                .thenReturn(List.of(new Categoria("ALMACEN", "Almacén y abarrotes", 10, "almacen")));
         mvc.perform(get("/publicidad/categorias").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].codigo").value("ALMACEN"));
@@ -75,7 +77,8 @@ class PortalCategoriasPermisoWebTest {
     @DisplayName("Dado un participante · Cuando pide las categorias · Entonces sigue en 200")
     void elParticipanteSigueIgual() throws Exception {
         when(cu140.categorias(any())).thenReturn(List.of());
-        mvc.perform(get("/publicidad/categorias").with(Sesiones.como("PARTICIPANTE"))).andExpect(status().isOk());
+        mvc.perform(get("/publicidad/categorias").with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(status().isOk());
     }
 
     @Test
