@@ -1,0 +1,19 @@
+$ npx playwright test --list -c playwright.test-env.config.ts   (sin variables de entorno)
+Listing tests:
+  [chromium] › perfil-productos-importacion.e2e.ts:29:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › ingreso real: correo, clave y código de la app llevan al portal, con consola y red limpias
+  [chromium] › perfil-productos-importacion.e2e.ts:35:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › perfil: un teléfono que el servidor rechaza se pinta junto a su campo, lo escrito se conserva y no se guarda nada
+  [chromium] › perfil-productos-importacion.e2e.ts:51:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › productos: una entrega a 31 días que el servidor rechaza vuelve a su campo, se envía UNA vez y no se crea el producto
+  [chromium] › perfil-productos-importacion.e2e.ts:78:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › importación: una planilla con una fila inválida muestra el error por celda, no ofrece crear nada y se descarta
+  [chromium] › retiro-con-segundo-factor.e2e.ts:54:7 › portal del socio · backend REAL de TEST · retiro con segundo factor (saldo cero) › la pantalla Retirar resuelve su estado y, si no se puede retirar, lo dice con qué hacer; con monto fuera del disponible, el error va al campo
+  [chromium] › retiro-con-segundo-factor.e2e.ts:70:7 › portal del socio · backend REAL de TEST · retiro con segundo factor (saldo cero) › el servidor exige segundo factor: sin evidencia o con evidencia falsa, el retiro se rechaza con un error accionable
+  [chromium] › retiro-con-segundo-factor.e2e.ts:79:7 › portal del socio · backend REAL de TEST · retiro con segundo factor (saldo cero) › step-up real: el desafío atado al monto pide el código, la evidencia llega, y sin saldo el retiro se rechaza; reintentar con la misma clave no retira nada
+  [chromium] › totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=59s → 94287082
+  [chromium] › totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=1111111109s → 07081804
+  [chromium] › totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=1111111111s → 14050471
+  [chromium] › totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=1234567890s → 89005924
+  [chromium] › totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=2000000000s → 69279037
+  [chromium] › totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=20000000000s → 65353130
+  [chromium] › totp-rfc6238.e2e.ts:26:7 › TOTP RFC 6238 (vectores publicados) › con 6 dígitos es el sufijo del de 8 (truncado dinámico) y respeta el paso de 30 s
+  [chromium] › totp-rfc6238.e2e.ts:33:7 › TOTP RFC 6238 (vectores publicados) › una semilla que no es base32 se rechaza sin mostrarla
+Total: 15 tests in 3 files
+EXIT=0

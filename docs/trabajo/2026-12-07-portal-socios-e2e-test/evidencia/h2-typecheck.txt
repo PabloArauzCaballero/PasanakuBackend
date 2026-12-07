@@ -1,0 +1,2 @@
+$ yarn typecheck (app + spec + e2e-test)
+EXIT=0
