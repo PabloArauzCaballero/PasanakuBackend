@@ -288,7 +288,8 @@ paths:
       summary: Las categorias activas de la tienda, en el orden del carrusel
       description: >-
         Catalogo interno codificado (R-PUB-09). `iconoClave` nombra el icono 3D del paquete de diseno
-        (`assets/categorias/<iconoClave>.webp`). Lista corta y cerrada: sin paginacion.
+        (`assets/categorias/<iconoClave>.webp`). Lista corta y cerrada: sin paginacion. La leen el
+        participante (carrusel de la tienda) y el usuario de un socio con PORTAL_SOCIO (formulario «Nuevo producto»).
       responses:
         '200':
           description: Las categorias activas, por `orden`
@@ -296,7 +297,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ListaDeCategorias' }
         '403':
-          description: Sin rol de participante
+          description: Sin rol de participante ni PORTAL_SOCIO
         '401':
           description: Sin sesion
 
