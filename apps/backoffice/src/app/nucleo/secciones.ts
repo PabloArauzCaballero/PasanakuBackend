@@ -44,6 +44,8 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'VERIFICACION_RESOLVER',
     'CUMPLIMIENTO_ALERTAS',
     'CUMPLIMIENTO_CASOS',
+    // P-12 (garantia 1.6.0): quien resuelve descargos abre Cumplimiento.
+    'INCUMPLIMIENTO_RESOLVER',
     // CU-17 (pedido de L1): la bandeja de bloqueos por orden de autoridad la abren los mismos dos permisos que su listado.
     'BLOQUEO_AUTORIDAD_REGISTRAR',
     'BLOQUEO_AUTORIDAD_LEVANTAR',

@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { GATEWAY } from '../../../../nucleo/gateway'
 import { textosDescargos as T } from '../textos'
-import { cargadorDeDescargos, crearConsultarExpediente, crearResolverDescargo, cuerpoDeResolucion, MAX_RESOLUCION, problemasDeResolucion, rechazoDeResolucion, sePuedeResolver } from './descargos'
+import { cargadorDeDescargos, crearConsultarExpediente, crearResolverDescargo, cuerpoDeResolucion, MAX_RESOLUCION, problemasDeResolucion, referenciasDelDescargo, rechazoDeResolucion, sePuedeResolver } from './descargos'
 
 const GW = 'http://gw/api/v1'
 const EXPEDIENTE = 'b3000000-0000-4000-8000-000000000011'
@@ -61,6 +61,13 @@ describe('descargos · P-12', () => {
       expect(problemasDeResolucion('ACEPTAR', '')).toEqual(['resolucion'])
       expect(problemasDeResolucion('ACEPTAR', '   ')).toEqual(['resolucion'])
       expect(problemasDeResolucion('ACEPTAR', 'x'.repeat(MAX_RESOLUCION + 1))).toEqual(['resolucion'])
+    })
+
+    it('las referencias del descargo: lista de textos y objetos; vacía, no-lista o JSON roto no dan referencias', () => {
+      expect(referenciasDelDescargo('["comprobante-1", {"tipo":"DOCUMENTO"}, "  "]')).toEqual(['comprobante-1', '{"tipo":"DOCUMENTO"}'])
+      expect(referenciasDelDescargo('[]')).toEqual([])
+      expect(referenciasDelDescargo('{"a":1}')).toEqual([])
+      expect(referenciasDelDescargo('no es json <script>')).toEqual([])
     })
 
     it('un id con caracteres de ruta no escapa de la ruta del recurso', async () => {
