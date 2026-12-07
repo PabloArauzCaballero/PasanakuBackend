@@ -1,0 +1,3 @@
+ M apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+ M servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+?? docs/trabajo/2026-12-07-portal-socio-permisos-auditoria/evidencia/06-catalogo-diff.txt
