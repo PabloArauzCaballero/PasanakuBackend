@@ -1,0 +1,162 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins
+> Task :buildSrc:generateScriptPluginAdapters
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:compilePluginsBlocks
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors
+> Task :buildSrc:compileKotlin
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+> Task :plataforma:comun-datos:processResources
+> Task :plataforma:comun-mensajeria:processResources
+> Task :plataforma:comun-pruebas:processResources
+
+> Task :plataforma:comun-web:erroresCatalogo
+catalogo de errores: 340 restricciones -> 179 reglas · errores-restricciones.properties
+mensajes de regla: 220 · errores-reglas.properties
+  AVISO: 4 reglas con restriccion y sin fila en la boveda: R-BIL-21, R-BIL-22, R-SEG-17, R-UIF-13
+
+> Task :plataforma:comun-web:processResources
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-dominio:compileJava
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes
+> Task :plataforma:comun-dominio:jar
+> Task :plataforma:comun-datos:compileJava
+> Task :plataforma:comun-datos:classes
+> Task :plataforma:comun-datos:jar
+
+> Task :servicios:nucleo-financiero:generarServidorOpenApi
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+Failed to get the schema name: null
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+
+> Task :plataforma:comun-pruebas:compileJava
+> Task :plataforma:comun-pruebas:classes
+> Task :plataforma:comun-pruebas:jar
+> Task :plataforma:comun-mensajeria:compileJava
+> Task :plataforma:comun-mensajeria:classes
+> Task :plataforma:comun-mensajeria:jar
+> Task :plataforma:comun-web:compileJava
+> Task :plataforma:comun-web:classes
+> Task :plataforma:comun-web:jar
+> Task :plataforma:comun-web:compileTestFixturesJava
+> Task :plataforma:comun-web:testFixturesClasses
+> Task :plataforma:comun-web:testFixturesJar
+
+> Task :servicios:nucleo-financiero:generarServidorOpenApi
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/PasanakuBackend/servicios/nucleo-financiero/build/generated/openapi
+
+> Task :servicios:nucleo-financiero:generateJooq
+Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+Ambiguous key name       : The one-to-many key nucleo_financiero.fk_asiento_contable_asiento_reversa_id generates an inbound key method name asientoContable on table nucleo_financiero.asiento_contable which conflicts with the previously generated key method name for key nucleo_financiero.fk_asiento_contable_asiento_reversa_id. Use a custom generator strategy to disambiguate the method names for ForeignKeyDefinition, InverseForeignKeyDefinition, and/or ManyToManyKeyDefinition, or simply turn off the feature. More information here:
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
+Ambiguous key name       : The one-to-many key nucleo_financiero.fk_cuenta_contable_cuenta_padre_id generates an inbound key method name cuentaContable on table nucleo_financiero.cuenta_contable which conflicts with the previously generated key method name for key nucleo_financiero.fk_cuenta_contable_cuenta_padre_id. Use a custom generator strategy to disambiguate the method names for ForeignKeyDefinition, InverseForeignKeyDefinition, and/or ManyToManyKeyDefinition, or simply turn off the feature. More information here:
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
+
+> Task :servicios:nucleo-financiero:compileJava
+> Task :servicios:nucleo-financiero:processResources
+> Task :servicios:nucleo-financiero:classes
+> Task :servicios:nucleo-financiero:compileTestJava
+> Task :servicios:nucleo-financiero:processTestResources
+> Task :servicios:nucleo-financiero:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:nucleo-financiero:integrationTest
+
+{"timestamp":"2026-12-07T19:31:00.660Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-aportes-16, groupId=nucleo-financiero-aportes] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.660Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-aportes-16, groupId=nucleo-financiero-aportes] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.710Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-4","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-grupos-17, groupId=nucleo-financiero-grupos] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.711Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-4","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-grupos-17, groupId=nucleo-financiero-grupos] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.720Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-2bb5207e-43ec-4c56-b130-c57c849620c2, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.720Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-2bb5207e-43ec-4c56-b130-c57c849620c2, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.722Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-usuarios-7, groupId=nucleo-financiero-usuarios] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.722Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-usuarios-7, groupId=nucleo-financiero-usuarios] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.733Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"bo.aportaya.plataforma.web.seguridad.LectorDeRevocaciones","trazaId":"","cu":"","usuarioId":"","mensaje":"lector de revocaciones: TimeoutException — se reintenta","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.742Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.747Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.752Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.753Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.753Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-grupos-9, groupId=nucleo-financiero-grupos] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.753Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-grupos-9, groupId=nucleo-financiero-grupos] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.755Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-95f911af-d367-41a7-b855-f7775b09dc4b, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.755Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-95f911af-d367-41a7-b855-f7775b09dc4b, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.757Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.778Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-1 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.799Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-1 - Shutdown completed.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.810Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"bo.aportaya.plataforma.web.seguridad.LectorDeRevocaciones","trazaId":"","cu":"","usuarioId":"","mensaje":"lector de revocaciones: TimeoutException — se reintenta","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.822Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-usuarios-4, groupId=nucleo-financiero-usuarios] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.822Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-1","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-usuarios-4, groupId=nucleo-financiero-usuarios] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.839Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.847Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.849Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.851Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.852Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-7e9a2773-3c7d-486a-9bc3-fba1004b53e6, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.852Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-7e9a2773-3c7d-486a-9bc3-fba1004b53e6, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.856Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.865Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-2 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.870Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-2 - Shutdown completed.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.893Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.895Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.898Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.898Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.901Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.909Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-3 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.911Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-3 - Shutdown completed.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.920Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-7e9a2773-3c7d-486a-9bc3-fba1004b53e6, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.920Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-7e9a2773-3c7d-486a-9bc3-fba1004b53e6, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.921Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.927Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-4","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.928Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-mayor-de-socios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.931Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.931Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.933Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.937Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-4 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.938Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-4 - Shutdown completed.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.957Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-aportes-24, groupId=nucleo-financiero-aportes] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.957Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"kafka-3","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=consumer-nucleo-financiero-aportes-24, groupId=nucleo-financiero-aportes] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.959Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.959Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.959Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-mayor-de-socios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.960Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-4","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.960Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.963Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.968Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-5 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.968Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-5 - Shutdown completed.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.974Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-95f911af-d367-41a7-b855-f7775b09dc4b, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.974Z","servicio":"nucleo-financiero","nivel":"WARN","hilo":"lector-de-revocaciones","logger":"org.apache.kafka.clients.NetworkClient","trazaId":"","cu":"","usuarioId":"","mensaje":"[Consumer clientId=nucleo-financiero-revocaciones-95f911af-d367-41a7-b855-f7775b09dc4b, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.975Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-mayor-de-socios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.983Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.989Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-4","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.989Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.989Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.991Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.997Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-6 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-07T19:31:00.998Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-6 - Shutdown completed.","excepcion":""}
+{"timestamp":"2026-12-07T19:31:01.014Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-1","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-mayor-de-socios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:01.016Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-2","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-usuarios: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:01.019Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-3","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-aportes: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:01.025Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"kafka-4","logger":"org.springframework.kafka.listener.KafkaMessageListenerContainer","trazaId":"","cu":"","usuarioId":"","mensaje":"nucleo-financiero-grupos: Consumer stopped","excepcion":""}
+{"timestamp":"2026-12-07T19:31:01.025Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Commencing graceful shutdown. Waiting for active requests to complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:01.028Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"tomcat-shutdown","logger":"org.springframework.boot.web.embedded.tomcat.GracefulShutdown","trazaId":"","cu":"","usuarioId":"","mensaje":"Graceful shutdown complete","excepcion":""}
+{"timestamp":"2026-12-07T19:31:01.033Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-7 - Shutdown initiated...","excepcion":""}
+{"timestamp":"2026-12-07T19:31:01.038Z","servicio":"nucleo-financiero","nivel":"INFO","hilo":"SpringApplicationShutdownHook","logger":"com.zaxxer.hikari.HikariDataSource","trazaId":"","cu":"","usuarioId":"","mensaje":"HikariPool-7 - Shutdown completed.","excepcion":""}
+
+BUILD SUCCESSFUL in 3m 56s
+33 actionable tasks: 33 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
