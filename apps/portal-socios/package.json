@@ -6,12 +6,13 @@
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
-    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.e2e-test.json --noEmit",
     "lint": "ng lint && python3 ../../scripts/verificar_frontend.py portal-socios",
     "test": "ng test --watch=false",
     "test:front": "ng test --watch=false --include='src/**/*.spec.ts' --exclude='src/**/*.a11y.spec.ts'",
     "test:a11y": "ng test --watch=false --include='src/**/*.a11y.spec.ts'",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:test-env": "playwright test -c playwright.test-env.config.ts"
   },
   "dependencies": {
     "@angular/cdk": "^22.1.0",

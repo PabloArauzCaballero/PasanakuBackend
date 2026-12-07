@@ -1,0 +1,40 @@
+## --estado
+[estado] usuarios=1 activos=1 roles_vigentes=1 factores_activos=0 vinculos_activos=1 credenciales=0 
+EXIT=0
+## sin clave (guarda)
+ERROR: falta CUENTA_SOCIO_CLAVE (16 caracteres o mas). Se pasa asi:
+  { echo "CUENTA_SOCIO_CLAVE='<clave>'"; cat despliegue/ensayos/sembrar_socio_test.sh; } | ssh root@161.97.85.216 'bash -s'
+EXIT=2
+## 1.a corrida
+[sembrar] antes:   usuarios=1 activos=1 roles_vigentes=1 factores_activos=0 vinculos_activos=1 credenciales=0 
+[sembrar] credencial puesta a: SINT-E2E-SOC 
+[sembrar] despues: usuarios=1 activos=1 roles_vigentes=1 factores_activos=0 vinculos_activos=1 credenciales=1 
+[sembrar] cambios: si (antes != despues)
+[sonda] socio:    (esperado: http=200, o http=422 con AP-CU04-03; NO AP-CU04-01)
+[listo] cuenta SINTETICA de socio sembrada (apto_produccion=false). Siguiente: arrancar_totp_test.sh con SINT-E2E-SOC para el TOTP.
+EXIT=0
+## 2.a corrida
+[sembrar] antes:   usuarios=1 activos=1 roles_vigentes=1 factores_activos=0 vinculos_activos=1 credenciales=1 
+[sembrar] la cuenta ya tenia credencial: no se tocaron (cambia la contrasena con el flujo normal si hace falta)
+[sembrar] despues: usuarios=1 activos=1 roles_vigentes=1 factores_activos=0 vinculos_activos=1 credenciales=1 
+[sembrar] cambios: 0 (idempotente)
+[sonda] socio:    (esperado: http=200, o http=422 con AP-CU04-03; NO AP-CU04-01)
+[listo] cuenta SINTETICA de socio sembrada (apto_produccion=false). Siguiente: arrancar_totp_test.sh con SINT-E2E-SOC para el TOTP.
+EXIT=0
+## --retirar
+[retirar] antes:   usuarios=1 activos=1 roles_vigentes=1 factores_activos=0 vinculos_activos=1 credenciales=1 
+[retirar] despues: usuarios=1 activos=0 roles_vigentes=0 factores_activos=0 vinculos_activos=0 credenciales=0 
+[retirar] listo. Los productos e importaciones que haya creado la prueba en el socio demo quedan como historial (no se borran).
+EXIT=0
+## re-siembra tras retirar
+[sembrar] antes:   usuarios=1 activos=0 roles_vigentes=0 factores_activos=0 vinculos_activos=0 credenciales=0 
+[sembrar] credencial puesta a: SINT-E2E-SOC 
+[sembrar] despues: usuarios=1 activos=1 roles_vigentes=1 factores_activos=0 vinculos_activos=1 credenciales=1 
+[sembrar] cambios: si (antes != despues)
+[sonda] socio:    (esperado: http=200, o http=422 con AP-CU04-03; NO AP-CU04-01)
+[listo] cuenta SINTETICA de socio sembrada (apto_produccion=false). Siguiente: arrancar_totp_test.sh con SINT-E2E-SOC para el TOTP.
+EXIT=0
+## 3.a (idempotente)
+[sembrar] antes:   usuarios=1 activos=1 roles_vigentes=1 factores_activos=0 vinculos_activos=1 credenciales=1 
+[sembrar] despues: usuarios=1 activos=1 roles_vigentes=1 factores_activos=0 vinculos_activos=1 credenciales=1 
+[sembrar] cambios: 0 (idempotente)
