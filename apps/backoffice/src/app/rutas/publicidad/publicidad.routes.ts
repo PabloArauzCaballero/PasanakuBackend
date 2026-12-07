@@ -44,6 +44,26 @@ export const rutasPublicidad: Routes = [
     loadComponent: () => import('./desempeno/pantalla-de-desempeno').then((m) => m.PantallaDeDesempeno),
     title: 'Desempeño publicitario · AportaYa',
   },
+  // MKT Ola 2 · L3 (CU-143/144/145): el alta del socio. Las tres exigen PUBLICIDAD_ANUNCIANTES; aprobar lo vuelve a
+  // exigir el servidor y además impide que apruebe quien abrió el expediente (AP-CU143-06).
+  {
+    path: 'socios',
+    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    loadComponent: () => import('./socios/bandeja-de-socios').then((m) => m.BandejaDeSocios),
+    title: 'Socios comerciales · AportaYa',
+  },
+  {
+    path: 'socios/:socioId',
+    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    loadComponent: () => import('./socios/ficha-de-socio').then((m) => m.FichaDeSocio),
+    title: 'Expediente del socio · AportaYa',
+  },
+  {
+    path: 'socios/:socioId/importacion',
+    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    loadComponent: () => import('./socios/pantalla-de-importacion').then((m) => m.PantallaDeImportacion),
+    title: 'Importar catálogo · AportaYa',
+  },
   {
     path: 'liquidacion',
     canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],

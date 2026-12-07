@@ -1,0 +1,44 @@
+{
+  "name": "@aportaya/portal-socios",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Portal del socio comercial del marketplace (D5, ADR-065): Angular 22 standalone y zoneless, mismo sistema de diseño (@aportaya/ui y @aportaya/tokens) que el backoffice.",
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "lint": "ng lint && python3 ../../scripts/verificar_frontend.py portal-socios",
+    "test": "ng test --watch=false",
+    "test:front": "ng test --watch=false --include='src/**/*.spec.ts' --exclude='src/**/*.a11y.spec.ts'",
+    "test:a11y": "ng test --watch=false --include='src/**/*.a11y.spec.ts'",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@angular/cdk": "^22.1.0",
+    "@angular/common": "^22.1.0",
+    "@angular/compiler": "^22.1.0",
+    "@angular/core": "^22.1.0",
+    "@angular/forms": "^22.1.0",
+    "@angular/platform-browser": "^22.1.0",
+    "@angular/router": "^22.1.0",
+    "@aportaya/dominio-cliente": "workspace:*",
+    "@aportaya/tokens": "workspace:*",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.1.5",
+    "@angular/cli": "^22.1.5",
+    "@angular/compiler-cli": "^22.1.0",
+    "@aportaya/simulado": "workspace:*",
+    "@playwright/test": "^1.58.0",
+    "angular-eslint": "^22.5.0",
+    "axe-core": "^4.10.0",
+    "eslint": "^9.39.0",
+    "jsdom": "^28.0.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.68.0",
+    "vitest": "^4.0.8",
+    "vitest-axe": "^0.1.0"
+  }
+}

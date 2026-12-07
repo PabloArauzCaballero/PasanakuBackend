@@ -1,0 +1,53 @@
+### python3 -I scripts/verificar_boveda.py
+
+=== CIFRAS CITADAS ===
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 137 casos de uso · 393 tablas · 355 entidades · 224 restricciones · 65 ADR
+
+TODO OK
+exit=0
+### python3 -I scripts/verificar_seguridad.py
+Traceback (most recent call last):
+  File "/home/user/PasanakuBackend/scripts/verificar_seguridad.py", line 41, in <module>
+    import modelo
+ModuleNotFoundError: No module named 'modelo'
+exit=1
+### python3 -I scripts/verificar_criterios.py
+casos de uso implementados y verificados: 127
+pendientes de implementar (10): CU-05 (identidad), CU-148 (nucleo-financiero), CU-149 (nucleo-financiero), CU-153 (conversaciones), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero) …
+Sin divergencias entre la boveda y el codigo.
+exit=0
+### python3 -I scripts/generar_gateway.py --verificar
+Traceback (most recent call last):
+  File "/home/user/PasanakuBackend/scripts/generar_gateway.py", line 39, in <module>
+    from modelo import PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES
+ModuleNotFoundError: No module named 'modelo'
+exit=1
+### python3 -I scripts/test_generar_gateway.py
+test_x_request_id_se_valida_antes_de_correlation_id_en_los_tres_perfiles (__main__.GenerarGatewayTest.test_x_request_id_se_valida_antes_de_correlation_id_en_los_tres_perfiles) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 31.132s
+
+OK
+exit=0
+### python3 -I scripts/test_verificar_criterios.py
+test_limite_un_cu_que_empieza_igual_no_se_suma (__main__.CuPorNumeroEntero.test_limite_un_cu_que_empieza_igual_no_se_suma) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.014s
+
+OK
+exit=0
+### python3 scripts/verificar_seguridad.py
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/ReversoRepositorio.java:107 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/DestinoRepositorio.java:48 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/DestinoRepositorio.java:62 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:56 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:57 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1490 archivos revisados; 0 bloquean, 14 son aviso)
+
+TODO OK · 16 aviso(s)
+exit=0
+### python3 scripts/generar_gateway.py --verificar
+exit=0

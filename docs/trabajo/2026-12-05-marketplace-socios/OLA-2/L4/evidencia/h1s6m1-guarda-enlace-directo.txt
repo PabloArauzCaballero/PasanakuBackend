@@ -1,0 +1,19 @@
+$ yarn workspace @aportaya/portal-socios test --include='src/app/nucleo/guardas.spec.ts' --reporters=verbose
+ ✓  portal-socios  src/app/nucleo/guardas.spec.ts > paraRol (enlace directo mientras carga la lista de socios) > espera la lista y manda a «sin acceso» a ATENCIÓN que entra directo a /billetera (no la muestra ni un instante) 28ms
+ ✓  portal-socios  src/app/nucleo/guardas.spec.ts > paraRol (enlace directo mientras carga la lista de socios) > con la lista ya cargada decide en el acto: ADMIN entra a /billetera 9ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios lint
+TODO OK
+exit=0
+
+$ yarn workspace @aportaya/portal-socios test
+ Test Files  15 passed (15)
+      Tests  103 passed (103)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios build
+Application bundle generation complete. [5.650 seconds]
+exit=0

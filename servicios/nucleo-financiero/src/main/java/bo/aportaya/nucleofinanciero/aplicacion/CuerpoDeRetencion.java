@@ -1,5 +1,8 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.HuellaDePeticion;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -40,6 +43,40 @@ final class CuerpoDeRetencion {
                     expira.isEmpty() ? null : OffsetDateTime.parse(expira));
         } catch (IOException | IllegalArgumentException ilegible) {
             throw new IllegalStateException("La respuesta guardada de la retencion no se puede leer", ilegible);
+        }
+    }
+
+    /**
+     * La huella de la peticion. El socio entra SOLO cuando viene (MKT Ola 2): una retencion de 1.9.0 reintentada con su
+     * misma clave conserva la huella que ya tenia guardada, y la misma clave con otro socio es otra peticion.
+     */
+    static String huella(CU13RetenerSaldo.EntradaRetencion e) {
+        Object[] base = {
+            e.cuentaBilleteraId(),
+            e.monto(),
+            e.motivo(),
+            e.transaccionOrigenId(),
+            e.referenciaTipo(),
+            e.referenciaId(),
+            e.expiraEn()
+        };
+        if (e.socioComercialId().isEmpty()) {
+            return HuellaDePeticion.de(base);
+        }
+        Object[] conSocio = java.util.Arrays.copyOf(base, base.length + 1);
+        conSocio[base.length] = e.socioComercialId();
+        return HuellaDePeticion.de(conSocio);
+    }
+
+    /**
+     * AP-CU13-05 (MKT Ola 2, CU-148): el socio solo acompaña a la compra en la tienda; con otro motivo no hay venta que
+     * acreditarle, y aceptarlo dejaria un {@code porLiberar} del socio que nunca se le paga.
+     */
+    static void exigirSocioSoloEnCompra(CU13RetenerSaldo.EntradaRetencion e) {
+        if (e.socioComercialId().isPresent() && !"COMPRA_A_ALIADO".equals(e.motivo())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(13, 5),
+                    "El socio solo acompaña a una retencion COMPRA_A_ALIADO, no a una por " + e.motivo() + ".");
         }
     }
 }

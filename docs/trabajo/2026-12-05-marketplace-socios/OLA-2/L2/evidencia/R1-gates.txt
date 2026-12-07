@@ -1,0 +1,33 @@
+R1 gates — salida literal (recortada)
+$ python3 scripts/generar_ddl.py
+sql/ generado: 393 tablas · 785 claves foráneas · 930 índices · 633 CHECK
+Sin pendientes a nivel de datos.
+EXIT 0
+$ git diff --exit-code -- sql/ contratos/openapi clientes/
+EXIT 0
+$ python3 scripts/verificar_boveda.py
+          cifras vigentes: 137 casos de uso · 393 tablas · 355 entidades · 224 restricciones · 65 ADR
+
+TODO OK
+EXIT 0
+$ python3 scripts/verificar_seguridad.py
+  (1399 archivos revisados; 0 bloquean, 10 son aviso)
+
+TODO OK · 12 aviso(s)
+EXIT 0
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 113
+pendientes de implementar (24): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-143 (publicidad), CU-144 (publicidad), CU-145 (publicidad), CU-146 (publicidad) …
+Sin divergencias entre la boveda y el codigo.
+EXIT 0
+$ python3 scripts/registrar_esquemas.py extraer --verificar
+DERIVA nucleo_financiero.retencion_ejecutada
+DERIVA nucleo_financiero.retencion_liberada
+sitios `new EventoDominio(` leidos=241 · resueltos=241 · descartes=0 · tipos sin payload estable=52
+extraer --verificar: 225 esquemas en el codigo, 227 en disco, 2 con deriva
+$ ./gradlew :servicios:nucleo-financiero:spotlessCheck check webTest integrationTest contractTest  -> BUILD SUCCESSFUL
+contractTest {'tests': 12, 'fail': 0, 'err': 0, 'skip': 0}
+integrationTest {'tests': 638, 'fail': 0, 'err': 0, 'skip': 0}
+test {'tests': 145, 'fail': 0, 'err': 0, 'skip': 0}
+testBarrido {'tests': 4, 'fail': 0, 'err': 0, 'skip': 0}
+webTest {'tests': 154, 'fail': 0, 'err': 0, 'skip': 0}

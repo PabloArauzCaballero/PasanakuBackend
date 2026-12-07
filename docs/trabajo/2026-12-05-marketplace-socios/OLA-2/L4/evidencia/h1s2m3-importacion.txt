@@ -1,0 +1,24 @@
+$ yarn workspace @aportaya/portal-socios test --include='src/app/rutas/importar/**/*.spec.ts' --reporters=verbose
+ ✓  portal-socios  src/app/rutas/importar/vista-de-importacion.spec.ts > Importar catálogo (CU-144) > paso 1 orienta: qué columnas lleva la planilla y sin planilla no se envía nada (error en su campo) 92ms
+ ✓  portal-socios  src/app/rutas/importar/vista-de-importacion.spec.ts > Importar catálogo (CU-144) > una planilla que no es CSV ni XLSX se rechaza en el cliente 35ms
+ ✓  portal-socios  src/app/rutas/importar/vista-de-importacion.spec.ts > Importar catálogo (CU-144) > carga multipart con Idempotency-Key, bloquea el botón al enviar y muestra cada celda con error explicada (sin el texto del servidor) 85ms
+ ✓  portal-socios  src/app/rutas/importar/vista-de-importacion.spec.ts > Importar catálogo (CU-144) > el interruptor deja ver solo las filas con errores 56ms
+ ✓  portal-socios  src/app/rutas/importar/vista-de-importacion.spec.ts > Importar catálogo (CU-144) > LISTA → confirmar pide confirmación, envía una sola vez y termina en «creados como borradores» 59ms
+ ✓  portal-socios  src/app/rutas/importar/vista-de-importacion.spec.ts > Importar catálogo (CU-144) > descartar vuelve al paso 1 diciendo que no se creó nada 54ms
+ ✓  portal-socios  src/app/rutas/importar/vista-de-importacion.spec.ts > Importar catálogo (CU-144) > AP-CU144-01 vuelve al campo de la planilla; un 501 se explica como «todavía no disponible» 32ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios lint
+TODO OK
+exit=0
+
+$ yarn workspace @aportaya/portal-socios test
+ Test Files  9 passed (9)
+      Tests  67 passed (67)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios build
+Application bundle generation complete. [4.923 seconds]
+exit=0

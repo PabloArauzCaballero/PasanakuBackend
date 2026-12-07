@@ -1,0 +1,92 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarCatalogoDelSocio",
+  "metodo": "get",
+  "ruta": "/publicidad/socios/{socioId}/catalogo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "publicacionId": "c47a0000-0000-4000-8000-0000000000d1",
+            "aliado": {
+              "socioId": "c47a0000-0000-4000-8000-0000000000a1",
+              "nombre": "Aliado de demostración 1 · Almacén",
+              "logoUrl": null
+            },
+            "titulo": "Canasta familiar de demostración",
+            "descripcion": "Oferta de DEMOSTRACIÓN (sintética).",
+            "imagenUrl": "https://cdn.ejemplo.invalid/demo.webp",
+            "precio": {
+              "monto": "85.00",
+              "moneda": "BOB"
+            },
+            "entregaEstimadaDias": 2,
+            "publicadaDesde": "2026-12-04T12:00:00Z",
+            "vigenteHasta": null,
+            "categoria": {
+              "codigo": "ALMACEN",
+              "nombre": "Almacén y abarrotes"
+            },
+            "calificacion": {
+              "promedio": "4.5",
+              "cantidad": 2
+            }
+          },
+          {
+            "publicacionId": "c47a0000-0000-4000-8000-0000000000d2",
+            "aliado": {
+              "socioId": "c47a0000-0000-4000-8000-0000000000a1",
+              "nombre": "Aliado de demostración 1 · Almacén",
+              "logoUrl": null
+            },
+            "titulo": "Bolsa de verduras de demostración",
+            "descripcion": "Oferta de DEMOSTRACIÓN (sintética).",
+            "imagenUrl": "https://cdn.ejemplo.invalid/demo.webp",
+            "precio": {
+              "monto": "40.00",
+              "moneda": "BOB"
+            },
+            "entregaEstimadaDias": 1,
+            "publicadaDesde": "2026-12-04T12:00:00Z",
+            "vigenteHasta": null,
+            "categoria": {
+              "codigo": "ALMACEN",
+              "nombre": "Almacén y abarrotes"
+            },
+            "calificacion": {
+              "promedio": null,
+              "cantidad": 0
+            }
+          }
+        ],
+        "proximoFecha": null,
+        "proximoId": null,
+        "proximoCursor": null
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoFecha": null,
+        "proximoId": null,
+        "proximoCursor": null
+      }
+    },
+    "adverso": {
+      "estado": 404,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU140-05",
+        "mensaje": "Esa pagina ya no corresponde a lo que estas viendo. Volve al principio.",
+        "detalle": {},
+        "trazaId": "traza-listarCatalogoDelSocio-rechazo"
+      }
+    }
+  }
+}

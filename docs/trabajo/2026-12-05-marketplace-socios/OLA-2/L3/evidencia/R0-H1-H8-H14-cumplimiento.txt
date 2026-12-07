@@ -1,0 +1,15 @@
+# R0 H1/H8/H14 (backend) — cumplimiento, PG 16 real (Testcontainers + generateJooq contra 127.0.0.1:5433 con sql/aplicar.sql del head)
+
+## VERDE: ./gradlew :servicios:cumplimiento:spotlessApply :servicios:cumplimiento:integrationTest --tests '*CU143*' --no-daemon -q  -> EXIT=0
+TEST-...CU143CribadoDeContraparteTest.xml tests=19 skipped=0 failures=0 errors=0
+
+## ROJO ANTES (mutante: sin bitacora.resolucion y sin rama mismoPedido)
+19 tests completed, 2 failed
+BUILD FAILED in 26s
+R0-H8 · mismo pedido repetido -> CU143ResolverCribado$Conflicto: Esa coincidencia ya fue resuelta
+R0-H1 · fundamento en bitacora -> AssertionError: Expecting actual not to be null
+
+## ROJO ANTES (mutante: consultar sin bitacora.lectura)
+19 tests completed, 1 failed
+BUILD FAILED in 27s
+R0-H14 · lectura con rastro -> AssertionFailedError: expected: 2 but was: 0

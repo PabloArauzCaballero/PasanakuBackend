@@ -1,0 +1,52 @@
+# H3.S2.R3–R8 · hallazgos 3 a 8 (socket): pruebas nuevas rojas antes del arreglo y verdes despues
+
+Pruebas nuevas (integrationTest, PostgreSQL real, cliente WebSocket real, L1 como DOBLE DECLARADO):
+- `CU153SocketLimitesTest` (replica chica: 5 marcos/s, rafaga 10, revalidacion PT1S, tolerancia de caida PT1S, cola 1 KB / 200 ms)
+- `CU153SocketRevalidacionTest` (replica por omision)
+- `SesionLenta`: doble de la sesion de Tomcat de un cliente que no lee (el primer sendMessage queda bloqueado)
+
+## Antes (codigo de produccion SIN los arreglos, mismas pruebas)
+$ ./gradlew :servicios:conversaciones:integrationTest --tests '*CU153SocketLimitesTest*' --tests '*CU153SocketRevalidacionTest*'
+FAIL Rechaza: un cliente que no lee y llena la cola de envio se cierra con 1008 (no 4500) y reanuda :: org.opentest4j.AssertionFailedError: expected: 1008 but was: 4500
+FAIL Rechaza: 300 marcos leido seguidos no se procesan todos — el socket se cierra con 4429 :: java.util.concurrent.TimeoutException
+FAIL Rechaza: tres marcos sobre conversaciones ajenas en 10 s cuentan como invalidos y cierran con 1008 :: java.util.concurrent.TimeoutException
+PASS Rechaza: la sesion revocada con el socket abierto cierra con 4401 en la revalidacion periodica
+FAIL Rechaza: una caida del puerto de acceso que persiste mas que la tolerancia cierra con 1011, no 4403 :: java.util.concurrent.TimeoutException
+PASS Uso normal: ocho envios dentro de la rafaga reciben su ack y el socket sigue abierto
+FAIL Rechaza: una rafaga de marcos por encima del limite responde AP-CU152-05 y cierra con 4429 :: java.util.concurrent.TimeoutException
+FAIL Reintento: una caida breve del puerto de acceso no cierra con 4403 y al volver la reanudacion completa :: org.opentest4j.AssertionFailedError: Expecting actual: [2L] to contain exactly (and in same order): [1L, 2L] but co
+PASS Rechaza: la sesion revocada despues de conectar cierra con 4401 al enviar y no guarda nada
+PASS Rechaza: un miembro pasado a VENTAS no recibe escribiendo de la conversacion que seguia
+FAIL Rechaza: un marco binario responde AP-RT-01 sin cerrar y cuenta como invalido :: java.lang.AssertionError: no llego un marco error en PT10S
+11 tests completed, 7 failed
+EXIT=1
+
+Los 4 PASS de antes son las pruebas que matan mutantes (hallazgos 5 y 6): el codigo ya hacia el chequeo, faltaba la
+prueba. Su "antes" es el mutante (abajo). La de «caida breve» antes perdia v1 (hueco: [2] en vez de [1, 2]) o cerraba
+4403 segun el orden; la de «caida persistente» no cerraba con 1011 (cerraba 4403 o nada).
+
+## Despues (con los arreglos)
+$ ./gradlew :servicios:conversaciones:integrationTest --tests '*CU153SocketLimitesTest*' --tests '*CU153SocketRevalidacionTest*'
+BUILD SUCCESSFUL in 31s
+EXIT=0
+
+TEST_BUG corregido en el camino (regla 80.4, prueba propia nueva): `rafagaDeLeidos` afirmaba "el cliente escribio menos de
+300 marcos", pero el cliente escribe en su buffer antes de que llegue el cierre (300 escritos y cierre 4429). Lo que se
+afirma ahora es lo del servidor: respondio AP-CU152-05 y cerro 4429.
+
+Causa encontrada en el camino (DEBUG): con la caida del puerto entre `listo` y la reanudacion, `listar` lanzaba
+ConversacionNoVisible y la conversacion se ignoraba como ajena (BOLA). Ahora SocketsEnVivo.reanudar vuelve a preguntar:
+si el puerto no respondio, la sigue desde donde estaba y aplica la tolerancia; si respondio "sin acceso", la ignora.
+
+## Mutantes (script /tmp, cada uno se aplica, se corre la prueba dirigida y se restaura)
+M5 enviar sin sesionVigente | *CU153SocketRevalidacionTest.revocadaAntesDeEnviar* | exit=1 | MUERTO | 
+M6 revalidacion periodica en if (false) | *CU153SocketLimitesTest.revalidacionPeriodica* | exit=1 | MUERTO | 
+M9 escribiendo S->C sin autorizar | *CU153SocketRevalidacionTest.escribiendoNoLlegaAVentas* | exit=1 | MUERTO | 
+
+## Suite completa del servicio con todos los arreglos
+$ ./gradlew :servicios:conversaciones:spotlessApply test webTest integrationTest :plataforma:comun-pruebas:testBarrido --continue
+BUILD SUCCESSFUL in 2m 39s
+EXIT=0
+conversaciones test: 5 pruebas, 0 fallas, 0 errores, 0 skip
+conversaciones webTest: 71 pruebas, 0 fallas, 0 errores, 0 skip
+conversaciones integrationTest: 61 pruebas, 0 fallas, 0 errores, 0 skip

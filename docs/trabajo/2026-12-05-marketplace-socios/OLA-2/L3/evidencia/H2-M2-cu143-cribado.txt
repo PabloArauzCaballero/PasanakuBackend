@@ -1,0 +1,22 @@
+$ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true
+$ ./gradlew :servicios:cumplimiento:spotlessApply :servicios:cumplimiento:integrationTest --tests '*CU143*' --no-daemon -q
+EXIT=0
+(primer intento: no compilo por assertThat ambiguo con TransactionTemplate.execute → TEST_BUG, se tipo el retorno con un helper; re-corrida abajo)
+
+$ resumen de build/test-results/integrationTest/TEST-*CU143*.xml (PostgreSQL 16 real, Testcontainers)
+<testsuite name="bo.aportaya.cumplimiento.cribados.CU143CribadoDeContraparteTest" tests="15" skipped="0" failures="0" errors="0"
+testcase name="Dada una empresa que no esta en las listas · Cuando publicidad la criba · Entonces SIN_COINCIDENCIA, 0 coincidencias y la version del doble"
+testcase name="Dado el mismo NIT con otro nombre · Entonces COINCIDENCIA_POTENCIAL"
+testcase name="Dada una coincidencia ya resuelta · Cuando se resuelve otra vez · Entonces 409 AP-CU143-10 y sigue un solo evento"
+testcase name="Dada la misma clave · Cuando publicidad repite el pedido (aunque cambie el cuerpo) · Entonces el mismo cribado y una sola fila"
+testcase name="Dado un cribado inexistente · Cuando el oficial lo resuelve · Entonces vacio (404) y ningun evento"
+testcase name="Dadas las listas no disponibles · Cuando publicidad criba · Entonces falla cerrado y NO queda fila"
+testcase name="Dado un cribado · Cuando se consulta · Entonces vuelve el mismo; un id inexistente → vacio (404)"
+testcase name="Dados dos pedidos SIMULTANEOS con la misma clave · Entonces una sola fila y el mismo cribado (el indice unico decide)"
+testcase name="Dados dos oficiales SIMULTANEOS sobre la misma coincidencia · Entonces gana uno, el otro 409 y hay un solo evento"
+testcase name="Dada una decision fuera del contrato · Entonces se rechaza antes de escribir"
+testcase name="Dada una coincidencia potencial · Cuando el oficial la descarta · Entonces DESCARTADA con quien y cuando, y UN evento cribado_resuelto sin el fundamento"
+testcase name="Dado un nombre con acentos, mayusculas y puntos que esta en la lista · Entonces COINCIDENCIA_POTENCIAL"
+testcase name="R-UIF-14 en la base: un UPDATE directo a CONFIRMADA sin quien ni cuando lo rechaza la restriccion"
+testcase name="Dado un cribado SIN_COINCIDENCIA · Cuando el oficial lo quiere resolver · Entonces 409 AP-CU143-11 y nada cambia"
+testcase name="Dado un cribado · Entonces la fila NO guarda la razon social ni el NIT (solo resultado, cantidad y versiones)"

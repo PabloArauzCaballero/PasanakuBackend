@@ -162,10 +162,26 @@ public class CU13PagarAlAliado {
             UUID duena = retencion.cuentaId();
             UUID obligacion = sistema.obligacionConAliados(dsl, precio.moneda())
                     .orElseThrow(() -> sinCuentaDeSistema("la obligacion con aliados", precio.moneda()));
+            // MKT Ola 2 (CU-148, ADR-065): con socio, lo del aliado se acredita a SU cuenta SOCIO_COMERCIAL (abierta si
+            // falta, R-BIL-34), cuya cuenta contable es la misma obligacion. Sin socio, la obligacion como en 1.9.0.
+            UUID acreedora = retencion.socioComercialId().isPresent()
+                    ? cuentas.deSocioAbriendoSiFalta(
+                            dsl,
+                            retencion.socioComercialId().get(),
+                            precio.moneda(),
+                            cuentas.politicaVigente(dsl, precio.moneda()),
+                            cuentas.cuentaContableDe(dsl, obligacion),
+                            reloj.ahora().atOffset(ZoneOffset.UTC))
+                    : obligacion;
             var patas = new ArrayList<Pata>();
             patas.add(Pata.debito(duena, precio, "Compra en la tienda de aliados"));
-            patas.add(Pata.credito(obligacion, alAliado, "Obligacion con el aliado por liquidar"));
-            var involucradas = new ArrayList<UUID>(java.util.List.of(duena, obligacion));
+            patas.add(Pata.credito(
+                    acreedora,
+                    alAliado,
+                    acreedora.equals(obligacion)
+                            ? "Obligacion con el aliado por liquidar"
+                            : "Venta liberada al socio"));
+            var involucradas = new ArrayList<UUID>(java.util.List.of(duena, acreedora));
             if (!comisionRedondeada.esCero()) {
                 UUID ingresos = sistema.ingresosDePlataforma(dsl, precio.moneda())
                         .orElseThrow(() -> sinCuentaDeSistema("la cuenta de ingresos", precio.moneda()));
@@ -194,6 +210,7 @@ public class CU13PagarAlAliado {
                             "transaccion_billetera",
                             transaccionId,
                             Map.of(
+                                    "transaccionId", transaccionId.toString(),
                                     "retencionId", retencion.id().toString(),
                                     "compraId",
                                             retencion
@@ -243,11 +260,12 @@ public class CU13PagarAlAliado {
         if (!ORIGEN.equals(previa.tipo()) || !previa.origenId().equals(retencion.id())) {
             throw new ErrorDeNegocio(CodigoError.de(13, 4), "La clave de idempotencia ya identifica otra operacion.");
         }
-        Dinero alAliado = movimientos.montoAcreditadoA(
-                dsl,
-                transaccionId,
-                sistema.obligacionConAliados(dsl, retencion.monto().moneda()).orElseThrow(),
-                retencion.monto().moneda());
+        var moneda = retencion.monto().moneda();
+        UUID acreedora = retencion.socioComercialId().isPresent()
+                ? cuentas.deSocio(dsl, retencion.socioComercialId().get(), moneda)
+                        .orElseThrow()
+                : sistema.obligacionConAliados(dsl, moneda).orElseThrow();
+        Dinero alAliado = movimientos.montoAcreditadoA(dsl, transaccionId, acreedora, moneda);
         return new SalidaPago(
                 transaccionId, retencion.id(), alAliado, retencion.monto().menos(alAliado), true);
     }

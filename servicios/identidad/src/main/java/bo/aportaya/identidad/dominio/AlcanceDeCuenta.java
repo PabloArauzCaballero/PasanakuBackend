@@ -53,6 +53,19 @@ public enum AlcanceDeCuenta {
         return Optional.empty();
     }
 
+    /**
+     * MKT Ola 2 (CU-145): la invitacion del socio ({@code INVITACION_SOCIO}) pide exactamente lo mismo que el primer
+     * acceso del operador —clave elegida por la persona y TOTP propio—, asi que se acepta con {@link #ALTA}. El
+     * proposito del token sigue siendo el suyo: un token de socio no sirve como invitacion de operador porque la
+     * lectura del operador filtra su proposito, y al reves tampoco.
+     *
+     * <p>No es una constante nueva del enum a proposito: la plantilla del correo del operador decide su texto con un
+     * {@code switch} exhaustivo que no es del lote L3 (brecha L3-A2 del plan del lote).
+     */
+    public static AlcanceDeCuenta deInvitacionDeSocio() {
+        return ALTA;
+    }
+
     /** El alcance de una solicitud de recuperacion: {@code CLAVE} o {@code FACTOR}; {@code ALTA} no se pide. */
     public static Optional<AlcanceDeCuenta> dePedido(String alcance) {
         if ("CLAVE".equals(alcance)) return Optional.of(CLAVE);

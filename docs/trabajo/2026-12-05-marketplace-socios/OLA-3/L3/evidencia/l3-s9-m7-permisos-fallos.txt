@@ -1,0 +1,20 @@
+## L3.S9.M7 — permisos y errores (R0 #7)
+ANTES (por lectura del código del head R0, sin corrida): composicion_del_hilo.dart pedía capturar(esDocumento:false)
+(cámara frontal) y un permiso negado volvía null sin aviso; burbujaPendiente no mostraba el motivo ni «Editar» y
+ofrecía «Reintentar» para cualquier fallo; fallos.dart mandaba el 413 a `desconocido`. Los tests nuevos no compilan
+contra el head R0 (permisoDeCamaraProvider, motivoDelFallo y etiquetaDeEditar no existían).
+DESPUÉS: puerto PermisoDeCamara (+ adaptador permission_handler), cámara trasera, aviso con Ajustes reusando
+avisarPermiso, BurbujaDeMensaje con motivoDelFallo/onEditar/etiquetaDeEditar (48 dp), «Reintentar» solo si
+`motivo.reintentable`, «Editar» devuelve el texto al campo (Borrador.poner), «Descartar» para adjuntos, 413 →
+adjuntoNoAdmitido y tope de 10 MiB en la app (N-4) sin subir.
+$ flutter test test/conversaciones/widget/permisos_y_fallos_test.dart   (apps/movil)
+00:04 +10: All tests passed!   [correcto/límite/inválido: cámara, burbuja fallida, tamaño y 413]
+$ flutter test test/widget/chat test/goldens/chat   (packages/diseno_flutter)
+00:06 +30: All tests passed!   [incluye burbuja_fallida_test.dart]
+$ flutter test test/conversaciones test/goldens/conversaciones   (apps/movil)
+00:18 +166: All tests passed!
+$ dart analyze --fatal-infos   -> No issues found!
+Doble declarado (regla 65): PermisoDeCamaraFalso. Pendiente contra lo real: el diálogo de permiso del sistema en un
+teléfono (iOS/Android); en Linux solo se ejerce el doble.
+Decisión: la cámara trasera se pide con esDocumento:true (único parámetro del puerto Camara que elige el lente);
+cambiar el puerto está fuera de la lista L3.

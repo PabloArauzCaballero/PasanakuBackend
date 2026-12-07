@@ -425,7 +425,8 @@ class GenerarGatewayTest(unittest.TestCase):
 
     def test_una_route_por_prefijo_real_y_nada_mas(self):
         generales = {(s, r["paths"][0]) for s, r in self.rutas.values()
-                     if "--publico--" not in r["name"] and "--simulador--" not in r["name"]}
+                     if "--publico--" not in r["name"] and "--simulador--" not in r["name"]
+                     and "--en-vivo--" not in r["name"]}
         esperadas = {
             (gg.anfitrion(svc), gg._regex_prefijo(p))
             for svc, prefijos in PREFIJOS.items()
@@ -451,7 +452,7 @@ class GenerarGatewayTest(unittest.TestCase):
 
     def test_las_rutas_protegidas_llevan_jwt_por_kid_sin_query_ni_cookie(self):
         for nombre, (_, r) in self.rutas.items():
-            if "--publico--" in nombre:
+            if "--publico--" in nombre or "--en-vivo--" in nombre:
                 continue
             jwt = _plugins(r).get("jwt")
             self.assertIsNotNone(jwt, nombre)
@@ -481,6 +482,8 @@ class GenerarGatewayTest(unittest.TestCase):
 
     def test_rate_limit_en_toda_route_bajo_rutas_sensibles(self):
         for nombre, (servicio, r) in self.rutas.items():
+            if "--en-vivo--" in nombre:
+                continue  # su limite propio por minuto lo prueba test_el_canal_en_vivo_*
             limite = _plugins(r).get("rate-limiting")
             camino_de_la_route = r["paths"][0]
             sensible = any(
@@ -497,6 +500,44 @@ class GenerarGatewayTest(unittest.TestCase):
             else:
                 self.assertIsNone(limite, nombre)
         self.assertIn("rate-limiting", _plugins(self.rutas["identidad--publico--autenticar"][1]))
+
+    # --- Ola 3 · L2 (H3.S2.M6, ADR-071): el canal en vivo del chat ------------------------------------------
+    def test_el_canal_en_vivo_es_una_route_exacta_get_sin_jwt_con_limite_por_ip(self):
+        for config in (self.local, self.test, self.desplegado):
+            rutas = _rutas(config)
+            _, r = rutas["conversaciones--en-vivo--conversaciones-tiempo-real"]
+            self.assertEqual(r["methods"], ["GET"])
+            self.assertNotIn("jwt", _plugins(r))
+            limite = _plugins(r)["rate-limiting"]
+            self.assertEqual(limite["limit_by"], "ip")
+            self.assertEqual(limite["minute"], gg.LIMITE_EN_VIVO_POR_MINUTO)
+            self.assertEqual(limite["policy"], "redis")
+            self.assertFalse(limite["fault_tolerant"])
+            self.assertNotIn("protocols", r)  # ws/wss es de Enterprise; Kong OSS pasa el Upgrade por http
+            self.assertEqual(_camino(r, "/api/v1/conversaciones/tiempo-real"), "/conversaciones/tiempo-real")
+            self.assertIsNone(_camino(r, "/api/v1/conversaciones/tiempo-real/boletos"))
+            self.assertIsNone(_camino(r, "/api/v1/conversaciones/tiempo-realX"))
+            # Ninguna otra route queda sin jwt por esto: solo la exacta y solo GET.
+            sin_jwt = [n for n, (_, x) in rutas.items()
+                       if "jwt" not in _plugins(x) and "--publico--" not in n]
+            self.assertEqual(sin_jwt, ["conversaciones--en-vivo--conversaciones-tiempo-real"])
+
+    def test_el_canal_en_vivo_gana_al_prefijo_y_el_boleto_sigue_con_jwt(self):
+        url = gg.PREFIJO_PUBLICO + "/conversaciones/tiempo-real"
+        for config in (self.local, self.test, self.desplegado):
+            self.assertEqual(self._ganadora(config, url, "GET")[1]["name"],
+                             "conversaciones--en-vivo--conversaciones-tiempo-real")
+            # Otro metodo sobre el mismo camino cae en el prefijo, con jwt.
+            self.assertIn("jwt", _plugins(self._ganadora(config, url, "POST")[1]))
+            boletos = self._ganadora(config, url + "/boletos", "POST")[1]
+            self.assertIn("jwt", _plugins(boletos))
+
+    def test_el_servicio_del_canal_en_vivo_tolera_dos_latidos(self):
+        for config in (self.local, self.test, self.desplegado):
+            servicios = {s["name"]: s for s in config["services"]}
+            self.assertGreaterEqual(servicios["conversaciones"]["read_timeout"], 75000)
+            self.assertGreaterEqual(servicios["conversaciones"]["write_timeout"], 75000)
+            self.assertEqual(servicios["aportes"]["read_timeout"], 15000)
 
     def test_el_sub_prefijo_sensible_gana_al_prefijo(self):
         _, retiros = self.rutas["nucleo-financiero--billetera-retiros"]

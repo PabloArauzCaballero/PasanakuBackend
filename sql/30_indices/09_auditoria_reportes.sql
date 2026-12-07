@@ -76,6 +76,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_definicion_indicador_version_codigo
 CREATE INDEX IF NOT EXISTS ix_indicador_kpi_definicion_indicador_id
   ON auditoria.indicador_kpi (definicion_indicador_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'auditoria' AND c.relname = 'uq_indicador_kpi_dimension_dimension_id_periodo_defini_d9c645'
+               AND NOT i.indnullsnotdistinct) THEN
+    DROP INDEX auditoria.uq_indicador_kpi_dimension_dimension_id_periodo_defini_d9c645;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_indicador_kpi_dimension_dimension_id_periodo_defini_d9c645
   ON auditoria.indicador_kpi (dimension, dimension_id, periodo, definicion_indicador_id, codigo) NULLS NOT DISTINCT;
 

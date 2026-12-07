@@ -11,6 +11,7 @@ import bo.aportaya.identidad.infraestructura.SemillaTotp;
 import bo.aportaya.identidad.infraestructura.TokensDeCuentaRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.identidad.infraestructura.VerificadorTotp;
+import bo.aportaya.identidad.socios.aplicacion.AceptacionDeSocio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CifradorSimetrico;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -26,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +44,10 @@ import org.springframework.transaction.annotation.Transactional;
  * del commit (mismo patron que CU-04).
  *
  * <p>Vencido, usado, falso o de otro proposito responden lo mismo (AP-CU09-04): no se distingue.
+ *
+ * <p>MKT Ola 2 (CU-145): tambien acepta la invitacion del socio ({@code INVITACION_SOCIO}), con las mismas reglas
+ * que el primer acceso del operador (clave elegida y TOTP obligatorio). El token de socio se busca por su propia
+ * lectura ({@link AceptacionDeSocio}) cuando la del operador no lo encuentra.
  */
 @Service
 public class InvitacionesDeCuenta {
@@ -60,9 +66,11 @@ public class InvitacionesDeCuenta {
     private final HasheadorDeCredencial hasheador;
     private final BitacoraDeCuenta bitacora;
     private final Reloj reloj;
-    private final PoliticaDeClave politica;
+    private final ReglasDeClaveNueva claves;
+    private final AceptacionDeSocio socio;
     private final SecureRandom azar = new SecureRandom();
 
+    @Autowired
     public InvitacionesDeCuenta(
             Datos datos,
             TokensDeCuentaRepositorio tokens,
@@ -76,7 +84,9 @@ public class InvitacionesDeCuenta {
             BitacoraDeCuenta bitacora,
             Reloj reloj,
             @Value("${identidad.clave.largo-minimo:8}") int largoMinimoDeClave,
-            @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten) {
+            @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten,
+            AceptacionDeSocio socio) {
+        this.socio = socio;
         this.datos = datos;
         this.tokens = tokens;
         this.usuarios = usuarios;
@@ -88,7 +98,8 @@ public class InvitacionesDeCuenta {
         this.hasheador = hasheador;
         this.bitacora = bitacora;
         this.reloj = reloj;
-        this.politica = new PoliticaDeClave(largoMinimoDeClave, clavesQueNoSeRepiten);
+        this.claves = new ReglasDeClaveNueva(
+                new PoliticaDeClave(largoMinimoDeClave, clavesQueNoSeRepiten), credenciales, hasheador);
     }
 
     public record Consulta(AlcanceDeCuenta alcance, String nombres, OffsetDateTime venceEn) {}
@@ -113,7 +124,7 @@ public class InvitacionesDeCuenta {
     public Consulta verificarVigencia(String token, Origen origen) {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(deSistema(origen), dsl -> {
-            var vigente = tokens.vigente(dsl, token, ahora, false).orElseThrow(InvitacionesDeCuenta::tokenInvalido);
+            var vigente = vigente(dsl, token, ahora, false).orElseThrow(InvitacionesDeCuenta::tokenInvalido);
             return new Consulta(
                     vigente.alcance(),
                     tokens.nombresDe(dsl, vigente.usuarioId()).orElse(""),
@@ -126,7 +137,7 @@ public class InvitacionesDeCuenta {
     public EnrolarTotp.Inicio iniciarFactor(String token, Origen origen) {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(deSistema(origen), dsl -> {
-            var vigente = tokens.vigente(dsl, token, ahora, false).orElseThrow(InvitacionesDeCuenta::tokenInvalido);
+            var vigente = vigente(dsl, token, ahora, false).orElseThrow(InvitacionesDeCuenta::tokenInvalido);
             if (!vigente.alcance().pideFactor()) {
                 throw tokenInvalido();
             }
@@ -143,7 +154,7 @@ public class InvitacionesDeCuenta {
     public Resultado completar(Entrada entrada, Origen origen) {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(deSistema(origen), dsl -> {
-            var vigente = tokens.vigente(dsl, entrada.token(), ahora, true).orElse(null);
+            var vigente = vigente(dsl, entrada.token(), ahora, true).orElse(null);
             if (vigente == null) {
                 return rechazo(null, tokenInvalido());
             }
@@ -161,7 +172,7 @@ public class InvitacionesDeCuenta {
                 }
             }
             if (alcance.pideClaveNueva()) {
-                ErrorDeNegocio debil = evaluarClave(dsl, usuario, entrada.claveNueva());
+                ErrorDeNegocio debil = claves.evaluar(dsl, usuario, entrada.claveNueva());
                 if (debil != null) {
                     return rechazo(alcance, debil);
                 }
@@ -220,12 +231,16 @@ public class InvitacionesDeCuenta {
                 }
             }
             // R-SEG-11: lo que colgaba de la credencial o del factor viejo se corta, sin excepcion.
-            int cerradas = credenciales.cerrarSesiones(dsl, usuario, Optional.empty(), motivoDelCorte(alcance), ahora);
+            int cerradas = credenciales.cerrarSesiones(
+                    dsl, usuario, Optional.empty(), ReglasDeClaveNueva.motivoDelCorte(alcance), ahora);
             credenciales.quitarConfianza(dsl, usuario);
             if (!tokens.consumir(dsl, vigente.tokenId(), ahora)) {
                 throw tokenInvalido();
             }
             recuperaciones.marcarCompletadaPorToken(dsl, vigente.tokenId(), ahora);
+            if (socio != null && socio.registrarSiEsDeSocio(dsl, vigente, cerradas, origen, ahora)) {
+                return new Resultado(alcance, cerradas, null);
+            }
 
             BitacoraDeCuenta.Accion accion =
                     switch (alcance) {
@@ -247,33 +262,13 @@ public class InvitacionesDeCuenta {
         });
     }
 
-    private ErrorDeNegocio evaluarClave(DSLContext dsl, UUID usuario, String claveNueva) {
-        if (claveNueva == null || claveNueva.isBlank()) {
-            return new ErrorDeNegocio(CodigoError.de(9, 2), "Elegi una clave.");
-        }
-        return politica.evaluar(
-                        claveNueva.toCharArray(),
-                        credenciales.historialDe(dsl, usuario),
-                        hasheador::coincide,
-                        credenciales.telefonoDe(dsl, usuario).orElse(null),
-                        null)
-                .map(motivo -> switch (motivo) {
-                    case DEMASIADO_CORTA -> new ErrorDeNegocio(CodigoError.de(9, 2), "Esa clave es demasiado corta.");
-                    case DERIVADA_DE_DATOS_PERSONALES ->
-                        new ErrorDeNegocio(
-                                CodigoError.de(9, 2), "No uses tu telefono ni tu documento dentro de la clave.");
-                    case REUTILIZADA ->
-                        new ErrorDeNegocio(CodigoError.de(9, 3), "Ya usaste esa clave antes. Elegi una nueva.");
-                })
-                .orElse(null);
-    }
-
-    private static String motivoDelCorte(AlcanceDeCuenta alcance) {
-        return switch (alcance) {
-            case ALTA -> "R-SEG-11: primer acceso del operador";
-            case CLAVE -> "R-SEG-11: credencial de operador restablecida";
-            case FACTOR -> "R-SEG-11: factor de operador reinscrito";
-        };
+    /** El token vivo del operador o, si no lo es, el del socio (MKT Ola 2, CU-145). */
+    private Optional<TokensDeCuentaRepositorio.Vigente> vigente(
+            DSLContext dsl, String token, OffsetDateTime ahora, boolean paraActualizar) {
+        var delOperador = tokens.vigente(dsl, token, ahora, paraActualizar);
+        return delOperador.isPresent() || socio == null
+                ? delOperador
+                : socio.vigente(dsl, token, ahora, paraActualizar);
     }
 
     private static Resultado rechazo(AlcanceDeCuenta alcance, ErrorDeNegocio error) {

@@ -1,0 +1,11 @@
+$ git merge --no-edit origin/claude/marketplace-ola3-plan   (a885242481e5)
+Merge made by the ort strategy (0 conflictos)
+$ git merge --no-edit origin/dev   (f6a5b889f700)
+Merge made by the 'ort' strategy. (0 conflictos)
+$ python3 scripts/generar_ddl.py; python3 -I scripts/catalogo_de_datos.py --escribir; python3 scripts/inyectar_metadata.py; python3 scripts/generar_compose.py --coolify
+EXIT 0 / 0 / 0 / 0
+$ python3 scripts/generar_gateway.py --verificar
+gw=0
+$ git status --short   (tras git checkout -- gradlew.bat)
+(vacío)
+head tras el merge: 8b2f3af6e4b05b000ce876a45c46b7fcebdce83e
