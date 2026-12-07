@@ -34,7 +34,8 @@ class TitularDelParticipanteRepositorioTest extends BaseDeCU60 {
 
     private static ContextoSesion garantia() {
         // Quien pregunta es la cuenta de servicio de garantia: NO es el titular de ningun participante.
-        return ContextoSesion.de(UUID.randomUUID(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                UUID.randomUUID(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
     private UUID participante(UUID grupo, UUID usuario, String estado) {
@@ -71,7 +72,8 @@ class TitularDelParticipanteRepositorioTest extends BaseDeCU60 {
     }
 
     @Test
-    @DisplayName("limite · EN_MORA y un estado terminal se resuelven igual; dos participantes del grupo no se confunden")
+    @DisplayName(
+            "limite · EN_MORA y un estado terminal se resuelven igual; dos participantes del grupo no se confunden")
     void cualquierEstadoYSinConfusion() {
         UUID grupo = fixtura.grupoConformado(4);
         UUID ana = fixtura.usuario();
