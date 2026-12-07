@@ -1,0 +1,39 @@
+# H3.S4.M8 — Newman humo-kong autenticado contra TEST
+Fecha: 2026-12-07 · origin/test c674941f8 (#728) · cuenta sintética OP (SINT-E2E-OP, no es una persona real)
+Token del operador sintético leído en el VPS y nunca impreso; toda cadena eyJ… enmascarada como <token> (conteo eyJ en la salida = 0).
+Comando: docker run postman/newman:6-alpine run humo-kong.postman_collection.json --env-var base_url=https://api.aportaya.161.97.85.216.sslip.io --env-var origen_permitido=https://backoffice.aportaya.161.97.85.216.sslip.io --env-var token=<token>
+
+## Antes (corrida 1, antes de #725): 49 requests, 3 aserciones fallidas
+- GET /permisos 500 AP-INT-01: identidad.permiso tenía 41/81 filas con nivel_riesgo NULL (expansión de columnas + semilla ON CONFLICT DO NOTHING).
+- CORS: la aserción leía pm.collectionVariables (TEST_BUG).
+
+## Arreglo: PR #725 (dev, R1 PASS) + gemelo #728 (test). Tras el redespliegue:
+select count(*) filter (where nivel_riesgo is null), count(*) from identidad.permiso → 0|81
+
+## Después (corrida final)
+```text
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                49 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                49 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │               114 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 4.7s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 27.36kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 44ms [min: 6ms, max: 289ms, s.d.: 50ms] │
+└────────────────────────────────────────────────────────────────┘
+↳ identidad · GET /permisos con token -> 200
+  GET https://api.aportaya.161.97.85.216.sslip.io/api/v1/permisos [200 OK, 22.21kB, 194ms]
+  ✓  200
+```
+
+Nota: una corrida intermedia sin --env-var origen_permitido falló solo la aserción CORS (esperaba el origen de dev http://localhost:4200, que TEST no permite); con el origen permitido de TEST pasa. No cubierto: los consumidores y el origen app.* no se ejercitaron en esta corrida.
