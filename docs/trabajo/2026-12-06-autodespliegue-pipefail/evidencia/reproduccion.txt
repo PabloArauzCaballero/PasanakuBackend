@@ -1,0 +1,6 @@
+$ (host TEST, /opt/aportaya/repo) set -uo pipefail; TODO_O original sobre ade64a955..69fa42bb1
+archivos: 1735
+NO
+NO
+NO
+333:despliegue/kong/kong.desplegado.yml
