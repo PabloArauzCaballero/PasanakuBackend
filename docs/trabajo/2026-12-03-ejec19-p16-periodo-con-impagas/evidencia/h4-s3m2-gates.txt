@@ -1,0 +1,33 @@
+$ ./gradlew --continue :servicios:grupos:{test,webTest,integrationTest,check} :servicios:garantia:{test,webTest,integrationTest,check}
+BUILD SUCCESSFUL in 1m 54s
+grupos   test             tests=145 skipped=0 failures=0 errors=0
+grupos   webTest          tests=188 skipped=0 failures=0 errors=0
+grupos   integrationTest  tests=371 skipped=0 failures=0 errors=0
+grupos   testBarrido      tests=2 skipped=0 failures=0 errors=0
+garantia test             tests=64 skipped=0 failures=0 errors=0
+garantia webTest          tests=58 skipped=0 failures=0 errors=0
+garantia integrationTest  tests=128 skipped=0 failures=0 errors=0
+garantia testBarrido      tests=2 skipped=0 failures=0 errors=0
+(grupos test/webTest/testBarrido salieron UP-TO-DATE en esta corrida; sus resultados son los de la corrida previa del mismo codigo, misma salida de gradle check anterior sin fallos de tests)
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :servicios:grupos:spotlessCheck UP-TO-DATE
+> Task :servicios:grupos:jacocoTestCoverageVerification
+> Task :servicios:grupos:check
+> Task :servicios:garantia:spotlessCheck
+> Task :servicios:garantia:jacocoTestCoverageVerification
+> Task :servicios:garantia:check
+
+$ ./gradlew :plataforma:comun-pruebas:test -> BUILD SUCCESSFUL (64 tests, 0 fallos; incluye MatrizDeAutorizacionContratoTest)
+
+$ python3 scripts/verificar_seguridad.py
+
+TODO OK · 16 aviso(s)
+$ python3 scripts/verificar_boveda.py
+TODO OK
+$ python3 scripts/verificar_criterios.py --servicio garantia
+Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_criterios.py --servicio grupos
+Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/generar_ddl.py (sin cambios en sql/)
+0
+$ generar_catalogo_operaciones.py / catalogo_de_datos.py / generar_postman.py: solo +89 lineas por catalogo (la operacion nueva), postman grupos +1 operacion (39)

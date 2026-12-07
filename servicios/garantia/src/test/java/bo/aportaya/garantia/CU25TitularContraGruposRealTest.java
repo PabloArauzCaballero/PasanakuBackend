@@ -8,40 +8,21 @@ import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.CuotaEnMo
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.Resultado;
 import bo.aportaya.garantia.aplicacion.ExpedientePorCuotaEnMora;
 import bo.aportaya.garantia.aplicacion.ExpedientePorCuotaEnMora.TitularNoResuelto;
-import bo.aportaya.garantia.infraestructura.ConfiguracionDeCircuito;
 import bo.aportaya.garantia.infraestructura.TitularDelParticipantePorHttp;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
-import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
-import java.io.IOException;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.ServerSocket;
-import java.net.URI;
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.security.KeyPair;
 import java.security.KeyPairGenerator;
-import java.security.Signature;
-import java.security.interfaces.RSAPublicKey;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.Base64;
-import java.util.List;
 import java.util.UUID;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.web.client.RestClient;
 
 /**
  * EJEC-19d (H2.S2.M4, regla 98.8) · el titular del participante contra {@code grupos} REAL: el jar de `grupos`
@@ -58,165 +39,25 @@ import org.springframework.web.client.RestClient;
  */
 class CU25TitularContraGruposRealTest extends BaseDeGarantia {
 
-    private static final HttpClient HTTP = HttpClient.newHttpClient();
-    private static final Base64.Encoder B64 = Base64.getUrlEncoder().withoutPadding();
-
-    private static com.sun.net.httpserver.HttpServer jwks;
-    private static KeyPair clave;
-    private static int puertoDeGrupos;
-    private static Process grupos;
-    private static Path bitacora;
+    private static final HttpClient HTTP = GruposReal.HTTP;
+    private static final Base64.Encoder B64 = GruposReal.B64;
 
     @BeforeAll
     static void levantar() throws Exception {
-        clave = KeyPairGenerator.getInstance("RSA").generateKeyPair();
-        var publica = (RSAPublicKey) clave.getPublic();
-        String json = "{\"keys\":[{\"kty\":\"RSA\",\"alg\":\"RS256\",\"use\":\"sig\",\"kid\":\"k1\",\"n\":\""
-                + B64.encodeToString(sinSigno(publica.getModulus().toByteArray())) + "\",\"e\":\""
-                + B64.encodeToString(sinSigno(publica.getPublicExponent().toByteArray())) + "\"}]}";
-        jwks = com.sun.net.httpserver.HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-        jwks.createContext("/jwks.json", x -> {
-            byte[] cuerpo = json.getBytes(StandardCharsets.UTF_8);
-            x.getResponseHeaders().add("Content-Type", "application/json");
-            x.sendResponseHeaders(200, cuerpo.length);
-            x.getResponseBody().write(cuerpo);
-            x.close();
-        });
-        jwks.start();
-        puertoDeGrupos = puertoLibre();
-        arrancarGrupos();
+        GruposReal.levantar();
     }
 
     @AfterAll
     static void apagarTodo() throws Exception {
-        pararGrupos();
-        if (jwks != null) {
-            jwks.stop(0);
-        }
+        GruposReal.apagarTodo();
     }
 
     @AfterEach
     void limpiar() throws Exception {
-        if (grupos == null || !grupos.isAlive()) {
-            arrancarGrupos();
+        if (!GruposReal.vivo()) {
+            GruposReal.arrancarGrupos();
         }
         fixtura.limpiar();
-    }
-
-    // ------------------------------------------------------------------ el proceso real de grupos
-
-    private static Path jarDeGrupos() throws IOException {
-        String carpeta = System.getProperty("aportaya.pruebas.grupos-jar-dir");
-        assertThat(carpeta)
-                .as("la propiedad aportaya.pruebas.grupos-jar-dir la fija el build de garantia")
-                .isNotNull();
-        try (Stream<Path> jars = Files.list(Path.of(carpeta))) {
-            List<Path> candidatos = jars.filter(p -> p.getFileName().toString().startsWith("grupos-"))
-                    .filter(p -> p.getFileName().toString().endsWith(".jar"))
-                    .filter(p -> !p.getFileName().toString().contains("plain"))
-                    .toList();
-            assertThat(candidatos).as("el bootJar de grupos en %s", carpeta).hasSize(1);
-            return candidatos.get(0);
-        }
-    }
-
-    private static void arrancarGrupos() throws Exception {
-        var contenedor = BaseDePrueba.contenedor();
-        bitacora = Files.createTempFile("grupos-real-", ".log");
-        grupos = new ProcessBuilder(
-                        Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                        "-jar",
-                        jarDeGrupos().toString(),
-                        "--server.port=" + puertoDeGrupos,
-                        "--spring.datasource.url=" + contenedor.getJdbcUrl(),
-                        "--spring.datasource.username=" + contenedor.getUsername(),
-                        "--spring.datasource.password=" + contenedor.getPassword(),
-                        "--spring.kafka.bootstrap-servers=localhost:9092",
-                        "--aportaya.jwt.jwks-uri=http://127.0.0.1:"
-                                + jwks.getAddress().getPort() + "/jwks.json",
-                        "--SEGURIDAD_PIMIENTA=pimienta-de-prueba")
-                .redirectErrorStream(true)
-                .redirectOutput(bitacora.toFile())
-                .start();
-        long limite = System.nanoTime() + Duration.ofSeconds(150).toNanos();
-        while (System.nanoTime() < limite) {
-            assertThat(grupos.isAlive())
-                    .as("grupos murio al arrancar; bitacora en %s", bitacora)
-                    .isTrue();
-            try {
-                // Cualquier respuesta HTTP (aqui un 401: sin token) prueba que el proceso ya sirve.
-                if (HTTP.send(get(UUID.randomUUID(), null), HttpResponse.BodyHandlers.discarding())
-                                .statusCode()
-                        > 0) {
-                    return;
-                }
-            } catch (IOException aunNoEscucha) {
-                Thread.sleep(500);
-            }
-        }
-        throw new AssertionError("grupos no respondio a tiempo; bitacora en " + bitacora);
-    }
-
-    private static void pararGrupos() throws Exception {
-        if (grupos != null) {
-            grupos.destroy();
-            if (!grupos.waitFor(15, java.util.concurrent.TimeUnit.SECONDS)) {
-                grupos.destroyForcibly().waitFor();
-            }
-        }
-    }
-
-    private static int puertoLibre() throws IOException {
-        try (var s = new ServerSocket(0, 0, InetAddress.getLoopbackAddress())) {
-            return s.getLocalPort();
-        }
-    }
-
-    // ------------------------------------------------------------------ token y peticiones
-
-    private static byte[] sinSigno(byte[] entero) {
-        return entero.length > 1 && entero[0] == 0 ? java.util.Arrays.copyOfRange(entero, 1, entero.length) : entero;
-    }
-
-    private static String token(String rol, String... permisos) throws Exception {
-        return token(clave, rol, permisos);
-    }
-
-    private static String token(KeyPair firmante, String rol, String... permisos) throws Exception {
-        String cabecera = B64.encodeToString(
-                "{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}".getBytes(StandardCharsets.UTF_8));
-        String lista = String.join(
-                ",", java.util.Arrays.stream(permisos).map(p -> "\"" + p + "\"").toList());
-        String cuerpo = B64.encodeToString(("{\"sub\":\"" + UUID.randomUUID() + "\",\"rol\":\"" + rol
-                        + "\",\"permisos\":[" + lista + "],\"dispositivo\":\"dispositivo-de-prueba\",\"iat\":"
-                        + Instant.now().getEpochSecond() + ",\"exp\":"
-                        + Instant.now().plusSeconds(600).getEpochSecond() + "}")
-                .getBytes(StandardCharsets.UTF_8));
-        var firma = Signature.getInstance("SHA256withRSA");
-        firma.initSign(firmante.getPrivate());
-        firma.update((cabecera + "." + cuerpo).getBytes(StandardCharsets.US_ASCII));
-        return cabecera + "." + cuerpo + "." + B64.encodeToString(firma.sign());
-    }
-
-    private static HttpRequest get(UUID participante, String token) {
-        var b = HttpRequest.newBuilder(URI.create(
-                        "http://127.0.0.1:" + puertoDeGrupos + "/grupos/participantes/" + participante + "/titular"))
-                .timeout(Duration.ofSeconds(10));
-        if (token != null) {
-            b.header("Authorization", "Bearer " + token);
-        }
-        return b.build();
-    }
-
-    private static TitularDelParticipantePorHttp adaptador() throws Exception {
-        var fabrica = new org.springframework.http.client.SimpleClientHttpRequestFactory();
-        fabrica.setConnectTimeout(1000);
-        fabrica.setReadTimeout(5000);
-        return new TitularDelParticipantePorHttp(
-                RestClient.builder().requestFactory(fabrica),
-                "http://127.0.0.1:" + puertoDeGrupos,
-                ConfiguracionDeCircuito.porOmision(),
-                CredencialDeServicio.fija(token("PARTICIPANTE", "SERVICIO_GARANTIA")));
     }
 
     // ------------------------------------------------------------------ el flujo de garantia
@@ -259,10 +100,10 @@ class CU25TitularContraGruposRealTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "correcto · grupos real responde el usuario del participante y garantia abre su expediente con ese usuario")
+            "Dada una cuota en mora de un participante que grupos conoce · Cuando garantia pregunta su titular a grupos y procesa la cuota · Entonces grupos responde el usuario y el expediente se abre contra ese usuario")
     void participanteExistente() throws Exception {
         var c = caso();
-        var titulares = adaptador();
+        var titulares = GruposReal.adaptador();
 
         assertThat(titulares.usuarioDe(c.escenario().participanteId())).contains(c.usuario());
         assertThat(procesar(cuota(c, UUID.randomUUID()), titulares)).isEqualTo(Resultado.ABIERTO);
@@ -279,10 +120,10 @@ class CU25TitularContraGruposRealTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "limite · el mismo aviso dos veces (y otro event_id sobre la misma obligacion) deja UN solo expediente")
+            "Dado el mismo aviso de mora republicado y con grupos real · Cuando garantia lo procesa de nuevo · Entonces queda un solo expediente por la obligacion")
     void sinDobleExpediente() throws Exception {
         var c = caso();
-        var titulares = adaptador();
+        var titulares = GruposReal.adaptador();
         UUID evento = UUID.randomUUID();
 
         assertThat(procesar(cuota(c, evento), titulares)).isEqualTo(Resultado.ABIERTO);
@@ -294,41 +135,44 @@ class CU25TitularContraGruposRealTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "limite · un participante que no existe es 404 sin cuerpo en grupos real, y el adaptador dice «no se sabe»")
+            "Dado un participante que grupos no conoce · Cuando garantia pregunta su titular · Entonces grupos responde 404 sin cuerpo y garantia no sabe de quien es")
     void participanteInexistente() throws Exception {
         UUID fantasma = UUID.randomUUID();
 
         var crudo = HTTP.send(
-                get(fantasma, token("PARTICIPANTE", "SERVICIO_GARANTIA")), HttpResponse.BodyHandlers.ofString());
+                GruposReal.get(fantasma, GruposReal.token("PARTICIPANTE", "SERVICIO_GARANTIA")),
+                HttpResponse.BodyHandlers.ofString());
 
         assertThat(crudo.statusCode()).isEqualTo(404);
         assertThat(crudo.body()).isEmpty();
-        assertThat(adaptador().usuarioDe(fantasma)).isEmpty();
+        assertThat(GruposReal.adaptador().usuarioDe(fantasma)).isEmpty();
     }
 
     // ------------------------------------------------------------------ invalido
 
     @Test
-    @DisplayName("invalido · la autorizacion la hace grupos: otro permiso 403, sin token 401, y ninguno ve el usuario")
+    @DisplayName(
+            "Dada una pregunta de titular sin la identidad de servicio de garantia · Cuando llega a grupos · Entonces grupos responde 403 o 401 y no revela el usuario")
     void autorizacionDeGrupos() throws Exception {
         var c = caso();
         UUID participante = c.escenario().participanteId();
 
         var otroPermiso = HTTP.send(
-                get(participante, token("PARTICIPANTE", "BILLETERA_VER")), HttpResponse.BodyHandlers.ofString());
-        var sinToken = HTTP.send(get(participante, null), HttpResponse.BodyHandlers.ofString());
+                GruposReal.get(participante, GruposReal.token("PARTICIPANTE", "BILLETERA_VER")),
+                HttpResponse.BodyHandlers.ofString());
+        var sinToken = HTTP.send(GruposReal.get(participante, null), HttpResponse.BodyHandlers.ofString());
         // Firmado con OTRA clave (no la del JWKS) y con el payload de uno bueno alterado: grupos verifica la firma.
         var otraClave = KeyPairGenerator.getInstance("RSA").generateKeyPair();
         var tokenAjeno = HTTP.send(
-                get(participante, token(otraClave, "PARTICIPANTE", "SERVICIO_GARANTIA")),
+                GruposReal.get(participante, GruposReal.token(otraClave, "PARTICIPANTE", "SERVICIO_GARANTIA")),
                 HttpResponse.BodyHandlers.ofString());
-        String[] partes = token("PARTICIPANTE", "BILLETERA_VER").split("\\.");
+        String[] partes = GruposReal.token("PARTICIPANTE", "BILLETERA_VER").split("\\.");
         String payloadAlterado =
                 B64.encodeToString(new String(Base64.getUrlDecoder().decode(partes[1]), StandardCharsets.UTF_8)
                         .replace("BILLETERA_VER", "SERVICIO_GARANTIA")
                         .getBytes(StandardCharsets.UTF_8));
         var payloadToqueteado = HTTP.send(
-                get(participante, partes[0] + "." + payloadAlterado + "." + partes[2]),
+                GruposReal.get(participante, partes[0] + "." + payloadAlterado + "." + partes[2]),
                 HttpResponse.BodyHandlers.ofString());
 
         assertThat(otroPermiso.statusCode()).isEqualTo(403);
@@ -341,19 +185,19 @@ class CU25TitularContraGruposRealTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "invalido · grupos caido: no se abre nada (TitularNoResuelto, el aviso se reintenta); al volver grupos abre UNO solo")
+            "Dado grupos caido · Cuando garantia procesa la cuota en mora · Entonces no abre ningun expediente y el aviso se reintenta, y al volver grupos abre uno solo")
     void gruposCaido() throws Exception {
         var c = caso();
-        var titulares = adaptador();
+        var titulares = GruposReal.adaptador();
         UUID evento = UUID.randomUUID();
 
-        pararGrupos();
+        GruposReal.pararGrupos();
         assertThatThrownBy(() -> procesar(cuota(c, evento), titulares)).isInstanceOf(TitularNoResuelto.class);
         assertThat(expedientes(c.escenario().obligacionId()))
                 .as("grupos caido: sin expediente")
                 .isZero();
 
-        arrancarGrupos();
+        GruposReal.arrancarGrupos();
         assertThat(procesar(cuota(c, evento), titulares)).isEqualTo(Resultado.ABIERTO);
         assertThat(procesar(cuota(c, evento), titulares)).isEqualTo(Resultado.DUPLICADO);
         assertThat(expedientes(c.escenario().obligacionId()))
