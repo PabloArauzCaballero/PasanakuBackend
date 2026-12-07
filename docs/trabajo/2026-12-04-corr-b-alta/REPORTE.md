@@ -1,4 +1,4 @@
-> **AVANCE: 30 / 31 — 96,8 %.** Una microtarea sigue en BLOQUEADO: el ciclo completo de tokens contra TEST (H9.S1.M5), por falta de una cuenta de TEST con clave y segundo factor. La pasada 3 de REV-B (R-B-14 a R-B-16) está corregida.
+> **AVANCE: 28 / 31 — 90,3 %.** Abiertas: H9.S1.M5 (BLOQUEADO: ciclo de tokens contra TEST sin cuenta con clave y segundo factor) y H11.S1.M4 (A MEDIAS: un rojo de «Release iOS» en #590 sin clasificar, `evidencia/h11-s1-m4-checks.txt`). La línea anterior decía 30 / 31 y no coincidía con el plan (2026-12-07).
 
 ## Ronda 4 — pasada 3 de REV-B (2026-12-04)
 

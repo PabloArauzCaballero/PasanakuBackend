@@ -1,3 +1,5 @@
+> **AVANCE: 30 / 32 — 93,8 %.** H5.S1.M1–M4 cerradas por el plan sucesor `2026-12-04-corr-c-h5-compra/` (PR #604 mergeado); abierta H4.S1.M6 (prueba contra TEST) y H2.S1.M2 descartada.
+
 # Reporte — CORR-C: marketplace visible y usable en el celular
 
 > **AVANCE: 26 / 32 — 81,2 %.** Pasada 3 de REV-C: PASS. El merge con `dev` (`d3e236d3e`) está resuelto, el PR quedó MERGEABLE y el CI no tiene rojos propios (16 pass · 2 skipping · 1 fail «Release iOS» = BR-22, previo en `dev`; `evidencia/h8-merge-ci.txt`). (1 DESCARTADO aparte: H2.S1.M2 «Próximamente», reemplazada por el catálogo real.) CI del PR: 16 pass · 2 skipping · 1 fail **preexistente en `dev`** («Release iOS», deep link sin sesión; `evidencia/rev-r-c-08-ci.txt`).
