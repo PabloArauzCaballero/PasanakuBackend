@@ -18,4 +18,4 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Subir minimatch ^11.0.1 a 11.0.10 en el lockfile | lock resuelve 11.0.10 | `git diff yarn.lock` | HECHO — `git diff yarn.lock`: 3 líneas, 11.0.9→11.0.10 |
 | H1.S1.M2 | Escaneo OSV local | sin GHSA-3924 | `osv-scanner scan source -L yarn.lock` | HECHO — `evidencia/osv-local.txt`: antes 1 hallazgo, después «No issues found» | |
-| H1.S1.M3 | Install inmutable + lint/typecheck | exit 0 | `yarn install --immutable`, lint | A MEDIAS — install exit 0, lint 7 paquetes JS verde; typecheck/test:front de web y backoffice BLOQUEADO (ENVIRONMENT, `evidencia/typecheck-web-backoffice-environment.txt`) | |
+| H1.S1.M3 | Install inmutable + lint/typecheck | exit 0 | `yarn install --immutable`, lint | HECHO — lo bloqueado por entorno en la Mac lo corrió la CI de dev en 460441b16 (contiene #664): f0c `yarn install --immutable`, f1 lint y tipos, f2 test:front, f3 test:a11y y f4 build en success · `evidencia/ci-frontend-dev.txt` | |

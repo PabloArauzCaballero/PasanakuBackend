@@ -1,0 +1,23 @@
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/commits/98215614c/check-runs (head de #664, mergeado 2026-12-06T03:21:07Z)
+osv-scanner · success
+Frontend — Flutter y Angular (ADR-044) · skipped
+Dependencias vulnerables (OSV-Scanner) / osv-scan · success
+(el job Frontend se salteó en el PR por filtro de rutas)
+
+$ git merge-base --is-ancestor 98215614c 460441b16 → 460441b16 contiene #664
+$ job Frontend en dev 460441b16 (job 146342852381):
+f0a · compartir clientes Dart con los trabajos de macOS · success
+f0b · el plan coincide con la maqueta · success
+f0c · yarn install (nunca npm ni pnpm) · success
+f0d · tokens, simulado y clientes Dart (build_runner) · success
+f1 · lint y tipos — angular-eslint, flutter analyze y el barrido de reglas propias · success
+f2 · test:front — vitest (unidad, componente, contrato) + flutter test (unidad, widget, contrato) · success
+f3 · test:a11y — vitest-axe + meetsGuideline · success
+f4 · las dos apps Angular compilan bajo presupuesto · success
+f5 · el catalogo de @aportaya/ui en el navegador — prerenderizado, noindex, area tactil y capturas en los dos temas · success
+f6 · e2e del backoffice — el mock y el servidor los levanta Playwright, un worker · success
+f6b · capturas del backoffice como artifact (no van al repo) · success
+f7 · humo (Postman CLI) contra un backend real, si hay uno vivo · success
+$ grep del paso f0c en .github/workflows/ci.yml:
+339:          yarn install --immutable > /dev/null
+390:          yarn install --immutable
