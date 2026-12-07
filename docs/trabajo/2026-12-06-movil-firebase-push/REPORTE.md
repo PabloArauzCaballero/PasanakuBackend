@@ -1,10 +1,10 @@
 # Reporte — Móvil: push real con Firebase (archivos de configuración fuera de git)
 
-> **AVANCE: 23 / 23 — 100,0 %.**
+> **AVANCE: 22 / 23 — 95,7 %.**
 
 - Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/movil-firebase-push` (desde `origin/dev` 7f067aba0) · PR #685 a `dev` (sin mergear)
 - Peldaño de evidencia alcanzado: **`TESTED`** para el adaptador Dart (dobles, tres niveles) y **`RUNS`** para Android/iOS (builds con y sin configuración en exit 0). **No** `VERIFIED`: no hubo dispositivo real ni entrega de un aviso de punta a punta.
-- **En rojo:** ninguna prueba de la suite de CI. Las 14 goldens que fallaban en Mac pasan en Linux sin regenerar nada (cierre 2026-12-07, ver H8.S1.M2).
+- **En rojo:** el `flutter test` sin filtro (`-1907`, todo en `test/capturas/`, línea base ausente a propósito); ninguna prueba de los tres scripts de CI. H8.S1.M2 queda A MEDIAS por el alcance del DoD (ver A medias).
 
 ## Completado
 
@@ -31,12 +31,15 @@
 | H7.S1.M2 | Secretos `FIREBASE_ANDROID_JSON_B64` y `FIREBASE_IOS_PLIST_B64` cargados, sin imprimir el valor | `gh secret list … \| grep FIREBASE_` | PASS · `evidencia/H7-secretos.txt` |
 | H7.S1.M3 | Los dos pasos iOS que compilan Firebase (deep link; portada y registro) con plazo 30 y causa medida | check-runs del head 031803d2e | PASS — «Release iOS (macOS)» y «App — navegación en simulador iOS» success; #685 mergeado (4fa1a02c0) · `evidencia/H7-plazo-ios.txt` |
 | H8.S1.M1 | `dart analyze --fatal-infos`, `dart format`, `verificar_frontend.py movil` | ídem | PASS «No issues found!», 0 cambiados, «TODO OK» · `evidencia/H8-analyze-lint.txt` |
-| H8.S1.M2 | Suite completa de la app en Linux, reproduciendo el job «App — goldens (Linux)» (Flutter 3.44.8; clientes Dart por `./gradlew generateOpenApiClients`; `build_runner`). `origin/dev` 056be92bd, que ya incluye #685 | `yarn workspace @aportaya/movil test:front` / `test:goldens` / `test:a11y` | PASS: +1422 / +322 / +6, 0 fallas, 0 omitidos, exit 0 · `evidencia/H8S1M2-suite-linux.txt` |
 | H8.S1.M3 | PR a `dev` abierto por REST; ninguna configuración en ningún commit | `gh api …/pulls` + `git log --all --name-only \| grep …` | PASS — grep sin coincidencias (rc=1) |
 
 ## A medias
 
-ninguna
+### H8.S1.M2 — `flutter test` suite completa (DoD)
+- Qué anda: en Linux (Flutter 3.44.8, head cce618214) `test:front` +1422, `test:goldens` +322, `test:a11y` +6, exit 0, 0 omitidos (salida cruda: `evidencia/H8S1M2-salida-cruda-scripts-linux.txt`). El `flutter test` sin filtro tiene 0 fallas fuera de `test/capturas/`; sus únicos omitidos reales son 1 (`test/e2e_local/cliente_refresco_backend_test.dart`, requiere backend local). Las 14 fallas de Mac eran `ENVIRONMENT`; no se regeneró ninguna golden.
+- Qué no anda: `flutter test` sin sufijo → `09:45 +2077 ~1 -1907: Some tests failed.`, exit 1. Los 1907 están en `test/capturas/` (1894 con «Could not be compared against non-existent file»; 13 sin desglosar individualmente). Clasificación (regla 80.4): DATA — esas pruebas generan evidencia con `--update-goldens` y su PNG no se versiona (`scripts/ci/sin_capturas.sh`); ningún script ni job de CI las corre. Reconciliación: 1918 líneas `[E]` = 1907 nombres únicos + 11 repetidos; `-1907` es el conteo del runner. Evidencia: `evidencia/H8S1M2-flutter-test-sin-filtro.txt`.
+- Qué falta exactamente: la decisión de Pablo (abajo) sobre el alcance del DoD. Si «completo» es todo `test/`, habría que generar las líneas base de captura, que se pidió no hacer.
+- Dónde quedó: solo docs, rama `claude/cierre-goldens-linux`; el DoD no se reescribió.
 
 ## Pendiente
 
@@ -124,7 +127,10 @@ $ git log --all --name-only --format= | grep -E 'google-services.json|GoogleServ
 | [Resuelto 2026-12-07: pasan en Linux, `ENVIRONMENT` confirmado] Las 14 fallas de goldens se clasificaron `ENVIRONMENT` (Mac vs. Linux) **sin línea base** de `origin/dev` en Mac | Las referencias se generan en Linux (memoria del proyecto); ninguna de esas pantallas usa push | Confirmar en la imagen Linux / CI |
 | Android `soportado`, iOS `degradado` en `capacidades.dart` | En Android FCM entrega directo; en iOS falta la clave APNs | Pablo |
 
-## Cierre de H8.S1.M2 (2026-12-07)
+## Decisión pendiente (para Pablo)
+- **Ambigüedad:** el DoD de H8.S1.M2 dice «`flutter test` suite completa». ¿Significa los tres scripts de CI de la app (verdes) o todo `apps/movil/test` incluido `test/capturas/` (que exige líneas base no versionadas)? Supuesto tomado: no se regeneran goldens ni capturas y no se reescribe el DoD; la microtarea queda A MEDIAS hasta que lo confirmes.
+
+## Cierre parcial de H8.S1.M2 (2026-12-07; ver A medias)
 - Clasificación (regla 80.4): las 14 fallas de Mac eran `ENVIRONMENT` (rasterizador y medidas de texto de macOS); en Linux 0 fallan, no se regeneró ninguna golden ni se tocó ningún test.
-- No cubierto: un `flutter test` sin filtro da `+2077 ~1 -1907` porque `test/capturas/` (generadores de evidencia, «fuera de la suite» según su propio comentario) no tiene imagen base en el repo; ningún job de CI ni script `test:*` lo corre. No es regresión; no se tocó.
+- Un `flutter test` sin filtro da `+2077 ~1 -1907` por `test/capturas/` sin imagen base (DATA); está en A medias, ya no en «No cubierto».
 - No cubierto: `integration_test/` (simulador iOS) y los goldens de `packages/diseno_flutter`.

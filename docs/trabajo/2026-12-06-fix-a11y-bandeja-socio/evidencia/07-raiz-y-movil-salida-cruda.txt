@@ -1,0 +1,199 @@
+# Salida CRUDA de los comandos de la raiz y de @aportaya/movil en Linux (reemplaza el rotulo 'lineas filtradas' de 06-test-front-movil-linux.txt)
+# Entorno: Linux 6.18.44-fc-v1252 · Flutter 3.44.8 (Dart 3.12.2) · Node v22.23.5 · yarn 4.18.0 · head cce618214
+# Preparacion: yarn install --immutable; build de tokens, simulado, diseno-flutter y movil (build_runner); ./gradlew generateOpenApiClients (BUILD SUCCESSFUL). Despues de gradle hay que repetir 'yarn workspace @aportaya/movil build' (build_runner): en la 2a corrida no se hizo y movil no compilo (ver 07b).
+
+##### 1. yarn test:front (raiz) — con cache de turbo: 15 de 16 tareas repetidas de corridas reales previas en esta maquina
+# comando: yarn test:front
+# cola cruda (ultimas 40 lineas, sin filtrar; el log completo no se versiona por tamano: 3387 lineas)
+@aportaya/movil:test:front: 03:39 +1402: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: doble envío bloqueado: dos toques en «Comprar» mandan UNA compra
+@aportaya/movil:test:front: 03:39 +1402: /home/user/PasanakuBackend/apps/movil/test/alianzas/socio_test.dart: inválido: 500 del perfil → error accionable; reintentar lo trae
+@aportaya/movil:test:front: API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-INT-01 traza=traza-sintetica
+@aportaya/movil:test:front: 03:39 +1403: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: doble envío bloqueado: dos toques en «Comprar» mandan UNA compra
+@aportaya/movil:test:front: 03:39 +1403: /home/user/PasanakuBackend/apps/movil/test/alianzas/socio_test.dart: inválido: 501 del catálogo del socio (L1 sin desplegar) → «todavía no disponible»
+@aportaya/movil:test:front: API rechazo GET <ruta-omitida> HTTP 501 codigo=AP-INT-501 traza=traza-sintetica
+@aportaya/movil:test:front: 03:39 +1404: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: doble envío bloqueado: dos toques en «Comprar» mandan UNA compra
+@aportaya/movil:test:front: 03:39 +1405: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: 422 AP-CU139-04: dice qué pasó y qué hacer, y la hoja sigue abierta
+@aportaya/movil:test:front: API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU139-04 traza=t
+@aportaya/movil:test:front: 03:40 +1406: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: correcto: el carrusel sale ordenado y elegir una categoría la manda
+@aportaya/movil:test:front: 03:40 +1406: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: 503: el reintento reusa la MISMA clave (no se cobra dos veces)
+@aportaya/movil:test:front: API rechazo POST <ruta-omitida> HTTP 503 codigo=AP-CU139-09 traza=t
+@aportaya/movil:test:front: API rechazo POST <ruta-omitida> HTTP 503 codigo=AP-CU139-09 traza=t
+@aportaya/movil:test:front: 03:40 +1407: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: correcto: el carrusel sale ordenado y elegir una categoría la manda
+@aportaya/movil:test:front: 03:40 +1407: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: sin billetera activa: lo dice y no manda la compra
+@aportaya/movil:test:front: API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=t
+@aportaya/movil:test:front: 03:40 +1408: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: correcto: el carrusel sale ordenado y elegir una categoría la manda
+@aportaya/movil:test:front: 03:41 +1409: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: correcto: el buscador espera 300 ms y manda q; antes no pide
+@aportaya/movil:test:front: 03:41 +1410: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: con una sola letra no se manda q (AP-CU140-04 no llega a pasar)
+@aportaya/movil:test:front: 03:41 +1411: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: correcto: la hoja de filtros manda precio, entrega, calificación y orden
+@aportaya/movil:test:front: 03:42 +1412: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido: mínimo mayor que el máximo se marca en el campo y no se pide
+@aportaya/movil:test:front: 03:42 +1413: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido (R0-618 H1): un precio de 25 cifras se marca en el campo, no lanza y no se pide
+@aportaya/movil:test:front: 03:42 +1414: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido (R0-618 H2): mínimo de 17 cifras y máximo 1 no viaja; el error queda en el campo
+@aportaya/movil:test:front: 03:43 +1415: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: la tienda sin ofertas no ofrece buscar ni filtrar
+@aportaya/movil:test:front: 03:43 +1416: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: nada coincide → dice qué hacer y «Quitar filtros» vuelve a todo
+@aportaya/movil:test:front: 03:43 +1417: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido: 501 con filtros → «todavía no disponible» y «Ver toda la tienda»
+@aportaya/movil:test:front: API rechazo GET <ruta-omitida> HTTP 501 codigo=AP-INT-501 traza=traza-sintetica
+@aportaya/movil:test:front: 03:43 +1418: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido: 400 AP-CU140-03 se explica sin el código ni el texto del backend
+@aportaya/movil:test:front: API rechazo GET <ruta-omitida> HTTP 400 codigo=AP-CU140-03 traza=traza-sintetica
+@aportaya/movil:test:front: 03:43 +1419: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido: sin red → error de conexión con reintento; las categorías no tapan la tienda
+@aportaya/movil:test:front: API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-INT-01 traza=traza-sintetica
+@aportaya/movil:test:front: 03:43 +1420: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: correcto: tarjeta con estrellas y precio; tocar el comercio abre su página
+@aportaya/movil:test:front: 03:44 +1421: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: 50 ítems en tres páginas por cursor opaco, sin repetir
+@aportaya/movil:test:front: 03:45 +1422: All tests passed!
+
+ Tasks:    16 successful, 16 total
+Cached:    15 cached, 16 total
+  Time:    3m49.86s 
+
+exit_yarn_test_front=0
+
+##### 2. yarn test:front --force (sin cache) — FALLA @aportaya/simulado, 1a vez
+# comando: yarn test:front --force
+# cola cruda (ultimas 25 lineas, sin filtrar; el log completo no se versiona por tamano: 295 lineas)
+@aportaya/diseno-flutter:test:front: unhandled error during finalization of test:
+@aportaya/diseno-flutter:test:front: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_accion_test.dart
+@aportaya/diseno-flutter:test:front: PathNotFoundException: Deletion failed, path = '/tmp/flutter_tools.XWLOUE/flutter_test_listener.SSREMC' (OS Error: No such file or directory, errno = 2)
+@aportaya/diseno-flutter:test:front: #0      _Directory._deleteSync (dart:io/directory_impl.dart:216:7)
+@aportaya/diseno-flutter:test:front: #1      FileSystemEntity.deleteSync (dart:io/file_system_entity.dart:425:7)
+@aportaya/diseno-flutter:test:front: #2      ForwardingFileSystemEntity.deleteSync (package:file/src/forwarding/forwarding_file_system_entity.dart:70:16)
+@aportaya/diseno-flutter:test:front: #3      ErrorHandlingDirectory.deleteSync.<anonymous closure> (package:flutter_tools/src/base/error_handling_io.dart:715:22)
+@aportaya/diseno-flutter:test:front: #4      _runSync (package:flutter_tools/src/base/error_handling_io.dart:1116:16)
+@aportaya/diseno-flutter:test:front: #5      ErrorHandlingDirectory.deleteSync (package:flutter_tools/src/base/error_handling_io.dart:714:12)
+@aportaya/diseno-flutter:test:front: #6      FlutterPlatform._createListenerDart.<anonymous closure> (package:flutter_tools/src/test/flutter_platform.dart:787:15)
+@aportaya/diseno-flutter:test:front: #7      FlutterPlatform._startTest.finalize (package:flutter_tools/src/test/flutter_platform.dart:592:26)
+@aportaya/diseno-flutter:test:front: <asynchronous suspension>
+@aportaya/diseno-flutter:test:front: #8      asyncGuard.<anonymous closure> (package:flutter_tools/src/base/async_guard.dart:108:24)
+@aportaya/diseno-flutter:test:front: <asynchronous suspension>
+@aportaya/diseno-flutter:test:front: 
+@aportaya/simulado#test:front:  ERROR  command (/home/user/PasanakuBackend/packages/simulado) /tmp/xfs-5151110b/yarn run test:front exited (1)
+
+ Tasks:    8 successful, 16 total
+Cached:    0 cached, 16 total
+  Time:    14.364s 
+Failed:    @aportaya/simulado#test:front
+
+ WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+ ERROR  run failed: command  exited (1)
+exit_yarn_test_front_force=1
+
+##### 3. yarn test:front --force (sin cache) — FALLA @aportaya/simulado, 2a vez
+# comando: yarn test:front --force
+# cola cruda (ultimas 25 lineas, sin filtrar; el log completo no se versiona por tamano: 131 lineas)
+@aportaya/simulado:test:front:  ❯ pruebas/ejemplos-contra-esquema.spec.ts:38:28
+@aportaya/simulado:test:front:      36|   for (const archivo of servicios) {
+@aportaya/simulado:test:front:      37|     const servicio = archivo.replace(/\.json$/, '')
+@aportaya/simulado:test:front:      38|     const documento = JSON.parse(readFileSync(join(GENERADO, archivo),…
+@aportaya/simulado:test:front:        |                            ^
+@aportaya/simulado:test:front:      39|     const carpeta = join(EJEMPLOS, servicio)
+@aportaya/simulado:test:front:      40|     if (!existsSync(carpeta)) continue
+@aportaya/simulado:test:front: 
+@aportaya/simulado:test:front: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+@aportaya/simulado:test:front: 
+@aportaya/simulado:test:front: 
+@aportaya/simulado:test:front:  Test Files  1 failed | 5 passed (6)
+@aportaya/simulado:test:front:       Tests  40 passed (40)
+@aportaya/simulado:test:front:    Start at  07:23:56
+@aportaya/simulado:test:front:    Duration  1.07s (transform 247ms, setup 0ms, import 435ms, tests 588ms, environment 1ms)
+@aportaya/simulado:test:front: 
+@aportaya/simulado#test:front:  ERROR  command (/home/user/PasanakuBackend/packages/simulado) /tmp/xfs-fbdcee4e/yarn run test:front exited (1)
+
+ Tasks:    4 successful, 8 total
+Cached:    0 cached, 8 total
+  Time:    3.293s 
+Failed:    @aportaya/simulado#test:front
+
+ ERROR  run failed: command  exited (1)
+exit_yarn_test_front_force=1
+
+##### 4. Causa del fallo de simulado (extracto crudo de la 1a corrida --force)
+232:@aportaya/simulado:test:front:  FAIL  pruebas/patrones-de-importe.spec.ts > patrones de los contratos > cumplimiento: los límites de diligencia y de sandbox no admiten negativos (91.2.2)
+233:@aportaya/simulado:test:front: SyntaxError: Unexpected end of JSON input
+234:@aportaya/simulado:test:front:  ❯ patrones pruebas/patrones-de-importe.spec.ts:24:19
+242:@aportaya/simulado:test:front:  ❯ pruebas/patrones-de-importe.spec.ts:44:21
+
+
+##### movil: yarn workspace @aportaya/movil test:front
+# comando: yarn workspace @aportaya/movil test:front
+# cola cruda (ultimas 25 lineas, sin filtrar; el log completo no se versiona por tamano: 1732 lineas)
+API rechazo GET <ruta-omitida> HTTP 501 codigo=AP-INT-501 traza=traza-sintetica
+03:55 +1406: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: 503: el reintento reusa la MISMA clave (no se cobra dos veces)
+API rechazo POST <ruta-omitida> HTTP 503 codigo=AP-CU139-09 traza=t
+API rechazo POST <ruta-omitida> HTTP 503 codigo=AP-CU139-09 traza=t
+03:55 +1407: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: sin billetera activa: lo dice y no manda la compra
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=t
+03:56 +1408: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: correcto: el carrusel sale ordenado y elegir una categoría la manda
+03:57 +1409: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: correcto: el buscador espera 300 ms y manda q; antes no pide
+03:58 +1410: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: con una sola letra no se manda q (AP-CU140-04 no llega a pasar)
+03:58 +1411: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: correcto: la hoja de filtros manda precio, entrega, calificación y orden
+03:59 +1412: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido: mínimo mayor que el máximo se marca en el campo y no se pide
+03:59 +1413: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido (R0-618 H1): un precio de 25 cifras se marca en el campo, no lanza y no se pide
+03:59 +1414: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido (R0-618 H2): mínimo de 17 cifras y máximo 1 no viaja; el error queda en el campo
+04:00 +1415: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: la tienda sin ofertas no ofrece buscar ni filtrar
+04:00 +1416: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: nada coincide → dice qué hacer y «Quitar filtros» vuelve a todo
+04:00 +1417: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido: 501 con filtros → «todavía no disponible» y «Ver toda la tienda»
+API rechazo GET <ruta-omitida> HTTP 501 codigo=AP-INT-501 traza=traza-sintetica
+04:00 +1418: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido: 400 AP-CU140-03 se explica sin el código ni el texto del backend
+API rechazo GET <ruta-omitida> HTTP 400 codigo=AP-CU140-03 traza=traza-sintetica
+04:00 +1419: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido: sin red → error de conexión con reintento; las categorías no tapan la tienda
+API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-INT-01 traza=traza-sintetica
+04:00 +1420: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: correcto: tarjeta con estrellas y precio; tocar el comercio abre su página
+04:01 +1421: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: 50 ítems en tres páginas por cursor opaco, sin repetir
+04:02 +1422: All tests passed!
+exit_test:front=0
+
+##### movil: yarn workspace @aportaya/movil test:goldens
+# comando: yarn workspace @aportaya/movil test:goldens
+# cola cruda (ultimas 25 lineas, sin filtrar; el log completo no se versiona por tamano: 447 lineas)
+01:04 +300: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+01:04 +301: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+01:04 +302: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · claro pendiente: contraste, área táctil y etiquetas
+01:05 +303: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 360 dp · texto 130 %
+01:05 +304: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · claro en espera: contraste, área táctil y etiquetas
+01:05 +305: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 412 dp · texto 130 %
+01:05 +306: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 412 dp · texto 130 %
+01:05 +307: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · claro error: contraste, área táctil y etiquetas
+01:05 +308: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 412 dp · texto 130 %
+01:05 +309: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 412 dp · texto 130 %
+01:05 +310: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · oscuro · 360 dp
+01:05 +311: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+01:05 +312: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+01:05 +313: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · oscuro · 1280 dp
+01:05 +314: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+01:05 +315: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: sin cuenta · oscuro · 412 dp
+01:06 +316: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro vacío (sin cuenta): contraste, área táctil y etiquetas
+01:06 +317: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro pendiente: contraste, área táctil y etiquetas
+01:06 +318: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro en espera: contraste, área táctil y etiquetas
+01:06 +319: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro lista: contraste, área táctil y etiquetas
+01:06 +320: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro error: contraste, área táctil y etiquetas
+01:06 +321: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro carga: contraste y etiquetas
+01:06 +322: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: (tearDownAll)
+01:06 +322: All tests passed!
+exit_test:goldens=0
+
+##### movil: yarn workspace @aportaya/movil test:a11y
+# comando: yarn workspace @aportaya/movil test:a11y
+# cola cruda (ultimas 25 lineas, sin filtrar; el log completo no se versiona por tamano: 76 lineas)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.2.0 available)
+Got dependencies!
+59 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/PasanakuBackend/apps/movil/test/a11y/tutoriales_a11y_test.dart
+00:00 +0: /home/user/PasanakuBackend/apps/movil/test/a11y/tutoriales_a11y_test.dart: el globo del tutorial, sobre la pantalla real, cumple las guías
+00:00 +1: /home/user/PasanakuBackend/apps/movil/test/a11y/pantalla_de_saldo_a11y_test.dart: la pantalla de saldo cumple las guías de accesibilidad de Flutter
+00:01 +2: /home/user/PasanakuBackend/apps/movil/test/a11y/pantalla_de_saldo_a11y_test.dart: la pantalla de saldo cumple las guías de accesibilidad de Flutter
+00:01 +3: /home/user/PasanakuBackend/apps/movil/test/a11y/pantalla_de_saldo_a11y_test.dart: el estado de error también: el botón de reintento se alcanza y se lee
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 401 codigo=AP-CU04-01 traza=t
+00:02 +4: /home/user/PasanakuBackend/apps/movil/test/a11y/reducir_movimiento_test.dart: el helper central convierte cualquier animación en cero
+00:03 +5: /home/user/PasanakuBackend/apps/movil/test/a11y/reducir_movimiento_test.dart: pantallas y controles animados se asientan con reducir movimiento
+00:03 +6: All tests passed!
+exit_test:a11y=0
