@@ -15,7 +15,8 @@
 #     no pasan por la linea de comandos, no se imprimen y no se guardan.
 #   · La semilla y el URI otpauth se muestran UNA vez, solo en la terminal de quien corre el guion, para cargarlos en
 #     la app autenticadora. No van a ningun log ni a ningun archivo. No los pegues en un chat ni en un ticket.
-#   · Si la cuenta ya tiene TOTP, no se toca: no se reemplaza un factor ajeno.
+#   · Si la cuenta ya tiene TOTP, no se toca: no se reemplaza un factor ajeno. Excepcion: el TOTP MARCADOR que el seed 17
+#     siembra para SINT-E2E-OP (`enc:v1:sintetico-…`, no descifra ni autentica) no cuenta como TOTP: se desactiva y se siembra el real.
 #
 # COMO SE CORRE (desde tu maquina)
 #   ssh root@161.97.85.216 'bash -s'                         < despliegue/ensayos/arrancar_totp_test.sh   # SINT-E2E-A, B y OP
@@ -96,7 +97,7 @@ main() {
     psql_pg -tA -F ' ' <<SQL
 SELECT u.codigo_publico,
        CASE WHEN EXISTS (SELECT 1 FROM identidad.factor_mfa f
-                          WHERE f.usuario_id = u.id AND f.tipo = 'TOTP' AND f.activo AND f.confirmado_en IS NOT NULL)
+                          WHERE f.usuario_id = u.id AND f.tipo = 'TOTP' AND f.activo AND f.confirmado_en IS NOT NULL AND f.secreto_cifrado NOT LIKE 'enc:v1:sintetico-%')
             THEN 'totp=si' ELSE 'totp=no' END
   FROM identidad.usuario u
  WHERE u.codigo_publico IN ($lista_sql) AND u.eliminado_en IS NULL
@@ -138,7 +139,7 @@ SQL
   for cod in "${codigos[@]}"; do
     id="$(psql_pg -tA -c "SELECT id FROM identidad.usuario WHERE codigo_publico = '$cod' AND eliminado_en IS NULL")"
     if [ -z "$id" ]; then echo "[totp] $cod: no existe o esta dado de baja; se salta" >&2; continue; fi
-    if [ "$(psql_pg -tA -c "SELECT count(*) FROM identidad.factor_mfa WHERE usuario_id = '$id' AND tipo = 'TOTP' AND activo AND confirmado_en IS NOT NULL")" != 0 ]; then
+    if [ "$(psql_pg -tA -c "SELECT count(*) FROM identidad.factor_mfa WHERE usuario_id = '$id' AND tipo = 'TOTP' AND activo AND confirmado_en IS NOT NULL AND secreto_cifrado NOT LIKE 'enc:v1:sintetico-%'")" != 0 ]; then
       echo "[totp] $cod: ya tiene TOTP activo; no se reemplaza"; continue
     fi
     salida="$(cifrar "$tmp" "$PY" "$llave")" || { llave=""; echo "ERROR: no pude cifrar la semilla (falta python3 con cryptography y docker no esta disponible)" >&2; return 6; }
@@ -148,6 +149,9 @@ SQL
     local filas
     filas="$(psql_pg -tA <<SQL 2>/dev/null
 BEGIN;
+-- el TOTP MARCADOR que siembra el seed 17 para OP (enc:v1:sintetico-…) no autentica nada: se desactiva y lo reemplaza el real
+UPDATE identidad.factor_mfa SET activo = FALSE
+ WHERE usuario_id = '$id' AND tipo = 'TOTP' AND activo AND secreto_cifrado LIKE 'enc:v1:sintetico-%';
 WITH nuevo AS (
   INSERT INTO identidad.factor_mfa (usuario_id, tipo, secreto_cifrado, version_llave, activo, es_principal, confirmado_en)
   SELECT '$id', 'TOTP', '$cifrado', $vigente, TRUE, TRUE, now()

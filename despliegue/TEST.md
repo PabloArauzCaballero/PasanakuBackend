@@ -146,8 +146,10 @@ correos personales y sin tocar la base a mano:
 
 `SINT-E2E-OP` es distinta de la cuenta del operador humano y no la toca. **R-SEG-10 se respeta tal cual:**
 al tener un rol GLOBAL no puede llevar factor SMS (el trigger `tg_factor_operador_valido` lo rechaza) ni abre sesión sin TOTP
-confirmado (`tg_sesion_operador_mfa`), así que el seeder **no le siembra ningún factor**; el TOTP lo pone
-`arrancar_totp_test.sh` (su lista por omisión ya incluye `SINT-E2E-OP`). No hay doble aprobación sobre `asignacion_rol` en el esquema:
+confirmado (`tg_sesion_operador_mfa`), así que el seeder **no le siembra SMS**: le siembra un TOTP **marcador** (`enc:v1:sintetico-…-pendiente`) que no descifra ni autentica
+(lo exige el gate `verificar_seguridad.py`: todo operador de dev lleva TOTP, igual que `USR000091`). OP no puede entrar hasta que
+`arrancar_totp_test.sh` (su lista por omisión ya incluye `SINT-E2E-OP`) desactive el marcador y siembre el TOTP real; `sembrar_test.sh`
+no reactiva el marcador si ya hay un TOTP real. No hay doble aprobación sobre `asignacion_rol` en el esquema:
 solo `ck_asignacion_no_autoasignada` (R-SEG-07), que cumple el otorgante `SINT-E2E-0`. La credencial de OP es **opcional**: solo se
 pone si el guion recibe `CUENTA_OP_CLAVE` (16 caracteres o más, generada fuera del repositorio, junto a las de A y B); sin ella OP
 queda sin credencial y el guion se comporta como antes para A y B.
