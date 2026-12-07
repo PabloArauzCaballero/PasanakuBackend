@@ -191,6 +191,12 @@ public class CU152Adjuntos {
         } catch (ErroresDelChat.NoDisponible caida) {
             throw caida;
         } catch (ErrorDeDominio rechazo) {
+            // El adaptador S3 envuelve la falla del almacen (conexion, escritura) en un ErrorDeDominio CON causa; sus
+            // reglas de tipo y tamano lo lanzan SIN causa. Solo estas ultimas son un archivo no admitido (422): con
+            // MinIO caido el contrato dice 503 AP-CU152-07 (H3.S1.M3, descubierto contra MinIO real).
+            if (rechazo.getCause() != null) {
+                throw ErroresDelChat.almacenNoDisponible();
+            }
             throw ErroresDelChat.adjuntoNoAdmitido("el archivo no es valido");
         } catch (RuntimeException caida) {
             throw ErroresDelChat.almacenNoDisponible();

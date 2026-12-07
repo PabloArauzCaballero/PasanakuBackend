@@ -1,0 +1,13 @@
+> Task :servicios:conversaciones:spotlessJavaCheck UP-TO-DATE
+> Task :servicios:conversaciones:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:conversaciones:spotlessKotlinGradleCheck UP-TO-DATE
+> Task :servicios:conversaciones:spotlessCheck UP-TO-DATE
+
+> Task :servicios:conversaciones:testBarrido
+
+> Task :servicios:conversaciones:check
+
+BUILD SUCCESSFUL in 20s
+44 actionable tasks: 4 executed, 40 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+BUILD SUCCESSFUL in 19s
