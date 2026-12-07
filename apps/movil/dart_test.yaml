@@ -1,0 +1,9 @@
+# `flutter test` sin filtro = la suite de COMPORTAMIENTO. Los generadores de capturas (etiqueta `capturas`,
+# carpeta test/capturas) no comparan contra una línea base: escriben PNG a evidencia/ (gitignored, el repo no
+# versiona capturas, scripts/ci/sin_capturas.sh). Sin --update-goldens fallan con «Could not be compared against
+# non-existent file». Se corren aparte: `yarn workspace @aportaya/movil test:capturas`.
+# Los tests de comportamiento de esa carpeta (rediseno/inventario_test, adaptador_por_contrato_test) no llevan la etiqueta.
+tags:
+  capturas:
+
+exclude_tags: capturas

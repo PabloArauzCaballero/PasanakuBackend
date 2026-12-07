@@ -1,3 +1,6 @@
+@Tags(['capturas'])
+library;
+
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligaciones_simuladas.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
