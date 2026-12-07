@@ -1,4 +1,4 @@
-> **AVANCE: 30 / 32 — 93,8 %.** H5.S1.M1–M4 cerradas por el plan sucesor `2026-12-04-corr-c-h5-compra/` (PR #604 mergeado); abierta H4.S1.M6 (catálogo ya aplicado en TEST; falta la captura con sesión) y H2.S1.M2 descartada.
+> **AVANCE: 31 / 32 — 96,9 %.** H4.S1.M6 cerrada el 2026-12-07 (Tienda vista con sesión real en TEST). H2.S1.M2 descartada (decisión de Pablo).
 
 # Reporte — CORR-C: marketplace visible y usable en el celular
 
@@ -50,17 +50,11 @@
 A-C2 **confirmada por Pablo** (2026-12-04): barra Inicio · Grupos · [QR] · Tienda · Perfil, sin Movimientos.
 
 ## A medias
-### H4 (hito) — Catálogo real de aliados
-- Qué anda: esquema, semilla, endpoints, cliente y pantallas, todo con tests en verde y la base real en los tests de integración.
-- Qué anda además (2026-12-07): el guion corrió en TEST tras el despliegue de 551ffc8: 5 ofertas publicadas, 5 con categoría, 3 socios con descripción; la segunda corrida da «cambios: 0»; la ruta `/api/v1/publicidad/catalogo` responde 401 sin sesión (`evidencia/h4-catalogo-en-test.txt`).
-- Qué no anda: la pestaña no se vio con sesión: no hay cuenta sintética de participante en TEST.
-- Qué falta exactamente (H4.S1.M6): que Pablo cree la cuenta sintética de participante en TEST; con ella, abrir «Tienda» en TestFlight (o en app.aportaya…sslip.io) y guardar la captura en `evidencia/`.
-- Dónde quedó: rama `claude/corr-c-marketplace`, compila, gates en verde.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H4.S1.M6 | A MEDIAS | Cuenta sintética de participante en TEST (Pablo) para la captura de la pestaña |
 | H5.S1.M1–M4 | TODO | Build siguiente (decisión de Pablo). Diseño listo en `evidencia/propuesta-contrato-tienda.md` |
 | H2.S1.M2 | DESCARTADO | Pantalla «Próximamente» reemplazada por el catálogo real (decisión de Pablo 2026-12-04) |
 
