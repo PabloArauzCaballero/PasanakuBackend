@@ -1,0 +1,9 @@
+## front exit 0
+04:40 +1421: /home/user/wt709/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: 50 ítems en tres páginas por cursor opaco, sin repetir
+04:41 +1422: All tests passed!
+## gold exit 0
+01:22 +322: /home/user/wt709/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: (tearDownAll)
+01:22 +322: All tests passed!
+## a11y exit 0
+00:02 +5: /home/user/wt709/apps/movil/test/a11y/reducir_movimiento_test.dart: pantallas y controles animados se asientan con reducir movimiento
+00:03 +6: All tests passed!
