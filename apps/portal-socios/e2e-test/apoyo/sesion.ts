@@ -25,12 +25,11 @@ export async function codigoNuevo(): Promise<string> {
  * parte del camino y se declaran.
  */
 export async function iniciarSesion(page: Page, vigia: Vigia): Promise<string> {
-  let token = ''
-  page.on('response', async (r) => {
-    if (r.request().method() !== 'POST' || !new URL(r.url()).pathname.endsWith('/sesiones') || !r.ok()) return
-    const cuerpo = (await r.json().catch(() => null)) as { tokenAcceso?: string } | null
-    if (cuerpo?.tokenAcceso) token = cuerpo.tokenAcceso
-  })
+  // El cuerpo se lee EN CUANTO llega la respuesta que trae el token (no en un manejador suelto que compite con la
+  // navegación): `waitForResponse` fija cuál es y `.json()` se encadena de inmediato. Si no se puede leer, falla fuerte.
+  const respuesta = page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/sesiones') && r.ok())
+  const token = respuesta.then(async (r) => ((await r.json()) as { tokenAcceso?: string }).tokenAcceso ?? '')
+  token.catch(() => undefined)
   await vigia.permitiendo([401, 422], async () => {
     await page.goto('/ingreso')
     await page.getByLabel('Correo').fill(requerido('PORTAL_TEST_CORREO'))
@@ -41,6 +40,7 @@ export async function iniciarSesion(page: Page, vigia: Vigia): Promise<string> {
     if (await codigo.isVisible()) await codigo.fill(await codigoNuevo())
     await expect(page).not.toHaveURL(/\/ingreso/)
   })
-  await expect.poll(() => token !== '', { message: 'el ingreso no devolvió un token de acceso' }).toBe(true)
-  return token
+  const valor = await token
+  expect(valor, 'el ingreso no devolvió un token de acceso').not.toBe('')
+  return valor
 }
