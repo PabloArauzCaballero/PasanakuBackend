@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  * B5 de la revision R0 de #636 (mutantes M4, M5 y M14 de la billetera del socio), contra PostgreSQL real: cada prueba
  * falla si se quita la condicion que protege. publicidad es el DOBLE {@link RepresentacionDoble}.
  */
-class BilleteraDeSocioMutantesTest extends BaseDeSocios {
+class BilleteraDeSocioRepositorioTest extends BaseDeSocios {
 
     CU148ConsultarBilleteraDeSocio billeteraCU;
     UUID persona;
