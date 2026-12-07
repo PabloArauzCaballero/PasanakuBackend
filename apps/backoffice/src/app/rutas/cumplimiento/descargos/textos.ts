@@ -54,7 +54,7 @@ export const textosDescargos = {
     reintentar: 'Reintentar',
     pregunta: { aceptado: '¿Aceptar este descargo?', rechazado: '¿Rechazar este descargo?' },
     cancelar: 'Volver',
-    hecho: { ACEPTADO: 'Descargo aceptado. El expediente quedó subsanado.', RECHAZADO: 'Descargo rechazado. El expediente pasó a gestión de cobranza.' } as Readonly<Record<string, string>>,
+    hecho: { ACEPTADO: 'Descargo aceptado. El expediente quedó subsanado.', RECHAZADO: 'Descargo rechazado. El expediente pasó a gestión de cobranza.' },
   },
   errores: {
     decision: 'Elegí si aceptás o rechazás el descargo.',
