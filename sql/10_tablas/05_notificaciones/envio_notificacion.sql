@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS notificaciones.envio_notificacion (
   version_plantilla_id               UUID NOT NULL,
   canal_vinculado_id                 UUID,
   canal                              VARCHAR(15) NOT NULL,
-  destinatario                       VARCHAR(150) NOT NULL,
+  destinatario                       VARCHAR(255) NOT NULL,
   clave_idempotencia                 VARCHAR(120) NOT NULL,
   encolado_en                        TIMESTAMPTZ NOT NULL,
   contenido_enviado                  TEXT NOT NULL,

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · notificaciones",
-    "description": "# AportaYa · notificaciones\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**11 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · notificaciones\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**13 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -116,7 +116,7 @@
             }
           ]
         },
-        "description": "## Procesar una respuesta entrante\n\nLa unica puerta que abre alguien de afuera. Verifica la firma ANTES de tocar la base, y no revela nada: un remitente desconocido recibe la misma respuesta que un mensaje duplicado. Contestar «ese numero no existe» convertiria este webhook en un directorio de clientes.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `procesarRespuestaEntrante` |\n| **Ruta** | `POST /api/v1/notificaciones/webhooks/{proveedor}` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU82-01` | Firma invalida |\n| `AP-CU82-02` | Remitente desconocido |\n| `AP-CU82-03` | Mensaje duplicado |\n| `AP-CU82-04` | Fuera de ventana |\n| `AP-CU80-01` | Sin plantilla aprobada |\n| `AP-CU80-02` | Canal no verificado |\n| `AP-CU80-03` | Destinatario suprimido |\n| `AP-CU80-04` | Evento reservado |\n| `AP-CU80-05` | Filtro de listado invalido |\n| `AP-CU81-01` | Periodo no abierto |\n| `AP-CU81-02` | Sin programacion |\n| `AP-CU83-01` | Sin proveedor para canal |\n| `AP-CU83-02` | Envio ya procesado |\n| `AP-CU83-03` | Ritmo excedido |\n| `AP-CU83-04` | Proveedor degradado |\n| `AP-CU83-05` | Agotados los reintentos |\n| `AP-CU83-06` | Filtro de listado invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Procesar una respuesta entrante\n\nLa unica puerta que abre alguien de afuera. Verifica la firma ANTES de tocar la base, y no revela nada: un remitente desconocido recibe la misma respuesta que un mensaje duplicado. Contestar «ese numero no existe» convertiria este webhook en un directorio de clientes.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `procesarRespuestaEntrante` |\n| **Ruta** | `POST /api/v1/notificaciones/webhooks/{proveedor}` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU82-01` | Firma invalida |\n| `AP-CU82-02` | Remitente desconocido |\n| `AP-CU82-03` | Mensaje duplicado |\n| `AP-CU82-04` | Fuera de ventana |\n| `AP-CU80-01` | Sin plantilla aprobada |\n| `AP-CU80-02` | Canal no verificado |\n| `AP-CU80-03` | Destinatario suprimido |\n| `AP-CU80-04` | Evento reservado |\n| `AP-CU80-05` | Filtro de listado invalido |\n| `AP-CU80-06` | Token de dispositivo invalido |\n| `AP-CU80-07` | Canal push bloqueado por usuario |\n| `AP-CU81-01` | Periodo no abierto |\n| `AP-CU81-02` | Sin programacion |\n| `AP-CU83-01` | Sin proveedor para canal |\n| `AP-CU83-02` | Envio ya procesado |\n| `AP-CU83-03` | Ritmo excedido |\n| `AP-CU83-04` | Proveedor degradado |\n| `AP-CU83-05` | Agotados los reintentos |\n| `AP-CU83-06` | Filtro de listado invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"canal\": \"IN_APP\",\n  \"remitente\": \"remitente-de-prueba\",\n  \"firma\": \"firma-de-prueba\",\n  \"cargaUtil\": \"cargaUtil-de-prueba\",\n  \"contenido\": \"contenido-de-prueba\",\n  \"claveIdempotencia\": \"claveIdempotencia-de-prueba\",\n  \"notificacionRelacionadaId\": \"{{notificacionRelacionadaId}}\"\n}",
@@ -840,6 +840,151 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [200, 401];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "registrarCanalPush · Registra o renueva el token de avisos del dispositivo de la persona autenticada",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/notificaciones/canal-push",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "notificaciones",
+            "canal-push"
+          ],
+          "variable": []
+        },
+        "description": "## Registra o renueva el token de avisos del dispositivo de la persona autenticada\n\nAlta y renovacion IDEMPOTENTE (CU-80 ampliado): repetir la misma llamada deja UNA sola fila y contesta lo mismo. La persona es la de la sesion, nunca la del cuerpo. El token viaja en el CUERPO y no en la URL (regla 90.2.2), y no se devuelve ni se registra en ningun log. Hoy hay UN canal PUSH activo por persona: registrar otro token deja de usar el anterior (renovacion del token de FCM, o un dispositivo nuevo). Si el token ya estaba vinculado a otra persona porque aquella no cerro sesion, pasa a la persona autenticada: el token identifica al aparato, no a la persona.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `registrarCanalPush` |\n| **Ruta** | `PUT /api/v1/notificaciones/canal-push` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"1\",\n  \"plataforma\": \"ANDROID\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "darDeBajaCanalPush · Da de baja el canal de avisos de la persona autenticada (al cerrar sesion)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/notificaciones/canal-push",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "notificaciones",
+            "canal-push"
+          ],
+          "variable": []
+        },
+        "description": "## Da de baja el canal de avisos de la persona autenticada (al cerrar sesion)\n\nIdempotente: sin canal activo tambien contesta 204. Solo toca los canales PUSH de la persona de la sesion.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `darDeBajaCanalPush` |\n| **Ruta** | `DELETE /api/v1/notificaciones/canal-push` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `204`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [204, 401];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

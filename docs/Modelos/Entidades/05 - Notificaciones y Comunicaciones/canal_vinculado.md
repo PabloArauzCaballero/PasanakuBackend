@@ -6,7 +6,7 @@ tabla: canal_vinculado
 clase: CanalVinculado
 modulo: "05 — Notificaciones y Comunicaciones"
 clave_primaria: [id]
-columnas: 12
+columnas: 13
 fk_salientes: 1
 fk_entrantes: 2
 append_only: false
@@ -23,7 +23,7 @@ append_only: false
 | `id` | UUID | PK | no | PK |
 | `usuario_id` | UUID | FK IDX | no | FK, IDX |
 | `tipo` | VARCHAR(15) | — | no | CK |
-| `identificador` | VARCHAR(150) | UQ | no | UQ+tipo |
+| `identificador` | VARCHAR(255) | UQ | no | UQ+tipo |
 | `verificado` | BOOLEAN | — | no | — |
 | `verificado_en` | TIMESTAMPTZ | — | sí | NULL |
 | `opt_in_en` | TIMESTAMPTZ | — | sí | NULL |
@@ -32,6 +32,7 @@ append_only: false
 | `ventana_conversacion_hasta` | TIMESTAMPTZ | — | sí | NULL |
 | `rebotes_consecutivos` | SMALLINT | — | no | — |
 | `estado` | VARCHAR(25) | IDX | no | CK, IDX |
+| `plataforma` | VARCHAR(10) | — | sí | CK, NULL |
 
 ## Claves foráneas salientes
 

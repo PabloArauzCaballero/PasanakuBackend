@@ -10,8 +10,9 @@ import io.flutter.plugin.common.MethodChannel
 /// biometría, protección de pantalla y cámara. `Haptica`, `AlmacenSeguro` y
 /// `Conectividad` no necesitan código nativo propio — `HapticFeedback` y
 /// `flutter_secure_storage`/`connectivity_plus` ya resuelven todo del lado Dart.
-/// `AvisosPush` no tiene receptor nativo todavía: es el hueco declarado del informe
-/// del carril (pide el SDK de Firebase, decisión que no es de este carril).
+/// `AvisosPush` tampoco necesita canal propio: lo resuelve el plugin `firebase_messaging`
+/// (SDK de Firebase), con `google-services.json` fuera de git — ver
+/// `docs/trabajo/2026-12-06-movil-firebase-push/PLAN.md`.
 ///
 /// `FlutterFragmentActivity`, no `FlutterActivity`: `BiometricPrompt` exige una
 /// `FragmentActivity` para alojar su propio `DialogFragment` interno — con

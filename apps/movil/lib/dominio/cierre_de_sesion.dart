@@ -4,16 +4,24 @@ import 'package:aportaya_cliente_identidad/aportaya_cliente_identidad.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../infraestructura/plataforma.dart';
 import '../proveedores/sesion.dart';
 import 'cliente.dart' show dioProvider;
+
+/// Da de baja el canal push con el [acceso] vigente. Mejor esfuerzo: no lanza.
+typedef BajaDelCanalPush = Future<bool> Function(String acceso);
 
 /// Revoca en el servidor cuando hay red y siempre borra localmente, incluso si
 /// DELETE queda fuera de línea o agota el plazo total.
 class CierreDeSesion {
-  CierreDeSesion(this._sesion, this._dio);
+  CierreDeSesion(this._sesion, this._dio, [this._bajaDelCanalPush]);
 
   final Sesion _sesion;
   final Dio _dio;
+
+  /// Da de baja el canal de avisos de este dispositivo mientras el acceso sigue siendo
+  /// válido (`null`: no hay push que dar de baja, p. ej. en la web).
+  final BajaDelCanalPush? _bajaDelCanalPush;
 
   /// Con [esperarAlServidor] en `false` (el candado: «Entrar con mi contraseña») se
   /// cierra localmente al instante y la revocación sigue sola: antes, con la red
@@ -27,7 +35,7 @@ class CierreDeSesion {
     try {
       final acceso = await _sesion.tokenDeAcceso();
       if (acceso != null && acceso.isNotEmpty) {
-        revocacion = _revocar(acceso).catchError((Object _) {});
+        revocacion = _revocarTodo(acceso).catchError((Object _) {});
       }
       if (esperarAlServidor) await revocacion;
     } on Object {
@@ -40,6 +48,20 @@ class CierreDeSesion {
       }
     }
     if (!esperarAlServidor) unawaited(revocacion);
+  }
+
+  /// La revocación de la sesión y la baja del canal push, a la vez y cada una con su
+  /// propio plazo: si una falla, la otra sigue y el cierre local no espera de más.
+  Future<void> _revocarTodo(String acceso) async {
+    final baja = _bajaDelCanalPush;
+    await Future.wait<void>([
+      _revocar(acceso),
+      if (baja != null)
+        baja(acceso)
+            .timeout(const Duration(milliseconds: 2400))
+            .then<void>((_) {})
+            .catchError((Object _) {}),
+    ]);
   }
 
   Future<void> _revocar(String acceso) async {
@@ -69,5 +91,9 @@ class CierreDeSesion {
 }
 
 final cierreDeSesionProvider = Provider<CierreDeSesion>(
-  (ref) => CierreDeSesion(ref.watch(sesionProvider), ref.watch(dioProvider)),
+  (ref) => CierreDeSesion(
+    ref.watch(sesionProvider),
+    ref.watch(dioProvider),
+    bajaDelCanalPushDeLaPlataforma(() => ref.read(dioProvider)),
+  ),
 );
