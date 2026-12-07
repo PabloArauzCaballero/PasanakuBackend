@@ -98,14 +98,14 @@ class LecturaDeExpedienteWebTest {
     void cumplimientoLeeElExpediente() throws Exception {
         when(lectura.expediente(eq(EXPEDIENTE), any()))
                 .thenReturn(vista(
-                        "EN_DESCARGO",
+                        "NOTIFICADO",
                         Optional.of(new Descargo(DESCARGO, "PRESENTADO", "Ya pague", "[]", T, null, null)),
                         List.of(new Evidencia(EVIDENCIA, "LOG_SISTEMA", "Recordatorios acusados", null, null, T))));
 
         detalleCon(Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER"), EXPEDIENTE)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.expedienteId").value(EXPEDIENTE.toString()))
-                .andExpect(jsonPath("$.estado").value("EN_DESCARGO"))
+                .andExpect(jsonPath("$.estado").value("NOTIFICADO"))
                 .andExpect(jsonPath("$.montoInvolucrado.monto").value("500.00"))
                 .andExpect(jsonPath("$.montoInvolucrado.moneda").value("BOB"))
                 .andExpect(jsonPath("$.descargo.argumento").value("Ya pague"))

@@ -61,6 +61,19 @@ export function crearResolverDescargo(): (expedienteId: string, entrada: Entrada
   return (id, entrada) => http.post<SalidaResolucionDescargo>(`${gateway}/incumplimientos/${encodeURIComponent(id)}/descargo/resolucion`, entrada)
 }
 
+/**
+ * Lo que el participante adjuntó, una referencia por renglón. `evidenciasJson` es texto libre del participante: se lee
+ * con tolerancia (si no es una lista, no hay referencias que mostrar) y nunca se interpreta como HTML ni como enlace.
+ */
+export function referenciasDelDescargo(evidenciasJson: string): string[] {
+  try {
+    const dato: unknown = JSON.parse(evidenciasJson)
+    return Array.isArray(dato) ? dato.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).filter((x) => x.trim() !== '') : []
+  } catch {
+    return []
+  }
+}
+
 export type RechazoDeResolucion = { mensaje: string; campo?: CampoDeResolucion }
 
 const E = textosDescargos.errores
