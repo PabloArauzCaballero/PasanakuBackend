@@ -1,9 +1,9 @@
 # Reporte — test:a11y de la bandeja del socio vence por plazo en CI
 
-> **AVANCE: 6 / 7 — 85,7 %.**
+> **AVANCE: 7 / 7 — 100,0 %.**
 
 - Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/fix-a11y-bandeja-socio-plazo` (desde `origin/dev` 69997bd35)
-- Peldaño de evidencia: `TESTED` en local (suite dirigida, también con la CPU cargada). H1.S1.M7 queda A MEDIAS: `yarn test:front` de la raíz en Linux dio 16/16 con caché de turbo y falla sin caché por una carrera en `@aportaya/simulado` (ver A medias).
+- Peldaño de evidencia: `TESTED` (suite dirigida + `yarn test:front --force` de la raíz en frío: 16/16, exit 0, 0 cached; `evidencia/10`). Sin prueba visual: el cambio de esta tanda es solo `turbo.json`.
 
 ## Causa raíz (medida)
 
@@ -34,12 +34,7 @@ Un solo archivo: `packages/chat-socios/src/bandeja-del-socio/bandeja-del-socio.a
 | H1.S1.M6 | test:a11y de la raíz (paso f3) | `yarn test:a11y` | PASS — `Tasks: 16 successful, 16 total` — `evidencia/05-suites-raiz.txt` |
 
 ## A medias
-
-### H1.S1.M7 — test:front de la raíz (CA: 16/16 tareas de turbo)
-- Qué anda: en Linux (Flutter 3.44.8, head cce618214) `yarn test:front` → `Tasks: 16 successful, 16 total`, exit 0. 15 de las 16 tareas se repitieron desde la caché de turbo (pasaron de verdad en corridas previas de esta misma máquina); `@aportaya/movil` corrió de verdad: `+1422: All tests passed!`. Salida cruda en `evidencia/07-raiz-y-movil-salida-cruda.txt`.
-- Qué no anda: `yarn test:front --force` (sin caché) falla 2 de 2 en `@aportaya/simulado#test:front`: `pruebas/patrones-de-importe.spec.ts` → `SyntaxError: Unexpected end of JSON input`. Causa (turbo.json:43-47): `test:front` depende de `^build` y `contenido`, no del `build` propio de simulado; `simulado:build` reescribe `generado/*.json` en paralelo con su test. Clasificación (regla 80.4): PRODUCT_BUG de pipeline, preexistente, fuera de alcance; registrado, no corregido.
-- Qué falta exactamente: decisión de Pablo/dueño de turbo: añadir el `build` propio como dependencia de `test:front` en `simulado` (o aceptar la corrida con caché como DoD), y una corrida en frío 16/16.
-- Dónde quedó: solo docs, rama `claude/cierre-goldens-linux`. No se reescribió CA ni DoD.
+Ninguno. H1.S1.M7 cerrado: causa = `simulado#test:front` sin dependencia de su propio `build`; fix en `packages/simulado/turbo.json`. Cold run 16/16 (`evidencia/08`, `09`, `10`, `11`).
 
 ## Pendiente
 
@@ -61,7 +56,7 @@ dark · bandeja 30 carpetas 5490ms
 ```
 
 ## No cubierto
-- Corrida de la raíz en frío (sin caché) sin pasar: ver A medias. Los otros 15 workspaces se verificaron en Linux, pero su resultado final llegó por caché de turbo.
+- Corrida de la raíz en frío: resuelta (ver `evidencia/10`). Prerrequisitos de entorno fuera del grafo de turbo: `./gradlew generateOpenApiClients --no-parallel` y `yarn workspace @aportaya/movil build`.
 
 - No se corrió en un runner de GitHub: la carga de CI se simuló con 30 procesos `yes` en una Mac de 10 núcleos. El CI del PR es lo que lo confirma.
 - Para correr las suites en local hizo falta generar los clientes OpenAPI (`./gradlew generateOpenApiClients`) y los `.g.dart` (paso f0d). Son artefactos de build ignorados por git y no se commitean.
