@@ -32,14 +32,20 @@ test.describe('portal del socio · backend REAL de TEST · perfil, productos e i
     vigia.cerrar()
   })
 
-  test('perfil: un teléfono que el servidor rechaza se pinta junto a su campo, lo escrito se conserva y no se guarda nada', async () => {
+  test('perfil: un teléfono fuera del contrato se pinta junto a su campo sin enviar nada, lo escrito se conserva y no se guarda nada', async () => {
     await irA(page, 'Perfil del negocio', 'Perfil del negocio')
+    let parches = 0
+    page.on('request', (r) => {
+      if (r.method() === 'PATCH' && /\/socios\/[^/]+\/perfil$/.test(new URL(r.url()).pathname)) parches++
+    })
     const telefono = page.getByLabel('Teléfono de contacto')
     await telefono.fill('12')
-    await vigia.permitiendo([400, 422], async () => {
-      await page.getByRole('button', { name: 'Guardar cambios' }).click()
-      await expect(telefono).toHaveAttribute('aria-invalid', 'true')
-    })
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    // El contrato (EntradaPerfilDelSocio.telefonoContacto: ^\+?\d{7,15}$) lo rechaza: el servidor de TEST responde 400
+    // AP-VAL-02 SIN `detalle.campo`, así que el portal lo valida antes de enviar y lo marca en su campo (95.3.2).
+    await expect(telefono).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.getByText(/de 7 a 15 dígitos/)).toBeVisible()
+    expect(parches, 'un teléfono que el contrato no admite no viaja al servidor').toBe(0)
     await expect(telefono).toHaveValue('12')
     await expect(page.getByText('Guardamos los cambios')).toHaveCount(0)
     // No quedó nada a medias: descartar vuelve al valor del servidor y el formulario sigue usable.

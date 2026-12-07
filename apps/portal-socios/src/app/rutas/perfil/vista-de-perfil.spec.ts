@@ -94,6 +94,47 @@ describe('Perfil del negocio (CU-146)', () => {
     expect(el.textContent).toContain('Escribí un correo válido')
   })
 
+  it('un teléfono fuera del contrato se marca en su campo sin llamar al servidor y lo escrito se conserva', async () => {
+    const { ctrl, el } = await montar()
+    pedido(ctrl, 'GET', RUTA).flush(perfil.ok)
+    await estabilizar()
+    await escribir(el, 'Teléfono de contacto', '12')
+    boton(el, 'Guardar cambios').click()
+    await estabilizar()
+    ctrl.expectNone((r) => r.method === 'PATCH')
+    const campo = [...el.querySelectorAll('ap-campo')].find((c) => c.textContent?.includes('Teléfono'))!
+    expect(campo.querySelector('input')!.getAttribute('aria-invalid')).toBe('true')
+    expect(campo.querySelector('input')!.value).toBe('12')
+  })
+
+  it('un 400 AP-VAL-02 sin campo, con un solo campo cambiado, se pinta en ese campo', async () => {
+    const { ctrl, el } = await montar()
+    pedido(ctrl, 'GET', RUTA).flush(perfil.ok)
+    await estabilizar()
+    await escribir(el, 'Rubro', 'Ferretería')
+    boton(el, 'Guardar cambios').click()
+    await estabilizar()
+    fallar(pedido(ctrl, 'PATCH', RUTA), 400, error('AP-VAL-02'))
+    await estabilizar()
+    const rubro = [...el.querySelectorAll('ap-campo')].find((c) => c.textContent?.includes('Rubro'))!
+    expect(rubro.querySelector('input')!.getAttribute('aria-invalid')).toBe('true')
+    expect(rubro.querySelector('input')!.value).toBe('Ferretería')
+  })
+
+  it('un 400 AP-VAL-02 con dos campos cambiados no se atribuye a ninguno: queda el error general', async () => {
+    const { ctrl, el } = await montar()
+    pedido(ctrl, 'GET', RUTA).flush(perfil.ok)
+    await estabilizar()
+    await escribir(el, 'Rubro', 'Ferretería')
+    await escribir(el, 'Descripción', 'Vendemos herramientas')
+    boton(el, 'Guardar cambios').click()
+    await estabilizar()
+    fallar(pedido(ctrl, 'PATCH', RUTA), 400, error('AP-VAL-02'))
+    await estabilizar()
+    expect(el.querySelectorAll('input[aria-invalid="true"], textarea[aria-invalid="true"]').length).toBe(0)
+    expect(el.querySelector('ap-alerta')).not.toBeNull()
+  })
+
   it('error 501 → «todavía no disponible», sin reintento inútil y con otra salida (R0-637 H8)', async () => {
     const { ctrl, el } = await montar()
     fallar(pedido(ctrl, 'GET', RUTA), 501, NO_IMPLEMENTADO)
