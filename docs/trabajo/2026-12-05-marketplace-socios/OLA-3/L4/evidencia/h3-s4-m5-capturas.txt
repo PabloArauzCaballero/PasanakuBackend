@@ -1,0 +1,89 @@
+# H3.S4.M5 — página de prueba + capturas (relevo 2, 2026-12-05T15:42:06Z) · contra el DOBLE declarado de L1/L2 (regla 65)
+# Capturas fuera del repo (regla 95.7.1): scratchpad de la sesión. 3 viewports (movil 360x780, tableta 820x1000, escritorio 1440x900) x 2 temas x 10 estados; reducedMotion=reduce.
+$ yarn workspace @aportaya/chat-socios demo && node pruebas/capturas.mjs <scratchpad>/capturas
+  movil-light-bandeja.png
+  movil-light-conversacion.png
+  movil-light-conversacion-reacciones.png
+  movil-light-conversacion-opciones.png
+  movil-light-conversacion-error.png
+  movil-light-mover-a.png
+  movil-light-vacia.png
+  movil-light-error.png
+  movil-light-sin-permiso.png
+  movil-light-tope.png
+  movil-dark-bandeja.png
+  movil-dark-conversacion.png
+  movil-dark-conversacion-reacciones.png
+  movil-dark-conversacion-opciones.png
+  movil-dark-conversacion-error.png
+  movil-dark-mover-a.png
+  movil-dark-vacia.png
+  movil-dark-error.png
+  movil-dark-sin-permiso.png
+  movil-dark-tope.png
+  tableta-light-bandeja.png
+  tableta-light-conversacion.png
+  tableta-light-conversacion-reacciones.png
+  tableta-light-conversacion-opciones.png
+  tableta-light-conversacion-error.png
+  tableta-light-mover-a.png
+  tableta-light-vacia.png
+  tableta-light-error.png
+  tableta-light-sin-permiso.png
+  tableta-light-tope.png
+  tableta-dark-bandeja.png
+  tableta-dark-conversacion.png
+  tableta-dark-conversacion-reacciones.png
+  tableta-dark-conversacion-opciones.png
+  tableta-dark-conversacion-error.png
+  tableta-dark-mover-a.png
+  tableta-dark-vacia.png
+  tableta-dark-error.png
+  tableta-dark-sin-permiso.png
+  tableta-dark-tope.png
+  escritorio-light-bandeja.png
+  escritorio-light-conversacion.png
+  escritorio-light-conversacion-reacciones.png
+  escritorio-light-conversacion-opciones.png
+  escritorio-light-conversacion-error.png
+  escritorio-light-mover-a.png
+  escritorio-light-vacia.png
+  escritorio-light-error.png
+  escritorio-light-sin-permiso.png
+  escritorio-light-tope.png
+  escritorio-dark-bandeja.png
+  escritorio-dark-conversacion.png
+  escritorio-dark-conversacion-reacciones.png
+  escritorio-dark-conversacion-opciones.png
+  escritorio-dark-conversacion-error.png
+  escritorio-dark-mover-a.png
+  escritorio-dark-vacia.png
+  escritorio-dark-error.png
+  escritorio-dark-sin-permiso.png
+  escritorio-dark-tope.png
+60 capturas en /tmp/claude-0/-home-user-PasanakuBackend/9fdb7c79-71f7-530b-bffd-2816551cceb2/scratchpad/capturas
+consola: 0 errores
+
+# Inspección (mirada, no solo tomada) — hallazgos y arreglos en esta microtarea:
+- 1ª corrida: la conversación crecía con el contenido (fila de grid 'auto'): lo último y la barra quedaban fuera de vista → grid-template-rows: minmax(0,1fr) + .conversacion min-height:0. Verificado en la 2ª corrida: el último mensaje y 'Mensaje/Enviar' a la vista en los 3 viewports.
+- Carpetas cortadas en escritorio ('P', 'R', 'Nueva carp…') → columna de carpetas 6×--s7. Verificado: 'Pedidos', 'Reclamos', 'Mayoristas', 'Nueva carpeta' completos.
+- Foto del doble = SVG vacío (caja blanca) → SVG sintético con forma visible.
+- Móvil: las opciones del chat se comían el alto → plegadas en <details> 'Opciones del chat' con chevron y estado corto; con opciones abiertas la barra quedaba recortada → .conversacion overflow-y:auto (se desplaza, no recorta).
+- <summary> con display:flex perdían el marcador → chevron explícito (también en 'Carpeta: …' de M2), con prefers-reduced-motion.
+- Revisado OK en claro y oscuro: bandeja, conversación (6 tipos), reacciones, opciones, error de mensajes, 'Mover a…', vacía, error de red, sin permiso, 30 carpetas.
+- Residual: en tableta/móvil el nombre del cliente se trunca con elipsis en la lista ('Carl…') por nombre+hora+'Mover a…' en una fila; se ve completo al abrir.
+
+$ yarn typecheck && yarn lint && yarn test:front && yarn test:a11y
+typecheck exit=0
+=== packages/chat-socios (Angular) ===
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+
+TODO OK
+lint exit=0
+ Test Files  7 passed (7)
+      Tests  64 passed (64)
+ Test Files  1 passed (1)
+      Tests  18 passed (18)

@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:identidad:spotlessApply :servicios:identidad:integrationTest --tests '*CU145*' --no-daemon
+BUILD SUCCESSFUL in 30s
+EXIT=0
+<testsuite name="bo.aportaya.identidad.socios.CU145RevocacionDeSocioTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:32:57.781Z"
+<testsuite name="bo.aportaya.identidad.socios.CU145InvitarUsuarioDeSocioTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:32:58.881Z"
+testcase name="Dado un usuario que no existe · Cuando publicidad revoca · Entonces 404 (false) sin escribir nada"
+testcase name="Dado un participante que tambien tiene otro rol · Cuando se revoca su acceso de socio · Entonces conserva la cuenta y sus otros roles"
+testcase name="Dado un acceso ya revocado · Cuando publicidad revoca otra vez · Entonces no falla (204) y no cambia nada"
+testcase name="Dado un usuario del socio con ANUNCIANTE y una sesion abierta · Cuando publicidad revoca · Entonces pierde ANUNCIANTE, su sesion se cierra y la invitacion sin usar deja de servir"

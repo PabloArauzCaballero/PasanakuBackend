@@ -1,0 +1,14 @@
+servicios/nucleo-financiero    test             tests=145 skipped=0 failures=0 errors=0
+servicios/nucleo-financiero    webTest          tests=154 skipped=0 failures=0 errors=0
+servicios/nucleo-financiero    integrationTest  tests=639 skipped=0 failures=0 errors=0
+servicios/nucleo-financiero    contractTest     tests=12 skipped=0 failures=0 errors=0
+servicios/identidad            test             tests=217 skipped=0 failures=0 errors=0
+servicios/identidad            webTest          tests=197 skipped=0 failures=0 errors=0
+servicios/identidad            integrationTest  tests=347 skipped=0 failures=0 errors=0
+servicios/identidad            contractTest     tests=21 skipped=0 failures=0 errors=0
+servicios/cumplimiento         test             tests=44 skipped=0 failures=0 errors=0
+servicios/cumplimiento         webTest          tests=121 skipped=0 failures=0 errors=0
+servicios/cumplimiento         integrationTest  tests=394 skipped=0 failures=0 errors=0
+servicios/auditoria            test             tests=66 skipped=0 failures=0 errors=0
+servicios/auditoria            webTest          tests=82 skipped=0 failures=0 errors=0
+servicios/auditoria            integrationTest  tests=81 skipped=0 failures=0 errors=0

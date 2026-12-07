@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -36,8 +37,13 @@ class AppAportaYa extends ConsumerStatefulWidget {
   ConsumerState<AppAportaYa> createState() => _AppAportaYaState();
 }
 
-class _AppAportaYaState extends ConsumerState<AppAportaYa> {
+class _AppAportaYaState extends ConsumerState<AppAportaYa>
+    with WidgetsBindingObserver {
   GoRouter? _enrutador;
+
+  /// Enlace que el SO entregó antes de que existiera el enrutador. Solo en memoria: lleva
+  /// el código de invitación, que tiene un secreto (nunca a un log).
+  String? _enlacePendiente;
   late final Sesion _sesion;
   late final Vigilante _vigilante;
   late final TopeDeSesion _tope;
@@ -65,6 +71,9 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa> {
           ref.read(cierreDeSesionProvider).ejecutar(motivo: motivo),
     );
     _sesion.addListener(_alCambiarSesion);
+    // Antes que cualquier `MaterialApp` de abajo: el binding consulta a los observadores en
+    // orden de alta y el primero que devuelve `true` se queda con el enlace.
+    WidgetsBinding.instance.addObserver(this);
     _cicloDeVida = AppLifecycleListener(onStateChange: _alCambiarEstado);
     _timerDeMantenimiento = Timer.periodic(
       revisionDeInactividad,
@@ -96,10 +105,30 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa> {
     urlReflejaLaPantallaEmpujada();
     setState(() {
       _enrutador = crearEnrutador(
-        inicial: widget.inicial ?? '/portada',
+        inicial: _enlacePendiente ?? widget.inicial ?? '/portada',
         sesion: _sesion,
       );
     });
+  }
+
+  /// Un enlace `aportaya://` (o cualquier ruta) que el SO entrega con la app abierta, por
+  /// `flutter/navigation` → `pushRouteInformation`.
+  ///
+  /// Mientras se hidrata la sesión no hay enrutador: lo que se ve es la apertura de marca,
+  /// un `MaterialApp` sin rutas que intentaba abrir el enlace como ruta con nombre, fallaba
+  /// («Could not find a generator for route») y el enlace se perdía. Ahora se guarda y es la
+  /// ubicación inicial del enrutador. Con enrutador, se le entrega con `go`, que es lo mismo
+  /// que hace go_router con un enlace del SO, sin depender de que su `Router` ya esté
+  /// escuchando (docs/trabajo/2026-12-05-deep-link-intermitente).
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation routeInformation) {
+    final enrutador = _enrutador;
+    if (enrutador == null) {
+      _enlacePendiente = routeInformation.uri.toString();
+    } else {
+      enrutador.go(routeInformation.uri.toString());
+    }
+    return SynchronousFuture<bool>(true);
   }
 
   void _alCambiarEstado(AppLifecycleState estado) {
@@ -132,6 +161,7 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa> {
   @override
   void dispose() {
     _timerDeMantenimiento?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _cicloDeVida.dispose();
     _sesion.removeListener(_alCambiarSesion);
     _enrutador?.dispose();

@@ -1,0 +1,16 @@
+$ git merge --no-edit origin/claude/marketplace-ola2-plan  (8a6e8ab2e)
+a4597262a Merge remote-tracking branch 'origin/claude/marketplace-ola2-plan' into claude/mkt-ola2-L4-portal-socios
+Merge made by the ort strategy (sin conflictos)
+$ git merge --no-edit origin/dev
+Merge made by the ort strategy (sin conflictos)
+$ git merge-tree --write-tree HEAD origin/dev
+sin conflicto EXIT=0
+
+Adaptación: publicidad 1.5.0 — el cliente regenerado tipa texto/respuestaSocio/respondidaEn de ResenaPublica como opcionales (contrato: string|null). El doble manda null como el servidor (misma brecha registrada que promedio).
+$ yarn workspace @aportaya/portal-socios test
+ Test Files  15 passed (15)
+      Tests  103 passed (103)
+$ yarn workspace @aportaya/portal-socios build
+Application bundle generation complete. [6.353 seconds] - 2026-12-05T19:30:51.128Z
+Output location: /home/user/PasanakuBackend/apps/portal-socios/dist/portal-socios
+BUILD_EXIT=0

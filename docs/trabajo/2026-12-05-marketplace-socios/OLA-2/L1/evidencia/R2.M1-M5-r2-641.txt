@@ -1,0 +1,24 @@
+R2-641 · datos sinteticos, sin datos de personas.
+
+## R2.M1 (#1 ALTA) test de concurrencia REAL (dos conexiones; la 2 espera el bloqueo en pg_stat_activity, sin sleep)
+SIN el arreglo (EXISTS sin FOR SHARE), PG16:
+  CU143RepresentanteYCribadoTest > concurrencia R2-641 #1: ... FAILED
+      expected: 0           (guardarCribado escribio 1 fila: cribado de A sobre representante B)
+  10 tests completed, 1 failed · BUILD FAILED
+CON el arreglo (FOR SHARE en la subconsulta de ExpedienteKybRepositorio.guardarCribado):
+  CONCURRENCIA | guardarCribado(A) con designarRepresentante(B) en vuelo -> 0 filas, cribado_id NULL
+  BUILD SUCCESSFUL
+
+## R2.M2 (#2) python3 scripts/verificar_criterios.py --servicio publicidad  -> EXIT=0
+  "Sin divergencias entre la boveda y el codigo." (test renombrado «concurrencia R1-641 #1 (orden secuencial) …»; script intacto)
+
+## R2.M3 (#3) git merge origin/dev (9e0ea756d), 30 add/add en packages/simulado/ejemplos/publicidad/*.json
+  Resolucion: se borraron los 30, `yarn workspace @aportaya/simulado build` -> «30 creados»; los 30 generados == versiones de dev (hash a hash).
+  generar_ddl · generar_semillas · generar_catalogo_operaciones · generar_postman · generar_gateway · inyectar_metadata · catalogo_de_datos --escribir: EXIT=0 y git status sin diff.
+
+## R2.M4 (#4) contrato: operacion solicitarCribadoDeSocio, respuesta 409, documenta que reintentar con la MISMA Idempotency-Key
+  repite el 409 (falla cerrada) y que hay que enviar una clave NUEVA. Comportamiento sin cambios (solo texto del contrato y del mensaje).
+
+## DoD Gradle publicidad (spotlessApply check integrationTest testBarrido) BUILD SUCCESSFUL in 3m 13s
+  test 67 · webTest 89 · integrationTest 151 · testBarrido 2 -> 0 fallas, 0 errores, 0 omitidos
+  verificar_boveda EXIT=0 · verificar_seguridad EXIT=0 · verificar_criterios EXIT=0

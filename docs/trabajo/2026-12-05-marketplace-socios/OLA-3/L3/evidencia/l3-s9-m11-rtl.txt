@@ -1,0 +1,13 @@
+## L3.S9.M11 — burbujas espejadas en RTL (R0 #11)
+ANTES (burbuja con Alignment.centerRight / BorderRadius.only físicos), test nuevo contra el código viejo:
+$ flutter test test/widget/chat/burbuja_rtl_test.dart
+00:00 +2 -2: Some tests failed.   (Actual: <255.0> y <16.0>: en RTL la mía seguía a la derecha)
+DESPUÉS (AlignmentDirectional.centerEnd/Start + BorderRadiusDirectional.only):
+$ flutter test test/widget/chat/burbuja_rtl_test.dart
+00:00 +4: All tests passed!   [LTR, RTL mía/socio, esquina chica del lado del emisor, límite sin Directionality]
+$ flutter test test/widget/chat test/goldens/chat  (packages/diseno_flutter)  -> +34 All tests passed! (goldens LTR sin cambios)
+$ flutter test test/conversaciones test/goldens/conversaciones (apps/movil)   -> 00:21 +272 All tests passed!
+$ dart analyze --fatal-infos -> No issues found!
+Revisado a mano sin cambio: `mapa_osm.dart:90` (Alignment.bottomRight) es la atribución del mapa, por convención de OSM
+queda abajo a la derecha; `hoja_de_denuncia.dart:78-79` usa left/right simétricos.
+No cubierto: capturas en RTL (la app no tiene aún localización RTL; solo se prueba el widget).

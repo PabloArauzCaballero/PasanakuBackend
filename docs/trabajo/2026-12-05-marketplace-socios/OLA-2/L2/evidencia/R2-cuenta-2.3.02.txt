@@ -1,0 +1,12 @@
+# R2 · cuenta 2.3.02 — decision de Pablo, 2026-12-06
+## Despues de la 1a corrida (bd:aplicar bd:semillas)
+2.3 | Obligaciones comerciales | PASIVO | ACREEDORA | padre=2
+2.3.01 | Cuentas por pagar — proveedores | PASIVO | ACREEDORA | padre=2.3
+2.3.02 | Cuentas por pagar — socios comerciales | PASIVO | ACREEDORA | padre=2.3
+2|1|1
+SYS-OBLIGALIADOS-BOB -> 2.3.02
+## 2a corrida de semillas (idempotencia)
+0 errores reales (las 17 coincidencias son NOTICE «column ultimo_error already exists, skipping» de mensajeria.sql); conteos iguales: cuentas 2.3.x=2, OBLIGACION_ALIADOS=1, 2.3.02=1 -> la segunda corrida no inserto nada
+2|1|1
+## huerfanos / nulos
+0

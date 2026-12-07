@@ -1,0 +1,5 @@
+$ git merge-tree --write-tree origin/dev HEAD
+558379a37d59157e50319e09d5018e78b858def9
+EXIT=0
+$ ./gradlew :servicios:nucleo-financiero:compileTestJava
+EXIT=0

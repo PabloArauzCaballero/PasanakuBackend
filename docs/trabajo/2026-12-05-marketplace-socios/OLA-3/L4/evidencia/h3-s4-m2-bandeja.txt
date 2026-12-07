@@ -1,0 +1,34 @@
+$ yarn workspace @aportaya/chat-socios typecheck
+exit=0
+$ yarn workspace @aportaya/chat-socios lint
+Linting "chat-socios"...
+All files pass linting.
+=== packages/chat-socios (Angular) ===
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+TODO OK
+exit=0
+$ yarn workspace @aportaya/chat-socios test:front --reporters=verbose  (specs de bandeja-del-socio; contra el DOBLE de L1/L2)
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > cargando · muestra el esqueleto antes de que llegue la bandeja 130ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > correcto · carpetas con no leídas y la lista de conversaciones 75ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > límite · bandeja vacía orienta (por qué y qué pasa después) 33ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > límite · carpeta vacía: vacío por filtro con «Ver todas» que lo quita 76ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > límite · 30 carpetas: «Nueva carpeta» deshabilitado y dice por qué 86ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > inválido · miembro VENTAS (404): estado sin permiso que dice a quién pedir el rol, sin lista 27ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · cuatro estados contra el doble > inválido · red caída: error accionable con reintento que vuelve a pedir la bandeja 30ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · carpetas y «Mover a…» > inválido · nombre repetido: el 409 queda en el campo y lo escrito no se pierde 66ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · carpetas y «Mover a…» > correcto · crear una carpeta cierra el diálogo y avisa 71ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · carpetas y «Mover a…» > renombrar parte del nombre actual y guarda el nuevo 55ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · carpetas y «Mover a…» > borrar pide confirmación; al confirmar, sus conversaciones quedan sin carpeta 48ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · carpetas y «Mover a…» > «Mover a…» con teclado: elegir destino en el select y confirmar mueve la conversación 57ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.spec.ts > BandejaDelSocioComponent · carpetas y «Mover a…» > abrir una conversación la marca como actual (aria-current), no solo con color 50ms
+ Test Files  6 passed (6)
+      Tests  50 passed (50)
+exit=0
+
+# Mutación de control: dialogo-de-carpeta.ts con errorVisible → undefined (el 409 no llega al campo)
+     × inválido · nombre repetido: el 409 queda en el campo y lo escrito no se pierde 60ms
+      Tests  1 failed | 49 passed (50)
+# (archivo restaurado; la corrida de arriba es la del código final)

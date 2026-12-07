@@ -99,6 +99,41 @@ class ComposeGeneradoTest(unittest.TestCase):
         local = dict(((s, v), x) for s, v, x in self._entornos("local"))
         self.assertIsNone(local[("identidad", "JWT_CLAVE_FIRMA")])
 
+    def test_retiros_del_socio_apagados_por_omision_en_coolify(self):
+        # H3 de R0 #620: TEST y produccion comparten docker-compose.coolify.yml; con `:-true` la variable pisaba el
+        # false del application.yml y los retiros del socio quedaban encendidos en produccion (D4, ADR-065 §2).
+        import re
+        vistos = 0
+        for servicio, variable, valor in self._entornos("coolify"):
+            if variable in ("SOCIOS_RETIROS_HABILITADOS", "SOCIOS_RETIROS_DICTAMEN_L11"):
+                vistos += 1
+                with self.subTest(servicio=servicio, variable=variable):
+                    m = re.fullmatch(r"\$\{" + variable + r":-([^}]*)\}", valor or "")
+                    self.assertIsNotNone(m, f"{variable} sin valor por omision explicito: {valor!r}")
+                    self.assertEqual(m.group(1), "false")
+        self.assertGreater(vistos, 0, "nucleo-financiero debe recibir SOCIOS_RETIROS_HABILITADOS")
+        local = dict(((s, v), x) for s, v, x in self._entornos("local"))
+        self.assertEqual(local[("nucleo-financiero", "SOCIOS_RETIROS_HABILITADOS")], "false")
+
+    def test_push_de_notificaciones_apagado_y_sin_credenciales_por_omision(self):
+        # ConfiguracionDePush (#642): interruptor y proveedor con default seguro; las credenciales de FCM sin valor
+        # por omision (se cargan en Coolify). Sin esto el compose no las pasaba y el push real no se podia encender.
+        credenciales = ("PROYECTO", "CUENTA", "CLAVEPRIVADA")
+        pref = "APORTAYA_NOTIFICACIONES_PUSH_"
+        local = dict(((s, v), x) for s, v, x in self._entornos("local"))
+        coolify = dict(((s, v), x) for s, v, x in self._entornos("coolify"))
+        self.assertEqual(local[("notificaciones", pref + "HABILITADO")], "false")
+        self.assertEqual(local[("notificaciones", pref + "PROVEEDOR")], "simulado")
+        self.assertEqual(coolify[("notificaciones", pref + "HABILITADO")], "${" + pref + "HABILITADO:-false}")
+        self.assertEqual(coolify[("notificaciones", pref + "PROVEEDOR")], "${" + pref + "PROVEEDOR:-simulado}")
+        for c in credenciales:
+            with self.subTest(credencial=c):
+                self.assertIsNone(local[("notificaciones", pref + "FCM_" + c)])
+                self.assertEqual(coolify[("notificaciones", pref + "FCM_" + c)], "${" + pref + "FCM_" + c + ":-}")
+        for nombre in ("local", "coolify"):
+            otros = [s for s, v, _ in self._entornos(nombre) if v.startswith(pref) and s != "notificaciones"]
+            self.assertEqual(otros, [], nombre)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -68,6 +68,14 @@ asiento inverso enlazado por `asiento_reversa_id` (R-AUD-06).
 | `aportaya.grupos.grupo_creado` | `grupos` | Abre la billetera `GRUPO` (BOB, titular el grupo, R-GRP-04): una sola vez por evento y por grupo (`AperturaDeBilleteras`, carril Q). El diseno lo llama `grupo_activado`, que `grupos` nunca emite |
 | `aportaya.aportes.aporte_cobrado` | `aportes` | Con canal `BILLETERA_MOVIL`: debita la billetera del participante, acredita la del grupo (`APORTE_A_GRUPO`) y asienta DEBE `SALDO_USUARIOS` (2.1.01) / HABER `SALDO_GRUPOS` (2.1.02) en la MISMA transaccion (`ConsumoDeAportes`). Con `tipo = RECARGO_MORA` (2026-10-16) la contrapartida es la billetera de sistema `FONDO_GARANTIA` y la cuenta logica `RESERVA_RESPALDO`: el recargo no entra al pozo |
 
+### Mayor del socio (MKT Ola 2 · L2)
+
+`consumo/ConsumidorDeMayorDeSociosKafka` → `socios/aplicacion/AsentarEnElMayorLoDelSocio`. La cuenta `SOCIO_COMERCIAL` hereda la cuenta
+**2.3.02** «Cuentas por pagar — socios comerciales» (PASIVO, ACREEDORA; decision de Pablo, 2026-12-06), sembrada en el plan MINIMO y declarada por la
+billetera de sistema `OBLIGACION_ALIADOS` BOB (`SYS-OBLIGALIADOS-BOB`). `CONSUMO_DE_SOCIOS_HABILITADO`: **true** en los perfiles `local` y `test`;
+**false** por omision (produccion/staging) hasta que el mapeo `SALDO_USUARIOS` (cuentas-logicas) sea real; si se enciende sin el, cada evento se
+rechaza sin marcarse y nada se asienta mal.
+
 ### Aporte cobrado (carril I)
 
 `consumo/ConsumidorDeAportesKafka` → `aplicacion/ConsumoDeAportes`. **Encendido por omision** (`CONSUMO_DE_APORTES_HABILITADO`,

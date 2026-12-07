@@ -1,0 +1,30 @@
+## L3.S9.M12 — verificación local completa y CI (head ffa3a0299)
+MERGE: `git merge origin/dev` (merge, sin rebase) → limpio, sin conflictos (`20c89d638`). mergeable_state = clean.
+GENERADOS tras el merge: tokens (node scripts/a-css|a-dart|vectores), `lib/tokens/tokens.dart`, `./gradlew generateOpenApiClients
+--no-parallel`, `bash apps/movil/scripts/generar-clientes.sh` (build_runner) y el simulado (contratos-a-json, generar-ejemplos,
+inyectar-ejemplos). yarn no baja (repo.yarnpkg.com 403 del proxy): se corrieron los mismos scripts de Node con `yaml`,
+`randexp`, `@scalar/mock-server`, `hono` instalados con npm fuera del repo.
+ROJO #1 de la CI en `20c89d638` — «Contratos y clientes generados»: 27 ejemplos de packages/simulado/ejemplos/conversaciones
+desalineados con el catálogo de errores (AP-CU150-01 → AP-CU151-01, …). Clase: PRODUCT_BUG de este PR (lo versionado no
+coincidía con lo generado). Corregido regenerando, no a mano: `ffa3a0299`; el job pasa a success.
+LOCAL (Linux, Flutter 3.44.8) sobre el head:
+  dart format --output=none --set-exit-if-changed lib test (movil y diseno) → 0 cambios
+  dart analyze --fatal-infos (movil y diseno) → No issues found!
+  apps/movil: test:front (unidad widget contrato identidad pasanaku billetera navegacion alianzas) → +1331 All tests passed
+  apps/movil: test/a11y → +6 · test/conversaciones + test/goldens (todos) → +566 All tests passed
+  packages/diseno_flutter: test/unidad test/widget → +227 · test/goldens → +22 · test/a11y → +16, todos verdes
+  scripts/verificar_frontend.py movil|diseno → TODO OK (ningún archivo de más de 200 líneas)
+  scripts/verificar_criterios.py → «Sin divergencias entre la boveda y el codigo.»
+  scripts/verificar_rutas_frontend.py → FALLAS (rutas del backoffice); idéntico en un worktree limpio de origin/dev
+  (aa8edf9ef): no es de este PR.
+CI en `ffa3a0299` (gh api .../commits/ffa3a0299/check-runs): success = Contratos y clientes generados · Frontend — Flutter y
+Angular (ADR-044) · App — goldens (Linux) · App — navegación en simulador iOS (macOS) · Release iOS (macOS) · Formato, reglas
+propias y compilacion · Dependencias, secretos e imagen · La boveda y el esquema no divergen · Base efimera, semillas y
+permisos · Esquema, semillas y prueba de humo sobre PostgreSQL real · Bóveda, seguridad, carriles y despliegue coherentes ·
+Los cinco corredores · bootJar y docker build · osv-scanner. skipped (por diseño) = «Punta a punta — solo en main»,
+«Punta a punta financiero».
+ROJO #2 — «Dependencias vulnerables (OSV-Scanner) / osv-scan»: NO es de este PR. Log del job: «Total 1 package affected by
+1 known vulnerability (0 Critical, 0 High, 0 Medium, 1 Low)» = GHSA-3924-r96c-gp9w en minimatch 11.0.9 de yarn.lock (npm).
+`git diff --quiet origin/dev HEAD -- yarn.lock` → exit 0 (este PR no toca yarn.lock). Lo arregla otra sesión (subir
+minimatch a ≥ 11.0.10 en yarn.lock, fuera de la lista L3); las guardas de CI no se tocaron.
+No cubierto: ejecución en teléfono, servicio real de conversaciones y los goldens de macOS (goldens-macos.yml).

@@ -19,14 +19,44 @@ public enum AmbitoArchivo {
     /** Foto de perfil de la cuenta ({@code usuario.url_avatar}). Solo imagen: un PDF no es una cara. */
     PERFIL(5 * 1024 * 1024, List.of("image/jpeg", "image/png")),
     /** Reportes exportados y presentados al regulador. */
-    REPORTE(50 * 1024 * 1024, List.of("application/pdf", "text/csv"));
+    REPORTE(50 * 1024 * 1024, List.of("application/pdf", "text/csv")),
+    /**
+     * Adjuntos del chat del marketplace (MKT Ola 3, CU-152, C9): fotos JPEG/PNG/WebP hasta 10 MB y audios M4A/AAC u
+     * Ogg-Opus hasta 5 MB ({@link #tamanoMaximoPara}). Es el techo de la plataforma; el servicio puede exigir menos por
+     * configuracion.
+     */
+    CHAT(
+            10 * 1024 * 1024,
+            List.of("image/jpeg", "image/png", "image/webp", "audio/mp4", "audio/aac", "audio/ogg"),
+            5 * 1024 * 1024);
 
     private final long tamanoMaximo;
     private final List<String> tiposAdmitidos;
+    private final long tamanoMaximoDeAudio;
 
     AmbitoArchivo(long tamanoMaximo, List<String> tiposAdmitidos) {
+        this(tamanoMaximo, tiposAdmitidos, tamanoMaximo);
+    }
+
+    AmbitoArchivo(long tamanoMaximo, List<String> tiposAdmitidos, long tamanoMaximoDeAudio) {
         this.tamanoMaximo = tamanoMaximo;
         this.tiposAdmitidos = tiposAdmitidos;
+        this.tamanoMaximoDeAudio = tamanoMaximoDeAudio;
+    }
+
+    /** El tope para un tipo ya detectado: los audios pueden tener uno menor que el del ambito (CHAT: 5 MB). */
+    public long tamanoMaximoPara(String tipoDetectado) {
+        return tipoDetectado != null && tipoDetectado.startsWith("audio/") ? tamanoMaximoDeAudio : tamanoMaximo;
+    }
+
+    /** {@link #exigirQueQuepa(long)} con el tope del tipo detectado. */
+    public void exigirQueQuepa(long bytes, String tipoDetectado) {
+        exigirQueQuepa(bytes);
+        long tope = tamanoMaximoPara(tipoDetectado);
+        if (bytes > tope) {
+            throw new ErrorDeDominio(
+                    "El archivo pesa mas de lo que admite este tramite (%d MB)".formatted(tope / (1024 * 1024)));
+        }
     }
 
     public long tamanoMaximo() {

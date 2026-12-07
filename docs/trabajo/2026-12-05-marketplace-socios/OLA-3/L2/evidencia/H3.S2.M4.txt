@@ -1,0 +1,21 @@
+H3.S2.M4 — fan-out por Kafka entre replicas (relevo 2, 2026-12-05). Kafka REAL (Testcontainers apache/kafka:3.8.1),
+dos replicas reales (Tomcat puerto aleatorio) con grupos conversaciones-tiempo-real-<instancia>, relevo real de comun-mensajeria
+disparado con el intervalo de produccion (fixedDelay PT1S). L1 = DOBLE DECLARADO.
+
+Primera corrida: initializationError — ENVIRONMENT de la prueba: ConfigException: Invalid url in bootstrap.servers: ${KAFKA_URL}
+(las default properties de SpringApplicationBuilder pierden contra application.yml). Fix en ServidorDeSocket: propiedades como argumentos.
+
+$ ./gradlew :servicios:conversaciones:spotlessApply :servicios:conversaciones:integrationTest --tests '*CU153DosReplicas*' --no-daemon -i
+    LATENCIA_ENTRE_REPLICAS n=50 p50=1038ms p95=1050ms max=1054ms
+    KAFKA_CAIDO guardado=1 reanudacion_aplico=[1] duplicados_aplicados=0 publicado_al_volver=true
+BUILD SUCCESSFUL in 1m 39s
+tests="3" skipped="0" failures="0" errors="0"
+testcase name="Escenario: un mensaje guardado en la replica A llega al socket conectado en la replica B"
+testcase name="Escenario: latencia envio→evento entre replicas con 50 mensajes (p95 medido, relevo PT1S)"
+testcase name="Escenario: con Kafka caido el envio se guarda y la reanudacion completa; al volver, llega en vivo"
+
+Lectura de la latencia: p95 = 1050 ms entre replicas lo domina el intervalo del relevo del outbox (aportaya.outbox.intervalo=PT1S);
+dentro de la misma replica el aviso es inmediato (camino corto tras el ack). ADR-071/PLAN no fijan objetivo: queda MEDIDA, no evaluada.
+
+Caida de Kafka: el broker se PAUSA de verdad (docker pause), no se mockea: el envio se guarda (1 fila), la replica B reanuda desde el feed
+(aplica [1]); al despausar el relevo publica lo pendiente (0 filas no PUBLICADO) y B recibe 0 eventos repetidos (dedupe por version en el socket).
