@@ -1,0 +1,7 @@
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/PasanakuBackend/clientes/dart/transparencia
+rc=0
+ M clientes/dart/aportes/lib/aportaya_cliente_aportes.dart
