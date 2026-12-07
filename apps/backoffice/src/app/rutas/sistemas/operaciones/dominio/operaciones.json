@@ -7126,7 +7126,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "URL temporal (5 minutos) para descargar un adjunto",
-    "explicacionNegocio": "Solo para participantes; la lectura queda en registro_acceso_datos (regla 90.2.7).",
+    "explicacionNegocio": "Solo para participantes de la conversacion (el cliente o un miembro ADMIN/ATENCION del socio); la lectura queda en registro_acceso_datos (regla 90.2.7).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",

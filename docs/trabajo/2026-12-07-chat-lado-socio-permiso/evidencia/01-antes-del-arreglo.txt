@@ -1,0 +1,273 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33405 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+> Task :plataforma:comun-datos:processResources UP-TO-DATE
+> Task :plataforma:comun-mensajeria:processResources UP-TO-DATE
+> Task :plataforma:comun-pruebas:processResources UP-TO-DATE
+> Task :plataforma:comun-archivos:processResources UP-TO-DATE
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+> Task :servicios:conversaciones:generarServidorOpenApi UP-TO-DATE
+> Task :plataforma:comun-web:processResources UP-TO-DATE
+> Task :servicios:conversaciones:generateJooq UP-TO-DATE
+> Task :servicios:conversaciones:processResources UP-TO-DATE
+> Task :servicios:conversaciones:processTestResources UP-TO-DATE
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-dominio:compileJava UP-TO-DATE
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes UP-TO-DATE
+> Task :plataforma:comun-dominio:jar UP-TO-DATE
+> Task :plataforma:comun-datos:compileJava UP-TO-DATE
+> Task :plataforma:comun-datos:classes UP-TO-DATE
+> Task :plataforma:comun-datos:jar UP-TO-DATE
+> Task :plataforma:comun-archivos:compileJava UP-TO-DATE
+> Task :plataforma:comun-archivos:classes UP-TO-DATE
+> Task :plataforma:comun-archivos:jar UP-TO-DATE
+> Task :plataforma:comun-pruebas:compileJava UP-TO-DATE
+> Task :plataforma:comun-pruebas:classes UP-TO-DATE
+> Task :plataforma:comun-pruebas:jar UP-TO-DATE
+> Task :plataforma:comun-mensajeria:compileJava UP-TO-DATE
+> Task :plataforma:comun-mensajeria:classes UP-TO-DATE
+> Task :plataforma:comun-mensajeria:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileJava UP-TO-DATE
+> Task :plataforma:comun-web:classes UP-TO-DATE
+> Task :plataforma:comun-web:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+> Task :servicios:conversaciones:compileJava UP-TO-DATE
+> Task :servicios:conversaciones:classes UP-TO-DATE
+> Task :servicios:conversaciones:compileTestJava
+> Task :servicios:conversaciones:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:conversaciones:webTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=33405 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+LadoSocioPermisoWebTest > Dado ANUNCIANTE con PORTAL_SOCIO · Cuando el caso de uso dice 404 por objeto · Entonces 404 FAILED
+    java.lang.AssertionError: Status expected:<404> but was:<403>
+        at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
+        at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
+        at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:640)
+        at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.elObjetoSigueDecidiendo(LadoSocioPermisoWebTest.java:86)
+
+LadoSocioPermisoWebTest > Dado ANUNCIANTE con PORTAL_SOCIO (sin PARTICIPANTE) · Cuando envia un mensaje · Entonces 201, no 403 FAILED
+    java.lang.AssertionError: Status expected:<201> but was:<403>
+        at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
+        at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
+        at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:640)
+        at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.usuarioDeSocioEnvia(LadoSocioPermisoWebTest.java:78)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [1] o=listarBandejaDelSocio FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [2] o=listarCarpetasDelSocio FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [3] o=crearCarpeta FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [4] o=editarCarpeta FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [5] o=borrarCarpeta FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [6] o=moverConversacionACarpeta FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [7] o=verConversacion FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [8] o=listarMensajes FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [9] o=enviarMensaje FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [10] o=subirAdjunto FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [11] o=verAdjunto FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [12] o=reaccionarAMensaje FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [13] o=quitarReaccion FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [14] o=borrarMensaje FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [15] o=denunciarMensaje FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [16] o=marcarLectura FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [17] o=listarEventosDeConversacion FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [18] o=bloquearConversacion FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [19] o=desbloquearConversacion FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [20] o=cambiarPreferenciasDeConversacion FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [21] o=verPreferenciasDeChat FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [22] o=cambiarPreferenciasDeChat FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+LadoSocioPermisoWebTest > PORTAL_SOCIO pasa la guardia en cada operacion del lado SOCIO (ni 401 ni 403) > [23] o=emitirBoletoDeTiempoReal FAILED
+    java.lang.AssertionError: [la guardia no debe negar a PORTAL_SOCIO] 
+    Expecting actual:
+      403
+    not to be in:
+      [401, 403]
+        at bo.aportaya.conversaciones.web.LadoSocioPermisoWebTest.portalSocioPasaLaGuardia(LadoSocioPermisoWebTest.java:145)
+
+50 tests completed, 25 failed
+
+> Task :servicios:conversaciones:webTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':servicios:conversaciones:webTest'.
+> There were failing tests. See the report at: file:///home/user/PasanakuBackend/servicios/conversaciones/build/reports/tests/webTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 9s
+36 actionable tasks: 2 executed, 34 up-to-date
