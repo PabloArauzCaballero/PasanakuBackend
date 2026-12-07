@@ -81,7 +81,7 @@ repositorio — el «gestor de secretos» que el propio esquema describe.
 
 ## Entrar
 
-Hay un operador de plataforma; sus credenciales están en
+Hay un operador de plataforma humano; sus credenciales están en
 `/opt/aportaya/credenciales-admin-test.txt` del VPS, nunca en el repositorio.
 
 **Desde F1.S3.M2 (PR #412) no hay código fijo de segundo factor en ningún perfil** (el del correo del alta, ver abajo, es otra cosa): el `000000` del perfil `local`
@@ -134,13 +134,23 @@ El valor elegido se comparte por el canal del equipo, nunca en el repositorio ni
 
 El alta normal no sirve para probar en TEST: exige el código de seis dígitos que llega por
 correo, y no hay buzón alcanzable (`evidencia/carril-H2`). Para poder recorrer «A organiza e
-invita, B acepta o rechaza» con login real hay **dos cuentas sembradas desde el seeder**, sin
+invita, B acepta o rechaza» con login real hay **tres cuentas sembradas desde el seeder** (A, B y el operador sintético OP), sin
 correos personales y sin tocar la base a mano:
 
 | Código | Qué es | Teléfono (en la app, 8 dígitos) | Roles |
 | --- | --- | --- | --- |
 | `SINT-E2E-A` | organizador e invitante | `+59170009101` (`70009101`) | `ORGANIZADOR` (trae `GRUPO_CREAR` y `GRUPO_ADMINISTRAR`) y `PARTICIPANTE` |
 | `SINT-E2E-B` | invitado | `+59170009102` (`70009102`) | `PARTICIPANTE` |
+
+| `SINT-E2E-OP` | **operador de plataforma sintético** (pruebas automatizadas, p. ej. Newman autenticado) | `+59170009103` (`70009103`) | `ADMIN_PLATAFORMA` (ámbito GLOBAL), otorgado por `SINT-E2E-0` |
+
+`SINT-E2E-OP` es distinta de la cuenta del operador humano y no la toca. **R-SEG-10 se respeta tal cual:**
+al tener un rol GLOBAL no puede llevar factor SMS (el trigger `tg_factor_operador_valido` lo rechaza) ni abre sesión sin TOTP
+confirmado (`tg_sesion_operador_mfa`), así que el seeder **no le siembra ningún factor**; el TOTP lo pone
+`arrancar_totp_test.sh` (su lista por omisión ya incluye `SINT-E2E-OP`). No hay doble aprobación sobre `asignacion_rol` en el esquema:
+solo `ck_asignacion_no_autoasignada` (R-SEG-07), que cumple el otorgante `SINT-E2E-0`. La credencial de OP es **opcional**: solo se
+pone si el guion recibe `CUENTA_OP_CLAVE` (16 caracteres o más, generada fuera del repositorio, junto a las de A y B); sin ella OP
+queda sin credencial y el guion se comporta como antes para A y B.
 
 Más un otorgante `SINT-E2E-0` (suspendido, sin credencial) que solo firma las asignaciones de rol.
 Son **sintéticas y declaradas** (`infra/seeders/dev/17-usuarios-e2e-sinteticos.json`:
@@ -171,8 +181,8 @@ factor debe responder `422 AP-CU04-03` (credencial correcta). Es idempotente (id
 identidad no corre con el perfil `local` (el de TEST). El SQL que
 lleva el guion lo escribe `scripts/generar_semillas.py` entre las marcas `SQL-GENERADO`; no se edita.
 
-**Segundo factor de A y B (desde F1.S3.M2).** El factor SMS que siembra el seeder es un marcador: antes
-entraba con `000000`, que ya no existe. Después de sembrarlas, se les da un TOTP real (idempotente; muestra
+**Segundo factor de A, B y OP (desde F1.S3.M2).** El factor SMS que siembra el seeder para A y B es un marcador: antes
+entraba con `000000`, que ya no existe (y OP no lo lleva: R-SEG-10). Después de sembrarlas, se les da un TOTP real (idempotente; muestra
 cada semilla UNA vez en tu terminal, para cargarla en la app autenticadora o en `cuentas-test.txt`, que
 vive fuera del repositorio):
 

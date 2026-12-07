@@ -1,0 +1,2 @@
+$ psql -f sql/60_semillas/sembrar.sql (x2, esquema real aplicar.sql rc=0)
+rc_ok

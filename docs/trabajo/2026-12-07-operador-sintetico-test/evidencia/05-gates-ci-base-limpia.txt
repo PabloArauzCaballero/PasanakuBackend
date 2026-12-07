@@ -1,0 +1,15 @@
+aplicar rc=0
+verificaciones rc=0
+humo rc=0 FALLA=0
+semillas1 rc=0
+semillas2 rc=0
+dev1 rc=0
+tras dev1: usuarios=4 roles=4 admin_op=1
+dev2 rc=0
+tras dev2: usuarios=4 roles=4 admin_op=1
+total filas usuario: 24
+rechazo en produccion OK
+--- verificaciones tail:
+----+--------+--------+------+-------
+(0 rows)
+
