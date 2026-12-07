@@ -1,6 +1,6 @@
 # Reporte — Conciliación de planes viejos (2026-12-07)
 
-> **AVANCE: 8 / 8 — 100,0 %.** (`plan_status.py` de esta carpeta.) De las filas del encargo: 25 pasaron a HECHO o DESCARTADO con evidencia literal, 5 siguen abiertas con su texto actualizado (decisión de Pablo, E2E contra TEST, traza 98.8.5, inserción del botón de chat).
+> **AVANCE: 8 / 8 — 100,0 %.** (`plan_status.py` de esta carpeta.) De las filas del encargo: 19 pasaron a HECHO o DESCARTADO con evidencia literal, 5 siguen abiertas con su texto actualizado (decisión de Pablo, E2E contra TEST, traza 98.8.5, inserción del botón de chat).
 
 - Fecha: 2026-12-07 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/conciliacion-planes-20261207` (desde `origin/dev`)
 - Peldaño de evidencia: documentación y plan = `VERIFIED` por comando; código (`SnapshotRepositorio`) = `TESTED` contra PostgreSQL 16 real (suite del módulo, matriz negativa y mutación). Sin E2E de UI: no hay superficie visual.
@@ -63,7 +63,7 @@ Carpeta [`evidencia/`](evidencia/). Salidas clave: `h6s2m3-integrationTest.txt` 
 - Flutter 3.44.8 se instaló fuera del repo (`/tmp`) para `dart analyze`.
 
 ## Riesgos residuales
-- Un segundo `plan_status.py` cuenta como TODO cualquier texto con «TODO OK»/«Todo verde»; se reescribieron dos filas, el parser sigue frágil.
+- `plan_status.py` cuenta como TODO cualquier texto con «TODO OK»/«Todo verde»; se reescribieron dos filas, el parser sigue frágil.
 
 ## Decisiones y ambigüedades
 - ejec5 H1.S1.M4 → DESCARTADO en vez de HECHO: la fila pide el sorteo, que ya no existe por decisión previa (ejec3 H1.S1.M4, ADR-059/P-19). Confirmar con Pablo si prefiere otra marca.
