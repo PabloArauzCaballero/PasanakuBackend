@@ -32,3 +32,12 @@ artifact portal-socios-capturas id=15966687818 20056940 bytes expired=false
 
 **Head:** `a187b440d5651618ac06f600ca9a2ac
 2026-12-06T03:42:39Z · https://github.com/PabloArauzCaballero/PasanakuBackend/pull/637#issuecomment-7450916454 · ## R1 · PASS · head a187b440d5651618ac06f600ca9a2acecc642452
+
+## Corrida de CI sobre esta rama (workflow_dispatch → correr=true, sobre dev 056be92bd + docs)
+run 47758159729 · https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47758159729
+job 146426461946 «Portal del socio — lint, test, build, E2E y capturas» · success · pasos 3–13 success (p0–p5 y subida de capturas), 14 skipped (solo en fallo)
+artifact portal-socios-capturas id=16032887634 · 20056940 bytes
+Otros jobs: contratos, OSV-Scanner, boveda, formato/reglas, bootJar, punta a punta, base efimera = success.
+«Dependencias, secretos e imagen» = failure en el paso 19b (gitleaks): hallazgos generic-api-key en docs de OTROS lotes
+(OLA-3/L2/evidencia/gradle-conversaciones.txt, kong-capturas…/veredictos/F.md y G.md) al escanear todo el historial en dispatch.
+No es de L4 ni de este PR; no se tocó el guard ni se amplió gitleaks.
