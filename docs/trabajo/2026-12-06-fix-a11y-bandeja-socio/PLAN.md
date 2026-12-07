@@ -12,12 +12,12 @@
 ## H1 — El gate a11y de chat-socios mide accesibilidad, no el cronómetro
 **CA:** Dado el spec de a11y de la bandeja, cuando corre en CI bajo carga, entonces los 20 casos (claro/oscuro, incluido el borde de 30 carpetas) pasan axe sin violaciones y ninguno falla por plazo.
 **DoD:** test:a11y y test:front del paquete en verde; lint y typecheck en verde; evidencia en `evidencia/`.
-**Estado:** HECHO
+**Estado:** A MEDIAS (ver H1.S1.M7)
 
 ### H1.S1 — Causa demostrada y corrección mínima
 **CA:** La causa del exceso de 5 s está medida (dónde va el tiempo) y la corrección actúa sobre ella sin debilitar ningún caso.
 **DoD:** salidas de medición y de las suites pegadas en `evidencia/`.
-**Estado:** HECHO
+**Estado:** A MEDIAS (ver H1.S1.M7)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@
 | H1.S1.M4 | test:front del paquete en verde | todos PASS | `yarn workspace @aportaya/chat-socios test:front` → `evidencia/03-test-front.txt` | HECHO |
 | H1.S1.M5 | lint y typecheck del paquete en verde | exit 0 | `yarn workspace @aportaya/chat-socios lint && ... typecheck` → `evidencia/04-lint-typecheck.txt` | HECHO |
 | H1.S1.M6 | (agregada en ejecución) test:a11y de la raíz, como el paso f3 de CI | 16/16 tareas de turbo en verde | `yarn test:a11y` → `evidencia/05-suites-raiz.txt` | HECHO |
-| H1.S1.M7 | (agregada en ejecución) test:front de la raíz, como el paso f2 de CI | 16/16 tareas de turbo en verde | `yarn test:front` → `evidencia/05-suites-raiz.txt` | HECHO — `@aportaya/movil` en Linux (Flutter 3.44.8, `origin/dev` 056be92bd): `test:front` +1422 sin fallas, exit 0 · `evidencia/06-test-front-movil-linux.txt`. Los otros 15 workspaces: verde en la corrida de Mac (`05-suites-raiz.txt`); la raíz completa no se re-corrió en esta pasada |
+| H1.S1.M7 | (agregada en ejecución) test:front de la raíz, como el paso f2 de CI | 16/16 tareas de turbo en verde | `yarn test:front` → `evidencia/05-suites-raiz.txt`, `evidencia/07-raiz-y-movil-salida-cruda.txt` | A MEDIAS — **Qué anda:** en Linux (Flutter 3.44.8, head cce618214) `yarn test:front` de la raíz dio `Tasks: 16 successful, 16 total`, exit 0 (15 tareas repetidas desde la caché de turbo de corridas reales previas; `@aportaya/movil` +1422 corrió de verdad). **Qué no anda:** sin caché (`yarn test:front --force`) falla 2 de 2 `@aportaya/simulado#test:front` (`pruebas/patrones-de-importe.spec.ts`, `SyntaxError: Unexpected end of JSON input`): `turbo.json` hace depender `test:front` de `^build` y no del `build` propio, así que `simulado:build` reescribe `generado/*.json` mientras el test los lee (carrera preexistente, fuera de alcance; no se tocó). **Qué falta:** que el dueño decida corregir la dependencia en `turbo.json` (o aceptar la corrida con caché como DoD) y una corrida en frío 16/16. **Dónde quedó:** solo docs; rama `claude/cierre-goldens-linux`; el CA no se reescribió |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

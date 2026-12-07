@@ -1,9 +1,9 @@
 # Reporte — test:a11y de la bandeja del socio vence por plazo en CI
 
-> **AVANCE: 7 / 7 — 100,0 %.**
+> **AVANCE: 6 / 7 — 85,7 %.**
 
 - Fecha: 2026-12-06 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/fix-a11y-bandeja-socio-plazo` (desde `origin/dev` 69997bd35)
-- Peldaño de evidencia: `TESTED` en local (suite dirigida, también con la CPU cargada). H1.S1.M7 cerrada el 2026-12-07 corriendo `@aportaya/movil test:front` en Linux (+1422, 0 fallas).
+- Peldaño de evidencia: `TESTED` en local (suite dirigida, también con la CPU cargada). H1.S1.M7 queda A MEDIAS: `yarn test:front` de la raíz en Linux dio 16/16 con caché de turbo y falla sin caché por una carrera en `@aportaya/simulado` (ver A medias).
 
 ## Causa raíz (medida)
 
@@ -32,11 +32,14 @@ Un solo archivo: `packages/chat-socios/src/bandeja-del-socio/bandeja-del-socio.a
 | H1.S1.M4 | test:front del paquete | `yarn workspace @aportaya/chat-socios test:front` | PASS — `Tests 80 passed (80)` — `evidencia/03-test-front.txt` |
 | H1.S1.M5 | lint (con `pruebas/verificar.py`) y typecheck | `yarn workspace @aportaya/chat-socios lint` / `typecheck` | PASS — `TODO OK`, exit 0 / exit 0 — `evidencia/04-lint-typecheck.txt` |
 | H1.S1.M6 | test:a11y de la raíz (paso f3) | `yarn test:a11y` | PASS — `Tasks: 16 successful, 16 total` — `evidencia/05-suites-raiz.txt` |
-| H1.S1.M7 | test:front de `@aportaya/movil` en Linux (las 14 fallas eran solo de Mac; 15/16 workspaces ya en verde en `05-suites-raiz.txt`) | `yarn workspace @aportaya/movil test:front` | PASS — `+1422: All tests passed!`, exit 0 · `evidencia/06-test-front-movil-linux.txt` |
 
 ## A medias
 
-ninguna
+### H1.S1.M7 — test:front de la raíz (CA: 16/16 tareas de turbo)
+- Qué anda: en Linux (Flutter 3.44.8, head cce618214) `yarn test:front` → `Tasks: 16 successful, 16 total`, exit 0. 15 de las 16 tareas se repitieron desde la caché de turbo (pasaron de verdad en corridas previas de esta misma máquina); `@aportaya/movil` corrió de verdad: `+1422: All tests passed!`. Salida cruda en `evidencia/07-raiz-y-movil-salida-cruda.txt`.
+- Qué no anda: `yarn test:front --force` (sin caché) falla 2 de 2 en `@aportaya/simulado#test:front`: `pruebas/patrones-de-importe.spec.ts` → `SyntaxError: Unexpected end of JSON input`. Causa (turbo.json:43-47): `test:front` depende de `^build` y `contenido`, no del `build` propio de simulado; `simulado:build` reescribe `generado/*.json` en paralelo con su test. Clasificación (regla 80.4): PRODUCT_BUG de pipeline, preexistente, fuera de alcance; registrado, no corregido.
+- Qué falta exactamente: decisión de Pablo/dueño de turbo: añadir el `build` propio como dependencia de `test:front` en `simulado` (o aceptar la corrida con caché como DoD), y una corrida en frío 16/16.
+- Dónde quedó: solo docs, rama `claude/cierre-goldens-linux`. No se reescribió CA ni DoD.
 
 ## Pendiente
 
@@ -44,6 +47,7 @@ ninguna
 
 ## Evidencia
 
+- `evidencia/07-raiz-y-movil-salida-cruda.txt`: SALIDA CRUDA (cola + exit code) de `yarn test:front` de la raíz (con caché, y las dos corridas `--force` que fallan) y de los tres scripts de `@aportaya/movil`. `06-test-front-movil-linux.txt` es un resumen filtrado por script, no salida cruda.
 - `evidencia/01-medicion.txt`: tiempos del CI, local sin carga, spec instrumentado (montar vs axe) sin carga y con carga, y el spec real fallando con carga antes del cambio.
 - `evidencia/02-test-a11y.txt`: test:a11y del paquete después del cambio, sin carga y con carga (tiempo por prueba).
 - `evidencia/03-test-front.txt` · `evidencia/04-lint-typecheck.txt` · `evidencia/05-suites-raiz.txt`.
@@ -57,7 +61,7 @@ dark · bandeja 30 carpetas 5490ms
 ```
 
 ## No cubierto
-- La raíz completa (`yarn test:front`, 16 tareas) no se re-corrió en esta pasada: solo `@aportaya/movil`, en Linux. Los otros 15 son de la corrida de Mac.
+- Corrida de la raíz en frío (sin caché) sin pasar: ver A medias. Los otros 15 workspaces se verificaron en Linux, pero su resultado final llegó por caché de turbo.
 
 - No se corrió en un runner de GitHub: la carga de CI se simuló con 30 procesos `yes` en una Mac de 10 núcleos. El CI del PR es lo que lo confirma.
 - Para correr las suites en local hizo falta generar los clientes OpenAPI (`./gradlew generateOpenApiClients`) y los `.g.dart` (paso f0d). Son artefactos de build ignorados por git y no se commitean.
