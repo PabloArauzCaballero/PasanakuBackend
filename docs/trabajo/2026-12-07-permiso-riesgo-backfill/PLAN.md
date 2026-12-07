@@ -18,23 +18,23 @@
 
 ## H1 — La semilla completa permisos con nivel_riesgo NULL
 **CA:** Dado `permiso` con filas NULL en nivel_riesgo, cuando corre la semilla minima, entonces nivel_riesgo y exige_motivo salen del catalogo, la segunda corrida no cambia nada y una fila ya completa con otro valor no se pisa.
-**DoD:** salidas en `evidencia/`. **Estado:** TODO
+**DoD:** salidas en `evidencia/`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Generador: clave `completar` {si_nulo, columnas} -> `DO UPDATE SET ... WHERE tabla.si_nulo IS NULL` | bloque sin `completar` genera SQL identico al actual | `python3 scripts/generar_semillas.py && git diff --stat` solo muestra 10 tras M2 | TODO |
-| H1.S1.M2 | JSON 10 bloque permiso: `completar` + regenerar SQL | SQL emite el DO UPDATE ... WHERE permiso.nivel_riesgo IS NULL | `grep -n "IS NULL" sql/60_semillas/10-roles-y-permisos.sql` | TODO |
-| H1.S1.M3 | Prueba en Postgres 16 efimero: esquema con columna nullable y 41 NULL; semilla; 2da corrida; fila completa con otro valor | 41/41 completadas, 0 NULL; 2da corrida 0 cambios; fila distinta intacta | `psql` conteos pegados | TODO |
-| H1.S1.M4 | Gates: generar_ddl sin diff, generar_semillas sin diff, base efimera `aplicar.sql` + semillas x2 + verificaciones | exit 0 | salida en evidencia | TODO |
+| H1.S1.M1 | Generador: clave `completar` {si_nulo, columnas} -> `DO UPDATE SET ... WHERE tabla.si_nulo IS NULL` | bloque sin `completar` genera SQL identico al actual | `python3 scripts/generar_semillas.py && git diff --stat` solo muestra 10 tras M2 | HECHO |
+| H1.S1.M2 | JSON 10 bloque permiso: `completar` + regenerar SQL | SQL emite el DO UPDATE ... WHERE permiso.nivel_riesgo IS NULL | `grep -n "IS NULL" sql/60_semillas/10-roles-y-permisos.sql` | HECHO |
+| H1.S1.M3 | Prueba en Postgres 16 efimero: esquema con columna nullable y 41 NULL; semilla; 2da corrida; fila completa con otro valor | 41/41 completadas, 0 NULL; 2da corrida 0 cambios; fila distinta intacta | `psql` conteos pegados | HECHO |
+| H1.S1.M4 | Gates: generar_ddl sin diff, generar_semillas sin diff, base efimera `aplicar.sql` + semillas x2 + verificaciones | exit 0 | salida en evidencia | HECHO |
 
 ## H2 — Asercion CORS de humo-kong
 **CA:** Dado `--env-var origen_permitido=X`, cuando corre el preflight, entonces la asercion compara contra X.
-**DoD:** JSON valido + asercion usa `pm.variables.get`. **Estado:** TODO
+**DoD:** JSON valido + asercion usa `pm.variables.get`. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | `generar_gateway.py`: `pm.variables.get('origen_permitido')`; regenerar coleccion | diff solo esa linea; sin otras aserciones con el patron | `git diff --stat`; `python3 -m json.tool` | TODO |
-| H2.S1.M2 | Ejecutar la asercion con la semantica de newman si es posible | pasa con env-var distinto del default | newman o simulacion | TODO |
+| H2.S1.M1 | `generar_gateway.py`: `pm.variables.get('origen_permitido')`; regenerar coleccion | diff solo esa linea; sin otras aserciones con el patron | `git diff --stat`; `python3 -m json.tool` | HECHO |
+| H2.S1.M2 | Ejecutar la asercion con la semantica de newman si es posible | pasa con env-var distinto del default | newman o simulacion | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigacion |

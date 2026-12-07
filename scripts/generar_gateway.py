@@ -670,12 +670,12 @@ def coleccion_de_humo() -> dict:
                 cabeceras=[("Content-Type", "application/json")], cuerpo="{}" if metodo in ("POST", "PUT", "PATCH") else None))
     con_sesion = [
         _peticion("identidad · GET /permisos con token -> 200", "GET", f"{PREFIJO_PUBLICO}/permisos",
-                  ["if (!pm.environment.get('token') && !pm.collectionVariables.get('token')) { pm.test.skip('sin {{token}}', () => {}); return; }",
+                  ["if (!pm.variables.get('token')) { pm.test.skip('sin {{token}}', () => {}); return; }",
                    "pm.test('200', () => pm.response.to.have.status(200));",
                    "pm.test('el servicio recibio /permisos (sin /api/v1)', () => pm.expect(pm.response.json()).to.be.an('array'));"],
                   cabeceras=[("Authorization", "Bearer {{token}}")]),
         _peticion("aportes · GET /pagos/proveedores con token -> 200 (upstream balanceado)", "GET", f"{PREFIJO_PUBLICO}/pagos/proveedores",
-                  ["if (!pm.environment.get('token') && !pm.collectionVariables.get('token')) { pm.test.skip('sin {{token}}', () => {}); return; }",
+                  ["if (!pm.variables.get('token')) { pm.test.skip('sin {{token}}', () => {}); return; }",
                    "pm.test('200', () => pm.response.to.have.status(200));"],
                   cabeceras=[("Authorization", "Bearer {{token}}")]),
     ]
@@ -709,7 +709,7 @@ def coleccion_de_humo() -> dict:
                   ["pm.test('404', () => pm.response.to.have.status(404));"]),
         _peticion("CORS preflight del origen permitido -> ACAO", "OPTIONS", f"{PREFIJO_PUBLICO}/grupos",
                   ["pm.test('200', () => pm.response.to.have.status(200));",
-                   "pm.test('ACAO = origen', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql(pm.collectionVariables.get('origen_permitido')));"],
+                   "pm.test('ACAO = origen', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql(pm.variables.get('origen_permitido')));"],
                   cabeceras=[("Origin", "{{origen_permitido}}"), ("Access-Control-Request-Method", "POST")]),
         _peticion("CORS preflight de un origen ajeno -> sin ACAO", "OPTIONS", f"{PREFIJO_PUBLICO}/grupos",
                   ["pm.test('sin ACAO', () => pm.expect(pm.response.headers.has('Access-Control-Allow-Origin')).to.be.false);"],
