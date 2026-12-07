@@ -1,6 +1,6 @@
 # Reporte — Ola 1 del marketplace: orquestadora (contrato primero)
 
-> **AVANCE: 32 / 34 — 94,1 %.**
+> **AVANCE: 34 / 34 — 100,0 %.** (2026-12-07: H1.S5.M5 con E2E contra TEST y H1.S5.M6 con TestFlight `VALID`.)
 > Puesta al día de la Ola 1 con los PRs de las líneas ya mergeados a `dev` (#614 L4, #616 L1, #618 L3, #622 categorías, #630 L2). Faltan H1.S5.M5 (A MEDIAS: sin E2E contra TEST) y H1.S5.M6 (TODO: dev→test y TestFlight pendientes). Las 14 subtareas de las Olas 2 y 3 siguen sin descomponer y no entran en el número.
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Lotes: [LOTES-OLA-1.md](./LOTES-OLA-1.md) · Rama: `claude/marketplace-ola1-plan` → PR a `dev`
@@ -41,26 +41,21 @@
 | H1.S3.M2, H1.S3.M3 | Perfil público del socio y catálogo por socio (PR #616) | `gradle integrationTest/webTest` de L1 | EXIT=0 · `L1/evidencia/l1-s5-m1-gradle.txt`, `L1/evidencia/l1-s3-m2-rls-ventas-comoSistema.txt` |
 | H1.S4.M3 – H1.S4.M6 | Elegibilidad en la escritura, filtro y denuncia, agregados, «Mis compras» (PR #630) | `integrationTest` CU141/CU142 y `webTest` de L2 | verde · `L2/evidencia/h1-s2-s3-integracion-cu141-cu142.txt`, `h1-s1-m1-filtro-de-texto.txt`, `h1-s4-webtest.txt` |
 | H1.S5.M1 – H1.S5.M4 | Carrusel, buscador y filtros, tarjeta, página del socio (PR #618), **contra el doble del contrato 1.3.0** | `flutter test` dirigidos y goldens | verde · `L3/evidencia/l3-dod-app.txt`, `l3-s1-m3-goldens-moleculas.txt`, `l3-s5-m2-regresion-app.txt` |
+| H1.S5.M5 | «Mis compras» y calificar contra TEST: sin compra no hay botón y el servidor rechaza | Playwright en el VPS + curl con sesión real | PASS — `evidencia/h1s5m5-e2e-test.txt` |
+| H1.S5.M6 | TEST desplegado y build en TestFlight | consulta ASC | PASS — `processingState=VALID`, `evidencia/h1s5m6-testflight-202612070941.txt` |
 
 ## A medias
 
-### H1.S5.M5 — Mis compras, calificar, reseñar y sugerir (app)
-- Qué anda: widget tests de «Mis compras» y de las hojas de calificar y sugerir, en verde contra el doble del contrato 1.3.0 (PR #618, `L3/evidencia/l3-dod-app.txt`).
-- Qué no anda: el E2E contra TEST no se corrió; L1 y L2 no están desplegados en TEST.
-- Qué falta exactamente: desplegar dev→test y correr el E2E calificar → reseña publicada con la tienda real.
-- Dónde quedó: código mergeado a `dev` por #618. Una verificación de L3 (L3.S6.M5, CI de #618) quedó BLOQUEADA con DECISION_REQUIRED para Pablo.
-
 ### H1.S1 / H1.S5 / H1 — subtareas e hito
 - Qué anda: M1–M4 de H1.S1 y M1–M4 de H1.S5; H1.S2, H1.S3 y H1.S4 en HECHO.
-- Qué no anda: H1.S1 no cumple «cada publicación tiene una categoría» (`categoria_id` nace NULL); H1.S5 y H1 sin E2E, despliegue ni TestFlight.
-- Qué falta exactamente: contraer `categoria_id` en la Ola 2; H1.S5.M5 y H1.S5.M6.
+- Qué no anda: H1.S1 no cumple «cada publicación tiene una categoría» (`categoria_id` nace NULL); H1.S5.M5 y H1.S5.M6 cerradas el 2026-12-07 (E2E contra TEST y TestFlight VALID).
+- Qué falta exactamente: contraer `categoria_id` en la Ola 2.
 - Dónde quedó: `PLAN.md` de esta carpeta, rama `claude/mkt-ola1-plan-al-dia`.
 
 ## Pendiente
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S5.M6 | TODO | dev→test y TestFlight pendientes: despliegue en TEST de L1–L4 y build `processingState=VALID` en App Store Connect |
 | H2.S1 – H2.S7, H3.S1 – H3.S7 | TODO | Orquestadoras de las Olas 2 y 3 (descomponen antes de ejecutar) |
 
 ## Evidencia
