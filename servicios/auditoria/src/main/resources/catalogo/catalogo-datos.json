@@ -167,7 +167,7 @@
    "descripcion": "Notificaciones y Comunicaciones. WhatsApp como canal real de cobro, sin spam ni doble aviso.",
    "tablas": 19,
    "tablasDeNegocio": 16,
-   "columnas": 184,
+   "columnas": 185,
    "relaciones": 22,
    "appendOnly": 0,
    "conDatosPersonales": 0,
@@ -65189,12 +65189,12 @@
     },
     {
      "nombre": "identificador",
-     "tipo": "VARCHAR(150)",
+     "tipo": "VARCHAR(255)",
      "nulable": false,
      "pk": false,
      "negocio": "Atributo que representa identificador en el modelo de canal_vinculado.",
      "origenNegocio": "convencion",
-     "sistema": "VARCHAR(150), obligatoria, restricción única.",
+     "sistema": "VARCHAR(255), obligatoria, restricción única.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -65275,6 +65275,16 @@
      "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(25), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "plataforma",
+     "tipo": "VARCHAR(10)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa plataforma en el modelo de canal_vinculado.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],
@@ -65989,12 +65999,12 @@
     },
     {
      "nombre": "destinatario",
-     "tipo": "VARCHAR(150)",
+     "tipo": "VARCHAR(255)",
      "nulable": false,
      "pk": false,
      "negocio": "Atributo que representa destinatario en el modelo de envio_notificacion.",
      "origenNegocio": "convencion",
-     "sistema": "VARCHAR(150), obligatoria.",
+     "sistema": "VARCHAR(255), obligatoria.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -67056,12 +67066,12 @@
     },
     {
      "nombre": "identificador",
-     "tipo": "VARCHAR(150)",
+     "tipo": "VARCHAR(255)",
      "nulable": false,
      "pk": false,
      "negocio": "Atributo que representa identificador en el modelo de lista_supresion.",
      "origenNegocio": "convencion",
-     "sistema": "VARCHAR(150), obligatoria, restricción única.",
+     "sistema": "VARCHAR(255), obligatoria, restricción única.",
      "sensibilidad": "NINGUNA"
     },
     {

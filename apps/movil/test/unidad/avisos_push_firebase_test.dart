@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:aportaya_movil/dominio/puertos/registro_de_dispositivo.dart';
 import 'package:aportaya_movil/infraestructura/avisos_push_sin_soporte.dart';
-import 'package:aportaya_movil/infraestructura/registro_de_dispositivo_sin_endpoint.dart';
+import 'package:aportaya_movil/infraestructura/registro_de_dispositivo_notificaciones.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'dobles_de_avisos_push.dart';
@@ -138,14 +141,18 @@ void main() {
     });
 
     test(
-      'el endpoint de alta no existe: el token se obtiene y queda sinEndpoint',
+      'con el adaptador real sobre el cliente generado: el token queda registrado en el backend',
       () async {
+        final transporte = _TransporteDelAlta();
+        final dio = Dio(BaseOptions(baseUrl: 'https://api.pruebas.test/api/v1'))
+          ..httpClientAdapter = transporte;
         final avisos = avisosDePrueba(
           PasarelaFalsa(),
-          const RegistroDeDispositivoSinEndpoint(),
+          RegistroDeDispositivoNotificaciones(() => dio),
         );
         expect(await avisos.token(), tokenSintetico);
-        expect(avisos.ultimoRegistro, ResultadoDeRegistro.sinEndpoint);
+        expect(avisos.ultimoRegistro, ResultadoDeRegistro.registrado);
+        expect(transporte.pedidos, ['PUT /api/v1/notificaciones/canal-push']);
         await avisos.cerrar();
       },
     );
@@ -160,4 +167,28 @@ void main() {
       await sub.cancel();
     });
   });
+}
+
+/// DOBLE declarado del transporte HTTP (regla 65): contesta 200 al alta del canal push.
+class _TransporteDelAlta implements HttpClientAdapter {
+  final pedidos = <String>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    pedidos.add('${options.method} ${options.uri.path}');
+    return ResponseBody.fromString(
+      '{"id":"11111111-1111-4111-8111-111111111111","plataforma":"ANDROID","estado":"ACTIVO"}',
+      200,
+      headers: {
+        Headers.contentTypeHeader: ['application/json'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

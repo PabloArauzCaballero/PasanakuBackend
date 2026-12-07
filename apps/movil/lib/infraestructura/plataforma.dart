@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart' show Dio;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../dominio/puertos/almacen_seguro.dart';
@@ -22,6 +23,7 @@ import 'avisos_push_sin_soporte.dart';
 import 'camara_del_sistema.dart';
 import 'camara_en_vivo_plugin.dart';
 import 'camara_prestada.dart';
+import 'registro_de_dispositivo_notificaciones.dart';
 import 'ios/haptica_ios.dart';
 import 'ios/proteccion_pantalla_ios.dart';
 
@@ -68,9 +70,23 @@ Biometria biometriaDeLaPlataforma() =>
 /// depende además de la clave APNs en Firebase (`capacidades.dart`: degradado). La web
 /// espejo no tiene push. `/notificaciones/bandeja` sigue siendo la fuente de verdad
 /// (ADR-035), así que la app funciona igual sin push.
-AvisosPush avisosPushDeLaPlataforma() => kIsWeb
+AvisosPush avisosPushDeLaPlataforma(Dio Function() dio) => kIsWeb
     ? AvisosPushSinSoporte()
-    : AvisosPushFirebase(plataforma: Platform.isIOS ? 'ios' : 'android');
+    : AvisosPushFirebase(
+        plataforma: Platform.isIOS ? 'ios' : 'android',
+        registro: RegistroDeDispositivoNotificaciones(dio),
+      );
+
+/// La baja del canal push al cerrar sesión (`null` en la web: no tiene push). El `Dio`
+/// se pide perezoso, como en el alta.
+Future<bool> Function(String acceso)? bajaDelCanalPushDeLaPlataforma(
+  Dio Function() dio,
+) {
+  if (kIsWeb) return null;
+  final registro = RegistroDeDispositivoNotificaciones(dio);
+  return (acceso) =>
+      registro.darDeBaja(headers: {'Authorization': 'Bearer $acceso'});
+}
 
 /// La cámara es la MISMA en las dos plataformas: la del sistema, con su permiso.
 /// No hay nada exclusivo de Android ni de iOS que justifique dos adaptadores, y el

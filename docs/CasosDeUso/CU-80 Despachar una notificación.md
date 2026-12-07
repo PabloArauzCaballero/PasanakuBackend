@@ -93,6 +93,8 @@ export const ErroresCU80 = {
   DESTINATARIO_SUPRIMIDO: 'AP-CU80-03',
   EVENTO_RESERVADO:       'AP-CU80-04',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU80-05',
+  TOKEN_DE_DISPOSITIVO_INVALIDO: 'AP-CU80-06',
+  CANAL_PUSH_BLOQUEADO_POR_USUARIO: 'AP-CU80-07',
 } as const
 ```
 
@@ -103,6 +105,8 @@ export const ErroresCU80 = {
 | `DESTINATARIO_SUPRIMIDO` | Está en [[lista_supresion]] para esa categoría; **nunca se fuerza el envío** |
 | `EVENTO_RESERVADO` | Otra réplica lo tomó con `SKIP LOCKED`; no es falla, es concurrencia sana |
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado de plantillas recibió un estado de aprobación desconocido, o `antesDe` sin `antesDeId` (o al revés) |
+| `TOKEN_DE_DISPOSITIVO_INVALIDO` | El alta del canal push trajo un token fuera de `^[A-Za-z0-9:_.-]{20,255}$` o una plataforma que no es `ANDROID`/`IOS` |
+| `CANAL_PUSH_BLOQUEADO_POR_USUARIO` | La persona pidió no recibir push (`BLOQUEADO_POR_USUARIO`): registrar otro token no lo revierte |
 
 **Plantillas para Auditoría (backoffice carril A · A6).** `GET /notificaciones/plantillas`
 (`listarPlantillas`, `AUDITORIA_LEER`) lista una fila por versión de plantilla con su código, evento,
@@ -250,8 +254,46 @@ Entonces no sale ningún aviso y el evento queda consumido
 Dado un desembolso acreditado de neto cero con saldo cero
 Cuando notificaciones lo consume
 Entonces el aviso sale con los importes en cero y su moneda
+
+# Alta del token del dispositivo (push): el emisor lee el canal PUSH de canal_vinculado, y este es el único camino que lo escribe
+Dado un participante autenticado con un token de dispositivo nuevo
+Cuando registra su canal push
+Entonces queda un canal PUSH activo y verificado suyo y el emisor lo ve
+
+Dado un participante que ya registró su token
+Cuando repite el mismo alta
+Entonces es la misma fila y no se duplica nada
+
+Dado tokens de 20 y de 255 caracteres, los extremos válidos
+Cuando se registran
+Entonces entran enteros y el emisor ve el último
+
+Dado un participante con un token ya registrado
+Cuando FCM lo rota y registra el token nuevo
+Entonces el anterior queda dado de baja y el emisor ve solo el nuevo
+
+Dado un participante con canal push activo
+Cuando cierra sesión y se da de baja el canal
+Entonces el emisor ya no ve canal, repetir la baja no hace nada y volver a registrar reactiva la misma fila
+
+Dado un dispositivo cuya persona anterior no cerró sesión
+Cuando otra persona registra el mismo token
+Entonces el canal pasa a la persona nueva y la anterior queda sin push
+
+Dado un canal push registrado
+Cuando el emisor consulta el canal verificado de la persona
+Entonces ve el token y, tras la baja, ninguno
 ```
 
 ## Ver también
 
 [[CU-69 Invitar a un contacto y registrar sus referencias]] · [[CU-70 Registrar un evento de reputación]] · [[CU-81 Programar recordatorios de aporte]] · [[CU-82 Procesar una respuesta entrante]] · [[CU-83 Enrutar el envío por proveedor de mensajería]]
+
+**Alta del token del dispositivo (push).** `PUT /notificaciones/canal-push` (`registrarCanalPush`, `PARTICIPANTE`)
+registra o renueva el token FCM del dispositivo de la persona **de la sesión** (nunca del cuerpo) como su canal `PUSH`
+en [[canal_vinculado]]: la misma fila que lee el emisor al despachar. El token va en el cuerpo, nunca en la URL, y no
+se devuelve ni se registra en logs. Es idempotente (misma llamada, misma fila). Hoy hay **un** canal `PUSH` activo por
+persona: un token nuevo da de baja el anterior; si el token ya estaba en la fila de otra persona que no cerró sesión,
+pasa a la persona autenticada. `DELETE /notificaciones/canal-push` (`darDeBajaCanalPush`) da de baja los canales de la
+persona al cerrar sesión. Multi-dispositivo (varios `PUSH` activos a la vez) exige fan-out en el emisor y es una decisión
+de producto pendiente.
