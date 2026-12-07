@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L4: portal del socio (`apps/portal-socios`)
 
-> **AVANCE: 35 / 35 — 100,0 %.** Cierre de L4: el job del portal existe en `dev` y corrió de verdad en verde (run 47758159729, artifact 16032887634); #637 mergeado; PR de cierre #706 con CI sin rojos.
+> **AVANCE: 35 / 35 — 100,0 %.** Cierre de L4: el job del portal existe en `dev` (ci.yml l.524); corrió con pasos reales en verde en el PR #637 (run 47600014124) y por dispatch sobre la rama de cierre (run 47758159729, artifact 16032887634); en los pushes a `dev` se salteó por filtro de rutas, así que todavía no corrió con pasos reales sobre `dev`; #637 mergeado; PR de cierre #706 con CI sin rojos.
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L4-portal-socios` (desde `origin/claude/marketplace-ola2-plan`, `dac2ad16b`; con `origin/claude/marketplace-ola2-plan` `8a6e8ab2e` (#620 tras su R0) y `origin/dev` mergeados, sin conflictos)
 - Revisión R0: FAIL sobre `2b63f55e6` ([veredicto en #645](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/645), `veredictos/R0-637.md`). Arreglos en H2 del PLAN.
