@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 2.0.0
+  version: 2.1.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -20,6 +20,9 @@ info:
     consultarElegibilidadParaSubasta y traspasarCupoPorSubasta — y la ultima firma ya no conforma el grupo: solo
     iniciarGrupo fija el orden y arranca (P-17.3). Lo agregado (ordenDeCobro, AP-CU137-01/02) es compatible. La app y
     el portal deben dejar de llamar esas rutas antes de desplegar (regla 96.4.3; inventario en el REPORTE de EJEC11).
+
+    2.1.0 (2026-12-07, EJEC-19d, compatible): se AGREGA consultarTitularDelParticipante, solo servicio
+    (SERVICIO_GARANTIA): de que usuario es un participante, para que garantia abra el expediente automatico de CU-25.
 
     Decision P-19 (2026-12-02, compatible): entre quienes no tienen historial el orden sale de un sorteo verificable
     que el inicio deja REVELADO; `DetalleDelGrupo.sorteo` lo trae en los grupos por calificacion y
@@ -1108,6 +1111,30 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ActividadEnGrupos' }
 
+  /grupos/participantes/{participanteId}/titular:
+    get:
+      operationId: consultarTitularDelParticipante
+      summary: De que usuario es un participante (CU-25, expediente automatico)
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa `garantia` para abrir el expediente automatico de CU-25 contra la PERSONA de
+        una cuota en mora: el hecho que llega de `aportes` solo trae el `participanteId`. Exige la identidad de
+        servicio `SERVICIO_GARANTIA`; una persona recibe 403. Respuesta minima (96.5.3): solo el id del participante y el
+        del usuario, sin nombre, alias ni estado. Un participante inexistente es 404 sin cuerpo. No es un directorio:
+        no se busca por usuario ni se lista.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El usuario titular del participante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TitularDelParticipante' }
+        '404':
+          description: El participante no existe; sin cuerpo
+
   /grupos/sorteos/{sorteoId}/paquete:
     get:
       operationId: consultarPaqueteDelSorteo
@@ -1763,6 +1790,13 @@ components:
       properties:
         existe:      { type: boolean }
         usuarioId:   { type: [string, 'null'], format: uuid }
+    TitularDelParticipante:
+      type: object
+      additionalProperties: false
+      required: [participanteId, usuarioId]
+      properties:
+        participanteId: { type: string, format: uuid }
+        usuarioId:      { type: string, format: uuid }
     ActividadEnGrupos:
       type: object
       additionalProperties: false
