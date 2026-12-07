@@ -1,0 +1,16 @@
+run 1: log Docs tras 5.984743159 s
+minio 00:40:52.50 INFO  ==> Starting MinIO in background...
+minio 00:40:57.53 INFO  ==> Adding local Minio host to 'mc' configuration...
+minio 00:40:57.56 INFO  ==> Creating default buckets...
+Bucket created successfully `local/aportaya-ensayo`.
+minio 00:40:57.68 INFO  ==> Stopping MinIO...
+ 00:40:57.72 INFO  ==> ** MinIO setup finished! **
+minio 00:40:57.73 INFO  ==> ** Starting MinIO **
+MinIO Object Storage Server
+Copyright: 2015-2026 MinIO, Inc.
+License: GNU AGPLv3 - https://www.gnu.org/licenses/agpl-3.0.html
+Version: DEVELOPMENT.2025-05-24T17-08-30Z (go1.24.2 linux/amd64)
+API: http://localhost:9000 
+Docs: https://docs.min.io
+run 2: log Docs tras 5.995523437 s
+run 3: log Docs tras 5.738343709 s
