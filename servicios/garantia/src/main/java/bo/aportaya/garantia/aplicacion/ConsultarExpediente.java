@@ -1,6 +1,7 @@
 package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
+import bo.aportaya.garantia.infraestructura.LecturaDeExpedientes;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -25,10 +26,12 @@ public class ConsultarExpediente {
 
     private final Datos datos;
     private final ExpedienteRepositorio expedientes;
+    private final LecturaDeExpedientes lecturas;
 
-    public ConsultarExpediente(Datos datos, ExpedienteRepositorio expedientes) {
+    public ConsultarExpediente(Datos datos, ExpedienteRepositorio expedientes, LecturaDeExpedientes lecturas) {
         this.datos = datos;
         this.expedientes = expedientes;
+        this.lecturas = lecturas;
     }
 
     @Transactional(readOnly = true)
@@ -46,8 +49,7 @@ public class ConsultarExpediente {
                     e.numeroReincidencia(),
                     e.notificadoEn(),
                     e.fechaLimiteSubsanacion(),
-                    expedientes
-                            .descargoCompleto(dsl, e.id())
+                    lecturas.descargoCompleto(dsl, e.id())
                             .map(d -> new Descargo(
                                     d.id(),
                                     d.estado(),
@@ -56,7 +58,7 @@ public class ConsultarExpediente {
                                     d.presentadoEn(),
                                     d.resolucion(),
                                     d.resueltoEn())),
-                    expedientes.evidenciasDe(dsl, e.id()).stream()
+                    lecturas.evidenciasDe(dsl, e.id()).stream()
                             .map(x -> new Evidencia(
                                     x.id(), x.tipo(), x.descripcion(), x.urlArchivo(), x.hashArchivo(), x.fechaHora()))
                             .toList());
@@ -65,18 +67,20 @@ public class ConsultarExpediente {
 
     @Transactional(readOnly = true)
     public Pagina pendientes(int pagina, int limite, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> new Pagina(
-                expedientes.descargosPendientes(dsl, limite, (pagina - 1) * limite).stream()
-                        .map(d -> new Pendiente(
-                                d.expedienteId(),
-                                d.codigoExpediente(),
-                                d.tipo(),
-                                d.severidad(),
-                                d.montoInvolucrado(),
-                                d.estadoDelDescargo(),
-                                d.presentadoEn()))
-                        .toList(),
-                expedientes.contarDescargosPendientes(dsl)));
+        return datos.conContexto(
+                ctx,
+                dsl -> new Pagina(
+                        lecturas.descargosPendientes(dsl, limite, (pagina - 1) * limite).stream()
+                                .map(d -> new Pendiente(
+                                        d.expedienteId(),
+                                        d.codigoExpediente(),
+                                        d.tipo(),
+                                        d.severidad(),
+                                        d.montoInvolucrado(),
+                                        d.estadoDelDescargo(),
+                                        d.presentadoEn()))
+                                .toList(),
+                        lecturas.contarDescargosPendientes(dsl)));
     }
 
     /** El estado es el CORRIENTE (del historial). No trae al imputado ni al participante. */
@@ -104,7 +108,12 @@ public class ConsultarExpediente {
             OffsetDateTime resueltoEn) {}
 
     public record Evidencia(
-            UUID id, String tipo, String descripcion, String urlArchivo, String hashArchivo, OffsetDateTime fechaHora) {}
+            UUID id,
+            String tipo,
+            String descripcion,
+            String urlArchivo,
+            String hashArchivo,
+            OffsetDateTime fechaHora) {}
 
     public record Pendiente(
             UUID expedienteId,
