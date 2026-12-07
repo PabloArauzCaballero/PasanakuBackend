@@ -1,0 +1,38 @@
+
+> Task :servicios:publicidad:test
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:identidad:testBarrido
+
+> Task :servicios:identidad:webTest
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:publicidad:testBarrido
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:publicidad:webTest
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:identidad:check
+> Task :servicios:publicidad:check
+
+BUILD SUCCESSFUL in 1m 14s
+58 actionable tasks: 14 executed, 44 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+publicidad:test tests=107 failures=0 errors=0
+publicidad:webTest tests=126 failures=0 errors=0
+publicidad:testBarrido tests=2 failures=0 errors=0
+identidad:test tests=217 failures=0 errors=0
+identidad:webTest tests=204 failures=0 errors=0
+identidad:testBarrido tests=3 failures=0 errors=0
+
+Primera corrida de `check -x integrationTest` (antes de spotlessApply):
+  - spotlessCheck FALLO en los dos tests nuevos (formato) -> corregido con `spotlessApply`.
+  - `:servicios:identidad:jacocoTestCoverageVerification` FALLA: lines 0.27 < 0.79, branches 0.29 < 0.63.
+    Clasificacion: ENVIRONMENT. La cobertura del servicio se mide con `integrationTest` (Testcontainers), que no corre
+    aqui (sin Docker); con `-x integrationTest` no puede llegar al minimo. No se verifico contra la base de `dev`.
+    Por eso la segunda corrida excluyo tambien `jacocoTestCoverageVerification`. CI debe correrlo completo.
