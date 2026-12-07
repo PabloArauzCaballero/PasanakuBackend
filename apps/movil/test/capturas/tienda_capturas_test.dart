@@ -1,3 +1,6 @@
+@Tags(['capturas'])
+library;
+
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';

@@ -11,6 +11,8 @@
     "lint": "dart format --output=none --set-exit-if-changed lib test && python3 ../../scripts/verificar_frontend.py movil",
     "test:front": "flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion test/alianzas --timeout 60s",
     "test:goldens": "flutter test test/goldens --timeout 60s",
+    "test:suite": "flutter test --timeout 60s",
+    "test:capturas": "flutter test --tags capturas --update-goldens --timeout 60s",
     "test:a11y": "flutter test test/a11y --timeout 60s",
     "test:e2e": "dart pub global activate patrol_cli 3.11.0 && patrol test --target integration_test"
   },

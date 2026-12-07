@@ -1,3 +1,6 @@
+@Tags(['capturas'])
+library;
+
 import 'dart:async';
 
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
