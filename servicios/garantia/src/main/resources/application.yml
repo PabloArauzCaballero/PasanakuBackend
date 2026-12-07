@@ -41,6 +41,8 @@ aportaya:
   servicios:
     # A quien se le pregunta (invariante 11): el recaudo del pozo lo afirma aportes, no el cliente.
     aportes: ${URL_APORTES:http://aportes:8080}
+    # EJEC-19d: de que usuario es un participante (lo afirma grupos, no se lee su base: regla 98.1).
+    grupos: ${URL_GRUPOS:http://grupos:8080}
     # H13.S1.M6: un reclamo en curso no es una deuda ejecutable ni una sancion firme (efecto de los reclamos).
     cumplimiento: ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
     # F1.L1.M07: donde garantia entra con su cuenta de servicio (ADR-024, unico emisor).

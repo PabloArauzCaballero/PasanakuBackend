@@ -52,7 +52,9 @@ class RespuestasAOtrosServicios {
     ResponseEntity<TitularDelParticipante> consultarTitularDelParticipante(UUID participanteId, ContextoSesion ctx) {
         return consultas
                 .usuarioDelParticipante(participanteId, ctx)
-                .map(usuario -> new TitularDelParticipante().participanteId(participanteId).usuarioId(usuario))
+                .map(usuario -> new TitularDelParticipante()
+                        .participanteId(participanteId)
+                        .usuarioId(usuario))
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
