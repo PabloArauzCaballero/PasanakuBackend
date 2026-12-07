@@ -35,6 +35,9 @@ Formato de cada archivo:
           "tabla": "cuenta_contable",
           "conflicto": ["codigo"],       // ON CONFLICT (…) DO NOTHING
           "actualizar": ["columna"],     // opcional: ON CONFLICT (…) DO UPDATE SET columna = EXCLUDED.columna
+          "completar": {"si_nulo": "col", "columnas": ["col", "otra"]},
+                                         // opcional: rellena SOLO filas incompletas (WHERE tabla.col IS NULL);
+                                         // las ya completas no se tocan (paso MIGRAR de la regla 97.3)
           "filas": [ { "codigo": "1.1.01", … } ]
         }
       ]
@@ -226,9 +229,23 @@ def bloque_sql(b, dev=False):
     if actualizar and (not conflicto or conflicto == "ninguno"):
         raise SystemExit(f"{tabla}: `actualizar` exige `conflicto` con columnas")
 
+    # `completar` es el paso MIGRAR de un catalogo: una columna agregada despues por `expandir_columnas()` (opcional)
+    # deja NULL las filas que ya existian y DO NOTHING nunca las llena. A diferencia de `actualizar`, no pisa una
+    # fila ya completa: la guarda es `si_nulo IS NULL`, asi que la segunda corrida no escribe nada.
+    completar = b.get("completar")
+    if completar:
+        if actualizar or not conflicto or conflicto == "ninguno":
+            raise SystemExit(f"{tabla}: `completar` exige `conflicto` con columnas y no se combina con `actualizar`")
+        if completar.get("si_nulo") not in completar.get("columnas", []):
+            raise SystemExit(f"{tabla}: `completar.si_nulo` debe estar en `completar.columnas`")
+
     def cola():
         if conflicto == "ninguno":
             return ";"
+        if conflicto and completar:
+            asignaciones = ", ".join(f"{c} = EXCLUDED.{c}" for c in completar["columnas"])
+            return (f"\nON CONFLICT ({', '.join(conflicto)}) DO UPDATE SET {asignaciones}"
+                    f"\n  WHERE {tabla}.{completar['si_nulo']} IS NULL;")
         if conflicto and actualizar:
             asignaciones = ", ".join(f"{c} = EXCLUDED.{c}" for c in actualizar)
             cambio = " OR ".join(f"{tabla}.{c} IS DISTINCT FROM EXCLUDED.{c}" for c in actualizar)
