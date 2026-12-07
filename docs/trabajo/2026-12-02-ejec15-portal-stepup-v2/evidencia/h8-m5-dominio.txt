@@ -1,0 +1,6 @@
+# H8.M5 · dominio de P-12 (contrato REAL garantia 1.6.0; servidor representado por HttpTestingController)
+$ ng test --include='src/app/rutas/cumplimiento/descargos/dominio/*.spec.ts'
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m15 passed[39m[22m[90m (15)[39m
+typecheck: yarn typecheck EXIT=0
+No cubierto: servicio corriendo; R14-03 (sin step-up v2, sin acto en identidad.yaml).
