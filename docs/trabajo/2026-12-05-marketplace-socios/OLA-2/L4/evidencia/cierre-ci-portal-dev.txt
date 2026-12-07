@@ -1,0 +1,34 @@
+# Cierre L4 — el job del portal en dev (consulta del 2026-12-07)
+$ grep -n "portal-socios:" .github/workflows/ci.yml (origin/dev 056be92bd)
+524:  portal-socios:
+
+## #637 mergeado en dev
+state=closed merged=true merge_commit=f57053c89d9b0d6405ad87d631d409efadea446a
+
+## Corridas de CI en push a dev: job del portal (nombre · conclusion · pasos p0-p5)
+run 47751647202 · Portal del socio — lint, test, build, E2E y capturas · success · p5=skipped · https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47751647202/job/146405756913
+run 47748288699 · Portal del socio — lint, test, build, E2E y capturas · success · p5=skipped · https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47748288699/job/146395158028
+run 47736846188 · Portal del socio — lint, test, build, E2E y capturas · success · p5=skipped · https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47736846188/job/146359021568
+Lectura: success, pero p0-p5 'skipped' (el filtro de impacto vio que ese push no tocó nada que alimente al portal). No prueban el E2E.
+
+## Corrida REAL del job (PR #637, head 8db5cd927): pasos y artifact
+Portal del socio — lint, test, build, E2E y capturas · success · https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47600014124/job/145926128813
+  3 ¿Cambió algo que alimenta al portal? · success
+  4 Run actions/setup-java@v4 · success
+  5 Run gradle/actions/setup-gradle@v4 · success
+  6 p0 · clientes OpenAPI (los consume el portal) · success
+  7 Run actions/setup-node@v4 · success
+  8 p1 · yarn install y tokens · success
+  9 p2 · lint (angular-eslint + verificar_frontend portal-socios) y rutas · success
+  10 p3 · pruebas de componente (vitest) · success
+  11 p4 · build de producción · success
+  12 p5 · E2E «backend simulado», axe y capturas (un worker) · success
+  13 Run actions/upload-artifact@v4 · success
+  14 Run actions/upload-artifact@v4 · skipped
+artifact portal-socios-capturas id=15966687818 20056940 bytes expired=false
+
+## H2.S2.M3: comentario LISTO PARA R1 en #637 y veredicto R1
+2026-12-06T03:31:24Z · https://github.com/PabloArauzCaballero/PasanakuBackend/pull/637#issuecomment-7450768540 · ## LISTO PARA R1
+
+**Head:** `a187b440d5651618ac06f600ca9a2ac
+2026-12-06T03:42:39Z · https://github.com/PabloArauzCaballero/PasanakuBackend/pull/637#issuecomment-7450916454 · ## R1 · PASS · head a187b440d5651618ac06f600ca9a2acecc642452
