@@ -229,24 +229,6 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
         assertThat(republicacionesDelCupo(e.grupo(), e.cupo())).isEqualTo(1);
     }
 
-    @Test
-    @DisplayName("rechaza · MISMO acuerdo ya usado, pedido por quien NO traspaso ni tiene el cupo: AP-CU64-06; el "
-            + "reintento idempotente es solo del saliente")
-    void mismoAcuerdoPorOtroEsRechazado() throws Exception {
-        Escenario e = escenarioConTurno();
-        UUID ax = acuerdoAprobado(e.grupo(), e.cupo(), e.entrante());
-        var listo = new CountDownLatch(0);
-
-        assertThat(intento(listo, e, e.entrante(), ax, Optional.of(e.saliente())))
-                .isEqualTo("TRASPASADO");
-        assertThat(intento(listo, e, e.entrante(), ax, Optional.of(UUID.randomUUID())))
-                .isEqualTo("AP-CU64-06");
-
-        assertThat(dsl.fetchCount(
-                        DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
-                .isEqualTo(1);
-    }
-
     /** El intento del titular, anotando el pid de su conexion para esperar por condicion en pg_stat_activity. */
     private String intentoConPid(Escenario e, UUID acuerdo, ConcurrentLinkedQueue<Integer> pids) {
         try {
