@@ -120,7 +120,7 @@ Decisiones de esta etapa (registradas):
 | H2.S2.M1 | R19-05: pacto `aportes-garantia-cuota-en-mora.json` + prueba del productor | El productor emite al menos los campos del pacto | `./gradlew :servicios:aportes:integrationTest --tests '*Pacto*Mora*'` → PASS | HECHO (`CU21PactoCuotaEnMoraTest` 1/1; `evidencia/h2-r1905-pacto.txt`) |
 | H2.S2.M2 | Rojo R19-02: prueba de `garantia` que procesa `cuota_en_mora` y espera expediente | Sin consumidor → FAIL | `./gradlew :servicios:garantia:integrationTest --tests '*CuotaEnMora*'` → FAILED (`evidencia/h2-r1902-rojo.txt`) | HECHO (5/6 FAILED: `fk_registro_incumplimiento_reportado_por` — el sistema como declarante rompía la FK; `evidencia/h2-r1902-rojo.txt`) |
 | H2.S2.M3 | Verde R19-02: consumidor + caso de uso en `garantia` que abre el expediente CU-25 (origen `AUTOMATICO_VENCIMIENTO`), idempotente (evento y obligación), tres niveles (correcto, límite: duplicado/otro event_id, inválido: payload sin campos / titular no resuelto) | Dirigidos verdes | `./gradlew :servicios:garantia:integrationTest --tests '*CuotaEnMora*'` → PASS (`evidencia/h2-r1902-verde.txt`) | HECHO contra doble del titular (CU25ExpedienteAutomatico 6/6, consumidor 12/12, CU25* 27/27; `evidencia/h2-r1902-verde.txt`) |
-| H2.S2.M4 | Adaptador real de `TitularDelParticipante` (participante → usuario) contra una operación de `grupos` y encendido de `aportaya.garantia.expediente-automatico.habilitado` | Con `grupos` real, la cuota en mora abre el expediente sin doble | Pacto consumidor + prueba contra `grupos` real + arranque con la propiedad en `true` | TODO — exige un endpoint nuevo en `grupos` (sesión de Kong / fuera del lote); contrato nombrado y simulado en tres niveles (regla 65) |
+| H2.S2.M4 | Adaptador real de `TitularDelParticipante` (participante → usuario) contra una operación de `grupos` y encendido de `aportaya.garantia.expediente-automatico.habilitado` | Con `grupos` real, la cuota en mora abre el expediente sin doble | Pacto consumidor + prueba contra `grupos` real + arranque con la propiedad en `true` | EN CURSO — se ejecuta en H4 (EJEC-19d); antes: contrato nombrado y simulado en tres niveles (regla 65) |
 | H2.S3.M1 | Regresión `aportes` `--rerun-tasks` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:aportes:{test,integrationTest,webTest,testBarrido,check}` | HECHO (95 · 247 · 121 · 4, 0 fallos; `evidencia/h2-regresion.txt`) |
 | H2.S3.M2 | Regresión `garantia` `--rerun-tasks` | 0 fallos | `./gradlew --continue --rerun-tasks :servicios:garantia:{test,integrationTest,check}` (+ tareas que existan) | HECHO (test 53 · integrationTest 114 · webTest 55 · testBarrido 2, 0 fallos; `evidencia/h2-regresion.txt`) |
 | H2.S3.M3 | Esquema ×2 | exit 0 ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | HECHO (exit=0 ×2; `evidencia/h2-esquema-x2.txt`; sin cambios en `sql/`) |
@@ -170,6 +170,28 @@ mora, ni la marca, ni el aviso.
 Bajas que **no** se tocan en H3 (no baratas o no son de ejecución): R19-04 (de `grupos`, REV-8 pregunta 2), R19-08
 (DECISION_REQUIRED de Pablo: relajar la precondición 3 de CU-25 o esperar el último aviso de CU-81), R19-09 (lotes por grupo
 + último éxito visible: rediseño del trabajo diario, se registra como deuda).
+
+## H4 — Titular real del participante desde `grupos` (cierra H2.S2.M4, EJEC-19d)
+**Resultado observable:** con `grupos` real, una cuota en mora abre el expediente automático (CU-25) en `garantia` sin doble
+y con `aportaya.garantia.expediente-automatico.habilitado=true`.
+**Alcance IN:** `servicios/grupos`, `servicios/garantia`, sus contratos y esta carpeta. **OUT:** el resto.
+**Ambigüedad registrada:** el permiso de servicio que usa `garantia` es `SERVICIO_GARANTIA` (ya existe en el seeder, no se crea otro);
+confirmar con Seguridad que `grupos` puede aceptarlo (a Pablo).
+**CA:** Dado un participante existente en `grupos`, cuando `garantia` pregunta su titular, entonces recibe solo el `usuarioId`; si no existe,
+404 del contrato; si `grupos` está caído, `garantia` no abre nada y el broker reintenta (sin doble expediente al volver).
+**DoD:** dirigidos de `grupos` y `garantia` en verde (salida pegada), prueba contra `grupos` real, generadores sin diff ajeno,
+`verificar_seguridad.py`, `verificar_boveda.py`, `gradle check` de ambos.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | BUSCAR (96.1): ¿`grupos` ya expone participante→usuario? | Hay ruta/operación o se confirma que no | `grep -rn` sobre `grupos.yaml` y controladores | HECHO (no existe: solo `listarMisParticipaciones` —lo propio— y `consultarActividad`/`resolverAlias`, que no sirven) |
+| H4.S1.M2 | `grupos`: operación de lectura `GET /grupos/participantes/{participanteId}/titular` (`consultarTitularDelParticipante`), solo `SERVICIO_GARANTIA`, respuesta `{participanteId, usuarioId}`, 404 si no existe; `grupos.yaml` versionado | Servicio responde 200/404/403/401 | `./gradlew :servicios:grupos:webTest --tests '*TitularDelParticipante*'` → PASS | TODO |
+| H4.S1.M3 | `grupos`: prueba del productor contra Postgres real (existente, inexistente, no ACTIVO igual se resuelve, rol de sistema sin fuga) + matriz de autorización (`PoliticaDeAcceso`) y catálogos regenerados | PASS y generadores sin diff ajeno | `./gradlew :servicios:grupos:integrationTest --tests '*Titular*'` + `scripts/generar_catalogo_operaciones.py` | TODO |
+| H4.S2.M1 | `garantia`: adaptador `TitularDelParticipantePorHttp` (timeout, circuito, sin reintento, credencial de servicio, fallback vacío) + pacto `garantia-grupos-titular-del-participante.json` | Tres niveles contra servidor HTTP local real: correcto, límite (404, circuito abierto), inválido (500, cuerpo ilegible, sin credencial) | `./gradlew :servicios:garantia:test --tests '*TitularDelParticipantePorHttp*'` → PASS | TODO |
+| H4.S2.M2 | `garantia` contra `grupos` REAL (arranque real del controlador y la base de `grupos`) en tres niveles; `grupos` caído → sin expediente ni doble | PASS | prueba de integración con ambos servicios | TODO |
+| H4.S3.M1 | Propiedad en `true` donde corresponde (`application.yml`/compose) y arranque verificado | `garantia` arranca con el bean | `ArranqueTest` con la propiedad `true` → PASS | TODO |
+| H4.S3.M2 | Gates: generadores, `verificar_seguridad.py`, `verificar_boveda.py`, `gradle check` grupos y garantia | exit 0 | los comandos del DoD de H4 | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
