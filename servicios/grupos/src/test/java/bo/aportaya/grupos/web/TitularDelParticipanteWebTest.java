@@ -102,7 +102,8 @@ class TitularDelParticipanteWebTest {
     private GruposDeBackoffice gruposDeBackoffice;
 
     @Test
-    @DisplayName("correcto · garantia con su identidad recibe 200 con solo participanteId y usuarioId (respuesta minima)")
+    @DisplayName(
+            "correcto · garantia con su identidad recibe 200 con solo participanteId y usuarioId (respuesta minima)")
     void garantia() throws Exception {
         when(consultas.usuarioDelParticipante(eq(PARTICIPANTE), any())).thenReturn(Optional.of(USUARIO));
 
