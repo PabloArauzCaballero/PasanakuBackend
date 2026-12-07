@@ -205,6 +205,39 @@ comportamiento del servicio, no de las cuentas, y queda anotado, no corregido.
 sin `app.entorno = 'dev'`, y `sembrar_test.sh` y `arrancar_totp_test.sh` abortan si identidad no corre con
 el perfil `local` (el de TEST). Producción no corre ninguno de ellos.
 
+## E2E del portal del socio contra TEST (2026-12-07)
+
+Para correr `apps/portal-socios` (H2.S4.M5 y H2.S6.M6 de la Ola 2) contra el backend real hace falta una cuenta de socio
+con login real. Es **una sola cuenta sintética**, `SINT-E2E-SOC` (`codigo_publico` es `VARCHAR(12)`: `SINT-E2E-SOCIO` no entra),
+vinculada como `ADMIN` al socio demo «Aliado de demostración 1» (`c47a…a1`, del 21). Seed:
+`infra/seeders/dev/22-socio-e2e-sintetico.json` (sintético, `apto_produccion=false`, correo `@example.invalid`, teléfono
+`+59170009104`, ids estables, idempotente). **No siembra segundo factor**: la base lo prohíbe a un rol operativo si no es TOTP
+(R-SEG-10, medido). El portal inicia sesión con **correo + clave + TOTP** (no con teléfono).
+
+```bash
+# 0. prerrequisitos ya aplicados en TEST: sembrar_test.sh (otorgante SINT-E2E-0) y catalogo_aliados_test.sh (el socio demo)
+# 1. la cuenta y su credencial (la clave se genera fuera del repositorio, 16+ caracteres)
+{ echo "CUENTA_SOCIO_CLAVE='<clave>'"; cat despliegue/ensayos/sembrar_socio_test.sh; } | ssh root@161.97.85.216 'bash -s'
+# 2. su TOTP: muestra la semilla UNA vez en tu terminal (no la pegues en un chat)
+ssh root@161.97.85.216 'bash -s -- SINT-E2E-SOC' < despliegue/ensayos/arrancar_totp_test.sh
+# 3. el E2E (desde apps/portal-socios del repositorio, con el API de TEST)
+PORTAL_API_TEST=https://api.aportaya.161.97.85.216.sslip.io PORTAL_TEST_CORREO=sint-e2e-soc@example.invalid \
+PORTAL_TEST_CLAVE='<clave>' PORTAL_TEST_TOTP_SEMILLA='<semilla base32>' \
+  yarn workspace @aportaya/portal-socios test:e2e:test-env
+# estado / baja
+ssh root@161.97.85.216 'bash -s -- --estado'  < despliegue/ensayos/sembrar_socio_test.sh
+ssh root@161.97.85.216 'bash -s -- --retirar' < despliegue/ensayos/sembrar_socio_test.sh
+```
+
+- Un solo `ng serve` (puerto 4401) con `proxy.test-env.js`: el destino sale de `PORTAL_API_TEST` (origen `https` sin ruta; TLS verificado).
+  No hay simulado ni `page.route`. `trace`, `screenshot` y `video` están **apagados** a propósito (mostrarían el código TOTP);
+  la clave y la semilla no se imprimen en ninguna salida.
+- Las pruebas **no cambian datos del socio demo** (provocan rechazos del servidor y descartan) y **no mueven dinero**: el retiro se
+  ejercita con saldo cero e importes que ningún saldo cubre (regla 91). No hay billetera ni asientos sembrados por SQL.
+- Cuidado con el bloqueo por intentos (ver «Cuentas sintéticas de prueba»): cada ingreso con TOTP cuenta un intento fallido (el primer
+  paso, `AP-CU04-03`). El E2E hace dos ingresos (uno por archivo) y la sonda del guion uno: no lo repitas más de cuatro veces en
+  15 minutos y no pongas una clave equivocada. El reloj del runner y el del servidor deben coincidir (±30 s).
+
 ## Sandbox de licencia para GRUPO_PASANAKU en TEST (sintético)
 
 **Por qué.** Con las cuentas de arriba A pasa todas las precondiciones de «crear grupo», pero TEST

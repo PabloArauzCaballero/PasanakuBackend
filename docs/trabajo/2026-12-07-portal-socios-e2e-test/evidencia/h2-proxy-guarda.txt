@@ -1,0 +1,4 @@
+RECHAZA: PORTAL_API_TEST falta o no es un origen https sin ruta (ver 
+RECHAZA: PORTAL_API_TEST falta o no es un origen https sin ruta (ver 
+RECHAZA: PORTAL_API_TEST falta o no es un origen https sin ruta (ver 
+OK -> true

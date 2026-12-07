@@ -1,0 +1,103 @@
+{
+  "descripcion": "Una cuenta SINTETICA de socio comercial para el E2E del portal del socio (apps/portal-socios) contra el backend real de TEST: un usuario vinculado como ADMIN al socio demo «Aliado de demostracion 1» (21), con el rol ANUNCIANTE que da el permiso PORTAL_SOCIO.",
+  "entorno": "dev",
+  "sintetico": true,
+  "apto_produccion": false,
+  "procedencia": {
+    "fuente": "Inventado para este repositorio. Ninguna fila corresponde a una persona, a un documento ni a un registro oficial.",
+    "obtenido": "2026-12-07",
+    "licencia": "No aplica: contenido propio del proyecto, sin datos de terceros.",
+    "autor": "portal-socios E2E contra TEST (MKT Ola 2, H2.S4.M5 y H2.S6.M6)"
+  },
+  "nota": "Identificadores estables (e2e00000-0000-4000-8000-0000000000d…) y ON CONFLICT DO NOTHING: aplicarlo dos veces no cambia nada. Telefono +59170009104 y correo @example.invalid (dominio reservado: nadie lo lee). `codigo_publico` es VARCHAR(12): por eso SINT-E2E-SOC y no SINT-E2E-SOCIO. Depende de 17 (el otorgante SINT-E2E-0 firma el rol y el vinculo) y de 21 (el socio c47a…a1). NO siembra segundo factor: la base lo prohibe (R-SEG-10: un usuario con rol operativo, como ANUNCIANTE, no admite SMS y exige TOTP; medido al aplicar el seed con un factor SMS). La CREDENCIAL no esta aca: la pone despliegue/ensayos/sembrar_socio_test.sh con la pimienta del contenedor de identidad; el TOTP (obligatorio para entrar al portal) lo pone arrancar_totp_test.sh con SINT-E2E-SOC. No crea billetera ni asientos: el saldo es del mayor y no se inventa por SQL (regla 91).",
+  "advertencia": "SOLO DEV Y TEST. El orquestador de dev aborta si la base no esta marcada con app.entorno = 'dev' y sembrar_socio_test.sh aborta si identidad no corre con el perfil `local`. Lo que esta cuenta SIMULA sin que haya pasado de verdad: que una persona represente al socio demo (no hay expediente KYB propio ni invitacion CU-145: el vinculo es una fila sintetica) y el nivel de verificacion BASICO (no hay documento ni selfie). No existe en produccion.",
+  "reglas_que_permite_probar": [
+    "CU-04 — ingreso al portal con correo, clave (Argon2id con pimienta) y TOTP",
+    "R-ROL — ANUNCIANTE GLOBAL con PORTAL_SOCIO; el rol dentro del socio (ADMIN) sale de representante_socio_comercial",
+    "CU-146/CU-144 — perfil, productos e importacion del socio demo como ADMIN",
+    "H3 — retiro del saldo del socio con segundo factor (saldo cero: no se mueve dinero)"
+  ],
+  "bloques": [
+    {
+      "tabla": "usuario",
+      "conflicto": [
+        "codigo_publico"
+      ],
+      "comentario": "SINTETICO · apto_produccion=false. Una persona inventada que representa al socio demo en el portal.",
+      "filas": [
+        {
+          "id": "e2e00000-0000-4000-8000-0000000000d1",
+          "codigo_publico": "SINT-E2E-SOC",
+          "nombres": "Socio",
+          "apellidos": "Sintetico E2E (portal)",
+          "telefono_e164": "+59170009104",
+          "correo": "sint-e2e-soc@example.invalid",
+          "fecha_nacimiento": "1990-01-01",
+          "estado": "ACTIVO",
+          "nivel_kyc": "BASICO",
+          "idioma": "es-BO",
+          "zona_horaria": "America/La_Paz",
+          "fecha_registro": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "asignacion_rol",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "ANUNCIANTE GLOBAL: trae el permiso PORTAL_SOCIO (entrar al portal). Lo firma el otorgante sintetico de 17 (nadie se asigna un rol a si mismo).",
+      "filas": [
+        {
+          "id": "e2e00000-0000-4000-8000-0000000000d2",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-SOC"
+          },
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANUNCIANTE"
+          },
+          "ambito": "GLOBAL",
+          "ambito_id": null,
+          "otorgada_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-0"
+          },
+          "otorgada_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "vigente_hasta": null
+        }
+      ]
+    },
+    {
+      "tabla": "representante_socio_comercial",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · vinculo ADMIN con el socio demo «Aliado de demostracion 1» (21). Es el control a nivel de objeto de publicidad y nucleo-financiero: sin esta fila el portal responde 404.",
+      "filas": [
+        {
+          "id": "e2e00000-0000-4000-8000-0000000000d4",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a1",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-SOC"
+          },
+          "estado": "ACTIVO",
+          "rol": "ADMIN",
+          "registrado_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-0"
+          },
+          "creado_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    }
+  ]
+}
