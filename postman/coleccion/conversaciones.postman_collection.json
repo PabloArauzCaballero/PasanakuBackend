@@ -500,7 +500,7 @@
             }
           ]
         },
-        "description": "## URL temporal (5 minutos) para descargar un adjunto\n\nSolo para participantes; la lectura queda en registro_acceso_datos (regla 90.2.7).\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `verAdjunto` |\n| **Ruta** | `GET /api/v1/conversaciones/{conversacionId}/adjuntos/{adjuntoId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## URL temporal (5 minutos) para descargar un adjunto\n\nSolo para participantes de la conversacion (el cliente o un miembro ADMIN/ATENCION del socio); la lectura queda en registro_acceso_datos (regla 90.2.7).\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `verAdjunto` |\n| **Ruta** | `GET /api/v1/conversaciones/{conversacionId}/adjuntos/{adjuntoId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
