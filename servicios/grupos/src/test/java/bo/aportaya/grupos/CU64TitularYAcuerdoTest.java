@@ -150,6 +150,18 @@ class CU64TitularYAcuerdoTest extends BaseDeCU64 {
     }
 
     @Test
+    @DisplayName("rechaza · MISMO acuerdo ya usado, pedido por quien NO traspaso ni tiene el cupo: AP-CU64-06")
+    void mismoAcuerdoPorOtroEsRechazado() {
+        Escenario escenario = escenarioConTurno();
+        UUID acuerdo = acuerdo(escenario.grupo(), escenario.cupo(), "APROBADO", escenario.entrante());
+        ejecutar(escenario, Optional.of(acuerdo), escenario.grupo(), escenario.saliente());
+
+        assertThatThrownBy(() -> ejecutar(escenario, Optional.of(acuerdo), escenario.grupo(), UUID.randomUUID()))
+                .extracting(e -> ((ErrorDeNegocio) e).codigo())
+                .isEqualTo(CodigoError.de(64, 6));
+    }
+
+    @Test
     @DisplayName("reintento: repetir el pedido ya traspasado con el MISMO acuerdo devuelve el mismo traspaso")
     void reintentoDelMismoAcuerdoDevuelveElMismoTraspaso() {
         Escenario escenario = escenarioConTurno();
