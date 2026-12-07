@@ -1,0 +1,2 @@
+BUILD SUCCESSFUL in 12s
+tests="7" skipped="0" failures="0"
