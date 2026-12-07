@@ -1,10 +1,10 @@
-# R4-M11 mutantes M4/M5/M14 (B5) — BilleteraDeSocioMutantesTest, PG 16 real
+# R4-M11 mutantes M4/M5/M14 (B5) — BilleteraDeSocioRepositorioTest, PG 16 real
 ## Con el codigo real
 63:BUILD SUCCESSFUL in 29s
 ## Con los tres mutantes aplicados (quitar filtro moneda, quitar ne CERRADA, quitar desempate id.desc)
-57:BilleteraDeSocioMutantesTest > M5: la cuenta CERRADA del socio no es su billetera: sin cuenta viva se ven ceros, no el saldo viejo FAILED
-62:BilleteraDeSocioMutantesTest > M4: una retencion del socio en una cuenta de OTRA moneda no suma en el por liberar de BOB FAILED
-68:BilleteraDeSocioMutantesTest > M14: con movimientos del mismo instante el desempate por id da paginas sin repetidos ni huecos FAILED
+57:BilleteraDeSocioRepositorioTest > M5: la cuenta CERRADA del socio no es su billetera: sin cuenta viva se ven ceros, no el saldo viejo FAILED
+62:BilleteraDeSocioRepositorioTest > M4: una retencion del socio en una cuenta de OTRA moneda no suma en el por liberar de BOB FAILED
+68:BilleteraDeSocioRepositorioTest > M14: con movimientos del mismo instante el desempate por id da paginas sin repetidos ni huecos FAILED
 74:3 tests completed, 3 failed
 76:> Task :servicios:nucleo-financiero:integrationTest FAILED
 87:BUILD FAILED in 30s
