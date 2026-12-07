@@ -712,7 +712,10 @@ jobs:
       # requieren grupo, cámara y API real van en su gate de dispositivo físico;
       # correr sus guiones incompletos aquí daría una señal falsa.
       - name: integracion · portada, tour y registro en simulador
-        timeout-minutes: 20
+        # 30 y no 20 (PR #685): con firebase_core/firebase_messaging, Patrol compila el SDK de Firebase por
+        # SwiftPM antes del primer test. Job 146271988045: paso 22:37:12, primer test 22:56:21, corte
+        # 22:57:26; en dev (job 146238974648, sin Firebase) el paso entero dura 9 min 36 s.
+        timeout-minutes: 30
         working-directory: apps/movil
         run: patrol test --target integration_test/arranque_y_registro_test.dart -d "$SIMULADOR_UDID" --dart-define=API=http://127.0.0.1:4010/api/v1 --verbose
 
@@ -823,8 +826,13 @@ jobs:
       # envío se verifica con la prueba widget que comprueba una sola petición y
       # la misma clave de idempotencia. La suite F12.1 completa requiere Android
       # físico y una API real de ensayo, fuera de este simulador con Scalar.
+      # Plazo 30 (antes 20), con causa medida (regla 80.5.2): desde que entro Firebase
+      # (PR #685) Patrol compila el SDK de iOS por SwiftPM en este paso. En dev (#642,
+      # job 146238974567) el paso ya tardaba 17 min 26 s; con Firebase (job 146248400582)
+      # los dos recorridos terminaron en verde a los 19 min 52 s y el plazo corto el paso
+      # a los 20 min 14 s. Evidencia: docs/trabajo/2026-12-06-movil-firebase-push/evidencia/H7-plazo-ios.txt
       - name: release-ios · deep link (simulador)
-        timeout-minutes: 20
+        timeout-minutes: 30
         working-directory: apps/movil
         run: patrol test --target integration_test/deep_link_test.dart -d "$SIMULADOR_UDID" --dart-define=API=http://127.0.0.1:4010/api/v1 --verbose
 
@@ -865,6 +873,20 @@ jobs:
       # los secretos, ni siquiera se intenta firmar con lo que haya en el
       # keychain del runner -- eso es exactamente lo que decide el paso
       # siguiente, explícitamente.
+      # Push con Firebase (docs/trabajo/2026-12-06-movil-firebase-push): el plist NO está en
+      # git. Con el secreto se escribe antes de compilar y la fase «Copiar GoogleService-Info.plist
+      # si existe» lo mete en el bundle; sin el secreto el IPA sale sin push (la bandeja sigue).
+      - name: release-ios · configuración de Firebase (opcional, desde secreto)
+        env:
+          FIREBASE_IOS_PLIST_B64: ${{ secrets.FIREBASE_IOS_PLIST_B64 }}
+        run: |
+          if [ -n "$FIREBASE_IOS_PLIST_B64" ]; then
+            printf '%s' "$FIREBASE_IOS_PLIST_B64" | base64 -d > apps/movil/ios/Runner/GoogleService-Info.plist
+            plutil -lint apps/movil/ios/Runner/GoogleService-Info.plist
+          else
+            echo "::notice::Sin FIREBASE_IOS_PLIST_B64: el IPA sale sin push (la bandeja sigue funcionando)."
+          fi
+
       - name: release-ios · build IPA (release, sin firmar)
         working-directory: apps/movil
         run: |

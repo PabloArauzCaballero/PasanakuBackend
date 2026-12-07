@@ -4,6 +4,16 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push con Firebase (docs/trabajo/2026-12-06-movil-firebase-push). `google-services.json` NO
+// está en git (decisión de Pablo, 2026-12-06): vive en la Mac y en el secreto
+// FIREBASE_ANDROID_JSON_B64 de CI. Sin el archivo el plugin no se aplica y el build sigue: la
+// app arranca sin push (`AvisosPushFirebase` degrada a token nulo) y la bandeja alcanza.
+if (file("google-services.json").isFile) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.lifecycle("google-services.json ausente: build SIN push (la bandeja sigue funcionando).")
+}
+
 // Firma de release (CONFIG-001). La clave NUNCA vive en el repositorio: se lee de variables de
 // entorno o de gradle properties (`-PAPORTAYA_KEYSTORE_FILE=...`). Si falta alguna, el build de
 // release FALLA (ver `verificarFirmaDeRelease`); jamas cae a la clave de depuracion.

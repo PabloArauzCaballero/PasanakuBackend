@@ -1,0 +1,26 @@
+$ ruby -ryaml -e "ARGV.each { |f| YAML.load_file(f); puts \"yaml ok: #{f}\" }" .github/workflows/ci.yml .github/workflows/apk-de-prueba.yml; which actionlint && actionlint .github/workflows/ci.yml .github/workflows/apk-de-prueba.yml
+yaml ok: .github/workflows/ci.yml
+yaml ok: .github/workflows/apk-de-prueba.yml
+/opt/homebrew/bin/actionlint
+.github/workflows/ci.yml:700:9: shellcheck reported issue in this script: SC2034:warning:2:1: intento appears unused. Verify use (or export if used externally) [shellcheck]
+    |
+700 |         run: |
+    |         ^~~~
+.github/workflows/ci.yml:811:9: shellcheck reported issue in this script: SC2034:warning:2:1: intento appears unused. Verify use (or export if used externally) [shellcheck]
+    |
+811 |         run: |
+    |         ^~~~
+.github/workflows/ci.yml:918:9: shellcheck reported issue in this script: SC2046:warning:11:48: Quote this to prevent word splitting [shellcheck]
+    |
+918 |         run: |
+    |         ^~~~
+.github/workflows/ci.yml:918:9: shellcheck reported issue in this script: SC2086:info:18:59: Double quote to prevent globbing and word splitting [shellcheck]
+    |
+918 |         run: |
+    |         ^~~~
+.github/workflows/apk-de-prueba.yml:137:9: shellcheck reported issue in this script: SC2012:info:2:13: Use find instead of ls to better handle non-alphanumeric filenames [shellcheck]
+    |
+137 |         run: |
+    |         ^~~~
+[exit=1]
+
