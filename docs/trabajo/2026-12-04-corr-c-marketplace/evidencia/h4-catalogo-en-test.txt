@@ -1,0 +1,21 @@
+# H4.S1.M6 — catalogo de aliados de demostracion aplicado en TEST (2026-12-07, ~09:45 UTC)
+# despliegue previo: corrida «listo en 551ffc8» (ver docs/trabajo/2026-12-07-fronts-docker-workspaces/evidencia/despliegue-551ffc8.txt)
+
+$ ssh root@161.97.85.216 'bash -s' < despliegue/ensayos/catalogo_aliados_test.sh   # 1.a corrida, exit 0
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=0 socios_con_descripcion_demo=0 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] cambios: si (antes != despues)
+[catalogo] categorias de la demo: 3 de 3 codigos, ofertas demo sin categoria: 0
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+
+$ (misma orden) # 2.a corrida, exit 0
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] cambios: 0 (idempotente)
+[catalogo] categorias de la demo: 3 de 3 codigos, ofertas demo sin categoria: 0
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+
+$ curl -sk -o /dev/null -w '%{http_code}' https://api.aportaya.161.97.85.216.sslip.io/api/v1/publicidad/catalogo
+401   (sin sesion: la ruta esta publicada en Kong y exige token)
+
+Captura del telefono: NO tomada. No hay cuenta sintetica de participante en TEST (pendiente de Pablo).
