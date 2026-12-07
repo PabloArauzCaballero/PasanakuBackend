@@ -343,6 +343,13 @@
       "conflicto": [
         "codigo"
       ],
+      "completar": {
+        "si_nulo": "nivel_riesgo",
+        "columnas": [
+          "nivel_riesgo",
+          "exige_motivo"
+        ]
+      },
       "filas": [
         {
           "codigo": "ACCESOS_ADMINISTRAR",
