@@ -17,6 +17,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.Mensaje;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeMensajes;
 import bo.aportaya.conversaciones.web.generado.modelo.UrlTemporal;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
@@ -64,6 +65,7 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Mensaje> enviarMensaje(UUID conversacionId, EntradaMensaje e) {
         Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
         var u = e.getUbicacion();
@@ -82,6 +84,7 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<PaginaDeMensajes> listarMensajes(
             UUID conversacionId, Long antesDeSecuencia, Long despuesDeSecuencia, Integer limite) {
         Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
@@ -91,6 +94,7 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Adjunto> subirAdjunto(UUID conversacionId, MultipartFile archivo, Integer duracionMs) {
         Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
         byte[] contenido;
@@ -106,6 +110,7 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<UrlTemporal> verAdjunto(UUID conversacionId, UUID adjuntoId) {
         Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
         var u = adjuntos.getObject().ver(conversacionId, adjuntoId, ipDeLaPeticion(), sesion().actual());
@@ -117,6 +122,7 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Mensaje> reaccionarAMensaje(
             UUID conversacionId, UUID mensajeId, EntradaReaccion entradaReaccion) {
         Traza.marcarCasoDeUso("CU-154", mensajeId.toString());
@@ -128,6 +134,7 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Void> quitarReaccion(UUID conversacionId, UUID mensajeId) {
         Traza.marcarCasoDeUso("CU-154", mensajeId.toString());
         cu154.getObject().quitar(conversacionId, mensajeId, sesion().actual());
@@ -136,6 +143,7 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Void> borrarMensaje(UUID conversacionId, UUID mensajeId, EntradaBorrado entradaBorrado) {
         Traza.marcarCasoDeUso("CU-157", mensajeId.toString());
         cu157.getObject()

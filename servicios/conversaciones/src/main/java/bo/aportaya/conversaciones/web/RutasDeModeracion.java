@@ -7,6 +7,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.EntradaDenuncia;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaResolucion;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeDenuncias;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
@@ -34,6 +35,7 @@ abstract class RutasDeModeracion extends RutasDeCarpetas {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Denuncia> denunciarMensaje(
             UUID conversacionId, UUID mensajeId, EntradaDenuncia entradaDenuncia) {
         Traza.marcarCasoDeUso("CU-158", mensajeId.toString());
