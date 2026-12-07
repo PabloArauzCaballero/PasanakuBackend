@@ -1,0 +1,16 @@
+$ dart pub get
+Changed 65 dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+$ dart run build_runner build --delete-conflicting-outputs
+  2s json_serializable on 118 inputs: 53 output, 65 no-op; spent 1s sdk
+  0s source_gen:combining_builder on 118 inputs; lib/aportaya_cliente_entregas.dart
+  0s source_gen:combining_builder on 118 inputs: 53 output, 65 no-op
+  Built with build_runner/aot in 35s; wrote 106 outputs.
+$ dart analyze
+Analyzing entregas...
+
+warning - lib/src/api/default_api.dart:26:8 - Unused import: 'package:aportaya_cliente_entregas/src/model/error.dart'. Try removing the import directive. - unused_import
+
+1 issue found.
+EXIT_ANALYZE=2
