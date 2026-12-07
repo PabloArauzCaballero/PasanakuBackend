@@ -1,0 +1,4 @@
+# H8 · E2E dirigido + prueba visual de P-12 (UI contra DOBLE de garantia 1.6.0; sin servicio corriendo)
+$ yarn playwright test e2e/descargos-p12.e2e.ts --trace off --retries=0 -> 5 passed (correcto, vacio, error, invalido, limite) con red y consola vigiladas (afirmarRed: solo los 500/404/422/503 del doble, declarados)
+capturas-p12-descargos/: 60 PNG (10 estados x 390/768/1440 x claro/oscuro). Inspeccionadas: c2 (1440 claro, 390 oscuro), c3 (768 oscuro). Defecto visual propio corregido y re-capturado: titulos de tarjeta sin peso.
+No inspeccionadas una a una: el resto de las 60 (misma estructura); se declara.
