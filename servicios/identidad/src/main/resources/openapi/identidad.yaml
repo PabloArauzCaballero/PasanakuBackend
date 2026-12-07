@@ -192,7 +192,8 @@ paths:
       description: >-
         Revoca de forma idempotente la sesión identificada por el reclamo `sesion_id`
         del JWT bearer y todos sus refresh de la familia. No acepta un identificador
-        de sesión del cliente, por lo que no puede cerrar una sesión ajena.
+        de sesión del cliente, por lo que no puede cerrar una sesión ajena. Lo llama el
+        participante, el operador y el usuario de un socio (PORTAL_SOCIO).
       security:
         - bearerAuth: []
       responses:
@@ -482,7 +483,8 @@ paths:
       summary: Abrir un desafio de segundo factor para una operacion sensible
       description: >-
         Paso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva
-        sesion: el desafio es de quien lo abre y de nadie mas.
+        sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el
+        operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio).
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -511,7 +513,8 @@ paths:
       description: >-
         Paso 2. El desafio queda consumido, acierte o no el codigo: reintentar sobre el
         mismo es lo que la fuerza bruta necesita. La evidencia dura minutos y sirve para
-        UNA operacion del proposito pedido.
+        UNA operacion del proposito pedido. Solo lo consume su dueno; lo verifica el
+        participante, el operador o el usuario de un socio (PORTAL_SOCIO).
       parameters:
         - name: desafioId
           in: path

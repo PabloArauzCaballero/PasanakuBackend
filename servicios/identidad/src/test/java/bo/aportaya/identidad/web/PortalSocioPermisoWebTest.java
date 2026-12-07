@@ -116,7 +116,7 @@ class PortalSocioPermisoWebTest {
     @Test
     @DisplayName("Dado ANUNCIANTE con PORTAL_SOCIO · Cuando pide una evidencia ADMIN · Entonces 403 (es de BACKOFFICE) y no abre nada")
     void laEvidenciaAdminSigueSiendoDeOperador() throws Exception {
-        mvc.perform(abrir("{\"proposito\":\"ADMIN\",\"audiencia\":\"BACKOFFICE\"}")
+        mvc.perform(abrir("{\"proposito\":\"ADMIN\"}")
                         .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(cu04StepUp);

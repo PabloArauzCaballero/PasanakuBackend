@@ -108,7 +108,7 @@ public class SesionController implements SesionApi {
 
     @Override
     @Permiso("PARTICIPANTE")
-    @PermisoAlternativo({"BACKOFFICE"})
+    @PermisoAlternativo({"BACKOFFICE", "PORTAL_SOCIO"})
     public ResponseEntity<Void> cerrarSesion() {
         cerrarSesion.ejecutar(sesion.actual().usuarioId(), sesion.idDeLaSesion(), Traza.actual());
         if (cookie.leer(peticion).isPresent()) respuesta.addHeader(HttpHeaders.SET_COOKIE, cookie.borrar());
