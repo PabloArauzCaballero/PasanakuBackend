@@ -1,0 +1,6 @@
+== corrida 1 del SQL embebido de sembrar_test.sh
+antes:   usuarios=0 roles=0 admin_op=0 factores=0 factores_op=0 organizadores=0 contratos=0 
+despues: usuarios=4 roles=4 admin_op=1 factores=2 factores_op=0 organizadores=1 contratos=1 
+== corrida 2 del SQL embebido de sembrar_test.sh
+antes:   usuarios=4 roles=4 admin_op=1 factores=2 factores_op=0 organizadores=1 contratos=1 
+despues: usuarios=4 roles=4 admin_op=1 factores=2 factores_op=0 organizadores=1 contratos=1 
