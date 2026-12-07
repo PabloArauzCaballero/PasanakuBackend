@@ -5,7 +5,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../dominio/puertos/avisos_push.dart';
 import '../dominio/puertos/registro_de_dispositivo.dart';
-import 'registro_de_dispositivo_sin_endpoint.dart';
 
 /// La clave de `data` que trae la pantalla a abrir. La fija el emisor del backend
 /// (`EnrutadorDePush`, PR #642: `"ruta" -> "/conversaciones"`). Lo que llegue acá se
@@ -88,7 +87,7 @@ class AvisosPushFirebase implements AvisosPush {
   AvisosPushFirebase({
     required this.plataforma,
     this._pasarela = const PasarelaFirebaseReal(),
-    this._registro = const RegistroDeDispositivoSinEndpoint(),
+    required this._registro,
     this.plazo = const Duration(seconds: 10),
   });
 
