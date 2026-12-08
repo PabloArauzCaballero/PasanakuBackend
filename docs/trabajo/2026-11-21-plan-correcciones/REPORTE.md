@@ -1,4 +1,4 @@
-> **AVANCE: 9 / 70 — 12,9 %.** (`plan_status.py`, 2026-12-08, tras juntar las sesiones de hitos impares y pares.) 9 HECHO, 2 DESCARTADO, 9 A MEDIAS, 5 BLOQUEADO (`DECISION_REQUIRED`), 45 TODO.
+> **AVANCE: 10 / 70 — 14,3 %.** (`plan_status.py`, 2026-12-08, sesión impl2 de hitos impares.) 10 HECHO, 2 DESCARTADO, 9 A MEDIAS, 5 BLOQUEADO (`DECISION_REQUIRED`), 44 TODO.
 
 # Reporte — Plan maestro de correcciones de raíz (cierre/conciliación 2026-12-08)
 
@@ -79,3 +79,9 @@ Carpeta [`evidencia/`](evidencia/). Salidas clave: `h1s1-integridad-base.txt` (p
 - **H0.S1.M2 sigue A MEDIAS:** requiere `docker compose` (sin demonio).
 - Hallazgo fuera de alcance: `gradlew.bat` aparece modificado en el árbol de trabajo por finales de línea; quedó guardado en `git stash` (no se tocó).
 - No se simuló nada (regla 65): las pendientes no dependen de un servicio inexistente sino de Docker/TEST.
+
+
+## Sesión impl2 (hitos impares, 2026-12-08)
+- Peldaño `WRITTEN` + arnés ad hoc (`RUNS`): H3.S3.M5 — `ResiduoDeRedondeo` y su test JUnit; arnés javac/java PASS en tres niveles (`evidencia/h3s3m5-residuo.txt`).
+- No cubierto: el test JUnit no corrió con Gradle (necesita Postgres en 5433 para `generateJooq`; sin Docker aquí); falta la corrida en TEST/Mac de Pablo.
+- Sin avanzar en esta sesión: el resto de microtareas impares (H3.S1–S8, H1 A MEDIAS) por alcance enorme y falta de base/Docker; siguen como estaban en `PLAN.md`.

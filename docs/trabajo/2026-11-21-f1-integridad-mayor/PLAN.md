@@ -44,7 +44,7 @@ suites de `nucleo-financiero` y `aportes`) siguen pasando.
 **DoD:** salidas de los guiones `psql` en `evidencia/`; prueba de humo sin `FALLA` y verificaciones en 0 filas;
 regeneración idempotente (segunda corrida sin diff); verificación de deriva `puml → sql → base` en verde;
 `./gradlew :servicios:nucleo-financiero:test` y `:servicios:aportes:test` (las de Testcontainers declaradas aparte).
-**Estado:** A MEDIAS — H1.S4.M2 y H1.S5.M2 quedan en otros carriles; la integración Java contra la base (Testcontainers) no se corrió (ver REPORTE)
+**Estado:** A MEDIAS — la integración Java contra la base (Testcontainers) no se corrió (sin Docker; ver REPORTE)
 
 ### H1.S1 — Línea base y reproducción
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -70,13 +70,14 @@ regeneración idempotente (segunda corrida sin diff); verificación de deriva `p
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S4.M1 | `<<CK>>` en el modelo: `reembolso.monto > 0`; `>= 0` en `pago.monto_comision_proveedor`, `pago.monto_neto_acreditado`, `obligacion_aporte.{monto_pagado,monto_recargo,monto_condonado,monto_cubierto_garantia}`, `disputa_pago.monto_disputado`, `orden_cobro.monto_exacto` | `INSERT`/`UPDATE` negativo con `svc_aportes` → `23514` en cada columna | `evidencia/M3-importes-antes.txt` (18/29) y `M3-importes-despues.txt` (29/29, re-aplicado sobre base existente) | HECHO |
-| H1.S4.M2 | Respuesta 422 de la API ante reembolso negativo | — | — | TODO (carril L1, F1.L1.M01 partes 1-2: contrato y tipo `Importe`) |
+| H1.S4.M3 | Rehacer desde el modelo los `CHECK >= 0` de importes de `grupos` que traía el PR rechazado #770 (`traspaso_cupo.deuda_transferida`, `periodo.monto_objetivo`/`monto_recaudado`, `turno.monto_estimado_cobro`, `postulacion_emparejamiento.monto_deseado`/`rango_monto_min`/`rango_monto_max`, `propuesta_grupo.monto_aporte`). NO se toca `CanalPago` ni `ck_pago_canal` (el contrato `EntradaCobro` acepta 7 canales) | `INSERT` negativo con el rol de grupos → `23514` en las 8 columnas; `generar_ddl.py` dos veces sin diff; `ck_pago_canal` intacto | `evidencia/M6-importes-grupos.txt` (8/8 columnas; 3 de 8 tablas con filas, el resto con copia de la tabla; re-aplicado sobre base de `origin/dev`) | HECHO |
+| H1.S4.M2 | Respuesta 422 de la API ante reembolso negativo | — | — | DESCARTADO · superada; confirmar con Pablo. Reemplaza F1.L1.M01 (contrato `Importe`: reembolso −50.00 → 400 `AP-VAL-01` con el error en `monto.monto`) y B-01 (0.00 → 422 `AP-CU19-02`, `CU19ReembolsarPago.java:96-101`); la base sigue con `ck_reembolso_monto`. Verde 2026-12-08: `PagosControllerWebTest`, `CU19RechazosTest` 12/12 (`evidencia/triage-2026-12-08.txt`). El CA original pedía 422 también para el negativo: hoy es 400 |
 
 ### H1.S5 — F1.S1.M4: unicidad de `clave_idempotencia`
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S5.M1 | Inventario: toda columna `clave_idempotencia` tiene índice `UNIQUE` nombrado, y la violación se demuestra en las tablas de dinero | 0 columnas sin `UNIQUE`; `23505` en el segundo `INSERT` | `evidencia/M4a-idempotencia.txt` (10 tablas ejercitadas, 2 sin filas) | HECHO (ya resuelto en `dev`, sin cambio de esquema) |
-| H1.S5.M2 | `clave_idempotencia` en las tablas de dinero que no la tienen (`reembolso`, `movimiento_fondo`, `abono_recuperacion`, `retencion_saldo`, `devolucion_comision`, `deduccion_entrega`) + captura como 200 con el mismo `id` | — | — | TODO (carriles L1/L2/L5: F1.L1.M09, F1.L2.M11, F1.L5.M07; exige cambiar contrato y caso de uso) |
+| H1.S5.M2 | `clave_idempotencia` en las tablas de dinero que no la tienen (`reembolso`, `movimiento_fondo`, `abono_recuperacion`, `retencion_saldo`, `devolucion_comision`, `deduccion_entrega`) + captura como 200 con el mismo `id` | — | — | HECHO · 2026-12-08: 5 de las 6 tablas tienen `clave_idempotencia` + `UNIQUE` nombrado (`uq_*_clave`, consulta en `evidencia/triage-2026-12-08.txt`); `reembolso` captura el reintento (`CU19Test` 9/9, F1.L1.M09); `retencion_saldo` no lleva columna: usa `respuesta_idempotente` (`CU13IdempotenciaTest` 4/4). `abono_recuperacion` y `deduccion_entrega` aún no tienen escritor en el código: nada que capturar hasta que exista. NO corrido: captura de `movimiento_fondo` (`CUIngresoAlFondoTest`, exige Docker) — ver No cubierto del REPORTE |
 
 ### H1.S6 — Regresión y cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |

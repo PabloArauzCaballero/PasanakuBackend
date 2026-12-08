@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:garantia:webTest --tests "*IncumplimientosControllerWebTest*"  -> BUILD SUCCESSFUL
+TEST-bo.aportaya.garantia.web.IncumplimientosControllerWebTest$DebidoProceso.xml
+tests="8" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.garantia.web.IncumplimientosControllerWebTest$ReclamoEnCurso.xml
+tests="3" skipped="0" failures="0" errors="0"
+testcase name="F2.L2.M04 · ejecutar el aval responde 410 AP-CU26-08 sin preguntar a cumplimiento"

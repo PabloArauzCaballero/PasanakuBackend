@@ -35,12 +35,25 @@ public class LecturaDeSaldo {
         this.reloj = reloj;
     }
 
-    @Transactional(readOnly = true)
+    /** Sin permiso delegado: solo la cuenta propia (o la que la politica de fila deje ver sin titular persona). */
     public ConsultarSaldo.Salida ejecutar(UUID cuentaId, ContextoSesion ctx) {
+        return ejecutar(cuentaId, ctx, false);
+    }
+
+    /**
+     * D2 (Pablo, 2026-12-08): la billetera de OTRA persona exige {@code BILLETERA_VER_TERCEROS} en el token
+     * ({@code tienePermisoDelegado}). Sin el, la cuenta ajena responde igual que una inexistente (AP-CU13-01): no
+     * revela de quien es.
+     */
+    @Transactional(readOnly = true)
+    public ConsultarSaldo.Salida ejecutar(UUID cuentaId, ContextoSesion ctx, boolean tienePermisoDelegado) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             var cuenta = cuentas.ver(dsl, cuentaId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 1), "Esa cuenta no existe."));
+            if (cuenta.usuarioId() != null && !cuenta.usuarioId().equals(ctx.usuarioId()) && !tienePermisoDelegado) {
+                throw new ErrorDeNegocio(CodigoError.de(13, 1), "Esa cuenta no existe.");
+            }
             return new ConsultarSaldo.Salida(
                     cuenta.id(), cuenta.disponible(), cuenta.retenido(), ahora, cuenta.usuarioId(), null);
         });

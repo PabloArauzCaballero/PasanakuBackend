@@ -37,8 +37,8 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Correr todos los pasos del workflow en local | verificador en 0 FALLA; resto registrado | salida en `evidencia/` | HECHO |
-| H1.S2.M2 | PR a `dev`, CI verde, merge | PR mergeada | `mergeable` + checks | TODO |
-| H1.S2.M3 | Mismo cambio a `test` (rama desde `test`) + línea de backlog de #238 | `dev` y `test` iguales en árbol | `git diff origin/test origin/dev` vacío | TODO |
+| H1.S2.M2 | PR a `dev`, CI verde, merge | PR mergeada | `mergeable` + checks | HECHO · #262 mergeada en `dev` (2026-10-29 16:31 UTC); `verificar_boveda.py` sin fallas hoy; `dev` con CI verde (`evidencia/h1s2m2m3-prs-y-espejo.txt`). Los 3 rojos de la CI de #262 no eran de este trabajo (ver Decisiones del REPORTE) |
+| H1.S2.M3 | Mismo cambio a `test` (rama desde `test`) + línea de backlog de #238 | `dev` y `test` iguales en árbol | `git diff origin/test origin/dev` vacío | DESCARTADO 2026-12-08: superada; confirmar con Pablo. `dev` y `test` ya divergen por trabajo posterior (11 commits de `dev` fuera de `test` y 32 de `test` fuera de `dev`): igualarlos en árbol dejó de ser el criterio · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/dev-ci-actual.txt` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

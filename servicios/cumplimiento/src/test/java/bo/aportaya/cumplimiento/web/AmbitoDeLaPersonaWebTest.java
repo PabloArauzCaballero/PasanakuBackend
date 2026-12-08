@@ -70,15 +70,16 @@ class AmbitoDeLaPersonaWebTest {
     private bo.aportaya.cumplimiento.aplicacion.CU44DecidirComoRevisor decisionLft;
 
     @Test
-    @DisplayName("rechaza: un participante no declara el PEP de otra persona, y el caso de uso ni se entera")
+    @DisplayName(
+            "rechaza: un participante no declara el PEP de otra persona (D4: 404 AP-VAL-05), y el caso de uso ni se entera")
     void rechazaDeclararElPepDeOtro() throws Exception {
         mvc.perform(post("/cumplimiento/usuarios/{id}/pep", OTRA_PERSONA)
                         .with(Sesiones.como("PARTICIPANTE"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"esPep\":false,\"beneficiariosFinales\":[]}"))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.codigo").value("AP-SEG-01"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("AP-VAL-05"))
                 .andExpect(content()
                         .string(org.hamcrest.Matchers.not(
                                 org.hamcrest.Matchers.containsString(OTRA_PERSONA.toString()))));
@@ -101,27 +102,43 @@ class AmbitoDeLaPersonaWebTest {
     }
 
     @Test
-    @DisplayName("rechaza: la negativa por ambito es indistinguible de la negativa por falta de permiso")
+    @DisplayName(
+            "rechaza: D4 · declarar por una persona que existe y por una que no es indistinguible (404, mismo cuerpo)")
     void laNegativaNoDistingue() throws Exception {
-        String porAmbito = mvc.perform(post("/cumplimiento/usuarios/{id}/pep", OTRA_PERSONA)
+        String existente = mvc.perform(post("/cumplimiento/usuarios/{id}/pep", OTRA_PERSONA)
                         .with(Sesiones.como("PARTICIPANTE"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"esPep\":false,\"beneficiariosFinales\":[]}"))
+                .andExpect(status().isNotFound())
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
-        String porPermiso = mvc.perform(post("/cumplimiento/usuarios/{id}/pep", OTRA_PERSONA)
-                        .with(Sesiones.sinPermisos())
+        String inexistente = mvc.perform(post("/cumplimiento/usuarios/{id}/pep", UUID.randomUUID())
+                        .with(Sesiones.como("PARTICIPANTE"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"esPep\":false,\"beneficiariosFinales\":[]}"))
+                .andExpect(status().isNotFound())
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
 
         // Mismo codigo, mismo mensaje: solo cambia la traza de la peticion.
-        org.assertj.core.api.Assertions.assertThat(sinTraza(porAmbito)).isEqualTo(sinTraza(porPermiso));
+        org.assertj.core.api.Assertions.assertThat(sinTraza(existente)).isEqualTo(sinTraza(inexistente));
+    }
+
+    @Test
+    @DisplayName("rechaza: sin permiso PARTICIPANTE sigue siendo 403 (la matriz negativa de rol no cambia)")
+    void sinPermisoSigueSiendo403() throws Exception {
+        mvc.perform(post("/cumplimiento/usuarios/{id}/pep", OTRA_PERSONA)
+                        .with(Sesiones.sinPermisos())
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"esPep\":false,\"beneficiariosFinales\":[]}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
+        verifyNoInteractions(cu03);
     }
 
     @Test

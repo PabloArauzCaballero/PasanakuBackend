@@ -2023,6 +2023,28 @@ CREATE POLICY pol_usuario_titular ON usuario
   USING (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
   WITH CHECK (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
 
+-- D1 (Pablo, 2026-12-08) · el alias de un compañero lo lee QUIEN COMPARTE GRUPO con él, y nadie más.
+-- Reemplaza el rol de sistema con que `grupos` resolvía el alias para transferir (campania H6.S4.M1 / H3.S6.M1): una
+-- política de FILA, no una elevación de privilegio. Va aparte de `pol_participante_titular` y solo para SELECT: las
+-- políticas permisivas se combinan con OR, así que lo propio, lo del operador y lo del sistema no cambian, y la
+-- escritura sigue siendo solo del titular.
+-- La función es SECURITY DEFINER de alcance mínimo: contesta una sola pregunta («¿la sesión es participante ACTIVO de
+-- ese grupo?») y no devuelve datos. Sin ella la política consultaría `grupos.participante` desde la propia política
+-- de `grupos.participante` y PostgreSQL abortaría por recursión infinita. Como las demás SECURITY DEFINER de este
+-- archivo, depende de que su dueño omita la RLS (superusuario o BYPASSRLS): FORCE aplica también al dueño.
+CREATE OR REPLACE FUNCTION fn_seg_comparte_grupo(p_grupo_id UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM grupos.participante yo
+                  WHERE yo.grupo_id = p_grupo_id
+                    AND yo.usuario_id = NULLIF(pg_catalog.current_setting('app.usuario_id', true), '')::uuid
+                    AND yo.estado = 'ACTIVO');
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP POLICY IF EXISTS pol_participante_companero ON grupos.participante;
+DROP POLICY IF EXISTS pol_participante_companero ON grupos.participante;
+CREATE POLICY pol_participante_companero ON grupos.participante
+  FOR SELECT TO rol_aplicacion
+  USING (estado = 'ACTIVO' AND fn_seg_comparte_grupo(grupo_id));
+
 -- R-GRP-21 · la foto de la calificación con que se asignó el turno (ADR-059) la lee SOLO su titular, como el
 -- puntaje en su origen (`transparencia.puntaje_reputacion`, FORCE). No tiene usuario_id: el titular se resuelve por
 -- su participante. Escribe solo el proceso (sistema o privilegiado); la tabla además es append-only.

@@ -1,0 +1,2 @@
+TEST-bo.aportaya.transparencia.web.AgregadosWebTest.xml tests="9" skipped="0" failures="0" errors="0"
+webTest transparencia: tests=64 failures=0 errors=0

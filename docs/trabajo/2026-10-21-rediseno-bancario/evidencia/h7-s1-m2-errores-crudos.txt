@@ -1,0 +1,15 @@
+$ grep de errores crudos en pantallas (apps/movil/lib/pantallas)
+-- patrón: Text\(\s*\w*(e|error|err|ex|falla)\w*\.toString\(\)
+exit 1
+-- patrón: Text\(\s*['"]\$\{?(e|error|err|ex)\b
+exit 1
+-- patrón: \.response\??\.data
+pantallas/pasanaku/dominio/cu20_crear_grupo.dart:92:  final cuerpo = e is DioException ? e.response?.data : null;
+exit 0
+-- patrón: stackTrace
+exit 1
+-- patrón: DioException.*(message|toString)
+exit 1
+-- patrón: (e|error)\.message\b
+exit 1
+-- lectura: la única coincidencia (cu20_crear_grupo.dart:92) LEE el cuerpo del 4xx para mapearlo a ExcesoDeEtapa; no lo pinta.
