@@ -1,0 +1,4 @@
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.plataforma.pruebas.seguridad.MatrizDeAutorizacionContratoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-08T04:02:47.669Z" hostname="vm" time="2.198">
+  <properties/>
