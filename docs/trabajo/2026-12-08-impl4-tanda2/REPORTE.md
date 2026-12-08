@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 12 — 66,7 %.**
+> **AVANCE: 9 / 13 — 69,2 %.**
 
 # Reporte — Implementar lo abierto de los planes tanda2 tras las decisiones D12–D14
 
@@ -16,16 +16,17 @@
 | H2.S1.M1 (cierra L4L6 H1.S3.M5) | Un OTP de correo ya consumido cuenta intentos, bloquea al agotar el tope aun con el código correcto y el reintento legítimo responde confirmado sin borrador (PII) | `./gradlew :servicios:identidad:integrationTest --tests '*CU01CodigoConsumidoTest' --tests '*CU01VerificacionCorreoTest' --tests '*BorradorOnboardingRepositorioTest'` y `:servicios:identidad:test :webTest` | CU01CodigoConsumidoTest 3/0, CU01VerificacionCorreoTest 2/0, BorradorOnboardingRepositorioTest 5/0; test y webTest BUILD SUCCESSFUL ([evidencia](./evidencia/H2.M1-otp-consumido.txt)) |
 | H2.S1.M3 (cierra L3L5 H1.S1.M6) | Las 8 columnas de importe de `grupos` rechazan un negativo en la base (CHECK ya existente; sin cambio de esquema) | `psql -f evidencia/H2.M3-grupos-check.sql` | 8 de 8 RECHAZADO ([salida](./evidencia/H2.M3-grupos-check.out)) |
 | H2.S1.M6 (parte de L3L5 H1.S2.M6) | Sellar la cadena exige el permiso propio `CADENA_SELLAR`; con solo `AUDITORIA_LEER` responde 403 | `./gradlew :servicios:transparencia:test :servicios:transparencia:webTest` + semilla dos veces | BUILD SUCCESSFUL; permiso 1, `rol_permiso` 180 y 180 en las dos corridas ([evidencia](./evidencia/H2.M6-semilla-cadena-sellar.txt), [suites](./evidencia/H2.M6-transparencia-suites.txt)) |
+| H2.S1.M7 (parte tope de L3L5 H1.S2.M10) | El tope de la campaña se aplica en la escritura: un cargo que lo supera responde `AP-CU113-03` (422, antes 500) y no registra el clic | `./gradlew :servicios:publicidad:integrationTest --tests '*CU113*'` | CU113Test 9/0, CU113RechazosTest 2/0; test, webTest y testBarrido en verde ([evidencia](./evidencia/H2.M7-publicidad-tope.txt)) |
 | H3.S1.M1 | Triage verificado anotado en las filas abiertas de los cuatro PLAN | `plan_status.py` de los cuatro | ver arriba |
 
 > Los IDs de los archivos de evidencia usan la numeración corta del primer borrador del plan (`H2.M1`, `H2.M3`, `H2.M6`, `H2.M7`); en el PLAN son `H2.S1.M1`, `M3`, `M6`.
 
 ## A medias
-### H2.S1.M7 — publicidad: tope aplicado en la escritura (parte de L3L5 H1.S2.M10), evidencia `H2.M7-publicidad-tope.txt`
-- Qué anda: `UPDATE ... SET consumido = consumido + x WHERE consumido + x <= presupuesto_total`; un cargo que lo supera responde `AP-CU113-03` (422, antes 500 por el CHECK), no registra el clic y deja el consumido en 3,00. `CU113Test` 9/0 y `CU113RechazosTest` 2/0 con Postgres 16 real; test, webTest y testBarrido de publicidad en verde; `verificar_boveda.py` TODO OK tras agregar el código al CU-113.
+### L3L5 H1.S2.M10 — publicidad (resto de la fila)
+- Qué anda: el tope de la campaña en la escritura (cerrado arriba como H2.S1.M7); `verificar_boveda.py` TODO OK tras agregar `AP-CU113-03` al CU-113.
 - Qué no anda: propiedad de la cuenta en cada operación (anunciante B sobre la campaña de A → 403); `UNIQUE` por impresión y clic; prueba de concurrencia sobre el tope. `AnuncianteRepositorio.sumarConsumo` quedó con la misma precondición pero nadie la llama (el tope mensual de la cuenta no está cableado).
 - Qué falta exactamente: esas tres piezas, cada una con matriz negativa.
-- Dónde quedó: `servicios/publicidad`, compila, gates verdes. Esta fila sigue A MEDIAS en el plan L3L5.
+- Dónde quedó: `servicios/publicidad`, compila, gates verdes; la fila sigue A MEDIAS en el plan L3L5.
 
 ### L3L5 H1.S2.M6 — sello de la cadena
 - Qué anda: el permiso propio y su 403.

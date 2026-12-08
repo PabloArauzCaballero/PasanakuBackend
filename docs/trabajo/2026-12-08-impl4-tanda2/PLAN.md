@@ -38,6 +38,7 @@
 | H2.S1.M4 | L4 H1.S3.M2 diligencia PEP con cuatro ojos del token | mismo actor rechazado; cuerpo con `aprobadaPor` → 400 | pruebas web + psql CHECK · no se hizo: ver triage de L4L6 H1.S3.M2 | TODO |
 | H2.S1.M5 | L4 H1.S3.M8 controles regulatorios sin booleanos de entrada | `grep comiteConQuorum\|hayNoObjecion` sin parámetros de entrada | pruebas de `cumplimiento` · no se hizo: ver triage de L4L6 H1.S3.M8 (hallazgo parcial) | TODO |
 | H2.S1.M6 | L3L5 H1.S2.M6 sello de la cadena con permiso propio | sin permiso → 403 | webTest transparencia | HECHO |
+| H2.S1.M7 | (agregada al descubrir; L3L5 H1.S2.M10, parte tope) El tope de la campaña de publicidad se aplica en la escritura | un cargo que supera el presupuesto responde 422 `AP-CU113-03` y no registra el clic | `./gradlew :servicios:publicidad:integrationTest --tests '*CU113*'` → CU113Test 9/0 | HECHO |
 
 ## H3 — Triage del resto (sin código, con las cuatro respuestas)
 **CA:** toda fila abierta no cubierta arriba queda con qué anda / qué no anda / qué falta / dónde quedó, o con su dependencia nombrada.
