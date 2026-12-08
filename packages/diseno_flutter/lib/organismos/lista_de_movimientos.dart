@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../atomos/monto.dart';
+import '../dinero/formatear.dart';
 import '../moleculas/fila_de_movimiento.dart';
 import '../organismos/movimiento.dart';
 import '../tokens/tokens.dart';
@@ -47,74 +48,109 @@ class ListaDeMovimientos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
-    final texto = Theme.of(context).textTheme;
     final grupos = _porDia;
-    return ListView.builder(
-      itemCount: grupos.length,
-      itemBuilder: (context, i) {
-        final (dia, lista) = grupos[i];
-        final saldoDelDia = lista.first.saldoCorrido;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(
-                vertical: Espacio.s2,
-                horizontal: Espacio.s1,
+    return CustomScrollView(
+      slivers: [
+        for (final (dia, lista) in grupos)
+          SliverMainAxisGroup(
+            slivers: [
+              // El encabezado del día queda fijo arriba mientras se recorren sus filas.
+              // `SliverResizingHeader` toma su alto del contenido: con texto grande el
+              // encabezado crece, no se recorta.
+              SliverResizingHeader(
+                minExtentPrototype: _encabezado(
+                  context,
+                  dia,
+                  lista,
+                  medida: true,
+                ),
+                maxExtentPrototype: _encabezado(
+                  context,
+                  dia,
+                  lista,
+                  medida: true,
+                ),
+                child: _encabezado(context, dia, lista),
               ),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: Espacio.s2,
-                runSpacing: Espacio.s1,
-                children: [
-                  Text(
-                    _diaLegible(dia),
-                    style: texto.labelLarge?.copyWith(color: t.text2),
-                  ),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        'Neto ',
-                        style: texto.bodySmall?.copyWith(color: t.text3),
-                      ),
-                      Monto(
-                        monto: neto(lista.map((m) => m.monto)),
+              SliverList.builder(
+                itemCount: lista.length + 1,
+                itemBuilder: (context, i) => i == lista.length
+                    ? Divider(color: t.border, height: Espacio.s3)
+                    : FilaDeMovimiento(
+                        tipo: lista[i].tipo,
+                        concepto: lista[i].concepto,
+                        monto: lista[i].monto,
                         moneda: moneda,
-                        etiqueta: 'Neto del día',
-                        estilo: texto.bodySmall?.copyWith(color: t.text2),
+                        pendiente: lista[i].pendiente,
+                        onTap: onTap == null ? null : () => onTap!(lista[i]),
                       ),
-                      if (saldoDelDia != null) ...[
-                        Text(
-                          '  · Saldo ',
-                          style: texto.bodySmall?.copyWith(color: t.text3),
-                        ),
-                        Monto(
-                          monto: saldoDelDia,
-                          moneda: moneda,
-                          etiqueta: 'Saldo al cierre del día',
-                          estilo: texto.bodySmall?.copyWith(color: t.text2),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
               ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _encabezado(
+    BuildContext context,
+    String dia,
+    List<Movimiento> lista, {
+    bool medida = false,
+  }) {
+    final t = Tokens.of(context);
+    final texto = Theme.of(context).textTheme;
+    final saldoDelDia = lista.first.saldoCorrido;
+    // La copia `medida` solo da el alto al encabezado fijo: mismo texto, sin `Monto`,
+    // para no duplicar en el árbol el importe real (ni su semántica).
+    Widget cifra(String monto, String etiqueta) => medida
+        ? Text(
+            formatearMonto(monto: monto, moneda: moneda),
+            style: texto.bodySmall?.copyWith(color: t.text2),
+          )
+        : Monto(
+            monto: monto,
+            moneda: moneda,
+            etiqueta: etiqueta,
+            estilo: texto.bodySmall?.copyWith(color: t.text2),
+          );
+    return Semantics(
+      header: true,
+      container: true,
+      child: Container(
+        // Opaco: las filas pasan por debajo y no se ven a través.
+        color: t.bg,
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+          vertical: Espacio.s2,
+          horizontal: Espacio.s1,
+        ),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: Espacio.s2,
+          runSpacing: Espacio.s1,
+          children: [
+            Text(
+              _diaLegible(dia),
+              style: texto.labelLarge?.copyWith(color: t.text2),
             ),
-            for (final m in lista)
-              FilaDeMovimiento(
-                tipo: m.tipo,
-                concepto: m.concepto,
-                monto: m.monto,
-                moneda: moneda,
-                pendiente: m.pendiente,
-                onTap: onTap == null ? null : () => onTap!(m),
-              ),
-            Divider(color: t.border, height: Espacio.s3),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text('Neto ', style: texto.bodySmall?.copyWith(color: t.text3)),
+                cifra(neto(lista.map((m) => m.monto)), 'Neto del día'),
+                if (saldoDelDia != null) ...[
+                  Text(
+                    '  · Saldo ',
+                    style: texto.bodySmall?.copyWith(color: t.text3),
+                  ),
+                  cifra(saldoDelDia, 'Saldo al cierre del día'),
+                ],
+              ],
+            ),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 
