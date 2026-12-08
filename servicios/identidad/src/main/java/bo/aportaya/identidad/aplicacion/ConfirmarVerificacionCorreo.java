@@ -37,7 +37,12 @@ public class ConfirmarVerificacionCorreo {
 
     public ResultadoConfirmacionCorreo ejecutar(
             UUID id, String correo, String codigo, String ip, String agente, ContextoSesion ctx) {
-        var incompleto = consumo.ejecutar(id, correo, codigo, ip, agente, ctx);
+        var confirmacion = consumo.ejecutar(id, correo, codigo, ip, agente, ctx);
+        if (confirmacion.reintento()) {
+            // F1.L4.M12: reenviar el codigo correcto no vuelve a entregar el borrador (PII).
+            return new ResultadoConfirmacionCorreo(true, false, null);
+        }
+        var incompleto = confirmacion.incompleto();
         ExpedienteEnKyc.BorradorDelAlta deKyc;
         try {
             deKyc = kyc.borradorDelAlta(
