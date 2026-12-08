@@ -16,3 +16,9 @@ $ flutter test test/a11y test/goldens test/unidad test/widget -> +308: All tests
 Capturas: test/goldens/goldens/tarjeta/niveles_{claro,oscuro}.png (vistas: los 4 niveles se distinguen; el vidrio solo se aprecia sobre contenido)
 Nota: el golden pedido `moleculas_*` no cambió (nadie usa aún el nivel nuevo); la captura nueva es `tarjeta/niveles_*`.
 No cubierto: ninguna pantalla usa todavía `heroe`/`vidrio`/`plana`; apps/movil sin correr.
+
+CI del PR #776 (job Frontend): 3 pruebas de apps/movil en rojo, 1419 ok. Causa: PRODUCT (cambio buscado): el chip «Pendiente» pasó de punto a ícono (H4.S1.M5).
+  paso_capturas_test (peek 360, marco claro/oscuro 360) y h4_ci_icono_visual_test (anverso 360): ~440 px de diferencia (0,15 %).
+Reproducido aquí con los clientes Dart bajados del artefacto de CI (gradle local genera otros). Goldens regenerados y visto anverso-360.png.
+$ flutter test paso_capturas_test.dart h4_ci_icono_visual_test.dart -> +5: All tests passed!
+No cubierto: el resto de la suite de apps/movil (en CI solo esas 3 fallaban).
