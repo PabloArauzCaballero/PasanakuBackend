@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'dominio.dart';
 import 'proveedor_bandeja.dart';
 import 'textos.dart';
 import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
 
 /// `/notificaciones/bandeja`. Compone `ItemDeNotificacion` por cada aviso; la lista
 /// vive en Riverpod, no en la pantalla (regla del organismo/molécula: sin lógica).
@@ -31,24 +33,30 @@ class PantallaDeBandeja extends ConsumerWidget {
               )
             : MarcaDeTutorial(
                 id: 'notificaciones.bandeja',
-                hijo: ListView.separated(
-                  itemCount: avisos.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, i) {
-                    final a = avisos[i];
-                    return ItemDeNotificacion(
-                      titulo: a.titulo,
-                      detalle: a.detalle,
-                      cuando: _cuandoLegible(a.cuando),
-                      tono: _tonoDesde(a.tono),
-                      leida: a.leida,
-                      onTap: () {
-                        ref.read(bandejaProvider.notifier).marcarLeida(a.id);
-                        final ruta = a.ruta;
-                        if (ruta != null) context.push(ruta);
-                      },
-                    );
-                  },
+                hijo: ListView(
+                  children: [
+                    for (final grupo in agruparPorDia(avisos)) ...[
+                      _EncabezadoDeDia(
+                        texto: etiquetaDeDia(grupo.dia, DateTime.now()),
+                        sinLeer: grupo.avisos.where((n) => !n.leida).length,
+                      ),
+                      for (final a in grupo.avisos)
+                        ItemDeNotificacion(
+                          titulo: a.titulo,
+                          detalle: a.detalle,
+                          cuando: _cuandoLegible(a.cuando),
+                          tono: _tonoDesde(a.tono),
+                          leida: a.leida,
+                          onTap: () {
+                            ref
+                                .read(bandejaProvider.notifier)
+                                .marcarLeida(a.id);
+                            final ruta = a.ruta;
+                            if (ruta != null) context.push(ruta);
+                          },
+                        ),
+                    ],
+                  ],
                 ),
               ),
       ),
@@ -78,5 +86,38 @@ class PantallaDeBandeja extends ConsumerWidget {
     }
     final d = cuando;
     return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
+  }
+}
+
+/// «Hoy · 2 sin leer»: el día en que llegaron y cuántos faltan por abrir. El conteo va
+/// en palabras, no solo en el punto de color.
+class _EncabezadoDeDia extends StatelessWidget {
+  const _EncabezadoDeDia({required this.texto, required this.sinLeer});
+
+  final String texto;
+  final int sinLeer;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Tokens.of(context);
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Espacio.s4,
+          Espacio.s4,
+          Espacio.s4,
+          Espacio.s2,
+        ),
+        child: Text(
+          sinLeer == 0
+              ? texto
+              : '$texto · ${TextosNotificaciones.sinLeer(sinLeer)}',
+          style: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(color: t.text2),
+        ),
+      ),
+    );
   }
 }
