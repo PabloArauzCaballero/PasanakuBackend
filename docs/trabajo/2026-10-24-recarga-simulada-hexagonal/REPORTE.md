@@ -1,9 +1,22 @@
 # Reporte — Recarga de saldo simulada de punta a punta, con puertos y adaptadores
 
-> **AVANCE: 0 / 50 — 0,0 %.** Plan escrito y entregado. La ejecución la lleva la sesión de Pasanaku (session_01Nyoe6askYwdYBBAMWbzb3v).
+> **AVANCE: 1 / 55 — 1,8 %.** Cierre autónomo 2026-12-08: 1 HECHO, 6 DESCARTADO (superadas; confirmar con Pablo), 48 siguen TODO por falta de entorno (sin Docker, Flutter ni PostgreSQL:5433). Ver «Cierre 2026-12-08».
 
 - Fecha: 2026-10-24 · Plan: [PLAN.md](./PLAN.md) · Inventario: [PENDIENTES-HEREDADOS.md](./PENDIENTES-HEREDADOS.md) · Rama: `claude/plan-recarga-simulada-hexagonal` (desde `dev` 46d285dd)
-- Peldaño de evidencia alcanzado: `DISCOVERED`. Hay hallazgos citados con ruta, que vienen de cuatro agentes de planificación de solo lectura. No se escribió código ni se corrió ninguna prueba.
+- Peldaño de evidencia alcanzado: `DISCOVERED` para el código (triage contra `origin/dev` efe586a58); H0.S1.M1 es documental y tiene su salida en `evidencia/h0-m1.txt`. Hay hallazgos citados con ruta, que vienen de cuatro agentes de planificación de solo lectura. No se escribió código ni se corrió ninguna prueba.
+
+## Cierre 2026-12-08 (sesión autónoma, rama `claude/cierre-recarga-simulada-20261208`)
+
+| ID | Resultado | Evidencia |
+|---|---|---|
+| H0.S1.M1 | HECHO | `evidencia/h0-m1.txt` |
+| H2.S2.M3, H4.S3.M1, H4.S3.M2, H6.S3.M1, H6.S3.M2, H6.S3.M3 | DESCARTADO: superada por `2026-12-04-corr-a-recarga-cuenta`; confirmar con Pablo | Fila de cada una en PLAN.md |
+| Las otras 48 | TODO | «Triage 2026-12-08» en PLAN.md |
+
+- **Bloqueo de entorno (clase `ENVIRONMENT`, no se maquilla como PASS):** `generateJooq` exige PostgreSQL en 5433, no hay Docker ni Flutter. `evidencia/gradle-sin-bd.txt`. Qué lo destraba: una sesión con base y Docker.
+- **DECISION_REQUIRED:** ¿U2 sigue vigente (consulta automática al banco, QA paga desde el backoffice) o vale la simulación desde la app de CORR-A? Contradice «Pagar desde la app: no». A Pablo/Justin.
+- **No cubierto:** nada de H1–H8 salvo la enmienda. No se ejecutó ninguna prueba de código en esta sesión.
+- **Desvío:** se renumeraron `H0.M1`→`H0.S1.M1` y `H8.M1–M4`→`H8.S1.M1–M4` para que `plan_status.py` los cuente (el total real es 55, no 50). `generar_boveda.py` regenera archivos ajenos; se revirtieron y solo queda la enmienda al ADR.
 
 ## Completado
 
@@ -22,7 +35,7 @@ Ninguna.
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H0.M1 a H8.M4 (50 microtareas) | TODO | Ejecución por la sesión de Pasanaku, que ya recibió el plan el 2026-10-24 |
+| 48 microtareas (ver PLAN.md) | TODO | Ejecución por la sesión de Pasanaku, que ya recibió el plan el 2026-10-24 |
 | H7.S2.M4 | TODO, con riesgo de quedar BLOQUEADO | Red hacia `*.161.97.85.216.sslip.io` desde el entorno de la sesión. Si no se habilita, se cierra contra el doble según la regla 65 |
 
 ## Evidencia
