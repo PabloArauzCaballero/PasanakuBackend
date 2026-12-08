@@ -1,0 +1,22 @@
+> Task :servicios:transparencia:testClasses
+> Task :servicios:entregas:testClasses
+> Task :servicios:aportes:testClasses
+> Task :servicios:transparencia:test
+> Task :servicios:entregas:test
+> Task :servicios:aportes:webTest
+> Task :servicios:nucleo-financiero:testClasses
+> Task :servicios:nucleo-financiero:webTest
+> Task :servicios:transparencia:webTest
+> Task :servicios:entregas:webTest
+> Task :servicios:aportes:test
+> Task :servicios:nucleo-financiero:test
+> Task :servicios:organizador:testClasses
+> Task :servicios:organizador:webTest
+> Task :servicios:tarifas:testClasses
+> Task :servicios:tarifas:test
+> Task :servicios:organizador:test
+> Task :servicios:tarifas:webTest
+> Task :servicios:identidad:testClasses
+> Task :servicios:identidad:test
+> Task :servicios:identidad:webTest
+BUILD SUCCESSFUL in 3m 7s
