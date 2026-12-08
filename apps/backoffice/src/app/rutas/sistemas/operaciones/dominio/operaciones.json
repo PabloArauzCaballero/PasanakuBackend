@@ -15640,7 +15640,6 @@
         "pozo": {},
         "confirmado": {},
         "cubiertoMutual": {},
-        "cubiertoEmpresa": {},
         "pendiente": {},
         "fondeadaPor": {},
         "fondeadaEn": {}
@@ -16596,7 +16595,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Fondear el pozo completo del turno",
-    "explicacionNegocio": "Recibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores: el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente, y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La empresa no cubre nada (F2.L2.M01): `cubiertoEmpresa` responde siempre cero. Desde 2.4.0 (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200, esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.",
+    "explicacionNegocio": "Recibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores: el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente, y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La empresa no cubre nada (F2.L2.M01): la respuesta ya no lleva `cubiertoEmpresa`. Desde 2.4.0 (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200, esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -16713,13 +16712,6 @@
           "descripcion": "Campo cubiertoMutual de la operación"
         },
         {
-          "nombre": "cubiertoEmpresa",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cubiertoEmpresa de la operación"
-        },
-        {
           "nombre": "pendiente",
           "tipo": "Dinero",
           "requerido": true,
@@ -16757,10 +16749,6 @@
         "moneda": {}
       },
       "cubiertoMutual": {
-        "monto": {},
-        "moneda": {}
-      },
-      "cubiertoEmpresa": {
         "monto": {},
         "moneda": {}
       },
@@ -16895,13 +16883,6 @@
           "descripcion": "Campo cubiertoMutual de la operación"
         },
         {
-          "nombre": "cubiertoEmpresa",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cubiertoEmpresa de la operación"
-        },
-        {
           "nombre": "pendiente",
           "tipo": "Dinero",
           "requerido": true,
@@ -16934,10 +16915,6 @@
         "moneda": {}
       },
       "cubiertoMutual": {
-        "monto": {},
-        "moneda": {}
-      },
-      "cubiertoEmpresa": {
         "monto": {},
         "moneda": {}
       },

@@ -1414,14 +1414,14 @@ BEGIN
   END IF;
 END $siembra$;
 
--- Referencias verificadas por llamada. `acepta_ser_avalista` es lo que habilita a la persona a respaldar un cupo, y pesa en el emparejamiento cuando alguien no tiene historial en la plataforma.
+-- Referencias verificadas por llamada.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO referencia_personal (usuario_id, nombre, telefono, relacion, verificada, verificada_en, acepta_ser_avalista) VALUES
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV10004'), 'Teresa Gutiérrez Soto', '+59171000404', 'FAMILIAR', TRUE, (now() - interval '275 days') - interval '94 days', TRUE),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV10006'), 'Carlos Mendoza Paz', '+59171000606', 'FAMILIAR', TRUE, (now() - interval '275 days') - interval '84 days', FALSE),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV10002'), 'Marta Rojas Vargas', '+59171000202', 'LABORAL', FALSE, NULL, FALSE)
+    INSERT INTO referencia_personal (usuario_id, nombre, telefono, relacion, verificada, verificada_en) VALUES
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV10004'), 'Teresa Gutiérrez Soto', '+59171000404', 'FAMILIAR', TRUE, (now() - interval '275 days') - interval '94 days'),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV10006'), 'Carlos Mendoza Paz', '+59171000606', 'FAMILIAR', TRUE, (now() - interval '275 days') - interval '84 days'),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV10002'), 'Marta Rojas Vargas', '+59171000202', 'LABORAL', FALSE, NULL)
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

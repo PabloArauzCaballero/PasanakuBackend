@@ -1,0 +1,8 @@
+# H2.S1.M7 (parcial) — tabla comprobante_manual retirada del modelo (2026-12-08)
+Fuente: docs/entidades/03_aportes_pagos_qr.puml (+ .md), scripts/generar_ddl.py (enum estado_revision). Ningún código Java la usaba.
+$ python3 scripts/generar_ddl.py -> "sql/ generado: 383 tablas · 754 claves foráneas · 901 índices · 605 CHECK · Sin pendientes a nivel de datos."
+$ psql -f sql/aplicar.sql (base nueva) x2 -> exit 0 / 0 ; sembrar.sql -> 0 ; sembrar_dev.sql -> 0 ; prueba_humo.sql -> 163 OK, 0 FALLA
+$ ./gradlew :servicios:aportes:test -> 97/97 ; :servicios:aportes:webTest -> 130/130 ; 0 fallos
+NO HECHO: pago.es_manual, canal EFECTIVO_AL_ORGANIZADOR / estados REPORTADO_POR_USUARIO y EN_VERIFICACION, y POST /aportes/obligaciones/{id}/pagos (cobrarAporte).
+  Motivo: aportes.yaml declara que el endpoint «sigue disponible para la app móvil ya desplegada (decisión de Pablo, 2026-11-23)» y que retirarlo exige que ninguna versión activa lo llame.
+NO CORRIDO: integrationTest (Docker); bóveda sin regenerar.

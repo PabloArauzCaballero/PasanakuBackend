@@ -819,19 +819,6 @@ entity "pago" as pago {
   clave_idempotencia : VARCHAR(80)
 }
 
-entity "comprobante_manual" as comp {
-  * id : UUID <<PK>>
-  --
-  # pago_id : UUID <<FK, UQ>>
-  archivo_url : VARCHAR(255)
-  hash_archivo : VARCHAR(64)
-  estado_revision : VARCHAR(15) <<CK>>
-  # revisado_por : UUID <<FK, NULL>>
-  # segunda_revision_por : UUID <<FK, NULL>>
-  motivo_rechazo : VARCHAR(200) <<NULL>>
-  fecha_revision : TIMESTAMPTZ <<NULL>>
-}
-
 entity "constancia_pago" as constancia {
   * id : UUID <<PK>>
   --
@@ -1047,7 +1034,6 @@ orden ||--o| qr : "materializa"
 orden ||--o| enlace : "difunde"
 orden ||--o{ intento : "acumula"
 intento ||--o| pago : "produce"
-pago ||--o| comp : "respalda (manual)"
 pago ||--o| constancia : "certifica"
 pago ||--o{ reemb : "devuelve"
 pago ||--o{ histpago : "transiciona"
