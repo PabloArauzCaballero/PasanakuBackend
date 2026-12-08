@@ -1,0 +1,28 @@
+# H2 integrationTest garantia contra PostgreSQL 16 real (Docker), 2026-12-08
+DDL: psql -f sql/aplicar.sql x2 -> exit 0 / exit 0
+BUILD SUCCESSFUL in 1m 19s
+exit=0
+bo.aportaya.garantia.ArranqueTest 2 0 0 0
+bo.aportaya.garantia.CU25DescargoRolRealTest 6 0 0 0
+bo.aportaya.garantia.CU25ExpedienteAutomaticoTest 6 0 0 0
+bo.aportaya.garantia.CU25LecturaDeExpedienteTest 7 0 0 0
+bo.aportaya.garantia.CU25RechazosTest 5 0 0 0
+bo.aportaya.garantia.CU25ResolucionPorCumplimientoTest 4 0 0 0
+bo.aportaya.garantia.CU25RolRealTest 3 0 0 0
+bo.aportaya.garantia.CU25Test 9 0 0 0
+bo.aportaya.garantia.CU25TitularContraGruposRealTest 5 0 0 0
+bo.aportaya.garantia.CU27ConsultarRestriccionTest 5 0 0 0
+bo.aportaya.garantia.CU27RechazosTest 6 0 0 0
+bo.aportaya.garantia.CU27ReclamoEnCursoTest 4 0 0 0
+bo.aportaya.garantia.CU27Test 9 0 0 0
+bo.aportaya.garantia.CU29RechazosTest 9 0 0 0
+bo.aportaya.garantia.CU29Test 9 0 0 0
+bo.aportaya.garantia.CU66RechazosTest 4 0 0 0
+bo.aportaya.garantia.CU66Test 8 0 0 0
+bo.aportaya.garantia.CU67RechazosTest 4 0 0 0
+bo.aportaya.garantia.CU67Test 8 0 0 0
+bo.aportaya.garantia.CUIndicadoresDeGarantiaTest 7 0 0 0
+bo.aportaya.garantia.CUIngresoAlFondoTest 11 0 0 0
+bo.aportaya.garantia.FondoRepositorioTest 3 0 0 0
+bo.aportaya.garantia.web.CU23CoberturaManualRetiradaWebTest 1 0 0 0
+total 135
