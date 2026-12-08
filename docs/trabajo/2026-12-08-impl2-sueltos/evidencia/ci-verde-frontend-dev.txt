@@ -1,0 +1,30 @@
+Frontend — Flutter y Angular (ADR-044)	success	2026-12-08T15:16:14Z
+CI	dev	9757cb17b714275c116821937e7748802c456722	success
+Set up job	success
+Run actions/checkout@v4	success
+Run actions/download-artifact@v4	success
+Run actions/setup-node@v4	success
+Run subosito/flutter-action@v2	success
+f0a · compartir clientes Dart con los trabajos de macOS	success
+f0b · el plan coincide con la maqueta	success
+f0c · yarn install (nunca npm ni pnpm)	success
+f0d · tokens, simulado y clientes Dart (build_runner)	success
+f1 · lint y tipos — angular-eslint, flutter analyze y el barrido de reglas propias	success
+f2 · test:front — vitest (unidad, componente, contrato) + flutter test (unidad, widget, contrato)	success
+f3 · test:a11y — vitest-axe + meetsGuideline	success
+app · formato (dart format)	success
+app · analisis estatico (dart analyze --fatal-infos)	success
+app · pruebas (unidad, widget, contrato, identidad, pasanaku)	success
+app · accesibilidad	success
+f4 · las dos apps Angular compilan bajo presupuesto	success
+f5 · el catalogo de @aportaya/ui en el navegador — prerenderizado, noindex, area tactil y capturas en los dos temas	success
+Run actions/upload-artifact@v4	success
+Run actions/upload-artifact@v4	skipped
+f6 · e2e del backoffice — el mock y el servidor los levanta Playwright, un worker	success
+Run actions/upload-artifact@v4	skipped
+f6b · capturas del backoffice como artifact (no van al repo)	success
+f7 · humo (Postman CLI) contra un backend real, si hay uno vivo	success
+Post Run subosito/flutter-action@v2	success
+Post Run actions/setup-node@v4	success
+Post Run actions/checkout@v4	success
+Complete job	success

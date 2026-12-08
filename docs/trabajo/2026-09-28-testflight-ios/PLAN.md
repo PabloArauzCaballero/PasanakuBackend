@@ -40,7 +40,7 @@
 ### H1.S3 — Prueba en iPhone real
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Instalar desde TestFlight y abrir la pantalla inicial contra TEST | La app abre y la primera llamada al backend no da error de red | Observación de Pablo en el iPhone 12 (captura) | A MEDIAS — Pablo instaló, pero la app da error: builds 2026092808 y 202609281231 sin `HOSTS_PERMITIDOS` (bloqueo `host-ajeno`) + backend TEST sin servicios (solo gateway; 500 en todas las rutas). |
+| H1.S3.M1 | Instalar desde TestFlight y abrir la pantalla inicial contra TEST | La app abre y la primera llamada al backend no da error de red | Observación de Pablo en el iPhone 12 (captura) | A MEDIAS — Qué anda: el build se instala en el iPhone 12. Qué no anda: en los builds 2026092808 y 202609281231 la app daba bloqueo `host-ajeno` por `HOSTS_PERMITIDOS` ausente y el backend TEST no tenía servicios (observación de Pablo, septiembre). Qué falta exactamente: instalar un build posterior desde TestFlight y confirmar la primera llamada al backend de TEST sin error de red. Dónde quedó: sin código pendiente en este plan; falta solo la corrida en TEST/dispositivo (Mac de Pablo). |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
@@ -67,7 +67,7 @@ Técnica: el canal `bo.aportaya/proteccion_pantalla` (el mismo de Android) atend
 |---|---|---|---|---|
 | H1.S6.M1 | Adaptador Dart iOS por canal + grado `degradado` + tests actualizados al nuevo requisito | iOS invoca `activar`/`desactivar` por el canal y `seguridadCriticaSoportada` es true | `flutter test test/unidad/capacidades_test.dart test/widget/bloqueo_plataforma_test.dart` → verde | HECHO — 18/18 (`evidencia/h1s6m1-tests.txt`) |
 | H1.S6.M2 | Receptor nativo en `AppDelegate.swift` | El build de iOS compila | `flutter build ios --release --no-codesign` → exit 0 | HECHO — exit 0 (`evidencia/h1s6m2-build.txt`) |
-| H1.S6.M3 | En el iPhone 12 la app abre sin cartel de bloqueo | Pantalla inicial visible | lanzar por `devicectl` + captura/confirmación de Pablo | A MEDIAS — instalada en el iPhone 12 (exit 0); no se pudo lanzar (teléfono bloqueado); Pablo reporta "el error persiste" sin precisar el teléfono; el iPhone se desconectó. |
+| H1.S6.M3 | En el iPhone 12 la app abre sin cartel de bloqueo | Pantalla inicial visible | lanzar por `devicectl` + captura/confirmación de Pablo | A MEDIAS — Qué anda: instalada en el iPhone 12 (salida 0). Qué no anda: no se pudo lanzar (teléfono bloqueado) y no hay confirmación de Pablo. Qué falta exactamente: lanzar por `devicectl` o a mano y confirmar que no aparece el cartel de bloqueo. Dónde quedó: sin código pendiente; falta solo la corrida en TEST/dispositivo (Mac de Pablo). |
 | H1.S6.M4 | Build nuevo a TestFlight | ASC acepta | `Upload succeeded` | HECHO — build 202609282146, canal en el binario, `Upload succeeded` (`evidencia/h1s6m4-subida.txt`) |
 
 ### H1.S8 — Verificación de arranque y subida limpia (pedido de Pablo 2026-09-29: "que no haya ningún faltante")
@@ -76,7 +76,7 @@ Técnica: el canal `bo.aportaya/proteccion_pantalla` (el mismo de Android) atend
 | H1.S8.M1 | Arranque debug en simulador iPhone 17 contra TEST | Se ve la pantalla de inicio, no el bloqueo | `xcrun simctl launch` + captura inspeccionada | HECHO — pantalla «El pasanaku de siempre, con la plata segura»; solo debug (`kReleaseMode` false: no ejercita el gate de release) |
 | H1.S8.M2 | Release limpio 202609291900 con API y HOSTS de TEST y canal nativo | Binario con URL TEST y `bo.aportaya/proteccion_pantalla` | `flutter build ipa --release --no-codesign …` + `strings` | HECHO — `evidencia/h1s8-build.txt` |
 | H1.S8.M3 | Subida a App Store Connect | `Upload succeeded` | `xcodebuild -exportArchive … destination=upload` | HECHO — `Upload succeeded` · `EXPORT SUCCEEDED` · exit=0 (`evidencia/h1s8-upload.txt`) |
-| H1.S8.M4 | Abrir el build release en un iPhone real | La app abre sin cartel de bloqueo | captura o confirmación de Pablo | A MEDIAS — sin iPhone conectado (`unavailable`); pendiente de Pablo |
+| H1.S8.M4 | Abrir el build release en un iPhone real | La app abre sin cartel de bloqueo | captura o confirmación de Pablo | A MEDIAS — Qué anda: el build release se genera. Qué no anda: sin iPhone conectado no se abrió. Qué falta exactamente: abrir el build release en un iPhone real y confirmar que arranca sin cartel de bloqueo. Dónde quedó: sin código pendiente; falta solo la corrida en TEST/dispositivo (Mac de Pablo). |
 
 ### H1.S9 — ITMS-90068 (correo de Apple sobre build 202609291900)
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |

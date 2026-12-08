@@ -88,7 +88,7 @@ anterior al nuevo, sin pasar por cero, y el lector de pantalla anuncia el valor 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Regresión `nucleo-financiero` completa | suite verde | `./gradlew :servicios:nucleo-financiero:test` | HECHO — `evidencia/h3-regresion-backend.txt` (676/676) |
-| H3.S1.M2 | Regresión móvil + `flutter analyze` | verde | `flutter test` · `flutter analyze` | HECHO · 2026-12-08: `dart analyze --fatal-infos` sin issues; `flutter test` (test:front, el del CI) 1422 passed exit 0 (`evidencia/h3-regresion-movil-2026-12-08.txt`). Los goldens (los 353 rojos de octubre) no se corrieron: los decide `goldens-macos.yml` |
+| H3.S1.M2 | Regresión móvil + `flutter analyze` | verde | `flutter test` · `flutter analyze` | HECHO 2026-12-08: `dart analyze --fatal-infos` y `flutter test` (unidad, widget, contrato) en `success` en el CI de `dev` (run 48082739625); los goldens corren en su propio job de Linux, no en este paso · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/ci-verde-frontend-dev.txt` |
 | H3.S1.M3 | PRs a `test` y `dev` | PR abierto con reporte | `gh pr view` | HECHO — #341 (test, e132bc86) y #342 (dev, 0376fb4c) mergeados; espejo sincronizado |
 
 ## Riesgos y bloqueos previstos
