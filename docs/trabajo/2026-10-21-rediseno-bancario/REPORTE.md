@@ -1,4 +1,4 @@
-> **AVANCE: 59 / 126 — 46,8 %.** (sesión impl-rediseno-b 2026-12-08: +4 — H4.S1.M4, M5, M7 y H4.S2.M1; H4.S1.M6 a medias; peldaño TESTED en el paquete, sin `apps/movil` ni MP4)
+> **AVANCE: 59 / 126 — 46,8 %.** (sesión hitos pares 2026-12-08: 0 cierres nuevos; 10 filas pares pasaron de sin empezar o a medias a «A MEDIAS» con código y pruebas, todas con la misma falta: MP4 o goldens en Linux; peldaño TESTED en el paquete y en `apps/movil`)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -221,3 +221,41 @@ Abiertas, con supuesto tomado y a quién confirmarla:
 ## Procesos
 Al cerrar este corte no queda ningún proceso en segundo plano: servidor mock (puerto 4010) y servidor
 web (8080) detenidos y puertos verificados libres.
+
+## Cierre de la sesión de hitos pares (2026-12-08)
+
+Alcance: solo hitos pares (H4, H6, H8; H0 y H2 ya estaban cerrados). Los impares son de otra rama.
+
+**Entorno.** Flutter 3.44.8 instalado a mano en este contenedor; los clientes Dart de `apps/movil` se
+generaron con `./gradlew generateOpenApiClients` y `scripts/generar-clientes.sh`. **No hay Docker** (el
+demonio no existe), así que no se regeneraron goldens ni se grabó ningún MP4. En este contenedor los
+goldens existentes también fallan por fuentes (16 + 4, incluidos los que no toqué): clase `ENVIRONMENT`.
+
+| ID | Qué quedó escrito y probado | Evidencia |
+|---|---|---|
+| H4.S1.M3 | `decimalesDiscretos` en `Monto`/`MontoQueSube` y `MontoConRodillo` | `evidencia/h4-s1-m3-monto.txt` |
+| H4.S2.M3 | entrada escalonada de `AccionesRapidas`, activa en la billetera | `evidencia/h4-s2-m3-acciones-escalonadas.txt` |
+| H4.S2.M5 | `ItemPasanaku` como tarjeta de grupo (rueda, avatares apilados) | `evidencia/h4-s2-m5-tarjeta-de-grupo.txt` |
+| H4.S3.M2 | encabezados de día fijos en `ListaDeMovimientos` | `evidencia/h4-s3-m2-encabezados-fijos.txt` |
+| H4.S3.M3 | `EstadoError` con círculo, título y acción | `evidencia/h4-s3-m3-estado-error.txt` |
+| H4.S3.M5 | `HojaDeConfirmacion` con banda elástica y cierre controlado | `evidencia/h4-s3-m5-hoja.txt` |
+| H4.S3.M6 | confeti de aporte (≤ 900 ms, apagado con reducir movimiento) | `evidencia/h4-s3-m6-m7-celebracion-teclado.txt` |
+| H4.S3.M7 | `TecladoNumerico` circular con háptico de selección | idem |
+| H6.S4.M4 | bandeja agrupada por día con no leídas en palabras | `evidencia/h6-s4-m4-bandeja.txt` |
+
+Regresión: `packages/diseno_flutter` 319 pruebas sin goldens en verde; `apps/movil` (`test:front`) 1420 en
+verde tras ajustar dos pruebas de expectativa (`evidencia/regresion-app-movil-tanda-h4-pares.txt`).
+
+**No cubierto.** MP4 de rodillo, escalonado, hoja, confeti y encabezados; goldens y capturas en tres
+viewports y dos temas de todo lo anterior; ningún llamador usa aún `decimalesDiscretos`, el rodillo ni
+el confeti; recorrido en TEST/dispositivo (falta solo la corrida en TEST/dispositivo (Mac de Pablo)).
+
+**Sin tocar en esta sesión (siguen sin empezar o a medias).** Pares: H4.S1.M6, H4.S1.M9, H4.S2.M2,
+H4.S2.M6, H4.S2.M7, H4.S3.M4, H4.S3.M8, la mayor parte de H6 (S1, S2, S3, S4 salvo M4) y H8.
+Motivo: el tiempo de la sesión se fue en levantar el entorno (Flutter, clientes OpenAPI) y en las nueve
+filas de arriba; no hay bloqueo de negocio. Siguiente paso: una sesión con Docker para goldens y MP4.
+
+**Decisiones y ambigüedades.** (1) `decimalesDiscretos` queda opt-in para no mover los goldens
+existentes sin poder regenerarlos; confirmar con Pablo si pasa a ser el valor por defecto. (2) Dos
+pruebas de `apps/movil` se ajustaron a un cambio pedido por el plan (ícono propio, escalonado); no se
+debilitó ninguna aserción.
