@@ -54,9 +54,9 @@
 
 | ID | Microtarea | CA | DoD | Estado | Cierra |
 |---|---|---|---|---|---|
-| H4.S1.M1 | Inventario de lecturas sensibles y cuáles ya registran (descubrimiento) | tabla en evidencia | archivo | TODO | backoffice-carril-a H7.S5.M1 |
-| H4.S1.M2 | Test: el rastro no contiene el dato leído y está separado de la bitácora de escritura | verde | `gradlew :servicios:identidad:test --tests …` | TODO | idem |
-| H4.S1.M3 | Cubrir la lectura sensible que no registra (si el inventario encuentra una) y descartar `POST /extraccion/accesos` del front | decisión aplicada | test + vitest | TODO | idem |
+| H4.S1.M1 | Inventario de lecturas sensibles y cuáles ya registran (descubrimiento) | tabla en evidencia | archivo | HECHO | backoffice-carril-a H7.S5.M1 |
+| H4.S1.M2 | Test: el rastro no contiene el dato leído y está separado de la bitácora de escritura | verde | `gradlew :servicios:identidad:test --tests …` | HECHO | idem |
+| H4.S1.M3 | Cubrir la lectura sensible que no registra (si el inventario encuentra una) y descartar `POST /extraccion/accesos` del front | decisión aplicada | test + vitest | HECHO | idem |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

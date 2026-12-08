@@ -244,8 +244,9 @@ public class BilleteraController extends RutasDelMercadoDeLaBilletera {
         // otro tiene que traerlo firmado, no afirmarlo.
         boolean delegado = sesion.permisos().contains("BILLETERA_VER_TERCEROS");
 
-        var salida =
-                cu15.emitir(new CU15EmitirExtracto.EntradaExtracto(cuentaId, desde, hasta, delegado), sesion.actual());
+        var salida = cu15.emitir(
+                new CU15EmitirExtracto.EntradaExtracto(cuentaId, desde, hasta, delegado, ipDeLaPeticion()),
+                sesion.actual());
 
         return ResponseEntity.ok(MapeoDeBilletera.extracto(salida));
     }
@@ -291,5 +292,13 @@ public class BilleteraController extends RutasDelMercadoDeLaBilletera {
     public ResponseEntity<SalidaPagoQr> pagarQr(UUID idempotencyKey, EntradaPagoQr cuerpo) {
         Traza.marcarCasoDeUso("CU-12", cuerpo.getCuentaOrigenId().toString());
         return qr.pagar(idempotencyKey, cuerpo, sesion.actual());
+    }
+
+    /** Desde donde se pide: va al rastro de lectura (regla 90.2.7), nunca al log. Patron de kyc y entregas. */
+    private static String ipDeLaPeticion() {
+        return ((org.springframework.web.context.request.ServletRequestAttributes)
+                        org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes())
+                .getRequest()
+                .getRemoteAddr();
     }
 }

@@ -194,11 +194,62 @@ class CU15Test extends BaseDeBilletera {
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("No hay permiso");
 
-        // Con permiso delegado si se puede: es como funciona un apoderado.
+        // Con permiso delegado si se puede: es como funciona quien opera desde el backoffice (rol BACKOFFICE).
+        ContextoSesion operador = ContextoSesion.de(
+                fixtura.usuario(), "BACKOFFICE", new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
         assertThat(transaccion
                         .execute(t -> extractoCU.emitir(
-                                new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), true), otro))
+                                new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), true, "10.0.0.9"), operador))
                         .saldoFinal())
                 .isEqualByComparingTo(bob("500.00"));
+    }
+
+    private int lecturasAjenas(UUID consultor, UUID afectado) {
+        return contar(
+                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?"
+                        + " AND tipo_dato = 'HISTORIAL_PAGOS' AND operacion = 'LECTURA'",
+                consultor,
+                afectado);
+    }
+
+    @Test
+    @DisplayName("D9: leer el extracto de otra persona deja rastro de lectura desde el servidor, sin importes; el propio no")
+    void lecturaAjenaDejaRastro() {
+        Caso c = caso("500.00", "500.00");
+        UUID operadorId = fixtura.usuario();
+        ContextoSesion operador = ContextoSesion.de(
+                operadorId, "BACKOFFICE", new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+
+        // El titular lee el suyo: sin rastro (no es una lectura de datos ajenos).
+        transaccion.execute(t -> extractoCU.emitir(new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), false), c.ctx()));
+        assertThat(lecturasAjenas(c.usuario(), c.usuario())).isZero();
+
+        // El operador lee el de otro: una fila, con la IP, y sin el importe en ningun campo.
+        transaccion.execute(t -> extractoCU.emitir(
+                new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), true, "10.0.0.9"), operador));
+        assertThat(lecturasAjenas(operadorId, c.usuario())).isEqualTo(1);
+        String fila = (String) dsl.fetchValue(
+                "SELECT row_to_json(r)::text FROM comun.registro_acceso_datos r"
+                        + " WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                operadorId,
+                c.usuario());
+        assertThat(fila).contains("10.0.0.9").doesNotContain("500.00");
+    }
+
+    @Test
+    @DisplayName("D9: sin permiso no hay lectura ni rastro; con permiso y sin origen de la peticion, no se lee")
+    void sinPermisoNiOrigenNoHayLectura() {
+        Caso c = caso("500.00", "500.00");
+        UUID operadorId = fixtura.usuario();
+        ContextoSesion operador = ContextoSesion.de(
+                operadorId, "BACKOFFICE", new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+
+        assertThatThrownBy(() -> transaccion.execute(t -> extractoCU.emitir(
+                        new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), false, "10.0.0.9"), operador)))
+                .isInstanceOf(ErrorDeNegocio.class);
+        assertThatThrownBy(() -> transaccion.execute(t -> extractoCU.emitir(
+                        new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), true), operador)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(lecturasAjenas(operadorId, c.usuario())).isZero();
     }
 }
