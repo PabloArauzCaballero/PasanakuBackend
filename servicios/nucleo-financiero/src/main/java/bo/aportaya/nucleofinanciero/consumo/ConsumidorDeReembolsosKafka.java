@@ -40,8 +40,7 @@ public class ConsumidorDeReembolsosKafka {
         ReembolsoEjecutado reembolso = leer(registro);
         var salida = consumo.procesar(reembolso);
         // Identificadores y resultados, nunca importes ni datos de personas (regla 90.2).
-        BITACORA.info(
-                "reembolso {} (pago {}) -> {}", reembolso.reembolsoId(), reembolso.pagoId(), salida.resultado());
+        BITACORA.info("reembolso {} (pago {}) -> {}", reembolso.reembolsoId(), reembolso.pagoId(), salida.resultado());
     }
 
     static ReembolsoEjecutado leer(ConsumerRecord<String, String> registro) {

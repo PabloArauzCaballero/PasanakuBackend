@@ -134,7 +134,8 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
     }
 
     @Test
-    @DisplayName("H1.S2.M3 · con deducciones, el asiento propuesto explica cada una: D pozo = bruto, H desembolso = neto, H una linea por deduccion; y cuadra")
+    @DisplayName(
+            "H1.S2.M3 · con deducciones, el asiento propuesto explica cada una: D pozo = bruto, H desembolso = neto, H una linea por deduccion; y cuadra")
     void conDeduccionesElAsientoLasExplica() {
         var c = caso();
         var e = entregarElPozo(c, "REF-BANCO-DED", entregaId -> {
@@ -169,8 +170,9 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
         assertThat(mayor.saldo("DEDUCCION_COSTO_TRANSFERENCIA")).isEqualByComparingTo("-25.50");
         assertThat(mayor.sumaDeSaldos()).isEqualByComparingTo("0");
         assertThat(mayor.registrar(UUID.randomUUID(), evento)).isFalse();
-        System.out.println("ASIENTO PROPUESTO | entregas.desembolso_acreditado con 2 deducciones | D pozo=6000.00 = H desembolso 5874.50 + H deducciones 125.50 | suma de saldos="
-                + mayor.sumaDeSaldos() + " | reentrega -> asientos=" + mayor.asientos());
+        System.out.println(
+                "ASIENTO PROPUESTO | entregas.desembolso_acreditado con 2 deducciones | D pozo=6000.00 = H desembolso 5874.50 + H deducciones 125.50 | suma de saldos="
+                        + mayor.sumaDeSaldos() + " | reentrega -> asientos=" + mayor.asientos());
     }
 
     @Test
@@ -209,17 +211,21 @@ class CU133EntregaConsistenteTest extends BaseDePozoCompleto {
         var valido = new AsientoDeEntrega(UUID.randomUUID(), bob("6000.00")).partidas();
         assertThat(valido.get(0).debe()).isEqualTo(valido.get(1).haber());
 
-        // Con deducciones: limite (una deduccion = casi toda la bolsa) e invalidos (monto cero, moneda ajena, tipo ilegible).
+        // Con deducciones: limite (una deduccion = casi toda la bolsa) e invalidos (monto cero, moneda ajena, tipo
+        // ilegible).
         var d = new AsientoDeEntrega.Deduccion("RETENCION_IMPUESTO", bob("5999.99"));
         var limite = new AsientoDeEntrega(UUID.randomUUID(), bob("0.01"), java.util.List.of(d)).partidas();
         assertThat(limite).hasSize(3);
         assertThat(limite.get(0).debe()).isEqualTo(bob("6000.00"));
-        assertThat(limite.get(1).haber().monto().add(limite.get(2).haber().monto())).isEqualByComparingTo("6000.00");
+        assertThat(limite.get(1).haber().monto().add(limite.get(2).haber().monto()))
+                .isEqualByComparingTo("6000.00");
         assertThatThrownBy(() -> new AsientoDeEntrega.Deduccion("COMISION_PLATAFORMA", bob("0.00")))
                 .isInstanceOf(ErrorDeDominio.class);
         assertThatThrownBy(() -> new AsientoDeEntrega.Deduccion("comision'; --", bob("1.00")))
                 .isInstanceOf(ErrorDeDominio.class);
-        var enDolares = new AsientoDeEntrega.Deduccion("COMISION_PLATAFORMA", bo.aportaya.plataforma.dominio.Dinero.de("1.00", bo.aportaya.plataforma.dominio.Moneda.USD));
+        var enDolares = new AsientoDeEntrega.Deduccion(
+                "COMISION_PLATAFORMA",
+                bo.aportaya.plataforma.dominio.Dinero.de("1.00", bo.aportaya.plataforma.dominio.Moneda.USD));
         assertThatThrownBy(() -> new AsientoDeEntrega(UUID.randomUUID(), bob("10.00"), java.util.List.of(enDolares)))
                 .isInstanceOf(ErrorDeDominio.class);
     }

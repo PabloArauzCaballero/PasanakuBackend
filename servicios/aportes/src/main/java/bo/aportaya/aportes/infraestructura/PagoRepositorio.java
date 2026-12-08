@@ -138,14 +138,6 @@ public class PagoRepositorio {
                 == 1;
     }
 
-    /** El canal por el que entro el pago: de el depende si el dinero paso por una billetera (y, entonces, el reembolso vuelve a ella). */
-    public Optional<String> canalDe(DSLContext dsl, UUID pagoId) {
-        return Optional.ofNullable(dsl.select(DSL.field("canal", String.class))
-                .from(DSL.table(DSL.name("aportes", "pago")))
-                .where(DSL.field("id", UUID.class).eq(pagoId))
-                .fetchOne(DSL.field("canal", String.class)));
-    }
-
     public Optional<Pago> ver(DSLContext dsl, UUID pagoId) {
         Record fila = dsl.select(
                         DSL.field("id", UUID.class),

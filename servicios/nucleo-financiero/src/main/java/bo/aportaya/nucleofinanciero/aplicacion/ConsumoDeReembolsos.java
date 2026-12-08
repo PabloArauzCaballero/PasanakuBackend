@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento.EntradaAsiento;
 import bo.aportaya.nucleofinanciero.dominio.OrigenAsiento;
 import bo.aportaya.nucleofinanciero.dominio.Partida;
+import bo.aportaya.nucleofinanciero.infraestructura.AporteAplicadoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
@@ -76,6 +77,7 @@ public class ConsumoDeReembolsos {
     private final Datos datos;
     private final CuentaBilleteraRepositorio cuentas;
     private final LibroDeBilletera libro;
+    private final AporteAplicadoRepositorio aportes;
     private final CU24RegistrarAsiento cu24;
     private final AsientoRepositorio asientos;
     private final CuentaContableRepositorio plan;
@@ -86,6 +88,7 @@ public class ConsumoDeReembolsos {
             Datos datos,
             CuentaBilleteraRepositorio cuentas,
             LibroDeBilletera libro,
+            AporteAplicadoRepositorio aportes,
             CU24RegistrarAsiento cu24,
             AsientoRepositorio asientos,
             CuentaContableRepositorio plan,
@@ -93,6 +96,7 @@ public class ConsumoDeReembolsos {
         this.datos = datos;
         this.cuentas = cuentas;
         this.libro = libro;
+        this.aportes = aportes;
         this.cu24 = cu24;
         this.asientos = asientos;
         this.plan = plan;
@@ -121,7 +125,7 @@ public class ConsumoDeReembolsos {
                 return new Salida(Resultado.YA_APLICADO, previa, Optional.empty());
             }
 
-            var aporte = libro.aporteDelPago(dsl, r.pagoId())
+            var aporte = aportes.delPago(dsl, r.pagoId())
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(24, 6),
                             "El aporte que este reembolso devuelve todavia no esta aplicado: se reintenta.",
@@ -143,7 +147,9 @@ public class ConsumoDeReembolsos {
             }
 
             // Las dos billeteras, bloqueadas en orden de identificador (como CU-12: sin abrazo mortal).
-            List.of(aporte.cuentaDelPagador(), aporte.cuentaDestino()).stream().sorted().forEach(id -> cuentas.bloquear(dsl, id));
+            List.of(aporte.cuentaDelPagador(), aporte.cuentaDestino()).stream()
+                    .sorted()
+                    .forEach(id -> cuentas.bloquear(dsl, id));
             var pagador = cuentas.ver(dsl, aporte.cuentaDelPagador()).orElseThrow();
             var destino = cuentas.ver(dsl, aporte.cuentaDestino()).orElseThrow();
             if (!pagador.operativa() || !destino.operativa()) {
@@ -170,8 +176,16 @@ public class ConsumoDeReembolsos {
                             OrigenAsiento.PAGO,
                             transaccionId,
                             List.of(
-                                    new Partida(codigo(dsl, delDestino.cuentaId()), monto, BigDecimal.ZERO, r.monto().moneda()),
-                                    new Partida(codigo(dsl, delPagador.cuentaId()), BigDecimal.ZERO, monto, r.monto().moneda())),
+                                    new Partida(
+                                            codigo(dsl, delDestino.cuentaId()),
+                                            monto,
+                                            BigDecimal.ZERO,
+                                            r.monto().moneda()),
+                                    new Partida(
+                                            codigo(dsl, delPagador.cuentaId()),
+                                            BigDecimal.ZERO,
+                                            monto,
+                                            r.monto().moneda())),
                             glosa,
                             Optional.of(r.grupoId())),
                     ctx);

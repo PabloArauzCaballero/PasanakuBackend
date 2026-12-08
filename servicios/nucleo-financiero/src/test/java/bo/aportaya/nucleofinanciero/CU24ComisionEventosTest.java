@@ -58,7 +58,8 @@ class CU24ComisionEventosTest extends BaseDeEventosDeAsientos {
     }
 
     @Test
-    @DisplayName("Correcto + duplicado: un devengo de 11.30 con impuesto 1.30 se asienta UNA vez, en 3 lineas, debe = haber")
+    @DisplayName(
+            "Correcto + duplicado: un devengo de 11.30 con impuesto 1.30 se asienta UNA vez, en 3 lineas, debe = haber")
     void elDevengoSeAsientaUnaVez() {
         UUID devengo = UUID.randomUUID();
         var e = evento(UUID.randomUUID(), "tarifas.comision_devengada", devengo("11.30", devengo, "10.00", "1.30"));
@@ -78,21 +79,23 @@ class CU24ComisionEventosTest extends BaseDeEventosDeAsientos {
                 "SELECT origen_tipo FROM nucleo_financiero.asiento_contable WHERE id = ?",
                 primera.asientoId().orElseThrow());
         assertThat(origen.get(0)).isEqualTo("COMISION");
-        System.out.println("ASIENTO | tarifas.comision_devengada | debe=" + f.get(0) + " haber=" + f.get(1)
-                + " lineas=" + f.get(2) + " | consumido 2 veces -> asientos=" + asientos(devengo));
+        System.out.println("ASIENTO | tarifas.comision_devengada | debe=" + f.get(0) + " haber=" + f.get(1) + " lineas="
+                + f.get(2) + " | consumido 2 veces -> asientos=" + asientos(devengo));
     }
 
     @Test
-    @DisplayName("Limite: sin impuesto el asiento es de 2 lineas; un devengo exonerado (partidas vacias) no asienta nada")
+    @DisplayName(
+            "Limite: sin impuesto el asiento es de 2 lineas; un devengo exonerado (partidas vacias) no asienta nada")
     void bordes() {
         UUID sinImpuesto = UUID.randomUUID();
-        var r = procesar(evento(UUID.randomUUID(), "tarifas.comision_devengada", devengo(sinImpuesto, "10.00", "10.00", null, "BOB")));
+        var r = procesar(evento(
+                UUID.randomUUID(), "tarifas.comision_devengada", devengo(sinImpuesto, "10.00", "10.00", null, "BOB")));
         assertThat(r.resultado()).isEqualTo(Resultado.REGISTRADO);
         assertThat(((Number) dsl.fetchOne(
-                                "SELECT count(*) FROM nucleo_financiero.movimiento_contable WHERE asiento_id = ?",
-                                r.asientoId().orElseThrow())
-                        .get(0))
-                .intValue())
+                                        "SELECT count(*) FROM nucleo_financiero.movimiento_contable WHERE asiento_id = ?",
+                                        r.asientoId().orElseThrow())
+                                .get(0))
+                        .intValue())
                 .isEqualTo(2);
 
         UUID exonerado = UUID.randomUUID();
@@ -107,13 +110,16 @@ class CU24ComisionEventosTest extends BaseDeEventosDeAsientos {
     }
 
     @Test
-    @DisplayName("Invalido: sin cuenta del plan para la moneda (AP-CU24-02) o con partidas que no cuadran (rechazo) no deja asiento ni marca")
+    @DisplayName(
+            "Invalido: sin cuenta del plan para la moneda (AP-CU24-02) o con partidas que no cuadran (rechazo) no deja asiento ni marca")
     void invalidos() {
         UUID sinMapeo = UUID.randomUUID();
-        var e = evento(UUID.randomUUID(), "tarifas.comision_devengada", devengo(sinMapeo, "11.30", "10.00", "1.30", "BOB"));
+        var e = evento(
+                UUID.randomUUID(), "tarifas.comision_devengada", devengo(sinMapeo, "11.30", "10.00", "1.30", "BOB"));
         String guardado = MAPEO.remove("IMPUESTO_POR_PAGAR.BOB");
         try {
-            assertThatThrownBy(() -> procesar(e)).satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-02"));
+            assertThatThrownBy(() -> procesar(e))
+                    .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-02"));
         } finally {
             MAPEO.put("IMPUESTO_POR_PAGAR.BOB", guardado);
         }
@@ -121,7 +127,8 @@ class CU24ComisionEventosTest extends BaseDeEventosDeAsientos {
         assertThat(marcas(e.eventoId())).isZero();
 
         UUID descuadrado = UUID.randomUUID();
-        var d = evento(UUID.randomUUID(), "tarifas.comision_devengada", devengo(descuadrado, "11.30", "10.00", "1.00", "BOB"));
+        var d = evento(
+                UUID.randomUUID(), "tarifas.comision_devengada", devengo(descuadrado, "11.30", "10.00", "1.00", "BOB"));
         assertThatThrownBy(() -> procesar(d));
         assertThat(asientos(descuadrado)).isZero();
         assertThat(marcas(d.eventoId())).isZero();

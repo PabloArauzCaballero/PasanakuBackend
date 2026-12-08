@@ -228,21 +228,7 @@ public class CU19ReembolsarPago {
             // El movimiento de dinero lo hace nucleo-financiero (invariante 12).
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "aportes.reembolso_ejecutado",
-                            "reembolso",
-                            reembolsoId,
-                            Map.of(
-                                    "reembolsoId", reembolsoId.toString(),
-                                    "pagoId", pago.id().toString(),
-                                    "obligacionId", obligacion.id().toString(),
-                                    "grupoId", obligacion.grupoId().toString(),
-                                    "monto", reembolso.monto().toString(),
-                                    // Regla 91.1.2: un importe no viaja sin su moneda. Y el canal, para que el mayor sepa si
-                                    // el dinero paso por una billetera (y vuelve a ella) o salio por otra via.
-                                    "moneda", reembolso.monto().moneda().name(),
-                                    "canal", pagos.canalDe(dsl, pago.id()).orElseThrow()),
-                            correlacion));
+                    AvisoDeReembolsoEjecutado.de(dsl, reembolsoId, pago, obligacion, reembolso.monto(), correlacion));
 
             return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), estadoNuevo);
         });

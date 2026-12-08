@@ -110,10 +110,8 @@ class CU31Test extends BaseDeTarifas {
     void devengoEmiteSuAsiento() {
         Caso c = caso(true);
         UUID cotizacion = cotizar(c, "6000.00", "cot-asiento");
-
         SalidaDevengo salida = devengar(c, cotizacion, "dev-asiento");
         SalidaDevengo repetido = devengar(c, cotizacion, "dev-asiento");
-
         assertThat(repetido.devengoId()).isEqualTo(salida.devengoId());
         assertThat(contar(
                         "SELECT count(*)::int FROM tarifas.evento_dominio WHERE agregado_id = ? AND tipo = 'tarifas.comision_devengada'",
@@ -132,10 +130,10 @@ class CU31Test extends BaseDeTarifas {
         assertThat(f.get("moneda")).isEqualTo("BOB");
         assertThat(f.get("origen")).isEqualTo("COMISION");
         assertThat(f.get("origen_id")).isEqualTo(salida.devengoId().toString());
-        assertThat(f.get("debe").toString()).isEqualTo(f.get("haber").toString());
-        assertThat(((java.math.BigDecimal) f.get("debe"))).isEqualByComparingTo("18.00");
-        System.out.println("ASIENTO PROPUESTO | tarifas.comision_devengada | debe=" + f.get("debe") + " haber="
-                + f.get("haber") + " lineas=" + f.get("lineas") + " | reintento -> eventos=1");
+        assertThat((java.math.BigDecimal) f.get("debe"))
+                .isEqualByComparingTo("18.00")
+                .isEqualByComparingTo((java.math.BigDecimal) f.get("haber"));
+        assertThat(f.get("lineas")).isEqualTo(2);
     }
 
     @Test

@@ -40,6 +40,7 @@ class CUConsumoDeReembolsosTest extends BaseDeAportes {
                 new Datos(dsl),
                 new CuentaBilleteraRepositorio(),
                 libroReal,
+                new bo.aportaya.nucleofinanciero.infraestructura.AporteAplicadoRepositorio(),
                 new CU24RegistrarAsiento(
                         new CuentaContableRepositorio(),
                         new AsientoRepositorio(),
@@ -66,17 +67,22 @@ class CUConsumoDeReembolsosTest extends BaseDeAportes {
         return transaccion.execute(t -> reembolsos.procesar(r));
     }
 
-    private BigDecimal cuadre() {
-        return (BigDecimal) dsl.fetchOne("SELECT COALESCE(SUM(debe) - SUM(haber), 0) FROM nucleo_financiero.movimiento_contable")
+    /** Debe menos haber de los asientos dados: el cuadre de ESTE escenario, no el de una base que otras pruebas comparten. */
+    private BigDecimal cuadre(UUID aporte, UUID contraAsiento) {
+        return (BigDecimal) dsl.fetchOne(
+                        "SELECT COALESCE(SUM(debe) - SUM(haber), 0) FROM nucleo_financiero.movimiento_contable WHERE asiento_id IN (?, ?)",
+                        aporte,
+                        contraAsiento)
                 .get(0);
     }
 
     @Test
-    @DisplayName("Correcto + duplicado + reversa: aporte 500, reembolso 200 -> billetera 700, grupo 300, contra-asiento D grupos / H usuarios 200, y entregado dos veces no duplica")
+    @DisplayName(
+            "Correcto + duplicado + reversa: aporte 500, reembolso 200 -> billetera 700, grupo 300, contra-asiento D grupos / H usuarios 200, y entregado dos veces no duplica")
     void elReembolsoVuelveALaBilletera() {
         var a = aporte("1000.00");
         var cobro = cobrado(a, "500.00");
-        procesar(cobro);
+        var aporteAplicado = procesar(cobro);
         BigDecimal usuariosAntes = saldoDelMayor(MAPEO.get("SALDO_USUARIOS.BOB"));
         BigDecimal gruposAntes = saldoDelMayor(MAPEO.get("SALDO_GRUPOS.BOB"));
         var e = reembolso(cobro, "200.00");
@@ -84,7 +90,14 @@ class CUConsumoDeReembolsosTest extends BaseDeAportes {
         var primera = reembolsar(e);
         var segunda = reembolsar(e);
         var otroEventoMismoReembolso = new ReembolsoEjecutado(
-                UUID.randomUUID(), e.correlationId(), e.reembolsoId(), e.pagoId(), e.obligacionId(), e.grupoId(), e.monto(), e.canal());
+                UUID.randomUUID(),
+                e.correlationId(),
+                e.reembolsoId(),
+                e.pagoId(),
+                e.obligacionId(),
+                e.grupoId(),
+                e.monto(),
+                e.canal());
         var tercera = reembolsar(otroEventoMismoReembolso);
 
         assertThat(primera.resultado()).isEqualTo(Resultado.APLICADO);
@@ -94,8 +107,10 @@ class CUConsumoDeReembolsosTest extends BaseDeAportes {
         assertThat(saldoDelLibro(a.billetera())).isEqualByComparingTo("700.00");
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("300.00");
         // El MAYOR: la cuenta de usuarios sube 200 (se les debe mas) y la de grupos baja 200.
-        assertThat(saldoDelMayor(MAPEO.get("SALDO_USUARIOS.BOB")).subtract(usuariosAntes)).isEqualByComparingTo("200.00");
-        assertThat(saldoDelMayor(MAPEO.get("SALDO_GRUPOS.BOB")).subtract(gruposAntes)).isEqualByComparingTo("-200.00");
+        assertThat(saldoDelMayor(MAPEO.get("SALDO_USUARIOS.BOB")).subtract(usuariosAntes))
+                .isEqualByComparingTo("200.00");
+        assertThat(saldoDelMayor(MAPEO.get("SALDO_GRUPOS.BOB")).subtract(gruposAntes))
+                .isEqualByComparingTo("-200.00");
         var partidas = dsl.fetch(
                 """
                 SELECT c.codigo, m.debe, m.haber FROM nucleo_financiero.movimiento_contable m
@@ -117,16 +132,26 @@ class CUConsumoDeReembolsosTest extends BaseDeAportes {
                         primera.transaccionId().orElseThrow(),
                         primera.asientoId().orElseThrow()))
                 .isEqualTo(1);
-        // El cuadre del mayor entero: debe = haber.
-        assertThat(cuadre()).isEqualByComparingTo("0");
-        System.out.println("REEMBOLSO | aporte 500 -> reembolso 200 | libro usuario=700.00 grupo=300.00 | contra-asiento D grupos 200 / H usuarios 200"
-                + " | entregado 3 veces -> transacciones DEVOLUCION="
-                + contar("SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'DEVOLUCION' AND origen_id = ?", e.reembolsoId())
-                + " | mayor debe-haber=" + cuadre());
+        // El cuadre desde el mayor: el asiento del aporte y su contra-asiento suman debe = haber.
+        assertThat(cuadre(
+                        aporteAplicado.asientoId().orElseThrow(),
+                        primera.asientoId().orElseThrow()))
+                .isEqualByComparingTo("0");
+        System.out.println(
+                "REEMBOLSO | aporte 500 -> reembolso 200 | libro usuario=700.00 grupo=300.00 | contra-asiento D grupos 200 / H usuarios 200"
+                        + " | entregado 3 veces -> transacciones DEVOLUCION="
+                        + contar(
+                                "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'DEVOLUCION' AND origen_id = ?",
+                                e.reembolsoId())
+                        + " | debe-haber de aporte + contra-asiento="
+                        + cuadre(
+                                aporteAplicado.asientoId().orElseThrow(),
+                                primera.asientoId().orElseThrow()));
     }
 
     @Test
-    @DisplayName("Limite: reembolsar el aporte entero en dos partes deja el grupo en 0 y la billetera como al inicio; un canal sin billetera se marca y no mueve nada")
+    @DisplayName(
+            "Limite: reembolsar el aporte entero en dos partes deja el grupo en 0 y la billetera como al inicio; un canal sin billetera se marca y no mueve nada")
     void bordes() {
         var a = aporte("1000.00");
         var cobro = cobrado(a, "500.00");
@@ -147,19 +172,23 @@ class CUConsumoDeReembolsosTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("Invalido: mas que el aporte, importe cero, aporte aun no aplicado o grupo sin saldo se rechazan sin escribir ni marcar")
+    @DisplayName(
+            "Invalido: mas que el aporte, importe cero, aporte aun no aplicado o grupo sin saldo se rechazan sin escribir ni marcar")
     void invalidos() {
         var a = aporte("1000.00");
         var cobro = cobrado(a, "500.00");
         procesar(cobro);
 
         var demas = reembolso(cobro, "500.01");
-        assertThatThrownBy(() -> reembolsar(demas)).satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-05"));
+        assertThatThrownBy(() -> reembolsar(demas))
+                .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-05"));
         var cero = reembolso(cobro, "0.00");
-        assertThatThrownBy(() -> reembolsar(cero)).satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-07"));
+        assertThatThrownBy(() -> reembolsar(cero))
+                .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-07"));
 
         var sinAporte = reembolso(cobrado(aporte("10.00"), "5.00"), "5.00"); // el cobro nunca se proceso
-        assertThatThrownBy(() -> reembolsar(sinAporte)).satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-06"));
+        assertThatThrownBy(() -> reembolsar(sinAporte))
+                .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-06"));
 
         // El grupo ya no tiene el dinero: se mueve su saldo a otra cuenta por el libro y el reembolso espera.
         var b = aporte("1000.00");
@@ -180,7 +209,8 @@ class CUConsumoDeReembolsosTest extends BaseDeAportes {
                         Pata.credito(otraCuenta, Dinero.de("500.00", Moneda.BOB), "prueba")),
                 OffsetDateTime.now()));
         var sinSaldo = reembolso(cobroB, "100.00");
-        assertThatThrownBy(() -> reembolsar(sinSaldo)).satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU12-01"));
+        assertThatThrownBy(() -> reembolsar(sinSaldo))
+                .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU12-01"));
 
         for (var r : List.of(demas, cero, sinAporte, sinSaldo)) {
             assertThat(marcas(r.eventoId())).isZero();

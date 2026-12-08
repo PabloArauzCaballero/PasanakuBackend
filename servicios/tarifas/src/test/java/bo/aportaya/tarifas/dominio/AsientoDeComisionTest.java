@@ -20,16 +20,15 @@ class AsientoDeComisionTest {
     }
 
     private static BigDecimal suma(List<AsientoDeComision.Partida> ps, boolean debe) {
-        return ps.stream()
-                .map(p -> (debe ? p.debe() : p.haber()).monto())
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return ps.stream().map(p -> (debe ? p.debe() : p.haber()).monto()).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Test
     @DisplayName("Correcto · total 11.30 con impuesto 1.30: D por cobrar 11.30 = H ingreso 10.00 + H impuesto 1.30")
     void conImpuesto() {
         var ps = new AsientoDeComision(UUID.randomUUID(), bob("11.30"), bob("1.30")).partidas();
-        assertThat(ps).extracting(p -> p.cuenta().name())
+        assertThat(ps)
+                .extracting(p -> p.cuenta().name())
                 .containsExactly("COMISIONES_POR_COBRAR", "INGRESO_COMISIONES", "IMPUESTO_POR_PAGAR");
         assertThat(suma(ps, true)).isEqualByComparingTo("11.30").isEqualByComparingTo(suma(ps, false));
     }
@@ -45,7 +44,8 @@ class AsientoDeComisionTest {
                 .isEmpty();
         // el impuesto es TODO el total: no queda linea de ingreso de importe cero (CHECK monto > 0 en el mayor)
         var todoImpuesto = new AsientoDeComision(UUID.randomUUID(), bob("1.30"), bob("1.30")).partidas();
-        assertThat(todoImpuesto).extracting(p -> p.cuenta().name())
+        assertThat(todoImpuesto)
+                .extracting(p -> p.cuenta().name())
                 .containsExactly("COMISIONES_POR_COBRAR", "IMPUESTO_POR_PAGAR");
     }
 
@@ -59,7 +59,8 @@ class AsientoDeComisionTest {
     }
 
     @Test
-    @DisplayName("Contrato · la carga es origenTipo COMISION, origenId del devengo y partidas con cadenas decimales y moneda")
+    @DisplayName(
+            "Contrato · la carga es origenTipo COMISION, origenId del devengo y partidas con cadenas decimales y moneda")
     void carga() {
         UUID id = UUID.randomUUID();
         var c = new AsientoDeComision(id, bob("11.30"), bob("1.30")).comoCarga();
