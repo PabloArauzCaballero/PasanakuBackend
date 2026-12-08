@@ -31,3 +31,4 @@ CI del PR #776 tras los commits de H4.S3.M2/M3/M5/M6/M7 (otra sesión sobre la m
   Goldens de billetera/grupos (error, principal, vacío) cambian por EstadoError y ListaDeMovimientos (H4.S3.M2/M3); regenerados, visto h10-billetera-error-claro-360-130.
 $ flutter test test/widget/conexion_test.dart -> +1 ok · flutter test test/goldens -> +322: All tests passed! (tras --update-goldens)
   Tras traer c36ac2737 (AccionesRapidas escalonada, H4.S2.M3, otra sesión): 4 goldens h10-billetera-{principal,vacio}-{claro,oscuro}-412-130 cambian; regenerados, visto principal-claro-412. flutter test test/goldens -> +322 ok.
+  CI 3f44b4132 (lint de diseno_flutter): `dart format --set-exit-if-changed` fallaba por test/widget/acciones_rapidas_entrada_test.dart (H4.S2.M3, otra sesión). Formateado; `dart format --output=none --set-exit-if-changed lib test` -> exit 0 y verificar_frontend diseno -> TODO OK.

@@ -29,7 +29,8 @@ void main() {
             )
             .first,
       )
-      .opacity.value;
+      .opacity
+      .value;
 
   testWidgets(
     'el primero arranca en el primer cuadro y el último llega después',
