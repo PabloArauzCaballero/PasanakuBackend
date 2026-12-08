@@ -280,10 +280,34 @@ public class CU10RecargarSaldo {
         });
     }
 
+    /**
+     * Las ordenes {@code PENDIENTE} cuyo plazo vencio pasan a {@code EXPIRADA}, y cada una publica
+     * {@code recarga_expirada} (outbox, en la misma transaccion que el cambio de estado). Idempotente: una orden ya
+     * expirada o acreditada no vuelve a coincidir, asi que repetir la corrida no repite el aviso. No mueve saldo.
+     */
     @Transactional
     public int expirarVencidas(ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> ordenes.expirarVencidas(dsl, ahora));
+        return datos.conContexto(ctx, dsl -> {
+            var vencidas = ordenes.expirarVencidas(dsl, ahora);
+            for (var orden : vencidas) {
+                outbox.emitir(
+                        dsl,
+                        new EventoDominio(
+                                "nucleo_financiero.recarga_expirada",
+                                "orden_recarga",
+                                orden.id(),
+                                Map.of(
+                                        "cuentaBilleteraId", orden.cuentaId().toString(),
+                                        "monto", orden.bruto().toString(),
+                                        "moneda", orden.bruto().moneda().name()),
+                                UUID.fromString(ctx.traza().id())));
+            }
+            if (!vencidas.isEmpty()) {
+                BITACORA.info("CU-10 · Ordenes de recarga expiradas: {}", vencidas.size());
+            }
+            return vencidas.size();
+        });
     }
 
     public record SalidaSolicitud(UUID ordenRecargaId, String estado, OffsetDateTime expiraEn, Dinero acreditara) {}

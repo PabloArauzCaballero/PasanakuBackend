@@ -157,7 +157,7 @@ public interface ProveedorDeRecargas {
 | H3.S1.M3 | Asiento espejo CU-24 en la misma transacción | Recarga acreditada → asiento con debe = haber | `…:integrationTest --tests '*CU10AsientoEspejoTest'` → 6 tests en verde; regresión nucleo 246 tests en verde (`evidencia/h3s1m3-asiento-espejo.txt`, `evidencia/h3s1m3-regresion-integracion.txt`) | HECHO |
 | H3.S1.M4 | Desenlace DISCREPANCIA: registra `discrepancia_detectada`, no acredita y la orden no queda colgada | MONTO_DISTINTO, PAGADO_VENCIDO y EXCEDE_SALDO_MAXIMO no mueven el saldo | `…:integrationTest --tests '*CU10DiscrepanciasTest'` | TODO |
 | H3.S2.M1 | Trabajo `ConsultaDeRecargasPendientes` (ShedLock + `FOR UPDATE SKIP LOCKED`, cadencia configurable, backoff ante `ERROR_BANCO`/`SIN_RESPUESTA`) | PAGADO_DOS_VECES con dos réplicas del trabajo da un solo movimiento | `…:integrationTest --tests '*CU10ConsultaConcurrenciaTest'` | TODO |
-| H3.S2.M2 | Trabajo `ExpiracionDeRecargas` y evento `recarga_expirada` | Orden vencida sin pago → `EXPIRADA` + evento | `…:integrationTest --tests '*CU10ExpiracionTest'` | TODO |
+| H3.S2.M2 | Trabajo `ExpiracionDeRecargas` y evento `recarga_expirada` | Orden vencida sin pago → `EXPIRADA` + evento | `…:integrationTest --tests '*CU10ExpiracionTest'` → 5 tests en verde, CU10* 81 en verde (`evidencia/h3s2m2-expiracion.txt`). Sin ShedLock: la precondición va en el `UPDATE`, dos réplicas no expiran dos veces | HECHO |
 | H3.S2.M3 | `POST …/acreditacion` pasa a ser «forzar consulta» de tesorería: nunca acredita sin PAGADO del banco | Tesorero que no es titular → 200 y el resultado de la consulta | `…:webTest --tests '*BilleteraFondeoWebTest'` | TODO |
 
 ## H4 — Adaptadores REST y contrato

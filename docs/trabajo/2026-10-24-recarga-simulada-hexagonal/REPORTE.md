@@ -1,6 +1,6 @@
 # Reporte — Recarga de saldo simulada de punta a punta, con puertos y adaptadores
 
-> **AVANCE: 2 / 55 — 3,6 %.** Sesión 2026-12-08: H3.S1.M3 (asiento espejo en el mayor) HECHO con tests en verde; 6 DESCARTADO (superadas; confirmar con Pablo); 47 siguen TODO. Ver «Implementación 2026-12-08».
+> **AVANCE: 3 / 55 — 5,5 %.** Sesión 2026-12-08: H3.S1.M3 (asiento espejo en el mayor) y H3.S2.M2 (expiración programada) con tests en verde; 6 DESCARTADO (superadas; confirmar con Pablo); 47 siguen TODO. Ver «Implementación 2026-12-08».
 
 - Fecha: 2026-10-24 · Plan: [PLAN.md](./PLAN.md) · Inventario: [PENDIENTES-HEREDADOS.md](./PENDIENTES-HEREDADOS.md) · Rama: `claude/plan-recarga-simulada-hexagonal` (desde `dev` 46d285dd)
 - Peldaño de evidencia alcanzado: `DISCOVERED` para el código (triage contra `origin/dev` efe586a58); H0.S1.M1 es documental y tiene su salida en `evidencia/h0-m1.txt`. Hay hallazgos citados con ruta, que vienen de cuatro agentes de planificación de solo lectura. No se escribió código ni se corrió ninguna prueba.
@@ -29,6 +29,8 @@ Entorno: PostgreSQL 16 local en 5433 (`sql/aplicar.sql`, rc=0) y `dockerd` local
 
 **Evidencia de dinero (regla 91.6):** (1) asiento: `RC-1 debe 500.00 / RC-2 haber 500.00 BOB`, suma debe = haber (test `correcto`, `limite` con 0.01). (2) idempotencia: segunda acreditación de la misma orden → `AP-CU10-05` y un solo asiento, una sola transacción, saldo una vez; el indice `uq_tx_idem` rechaza la misma clave `recarga:<orden>` y el asiento del intento se revierte con ella. (3) cuadre: el delta del mayor (pasivo +450, custodia −450) iguala el saldo de la billetera (450). (4) reversa: CU-14 genera el contra-asiento `REVERSADO` con líneas invertidas, enlazado a la transacción espejo, y las dos cuentas vuelven al valor previo. (5) redondeo: no hay división; el importe es el de la orden con 2 decimales, el residuo no existe.
 **Amenaza/control (90.6):** una recarga acreditada sin asiento dejaría libro y mayor distintos → el asiento es parte de la transacción y sin mapeo de cuentas no se acredita (`AP-CU24-02`, test `invalido`). Riesgo residual: en un entorno cuya semilla no tenga la puente enlazada a una cuenta del plan ni `SALDO_USUARIOS` en la moneda, acreditar falla (a propósito, regla 91); en USD no hay mapeo hoy.
+
+| H3.S2.M2 | `ExpiracionDeRecargas` (cron `aportaya.recarga.expiracion.cron`, por defecto cada minuto) llama a `CU10RecargarSaldo.expirarVencidas`: pasa a `EXPIRADA` las órdenes vencidas y publica `recarga_expirada` (outbox, misma transacción). Idempotente por la precondición del `UPDATE` | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU10ExpiracionTest' --tests '*CU10*'` | PASS: 5/5 y 81/81; `evidencia/h3s2m2-expiracion.txt`. Esquemas de eventos: `extraer --verificar` 0 deriva |
 
 **Ambigüedad A2 (a contabilidad):** las cuentas del espejo (1.1.01 y 2.1.01 en BOB, por la semilla `minimos`) reusan las del circuito de aportes; que contabilidad las valide.
 **Clasificación de un fallo intermedio:** la primera corrida conjunta falló con `uq_usuario_telefono_e164` duplicado — clase `ENVIRONMENT`/`DATA`: reusé una base persistente (`APORTAYA_TEST_DB_URL`) y las fixturas asumen base limpia. Se repitió con Testcontainers (base nueva) y pasó; no se tocó ningún test.
