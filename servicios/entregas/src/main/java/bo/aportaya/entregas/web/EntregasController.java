@@ -194,7 +194,6 @@ public class EntregasController implements EntregasApi {
         respuesta.setPozo(MapeoDeEntregas.dinero(c.pozo()));
         respuesta.setConfirmado(MapeoDeEntregas.dinero(c.confirmado()));
         respuesta.setCubiertoMutual(MapeoDeEntregas.dinero(c.cubiertoMutual()));
-        respuesta.setCubiertoEmpresa(MapeoDeEntregas.dinero(c.cubiertoEmpresa()));
         respuesta.setPendiente(MapeoDeEntregas.dinero(c.pendiente()));
         respuesta.setEsNuevo(salida.esNuevo());
         return ResponseEntity.status(salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK)

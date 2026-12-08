@@ -151,7 +151,6 @@ final class CondicionesDeEmision {
                 .filter(c -> c.pozo().moneda() == entrega.neto().moneda())
                 .map(c -> !c.confirmado()
                         .mas(c.cubiertoMutual())
-                        .mas(c.cubiertoEmpresa())
                         .esMenorQue(entrega.neto()))
                 .orElse(false);
     }

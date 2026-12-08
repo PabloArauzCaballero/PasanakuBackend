@@ -55,10 +55,6 @@
             "monto": "4.44",
             "moneda": "BOB"
           },
-          "cubiertoEmpresa": {
-            "monto": "4.44",
-            "moneda": "BOB"
-          },
           "pendiente": {
             "monto": "4.44",
             "moneda": "BOB"
@@ -119,10 +115,6 @@
             "moneda": "BOB"
           },
           "cubiertoMutual": {
-            "monto": "0.00",
-            "moneda": "BOB"
-          },
-          "cubiertoEmpresa": {
             "monto": "0.00",
             "moneda": "BOB"
           },
@@ -197,10 +189,6 @@
             "moneda": "BOB"
           },
           "cubiertoMutual": {
-            "monto": "4.44",
-            "moneda": "BOB"
-          },
-          "cubiertoEmpresa": {
             "monto": "4.44",
             "moneda": "BOB"
           },

@@ -50,12 +50,11 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
         var salida = fondear(c, "fondeo-2-" + c.e().turnoId());
 
         assertThat(salida.estadoDelFondeo()).isEqualTo("CON_PENDIENTE");
-        assertThat(salida.cifras().cubiertoEmpresa()).isEqualTo(bob("0.00"));
-        // Cuadre desde la fuente: pozo = confirmado + mutual + faltante; faltante = empresa (cero) + pendiente.
+        // Cuadre desde la fuente: pozo = confirmado + mutual + faltante; faltante = pendiente (la empresa no cubre nada).
         var f = dsl.fetchOne(
                 """
                 SELECT monto_pozo, monto_confirmado, monto_cubierto_mutual, monto_faltante,
-                       monto_cubierto_empresa, monto_pendiente, estado, cobertura_respaldo_id
+                       monto_pendiente, estado, cobertura_respaldo_id
                   FROM entregas.fondeo_entrega WHERE turno_id = ?
                 """,
                 c.e().turnoId());
@@ -64,10 +63,9 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
                         .add(f.get(2, BigDecimal.class))
                         .add(f.get(3, BigDecimal.class)));
         assertThat(f.get(3, BigDecimal.class)).isEqualByComparingTo("1000.00");
-        assertThat(f.get(4, BigDecimal.class)).isEqualByComparingTo("0.00");
-        assertThat(f.get(5, BigDecimal.class)).isEqualByComparingTo("1000.00");
-        assertThat(f.get(6, String.class)).isEqualTo("CON_PENDIENTE");
-        assertThat(f.get(7, UUID.class)).isNull();
+        assertThat(f.get(4, BigDecimal.class)).isEqualByComparingTo("1000.00");
+        assertThat(f.get(5, String.class)).isEqualTo("CON_PENDIENTE");
+        assertThat(f.get(6, UUID.class)).isNull();
         assertThat(numero("SELECT monto_bolsa_bruto FROM entregas.entrega_fondo WHERE id = ?", salida.entregaId()))
                 .isEqualByComparingTo("6000.00");
         assertThat(contar(

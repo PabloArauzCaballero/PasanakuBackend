@@ -70,7 +70,7 @@ class RefondeoWebTest {
     @DisplayName("R4-17 · con ENTREGA_EJECUTAR responde 200 con el fondeo resultante")
     void refondea() throws Exception {
         var cifras = new FondeoDelPozo.Resultado(
-                bob("6000.00"), bob("6000.00"), bob("0.00"), bob("0.00"), bob("0.00"), bob("0.00"));
+                bob("6000.00"), bob("6000.00"), bob("0.00"), bob("0.00"), bob("0.00"));
         when(pozo.refondear(eq(ENTREGA), eq(CLAVE), any()))
                 .thenReturn(new RegistroDelFondeo.Salida(ENTREGA, UUID.randomUUID(), "FONDEADO", cifras, false));
         mvc.perform(post("/entregas/{id}/refondeo", ENTREGA)

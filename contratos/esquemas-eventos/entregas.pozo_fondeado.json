@@ -4,13 +4,7 @@
   "description": "Carga de aportaya.entregas.pozo_fondeado. Extraido de: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/RegistroDelFondeo.java",
   "type": "object",
   "properties": {
-    "coberturaId": {
-      "type": "string"
-    },
     "confirmado": {
-      "type": "string"
-    },
-    "cubiertoEmpresa": {
       "type": "string"
     },
     "cubiertoMutual": {
@@ -27,9 +21,7 @@
     }
   },
   "required": [
-    "coberturaId",
     "confirmado",
-    "cubiertoEmpresa",
     "cubiertoMutual",
     "moneda",
     "pozo",
