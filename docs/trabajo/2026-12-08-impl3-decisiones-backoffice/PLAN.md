@@ -20,8 +20,8 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado | Cierra (fila de origen) |
 |---|---|---|---|---|---|
-| H1.S1.M1 | Test negativo: retiro de monto mínimo (bajo el umbral de dos firmas) sin evidencia → 422 AP-CU11-02, y con evidencia vacía igual | falla si el servidor acepta | `./gradlew :servicios:nucleo-financiero:test --tests '*CU149RetiroRechazosTest'` → verde | TODO | DECISIONES D5 · portal del socio (step-up v3) |
-| H1.S2.M1 | Verificar que la pantalla Retirar del portal siempre pide el segundo factor (sin condición por monto) | no hay rama sin step-up en el front | vitest de `apps/portal-socios` de retirar → verde | TODO | DECISIONES D5 |
+| H1.S1.M1 | Test negativo: retiro de monto mínimo (bajo el umbral de dos firmas) sin evidencia → 422 AP-CU11-02, y con evidencia vacía igual | falla si el servidor acepta | `./gradlew :servicios:nucleo-financiero:test --tests '*CU149RetiroRechazosTest'` → verde | HECHO | DECISIONES D5 · portal del socio (step-up v3) |
+| H1.S2.M1 | Verificar que la pantalla Retirar del portal siempre pide el segundo factor (sin condición por monto) | no hay rama sin step-up en el front | vitest de `apps/portal-socios` de retirar → verde | HECHO | DECISIONES D5 |
 
 ## H2 — D6: 20 roles internos de Atlas
 **CA:** Dado el catálogo sembrado, cuando se consulta `rol`, entonces están los 20 códigos de Atlas y los que no tienen permisos definidos están declarados.

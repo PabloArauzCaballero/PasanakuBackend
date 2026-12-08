@@ -36,6 +36,26 @@ class CU149RetiroRechazosTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
+    @DisplayName("D5: el segundo factor se exige en TODO retiro, sin umbral: 0.01, el maximo disponible y evidencia en blanco")
+    void segundoFactorSinUmbral() {
+        cuentaLista();
+        for (String monto : new String[] {"0.01", "10.00", "1000.00"}) {
+            assertThatThrownBy(() -> retirar(retirosCU, monto, null, "u-nulo-" + monto))
+                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU11-02"));
+            assertThatThrownBy(() -> retirar(retirosCU, monto, "   ", "u-blanco-" + monto))
+                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU11-02"));
+        }
+        assertThat(contar(
+                        "SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE cuenta_billetera_id = ?",
+                        cuentaDelSocio))
+                .isZero();
+        assertThat(contar(
+                        "SELECT count(*) FROM nucleo_financiero.retencion_saldo WHERE cuenta_billetera_id = ?",
+                        cuentaDelSocio))
+                .isZero();
+    }
+
+    @Test
     @DisplayName("rechaza cuenta sin verificar 409 AP-CU149-03; en enfriamiento 422 AP-CU11-03; sin cuenta 409")
     void cuentaDelNegocioNoHabilitada() {
         assertThatThrownBy(() -> retirar("10.00", "b0"))
