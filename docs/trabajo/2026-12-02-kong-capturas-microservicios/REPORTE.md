@@ -1,4 +1,4 @@
-> **AVANCE: 83 / 99 — 83,8 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H1.S3.M5 (ticket de `refs/pull` y re-clonado de las otras 4 máquinas) y H6.S1.M10 (intermitente sin reproducir). **Historial reescrito en los dos remotos el 2026-12-08** (H1.S3.M1–M4 HECHO, ver [evidencia](evidencia/H1.S3.M1-M4-reescritura.txt)): Backend 783→258 MiB, Frontend 745→233 MiB.)
+> **AVANCE: 83 / 99 — 83,8 %.** (sin cambio el 2026-12-08: H6.S1.M10 sigue A MEDIAS tras 72 corridas más sin reproducir) (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H1.S3.M5 (ticket de `refs/pull` y re-clonado de las otras 4 máquinas) y H6.S1.M10 (intermitente sin reproducir). **Historial reescrito en los dos remotos el 2026-12-08** (H1.S3.M1–M4 HECHO, ver [evidencia](evidencia/H1.S3.M1-M4-reescritura.txt)): Backend 783→258 MiB, Frontend 745→233 MiB.)
 
 - Fecha: 2026-12-02 → 2026-12-06 (UTC) · Plan: [PLAN.md](./PLAN.md) · Rama del trabajo: `pablo/plataforma/kong-capturas-microservicios` (en `origin` y `frontend-mirror`; su contenido está en `dev` y en `test`)
 - Peldaño de evidencia alcanzado: **REGRESSION_VERIFIED** para H2, H3, H4, H5 y H6.S1.M1–M9: cada microtarea tiene un revisor independiente o su DoD ejecutado con salida en `evidencia/`, y la regresión final está en verde (backend 6357/0 en una sola corrida; gates, Kong, web con e2e y Flutter con goldens en Linux). H1.S3 (reescritura del historial) sigue en `UNKNOWN`: no se ejecutó, por decisión de Pablo.
@@ -41,6 +41,7 @@ Detalle por fila en el PLAN: cada una cita su evidencia y su commit o PR. Resume
 - Qué anda: se midió la tasa (1 de 83 jobs Frontend). No se reproduce en ~2000 capturas, ni con CPU saturada ni forzando las causas probables. Desde #659 un e2e web rojo deja trace, captura y contexto como artifact de CI.
 - Qué no anda: la causa no está demostrada y no se aplicó ningún arreglo especulativo.
 - Qué falta exactamente: diagnosticar con el trace en la próxima aparición en CI.
+- Tercera sesión 2026-12-08: 72/72 corridas verdes (1 CPU + CPU saturada), 0 ocurrencias, sin caso determinista; no se tocó código. `evidencia/H6.S1.M10-3.txt`.
 - Dónde quedó: `evidencia/H6.S1.M10.txt`. Dueño: orquestación Kong (pasanaku-75). Revisión: 2026-12-12.
 
 ## Pendiente

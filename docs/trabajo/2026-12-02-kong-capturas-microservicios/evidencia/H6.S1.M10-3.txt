@@ -1,0 +1,18 @@
+H6.S1.M10 — tercera sesion (2026-12-08), rama claude/cierre-kong-h6s1m10-20261208 (desde origin/dev efe586a58)
+CLASIFICACION: SIGUE NO REPRODUCIDO, causa SIN DEMOSTRAR. No se aplico ningun arreglo (seria especulativo, regla 80.4.2 / 80.5).
+
+Setup: Yarn 4.18.0 desde el paquete npm @yarnpkg/cli-dist; yarn install --immutable OK; clientes/angular tomados del artifact
+  clientes-openapi mas reciente (gitignored, no se commitea); tokens build + web build OK (12 rutas prerenderizadas).
+
+Corridas del test invitacion.e2e.ts:71 (capturas a un directorio temporal via CAPTURAS_DIR; sin tocar el repo):
+ (1) --repeat-each=40 --workers=1 (un browser):                              40 passed (40.6s)
+ (2) 32 invocaciones independientes (browser nuevo cada una), taskset -c 0 (1 CPU)
+     con 4 bucles de CPU extra compitiendo en el mismo core:                 ok=32 ko=0
+ Total sesion: 72/72 verdes, 0 ocurrencias de "Page.captureScreenshot". Acumulado con M10 y M10-2: sin reproduccion.
+
+Analisis por lectura (no es evidencia): capturar() hace setViewportSize -> evaluate(data-theme) -> screenshot(fullPage).
+  La unica carrera plausible (captura justo tras Emulation.setDeviceMetricsOverride sin frame del compositor) no se pudo forzar
+  de forma determinista desde el test sin interceptar el protocolo; sin caso determinista no se cambia el test.
+Caso determinista buscado: ninguno hallado -> no se corrige.
+No cubierto: la causa; el artifact web-e2e-reporte (trace) de una ocurrencia real en GitHub Actions; runner real de GitHub.
+Pendiente: diagnosticar con el trace de la proxima aparicion (revision 2026-12-12).
