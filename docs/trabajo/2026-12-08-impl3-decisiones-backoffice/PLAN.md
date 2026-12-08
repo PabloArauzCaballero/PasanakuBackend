@@ -30,9 +30,9 @@
 
 | ID | Microtarea | CA | DoD | Estado | Cierra |
 |---|---|---|---|---|---|
-| H2.S1.M1 | Agregar al JSON de mínimos los roles de Atlas que faltan | los 20 códigos presentes | contar códigos en el SQL generado = 20 | TODO | acceso-por-correo-y-backoffice H5.S1.M1 |
-| H2.S1.M2 | Segunda corrida del generador sin cambios + prueba contra Postgres real | 0 diferencias; 20 filas | `generar_semillas.py` ×2 + `psql` | TODO | idem |
-| H2.S1.M3 | Documentar permisos pendientes por rol (evidencia) | lista en `evidencia/` | archivo existe | TODO | idem |
+| H2.S1.M1 | Agregar al JSON de mínimos los roles de Atlas que faltan | los 20 códigos presentes | contar códigos en el SQL generado = 20 | HECHO | acceso-por-correo-y-backoffice H5.S1.M1 |
+| H2.S1.M2 | Segunda corrida del generador sin cambios + prueba contra Postgres real | 0 diferencias; 20 filas | `generar_semillas.py` ×2 + `psql` | HECHO | idem |
+| H2.S1.M3 | Documentar permisos pendientes por rol (evidencia) | lista en `evidencia/` | archivo existe | HECHO | idem |
 
 ## H3 — D7: solicitudes de ingreso sin respuesta escalan a las 48 h
 **CA:** Dado una solicitud `PENDIENTE` con 48 h o más, cuando corre el trabajo programado (dos veces), entonces queda escalada una sola vez y aparece en `GET /grupos/solicitudes-escaladas`; con menos de 48 h no aparece.

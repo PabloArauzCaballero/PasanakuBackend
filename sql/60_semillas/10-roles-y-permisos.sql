@@ -42,7 +42,15 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion) 
   ('EXECUTIVE_READONLY', 'Acceso ejecutivo solo lectura', 'GLOBAL', TRUE, 'EJECUTIVO', 'Acceso ejecutivo solo lectura'),
   ('SUPERVISOR_CUMPLIMIENTO', 'Supervisor de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Levanta los bloqueos de saldo por orden de autoridad que registró otra persona; no los registra (P-3, segregación de funciones)'),
   ('APROBADOR_PUBLICIDAD', 'Aprobador de publicidad', 'GLOBAL', TRUE, 'COMERCIAL', 'Aprueba o rechaza campañas publicitarias; no da de alta anunciantes ni modera piezas (P-3, segregación de funciones)'),
-  ('SERVICIO_NUCLEO_FINANCIERO', 'Identidad de servicio: nucleo-financiero (socios)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: nucleo-financiero pregunta a publicidad si una persona representa a un socio y con que rol (MKT Ola 2, CU-148/149), nunca con el token de una persona')
+  ('SERVICIO_NUCLEO_FINANCIERO', 'Identidad de servicio: nucleo-financiero (socios)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: nucleo-financiero pregunta a publicidad si una persona representa a un socio y con que rol (MKT Ola 2, CU-148/149), nunca con el token de una persona'),
+  ('SUPER_ADMIN', 'Superadministrador ATLAS', 'GLOBAL', TRUE, 'SISTEMAS', 'Acceso total al backend interno; reservado a bootstrap y emergencia auditada'),
+  ('RISK_MANAGER', 'Jefatura de riesgo', 'GLOBAL', TRUE, 'RIESGOS', 'Revisa scoring, políticas de riesgo y overrides controlados'),
+  ('COMPLIANCE_MANAGER', 'Jefatura de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Gobierna KYC, consentimientos, privacidad, auditoría y requerimientos regulatorios'),
+  ('COMPLIANCE_ANALYST', 'Analista de cumplimiento (Atlas)', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Consulta y revisa KYC, consentimientos, privacidad y evidencias'),
+  ('FINANCE_MANAGER', 'Jefatura financiera', 'GLOBAL', TRUE, 'FINANZAS', 'Consulta y administra conciliación, liquidaciones y reportes financieros internos'),
+  ('MERCHANT_OPERATIONS', 'Operaciones de comercios', 'GLOBAL', TRUE, 'OPERACIONES', 'Gestiona onboarding, soporte y operación diaria de comercios'),
+  ('AUDITOR_READONLY', 'Auditor solo lectura', 'GLOBAL', TRUE, 'AUDITORIA', 'Consulta auditoría, catálogos y reportes sin capacidad de mutación'),
+  ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios')
 ON CONFLICT (codigo) DO NOTHING;
 
 -- `requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros.

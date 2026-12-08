@@ -335,6 +335,70 @@
           "es_sistema": true,
           "departamento": "SISTEMAS",
           "descripcion": "Identidad de servicio: nucleo-financiero pregunta a publicidad si una persona representa a un socio y con que rol (MKT Ola 2, CU-148/149), nunca con el token de una persona"
+        },
+        {
+          "codigo": "SUPER_ADMIN",
+          "nombre": "Superadministrador ATLAS",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Acceso total al backend interno; reservado a bootstrap y emergencia auditada"
+        },
+        {
+          "codigo": "RISK_MANAGER",
+          "nombre": "Jefatura de riesgo",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "RIESGOS",
+          "descripcion": "Revisa scoring, políticas de riesgo y overrides controlados"
+        },
+        {
+          "codigo": "COMPLIANCE_MANAGER",
+          "nombre": "Jefatura de cumplimiento",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "CUMPLIMIENTO",
+          "descripcion": "Gobierna KYC, consentimientos, privacidad, auditoría y requerimientos regulatorios"
+        },
+        {
+          "codigo": "COMPLIANCE_ANALYST",
+          "nombre": "Analista de cumplimiento (Atlas)",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "CUMPLIMIENTO",
+          "descripcion": "Consulta y revisa KYC, consentimientos, privacidad y evidencias"
+        },
+        {
+          "codigo": "FINANCE_MANAGER",
+          "nombre": "Jefatura financiera",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "FINANZAS",
+          "descripcion": "Consulta y administra conciliación, liquidaciones y reportes financieros internos"
+        },
+        {
+          "codigo": "MERCHANT_OPERATIONS",
+          "nombre": "Operaciones de comercios",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "OPERACIONES",
+          "descripcion": "Gestiona onboarding, soporte y operación diaria de comercios"
+        },
+        {
+          "codigo": "AUDITOR_READONLY",
+          "nombre": "Auditor solo lectura",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "AUDITORIA",
+          "descripcion": "Consulta auditoría, catálogos y reportes sin capacidad de mutación"
+        },
+        {
+          "codigo": "SUPPORT_AGENT",
+          "nombre": "Soporte interno",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SOPORTE",
+          "descripcion": "Consulta información mínima para soporte a clientes y comercios"
         }
       ]
     },
