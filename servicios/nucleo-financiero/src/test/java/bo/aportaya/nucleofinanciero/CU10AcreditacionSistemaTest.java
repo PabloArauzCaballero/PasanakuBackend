@@ -76,7 +76,9 @@ class CU10AcreditacionSistemaTest extends BaseDeContraAsiento {
 
         assertThat(salida.saldoDespues()).isEqualTo(bob("250.00"));
         assertThat(saldo(cuenta)).isEqualTo(250);
-        assertThat(contar("SELECT count(*)::int FROM nucleo_financiero.orden_recarga WHERE id = ? AND estado = 'ACREDITADA'", orden))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM nucleo_financiero.orden_recarga WHERE id = ? AND estado = 'ACREDITADA'",
+                        orden))
                 .isEqualTo(1);
         // La transaccion nace sin autor humano (el proceso del Sistema no es una fila de identidad.usuario) y
         // enlazada a su asiento, con debe = haber.
@@ -97,12 +99,14 @@ class CU10AcreditacionSistemaTest extends BaseDeContraAsiento {
             "Dada una orden que el Sistema ya acreditó · Cuando la confirmación llega otra vez · Entonces AP-CU10-05 y el saldo no sube dos veces")
     void repetirNoAcreditaDosVeces() {
         UUID cuenta = billetera();
-        UUID orden = pedir(cuenta, "100.00", contextoDe(fixtura.titular(cuenta))).ordenRecargaId();
+        UUID orden =
+                pedir(cuenta, "100.00", contextoDe(fixtura.titular(cuenta))).ordenRecargaId();
         Confirmacion confirmacion = ConfirmacionesDePrueba.para(dsl, orden);
         acreditarComo(sistema(), orden, confirmacion);
 
         assertThatThrownBy(() -> acreditarComo(sistema(), orden, confirmacion))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.getMessage()).contains("ACREDITADA"));
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class, e -> assertThat(e.getMessage()).contains("ACREDITADA"));
 
         assertThat(saldo(cuenta)).isEqualTo(100);
         assertThat(movimientosDeLaOrden(orden)).isEqualTo(1);
@@ -113,7 +117,8 @@ class CU10AcreditacionSistemaTest extends BaseDeContraAsiento {
             "Dada una persona que no es la titular · Cuando intenta acreditar · Entonces se rechaza y el saldo no cambia (el Sistema es la excepción, no cualquiera)")
     void unaPersonaAjenaNoAcredita() {
         UUID cuenta = billetera();
-        UUID orden = pedir(cuenta, "100.00", contextoDe(fixtura.titular(cuenta))).ordenRecargaId();
+        UUID orden =
+                pedir(cuenta, "100.00", contextoDe(fixtura.titular(cuenta))).ordenRecargaId();
         ContextoSesion ajena = contextoDe(fixtura.usuario());
 
         assertThatThrownBy(() -> acreditarComo(ajena, orden, ConfirmacionesDePrueba.para(dsl, orden)))
@@ -128,9 +133,14 @@ class CU10AcreditacionSistemaTest extends BaseDeContraAsiento {
             "Dado el Sistema y una confirmación por otro importe · Cuando acredita · Entonces no mueve saldo ni deja asiento")
     void sistemaNoAcreditaUnaConfirmacionQueNoCuadra() {
         UUID cuenta = billetera();
-        UUID orden = pedir(cuenta, "100.00", contextoDe(fixtura.titular(cuenta))).ordenRecargaId();
+        UUID orden =
+                pedir(cuenta, "100.00", contextoDe(fixtura.titular(cuenta))).ordenRecargaId();
         Confirmacion distinta = new Confirmacion(
-                orden, UUID.randomUUID(), bob("99.99"), "CONFIRMADO", ConfirmacionesDePrueba.para(dsl, orden).liquidadaEn());
+                orden,
+                UUID.randomUUID(),
+                bob("99.99"),
+                "CONFIRMADO",
+                ConfirmacionesDePrueba.para(dsl, orden).liquidadaEn());
 
         assertThatThrownBy(() -> acreditarComo(sistema(), orden, distinta)).isInstanceOf(ErrorDeNegocio.class);
 
