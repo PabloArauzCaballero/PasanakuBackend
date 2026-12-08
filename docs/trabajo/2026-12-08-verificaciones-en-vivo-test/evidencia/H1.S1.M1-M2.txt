@@ -1,0 +1,12 @@
+# Backoffice de TEST (https://backoffice.aportaya.161.97.85.216.sslip.io) como operador sintético SINT-E2E-OP (credenciales nunca impresas), 2026-12-08 ~14:30Z
+$ node vivo/m1m2.mjs
+M2 menu visible: true | enlaces: 45 | iconos svg en menu: 51 | boton plegar: 0
+sin respuesta /grupos page.waitForResponse: Timeout 30000ms exceeded while waiting for event "response"
+M1 GET /api/v1/grupos -> undefined | filas en la respuesta: undefined | claves: undefined
+M1 tabla visible: true | filas en la tabla: 4
+red /api: POST /api/v1/sesion/refrescar 401 ; POST /api/v1/sesiones 422 ; POST /api/v1/sesiones 200 ; POST /api/v1/sesion/refrescar 200 ; GET /api/v1/grupos/backoffice 200 ; GET /api/v1/qr/simulador/grupos/<id>/pagos 200
+errores de consola: Failed to load resource: the server responded with a status of 401 () | Failed to load resource: the server responded with a status of 422 ()
+
+Nota: el 401 de /sesion/refrescar (sin cookie) y el 422 del primer POST /sesiones (pide el factor) son los pasos esperados del ingreso en dos pasos.
+Veredicto M1: GET /api/v1/grupos/backoffice 200; la tabla «Grupos» lista 3 grupos reales de TEST (captura H1.S1.M1-grupos-test.png).
+Veredicto M2: menú lateral fijo (sin botón de plegar), 51 íconos en 45 enlaces, sin «Inicio» (captura H1.S1.M2-tablero-test.png).
