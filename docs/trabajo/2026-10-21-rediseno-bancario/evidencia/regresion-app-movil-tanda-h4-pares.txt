@@ -1,0 +1,8 @@
+$ (apps/movil) flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion test/alianzas --timeout 60s
+03:56 +1420 -2: Some tests failed.      (antes de ajustar las dos pruebas)
+  - test/widget/conexion_test.dart: buscaba el ícono de Material wifi_off_outlined; EstadoError (H4.S3.M3) usa IconosDeMarca.sinConexion (Lucide).
+  - test/widget/pantalla_de_saldo_test.dart: contaba TODOS los AparicionEscalonada de la pantalla; AccionesRapidas (H4.S2.M3) suma uno; ahora cuenta los del feed.
+$ flutter test test/widget/conexion_test.dart test/widget/pantalla_de_saldo_test.dart
+00:02 +10: All tests passed!
+Clasificación (regla 80.4): PRODUCT_CHANGE esperado → TEST_BUG de expectativa; no se debilitó ninguna aserción (mismo requisito, finder más preciso).
+No cubierto: goldens de apps/movil (se regeneran en Linux con la imagen pasanaku-flutter-linux:3.44.8; sin Docker en este contenedor).
