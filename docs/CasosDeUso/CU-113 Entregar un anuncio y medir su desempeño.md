@@ -84,6 +84,7 @@ export const ErroresCU113 = {
 | --- | --- |
 | `SIN_ANUNCIO_ELEGIBLE` | No hay ningún `anuncio` elegible con presupuesto disponible (no es un error de cliente: el espacio simplemente no muestra nada) |
 | `ESPACIO_SIN_CUPO` | El `espacio_publicitario` ya está en su `capacidad_maxima_simultanea` |
+| `PRESUPUESTO_AGOTADO` | El cargo de una impresión o de un clic supera el presupuesto restante de la `campana_publicitaria` (422; el tope se aplica en la escritura, no con el CHECK) |
 
 ## Descomposición atómica
 
