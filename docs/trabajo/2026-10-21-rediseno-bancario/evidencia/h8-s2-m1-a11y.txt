@@ -1,0 +1,4 @@
+00:02 +15: Reputación · etapas · dark cumple las guías
+00:03 +16: All tests passed!
+00:02 +5: /home/user/wt/apps/movil/test/a11y/reducir_movimiento_test.dart: pantallas y controles animados se asientan con reducir movimiento
+00:02 +6: All tests passed!

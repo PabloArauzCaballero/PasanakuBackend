@@ -1,4 +1,4 @@
-> **AVANCE: 41 / 126 — 32,5 %.**
+> **AVANCE: 55 / 126 — 43,7 %.** (cierre del 2026-12-08: +9 sobre las 46 del plan; el REPORTE del corte intermedio decía 41)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -65,6 +65,44 @@ Solo lo que tiene CA y DoD con salida pegada. Detalle y comandos por hito en `ev
 Además, fuera del conteo del plan: skills instaladas y leídas (marketing y redacción de
 coreyhaines31, `mobile-app-ui-design`, `fintech-ux`, `roast-my-ui`), con procedencia en
 `.claude/skills/README.md`; ADR-053; galería y lámina publicadas como artefactos.
+
+## Cierre 2026-12-08 (rama `claude/cierre-rediseno-bancario-20261208`, base `origin/dev`)
+
+Peldaño: `TESTED` para H8.S1/H8.S2.M1 (gates corridos con salida pegada); `WRITTEN` para los documentos (H5.S1, H7.S3.M1, H9.S1.M4), que no tienen superficie ejecutable. **Ninguna microtarea visual pasó a HECHO**: sus DoD piden capturas miradas o MP4, y este turno no los produjo (el CI de este repo además prohíbe versionar capturas nuevas: `scripts/ci/sin_capturas.sh`).
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H5.S1.M1 | Auditoría de movimiento (23 decisiones, 17 flujos) | `git grep` de cada pieza en `apps/movil/lib` | `evidencia/movimiento/oportunidades.md` |
+| H5.S1.M2 | Glosario de los 28 miembros de `Movimiento` | `git grep -lE "Movimiento\.<nombre>\b"` | `evidencia/movimiento/glosario.md` (halló: `pasoEscalonado` sin uso por nombre; `resorteConImpulso` solo en test) |
+| H5.S3.M3 | Háptico solo por el puerto | `git grep HapticFeedback apps/movil/lib/pantallas` | exit 1, vacío (`evidencia/h5-s3-m3-haptica.txt`) |
+| H7.S3.M1 | 5 ideas de crecimiento, propuesta | — | `evidencia/crecimiento.md` |
+| H8.S1.M1 | Analyze y format | `dart analyze --fatal-infos`; `dart format --set-exit-if-changed lib test` (diseno y movil) | «No issues found!», 0 cambios |
+| H8.S1.M2 | Gate de frontend | `python3 scripts/verificar_frontend.py movil` / `diseno` | OK en todas las reglas |
+| H8.S1.M3 | Tests de ambos paquetes | `flutter test -j 1` | movil `+2024 ~1`, exit 0; diseno `+288`, sin fallos |
+| H8.S2.M1 | Accesibilidad automática | `flutter test test/a11y` | diseno `+16`, movil `+6` |
+| H9.S1.M4 | Checklist de teléfono real | — | abajo |
+
+Clasificación de lo que no estaba verde al empezar (regla 80.4):
+- `test/capturas` de `diseno_flutter` (16 «fallos»): **TEST por diseño**, no producto. Son generadores de capturas («NO son goldens de comparación», cabecera del archivo) y fallan sin `--update-goldens`. No se corrieron en el cierre.
+- 1 `skip:` en `apps/movil/test/e2e_local/cliente_refresco_backend_test.dart:93`: ya existía; no lo toqué (regla 00.3).
+- `dart analyze` de `apps/movil` daba 868 errores en un árbol limpio: **ENVIRONMENT** (clientes Dart generados y gitignorados). Se resolvió con `./gradlew generateOpenApiClients --no-parallel` + `apps/movil/scripts/generar-clientes.sh`; no se versionó nada de eso.
+
+Triage de lo que sigue abierto (sin cambiar estado; hay 22 A MEDIAS y 50 TODO + 1 DESCARTADO):
+- Verificados por código como ya existentes parcialmente: `TecladoNumerico` (`moviles/teclado_numerico.dart`), `CelebracionDeExito` (solo en el alta), `ChipEstado` (ícono + texto + tono; el punto por omisión es el mismo en los 6 tonos, así que H4.S1.M5 todavía distingue tono solo por color), `AparicionEscalonada` en Inicio.
+- `AvataresApilados` y `HojaDeConfirmacion` genérica: no existen en `diseno_flutter` (solo hojas de la tienda en `pantallas/alianzas`).
+- `2026-10-28-movil-rediseno-conversion` tocó portada y alta (H6.S3.M1, M4) pero no las reemplaza: el rediseño visual de esas pantallas sigue en este plan. No se descartó ninguna microtarea; **ninguna quedó «superada; confirmar con Pablo»** porque no hay un trabajo posterior que cubra su DoD.
+- Sin triage individual con DoD ejecutado: las TODO de H3.S1.M4-M5, H4.S1.M3-M7, H4.S2.M1/M5, H4.S3.M2/M5-M8, H5.S2.M2/M3/M5/M6/M8/M9, H5.S3.M1/M2, H6.S2.M3-M10, H6.S3.M2/M5, H6.S4.M2-M4/M6, H7.S1-S2, H8.S1.M4, H8.S2.M2-M3, H8.S3, H9.S1.M1-M3. Todas exigen captura o video mirado y/o una decisión visual (A1–A12 del plan), no un doble por contrato (regla 65 no aplica: no falta ningún colaborador, falta producir y mirar la evidencia).
+
+### Checklist en teléfono real (H9.S1.M4)
+Lo que el contenedor no puede probar; marcar en un teléfono con el APK de test:
+1. Cámara y prueba de vida: guías del óvalo y del documento, los tres estados de permiso (pedido, denegado, bloqueado).
+2. Biometría: botón en ingreso y candado; qué pasa al cancelar.
+3. Hápticos: aporte confirmado (`mediumImpact`), selección en listas y teclado.
+4. Rendimiento: scroll de Inicio y movimientos a 60 fps en un equipo de gama media; sin calentamiento tras 2 min.
+5. Barra flotante y píldora con resorte al cambiar de pestaña, con «Reducir movimiento» activado y desactivado.
+6. Tamaño de letra al 200 % en Inicio, recargar y retirar.
+7. Modo oscuro y claro en cada pantalla raíz, y rotación bloqueada.
+8. Teclado en pantalla: que el titular de ingreso se corra y el botón principal siga visible.
 
 ## A medias
 ### H3.S1.M3 — `BottomSheetTheme`, `DialogTheme` y `SnackBarTheme` en el lenguaje nuevo
