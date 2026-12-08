@@ -12,3 +12,9 @@ $ (movil) suites completas + goldens   -> 04:43 +1764: All tests passed!
 $ (diseno) suites completas + goldens  -> 00:47 +339: All tests passed!
 $ flutter analyze (ambos) -> No issues found!
 No cubierto: la sensación real del háptico y el MP4 normal/reducido (dispositivo).
+
+--- Actualización tras fusionar origin/dev (2026-12-08) ---
+La sesión de hitos pares agregó a `CelebracionDeExito` el confeti (`confeti`, `Movimiento.confetiDeAporte` <= 900 ms, apagado con reducir movimiento)
+y no lo usaba en ninguna pantalla. `AporteRegistrado` lo enciende SOLO si el servidor confirmó el cobro (obligación PAGADO o PAGADO_PARCIAL):
+un aporte nuevo que quedó PENDIENTE se registra sin festejo (regla 91.3). `onCompleto` quedó opcional sobre la versión fusionada.
+$ (movil) flutter test test/widget/pantalla_aportar_test.dart -> +11: All tests passed!  (suma «pagado lanza confeti» y «pendiente no»)

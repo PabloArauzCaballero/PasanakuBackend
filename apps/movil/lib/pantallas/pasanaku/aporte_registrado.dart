@@ -25,8 +25,13 @@ class AporteRegistrado extends StatelessWidget {
       detalle: resultado.esNuevo ? null : TextosPasanaku.pagoYaRegistrado,
       // H5.S2.M8: el tilde se dibuja solo la primera vez. Un reintento que el servidor
       // reconoce («ya estaba registrado») no celebra de nuevo un pago que ya ocurrió.
+      // El confeti solo con el cobro CONFIRMADO por el servidor (pagado o pago parcial): un
+      // aporte nuevo que quedó pendiente se registra, pero no se festeja (regla 91.3).
       marca: resultado.esNuevo
-          ? const CelebracionDeExito(etiqueta: TextosPasanaku.aporteConfirmado)
+          ? CelebracionDeExito(
+              etiqueta: TextosPasanaku.aporteConfirmado,
+              confeti: _cobroConfirmado(resultado.estadoObligacion),
+            )
           : null,
       extra: ChipEstado(
         texto: _estadoDeObligacion(resultado.estadoObligacion),
@@ -35,6 +40,10 @@ class AporteRegistrado extends StatelessWidget {
     );
   }
 }
+
+bool _cobroConfirmado(SalidaCobroEstadoObligacionEnum e) =>
+    e == SalidaCobroEstadoObligacionEnum.PAGADO ||
+    e == SalidaCobroEstadoObligacionEnum.PAGADO_PARCIAL;
 
 String _estadoDeObligacion(SalidaCobroEstadoObligacionEnum e) => switch (e) {
   SalidaCobroEstadoObligacionEnum.PENDIENTE => 'Pendiente',

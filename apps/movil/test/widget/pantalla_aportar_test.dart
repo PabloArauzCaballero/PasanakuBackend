@@ -117,6 +117,47 @@ void main() {
     },
   );
 
+  testWidgets('correcto: un pago nuevo y pagado lanza el confeti', (t) async {
+    final (:dio, :adaptador) = dioSimulado();
+    adaptador.onPost(
+      _ruta,
+      (s) => s.reply(201, {
+        ...pagoOk(),
+        'esNuevo': true,
+        'estadoObligacion': 'PAGADO',
+      }),
+    );
+    await abrir(t, dio);
+    await t.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
+    await asentar(t);
+    expect(
+      t.widget<CelebracionDeExito>(find.byType(CelebracionDeExito)).confeti,
+      isTrue,
+    );
+  });
+
+  testWidgets(
+    'límite: un pago nuevo que quedó pendiente se registra sin confeti',
+    (t) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onPost(
+        _ruta,
+        (s) => s.reply(201, {
+          ...pagoOk(),
+          'esNuevo': true,
+          'estadoObligacion': 'PENDIENTE',
+        }),
+      );
+      await abrir(t, dio);
+      await t.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
+      await asentar(t);
+      expect(
+        t.widget<CelebracionDeExito>(find.byType(CelebracionDeExito)).confeti,
+        isFalse,
+      );
+    },
+  );
+
   testWidgets('límite: un pago ya registrado no vuelve a celebrar', (
     tester,
   ) async {
