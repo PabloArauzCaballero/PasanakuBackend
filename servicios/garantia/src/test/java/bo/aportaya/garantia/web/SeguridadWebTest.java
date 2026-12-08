@@ -4,6 +4,7 @@ import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
+import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -27,6 +28,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private CU25DeclararIncumplimiento cu25DeclararIncumplimiento;
+
+    @MockitoBean
+    private ConsultarExpediente consultarExpediente;
 
     @MockitoBean
     private CU27RestringirDeudor cu27RestringirDeudor;

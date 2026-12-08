@@ -1,0 +1,8 @@
+# H8.M6 · pantalla P-12 (lista + detalle + resolver) — peldaño TESTED (contra HTTP simulado), SIN prueba visual todavía
+$ ng test --include='src/app/rutas/cumplimiento/descargos/**/*.spec.ts'  -> 4 archivos, 37 tests verdes (incl. a11y axe)
+$ yarn test:front (serie) -> Test Files 228 passed, Tests 1679 passed
+$ yarn test:a11y -> Test Files 51 passed, Tests 111 passed
+$ yarn typecheck -> EXIT=0
+$ yarn lint -> TODO OK (sin formato de dinero, sin literal de diseño, ningún archivo > 200 líneas)
+Menu: grupo «Bloqueos y descargos» (ocho pestañas tope); se intentó agrupar con «Casos» y rompia menu.spec (migas), se revirtio sin tocar el test. secciones.ts: INCUMPLIMIENTO_RESOLVER abre Cumplimiento.
+Desvio de alcance minimo: nucleo/secciones.ts y nucleo/menu-cumplimiento.ts (fuera de rutas/cumplimiento) porque el menú lateral y la sección se definen ahi.
