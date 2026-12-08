@@ -7,6 +7,11 @@ import '../tokens/tokens.dart';
 
 /// Panel inferior con asa y esquinas `Radios.xl`. Para confirmar una operación de
 /// dinero: dice **qué** y **por cuánto**, y el botón de confirmar es el único naranja.
+///
+/// Se arrastra hacia abajo para cerrar (la agarradera lo anuncia), el contenido rebota
+/// como banda elástica cuando no entra en pantalla (letra grande, peor caso) y el fondo
+/// queda atenuado con la barrera del modal; tocar fuera cierra, salvo que la operación
+/// esté en curso.
 class HojaDeConfirmacion extends StatelessWidget {
   const HojaDeConfirmacion({
     super.key,
@@ -26,13 +31,22 @@ class HojaDeConfirmacion extends StatelessWidget {
   final bool cargando;
   final bool peligro;
 
-  static Future<T?> mostrar<T>(BuildContext context, {required Widget hoja}) =>
-      showModalBottomSheet<T>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (_) => hoja,
-      );
+  /// Alto máximo de la hoja como fracción de la pantalla: el resto queda atenuado.
+  static const double alturaMaxima = 0.9;
+
+  static Future<T?> mostrar<T>(
+    BuildContext context, {
+    required Widget hoja,
+    bool cerrable = true,
+  }) => showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    enableDrag: cerrable,
+    isDismissible: cerrable,
+    backgroundColor: Colors.transparent,
+    builder: (_) => hoja,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -54,54 +68,76 @@ class HojaDeConfirmacion extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: Espacio.s7,
-                height: Espacio.s1,
-                decoration: BoxDecoration(
-                  color: t.border,
-                  borderRadius: BorderRadius.circular(Radios.pill),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * alturaMaxima,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Semantics(
+                  label: 'Agarradera: deslizá hacia abajo para cerrar',
+                  child: Container(
+                    width: Espacio.s7,
+                    height: Espacio.s1,
+                    decoration: BoxDecoration(
+                      color: t.border,
+                      borderRadius: BorderRadius.circular(Radios.pill),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: Espacio.s4),
-            Semantics(
-              header: true,
-              child: Text(
-                titulo,
-                style: texto.titleLarge?.copyWith(
-                  fontFamily: Fuente.display,
-                  color: t.text,
+              const SizedBox(height: Espacio.s4),
+              Semantics(
+                header: true,
+                child: Text(
+                  titulo,
+                  style: texto.titleLarge?.copyWith(
+                    fontFamily: Fuente.display,
+                    color: t.text,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: Espacio.s3),
-            detalle,
-            const SizedBox(height: Espacio.s5),
-            Boton(
-              texto: textoConfirmar,
-              variante: peligro
-                  ? BotonVariante.peligro
-                  : BotonVariante.primario,
-              onPressed: onConfirmar,
-              cargando: cargando,
-              expandido: true,
-              tamano: BotonTamano.lg,
-            ),
-            const SizedBox(height: Espacio.s2),
-            Boton(
-              texto: 'Cancelar',
-              variante: BotonVariante.enlace,
-              onPressed: cargando
-                  ? null
-                  : (onCancelar ?? () => Navigator.of(context).maybePop()),
-              expandido: true,
-            ),
-          ],
+              const SizedBox(height: Espacio.s3),
+              // La agarradera y el título quedan fuera del desplazamiento: ahí se
+              // arrastra para cerrar. Lo de abajo rebota si no entra en pantalla.
+              Flexible(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      detalle,
+                      const SizedBox(height: Espacio.s5),
+                      Boton(
+                        texto: textoConfirmar,
+                        variante: peligro
+                            ? BotonVariante.peligro
+                            : BotonVariante.primario,
+                        onPressed: onConfirmar,
+                        cargando: cargando,
+                        expandido: true,
+                        tamano: BotonTamano.lg,
+                      ),
+                      const SizedBox(height: Espacio.s2),
+                      Boton(
+                        texto: 'Cancelar',
+                        variante: BotonVariante.enlace,
+                        onPressed: cargando
+                            ? null
+                            : (onCancelar ??
+                                  () => Navigator.of(context).maybePop()),
+                        expandido: true,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

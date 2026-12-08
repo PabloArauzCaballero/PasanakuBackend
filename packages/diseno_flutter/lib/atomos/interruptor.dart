@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../moviles/alcance_haptica.dart';
 import '../tokens/tokens.dart';
+import 'fila_de_control.dart';
 
-/// Interruptor: activo en `ok` (es un estado, no una acción).
+/// Interruptor: activo en `ok` (es un estado, no una acción). Sin `ListTile` de fábrica.
 class Interruptor extends StatelessWidget {
   const Interruptor({
     super.key,
@@ -20,21 +21,35 @@ class Interruptor extends StatelessWidget {
   final bool valor;
   final ValueChanged<bool>? onChanged;
 
+  void _alternar(BuildContext context) {
+    unawaited(AlcanceHaptica.maybeOf(context)?.seleccion());
+    onChanged!(!valor);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
-    return SwitchListTile(
-      value: valor,
-      onChanged: onChanged == null
-          ? null
-          : (v) {
-              unawaited(AlcanceHaptica.maybeOf(context)?.seleccion());
-              onChanged!(v);
-            },
-      title: Text(etiqueta),
-      subtitle: detalle == null ? null : Text(detalle!),
-      activeTrackColor: t.ok,
-      contentPadding: EdgeInsets.zero,
+    final alternar = onChanged == null ? null : () => _alternar(context);
+    return FilaDeControl(
+      etiqueta: etiqueta,
+      detalle: detalle,
+      onTap: alternar,
+      controlAlFinal: true,
+      semantica: (hijo) => Semantics(
+        container: true,
+        toggled: valor,
+        enabled: alternar != null,
+        label: detalle == null ? etiqueta : '$etiqueta. $detalle',
+        onTap: alternar,
+        child: hijo,
+      ),
+      control: IgnorePointer(
+        child: Switch(
+          value: valor,
+          onChanged: alternar == null ? null : (_) {},
+          activeTrackColor: t.ok,
+        ),
+      ),
     );
   }
 }

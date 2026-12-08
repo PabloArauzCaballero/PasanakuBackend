@@ -66,6 +66,7 @@ class _AccionesDeSaldoState extends ConsumerState<AccionesDeSaldo> {
     final cuentaId = widget.cuentaId;
     return AccionesRapidas(
       destacada: 0,
+      entradaEscalonada: true,
       acciones: [
         (
           texto: _buscando ? TextosDelAporte.buscando : TextosBilletera.aportar,

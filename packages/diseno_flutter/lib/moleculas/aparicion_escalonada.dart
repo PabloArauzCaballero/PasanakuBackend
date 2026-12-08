@@ -19,12 +19,17 @@ class AparicionEscalonada extends StatefulWidget {
     this.escalon = const Duration(milliseconds: 45),
     this.duracionPorHijo = const Duration(milliseconds: 280),
     this.demoraInicial = Duration.zero,
+    this.direccion = Axis.vertical,
   });
 
   final List<Widget> children;
   final Duration escalon;
   final Duration duracionPorHijo;
   final Duration demoraInicial;
+
+  /// `vertical`: una columna (lo habitual). `horizontal`: una fila de hijos del mismo
+  /// ancho, para los accesos de la billetera.
+  final Axis direccion;
 
   @override
   State<AparicionEscalonada> createState() => _AparicionEscalonadaState();
@@ -60,21 +65,28 @@ class _AparicionEscalonadaState extends State<AparicionEscalonada>
   Widget build(BuildContext context) {
     final total = _control.duration!.inMilliseconds;
     final porHijo = widget.duracionPorHijo.inMilliseconds / total;
+    final hijos = [
+      for (var i = 0; i < widget.children.length; i++)
+        _Hijo(
+          control: _control,
+          desde:
+              (widget.demoraInicial.inMilliseconds +
+                  widget.escalon.inMilliseconds * i) /
+              total,
+          largo: porHijo,
+          child: widget.children[i],
+        ),
+    ];
+    if (widget.direccion == Axis.horizontal) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [for (final h in hijos) Expanded(child: h)],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < widget.children.length; i++)
-          _Hijo(
-            control: _control,
-            desde:
-                (widget.demoraInicial.inMilliseconds +
-                    widget.escalon.inMilliseconds * i) /
-                total,
-            largo: porHijo,
-            child: widget.children[i],
-          ),
-      ],
+      children: hijos,
     );
   }
 }
