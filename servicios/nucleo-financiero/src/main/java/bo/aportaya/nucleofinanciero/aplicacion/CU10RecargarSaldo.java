@@ -150,7 +150,11 @@ public class CU10RecargarSaldo {
         });
     }
 
-    /** Autoriza la lectura antes de consultar al proveedor fuera de la transaccion. */
+    /**
+     * Autoriza la lectura antes de consultar al proveedor fuera de la transaccion. Quien consulta es el titular o
+     * el Sistema: la consulta automatica al banco (H3.S2.M1) corre sin sesion de persona, con
+     * {@link ContextoSesion#deSistema}.
+     */
     @Transactional(readOnly = true)
     public OrdenRecargaRepositorio.Orden consultarPropia(UUID ordenId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
@@ -158,7 +162,7 @@ public class CU10RecargarSaldo {
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(10, 5), "Esa orden no existe."));
             var cuenta = cuentas.ver(dsl, orden.cuentaId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(10, 4), "Esa billetera no existe."));
-            if (!ctx.usuarioId().equals(cuenta.usuarioId())) {
+            if (!ctx.esSistema() && !ctx.usuarioId().equals(cuenta.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(10, 4), "Solo el titular puede consultar esta recarga.");
             }
             return orden;
@@ -191,7 +195,9 @@ public class CU10RecargarSaldo {
                         CodigoError.de(10, 5), "Falta la confirmacion autentica del proveedor para esta recarga.");
             }
             var cuenta = cuentas.bloquear(dsl, orden.cuentaId()).orElseThrow();
-            if (!ctx.usuarioId().equals(cuenta.usuarioId())) {
+            // Acredita el Sistema (la consulta automatica al banco, U2) o, sobre una orden propia, quien la confirma
+            // con la respuesta autentica del proveedor. Una persona que no es la titular nunca acredita.
+            if (!ctx.esSistema() && !ctx.usuarioId().equals(cuenta.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(10, 4), "Solo el titular puede confirmar esta recarga.");
             }
 
@@ -221,7 +227,8 @@ public class CU10RecargarSaldo {
                     "API",
                     orden.acreditado(),
                     "recarga:" + orden.id(),
-                    Optional.of(ctx.usuarioId()),
+                    // El actor Sistema es un proceso, no una fila de identidad.usuario (FK): sin autor humano.
+                    ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId()),
                     List.of(
                             Pata.debito(cuentaPuenteDeCustodia, orden.acreditado(), "Ingreso desde custodia"),
                             Pata.credito(cuenta.id(), orden.acreditado(), "Recarga acreditada")),
@@ -273,7 +280,8 @@ public class CU10RecargarSaldo {
         return datos.conContexto(ctx, dsl -> {
             var orden = ordenes.ver(dsl, ordenId).orElseThrow();
             var cuenta = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
-            if (!ctx.usuarioId().equals(cuenta.usuarioId()) || !"ACREDITADA".equals(orden.estado())) {
+            if ((!ctx.esSistema() && !ctx.usuarioId().equals(cuenta.usuarioId()))
+                    || !"ACREDITADA".equals(orden.estado())) {
                 throw new ErrorDeNegocio(CodigoError.de(10, 5), "La orden no tiene una acreditacion accesible.");
             }
             return new SalidaAcreditacion(orden.id(), orden.transaccionId(), ordenes.saldoDeLaAcreditacion(dsl, orden));
