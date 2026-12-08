@@ -160,7 +160,10 @@ public class CU113EntregarAnuncio {
         if (costo.signum() == 0) {
             return;
         }
-        campanas.sumarConsumo(dsl, origen.campanaId(), costo);
+        // AP-CU113-03 · el tope se aplica en la escritura: sin presupuesto no hay cargo, y se responde 422, no 500.
+        if (!campanas.sumarConsumo(dsl, origen.campanaId(), costo)) {
+            throw new ErrorDeNegocio(CodigoError.de(113, 3), "La campana no tiene presupuesto para este cargo.");
+        }
         var campana = campanas.bloqueada(dsl, origen.campanaId());
         campana.ifPresent(c -> {
             if (c.presupuestoConsumido().compareTo(c.presupuestoTotal()) >= 0) {

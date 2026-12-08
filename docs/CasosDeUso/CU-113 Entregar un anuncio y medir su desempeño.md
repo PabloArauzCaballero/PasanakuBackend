@@ -76,6 +76,7 @@ export const SalidaCU113 = z.object({
 export const ErroresCU113 = {
   SIN_ANUNCIO_ELEGIBLE: 'AP-CU113-01',
   ESPACIO_SIN_CUPO: 'AP-CU113-02',
+  PRESUPUESTO_AGOTADO: 'AP-CU113-03',
 } as const
 ```
 
