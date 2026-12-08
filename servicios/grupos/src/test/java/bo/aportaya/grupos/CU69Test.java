@@ -119,7 +119,7 @@ class CU69Test extends BaseDeCU69 {
 
     @Test
     @DisplayName(
-            "Dada una referencia personal registrada · Cuando la referencia no responde la verificación · Entonces no existe ningún aval entre participantes al que pueda convertirse (F2.M5)")
+            "Dada una referencia personal registrada · Cuando la referencia no responde la verificación · Entonces queda con verificada en false y no puede constituirse en aval")
     void criterio4() {
         // El aval entre participantes se retiro (F2.M5): ninguna referencia, verificada o no, puede
         // constituirse en avalista, porque la tabla ya no existe.
