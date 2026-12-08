@@ -37,7 +37,9 @@ import org.springframework.test.web.servlet.MockMvc;
         types = {
             bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class,
             bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor.class,
-            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.class
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.class,
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga.class,
+            bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas.class
         })
 // Las dependencias de BilleteraController, las mismas que declara InversionesWebTest.
 @MockitoBean(

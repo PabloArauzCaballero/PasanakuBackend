@@ -1,6 +1,6 @@
 # Reporte — Recarga de saldo simulada de punta a punta, con puertos y adaptadores
 
-> **AVANCE: 7 / 55 — 12,7 %.** (2026-12-08, verificación fila por fila) 7 HECHO, 18 DESCARTADO, 2 A MEDIAS, 28 TODO. La recarga FUNCIONA en TEST (CORR-A), pero este plan pedía más: falta el asiento en el mayor contable, entre otras cosas. Ver «Verificación 2026-12-08».
+> **AVANCE: 10 / 55 — 18,2 %.** (`plan_status.py`, 2026-12-08, tras unir las dos sesiones de hoy fila por fila; queda el estado más alto con evidencia)
 
 - Fecha: 2026-10-24 · Plan: [PLAN.md](./PLAN.md) · Inventario: [PENDIENTES-HEREDADOS.md](./PENDIENTES-HEREDADOS.md) · Rama: `claude/plan-recarga-simulada-hexagonal` (desde `dev` 46d285dd)
 - Peldaño de evidencia alcanzado: `DISCOVERED` para el código (triage contra `origin/dev` efe586a58); H0.S1.M1 es documental y tiene su salida en `evidencia/h0-m1.txt`. Hay hallazgos citados con ruta, que vienen de cuatro agentes de planificación de solo lectura. No se escribió código ni se corrió ninguna prueba.
@@ -18,6 +18,25 @@
 - **No cubierto:** nada de H1–H8 salvo la enmienda. No se ejecutó ninguna prueba de código en esta sesión.
 - **Desvío:** se renumeraron `H0.M1`→`H0.S1.M1` y `H8.M1–M4`→`H8.S1.M1–M4` para que `plan_status.py` los cuente (el total real es 55, no 50). `generar_boveda.py` regenera archivos ajenos; se revirtieron y solo queda la enmienda al ADR.
 
+## Implementación 2026-12-08 (rama `claude/impl2-recarga-mayor-20261208`)
+
+Peldaño: `TESTED` para H3.S1.M3 (tests de integración contra PostgreSQL real, sin despliegue en TEST ni UI: no `VERIFIED`).
+Entorno: PostgreSQL 16 local en 5433 (`sql/aplicar.sql`, rc=0) y `dockerd` local con `postgres:16` (de `mirror.gcr.io`) para Testcontainers.
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H3.S1.M3 | Toda recarga acreditada escribe, en la misma transacción, un asiento CU-24 (debe: cuenta del plan de la billetera puente de custodia; haber: `SALDO_USUARIOS`), enlazado en `transaccion_billetera.asiento_contable_id`; el evento `recarga_acreditada` ahora lleva `transaccionId`, `asientoId` y `moneda` | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU10AsientoEspejoTest'` y `--tests '*CU10*' '*CU14*' '*CU24*' '*CUConsumo*'` | PASS: 6/6 y 246/246 (44 clases); `evidencia/h3s1m3-asiento-espejo.txt`, `evidencia/h3s1m3-regresion-integracion.txt` |
+
+**Evidencia de dinero (regla 91.6):** (1) asiento: `RC-1 debe 500.00 / RC-2 haber 500.00 BOB`, suma debe = haber (test `correcto`, `limite` con 0.01). (2) idempotencia: segunda acreditación de la misma orden → `AP-CU10-05` y un solo asiento, una sola transacción, saldo una vez; el indice `uq_tx_idem` rechaza la misma clave `recarga:<orden>` y el asiento del intento se revierte con ella. (3) cuadre: el delta del mayor (pasivo +450, custodia −450) iguala el saldo de la billetera (450). (4) reversa: CU-14 genera el contra-asiento `REVERSADO` con líneas invertidas, enlazado a la transacción espejo, y las dos cuentas vuelven al valor previo. (5) redondeo: no hay división; el importe es el de la orden con 2 decimales, el residuo no existe.
+**Amenaza/control (90.6):** una recarga acreditada sin asiento dejaría libro y mayor distintos → el asiento es parte de la transacción y sin mapeo de cuentas no se acredita (`AP-CU24-02`, test `invalido`). Riesgo residual: en un entorno cuya semilla no tenga la puente enlazada a una cuenta del plan ni `SALDO_USUARIOS` en la moneda, acreditar falla (a propósito, regla 91); en USD no hay mapeo hoy.
+
+| H3.S2.M2 | `ExpiracionDeRecargas` (cron `aportaya.recarga.expiracion.cron`, por defecto cada minuto) llama a `CU10RecargarSaldo.expirarVencidas`: pasa a `EXPIRADA` las órdenes vencidas y publica `recarga_expirada` (outbox, misma transacción). Idempotente por la precondición del `UPDATE` | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU10ExpiracionTest' --tests '*CU10*'` | PASS: 5/5 y 81/81; `evidencia/h3s2m2-expiracion.txt`. Esquemas de eventos: `extraer --verificar` 0 deriva |
+| H4.S1.M2 | `GET /billetera/recargas/{ordenId}` (`verRecarga`, `BILLETERA_VER`): estado, vencimiento, `acreditara` y el QR solo mientras está PENDIENTE; solo el titular, cualquier otra persona recibe 404 `AP-CU10-09` igual que una orden inexistente | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU10ConsultaDeRecargaTest'` · `:webTest` | PASS: 4/4 y webTest 158/158; `evidencia/h4s1m2-*.txt`. Contrato 1.11.0 (aditivo), `generar_catalogo_operaciones.py` regenerado (solo suma 119 líneas) |
+
+**Ambigüedad A2 (a contabilidad):** las cuentas del espejo (1.1.01 y 2.1.01 en BOB, por la semilla `minimos`) reusan las del circuito de aportes; que contabilidad las valide.
+**Clasificación de un fallo intermedio:** la primera corrida conjunta falló con `uq_usuario_telefono_e164` duplicado — clase `ENVIRONMENT`/`DATA`: reusé una base persistente (`APORTAYA_TEST_DB_URL`) y las fixturas asumen base limpia. Se repitió con Testcontainers (base nueva) y pasó; no se tocó ningún test.
+**No cubierto:** corrida en TEST (Coolify) y verificación de que su semilla tiene la puente enlazada al plan; `webTest`; USD; ejecución real del consumidor de `recarga_acreditada` (nadie lo consume, y esta microtarea no lo requiere).
+
 ## Completado
 
 | ID | Qué se logró | Comando | Resultado |
@@ -30,6 +49,20 @@ Estos dos ítems son artefactos de planificación: no cuentan como microtareas d
 ## A medias
 
 Ninguna.
+
+## A medias (sesión 2026-12-08)
+
+### H4.S2.M1 — Bandeja de recargas para operación
+- Qué anda: `GET /billetera/recargas` (cursor `(solicitadaEn, id)` descendente, filtro `estado`, sin datos de la persona) y `GET /billetera/recargas/{id}/operacion` (ficha con asiento del mayor y discrepancias; deja rastro en `registro_acceso_datos`, regla 90.2.7), ambos con `@Permiso("RECARGA_VER")`. Permiso `RECARGA_VER` agregado a `infra/seeders/minimos/10-roles-y-permisos.json` (SQL regenerado) y asignado a `TESORERIA`, `AUDITOR_INTERNO` y `ADMIN_PLATAFORMA`. Tests: `CU10BandejaDeRecargasTest` (4, PostgreSQL real con el rol `svc_nucleo_financiero`), `BandejaDeRecargasWebTest` (4); módulo completo 661 integración / 162 web en verde; `verificar_pruebas_web.py` en verde. Contrato 1.12.0 y catálogo de operaciones regenerado.
+- Qué no anda: la ficha no trae «consultas al banco»: esas consultas no existen todavía (la consulta automática, U2/H3.S2.M1, no está implementada). El plan pedía la ruta `/operacion/recargas`; se usó `/billetera/...` porque el contrato reserva los prefijos de este servicio.
+- Qué falta exactamente: sumar la lista de consultas a `VistaDeRecargaOperada` cuando exista H3.S2.M1; confirmar con Pablo qué roles reciben `RECARGA_VER` (se asignó a los tres roles que ya leen auditoría/tesorería).
+- Dónde quedó: rama `claude/impl2-recarga-mayor-20261208`, compila y sus tests pasan.
+
+### H6.S2.M1 — Bandeja de recargas en el backoffice
+- Qué anda: `BandejaDeRecargas` (`apps/backoffice/src/app/rutas/operacion/recargas/`) sobre `GET /billetera/recargas`: cursor, estado como texto y chip (no solo color), monto con moneda, vacío que orienta, 403 «sin acceso» y error accionable con código de seguimiento; ruta `operacion/recargas` con `requierePermiso('RECARGA_VER')`; menú agrupado «Retiros y recargas» (la sección ya tenía el tope de ocho pestañas); `RECARGA_VER` en `secciones.ts`. Vitest: 4 specs nuevos en verde; menú, rutas y `nucleo/` 297 en verde; `ng lint` y `verificar_frontend.py backoffice` en verde. Los clientes Angular se generaron localmente con `generarClienteAngular` (no se commitean).
+- Qué no anda: no hay prueba visual (capturas por viewport y tema, regla 95.7) ni E2E; la ficha de la orden (`verRecargaParaOperacion`) no tiene pantalla; no se regeneró `packages/simulado/ejemplos` para las operaciones nuevas (el spec usa datos sintéticos propios). 10 tests de `entrada-estricta.spec.ts` (ERP) fallan también sin estos cambios: preexistentes, no tocan recargas.
+- Qué falta exactamente: capturas con Playwright contra el backoffice en móvil/tablet/escritorio y claro/oscuro; la pantalla de ficha; ejemplos del simulado si el CI los exige.
+- Dónde quedó: rama `claude/impl2-recarga-mayor-20261208`; typecheck sin errores en los archivos tocados.
 
 ## Pendiente
 

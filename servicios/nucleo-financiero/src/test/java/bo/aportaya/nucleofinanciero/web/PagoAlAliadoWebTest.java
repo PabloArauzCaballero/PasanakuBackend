@@ -44,7 +44,14 @@ import org.springframework.test.web.servlet.MockMvc;
         value = BilleteraController.class,
         properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
-@MockitoBean(types = {CU13LiberarRetencionDelMercado.class, RecargasConProveedor.class, ConsultarRetiro.class})
+@MockitoBean(
+        types = {
+            CU13LiberarRetencionDelMercado.class,
+            RecargasConProveedor.class,
+            ConsultarRetiro.class,
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga.class,
+            bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas.class
+        })
 class PagoAlAliadoWebTest {
 
     private static final UUID CUENTA = UUID.fromString("eeeeeeee-0000-4000-8000-000000000001");
