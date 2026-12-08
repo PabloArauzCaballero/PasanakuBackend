@@ -118,8 +118,7 @@ class AgregadosWebTest {
     @Test
     @DisplayName("distribución · inválido: un rol que no es de persona (servicio sin permiso) es 403")
     void distribucionRolInsuficiente() throws Exception {
-        mvc.perform(get(DISTRIBUCION).with(Sesiones.como("SERVICIO_ENTREGAS")))
-                .andExpect(status().isForbidden());
+        mvc.perform(get(DISTRIBUCION).with(Sesiones.como("SERVICIO_ENTREGAS"))).andExpect(status().isForbidden());
         verifyNoInteractions(distribucion);
     }
 
@@ -150,8 +149,7 @@ class AgregadosWebTest {
     @Test
     @DisplayName("cierre · límite: un grupo sin hechos responde ceros y porTipo vacío")
     void cierreSinHechos() throws Exception {
-        when(cierre.ejecutar(eq(GRUPO), any()))
-                .thenReturn(new Resumen(GRUPO, new Totales(0, 0, 0, 0), List.of()));
+        when(cierre.ejecutar(eq(GRUPO), any())).thenReturn(new Resumen(GRUPO, new Totales(0, 0, 0, 0), List.of()));
         mvc.perform(get(CIERRE, GRUPO).with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.hechosRegistrados").value(0))
@@ -177,8 +175,7 @@ class AgregadosWebTest {
     @Test
     @DisplayName("cierre · otro rol de servicio sin permiso de participante es 403 y no se pregunta nada")
     void cierreRolInsuficiente() throws Exception {
-        mvc.perform(get(CIERRE, GRUPO).with(Sesiones.como("SERVICIO_ENTREGAS")))
-                .andExpect(status().isForbidden());
+        mvc.perform(get(CIERRE, GRUPO).with(Sesiones.como("SERVICIO_ENTREGAS"))).andExpect(status().isForbidden());
         verifyNoInteractions(cierre);
     }
 }

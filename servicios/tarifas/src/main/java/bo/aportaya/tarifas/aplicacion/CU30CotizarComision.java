@@ -15,8 +15,8 @@ import bo.aportaya.tarifas.dominio.PoliticaDeRedondeo;
 import bo.aportaya.tarifas.dominio.SegmentoAplicable;
 import bo.aportaya.tarifas.dominio.VigenciaDeCotizacion;
 import bo.aportaya.tarifas.infraestructura.CotizacionRepositorio;
-import bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio;
 import bo.aportaya.tarifas.infraestructura.TarifarioRepositorio;
+import bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -120,16 +120,16 @@ public class CU30CotizarComision {
                             Map.of("tarifarioId", tarifarioId.toString(), "gratuita", "true")));
             MetodoDeCalculo.exigirCoherencia(elegido.metodoCalculo(), elegido.valorFijo(), elegido.valorPorcentual());
 
-            // D14 (Pablo, 2026-12-08): si el importe viene en otra moneda que la del tarifario, se convierte con el tipo de
-            // cambio OFICIAL (BCB) y la fecha y la fuente usadas quedan en el desglose. Sin cotizacion valida no se cobra
+            // D14 (Pablo, 2026-12-08): si el importe viene en otra moneda que la del tarifario, se convierte con el
+            // tipo de
+            // cambio OFICIAL (BCB) y la fecha y la fuente usadas quedan en el desglose. Sin cotizacion valida no se
+            // cobra
             // (AP-CU30-05): antes el numero se leia como si ya estuviera en la moneda del tarifario. Misma moneda: el
             // camino de siempre, sin linea de conversion.
             Dinero montoBase = entrada.montoBase();
             Optional<CalculoDeComision.LineaDesglose> lineaDeConversion = Optional.empty();
-            Moneda monedaDelTarifario = tarifarios
-                    .monedaBase(dsl, tarifarioId)
-                    .map(Moneda::valueOf)
-                    .orElse(montoBase.moneda());
+            Moneda monedaDelTarifario =
+                    tarifarios.monedaBase(dsl, tarifarioId).map(Moneda::valueOf).orElse(montoBase.moneda());
             if (monedaDelTarifario != montoBase.moneda()) {
                 var convertido = conversion.convertir(
                         montoBase,
@@ -141,7 +141,9 @@ public class CU30CotizarComision {
                         "TIPO_DE_CAMBIO", convertido.tipoDeCambio().detalle(), convertido.convertido()));
             }
 
-            var regla = tarifarios.regla(dsl, elegido.id(), montoBase.monto(), ahora).orElse(null);
+            var regla = tarifarios
+                    .regla(dsl, elegido.id(), montoBase.monto(), ahora)
+                    .orElse(null);
             PoliticaDeRedondeo redondeo =
                     tarifarios.redondeo(dsl, elegido.politicaRedondeoId()).orElseGet(PoliticaDeRedondeo::alCentavo);
 

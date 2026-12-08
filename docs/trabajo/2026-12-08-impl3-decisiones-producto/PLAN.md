@@ -60,7 +60,7 @@
 ## H5 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | `git merge origin/dev`, gates del módulo, REPORTE.md, un PR a dev | PR abierto, REPORTE escrito | `python3 .claude/hooks/plan_status.py --root .` | TODO |
+| H5.S1.M1 | `git merge origin/dev`, gates del módulo, REPORTE.md, un PR a dev | PR abierto, REPORTE escrito | `python3 .claude/hooks/plan_status.py --root .` | HECHO — merge «Already up to date»; `spotlessCheck` de entregas/transparencia/tarifas BUILD SUCCESSFUL; test+webTest de entregas, transparencia, tarifas y garantía en verde (evidencia/gates-finales.txt); REPORTE.md escrito; PR en el cuerpo del reporte |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -34,16 +34,17 @@ public class ConsultarResumenDeCierreDeGrupo {
         if (!grupos.compartenGrupo(grupoId, ctx.usuarioId())) {
             throw new AccessDeniedException("no es integrante del grupo");
         }
-        return datos.conContexto(ctx, dsl -> Datos.comoSistema(
-                dsl, () -> {
-            var t = resumenes.totalesDelGrupo(dsl, grupoId);
-            return new Resumen(
-                    grupoId,
-                    new Totales(t.hechos(), t.suman(), t.restan(), t.personas()),
-                    resumenes.porTipo(dsl, grupoId).stream()
-                            .map(x -> new PorTipo(x.tipo(), x.cantidad()))
-                            .toList());
-        }));
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    var t = resumenes.totalesDelGrupo(dsl, grupoId);
+                    return new Resumen(
+                            grupoId,
+                            new Totales(t.hechos(), t.suman(), t.restan(), t.personas()),
+                            resumenes.porTipo(dsl, grupoId).stream()
+                                    .map(x -> new PorTipo(x.tipo(), x.cantidad()))
+                                    .toList());
+                }));
     }
 
     public record Resumen(UUID grupoId, Totales totales, List<PorTipo> porTipo) {}

@@ -65,12 +65,21 @@ class ConversionConTipoDeCambioOficialTest {
     @DisplayName("limite · redondeo HALF_EVEN a 2 decimales: 0,25 → 0,2 y 0,35 → 0,4 (el medio va al par)")
     void redondeoAlMedio() {
         var f = fuente("0.500000", HOY, "BCB");
-        assertThat(conversion.convertir(usd("0.50"), Moneda.BOB, HOY, f).convertido().monto())
+        assertThat(conversion
+                        .convertir(usd("0.50"), Moneda.BOB, HOY, f)
+                        .convertido()
+                        .monto())
                 .isEqualByComparingTo("0.25");
         // 3,01 * 0,5 = 1,505 → HALF_EVEN a 2 decimales = 1,50; 3,03 * 0,5 = 1,515 → 1,52
-        assertThat(conversion.convertir(usd("3.01"), Moneda.BOB, HOY, f).convertido().monto())
+        assertThat(conversion
+                        .convertir(usd("3.01"), Moneda.BOB, HOY, f)
+                        .convertido()
+                        .monto())
                 .isEqualByComparingTo("1.50");
-        assertThat(conversion.convertir(usd("3.03"), Moneda.BOB, HOY, f).convertido().monto())
+        assertThat(conversion
+                        .convertir(usd("3.03"), Moneda.BOB, HOY, f)
+                        .convertido()
+                        .monto())
                 .isEqualByComparingTo("1.52");
     }
 
@@ -88,7 +97,8 @@ class ConversionConTipoDeCambioOficialTest {
         assertThatThrownBy(() -> conversion.convertir(usd("10.00"), Moneda.BOB, HOY, f))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining(motivo)
-                .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().toString()).contains("AP-CU30-05"));
+                .satisfies(e ->
+                        assertThat(((ErrorDeNegocio) e).codigo().toString()).contains("AP-CU30-05"));
     }
 
     @Test
@@ -114,8 +124,8 @@ class ConversionConTipoDeCambioOficialTest {
     @DisplayName("invalido · el par de monedas equivocado (la fuente devuelve BOB→USD cuando se pidio USD→BOB)")
     void parEquivocado() {
         rechaza(
-                (o, d, h) -> Optional.of(
-                        new TipoDeCambioOficial(Moneda.BOB, Moneda.USD, new BigDecimal("0.5"), HOY, "BCB")),
+                (o, d, h) ->
+                        Optional.of(new TipoDeCambioOficial(Moneda.BOB, Moneda.USD, new BigDecimal("0.5"), HOY, "BCB")),
                 "otro par");
     }
 
@@ -137,7 +147,8 @@ class ConversionConTipoDeCambioOficialTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new TipoDeCambioOficial(Moneda.USD, Moneda.BOB, new BigDecimal("-1"), HOY, "BCB"))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new TipoDeCambioOficial(Moneda.USD, Moneda.BOB, new BigDecimal("1.0000001"), HOY, "BCB"))
+        assertThatThrownBy(
+                        () -> new TipoDeCambioOficial(Moneda.USD, Moneda.BOB, new BigDecimal("1.0000001"), HOY, "BCB"))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new TipoDeCambioOficial(Moneda.USD, Moneda.BOB, BigDecimal.ONE, HOY, " "))
                 .isInstanceOf(IllegalArgumentException.class);

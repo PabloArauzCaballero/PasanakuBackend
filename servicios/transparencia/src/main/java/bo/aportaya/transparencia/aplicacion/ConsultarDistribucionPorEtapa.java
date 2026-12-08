@@ -31,11 +31,12 @@ public class ConsultarDistribucionPorEtapa {
 
     @Transactional(readOnly = true)
     public List<ConteoDeEtapa> ejecutar(ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> modelos.modeloVigente(dsl, reloj.ahora().atOffset(ZoneOffset.UTC))
-                .map(modelo -> Datos.comoSistema(dsl, () -> etapas.personasPorEtapa(dsl, modelo.id()).stream()
-                        .map(c -> new ConteoDeEtapa(c.codigo(), c.nombre(), c.orden(), c.personas()))
-                        .toList()))
-                .orElse(List.of()));
+        return datos.conContexto(
+                ctx, dsl -> modelos.modeloVigente(dsl, reloj.ahora().atOffset(ZoneOffset.UTC))
+                        .map(modelo -> Datos.comoSistema(dsl, () -> etapas.personasPorEtapa(dsl, modelo.id()).stream()
+                                .map(c -> new ConteoDeEtapa(c.codigo(), c.nombre(), c.orden(), c.personas()))
+                                .toList()))
+                        .orElse(List.of()));
     }
 
     /** Una etapa y cuantas personas hay en ella. Nada que identifique a nadie. */

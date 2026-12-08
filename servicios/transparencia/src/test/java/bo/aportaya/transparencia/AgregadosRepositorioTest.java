@@ -8,9 +8,9 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.transparencia.aplicacion.ConsultarDistribucionPorEtapa;
+import bo.aportaya.transparencia.aplicacion.ConsultarDistribucionPorEtapa.ConteoDeEtapa;
 import bo.aportaya.transparencia.aplicacion.ConsultarResumenDeCierreDeGrupo;
 import bo.aportaya.transparencia.infraestructura.EtapaRepositorio;
-import bo.aportaya.transparencia.aplicacion.ConsultarDistribucionPorEtapa.ConteoDeEtapa;
 import bo.aportaya.transparencia.infraestructura.ModeloRepositorio;
 import bo.aportaya.transparencia.infraestructura.ResumenDeGrupoRepositorio;
 import bo.aportaya.transparencia.infraestructura.clientes.GruposPorHttp;
@@ -42,7 +42,8 @@ class AgregadosRepositorioTest extends BaseDeEtapas {
     }
 
     private static ContextoSesion de(UUID usuario) {
-        return ContextoSesion.de(usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
     private List<ConteoDeEtapa> conteo() {
@@ -50,7 +51,11 @@ class AgregadosRepositorioTest extends BaseDeEtapas {
     }
 
     private static long personas(List<ConteoDeEtapa> c, String codigo) {
-        return c.stream().filter(e -> e.codigo().equals(codigo)).findFirst().orElseThrow().personas();
+        return c.stream()
+                .filter(e -> e.codigo().equals(codigo))
+                .findFirst()
+                .orElseThrow()
+                .personas();
     }
 
     @Test
@@ -68,15 +73,16 @@ class AgregadosRepositorioTest extends BaseDeEtapas {
             }
         }
         // El registro solo trae codigo, nombre, orden y cantidad: no hay campo que identifique a nadie.
-        assertThat(ConteoDeEtapa.class.getRecordComponents()).extracting("name")
+        assertThat(ConteoDeEtapa.class.getRecordComponents())
+                .extracting("name")
                 .containsExactly("codigo", "nombre", "orden", "personas");
     }
 
     @Test
-    @DisplayName("distribucion · limite: el puntaje en la frontera entre dos etapas cuenta en la de arriba, una sola vez")
+    @DisplayName(
+            "distribucion · limite: el puntaje en la frontera entre dos etapas cuenta en la de arriba, una sola vez")
     void frontera() {
-        var etapas = transaccion.execute(s -> new EtapaRepositorio()
-                .etapasDelModelo(dsl, fixtura.modeloVigente()));
+        var etapas = transaccion.execute(s -> new EtapaRepositorio().etapasDelModelo(dsl, fixtura.modeloVigente()));
         var primera = etapas.get(0);
         var segunda = etapas.get(1);
         assertThat(primera.hasta()).isEqualByComparingTo(segunda.desde());
@@ -94,8 +100,7 @@ class AgregadosRepositorioTest extends BaseDeEtapas {
     @Test
     @DisplayName("distribucion · limite: el tope de la ultima etapa se incluye; quien no tiene puntaje no se cuenta")
     void ultimaEtapaIncluyeSuTope() {
-        var etapas = transaccion.execute(s -> new EtapaRepositorio()
-                .etapasDelModelo(dsl, fixtura.modeloVigente()));
+        var etapas = transaccion.execute(s -> new EtapaRepositorio().etapasDelModelo(dsl, fixtura.modeloVigente()));
         var ultima = etapas.get(etapas.size() - 1);
 
         var antes = conteo();
@@ -162,15 +167,18 @@ class AgregadosRepositorioTest extends BaseDeEtapas {
         assertThat(r.totales().suman()).isEqualTo(3);
         assertThat(r.totales().restan()).isEqualTo(1);
         assertThat(r.totales().personas()).isEqualTo(2);
-        assertThat(r.porTipo()).extracting("tipo", "cantidad")
+        assertThat(r.porTipo())
+                .extracting("tipo", "cantidad")
                 .containsExactly(
                         org.assertj.core.groups.Tuple.tuple("APORTE_PUNTUAL", 2L),
                         org.assertj.core.groups.Tuple.tuple("APORTE_CON_RETRASO_LEVE", 1L),
                         org.assertj.core.groups.Tuple.tuple("GRUPO_COMPLETADO", 1L));
         assertThat(ConsultarResumenDeCierreDeGrupo.Totales.class.getRecordComponents())
-                .extracting("name").containsExactly("hechos", "suman", "restan", "personas");
+                .extracting("name")
+                .containsExactly("hechos", "suman", "restan", "personas");
         assertThat(ConsultarResumenDeCierreDeGrupo.PorTipo.class.getRecordComponents())
-                .extracting("name").containsExactly("tipo", "cantidad");
+                .extracting("name")
+                .containsExactly("tipo", "cantidad");
     }
 
     @Test

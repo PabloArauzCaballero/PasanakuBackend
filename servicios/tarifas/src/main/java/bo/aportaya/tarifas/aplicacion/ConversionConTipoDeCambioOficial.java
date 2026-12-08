@@ -81,15 +81,16 @@ public class ConversionConTipoDeCambioOficial {
         if (ChronoUnit.DAYS.between(tipo.fecha(), hoy) > antiguedadMaximaEnDias) {
             throw noDisponible("el tipo de cambio oficial esta vencido");
         }
-        return new Conversion(origen, Dinero.de(origen.monto().multiply(tipo.tasa()).setScale(Dinero.ESCALA, REDONDEO), destino), tipo);
+        return new Conversion(
+                origen,
+                Dinero.de(origen.monto().multiply(tipo.tasa()).setScale(Dinero.ESCALA, REDONDEO), destino),
+                tipo);
     }
 
     private static ErrorDeNegocio noDisponible(String motivo) {
         // El mensaje nombra la causa, nunca importes ni personas.
         return new ErrorDeNegocio(
-                CodigoError.de(30, 5),
-                "No se puede cotizar en esa moneda: " + motivo + ".",
-                Map.of("motivo", motivo));
+                CodigoError.de(30, 5), "No se puede cotizar en esa moneda: " + motivo + ".", Map.of("motivo", motivo));
     }
 
     /** El importe de origen, el convertido y la cotizacion con su fecha y su fuente. */

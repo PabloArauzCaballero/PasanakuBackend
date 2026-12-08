@@ -31,7 +31,11 @@ public class TipoDeCambioRepositorio {
                 .orderBy(DSL.field("fecha").desc())
                 .limit(1)
                 .fetchOptional(f -> new TipoDeCambioOficial(
-                        origen, destino, f.get(0, BigDecimal.class), f.get(1, LocalDate.class), f.get(2, String.class)));
+                        origen,
+                        destino,
+                        f.get(0, BigDecimal.class),
+                        f.get(1, LocalDate.class),
+                        f.get(2, String.class)));
     }
 
     /** El puerto atado a una transaccion en curso y a la fuente configurada. */
