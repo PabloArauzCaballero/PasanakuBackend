@@ -169,4 +169,20 @@ class GruposPostulacionWebTest {
         // resolver a quien transferir.
         verify(respuestas).resolverAlias(org.mockito.ArgumentMatchers.eq("pablo.a"), any());
     }
+
+    @Test
+    @DisplayName(
+            "D1 · matriz negativa del alias: sin token 401; sin BILLETERA_OPERAR 403 (ni con BILLETERA_VER ni como servicio)")
+    void aliasMatrizNegativa() throws Exception {
+        mvc.perform(get("/grupos/participantes/alias/{alias}", "pablo.a")).andExpect(status().isUnauthorized());
+        for (var sesion : new org.springframework.test.web.servlet.request.RequestPostProcessor[] {
+            Sesiones.sinPermisos(),
+            Sesiones.como("PARTICIPANTE", "BILLETERA_VER"),
+            Sesiones.como("SERVICIO_ENTREGAS", "ENTREGA_EJECUTAR")
+        }) {
+            mvc.perform(get("/grupos/participantes/alias/{alias}", "pablo.a").with(sesion))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(respuestas);
+    }
 }

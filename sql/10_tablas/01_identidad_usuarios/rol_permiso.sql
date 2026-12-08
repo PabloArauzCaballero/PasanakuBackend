@@ -4,6 +4,7 @@
 CREATE TABLE IF NOT EXISTS identidad.rol_permiso (
   rol_id                             UUID DEFAULT gen_random_uuid() NOT NULL,
   permiso_id                         UUID DEFAULT gen_random_uuid() NOT NULL,
+  vigente_hasta                      TIMESTAMPTZ,
   CONSTRAINT pk_rol_permiso PRIMARY KEY (rol_id, permiso_id)
 );
 
