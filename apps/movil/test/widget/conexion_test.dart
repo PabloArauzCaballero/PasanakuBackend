@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/errores.dart';
@@ -44,7 +45,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(EstadoError), findsOneWidget);
-    expect(find.byIcon(Icons.wifi_off_outlined), findsOneWidget);
+    expect(find.byIcon(IconosDeMarca.sinConexion), findsOneWidget);
     expect(
       find.text('No hay conexión. Te mostramos lo último que vimos.'),
       findsOneWidget,
