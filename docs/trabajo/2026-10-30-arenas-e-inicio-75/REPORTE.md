@@ -1,6 +1,6 @@
 # Reporte — Etapas de reputación, inicio al 75 % y cierre de ingresos
 
-> **AVANCE: 25 / 35 — 71,4 % (1 DESCARTADO).** H1 quedó en código y probado, con un bloqueante de despliegue: falta aprovisionar la cuenta de servicio `SERVICIO_GRUPOS` en TEST. H2 (gamificación, ronda 2) y H3 (primera cuota antes del sorteo) no se empezaron.
+> **AVANCE: 25 / 36 — 69,4 %** (cierre 2026-12-08: 10 DESCARTADAS por estar superadas —gamificación rehecha en 2026-11-21 H3.S7, sorteo retirado por EJEC11, cuentas de servicio en 2026-12-08-cuentas-servicio-test—, 1 BLOQUEADA por decisión de negocio H2.S2.M1; H3.S1.M4 y H1.S6.M2 pasaron a HECHO con salida en `evidencia/triage-20261208-*.txt`). «Confirmar con Pablo» cada DESCARTADO.
 
 - Fecha: 2026-10-30 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/arenas-y-inicio-75-20261030` (commits `3e94c14a`, `f7801563`, merge de `origin/test` `b64e073d`, `a8080faa`)
 - Peldaño de evidencia alcanzado: **TESTED**. Los tests de grupos y transparencia corren contra Postgres real con el rol de la aplicación. Lo que cruza servicios (grupos → transparencia con token de servicio) solo se probó contra un doble HTTP. La app solo se probó contra dobles de su cliente. No hay prueba de punta a punta en TEST ni captura en dispositivo.

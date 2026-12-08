@@ -72,7 +72,7 @@ queda participante ACTIVO del grupo (o se rechaza con código).
 | H1.S1.M1 | `GET /grupos/{g}/cupos/{c}/subastabilidad` (solo el titular): subastable o motivo, y el aporte | titular ve subastable; otro recibe AP-CU64-06; deuda o turno cobrado → no subastable | `integrationTest --tests *CU64SubastaTest` + `webTest` | HECHO |
 | H1.S1.M2 | `GET /grupos/{g}/elegibilidad-para-subasta`: restricción, KYC, reputación (con historial), máximo de grupos | elegible/no elegible con motivo, en ese orden | idem | HECHO |
 | H1.S1.M3 | `POST /grupos/{g}/cupos/{c}/traspasos-por-subasta` (`SERVICIO_ENTREGAS`): alta del ganador + traspaso en una transacción, idempotente, serializado por candado del cupo | ganador de afuera entra ACTIVO con el cupo; repetir = mismo traspaso; dos cierres a la vez = uno solo; participante → 403 | idem | HECHO |
-| H1.S1.M4 | Obligaciones de los períodos futuros al ganador | las emite `aportes` desde el calendario de `grupos`, que lee el titular actual del cupo (`CalendarioDelPeriodoPorHttp.java:41`): no hace falta código. Sin prueba de punta a punta todavía | recorrido H6.M2 | A MEDIAS |
+| H1.S1.M4 | Obligaciones de los períodos futuros al ganador | las emite `aportes` desde el calendario de `grupos`, que lee el titular actual del cupo (`CalendarioDelPeriodoPorHttp.java:41`): no hace falta código. Sin prueba de punta a punta todavía | recorrido H6.M2 | DESCARTADO — superada: la subasta de cupos se retiró (D-L2-1, DECISIONES tanda 7; EntregasController.java:213 responde 410) y CU64TraspasoPorSubasta se borró en 2026-12-01-ejec11-orden-por-calificacion H9.S2.M2; confirmar con Pablo |
 
 ## H2 — `nucleo-financiero` libera retenciones del mercado servicio-a-servicio
 **CA:** Dada una retención `COMPRA_EN_MERCADO`, cuando `entregas` la libera con su identidad de
@@ -109,7 +109,7 @@ pendientes de H6.M2. Regresión: test 40/40 · webTest 60/60 · integrationTest 
 | H3.S1.M4 | Pujar: retener → la más alta bajo candado → superada se libera | dos pujas simultáneas: una gana, la otra recibe rechazo y su saldo vuelve | `integrationTest --tests *CU64SubastaDeCupoTest` 16/16 (6 pujas simultáneas: 1 vigente, total del sistema intacto) | HECHO |
 | H3.S1.M5 | Listar subastas abiertas para todos + detalle con la más alta | lista paginada, orden determinista; sin datos personales | `integrationTest --tests *CU64SubastaDeCupoTest` 16/16 (lista + por cupo); HTTP cubierto solo por el barrido de seguridad | HECHO |
 | H3.S1.M6 | Cierre programado: adjudica a la más alta → alta en grupos → cesión con la retención → pago | saliente cobra = puja; cupo del ganador; sin pujas = VENCIDA | `integrationTest --tests *CU64SubastaDeCupoTest` 16/16 (vendida, desierta, grupos caído, billetera caída, grupos rechaza) | HECHO |
-| H3.S1.M7 | «Oferta para pago» de una subasta adjudicada = monto ganador, cargos 0 | nucleo acepta el pago | probado en la consulta (`paraElPago`); la ida y vuelta real nucleo→entregas se ve en H6.M2 | A MEDIAS |
+| H3.S1.M7 | «Oferta para pago» de una subasta adjudicada = monto ganador, cargos 0 | nucleo acepta el pago | probado en la consulta (`paraElPago`); la ida y vuelta real nucleo→entregas se ve en H6.M2 | DESCARTADO — superada: «oferta para pago» de subasta adjudicada ya no existe (subasta retirada, 410; EJEC11 H9.S2.M2); confirmar con Pablo |
 | H3.S1.M8 | Cancelar subasta sin pujas | con pujas: rechazo; sin pujas: CANCELADA | `integrationTest --tests *CU64SubastaDeCupoTest` 16/16 | HECHO |
 
 ## H4 — Aviso a todos los usuarios
@@ -119,7 +119,7 @@ pendientes de H6.M2. Regresión: test 40/40 · webTest 60/60 · integrationTest 
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | `notificaciones` consume `entregas.subasta_abierta` y notifica a todos (idempotente por evento) | un evento = un aviso por usuario | el evento `entregas.subasta_abierta` sale por el outbox (CU64SubastaDeCupoTest). La app NO tiene push (sin Firebase) ni bandeja conectada al backend, y `notificaciones` no consume eventos: el aviso llega dentro de la app («Cupos en subasta» en el inicio). Falta el canal push | A MEDIAS |
+| H4.S1.M1 | `notificaciones` consume `entregas.subasta_abierta` y notifica a todos (idempotente por evento) | un evento = un aviso por usuario | el evento `entregas.subasta_abierta` sale por el outbox (CU64SubastaDeCupoTest). La app NO tiene push (sin Firebase) ni bandeja conectada al backend, y `notificaciones` no consume eventos: el aviso llega dentro de la app («Cupos en subasta» en el inicio). Falta el canal push | DESCARTADO — superada: `entregas.subasta_abierta` ya no se emite (subasta retirada, EJEC11 H9.S2.M1 quitó las rutas del contrato); confirmar con Pablo |
 
 ## H5 — App: subastar, ver y pujar
 ### H5.S1 — Pantallas de la app
@@ -141,8 +141,8 @@ pendientes de H6.M2. Regresión: test 40/40 · webTest 60/60 · integrationTest 
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H6.S1.M1 | PR a `dev` y `test`, desplegar y aplicar SQL | servicios sanos | healthchecks | TODO |
-| H6.S1.M2 | Recorrido real: subastar, dos pujas de dos usuarios, cierre, cupo cambia, saldos | asientos y saldos cuadran | script + salida | TODO |
+| H6.S1.M1 | PR a `dev` y `test`, desplegar y aplicar SQL | servicios sanos | healthchecks | DESCARTADO — superada: no hay código de subasta que desplegar (retirada en 2026-12-01-ejec11-orden-por-calificacion); confirmar con Pablo |
+| H6.S1.M2 | Recorrido real: subastar, dos pujas de dos usuarios, cierre, cupo cambia, saldos | asientos y saldos cuadran | script + salida | DESCARTADO — superada: no existe recorrido de subasta (retirada en 2026-12-01-ejec11-orden-por-calificacion; el traspaso ordinario quedó en CORR-C H1.S1.M2); confirmar con Pablo |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

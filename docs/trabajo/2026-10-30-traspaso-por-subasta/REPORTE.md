@@ -1,6 +1,6 @@
 # Reporte — Traspaso del cupo por subasta (puja con pago entre las partes)
 
-> **AVANCE: 15 / 21 — 71,4 %.** (`python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-10-30-traspaso-por-subasta/PLAN.md`)
+> **AVANCE: 15 / 21 — 71,4 %** (6 DESCARTADAS el 2026-12-08, «superada; confirmar con Pablo»: la subasta de cupos se retiró —EntregasController 410— y CU64TraspasoPorSubasta se borró en 2026-12-01-ejec11-orden-por-calificacion). Calculado con `python3 .claude/hooks/plan_status.py`.
 
 - Fecha: 2026-10-30 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/traspaso-por-subasta` (integra `origin/test` @ 10 commits posteriores a `ebe0ceb0`)
 - Peldaño de evidencia alcanzado: **`TESTED`** en backend (grupos, nucleo-financiero, entregas: integración contra Postgres real, con `grupos` y la billetera como dobles declarados en `entregas`) y en la app (widget + capturas miradas). **No `VERIFIED`**: falta el recorrido real en TEST (H6).
