@@ -208,8 +208,11 @@ class CU15Test extends BaseDeBilletera {
 
     private int lecturasAjenas(UUID consultor, UUID afectado) {
         return contar(
-                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?"
-                        + " AND tipo_dato = 'HISTORIAL_PAGOS' AND operacion = 'LECTURA'",
+                """
+                SELECT count(*) FROM comun.registro_acceso_datos
+                 WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+                   AND tipo_dato = 'HISTORIAL_PAGOS' AND operacion = 'LECTURA'
+                """,
                 consultor,
                 afectado);
     }
@@ -235,8 +238,10 @@ class CU15Test extends BaseDeBilletera {
                 new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), true, "10.0.0.9"), operador));
         assertThat(lecturasAjenas(operadorId, c.usuario())).isEqualTo(1);
         String fila = (String) dsl.fetchValue(
-                "SELECT row_to_json(r)::text FROM comun.registro_acceso_datos r"
-                        + " WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                """
+                SELECT row_to_json(r)::text FROM comun.registro_acceso_datos r
+                 WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+                """,
                 operadorId,
                 c.usuario());
         assertThat(fila).contains("10.0.0.9").doesNotContain("500.00");

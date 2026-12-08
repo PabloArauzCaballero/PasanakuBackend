@@ -42,9 +42,11 @@ class CU134BitacoraDeLecturaTest extends EscenarioDeCU134 {
         assertThat(ficha).isPresent();
 
         var fila = dsl.fetchOne(
-                "SELECT row_to_json(r)::text AS j, usuario_consultor_id, tipo_dato, operacion, cantidad_registros"
-                        + " FROM comun.registro_acceso_datos r WHERE usuario_afectado_id = ?"
-                        + " AND justificacion = ?",
+                """
+                SELECT row_to_json(r)::text AS j, usuario_consultor_id, tipo_dato, operacion, cantidad_registros
+                  FROM comun.registro_acceso_datos r
+                 WHERE usuario_afectado_id = ? AND justificacion = ?
+                """,
                 participante,
                 "Ticket de soporte D9 por cobro duplicado");
         assertThat(fila).isNotNull();
