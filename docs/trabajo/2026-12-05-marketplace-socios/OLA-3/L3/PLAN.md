@@ -162,7 +162,7 @@ o registrados con razón; PR sin conflicto con `dev`; CI del nuevo head toda ver
 
 | ID | Microtarea | Estado |
 |---|---|---|
-| H3.S3.M7 | Insertar `BotonEscribirAlSocio` en la página del socio y en el producto (`pantallas/alianzas/`, Ola 1) | PENDIENTE (TODO): se hace después del merge del L3 de la Ola 1, PR aparte |
+| H3.S3.M7 | Insertar `BotonEscribirAlSocio` en la página del socio y en el producto (`pantallas/alianzas/`, Ola 1) | PENDIENTE (TODO): se hace después del merge del L3 de la Ola 1, PR aparte · Reverificado 2026-12-07: la condición de espera ya se cumplió (`apps/movil/lib/pantallas/alianzas/` existe en `dev`, Ola 1 L3 mergeada) pero `BotonEscribirAlSocio` sigue sin insertarse en la página del socio/producto (`grep` fuera de `pantallas/conversaciones`: 0 usos). Qué falta exactamente: insertar el botón con `socioId`/`publicacionId` y su test de widget (`flutter test test/pantallas/alianzas`); PR aparte, fuera del alcance de la conciliación (solo documentación) |
 
 ## Bitácora de relevo
 
