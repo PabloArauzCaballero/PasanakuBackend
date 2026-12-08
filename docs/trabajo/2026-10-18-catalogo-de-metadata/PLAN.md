@@ -67,7 +67,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Desplegado y verificado en vivo | Estado cambiado persiste tras recargar | captura en vivo + consulta a la base | BLOQUEADO (DECISION_REQUIRED: ¿autorizás una verificación en vivo en TEST (cambiar el estado de una ficha, recargar y consultar la base)? Esta sesión no despliega ni toca TEST) |
+| H4.S1.M1 | Desplegado y verificado en vivo | Estado cambiado persiste tras recargar | captura en vivo + consulta a la base | A MEDIAS — **Qué anda:** simulado en tres niveles contra el contrato (ver «Simulación 65»/la fila). **Qué no anda:** no hay corrida contra el entorno real. **Falta exactamente:** falta solo la corrida en TEST/dispositivo (Mac de Pablo). **Dónde quedó:** código mergeado en dev; sin cambios pendientes en esta rama. (antes: BLOQUEADO (DECISION_REQUIRED: ¿autorizás una verificación en vivo en TEST (cambiar el estado de una ficha, recargar y consultar la base)? Esta sesión no despliega ni toca TEST)) |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
