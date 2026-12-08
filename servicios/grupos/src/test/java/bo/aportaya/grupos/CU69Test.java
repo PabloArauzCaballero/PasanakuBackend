@@ -119,19 +119,12 @@ class CU69Test extends BaseDeCU69 {
 
     @Test
     @DisplayName(
-            "Dada una referencia personal registrada · Cuando la referencia no responde la verificación · Entonces queda con verificada en false y no puede constituirse en aval")
+            "Dada una referencia personal registrada · Cuando la referencia no responde la verificación · Entonces no existe ningún aval entre participantes al que pueda convertirse (F2.M5)")
     void criterio4() {
-        // Una referencia que no responde no cuenta como respaldo: nadie queda de
-        // avalista por figurar en la agenda de otro.
-        assertThat(
-                        rechazaLaBase(
-                                """
-                        INSERT INTO garantia.aval_participante
-                            (id, participante_id, avalista_usuario_id, monto_avalado, moneda, estado, firmado_en)
-                        VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 100.00, 'BOB',
-                                'VIGENTE', now())
-                        """))
-                .isNotEmpty();
+        // El aval entre participantes se retiro (F2.M5): ninguna referencia, verificada o no, puede
+        // constituirse en avalista, porque la tabla ya no existe.
+        assertThat(rechazaLaBase("SELECT 1 FROM garantia.aval_participante"))
+                .containsIgnoringCase("aval_participante");
     }
 
     @Test

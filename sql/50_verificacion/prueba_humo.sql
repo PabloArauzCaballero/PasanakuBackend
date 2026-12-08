@@ -796,8 +796,6 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-REP-06 tg_resena_convivencia',         'tg_resena_convivencia'),
       ('R-GAR-01 ck_incumplimiento_plazo_guardado','ck_incumplimiento_plazo_guardado'),
       ('R-GAR-02 tg_evidencia_inmutable',        'tg_evidencia_inmutable'),
-      ('R-GAR-03 uq_ejecucion_aval_registro',    'uq_ejecucion_aval_registro'),
-      ('R-GAR-04 tg_ejecucion_aval_tope',        'tg_ejecucion_aval_tope'),
       ('R-GAR-05 uq_restriccion_usuario_vigente','uq_restriccion_usuario_vigente'),
       ('R-GAR-06 ck_devolucion_cuadra',          'ck_devolucion_cuadra'),
       ('R-GAR-07 uq_alerta_temprana_abierta',    'uq_alerta_temprana_abierta'),

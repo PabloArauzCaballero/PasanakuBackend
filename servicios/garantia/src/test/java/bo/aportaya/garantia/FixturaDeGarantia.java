@@ -225,8 +225,6 @@ class FixturaDeGarantia {
         // prueba trae su grupo y su fondo.
         for (String[] tabla : new String[][] {
             {"garantia", "subrogacion"},
-            {"garantia", "ejecucion_aval"},
-            {"garantia", "aval_participante"},
             {"garantia", "devolucion_fondo"},
             {"garantia", "lista_restriccion_interna"},
             {"garantia", "reemplazo_participante"},

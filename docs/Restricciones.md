@@ -3064,8 +3064,6 @@ CREATE TRIGGER tg_notificacion_supresion
 | --- | --- | --- | --- |
 | R-GAR-01 | El plazo de descargo se calcula al notificar y se guarda | Debido proceso | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-02 | La evidencia de incumplimiento es inmutable | Debido proceso · auditoría | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
-| R-GAR-03 | Una ejecución de aval por aval y expediente | Integridad | [[CU-26 Ejecutar el aval y subrogar la deuda]] |
-| R-GAR-04 | Nunca se ejecuta un aval más allá del tope firmado | Protección del avalista | [[CU-26 Ejecutar el aval y subrogar la deuda]] |
 | R-GAR-05 | Una restricción vigente por usuario y tipo, y su levantamiento se motiva | Consumidor financiero | [[CU-27 Restringir al deudor e incluirlo en la lista interna]] |
 | R-GAR-06 | La devolución del fondo no supera lo aportado ni es negativa | Contabilidad | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-07 | Una alerta temprana abierta por usuario, grupo y código, y no se cierra sin desenlace | Gestión de riesgo | [[CU-97 Anticipar el riesgo con alertas tempranas]] |
@@ -3103,35 +3101,6 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_evidencia_inmutable
   BEFORE UPDATE OR DELETE ON evidencia_incumplimiento
   FOR EACH ROW EXECUTE FUNCTION fn_gar_evidencia_inmutable();
-
--- R-GAR-03 · una ejecución por aval y expediente
-ALTER TABLE ejecucion_aval
-  ADD CONSTRAINT uq_ejecucion_aval_registro UNIQUE (aval_id, registro_id),
-  ADD CONSTRAINT ck_ejecucion_aval_monto CHECK (monto_ejecutado > 0),
-  ADD CONSTRAINT ck_ejecucion_aval_plazo CHECK (plazo_respuesta > notificada_en);
-
--- R-GAR-04 · el tope firmado no se estira
-CREATE OR REPLACE FUNCTION fn_gar_validar_tope_aval() RETURNS trigger AS $$
-DECLARE v_tope NUMERIC(14,2); v_usado NUMERIC(14,2); v_estado VARCHAR(15);
-BEGIN
-  SELECT monto_maximo_avalado, estado INTO v_tope, v_estado
-    FROM aval_participante WHERE id = NEW.aval_id FOR UPDATE;
-  IF v_estado <> 'VIGENTE' THEN
-    RAISE EXCEPTION 'R-GAR-04: el aval % no está vigente', NEW.aval_id;
-  END IF;
-  SELECT COALESCE(SUM(monto_ejecutado), 0) INTO v_usado
-    FROM ejecucion_aval
-   WHERE aval_id = NEW.aval_id AND estado <> 'ANULADA' AND id <> NEW.id;
-  IF v_usado + NEW.monto_ejecutado > v_tope THEN
-    RAISE EXCEPTION 'R-GAR-04: la ejecución (% + %) supera el tope avalado %',
-                    v_usado, NEW.monto_ejecutado, v_tope;
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql;
-
-CREATE TRIGGER tg_ejecucion_aval_tope
-  BEFORE INSERT OR UPDATE ON ejecucion_aval
-  FOR EACH ROW EXECUTE FUNCTION fn_gar_validar_tope_aval();
 
 -- R-GAR-05 · una restricción viva por usuario y tipo; levantarla exige motivo
 ALTER TABLE restriccion_usuario

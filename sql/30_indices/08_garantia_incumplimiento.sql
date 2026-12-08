@@ -181,24 +181,6 @@ CREATE INDEX IF NOT EXISTS ix_abono_recuperacion_fecha
 CREATE UNIQUE INDEX IF NOT EXISTS uq_castigo_deuda_deuda_id
   ON garantia.castigo_deuda (deuda_id);
 
-CREATE INDEX IF NOT EXISTS ix_aval_participante_grupo_id
-  ON garantia.aval_participante (grupo_id);
-
-CREATE INDEX IF NOT EXISTS ix_aval_participante_participante_avalado_id
-  ON garantia.aval_participante (participante_avalado_id);
-
-CREATE INDEX IF NOT EXISTS ix_aval_participante_avalista_usuario_id
-  ON garantia.aval_participante (avalista_usuario_id);
-
-CREATE INDEX IF NOT EXISTS ix_aval_participante_estado
-  ON garantia.aval_participante (estado);
-
-CREATE INDEX IF NOT EXISTS ix_ejecucion_aval_aval_id
-  ON garantia.ejecucion_aval (aval_id);
-
-CREATE INDEX IF NOT EXISTS ix_ejecucion_aval_registro_id
-  ON garantia.ejecucion_aval (registro_id);
-
 CREATE INDEX IF NOT EXISTS ix_matriz_sancion_politica_id
   ON garantia.matriz_sancion (politica_id);
 

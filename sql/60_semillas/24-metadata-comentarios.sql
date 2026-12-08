@@ -239,7 +239,6 @@ COMMENT ON COLUMN identidad.referencia_personal.telefono IS '[NEGOCIO] Atributo 
 COMMENT ON COLUMN identidad.referencia_personal.relacion IS '[NEGOCIO] Atributo que representa relacion en el modelo de `referencia_personal`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
 COMMENT ON COLUMN identidad.referencia_personal.verificada IS '[NEGOCIO] Atributo que representa verificada en el modelo de `referencia_personal`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN identidad.referencia_personal.verificada_en IS '[NEGOCIO] Marca temporal o fecha de verificada en `referencia_personal`. [SISTEMA] timestamptz, opcional.';
-COMMENT ON COLUMN identidad.referencia_personal.acepta_ser_avalista IS '[NEGOCIO] Atributo que representa acepta ser avalista en el modelo de `referencia_personal`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON TABLE identidad.rol IS '[NEGOCIO] Un conjunto nombrado de permisos: administrador, soporte, auditor, organizador, participante, invitado.. Permite que la misma persona sea organizadora en un grupo y simple participante en otro, que es lo normal: quien organiza el pasanaku de la oficina probablemente participa en el de su familia sin organizarlo. El `ambito` (GLOBAL / GRUPO / ORGANIZACION) es lo que hace posible esa doble vida.
 
 El rol `AUDITOR` merece mención aparte: existe para que alguien pueda **leer todo sin poder modificar nada**, que es el requisito de una revisión externa o de un regulador. [SISTEMA] Esquema `identidad`, servicio dueño `identidad`.';
@@ -2602,38 +2601,6 @@ COMMENT ON COLUMN garantia.castigo_deuda.motivo IS '[NEGOCIO] Justificación dec
 COMMENT ON COLUMN garantia.castigo_deuda.justificacion IS '[NEGOCIO] Atributo que representa justificacion en el modelo de `castigo_deuda`. [SISTEMA] varchar(400), obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.castigo_deuda.mantiene_registro_reputacional IS '[NEGOCIO] Atributo que representa mantiene registro reputacional en el modelo de `castigo_deuda`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.castigo_deuda.fecha IS '[NEGOCIO] Fecha calendario correspondiente al devengo o ejecución de la operación. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON TABLE garantia.aval_participante IS '[NEGOCIO] El compromiso de una persona de responder por la deuda de otra, hasta cierto monto.. **Formaliza la práctica más antigua del pasanaku: quien te invita responde por vos.** En el pasanaku presencial esto es implícito y poderoso: si traés a alguien que no paga, el grupo te lo cobra a vos, socialmente. La entidad lo hace explícito, con monto máximo y aceptación firmada.
-
-`avalistaUsuarioId` suele coincidir con `participante.invitadoPorId` (M2): la cadena de confianza se convierte en cadena de responsabilidad.
-
-`montoMaximoAvalado` y `alcance` (total / un período / porcentaje) permiten que el aval sea proporcionado: nadie va a avalar de forma ilimitada a un conocido, pero sí puede avalar un período.
-
-`esParticipanteDelGrupo` distingue dos situaciones distintas: si el avalista está en el grupo, se le puede descontar de su propio turno; si es externo, hay que cobrarle por fuera. [SISTEMA] Esquema `garantia`, servicio dueño `garantia`.';
-COMMENT ON COLUMN garantia.aval_participante.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN garantia.aval_participante.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `grupo`, con índice B-tree.';
-COMMENT ON COLUMN garantia.aval_participante.participante_avalado_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `participante`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `participante`, con índice B-tree.';
-COMMENT ON COLUMN garantia.aval_participante.avalista_usuario_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
-COMMENT ON COLUMN garantia.aval_participante.token_aceptacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `token_verificacion`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `token_verificacion`, sensibilidad SECRETO.';
-COMMENT ON COLUMN garantia.aval_participante.es_participante_del_grupo IS '[NEGOCIO] Indicador booleano que señala si participante del grupo en `aval_participante`. [SISTEMA] boolean, obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.aval_participante.monto_maximo_avalado IS '[NEGOCIO] Importe monetario correspondiente a maximo avalado en `aval_participante`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
-COMMENT ON COLUMN garantia.aval_participante.alcance IS '[NEGOCIO] Atributo que representa alcance en el modelo de `aval_participante`. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.aval_participante.porcentaje_responsabilidad IS '[NEGOCIO] Tasa porcentual o alícuota aplicable a responsabilidad. [SISTEMA] decimal(5,2), obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.aval_participante.aceptado_en IS '[NEGOCIO] Marca temporal o fecha de aceptado en `aval_participante`. [SISTEMA] timestamptz, opcional.';
-COMMENT ON COLUMN garantia.aval_participante.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
-COMMENT ON COLUMN garantia.aval_participante.liberado_en IS '[NEGOCIO] Marca temporal o fecha de liberado en `aval_participante`. [SISTEMA] timestamptz, opcional.';
-COMMENT ON TABLE garantia.ejecucion_aval IS '[NEGOCIO] El acto de exigirle al avalista que pague.. Es el momento más delicado del módulo: **se le está cobrando a alguien la deuda de otro**. Por eso `notificar()` y `plazoRespuesta` son obligatorios: el avalista tiene derecho a enterarse, a verificar y a responder antes de que se le exija.
-
-`generaDeudaDelAvalista` cierra el círculo con honestidad: si el avalista tampoco paga, se le abre **su propio expediente** de incumplimiento (tipo `INCUMPLIMIENTO_AVAL`). El aval no es simbólico; tiene consecuencias reales para quien lo firma. Y eso es lo que hace que la gente avale con criterio, que es justamente el filtro que se busca. [SISTEMA] Esquema `garantia`, servicio dueño `garantia`.';
-COMMENT ON COLUMN garantia.ejecucion_aval.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN garantia.ejecucion_aval.aval_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `aval_participante`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `aval_participante`, con índice B-tree.';
-COMMENT ON COLUMN garantia.ejecucion_aval.registro_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `registro_incumplimiento`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `registro_incumplimiento`, con índice B-tree.';
-COMMENT ON COLUMN garantia.ejecucion_aval.deuda_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `deuda_participante`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `deuda_participante`, sensibilidad FINANCIERO.';
-COMMENT ON COLUMN garantia.ejecucion_aval.pago_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `pago`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `pago`.';
-COMMENT ON COLUMN garantia.ejecucion_aval.monto_ejecutado IS '[NEGOCIO] Importe monetario correspondiente a ejecutado en `ejecucion_aval`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
-COMMENT ON COLUMN garantia.ejecucion_aval.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.ejecucion_aval.notificada_en IS '[NEGOCIO] Marca temporal o fecha de notificada en `ejecucion_aval`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.ejecucion_aval.plazo_respuesta IS '[NEGOCIO] Atributo que representa plazo respuesta en el modelo de `ejecucion_aval`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.ejecucion_aval.genera_deuda_del_avalista IS '[NEGOCIO] Atributo que representa genera deuda del avalista en el modelo de `ejecucion_aval`. [SISTEMA] boolean, obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON TABLE garantia.politica_sancion IS '[NEGOCIO] Las reglas del proceso sancionatorio: si requiere acuerdo del grupo, plazos de descargo y apelación, y prescripción.. Define las **garantías procesales**. `plazoDescargoDias` y `plazoApelacionDias` no son configuración técnica: son los derechos del sancionado. Que sean parametrizables por grupo permite que un grupo formal tenga plazos más largos y uno pequeño resuelva más rápido.
 
 `requiereAcuerdoGrupo` decide si las sanciones las aplica el organizador o las vota el grupo. Para expulsiones, votarlas es lo correcto. [SISTEMA] Esquema `garantia`, servicio dueño `garantia`.';

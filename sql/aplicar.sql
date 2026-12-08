@@ -206,8 +206,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/08_garantia_incumplimiento/subrogacion.sql
 \ir 10_tablas/08_garantia_incumplimiento/abono_recuperacion.sql
 \ir 10_tablas/08_garantia_incumplimiento/castigo_deuda.sql
-\ir 10_tablas/08_garantia_incumplimiento/aval_participante.sql
-\ir 10_tablas/08_garantia_incumplimiento/ejecucion_aval.sql
 \ir 10_tablas/08_garantia_incumplimiento/politica_sancion.sql
 \ir 10_tablas/08_garantia_incumplimiento/matriz_sancion.sql
 \ir 10_tablas/08_garantia_incumplimiento/sancion.sql

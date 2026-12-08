@@ -3072,39 +3072,6 @@ CREATE TRIGGER tg_evidencia_inmutable
   BEFORE UPDATE OR DELETE ON evidencia_incumplimiento
   FOR EACH ROW EXECUTE FUNCTION fn_gar_evidencia_inmutable();
 
--- R-GAR-03 · una ejecución por aval y expediente
-ALTER TABLE ejecucion_aval DROP CONSTRAINT IF EXISTS uq_ejecucion_aval_registro;
-ALTER TABLE ejecucion_aval DROP CONSTRAINT IF EXISTS ck_ejecucion_aval_monto;
-ALTER TABLE ejecucion_aval DROP CONSTRAINT IF EXISTS ck_ejecucion_aval_plazo;
-ALTER TABLE ejecucion_aval
-  ADD CONSTRAINT uq_ejecucion_aval_registro UNIQUE (aval_id, registro_id),
-  ADD CONSTRAINT ck_ejecucion_aval_monto CHECK (monto_ejecutado > 0),
-  ADD CONSTRAINT ck_ejecucion_aval_plazo CHECK (plazo_respuesta > notificada_en);
-
--- R-GAR-04 · el tope firmado no se estira
-CREATE OR REPLACE FUNCTION fn_gar_validar_tope_aval() RETURNS trigger AS $$
-DECLARE v_tope NUMERIC(14,2); v_usado NUMERIC(14,2); v_estado VARCHAR(15);
-BEGIN
-  SELECT monto_maximo_avalado, estado INTO v_tope, v_estado
-    FROM aval_participante WHERE id = NEW.aval_id FOR UPDATE;
-  IF v_estado <> 'VIGENTE' THEN
-    RAISE EXCEPTION 'R-GAR-04: el aval % no está vigente', NEW.aval_id;
-  END IF;
-  SELECT COALESCE(SUM(monto_ejecutado), 0) INTO v_usado
-    FROM ejecucion_aval
-   WHERE aval_id = NEW.aval_id AND estado <> 'ANULADA' AND id <> NEW.id;
-  IF v_usado + NEW.monto_ejecutado > v_tope THEN
-    RAISE EXCEPTION 'R-GAR-04: la ejecución (% + %) supera el tope avalado %',
-                    v_usado, NEW.monto_ejecutado, v_tope;
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS tg_ejecucion_aval_tope ON ejecucion_aval;
-CREATE TRIGGER tg_ejecucion_aval_tope
-  BEFORE INSERT OR UPDATE ON ejecucion_aval
-  FOR EACH ROW EXECUTE FUNCTION fn_gar_validar_tope_aval();
-
 -- R-GAR-05 · una restricción viva por usuario y tipo; levantarla exige motivo
 ALTER TABLE restriccion_usuario DROP CONSTRAINT IF EXISTS ck_restriccion_levantamiento;
 ALTER TABLE restriccion_usuario DROP CONSTRAINT IF EXISTS ck_restriccion_vigencia;

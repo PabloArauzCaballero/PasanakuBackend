@@ -593,46 +593,6 @@ package "Cobertura, Deuda y Recuperacion" {
 }
 
 ' ============================================================
-package "Aval Solidario" {
-
-  class AvalParticipante {
-    - id: UUID
-    - grupoId: UUID
-    - participanteAvaladoId: UUID
-    - avalistaUsuarioId: UUID
-    - esParticipanteDelGrupo: Boolean
-    - montoMaximoAvalado: Decimal
-    - alcance: String <<TOTAL | UN_PERIODO | PORCENTAJE>>
-    - porcentajeResponsabilidad: Decimal
-    - aceptadoEn: DateTime
-    - tokenAceptacionId: UUID
-    - estado: String <<PENDIENTE | VIGENTE | EJECUTADO | LIBERADO | RECHAZADO>>
-    - liberadoEn: DateTime
-    --
-    + aceptar(tokenId)
-    + montoDisponible(): Decimal
-    + ejecutar(monto): EjecucionAval
-    + liberar(motivo)
-  }
-
-  class EjecucionAval {
-    - id: UUID
-    - avalId: UUID
-    - registroId: UUID
-    - deudaId: UUID
-    - montoEjecutado: Decimal
-    - estado: String <<NOTIFICADA | ACEPTADA | PAGADA | RECHAZADA | EN_DISPUTA>>
-    - notificadaEn: DateTime
-    - plazoRespuesta: DateTime
-    - pagoId: UUID
-    - generaDeudaDelAvalista: Boolean
-    --
-    + notificar()
-    + registrarPago(pagoId)
-    + escalarPorNoPago()
-  }
-}
-
 ' ============================================================
 package "Sanciones con Debido Proceso" {
 
@@ -833,8 +793,6 @@ DeudaParticipante "1" *-- "0..*" AbonoRecuperacion
 DeudaParticipante "1" *-- "0..1" CastigoDeuda
 DeudaParticipante "1" -- "0..1" Subrogacion
 
-AvalParticipante "1" *-- "0..*" EjecucionAval
-EjecucionAval ..> DeudaParticipante : abona / traslada >
 
 PoliticaSancion "1" *-- "1..*" MatrizSancion
 MatrizSancion "1" ..> "0..*" Sancion : instancia >
@@ -887,15 +845,6 @@ note bottom of MatrizSancion
   Sin esto, expulsar a alguien es arbitrario.
 end note
 
-note bottom of AvalParticipante
-  Formaliza la practica real del pasanaku: quien
-  te invita responde por ti. avalistaUsuarioId
-  puede ser el invitadoPorId del participante
-  (M2). La ejecucion del aval abona la deuda del
-  avalado y, si el avalista tampoco paga, se le
-  abre su propio RegistroIncumplimiento
-  (tipo = INCUMPLIMIENTO_AVAL).
-end note
 
 note bottom of CastigoDeuda
   Castigar (dar de baja contablemente) NO borra
@@ -1294,36 +1243,6 @@ entity "castigo_deuda" as castigo {
   fecha : TIMESTAMPTZ
 }
 
-entity "aval_participante" as aval {
-  * id : UUID <<PK>>
-  --
-  # grupo_id : UUID <<FK, IDX>>
-  # participante_avalado_id : UUID <<FK, IDX>>
-  # avalista_usuario_id : UUID <<FK, IDX>>
-  # token_aceptacion_id : UUID <<FK, NULL, M1>>
-  es_participante_del_grupo : BOOLEAN
-  monto_maximo_avalado : DECIMAL(14,2)
-  alcance : VARCHAR(15) <<CK>>
-  porcentaje_responsabilidad : DECIMAL(5,2)
-  aceptado_en : TIMESTAMPTZ <<NULL>>
-  estado : VARCHAR(15) <<CK, IDX>>
-  liberado_en : TIMESTAMPTZ <<NULL>>
-}
-
-entity "ejecucion_aval" as ejecaval {
-  * id : UUID <<PK>>
-  --
-  # aval_id : UUID <<FK, IDX>>
-  # registro_id : UUID <<FK, IDX>>
-  # deuda_id : UUID <<FK>>
-  # pago_id : UUID <<FK, NULL, M3>>
-  monto_ejecutado : DECIMAL(14,2)
-  estado : VARCHAR(15) <<CK>>
-  notificada_en : TIMESTAMPTZ
-  plazo_respuesta : TIMESTAMPTZ
-  genera_deuda_del_avalista : BOOLEAN
-}
-
 entity "politica_sancion" as polsanc {
   * id : UUID <<PK>>
   --
@@ -1573,8 +1492,6 @@ cobertura ||--o| deuda : "origina"
 deuda ||--o{ abono : "amortiza con"
 deuda ||--o| castigo : "se castiga"
 deuda ||--o| subrog : "es subrogada en"
-aval ||--o{ ejecaval : "se ejecuta"
-ejecaval }o--|| deuda : "abona"
 polsanc ||--|{ matriz : "tabula"
 matriz ||--o{ sancion : "instancia"
 sancion ||--o{ apel : "se apela"
@@ -1626,13 +1543,6 @@ note bottom of sancion
   si se apelo, resolucion. Toda transicion queda
   en la bitacora del modulo 9 y genera
   evento_reputacion en el modulo 6.
-end note
-
-note bottom of aval
-  avalista_usuario_id -> usuario.id (M1) y suele
-  coincidir con participante.invitado_por_id (M2):
-  formaliza el "yo respondo por el" del pasanaku
-  presencial con monto maximo y aceptacion firmada.
 end note
 
 @enduml
