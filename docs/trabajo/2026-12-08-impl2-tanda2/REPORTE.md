@@ -1,21 +1,18 @@
-> **AVANCE: 1 / 2 — 50,0 %.**
+> **AVANCE: 2 / 2 — 100,0 %.**
 
 # Reporte — Implementación tanda 2 (segunda pasada)
 
 - Fecha: 2026-12-08 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/impl2-tanda2-20261208`
-- Peldaño de evidencia: M1 `TESTED` (unitarias dirigidas, 4/0); M2 `RUNS` (compila, predicado probado en PG16 real; test de integración sin correr).
+- Peldaño de evidencia: M1 `TESTED` (unitarias 4/0); M2 `TESTED` (integración con PG real en CI; no se ejercitó la ruta HTTP de entregas contra un kyc desplegado).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
+| H1.S1.M2 (L4L6 H1.S3.M6) | Titularidad solo contra documento aprobado y vigente | `./gradlew :servicios:kyc:integrationTest` (CI, Testcontainers) | success en PR 783 commit 57dda524d (`evidencia/F1.L4.M18-ci-integracion.txt`) |
 | H1.S1.M1 (L4L6 H1.S3.M4) | R-SEG-04: aprobar un reporte con `generado_por` NULL o aprobador nulo se rechaza (antes `equals(null)` lo dejaba pasar) | `./gradlew :servicios:cumplimiento:spotlessCheck :servicios:cumplimiento:test --tests '*SegregacionDelReporteTest'` | BUILD SUCCESSFUL, 4 tests / 0 fallas (`evidencia/F1.L4.M07-segregacion.txt`) |
 
 ## A medias
-### H1.S1.M2 (L4L6 H1.S3.M6) — Titularidad contra KYC aprobado vigente
-- Qué anda: `RegistroRepositorio.hashDelDocumento` (servicios/kyc) solo devuelve documento `APROBADA` y no vencido; compila y pasa spotless; el predicado da el resultado esperado en PG16 real para 6 casos (`evidencia/F1.L4.M18-predicado-psql.txt`).
-- Qué no anda: nada conocido; el caso nuevo de `CUVerificarTitularidadTest` no se corrió.
-- Qué falta exactamente: `./gradlew :servicios:kyc:integrationTest --tests '*CUVerificarTitularidadTest'`; falta solo la corrida en TEST/dispositivo (Mac de Pablo) — aquí no hay Docker.
-- Dónde quedó: rama `claude/impl2-tanda2-20261208`, compila.
+ninguna
 
 ## Pendiente (no se abrieron en esta sesión; quedan como en sus planes de origen)
 | ID | Estado | Nota de triage de esta sesión |
@@ -29,7 +26,7 @@
 - `evidencia/F1.L4.M07-segregacion.txt`, `evidencia/F1.L4.M18-predicado-psql.txt`.
 
 ## No cubierto
-- Integración con PostgreSQL de `CU43RechazosTest` y de `CUVerificarTitularidadTest` (sin Docker). Jobs de CI no consultados.
+- Integración local (sin Docker): solo se cubre en CI. Ruta real entregas → kyc desplegados no ejercitada.
 
 ## Desvíos del plan
 - La rama se creó en un worktree (`/home/user/wt-tanda2`) porque el checkout principal tenía un cambio local de fin de línea en `gradlew.bat` y el descarte fue denegado.
