@@ -1,0 +1,4 @@
+$ dart analyze --fatal-infos
+No issues found!
+$ flutter test test/pasanaku test/goldens test/a11y test/navegacion
+01:36 +592: All tests passed!
