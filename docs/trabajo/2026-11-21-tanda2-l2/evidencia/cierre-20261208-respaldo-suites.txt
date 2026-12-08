@@ -1,0 +1,32 @@
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
+
+> Task :servicios:entregas:compileJava
+> Task :servicios:entregas:processResources
+> Task :servicios:entregas:classes
+> Task :servicios:entregas:compileTestJava
+> Task :servicios:entregas:processTestResources
+> Task :servicios:entregas:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:entregas:test
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:garantia:webTest
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:entregas:webTest
+
+BUILD SUCCESSFUL in 43s
+42 actionable tasks: 10 executed, 32 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+
+# Conteos leídos de servicios/*/build/test-results/*/TEST-*.xml (BD local 5433 con sql/aplicar.sql)
+entregas test tests 69 fallas 0
+entregas webTest tests 111 fallas 0
+garantia test tests 64 fallas 0
+garantia webTest tests 66 fallas 0
+# No cubierto: tests de integración (Testcontainers) — no hay Docker en esta sesión.
