@@ -12,12 +12,12 @@
 ## H1 — Validez de los cierres y ausencia de regresiones
 **CA:** Dado el estado de `origin/dev`, cuando se audita cada fila nueva en HECHO y se re-ejecuta una muestra, entonces cada fila queda clasificada (válida / sin evidencia / falsa) y la regresión está en verde o con el rojo clasificado.
 **DoD:** `evidencia/auditoria-filas.txt` + `evidencia/reejecucion-*.txt` + CI de dev.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Auditoría y re-ejecución
 **CA:** Toda fila nueva en HECHO tiene evidencia localizable o queda señalada; la muestra re-ejecutada coincide.
 **DoD:** salidas en `evidencia/`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@
 | H1.S1.M3 | Re-ejecutar el verificador de estados de #760 | test en verde | `python3 -I scripts/test_verificar_estados_frontend.py` | HECHO — 4 tests OK + verificador OK sobre dev (`evidencia/reejecucion-760-estados-front.txt`) |
 | H1.S1.M4 | Re-ejecutar una muestra de afirmaciones de integración de la nube | coinciden con lo declarado | gradle/flutter dirigidos → `evidencia/reejecucion-*.txt` | HECHO — 6 clases, 34 tests, 0 fallos; los conteos coinciden con lo declarado (`evidencia/reejecucion-muestra-nube.txt`) |
 | H1.S1.M6 | Cerrar plan-correcciones H1.S4.M2 con la re-ejecución de M2 | fila en HECHO con evidencia | `grep H1.S4.M2 PLAN.md` | HECHO |
-| H1.S1.M5 | CI completo de `dev` sobre la punta auditada | todos los jobs en verde | `gh run view <id> --json jobs` | TODO |
+| H1.S1.M5 | CI completo de `dev` sobre la punta auditada | todos los jobs en verde | `gh run view <id> --json jobs` | HECHO — run 48082739625 (#765) success: test, webTest, integrationTest, contractTest, sagaTest, cobertura, Flutter 1422, Angular, portal E2E (`evidencia/regresion-765.txt`) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

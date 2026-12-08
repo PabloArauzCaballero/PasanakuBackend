@@ -1,9 +1,9 @@
 # Reporte — Auditoría de los HECHO que cerraron las sesiones de la nube
 
-> **AVANCE: 5 / 6 — 83,3 %.** Falta H1.S1.M5: la regresión completa del PR #765 (`dev` → `test`) todavía corre.
+> **AVANCE: 6 / 6 — 100 %.**
 
 - Fecha: 2026-12-08 · Plan: [PLAN.md](./PLAN.md) · Rama: `pablo/plataforma/auditoria-cierres-nube`
-- Peldaño de evidencia alcanzado: `TESTED` (re-ejecución dirigida en la Mac con Docker); `REGRESSION_VERIFIED` queda pendiente de M5.
+- Peldaño de evidencia alcanzado: `REGRESSION_VERIFIED`: re-ejecución dirigida en la Mac con Docker, más la regresión completa del PR #765 en verde.
 
 ## Completado
 
@@ -13,6 +13,7 @@
 | H1.S1.M2 | El único cambio de dinero (#757, alias compartido) pasa contra PostgreSQL real | `integrationTest --tests *AliasDeTransferenciaRepositorioTest` | 4/0 — `evidencia/reejecucion-757-alias.txt` |
 | H1.S1.M3 | El verificador de estados del front que agregó #760 funciona | `python3 -I scripts/test_verificar_estados_frontend.py` | 4 OK — `evidencia/reejecucion-760-estados-front.txt` |
 | H1.S1.M4 | Una muestra de afirmaciones de integración de la nube, re-ejecutada | gradle dirigido (6 clases) | 34 tests, 0 fallos; los conteos coinciden — `evidencia/reejecucion-muestra-nube.txt` |
+| H1.S1.M5 | Regresión completa de `dev` (todo lo mergeado hoy) en verde | run 48082739625 de #765 | success — `evidencia/regresion-765.txt` |
 | H1.S1.M6 | plan-correcciones H1.S4.M2 pasa de A MEDIAS a HECHO con la corrida de M2 | `grep H1.S4.M2` | fila con la evidencia |
 
 ## A medias
@@ -21,9 +22,7 @@ ninguna
 
 ## Pendiente
 
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S1.M5 | TODO | Que termine la corrida 48082739625 (#765) con «Los cinco corredores» y «Frontend — Flutter y Angular». |
+ninguna
 
 ## Evidencia
 
