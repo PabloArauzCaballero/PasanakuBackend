@@ -70,6 +70,7 @@ regeneración idempotente (segunda corrida sin diff); verificación de deriva `p
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S4.M1 | `<<CK>>` en el modelo: `reembolso.monto > 0`; `>= 0` en `pago.monto_comision_proveedor`, `pago.monto_neto_acreditado`, `obligacion_aporte.{monto_pagado,monto_recargo,monto_condonado,monto_cubierto_garantia}`, `disputa_pago.monto_disputado`, `orden_cobro.monto_exacto` | `INSERT`/`UPDATE` negativo con `svc_aportes` → `23514` en cada columna | `evidencia/M3-importes-antes.txt` (18/29) y `M3-importes-despues.txt` (29/29, re-aplicado sobre base existente) | HECHO |
+| H1.S4.M3 | Rehacer desde el modelo los `CHECK >= 0` de importes de `grupos` que traía el PR rechazado #770 (`traspaso_cupo.deuda_transferida`, `periodo.monto_objetivo`/`monto_recaudado`, `turno.monto_estimado_cobro`, `postulacion_emparejamiento.monto_deseado`/`rango_monto_min`/`rango_monto_max`, `propuesta_grupo.monto_aporte`). NO se toca `CanalPago` ni `ck_pago_canal` (el contrato `EntradaCobro` acepta 7 canales) | `INSERT` negativo con el rol de grupos → `23514` en las 8 columnas; `generar_ddl.py` dos veces sin diff; `ck_pago_canal` intacto | `evidencia/M6-importes-grupos.txt` (8/8 columnas; 3 de 8 tablas con filas, el resto con copia de la tabla; re-aplicado sobre base de `origin/dev`) | HECHO |
 | H1.S4.M2 | Respuesta 422 de la API ante reembolso negativo | — | — | TODO (carril L1, F1.L1.M01 partes 1-2: contrato y tipo `Importe`) |
 
 ### H1.S5 — F1.S1.M4: unicidad de `clave_idempotencia`
