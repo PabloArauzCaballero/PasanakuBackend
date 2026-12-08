@@ -58,8 +58,10 @@ class CU10ExpiracionTest extends BaseDeBilletera {
 
     private int eventos(UUID orden) {
         return contar(
-                "SELECT count(*) FROM nucleo_financiero.evento_dominio WHERE tipo ="
-                        + " 'nucleo_financiero.recarga_expirada' AND agregado_id = ?",
+                """
+                SELECT count(*) FROM nucleo_financiero.evento_dominio
+                 WHERE tipo = 'nucleo_financiero.recarga_expirada' AND agregado_id = ?
+                """,
                 orden);
     }
 
@@ -83,9 +85,11 @@ class CU10ExpiracionTest extends BaseDeBilletera {
         assertThat(expiradas).isGreaterThanOrEqualTo(1);
         assertThat(estado(pedida.ordenRecargaId())).isEqualTo("EXPIRADA");
         assertThat(contar(
-                        "SELECT count(*) FROM nucleo_financiero.evento_dominio WHERE tipo ="
-                                + " 'nucleo_financiero.recarga_expirada' AND agregado_id = ?"
-                                + " AND payload->>'moneda' = 'BOB' AND payload->>'monto' LIKE '250.00%'",
+                        """
+                        SELECT count(*) FROM nucleo_financiero.evento_dominio
+                         WHERE tipo = 'nucleo_financiero.recarga_expirada' AND agregado_id = ?
+                           AND payload->>'moneda' = 'BOB' AND payload->>'monto' LIKE '250.00%'
+                        """,
                         pedida.ordenRecargaId()))
                 .isEqualTo(1);
         assertThat(contar("SELECT saldo_disponible::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuenta))

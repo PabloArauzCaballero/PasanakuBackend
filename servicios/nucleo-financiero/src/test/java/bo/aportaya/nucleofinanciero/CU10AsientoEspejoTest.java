@@ -58,11 +58,10 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
     }
 
     private BigDecimal suma(String columna, UUID asiento) {
-        return (BigDecimal) dsl.fetchOne(
-                        "SELECT COALESCE(SUM(" + columna + "), 0) FROM nucleo_financiero.movimiento_contable"
-                                + " WHERE asiento_id = ?",
-                        asiento)
-                .get(0);
+        String consulta = "debe".equals(columna)
+                ? "SELECT COALESCE(SUM(debe), 0) FROM nucleo_financiero.movimiento_contable WHERE asiento_id = ?"
+                : "SELECT COALESCE(SUM(haber), 0) FROM nucleo_financiero.movimiento_contable WHERE asiento_id = ?";
+        return (BigDecimal) dsl.fetchOne(consulta, asiento).get(0);
     }
 
     private UUID asientoDe(UUID transaccion) {
@@ -91,16 +90,20 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
                 .containsExactlyInAnyOrder(
                         codigoCustodia + "|450.00|0.00|BOB", codigoSaldoUsuarios + "|0.00|450.00|BOB");
         assertThat(dsl.fetchOne(
-                                "SELECT origen_tipo || '|' || origen_id || '|' || estado FROM"
-                                        + " nucleo_financiero.asiento_contable WHERE id = ?",
+                                """
+                                SELECT origen_tipo || '|' || origen_id || '|' || estado
+                                  FROM nucleo_financiero.asiento_contable WHERE id = ?
+                                """,
                                 asiento)
                         .get(0))
                 .isEqualTo("BILLETERA|" + salida.transaccionId() + "|CONFIRMADO");
         // El evento que publica la recarga lleva la moneda y los enlaces a billetera y mayor.
         assertThat(contar(
-                        "SELECT count(*) FROM nucleo_financiero.evento_dominio WHERE tipo ="
-                                + " 'nucleo_financiero.recarga_acreditada' AND agregado_id = ?"
-                                + " AND payload->>'asientoId' = ? AND payload->>'moneda' = 'BOB'",
+                        """
+                        SELECT count(*) FROM nucleo_financiero.evento_dominio
+                         WHERE tipo = 'nucleo_financiero.recarga_acreditada' AND agregado_id = ?
+                           AND payload->>'asientoId' = ? AND payload->>'moneda' = 'BOB'
+                        """,
                         pedida.ordenRecargaId(),
                         asiento.toString()))
                 .isEqualTo(1);
@@ -139,8 +142,7 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
                 .hasMessageContaining("ya esta ACREDITADA");
 
         assertThat(contar(
-                        "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE origen_id = ?"
-                                + " AND tipo = 'RECARGA'",
+                        "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE origen_id = ? AND tipo = 'RECARGA'",
                         pedida.ordenRecargaId()))
                 .isEqualTo(1);
         assertThat(contar(
