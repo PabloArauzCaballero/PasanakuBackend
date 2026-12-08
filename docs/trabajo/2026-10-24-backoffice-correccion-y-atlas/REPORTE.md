@@ -1,6 +1,8 @@
 # Reporte — Backoffice: corregir lo roto y llevarlo al estándar del portal de Atlas (corte H0)
 
-> **AVANCE: 15 / 31 — 48,4 %.** Solo cuenta lo ya desglosado en microtareas (H0, H1, H3.S1/S3, H6); H2, H4.B y H5 todavía no están desglosadas, así que el total real es mayor. **Nada se verificó contra TEST ni contra la API real:** el entorno no alcanza el host de TEST (H1.S1.M1, bloqueado por Pablo). Todo lo visual y de flujo está en `VERIFIED_FUNCTIONAL_ONLY` contra el simulado (Prism).
+> **AVANCE: 22 / 32 — 68,8 %** (filas del `PLAN.md`, `plan_status.py`, 2026-12-08). Siguen: 4 BLOQUEADO (sesión real en TEST: credencial del operador) y 1 A MEDIAS (H3.S3.M1, textos de vacío). La red hacia TEST ya está habilitada (H1.S1.M1 HECHO).
+>
+> Línea anterior (2026-10-24): **AVANCE: 15 / 31 — 48,4 %.** Solo cuenta lo ya desglosado en microtareas (H0, H1, H3.S1/S3, H6); H2, H4.B y H5 todavía no están desglosadas, así que el total real es mayor. **Nada se verificó contra TEST ni contra la API real:** el entorno no alcanza el host de TEST (H1.S1.M1, bloqueado por Pablo). Todo lo visual y de flujo está en `VERIFIED_FUNCTIONAL_ONLY` contra el simulado (Prism).
 
 - Fecha: 2026-10-24 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/keen-cray-d0wpgf` (12 commits sobre `dev` = `test` 040e0bd7)
 - PRs: [#187 → dev](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/187) · [#188 → test](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/188) (sin mergear; el merge lo decide Pablo)
@@ -86,3 +88,31 @@ $ python3 -I scripts/verificar_rutas_frontend.py   → 87 rutas · 79 con contra
 | `POST /extraccion/*` sin servicio | Mapear a `auditoria` (regla 98.7: un servicio nuevo exige justificación) | Pablo |
 | Acciones de cabecera: envolver vs. scroll | Envolver (no ocultar estados) | Pablo / quien diseñó el carril |
 | La regla de «una tarjeta con pestañas» es de `mantra-core-health`, no de Pasanaku | No aplica a Pasanaku | — |
+
+## Cierre 2026-12-08 (trabajo `2026-12-08-cierre-backoffice-viejos`)
+| ID | Resultado | Evidencia |
+|---|---|---|
+| H0.S6.M2 | HECHO — #187 y #188 mergeados el 2026-10-24 | `evidencia/cierre-2026-12-08/H0-S6-M2-prs.txt` |
+| H0.S6.M3 | DESCARTADO — superada (el frontend vive en este monorepo); confirmar con Pablo | — |
+| H1.S1.M1 | HECHO — `curl` a `/api/v1/sesiones` → 401; backoffice desplegado → 200 | `evidencia/cierre-2026-12-08/H1-S1-M1-curl.txt` |
+| H1.S1.M2–M4 | BLOQUEADO — credencial del operador / versión desplegada (ver plan, «Simulación 65») | — |
+| H3.S1.M1 | HECHO — inventario generado | `evidencia/cierre-2026-12-08/H3-inventario-estados.md` |
+| H3.S1.M2, H3.S2.M1 | DESCARTADO — superadas por `2026-10-26-backoffice-listados-y-navegacion`; confirmar con Pablo | — |
+| H3.S3.M2 | HECHO — regla 95.2 en `verificar_frontend.py` + test + CI; mutación rojo/verde | `evidencia/cierre-2026-12-08/H3-S3-M2-regla-95-2.txt` |
+| H6.S1.M1 | HECHO (frontend): typecheck 0, lint OK, 1679 + 111 PASS | `evidencia/cierre-2026-12-08/H7-*.txt` |
+| H6.S1.M2 | DESCARTADO — superada por las capturas de 2026-10-26; confirmar con Pablo | — |
+| H6.S1.M4 | HECHO — este reporte | — |
+
+### A medias
+**H3.S3.M1 — textos de vacío.** Qué anda: `ap-estado-vacio` deduce el porqué y la acción según el motivo. Qué no anda: `ap-estado-de-pantalla` pasa `explicacion=""` (suprime el porqué) y varios `vacio:` son una sola frase sin qué hacer («No hay respaldos registrados.», «En cero»). Qué falta: redactar texto con porqué y acción por pantalla (52 textos `vacio:` en `rutas/`) y un spec que lo exija. Dónde quedó: sin tocar; `origin/dev` compila.
+**H4.B.M1.** `GET /grupos/solicitudes` existe (`grupos.yaml:73`, commit `4a25671ee`); no se corrió su `GruposBandejaWebTest` (ENVIRONMENT: sin PostgreSQL para `generateJooq`). Las filas `H4.B.*` usan IDs fuera del formato y no cuentan en el avance.
+
+### Bloqueos
+- **H1.S1.M2–M4, H6.S1.M3:** sesión real contra TEST (credencial + segundo factor del operador; versión desplegada). Destraba: Pablo.
+- **H4.B.M3, H4.B.M4:** operaciones inexistentes en `publicidad.yaml` / `identidad.yaml`; compilar servicios exige PostgreSQL local (ENVIRONMENT).
+- **H4.B.M5 (DECISION_REQUIRED, sin cambios):** ¿`POST /extraccion/*` se mapea a `auditoria` (recomendado: un servicio nuevo exige justificación, regla 98.7) o se crea `extraccion`?
+- `H2` (recorrido botón por botón), `H4.C`, `H4.D`, `H5` (20 bloques de Atlas): sin microtareas desglosadas; siguen `TODO` y no cuentan.
+
+### Decisiones y hallazgos
+- `verificar_rutas_frontend.py` hoy falla en `origin/dev` por rutas de `publicidad/socios` (trabajo ajeno) y por `GET /grupos/solicitudes-escaladas` en `CONOCIDAS_SIN_CONTRATO` marcada «ya tiene contrato» (falso positivo: `grupos.yaml` no tiene esa ruta). Fuera de alcance; anotado.
+- **No cubierto:** e2e, suites de `servicios/*`, TEST con sesión real.

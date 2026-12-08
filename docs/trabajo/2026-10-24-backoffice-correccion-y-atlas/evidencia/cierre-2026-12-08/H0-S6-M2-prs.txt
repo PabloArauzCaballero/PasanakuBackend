@@ -1,0 +1,3 @@
+$ gh api repos/pabloarauzcaballero/pasanakubackend/pulls/{187,188} --jq state,merged,base,merged_at
+#187 state=closed merged=true base=dev merged_at=2026-10-24T14:02:35Z
+#188 state=closed merged=true base=test merged_at=2026-10-24T14:02:38Z
