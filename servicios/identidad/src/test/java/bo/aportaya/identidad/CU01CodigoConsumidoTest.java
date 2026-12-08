@@ -103,7 +103,7 @@ class CU01CodigoConsumidoTest {
 
     @Test
     @DisplayName(
-            "Dado un OTP ya consumido · Cuando se reenvía el código correcto · Entonces responde confirmado sin borrador (sin PII) y no suma intentos")
+            "reintento · F1.L4.M12 · Dado un OTP ya consumido · Cuando se reenvía el código correcto · Entonces responde confirmado sin borrador (sin PII) y no suma intentos")
     void reintentoLegitimoNoDevuelveElBorrador() {
         String destino = "consumido-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
         var emitida = solicitar.ejecutar(destino, UUID.randomUUID(), "127.0.0.1", "prueba-integracion", contexto());
@@ -122,7 +122,7 @@ class CU01CodigoConsumidoTest {
 
     @Test
     @DisplayName(
-            "Dado un OTP ya consumido y un tope de 5 intentos · Cuando se prueban 5 códigos incorrectos y después 1 más · Entonces cada incorrecto suma un intento, el sexto queda bloqueado y ni el código correcto lo desbloquea")
+            "rechaza · F1.L4.M12 · Dado un OTP ya consumido y un tope de 5 intentos · Cuando se prueban 5 códigos incorrectos y después 1 más · Entonces cada incorrecto suma un intento, el sexto queda bloqueado y ni el código correcto lo desbloquea")
     void fuerzaBrutaSobreConsumidoBloquea() {
         String destino = "bloqueo-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
         var emitida = solicitar.ejecutar(destino, UUID.randomUUID(), "127.0.0.1", "prueba-integracion", contexto());
@@ -155,7 +155,7 @@ class CU01CodigoConsumidoTest {
 
     @Test
     @DisplayName(
-            "Dado un OTP consumido · Cuando se prueba un código con otro correo · Entonces se rechaza sin tocar el contador de intentos del correo dueño")
+            "rechaza · F1.L4.M12 · Dado un OTP consumido · Cuando se prueba un código con otro correo · Entonces se rechaza sin tocar el contador de intentos del correo dueño")
     void otroCorreoNoSumaIntentosDelDueno() {
         String destino = "dueno-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
         var emitida = solicitar.ejecutar(destino, UUID.randomUUID(), "127.0.0.1", "prueba-integracion", contexto());

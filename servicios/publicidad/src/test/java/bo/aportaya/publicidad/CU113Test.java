@@ -171,7 +171,7 @@ class CU113Test extends EscenarioDeCampana {
 
     @Test
     @DisplayName(
-            "F1.L5.M29 · tope aplicado en la escritura · Dada una campana CPC con presupuesto total de 5,00 y un clic de 3,00 · Cuando el segundo clic superaría el tope · Entonces responde AP-CU113-03 (422, no 500), no se registra el clic y el consumido queda en 3,00")
+            "rechaza · F1.L5.M29 · tope aplicado en la escritura · Dada una campana CPC con presupuesto total de 5,00 y un clic de 3,00 · Cuando el segundo clic superaría el tope · Entonces responde AP-CU113-03 (422, no 500), no se registra el clic y el consumido queda en 3,00")
     void elTopeSeAplicaEnLaEscritura() {
         var enAire = campanaEnAire("5.00", "5.00", "3.00", "CPC");
         var primera = transaccion.execute(t -> entregaCU.entregar(new Entrada(espacioId, null), operaciones));
