@@ -1,6 +1,6 @@
 # Reporte — Recarga de saldo simulada de punta a punta, con puertos y adaptadores
 
-> **AVANCE: 1 / 55 — 1,8 %.** Plan CERRADO el 2026-12-08 por decisión de Pablo: 1 HECHO, 54 DESCARTADO (6 por superadas y 48 por plan superado; ver «Cierre por decisión»).
+> **AVANCE: 7 / 55 — 12,7 %.** (2026-12-08, verificación fila por fila) 7 HECHO, 18 DESCARTADO, 2 A MEDIAS, 28 TODO. La recarga FUNCIONA en TEST (CORR-A), pero este plan pedía más: falta el asiento en el mayor contable, entre otras cosas. Ver «Verificación 2026-12-08».
 
 - Fecha: 2026-10-24 · Plan: [PLAN.md](./PLAN.md) · Inventario: [PENDIENTES-HEREDADOS.md](./PENDIENTES-HEREDADOS.md) · Rama: `claude/plan-recarga-simulada-hexagonal` (desde `dev` 46d285dd)
 - Peldaño de evidencia alcanzado: `DISCOVERED` para el código (triage contra `origin/dev` efe586a58); H0.S1.M1 es documental y tiene su salida en `evidencia/h0-m1.txt`. Hay hallazgos citados con ruta, que vienen de cuatro agentes de planificación de solo lectura. No se escribió código ni se corrió ninguna prueba.
@@ -63,6 +63,23 @@ Ninguna.
 - Supuestos derivados de esas decisiones (quién acredita, pagos vencidos o que exceden el saldo máximo, nada de pagar desde la app, simulación habilitada en TEST, enmienda a ADR-033, cuentas del espejo) y las ambigüedades A1–A3: ver la sección «Decisiones del usuario» del plan. Se confirman con Justin y, en el caso de las cuentas contables, con contabilidad.
 
 
-## Cierre por decisión (2026-12-08)
+## Verificación 2026-12-08 (fila por fila, en la Mac con Docker y en vivo en TEST)
 
-Pablo pidió cerrar los planes que ya no sirven. Las 48 filas en TODO pasan a DESCARTADO: el plan no pasó de planificación y su resultado observable lo entregaron `2026-10-30-qr-recarga-dinamico` (QR dinámico y saldo), `2026-11-26-pasarela-simulada-cu21-endpoint` (aviso simulado del banco) y `2026-11-27-qr-interop-activo-en-dev`. El refactor hexagonal propio de este plan no se hace.
+Pablo avisó que la recarga ya estaba lista. Es cierto para el camino de la persona: CORR-A (`2026-12-04-corr-a-recarga-cuenta`) la implementó, con otro diseño, más chico que este. Se verificó así:
+
+- **En vivo en TEST** con la cuenta sintética A: pedir 25,00 BOB → 201 con QR → pago de prueba 200 → saldo 0,00 → 25,00. El mismo pago con la misma clave, y un segundo pago con otra clave, devuelven la misma transacción y no acreditan dos veces (`evidencia/cierre-1208-recarga-en-vivo-test.txt`). Para poder probarlo hubo que sembrar la billetera de las cuentas sintéticas (nadie emitía `usuario_registrado` para ellas): `2026-12-08-cierre-planes-obsoletos` H1.S1.M4.
+- **116 tests de la recarga, 0 fallos** contra PostgreSQL real (`evidencia/cierre-1208-tests-recarga.txt`).
+
+Resultado por fila:
+- **7 HECHO:** existen y se probaron (cuadre de partidas, guardia anti-producción, QR guardado, discrepancias, pago simulado idempotente y modo simulado en TEST, más H0).
+- **18 DESCARTADO:** 14 son piezas del diseño hexagonal que no se adoptó (clases de dominio, puertos, adaptadores en Flutter y Angular), decididas por Pablo, cuya conducta igual quedó probada; las otras 4 son las «superadas» de antes.
+- **2 A MEDIAS:**
+  - H7.S2.M4: falta el recorrido desde la app, con capturas.
+  - H8.S1.M2: falta el mayor contable.
+- **28 TODO, faltas reales:**
+  - **H3.S1.M3, asiento espejo en el mayor.** En TEST `asiento_contable` tiene **0 filas** para cualquier operación y nadie consume `recarga_acreditada`. Es lo más importante (regla 91.1.5).
+  - Consulta periódica al banco y vencimiento de órdenes por trabajo programado. Hoy el vencimiento solo se controla al confirmar.
+  - `GET` de una recarga y la bandeja y ficha de recargas del backoffice.
+  - Permisos `RECARGA_VER` y `PASARELA_SIMULAR`.
+  - Pantalla del QR con cuenta regresiva en la app, y sus goldens.
+  - Los nueve escenarios, la colección Postman y la regresión final.

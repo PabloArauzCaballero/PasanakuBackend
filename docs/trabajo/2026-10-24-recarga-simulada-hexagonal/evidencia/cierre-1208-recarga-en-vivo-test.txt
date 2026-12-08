@@ -1,0 +1,52 @@
+# Recarga en vivo en TEST con la cuenta sintética A (credenciales del servidor, nunca impresas), 2026-12-08. 25,00 BOB simulados.
+$ node vivo/m6.mjs
+ingreso A -> 200
+GET /billetera/cuentas/propia -> 200 (cuenta ok)
+saldo antes -> 200 {"monto":"0.00","moneda":"BOB"}
+POST /billetera/recargas -> 201 PENDIENTE {"monto":"25.00","moneda":"BOB"} (con QR) orden=5471ce59-1558-4179-9ecf-60336f93ad45
+POST /recargas-de-prueba/<orden>/pago (pago) -> 200  tx=b47b63d3-cf2b-42b7-866b-7dd1f2305376 {"monto":"25.00","moneda":"BOB"}
+POST /recargas-de-prueba/<orden>/pago (mismo pago, misma clave) -> 200  tx=b47b63d3-cf2b-42b7-866b-7dd1f2305376 {"monto":"25.00","moneda":"BOB"}
+POST /recargas-de-prueba/<orden>/pago (segundo pago, otra clave) -> 200  tx=b47b63d3-cf2b-42b7-866b-7dd1f2305376 {"monto":"25.00","moneda":"BOB"}
+saldo despues -> 200 {"monto":"25.00","moneda":"BOB"}
+ORDEN 5471ce59-1558-4179-9ecf-60336f93ad45
+
+$ psql (mayor y billetera de la orden)
+-- orden de recarga
+   estado   | monto_bruto | monto_acreditado | moneda | con_tx | acreditada 
+------------+-------------+------------------+--------+--------+------------
+ ACREDITADA |       25.00 |            25.00 | BOB    | t      | t
+
+-- transacciones de billetera de la orden (debe ser 1)
+ transacciones 
+---------------
+             1
+
+-- movimientos de billetera de la transaccion
+ orden | sentido | monto | saldo_disponible_posterior 
+-------+---------+-------+----------------------------
+     1 | DEBITO  | 25.00 |                     -25.00
+     2 | CREDITO | 25.00 |                      25.00
+
+-- asiento contable y su cuadre
+ estado | lineas | debe | haber | cuadra | moneda 
+--------+--------+------+-------+--------+--------
+
+-- saldo de la billetera = suma de sus movimientos
+ suma_movimientos 
+------------------
+            25.00
+
+ sin_asiento |  tipo   |  estado  |  origen_tipo  
+-------------+---------+----------+---------------
+ t           | RECARGA | APLICADA | ORDEN_RECARGA
+
+ origen_tipo | estado | lineas | debe | haber 
+-------------+--------+--------+------+-------
+
+-- otras recargas acreditadas en TEST: cuantas tienen asiento
+ total | con_asiento 
+-------+-------------
+     1 |           0
+
+
+Veredicto: acredita UNA vez (misma transacción en la repetición con la misma clave y en un segundo pago con otra clave; saldo 0,00 → 25,00); la orden queda ACREDITADA; los movimientos de billetera cuadran (DEBITO 25 / CREDITO 25) y el saldo es igual a la suma de movimientos. FALTA: el asiento del mayor contable — transaccion_billetera.asiento_contable_id es NULL y nucleo_financiero.asiento_contable tiene 0 filas en TEST para cualquier operación (nadie consume nucleo_financiero.recarga_acreditada para el espejo CU-24).
