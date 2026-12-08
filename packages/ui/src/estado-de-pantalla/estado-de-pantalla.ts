@@ -60,7 +60,7 @@ export const RAMA_DE: Record<ResourceStatus, 'cargando' | 'obsoleto' | 'error' |
         @if (plantillaVacio(); as tpl) {
           <ng-container *ngTemplateOutlet="tpl; context: { $implicit: motivoVacio() }" />
         } @else {
-          <ap-estado-vacio [motivo]="motivoVacio()" [titulo]="mensajeVacio()" explicacion="" [accionPropia]="accionVacio()" (actuar)="actuarEnVacio.emit()" />
+          <ap-estado-vacio [motivo]="motivoVacio()" [titulo]="mensajeVacio()" [explicacion]="explicacionVacia()" [accionPropia]="accionVacio()" (actuar)="actuarEnVacio.emit()" />
         }
       </section>
       } @else {
@@ -89,6 +89,8 @@ export class EstadoDePantalla<T> {
   readonly vacio = input<(dato: T) => boolean>()
   readonly mensajeVacio = input.required<string>()
   readonly motivoVacio = input<MotivoVacio>('sinDatos')
+  /** El porqué y qué hacer de este vacío en particular; sin pasarlo se deduce del motivo (nunca queda un vacío mudo, regla 95.2.2). */
+  readonly explicacionVacia = input<string>()
   readonly etiquetaDeCarga = input('Cargando')
   readonly accionVacio = input<string>()
   readonly reintentar = output<void>()

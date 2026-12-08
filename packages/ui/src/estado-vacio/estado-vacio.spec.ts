@@ -17,7 +17,7 @@ function montar(inputs: Partial<{ motivo: string; titulo: string; explicacion: s
 describe('EstadoVacio', () => {
   it('sin explicacion: deduce el porqué del motivo (comportamiento de siempre, catálogo del organismo)', () => {
     const fixture = montar({ motivo: 'porFiltro' })
-    expect(fixture.nativeElement.querySelector('.porque')?.textContent).toBe('Con estos filtros no aparece nada.')
+    expect(fixture.nativeElement.querySelector('.porque')?.textContent).toBe('Con estos filtros no aparece nada. Probá con otros o quitá los filtros.')
   })
 
   it('con explicacion="" explícito: NO renderiza el párrafo — lo usa EstadoDePantalla para no duplicar el mensaje', () => {

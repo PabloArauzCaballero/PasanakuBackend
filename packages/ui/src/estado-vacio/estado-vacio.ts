@@ -44,9 +44,9 @@ export class EstadoVacio {
 }
 
 const PORQUE: Record<MotivoVacio, string> = {
-  sinDatos: 'Todavía no hay nada acá.',
-  porFiltro: 'Con estos filtros no aparece nada.',
-  porPermiso: 'Tu rol no puede ver esta información.',
+  sinDatos: 'Todavía no hay nada acá. Cuando haya movimiento va a aparecer en esta pantalla; si esperabas algo, actualizá en unos minutos.',
+  porFiltro: 'Con estos filtros no aparece nada. Probá con otros o quitá los filtros.',
+  porPermiso: 'Tu rol no puede ver esta información. Pedile acceso a quien administra tu cuenta.',
 }
 const ICONO: Record<MotivoVacio, NombreDeIcono> = { sinDatos: 'sinResultados', porFiltro: 'sinResultados', porPermiso: 'prohibido' }
 const ACCION: Record<MotivoVacio, string | undefined> = {
