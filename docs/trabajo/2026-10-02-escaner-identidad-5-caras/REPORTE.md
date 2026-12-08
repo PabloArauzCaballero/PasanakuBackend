@@ -1,3 +1,5 @@
+> **AVANCE: 67 / 69 — 97,1 %.**
+
 # Reporte — Escáner de identidad (5 capturas, como Atlas) + botones vivos y transiciones (H8)
 
 > **AVANCE: 69 / 69 — 100 %.** Sin microtareas BLOQUEADAS, TODO ni DESCARTADAS por falta de acción. Goldens regenerados y verificados en macOS (GitHub Actions), vencimiento del carnet (H6) implementado de punta a punta con la regla en el servidor, y la trazabilidad bóveda ↔ código sin divergencias. Suites: identidad 173/173 (5 + 59 web + 109 integración), móvil 298/298 (goldens en macOS), backoffice 373 + 35 a11y, ui 114 + 3 a11y.
@@ -186,3 +188,9 @@ Hallazgos preexistentes: todos cerrados — en H11 (loopback del emulador, fecha
 ## Procesos que quedan corriendo
 
 - Docker Desktop, el stack `aportaya-*` y el emulador: entregados a la sesión de campania (los pidió y los está usando). El servidor de desarrollo del backoffice de esta sesión se cerró.
+
+## Cierre 2026-12-08 (triage contra origin/dev ef4874cc8)
+- H8.S3.M6 normalizada a DESCARTADO (sustituida por H12.S1.M1; confirmar con Pablo).
+- Evidencia: `evidencia/cierre-2026-12-08/` (salidas de `gh api` y `git cat-file` del 2026-12-08).
+- Peldaño: lo HECHO de este cierre es de entrega (PR mergeado, CI/APK observado); no es `VERIFIED` de comportamiento. No cubierto: cualquier ejercicio en vivo en TEST (esta sesión no despliega ni toca TEST).
+- Los DESCARTADO por «superada» se confirman con Pablo.

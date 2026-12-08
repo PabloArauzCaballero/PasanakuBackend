@@ -1,0 +1,3 @@
+Comandos (2026-12-08, origin/dev=ef4874cc8):
+PR #235: test | merged=true | 2026-10-29T11:33:19Z | fix(admisiones): backoffice decide sin propuesta; sin pestañas ni ícon
+origin/test tiene el backoffice con admisiones

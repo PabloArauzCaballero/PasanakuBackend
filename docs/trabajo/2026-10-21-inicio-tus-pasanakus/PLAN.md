@@ -23,7 +23,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Widget `ResumenDePasanakus` (avisos / al día / ninguno / cargando / error) en el inicio, reusando `misGruposProvider` y la navegación al grupo | los cinco estados se ven y el aviso abre el grupo | `flutter test test/billetera/resumen_de_pasanakus_test.dart` | HECHO (5/5) |
 | H1.S1.M2 | Regresión del inicio y de Grupos | sin fallas | `flutter test test/billetera test/pasanaku test/a11y` | HECHO (100/100) |
-| H1.S2.M1 | PR a `dev`, llevar a `test` y APK | APK en Descargas | `gh pr checks` + `gh run download` | TODO |
+| H1.S2.M1 | PR a `dev`, llevar a `test` y APK | APK en Descargas | `gh pr checks` + `gh run download` | HECHO — PR #180 a test mergeado, APK de prueba success y prerelease apk-prueba-70; `evidencia/cierre-2026-12-08/H1.S2.M1.txt` |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

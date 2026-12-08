@@ -1,3 +1,5 @@
+> **AVANCE: 7 / 8 — 87,5 %.**
+
 # Reporte — Subir la foto de perfil (full-stack) y APK que se actualiza encima
 
 > **AVANCE: 10 / 12 — 83,3 %.** Falta la prueba real con sesión en TEST (subir y ver la foto). El CI de la PR se mergeó con dos checks en rojo que vienen de otro trabajo.
@@ -73,3 +75,9 @@ $ docker exec identidad-…-20261029T123741 find /app/BOOT-INF/classes -name CU0
 - `PUT` sin `Idempotency-Key`: es un reemplazo, y repetirlo deja la misma foto vigente.
 - Merge con dos checks rojos ajenos: lo decidió Pablo el 2026-10-29.
 - Se incluyeron dos correcciones de generadores ajenas (DDL y `dart format`) porque bloqueaban checks de esta PR. Solo comentarios y espacios.
+
+## Cierre 2026-12-08 (triage contra origin/dev ef4874cc8)
+- H1.S2b.M3 DESCARTADO (superada; confirmar con Pablo); H1.S3.M2 BLOQUEADO (PUT→GET real en TEST, DECISION_REQUIRED).
+- Evidencia: `evidencia/cierre-2026-12-08/` (salidas de `gh api` y `git cat-file` del 2026-12-08).
+- Peldaño: lo HECHO de este cierre es de entrega (PR mergeado, CI/APK observado); no es `VERIFIED` de comportamiento. No cubierto: cualquier ejercicio en vivo en TEST (esta sesión no despliega ni toca TEST).
+- Los DESCARTADO por «superada» se confirman con Pablo.

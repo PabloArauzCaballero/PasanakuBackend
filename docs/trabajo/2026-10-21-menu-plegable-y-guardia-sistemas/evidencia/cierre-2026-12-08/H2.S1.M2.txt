@@ -1,0 +1,1 @@
+Decision de Pablo: menu lateral FIJO (nunca plegable). El build/subida a TestFlight de un menu plegable quedo superado; ademas la subida la hace Pablo (App Store Connect).

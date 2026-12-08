@@ -42,13 +42,13 @@
 | H1.S2b.M1 | Formato spotless + Postman regenerado (míos) | `spotlessCheck` y `generar_postman.py` sin diff | spotlessCheck exit 0; regenerar deja 0 archivos con diff | HECHO (a3ba0f10) |
 | H1.S2b.M2 | Deriva de DDL ajena (`disponibilidad_servicio_dia`, de c51a17cf) que bloquea el check de esquema | `generar_ddl.py` sin diff | regenerar deja 0 archivos con diff | HECHO (c769bed6) — fuera del alcance original, agregada porque bloquea la PR |
 | H1.S2b.M4 | `dart format` de mi test y de `pantalla_del_grupo.dart` (viene sin formato desde dev #229) | `yarn lint` de movil exit 0 | `dart format --set-exit-if-changed` + `verificar_frontend.py movil` → TODO OK | HECHO |
-| H1.S2b.M3 | CI de la PR en verde salvo lo preexistente | Formato, contratos y esquema en pass | `gh pr checks 236` | A MEDIAS — formato, contratos y esquema pasaron en la 2.ª corrida; la corrida final sobre b50dfe3f no se esperó: Pablo pidió mergear «de una vez» con los rojos ajenos (bóveda, barrido de auditoria) |
+| H1.S2b.M3 | CI de la PR en verde salvo lo preexistente | Formato, contratos y esquema en pass | `gh pr checks 236` | DESCARTADO — PR #236 mergeado a dev el 2026-10-29 por pedido de Pablo con rojos ajenos (bóveda, barrido de auditoría); superada; confirmar con Pablo. `evidencia/cierre-2026-12-08/H1.S2b.M3-pr-236.txt` |
 
 ### H1.S3 — Integración real
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | PR a dev y test, despliegue en TEST | Commit desplegado en TEST | PRs mergeadas + healthcheck de identidad | HECHO — #236/#237 mergeadas; contenedor identidad 20261029T123741 healthy con CU07FotoDePerfil.class |
-| H1.S3.M2 | Prueba real en TEST: PUT, GET, perfil, sin sesión 401, otro tipo 422 | Bytes iguales; `url_avatar` = clave | salida de `curl` en `evidencia/` | A MEDIAS — sin sesión: 401 en PUT/GET (también en una ruta inexistente, así que no prueba la ruta). Falta PUT→GET real con sesión: no hay cuenta sintética en TEST |
+| H1.S3.M2 | Prueba real en TEST: PUT, GET, perfil, sin sesión 401, otro tipo 422 | Bytes iguales; `url_avatar` = clave | salida de `curl` en `evidencia/` | BLOQUEADO (DECISION_REQUIRED: ¿autorizás una sesión con una cuenta sintética de TEST para el PUT→GET real de la foto? Hoy no hay sesión utilizable desde aquí) |
 
 ## Hallazgos de la ejecución
 - Las suites de identidad están partidas (`test`, `webTest`, `integrationTest`, `testBarrido`): un `--tests` sobre `test` no corre los `CU*Test` ni los `*WebTest`.

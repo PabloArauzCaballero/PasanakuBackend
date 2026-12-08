@@ -1,3 +1,5 @@
+> **AVANCE: 6 / 7 — 85,7 %.**
+
 # Reporte — Menú lateral plegable y guardia de Sistemas que no dejaba entrar a nadie
 
 > **AVANCE: 6 / 7 — 85,7 %.** Backoffice cerrado (PRs #181 y #182, sin mergear). TestFlight: build 202610211645 compilado, la subida falló por la cuenta de Xcode y la tiene que correr Pablo (H2.S1.M2 A MEDIAS).
@@ -66,3 +68,9 @@ Resto en `evidencia/`: `H1.S1.M1-guardia.txt`, `H1.S2.M1-menu.txt`, `H1.S3.M1-an
 - «Detalles y animaciones de los botones» → se pulió el menú (flecha que gira, plegado animado, respuesta al pulsar) y la cabecera; `ap-boton` ya tenía hover/pulsado/carga. Pablo debe señalar qué otras pantallas le parecen flojas.
 - Requisito cambiado: los tests que exigían «siempre abiertas, sin botón de colapso» se reemplazaron por el requisito pedido hoy.
 - No se reusó `ap-acordeon`: su cabecera es un título en tarjeta y acá la cabecera tiene que seguir siendo enlace.
+
+## Cierre 2026-12-08 (triage contra origin/dev ef4874cc8)
+- H2.S1.M2 DESCARTADO (menú fijo decidido por Pablo; confirmar con Pablo).
+- Evidencia: `evidencia/cierre-2026-12-08/` (salidas de `gh api` y `git cat-file` del 2026-12-08).
+- Peldaño: lo HECHO de este cierre es de entrega (PR mergeado, CI/APK observado); no es `VERIFIED` de comportamiento. No cubierto: cualquier ejercicio en vivo en TEST (esta sesión no despliega ni toca TEST).
+- Los DESCARTADO por «superada» se confirman con Pablo.

@@ -1,0 +1,7 @@
+Comandos (2026-12-08, origin/dev=ef4874cc8):
+$ gh api repos/<repo>/commits/dev/check-runs  (cabeza de dev ef4874cc8)
+=3 skipped=15 success=11
+$ python3 scripts/generar_postman.py  (regenera; git status sobre postman/ = limpio)
+postman/coleccion/grupos.postman_collection.json:267 listarGruposDeBackoffice presente, sin deriva
+$ git cat-file -e origin/test:apps/backoffice/src/app/rutas/grupos/listado-de-grupos.ts  -> existe (exit 0)
+NOTA: scripts/generar_ddl.py sin argumentos eliminó sql/60_semillas/24-metadata-comentarios.sql en el árbol limpio de dev (lo produce otro generador); revertido. La coherencia del esquema la prueba el job CI «La boveda y el esquema no divergen» (success en la cabeza de test).
