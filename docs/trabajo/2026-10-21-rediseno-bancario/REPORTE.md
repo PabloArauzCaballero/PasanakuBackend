@@ -1,4 +1,4 @@
-> **AVANCE: 55 / 126 — 43,7 %.** (cierre del 2026-12-08: +9 sobre las 46 del plan; el REPORTE del corte intermedio decía 41) Sesión impl-A 2026-12-08: M4 y M5 de H3.S1 pasan de TODO a A MEDIAS (código y tests; falta MP4/capturas), no suman a HECHO.
+> **AVANCE: 56 / 126 — 44,4 %.** (`plan_status.py`, 2026-12-08, sesión impl-A hitos impares: ninguna microtarea nueva pasa a HECHO; M2 y M6 de H5.S2, M1 de H5.S3, M1 de H7.S2 y M2 de H7.S1 pasan a A MEDIAS por falta de captura/MP4/perfil, que exigen dispositivo)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -221,3 +221,20 @@ Abiertas, con supuesto tomado y a quién confirmarla:
 ## Procesos
 Al cerrar este corte no queda ningún proceso en segundo plano: servidor mock (puerto 4010) y servidor
 web (8080) detenidos y puertos verificados libres.
+
+
+## Sesión impl-A, hitos impares (2026-12-08, rama `claude/impl-rediseno-a-20261208`)
+
+Peldaño: `TESTED` en `packages/diseno_flutter` (unitarios y de widget; sin dispositivo, sin capturas, sin MP4).
+Entorno: Flutter 3.44.8 instalado en la sesión; sin Docker, así que **no se regeneraron goldens** (falta regenerar goldens en Linux con `pasanaku-flutter-linux:3.44.8`; H8.S1.M4 es del hito par y no se tocó).
+
+| ID | Resultado | Evidencia |
+|---|---|---|
+| H5.S2.M2 | A MEDIAS: `RodilloDeCifras`, 7 tests | `evidencia/h5-s2-m2-rodillo.txt` |
+| H5.S2.M6 | A MEDIAS: `RefrescoDeMarca`, 7 tests | `evidencia/h5-s2-m6-refresco.txt` |
+| H5.S3.M1 | A MEDIAS: capa propia en héroe y barra, 4 tests con mutante | `evidencia/h5-s3-m1-capas.txt` |
+| H7.S2.M1 | A MEDIAS: `ChecklistDeActivacion`, 7 tests | `evidencia/h7-s2-m1-checklist.txt` |
+| H7.S1.M2 | A MEDIAS: barrido de errores crudos vacío | `evidencia/h7-s1-m2-errores-crudos.txt` |
+
+No cubierto: ninguna de las piezas nuevas está cableada a una pantalla (cambiar pantallas sin captura sería adivinar); sin MP4, capturas ni perfil. Quedan sin tocar en hitos impares: H5.S2.M3, M5, M8, M9, H5.S3.M2 y H7.S1.M1, H7.S2.M2–M4 (TODO); H5.S2.M8 depende de `CelebracionDeExito` (H4.S3.M6, hito par).
+Falta solo la corrida en TEST/dispositivo (Mac de Pablo) para las cinco.
