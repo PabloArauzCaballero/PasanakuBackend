@@ -1,4 +1,4 @@
-> **AVANCE: 55 / 126 — 43,7 %.** (cierre del 2026-12-08: +9 sobre las 46 del plan; el REPORTE del corte intermedio decía 41)
+> **AVANCE: 55 / 126 — 43,7 %.** (cierre del 2026-12-08: +9 sobre las 46 del plan; el REPORTE del corte intermedio decía 41) Sesión impl-A 2026-12-08: M4 y M5 de H3.S1 pasan de TODO a A MEDIAS (código y tests; falta MP4/capturas), no suman a HECHO.
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 

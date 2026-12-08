@@ -346,8 +346,8 @@ el lenguaje nuevo (sin bordes de fábrica, cabeceras grandes, hojas redondeadas 
 | H3.S1.M1 | `CardTheme`: sin borde en claro, elevación `e2`, radio `r2xl` | Tarjeta testigo cambia | golden testigo regenerado y mirado | HECHO |
 | H3.S1.M2 | `AppBarTheme` → estilo cabecera grande, transparente y con desenfoque al desplazar | Captura con contenido debajo | captura 3 vp × 2 temas | HECHO |
 | H3.S1.M3 | `BottomSheetTheme`, `DialogTheme` y `SnackBarTheme` en el lenguaje nuevo | Captura de cada uno | 6 capturas | A MEDIAS (código y tests en verde; faltan las capturas de hoja y diálogo, que salen del catálogo en H4.S3.M8) |
-| H3.S1.M4 | Transición de página con resorte (`TransicionDeEje` actualizada) | Video de la transición | MP4 normal + reducido | TODO |
-| H3.S1.M5 | Fondo con halo para pantallas raíz (`FondoDeMarca` parametrizado) | Captura | 6 capturas | TODO |
+| H3.S1.M4 | Transición de página con resorte (`TransicionDeEje` actualizada) | Video de la transición | MP4 normal + reducido | A MEDIAS (2026-12-08. Anda: `CurvaDeResorte` muestrea `SpringSimulation` (resorte crítico, sin rebote, termina exactamente en 1) y `TransicionDeEje` la usa para la pantalla que llega; 5 tests correcto/límite/inválido + movimiento_test en verde, `evidencia/h3-s1-m4-m5-resorte-y-halo.txt`. No anda: nada, sin MP4. Falta: el MP4 normal/reducido, que exige dispositivo o emulador; falta solo la corrida en TEST/dispositivo (Mac de Pablo). Quedó en `claude/impl-rediseno-a-20261208`, compila) |
+| H3.S1.M5 | Fondo con halo para pantallas raíz (`FondoDeMarca` parametrizado) | Captura | 6 capturas | A MEDIAS (2026-12-08. Anda: `FondoDeMarca(intensidad)` y `FondoDeMarca.raiz` (halo a 0,5 de la portada) con 3 tests claro/oscuro, límite 0 e inválido fuera de 0..1; `evidencia/h3-s1-m4-m5-resorte-y-halo.txt`. No anda: ninguna pantalla raíz lo usa todavía, cambiarlas sin ver la captura sería adivinar. Falta: usar `.raiz` en Inicio, Grupos, Mi estado y Perfil y las 6 capturas; falta solo la corrida en TEST/dispositivo (Mac de Pablo). Compila) |
 
 ---
 
