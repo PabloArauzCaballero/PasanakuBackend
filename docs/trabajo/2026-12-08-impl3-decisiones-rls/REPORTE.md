@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 6 — 83,3 %.** (La sexta fila, el cierre con el PR, pasa a HECHO al abrirse el PR; ver `python3 .claude/hooks/plan_status.py --root .`.)
+> **AVANCE: 6 / 6 — 100,0 %.** PR a `dev`: #791.
 
 # Reporte — Implementar las decisiones D1, D2, D3, D4 y D8 de Pablo (2026-12-08)
 
@@ -16,11 +16,7 @@
 | H1.S1.M5 | **D1** — política RLS `pol_participante_companero` (SELECT, solo `ACTIVO` y solo si la sesión también es `ACTIVA` en ese grupo) con `fn_seg_comparte_grupo` SECURITY DEFINER anti-recursión; `usuarioDelAlias` ya no usa `comoSistema`. Este es el camino de transferencia por alias (`GET /grupos/participantes/alias/{alias}`, que nucleo-financiero llama reenviando el token del titular) | `campania-cu-principales` H6.S4.M1 y H3.S6.M1 | `./gradlew :servicios:grupos:integrationTest --tests '*AliasDeTransferencia*'` + `:webTest` | PASS: `evidencia/h1-s1-m5-d1-test.txt` (11 de integración con `svc_grupos` real) y `evidencia/h1-s1-m5-d1-psql.txt` |
 
 ## A medias
-### H1.S1.M6 — Cierre (merge, gates, PR)
-- Qué anda: `origin/dev` fusionado sin rebase y sin conflictos; regresión de los cuatro módulos tocados en verde (`evidencia/regresion-resumen.txt`): cumplimiento 398 integración / 122 web / 44 unit, nucleo-financiero 646 / 157 / 145, identidad 349 / 204 / 217, grupos 384 / 189 / 145, todos con 0 fallos (cumplimiento tras corregir un test, ver Desvíos); `generar_ddl.py` + `extraer_sql.py` dejan `sql/` sin diferencias; `verificar_boveda`, `verificar_seguridad`, `verificar_narrativas`, catálogo de datos al día (`evidencia/gates-post-merge.txt`, `gates-esquema-d3.txt`).
-- Qué no anda: nada en rojo; queda abrir el PR a `dev` y marcar la fila.
-- Qué falta exactamente: abrir el PR (un solo PR a `dev`) y pasar la fila a `HECHO` con el número del PR.
-- Dónde quedó: rama `claude/impl3-decisiones-rls-20261208`, todo compilado y empujado.
+Ninguna microtarea del plan. H1.S1.M6 (cierre) quedó HECHO: `origin/dev` fusionado sin rebase ni conflictos; regresión de los cuatro módulos tocados en verde (`evidencia/regresion-resumen.txt`: cumplimiento 398 integración / 122 web / 44 unit, nucleo-financiero 646 / 157 / 145, identidad 349 / 204 / 217, grupos 384 / 189 / 145, 0 fallos; cumplimiento tras corregir un test, ver Desvíos); `sql/` sin diferencias tras regenerar; gates de bóveda, seguridad, narrativas y catálogo en verde (`evidencia/gates-*.txt`); PR #791 abierto.
 
 ### Filas de origen que NO quedan cerradas por esta rama (honestidad sobre el alcance de cada decisión)
 - `campania-cu-principales` H5.S5.M1 pedía además B18 (`SOLICITUD_INGRESO_VER`, permiso que no existe) y B19 (espacio en «EnRevision»). D2 solo decide la billetera ajena: **B18/B19 siguen abiertos**. La ruta del backoffice ya exigía `BILLETERA_VER_TERCEROS` (`apps/backoffice/src/app/rutas/operacion/operacion.routes.ts:51`); lo que faltaba era el endpoint.
@@ -29,7 +25,7 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| (ninguna microtarea del plan) | — | — |
+| (ninguna microtarea del plan; sí las filas de origen B18/B19 de H5.S5.M1 y B28 de H3.S6.M1, ver arriba) | — | decisión de Pablo sobre `SOLICITUD_INGRESO_VER` y los triggers de UIF |
 
 ## Evidencia
 Índice de `evidencia/`:

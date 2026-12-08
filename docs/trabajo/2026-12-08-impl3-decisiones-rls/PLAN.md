@@ -12,12 +12,12 @@
 ## H1 — Las cinco decisiones de Pablo (2026-12-08) implementadas
 **CA:** Dado `DECISIONES.md`, cuando se aplican D1, D2, D3, D4 y D8, entonces cada una tiene su prueba contra el artefacto real (PostgreSQL real donde toca la base) y la matriz de autorización negativa en cada endpoint tocado.
 **DoD:** cada microtarea con su comando y salida en `evidencia/`; gates del módulo; verificación de deriva; un PR a `dev`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Decisiones
 **CA:** una fila por decisión, cada una cita la fila de origen que cierra.
 **DoD:** ver cada fila.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@
 | H1.S1.M3 | D8 — cierra `ejec6-rls-otros-servicios` H3.M2: los GRANT de cada servicio salen de `scripts/generar_ddl.py` (BORRABLES/NO_BORRABLES ya existentes) y un test del generador lo fija; se contrasta con la base real | Dado el generador, cuando se corre, entonces `sql/00_base/03_permisos.sql` coincide con la salida, `componente_score` y `puntaje_reputacion` no tienen DELETE y `rol_permiso` deja de tenerlo (D3) | `python3 scripts/generar_ddl.py` + `git diff --exit-code sql/` + prueba de privilegios contra PostgreSQL || HECHO |
 | H1.S1.M4 | D3 — cierra `ejec2-seguridad-rls` H2.S1.M10: `rol_permiso` gana `vigente_hasta`; quitar un permiso hace UPDATE de la vigencia, nunca DELETE; los lectores filtran lo vigente; `rol_permiso` pasa a NO_BORRABLES | Dado un rol con un permiso, cuando CU-135 lo quita, entonces la fila sigue con `vigente_hasta` y el token ya no lo trae; con `svc_identidad` real no hay `permission denied`; volver a darlo lo reabre | `./gradlew :servicios:identidad:integrationTest --tests '*CU135*'` → verde; deriva en verde || HECHO |
 | H1.S1.M5 | D1 — cierra `campania-cu-principales` H6.S4.M1 y H3.S6.M1: política RLS de `grupos.participante` que deja leer a quien comparte grupo (función SECURITY DEFINER anti-recursión) y alias resuelto sin `comoSistema` | Dado A y B en un grupo y C fuera, cuando A resuelve el alias de B, entonces 200 con el usuario de B; el alias de C no resuelve; la política no recursiona | `./gradlew :servicios:grupos:integrationTest --tests '*Alias*'` con `svc_grupos` real → verde || HECHO |
-| H1.S1.M6 | Cierre: merge de `origin/dev`, gates del módulo, verificación de deriva, REPORTE.md y PR | todo lo anterior en verde y el PR abierto | salidas en `evidencia/` | TODO |
+| H1.S1.M6 | Cierre: merge de `origin/dev`, gates del módulo, verificación de deriva, REPORTE.md y PR | todo lo anterior en verde y el PR abierto | salidas en `evidencia/` || HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
