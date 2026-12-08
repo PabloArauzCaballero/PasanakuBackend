@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 70 — 11,4 %.** (`plan_status.py`, 2026-12-08.) 8 HECHO, 2 DESCARTADO (superadas; confirmar con Pablo), 7 A MEDIAS, 5 BLOQUEADO (`DECISION_REQUIRED`), 48 TODO. Este plan maestro se concilió contra `origin/dev` (efe586a58); el resto de las filas depende de trabajo de código que aún no existe.
+> **AVANCE: 8 / 70 — 11,4 %.** (`plan_status.py`, 2026-12-08, sesión de hitos impares.) 8 HECHO, 2 DESCARTADO, 8 A MEDIAS, 5 BLOQUEADO (`DECISION_REQUIRED`), 47 TODO.
 
 # Reporte — Plan maestro de correcciones de raíz (cierre/conciliación 2026-12-08)
 
@@ -60,3 +60,13 @@ Carpeta [`evidencia/`](evidencia/). Salidas clave: `h1s1-integridad-base.txt` (p
 ## Decisiones y ambigüedades
 - «Superada» en H5.S1.M1 y M3: supuesto mío; confirmar con Pablo.
 - Un alias duplicado se trata como «sin destino» (no como error distinto): confirmar con Pablo si debe haber un mensaje propio.
+
+
+## Sesión de implementación, hitos impares (2026-12-08) — rama `claude/impl-correcciones-a-20261208`
+- Entorno: sin demonio Docker ni Flutter. Sí hay PostgreSQL 16 local (esquema + semillas aplicados, UTF8) y Gradle; webTest corre con `BD_URL_ADMIN`.
+- Resultado honesto: **no se cerró ninguna microtarea nueva**. H1 ya estaba hecho lo local; H3 (flujo nuevo) y H5 son implementación grande o decisión de negocio.
+- H1.S2.M2 pasó de TODO a A MEDIAS: `CU23CoberturaManualRetiradaWebTest` y `GarantiaControllerWebTest` en verde (`BUILD SUCCESSFUL`, `evidencia/h1s2m2-garantia-webtest.txt`) prueban que cobertura manual y devolución con `grupoCerrado`/`deudasVivas` ya responden 410. Quedan datos del cliente en `EntradaDeclaracion`, `EntradaDisolucion` (garantia) y `EntradaLiquidacion.deducciones` (entregas).
+- H1.S2.M1: se precisó que lo único que queda en petición es `aprobadoPor` de tarifas, deprecado hasta 2027-02-28 (compatibilidad).
+- H1.S2.M3: el verificador estático no es la matriz negativa; sigue TODO.
+- No cubierto: ninguna `integrationTest` (Docker), `flutter test`, ni el resto de H3/H5.
+- Siguiente paso real: puerto de lectura del mayor/aportes para garantia y entregas con doble en tres niveles (regla 65), y versión nueva de los contratos.
