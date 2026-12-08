@@ -48,7 +48,7 @@ class CU13BilleteraAjenaTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("correcto: la persona ve el saldo y los movimientos de su propia cuenta, sin permiso de terceros")
+    @DisplayName("rls: correcto: la persona ve el saldo y los movimientos de su propia cuenta, sin permiso de terceros")
     void laPropiaSeVe() {
         UUID ana = fixtura.usuario();
         UUID cuenta = fixtura.billetera(ana, "ESTANDAR", new BigDecimal("10.00"));
@@ -61,7 +61,7 @@ class CU13BilleteraAjenaTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("limite: un operador CON BILLETERA_VER_TERCEROS ve la cuenta de otra persona")
+    @DisplayName("rls: limite: un operador CON BILLETERA_VER_TERCEROS ve la cuenta de otra persona")
     void elDelegadoVeLaAjena() {
         UUID ana = fixtura.usuario();
         UUID cuenta = fixtura.billetera(ana, "ESTANDAR", new BigDecimal("10.00"));
@@ -76,7 +76,7 @@ class CU13BilleteraAjenaTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "invalido: un operador SIN BILLETERA_VER_TERCEROS recibe AP-CU13-01 aunque la politica de fila lo deje pasar")
+            "rls: invalido: un operador SIN BILLETERA_VER_TERCEROS recibe AP-CU13-01 aunque la politica de fila lo deje pasar")
     void elOperadorSinElPermisoNoVeLaAjena() {
         UUID ana = fixtura.usuario();
         UUID cuenta = fixtura.billetera(ana, "ESTANDAR", new BigDecimal("10.00"));
@@ -90,7 +90,7 @@ class CU13BilleteraAjenaTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "invalido: otra persona (participante) con o sin el flag tampoco ve la cuenta de Ana: la politica de fila la oculta")
+            "rls: invalido: otra persona (participante) con o sin el flag tampoco ve la cuenta de Ana: la politica de fila la oculta")
     void otroParticipanteNoLaVe() {
         UUID ana = fixtura.usuario();
         UUID cuenta = fixtura.billetera(ana, "ESTANDAR", new BigDecimal("10.00"));

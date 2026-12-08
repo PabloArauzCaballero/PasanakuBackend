@@ -25,7 +25,7 @@ class CU03RecursoAjenoRolRealTest extends EscenarioDeConcurrenciaPep {
     }
 
     @Test
-    @DisplayName("correcto: la persona declara lo suyo con svc_cumplimiento y queda registrado")
+    @DisplayName("rls: correcto: la persona declara lo suyo con svc_cumplimiento y queda registrado")
     void laPropiaDeclaracionSigueFuncionando() {
         ContextoSesion persona = contexto();
 
@@ -35,7 +35,7 @@ class CU03RecursoAjenoRolRealTest extends EscenarioDeConcurrenciaPep {
     }
 
     @Test
-    @DisplayName("limite: un privilegiado (BACKOFFICE) sigue pudiendo declarar por otra persona")
+    @DisplayName("rls: limite: un privilegiado (BACKOFFICE) sigue pudiendo declarar por otra persona")
     void unPrivilegiadoNoSeToca() {
         ContextoSesion persona = contexto();
 
@@ -45,7 +45,7 @@ class CU03RecursoAjenoRolRealTest extends EscenarioDeConcurrenciaPep {
     }
 
     @Test
-    @DisplayName("invalido: un participante que declara por otra persona recibe RecursoAjeno y no deja rastro")
+    @DisplayName("rls: invalido: un participante que declara por otra persona recibe RecursoAjeno y no deja rastro")
     void unParticipanteNoDeclaraPorOtro() {
         ContextoSesion victima = contexto();
         ContextoSesion intruso = contexto();
@@ -58,7 +58,7 @@ class CU03RecursoAjenoRolRealTest extends EscenarioDeConcurrenciaPep {
     }
 
     @Test
-    @DisplayName("invalido: un rol de servicio tampoco declara por una persona (no es privilegiado)")
+    @DisplayName("rls: invalido: un rol de servicio tampoco declara por una persona (no es privilegiado)")
     void unRolDeServicioTampoco() {
         ContextoSesion victima = contexto();
         ContextoSesion servicio = ContextoSesion.de(

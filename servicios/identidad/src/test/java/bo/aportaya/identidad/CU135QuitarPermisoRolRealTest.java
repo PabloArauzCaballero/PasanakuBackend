@@ -109,7 +109,7 @@ class CU135QuitarPermisoRolRealTest extends BaseDeGobiernoCU08 {
     }
 
     @Test
-    @DisplayName("limite: volver a dar un permiso quitado REABRE su vigencia, sin una segunda fila")
+    @DisplayName("rls: limite: volver a dar un permiso quitado REABRE su vigencia, sin una segunda fila")
     void volverADarloReabreLaVigencia() {
         enTransaccionQueSeDeshace(() -> {
             UUID actor = operador();
@@ -160,7 +160,7 @@ class CU135QuitarPermisoRolRealTest extends BaseDeGobiernoCU08 {
 
     @Test
     @DisplayName(
-            "limite: los lectores del permiso (permisosDelRol y titularesVigentesDelPermiso) ignoran el permiso con fecha de fin")
+            "rls: limite: los lectores del permiso (permisosDelRol y titularesVigentesDelPermiso) ignoran el permiso con fecha de fin")
     void losLectoresIgnoranLoRevocado() {
         enTransaccionQueSeDeshace(() -> {
             UUID actor = operador();
