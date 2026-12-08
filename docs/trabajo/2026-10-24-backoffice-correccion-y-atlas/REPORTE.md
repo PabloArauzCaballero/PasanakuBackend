@@ -1,6 +1,6 @@
 # Reporte — Backoffice: corregir lo roto y llevarlo al estándar del portal de Atlas (corte H0)
 
-> **AVANCE: 23 / 32 — 71,9 %** (filas con ID de microtarea del `PLAN.md`, `plan_status.py`, 2026-12-08). H3.S3.M1 hecha (funcional) el 2026-12-08. Siguen 4 BLOQUEADO (sesión real en TEST: credencial del operador).*
+> **AVANCE: 25 / 37 — 67,6 %** (`plan_status.py`, 2026-12-08, tras renumerar H4.B.M1–M5 a H4.S1.M1–M5 para que se cuenten). Hechas hoy: H3.S3.M1 (vacío con porqué y qué hacer), H4.S1.M1 (bandeja de admisiones, DoD corrido) y H4.S1.M3 (consulta de socio comercial). Siguen: H1.S1.M2–M4 y H6.S1.M3 (sesión real en TEST: credencial del operador), H4.S1.M4 (progreso de tutoriales: decisión de contenido) y H4.S1.M5 (extracción: decisión de negocio).
 >
 > Línea anterior (2026-10-24): **AVANCE: 15 / 31 — 48,4 %.** Solo cuenta lo ya desglosado en microtareas (H0, H1, H3.S1/S3, H6); H2, H4.B y H5 todavía no están desglosadas, así que el total real es mayor. **Nada se verificó contra TEST ni contra la API real:** el entorno no alcanza el host de TEST (H1.S1.M1, bloqueado por Pablo). Todo lo visual y de flujo está en `VERIFIED_FUNCTIONAL_ONLY` contra el simulado (Prism).
 
