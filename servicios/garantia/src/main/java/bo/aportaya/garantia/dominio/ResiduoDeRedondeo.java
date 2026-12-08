@@ -18,7 +18,7 @@ import java.util.UUID;
  */
 public final class ResiduoDeRedondeo {
 
-    private static final BigDecimal CENTAVO = new BigDecimal("0.01");
+    private static final BigDecimal CENTAVO = BigDecimal.ONE.movePointLeft(Dinero.ESCALA);
 
     private ResiduoDeRedondeo() {}
 
