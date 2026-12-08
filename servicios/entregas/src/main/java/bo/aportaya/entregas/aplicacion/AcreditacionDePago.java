@@ -79,7 +79,12 @@ final class AcreditacionDePago {
                                 "monto", orden.monto().toString(),
                                 "moneda", orden.monto().moneda().name(),
                                 // El mayor lo escribe nucleo-financiero: aca viaja la propuesta que cuadra.
-                                "asiento", new AsientoDeEntrega(orden.entregaId(), orden.monto()).comoCarga()),
+                                "asiento", new AsientoDeEntrega(
+                                                orden.entregaId(),
+                                                orden.monto(),
+                                                entregas.deduccionesVigentes(
+                                                        dsl, orden.entregaId(), orden.monto().moneda()))
+                                        .comoCarga()),
                         UUID.fromString(ctx.traza().id())));
 
         return new SalidaIntento(orden.id(), "ACREDITADA", numero, null, true);
