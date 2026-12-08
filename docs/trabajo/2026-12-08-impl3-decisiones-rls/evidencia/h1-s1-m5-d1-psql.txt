@@ -1,0 +1,24 @@
+BEGIN
+SET
+INSERT 0 3
+SET
+## A (g1) resuelve alias-b (companero) y alias-c (otro grupo), con svc_grupos sin rol de sistema
+  alias  |   lo    
+---------+---------
+ alias-a | visible
+ alias-b | visible
+(2 rows)
+
+## C (g2) ve a A y B?
+  alias  
+---------
+ alias-c
+(1 row)
+
+## sin sesion (sin app.usuario_id)
+ filas 
+-------
+     0
+(1 row)
+
+ROLLBACK
