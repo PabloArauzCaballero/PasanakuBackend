@@ -59,7 +59,7 @@
 | H2.S1.M2 | (L1.P01) Pedido de L2 (coordinador, 2026-11-21): retirar `OfertasDelMercado`/`OfertasPorHttp`, el pago a tercero, `PactoConEntregasContratoTest` y el pacto `nucleo-financiero-entregas.json` | `pagarAlTercero` responde 410 `AP-CU13-10` sin efecto; nada en `nucleo-financiero` consulta la oferta de `entregas` | `./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest` + `grep -rn OfertasPorHttp servicios/nucleo-financiero` vacío | PR #461 (`evidencia/L2PEDIDO-retiro-ofertas.txt`) | HECHO |
 | H2.S1.M3 | (F2.L1.M02) Retirar cuentas 9.x y tipos de cobertura empresarial del esquema/semillas | base nueva sin 9.x | psql de verificación | — | TODO |
 | H2.S1.M4 | (F2.L1.M03) Catálogo de canales de cobro solo QR y billetera | `INSERT` con `FONDO_GARANTIA` falla | psql | — | TODO |
-| H2.S1.M5 | (F2.L1.M04) Cuotas nacen solas al abrirse el periodo | evento duplicado → una cuota por cupo | prueba dirigida | — | TODO |
+| H2.S1.M5 | (F2.L1.M04) Cuotas nacen solas al abrirse el periodo | evento duplicado → una cuota por cupo | prueba dirigida | cierre 2026-12-08: consumidor ConsumidorDePeriodoAbiertoKafka + CU21AbrirCuotaDelPeriodo; integración PG16 real CU21P16AperturaRepetidaTest 6 + CU21CuotaDelPeriodoTest 5 = 11/0 (aviso duplicado → no crea otra cuota) (evidencia/H2.S1.M5-cuotas-al-abrir-periodo.txt). Deuda anotada: el endpoint POST /aportes/periodos/{id}/obligaciones sigue en aportes.yaml:577 | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

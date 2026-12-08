@@ -30,3 +30,9 @@ entregas webTest tests 111 fallas 0
 garantia test tests 64 fallas 0
 garantia webTest tests 66 fallas 0
 # No cubierto: tests de integración (Testcontainers) — no hay Docker en esta sesión.
+
+# Integración (Testcontainers postgres:16 real, dockerd local de la sesión; RYUK desactivado) — 2026-12-08
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:entregas:integrationTest :servicios:garantia:integrationTest --continue
+BUILD SUCCESSFUL in 1m 44s
+entregas integrationTest tests 228 fallas 0
+garantia integrationTest tests 135 fallas 0
