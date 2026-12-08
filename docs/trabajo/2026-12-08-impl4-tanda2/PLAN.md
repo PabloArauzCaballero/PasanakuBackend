@@ -16,10 +16,10 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.M1 | L2 H1.S3.M6 (aval, D13) → HECHO citando #790 y re-corriendo su webTest | `IncumplimientosControllerWebTest` verde (410 AP-CU26-08) | `./gradlew :servicios:garantia:webTest --tests '*IncumplimientosControllerWebTest*'` | TODO |
-| H1.M2 | L1 H2.S1.M4 (canales solo QR y billetera) → DESCARTADO por D17 (se mantienen los 7) | la fila cita D17 | `grep D17` en el plan | TODO |
-| H1.M3 | L2 H1.S1.M2 (subastas, D12): parte contrato HECHO por #790; tablas siguen A MEDIAS con paso 2 | la fila cita #790 y declara el paso 2 | `plan_status.py` | TODO |
-| H1.M4 | L3L5 H1.S2.M8 (tipo de cambio, D14): decisión tomada y #790 implementó el dominio; falta la carga con procedencia | la fila cita D14/#790 y lo que falta | `plan_status.py` | TODO |
+| H1.M1 | L2 H1.S3.M6 (aval, D13) → HECHO citando #790 y re-corriendo su webTest | `IncumplimientosControllerWebTest` verde (410 AP-CU26-08) | `./gradlew :servicios:garantia:webTest --tests '*IncumplimientosControllerWebTest*'` | HECHO |
+| H1.M2 | L1 H2.S1.M4 (canales solo QR y billetera) → DESCARTADO por D17 (se mantienen los 7) | la fila cita D17 | `grep D17` en el plan | HECHO |
+| H1.M3 | L2 H1.S1.M2 (subastas, D12): parte contrato HECHO por #790; tablas siguen A MEDIAS con paso 2 | la fila cita #790 y declara el paso 2 | `plan_status.py` | HECHO |
+| H1.M4 | L3L5 H1.S2.M8 (tipo de cambio, D14): decisión tomada y #790 implementó el dominio; falta la carga con procedencia | la fila cita D14/#790 y lo que falta | `plan_status.py` | HECHO |
 
 ## H2 — Código con prueba
 **CA:** por microtarea. **DoD:** el de cada fila. **Estado:** TODO
@@ -27,10 +27,10 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.M1 | L4 H1.S3.M5 OTP de correo: reintento sobre código consumido cuenta intentos y no devuelve el borrador | N+1 códigos sobre consumido → bloqueo sin borrador | prueba dirigida de identidad (tres niveles) | HECHO |
-| H2.M2 | L1 H1.S1.M3 contraer `cobrarAporte` del contrato de `aportes` | la operación no existe en el OpenAPI ni en el controlador; `pagarCuotaConSaldo` intacta | `./gradlew :servicios:aportes:test :servicios:aportes:webTest` + grep vacío | TODO |
+| H2.M2 | L1 H1.S1.M3 contraer `cobrarAporte` del contrato de `aportes` | la operación no existe en el OpenAPI ni en el controlador; `pagarCuotaConSaldo` intacta | `./gradlew :servicios:aportes:test :servicios:aportes:webTest` + grep vacío · no se retiró: ver triage de L1 H1.S1.M3 (decisión de Pablo de 2026-11-23 de mantenerla para la app desplegada) | A MEDIAS |
 | H2.M3 | L3L5 H1.S1.M6 importes con moneda y `CHECK >= 0` en `grupos` | `INSERT` negativo falla en la base | `generar_ddl.py` + psql + deriva | HECHO |
-| H2.M4 | L4 H1.S3.M2 diligencia PEP con cuatro ojos del token | mismo actor rechazado; cuerpo con `aprobadaPor` → 400 | pruebas web + psql CHECK | TODO |
-| H2.M5 | L4 H1.S3.M8 controles regulatorios sin booleanos de entrada | `grep comiteConQuorum\|hayNoObjecion` sin parámetros de entrada | pruebas de `cumplimiento` | TODO |
+| H2.M4 | L4 H1.S3.M2 diligencia PEP con cuatro ojos del token | mismo actor rechazado; cuerpo con `aprobadaPor` → 400 | pruebas web + psql CHECK · no se hizo: ver triage de L4L6 H1.S3.M2 | TODO |
+| H2.M5 | L4 H1.S3.M8 controles regulatorios sin booleanos de entrada | `grep comiteConQuorum\|hayNoObjecion` sin parámetros de entrada | pruebas de `cumplimiento` · no se hizo: ver triage de L4L6 H1.S3.M8 (hallazgo parcial) | TODO |
 | H2.M6 | L3L5 H1.S2.M6 sello de la cadena con permiso propio | sin permiso → 403 | webTest transparencia | HECHO |
 
 ## H3 — Triage del resto (sin código, con las cuatro respuestas)
@@ -39,7 +39,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.M1 | Anotar el triage de las filas no abordadas en los cuatro PLAN | cada fila abierta tiene nota de triage fechada | `plan_status.py` en los cuatro | TODO |
+| H3.M1 | Anotar el triage de las filas no abordadas en los cuatro PLAN | cada fila abierta tiene nota de triage fechada | `plan_status.py` en los cuatro | HECHO |
 | H3.M2 | Merge con `origin/dev`, gates del módulo, REPORTE.md y PR | `git merge origin/dev` sin conflictos; `spotlessCheck` verde | `./gradlew spotlessCheck` de lo tocado | TODO |
 
 ## Riesgos y bloqueos previstos
