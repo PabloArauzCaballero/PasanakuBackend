@@ -1,0 +1,8 @@
+H9.S1.M1 · galería del lote impar publicada (2026-12-08)
+Publicada como Artifact PRIVADO (solo el dueño y a quien se le dé acceso desde Compartir): https://claude.ai/artifact/D3Nr8ASjSCFgDQtmvkDr8K (versión 1)
+Contenido: 21 imágenes en 6 secciones (halo en raíces, activación 0/1/2 de 3, errores con referencia, hoja/diálogo/aviso, tarjeta de invitación y
+«Mi turno llegó», 6 láminas de tienda), reducidas a WebP de ≤ 420 px de ancho. Todas son goldens de esta sesión generados en Linux con datos sintéticos.
+Mirada con Chromium (Playwright) a 412 px: scrollWidth = clientWidth = 412 (sin scroll horizontal), 0 errores de consola; se vio la captura (títulos, aviso,
+primera fila de fichas). NO se miró en un teléfono real.
+NO es la galería final del rediseño completo: la anterior (H0.S2.M7, 1344 capturas) salía de capturas hechas en una Mac que no existen en este contenedor, y las
+pantallas de los hitos pares las aporta la otra sesión. Para la galería final hay que sumar esas capturas.
