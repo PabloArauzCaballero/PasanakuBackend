@@ -1,0 +1,5 @@
+# Bucle sobre origin/dev (efe586a58) sin cambios de producto: @RepeatedTest(100) TEMPORAL sobre mismoAcuerdoEnParalelo (no commiteado)
+# comando: ./gradlew :servicios:grupos:integrationTest --tests 'bo.aportaya.grupos.CU64TitularYAcuerdoTest.mismoAcuerdoEnParalelo' --rerun-tasks
+BUILD SUCCESSFUL in 49s
+rc=0
+<testsuite ... tests="100" skipped="0" failures="0" errors="0" time="27.673">  (del XML del runner)
