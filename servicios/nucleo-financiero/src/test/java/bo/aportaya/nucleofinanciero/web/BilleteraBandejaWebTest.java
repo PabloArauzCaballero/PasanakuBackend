@@ -66,6 +66,12 @@ class BilleteraBandejaWebTest {
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiroPorId;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga consultarRecargaPorId;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas bandejaDeRecargasMock;
+
     @MockitoBean
     private ConsultarSaldo saldos;
 

@@ -300,27 +300,6 @@ Trigger: la suma de pagos acreditados por obligación no puede superar
 
 ---
 
-### `comprobante_manual` (tabla, sin clase equivalente)
-
-**Qué es.** La foto del comprobante que sube el participante cuando pagó por fuera
-del circuito automático.
-
-**Para qué sirve (negocio).** Cubre el caso real más frecuente de fricción:
-alguien transfirió desde su banco sin usar el QR, o pagó en efectivo, y ahora
-reclama que le acrediten. `estadoRevision`, `revisadoPor` y **`segundaRevisionPor`**
-implementan doble control: acreditar un pago que no existe es la forma más simple
-de robar en esta plataforma, y por eso un solo par de ojos no alcanza para montos
-relevantes.
-
-`hashArchivo` detecta el mismo comprobante subido dos veces —para dos aportes
-distintos—, que es el fraude más común y más fácil de intentar.
-
-**Por qué debe existir.** Sin flujo de comprobante manual, la gente que paga por
-fuera queda marcada como morosa injustamente; con flujo manual sin doble revisión
-ni hash, el sistema se vuelve trivial de defraudar.
-
----
-
 ### `ConstanciaPago` / `constancia_pago`
 
 **Qué es.** El comprobante que la plataforma emite, con código de verificación
@@ -639,7 +618,6 @@ favor inexistente.
 | `ProveedorPago` | Si se cae el banco A el día de vencimiento, nadie puede pagar. |
 | `IntentoPago` | Los pagos fallidos no dejan rastro y el soporte no puede diagnosticar. |
 | `Pago` | No hay hecho económico; el "pagué" vuelve a ser palabra contra palabra. |
-| `comprobante_manual` | O se castiga injustamente a quien pagó por fuera, o se abre la puerta al fraude. |
 | `Conciliacion` + `Excepcion` | El saldo del grupo es una opinión, no un hecho. |
 | `WebhookPasarela` | Un reintento de la pasarela acredita dos veces el mismo aporte. |
 | Doble partida | Los descuadres se descubren meses después, sin forma de reconstruirlos. |

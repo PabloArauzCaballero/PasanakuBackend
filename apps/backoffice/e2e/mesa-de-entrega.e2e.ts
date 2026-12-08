@@ -13,7 +13,7 @@ import { iniciarSesionDePrueba } from './apoyo/sesion-e2e'
 const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const ENTREGA = U(99)
 const d = (monto: string) => ({ monto, moneda: 'BOB' })
-const FONDEO = { entregaId: ENTREGA, fondeoId: U(98), estado: 'FONDEADO', pozo: d('3000.00'), confirmado: d('2500.00'), cubiertoMutual: d('500.00'), cubiertoEmpresa: d('0.00'), pendiente: d('0.00'), esNuevo: true }
+const FONDEO = { entregaId: ENTREGA, fondeoId: U(98), estado: 'FONDEADO', pozo: d('3000.00'), confirmado: d('2500.00'), cubiertoMutual: d('500.00'), pendiente: d('0.00'), esNuevo: true }
 const CAPTURAS = '../../docs/trabajo/2026-12-02-ejec15-portal-stepup-v2/evidencia/capturas-b59-mesa'
 const CODIGO = '123456'
 const EVIDENCIA = 'v2.'.padEnd(40, 'e')

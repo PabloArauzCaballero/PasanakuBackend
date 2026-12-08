@@ -21,6 +21,7 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
   // `RECLAMO_VER`, `SOLICITUD_INGRESO_*` y `RETIRO_APROBAR` ya están sembrados y son los que piden las rutas `operacion/reclamos`,
   // `operacion/solicitudes-escaladas` y `operacion/retiros`: sin ellos acá, quien solo los tuviera no veía la sección.
   'ver:operacion': [
+    'RECARGA_VER',
     'BILLETERA_VER_TERCEROS',
     'RECLAMO_ATENDER',
     'RECLAMO_VER',

@@ -1475,7 +1475,6 @@
             "$sql": "(SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1)"
           },
           "permite_cupos_multiples": true,
-          "requiere_avalista": false,
           "permite_ingreso_tardio": false
         }
       ],
@@ -3596,8 +3595,7 @@
           "tasa_recargo_recuperacion": 1.5,
           "vigente_desde": {
             "$sql": "(now() - interval '125 days')"
-          },
-          "exige_aval_previo": false
+          }
         }
       ],
       "comentario": "SINTETICO y SOLO DEV: valores sin procedencia que antes sembraba minimos/02 (regla 97.4.1, F3.L2.M14). Existe solo porque fondo_garantia.politica_cobertura_id es NOT NULL; se va con la contraccion de politica_cobertura (DECISION_REQUIRED de Pablo). Ningun codigo lee sus umbrales: la cobertura manual se retiro (F1.L2.M02)."
@@ -11176,7 +11174,7 @@
     {
       "tabla": "referencia_personal",
       "conflicto": [],
-      "comentario": "Referencias verificadas por llamada. `acepta_ser_avalista` es lo que habilita a la persona a respaldar un cupo, y pesa en el emparejamiento cuando alguien no tiene historial en la plataforma.",
+      "comentario": "Referencias verificadas por llamada.",
       "filas": [
         {
           "usuario_id": {
@@ -11189,8 +11187,7 @@
           "verificada": true,
           "verificada_en": {
             "$sql": "(now() - interval '125 days') - interval '94 days'"
-          },
-          "acepta_ser_avalista": true
+          }
         },
         {
           "usuario_id": {
@@ -11203,8 +11200,7 @@
           "verificada": true,
           "verificada_en": {
             "$sql": "(now() - interval '125 days') - interval '84 days'"
-          },
-          "acepta_ser_avalista": false
+          }
         },
         {
           "usuario_id": {
@@ -11215,8 +11211,7 @@
           "telefono": "+59171000202",
           "relacion": "LABORAL",
           "verificada": false,
-          "verificada_en": null,
-          "acepta_ser_avalista": false
+          "verificada_en": null
         }
       ]
     }

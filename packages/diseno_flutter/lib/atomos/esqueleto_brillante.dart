@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'movimiento.dart';
 import '../tokens/tokens.dart';
 
-/// Destello tenue sobre placeholders; se detiene cuando el sistema reduce movimiento.
+/// Destello diagonal tenue y lento sobre placeholders; se detiene cuando el sistema reduce movimiento.
 class EsqueletoBrillante extends StatefulWidget {
   const EsqueletoBrillante({super.key, required this.child});
 
@@ -17,7 +17,7 @@ class _EsqueletoBrillanteState extends State<EsqueletoBrillante>
     with SingleTickerProviderStateMixin {
   late final AnimationController _control = AnimationController(
     vsync: this,
-    duration: Movimiento.brillo,
+    duration: Movimiento.brilloDeEsqueleto,
   );
 
   @override
@@ -50,8 +50,9 @@ class _EsqueletoBrillanteState extends State<EsqueletoBrillante>
           shaderCallback: (bounds) {
             final avance = _control.value * 2 - 1;
             return LinearGradient(
-              begin: Alignment(avance - 0.7, 0),
-              end: Alignment(avance + 0.7, 0),
+              // Diagonal: la banda de luz cruza de arriba-izquierda a abajo-derecha.
+              begin: Alignment(avance - 0.7, avance - 0.7),
+              end: Alignment(avance + 0.7, avance + 0.7),
               colors: [t.surface2, t.surface, t.surface2],
               stops: const [0.2, 0.5, 0.8],
             ).createShader(bounds);

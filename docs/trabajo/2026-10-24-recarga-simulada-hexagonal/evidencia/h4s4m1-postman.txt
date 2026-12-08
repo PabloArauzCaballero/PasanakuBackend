@@ -1,0 +1,17 @@
+$ python3 scripts/generar_postman.py (2 veces) ; git status --short postman scripts
+postman/coleccion/  17 colecciones · 511 operaciones
+postman/humo/       17 colecciones · 1533–2044 pruebas
+postman/entornos/   4 entornos
+postman/recorrido   7 pasos encadenados, de punta a punta
+
+AVISO · operaciones sin @Permiso hallado en el codigo:
+ M postman/coleccion/nucleo-financiero.postman_collection.json
+ M postman/humo/nucleo-financiero.humo.postman_collection.json
+ M postman/recorrido.postman_collection.json
+ M scripts/generar_postman.py
+$ git diff --stat
+ .../nucleo-financiero.postman_collection.json      |  4 ++--
+ .../nucleo-financiero.humo.postman_collection.json |  2 +-
+ postman/recorrido.postman_collection.json          | 26 +++++++++++-----------
+ scripts/generar_postman.py                         | 10 +++++----
+ 4 files changed, 22 insertions(+), 20 deletions(-)

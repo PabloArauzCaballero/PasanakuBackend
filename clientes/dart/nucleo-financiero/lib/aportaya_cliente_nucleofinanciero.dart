@@ -25,6 +25,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_de_la_sesion.
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuentas_contables.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/destino_de_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/discrepancia_de_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_acreditacion_rescate.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_aprobacion_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_bloqueo.dart';
@@ -48,6 +49,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_transferenci
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_verificacion_de_cuenta_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/error.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/importe.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/item_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/lista_movimientos_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/movimiento_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/movimiento_de_socio.dart';
@@ -57,6 +59,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_conciliaci
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_movimientos_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_reversos.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_recargas.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_retiros_en_revision.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_en_revision.dart';
@@ -87,5 +90,6 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_reverso.dart'
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_solicitud_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_transferencia.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/total_del_periodo.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/vista_de_recarga_operada.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/vista_de_retiro.dart';
 

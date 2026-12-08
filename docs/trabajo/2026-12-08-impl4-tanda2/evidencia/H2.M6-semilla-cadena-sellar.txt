@@ -1,0 +1,4 @@
+-- 1.ª corrida
+82|180|1|ADMIN_PLATAFORMA,SYSTEMS_ADMIN
+-- 2.ª corrida (idempotencia)
+82|180|1

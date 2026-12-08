@@ -1,23 +1,32 @@
 import 'package:flutter/material.dart';
 
 import '../atomos/entrada_de_estado.dart';
+import '../atomos/iconos_de_marca.dart';
 import '../atomos/movimiento.dart';
 import '../errores.dart';
 import '../tokens/tokens.dart';
 
 /// Qué pasó en lenguaje humano, un botón de reintento y la traza para soporte.
 /// Sin conexión es una variante: último estado conocido, operaciones bloqueadas.
+///
+/// Mismo tratamiento que `EstadoVacio` (ADR-053): ícono en un círculo del tono de error,
+/// un [titulo] que nombra lo que pasó, la explicación y la acción. El mensaje del
+/// backend nunca se muestra crudo: viene de un `ErrorPresentable` o es el genérico.
 class EstadoError extends StatelessWidget {
   const EstadoError({
     super.key,
     required this.error,
     required this.reintentar,
     this.etiquetaDeTraza = 'Referencia',
+    this.titulo,
   });
 
   final Object error;
   final VoidCallback reintentar;
   final String etiquetaDeTraza;
+
+  /// Lo que pasó en pocas palabras; por omisión, según haya o no conexión.
+  final String? titulo;
 
   @override
   Widget build(BuildContext context) {
@@ -36,16 +45,39 @@ class EstadoError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              sinConexion ? Icons.wifi_off_outlined : Icons.error_outline,
-              size: Espacio.s7,
-              color: t.errTexto,
+            ExcludeSemantics(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: t.errBg,
+                  shape: BoxShape.circle,
+                ),
+                child: SizedBox.square(
+                  dimension: Tactil.minimo + Espacio.s5,
+                  child: Icon(
+                    sinConexion
+                        ? IconosDeMarca.sinConexion
+                        : IconosDeMarca.falloDeCarga,
+                    size: Espacio.s6,
+                    color: t.errTexto,
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: Espacio.s3),
+            const SizedBox(height: Espacio.s4),
+            Semantics(
+              header: true,
+              child: Text(
+                titulo ??
+                    (sinConexion ? 'Sin conexión' : 'No pudimos cargarlo'),
+                textAlign: TextAlign.center,
+                style: Tipo.titulo3.copyWith(color: t.text),
+              ),
+            ),
+            const SizedBox(height: Espacio.s1),
             Text(
               mensaje,
               textAlign: TextAlign.center,
-              style: TextStyle(color: t.text),
+              style: Tipo.cuerpo.copyWith(color: t.text2),
             ),
             if (traza != null && traza.isNotEmpty) ...[
               const SizedBox(height: Espacio.s2),

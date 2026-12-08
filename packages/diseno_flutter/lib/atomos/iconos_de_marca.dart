@@ -54,6 +54,10 @@ abstract final class IconosDeMarca {
   static const IconData porFiltro = LucideIcons.filterX;
   static const IconData porPermiso = LucideIcons.lock;
 
+  // Estados de error (`EstadoError`)
+  static const IconData sinConexion = LucideIcons.wifiOff;
+  static const IconData falloDeCarga = LucideIcons.circleAlert;
+
   // Canales de pago
   static const IconData canalBilletera = LucideIcons.wallet;
   static const IconData canalQr = LucideIcons.qrCode;
@@ -72,6 +76,14 @@ abstract final class IconosDeMarca {
   static const IconData cerrarSesion = LucideIcons.logOut;
   static const IconData darDeBaja = LucideIcons.userX;
   static const IconData expediente = LucideIcons.fileCheck;
+
+  // Estado por tono (`ChipEstado`): el ícono dice lo que el color solo no puede decir.
+  static const IconData estadoOk = LucideIcons.circleCheck;
+  static const IconData estadoAviso = LucideIcons.triangleAlert;
+  static const IconData estadoError = LucideIcons.circleAlert;
+  static const IconData estadoInfo = LucideIcons.info;
+  static const IconData estadoNeutro = LucideIcons.circleDot;
+  static const IconData estadoMarca = LucideIcons.badgeCheck;
 
   // Interfaz
   static const IconData avisos = LucideIcons.bell;

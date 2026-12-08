@@ -67,6 +67,12 @@ class BilleteraControllerWebTest {
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiroPorId;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga consultarRecargaPorId;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas bandejaDeRecargasMock;
+
     @MockitoBean
     private ConsultarSaldo saldos;
 
@@ -174,13 +180,15 @@ class BilleteraControllerWebTest {
         @Test
         @DisplayName("con el rol de tesoreria, acreditar pasa: confirma que la plata llego")
         void acreditarConTesoreria() throws Exception {
-            when(recargas.confirmar(any(), any()))
+            // H3.S2.M3: tesoreria fuerza la consulta al banco; el banco decide si se acredita.
+            when(recargas.forzarConsulta(any(), any()))
                     .thenReturn(new CU10RecargarSaldo.SalidaAcreditacion(TRANSACCION, TRANSACCION, bob("200.00")));
 
             mvc.perform(post("/billetera/recargas/{id}/acreditacion", TRANSACCION)
                             .with(Sesiones.como("BACKOFFICE", "TESORERIA"))
                             .header("Idempotency-Key", CLAVE))
                     .andExpect(status().isOk());
+            verify(recargas).forzarConsulta(any(), any());
         }
 
         @Test

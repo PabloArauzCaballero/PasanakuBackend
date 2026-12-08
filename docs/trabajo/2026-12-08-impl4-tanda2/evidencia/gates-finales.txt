@@ -1,0 +1,4 @@
+$ ./gradlew :servicios:{identidad,publicidad,transparencia}:spotlessCheck :test :webTest (después de git merge origin/dev)
+BUILD SUCCESSFUL in 1m 30s
+$ integrationTest dirigidos (después del merge)
+BUILD SUCCESSFUL in 29s

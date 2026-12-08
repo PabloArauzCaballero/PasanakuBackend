@@ -74,6 +74,8 @@ Future<List<String>> _montar(
     ),
   );
   await tester.pump();
+  // Los accesos entran escalonados (H4.S2.M3): hasta que llegan no reciben toques.
+  await tester.pump(const Duration(milliseconds: 500));
   return visitadas;
 }
 

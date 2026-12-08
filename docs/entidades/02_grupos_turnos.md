@@ -78,8 +78,6 @@ y afecta el comportamiento diario:
 - `permitePermutaTurnos`: ¿pueden dos participantes intercambiar posiciones?
   Permitirlo da flexibilidad real (a alguien se le enfermó un familiar y necesita
   cobrar antes); prohibirlo evita el mercado gris de compra-venta de turnos.
-- `requiereAvalista`: exige que cada participante tenga quién responda por él
-  (M8). Sube la fricción de entrada y baja drásticamente la morosidad.
 - `permiteIngresoTardio`: ¿puede entrar alguien con el grupo ya empezado? Tiene
   implicaciones económicas serias (debe ponerse al día con los períodos ya
   transcurridos).

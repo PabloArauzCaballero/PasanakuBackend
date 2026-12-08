@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/errores.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:flutter/material.dart';
@@ -5,75 +6,95 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
 
-class _Error implements ErrorPresentable {
-  const _Error(this.mensaje, {this.trazaId, this.sinConexion = false});
+class _Falla implements ErrorPresentable {
+  const _Falla({this.sinRed = false, this.traza});
+  final bool sinRed;
+  final String? traza;
   @override
-  final String mensaje;
+  String get mensaje => sinRed
+      ? 'Revisá tu conexión y volvé a intentar.'
+      : 'No pudimos traer tus grupos.';
   @override
-  final String? trazaId;
+  String? get trazaId => traza;
   @override
-  final bool sinConexion;
+  bool get sinConexion => sinRed;
 }
 
-Widget _pantalla(Object error, {VoidCallback? reintentar}) => conTema(
-  EstadoError(error: error, reintentar: reintentar ?? () {}),
-  pantallaEntera: true,
-);
-
-/// H7.S1.M2: un error dice qué pasó, qué hacer (reintentar) y una referencia que se pueda citar.
+/// H4.S3.M3: EstadoError con círculo, título, explicación y acción, igual que el vacío.
 void main() {
-  testWidgets('correcto: mensaje, referencia y botón para reintentar', (
-    t,
+  Widget estado(Object error, {Brightness brillo = Brightness.light}) =>
+      conTema(
+        EstadoError(error: error, reintentar: () {}),
+        brillo: brillo,
+      );
+
+  for (final brillo in Brightness.values) {
+    testWidgets(
+      'error del sistema · ${brillo.name}: título, mensaje y acción',
+      (tester) async {
+        await tester.pumpWidget(
+          estado(const _Falla(traza: 'ab12'), brillo: brillo),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('No pudimos cargarlo'), findsOneWidget);
+        expect(find.text('No pudimos traer tus grupos.'), findsOneWidget);
+        expect(find.text('Referencia: ab12'), findsOneWidget);
+        expect(find.text('Volver a intentar'), findsOneWidget);
+        expect(find.byIcon(IconosDeMarca.falloDeCarga), findsOneWidget);
+      },
+    );
+
+    testWidgets('sin conexión · ${brillo.name}: ícono y título propios', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        estado(const _Falla(sinRed: true), brillo: brillo),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Sin conexión'), findsOneWidget);
+      expect(find.byIcon(IconosDeMarca.sinConexion), findsOneWidget);
+    });
+  }
+
+  testWidgets('un error crudo no se muestra: va el mensaje genérico', (
+    tester,
   ) async {
-    var intentos = 0;
-    await t.pumpWidget(
-      _pantalla(
-        const _Error(
-          'El servicio no está disponible. Probá de nuevo.',
-          trazaId: 'traza-1',
+    await tester.pumpWidget(
+      estado(Exception('SQLSTATE[23505] duplicate key value')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('SQLSTATE'), findsNothing);
+    expect(find.textContaining('Algo salió mal'), findsOneWidget);
+  });
+
+  testWidgets('el título es un encabezado y se puede reemplazar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      conTema(
+        EstadoError(
+          error: const _Falla(),
+          reintentar: () {},
+          titulo: 'Tus grupos no cargaron',
         ),
-        reintentar: () => intentos++,
       ),
     );
-    await t.pumpAndSettle();
-    expect(
-      find.text('El servicio no está disponible. Probá de nuevo.'),
-      findsOneWidget,
-    );
-    expect(find.text('Referencia: traza-1'), findsOneWidget);
-    await t.tap(find.text('Volver a intentar'));
-    expect(intentos, 1);
+    await tester.pumpAndSettle();
+    expect(find.text('Tus grupos no cargaron'), findsOneWidget);
+    expect(find.text('No pudimos cargarlo'), findsNothing);
   });
 
-  testWidgets('límite: sin conexión no inventa una referencia', (t) async {
-    await t.pumpWidget(
-      _pantalla(const _Error('No hay conexión.', sinConexion: true)),
+  testWidgets('al 200 % no desborda', (tester) async {
+    await tester.pumpWidget(
+      conTema(
+        EstadoError(
+          error: _Falla(traza: 'x' * 40),
+          reintentar: () {},
+        ),
+        escala: 2,
+      ),
     );
-    await t.pumpAndSettle();
-    expect(find.textContaining('Referencia'), findsNothing);
-    expect(find.byIcon(Icons.wifi_off_outlined), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
-
-  testWidgets(
-    'límite: una referencia vacía no deja un «Referencia:» sin dato',
-    (t) async {
-      await t.pumpWidget(_pantalla(const _Error('Algo falló.', trazaId: '')));
-      await t.pumpAndSettle();
-      expect(find.textContaining('Referencia'), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'inválido: un error que no es presentable no muestra su texto crudo',
-    (t) async {
-      await t.pumpWidget(_pantalla(StateError('SELECT * FROM x -- stack')));
-      await t.pumpAndSettle();
-      expect(find.textContaining('SELECT'), findsNothing);
-      expect(find.textContaining('StateError'), findsNothing);
-      expect(
-        find.textContaining('Algo salió mal de nuestro lado'),
-        findsOneWidget,
-      );
-    },
-  );
 }

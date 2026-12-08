@@ -29,15 +29,18 @@ Future<T?> mostrarHojaDeMarca<T>(
   bool useSafeArea = false,
   bool? showDragHandle,
   Color? backgroundColor,
+  bool enableDrag = true,
+  bool isDismissible = true,
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: isScrollControlled,
   useSafeArea: useSafeArea,
   showDragHandle: showDragHandle,
   backgroundColor: backgroundColor,
-  // Es el gesto que cierra la hoja: se deja encendido (también por accesibilidad: arrastrar
-  // no es la única salida, el fondo y el botón de cancelar siguen cerrándola).
-  enableDrag: true,
+  // Arrastrar y tocar fuera cierran la hoja salvo que quien la abre diga que no (una operación
+  // de dinero en curso): arrastrar no es la única salida, el botón de cancelar sigue ahí.
+  enableDrag: enableDrag,
+  isDismissible: isDismissible,
   sheetAnimationStyle: estiloDeHoja(context),
   builder: builder,
 );

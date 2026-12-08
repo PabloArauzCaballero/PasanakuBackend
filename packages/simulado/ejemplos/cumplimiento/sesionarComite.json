@@ -1,0 +1,70 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "sesionarComite",
+  "metodo": "post",
+  "ruta": "/cumplimiento/comites/sesiones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "actaId": "bd0490d4-b18a-4a46-8c8e-da926e8edb1a",
+        "quorumAlcanzado": true,
+        "composicionCompleta": true,
+        "asuntosResueltos": 1,
+        "asuntosPospuestos": 1,
+        "proximaSesionLimite": "2026-01-15"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "actaId": "bd0490d4-b18a-4a46-8c8e-da926e8edb1a",
+        "quorumAlcanzado": false,
+        "composicionCompleta": false,
+        "asuntosResueltos": 0,
+        "asuntosPospuestos": 0,
+        "proximaSesionLimite": "2026-01-15"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "actaId": "bd0490d4-b18a-4a46-8c8e-da926e8edb1a",
+        "quorumAlcanzado": true,
+        "composicionCompleta": true,
+        "asuntosResueltos": 1,
+        "asuntosPospuestos": 1,
+        "proximaSesionLimite": "2026-01-15"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "actaId": "bd0490d4-b18a-4a46-8c8e-da926e8edb1a",
+        "quorumAlcanzado": true,
+        "composicionCompleta": true,
+        "asuntosResueltos": 1,
+        "asuntosPospuestos": 1,
+        "proximaSesionLimite": "2026-01-15"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU94-05",
+        "mensaje": "Acta ya cerrada",
+        "detalle": {},
+        "trazaId": "traza-sesionarComite-rechazo"
+      }
+    }
+  }
+}

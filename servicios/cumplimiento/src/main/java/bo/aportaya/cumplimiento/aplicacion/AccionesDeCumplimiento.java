@@ -7,12 +7,18 @@ import bo.aportaya.cumplimiento.aplicacion.CU45AtenderRequerimiento.EntradaReque
 import bo.aportaya.cumplimiento.aplicacion.CU45AtenderRequerimiento.EntradaRespuesta;
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.EntradaPrueba;
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.SalidaPrueba;
+import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.EntradaSesion;
+import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.SalidaActa;
 import bo.aportaya.cumplimiento.infraestructura.AccionesDeCumplimientoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.GobiernoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.ReporteRegulatorioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +39,9 @@ public class AccionesDeCumplimiento {
     private final CU43RemitirReportes cu43;
     private final CU45AtenderRequerimiento cu45;
     private final CU56EjecutarPruebaDeContinuidad cu56;
+    private final CU94ElevarAlComite cu94;
+    private final GobiernoRepositorio gobierno;
+    private final ObjectMapper json = new ObjectMapper();
     private final ReporteRegulatorioRepositorio reportes;
     private final AccionesDeCumplimientoRepositorio guardado;
 
@@ -41,12 +50,16 @@ public class AccionesDeCumplimiento {
             CU43RemitirReportes cu43,
             CU45AtenderRequerimiento cu45,
             CU56EjecutarPruebaDeContinuidad cu56,
+            CU94ElevarAlComite cu94,
+            GobiernoRepositorio gobierno,
             ReporteRegulatorioRepositorio reportes,
             AccionesDeCumplimientoRepositorio guardado) {
         this.datos = datos;
         this.cu43 = cu43;
         this.cu45 = cu45;
         this.cu56 = cu56;
+        this.cu94 = cu94;
+        this.gobierno = gobierno;
         this.reportes = reportes;
         this.guardado = guardado;
     }
@@ -129,5 +142,45 @@ public class AccionesDeCumplimiento {
                     new SalidaPrueba(p.id(), p.rtoMinutos(), p.rpoMinutos(), p.resultado(), null), false);
         }
         return new Resultado<>(cu56.registrar(entrada, ctx), true);
+    }
+
+    /**
+     * CU-94 · sesionar un comite. El numero de acta es unico por comite: la misma sesion (mismo numero y mismo
+     * hash) devuelve el acta que ya hay; el mismo numero con otro documento es AP-CU94-05, nunca un segundo acta.
+     */
+    @Transactional
+    public Resultado<SalidaActa> sesionarComite(EntradaSesion entrada, ContextoSesion ctx) {
+        var previa = datos.conContexto(ctx, dsl -> gobierno.comitePorTipo(dsl, entrada.comiteTipo())
+                .flatMap(c -> gobierno.actaPorNumero(dsl, c.id(), entrada.numeroDeActa())));
+        if (previa.isPresent()) {
+            var acta = previa.get();
+            if (!acta.hashDocumento().equals(entrada.hashDocumento())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(94, 5),
+                        "El acta " + entrada.numeroDeActa() + " ya existe en el comite con otro documento.");
+            }
+            return new Resultado<>(recuperada(acta), false);
+        }
+        return new Resultado<>(cu94.sesionar(entrada, ctx), true);
+    }
+
+    /** Lo que el acta guardada permite reconstruir; los compromisos y la proxima sesion no se re-derivan. */
+    private SalidaActa recuperada(GobiernoRepositorio.ActaLevantada acta) {
+        int pospuestos = 0;
+        int resueltos = 0;
+        try {
+            JsonNode decisiones = json.readTree(acta.decisionesJson());
+            for (JsonNode d : decisiones) {
+                if ("POSPONER".equals(d.path("decision").asText())) {
+                    pospuestos++;
+                } else {
+                    resueltos++;
+                }
+            }
+        } catch (java.io.IOException e) {
+            // un acta con decisiones ilegibles no se inventa: se devuelven los contadores en cero
+        }
+        return new SalidaActa(
+                acta.id(), acta.cumpleQuorum(), acta.cumpleQuorum(), resueltos, pospuestos, List.of(), null);
     }
 }

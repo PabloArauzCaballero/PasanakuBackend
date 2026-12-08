@@ -158,10 +158,10 @@ class FixturaDeGarantia {
                 INSERT INTO garantia.politica_cobertura
                     (id, grupo_id, porcentaje_constitucion, dias_mora_para_activar,
                      porcentaje_maximo_cobertura_por_aporte, tope_cobertura_por_participante,
-                     tope_cobertura_por_periodo, max_coberturas_por_participante, exige_aval_previo,
+                     tope_cobertura_por_periodo, max_coberturas_por_participante,
                      requiere_aprobacion_manual_desde, plazo_recuperacion_dias,
                      tasa_recargo_recuperacion, vigente_desde)
-                VALUES (?, ?, 10.00, ?, ?, ?, ?, ?, false, ?, 30, 2.00, now() - interval '1 day')
+                VALUES (?, ?, 10.00, ?, ?, ?, ?, ?, ?, 30, 2.00, now() - interval '1 day')
                 """,
                 id,
                 grupoId,
@@ -225,14 +225,11 @@ class FixturaDeGarantia {
         // prueba trae su grupo y su fondo.
         for (String[] tabla : new String[][] {
             {"garantia", "subrogacion"},
-            {"garantia", "ejecucion_aval"},
-            {"garantia", "aval_participante"},
             {"garantia", "devolucion_fondo"},
             {"garantia", "lista_restriccion_interna"},
             {"garantia", "reemplazo_participante"},
             {"garantia", "disolucion_anticipada"},
             // La contingencia de caja es GLOBAL (frena las reservas de todos): ninguna prueba hereda la de otra.
-            {"garantia", "plan_contingencia"},
             {"garantia", "evento_dominio"},
             {"garantia", "evento_consumido"}
         }) {

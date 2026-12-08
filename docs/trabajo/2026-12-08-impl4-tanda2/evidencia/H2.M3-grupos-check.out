@@ -1,0 +1,14 @@
+NOTICE:  grupo . monto_aporte = -1.00 -> RECHAZADO: new row for relation "tmp_grupo" violates check constraint "ck_grupo_monto_aporte"
+NOTICE:  periodo . monto_objetivo = -1.00 -> RECHAZADO: new row for relation "tmp_periodo" violates check constraint "ck_periodo_monto_objetivo"
+NOTICE:  periodo . monto_recaudado = -1.00 -> RECHAZADO: new row for relation "tmp_periodo" violates check constraint "ck_periodo_monto_recaudado"
+NOTICE:  turno . monto_estimado_cobro = -1.00 -> RECHAZADO: new row for relation "tmp_turno" violates check constraint "ck_turno_monto_estimado_cobro"
+NOTICE:  propuesta_grupo . monto_aporte = -1.00 -> RECHAZADO: new row for relation "tmp_propuesta_grupo" violates check constraint "ck_propuesta_grupo_monto_aporte"
+NOTICE:  postulacion_emparejamiento . monto_deseado = -1.00 -> RECHAZADO: new row for relation "tmp_postulacion_emparejamiento" violates check constraint "ck_postulacion_emparejamiento_monto_deseado"
+NOTICE:  postulacion_emparejamiento . rango_monto_min = -1.00 -> RECHAZADO: new row for relation "tmp_postulacion_emparejamiento" violates check constraint "ck_postulacion_emparejamiento_rango_monto_min"
+NOTICE:  postulacion_emparejamiento . rango_monto_max = -1.00 -> RECHAZADO: new row for relation "tmp_postulacion_emparejamiento" violates check constraint "ck_postulacion_emparejamiento_rango_monto_max"
+DO
+ table_name | column_name 
+------------+-------------
+ grupo      | moneda
+(1 row)
+
