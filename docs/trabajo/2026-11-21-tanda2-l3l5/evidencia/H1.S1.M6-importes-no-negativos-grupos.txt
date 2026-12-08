@@ -1,0 +1,36 @@
+$ python3 scripts/generar_ddl.py -> "sql/ generado: ... 642 CHECK" (antes 634); aplicar.sql exit 0; sembrar.sql exit 0; sembrar_dev.sql exit 0 (PG16)
+ sql/10_tablas/02_grupos_turnos/periodo.sql                    | 6 +++++-
+ sql/10_tablas/02_grupos_turnos/postulacion_emparejamiento.sql | 6 ++++++
+ sql/10_tablas/02_grupos_turnos/propuesta_grupo.sql            | 2 ++
+ sql/10_tablas/02_grupos_turnos/traspaso_cupo.sql              | 4 +++-
+ sql/10_tablas/02_grupos_turnos/turno.sql                      | 4 +++-
+ 5 files changed, 19 insertions(+), 3 deletions(-)
+--- CHECKs nuevos aplicados ---
+grupos.periodo ck_periodo_monto_objetivo CHECK ((monto_objetivo >= (0)::numeric))
+grupos.periodo ck_periodo_monto_recaudado CHECK ((monto_recaudado >= (0)::numeric))
+grupos.postulacion_emparejamiento ck_postulacion_emparejamiento_monto_deseado CHECK ((monto_deseado >= (0)::numeric))
+grupos.postulacion_emparejamiento ck_postulacion_emparejamiento_rango_monto_max CHECK ((rango_monto_max >= (0)::numeric))
+grupos.postulacion_emparejamiento ck_postulacion_emparejamiento_rango_monto_min CHECK ((rango_monto_min >= (0)::numeric))
+grupos.propuesta_grupo ck_propuesta_grupo_monto_aporte CHECK ((monto_aporte >= (0)::numeric))
+grupos.traspaso_cupo ck_traspaso_cupo_deuda_transferida CHECK ((deuda_transferida >= (0)::numeric))
+grupos.turno ck_turno_monto_estimado_cobro CHECK ((monto_estimado_cobro >= (0)::numeric))
+--- periodo.monto_recaudado = -1 sobre una fila existente ---
+ERROR:  new row for relation "periodo" violates check constraint "ck_periodo_monto_recaudado"
+--- periodo.monto_objetivo = -1 sobre una fila existente ---
+ERROR:  new row for relation "periodo" violates check constraint "ck_periodo_monto_objetivo"
+--- turno.monto_estimado_cobro = -1 sobre una fila existente ---
+ERROR:  new row for relation "turno" violates check constraint "ck_turno_monto_estimado_cobro"
+--- postulacion_emparejamiento.monto_deseado = -1 sobre una fila existente ---
+UPDATE 0
+--- postulacion_emparejamiento.rango_monto_min = -1 sobre una fila existente ---
+UPDATE 0
+--- postulacion_emparejamiento.rango_monto_max = -1 sobre una fila existente ---
+UPDATE 0
+--- propuesta_grupo.monto_aporte = -1 sobre una fila existente ---
+UPDATE 0
+--- traspaso_cupo.deuda_transferida = -1 sobre una fila existente ---
+UPDATE 0
+--- control: UPDATE a 0 pasa ---
+BEGIN
+UPDATE 1
+ROLLBACK

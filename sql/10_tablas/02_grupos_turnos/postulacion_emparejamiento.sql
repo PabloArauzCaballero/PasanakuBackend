@@ -15,6 +15,9 @@ CREATE TABLE IF NOT EXISTS grupos.postulacion_emparejamiento (
   estado                             VARCHAR(15) NOT NULL,
   vigente_hasta                      TIMESTAMPTZ NOT NULL,
   CONSTRAINT pk_postulacion_emparejamiento PRIMARY KEY (id),
+  CONSTRAINT ck_postulacion_emparejamiento_monto_deseado CHECK (monto_deseado >= 0),
+  CONSTRAINT ck_postulacion_emparejamiento_rango_monto_min CHECK (rango_monto_min >= 0),
+  CONSTRAINT ck_postulacion_emparejamiento_rango_monto_max CHECK (rango_monto_max >= 0),
   CONSTRAINT ck_postulacion_emparejamiento_preferencia_turno CHECK (preferencia_turno IN ('INDIFERENTE', 'TARDIO', 'TEMPRANO')),
   CONSTRAINT ck_postulacion_emparejamiento_estado CHECK (estado IN ('ACTIVA', 'CANCELADA', 'EMPAREJADA', 'EXPIRADA'))
 );
@@ -22,6 +25,9 @@ CREATE TABLE IF NOT EXISTS grupos.postulacion_emparejamiento (
 COMMENT ON TABLE grupos.postulacion_emparejamiento IS 'Módulo 02 — Grupos, Cupos, Turnos y Gobernanza. La declaración de un usuario de que quiere entrar a *algún* grupo con ciertas características, sin tener uno concreto en mente.';
 COMMENT ON COLUMN grupos.postulacion_emparejamiento.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN grupos.postulacion_emparejamiento.usuario_id IS 'FK, IDX';
+COMMENT ON COLUMN grupos.postulacion_emparejamiento.monto_deseado IS 'CK: >= 0';
+COMMENT ON COLUMN grupos.postulacion_emparejamiento.rango_monto_min IS 'CK: >= 0';
+COMMENT ON COLUMN grupos.postulacion_emparejamiento.rango_monto_max IS 'CK: >= 0';
 COMMENT ON COLUMN grupos.postulacion_emparejamiento.preferencia_turno IS 'CK';
 COMMENT ON COLUMN grupos.postulacion_emparejamiento.estado IS 'CK, IDX';
 COMMENT ON COLUMN grupos.postulacion_emparejamiento.vigente_hasta IS 'Hasta cuándo rigió esta versión; vacía mientras sigue vigente.';
