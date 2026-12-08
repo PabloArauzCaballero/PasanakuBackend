@@ -119,7 +119,11 @@ class VistaDelCobro extends StatelessWidget {
         ),
         const SizedBox(height: Espacio.s3),
         if (entrega != null)
-          TarjetaDeEntrega(entrega: entrega)
+          TarjetaDeEntrega(
+            entrega: entrega,
+            nombreDelGrupo: grupo,
+            turno: turno,
+          )
         else
           Text(
             sinTurno
