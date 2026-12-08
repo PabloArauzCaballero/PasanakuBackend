@@ -137983,3 +137983,14 @@ Entonces en la base solo queda su SHA-256 y nunca el valor en claro
 ````
 <!-- ARCHIVO-FIN ruta="F/docs/CasosDeUso/CU-04 Autenticar con MFA y registrar dispositivo.md" -->
 
+
+
+## Cierre 2026-12-08 — triage de lo que seguía abierto (regla 65)
+Triage contra `origin/dev` (`ef4874cc8`). Las 13 microtareas abiertas son **recorridos en emulador/teléfono, capturas o goldens en el SDK canónico**: lo que falta es *observar la app renderizada*, no un contrato que un doble pueda reemplazar (un doble de pantalla no es una captura). Esta sesión corre en un contenedor Linux sin Flutter, sin Android SDK/AVD y sin dispositivo (`which flutter adb emulator` → vacío). Es `ENVIRONMENT`, no decisión de negocio; no se maquilla como PASS.
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H2.S1.M1, H6.S2.M3, H6.S3.M8, H10.S2.M1–M5 | sin cambio | teléfono real o AVD con la app contra backend de ensayo y dos cuentas de ensayo |
+| H3.S3.M3 | sin cambio | existe un selector de soporte/banco real en la app (hoy solo hay tres `CampoDeSeleccion`) |
+| H8.S4.M4, H10.S3.M1 | sin cambio | ruta/contrato de «detalle de grupo» en la app |
+| H10.S1.M6, H10.S1.M7 | sin cambio | runner canónico (macOS/Flutter 3.44.8) para los 2 y 8 diffs de goldens |
+`DECISION_REQUIRED` abierta (Pablo): ¿el runner canónico de goldens es macOS/3.44.8 o Windows/3.47.5? Hoy los diffs dependen del SDK.

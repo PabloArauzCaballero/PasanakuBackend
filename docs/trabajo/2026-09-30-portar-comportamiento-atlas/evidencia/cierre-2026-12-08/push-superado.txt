@@ -1,0 +1,15 @@
+$ avance de los trabajos que reemplazan el push
+== 2026-12-06-push-alta-token
+> **AVANCE: 13 / 13 — 100,0 %.**
+6:- Peldaño de evidencia: backend y app `TESTED` (tests dirigidos y regresión del servicio en verde; sin E2E contra FCM/APNs reales ni stack completo con la app). El trabajo queda en `TESTED`, no `VERIFIED`.
+== 2026-12-06-movil-firebase-push
+# Reporte — Móvil: push real con Firebase (archivos de configuración fuera de git)
+6:- Peldaño de evidencia alcanzado: **`TESTED`** para el adaptador Dart (dobles, tres niveles) y **`RUNS`** para Android/iOS (builds con y sin configuración en exit 0). **No** `VERIFIED`: no hubo dispositivo real ni entrega de un aviso de punta a punta.
+== 2026-12-06-push-fcm-compose
+> **AVANCE: 5 / 5 — 100,0 %.**
+6:- Peldaño de evidencia alcanzado: `TESTED` para el generador y el compose (test del generador, `docker compose config` y verificadores en verde); el arranque de `notificaciones` se ejercitó en runtime (jar real y `ArranqueConPushTest`).
+
+$ grep del contrato publicado
+337:      operationId: registrarCanalPush
+362:      operationId: darDeBajaCanalPush
+apps/movil/lib/infraestructura/registro_de_dispositivo_notificaciones.dart

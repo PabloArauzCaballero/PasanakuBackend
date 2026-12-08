@@ -64,7 +64,7 @@ comportamiento correcto queda probado.
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Regresión de los servicios tocados y gates | 0 fallas | gradle por servicio + `verificar_*` + `generar_postman` | HECHO — `evidencia/H3-01-regresion-y-gates.txt` |
-| H3.S1.M2 | PR a `dev` con CI verde y merge | merge hecho | `gh pr view --json state` = MERGED | A MEDIAS — #97 mergeado (839c03bc, por el dueño); el CI de `dev` siguió rojo por causas que no eran de #97, que se atacan en H4 |
+| H3.S1.M2 | PR a `dev` con CI verde y merge | merge hecho | `gh pr view --json state` = MERGED | HECHO — `gh api pulls/97` → `merged=true`, merge `839c03bcb` ([evidencia](./evidencia/cierre-2026-12-08/h3-s1-m2-prs-fusionados.txt)). El CI rojo de `dev` que motivó el «A MEDIAS» no depende de #97 y hoy `dev` está en verde (ver H4.S1.M8) |
 | H3.S1.M3 | Rama `-test` con los mismos commits, verificada, PR y merge | merge hecho | regresión sobre el árbol de `test` + `gh pr view` | HECHO — `dev` y `test` quedaron con el mismo árbol tras la sincronización del dueño (#105); `git merge-base --is-ancestor 161284f4 origin/test` = sí |
 | H3.S1.M4 | `test` del espejo sincronizado sin force | árbol = `origin/test` | `git diff --quiet` contra `origin/test` | HECHO — espejo `test` = `origin/test` (b225a5b0, merge con el árbol de origin, sin force) |
 | H3.S1.M5 | REPORTE.md | escrito | `report_gate` | HECHO — `REPORTE.md` |
@@ -85,7 +85,7 @@ una causa conocida y sin PR.
 | H4.S1.M5 | `f1` lint frontend (tokens, backoffice 206 líneas) | `yarn lint` exit 0 | `yarn lint` | HECHO local — PR #110 |
 | H4.S1.M6 | simulado: ejemplos de identidad sin `telefono` | 307/307 | `vitest run` en simulado | HECHO local — PR #110 |
 | H4.S1.M7 | Clientes Dart versionados sin los modelos nuevos | `yarn typecheck` exit 0 | typecheck con clientes generados de a uno | HECHO local — PR #110 |
-| H4.S1.M8 | CI de #109 y #110 en verde | jobs sin falla | `gh pr checks` | A MEDIAS — CI de #110: Trivy, imagen, formato, contratos y `f1` en verde; corredores rojo solo por CU-04 (lo arregla #109); `f2` rojo por goldens móviles desactualizados en Linux (anverso-360 31,6 %, capturas_* ~1 %, pautas_publicas 4,7 %, cabecera_fase_2 0,8 %) |
+| H4.S1.M8 | CI de #109 y #110 en verde | jobs sin falla | `gh pr checks` | DESCARTADO — superada por el estado actual de `dev`: #109 y #110 ya están fusionados y la corrida `CI` de push en `dev` (`ef4874cc8`) terminó `success` ([evidencia](./evidencia/cierre-2026-12-08/h4-s1-m8-ci-dev.txt)); los checks rojos eran de esos commits viejos; superada; confirmar con Pablo |
 
 ## Riesgos y bloqueos previstos
 
@@ -94,3 +94,8 @@ una causa conocida y sin PR.
 | Otra sesión está cambiando `identidad` en `dev` en paralelo (#91, #93) | conflicto de merge | trabajar sobre el último `origin/dev`, refrescar antes del PR, cambios mínimos |
 | El formato Dart depende de la versión: con otra versión el diff no coincide con el CI | CI sigue rojo | Flutter 3.44.8 local = CI; `flutter pub get` antes de formatear |
 | Reformatear archivos ajenos | ruido en el historial | solo los archivos que el CI marca; commit propio de formato, sin otro cambio |
+
+
+## Cierre 2026-12-08 — triage
+- H3.S1.M2 → **HECHO** (#97 `merged=true`).
+- H4.S1.M8 → **DESCARTADO** (superada por el estado de `dev`: CI de push en verde; los rojos eran de los commits de fusión de #109/#110, ya reemplazados). Ver `evidencia/cierre-2026-12-08/`.

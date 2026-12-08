@@ -113,3 +113,7 @@ Causa: `Dockerfile.movil-web` compila con `--dart-define=API=/api/v1` (relativa)
 |---|---|---|
 | Robo de contraseña = acceso sin segundo factor | Ver datos de la cuenta | Retiro y cambio de cuenta siguen con step-up; bloqueo por intentos sigue |
 | `lower(correo)` sin índice funcional | Escaneo secuencial en el ingreso | Tabla chica hoy; registrar como deuda |
+
+
+## Cierre 2026-12-08 — triage
+- H5.S1.M1 sigue `BLOQUEADO` (`DECISION_REQUIRED`). Se ejecutó el DoD que sí es verificable: `python3 scripts/generar_semillas.py` dos veces → sin diferencias (`evidencia/cierre-2026-12-08/semillas-idempotencia.txt`). Pregunta concreta: **¿cuáles son los tipos de usuario «que habíamos dicho» y sus opciones?** La lista no está en el repo; el catálogo actual (`sql/60_semillas/10-roles-y-permisos.sql`) tiene los roles de backoffice y no se puede asumir que coincida.

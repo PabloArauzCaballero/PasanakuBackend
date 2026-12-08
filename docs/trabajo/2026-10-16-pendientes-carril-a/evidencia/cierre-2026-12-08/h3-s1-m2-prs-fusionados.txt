@@ -1,0 +1,4 @@
+$ gh api pulls/97,109,110 (equivalente a gh pr view --json state,merged)
+#97 state=closed merged=true merge_commit=839c03bcbecbe9aaaa8f6d848c2781f415f9d4ee
+#109 state=closed merged=true merge_commit=0ae55ffd308de82db4720654b0f9f4048762be9c
+#110 state=closed merged=true merge_commit=e99bdcb043bc2ff4fae49ef21c3c4608bb04132f
