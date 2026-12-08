@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 12 — 91,7 %.** (H3.S1.M1, abrir el PR, se cierra con su número; ver el final de este archivo.) Solo se tocó `docs/trabajo/**`: ningún código de producto.
+> **AVANCE: 12 / 12 — 100,0 %.** PR a `dev`: #795. Solo se tocó `docs/trabajo/**`; las filas de origen que no se cerraron están en «A medias».
 
 # Reporte — Conciliar las filas BLOQUEADO que destrabó Pablo y cerrar planes chicos
 
@@ -47,7 +47,7 @@ Las filas de origen no cerradas **no se reportan como hechas**. Cada una, con la
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M1 | EN PROCESO → HECHO al abrir el PR | número del PR en este archivo |
+| (ninguna del plan) | — | H3.S1.M1 cerrada con el PR #795 |
 
 ## Evidencia
 Índice de `evidencia/`: `aplicar-esquema.txt`, `conteos-tests.txt`, `gradle-web-unit.txt`, `d8-test-generar-permisos.txt`, `gates.txt` (los cuatro candados con `--self-test` en 11, 14, 11 y 31 PASS), `plan-status-antes-despues.txt`, `intento-gradle-webtest.txt` (primer intento, falló por la base de jOOQ ausente: `ENVIRONMENT`, resuelto levantando PostgreSQL 16 en el puerto 5433).

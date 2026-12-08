@@ -61,4 +61,4 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | REPORTE.md, merge de `origin/dev`, verificación de planes y PR | PR abierto a `dev` | `gh api repos/pabloarauzcaballero/pasanakubackend/pulls?head=…` → número | TODO |
+| H3.S1.M1 | REPORTE.md, merge de `origin/dev`, verificación de planes y PR | PR abierto a `dev` | `gh api repos/pabloarauzcaballero/pasanakubackend/pulls?head=…` → número | HECHO · PR #795 abierto a `dev` (`gh api …/pulls` → 795); `git merge origin/dev` → «Already up to date»; self-test de los 4 candados en verde (`evidencia/gates.txt`) |
