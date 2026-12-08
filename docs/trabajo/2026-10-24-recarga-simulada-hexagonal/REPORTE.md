@@ -1,6 +1,6 @@
 # Reporte — Recarga de saldo simulada de punta a punta, con puertos y adaptadores
 
-> **AVANCE: 4 / 55 — 7,3 %.** Sesión 2026-12-08: H3.S1.M3 (asiento espejo en el mayor), H3.S2.M2 (expiración programada) y H4.S1.M2 (GET de una recarga) con tests en verde; 6 DESCARTADO (superadas; confirmar con Pablo); 47 siguen TODO. Ver «Implementación 2026-12-08».
+> **AVANCE: 4 / 55 — 7,3 %.** Sesión 2026-12-08: H3.S1.M3 (asiento espejo en el mayor), H3.S2.M2 (expiración programada) y H4.S1.M2 (GET de una recarga) con tests en verde; H4.S2.M1 y H6.S2.M1 A MEDIAS; 6 DESCARTADO (superadas; confirmar con Pablo); 47 siguen TODO. Ver «Implementación 2026-12-08».
 
 - Fecha: 2026-10-24 · Plan: [PLAN.md](./PLAN.md) · Inventario: [PENDIENTES-HEREDADOS.md](./PENDIENTES-HEREDADOS.md) · Rama: `claude/plan-recarga-simulada-hexagonal` (desde `dev` 46d285dd)
 - Peldaño de evidencia alcanzado: `DISCOVERED` para el código (triage contra `origin/dev` efe586a58); H0.S1.M1 es documental y tiene su salida en `evidencia/h0-m1.txt`. Hay hallazgos citados con ruta, que vienen de cuatro agentes de planificación de solo lectura. No se escribió código ni se corrió ninguna prueba.
@@ -57,6 +57,12 @@ Ninguna.
 - Qué no anda: la ficha no trae «consultas al banco»: esas consultas no existen todavía (la consulta automática, U2/H3.S2.M1, no está implementada). El plan pedía la ruta `/operacion/recargas`; se usó `/billetera/...` porque el contrato reserva los prefijos de este servicio.
 - Qué falta exactamente: sumar la lista de consultas a `VistaDeRecargaOperada` cuando exista H3.S2.M1; confirmar con Pablo qué roles reciben `RECARGA_VER` (se asignó a los tres roles que ya leen auditoría/tesorería).
 - Dónde quedó: rama `claude/impl2-recarga-mayor-20261208`, compila y sus tests pasan.
+
+### H6.S2.M1 — Bandeja de recargas en el backoffice
+- Qué anda: `BandejaDeRecargas` (`apps/backoffice/src/app/rutas/operacion/recargas/`) sobre `GET /billetera/recargas`: cursor, estado como texto y chip (no solo color), monto con moneda, vacío que orienta, 403 «sin acceso» y error accionable con código de seguimiento; ruta `operacion/recargas` con `requierePermiso('RECARGA_VER')`; menú agrupado «Retiros y recargas» (la sección ya tenía el tope de ocho pestañas); `RECARGA_VER` en `secciones.ts`. Vitest: 4 specs nuevos en verde; menú, rutas y `nucleo/` 297 en verde; `ng lint` y `verificar_frontend.py backoffice` en verde. Los clientes Angular se generaron localmente con `generarClienteAngular` (no se commitean).
+- Qué no anda: no hay prueba visual (capturas por viewport y tema, regla 95.7) ni E2E; la ficha de la orden (`verRecargaParaOperacion`) no tiene pantalla; no se regeneró `packages/simulado/ejemplos` para las operaciones nuevas (el spec usa datos sintéticos propios). 10 tests de `entrada-estricta.spec.ts` (ERP) fallan también sin estos cambios: preexistentes, no tocan recargas.
+- Qué falta exactamente: capturas con Playwright contra el backoffice en móvil/tablet/escritorio y claro/oscuro; la pantalla de ficha; ejemplos del simulado si el CI los exige.
+- Dónde quedó: rama `claude/impl2-recarga-mayor-20261208`; typecheck sin errores en los archivos tocados.
 
 ## Pendiente
 
