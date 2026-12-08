@@ -55,7 +55,6 @@ public class FondeoRepositorio {
                         DSL.field("monto_confirmado", BigDecimal.class),
                         DSL.field("monto_cubierto_mutual", BigDecimal.class),
                         DSL.field("monto_faltante", BigDecimal.class),
-                        DSL.field("monto_cubierto_empresa", BigDecimal.class),
                         DSL.field("monto_pendiente", BigDecimal.class),
                         DSL.field("version", Integer.class))
                 .from(DSL.table(DSL.name("entregas", "fondeo_entrega")))
@@ -73,7 +72,6 @@ public class FondeoRepositorio {
                                     Dinero.de(f.get("monto_confirmado", BigDecimal.class), m),
                                     Dinero.de(f.get("monto_cubierto_mutual", BigDecimal.class), m),
                                     Dinero.de(f.get("monto_faltante", BigDecimal.class), m),
-                                    Dinero.de(f.get("monto_cubierto_empresa", BigDecimal.class), m),
                                     Dinero.de(f.get("monto_pendiente", BigDecimal.class), m)),
                             f.get("version", Integer.class));
                 });
@@ -115,9 +113,6 @@ public class FondeoRepositorio {
                         c.cubiertoMutual().monto())
                 .set(DSL.field("monto_faltante", BigDecimal.class), c.faltante().monto())
                 .set(
-                        DSL.field("monto_cubierto_empresa", BigDecimal.class),
-                        c.cubiertoEmpresa().monto())
-                .set(
                         DSL.field("monto_pendiente", BigDecimal.class),
                         c.pendiente().monto())
                 .set(DSL.field("estado", String.class), c.completo() ? "FONDEADO" : "CON_PENDIENTE")
@@ -148,9 +143,6 @@ public class FondeoRepositorio {
                         .set(
                                 DSL.field("monto_faltante", BigDecimal.class),
                                 c.faltante().monto())
-                        .set(
-                                DSL.field("monto_cubierto_empresa", BigDecimal.class),
-                                c.cubiertoEmpresa().monto())
                         .set(
                                 DSL.field("monto_pendiente", BigDecimal.class),
                                 c.pendiente().monto())

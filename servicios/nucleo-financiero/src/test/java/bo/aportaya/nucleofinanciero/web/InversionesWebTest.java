@@ -46,7 +46,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(
         value = BilleteraController.class,
         properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
-@org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
+@org.springframework.context.annotation.Import({FondeoDeLaBilletera.class, MocksDeLecturaDeRecargas.class})
 @MockitoBean(types = {CU13LiberarRetencionDelMercado.class, RecargasConProveedor.class, ConsultarRetiro.class})
 class InversionesWebTest {
 

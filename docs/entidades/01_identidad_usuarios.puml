@@ -510,7 +510,6 @@ package "Verificacion de Identidad (KYC)" {
     - relacion: String <<FAMILIAR | LABORAL | VECINAL>>
     - verificada: Boolean
     - verificadaEn: DateTime
-    - aceptaSerAvalista: Boolean
     --
     + solicitarVerificacion(): TokenVerificacion
   }
@@ -1045,7 +1044,6 @@ entity "referencia_personal" as refper {
   relacion : VARCHAR(20) <<CK>>
   verificada : BOOLEAN
   verificada_en : TIMESTAMPTZ <<NULL>>
-  acepta_ser_avalista : BOOLEAN
 }
 
 entity "rol" as rol {

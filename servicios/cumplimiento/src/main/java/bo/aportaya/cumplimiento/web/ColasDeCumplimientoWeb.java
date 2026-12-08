@@ -2,10 +2,12 @@ package bo.aportaya.cumplimiento.web;
 
 import bo.aportaya.cumplimiento.web.generado.CumplimientoApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaPruebaDeContinuidad;
+import bo.aportaya.cumplimiento.web.generado.modelo.EntradaSesionDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeActas;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeEventosDeRiesgo;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeIncidentes;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDePruebasDeContinuidad;
+import bo.aportaya.cumplimiento.web.generado.modelo.SalidaActaDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaPruebaDeContinuidad;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
@@ -41,6 +43,13 @@ abstract class ColasDeCumplimientoWeb implements CumplimientoApi {
     public ResponseEntity<SalidaPruebaDeContinuidad> registrarPruebaDeContinuidad(
             UUID idempotencyKey, EntradaPruebaDeContinuidad cuerpo) {
         return acciones.registrarPrueba(cuerpo);
+    }
+
+    // CU-94: quien levanta el acta es la sesion; el cuerpo no lleva actor.
+    @Override
+    @Permiso("GOBIERNO_SESIONAR")
+    public ResponseEntity<SalidaActaDeComite> sesionarComite(UUID idempotencyKey, EntradaSesionDeComite cuerpo) {
+        return acciones.sesionar(cuerpo);
     }
 
     @Override

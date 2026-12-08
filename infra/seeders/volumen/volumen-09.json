@@ -11176,7 +11176,7 @@
     {
       "tabla": "referencia_personal",
       "conflicto": [],
-      "comentario": "Referencias verificadas por llamada. `acepta_ser_avalista` es lo que habilita a la persona a respaldar un cupo, y pesa en el emparejamiento cuando alguien no tiene historial en la plataforma.",
+      "comentario": "Referencias verificadas por llamada.",
       "filas": [
         {
           "usuario_id": {
@@ -11189,8 +11189,7 @@
           "verificada": true,
           "verificada_en": {
             "$sql": "(now() - interval '245 days') - interval '94 days'"
-          },
-          "acepta_ser_avalista": true
+          }
         },
         {
           "usuario_id": {
@@ -11203,8 +11202,7 @@
           "verificada": true,
           "verificada_en": {
             "$sql": "(now() - interval '245 days') - interval '84 days'"
-          },
-          "acepta_ser_avalista": false
+          }
         },
         {
           "usuario_id": {
@@ -11215,8 +11213,7 @@
           "telefono": "+59171000202",
           "relacion": "LABORAL",
           "verificada": false,
-          "verificada_en": null,
-          "acepta_ser_avalista": false
+          "verificada_en": null
         }
       ]
     }

@@ -10,9 +10,7 @@ CREATE TABLE IF NOT EXISTS entregas.fondeo_entrega (
   monto_confirmado                   NUMERIC(14,2) DEFAULT 0 NOT NULL,
   monto_cubierto_mutual              NUMERIC(14,2) DEFAULT 0 NOT NULL,
   monto_faltante                     NUMERIC(14,2) DEFAULT 0 NOT NULL,
-  monto_cubierto_empresa             NUMERIC(14,2) DEFAULT 0 NOT NULL,
   monto_pendiente                    NUMERIC(14,2) DEFAULT 0 NOT NULL,
-  cobertura_respaldo_id              UUID,
   estado                             VARCHAR(15) NOT NULL,
   corte_en                           TIMESTAMPTZ NOT NULL,
   fondeada_en                        TIMESTAMPTZ,
@@ -24,7 +22,6 @@ CREATE TABLE IF NOT EXISTS entregas.fondeo_entrega (
   CONSTRAINT ck_fondeo_entrega_monto_confirmado CHECK (monto_confirmado >= 0),
   CONSTRAINT ck_fondeo_entrega_monto_cubierto_mutual CHECK (monto_cubierto_mutual >= 0),
   CONSTRAINT ck_fondeo_entrega_monto_faltante CHECK (monto_faltante >= 0),
-  CONSTRAINT ck_fondeo_entrega_monto_cubierto_empresa CHECK (monto_cubierto_empresa >= 0),
   CONSTRAINT ck_fondeo_entrega_monto_pendiente CHECK (monto_pendiente >= 0),
   CONSTRAINT ck_fondeo_entrega_estado CHECK (estado IN ('FONDEADO', 'CON_PENDIENTE'))
 );
@@ -38,9 +35,7 @@ COMMENT ON COLUMN entregas.fondeo_entrega.monto_pozo IS 'CK: > 0';
 COMMENT ON COLUMN entregas.fondeo_entrega.monto_confirmado IS 'CK: >= 0';
 COMMENT ON COLUMN entregas.fondeo_entrega.monto_cubierto_mutual IS 'CK: >= 0';
 COMMENT ON COLUMN entregas.fondeo_entrega.monto_faltante IS 'CK: >= 0';
-COMMENT ON COLUMN entregas.fondeo_entrega.monto_cubierto_empresa IS 'CK: >= 0';
 COMMENT ON COLUMN entregas.fondeo_entrega.monto_pendiente IS 'CK: >= 0';
-COMMENT ON COLUMN entregas.fondeo_entrega.cobertura_respaldo_id IS 'NULL';
 COMMENT ON COLUMN entregas.fondeo_entrega.estado IS 'CK: FONDEADO|CON_PENDIENTE, IDX';
 COMMENT ON COLUMN entregas.fondeo_entrega.fondeada_en IS 'NULL';
 COMMENT ON COLUMN entregas.fondeo_entrega.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';

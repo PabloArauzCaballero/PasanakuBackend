@@ -33,7 +33,6 @@ class CU133PozoCompletoRechazosTest extends BaseDePozoCompleto {
         // Nadie redondea a favor de la entrega: un centavo que falta es un centavo de deuda conservada.
         assertThat(salida.estadoDelFondeo()).isEqualTo("CON_PENDIENTE");
         assertThat(salida.cifras().pendiente()).isEqualTo(bob("0.01"));
-        assertThat(salida.cifras().cubiertoEmpresa().esCero()).isTrue();
     }
 
     @Test

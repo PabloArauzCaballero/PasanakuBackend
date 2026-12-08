@@ -1,0 +1,13 @@
+# H2.S1.M1 (resto) — cubiertoEmpresa retirado de entregas, contrato, evento, mocks y backoffice (2026-12-08)
+$ grep -rniE 'cubiertoEmpresa' servicios/entregas/src servicios/garantia/src contratos packages apps/backoffice/src apps/backoffice/e2e (sin los catalogos generados)
+servicios/entregas/src/test/java/bo/aportaya/entregas/web/FondeoDelPozoWebTest.java:91:                .andExpect(jsonPath("$.cubiertoEmpresa").doesNotExist())
+servicios/entregas/src/main/resources/openapi/entregas.yaml:969:        empresa no cubre nada (F2.L2.M01): la respuesta ya no lleva `cubiertoEmpresa`. Desde 2.4.0
+grep-exit=0
+
+$ ./gradlew :servicios:entregas:compileJava :servicios:entregas:compileTestJava  -> BUILD SUCCESSFUL (exit 0)
+$ ./gradlew :servicios:entregas:test (EntregaAutomaticaTest 12/12, PactosDeLaEntregaAutomaticaTest 6/6, ArquitecturaTest 5/5)  -> 0 fallos
+$ ./gradlew :servicios:entregas:webTest --tests *FondeoDelPozoWebTest *RefondeoWebTest *LecturaDeEntregasWebTest
+  FondeoDelPozoWebTest tests=4 failures=0 · LecturaDeEntregasWebTest tests=7 failures=0 · RefondeoWebTest tests=3 failures=0
+  (FondeoDelPozoWebTest verifica jsonPath('$.cubiertoEmpresa').doesNotExist())
+NO CORRIDO: integrationTest (CU133PozoCompleto*Test) -> requiere Docker/Testcontainers, no disponible en esta sesion.
+Esquema del evento regenerado con scripts/registrar_esquemas.py extraer (solo entregas.pozo_fondeado cambia; otros archivos que el script tocaba por deriva ajena se descartaron).

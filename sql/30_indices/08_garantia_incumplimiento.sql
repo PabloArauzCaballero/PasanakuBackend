@@ -181,24 +181,6 @@ CREATE INDEX IF NOT EXISTS ix_abono_recuperacion_fecha
 CREATE UNIQUE INDEX IF NOT EXISTS uq_castigo_deuda_deuda_id
   ON garantia.castigo_deuda (deuda_id);
 
-CREATE INDEX IF NOT EXISTS ix_aval_participante_grupo_id
-  ON garantia.aval_participante (grupo_id);
-
-CREATE INDEX IF NOT EXISTS ix_aval_participante_participante_avalado_id
-  ON garantia.aval_participante (participante_avalado_id);
-
-CREATE INDEX IF NOT EXISTS ix_aval_participante_avalista_usuario_id
-  ON garantia.aval_participante (avalista_usuario_id);
-
-CREATE INDEX IF NOT EXISTS ix_aval_participante_estado
-  ON garantia.aval_participante (estado);
-
-CREATE INDEX IF NOT EXISTS ix_ejecucion_aval_aval_id
-  ON garantia.ejecucion_aval (aval_id);
-
-CREATE INDEX IF NOT EXISTS ix_ejecucion_aval_registro_id
-  ON garantia.ejecucion_aval (registro_id);
-
 CREATE INDEX IF NOT EXISTS ix_matriz_sancion_politica_id
   ON garantia.matriz_sancion (politica_id);
 
@@ -226,74 +208,8 @@ CREATE INDEX IF NOT EXISTS ix_reemplazo_participante_grupo_id
 CREATE INDEX IF NOT EXISTS ix_candidato_reemplazo_reemplazo_id
   ON garantia.candidato_reemplazo (reemplazo_id);
 
-CREATE INDEX IF NOT EXISTS ix_plan_contingencia_grupo_id
-  ON garantia.plan_contingencia (grupo_id);
-
 CREATE UNIQUE INDEX IF NOT EXISTS uq_disolucion_anticipada_grupo_id
   ON garantia.disolucion_anticipada (grupo_id);
 
 CREATE INDEX IF NOT EXISTS ix_liquidacion_participante_disolucion_id
   ON garantia.liquidacion_participante (disolucion_id);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_capacidad_respaldo_moneda_ambito
-  ON garantia.capacidad_respaldo (moneda, ambito);
-
-CREATE INDEX IF NOT EXISTS ix_reserva_respaldo_capacidad_respaldo_id
-  ON garantia.reserva_respaldo (capacidad_respaldo_id);
-
-CREATE INDEX IF NOT EXISTS ix_reserva_respaldo_grupo_id
-  ON garantia.reserva_respaldo (grupo_id);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_reserva_respaldo_grupo_id_ciclo_numero
-  ON garantia.reserva_respaldo (grupo_id, ciclo_numero);
-
-CREATE INDEX IF NOT EXISTS ix_reserva_respaldo_estado
-  ON garantia.reserva_respaldo (estado);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_reserva_respaldo_clave_idempotencia
-  ON garantia.reserva_respaldo (clave_idempotencia);
-
-CREATE INDEX IF NOT EXISTS ix_movimiento_reserva_reserva_respaldo_id
-  ON garantia.movimiento_reserva (reserva_respaldo_id);
-
-CREATE INDEX IF NOT EXISTS ix_movimiento_reserva_tipo
-  ON garantia.movimiento_reserva (tipo);
-
-CREATE INDEX IF NOT EXISTS ix_movimiento_reserva_referencia_id
-  ON garantia.movimiento_reserva (referencia_id);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_movimiento_reserva_clave_idempotencia
-  ON garantia.movimiento_reserva (clave_idempotencia);
-
-CREATE INDEX IF NOT EXISTS ix_movimiento_reserva_fecha
-  ON garantia.movimiento_reserva (fecha);
-
-CREATE INDEX IF NOT EXISTS ix_cobertura_respaldo_reserva_respaldo_id
-  ON garantia.cobertura_respaldo (reserva_respaldo_id);
-
-CREATE INDEX IF NOT EXISTS ix_cobertura_respaldo_grupo_id
-  ON garantia.cobertura_respaldo (grupo_id);
-
-CREATE INDEX IF NOT EXISTS ix_cobertura_respaldo_turno_id
-  ON garantia.cobertura_respaldo (turno_id);
-
-CREATE INDEX IF NOT EXISTS ix_cobertura_respaldo_estado
-  ON garantia.cobertura_respaldo (estado);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_cobertura_respaldo_clave_idempotencia
-  ON garantia.cobertura_respaldo (clave_idempotencia);
-
-CREATE INDEX IF NOT EXISTS ix_cobertura_respaldo_linea_cobertura_respaldo_id
-  ON garantia.cobertura_respaldo_linea (cobertura_respaldo_id);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_cobertura_respaldo_linea_cobertura_respaldo_id_obligacion_id
-  ON garantia.cobertura_respaldo_linea (cobertura_respaldo_id, obligacion_id);
-
-CREATE INDEX IF NOT EXISTS ix_cobertura_respaldo_linea_obligacion_id
-  ON garantia.cobertura_respaldo_linea (obligacion_id);
-
-CREATE INDEX IF NOT EXISTS ix_recuperacion_respaldo_cobertura_respaldo_linea_id
-  ON garantia.recuperacion_respaldo (cobertura_respaldo_linea_id);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_recuperacion_respaldo_pago_id
-  ON garantia.recuperacion_respaldo (pago_id);
