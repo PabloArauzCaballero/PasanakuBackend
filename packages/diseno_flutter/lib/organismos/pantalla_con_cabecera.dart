@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/heroe_de_texto.dart';
 import '../moleculas/cabecera.dart';
 import '../tokens/tokens.dart';
 
@@ -13,9 +14,14 @@ class PantallaConCabecera extends StatelessWidget {
     required this.cuerpo,
     this.accion,
     this.alVolver,
+    this.heroe,
   });
 
   final String titulo;
+
+  /// Etiqueta de [HeroeDeTexto] del título grande: si la pantalla de origen tiene un
+  /// [HeroeDeTexto] con la misma etiqueta, el título viaja desde ahí (H5.S2.M3).
+  final Object? heroe;
   final Widget cuerpo;
   final Widget? accion;
   final VoidCallback? alVolver;
@@ -46,6 +52,7 @@ class PantallaConCabecera extends StatelessWidget {
                 titulo: titulo,
                 accion: accion,
                 alVolver: alVolver,
+                heroe: heroe,
                 arriba: arriba,
                 altoDelTitulo: altoDelTitulo,
               ),
@@ -68,6 +75,7 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
     required this.titulo,
     required this.accion,
     required this.alVolver,
+    required this.heroe,
     required this.arriba,
     required this.altoDelTitulo,
   });
@@ -77,6 +85,7 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
   final String titulo;
   final Widget? accion;
   final VoidCallback? alVolver;
+  final Object? heroe;
   final double arriba;
   final double altoDelTitulo;
 
@@ -171,12 +180,23 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
                       header: true,
                       child: Opacity(
                         opacity: 1 - avance,
-                        child: Text(
-                          titulo,
-                          style: Tipo.tituloPantalla.copyWith(color: t.text),
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        child: heroe == null
+                            ? Text(
+                                titulo,
+                                style: Tipo.tituloPantalla.copyWith(
+                                  color: t.text,
+                                ),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            : HeroeDeTexto(
+                                etiqueta: heroe!,
+                                texto: titulo,
+                                estilo: Tipo.tituloPantalla.copyWith(
+                                  color: t.text,
+                                ),
+                                maxLineas: 3,
+                              ),
                       ),
                     ),
                   ),
@@ -194,6 +214,7 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
       viejo.t != t ||
       viejo.titulo != titulo ||
       viejo.accion != accion ||
+      viejo.heroe != heroe ||
       viejo.arriba != arriba ||
       viejo.altoDelTitulo != altoDelTitulo;
 }

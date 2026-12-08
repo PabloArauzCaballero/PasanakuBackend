@@ -1,6 +1,8 @@
 import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
+
+import 'abrir_mi_grupo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
@@ -43,6 +45,7 @@ class PantallaDelGrupo extends ConsumerWidget {
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       body: PantallaConCabecera(
         titulo: titulo ?? TextosDetalleDelGrupo.tituloPorDefecto,
+        heroe: etiquetaDeHeroeDelGrupo(grupoId),
         cuerpo: SafeArea(
           top: false,
           child: ListaConRefrescoDeMarca(

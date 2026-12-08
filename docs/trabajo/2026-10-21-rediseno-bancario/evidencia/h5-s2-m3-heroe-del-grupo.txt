@@ -1,0 +1,19 @@
+H5.S2.M3 · hero compartido tarjeta de grupo -> detalle del grupo (2026-12-08)
+Entorno: Linux x86_64, Flutter 3.44.8.
+Pieza nueva: `atomos/heroe_de_texto.dart` (HeroeDeTexto: Hero de un texto con el estilo interpolado en vuelo),
+`PantallaConCabecera(heroe:)` para el título grande, `etiquetaDeHeroeDelGrupo(grupoId)` = 'grupo-<id>'.
+Búsqueda previa: no existía ningún Hero en el repo (`git grep -n "Hero(" apps packages` sin coincidencias de uso).
+
+$ (diseno) flutter test test/widget/heroe_de_texto_test.dart   -> +3: All tests passed!
+   (vuela y termina con el estilo del título · reducir movimiento llega de una vez sin error · etiqueta repetida falla)
+$ (movil) flutter test test/widget/heroe_del_grupo_test.dart   -> +2: All tests passed!
+   (con el enrutador real: a los 120 ms hay exactamente un nombre con letra a medio camino entre 22 y 28 sp)
+Mutante: quitando `heroe:` del detalle, la prueba del vuelo FALLA; restaurado, pasa.
+Nota: un `HeroController` propio en la rama NO hace falta (mutante sobrevivió) y se descartó.
+
+$ (movil) flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion test/alianzas test/a11y test/goldens --timeout 60s
+04:06 +1761: All tests passed!
+$ (diseno) flutter test test/unidad test/widget test/a11y test/goldens --timeout 60s
+00:47 +334: All tests passed!
+$ flutter analyze (ambos) -> No issues found!
+Falta: MP4 normal/reducido (dispositivo).
