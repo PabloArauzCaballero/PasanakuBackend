@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../atomos/iconos_de_marca.dart';
 import '../atomos/monto.dart';
-import '../atomos/monto_que_sube.dart';
+import '../atomos/rodillo_de_cifras.dart';
 import '../atomos/movimiento.dart';
 import '../tokens/tokens.dart';
 
@@ -127,7 +127,7 @@ class _EncabezadoDeSaldoState extends State<EncabezadoDeSaldo> {
                           key: const ValueKey('visible'),
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: MontoQueSube(
+                          child: RodilloDeCifras(
                             monto: widget.monto,
                             moneda: widget.moneda,
                             etiqueta: widget.etiquetaHablada ?? widget.etiqueta,
