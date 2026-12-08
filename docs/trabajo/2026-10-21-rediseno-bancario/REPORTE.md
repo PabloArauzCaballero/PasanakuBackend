@@ -1,4 +1,4 @@
-> **AVANCE: 59 / 126 — 46,8 %.** (sesión hitos pares 2026-12-08: 0 cierres nuevos; 10 filas pares pasaron de sin empezar o a medias a «A MEDIAS» con código y pruebas, todas con la misma falta: MP4 o goldens en Linux; peldaño TESTED en el paquete y en `apps/movil`)
+> **AVANCE: 59 / 126 — 46,8 %.** (sesión hitos pares 2026-12-08: 0 cierres nuevos; 9 filas pares quedaron en «A MEDIAS» con código y pruebas, todas con la misma falta: MP4 o goldens en Linux; peldaño TESTED en el paquete y en `apps/movil`)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
