@@ -68,6 +68,20 @@ export function faltasDe(b: Borrador): Partial<Record<CampoDeProducto, string>> 
   return faltas
 }
 
+/**
+ * El ÚNICO campo que el borrador tiene fuera de los topes del contrato (`EntradaProductoDelSocio`: título ≤ 120,
+ * descripción ≤ 1000, entrega 1..30) y que el cliente no frena. Sirve para devolver a su campo un 400 `AP-VAL-*`
+ * del esquema, que llega sin `detalle.campo` (regla 95.3.2). Con cero o más de uno no se adivina: undefined.
+ */
+export function fueraDelContrato(b: Borrador): CampoDeProducto | undefined {
+  const fuera: CampoDeProducto[] = []
+  if (b.titulo.trim().length > 120) fuera.push('titulo')
+  if (b.texto.trim().length > 1000) fuera.push('texto')
+  const dias = b.entregaEstimadaDias.trim()
+  if (ENTERO.test(dias) && Number(dias) > 30) fuera.push('entregaEstimadaDias')
+  return fuera.length === 1 ? fuera[0] : undefined
+}
+
 export function errorDeImagen(archivo: File): string | undefined {
   if (!(TIPOS_DE_IMAGEN as readonly string[]).includes(archivo.type)) return 'La imagen tiene que ser JPEG, PNG o WebP.'
   if (archivo.size > TOPE_DE_IMAGEN) return 'La imagen pesa más de 5 MB. Elegí una más liviana.'

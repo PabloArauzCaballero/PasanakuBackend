@@ -1,0 +1,17 @@
+$ ssh vps 'aprovisionar-cuentas-servicio.sh </dev/null'   (2026-12-08 ~14:00Z; solo filas de estado, ningún secreto)
+[cuentas] (primera corrida) creadas: 7 · completadas: 0
+$ segunda corrida:
+[cuentas] creadas: 0 · completadas: 0
+$ --estado:
+[estado] grupos SVCGRUPOS rol=existe cuenta=si clave=si asignado=si totp=si archivo=si
+[estado] entregas SVCENTREGAS rol=existe cuenta=si clave=si asignado=si totp=si archivo=si
+[estado] inversiones SVCINVERSION rol=existe cuenta=si clave=si asignado=si totp=si archivo=si
+[estado] garantia SVCGARANTIA rol=existe cuenta=si clave=si asignado=si totp=si archivo=si
+[estado] kyc SVCKYC rol=existe cuenta=si clave=si asignado=si totp=si archivo=si
+[estado] organizador SVCORGANIZA rol=existe cuenta=si clave=si asignado=si totp=si archivo=si
+[estado] nucleo-financiero SVCNUCLEOFIN rol=existe cuenta=si clave=si asignado=si totp=si archivo=si
+
+$ cargar-vars-cuentas-servicio.sh (Coolify app 13; imprime solo la clave)
+21 variables 'cargada <PREFIJO>_SERVICIO_{TELEFONO,CLAVE,TOTP_SEMILLA>' para GRUPOS, ENTREGAS, INVERSIONES, GARANTIA, KYC, ORGANIZADOR, NUCLEO_FINANCIERO
+$ disparar-despliegue.sh → ApplicationDeploymentQueue app 13: finished; nucleo-financiero arrancó 2026-12-08T14:02:48Z; 0 contenedores no healthy
+$ --estado → líneas [aviso]: 0

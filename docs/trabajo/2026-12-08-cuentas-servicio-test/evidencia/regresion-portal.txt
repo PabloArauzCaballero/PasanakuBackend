@@ -1,0 +1,14 @@
+$ yarn workspace @aportaya/portal-socios test:front
+ Test Files  16 passed (16)
+      Tests  126 passed (126)
+exit=0
+
+$ yarn lint
+ Tasks:    12 successful, 12 total
+Cached:    0 cached, 12 total
+  Time:    6.66s 
+
+exit=0
+
+$ tsc -p apps/portal-socios/tsconfig.app.json --noEmit
+exit=0

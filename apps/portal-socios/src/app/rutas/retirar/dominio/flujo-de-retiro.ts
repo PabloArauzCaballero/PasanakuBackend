@@ -12,9 +12,11 @@ type Retiro = Plano<RetiroDeSocio>
 
 /**
  * El estado del retiro con segundo factor (CU-149 + step-up de identidad), fuera de la plantilla para que la vista
- * solo pinte. Orden: desafío atado al monto → verificación del código → retiro con la evidencia. Una sola operación
+ * solo pinte. Orden: desafío de RETIRO → verificación del código → retiro con la evidencia. Una sola operación
  * viaja a la vez (`enviando`). Si no sabemos si el retiro llegó (sin red, plazo, 5xx), el reintento reusa la MISMA
  * `Idempotency-Key` y la MISMA evidencia: el servidor devuelve la misma orden y no retiene dos veces (91.1.4).
+ * El desafío va con el contrato v1 de identidad (solo `proposito`): la atadura a monto/recurso (v2) es solo para
+ * firmas de operador (`ADMIN`) y con `RETIRO` responde 422 AP-CU04-12 (`identidad.yaml`, `EntradaDesafioDeStepUp`).
  */
 @Injectable()
 export class FlujoDeRetiro {
@@ -111,7 +113,7 @@ export class FlujoDeRetiro {
   }
 
   private abrirDesafio(): Observable<string> {
-    return this.api.abrirDesafio({ proposito: 'RETIRO', monto: this.montoContrato()!, moneda: 'BOB' }, this.claveDesafio.valor()).pipe(
+    return this.api.abrirDesafio({ proposito: 'RETIRO' }, this.claveDesafio.valor()).pipe(
       map((d) => {
         this.claveDesafio.cerrar()
         return (this.desafioId = d.desafioId)
