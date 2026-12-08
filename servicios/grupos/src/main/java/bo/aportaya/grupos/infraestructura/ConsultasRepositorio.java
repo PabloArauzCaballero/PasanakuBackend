@@ -65,6 +65,14 @@ public class ConsultasRepositorio {
                 .and(GRUPO.ESTADO.notIn(nombres(EstadoDeGrupo.TERMINALES))));
     }
 
+    /** El usuario de un participante, sea cual sea su estado: la pertenencia no cambia con el estado. Solo el id. */
+    public Optional<UUID> usuarioDelParticipante(DSLContext dsl, UUID participanteId) {
+        return dsl.select(PARTICIPANTE.USUARIO_ID)
+                .from(PARTICIPANTE)
+                .where(PARTICIPANTE.ID.eq(participanteId))
+                .fetchOptional(PARTICIPANTE.USUARIO_ID);
+    }
+
     private static List<String> nombres(java.util.Set<? extends Enum<?>> estados) {
         return estados.stream().map(Enum::name).sorted().toList();
     }
