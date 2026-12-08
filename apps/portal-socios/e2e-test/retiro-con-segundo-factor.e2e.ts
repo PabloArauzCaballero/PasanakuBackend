@@ -95,8 +95,8 @@ test.describe('portal del socio · backend REAL de TEST · retiro con segundo fa
     await esperarRechazo(falsa, 'retiro con evidencia falsa')
   })
 
-  test('step-up real: el desafío atado al monto pide el código, la evidencia llega, y sin saldo el retiro se rechaza; reintentar con la misma clave no retira nada', async () => {
-    const desafio = await page.request.post('/api/v1/sesiones/desafios', { headers: cabeceras(crypto.randomUUID()), data: { proposito: 'RETIRO', monto: IMPORTE, moneda: 'BOB' } })
+  test('step-up real: el desafío de RETIRO pide el código, la evidencia llega, y sin saldo el retiro se rechaza; reintentar con la misma clave no retira nada', async () => {
+    const desafio = await page.request.post('/api/v1/sesiones/desafios', { headers: cabeceras(crypto.randomUUID()), data: { proposito: 'RETIRO' } })
     expect([200, 201], 'abrir el desafío de segundo factor para el retiro').toContain(desafio.status())
     const { desafioId } = (await desafio.json()) as { desafioId: string }
     expect(typeof desafioId).toBe('string')

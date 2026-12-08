@@ -124,7 +124,7 @@ test.describe('portal del socio · backend simulado', () => {
     vigia.verificar()
   })
 
-  test('retiro con segundo factor: desafío atado al monto, código, y UN solo retiro aunque se insista', async ({ page }) => {
+  test('retiro con segundo factor: desafío de RETIRO (contrato v1), código, y UN solo retiro aunque se insista', async ({ page }) => {
     const vigia = await prepararPortal(page)
     const desafios: unknown[] = []
     const pedidos: { cuerpo: unknown; clave: string | null }[] = []
@@ -148,7 +148,7 @@ test.describe('portal del socio · backend simulado', () => {
     await retirando.click({ force: true, timeout: 1000 }).catch(() => undefined)
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Pedimos tu retiro' })).toBeVisible()
-    expect(desafios).toEqual([{ proposito: 'RETIRO', monto: '500.00', moneda: 'BOB' }])
+    expect(desafios).toEqual([{ proposito: 'RETIRO' }])
     expect(pedidos).toHaveLength(1)
     expect(pedidos[0]!.cuerpo).toEqual({ monto: { monto: '500.00', moneda: 'BOB' }, evidenciaMfa: evidencia.evidencia })
     expect(pedidos[0]!.clave).toBeTruthy()

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../dinero/formatear.dart';
 import '../tokens/tokens.dart';
 import 'movimiento.dart';
+import 'texto_de_monto.dart';
 
 /// El importe contando hacia arriba: de cero al saldo la primera vez, y del valor
 /// anterior al nuevo cuando cambia.
@@ -27,6 +28,7 @@ class MontoQueSube extends StatefulWidget {
     required this.moneda,
     this.etiqueta,
     this.estilo,
+    this.decimalesDiscretos = false,
     this.duracion = Movimiento.entrada,
   });
 
@@ -37,6 +39,9 @@ class MontoQueSube extends StatefulWidget {
   /// Lo que el lector de pantalla dice antes de la cifra («Saldo disponible»).
   final String? etiqueta;
   final TextStyle? estilo;
+
+  /// Decimales más chicos y en `text2` (H4.S1.M3). Solo cambia el aspecto.
+  final bool decimalesDiscretos;
   final Duration duracion;
 
   @override
@@ -114,13 +119,15 @@ class _MontoQueSubeState extends State<MontoQueSube>
       child: RepaintBoundary(
         child: AnimatedBuilder(
           animation: _control,
-          builder: (context, _) => Text(
-            formatearMonto(
+          builder: (context, _) {
+            final texto = formatearMonto(
               monto: montoDesdeCentavos(_centavosVisibles),
               moneda: widget.moneda,
-            ),
-            style: estilo,
-          ),
+            );
+            return widget.decimalesDiscretos
+                ? TextoDeMonto(texto: texto, estilo: estilo)
+                : Text(texto, style: estilo);
+          },
         ),
       ),
     );

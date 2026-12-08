@@ -1,0 +1,25 @@
+# Admisión directa desde el backoffice de TEST, 2026-12-08
+1) La cuenta sintética B postula a «Grupo2» (no había solicitudes PENDIENTE: las 2 de octubre ya estaban APROBADA)
+$ node vivo/m5a.mjs <grupo>
+ingreso B -> 200
+POST /grupos/<Grupo2>/postulaciones -> 201  solicitudId=9fcd9e91-a4f4-47a0-9112-f9f160ff206f 
+
+2) El operador sintético OP la abre en /admisiones/<id> y la RECHAZA con motivo (formulario directo: no hay propuesta del organizador)
+$ node vivo/m5.mjs <solicitud>
+red: POST /api/v1/grupos/solicitudes/<solicitud>/decision 200
+Solicitud de ingreso a un grupo
+Resolver, con motivo y a tu nombre, si una persona entra a un grupo. El administrador propone y el algoritmo solo recomienda: la decisión final es de backoffice.
+Volver a las solicitudes
+Decisiones registradas
+Descargar CSV
+Descargar JSON
+0 filas
+Esta solicitud ya fue rechazada. La decisión no se puede cambiar.
+
+3) Base
+                  id                  |  estado   | resuelta | con_revisor 
+--------------------------------------+-----------+----------+-------------
+ 9fcd9e91-a4f4-47a0-9112-f9f160ff206f | RECHAZADA | t        | t
+(1 row)
+
+Nota: la puerta directa (decidirSolicitudDeIngreso) no escribe grupos.decision_ingreso, que es del circuito de cuatro ojos (propuesta+resolución); por eso «Decisiones registradas: 0 filas». La captura de la bandeja no se guarda porque muestra nombres de personas de TEST.
