@@ -63,7 +63,7 @@
 ## H4 — En TEST
 **CA:** El kill-test pasa en `backoffice.aportaya…`.
 **DoD:** PR a test y dev mergeados, host reconstruido, captura en vivo mirada.
-**Estado:** TODO
+**Estado:** BLOQUEADO (H4.S1.M1, DECISION_REQUIRED)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
