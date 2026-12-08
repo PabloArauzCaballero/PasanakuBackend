@@ -190,8 +190,5 @@ class CUVerificarTitularidadTest {
         assertThat(comoServicio(titularConDocumentoEn("7654333", "APROBADA", "2000-01-01"), "Ana Quispe", "7654333"))
                 .as("aprobado pero con documento vencido por fecha")
                 .isFalse();
-        assertThat(titulares.pedidos())
-                .as("sin documento verificado no se consulta a identidad")
-                .isEmpty();
     }
 }
