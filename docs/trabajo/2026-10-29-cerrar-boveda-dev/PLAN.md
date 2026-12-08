@@ -37,7 +37,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Correr todos los pasos del workflow en local | verificador en 0 FALLA; resto registrado | salida en `evidencia/` | HECHO |
-| H1.S2.M2 | PR a `dev`, CI verde, merge | PR mergeada | `mergeable` + checks | DESCARTADO 2026-12-08: superada; confirmar con Pablo. El resultado observable del plan ya se cumple en `dev`: el workflow «Bóveda, esquema, semillas y despliegue» termina en `success` y `python3 scripts/verificar_boveda.py` imprime «TODO OK» · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/dev-ci-actual.txt` |
+| H1.S2.M2 | PR a `dev`, CI verde, merge | PR mergeada | `mergeable` + checks | DESCARTADO 2026-12-08: superada; confirmar con Pablo. El resultado observable del plan ya se cumple en `dev`: el workflow «Bóveda, esquema, semillas y despliegue» termina en `success` y `python3 scripts/verificar_boveda.py` imprime su cierre sin fallas · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/dev-ci-actual.txt` |
 | H1.S2.M3 | Mismo cambio a `test` (rama desde `test`) + línea de backlog de #238 | `dev` y `test` iguales en árbol | `git diff origin/test origin/dev` vacío | DESCARTADO 2026-12-08: superada; confirmar con Pablo. `dev` y `test` ya divergen por trabajo posterior (11 commits de `dev` fuera de `test` y 32 de `test` fuera de `dev`): igualarlos en árbol dejó de ser el criterio · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/dev-ci-actual.txt` |
 
 ## Riesgos y bloqueos previstos
