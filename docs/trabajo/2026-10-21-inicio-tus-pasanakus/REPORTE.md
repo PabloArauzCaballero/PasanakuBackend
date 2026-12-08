@@ -1,3 +1,5 @@
+> **AVANCE: 3 / 3 — 100,0 %.**
+
 # Reporte — «Tus pasanakus» en el inicio con datos reales
 
 > **AVANCE: 2 / 3 — 66,7 %.** La sección del inicio está hecha y probada en local; falta llevarla a `test` y generar el APK (H1.S2.M1).
@@ -35,3 +37,9 @@ Capturas en [evidencia/](./evidencia/): avisos, al día y sin grupos, a 360 dp, 
 
 ## Decisiones y ambigüedades
 - Del dueño (2026-10-21): el inicio no repite la pestaña Grupos; resume lo que pide atención.
+
+## Cierre 2026-12-08 (triage contra origin/dev ef4874cc8)
+- H1.S2.M1 HECHO (PR #180, APK de prueba success).
+- Evidencia: `evidencia/cierre-2026-12-08/` (salidas de `gh api` y `git cat-file` del 2026-12-08).
+- Peldaño: lo HECHO de este cierre es de entrega (PR mergeado, CI/APK observado); no es `VERIFIED` de comportamiento. No cubierto: cualquier ejercicio en vivo en TEST (esta sesión no despliega ni toca TEST).
+- Los DESCARTADO por «superada» se confirman con Pablo.

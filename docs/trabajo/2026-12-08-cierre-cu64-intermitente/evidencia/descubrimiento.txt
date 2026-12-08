@@ -1,0 +1,9 @@
+Hechos (ruta:linea) en origin/dev efe586a58:
+83:            // Reintento: el MISMO acuerdo ya traspaso ESTE cupo a ESTE entrante y quien llama es quien lo traspaso. Va
+88:                var previo = traspasos.yaTraspasadoPor(
+101:                throw noEsTitular();
+235:            return noEsTitular();
+242:    public static ErrorDeNegocio noEsTitular() {
+38:        return yaTraspasadoPor(dsl, cupoId, acuerdoId, entranteId, java.util.Optional.empty());
+45:    public java.util.Optional<UUID> yaTraspasadoPor(
+Causa: el titular (AP-CU64-06) se evaluaba antes que la respuesta idempotente; tras el commit del 1.o el titular es el entrante. Arreglo ya en dev desde 2026-12-07 (docs/trabajo/2026-12-07-intermitentes-cu64-cu11, H1.S1).

@@ -1,3 +1,5 @@
+> **AVANCE: 14 / 15 — 93,3 %.** (cierre 2026-12-08: H5.S1.M1 sigue BLOQUEADO por decisión de negocio; semillas idempotentes verificadas)
+
 # Reporte — Ingreso con correo, sin segundo factor para el usuario final, login del backoffice estilo Atlas y rediseño visual del backoffice
 
 > **AVANCE: 14 / 15 — 93,3 %.** Hitos H4 y H6 A MEDIAS. Desde 2026-10-18 todo está desplegado en TEST (`d293ca7`) y mirado en vivo. H5 (tipos de usuario) queda `BLOQUEADO` por decisión de negocio: la lista detallada no está en ningún lado accesible. Los 2 goldens Linux del ingreso móvil se regeneraron en Linux (71103e17).
@@ -124,3 +126,7 @@ Hasta el 18 a la madrugada, TEST seguía en `0eb3881`: el #127 no estaba mergead
 - **Código por correo (2026-10-16):** con la regla nueva solo sale en la operación sensible, no al entrar. Sus 5 tests pasaron a ejercitar ese camino; no se borró ninguno.
 - **Rol legible:** se muestra el código del rol convertido a texto (`ADMIN_PLATAFORMA` → «Administración de plataforma») en vez de copiar al frontend el catálogo de nombres de las semillas (sería un catálogo paralelo).
 - **App móvil:** se mantuvo el celular por omisión, con su teclado numérico, y el correo quedó detrás de un enlace, para no castigar a la mayoría que entra con el celular.
+
+
+## Cierre 2026-12-08
+Triage contra `origin/dev` `ef4874cc8`; detalle y decisiones en la sección «Cierre 2026-12-08» de [PLAN.md](./PLAN.md). Evidencia en `evidencia/cierre-2026-12-08/` (cuando aplica). Trabajo: [`2026-12-08-cierre-atlas-carril-a`](../2026-12-08-cierre-atlas-carril-a/REPORTE.md).

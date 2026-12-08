@@ -1,0 +1,10 @@
+scripts/verificar_boveda.py rc=0
+scripts/verificar_carriles.py rc=0
+scripts/verificar_contratos_limites.py rc=0
+scripts/verificar_criterios.py rc=0
+scripts/verificar_frontend.py rc=0
+scripts/verificar_maqueta.py rc=0
+scripts/verificar_narrativas.py rc=0
+scripts/verificar_pruebas_web.py rc=0
+scripts/verificar_rutas_frontend.py rc=1
+scripts/verificar_seguridad.py rc=0

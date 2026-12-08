@@ -1,3 +1,5 @@
+> **AVANCE: 39 / 40 — 97,5 %.**
+
 # Reporte — Catálogo de datos de punta a punta y rediseño integral del backoffice
 
 > **AVANCE: 33 / 34 — 97,1 %.** Ningún test en rojo: e2e del backoffice 165/165 (antes 150 + 14 rojos heredados de `dev`). La microtarea restante (retirar el GET completo deprecado) se DESCARTÓ en esta entrega por la regla 98.1.3; ver «Pendiente». La integración con `auditoria` desplegado (base real + gateway) **no** se ejercitó: backend en `TESTED`, backoffice verificado contra un doble declarado.
@@ -104,3 +106,9 @@ $ playwright (backoffice, todo, 1 worker)   165 passed (4.8m)
 4. **«Demasiadas opciones»**: una entrada por sección y pestañas de sección; no se eliminó ninguna pantalla. **Confirmar con Marcelo.**
 5. **Columnas de `borrador_onboarding`**: longitudes y enums tomados del contrato. Donde el contrato no fija tope (`montoMensualEstimado`) se usó `TEXT` en lugar de inventar uno. **Confirmar con el dueño de `identidad`.**
 6. **Retiro del GET completo**: no se quitó (ver Pendiente). **Fecha de retiro: confirmar con Marcelo/Pablo.**
+
+## Cierre 2026-12-08 (triage contra origin/dev ef4874cc8)
+- H7.S2.M2 HECHO (PRs #137/#138, CU130 en origin/test).
+- Evidencia: `evidencia/cierre-2026-12-08/` (salidas de `gh api` y `git cat-file` del 2026-12-08).
+- Peldaño: lo HECHO de este cierre es de entrega (PR mergeado, CI/APK observado); no es `VERIFIED` de comportamiento. No cubierto: cualquier ejercicio en vivo en TEST (esta sesión no despliega ni toca TEST).
+- Los DESCARTADO por «superada» se confirman con Pablo.

@@ -1,6 +1,6 @@
 # Reporte — Endurecimiento integral (cierre tras el corte por falta de RAM)
 
-> **AVANCE: 93 / 118 — 78,8 %.** (`microtareas HECHO / total` de `PLAN.md`, calculado con `python .claude/hooks/plan_status.py`; `A MEDIAS` cuenta como no hecha. Retomada 2026-10-12: de 69 / 86 a 93 / 118; H17 agregó 32 microtareas, 24 en HECHO.)
+> **AVANCE: 96 / 118 — 81,4 %.** (`microtareas HECHO / total` de `PLAN.md`, calculado con `python3 .claude/hooks/plan_status.py`; `A MEDIAS` cuenta como no hecha. Cierre 2026-12-08: de 93 a 96; 1 DESCARTADO aparte.)
 
 - Fecha: 2026-10-08 · Plan: [PLAN.md](./PLAN.md) · Notas: [NOTAS.md](./NOTAS.md) · Repos: PasanakuBackend (principal), PasanakuFrontend (carril E). Integrado sobre `origin/test` en la rama `justin/feature/cierre-endurecimiento-2026-10-08` (ver «Integración sobre test»).
 - Peldaño de evidencia alcanzado: **TESTED por servicio** (regla 30, peldaño 4), contra PostgreSQL real vía Testcontainers. **No** se alcanzó `REGRESSION_VERIFIED` global: falta integración real entre servicios y E2E de punta a punta.
@@ -339,3 +339,21 @@ VERIFIED_FUNCTIONAL_ONLY contra un doble con estado (Prism + sesiones/invitacion
 
 ### Carril I (quinta vuelta): peldaño WRITTEN + javac + ensayo en seco con rollback; NO TESTED por Gradle ni VERIFIED en stack (RAM)
 Escrito: consumidor `aporte_cobrado` en nucleo (dedup por evento y pago, asiento cuadrado, saldo desde el libro), `derecho_cedido` en grupos, `@PermisoAlternativo` para `historialAdmision`, SERVICIO_ENTREGAS verifica titularidad en identidad. Pendiente de ejecución: test/webTest/integrationTest/testBarrido de comun-web, grupos, nucleo, aportes, entregas, identidad y recorridos reales (`evidencia/carril-I/INFORME.md`). H14.M1 sigue A MEDIAS.
+
+
+## Cierre 2026-12-08 (triage contra `origin/dev` efe586a58)
+
+Rama `claude/cierre-endurecimiento-20261208`. Peldaño: **TESTED** en lo que se re-ejecutó (sin Docker ni Flutter en la sesión). Evidencia en `evidencia/cierre-20261208/`.
+
+| ID | Resultado | Comando / evidencia |
+|---|---|---|
+| H4.S1.M6 | HECHO | `yarn vitest run pruebas/qr-interno-vs-interoperable.spec.ts` → 9/9 |
+| H17.S9.M2 | HECHO | `./gradlew :plataforma:comun-pruebas:contractTest --tests *MatrizDeAutorizacionContratoTest` → 8 tests, 0 fallos |
+| H17.S9.M3 | HECHO | `python3 scripts/verificar_carriles.py` → código 0, con avisos |
+| H1.S1.M3 | DESCARTADO | superada por ADR-051 y luego ADR-056; confirmar con Pablo |
+
+**A medias (4 respuestas en cada fila del PLAN):** H17.S9.M1 (arreglado en `26635b84e`; falta re-ejecutar `integrationTest`, sin Docker daemon), M4, M5, M6 (24/24 de `packages/ui` re-ejecutado; falta captura inspeccionada), M7 (falta prueba Flutter), H14.S1.M4 (simulado 557/557 y matriz 8/8; falta regresión de clientes y capturas), H12.S1.M2 y M4 y H14.S1.M1 (sin cambios, requieren stack real y lector de pantalla).
+
+**Bloqueado:** H15.S1.M1–M5 y H16.S1.M1–M4 pasan a `DECISION_REQUIRED` con su pregunta concreta (dictamen jurídico, proveedores, capital, fiscal, piloto). H3.S1.M4 y H17.S7.M3 siguen bloqueadas por falta de stack/clave SSH de TEST; no se simuló H3.S1.M4 porque la corrida previa contra el doble (`carril-E/H3.S1.M1-humo-contra-prism.log`) falló por un error de PowerShell y no sirve de evidencia. **TODO:** H14.S1.M5 (requiere instalación limpia con Docker).
+
+**No cubierto:** Dart/Flutter, integrationTest con Testcontainers, E2E real, capturas, lector de pantalla.

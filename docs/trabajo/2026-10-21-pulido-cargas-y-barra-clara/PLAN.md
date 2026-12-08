@@ -40,7 +40,7 @@
 |---|---|---|---|---|
 | H1.S2.M1 | Capturas: carga de tabla y barra lateral en claro/oscuro, escritorio y celular | menú legible; girador + esqueleto visibles | `carga-{escritorio,celular}-{light,dark}.png`, `menu-celular-*.png`, `menu-espaciado-escritorio-claro.png`: girador=1 esqueleto=1 en los 4 | HECHO |
 | H1.S2.M2 | Regresión `test:front` + typecheck | 0 rojos | typecheck exit 0; 940/940 (`evidencia/H1.S2.M2-regresion.txt`) | HECHO |
-| H1.S2.M3 | Commit en rama propia + PR a dev y test | PRs abiertos y checks verdes | `gh pr checks` | TODO |
+| H1.S2.M3 | Commit en rama propia + PR a dev y test | PRs abiertos y checks verdes | `gh pr checks` | DESCARTADO — PRs #183 (dev) y #184 (test) mergeados el 2026-10-21 con 3 jobs rojos ajenos; superada; confirmar con Pablo. `evidencia/cierre-2026-12-08/H1.S2.M3-prs.txt` |
 
 ### Agregado durante la ejecución
 | ID | Microtarea | CA (binario) | DoD | Estado |

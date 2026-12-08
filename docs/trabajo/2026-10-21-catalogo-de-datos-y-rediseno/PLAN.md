@@ -130,7 +130,7 @@ Decisiones (Claude, para no meter regresión; confirmar con Marcelo/Pablo):
 | H7.S1.M3 | Fusionar a mano generador, verificador de narrativas, ficha y textos | generador idempotente; ficha con la pestaña de Pablo | `test_catalogo_de_datos.py` + specs del catálogo | HECHO — 12/12; «qué es» del borrador sale del encabezado de su DDL |
 | H7.S1.M4 | Regenerar derivados (catálogo, md, inventario, matriz, Postman, simulado) | sin diffs al regenerar | scripts + vitest simulado | HECHO — idempotentes; esquema aplicado en base vacía y sobre el de `dev` (exit 0) |
 | H7.S2.M1 | Regresión contra la línea base | ningún rojo nuevo | `evidencia/H7-port-backend.txt` | HECHO — e2e 162/3 (los 3 rojos ya estaban en la base); unitarias ≥ base |
-| H7.S2.M2 | PR a Backend `dev`, merge y `dev` → `test` | `test` contiene el merge | `git ls-remote` | TODO |
+| H7.S2.M2 | PR a Backend `dev`, merge y `dev` → `test` | `test` contiene el merge | `git ls-remote` | HECHO — PRs #137 (test) y #138 (dev) mergeados; origin/test contiene CU130; `evidencia/cierre-2026-12-08/H7.S2.M2.txt` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

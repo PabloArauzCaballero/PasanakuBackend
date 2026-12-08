@@ -1,3 +1,5 @@
+> **AVANCE: 7 / 9 — 77,8 %.**
+
 # Reporte — Backoffice decide admisiones + sin pestañas ni ícono de cabecera
 
 > **AVANCE: 7 / 9 — 77,8 %.**
@@ -58,3 +60,9 @@ Base TEST (solo lectura, antes del cambio): 2 solicitudes `PENDIENTE`, 0 filas e
 - «Decisión directa» elegida por Pablo (2026-10-28): sin propuesta, backoffice decide por la puerta directa; con propuesta, sigue el flujo de cuatro ojos. No se tocó `ck_decision_ingreso_propuesta`.
 - Ícono: la captura tacha el de una pantalla; se quitó en todas las cabeceras de página del backoffice. Confirmar con Pablo.
 - Seguridad (90.6): amenaza = operador que se admite a sí mismo u organizador ajeno decidiendo; control = `exigirQuienDecide` (`OrganizadorDecideIngreso.java`), test `backofficeNoDecideLaSuya` y `ajenoNoDecide` en verde.
+
+## Cierre 2026-12-08 (triage contra origin/dev ef4874cc8)
+- H3.S1.M2 BLOQUEADO: PR #235 a test mergeado; falta ejercitar en TEST (DECISION_REQUIRED).
+- Evidencia: `evidencia/cierre-2026-12-08/` (salidas de `gh api` y `git cat-file` del 2026-12-08).
+- Peldaño: lo HECHO de este cierre es de entrega (PR mergeado, CI/APK observado); no es `VERIFIED` de comportamiento. No cubierto: cualquier ejercicio en vivo en TEST (esta sesión no despliega ni toca TEST).
+- Los DESCARTADO por «superada» se confirman con Pablo.

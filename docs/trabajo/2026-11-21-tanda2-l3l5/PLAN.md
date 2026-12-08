@@ -39,7 +39,7 @@
 ### H1.S1 — F1 del anexo L3 (servicio `grupos`)
 | ID | Microtarea | CA | DoD | Nota de normalización | Estado |
 |---|---|---|---|---|---|
-| H1.S1.M1 | (F1.L3.M04) Retiro de un grupo solo para quien llama (SEG-001) | El creador pidiendo el retiro de otro → 403/404, sin fila | `./gradlew :servicios:grupos:webTest --tests '*GruposRetiroWebTest'` (matriz negativa) | (app HECHO; RLS en base pendiente: bloque genérico compartido) | A MEDIAS |
+| H1.S1.M1 | (F1.L3.M04) Retiro de un grupo solo para quien llama (SEG-001) | El creador pidiendo el retiro de otro → 403/404, sin fila | `./gradlew :servicios:grupos:webTest --tests '*GruposRetiroWebTest'` (matriz negativa) | app HECHO; cierre 2026-12-08: GruposRetiroWebTest 6/0 (creador pidiendo el retiro de otro → 403 sin fila; otro usuario 403; rol 403; sin token 401) (evidencia/cierre-20261208-turnos-y-retiro.txt). Residual no cubierto: RLS en la base sobre la solicitud de retiro (bloque genérico compartido) | HECHO |
 | H1.S1.M2 | (F1.L3.M06) Estados vivos del grupo únicos (DEFECTO-002) | Participante de grupo `EN_CURSO` cuenta ≥ 1 | `EstadosContraElModeloTest` + consulta vieja/nueva por `psql` | — | HECHO |
 | H1.S1.M3 | (F1.L3.M07) Resolver acuerdo con precondición en el `UPDATE` (DEFECTO-003) | Dos votos decisivos → un solo `acuerdo_resuelto` | Carrera con dos conexiones `psql` + `ResolucionDeAcuerdoTest` | — | HECHO |
 | H1.S1.M4 | (F1.L3.M05) Traspaso de cupo con KYC real (SEG-004) | KYC no aprobado → 422; identidad caída → 503 | `TraspasoKycDelEntranteWebTest` (tres niveles + reintento) | (caída → 422 fail-closed, no 503) | A MEDIAS |
@@ -57,7 +57,7 @@
 | H1.S2.M5 | (F1.L5.M21) Certificado de reputación con datos del servidor | transparencia | — (no declarado en el plan original) | — (no declarado en el plan original) | (contra doble de identidad) | HECHO |
 | H1.S2.M6 | (F1.L5.M22) Sello de la cadena con permiso propio | transparencia | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
 | H1.S2.M7 | (F1.L5.M20) Sorteo con entropías reveladas | grupos/transparencia | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
-| H1.S2.M8 | (F1.L5.M28) Tarifario: actor de la sesión y tipo de cambio derivado | tarifas | — (no declarado en el plan original) | — (no declarado en el plan original) | (actor HECHO; tipo sin fuente) | A MEDIAS |
+| H1.S2.M8 | (F1.L5.M28) Tarifario: actor de la sesión y tipo de cambio derivado | tarifas | — (no declarado en el plan original) | — (no declarado en el plan original) | actor HECHO; DECISION_REQUIRED para el tipo de cambio: ¿qué fuente oficial con procedencia (p. ej. BCB) y quién del negocio/cumplimiento confirma el valor? (regla 97.5.4: prohibido inferir parámetros financieros; hoy el tipo no tiene fuente) | BLOQUEADO |
 | H1.S2.M9 | (F1.L5.M13/M14/M15) Comisión: devolución con cuatro ojos del token, sin descuentos, sin marcado manual | (relocalizar) | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
 | H1.S2.M10 | (F1.L5.M29) Publicidad: propiedad de la cuenta, impresión única y tope | publicidad | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
 | H1.S2.M11 | (F1.L5.M09) `Idempotency-Key` en mutaciones de los servicios de apoyo | lote | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
@@ -100,8 +100,8 @@ cupo, titular y versión; y cuando cambia el titular de un cupo, se republica el
 
 | ID | Microtarea | CA (binario) | DoD | Nota de normalización | Estado |
 |---|---|---|---|---|---|
-| H4.S1.M1 | (F3.L2.M01a) Publicar al revelar, versión 1 | Revelar → 1 evento con 6 turnos que coinciden con `turno` y `cupo`; semilla inválida → 0 | `TurnoAsignadoTest` + `TurnosAsignadosRepositorioTest` (CI) | (unitaria PASS; integración espera CI y PR) | A MEDIAS |
-| H4.S1.M2 | (F3.L2.M01b) Republicar con versión mayor al cambiar el titular (traspaso, subasta, reemplazo) | Traspaso → evento del turno con versión 2 | integración por camino | (falta de dónde sale la versión: columna en `turno` o historial) | TODO |
+| H4.S1.M1 | (F3.L2.M01a) Publicar al revelar, versión 1 | Revelar → 1 evento con 6 turnos que coinciden con `turno` y `cupo`; semilla inválida → 0 | `TurnoAsignadoTest` + `TurnosAsignadosRepositorioTest` (CI) | cierre 2026-12-08: TurnoAsignadoTest 5/0 + TurnosAsignadosRepositorioTest 3/0 (PG16 real: correcto, límite, inválido) (evidencia/cierre-20261208-turnos-y-retiro.txt); el publicador vive en CU137AsignarOrdenPorCalificacion/PublicacionDeTurnos por outbox | HECHO |
+| H4.S1.M2 | (F3.L2.M01b) Republicar con versión mayor al cambiar el titular (traspaso, subasta, reemplazo) | Traspaso → evento del turno con versión 2 | integración por camino | cierre 2026-12-08: el titular nuevo republica con versión mayor (CU64TraspasarCupo, outbox). CU64HeredaElTurnoTest 5 + CU64TraspasoConcurrenteTest 9 + CUCesionRepublicaElTurnoTest 4 (versiones 2 y 3 sin hueco; mismo evento no republica) = 24/0 con CU137 (evidencia/cierre-20261208-turnos-y-retiro.txt) | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

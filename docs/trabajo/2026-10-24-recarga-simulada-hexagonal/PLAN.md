@@ -114,7 +114,7 @@ public interface ProveedorDeRecargas {
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H0.M1 | Enmienda a ADR-033: puertos de persistencia para la recarga (pedido del usuario), con criterio de cuándo aplicarlos | La enmienda existe y la cita el plan | `ls "docs/Arquitectura/ADR-033 Puertos y adaptadores.md"` y el diff con la sección nueva | TODO |
+| H0.S1.M1 | Enmienda a ADR-033: puertos de persistencia para la recarga (pedido del usuario), con criterio de cuándo aplicarlos | La enmienda existe y la cita el plan | `ls "docs/Arquitectura/ADR-033 Puertos y adaptadores.md"` y el diff con la sección nueva · salida: `evidencia/h0-m1.txt` (enmienda en `docs/Arquitectura/ADR-033 Puertos y adaptadores.md:183`; `generar_boveda.py` exit 0) | HECHO |
 
 ## H1 — Dominio de la recarga (sin Spring ni jOOQ)
 **CA:** Dada una orden y una respuesta del banco, cuando se evalúa, entonces el desenlace es determinista y no hace E/S.
@@ -141,7 +141,7 @@ public interface ProveedorDeRecargas {
 | H2.S1.M3 | `EventosDeRecargaOutboxAdaptador` con `moneda` | Todo evento de recarga trae `moneda` | `…:integrationTest --tests '*CU10*Eventos*'` | TODO |
 | H2.S2.M1 | Extender `ProveedorDeRecargas` (`emitirCobro`, `consultar`) dejando `solicitar` como default | Los dobles existentes siguen compilando | `…:compileTestJava` | TODO |
 | H2.S2.M2 | Adaptador `BancoSimuladoAdaptador` en `infraestructura/adaptadores/pagos/`: QR `SIMULADO\|APORTAYA\|<ref>\|<monto>\|<moneda>\|<vence>`, estado en memoria, escenarios programables; con `@ConditionalOnProperty(aportaya.pasarela.recargas.modo=simulada)` | `emitirCobro` es idempotente por referencia | `…:test --tests '*BancoSimuladoAdaptadorTest'` | TODO |
-| H2.S2.M3 | `GuardiaDePasarelaSimulada`: aborta el arranque si `aportaya.entorno.productivo` es true o falta y el modo es `simulada` | En production o staging con modo simulado no arranca | `…:integrationTest --tests '*ArranqueProduccionTest'` | TODO |
+| H2.S2.M3 | `GuardiaDePasarelaSimulada`: aborta el arranque si `aportaya.entorno.productivo` es true o falta y el modo es `simulada` | En production o staging con modo simulado no arranca | `…:integrationTest --tests '*ArranqueProduccionTest'` · `GuardiaDePasarelaSimulada` para recargas: el equivalente vigente es `GuardiaDeRecargaDePrueba` + `ArranqueRecargaQrTest` (infraestructura/). superada por `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/` (endpoint `POST /recargas-de-prueba/{ordenId}/pago` del titular + `GuardiaDeRecargaDePrueba`, nucleo-financiero.yaml:287); superada; confirmar con Pablo | DESCARTADO |
 | H2.S2.M4 | Prueba de contrato del puerto: el falso, el simulado y el adaptador Python cumplen lo mismo | Los tres pasan la misma suite | `…:integrationTest --tests '*ProveedorDeRecargas*ContratoTest'` | TODO |
 | H2.S2.M5 | Regla ArchUnit `aplicacion..CU10*` ↛ `..infraestructura..` | Pasa | `…:test --tests ArquitecturaTest` | TODO |
 
@@ -170,8 +170,8 @@ public interface ProveedorDeRecargas {
 | H4.S1.M1 | YAML: `SalidaRecarga.qr`, `estado` enum, `cotizacionId`, y la operación `consultarRecarga` | El servidor se genera; los clientes viejos siguen funcionando | `./gradlew :servicios:nucleo-financiero:generarServidorOpenApi compileJava` | TODO |
 | H4.S1.M2 | Controlador `GET /billetera/recargas/{id}` | Un tercero recibe 404 | `…:integrationTest --tests AutorizacionNegativaTest` | TODO |
 | H4.S2.M1 | `GET /operacion/recargas` (cursor) y `/{id}` con consultas, discrepancias y asiento | Paginado determinista; sin `RECARGA_VER` → 403 | `…:webTest --tests '*OperacionRecargasWebTest'` | TODO |
-| H4.S3.M1 | `POST /simulacion/banco/cobros/{ordenId}/pagos` con `Idempotency-Key`; 404 sin el modo simulado | Matriz negativa: sin sesión 401, sin permiso 403, en production 404 | `…:webTest --tests '*SimulacionBancoWebTest'` | TODO |
-| H4.S3.M2 | Permisos `RECARGA_VER` y `PASARELA_SIMULAR` en el catálogo; `PASARELA_SIMULAR` solo en la semilla de desarrollo y TEST | `TodoEndpointDecideSuAcceso` en verde | `./gradlew :servicios:nucleo-financiero:webTest` | TODO |
+| H4.S3.M1 | `POST /simulacion/banco/cobros/{ordenId}/pagos` con `Idempotency-Key`; 404 sin el modo simulado | Matriz negativa: sin sesión 401, sin permiso 403, en production 404 | `…:webTest --tests '*SimulacionBancoWebTest'` · Endpoint `/simulacion/banco/...` por QA: el diseño vigente simula el pago desde el titular en ambientes de prueba. superada por `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/` (endpoint `POST /recargas-de-prueba/{ordenId}/pago` del titular + `GuardiaDeRecargaDePrueba`, nucleo-financiero.yaml:287); superada; confirmar con Pablo | DESCARTADO |
+| H4.S3.M2 | Permisos `RECARGA_VER` y `PASARELA_SIMULAR` en el catálogo; `PASARELA_SIMULAR` solo en la semilla de desarrollo y TEST | `TodoEndpointDecideSuAcceso` en verde | `./gradlew :servicios:nucleo-financiero:webTest` · Permisos `RECARGA_VER`/`PASARELA_SIMULAR`: el diseño vigente no usa permiso de QA para simular (lo acota la guardia). superada por `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/` (endpoint `POST /recargas-de-prueba/{ordenId}/pago` del titular + `GuardiaDeRecargaDePrueba`, nucleo-financiero.yaml:287); superada; confirmar con Pablo | DESCARTADO |
 | H4.S3.M3 | Los nueve escenarios de punta a punta con Testcontainers | Se cumple lo que dice la tabla de escenarios | `…:integrationTest --tests '*CU10SimulacionEscenariosTest'` | TODO |
 | H4.S4.M1 | Colección Postman y recorrido de recarga simulada | newman sale con 0 fallos | `yarn postman` + `yarn newman run postman/recorrido.postman_collection.json -e postman/entornos/ensayo-local.postman_environment.json` | TODO |
 
@@ -205,9 +205,9 @@ public interface ProveedorDeRecargas {
 | H6.S2.M1 | Bandeja `operacion/recargas` con 4 estados y paginación por cursor | Spec del componente en verde | Vitest | TODO |
 | H6.S2.M2 | Ficha `operacion/recargas/:ordenId`: consultas al banco, discrepancias y asiento con la marca «balanceado» | Avisa si debe ≠ haber | Vitest | TODO |
 | H6.S2.M3 | Rutas con `canMatch` por permiso | Sin permiso, redirige al tablero | `operacion.routes.spec.ts` | TODO |
-| H6.S3.M1 | Proveedor seguro + `fileReplacements` solo en `development`, `demo` y `test` | `production` no incluye el simulador | Spec que lee `angular.json` + `produccion-honesta.spec.ts` | TODO |
-| H6.S3.M2 | Panel «Simular pago»: escenarios con confirmación e `Idempotency-Key`; al terminar, relee la orden | PAGADO_DOS_VECES muestra «1 sola acreditación» | Vitest con el adaptador en memoria | TODO |
-| H6.S3.M3 | El bundle de `production` no contiene «simular» | grep vacío | `yarn workspace @aportaya/backoffice build` + `grep -ri simular dist/ \| wc -l` → 0 | TODO |
+| H6.S3.M1 | Proveedor seguro + `fileReplacements` solo en `development`, `demo` y `test` | `production` no incluye el simulador | Spec que lee `angular.json` + `produccion-honesta.spec.ts` · Proveedor seguro/`fileReplacements` del panel de simulación de recargas en backoffice: no hay panel de recargas. superada por `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/` (endpoint `POST /recargas-de-prueba/{ordenId}/pago` del titular + `GuardiaDeRecargaDePrueba`, nucleo-financiero.yaml:287); superada; confirmar con Pablo | DESCARTADO |
+| H6.S3.M2 | Panel «Simular pago»: escenarios con confirmación e `Idempotency-Key`; al terminar, relee la orden | PAGADO_DOS_VECES muestra «1 sola acreditación» | Vitest con el adaptador en memoria · Panel «Simular pago» de recargas en backoffice. superada por `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/` (endpoint `POST /recargas-de-prueba/{ordenId}/pago` del titular + `GuardiaDeRecargaDePrueba`, nucleo-financiero.yaml:287); superada; confirmar con Pablo | DESCARTADO |
+| H6.S3.M3 | El bundle de `production` no contiene «simular» | grep vacío | `yarn workspace @aportaya/backoffice build` + `grep -ri simular dist/ \| wc -l` → 0 · Grep «simular» en bundle de recargas del backoffice. superada por `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/` (endpoint `POST /recargas-de-prueba/{ordenId}/pago` del titular + `GuardiaDeRecargaDePrueba`, nucleo-financiero.yaml:287); superada; confirmar con Pablo | DESCARTADO |
 
 ## H7 — TEST en Coolify y prueba de punta a punta
 **CA:** En TEST, el kill-test **no** se cumple: la recarga simulada se acredita una sola vez y la app lo muestra.
@@ -229,10 +229,18 @@ public interface ProveedorDeRecargas {
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H8.M1 | Regresión de backend completa | Verde | `./gradlew verificar` | TODO |
-| H8.M2 | Evidencia de dinero (91.6): asientos pegados, idempotencia ejecutada, cuadre billetera = mayor, reversa CU-14 de una recarga, redondeo declarado | Los cinco puntos están en `REPORTE.md` | Salidas en `evidencia/` | TODO |
-| H8.M3 | `grep` de logs: ni QR, ni referencias del banco, ni PII | Sin hallazgos | `grep -rE "payloadQr\|SIMULADO\\|" <logs>` → vacío | TODO |
-| H8.M4 | `REPORTE.md` con Completado, A medias y Pendiente | `report_gate.py` no protesta | `python .claude/hooks/report_gate.py --self-test` + `python .claude/hooks/plan_status.py` | TODO |
+| H8.S1.M1 | Regresión de backend completa | Verde | `./gradlew verificar` | TODO |
+| H8.S1.M2 | Evidencia de dinero (91.6): asientos pegados, idempotencia ejecutada, cuadre billetera = mayor, reversa CU-14 de una recarga, redondeo declarado | Los cinco puntos están en `REPORTE.md` | Salidas en `evidencia/` | TODO |
+| H8.S1.M3 | `grep` de logs: ni QR, ni referencias del banco, ni PII | Sin hallazgos | `grep -rE "payloadQr\|SIMULADO\\|" <logs>` → vacío | TODO |
+| H8.S1.M4 | `REPORTE.md` con Completado, A medias y Pendiente | `report_gate.py` no protesta | `python .claude/hooks/report_gate.py --self-test` + `python .claude/hooks/plan_status.py` | TODO |
+
+## Triage 2026-12-08 (cierre autónomo contra `origin/dev` efe586a58)
+
+- **Hecho:** H0.S1.M1 (antes H0.M1; se renumeró H0.M1 y H8.M1–M4 a tres capas para que `plan_status.py` los cuente: 55 microtareas, no 50) (enmienda ADR-033, con salida en `evidencia/h0-m1.txt`).
+- **Descartadas (6):** H2.S2.M3, H4.S3.M1, H4.S3.M2, H6.S3.M1, H6.S3.M2, H6.S3.M3 — las reemplazó el diseño de `2026-12-04-corr-a-recarga-cuenta` (simular el pago desde el titular, acotado por `GuardiaDeRecargaDePrueba`). Superadas; confirmar con Pablo. Ojo: contradice la decisión de este plan «Pagar desde la app: no».
+- **Siguen TODO (48):** el código hexagonal (H1–H3), `GET` de la orden, QR en `SalidaRecarga` como pide el plan, consulta automática al banco (U2), asiento espejo, `pantalla_recargar.dart` aún tiene selector QR/Tarjeta/Transferencia (`pantalla_recargar.dart:24`), la app no cotiza (sin `cotizacion` en `apps/movil/lib`), no existen `EstadoDeRecarga`, `OrdenDeRecarga`, `BancoSimuladoAdaptador`, `ConsultaDeRecargasPendientes`, `ExpiracionDeRecargas` ni `CuentaRegresiva` (grep sobre origin/dev).
+- **Por qué no se implementaron en esta sesión:** el entorno de la sesión no tiene Docker (Testcontainers), ni Flutter/Dart, ni PostgreSQL en 5433, y `generateJooq` falla (`gradlew :servicios:nucleo-financiero:test` → «Connection to 127.0.0.1:5433 refused»; evidencia `evidencia/gradle-sin-bd.txt`). Sin eso ningún DoD de H1–H7 se puede ejecutar, y cerrar sin ejecutarlo está prohibido (regla 20.6.3). No es una decisión de negocio: es entorno; se retoma en una sesión con base y Docker (regla 65: los dobles de H2.S2 se pueden escribir, pero sin el compilado jOOQ no se verifican).
+- **DECISION_REQUIRED (pregunta concreta para Pablo/Justin):** ¿se mantiene la decisión U2 (banco consultado automáticamente + QA paga desde el backoffice) o se da por buena la simulación desde la app de CORR-A? Si es lo segundo, quedan descartables también H2.S2.M2/M4, H3.S2.M1, H4.S3.M3, H5.S3 y H7.S2.M1 y el plan se reescribe.
 
 ## Riesgos y bloqueos previstos
 

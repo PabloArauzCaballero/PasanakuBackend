@@ -37,7 +37,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Contrato + mapeo de `parametrosEsperados` | el listado lo trae tal como la base | `webTest` auditoria | TODO |
-| H1.S2.M1 | Dominio `crearEjecutarReporte()` con clave | cuerpo exacto del contrato | spec | TODO |
-| H1.S2.M2 | Formulario por tipo + justificación + formato + resultado | correcto / límite (opcional `uuid?`, cero filas) / inválido (422 traducido, justificación < 10) | spec | TODO |
-| H1.S3.M1 | Lint + typecheck + regresión completa + spotless/barrido/web de auditoria | sin rojos nuevos | suites | TODO |
+| H1.S1.M1 | Contrato + mapeo de `parametrosEsperados` | el listado lo trae tal como la base | `webTest` auditoria | HECHO (2026-12-08; evidencia/triage-20261208-webtest.txt) |
+| H1.S2.M1 | Dominio `crearEjecutarReporte()` con clave | cuerpo exacto del contrato | spec | HECHO (2026-12-08; evidencia/triage-20261208-front.txt) |
+| H1.S2.M2 | Formulario por tipo + justificación + formato + resultado | correcto / límite (opcional `uuid?`, cero filas) / inválido (422 traducido, justificación < 10) | spec | HECHO (2026-12-08; evidencia/triage-20261208-front.txt) |
+| H1.S3.M1 | Lint + typecheck + regresión completa + spotless/barrido/web de auditoria | sin rojos nuevos | suites | HECHO (2026-12-08; evidencia/triage-20261208-regresion-front.txt) |

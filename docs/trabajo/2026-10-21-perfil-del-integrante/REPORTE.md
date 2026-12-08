@@ -1,3 +1,5 @@
+> **AVANCE: 6 / 7 — 85,7 %.**
+
 # Reporte — Perfil del integrante con datos reales (teléfono y reputación solo para el mismo grupo)
 
 > **AVANCE: 5 / 7 — 71,4 %.** Backend y app terminados; el CI de la PR #175 pasa en todo salvo Frontend, que falla por el formato de 9 archivos de `diseno_flutter` (de Pablo, ya fallaba en `dev`). Falta mergear y llevar a `test` para generar el APK.
@@ -89,3 +91,9 @@ Los teléfonos y nombres de las pruebas y capturas son sintéticos.
 - **Arreglo**: se revirtió el commit de la auditoría (`5c3d92ae`). La lectura del teléfono vuelve a ser solo el `SELECT` de `identidad.usuario`, cuya política admite `sistema`. Pruebas: web del contacto y `SeguridadWebTest` en verde, integración 3/3, barrido y formato.
 - **Pendiente (decisión del dueño)**: para auditar la lectura del teléfono hay que permitir que `sistema` **inserte** (solo inserte) en `registro_acceso_datos`, con una política `FOR INSERT` adicional en `sql/40_reglas/restricciones.sql`. Es ensanchar un control de una tabla reservada a cumplimiento; no se hizo sin confirmación.
 - **Lección**: una prueba que escribe en una tabla con política de fila tiene que correr con el rol del servicio, no con el superusuario del contenedor.
+
+## Cierre 2026-12-08 (triage contra origin/dev ef4874cc8)
+- H1.S6.M1 DESCARTADO (superada; confirmar con Pablo); H1.S6.M2 HECHO (APK de prueba success sobre test).
+- Evidencia: `evidencia/cierre-2026-12-08/` (salidas de `gh api` y `git cat-file` del 2026-12-08).
+- Peldaño: lo HECHO de este cierre es de entrega (PR mergeado, CI/APK observado); no es `VERIFIED` de comportamiento. No cubierto: cualquier ejercicio en vivo en TEST (esta sesión no despliega ni toca TEST).
+- Los DESCARTADO por «superada» se confirman con Pablo.

@@ -1,4 +1,4 @@
-> **AVANCE: 15 / 20 — 75,0 %.** Backend real levantado en el contenedor de la nube y backoffice recorrido contra él (57 rutas × 6 roles); 5 defectos reales corregidos y verificados en vivo. **Peldaño del trabajo: RUNS** (la prueba de integración del alta está escrita y compilada pero no se pudo ejecutar: aquí no hay Docker). Nada se probó contra TEST. Lo visual es `VERIFIED_FUNCTIONAL_ONLY`.
+> **AVANCE: 16 / 20 — 80,0 %** (cierre 2026-12-08: H3.S3.M3 HECHO con Postgres real —identidad `UsuariosInternosRepositorioTest` 3/3—; H3.S3.M2, H3.S4.M1 y H3.S4.M2 DESCARTADAS por ADR-046 «superada; confirmar con Pablo»; sigue A MEDIAS H2.S2.M2, recorrido de rutas con parámetro/móvil/tablet/oscuro). Cálculo: `python3 .claude/hooks/plan_status.py`.
 
 # Reporte — Backend real local en la nube y recorrido del backoffice contra él
 

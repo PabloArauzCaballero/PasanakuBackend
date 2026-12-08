@@ -1,4 +1,4 @@
-> **AVANCE: 22 / 24 — 91,7 %.** CI de #110: Trivy, imagen, formato, contratos y lint en verde; quedan rojos CU-04 (#109) y goldens móviles desactualizados (decisión visual). Lo que falta no es código: el CI de los PR #109 y #110 (H4.S1.M8, EN CURSO) y,
+> **AVANCE: 23 / 24 — 95,8 %.** (cierre 2026-12-08: H3.S1.M2 HECHO; H4.S1.M8 DESCARTADO por superación; CI de `dev` en verde)
 > por consecuencia, que el CI de `dev` quede verde (H3.S1.M2, A MEDIAS). Hasta que esos dos PR pasen y se mergeen, el
 > CI de `dev`/`test` sigue rojo.
 
@@ -102,3 +102,7 @@ Archivos: `evidencia/H1-01…H1-04`, `H2-01…H2-06`, `H3-01`.
 | P-2 | Se espejó en Trivy la excepción que H17 ya había decidido para OSV, con la misma fecha y el mismo resguardo | Seguridad |
 | P-3 | Ejemplos del simulado con datos sintéticos (`+59170000000`, `persona@ejemplo.invalid`) | — |
 | P-4 | `Traza` conserva la clave `usuarioId` del MDC para no romper tableros; solo cambia el nombre del parámetro | dueño de plataforma |
+
+
+## Cierre 2026-12-08
+Triage contra `origin/dev` `ef4874cc8`; detalle y decisiones en la sección «Cierre 2026-12-08» de [PLAN.md](./PLAN.md). Evidencia en `evidencia/cierre-2026-12-08/` (cuando aplica). Trabajo: [`2026-12-08-cierre-atlas-carril-a`](../2026-12-08-cierre-atlas-carril-a/REPORTE.md).

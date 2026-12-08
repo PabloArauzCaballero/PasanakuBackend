@@ -1,6 +1,6 @@
 # Reporte — Tanda 2, carril L4L6: identidad, cumplimiento y frontends compartidos
 
-> **AVANCE: 9 / 10 — 90 %** de las microtareas abiertas hasta ahora (T2.M1–T2.M4, F1.L6.M04, F1.L4.M25, F1.L6.M12, TOK.M1 y L1-M11-app HECHO; F1.L4.M03 A MEDIAS). El resto de F1/F2 de L4 y L6 sigue en TODO.
+> **AVANCE: 18 / 30 — 60,0 %.** Cierre 2026-12-08: +3 (H1.S3.M1, H1.S3.M3, H2.S1.M11). Detalle en la sección «Cierre 2026-12-08» y en la tabla del PLAN.
 
 - Actualizado: 2026-11-23 · Plan: [PLAN.md](./PLAN.md) · Base actual `dev`: `e798cfbf`; promovido a `test` por #498 (`5dca19d6`).
 - Ramas y PR (apilados, se mergean en orden):
@@ -121,3 +121,10 @@ La bandeja CU-17 (BLQ.M1–M5; PR #493) y el contrato `GET /billetera/bloqueos` 
 | AMB-T2-2 | «1.240» (un punto seguido de tres dígitos) | Se lee como miles (`1240.00`, formato es-BO) y el campo lo muestra al vuelo antes de enviar | Pablo |
 | AMB-T2-3 | Textos nuevos (P-16): «Vas a enviar Bs …» y «Escribí un monto como 1.240,50» | Los redactó Claude | Pablo los aprueba |
 | AMB-T2-1 | «Un token vigente deja de servir en ≤ 15 min» | Vida + tolerancia del decodificador ≤ 15 min; la revocación inmediata es F1.L4.M15 | Pablo |
+
+
+## Cierre 2026-12-08 (sesión autónoma, rama `claude/cierre-tanda2-20261208`)
+
+Triage contra `origin/dev` `efe586a58`. Entorno: PostgreSQL 16 local en 5433 con `sql/aplicar.sql` (para `generateJooq`) y `dockerd` local con Testcontainers `postgres:16` (RYUK desactivado). Peldaño: `TESTED` por microtarea cerrada (tests dirigidos con salida en `evidencia/`); no `VERIFIED` (sin despliegue ni UI real). Evidencia nueva: archivos `evidencia/cierre-20261208-*` y los nombrados en cada fila del PLAN.
+
+Cierre 2026-12-08: +3 (H1.S3.M1, H1.S3.M3, H2.S1.M11).

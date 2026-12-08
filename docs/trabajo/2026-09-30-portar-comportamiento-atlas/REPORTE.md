@@ -1,3 +1,5 @@
+> **AVANCE: 15 / 20 — 75,0 %.** (cierre 2026-12-08: 3 DESCARTADO por superación del push; 1 A MEDIAS por ENVIRONMENT; 1 BLOQUEADO por decisión)
+
 # Reporte — Portar a la app móvil de Pasanaku los comportamientos de la app cliente de Atlas
 
 > **AVANCE: 15 / 20 — 75,0 %.** (Sin cerrar: 1 `A MEDIAS` y 4 `BLOQUEADO` por decisión de negocio/infraestructura pendiente. Nada de esto se ejecutó en un dispositivo real.)
@@ -86,3 +88,7 @@ Archivos en `evidencia/`: `h0-*`, `h1s1m1`, `h1s1m2`, `h2s1m1`, `h2s1m3`/`h3`, `
 - **A5** Paquetes nuevos verificados contra el código instalado antes de usarse (`mobile_scanner 7.4.1`, `app_settings 9.0.0`). → resuelta.
 - **A6** El QR significa «invitación a un grupo»; cualquier otro uso (p. ej. cobro) queda fuera. → Pablo.
 - Regla 91: ningún cambio mueve ni calcula dinero; escanear o tocar un aviso solo navega, nada se da por pagado. El texto de un QR o de un aviso se trata como no confiable y no se registra en logs.
+
+
+## Cierre 2026-12-08
+Triage contra `origin/dev` `ef4874cc8`; detalle y decisiones en la sección «Cierre 2026-12-08» de [PLAN.md](./PLAN.md). Evidencia en `evidencia/cierre-2026-12-08/` (cuando aplica). Trabajo: [`2026-12-08-cierre-atlas-carril-a`](../2026-12-08-cierre-atlas-carril-a/REPORTE.md).

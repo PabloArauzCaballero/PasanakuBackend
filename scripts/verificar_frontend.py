@@ -19,6 +19,9 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import verificar_estados_frontend as estados  # noqa: E402  (regla 95.2)
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -110,6 +113,9 @@ def angular(app):
         # SVG. Van como token (--s*, --borde-*) o como propiedad CSS con nombre propio declarada en el componente.
         barrer("sin medida suelta en minmax/trazo/radio", raiz, {".ts", ".html", ".css"},
                r"(minmax\([^;]*?(?<![\w-])\d+(\.\d+)?(rem|px)|stroke-width:\s*\d|\sr=\"\d)", lambda p: False)
+    if app == "backoffice":
+        sin_estados = estados.estados_sin_resolver(raiz)
+        check(not sin_estados, f"pantallas con datos de red resuelven los cuatro estados (95.2) {sin_estados[:5] or ''}")
     grandes = [f"{p.relative_to(R)} ({len(p.read_text(encoding='utf-8', errors='ignore').splitlines())})" for p in archivos(raiz, {".ts", ".html"})
                if len(p.read_text(encoding="utf-8", errors="ignore").splitlines()) > 200]
     check(not grandes, f"ningún archivo de más de 200 líneas {grandes or ''}")

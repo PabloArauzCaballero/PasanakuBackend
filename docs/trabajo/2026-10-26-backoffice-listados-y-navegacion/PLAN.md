@@ -43,10 +43,10 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El menú oculta lo que la guardia de rol no deja abrir (F1) | sin rol de sistemas no aparece «Sistemas»; con él, abre `/sistemas/servicios` | spec menú + sonda | TODO |
-| H1.S1.M2 | Precarga de rutas en reposo (F2) | los chunks de sección se piden antes del clic | spec/inspección de red | TODO |
-| H1.S1.M3 | Recorte de opciones (A1) | ≤ 7 de primer nivel; pestañas sin duplicados | spec menú | TODO |
-| H1.S1.M4 | Íconos en pestañas de sección y cabecera | cada pestaña con ícono | spec pestañas | TODO |
+| H1.S1.M1 | El menú oculta lo que la guardia de rol no deja abrir (F1) | sin rol de sistemas no aparece «Sistemas»; con él, abre `/sistemas/servicios` | spec menú + sonda | HECHO — `evidencia/cierre-2026-12-08/H1-specs-shell.txt` (5 archivos / 130 pruebas PASS, 2026-12-08); detalle en `franjas/a.md` |
+| H1.S1.M2 | Precarga de rutas en reposo (F2) | los chunks de sección se piden antes del clic | spec/inspección de red | HECHO (CA del plan cumplida con reposo; el peor caso de clic inmediato sigue A MEDIAS en `franjas/a.md` H1.S1.M5) — `evidencia/cierre-2026-12-08/H1-specs-shell.txt` (5 archivos / 130 pruebas PASS, 2026-12-08); detalle en `franjas/a.md` |
+| H1.S1.M3 | Recorte de opciones (A1) | ≤ 7 de primer nivel; pestañas sin duplicados | spec menú | HECHO — `evidencia/cierre-2026-12-08/H1-specs-shell.txt` (5 archivos / 130 pruebas PASS, 2026-12-08); detalle en `franjas/a.md` |
+| H1.S1.M4 | Íconos en pestañas de sección y cabecera | cada pestaña con ícono | spec pestañas | HECHO — `evidencia/cierre-2026-12-08/H1-specs-shell.txt` (5 archivos / 130 pruebas PASS, 2026-12-08); detalle en `franjas/a.md` |
 
 ## H2…H6 — Listados por sección (franjas B–F)
 Cada franja aplica H0 a **todos** los listados de su sección, con la misma DoD: typecheck + lint + specs de la sección + recorrido en navegador (aceptado, límite = vacío/1 fila/última página, error = 4xx/5xx simulado) + capturas.

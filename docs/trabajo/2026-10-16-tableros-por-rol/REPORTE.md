@@ -1,6 +1,6 @@
 # Reporte — Tableros por rol, catálogos, pruebas con Faker y OpenTelemetry
 
-> **AVANCE: 80 / 91 — 87,9 %.** (2 descartadas con motivo, 2 a medias, 7 bloqueadas por la pila compartida con su simulación declarada; PRs #115 y #116 mergeados)
+> **AVANCE: 73 / 82 — 89,0 %** (cierre 2026-12-08, `plan_status.py`: H1.S2.M3 y H6.S1.M2 pasaron a HECHO con salida en `evidencia/triage-20261208-*.txt`; H6.S2.M2 DESCARTADA por Tempo+Grafana, «superada; confirmar con Pablo»). Siguen BLOQUEADAS 6 que exigen la pila real completa (H4.S1.M8, H4.S2.M3, H5.S2.M2, H6.S1.M3, H6.S2.M3, H6.S3.M4), cada una simulada en tres niveles según el plan; no se levantó la pila en esta corrida.
 
 - Fecha: 2026-10-16 → 2026-10-17 · Plan: [PLAN.md](./PLAN.md) · Rama(s): `pablo/feat/tableros-por-rol-2026-10-16`
   (worktree `../Pasanaku-tableros`, desde `origin/dev` `d63e4fef`)

@@ -1,6 +1,6 @@
 # Reporte — Tanda 2, lote L3L5
 
-> **AVANCE: 11 / 29 — 37,9 %.** A MEDIAS: F1.L3.M04, F1.L3.M05, F1.L5.M28, F3.S8.M6, F3.L2.M01a. #448, #486 y #492 están mergeados a `dev` y promovidos por #498; no hay PR abiertos del lote. M6 sigue sin PR. Retoma: ver «Para quien retome».
+> **AVANCE: 14 / 29 — 48,3 %.** Cierre 2026-12-08: +3 (H1.S1.M1, H4.S1.M1, H4.S1.M2) y H1.S2.M8 BLOQUEADO por DECISION_REQUIRED (fuente del tipo de cambio). H3.S1.M3 sigue A MEDIAS: el congelamiento por grupo no está en `tarifas/src/main`. Detalle en la sección «Cierre 2026-12-08» y en la tabla del PLAN.
 
 - Actualizado: 2026-11-23 · Plan: [PLAN.md](./PLAN.md) · `dev`: `3debc917`; `test`: #498 (`5dca19d6`).
 - PR hacia `dev`: #428, #431, #434, #437, #444, #448, #453, #485, #486 y #492 están mergeados; #423, #438, #440, #443 y #446 se cerraron al consolidarse sus cambios. #498 promovió `dev` a `test`. No hay PR abiertos de este lote.
@@ -173,3 +173,10 @@
   Supuesto a confirmar con Pablo: que el cierre de billetera también consulte deudas vivas.
 - Se declaró `junit-platform-launcher` como `testImplementation` de `grupos` (ya estaba en el catálogo y en el
   runtime de pruebas; solo cambia `testCompileClasspath` en el lockfile). A confirmar con Pablo al hacer T2.M0b.
+
+
+## Cierre 2026-12-08 (sesión autónoma, rama `claude/cierre-tanda2-20261208`)
+
+Triage contra `origin/dev` `efe586a58`. Entorno: PostgreSQL 16 local en 5433 con `sql/aplicar.sql` (para `generateJooq`) y `dockerd` local con Testcontainers `postgres:16` (RYUK desactivado). Peldaño: `TESTED` por microtarea cerrada (tests dirigidos con salida en `evidencia/`); no `VERIFIED` (sin despliegue ni UI real). Evidencia nueva: archivos `evidencia/cierre-20261208-*` y los nombrados en cada fila del PLAN.
+
+Cierre 2026-12-08: +3 (H1.S1.M1, H4.S1.M1, H4.S1.M2) y H1.S2.M8 BLOQUEADO por DECISION_REQUIRED (fuente del tipo de cambio). H3.S1.M3 sigue A MEDIAS: el congelamiento por grupo no está en `tarifas/src/main`.

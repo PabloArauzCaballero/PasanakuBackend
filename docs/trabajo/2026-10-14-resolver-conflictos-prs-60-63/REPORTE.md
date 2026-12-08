@@ -1,6 +1,6 @@
 # Reporte — Resolver conflictos de los PRs #60 y #63
 
-> **AVANCE: 8 / 11 — 72,7 %.** (H1.S1.M2 y H1.S1.M3 DESCARTADAS, no suman. H4.S1.M1 goldens/tests queda A MEDIAS.)
+> **AVANCE: 6 / 11 — 54,5 %** (cierre 2026-12-08: los PR #60 y #63 se mergearon a `test` el 2026-10-14; 5 DESCARTADAS —4 nuevas «superada; confirmar con Pablo»—; 5 pasaron a HECHO con salida en `evidencia/triage-20261208-*.txt`). Calculado con `plan_status.py`.
 
 - Fecha: 2026-10-14 · Plan: [PLAN.md](./PLAN.md) · Rama local: `merge-test-en-dev` (commit a75de033)
 - Peldaño de evidencia alcanzado: por área — ramas git: VERIFIED; APK: RUNS; IPA: RUNS (archivo compilado, no subido); nucleo-financiero Java: WRITTEN; TEST Contabo: sin cerrar.

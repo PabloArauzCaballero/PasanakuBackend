@@ -1,0 +1,3 @@
+Comandos (2026-12-08, origin/dev=ef4874cc8):
+PR #236: dev | merged=true | 2026-10-29T11:54:50Z | feat: subir y ver la foto de perfil (identidad + app)
+check-runs de la cabeza del PR (b50dfe3f5): failure=6 skipped=16 success=8 (rojos ajenos: boveda, barrido de auditoria; Pablo pidio mergear)

@@ -1,6 +1,6 @@
 # Reporte — Código de acceso por correo, reusando `notificaciones`
 
-> **AVANCE: 0 / 13 — 0 %.** Solo descubrimiento y plan; no se escribió código. TEST ya permite entrar con `000000` (perfil `local`, verificado en el VPS).
+> **AVANCE: 11 / 14 — 78,6 %** (cierre 2026-12-08, calculado con `plan_status.py`: el reporte original decía 0/13; el código se escribió y se mergeó en #85/#91/#102. 3 DESCARTADAS «superada; confirmar con Pablo»: H3.S1.M1, H3.S1.M2 por CORR-B #590, H5.S1.M2). TEST ya permitía entrar con el código fijo.
 
 - Fecha: 2026-10-16 · Plan: [PLAN.md](./PLAN.md) · Rama(s): ninguna todavía. La rama actual `pablo/fix/alta-correo-duplicado-2026-10-15` tiene cambios ajenos sin commit: este trabajo arranca en una rama nueva.
 - Peldaño de evidencia alcanzado: `DISCOVERED`

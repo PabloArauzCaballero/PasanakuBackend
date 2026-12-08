@@ -1,4 +1,4 @@
-> **AVANCE: 199 / 213 — 93,4 %.** (incluye 3 microtareas H0 adicionales; alcance del prompt original: 196 / 210 — 93,3 %.)
+> **AVANCE: 200 / 213 — 93,9 %.** (cierre 2026-12-08: sin cambios; las 13 restantes exigen emulador/teléfono, ver «Cierre 2026-12-08» del PLAN)
 
 # Reporte — Alta Atlas, sesión y experiencia móvil
 
@@ -256,3 +256,7 @@ Esta sección distingue controles presentes de controles cuya eficacia aún no s
 
 - Se reparó el análisis estático de la extracción de las acciones del motor de tutoriales sin relajar los lints de Riverpod. Análisis completo de `apps/movil`: sin incidencias; batería motor/sesión: 31/31; batería navegación/verificación/goldens: 53/53 y test de pantalla repetido tras corrección de lint: 2/2. Gates frontend `movil` 11/11 y `diseno` 6/6; `git diff --check` limpio. Evidencia reproducible: [verificación del gate móvil](./evidencia/verificacion-gate-movil-refactor-2026-10-15.md).
 - Esta validación no satisface los criterios faltantes de las microtareas parciales/bloqueadas: tras los replays rojo/verde de H1.S4.M1 y H4.S5.M1, el plan queda en 199/213 (93,4 %; 5 A MEDIAS, 9 BLOQUEADO). No hubo publicación ni despliegue.
+
+
+## Cierre 2026-12-08
+Triage contra `origin/dev` `ef4874cc8`; detalle y decisiones en la sección «Cierre 2026-12-08» de [PLAN.md](./PLAN.md). Evidencia en `evidencia/cierre-2026-12-08/` (cuando aplica). Trabajo: [`2026-12-08-cierre-atlas-carril-a`](../2026-12-08-cierre-atlas-carril-a/REPORTE.md).

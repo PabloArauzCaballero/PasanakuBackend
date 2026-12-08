@@ -1,0 +1,10 @@
+# Rojo de control (orden viejo simulado: early-return idempotente desactivado, TEMPORAL no commiteado)
+# comando: ./gradlew :servicios:grupos:integrationTest --tests bo.aportaya.grupos.CU64TitularYAcuerdoTest --rerun-tasks
+CU64TitularYAcuerdoTest > reintento: repetir el pedido ya traspasado con el MISMO acuerdo devuelve el mismo traspaso FAILED
+    bo.aportaya.plataforma.dominio.ErrorDeNegocio: Solo quien tiene el cupo puede traspasarlo.
+111 tests completed, 1 failed
+> Task :servicios:grupos:integrationTest FAILED
+BUILD FAILED in 48s
+rc=1
+
+<testsuite name="bo.aportaya.grupos.CU64TitularYAcuerdoTest" tests="111" skipped="0" failures="1" errors="0" timestamp="2026-12-08T03:48:49.445Z" hostname="vm" time="31.516">

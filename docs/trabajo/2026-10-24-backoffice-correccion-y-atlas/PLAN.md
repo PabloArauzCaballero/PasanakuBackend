@@ -38,7 +38,7 @@
 |---|---|
 | Atlas: Next.js 15, **127 páginas** bajo `/internal`, 10 grupos de menú (Operaciones, Datos, Gobierno, Sistemas, QA y reportes, Proveedores externos, Administración, Soporte, Mi cuenta, Avisos de pago) | `src/shared/components/layout/internal-shell/nav-groups-*.ts` (clon de solo lectura en `/home/user/pabloarauzcaballero/atlasadminportal`) |
 | Inventario completo ya hecho (1128 líneas) y mapa de roles (123 líneas) | `docs/trabajo/2026-10-18-backoffice-como-atlas/evidencia/atlas-inventario.md`, `atlas-roles-y-permisos.md` |
-| Del plan del 10-18: H0–H4 y H6 **HECHO** (sistema visual, 20 componentes de `@aportaya/ui`, shell, catálogo de datos, 41 pantallas migradas a la cabecera nueva, usuarios/roles/permisos internos). **TODO**: H2.S1.M4 campana (hecha después como H5.S0), **H5.S1–S14** (bitácora, catálogos operativos, cola de revisión, gobierno de datos/PII, privacidad, procesos automáticos, expedientes, soporte, linaje, esquema/versiones, vistas del negocio, consentimientos, deriva de permisos, glosario/dominios/calidad) y **H7** (regresión, capturas 41×3×2, verificación en vivo) | `docs/trabajo/2026-10-18-backoffice-como-atlas/PLAN.md` (59 HECHO / 18 TODO) |
+| Del plan del 10-18: H0–H4 y H6 **HECHO** (sistema visual, 20 componentes de `@aportaya/ui`, shell, catálogo de datos, 41 pantallas migradas a la cabecera nueva, usuarios/roles/permisos internos). **pendiente en aquel momento**: campana (plan 10-18, hoy HECHO) (hecha después como H5.S0), **H5.S1–S14** (bitácora, catálogos operativos, cola de revisión, gobierno de datos/PII, privacidad, procesos automáticos, expedientes, soporte, linaje, esquema/versiones, vistas del negocio, consentimientos, deriva de permisos, glosario/dominios/calidad) y **H7** (regresión, capturas 41×3×2, verificación en vivo) | `docs/trabajo/2026-10-18-backoffice-como-atlas/PLAN.md` (59 HECHO / 18 TODO) |
 | «Estándar de centro de datos» y «estándar de centro de decisiones»: **no existe ningún documento con ese nombre** ni en Atlas ni en Pasanaku. Lo más cercano en Atlas: grupo **Datos** (catálogo, revisión, dominios y glosario, definiciones del motor, catálogos operativos, linaje, esquema, calidad de datos) y **Gobierno → Motor de decisiones** («Qué decide cada cosa», «Artefactos del motor», políticas de riesgo) | `grep -ri "centro de datos|decision center|…"` en los tres repos → 0 |
 
 ### 4. Cuentas para probar
@@ -132,9 +132,9 @@ H0 (sin red) → H1 (necesita la red) → H2 (recorrido real) → H3 y H4 (corre
 ### H0.S6 — Regresión de H0 y PRs
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H0.S6.M1 | Regresión: typecheck, lint, `test:front` (tokens, ui, backoffice), e2e backoffice completo contra Prism | todo verde (línea base previa guardada en `evidencia/H0-linea-base.txt`) | salidas en `evidencia/H0-regresion.txt` | HECHO — typecheck 0; lint TODO OK; test:front 948/948; a11y 78/78; ui 164+9; tokens 15; simulado 350; e2e 168/168 (`evidencia/H0-S6/`) |
-| H0.S6.M2 | PRs `→ dev` y `→ test` en `PasanakuBackend`, mergeables | `mergeable=MERGEABLE`, checks verdes | `pull_request_read get` + check runs en `evidencia/` | TODO |
-| H0.S6.M3 | Espejo `PasanakuFrontend`: rama `claude/keen-cray-d0wpgf` = merge de `Backend/test` sobre `Frontend/dev` conservando las dos partes (los 28 conflictos se resuelven a favor de lo ya portado); PR `→ dev` del espejo | `git log Backend/test..Frontend/rama` sin commits de código pendientes | PR mergeable | TODO |
+| H0.S6.M1 | Regresión: typecheck, lint, `test:front` (tokens, ui, backoffice), e2e backoffice completo contra Prism | todo verde (línea base previa guardada en `evidencia/H0-linea-base.txt`) | salidas en `evidencia/H0-regresion.txt` | HECHO — typecheck 0; lint OK; test:front 948/948; a11y 78/78; ui 164+9; tokens 15; simulado 350; e2e 168/168 (`evidencia/H0-S6/`) |
+| H0.S6.M2 | PRs `→ dev` y `→ test` en `PasanakuBackend`, mergeables | `mergeable=MERGEABLE`, checks verdes | `pull_request_read get` + check runs en `evidencia/` | HECHO — #187 (→ dev) y #188 (→ test) mergeados el 2026-10-24; salida de `gh api` en `evidencia/cierre-2026-12-08/H0-S6-M2-prs.txt` |
+| H0.S6.M3 | Espejo `PasanakuFrontend`: rama `claude/keen-cray-d0wpgf` = merge de `Backend/test` sobre `Frontend/dev` conservando las dos partes (los 28 conflictos se resuelven a favor de lo ya portado); PR `→ dev` del espejo | `git log Backend/test..Frontend/rama` sin commits de código pendientes | PR mergeable | DESCARTADO — superada: el frontend vive hoy en este monorepo (`apps/backoffice`, `packages/ui`) y el espejo `PasanakuFrontend` ya no es la fuente (trabajos 2026-10-27-rediseno-backoffice-al-repo-desplegado y siguientes); confirmar con Pablo |
 
 ---
 
@@ -144,10 +144,10 @@ H0 (sin red) → H1 (necesita la red) → H2 (recorrido real) → H3 y H4 (corre
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Pablo habilita `*.161.97.85.216.sslip.io` en la red del entorno (Edit → Network access → Allowed domains) | `curl` devuelve 401 | `curl -sS -o /dev/null -w '%{http_code}' https://api.aportaya…/api/v1/sesiones` → 401 | BLOQUEADO (Pablo) |
-| H1.S1.M2 | Sesión real del operador: `POST /sesiones` → `AP-CU04-03` → segundo factor → cookie; con credenciales desde variables de entorno | 200 y `GET /sesion` devuelve permisos | script en `scripts`/scratch, salida enmascarada en `evidencia/H1-sesion.txt` | TODO |
-| H1.S1.M3 | Backoffice local (`ng serve`) con `proxy.test.json` → gateway de TEST, y Playwright contra el **backoffice desplegado** (es la versión que Pablo ve) | Las dos vías cargan el tablero con datos reales | captura del tablero con la cabecera de red | TODO |
-| H1.S1.M4 | Leer qué commit está desplegado (`/opt/aportaya/logs/autodespliegue.log` del host, o la versión servida) y anotarlo | Se sabe si `2157ff50`/`3d4344e3` están en TEST | `evidencia/H1-commit-desplegado.txt` | TODO |
+| H1.S1.M1 | Pablo habilita `*.161.97.85.216.sslip.io` en la red del entorno (Edit → Network access → Allowed domains) | `curl` devuelve 401 | `curl -sS -o /dev/null -w '%{http_code}' https://api.aportaya…/api/v1/sesiones` → 401 | HECHO — la red del entorno ya alcanza el host de TEST: `curl` a `/api/v1/sesiones` devuelve 401 y el backoffice desplegado 200 (2026-12-08) — `evidencia/cierre-2026-12-08/H1-S1-M1-curl.txt` |
+| H1.S1.M2 | Sesión real del operador: `POST /sesiones` → `AP-CU04-03` → segundo factor → cookie; con credenciales desde variables de entorno | 200 y `GET /sesion` devuelve permisos | script en `scripts`/scratch, salida enmascarada en `evidencia/H1-sesion.txt` | BLOQUEADO — necesita la credencial del operador de plataforma (vive solo en el VPS, `despliegue/TEST.md:84`) y su segundo factor; qué lo destraba: que Pablo la exporte al entorno o corra el script él. Simulación del contrato: ver «Simulación 65» al final |
+| H1.S1.M3 | Backoffice local (`ng serve`) con `proxy.test.json` → gateway de TEST, y Playwright contra el **backoffice desplegado** (es la versión que Pablo ve) | Las dos vías cargan el tablero con datos reales | captura del tablero con la cabecera de red | BLOQUEADO — depende de H1.S1.M2 (sesión real). Simulación del contrato: ver «Simulación 65» al final |
+| H1.S1.M4 | Leer qué commit está desplegado (`/opt/aportaya/logs/autodespliegue.log` del host, o la versión servida) y anotarlo | Se sabe si `2157ff50`/`3d4344e3` están en TEST | `evidencia/H1-commit-desplegado.txt` | BLOQUEADO — el backoffice desplegado no expone su versión (`/version.json` devuelve el `index.html`) y el log `/opt/aportaya/logs/autodespliegue.log` está en el VPS; qué lo destraba: acceso de lectura a ese log o publicar la versión en el build (decisión de Pablo). Simulación 65 al final |
 
 ## H2 — Recorrido total de TEST: cada pantalla, cada botón, con la API real
 **CA:** Dadas las 60 rutas hoja del backoffice, cuando el operador las recorre, entonces cada una tiene una fila en la matriz con: carga (esqueleto visto), datos/vacío (cuál y si orienta), error (si aplica), y **cada acción** con `UI → request → response → persistencia → recarga → UI`, consola y red sin errores.
@@ -177,11 +177,11 @@ Cada subtarea se desglosa en una microtarea **por acción** (botón, formulario,
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Inventario: para los 24 dominios que traen datos sin `ap-estado-de-pantalla`, qué pantalla los consume y cómo resuelve hoy cada estado | tabla en `evidencia/H3-inventario-estados.md` | revisión | TODO |
-| H3.S1.M2 | Un helper único para listas por cursor (`bandeja-por-cursor`, `paginas.ts`, `listado.ts`) que exponga un `ResourceRef` y los estados | Las bandejas de operación y cumplimiento usan `ap-estado-de-pantalla` | specs + `test:front` | TODO |
-| H3.S2.M1–Mn | Una microtarea por pantalla del inventario (se enumeran al cerrar M1), cada una: migrar + spec de 4 estados + captura | — | `npx ng test --include=<pantalla>` + captura | TODO |
-| H3.S3.M1 | Textos de vacío revisados: todos dicen por qué y qué hacer (prohibido el vacío mudo) | `grep` de `mensajeVacio` sin `explicacion` → 0 | revisión + spec | TODO |
-| H3.S3.M2 | Regla automática en `scripts/verificar_frontend.py`: pantalla con `resource(`/`HttpClient` y sin `ap-estado-de-pantalla` → falla el lint, salvo lista blanca justificada | el lint lo detecta en una pantalla de prueba | `yarn workspace @aportaya/backoffice lint` | TODO |
+| H3.S1.M1 | Inventario: para los 24 dominios que traen datos sin `ap-estado-de-pantalla`, qué pantalla los consume y cómo resuelve hoy cada estado | tabla en `evidencia/H3-inventario-estados.md` | revisión | HECHO — inventario generado por script sobre `origin/dev`: `evidencia/cierre-2026-12-08/H3-inventario-estados.md` (65 archivos de dominio con red; 126 pantallas sin organismo declarado = a revisar, no necesariamente rotas) |
+| H3.S1.M2 | Un helper único para listas por cursor (`bandeja-por-cursor`, `paginas.ts`, `listado.ts`) que exponga un `ResourceRef` y los estados | Las bandejas de operación y cumplimiento usan `ap-estado-de-pantalla` | specs + `test:front` | DESCARTADO — superada por `2026-10-26-backoffice-listados-y-navegacion` H0 (`crearListado` + `ap-listado`, que resuelve cargando/vacío/error/lista) y `operacion/comun/listado-por-cursor-vista.ts`; confirmar con Pablo |
+| H3.S2.M1–Mn | Una microtarea por pantalla del inventario (se enumeran al cerrar M1), cada una: migrar + spec de 4 estados + captura | — | `npx ng test --include=<pantalla>` + captura | DESCARTADO — superada por `2026-10-26-backoffice-listados-y-navegacion` franjas B–F (los listados migrados al kit con sus cuatro estados, specs y capturas por franja); la regla nueva H3.S3.M2 impide regresar; confirmar con Pablo |
+| H3.S3.M1 | Textos de vacío revisados: todos dicen por qué y qué hacer (prohibido el vacío mudo) | `grep` de `mensajeVacio` sin `explicacion` → 0 | revisión + spec | A MEDIAS — ver REPORTE.md: `ap-estado-vacio` deduce el porqué por motivo, pero `ap-estado-de-pantalla` lo suprime (`explicacion=""`) y varios de los 52 textos `vacio:` quedan en una frase («No hay respaldos registrados.») sin qué hacer; falta redactar el texto por pantalla y un spec que lo exija |
+| H3.S3.M2 | Regla automática en `scripts/verificar_frontend.py`: pantalla con `resource(`/`HttpClient` y sin `ap-estado-de-pantalla` → falla el lint, salvo lista blanca justificada | el lint lo detecta en una pantalla de prueba | `yarn workspace @aportaya/backoffice lint` | HECHO — `scripts/verificar_estados_frontend.py` + paso en `verificar_frontend.py backoffice` + test (4 casos: correcto, límite, inválido ×2) + paso en `ci.yml`; prueba de mutación rojo/verde — `evidencia/cierre-2026-12-08/H3-S3-M2-regla-95-2.txt` |
 
 ## H4 — Corregir lo que H2 encuentre
 Se sigue desglosando al cerrar H2. Cada fallo clasificado `PRODUCT_BUG` se convierte en microtarea con reproducción (test o e2e que falla antes y pasa después), en orden: lo que rompe un flujo de dinero o de cumplimiento primero, lo visual al final. Lo que ya apareció al verificar H0 está abajo.
@@ -204,10 +204,10 @@ Se sigue desglosando al cerrar H2. Cada fallo clasificado `PRODUCT_BUG` se convi
 **DoD por ruta:** contrato OpenAPI → controlador + caso de uso + persistencia real → test de integración contra PostgreSQL (autorización negativa incluida) → cliente regenerado → `verificar_rutas_frontend.py` baja a 0 → e2e contra el servicio.
 | ID | Ruta | Servicio dueño | Nota | Estado |
 |---|---|---|---|---|
-| H4.B.M1 | `GET /grupos/solicitudes` | `grupos` | Lista paginada y filtrable (estado, texto) de solicitudes de admisión; CU-68 | TODO |
-| H4.B.M2 | `GET /grupos/solicitudes-escaladas` | `grupos` | Cola de escaladas (D15) | TODO |
-| H4.B.M3 | `GET /publicidad/socios-comerciales/{id}` | `publicidad` | Consulta de un socio | TODO |
-| H4.B.M4 | `GET/PUT/DELETE /identidad/tutoriales/progreso` | `identidad` | ADR-045: hoy el progreso no persiste en servidor | TODO |
+| H4.B.M1 | `GET /grupos/solicitudes` | `grupos` | Lista paginada y filtrable (estado, texto) de solicitudes de admisión; CU-68 | A MEDIAS — `GET /grupos/solicitudes` ya existe (commit `4a25671ee`, `grupos.yaml:73`, parámetros `estado` y `limite`≤200); el DoD de integración (`./gradlew :servicios:grupos:test --tests GruposBandejaWebTest`) no se pudo correr: `generateJooq` exige PostgreSQL en 127.0.0.1:5433 y el entorno no lo tiene (ENVIRONMENT) |
+| H4.B.M2 | `GET /grupos/solicitudes-escaladas` | `grupos` | Cola de escaladas (D15) | DESCARTADO — superada: la pantalla ya no pide `GET /grupos/solicitudes-escaladas`, dice que la cola no existe y lleva a Admisiones (`c68fd1ff2`, `cola-de-solicitudes-escaladas.ts:14`); publicar la cola D-15 es decisión de producto; confirmar con Pablo |
+| H4.B.M3 | `GET /publicidad/socios-comerciales/{id}` | `publicidad` | Consulta de un socio | BLOQUEADO (ENVIRONMENT) — `GET /publicidad/socios-comerciales/{socioId}` sigue sin operación en `publicidad.yaml`; implementarlo exige compilar `servicios/publicidad` y `generateJooq` necesita PostgreSQL local. Simulación 65 al final; qué lo destraba: una base PostgreSQL para el build |
+| H4.B.M4 | `GET/PUT/DELETE /identidad/tutoriales/progreso` | `identidad` | ADR-045: hoy el progreso no persiste en servidor | BLOQUEADO (ENVIRONMENT) — `identidad.yaml` no tiene `/identidad/tutoriales/progreso` (ADR-045); mismo bloqueo de build que H4.B.M3. Simulación 65 al final |
 | H4.B.M5 | `POST /extraccion/accesos` y `/exportaciones` | **decisión**: no existe servicio `extraccion`; las exportaciones y la bitácora de lectura viven en `auditoria` (`/reportes/exportaciones`, `/auditoria/bitacora`) | `DECISION_REQUIRED` de Pablo: ¿se mapean a `auditoria` (recomendado: un servicio nuevo exige justificación, regla 98.7) o se crea `extraccion`? | BLOQUEADO (decisión) |
 ### H4.C — Datos reales para «operaciones»
 Reemplazar `operaciones.json` por una fuente generada del contrato OpenAPI + matriz (`matriz_de_pruebas.py`) y de las tablas que cada caso de uso nombra; sin esa fuente, retirar las tres pantallas de Sistemas que la usan (decisión de Pablo).
@@ -248,10 +248,10 @@ Cada H5.Sn se abre con sus microtareas (modelo → DDL → servicio+tests → Op
 ## H6 — Entrega
 | ID | Microtarea | DoD | Estado |
 |---|---|---|---|
-| H6.S1.M1 | Regresión completa (frontend + servicios tocados) | salidas en `evidencia/` | TODO |
-| H6.S1.M2 | Capturas de todas las rutas × 3 anchos × 2 temas, doble revisión (regla 35) | `evidencia/doble-revision.md` | TODO |
-| H6.S1.M3 | PRs en par, mergeables; tras el despliegue del temporizador, **recorrido en vivo en TEST** con el operador real | kill-test PASS en vivo | TODO |
-| H6.S1.M4 | `REPORTE.md` con avance calculado | regla 40 | TODO |
+| H6.S1.M1 | Regresión completa (frontend + servicios tocados) | salidas en `evidencia/` | HECHO (alcance frontend del backoffice) — typecheck 0 · lint OK · `test:front` 228 archivos / 1679 PASS · `test:a11y` 51 / 111 PASS (2026-12-08) — `evidencia/cierre-2026-12-08/H7-*.txt`. No cubierto: e2e Playwright, suites de `servicios/*` (sin PostgreSQL local) |
+| H6.S1.M2 | Capturas de todas las rutas × 3 anchos × 2 temas, doble revisión (regla 35) | `evidencia/doble-revision.md` | DESCARTADO — superada por `2026-10-26-backoffice-listados-y-navegacion` (capturas 1280/768/375 claro y 1280/375 oscuro con miradas por franja, `evidencia/franja-*`); confirmar con Pablo |
+| H6.S1.M3 | PRs en par, mergeables; tras el despliegue del temporizador, **recorrido en vivo en TEST** con el operador real | kill-test PASS en vivo | BLOQUEADO — la verificación en vivo con el operador real necesita su credencial y segundo factor (ver H1.S1.M2); los PRs ya están mergeados (H0.S6.M2). Simulación 65 al final |
+| H6.S1.M4 | `REPORTE.md` con avance calculado | regla 40 | HECHO — `REPORTE.md` actualizado el 2026-12-08 con el avance calculado por `plan_status.py` |
 
 
 ## Riesgos y bloqueos previstos
@@ -260,3 +260,14 @@ Cada H5.Sn se abre con sus microtareas (modelo → DDL → servicio+tests → Op
 | Seguir verificando contra Prism | Repetir el ciclo «verde acá, roto en TEST» | H1 antes que nada; si TEST no se habilita, levantar el backend real acá sin Docker (PostgreSQL+Redis locales, Kafka desde Maven Central) y declararlo como doble parcial |
 | Merge del espejo con 28 conflictos | Perder trabajo de alguno de los dos lados | Resolver conservando las dos partes; `-X ours/theirs` prohibido |
 | 15 servicios y 4 CPU | Construcción local lenta (30–60 min) | Construir solo los que el backoffice necesita (identidad, auditoria, nucleo-financiero, cumplimiento, grupos, transparencia, tarifas, notificaciones, organizador, publicidad, erp) y el gateway |
+
+## Simulación 65 — contratos que dependen de algo externo (2026-12-08)
+SIMULACION-65: aceptado | limite | invalido.
+- **Sesión del operador (H1.S1.M2–M4, H6.S1.M3).** Falta la credencial real (secreto del VPS). El contrato que consume el backoffice
+  (`POST /sesiones` → 200 con permisos, 401 `AP-CU04-*`, 500) se ejercita contra el doble en `rutas/ingreso/pantalla-de-ingreso.spec.ts`
+  y `layout/dominio/cerrar-sesion.spec.ts`: **aceptado** (ingreso y permisos), **limite** (token vencido: DELETE 401 → refrescar → reintento;
+  un solo pedido por envío) e **invalido** (401 y 500 accionables, errores en su campo). Pasan dentro de `test:front` 1679/1679
+  (`evidencia/cierre-2026-12-08/H7-test-front.txt`). **No** es la verificación contra TEST real.
+- **Contratos de backend sin servicio (H4.B.M3, H4.B.M4).** Las pantallas consumen el contrato contra Prism: `cu110-anunciantes` (ficha de socio) y
+  `nucleo/tutoriales/almacen-remoto.ts` + `motor.spec.ts` (progreso) cubren aceptado, limite (vacío / 404) e invalido (4xx/5xx) dentro del mismo `test:front`.
+  Lo que sigue sin verificarse es el servicio real: no existe la operación.

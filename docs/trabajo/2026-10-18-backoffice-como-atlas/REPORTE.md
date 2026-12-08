@@ -1,6 +1,8 @@
 # Reporte — Backoffice como Atlas
 
-> **AVANCE: 46 / 61 — 75,4 %.** Cifra de `plan_status.py`, marcada por esa herramienta como **NO CONFIABLE** (15 filas sin contar). No se recalculó ni se verificó en esta redacción.
+> **AVANCE: 56 / 61 — 91,8 %** (filas del `PLAN.md`, `plan_status.py`, 2026-12-08). Sigue BLOQUEADO H7.S1.M3 (verificación en vivo en TEST: falta la credencial del operador).
+>
+> Línea anterior (2026-10-18/19): **AVANCE: 46 / 61 — 75,4 %.** Cifra de `plan_status.py`, marcada por esa herramienta como **NO CONFIABLE** (15 filas sin contar). No se recalculó ni se verificó en esta redacción.
 
 - Fecha: 2026-10-21 · Plan: [PLAN.md](./PLAN.md) · Rama del reporte: `claude/rediseno-bancario` (el backoffice vive en `dev`, base `7752e1b`)
 - Peldaño de evidencia alcanzado: **DISCOVERED** para todo lo que sigue. Se leyó el `PLAN.md` y la salida de `plan_status.py`; ningún comando de verificación del backoffice se ejecutó en esta sesión.
@@ -53,3 +55,17 @@ Ninguno aplicado por esta redacción.
 ## Decisiones y ambigüedades
 - Se citó la cifra 46/61 de `plan_status.py` como dato del hook, no como medición propia. Confirmar con el dueño del plan.
 - Confirmar al dueño del backoffice si este reporte se conserva o lo reemplaza el suyo.
+
+## Cierre 2026-12-08 (trabajo `2026-12-08-cierre-backoffice-viejos`)
+| ID | Resultado | Evidencia |
+|---|---|---|
+| H2.S1.M4 | HECHO — la campana ya consume el backend de avisos internos (`notificaciones.yaml:260,302,322`); specs de campana, nota y explicador PASS | `evidencia/cierre-2026-12-08/H2-campana-nota-explicador.txt` (4 archivos / 15 PASS) |
+| H2.S1.M5 | HECHO — `ap-banda-de-proposito` ya no la usa ninguna ruta | `evidencia/cierre-2026-12-08/H2-banda.txt` |
+| H7.S1.M1 | HECHO (alcance frontend): typecheck 0, lint OK, `test:front` 228/1679 PASS, `test:a11y` 51/111 PASS | `evidencia/cierre-2026-12-08/H7-typecheck.txt`, `H7-lint.txt`, `H7-test-front.txt`, `H7-test-a11y.txt` |
+| H7.S1.M2 | DESCARTADO — superada por `2026-10-26-backoffice-listados-y-navegacion`; confirmar con Pablo | — |
+| H4.S1.M5 | DESCARTADO — no existe la ruta; confirmar con Pablo | — |
+| H7.S1.M3 | BLOQUEADO — PRs ya mergeados; falta la verificación en vivo con el operador real (credencial + segundo factor en el VPS). Simulación 65 declarada en el plan | — |
+
+Normalización del plan: 10 celdas de estado decían «lint TODO OK» y `plan_status.py` las leía como `TODO`; se reescribieron como «lint OK» (no cambia ningún estado real).
+**No cubierto:** e2e Playwright; `AvisosInternosWebTest` y todo `servicios/*` (el build exige PostgreSQL en 127.0.0.1:5433 para `generateJooq`; no hay base en el entorno: ENVIRONMENT, salida en `evidencia/cierre-2026-12-08/H2-avisos-backend.txt`).
+**Subtareas H5.S1–S14** (módulos de Atlas): no son microtareas y no cuentan en el avance. Triage por ruta: ya existen pantallas para bitácora (`rutas/sistemas/bitacora`), catálogos operativos (`sistemas/catalogos-operativos`), revisión del catálogo (`tablero/catalogo/revision.ts`), gobierno de datos (`catalogo/gobierno.ts`), relaciones/linaje (`catalogo/vista-relaciones.ts`), usuarios/roles/permisos internos; **no** hay pantallas para solicitudes de privacidad, procesos automáticos, soporte/tickets, consentimientos, deriva de permisos, sesiones internas ni vistas del negocio. Sin DoD ejecutado: siguen `TODO` en el plan.
