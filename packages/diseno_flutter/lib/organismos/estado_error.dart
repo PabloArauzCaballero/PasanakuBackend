@@ -47,7 +47,7 @@ class EstadoError extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(color: t.text),
             ),
-            if (traza != null) ...[
+            if (traza != null && traza.isNotEmpty) ...[
               const SizedBox(height: Espacio.s2),
               Text(
                 '$etiquetaDeTraza: $traza',
