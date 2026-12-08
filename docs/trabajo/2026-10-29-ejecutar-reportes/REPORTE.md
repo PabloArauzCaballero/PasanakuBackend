@@ -1,6 +1,6 @@
 # Reporte — Ejecutar reportes (CU-58): corrección de la semilla (primera entrega)
 
-> **AVANCE: 1 / 5 — 20,0 %.** La corrección de datos está hecha y probada; la pantalla de ejecución queda para la entrega siguiente.
+> **AVANCE: 4 / 4 — 100,0 %** (cierre 2026-12-08: H1.S1.M1, H1.S2.M1, H1.S2.M2 y H1.S3.M1 verificadas contra `origin/dev`; salidas en `evidencia/triage-20261208-*.txt`: webTest auditoria 82/82, spec configuración 56/56, regresión backoffice 1679/1679, typecheck/lint/spotless EXIT 0). Falta solo la verificación en TEST tras el despliegue (fuera de alcance de este cierre).
 
 - Fecha: 2026-10-29 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/ejecutar-reportes-20261029`
 - Peldaño: semilla `TESTED` (Postgres real descartable + integración) · en TEST se aplica al desplegar (`despliegue/aplicar-esquema.sh:109`).
