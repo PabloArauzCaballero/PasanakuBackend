@@ -21,9 +21,9 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Cierra fila de origen | Estado |
 |---|---|---|---|---|---|
-| H1.M1 | Contrato OpenAPI: `GET /reputacion/etapas/distribucion` y `GET /reputacion/grupos/{grupoId}/resumen-de-cierre` (solo agregados) | El spec compila y genera las interfaces | `./gradlew :servicios:transparencia:compileJava` → BUILD SUCCESSFUL | arenas-e-inicio-75 H2.S2.M1 (parte contrato) | HECHO — spec con `consultarDistribucionPorEtapa` y `consultarResumenDeCierreDeGrupo`; `:servicios:transparencia:compileJava` BUILD SUCCESSFUL; derivados regenerados (2 ejemplos creados) |
-| H1.M2 | Casos de uso + repositorio + rutas | Conteos exactos sobre base real; 0 identidades | `./gradlew :servicios:transparencia:test --tests '*Agregados*'` → verde | arenas-e-inicio-75 H2.S2.M1 | A MEDIAS — Qué anda: casos de uso, repositorios y rutas compilan; `ArquitecturaTest` verde; las dos consultas SQL ejecutadas contra PostgreSQL 16 local con datos sintéticos (evidencia/H1-consultas-psql.out: frontera 550→Etapa 2, tope 1000→Pilar, grupo sin hechos → 0). Qué no anda: `AgregadosRepositorioTest` (7 casos, base real) NO se pudo ejecutar aquí: `*RepositorioTest` corre en `integrationTest` con Testcontainers y esta sesión no tiene Docker. Falta: que el CI corra `./gradlew :servicios:transparencia:integrationTest --tests '*AgregadosRepositorioTest*'`. Quedó en la rama, compila |
-| H1.M3 | Test de contrato y de autorización negativa (sin token, rol insuficiente, no integrante, sin ids en el cuerpo) | 401/403 y esquema sin campos de persona | `./gradlew :servicios:transparencia:webTest` → verde | arenas-e-inicio-75 H2.S2.M1 | HECHO — `AgregadosWebTest` 9/9; webTest del módulo 64 tests, 0 fallos (evidencia/H1-webtest.txt); `test` de transparencia y auditoría BUILD SUCCESSFUL. Ojo: es un test de contrato con la capa de aplicación doblada, no prueba persistencia |
+| H1.S1.M1 | Contrato OpenAPI: `GET /reputacion/etapas/distribucion` y `GET /reputacion/grupos/{grupoId}/resumen-de-cierre` (solo agregados) | El spec compila y genera las interfaces | `./gradlew :servicios:transparencia:compileJava` → BUILD SUCCESSFUL | arenas-e-inicio-75 H2.S2.M1 (parte contrato) | HECHO — spec con `consultarDistribucionPorEtapa` y `consultarResumenDeCierreDeGrupo`; `:servicios:transparencia:compileJava` BUILD SUCCESSFUL; derivados regenerados (2 ejemplos creados) |
+| H1.S1.M2 | Casos de uso + repositorio + rutas | Conteos exactos sobre base real; 0 identidades | `./gradlew :servicios:transparencia:test --tests '*Agregados*'` → verde | arenas-e-inicio-75 H2.S2.M1 | A MEDIAS — Qué anda: casos de uso, repositorios y rutas compilan; `ArquitecturaTest` verde; las dos consultas SQL ejecutadas contra PostgreSQL 16 local con datos sintéticos (evidencia/H1-consultas-psql.out: frontera 550→Etapa 2, tope 1000→Pilar, grupo sin hechos → 0). Qué no anda: `AgregadosRepositorioTest` (7 casos, base real) NO se pudo ejecutar aquí: `*RepositorioTest` corre en `integrationTest` con Testcontainers y esta sesión no tiene Docker. Falta: que el CI corra `./gradlew :servicios:transparencia:integrationTest --tests '*AgregadosRepositorioTest*'`. Quedó en la rama, compila |
+| H1.S1.M3 | Test de contrato y de autorización negativa (sin token, rol insuficiente, no integrante, sin ids en el cuerpo) | 401/403 y esquema sin campos de persona | `./gradlew :servicios:transparencia:webTest` → verde | arenas-e-inicio-75 H2.S2.M1 | HECHO — `AgregadosWebTest` 9/9; webTest del módulo 64 tests, 0 fallos (evidencia/H1-webtest.txt); `test` de transparencia y auditoría BUILD SUCCESSFUL. Ojo: es un test de contrato con la capa de aplicación doblada, no prueba persistencia |
 
 ## H2 — D13 · Aval entre participantes retirado (410)
 **CA:** Dado cualquier usuario, cuando llama `ejecutarAval`, entonces recibe 410 `AP-CU26-08` y no cambia nada.
@@ -32,7 +32,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Cierra fila de origen | Estado |
 |---|---|---|---|---|---|
-| H2.M1 | Correr el test existente `IncumplimientosControllerWebTest` (410 AP-CU26-08) y confirmar que ejercita la ruta real | El test pasa | `./gradlew :servicios:garantia:test --tests '*IncumplimientosControllerWebTest*'` | tanda2-l2 H1.S3.M6 | HECHO — `./gradlew :servicios:garantia:webTest --tests '*IncumplimientosControllerWebTest*'` BUILD SUCCESSFUL, ReclamoEnCurso 3/3 incl. «ejecutar el aval responde 410 AP-CU26-08» (evidencia/H2.M1-aval-410.txt) |
+| H2.S1.M1 | Correr el test existente `IncumplimientosControllerWebTest` (410 AP-CU26-08) y confirmar que ejercita la ruta real | El test pasa | `./gradlew :servicios:garantia:test --tests '*IncumplimientosControllerWebTest*'` | tanda2-l2 H1.S3.M6 | HECHO — `./gradlew :servicios:garantia:webTest --tests '*IncumplimientosControllerWebTest*'` BUILD SUCCESSFUL, ReclamoEnCurso 3/3 incl. «ejecutar el aval responde 410 AP-CU26-08» (evidencia/H2.M1-aval-410.txt) |
 
 ## H3 — D12 · Subastas de cupo retiradas
 **CA:** Dado el contrato de `entregas`, cuando se busca subasta/mercado de cupos, entonces ninguna operación existe y los artefactos derivados están regenerados; las tablas se contraen solo si es seguro.
@@ -41,10 +41,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Cierra fila de origen | Estado |
 |---|---|---|---|---|---|
-| H3.M1 | Quitar del OpenAPI de entregas las 10 operaciones y sus esquemas; quitar los métodos 410 del controlador | Ninguna operación de subasta/mercado en el spec ni en el controlador | `grep -c -E 'SubastaDeCupo\|pujarEnSubasta\|publicarOferta\|listarOfertas\|cancelarOferta\|comprarOferta\|consultarOfertaParaPago' servicios/entregas/src/main/resources/openapi/entregas.yaml` → 0 operationId | tanda2-l2 H1.S1.M2 (parte contrato) | HECHO — evidencia/H3-retiro-contrato.txt; spec 3.0.0; test `SubastaYMercadoFueraDelContratoWebTest` reemplaza a `CesionRetiradaWebTest` (la exigencia cambió por D12: ya no 410, ahora sin ruta) |
-| H3.M2 | Regenerar derivados (catálogo de operaciones, ejemplos simulados, postman, gateway) | Sin referencias huérfanas | scripts de `scripts/` que correspondan, `git diff --stat` | tanda2-l2 H1.S1.M2 | HECHO — postman, catálogo de operaciones, gateway (`--verificar` exit 0), clientes Dart, ejemplos del simulado (10 borrados) |
-| H3.M3 | Pruebas de entregas verdes tras el retiro | Suite verde | `./gradlew :servicios:entregas:test` | tanda2-l2 H1.S1.M2 | HECHO — `test` y `webTest` BUILD SUCCESSFUL |
-| H3.M4 | Contracción de tablas: decidir y declarar (paso 2 si `cesion_derecho` sigue leída) | Declarado con evidencia de la lectura viva | `grep -rn cesion_derecho servicios/*/src/main` | tanda2-l2 H1.S1.M2 (parte tablas) | A MEDIAS — paso 2 declarado: ver REPORTE |
+| H3.S1.M1 | Quitar del OpenAPI de entregas las 10 operaciones y sus esquemas; quitar los métodos 410 del controlador | Ninguna operación de subasta/mercado en el spec ni en el controlador | `grep -c -E 'SubastaDeCupo\|pujarEnSubasta\|publicarOferta\|listarOfertas\|cancelarOferta\|comprarOferta\|consultarOfertaParaPago' servicios/entregas/src/main/resources/openapi/entregas.yaml` → 0 operationId | tanda2-l2 H1.S1.M2 (parte contrato) | HECHO — evidencia/H3-retiro-contrato.txt; spec 3.0.0; test `SubastaYMercadoFueraDelContratoWebTest` reemplaza a `CesionRetiradaWebTest` (la exigencia cambió por D12: ya no 410, ahora sin ruta) |
+| H3.S1.M2 | Regenerar derivados (catálogo de operaciones, ejemplos simulados, postman, gateway) | Sin referencias huérfanas | scripts de `scripts/` que correspondan, `git diff --stat` | tanda2-l2 H1.S1.M2 | HECHO — postman, catálogo de operaciones, gateway (`--verificar` exit 0), clientes Dart, ejemplos del simulado (10 borrados) |
+| H3.S1.M3 | Pruebas de entregas verdes tras el retiro | Suite verde | `./gradlew :servicios:entregas:test` | tanda2-l2 H1.S1.M2 | HECHO — `test` y `webTest` BUILD SUCCESSFUL |
+| H3.S1.M4 | Contracción de tablas: decidir y declarar (paso 2 si `cesion_derecho` sigue leída) | Declarado con evidencia de la lectura viva | `grep -rn cesion_derecho servicios/*/src/main` | tanda2-l2 H1.S1.M2 (parte tablas) | A MEDIAS — paso 2 declarado: ver REPORTE |
 
 ## H4 — D14 · Tipo de cambio oficial del BCB con fecha y fuente en tarifas
 **CA:** Dado un cálculo del tarifario que convierte entre monedas, cuando se ejecuta, entonces guarda el tipo de cambio, su fecha y su fuente (`BCB`); si la fuente no responde o devuelve algo inválido, el cálculo falla cerrado sin inventar un valor.
@@ -53,14 +53,14 @@
 
 | ID | Microtarea | CA (binario) | DoD | Cierra fila de origen | Estado |
 |---|---|---|---|---|---|
-| H4.M1 | Descubrir dónde el tarifario deriva o usa tipo de cambio hoy y qué columnas hay (`catalogo.tipo_cambio` ya trae `fuente` y `fecha`) | Hechos con ruta en la evidencia | `grep` pegado en `evidencia/` | tanda2-l3l5 H1.S2.M8 | TODO |
-| H4.M2 | Puerto `FuenteDeTipoDeCambio` (fuente configurable) + validación de la cotización | Rechaza ≤ 0, fecha futura o fuente distinta de la configurada | tests de dominio verdes | tanda2-l3l5 H1.S2.M8 | TODO |
-| H4.M3 | Doble declarado en tres niveles y guardado en el cálculo (valor, fecha, fuente) | Correcto, límite e inválido pasan | `./gradlew :servicios:tarifas:test --tests '*TipoDeCambio*'` | tanda2-l3l5 H1.S2.M8 | TODO |
+| H4.S1.M1 | Descubrir dónde el tarifario deriva o usa tipo de cambio hoy y qué columnas hay (`catalogo.tipo_cambio` ya trae `fuente` y `fecha`) | Hechos con ruta en la evidencia | `grep` pegado en `evidencia/` | tanda2-l3l5 H1.S2.M8 | TODO |
+| H4.S1.M2 | Puerto `FuenteDeTipoDeCambio` (fuente configurable) + validación de la cotización | Rechaza ≤ 0, fecha futura o fuente distinta de la configurada | tests de dominio verdes | tanda2-l3l5 H1.S2.M8 | TODO |
+| H4.S1.M3 | Doble declarado en tres niveles y guardado en el cálculo (valor, fecha, fuente) | Correcto, límite e inválido pasan | `./gradlew :servicios:tarifas:test --tests '*TipoDeCambio*'` | tanda2-l3l5 H1.S2.M8 | TODO |
 
 ## H5 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.M1 | `git merge origin/dev`, gates del módulo, REPORTE.md, un PR a dev | PR abierto, REPORTE escrito | `python3 .claude/hooks/plan_status.py --root .` | TODO |
+| H5.S1.M1 | `git merge origin/dev`, gates del módulo, REPORTE.md, un PR a dev | PR abierto, REPORTE escrito | `python3 .claude/hooks/plan_status.py --root .` | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
