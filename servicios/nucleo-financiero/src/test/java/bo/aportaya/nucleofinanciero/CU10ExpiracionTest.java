@@ -3,14 +3,19 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.nucleofinanciero.aplicacion.CU10ExpirarRecargas;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo.SalidaSolicitud;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRecarga;
+import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
 import bo.aportaya.nucleofinanciero.trabajos.ExpiracionDeRecargas;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,6 +25,9 @@ import org.junit.jupiter.api.Test;
 
 /** H3.S2.M2 · el vencimiento programado de las ordenes de recarga, contra PostgreSQL real. */
 class CU10ExpiracionTest extends BaseDeBilletera {
+
+    private final CU10ExpirarRecargas expirarCU = new CU10ExpirarRecargas(
+            new Datos(dsl), new OrdenRecargaRepositorio(), new Outbox("nucleo_financiero"), Reloj.delSistema());
 
     private static final String ESTANDAR = "ESTANDAR";
 
@@ -80,7 +88,7 @@ class CU10ExpiracionTest extends BaseDeBilletera {
         SalidaSolicitud pedida = solicitar(cuenta, "250.00", ctx);
         vencer(pedida.ordenRecargaId());
 
-        int expiradas = transaccion.execute(e -> recargaCU.expirarVencidas(sistema()));
+        int expiradas = transaccion.execute(e -> expirarCU.expirarVencidas(sistema()));
 
         assertThat(expiradas).isGreaterThanOrEqualTo(1);
         assertThat(estado(pedida.ordenRecargaId())).isEqualTo("EXPIRADA");
@@ -105,8 +113,8 @@ class CU10ExpiracionTest extends BaseDeBilletera {
         SalidaSolicitud vencida = solicitar(cuenta, "120.00", ctx);
         vencer(vencida.ordenRecargaId());
 
-        transaccion.execute(e -> recargaCU.expirarVencidas(sistema()));
-        int segunda = transaccion.execute(e -> recargaCU.expirarVencidas(sistema()));
+        transaccion.execute(e -> expirarCU.expirarVencidas(sistema()));
+        int segunda = transaccion.execute(e -> expirarCU.expirarVencidas(sistema()));
 
         assertThat(estado(vigente.ordenRecargaId())).isEqualTo("PENDIENTE");
         assertThat(estado(vencida.ordenRecargaId())).isEqualTo("EXPIRADA");
@@ -125,7 +133,7 @@ class CU10ExpiracionTest extends BaseDeBilletera {
                 pedida.ordenRecargaId(), ConfirmacionesDePrueba.para(dsl, pedida.ordenRecargaId()), ctx));
         vencer(pedida.ordenRecargaId());
 
-        transaccion.execute(e -> recargaCU.expirarVencidas(sistema()));
+        transaccion.execute(e -> expirarCU.expirarVencidas(sistema()));
 
         assertThat(estado(pedida.ordenRecargaId())).isEqualTo("ACREDITADA");
         assertThat(eventos(pedida.ordenRecargaId())).isZero();
@@ -140,7 +148,7 @@ class CU10ExpiracionTest extends BaseDeBilletera {
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
         SalidaSolicitud pedida = solicitar(cuenta, "180.00", ctx);
         vencer(pedida.ordenRecargaId());
-        transaccion.execute(e -> recargaCU.expirarVencidas(sistema()));
+        transaccion.execute(e -> expirarCU.expirarVencidas(sistema()));
 
         assertThatThrownBy(() -> transaccion.execute(e -> recargaCU.acreditar(
                         pedida.ordenRecargaId(), ConfirmacionesDePrueba.para(dsl, pedida.ordenRecargaId()), ctx)))
@@ -161,7 +169,7 @@ class CU10ExpiracionTest extends BaseDeBilletera {
 
         // El @Transactional de CU10 lo aplica el proxy de Spring; con el caso de uso armado a mano se abre aqui.
         transaccion.execute(e -> {
-            new ExpiracionDeRecargas(recargaCU).correr();
+            new ExpiracionDeRecargas(expirarCU).correr();
             return null;
         });
 

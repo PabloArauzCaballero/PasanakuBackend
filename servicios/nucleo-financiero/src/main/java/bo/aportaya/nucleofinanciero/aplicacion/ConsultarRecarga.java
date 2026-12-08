@@ -6,7 +6,9 @@ import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -33,7 +35,8 @@ public class ConsultarRecarga {
     }
 
     /** La orden con su QR; el QR solo mientras la orden sigue {@code PENDIENTE} (despues ya no hay nada que pagar). */
-    public record Vista(OrdenRecargaRepositorio.Orden orden, Optional<CobroQr> qr) {}
+    public record Vista(
+            UUID ordenRecargaId, String estado, OffsetDateTime expiraEn, Dinero acreditara, Optional<CobroQr> qr) {}
 
     @Transactional(readOnly = true)
     public Vista ver(UUID ordenId, ContextoSesion ctx) {
@@ -45,7 +48,7 @@ public class ConsultarRecarga {
             }
             Optional<CobroQr> qr =
                     "PENDIENTE".equals(orden.estado()) ? ordenes.cobroQr(dsl, ordenId) : Optional.empty();
-            return new Vista(orden, qr);
+            return new Vista(orden.id(), orden.estado(), orden.expiraEn(), orden.acreditado(), qr);
         });
     }
 

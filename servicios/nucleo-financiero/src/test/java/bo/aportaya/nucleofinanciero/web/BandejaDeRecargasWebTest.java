@@ -10,7 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas;
-import bo.aportaya.nucleofinanciero.infraestructura.BandejaDeRecargasRepositorio.Fila;
+import bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas.Fila;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;

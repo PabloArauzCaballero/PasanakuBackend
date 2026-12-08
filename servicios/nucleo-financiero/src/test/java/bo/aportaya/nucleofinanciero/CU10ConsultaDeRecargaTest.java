@@ -67,8 +67,8 @@ class CU10ConsultaDeRecargaTest extends BaseDeBilletera {
 
         var vista = transaccion.execute(e -> consulta().ver(orden.ordenRecargaId(), ctx));
 
-        assertThat(vista.orden().estado()).isEqualTo("PENDIENTE");
-        assertThat(vista.orden().acreditado().monto()).isEqualByComparingTo("200.00");
+        assertThat(vista.estado()).isEqualTo("PENDIENTE");
+        assertThat(vista.acreditara().monto()).isEqualByComparingTo("200.00");
         assertThat(vista.qr())
                 .hasValueSatisfying(qr -> assertThat(qr.contenido()).isEqualTo("QR-SINTETICO-1"));
     }
@@ -84,7 +84,7 @@ class CU10ConsultaDeRecargaTest extends BaseDeBilletera {
 
         var vista = transaccion.execute(e -> consulta().ver(orden.ordenRecargaId(), ctx));
 
-        assertThat(vista.orden().estado()).isEqualTo("EXPIRADA");
+        assertThat(vista.estado()).isEqualTo("EXPIRADA");
         assertThat(vista.qr()).isEmpty();
     }
 

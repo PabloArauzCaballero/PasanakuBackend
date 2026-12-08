@@ -36,6 +36,10 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
 
     private static final String ESTANDAR = "ESTANDAR";
 
+    private static FixturaDeEspejo espejo() {
+        return FixturaDeEspejo.actual();
+    }
+
     private Dinero bob(String monto) {
         return Dinero.de(monto, Moneda.BOB);
     }
@@ -77,8 +81,8 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
         SalidaSolicitud pedida = solicitar(recargaCU, cuenta, "450.00", ctx);
-        BigDecimal usuariosAntes = saldoDelMayor(codigoSaldoUsuarios);
-        BigDecimal custodiaAntes = saldoDelMayor(codigoCustodia);
+        BigDecimal usuariosAntes = saldoDelMayor(espejo().codigoSaldoUsuarios());
+        BigDecimal custodiaAntes = saldoDelMayor(espejo().codigoCustodia());
 
         SalidaAcreditacion salida = acreditar(recargaCU, pedida.ordenRecargaId(), ctx);
 
@@ -88,7 +92,8 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
         assertThat(suma("haber", asiento)).isEqualByComparingTo("450.00");
         assertThat(lineasDe(asiento))
                 .containsExactlyInAnyOrder(
-                        codigoCustodia + "|450.00|0.00|BOB", codigoSaldoUsuarios + "|0.00|450.00|BOB");
+                        espejo().codigoCustodia() + "|450.00|0.00|BOB",
+                        espejo().codigoSaldoUsuarios() + "|0.00|450.00|BOB");
         assertThat(dsl.fetchOne(
                                 """
                                 SELECT origen_tipo || '|' || origen_id || '|' || estado
@@ -108,9 +113,11 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
                         asiento.toString()))
                 .isEqualTo(1);
         // Cuadre libro/mayor: lo que la billetera debe a la persona es lo que el mayor registra como pasivo.
-        assertThat(saldoDelMayor(codigoSaldoUsuarios).subtract(usuariosAntes)).isEqualByComparingTo("450.00");
+        assertThat(saldoDelMayor(espejo().codigoSaldoUsuarios()).subtract(usuariosAntes))
+                .isEqualByComparingTo("450.00");
         // saldoDelMayor mide haber - debe: la custodia (deudora) baja 450 y el pasivo con las personas sube 450.
-        assertThat(saldoDelMayor(codigoCustodia).subtract(custodiaAntes)).isEqualByComparingTo("-450.00");
+        assertThat(saldoDelMayor(espejo().codigoCustodia()).subtract(custodiaAntes))
+                .isEqualByComparingTo("-450.00");
         assertThat(contar("SELECT saldo_disponible::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuenta))
                 .isEqualTo(450);
     }
@@ -167,10 +174,10 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
         assertThatThrownBy(() -> transaccion.execute(e -> {
                     UUID tx = UUID.randomUUID();
                     new AsientoEspejoDeRecarga(
-                                    cu24,
+                                    espejo().cu24(),
                                     new CuentaBilleteraRepositorio(),
                                     new CuentaContableRepositorio(),
-                                    (l, m) -> Optional.of(codigoSaldoUsuarios))
+                                    (l, m) -> Optional.of(espejo().codigoSaldoUsuarios()))
                             .asentar(dsl, puente, pedida.ordenRecargaId(), tx, bob("120.00"), ctx);
                     return new LibroDeBilletera()
                             .registrarVinculada(
@@ -205,7 +212,7 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
         SalidaSolicitud pedida = solicitar(recargaCU, cuenta, "200.00", ctx);
         // Una custodia que no apunta a ninguna cuenta del plan, y otra sin mapeo de SALDO_USUARIOS.
         UUID puenteSinPlan = fixtura.puenteDeCustodia();
-        var sinPlan = otraRecarga(puenteSinPlan, (l, m) -> Optional.of(codigoSaldoUsuarios));
+        var sinPlan = otraRecarga(puenteSinPlan, (l, m) -> Optional.of(espejo().codigoSaldoUsuarios()));
         var sinSaldo = otraRecarga(puente, (l, m) -> Optional.empty());
 
         assertThatThrownBy(() -> acreditar(sinPlan, pedida.ordenRecargaId(), ctx))
@@ -233,8 +240,8 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
         SalidaSolicitud pedida = solicitar(recargaCU, cuenta, "500.00", ctx);
-        BigDecimal custodiaAntes = saldoDelMayor(codigoCustodia);
-        BigDecimal usuariosAntes = saldoDelMayor(codigoSaldoUsuarios);
+        BigDecimal custodiaAntes = saldoDelMayor(espejo().codigoCustodia());
+        BigDecimal usuariosAntes = saldoDelMayor(espejo().codigoSaldoUsuarios());
         SalidaAcreditacion salida = acreditar(recargaCU, pedida.ordenRecargaId(), ctx);
         UUID original = asientoDe(salida.transaccionId());
 
@@ -249,11 +256,12 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
                 .isEqualTo("REVERSADO");
         assertThat(lineasDe(contra.get(0)))
                 .containsExactlyInAnyOrder(
-                        codigoCustodia + "|0.00|500.00|BOB", codigoSaldoUsuarios + "|500.00|0.00|BOB");
+                        espejo().codigoCustodia() + "|0.00|500.00|BOB",
+                        espejo().codigoSaldoUsuarios() + "|500.00|0.00|BOB");
         assertThat(asientoDe(reverso.transaccionReversoId())).isEqualTo(contra.get(0));
         // Original + contra-asiento: las dos cuentas del mayor vuelven a donde estaban antes de la recarga.
-        assertThat(saldoDelMayor(codigoCustodia)).isEqualByComparingTo(custodiaAntes);
-        assertThat(saldoDelMayor(codigoSaldoUsuarios)).isEqualByComparingTo(usuariosAntes);
+        assertThat(saldoDelMayor(espejo().codigoCustodia())).isEqualByComparingTo(custodiaAntes);
+        assertThat(saldoDelMayor(espejo().codigoSaldoUsuarios())).isEqualByComparingTo(usuariosAntes);
         System.out.println("ASIENTO " + original + " | contra-asiento " + contra.get(0) + " | lineas="
                 + lineasDe(original) + " -> " + lineasDe(contra.get(0)));
     }
@@ -265,7 +273,8 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
                 new CuentaBilleteraRepositorio(),
                 new OrdenRecargaRepositorio(),
                 new LibroDeBilletera(),
-                new AsientoEspejoDeRecarga(cu24, new CuentaBilleteraRepositorio(), new CuentaContableRepositorio(), l),
+                new AsientoEspejoDeRecarga(
+                        espejo().cu24(), new CuentaBilleteraRepositorio(), new CuentaContableRepositorio(), l),
                 limitesCU,
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),

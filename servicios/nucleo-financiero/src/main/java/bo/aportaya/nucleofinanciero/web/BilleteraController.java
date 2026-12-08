@@ -63,7 +63,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @Permiso("BILLETERA_OPERAR")
-public class BilleteraController extends RutasDelMercadoDeLaBilletera {
+public class BilleteraController extends RutasDeRecargasDeLaBilletera {
 
     private final FondeoDeLaBilletera fondeo;
     private final QrDeLaBilletera qr;
@@ -132,27 +132,6 @@ public class BilleteraController extends RutasDelMercadoDeLaBilletera {
     public ResponseEntity<SalidaRecarga> solicitarRecarga(UUID idempotencyKey, EntradaRecarga cuerpo) {
         Traza.marcarCasoDeUso("CU-10", cuerpo.getCuentaBilleteraId().toString());
         return fondeo.solicitarRecarga(idempotencyKey, cuerpo, sesion.actual());
-    }
-
-    @Override
-    @Permiso("RECARGA_VER")
-    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaRecargas> listarRecargas(
-            Integer limite, String estado, java.time.OffsetDateTime despuesDeFecha, UUID despuesDeId) {
-        return fondeo.listarRecargas(limite, estado, despuesDeFecha, despuesDeId, sesion.actual());
-    }
-
-    @Override
-    @Permiso("RECARGA_VER")
-    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRecargaOperada>
-            verRecargaParaOperacion(UUID ordenId) {
-        return fondeo.verRecargaParaOperacion(ordenId, sesion.actual());
-    }
-
-    @Override
-    @Permiso("BILLETERA_VER")
-    public ResponseEntity<SalidaRecarga> verRecarga(UUID ordenId) {
-        Traza.marcarCasoDeUso("CU-10", ordenId.toString());
-        return fondeo.verRecarga(ordenId, sesion.actual());
     }
 
     // Acreditar es confirmar que la plata llego: no lo hace quien la pide (91.3). Hasta que

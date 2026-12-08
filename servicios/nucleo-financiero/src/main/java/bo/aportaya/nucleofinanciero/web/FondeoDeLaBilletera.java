@@ -52,8 +52,6 @@ import org.springframework.stereotype.Component;
 class FondeoDeLaBilletera {
 
     private final RecargasConProveedor recargas;
-    private final bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga consultarRecarga;
-    private final bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas bandejaDeRecargas;
     private final CU11RetirarSaldo cu11;
     private final CotizarOperacion cotizaciones;
     private final CuentaPropia cuentaPropia;
@@ -68,8 +66,6 @@ class FondeoDeLaBilletera {
     @SuppressWarnings("checkstyle:ParameterNumber")
     FondeoDeLaBilletera(
             RecargasConProveedor recargas,
-            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga consultarRecarga,
-            bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas bandejaDeRecargas,
             CU11RetirarSaldo cu11,
             CotizarOperacion cotizaciones,
             CuentaPropia cuentaPropia,
@@ -82,8 +78,6 @@ class FondeoDeLaBilletera {
         this.consultarRetiro = consultarRetiro;
         this.peticion = peticion;
         this.recargas = recargas;
-        this.consultarRecarga = consultarRecarga;
-        this.bandejaDeRecargas = bandejaDeRecargas;
         this.cu11 = cu11;
         this.cotizaciones = cotizaciones;
         this.cuentaPropia = cuentaPropia;
@@ -151,75 +145,6 @@ class FondeoDeLaBilletera {
             respuesta.setCobroQr(cobro);
         });
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
-    }
-
-    /** H4.S2.M1 · la bandeja de recargas para operacion: identificadores, estado e importes con moneda. */
-    ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaRecargas> listarRecargas(
-            Integer limite, String estado, OffsetDateTime despuesDeFecha, UUID despuesDeId, ContextoSesion ctx) {
-        bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-10", "bandeja");
-        var pagina = bandejaDeRecargas.listar(
-                Optional.ofNullable(estado),
-                Optional.ofNullable(despuesDeFecha),
-                Optional.ofNullable(despuesDeId),
-                limite,
-                ctx);
-        var respuesta = new bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaRecargas();
-        respuesta.setItems(
-                pagina.items().stream().map(FondeoDeLaBilletera::itemRecarga).toList());
-        respuesta.setProximoFecha(pagina.proximoFecha().orElse(null));
-        respuesta.setProximoId(pagina.proximoId().orElse(null));
-        return ResponseEntity.ok(respuesta);
-    }
-
-    /** H4.S2.M1 · la ficha de una recarga para operacion; la IP va al rastro de la lectura (90.2.7). */
-    ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRecargaOperada> verRecargaParaOperacion(
-            UUID ordenId, ContextoSesion ctx) {
-        bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-10", ordenId.toString());
-        var vista = bandejaDeRecargas.ficha(ordenId, peticion.getRemoteAddr(), ctx);
-        var respuesta = new bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRecargaOperada();
-        respuesta.setOrden(itemRecarga(vista.orden()));
-        respuesta.setAsientoContableId(vista.asientoId().orElse(null));
-        respuesta.setDiscrepancias(vista.discrepancias().stream()
-                .map(d -> {
-                    var item = new bo.aportaya.nucleofinanciero.web.generado.modelo.DiscrepanciaDeRecarga();
-                    item.setTipo(d.tipo());
-                    item.setDetectadaEn(d.detectadaEn());
-                    return item;
-                })
-                .toList());
-        return ResponseEntity.ok(respuesta);
-    }
-
-    private static bo.aportaya.nucleofinanciero.web.generado.modelo.ItemRecarga itemRecarga(
-            bo.aportaya.nucleofinanciero.infraestructura.BandejaDeRecargasRepositorio.Fila fila) {
-        var item = new bo.aportaya.nucleofinanciero.web.generado.modelo.ItemRecarga();
-        item.setOrdenRecargaId(fila.id());
-        item.setCuentaBilleteraId(fila.cuentaId());
-        item.setEstado(fila.estado());
-        item.setMedio(fila.medio());
-        item.setBruto(MapeoDeBilletera.dinero(fila.bruto()));
-        item.setAcreditara(MapeoDeBilletera.dinero(fila.acreditara()));
-        item.setSolicitadaEn(fila.solicitadaEn());
-        item.setExpiraEn(fila.expiraEn());
-        item.setAcreditadaEn(fila.acreditadaEn().orElse(null));
-        return item;
-    }
-
-    /** H4.S1.M2 · la orden propia por id (estado, vencimiento y, mientras esta PENDIENTE, su QR). */
-    ResponseEntity<SalidaRecarga> verRecarga(UUID ordenId, ContextoSesion ctx) {
-        var vista = consultarRecarga.ver(ordenId, ctx);
-        var respuesta = new SalidaRecarga();
-        respuesta.setOrdenRecargaId(vista.orden().id());
-        respuesta.setEstado(vista.orden().estado());
-        respuesta.setExpiraEn(vista.orden().expiraEn());
-        respuesta.setAcreditara(MapeoDeBilletera.dinero(vista.orden().acreditado()));
-        vista.qr().ifPresent(qr -> {
-            var cobro = new CobroQrRecarga();
-            cobro.setContenido(qr.contenido());
-            cobro.setOrigen(CobroQrRecarga.OrigenEnum.fromValue(qr.origen()));
-            respuesta.setCobroQr(cobro);
-        });
-        return ResponseEntity.ok(respuesta);
     }
 
     ResponseEntity<SalidaAcreditacion> acreditarRecarga(UUID ordenId, ContextoSesion ctx) {

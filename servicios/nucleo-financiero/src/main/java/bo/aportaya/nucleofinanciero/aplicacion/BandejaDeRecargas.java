@@ -1,11 +1,10 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.BandejaDeRecargasRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.BandejaDeRecargasRepositorio.Discrepancia;
-import bo.aportaya.nucleofinanciero.infraestructura.BandejaDeRecargasRepositorio.Fila;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
@@ -37,6 +36,33 @@ public class BandejaDeRecargas {
         this.reloj = reloj;
     }
 
+    /** Una fila, en terminos del caso de uso: la web no ve el registro del repositorio. Sin datos de la persona. */
+    public record Fila(
+            UUID id,
+            UUID cuentaId,
+            String estado,
+            String medio,
+            Dinero bruto,
+            Dinero acreditara,
+            OffsetDateTime solicitadaEn,
+            OffsetDateTime expiraEn,
+            Optional<OffsetDateTime> acreditadaEn) {}
+
+    public record Discrepancia(String tipo, OffsetDateTime detectadaEn) {}
+
+    private static Fila fila(BandejaDeRecargasRepositorio.Fila f) {
+        return new Fila(
+                f.id(),
+                f.cuentaId(),
+                f.estado(),
+                f.medio(),
+                f.bruto(),
+                f.acreditara(),
+                f.solicitadaEn(),
+                f.expiraEn(),
+                f.acreditadaEn());
+    }
+
     public record Pagina(List<Fila> items, Optional<OffsetDateTime> proximoFecha, Optional<UUID> proximoId) {}
 
     public record Vista(Fila orden, Optional<UUID> asientoId, List<Discrepancia> discrepancias) {}
@@ -58,7 +84,10 @@ public class BandejaDeRecargas {
                 throw new ErrorDeNegocio(CodigoError.de(10, 10), "Ese estado de recarga no existe.");
             }
         });
-        var items = datos.conContexto(ctx, dsl -> bandeja.listar(dsl, estado, despuesDeFecha, despuesDeId, limite));
+        var items =
+                datos.conContexto(ctx, dsl -> bandeja.listar(dsl, estado, despuesDeFecha, despuesDeId, limite)).stream()
+                        .map(BandejaDeRecargas::fila)
+                        .toList();
         // Pagina llena => puede haber mas: el cursor es la ultima fila. Pagina corta => se termino.
         Optional<Fila> ultima = items.size() == limite ? Optional.of(items.get(items.size() - 1)) : Optional.empty();
         return new Pagina(items, ultima.map(Fila::solicitadaEn), ultima.map(Fila::id));
@@ -71,7 +100,10 @@ public class BandejaDeRecargas {
             var ficha =
                     bandeja.ficha(dsl, ordenId).orElseThrow(() -> new ConsultarRecarga.RecargaNoEncontrada(ordenId));
             bandeja.registrarLectura(dsl, ctx.usuarioId(), ficha.titularId(), ordenId, ip, ahora);
-            return new Vista(ficha.fila(), ficha.asientoId(), bandeja.discrepanciasDe(dsl, ordenId));
+            var discrepancias = bandeja.discrepanciasDe(dsl, ordenId).stream()
+                    .map(d -> new Discrepancia(d.tipo(), d.detectadaEn()))
+                    .toList();
+            return new Vista(fila(ficha.fila()), ficha.asientoId(), discrepancias);
         });
     }
 }

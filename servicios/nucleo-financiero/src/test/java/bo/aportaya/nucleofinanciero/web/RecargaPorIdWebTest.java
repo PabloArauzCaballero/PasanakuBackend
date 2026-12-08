@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRecargas.CobroQr;
-import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio.Orden;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -38,19 +37,12 @@ class RecargaPorIdWebTest extends BaseDeOperacionesWeb {
     private static final UUID ORDEN = UUID.fromString("dddddddd-0000-4000-8000-0000000000a1");
 
     private static ConsultarRecarga.Vista vista(String estado, Optional<CobroQr> qr) {
-        var orden = new Orden(
+        return new ConsultarRecarga.Vista(
                 ORDEN,
-                UUID.fromString("dddddddd-0000-4000-8000-0000000000a2"),
-                Dinero.de("500.00", Moneda.BOB),
-                Dinero.de("495.00", Moneda.BOB),
                 estado,
                 OffsetDateTime.of(2026, 12, 8, 12, 0, 0, 0, ZoneOffset.UTC),
-                null,
-                null,
-                Optional.empty(),
-                "QR",
-                Optional.empty());
-        return new ConsultarRecarga.Vista(orden, qr);
+                Dinero.de("495.00", Moneda.BOB),
+                qr);
     }
 
     @Test
