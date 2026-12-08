@@ -45,7 +45,7 @@
 | H3.S1.M2 | Deriva modelo↔DDL↔base verificada | sin deriva | salida del verificador | HECHO | idem |
 | H3.S2.M1 | Trabajo programado idempotente que escala | 2 corridas → 1 escalamiento | test de integración | HECHO | idem |
 | H3.S3.M1 | `GET /grupos/solicitudes-escaladas` con permiso y matriz negativa | 401/403/200 | test web | HECHO | idem |
-| H3.S4.M1 | Bandeja del backoffice (4 estados) | cargando/datos/vacío/error | vitest | TODO | idem |
+| H3.S4.M1 | Bandeja del backoffice (4 estados) | cargando/datos/vacío/error | vitest | HECHO | idem |
 
 ## H4 — D9: bitácora de lecturas sensibles desde el servidor
 **CA:** Dado un operador que lee datos sensibles, cuando la lectura se sirve, entonces el servidor deja el rastro en `registro_acceso_datos` (tabla distinta de la bitácora de escritura) sin el contenido leído; el front no es fuente de la auditoría.
