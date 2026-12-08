@@ -212,8 +212,18 @@ class GruposBandejaWebTest {
         var escalada = OffsetDateTime.parse("2026-10-22T12:00:00Z");
         when(cu68Decision.escaladas(any(), any()))
                 .thenReturn(List.of(new FilaDeBandeja(
-                        SOLICITUD, USUARIO, GRUPO, "PASA-0001", 1, null, null, "PENDIENTE",
-                        OffsetDateTime.parse("2026-10-20T12:00:00Z"), null, false, escalada)));
+                        SOLICITUD,
+                        USUARIO,
+                        GRUPO,
+                        "PASA-0001",
+                        1,
+                        null,
+                        null,
+                        "PENDIENTE",
+                        OffsetDateTime.parse("2026-10-20T12:00:00Z"),
+                        null,
+                        false,
+                        escalada)));
 
         mvc.perform(get("/grupos/solicitudes-escaladas")
                         .param("limite", "25")

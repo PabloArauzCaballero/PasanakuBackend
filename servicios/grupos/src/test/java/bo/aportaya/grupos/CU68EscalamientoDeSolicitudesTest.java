@@ -32,13 +32,15 @@ class CU68EscalamientoDeSolicitudesTest extends BaseDeCU68 {
     }
 
     private List<UUID> escalar(OffsetDateTime ahora) {
-        return transaccion.execute(e -> escalamiento().escalarHasta(ahora, new Traza(UUID.randomUUID().toString())));
+        return transaccion.execute(e ->
+                escalamiento().escalarHasta(ahora, new Traza(UUID.randomUUID().toString())));
     }
 
     private List<CU68AceptarIngreso.FilaDeBandeja> escaladas() {
-        var ctx = ContextoSesion.de(UUID.randomUUID(), "SOPORTE", new Traza(UUID.randomUUID().toString()));
-        return transaccion.execute(e -> new CU68AceptarIngreso(new Datos(dsl), new Outbox("grupos"))
-                .escaladas(200, ctx));
+        var ctx = ContextoSesion.de(
+                UUID.randomUUID(), "SOPORTE", new Traza(UUID.randomUUID().toString()));
+        return transaccion.execute(
+                e -> new CU68AceptarIngreso(new Datos(dsl), new Outbox("grupos")).escaladas(200, ctx));
     }
 
     private UUID solicitud(UUID grupo, String estado, String haceCuanto) {
@@ -86,7 +88,8 @@ class CU68EscalamientoDeSolicitudesTest extends BaseDeCU68 {
     }
 
     @Test
-    @DisplayName("idempotente: la segunda vuelta no escala nada ni mueve la fecha; una hora y un minuto despues escala la que faltaba")
+    @DisplayName(
+            "idempotente: la segunda vuelta no escala nada ni mueve la fecha; una hora y un minuto despues escala la que faltaba")
     void segundaVueltaNoDuplica() {
         UUID g = fixtura.grupoConformado(3);
         UUID vencida = solicitud(g, "PENDIENTE", "50 hours");
@@ -110,9 +113,14 @@ class CU68EscalamientoDeSolicitudesTest extends BaseDeCU68 {
         UUID reciente = solicitud(g, "PENDIENTE", "1 hour");
         escalar(AHORA);
 
-        Set<UUID> ids = escaladas().stream().map(CU68AceptarIngreso.FilaDeBandeja::id).collect(java.util.stream.Collectors.toSet());
+        Set<UUID> ids = escaladas().stream()
+                .map(CU68AceptarIngreso.FilaDeBandeja::id)
+                .collect(java.util.stream.Collectors.toSet());
         assertThat(ids).contains(escalada).doesNotContain(reciente);
-        var fila = escaladas().stream().filter(f -> f.id().equals(escalada)).findFirst().orElseThrow();
+        var fila = escaladas().stream()
+                .filter(f -> f.id().equals(escalada))
+                .findFirst()
+                .orElseThrow();
         assertThat(fila.estado()).isEqualTo("PENDIENTE");
         assertThat(fila.escaladaEn()).isEqualTo(AHORA);
 
@@ -120,7 +128,8 @@ class CU68EscalamientoDeSolicitudesTest extends BaseDeCU68 {
                 "UPDATE grupos.solicitud_ingreso SET estado='RECHAZADA', revisada_por=?, fecha_resolucion=now() WHERE id=?",
                 fixtura.usuario(),
                 escalada);
-        assertThat(escaladas().stream().map(CU68AceptarIngreso.FilaDeBandeja::id)).doesNotContain(escalada);
+        assertThat(escaladas().stream().map(CU68AceptarIngreso.FilaDeBandeja::id))
+                .doesNotContain(escalada);
     }
 
     @Test

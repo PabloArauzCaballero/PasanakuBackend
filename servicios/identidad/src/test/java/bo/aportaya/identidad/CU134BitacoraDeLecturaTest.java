@@ -29,15 +29,16 @@ class CU134BitacoraDeLecturaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("el consultor del rastro es la persona de la SESION, y el rastro no contiene el correo ni el telefono leidos")
+    @DisplayName(
+            "el consultor del rastro es la persona de la SESION, y el rastro no contiene el correo ni el telefono leidos")
     void rastroSinContenido() {
         UUID operador = persona();
         UUID participante = persona();
         dsl.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", CORREO, participante);
         String telefono = telefonoDe(participante);
 
-        var ficha = transaccion.execute(e ->
-                consulta.ficha(participante, "Ticket de soporte D9 por cobro duplicado", null, "10.0.0.7", como(operador)));
+        var ficha = transaccion.execute(e -> consulta.ficha(
+                participante, "Ticket de soporte D9 por cobro duplicado", null, "10.0.0.7", como(operador)));
         assertThat(ficha).isPresent();
 
         var fila = dsl.fetchOne(
@@ -55,37 +56,43 @@ class CU134BitacoraDeLecturaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("la lectura NO escribe en la bitacora de escritura (comun.bitacora_evento): son dos registros distintos")
+    @DisplayName(
+            "la lectura NO escribe en la bitacora de escritura (comun.bitacora_evento): son dos registros distintos")
     void separadaDeLaBitacoraDeEscritura() {
         UUID operador = persona();
         UUID participante = persona();
         long escrituraAntes = filas("comun.bitacora_evento");
         long lecturaAntes = dsl.fetchCount(
-                DSL.table("comun.registro_acceso_datos"), DSL.field("usuario_afectado_id").eq(participante));
+                DSL.table("comun.registro_acceso_datos"),
+                DSL.field("usuario_afectado_id").eq(participante));
 
-        transaccion.execute(e ->
-                consulta.ficha(participante, "Ticket de soporte D9 separacion de bitacoras", null, "10.0.0.7", como(operador)));
+        transaccion.execute(e -> consulta.ficha(
+                participante, "Ticket de soporte D9 separacion de bitacoras", null, "10.0.0.7", como(operador)));
 
         assertThat(filas("comun.bitacora_evento")).isEqualTo(escrituraAntes);
         assertThat(dsl.fetchCount(
-                        DSL.table("comun.registro_acceso_datos"), DSL.field("usuario_afectado_id").eq(participante)))
+                        DSL.table("comun.registro_acceso_datos"),
+                        DSL.field("usuario_afectado_id").eq(participante)))
                 .isEqualTo(lecturaAntes + 1);
     }
 
     @Test
-    @DisplayName("sin rastro no hay lectura: una justificacion insuficiente (< 10 caracteres) no devuelve la ficha ni deja fila")
+    @DisplayName(
+            "sin rastro no hay lectura: una justificacion insuficiente (< 10 caracteres) no devuelve la ficha ni deja fila")
     void sinRastroNoHayLectura() {
         UUID operador = persona();
         UUID participante = persona();
         long antes = dsl.fetchCount(
-                DSL.table("comun.registro_acceso_datos"), DSL.field("usuario_afectado_id").eq(participante));
+                DSL.table("comun.registro_acceso_datos"),
+                DSL.field("usuario_afectado_id").eq(participante));
 
         assertThatThrownBy(() -> transaccion.execute(
                         e -> consulta.ficha(participante, "corta", null, "10.0.0.7", como(operador))))
                 .isInstanceOf(RuntimeException.class);
 
         assertThat(dsl.fetchCount(
-                        DSL.table("comun.registro_acceso_datos"), DSL.field("usuario_afectado_id").eq(participante)))
+                        DSL.table("comun.registro_acceso_datos"),
+                        DSL.field("usuario_afectado_id").eq(participante)))
                 .isEqualTo(antes);
     }
 }

@@ -196,7 +196,9 @@ class CU15Test extends BaseDeBilletera {
 
         // Con permiso delegado si se puede: es como funciona quien opera desde el backoffice (rol BACKOFFICE).
         ContextoSesion operador = ContextoSesion.de(
-                fixtura.usuario(), "BACKOFFICE", new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(),
+                "BACKOFFICE",
+                new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
         assertThat(transaccion
                         .execute(t -> extractoCU.emitir(
                                 new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), true, "10.0.0.9"), operador))
@@ -213,15 +215,19 @@ class CU15Test extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("D9: leer el extracto de otra persona deja rastro de lectura desde el servidor, sin importes; el propio no")
+    @DisplayName(
+            "D9: leer el extracto de otra persona deja rastro de lectura desde el servidor, sin importes; el propio no")
     void lecturaAjenaDejaRastro() {
         Caso c = caso("500.00", "500.00");
         UUID operadorId = fixtura.usuario();
         ContextoSesion operador = ContextoSesion.de(
-                operadorId, "BACKOFFICE", new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+                operadorId,
+                "BACKOFFICE",
+                new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
 
         // El titular lee el suyo: sin rastro (no es una lectura de datos ajenos).
-        transaccion.execute(t -> extractoCU.emitir(new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), false), c.ctx()));
+        transaccion.execute(
+                t -> extractoCU.emitir(new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), false), c.ctx()));
         assertThat(lecturasAjenas(c.usuario(), c.usuario())).isZero();
 
         // El operador lee el de otro: una fila, con la IP, y sin el importe en ningun campo.
@@ -242,13 +248,15 @@ class CU15Test extends BaseDeBilletera {
         Caso c = caso("500.00", "500.00");
         UUID operadorId = fixtura.usuario();
         ContextoSesion operador = ContextoSesion.de(
-                operadorId, "BACKOFFICE", new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+                operadorId,
+                "BACKOFFICE",
+                new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
 
         assertThatThrownBy(() -> transaccion.execute(t -> extractoCU.emitir(
                         new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), false, "10.0.0.9"), operador)))
                 .isInstanceOf(ErrorDeNegocio.class);
-        assertThatThrownBy(() -> transaccion.execute(t -> extractoCU.emitir(
-                        new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), true), operador)))
+        assertThatThrownBy(() -> transaccion.execute(t ->
+                        extractoCU.emitir(new EntradaExtracto(c.cuenta(), hoy().minusDays(1), hoy(), true), operador)))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(lecturasAjenas(operadorId, c.usuario())).isZero();
     }

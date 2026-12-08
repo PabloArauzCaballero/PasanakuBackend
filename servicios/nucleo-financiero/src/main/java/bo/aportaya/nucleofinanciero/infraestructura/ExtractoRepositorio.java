@@ -69,8 +69,7 @@ public class ExtractoRepositorio {
      * 90.2.7). Sin contenido: ni importes ni movimientos; la justificacion es fija. Sin IP no hay rastro valido, y sin
      * rastro no se lee.
      */
-    public void registrarLecturaAjena(
-            DSLContext dsl, UUID consultor, UUID afectado, String ip, OffsetDateTime ahora) {
+    public void registrarLecturaAjena(DSLContext dsl, UUID consultor, UUID afectado, String ip, OffsetDateTime ahora) {
         if (ip == null || ip.isBlank()) {
             throw new IllegalArgumentException("El rastro de una lectura ajena exige el origen de la peticion.");
         }
@@ -79,7 +78,9 @@ public class ExtractoRepositorio {
                 .set(DSL.field(DSL.name("usuario_afectado_id"), UUID.class), afectado)
                 .set(DSL.field(DSL.name("tipo_dato"), String.class), "HISTORIAL_PAGOS")
                 .set(DSL.field(DSL.name("operacion"), String.class), "LECTURA")
-                .set(DSL.field(DSL.name("justificacion"), String.class), "CU-15: extracto de otra persona (BILLETERA_VER_TERCEROS)")
+                .set(
+                        DSL.field(DSL.name("justificacion"), String.class),
+                        "CU-15: extracto de otra persona (BILLETERA_VER_TERCEROS)")
                 .set(DSL.field(DSL.name("cantidad_registros"), Integer.class), 1)
                 .set(
                         DSL.field(DSL.name("ip_origen"), String.class),
