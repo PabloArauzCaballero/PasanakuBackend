@@ -1,4 +1,4 @@
-> **AVANCE: 60 / 126 — 47,6 %.** (`plan_status.py`, 2026-12-08, tras unir las dos sesiones de hoy fila por fila; queda el estado más alto con evidencia)
+> **AVANCE: 66 / 126 — 52,4 %.** (`plan_status.py`, 2026-12-08, tras fusionar `origin/dev` y cerrar los hitos impares de la sesión impl4; `A MEDIAS` cuenta como no hecha)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -270,3 +270,73 @@ Entorno: Flutter 3.44.8 instalado en la sesión; sin Docker, así que **no se re
 | H7.S1.M2 | A MEDIAS: barrido de errores crudos vacío | `evidencia/h7-s1-m2-errores-crudos.txt` |
 No cubierto: ninguna de las piezas nuevas está cableada a una pantalla (cambiar pantallas sin captura sería adivinar); sin MP4, capturas ni perfil. Quedan sin tocar en hitos impares: H5.S2.M3, M5, M8, M9, H5.S3.M2 y H7.S1.M1, H7.S2.M2–M4 (TODO); H5.S2.M8 depende de `CelebracionDeExito` (H4.S3.M6, hito par).
 Falta solo la corrida en TEST/dispositivo (Mac de Pablo) para las cinco.
+
+## Sesión impl4, hitos impares (2026-12-08, rama `claude/impl4-rediseno-impares-20261208`, base `origin/dev`)
+Peldaño de evidencia (regla 30): **TESTED** en `packages/diseno_flutter` y `apps/movil` (suites completas en verde con la
+fusión de `origin/dev`), con **prueba visual** hecha sobre goldens regenerados en Linux y mirados uno por uno. **No VERIFIED**:
+nada se ejercitó contra un backend real ni en un teléfono (los datos de las pruebas de pantalla están doblados, regla 65).
+Entorno: Flutter 3.44.8 (la versión del CI) en Linux x86_64, bajado de `storage.googleapis.com`; Docker se levantó pero la
+imagen `pasanaku-flutter-linux:3.44.8` no existe en este contenedor, así que los goldens salen de esa misma versión de Flutter
+en Linux amd64 y **no de la imagen del proyecto** (declarado en cada evidencia). El job «App — goldens (Linux)» sigue siendo el árbitro.
+
+### Filas de hitos impares que cambiaron de estado en esta sesión
+| ID | Antes | Ahora | Evidencia |
+|---|---|---|---|
+| H3.S1.M3 | A MEDIAS | **HECHO** (6 goldens: hoja, diálogo y aviso, claro y oscuro) | `evidencia/h3-s1-m3-superficies.txt` |
+| H3.S1.M5 | A MEDIAS | **HECHO** (`FondoDeMarca.raiz` en Inicio, Grupos, Mi estado y Perfil; 66 goldens regenerados) | `evidencia/h3-s1-m5-halo-en-raiz.txt` |
+| H5.S3.M2 | TODO | **HECHO** (revisión de movimiento: 4 hallazgos corregidos, 7 declarados) | `evidencia/movimiento/revision.md` |
+| H7.S1.M2 | A MEDIAS | **HECHO** (auditoría de 69 códigos, 18 goldens de error, defecto de «Referencia:» vacía corregido) | `evidencia/h7-s1-m2-errores-crudos.txt` |
+| H7.S2.M1 | A MEDIAS | **HECHO** (lista de activación en Inicio con datos reales, 18 goldens) | `evidencia/h7-s2-m1-activacion-en-inicio.txt` |
+| H7.S2.M4 | TODO | **HECHO** (6 láminas de tienda como propuesta, en `test/goldens/imagenes/aso_*.png`) | `evidencia/h7-s2-m4-laminas-aso.txt` |
+| H5.S2.M2 | A MEDIAS | A MEDIAS (el rodillo ya lo usa el héroe; falta MP4) | `evidencia/h5-s2-m2-rodillo-cableado.txt` |
+| H5.S2.M3 | TODO | A MEDIAS (hero del nombre del grupo; falta MP4) | `evidencia/h5-s2-m3-heroe-del-grupo.txt` |
+| H5.S2.M5 | TODO | A MEDIAS (hojas con resorte; falta MP4 y migrar 6 hojas) | `evidencia/h5-s2-m5-hoja-con-resorte.txt` |
+| H5.S2.M6 | A MEDIAS | A MEDIAS (7 pantallas migradas; falta MP4 y 4 pantallas) | `evidencia/h5-s2-m6-refresco-migrado.txt` |
+| H5.S2.M8 | TODO | A MEDIAS (tilde + confeti con cobro confirmado; falta MP4) | `evidencia/h5-s2-m8-exito-de-aporte.txt` |
+| H5.S2.M9 | TODO | A MEDIAS (prueba automática de 10 s; faltan los MP4) | `evidencia/h5-s2-m9-nada-se-mueve-solo.txt` |
+| H7.S1.M1 | TODO | A MEDIAS (barrido y propuestas; ninguna mejora de texto aplicada) | `evidencia/textos-antes-despues.md` |
+| H7.S2.M2 | TODO | A MEDIAS (tarjeta de invitación; falta compartirla como imagen) | `evidencia/h7-s2-m2-tarjeta-de-invitacion.txt` |
+| H7.S2.M3 | TODO | A MEDIAS (tarjeta «Mi turno llegó»; falta decidir si se comparte) | `evidencia/h7-s2-m3-mi-turno-llego.txt` |
+| H9.S1.M1 | TODO | A MEDIAS (galería del lote publicada, privada; no es la final) | `evidencia/h9-s1-m1-galeria-impares.txt` |
+
+Siguen como estaban, **solo por necesitar dispositivo o emulador** (MP4, perfil o capturas de teléfono): H3.S1.M4, H5.S2.M1, H5.S2.M4
+y H5.S3.M1. Esas cuatro filas no se tocaron en esta sesión.
+
+### Comandos de cierre (salida literal en cada archivo de evidencia)
+```text
+(packages/diseno_flutter) flutter test test/unidad test/widget test/a11y test/goldens --timeout 60s  -> 00:56 +452: All tests passed!
+(apps/movil) flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion test/alianzas test/a11y test/goldens --timeout 60s  -> 04:46 +1840: All tests passed!
+flutter analyze --fatal-infos (ambos) -> No issues found!   ·   dart format --output=none --set-exit-if-changed lib test (ambos) -> 0 cambios
+python3 scripts/verificar_frontend.py diseno|movil -> TODO OK (se corrigió un archivo de 220 líneas partiéndolo en dos)
+bash scripts/ci/sin_capturas.sh origin/dev -> OK (los PNG nuevos viven bajo goldens/)
+python3 .claude/hooks/report_gate.py --self-test -> 14 PASS, 0 FAIL   ·   blocker_gate.py --self-test -> 11 PASS, 0 FAIL
+```
+
+### No cubierto
+- Ningún MP4, perfil de rendimiento, háptico real ni captura de teléfono: no hay dispositivo.
+- Nada se ejercitó contra backend real; los datos de pantalla (kyc, grupos, movimientos, cobro) están doblados y declarados.
+- Los goldens no salen de la imagen `pasanaku-flutter-linux`; si el job de CI discrepa, ese manda.
+- Las 6 hojas con `showModalBottomSheet` directo (identidad, conversaciones) y 4 pantallas con `RefreshIndicator` no se migraron.
+- Los 13 mensajes de error sin pista de acción no se reescribieron (necesitan decisión de negocio o de voz).
+
+### Desvíos del plan
+- Los PNG de las láminas de tienda (H7.S2.M4) y de las capturas nuevas viven bajo `test/goldens/`, no en `evidencia/`: el guard `sin_capturas.sh` rechaza PNG nuevos fuera de ahí.
+- Al fusionar `origin/dev` hubo conflictos con la sesión par en `celebracion_de_exito.dart`, `hoja_de_confirmacion.dart`, `estado_error_test.dart` y 38 goldens: se conservó lo de las dos partes (ver mensaje de la fusión) y los goldens se regeneraron.
+- `pantalla_con_cabecera.dart` pasó de 220 a 72 líneas al mover su delegado a `pantalla_con_cabecera_delegado.dart` (gate de 200 líneas).
+
+### Riesgos residuales y deuda
+- Un cambio de `HojaDeConfirmacion` y de `mostrarHojaDeMarca` toca todas las hojas compartidas: la animación de entrada pasó al resorte de la casa.
+- `EstadoError` (de la sesión par) titula «No pudimos cargarlo» incluso para un rechazo de regla (p. ej. saldo insuficiente): se ve en `h7_error_saldo_*`. Es de esa pieza, no se tocó.
+- El código de `TourEnStages`, `TransicionConZoom` y `CelebracionStage` no tiene consumidor en `apps/movil/lib`.
+
+### Decisiones y ambigüedades (a quién confirmárselas)
+- «Primera recarga» (H7.S2.M1) = la billetera tiene algún movimiento: el contrato no distingue recarga de otra entrada. **A Pablo.**
+- El producto se llama «Aporteo» en `app_real.dart` y en los textos de invitar y «AportaYa» en el resto de la app. **A Pablo, antes de publicar láminas o mensajes compartidos.**
+- Los titulares de las láminas de tienda y las afirmaciones de custodia («separada del dinero de la empresa») hay que aprobarlos. **A Pablo y a cumplimiento.**
+- Texto «Recibiste tu entrega» y «Te invito a mi pasanaku»: copy propio sin aprobar. **A Pablo.**
+- Qué debe decir cada mensaje de error sin acción (AP-CU04-01, AP-CU13-01, AP-CU20-02, AP-CU21-04, AP-CU69-04). **A producto/negocio.**
+- Si «Mi turno llegó» se comparte, y con o sin importe (`ocultarImporte` ya existe). **A Pablo.**
+
+### Procesos
+Se levantó `dockerd` en segundo plano para intentar los goldens con la imagen del proyecto; se detuvo al cerrar. No queda nada corriendo.
+
