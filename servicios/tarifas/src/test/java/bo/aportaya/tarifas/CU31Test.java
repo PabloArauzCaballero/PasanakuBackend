@@ -106,7 +106,7 @@ class CU31Test extends BaseDeTarifas {
 
     @Test
     @DisplayName(
-            "H1.S2.M1 · el devengo emite el asiento propuesto: D por cobrar = H ingreso + H impuesto, con moneda, y el mismo devengo reintentado no emite otro")
+            "reintento: el devengo emite (H1.S2.M1) el asiento propuesto: D por cobrar = H ingreso + H impuesto, con moneda, y el mismo devengo reintentado no emite otro")
     void devengoEmiteSuAsiento() {
         Caso c = caso(true);
         UUID cotizacion = cotizar(c, "6000.00", "cot-asiento");

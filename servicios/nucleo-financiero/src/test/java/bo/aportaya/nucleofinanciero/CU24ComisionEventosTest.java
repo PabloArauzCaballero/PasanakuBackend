@@ -59,7 +59,7 @@ class CU24ComisionEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "Correcto + duplicado: un devengo de 11.30 con impuesto 1.30 se asienta UNA vez, en 3 lineas, debe = haber")
+            "evento duplicado: un devengo de 11.30 con impuesto 1.30 se asienta UNA vez, en 3 lineas, debe = haber")
     void elDevengoSeAsientaUnaVez() {
         UUID devengo = UUID.randomUUID();
         var e = evento(UUID.randomUUID(), "tarifas.comision_devengada", devengo("11.30", devengo, "10.00", "1.30"));
@@ -85,7 +85,7 @@ class CU24ComisionEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "Limite: sin impuesto el asiento es de 2 lineas; un devengo exonerado (partidas vacias) no asienta nada")
+            "cuadre: limite, sin impuesto el asiento es de 2 lineas; un devengo exonerado (partidas vacias) no asienta nada")
     void bordes() {
         UUID sinImpuesto = UUID.randomUUID();
         var r = procesar(evento(
@@ -111,7 +111,7 @@ class CU24ComisionEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "Invalido: sin cuenta del plan para la moneda (AP-CU24-02) o con partidas que no cuadran (rechazo) no deja asiento ni marca")
+            "rechaza: sin cuenta del plan para la moneda (AP-CU24-02) o con partidas que no cuadran (rechazo) no deja asiento ni marca")
     void invalidos() {
         UUID sinMapeo = UUID.randomUUID();
         var e = evento(

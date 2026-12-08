@@ -58,7 +58,7 @@ class CU24EntregasEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "H1.S2.M3 · con deducciones: D pozo 1000 = H desembolso 900 + H deduccion 100, una vez; y sin mapeo de la deduccion no se asienta (AP-CU24-02)")
+            "cuadre: con deducciones (H1.S2.M3): D pozo 1000 = H desembolso 900 + H deduccion 100, una vez; y sin mapeo de la deduccion no se asienta (AP-CU24-02)")
     void conDeducciones() {
         for (String moneda : java.util.List.of("BOB")) {
             String codigo =
