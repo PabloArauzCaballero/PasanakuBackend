@@ -1,0 +1,8 @@
+$ grep -rc banda-de-proposito src/app/rutas | grep -v ":0"
+(salida vacía = 0 apariciones) exit=1
+
+$ grep -rl banda-de-proposito src packages/ui/src ../../packages/ui/src
+../../packages/ui/src/banda-de-proposito/banda-de-proposito.ts
+../../packages/ui/src/catalogo/catalogo-organismos.ts
+../../packages/ui/src/catalogo/catalogo.spec.ts
+(solo quedan el propio componente de ui y su catálogo; ninguna ruta del backoffice lo usa)

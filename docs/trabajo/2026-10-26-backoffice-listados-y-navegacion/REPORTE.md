@@ -1,6 +1,6 @@
 # Reporte — Backoffice: navegación que responde, menú recortado y listados con una sola disciplina
 
-> **AVANCE: 109 / 110 — 99,1 %.** Una microtarea A MEDIAS (precarga, peor caso). Todo lo que muta se verificó **contra dobles** (simulado OpenAPI sin estado + `page.route`): ninguna persistencia real está demostrada.
+> **AVANCE: 10 / 10 — 100,0 %** (filas del `PLAN.md`, `plan_status.py`, 2026-12-08). Franjas B–F y H0: 109 / 110 — 99,1 %: sigue A MEDIAS `franjas/a.md` H1.S1.M5 (precarga, peor caso). Una microtarea A MEDIAS (precarga, peor caso). Todo lo que muta se verificó **contra dobles** (simulado OpenAPI sin estado + `page.route`): ninguna persistencia real está demostrada.
 
 - Fecha: 2026-10-26 · Plan: [PLAN.md](./PLAN.md) · Guía de franjas: [GUIA-DE-FRANJA.md](./GUIA-DE-FRANJA.md) · Rama: `claude/jolly-mccarthy-uwzef6` (repo PasanakuFrontend)
 - Peldaño de evidencia: **VERIFIED contra el doble** en el backoffice (camino real en navegador, red y consola revisadas, persistencia NO real). No llega a `REGRESSION_VERIFIED` contra servicios reales: no hay backend desplegado en este entorno.
@@ -77,3 +77,9 @@ Capturas (1280 / 768 / 375 claro + 1280 oscuro) y recorridos de navegador por fr
 4. `verificaciones` exige ahora `VERIFICACION_RESOLVER` (antes bastaba la sección): un auditor de solo lectura pierde la vista. El contrato no declara el permiso de `listarVerificaciones`.
 5. Publicidad: carga de a 100, consumo sin moneda («moneda no registrada»), identificadores de segmento y espacio a mano (A-F1..F6 en `franjas/f.md`).
 6. Precarga: opción (a)/(b)/(c) de H1.S1.M5.
+
+## Cierre 2026-12-08 (trabajo `2026-12-08-cierre-backoffice-viejos`)
+- Las cuatro filas `H1.S1.M1–M4` del plan estaban en `TODO` aunque `franjas/a.md` ya las daba por hechas con otros IDs (M2, M3, M4, M5 de la franja). Se corrieron de verdad los specs de menú, guardias, precarga y pestañas contra `origin/dev`:
+  `npx ng test --watch=false --include='src/app/nucleo/menu*.spec.ts' …` → **5 archivos / 130 pruebas PASS** (`evidencia/cierre-2026-12-08/H1-specs-shell.txt`). Pasaron a **HECHO**.
+- La precarga (plan H1.S1.M2) queda HECHO solo en su criterio del plan (los chunks se piden antes del clic, con reposo). El peor caso de clic inmediato sigue **A MEDIAS** en `franjas/a.md` H1.S1.M5 y no se midió de nuevo (no hay navegador ni build servido en esta corrida).
+- No cubierto: e2e Playwright, mediciones de latencia, capturas.
