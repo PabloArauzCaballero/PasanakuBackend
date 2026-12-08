@@ -105,18 +105,24 @@ public class BilleteraController extends RutasDelMercadoDeLaBilletera {
 
     @Override
     @Permiso("BILLETERA_VER")
+    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
     public ResponseEntity<SaldoBilletera> consultarSaldo(UUID cuentaId) {
         Traza.marcarCasoDeUso("CU-13", cuentaId.toString());
 
-        return ResponseEntity.ok(MapeoDeBilletera.saldo(saldos.ejecutar(cuentaId, sesion.actual())));
+        // D2: la cuenta de otra persona exige BILLETERA_VER_TERCEROS; el permiso sale del token.
+        boolean delegado = sesion.permisos().contains("BILLETERA_VER_TERCEROS");
+        return ResponseEntity.ok(MapeoDeBilletera.saldo(saldos.ejecutar(cuentaId, sesion.actual(), delegado)));
     }
 
     @Override
     @Permiso("BILLETERA_VER")
+    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
     public ResponseEntity<ListaMovimientosBilletera> listarMovimientosBilletera(UUID cuentaId, Integer limite) {
         Traza.marcarCasoDeUso("CU-13", cuentaId.toString());
-        return ResponseEntity.ok(
-                MapeoDeBilletera.movimientos(consultasDeMovimientos.ejecutar(cuentaId, limite, sesion.actual())));
+        // D2: la cuenta de otra persona exige BILLETERA_VER_TERCEROS; el permiso sale del token.
+        boolean delegado = sesion.permisos().contains("BILLETERA_VER_TERCEROS");
+        return ResponseEntity.ok(MapeoDeBilletera.movimientos(
+                consultasDeMovimientos.ejecutar(cuentaId, limite, sesion.actual(), delegado)));
     }
 
     @Override
