@@ -1,0 +1,11 @@
+$ BD_URL_ADMIN=<pg16 :5433> ./gradlew --continue :servicios:aportes:integrationTest --tests *CU21P16AperturaRepetidaTest --tests *CU21CuotaDelPeriodoTest :servicios:grupos:integrationTest --tests *TurnosAsignadosRepositorioTest :servicios:grupos:test --tests *TurnoAsignadoTest :servicios:identidad:integrationTest --tests *UsuariosInternosRepositorioTest :servicios:garantia:webTest --tests *RespaldoRetiradoWebTest
+(Mac con Docker 29.6.2 / Testcontainers, origin/dev 9757cb17b, 2026-12-08)
+BUILD SUCCESSFUL in 19s
+identidad/integrationTest UsuariosInternosRepositorioTest tests="3" skipped="0" failures="0" errors="0"
+garantia/webTest RespaldoRetiradoWebTest tests="12" skipped="0" failures="0" errors="0"
+aportes/integrationTest CU21CuotaDelPeriodoTest tests="5" skipped="0" failures="0" errors="0"
+aportes/integrationTest CU21P16AperturaRepetidaTest tests="6" skipped="0" failures="0" errors="0"
+grupos/test TurnoAsignadoTest tests="5" skipped="0" failures="0" errors="0"
+grupos/integrationTest TurnosAsignadosRepositorioTest tests="3" skipped="0" failures="0" errors="0"
+
+Comparación con lo declarado: tanda2-l1 H2.S1.M5 «6 + 5 = 11» = coincide · tanda2-l3l5 H4.S1.M1 «5/0 + 3/0» = coincide · recorrido-real-local H3.S3.M3 «identidad 3/3» = coincide · tanda2-l2 H1.S3.M5 «6×410 y 6×401» = 12/0, coincide

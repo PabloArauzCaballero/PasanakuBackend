@@ -1,0 +1,138 @@
+TOTAL 127
+
+## CON_EVIDENCIA: 93
+- 2026-10-03-alta-fecha-actividad-autocaptura H5.S2.M3
+- 2026-10-03-alta-fecha-actividad-autocaptura H7.S1.M1
+- 2026-10-03-campania-cu-principales H1.S3.M3
+- 2026-10-03-campania-cu-principales H3.S5.M1
+- 2026-10-03-campania-cu-principales H3.S9.M1
+- 2026-10-03-campania-cu-principales H3.S13.M1
+- 2026-10-03-campania-cu-principales H5.S4.M2
+- 2026-10-03-campania-cu-principales H5.S4.M4
+- 2026-10-03-campania-cu-principales H5.S4.M6
+- 2026-10-03-campania-cu-principales H6.S3.M1
+- 2026-10-03-campania-cu-principales H6.S7.M1
+- 2026-10-08-endurecimiento-integral H4.S1.M6
+- 2026-10-08-endurecimiento-integral H17.S9.M2
+- 2026-10-08-endurecimiento-integral H17.S9.M3
+- 2026-10-11-alta-atlas-sesion-premium H1.S1.M1
+- 2026-10-11-alta-atlas-sesion-premium H1.S1.M2
+- 2026-10-11-alta-atlas-sesion-premium H1.S2.M2
+- 2026-10-11-alta-atlas-sesion-premium H1.S3.M1
+- 2026-10-11-alta-atlas-sesion-premium H1.S3.M2
+- 2026-10-14-resolver-conflictos-prs-60-63 H1.S1.M1
+- 2026-10-14-resolver-conflictos-prs-60-63 H1.S1.M2
+- 2026-10-14-resolver-conflictos-prs-60-63 H2.S1.M1
+- 2026-10-14-resolver-conflictos-prs-60-63 H4.S1.M1
+- 2026-10-16-arreglos-ci-y-backoffice H3.S1.M1
+- 2026-10-16-codigo-acceso-por-correo H5.S1.M1
+- 2026-10-16-pendientes-carril-a H3.S1.M2
+- 2026-10-16-tableros-por-rol H1.S2.M3
+- 2026-10-16-tableros-por-rol H6.S1.M2
+- 2026-10-18-backoffice-como-atlas H2.S1.M4
+- 2026-10-18-backoffice-como-atlas H2.S1.M5
+- 2026-10-18-backoffice-como-atlas H7.S1.M1
+- 2026-10-21-catalogo-de-datos-y-rediseno H7.S2.M2
+- 2026-10-21-inicio-tus-pasanakus H1.S2.M1
+- 2026-10-21-perfil-del-integrante H1.S6.M2
+- 2026-10-21-rediseno-bancario H5.S1.M1
+- 2026-10-21-rediseno-bancario H5.S1.M2
+- 2026-10-21-rediseno-bancario H5.S3.M3
+- 2026-10-21-rediseno-bancario H7.S3.M1
+- 2026-10-21-rediseno-bancario H8.S1.M1
+- 2026-10-21-rediseno-bancario H8.S1.M2
+- 2026-10-21-rediseno-bancario H8.S1.M3
+- 2026-10-21-rediseno-bancario H8.S2.M1
+- 2026-10-24-backoffice-correccion-y-atlas H0.S6.M2
+- 2026-10-24-backoffice-correccion-y-atlas H1.S1.M1
+- 2026-10-24-backoffice-correccion-y-atlas H3.S1.M1
+- 2026-10-24-backoffice-correccion-y-atlas H3.S3.M2
+- 2026-10-24-backoffice-correccion-y-atlas H6.S1.M1
+- 2026-10-24-recarga-simulada-hexagonal H0.S1.M1
+- 2026-10-24-recorrido-real-local H3.S3.M3
+- 2026-10-26-backoffice-listados-y-navegacion H1.S1.M1
+- 2026-10-26-backoffice-listados-y-navegacion H1.S1.M2
+- 2026-10-26-backoffice-listados-y-navegacion H1.S1.M3
+- 2026-10-26-backoffice-listados-y-navegacion H1.S1.M4
+- 2026-10-27-rediseno-backoffice-al-repo-desplegado H1.S2.M2
+- 2026-10-29-ejecutar-reportes H1.S1.M1
+- 2026-10-29-ejecutar-reportes H1.S2.M1
+- 2026-10-29-ejecutar-reportes H1.S2.M2
+- 2026-10-29-ejecutar-reportes H1.S3.M1
+- 2026-10-29-grupos-en-backoffice H1.S3.M2
+- 2026-10-30-arenas-e-inicio-75 H3.S1.M4
+- 2026-10-30-arenas-e-inicio-75 H1.S6.M2
+- 2026-11-21-plan-correcciones H0.S1.M1
+- 2026-11-21-plan-correcciones H0.S1.M3
+- 2026-11-21-plan-correcciones H0.S1.M4
+- 2026-11-21-plan-correcciones H0.S1.M5
+- 2026-11-21-plan-correcciones H0.S1.M6
+- 2026-11-21-plan-correcciones H1.S1.M1
+- 2026-11-21-plan-correcciones H1.S1.M2
+- 2026-11-21-plan-correcciones H1.S1.M3
+- 2026-11-21-plan-correcciones H2.S1.M2
+- 2026-11-21-tanda2-l1 H2.S1.M1
+- 2026-11-21-tanda2-l1 H2.S1.M5
+- 2026-11-21-tanda2-l2 H1.S2.M5
+- 2026-11-21-tanda2-l2 H1.S3.M2
+- 2026-11-21-tanda2-l2 H1.S3.M4
+- 2026-11-21-tanda2-l2 H1.S3.M5
+- 2026-11-21-tanda2-l3l5 H1.S1.M1
+- 2026-11-21-tanda2-l3l5 H4.S1.M1
+- 2026-11-21-tanda2-l3l5 H4.S1.M2
+- 2026-11-21-tanda2-l4l6 H1.S3.M1
+- 2026-11-21-tanda2-l4l6 H1.S3.M3
+- 2026-11-21-tanda2-l4l6 H2.S1.M11
+- 2026-12-01-mvp-ciclo-central H3.S3.M6
+- 2026-12-01-mvp-ciclo-central H3.S3.M9
+- 2026-12-07-intermitentes-cu64-cu11 H2.S1.M1
+- 2026-12-08-cierre-cu11-intermitente H1.S1.M3
+- 2026-12-08-cierre-cu11-intermitente H1.S1.M4
+- 2026-12-08-cierre-cu11-intermitente H1.S1.M5
+- 2026-12-08-cierre-cu64-intermitente H1.S1.M1
+- 2026-12-08-cierre-cu64-intermitente H1.S1.M2
+- 2026-12-08-cierre-cu64-intermitente H1.S1.M3
+- 2026-12-08-cierre-cu64-intermitente H1.S1.M4
+- 2026-12-08-cierre-tanda2 H1.S1.M1
+
+## SOLO_SALIDA_CITADA: 7
+- 2026-10-03-campania-cu-principales H3.S2.M1 :: DESCARTADO — cierre 2026-12-08: superada; confirmar con Pablo: CU-20 crear grupo lo recorre `2026-12-01-ejec5-punta-a-punta` (P2 PASS en stack real, 202→ABIERTO
+- 2026-10-03-campania-cu-principales H3.S3.M1 :: DESCARTADO — cierre 2026-12-08: superada; confirmar con Pablo: CU-69 enlace/aceptación: `2026-12-01-ejec5-punta-a-punta` P3 PASS y `2026-12-01-ejec12-notificaci
+- 2026-10-03-campania-cu-principales H3.S3.M2 :: DESCARTADO — cierre 2026-12-08: superada; confirmar con Pablo: CU-69 enlace/aceptación: `2026-12-01-ejec5-punta-a-punta` P3 PASS y `2026-12-01-ejec12-notificaci
+- 2026-10-03-campania-cu-principales H3.S4.M1 :: DESCARTADO — cierre 2026-12-08: superada; confirmar con Pablo: CU-68 postular/aceptar: `2026-12-01-ejec5-punta-a-punta` P3 PASS, `2026-12-01-ejec6-rls-otros-ser
+- 2026-10-03-campania-cu-principales H3.S12.M1 :: DESCARTADO — cierre 2026-12-08: superada; confirmar con Pablo: CU-22 liquidar→autorizar→ejecutar: `2026-12-01-ejec5-punta-a-punta` P6 PASS y `2026-12-01-ejec1-d
+- 2026-10-14-resolver-conflictos-prs-60-63 H1.S1.M3 :: HECHO (2026-12-08) — mismos goldens 322/322 PASS; los tests dirigidos de ese merge corrieron en el CI de #60 (MERGED)
+- 2026-10-16-arreglos-ci-y-backoffice H1.S2.M2 :: HECHO (2026-12-08) — `bash -n` + diff con copia `.bak-20261016-contratos` pegados en REPORTE.md (PASS)
+
+## SOLO_PR_O_COMMIT: 4
+- 2026-12-08-cierre-atlas-carril-a H1.S1.M2 :: HECHO
+- 2026-12-08-cierre-octubre-chicos H1.S1.M2 :: HECHO
+- 2026-12-08-cierre-octubre-chicos H1.S1.M3 :: HECHO
+- 2026-12-08-cierre-octubre-chicos H1.S1.M4 :: HECHO
+
+## SIN_NADA: 17
+- 2026-10-11-alta-atlas-sesion-premium H1.S2.M1 :: | H1.S2.M1 | **Inventario de rutas**: listar todas las rutas declaradas (recorrer `crearEnrutador().configuration.routes` recursivamente en una prueba, o `git grep -n "path: '" apps/movil/lib`) y clasificarlas en una tab
+- 2026-10-11-alta-atlas-sesion-premium H1.S3.M3 :: | H1.S3.M3 | **Inventario de providers de cuenta**: `rg` de declaraciones `Provider` en `apps/movil/lib` → tabla en `NOTAS.md` (cuenta / dispositivo / app) | `NOTAS.md` | Todas las declaraciones agrupadas y clasificadas 
+- 2026-10-11-alta-atlas-sesion-premium H2.S2.M1 :: | H2.S2.M1 | Prueba primero: recorrer **todos** los códigos `AP-CU01-*`, `AP-CU04-*`, `AP-SES-*` y los de verificación de correo que declara `identidad.yaml` (comentarios bajo cada `422`) y exigir que cada uno tenga text
+- 2026-10-16-arreglos-ci-y-backoffice H1.S2.M1 :: | H1.S2.M1 | Host: regenerar el cliente Angular de identidad, reconstruir el backoffice y desplegar | La imagen `aportaya/backoffice:test` es de hoy y el contenedor está en marcha | `docker images` + `docker ps` + `grep 
+- 2026-10-16-arreglos-ci-y-backoffice H3.S1.M2 :: | H3.S1.M2 | Redespliegue en Contabo verificado | Imágenes nuevas y contenedores `healthy` | `docker ps` | HECHO (2026-12-08) — contenedor backoffice `Up (healthy)` y despliegues Coolify 13·18·19·20 `finished` pegados en
+- 2026-10-21-rediseno-bancario H9.S1.M4 :: | H9.S1.M4 | Checklist de verificación en teléfono real para la persona (lo que el contenedor no puede probar: cámara, biometría, hápticos, rendimiento real) | Lista entregada | sección en el reporte | HECHO (2026-12-08:
+- 2026-10-24-backoffice-correccion-y-atlas H6.S1.M4 :: | H6.S1.M4 | `REPORTE.md` con avance calculado | regla 40 | HECHO — `REPORTE.md` actualizado el 2026-12-08 con el avance calculado por `plan_status.py` |
+- 2026-12-08-cierre-atlas-carril-a H1.S1.M3 :: | H1.S1.M3 | Triage backoffice-carril-a (3) y acceso-por-correo (1) | estado honesto | grep de semilla/ruta; generar_semillas ×2 | HECHO |
+- 2026-12-08-cierre-atlas-carril-a H1.S1.M4 :: | H1.S1.M4 | Triage alta-atlas (13) | estado honesto | `which flutter adb emulator` vacío | HECHO |
+- 2026-12-08-cierre-cu11-intermitente H1.S1.M1 :: | H1.S1.M1 | BD descartable PG16 en 5433 + esquema aplicado | `sql/aplicar.sql` rc=0 | `psql -f sql/aplicar.sql` → rc=0 | HECHO |
+- 2026-12-08-cierre-cu11-intermitente H1.S1.M6 :: | H1.S1.M6 | Cerrar filas de los planes previos | solo con DoD ejecutado | diff | HECHO |
+- 2026-12-08-cierre-cu64-intermitente H1.S1.M5 :: | H1.S1.M5 | Actualizar filas de planes y REPORTE; abrir PR | filas coherentes | git diff | HECHO |
+- 2026-12-08-cierre-octubre-chicos H1.S1.M1 :: | H1.S1.M1 | ejecutar-reportes (4) | 4/4 HECHO | webTest auditoria 82/82 · ng test 1679/1679 | HECHO |
+- 2026-12-08-cierre-octubre-chicos H1.S1.M5 :: | H1.S1.M5 | traspaso-por-subasta (5) | sin abiertas | subasta retirada (410, EJEC11) | HECHO |
+- 2026-12-08-cierre-octubre-chicos H1.S1.M6 :: | H1.S1.M6 | arenas-e-inicio-75 (12) | sin TODO | aportes CU21 16/16 · flutter 26/26 | HECHO |
+- 2026-12-08-cierre-octubre-chicos H1.S1.M7 :: | H1.S1.M7 | recorrido-real-local (5) | solo A MEDIAS declarado | identidad 3/3 | HECHO |
+- 2026-12-08-cierre-octubre-chicos H1.S1.M8 :: | H1.S1.M8 | tableros-por-rol (9) | sin TODO/A MEDIAS | nucleo CU14 contra-asiento · Collector real | HECHO |
+
+## RUTA_ROTA: 6
+- 2026-12-08-cierre-atlas-carril-a H1.S1.M1 :: evidencia/cierre-2026-12-08/
+- 2026-12-08-cierre-backoffice-viejos H1.S1.M1 :: /evidencia/cierre-2026-12-08/H1-specs-shell.txt
+- 2026-12-08-cierre-backoffice-viejos H1.S1.M2 :: /evidencia/cierre-2026-12-08/
+- 2026-12-08-cierre-backoffice-viejos H1.S1.M3 :: /evidencia/cierre-2026-12-08/
+- 2026-12-08-cierre-backoffice-viejos H1.S1.M4 :: /evidencia/cierre-2026-12-08/H3-S3-M2-regla-95-2.txt
+- 2026-12-08-cierre-cu11-intermitente H1.S1.M2 :: evidencia/bucle-antes.txt
