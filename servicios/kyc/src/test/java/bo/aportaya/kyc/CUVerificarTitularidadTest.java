@@ -179,8 +179,11 @@ class CUVerificarTitularidadTest {
                 .isTrue();
         assertThat(comoServicio(titularConDocumentoEn("7654331", "APROBADA", "2999-01-01"), "Ana Quispe", "7654331"))
                 .isTrue();
-        for (String estado : new String[] {"PENDIENTE", "EN_REVISION", "RECHAZADA", "VENCIDA", "NO_INICIADA"}) {
-            assertThat(comoServicio(titularConDocumentoEn("7654332", estado, null), "Ana Quispe", "7654332"))
+        String[] estados = {"PENDIENTE", "EN_REVISION", "RECHAZADA", "VENCIDA", "NO_INICIADA"};
+        for (int i = 0; i < estados.length; i++) {
+            String documento = "76543" + (40 + i); // el hash del documento es unico: uno por estado
+            String estado = estados[i];
+            assertThat(comoServicio(titularConDocumentoEn(documento, estado, null), "Ana Quispe", documento))
                     .as(estado)
                     .isFalse();
         }

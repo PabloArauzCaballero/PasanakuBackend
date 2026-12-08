@@ -114,6 +114,11 @@ class CU02ExpedienteAutorizacionNegativaTest extends BaseDeAutorizacionNegativa 
     @Test
     @DisplayName("titularidad: entregas pregunta, la respuesta es solo si/no y la lectura queda a nombre de su cuenta")
     void titularidadRegistraLaLectura() throws Exception {
+        // F1.L4.M18: el documento recien subido esta EN_REVISION y no se coteja; tras la revision (APROBADA) si.
+        mvc.perform(titularidad().with(servicioDeEntregas(servicioEntregas)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.coincide").value(false));
+        dsl.execute("UPDATE kyc.documento_identidad SET estado = 'APROBADA' WHERE usuario_id = ?", titular);
         mvc.perform(titularidad().with(servicioDeEntregas(servicioEntregas)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.coincide").value(true))
