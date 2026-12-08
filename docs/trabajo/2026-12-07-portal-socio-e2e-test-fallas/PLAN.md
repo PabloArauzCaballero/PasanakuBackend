@@ -36,7 +36,7 @@
 ## H3 — Cierre
 | ID | Microtarea | DoD | Estado |
 |---|---|---|---|
-| H3.S1.M1 | Regresión: E2E simulado + REPORTE.md + PR a dev | `yarn workspace @aportaya/portal-socios test:e2e` | A MEDIAS |
+| H3.S1.M1 | Regresión: E2E simulado + REPORTE.md + PR a dev | `yarn workspace @aportaya/portal-socios test:e2e` | HECHO (parte simulado) — `yarn workspace @aportaya/portal-socios test:e2e --workers=1` → `46 passed (2.6m)`, exit 0 (`evidencia/01-e2e-simulado-crudo.txt`). El E2E contra TEST sigue sin correrse (sin credenciales; ver REPORTE) |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
