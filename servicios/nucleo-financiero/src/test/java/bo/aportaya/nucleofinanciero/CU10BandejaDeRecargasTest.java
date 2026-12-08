@@ -64,7 +64,8 @@ class CU10BandejaDeRecargasTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("correcto: el operador recorre la bandeja por cursor, sin repetir ni saltear ninguna orden")
+    @DisplayName(
+            "Dadas varias recargas pedidas · Cuando operación recorre la bandeja por cursor · Entonces ve cada orden una sola vez, sin saltear ninguna")
     void cursorDeterminista() {
         UUID cuenta = billetera();
         ContextoSesion dueno = contextoDe(fixtura.titular(cuenta));
@@ -93,7 +94,8 @@ class CU10BandejaDeRecargasTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("limite: el filtro de estado devuelve solo ese estado y cada fila trae su moneda")
+    @DisplayName(
+            "Dadas recargas en distintos estados · Cuando operación filtra por un estado · Entonces ve solo ese estado y cada fila trae su moneda")
     void filtroDeEstado() {
         UUID cuenta = billetera();
         ContextoSesion dueno = contextoDe(fixtura.titular(cuenta));
@@ -119,7 +121,7 @@ class CU10BandejaDeRecargasTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("invalido: cursor a medias o estado inexistente se rechazan con AP-CU10-10, sin tocar la base")
+    @DisplayName("rechaza el cursor a medias y el estado inexistente con AP-CU10-10, sin tocar la base")
     void entradasInvalidas() {
         ContextoSesion operador = operadorDe(fixtura.usuario());
 
@@ -134,7 +136,8 @@ class CU10BandejaDeRecargasTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("la ficha trae el asiento y las discrepancias, y deja el rastro de la lectura; inexistente es 404")
+    @DisplayName(
+            "Dada una recarga acreditada con una discrepancia · Cuando operación abre su ficha · Entonces ve el asiento y la discrepancia, y la lectura queda registrada")
     void ficha() {
         UUID cuenta = billetera();
         ContextoSesion dueno = contextoDe(fixtura.titular(cuenta));

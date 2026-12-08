@@ -81,7 +81,7 @@ class CU10ExpiracionTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "correcto: una orden vencida sin pago pasa a EXPIRADA, publica un evento con su moneda y no mueve saldo")
+            "Dada una orden de recarga vencida sin pago · Cuando corre el vencimiento · Entonces pasa a EXPIRADA, publica recarga_expirada con su moneda y no mueve saldo")
     void expiraLaVencida() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
@@ -105,7 +105,7 @@ class CU10ExpiracionTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("limite: la orden con plazo vigente no expira, y repetir la corrida no repite el evento (idempotente)")
+    @DisplayName("reintento: la orden con plazo vigente no expira y repetir la corrida no repite el evento")
     void vigenteNoExpiraYRepetirNoDuplica() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
@@ -124,7 +124,7 @@ class CU10ExpiracionTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("limite: una orden ya ACREDITADA, aunque su plazo haya pasado, no se toca")
+    @DisplayName("rechaza tocar una orden ya acreditada aunque su plazo haya pasado")
     void acreditadaNoSeToca() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
@@ -142,7 +142,7 @@ class CU10ExpiracionTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("invalido: un pago que llega a una orden EXPIRADA se rechaza y el saldo no se mueve")
+    @DisplayName("rechaza el pago que llega a una orden expirada y el saldo no se mueve")
     void pagoTardioNoAcredita() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
@@ -160,7 +160,8 @@ class CU10ExpiracionTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("el trabajo programado expira la vencida (la transaccion la pone el proxy de Spring en produccion)")
+    @DisplayName(
+            "Dada una orden de recarga vencida sin pago · Cuando corre el trabajo programado de expiración · Entonces la orden queda EXPIRADA y se publica un único aviso")
     void elTrabajoExpira() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));

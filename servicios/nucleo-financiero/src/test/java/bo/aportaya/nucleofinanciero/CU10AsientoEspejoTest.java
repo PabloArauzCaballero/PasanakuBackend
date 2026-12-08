@@ -76,7 +76,8 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
     }
 
     @Test
-    @DisplayName("correcto: una recarga acreditada deja UN asiento con debe = haber, enlazado a su transaccion")
+    @DisplayName(
+            "Dada una recarga pendiente que el banco confirmó · Cuando se acredita · Entonces existe un asiento con debe igual a haber, enlazado a su transacción de billetera")
     void asientoDeLaRecarga() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
@@ -123,7 +124,7 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
     }
 
     @Test
-    @DisplayName("limite: el importe de dos decimales y el minimo (0.01) cuadran sin perder un centavo")
+    @DisplayName("cuadre: el importe mínimo (0.01) cuadra sin perder un centavo")
     void importeMinimo() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
@@ -137,7 +138,7 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
     }
 
     @Test
-    @DisplayName("duplicado: acreditar dos veces la misma orden no repite asiento, transaccion ni saldo")
+    @DisplayName("reintento: acreditar dos veces la misma orden no repite asiento, transacción ni saldo")
     void duplicado() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
@@ -161,8 +162,7 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
     }
 
     @Test
-    @DisplayName(
-            "duplicado a nivel base: la misma clave de idempotencia choca con el indice unico, sin segundo asiento")
+    @DisplayName("reintento: la misma clave de idempotencia choca con el índice único y no deja un segundo asiento")
     void claveRepetidaLaRechazaLaBase() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
@@ -205,7 +205,7 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
     }
 
     @Test
-    @DisplayName("invalido: sin cuenta del plan para la custodia o para el saldo, NO se acredita ni se asienta")
+    @DisplayName("rechaza acreditar sin cuenta del plan para la custodia o para el saldo: no se acredita ni se asienta")
     void sinMapeoNoAcredita() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
@@ -235,7 +235,7 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
     }
 
     @Test
-    @DisplayName("reversa: reversar la recarga genera el contra-asiento inverso exacto y el mayor vuelve a cero")
+    @DisplayName("compensa: reversar la recarga genera el contra-asiento inverso exacto y el mayor vuelve a cero")
     void contraAsientoDeLaReversa() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));

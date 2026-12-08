@@ -59,7 +59,8 @@ class CU10ConsultaDeRecargaTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("correcto: el titular ve su orden PENDIENTE con el QR guardado")
+    @DisplayName(
+            "Dado el titular de una orden de recarga pendiente · Cuando consulta su orden · Entonces ve su estado, su vencimiento y el QR guardado")
     void titularVeSuOrden() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
@@ -74,7 +75,8 @@ class CU10ConsultaDeRecargaTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("limite: una orden ya no PENDIENTE (EXPIRADA) se ve, pero sin QR")
+    @DisplayName(
+            "Dada una orden de recarga que ya no está pendiente · Cuando su titular la consulta · Entonces la ve sin QR")
     void expiradaSinQr() {
         UUID cuenta = billetera();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
@@ -89,7 +91,7 @@ class CU10ConsultaDeRecargaTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("invalido (BOLA): un tercero recibe el mismo 404 que una orden inexistente, y no ve datos de la orden")
+    @DisplayName("rechaza que un tercero vea la orden: recibe el mismo 404 que una orden inexistente")
     void terceroNoLaVe() {
         UUID cuenta = billetera();
         ContextoSesion dueno = contextoDe(fixtura.titular(cuenta));
@@ -103,7 +105,7 @@ class CU10ConsultaDeRecargaTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("invalido: una orden inexistente da el 404 del contrato")
+    @DisplayName("rechaza una orden inexistente con el 404 del contrato")
     void inexistente() {
         ContextoSesion ctx = contextoDe(fixtura.titular(billetera()));
 
