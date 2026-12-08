@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" tests="34" skipped="0" failures="0" errors="0" timestamp="2026-12-08T03:54:22.768Z" hostname="vm" time="33.032">
+  <properties/>
+  <testcase name="repetition 1 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="2.499"/>
+  <testcase name="repetition 2 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="1.213"/>
+  <testcase name="repetition 3 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="1.122"/>
+  <testcase name="repetition 4 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.95"/>
+  <testcase name="repetition 5 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="1.149"/>
+  <testcase name="repetition 6 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.904"/>
+  <testcase name="repetition 7 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.87"/>
+  <testcase name="repetition 8 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.988"/>
+  <testcase name="repetition 9 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="1.075"/>
+  <testcase name="repetition 10 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.864"/>
+  <testcase name="repetition 11 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.883"/>
+  <testcase name="repetition 12 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="1.026"/>
+  <testcase name="repetition 13 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.907"/>
+  <testcase name="repetition 14 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.882"/>
+  <testcase name="repetition 15 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.839"/>
+  <testcase name="repetition 16 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.869"/>
+  <testcase name="repetition 17 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.813"/>
+  <testcase name="repetition 18 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.763"/>
+  <testcase name="repetition 19 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.807"/>
+  <testcase name="repetition 20 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.825"/>
+  <testcase name="repetition 21 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.83"/>
+  <testcase name="repetition 22 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.794"/>
+  <testcase name="repetition 23 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.78"/>
+  <testcase name="repetition 24 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.773"/>
+  <testcase name="repetition 25 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.846"/>
+  <testcase name="repetition 26 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.799"/>
+  <testcase name="repetition 27 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.816"/>
+  <testcase name="repetition 28 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.751"/>
+  <testcase name="repetition 29 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.847"/>
+  <testcase name="repetition 30 of 30" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.776"/>
+  <testcase name="Dado el proveedor real que muere con la orden pendiente · Cuando se resuelve la orden con el proveedor caído y luego vuelve con su archivo · Entonces caído el resultado es desconocido y el dinero sigue retenido · Y al volver se resuelve sin segundo envío: una operación y un débito" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.915"/>
+  <testcase name="Dado el proveedor real que liquida y pierde la respuesta · Cuando se despacha la orden · Entonces la consulta por referencia encuentra la operación y el libro paga una sola vez · Y repetir el despacho devuelve lo mismo sin otra operación en el proveedor" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.74"/>
+  <testcase name="concurrencia: tres despachos simultaneos contra el proceso real, una operacion y un debito" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.727"/>
+  <testcase name="Dada una orden despachada que el proveedor real rechaza · Cuando se resuelve la orden · Entonces el dinero vuelve a estar disponible y no queda nada retenido · Y el libro no registra ningún débito" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.704"/>
+  <system-out><![CDATA[03:54:23.687 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+03:54:23.689 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Need to frequently calculate the same expressions based on other columns from the same table? Many dialects support computed columns: https://www.jooq.org/doc/latest/manual/sql-building/column-expressions/computed-columns/
+
+03:54:24.257 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+03:54:24.372 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

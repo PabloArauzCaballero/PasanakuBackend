@@ -27,7 +27,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Reproducir y demostrar la causa (comparar con #629 / CU10) | error observado o A MEDIAS | evidencia/cu11-rojo.txt | A MEDIAS |
+| H2.S1.M1 | Reproducir y demostrar la causa (comparar con #629 / CU10) | error observado o A MEDIAS | evidencia/cu11-rojo.txt | HECHO (2026-12-08): firma exacta reproducida con kill-test, ver ../2026-12-08-cierre-cu11-intermitente/evidencia/causa.txt |
 | H2.S1.M2 | Arreglar sin timeouts ni reintentos | 0 fallos en >= 50 | evidencia/cu11-verde.txt | HECHO |
 | H2.S1.M3 | integrationTest completo de nucleo-financiero | rc=0 | evidencia/cu11-integrationTest.txt | HECHO |
 
