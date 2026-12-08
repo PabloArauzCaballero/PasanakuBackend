@@ -1,0 +1,8 @@
+ RUN  v4.1.11 /tmp/claude-0/wt/packages/simulado
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  04:03:12
+   Duration  179ms (transform 24ms, setup 0ms, import 39ms, tests 8ms, environment 0ms)
+
