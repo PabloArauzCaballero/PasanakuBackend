@@ -1,0 +1,18 @@
+# Foto de perfil en TEST con la cuenta sintética SINT-E2E-A (teléfono, clave y semilla nunca impresos), 2026-12-08
+$ node vivo/m4.mjs   (PNG 8x8 generado en el script; no es la foto de nadie)
+POST /sesiones sin factor -> 200
+USUARIO_ID=e2e00000-0000-4000-8000-000000000001
+GET antes -> 404 
+PUT png sintético 178 bytes sha b5bd7229c3175840 -> 204
+GET -> 200 image/png cache-control: private, no-store | 178 bytes sha b5bd7229c3175840 | iguales: true
+PUT sin sesión -> 401
+PUT texto disfrazado de png -> 422 AP-DOM-01
+GET /usuarios/yo/perfil -> 200 tieneFotoDePerfil= true
+
+$ psql: identidad.usuario.url_avatar de la cuenta sintética
+                  id                  |                                           url_avatar                                           | es_url 
+--------------------------------------+------------------------------------------------------------------------------------------------+--------
+ e2e00000-0000-4000-8000-000000000001 | s3://perfil/e2e00000-0000-4000-8000-000000000001/foto-32c35ff3-7bcf-4f7f-8f25-61517a71f403.png | f
+(1 row)
+
+Veredicto: PUT 204, GET 200 con los mismos bytes (sha igual) y Cache-Control private, no-store; sin sesión 401; texto disfrazado de PNG 422 AP-DOM-01; url_avatar es una CLAVE s3:// (es_url=f, ADR-034). La cuenta sintética A queda con esa foto sintética (antes 404; no hay operación de borrado).
