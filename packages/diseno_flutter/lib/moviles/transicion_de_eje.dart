@@ -14,6 +14,9 @@ import '../atomos/movimiento.dart';
 /// opacidad, así nunca se ven dos pantallas superpuestas. Nada se escala. Al volver,
 /// el mismo eje al revés: se lee como retroceder.
 ///
+/// El avance de la que llega sigue un resorte crítico muestreado (`Movimiento.llegaConResorte`,
+/// sin rebote): arranca rápido y se asienta sin frenazo, y se lee como respuesta física.
+///
 /// En iOS se usa la transición del sistema (`CupertinoPageTransitionsBuilder`), porque
 /// es la única que trae el gesto de deslizar desde el borde para volver; quitarle eso a
 /// una persona de iPhone es romperle la mano, no una decisión de marca.
@@ -52,7 +55,7 @@ class _Eje extends StatelessWidget {
 
   /// La que llega recién aparece después de que la otra empezó a irse (fundido «a
   /// través»): 0–30 % se va la vieja, 30–100 % llega la nueva.
-  static const _aparece = Interval(0.3, 1, curve: Movimiento.llega);
+  static const _aparece = Interval(0.3, 1, curve: Movimiento.llegaConResorte);
   static const _desaparece = Interval(0, 0.3, curve: Movimiento.sale);
 
   @override
@@ -63,7 +66,7 @@ class _Eje extends StatelessWidget {
       child: child,
       builder: (context, hijo) {
         final entra = _aparece.transform(llegada.value);
-        final corre = Movimiento.llega.transform(llegada.value);
+        final corre = Movimiento.llegaConResorte.transform(llegada.value);
         final sale = partida.value;
         final apaga = _desaparece.transform(sale);
         final dx =
