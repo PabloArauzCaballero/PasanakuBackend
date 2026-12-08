@@ -1,5 +1,6 @@
 package bo.aportaya.grupos.infraestructura;
 
+import static bo.aportaya.grupos.generado.Tables.ACUERDO;
 import static bo.aportaya.grupos.generado.Tables.CUPO;
 import static bo.aportaya.grupos.generado.Tables.PARTICIPANTE;
 import static bo.aportaya.grupos.generado.Tables.TRASPASO_CUPO;
@@ -118,6 +119,22 @@ public class TraspasoRepositorio {
                 .where(PARTICIPANTE.ID.eq(entrante))
                 .execute();
         return true;
+    }
+
+    /**
+     * Si el cupo ya cambio de manos con OTRO traspaso desde que se abrio la votacion de ese acuerdo. El voto fue
+     * sobre el titular de ese momento: no autoriza a quitarle el cupo a quien lo recibio despues (CU-66 sin titular
+     * que comprobar). Se consulta con el cupo ya bloqueado.
+     */
+    public boolean traspasadoDesdeQueSeVoto(DSLContext dsl, UUID cupoId, UUID acuerdoId) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from(TRASPASO_CUPO)
+                .join(ACUERDO)
+                .on(ACUERDO.ID.eq(acuerdoId))
+                .where(TRASPASO_CUPO.CUPO_ID.eq(cupoId))
+                .and(TRASPASO_CUPO.REVERTIDO_EN.isNull())
+                .and(TRASPASO_CUPO.APROBADO_POR_ACUERDO_ID.isDistinctFrom(acuerdoId))
+                .and(TRASPASO_CUPO.FECHA.ge(ACUERDO.ABIERTO_EN)));
     }
 
     /**

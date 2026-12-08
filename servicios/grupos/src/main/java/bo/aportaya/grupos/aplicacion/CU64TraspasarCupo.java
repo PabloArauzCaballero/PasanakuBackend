@@ -156,7 +156,8 @@ public class CU64TraspasarCupo {
                         return Optional.<UUID>empty();
                     }
                 }
-                if (!bloqueado.participanteId().equals(Optional.of(saliente))) {
+                if (!bloqueado.participanteId().equals(Optional.of(saliente)) || entrada.acuerdoId().filter(a -> traspasos
+                        .traspasadoDesdeQueSeVoto(dsl, entrada.cupoId(), a)).isPresent()) {
                     throw cupoCambioDeTitular(entrada);
                 }
                 if (!"OCUPADO".equals(bloqueado.estado()) || bloqueado.turnoCobrado()) {

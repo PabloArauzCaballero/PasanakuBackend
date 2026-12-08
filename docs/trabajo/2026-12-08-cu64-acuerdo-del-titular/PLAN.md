@@ -19,13 +19,13 @@ así que se usa: «no hubo otro traspaso del cupo desde que se abrió la votaci�
 ## H1 — Acuerdo atado al titular votado
 **CA:** Dado un cupo traspasado a X con el acuerdo A, cuando se pide traspasarlo a Y con el acuerdo B abierto antes de ese traspaso, entonces AP-CU64-01 y X conserva el cupo.
 **DoD:** prueba secuencial nueva en verde + `CU64*` en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Reproducción y corrección
 **CA:** igual al hito. **DoD:** comandos abajo. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Prueba secuencial que reproduce el doble traspaso sin carrera | en rojo antes de la corrección | `./gradlew :servicios:grupos:integrationTest --tests '*CU64TraspasoConcurrenteTest*'` → falla la nueva | TODO |
-| H1.S1.M2 | Bajo el bloqueo, rechazar si hubo otro traspaso del cupo desde que se abrió la votación | la nueva y las 5 de carrera en verde | mismo comando → 0 fallos | TODO |
-| H1.S1.M3 | Regresión de `grupos` | sin fallos nuevos | `./gradlew :servicios:grupos:test :servicios:grupos:integrationTest` | TODO |
+| H1.S1.M1 | Prueba secuencial que reproduce el doble traspaso sin carrera | en rojo antes de la corrección | `./gradlew :servicios:grupos:integrationTest --tests '*CU64TraspasoConcurrenteTest*'` → falla la nueva | HECHO |
+| H1.S1.M2 | Bajo el bloqueo, rechazar si hubo otro traspaso del cupo desde que se abrió la votación | la nueva y las 5 de carrera en verde | mismo comando → 0 fallos | HECHO |
+| H1.S1.M3 | Regresión de `grupos` | sin fallos nuevos | `./gradlew :servicios:grupos:test :servicios:grupos:integrationTest` | HECHO |
