@@ -64,6 +64,12 @@ class PerfilEnGrupoWebTest {
     @MockitoBean
     private ConsultarPerfilEnGrupo perfiles;
 
+    @MockitoBean
+    private bo.aportaya.transparencia.aplicacion.ConsultarDistribucionPorEtapa distribucion;
+
+    @MockitoBean
+    private bo.aportaya.transparencia.aplicacion.ConsultarResumenDeCierreDeGrupo cierre;
+
     @Test
     @DisplayName("perfil · 200 con historial: cifras como cadenas o enteros, insignias vigentes, sin montos")
     void conHistorial() throws Exception {

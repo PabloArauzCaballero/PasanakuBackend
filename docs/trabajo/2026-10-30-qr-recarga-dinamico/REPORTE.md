@@ -1,3 +1,5 @@
+> **AVANCE: 15 / 15 — 100,0 %.** (cierre de sueltos 2026-12-08; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-10-30-qr-recarga-dinamico/PLAN.md`)
+
 # Reporte — QR bancario dinámico en la recarga, y ver subir el saldo
 
 > **AVANCE: 14 / 15 — 93,3 %.** Regresión móvil con 353 rojos **preexistentes** (idénticos en `origin/test`).
@@ -153,3 +155,9 @@ regenerado); derivados regenerados. Evidencia: `evidencia/h4-arreglo-ci.txt`.
 - **Qué medio emite QR** — el doble emite QR para cualquier `medio` (QR, tarjeta, transferencia), porque el puerto
   no recibe el medio. **Confirmar con Pablo** si con tarjeta/transferencia no debe mostrarse QR.
 - **Producción con `modo=prueba`** — se eligió que no arranque (cierre en falso) en lugar de ignorarlo en silencio.
+
+## Cierre de sueltos 2026-12-08
+Estados del PLAN actualizados con evidencia en `evidencia/` (triage contra `origin/dev` ef4874cc8; PostgreSQL 16 local, Flutter 3.44.8, doble de lo externo declarado en cada fila).
+
+### No cubierto (consolidado)
+`test/goldens` no se corrió (los decide macOS en CI); cobertura de la suite completa `flutter test` sin filtro no repetida.

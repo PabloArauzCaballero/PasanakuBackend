@@ -40,6 +40,7 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRetiro;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaTransferencia;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.LocalDate;
@@ -105,18 +106,21 @@ public class BilleteraController extends RutasDeRecargasDeLaBilletera {
 
     @Override
     @Permiso("BILLETERA_VER")
+    @PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
     public ResponseEntity<SaldoBilletera> consultarSaldo(UUID cuentaId) {
         Traza.marcarCasoDeUso("CU-13", cuentaId.toString());
-
-        return ResponseEntity.ok(MapeoDeBilletera.saldo(saldos.ejecutar(cuentaId, sesion.actual())));
+        var delegado = sesion.permisos().contains("BILLETERA_VER_TERCEROS"); // D2: la cuenta ajena lo exige
+        return ResponseEntity.ok(MapeoDeBilletera.saldo(saldos.ejecutar(cuentaId, sesion.actual(), delegado)));
     }
 
     @Override
     @Permiso("BILLETERA_VER")
+    @PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
     public ResponseEntity<ListaMovimientosBilletera> listarMovimientosBilletera(UUID cuentaId, Integer limite) {
         Traza.marcarCasoDeUso("CU-13", cuentaId.toString());
-        return ResponseEntity.ok(
-                MapeoDeBilletera.movimientos(consultasDeMovimientos.ejecutar(cuentaId, limite, sesion.actual())));
+        var delegado = sesion.permisos().contains("BILLETERA_VER_TERCEROS"); // D2
+        var salida = consultasDeMovimientos.ejecutar(cuentaId, limite, sesion.actual(), delegado);
+        return ResponseEntity.ok(MapeoDeBilletera.movimientos(salida));
     }
 
     @Override
@@ -161,7 +165,7 @@ public class BilleteraController extends RutasDeRecargasDeLaBilletera {
     // EJEC10 · la orden por id, para la segunda firma: quien aprueba y Auditoria (lectura auditada, 90.2.7).
     @Override
     @Permiso("RETIRO_APROBAR")
-    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"AUDITORIA_LEER"})
+    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRetiro> consultarRetiro(
             UUID ordenId) {
         // R10-11: Auditoria lee, no decide; puedeDecidir solo con RETIRO_APROBAR.

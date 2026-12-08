@@ -36,11 +36,11 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H4.M1 | Enlace https a la app web (`#/pasanaku/unirse/<código>`) armado desde el del servidor | WhatsApp lo muestra como enlace | `flutter test test/pasanaku/enlace_para_compartir_test.dart test/unidad/lectura_de_qr_test.dart` → PASS (correcto / límite / inválido) | HECHO |
-| H4.M2 | Canal nativo `bo.aportaya/compartir`: WhatsApp al número, SMS al número, hoja de compartir | Abre la app elegida con el mensaje | compila en el APK (ver H5.M2); prueba en teléfono pendiente del usuario | EN CURSO |
+| H4.M2 | Canal nativo `bo.aportaya/compartir`: WhatsApp al número, SMS al número, hoja de compartir | Abre la app elegida con el mensaje | compila en el APK (ver H5.M2); prueba en teléfono pendiente del usuario | A MEDIAS — Qué anda: el canal nativo `bo.aportaya/compartir` compila en el APK de CI. Qué no anda: nadie probó en teléfono que abra WhatsApp o SMS con el mensaje. Qué falta exactamente: tocar «Compartir» en un teléfono y comprobar WhatsApp al número, SMS al número y hoja de compartir. Dónde quedó: código en `dev`; falta solo la corrida en TEST/dispositivo (Mac de Pablo). |
 | H4.M3 | Textos honestos: sin «Le va a llegar»; botones Enviar por WhatsApp / SMS / otra app / Copiar | Texto nuevo visible | `flutter test test/pasanaku` → +74 con desborde (WhatsApp / canal primero / app que no abre) | HECHO |
 
 ## H5 — CI y entrega
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.M1 | PR a `test`, goldens regenerados en Linux para las pantallas cambiadas | CI verde | `gh pr checks` | TODO |
-| H5.M2 | APK v8 en Descargas | Archivo existe | `ls` | TODO |
+| H5.M1 | PR a `test`, goldens regenerados en Linux para las pantallas cambiadas | CI verde | `gh pr checks` | DESCARTADO 2026-12-08: superada; confirmar con Pablo. El PR se mergeó hace tiempo y las goldens las compara el job `app-goldens` de `.github/workflows/ci.yml` |
+| H5.M2 | APK v8 en Descargas | Archivo existe | `ls` | DESCARTADO 2026-12-08: superada; confirmar con Pablo. «APK v8 en Descargas» lo reemplaza `apk-de-prueba.yml` |

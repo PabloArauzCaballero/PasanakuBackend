@@ -1,4 +1,4 @@
-> **AVANCE: 13 / 15 — 86,7 %** (M11 descartada, aparte). Hechas: M1–M10, M12, M13 y S2.M1. Faltan S2.M2 (mergear #262 a `dev`) y S2.M3 (mergear #263 a `test`): al escribir este reporte aún no estaban mergeadas. La CI de ambas sigue con 3 rojos que no son de este trabajo (ver «Decisiones»).
+> **AVANCE: 14 / 16 — 87,5 %.** (cierre de sueltos 2026-12-08; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-10-29-cerrar-boveda-dev/PLAN.md`)
 
 # Reporte — Poner en verde la verificación de la bóveda en `dev`/`test`
 
@@ -73,3 +73,9 @@ Agregadas H1.S1.M7 a H1.S1.M10, M12 y M13 (fallos latentes que fue mostrando la 
 1. **Asignación de las 13 skills a `F1-M`** (supuesto). Base: el commit 579ddeac y el README dicen que se instalaron para el rediseño bancario (ADR-053), que es trabajo de `F1-M`. Confirmar con el dueño del repositorio (@PabloArauzCaballero) si alguna corresponde a otro carril (p. ej. `aso`, `referrals` al sitio público `F9`).
 2. **Procedencia de las 10 skills de marketing**: sin SHA registrado en el commit de instalación; se declara «SHA no registrado» en el README. Confirmar con quien las instaló.
 3. **Redacción posterior de `Motivo` y `Cómo se verifica`** de ADR-053: solo con lo que el ADR y los reportes ya decían; no cambia la decisión. Confirmar con quien aceptó el ADR.
+
+## Cierre de sueltos 2026-12-08
+Estados del PLAN actualizados con evidencia en `evidencia/` (triage contra `origin/dev` ef4874cc8; PostgreSQL 16 local, Flutter 3.44.8, doble de lo externo declarado en cada fila).
+
+### No cubierto (consolidado)
+H1.S2.M3 cerrada como DESCARTADO (superada; confirmar con Pablo); la línea de backlog de #238 no se verificó; los 3 rojos de la CI de #262 siguen sin atribuirse a este trabajo.

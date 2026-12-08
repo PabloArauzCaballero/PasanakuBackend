@@ -187,7 +187,9 @@ class _EncabezadoDeSaldoState extends State<EncabezadoDeSaldo> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        tarjeta,
+        // La tarjeta héroe lleva dos degradados y una sombra grande: en su propia capa,
+        // lo que se anima dentro (cifra, ojo) no la vuelve a pintar entera (H5.S3.M1).
+        RepaintBoundary(child: tarjeta),
         if (widget.acciones != null) ...[
           const SizedBox(height: Espacio.s5),
           widget.acciones!,

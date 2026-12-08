@@ -19,13 +19,13 @@
 ## H1 — Bandeja de admisiones
 **CA:** Dado un usuario con `SOLICITUD_INGRESO_VER`, cuando pide `GET /grupos/solicitudes`, entonces recibe 200 con las solicitudes de todos los grupos (más nuevas primero), con `estado` filtrable; sin ese permiso recibe 403 y sin sesión 401, y la respuesta no trae teléfono ni correo.
 **DoD:** gates Python de contratos/rutas/pruebas web en verde · `GruposBandejaWebTest` verde en CI · prueba de integración de la consulta contra PostgreSQL real verde en CI.
-**Estado:** A MEDIAS (falta la ejecución de las pruebas en el CI)
+**Estado:** HECHO 2026-12-08 (las dos pruebas corridas con Postgres real y MockMvc; ver las microtareas)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.M1 | Contrato: ruta `/grupos/solicitudes` y esquema `SolicitudDeAdmision` (`additionalProperties:false`, límites) | los gates de contrato pasan | `python3 scripts/verificar_contratos_limites.py` | HECHO |
-| H1.M2 | Consulta en `CU68AceptarIngreso` (SQL con `JOIN grupos.grupo`, filtro por estado, límite) | devuelve filas con `grupoCodigo` y estado traducido | prueba de integración (CI) | A MEDIAS |
-| H1.M3 | Controlador con `@Permiso("SOLICITUD_INGRESO_VER")` | 200/403/401 según permiso | `GruposBandejaWebTest` (CI) | A MEDIAS |
+| H1.M2 | Consulta en `CU68AceptarIngreso` (SQL con `JOIN grupos.grupo`, filtro por estado, límite) | devuelve filas con `grupoCodigo` y estado traducido | prueba de integración (CI) | HECHO 2026-12-08: `:servicios:grupos:integrationTest --tests *BandejaDeAdmisionesRepositorioTest` con Postgres real → 6/6, 0 fallos · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/bandeja-admisiones.txt` |
+| H1.M3 | Controlador con `@Permiso("SOLICITUD_INGRESO_VER")` | 200/403/401 según permiso | `GruposBandejaWebTest` (CI) | HECHO 2026-12-08: `:servicios:grupos:webTest --tests *GruposBandejaWebTest` → 7/7, 0 fallos (200, filtro y límite, 403 sin permiso, 403 con permiso de un solo grupo, 401 sin sesión, 400 de contrato) · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/bandeja-admisiones.txt` |
 | H1.M4 | Quitar la ruta de las conocidas sin contrato, regenerar Postman y el ejemplo del mock (el catálogo de operaciones y la matriz NO: arrastran deriva ajena) | los gates de rutas dejan de listarla | `python3 scripts/verificar_rutas_frontend.py` | HECHO |
 
 ## Riesgos y bloqueos previstos

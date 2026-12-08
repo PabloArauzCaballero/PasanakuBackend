@@ -1,0 +1,6 @@
+> Task :servicios:kyc:integrationTest
+
+BUILD SUCCESSFUL in 35s
+36 actionable tasks: 7 executed, 29 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+name="bo.aportaya.kyc.CU01IniciarVerificacionTest" tests="6" skipped="0" failures="0" errors="0"

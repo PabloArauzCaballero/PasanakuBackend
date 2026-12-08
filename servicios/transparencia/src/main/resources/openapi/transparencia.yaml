@@ -492,6 +492,52 @@ paths:
               schema: { $ref: '#/components/schemas/PerfilDeReputacionEnGrupo' }
         '403':
           description: Quien pregunta no comparte el grupo con esa persona, o no se pudo comprobar
+  /reputacion/etapas/distribucion:
+    get:
+      operationId: consultarDistribucionPorEtapa    # D10 (Pablo, 2026-12-08)
+      summary: Cuantas personas hay en cada etapa («en la Etapa N hay X personas»), solo el conteo
+      description: >-
+        D10 (decision de Pablo 2026-12-08): el conteo AGREGADO de personas por etapa, para que la app diga
+        «en la Etapa N hay X personas» sin decir QUIEN. Una fila por etapa del modelo vigente, de la mas baja a la mas
+        alta, aunque la cantidad sea 0. Cuenta solo a quien tiene un puntaje vigente calculado con ese modelo: quien
+        todavia no tiene historial NO se infiere en la etapa base (no se sabe donde estaria). Respuesta minima
+        (regla 90.2.8): codigo, nombre, orden y cantidad; sin identificadores, sin puntajes, sin montos. Lista vacia si
+        no hay modelo vigente.
+      responses:
+        '200':
+          description: Las etapas con su cantidad de personas
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 50
+                items: { $ref: '#/components/schemas/DistribucionDeEtapa' }
+        '401':
+          description: Sin token valido
+  /reputacion/grupos/{grupoId}/resumen-de-cierre:
+    get:
+      operationId: consultarResumenDeCierreDeGrupo   # D10 (Pablo, 2026-12-08)
+      summary: El resumen de cierre de un grupo, solo agregados
+      description: >-
+        D10 (decision de Pablo 2026-12-08): lo que el grupo dejo en la reputacion, EN CONJUNTO. Cuantos hechos
+        reputacionales se registraron en el grupo, cuantos sumaron y cuantos restaron, cuantas personas distintas los
+        generaron y el conteo por tipo de hecho. Nunca dice quien: sin identificadores de persona, sin puntajes, sin
+        montos (regla 90.2.8). Solo lo ve un integrante del grupo: la pertenencia es de `grupos` y se le pregunta con el
+        token de quien llama; si no responde o responde que no, 403. El estado de cierre del grupo es de `grupos`:
+        esta operacion resume lo registrado hasta ahora y no decide si el grupo cerro. Un grupo sin hechos responde
+        todo en 0 (no es un error).
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El resumen agregado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResumenDeCierreDeGrupo' }
+        '401':
+          description: Sin token valido
+        '403':
+          description: Quien pregunta no es integrante del grupo, o no se pudo comprobar
   /reputacion/etapas:
     get:
       operationId: listarEtapas                 # etapas de reputacion (2026-10-30)
@@ -698,6 +744,40 @@ components:
         etapa:
           $ref: '#/components/schemas/EtapaParaServicio'
           description: Ausente solo si no hay catalogo de etapas; quien llama falla cerrado (regla 98.2.4)
+    DistribucionDeEtapa:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, orden, personas]
+      description: Una etapa del modelo vigente y cuantas personas hay en ella. Sin identidades.
+      properties:
+        codigo:   { type: string, maxLength: 30 }
+        nombre:   { type: string, maxLength: 60 }
+        orden:    { type: integer, minimum: 0 }
+        personas: { type: integer, minimum: 0 }
+    ConteoPorTipoDeHecho:
+      type: object
+      additionalProperties: false
+      required: [tipo, cantidad]
+      properties:
+        tipo:     { type: string, maxLength: 40 }
+        cantidad: { type: integer, minimum: 1 }
+    ResumenDeCierreDeGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, hechosRegistrados, hechosQueSumaron, hechosQueRestaron, personasConHechos, porTipo]
+      description: >-
+        Solo agregados del grupo. `hechosRegistrados` = `hechosQueSumaron` + `hechosQueRestaron` + los de impacto
+        cero. `porTipo` trae solo los tipos que ocurrieron, de mayor a menor cantidad.
+      properties:
+        grupoId:           { type: string, format: uuid }
+        hechosRegistrados: { type: integer, minimum: 0 }
+        hechosQueSumaron:  { type: integer, minimum: 0 }
+        hechosQueRestaron: { type: integer, minimum: 0 }
+        personasConHechos: { type: integer, minimum: 0 }
+        porTipo:
+          type: array
+          maxItems: 40
+          items: { $ref: '#/components/schemas/ConteoPorTipoDeHecho' }
     CalificacionParaOrden:
       type: object
       additionalProperties: false

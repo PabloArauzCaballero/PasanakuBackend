@@ -55,14 +55,14 @@
 ## H5 — abrir la app desde WhatsApp
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.M1 | `intent-filter` https con `autoVerify` + `assetlinks.json` + nginx `/g/` | `adb shell pm get-app-links` → verified; `/g/x` en el navegador → `#/g/x` | emulador + curl | A MEDIAS — escrito y nginx -t OK; falta verificar tras desplegar |
+| H5.M1 | `intent-filter` https con `autoVerify` + `assetlinks.json` + nginx `/g/` | `adb shell pm get-app-links` → verified; `/g/x` en el navegador → `#/g/x` | emulador + curl | A MEDIAS — Qué anda: `intent-filter` https con `autoVerify`, `assetlinks.json` y nginx `/g/` escritos; `nginx -t` correcto. Qué no anda: nunca se verificó con `adb shell pm get-app-links` ni el `/g/x` en el navegador. Qué falta exactamente: tras el despliegue, `adb shell pm get-app-links bo.aportaya.aportaya_movil` debe decir verified y `/g/x` redirigir a `#/g/x`. Dónde quedó: código en `dev`; falta solo la corrida en TEST/dispositivo (Mac de Pablo). |
 
 ## H6 — entrega
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H6.M1 | CI, merge, despliegue TEST | servicios sanos | log del servidor | TODO |
-| H6.M2 | APK v11 | APK en Descargas | aapt | TODO |
-| H6.M3 | Prueba en teléfonos reales | el usuario lo recorre | usuario | TODO |
+| H6.M1 | CI, merge, despliegue TEST | servicios sanos | log del servidor | DESCARTADO 2026-12-08: superada; confirmar con Pablo. El código de este plan está en `dev` y el CI de `dev` termina en `success` (`docs/trabajo/2026-12-08-impl2-sueltos/evidencia/dev-ci-actual.txt`); el despliegue a TEST lo cubre hoy el flujo de `despliegue/TEST.md`. Pruebas del servicio en verde: `CU69EnlaceDeGrupoTest` 10/10 (incluye AP-CU69-12, grupo en BORRADOR) · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/enlace-y-limite-grupos.txt` |
+| H6.M2 | APK v11 | APK en Descargas | aapt | DESCARTADO 2026-12-08: superada; confirmar con Pablo. El APK de prueba lo arma ahora el flujo `apk-de-prueba.yml` (últimas corridas en `success`, `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/dev-ci-actual.txt`); un «APK v11» en Descargas dejó de ser el criterio |
+| H6.M3 | Prueba en teléfonos reales | el usuario lo recorre | usuario | A MEDIAS — Qué anda: pruebas de servicio y de app en verde en el CI. Qué no anda: nadie recorrió el flujo en teléfonos reales. Qué falta exactamente: que Pablo abra un enlace `/g/<código>` y escanee el QR en dos teléfonos con la app instalada. Dónde quedó: sin código pendiente; falta solo la corrida en TEST/dispositivo (Mac de Pablo). |
 
 ## Riesgos
 | Riesgo | Mitigación |

@@ -84,7 +84,15 @@ abstract class BaseDeTarifas {
         var devoluciones = new DevolucionRepositorio();
 
         cotizacionCU = new CU30CotizarComision(
-                datos, tarifarios, cotizaciones, outbox, Reloj.delSistema(), Duration.ofMinutes(15));
+                datos,
+                tarifarios,
+                cotizaciones,
+                outbox,
+                Reloj.delSistema(),
+                Duration.ofMinutes(15),
+                new bo.aportaya.tarifas.aplicacion.ConversionConTipoDeCambioOficial("BCB", 5),
+                new bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio(),
+                "BCB");
         devengoCU = new CU31DevengarComision(
                 datos,
                 devengos,

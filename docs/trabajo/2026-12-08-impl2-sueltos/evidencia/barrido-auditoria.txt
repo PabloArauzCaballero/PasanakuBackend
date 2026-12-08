@@ -1,0 +1,6 @@
+> Task :servicios:auditoria:testBarrido
+
+BUILD SUCCESSFUL in 26s
+33 actionable tasks: 7 executed, 26 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+name="bo.aportaya.auditoria.BarridoTest" tests="2" skipped="0" failures="0" errors="0"
