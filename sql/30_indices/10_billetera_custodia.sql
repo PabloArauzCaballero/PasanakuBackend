@@ -70,12 +70,28 @@ CREATE INDEX IF NOT EXISTS ix_retencion_saldo_socio_comercial_id
 CREATE INDEX IF NOT EXISTS ix_reverso_transaccion_transaccion_original_id
   ON nucleo_financiero.reverso_transaccion (transaccion_original_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'nucleo_financiero' AND c.relname = 'uq_reverso_transaccion_transaccion_reverso_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX nucleo_financiero.uq_reverso_transaccion_transaccion_reverso_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reverso_transaccion_transaccion_reverso_id
   ON nucleo_financiero.reverso_transaccion (transaccion_reverso_id);
 
 CREATE INDEX IF NOT EXISTS ix_solicitud_reverso_transaccion_original_id
   ON nucleo_financiero.solicitud_reverso (transaccion_original_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'nucleo_financiero' AND c.relname = 'uq_solicitud_reverso_reverso_transaccion_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX nucleo_financiero.uq_solicitud_reverso_reverso_transaccion_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_reverso_reverso_transaccion_id
   ON nucleo_financiero.solicitud_reverso (reverso_transaccion_id);
 
@@ -114,6 +130,14 @@ CREATE INDEX IF NOT EXISTS ix_orden_recarga_estado
 CREATE INDEX IF NOT EXISTS ix_orden_retiro_cuenta_billetera_id
   ON nucleo_financiero.orden_retiro (cuenta_billetera_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'nucleo_financiero' AND c.relname = 'uq_orden_retiro_retencion_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX nucleo_financiero.uq_orden_retiro_retencion_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_retiro_retencion_id
   ON nucleo_financiero.orden_retiro (retencion_id);
 
@@ -123,6 +147,14 @@ CREATE INDEX IF NOT EXISTS ix_orden_retiro_solicitada_por
 CREATE INDEX IF NOT EXISTS ix_orden_retiro_estado
   ON nucleo_financiero.orden_retiro (estado);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'nucleo_financiero' AND c.relname = 'uq_orden_retiro_referencia_proveedor'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX nucleo_financiero.uq_orden_retiro_referencia_proveedor;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_retiro_referencia_proveedor
   ON nucleo_financiero.orden_retiro (referencia_proveedor);
 
@@ -138,6 +170,14 @@ CREATE INDEX IF NOT EXISTS ix_transferencia_p2p_cuenta_billetera_destino_id
 CREATE INDEX IF NOT EXISTS ix_movimiento_custodia_cuenta_custodia_id
   ON nucleo_financiero.movimiento_custodia (cuenta_custodia_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'nucleo_financiero' AND c.relname = 'uq_movimiento_custodia_movimiento_bancario_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX nucleo_financiero.uq_movimiento_custodia_movimiento_bancario_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_movimiento_custodia_movimiento_bancario_id
   ON nucleo_financiero.movimiento_custodia (movimiento_bancario_id);
 
@@ -237,5 +277,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_discrepancia_proveedor_referencia_id_tipo_h
 CREATE INDEX IF NOT EXISTS ix_qr_transferencia_cuenta_billetera_id
   ON nucleo_financiero.qr_transferencia (cuenta_billetera_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'nucleo_financiero' AND c.relname = 'uq_qr_transferencia_transaccion_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX nucleo_financiero.uq_qr_transferencia_transaccion_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_qr_transferencia_transaccion_id
   ON nucleo_financiero.qr_transferencia (transaccion_id);

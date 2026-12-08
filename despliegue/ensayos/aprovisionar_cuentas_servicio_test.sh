@@ -48,7 +48,7 @@
 #
 # Fuera de TEST no sirve ni debe correrse: aborta si identidad no corre con el perfil `local`.
 
-POR_OMISION=(grupos entregas inversiones garantia kyc organizador)
+POR_OMISION=(grupos entregas inversiones garantia kyc organizador nucleo-financiero)
 
 # servicio -> codigo publico (<= 12) · telefono SINTETICO NO ASIGNABLE (en Bolivia ningun numero empieza con 0 despues
 # del +591; cumple el patron ^\+591\d{8}$ del login) · prefijo de variables · rol.
@@ -63,6 +63,9 @@ cuenta_de() {
     kyc)         echo "SVCKYC +59100009005 KYC SERVICIO_KYC" ;;
     # R-UIF-09 (H4.S3.M4): organizador le pregunta a kyc por la diligencia reforzada de quien postula (CU-90).
     organizador) echo "SVCORGANIZA +59100009006 ORGANIZADOR SERVICIO_ORGANIZADOR" ;;
+    # MKT Ola 2 (CU-148/149): nucleo-financiero le pregunta a publicidad quien representa a un socio. Sin cuenta, la
+    # billetera del socio responde 503 AP-CU148-02 (falla cerrado). Siguiente telefono libre del rango sintetico.
+    nucleo-financiero) echo "SVCNUCLEOFIN +59100009007 NUCLEO_FINANCIERO SERVICIO_NUCLEO_FINANCIERO" ;;
     *) return 1 ;;
   esac
 }
@@ -72,7 +75,7 @@ OTORGANTE_TELEFONO=+59100009000
 uso() {
   echo "uso: ssh <host> 'bash -s [-- SERVICIO ...]' < aprovisionar_cuentas_servicio_test.sh   crea o completa (idempotente)"
   echo "     ssh <host> 'bash -s -- --estado'      < aprovisionar_cuentas_servicio_test.sh   informa, no escribe"
-  echo "     SERVICIO: grupos | entregas | inversiones | garantia | kyc | organizador"
+  echo "     SERVICIO: grupos | entregas | inversiones | garantia | kyc | organizador | nucleo-financiero"
 }
 
 # Genera o reusa clave y semilla, y produce el hash y el cifrado. Todo entra por ENTORNO y sale por stdout como
@@ -254,13 +257,17 @@ SQL
 
 # El compose de Coolify puede declarar las variables con valor literal vacio: entonces lo cargado en Coolify no llega.
 avisar_compose() {
-  local c pre
-  for c in $(docker ps --format '{{.Names}}' | grep -E '^(grupos|entregas|inversiones|garantia|kyc)-' || true); do
-    pre="$(printf '%s' "${c%%-*}" | tr '[:lower:]' '[:upper:]')"
-    if [ -z "$(docker exec "$c" printenv "${pre}_SERVICIO_TELEFONO" 2>/dev/null)" ]; then
-      echo "[aviso] ${c%%-*}: el contenedor NO recibe ${pre}_SERVICIO_TELEFONO. Si docker-compose.coolify.yml la declara vacia," \
-           "cargarla en Coolify no alcanza: hay que pasarla como \${${pre}_SERVICIO_TELEFONO:-} en scripts/generar_compose.py."
-    fi
+  local s c pre
+  for s in "${POR_OMISION[@]}"; do
+    pre="$(cuenta_de "$s" | awk '{print $3}')"
+    for c in $(docker ps --format '{{.Names}}' | grep -E "^${s}-[a-z0-9]{20,}" || true); do
+      for v in TELEFONO CLAVE TOTP_SEMILLA; do
+        if [ -z "$(docker exec "$c" printenv "${pre}_SERVICIO_${v}" 2>/dev/null)" ]; then
+          echo "[aviso] $s: el contenedor NO recibe ${pre}_SERVICIO_${v}. Si docker-compose.coolify.yml no la declara como" \
+               "\${${pre}_SERVICIO_${v}:-}, cargarla en Coolify no alcanza: corregir scripts/generar_compose.py."
+        fi
+      done
+    done
   done
 }
 

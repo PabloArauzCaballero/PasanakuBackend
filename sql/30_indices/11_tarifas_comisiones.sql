@@ -73,6 +73,14 @@ CREATE INDEX IF NOT EXISTS ix_devengo_comision_concepto_tarifa_id
 CREATE INDEX IF NOT EXISTS ix_devengo_comision_tarifario_id
   ON tarifas.devengo_comision (tarifario_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'tarifas' AND c.relname = 'uq_devengo_comision_cotizacion_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX tarifas.uq_devengo_comision_cotizacion_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_devengo_comision_cotizacion_id
   ON tarifas.devengo_comision (cotizacion_id);
 
@@ -154,6 +162,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_datos_facturacion_usuario_id_numero_documen
 CREATE INDEX IF NOT EXISTS ix_lote_envio_sin_fecha_envio
   ON tarifas.lote_envio_sin (fecha_envio);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'tarifas' AND c.relname = 'uq_lote_envio_sin_codigo_recepcion'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX tarifas.uq_lote_envio_sin_codigo_recepcion;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_lote_envio_sin_codigo_recepcion
   ON tarifas.lote_envio_sin (codigo_recepcion);
 
@@ -169,6 +185,14 @@ CREATE INDEX IF NOT EXISTS ix_evento_significativo_sin_fecha_inicio
 CREATE INDEX IF NOT EXISTS ix_evento_significativo_sin_plazo_registro
   ON tarifas.evento_significativo_sin (plazo_registro);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'tarifas' AND c.relname = 'uq_evento_significativo_sin_codigo_recepcion_evento'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX tarifas.uq_evento_significativo_sin_codigo_recepcion_evento;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_significativo_sin_codigo_recepcion_evento
   ON tarifas.evento_significativo_sin (codigo_recepcion_evento);
 

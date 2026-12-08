@@ -31,6 +31,14 @@ CREATE INDEX IF NOT EXISTS ix_orden_desembolso_entrega_id
 CREATE INDEX IF NOT EXISTS ix_orden_desembolso_estado
   ON entregas.orden_desembolso (estado);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'entregas' AND c.relname = 'uq_orden_desembolso_referencia_proveedor'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX entregas.uq_orden_desembolso_referencia_proveedor;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_referencia_proveedor
   ON entregas.orden_desembolso (referencia_proveedor);
 
@@ -160,6 +168,14 @@ CREATE INDEX IF NOT EXISTS ix_verificacion_cuenta_destino_cuenta_destino_id
 CREATE INDEX IF NOT EXISTS ix_verificacion_cuenta_destino_verificada_por
   ON entregas.verificacion_cuenta_destino (verificada_por);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'entregas' AND c.relname = 'uq_verificacion_cuenta_destino_revisa_a_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX entregas.uq_verificacion_cuenta_destino_revisa_a_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_revisa_a_id
   ON entregas.verificacion_cuenta_destino (revisa_a_id);
 

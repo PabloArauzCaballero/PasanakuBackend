@@ -1,6 +1,14 @@
 -- Índices y restricciones de unicidad del módulo 08 — Garantía, Incumplimiento, Cobranza y Sanciones
 -- Generado por scripts/generar_ddl.py — no editar a mano.
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'garantia' AND c.relname = 'uq_fondo_garantia_grupo_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX garantia.uq_fondo_garantia_grupo_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_fondo_garantia_grupo_id
   ON garantia.fondo_garantia (grupo_id);
 
@@ -31,6 +39,14 @@ CREATE INDEX IF NOT EXISTS ix_registro_incumplimiento_participante_id
 CREATE INDEX IF NOT EXISTS ix_registro_incumplimiento_grupo_id
   ON garantia.registro_incumplimiento (grupo_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'garantia' AND c.relname = 'uq_registro_incumplimiento_obligacion_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX garantia.uq_registro_incumplimiento_obligacion_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_registro_incumplimiento_obligacion_id
   ON garantia.registro_incumplimiento (obligacion_id);
 
@@ -130,6 +146,14 @@ CREATE INDEX IF NOT EXISTS ix_deuda_participante_grupo_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_deuda_participante_registro_id
   ON garantia.deuda_participante (registro_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'garantia' AND c.relname = 'uq_deuda_participante_cobertura_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX garantia.uq_deuda_participante_cobertura_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_deuda_participante_cobertura_id
   ON garantia.deuda_participante (cobertura_id);
 

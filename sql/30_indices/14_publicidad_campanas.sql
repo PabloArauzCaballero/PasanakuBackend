@@ -4,6 +4,14 @@
 CREATE UNIQUE INDEX IF NOT EXISTS uq_socio_comercial_numero_documento
   ON publicidad.socio_comercial (numero_documento);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'publicidad' AND c.relname = 'uq_socio_comercial_matricula_seprec'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX publicidad.uq_socio_comercial_matricula_seprec;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_socio_comercial_matricula_seprec
   ON publicidad.socio_comercial (matricula_seprec);
 
@@ -73,6 +81,14 @@ CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_socio_comercial_id
 CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_comprada_por
   ON publicidad.compra_a_aliado (comprada_por);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'publicidad' AND c.relname = 'uq_compra_a_aliado_retencion_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX publicidad.uq_compra_a_aliado_retencion_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_compra_a_aliado_retencion_id
   ON publicidad.compra_a_aliado (retencion_id);
 

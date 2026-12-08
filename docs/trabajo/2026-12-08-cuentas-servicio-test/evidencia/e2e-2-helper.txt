@@ -1,0 +1,10 @@
+  ✓   1 [chromium] › e2e-test/perfil-productos-importacion.e2e.ts:29:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › ingreso real: correo, clave y código de la app llevan al portal, con consola y red limpias (8.2s)
+  ✘   2 [chromium] › e2e-test/perfil-productos-importacion.e2e.ts:35:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › perfil: un teléfono fuera del contrato se pinta junto a su campo sin enviar nada, lo escrito se conserva y no se guarda nada (1.5s)
+  ✘   5 [chromium] › e2e-test/retiro-con-segundo-factor.e2e.ts:57:7 › portal del socio · backend REAL de TEST · retiro con segundo factor (saldo cero) › CU-149: el menú ofrece «Retirar» solo si el contrato lo habilita; si lo habilita, la pantalla dice qué hacer y el monto fuera del disponible va al campo (0ms)
+  ✓  14 [chromium] › e2e-test/totp-rfc6238.e2e.ts:26:7 › TOTP RFC 6238 (vectores publicados) › con 6 dígitos es el sufijo del de 8 (truncado dinámico) y respeta el paso de 30 s (0ms)
+  ✓  15 [chromium] › e2e-test/totp-rfc6238.e2e.ts:33:7 › TOTP RFC 6238 (vectores publicados) › una semilla que no es base32 se rechaza sin mostrarla (1ms)
+    Error: expect(page).not.toHaveURL(expected) failed
+    Received string: "http://127.0.0.1:4401/ingreso"
+  2 failed
+  4 did not run
+  9 passed (33.6s)

@@ -67,6 +67,14 @@ CREATE INDEX IF NOT EXISTS ix_mensaje_chat_retener_hasta
 CREATE INDEX IF NOT EXISTS ix_adjunto_chat_conversacion_id
   ON conversaciones.adjunto_chat (conversacion_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'conversaciones' AND c.relname = 'uq_adjunto_chat_mensaje_chat_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX conversaciones.uq_adjunto_chat_mensaje_chat_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_adjunto_chat_mensaje_chat_id
   ON conversaciones.adjunto_chat (mensaje_chat_id);
 
