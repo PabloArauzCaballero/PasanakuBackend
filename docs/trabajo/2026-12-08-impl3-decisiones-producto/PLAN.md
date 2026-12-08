@@ -28,11 +28,11 @@
 ## H2 — D13 · Aval entre participantes retirado (410)
 **CA:** Dado cualquier usuario, cuando llama `ejecutarAval`, entonces recibe 410 `AP-CU26-08` y no cambia nada.
 **DoD:** test web de garantía en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Cierra fila de origen | Estado |
 |---|---|---|---|---|---|
-| H2.M1 | Correr el test existente `IncumplimientosControllerWebTest` (410 AP-CU26-08) y confirmar que ejercita la ruta real | El test pasa | `./gradlew :servicios:garantia:test --tests '*IncumplimientosControllerWebTest*'` | tanda2-l2 H1.S3.M6 | TODO |
+| H2.M1 | Correr el test existente `IncumplimientosControllerWebTest` (410 AP-CU26-08) y confirmar que ejercita la ruta real | El test pasa | `./gradlew :servicios:garantia:test --tests '*IncumplimientosControllerWebTest*'` | tanda2-l2 H1.S3.M6 | HECHO — `./gradlew :servicios:garantia:webTest --tests '*IncumplimientosControllerWebTest*'` BUILD SUCCESSFUL, ReclamoEnCurso 3/3 incl. «ejecutar el aval responde 410 AP-CU26-08» (evidencia/H2.M1-aval-410.txt) |
 
 ## H3 — D12 · Subastas de cupo retiradas
 **CA:** Dado el contrato de `entregas`, cuando se busca subasta/mercado de cupos, entonces ninguna operación existe y los artefactos derivados están regenerados; las tablas se contraen solo si es seguro.
