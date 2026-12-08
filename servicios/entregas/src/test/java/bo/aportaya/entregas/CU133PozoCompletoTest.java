@@ -50,7 +50,8 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
         var salida = fondear(c, "fondeo-2-" + c.e().turnoId());
 
         assertThat(salida.estadoDelFondeo()).isEqualTo("CON_PENDIENTE");
-        // Cuadre desde la fuente: pozo = confirmado + mutual + faltante; faltante = pendiente (la empresa no cubre nada).
+        // Cuadre desde la fuente: pozo = confirmado + mutual + faltante; faltante = pendiente (la empresa no cubre
+        // nada).
         var f = dsl.fetchOne(
                 """
                 SELECT monto_pozo, monto_confirmado, monto_cubierto_mutual, monto_faltante,

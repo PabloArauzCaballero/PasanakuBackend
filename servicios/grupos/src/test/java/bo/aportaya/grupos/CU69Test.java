@@ -123,8 +123,7 @@ class CU69Test extends BaseDeCU69 {
     void criterio4() {
         // El aval entre participantes se retiro (F2.M5): ninguna referencia, verificada o no, puede
         // constituirse en avalista, porque la tabla ya no existe.
-        assertThat(rechazaLaBase("SELECT 1 FROM garantia.aval_participante"))
-                .containsIgnoringCase("aval_participante");
+        assertThat(rechazaLaBase("SELECT 1 FROM garantia.aval_participante")).containsIgnoringCase("aval_participante");
     }
 
     @Test

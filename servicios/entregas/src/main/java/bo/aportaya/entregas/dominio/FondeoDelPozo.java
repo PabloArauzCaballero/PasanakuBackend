@@ -15,12 +15,7 @@ public final class FondeoDelPozo {
 
     private FondeoDelPozo() {}
 
-    public record Resultado(
-            Dinero pozo,
-            Dinero confirmado,
-            Dinero cubiertoMutual,
-            Dinero faltante,
-            Dinero pendiente) {
+    public record Resultado(Dinero pozo, Dinero confirmado, Dinero cubiertoMutual, Dinero faltante, Dinero pendiente) {
 
         public boolean completo() {
             return pendiente.esCero();
@@ -29,11 +24,6 @@ public final class FondeoDelPozo {
 
     public static Resultado calcular(RecaudoDelPozo.Recaudo recaudo) {
         Dinero faltante = recaudo.faltante();
-        return new Resultado(
-                recaudo.pozo(),
-                recaudo.confirmado(),
-                recaudo.cubiertoMutual(),
-                faltante,
-                faltante);
+        return new Resultado(recaudo.pozo(), recaudo.confirmado(), recaudo.cubiertoMutual(), faltante, faltante);
     }
 }

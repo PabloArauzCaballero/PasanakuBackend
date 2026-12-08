@@ -98,8 +98,7 @@ class EntregaAutomaticaTest {
     }
 
     private void elRegistroDeja(String estado) {
-        var cifras = new FondeoDelPozo.Resultado(
-                bob("6000.00"), bob("6000.00"), bob("0.00"), bob("0.00"), bob("0.00"));
+        var cifras = new FondeoDelPozo.Resultado(bob("6000.00"), bob("6000.00"), bob("0.00"), bob("0.00"), bob("0.00"));
         when(registro.refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.eq(false)))
                 .thenReturn(new RegistroDelFondeo.Salida(UUID.randomUUID(), UUID.randomUUID(), estado, cifras, true));
     }
