@@ -1,0 +1,12 @@
+$ python3 .claude/hooks/blocker_gate.py --self-test
+PASS  no bloquea un plan ya cerrado
+PASS  dos de tres niveles NO alcanza
+PASS  el mensaje nombra la regla
+PASS  el mensaje dice como salir
+PASS  el mensaje nombra la via de escape
+PASS  evento ilegible deja pasar
+
+blocker_gate self-test: 11 PASS, 0 FAIL
+rc=0
+$ echo '{}' | python3 .claude/hooks/blocker_gate.py   (corrida en el repo, rama del plan)
+rc=0

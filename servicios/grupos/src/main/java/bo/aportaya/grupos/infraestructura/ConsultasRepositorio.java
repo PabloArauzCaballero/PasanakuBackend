@@ -36,16 +36,24 @@ public class ConsultasRepositorio {
         // Busca entre los participantes de OTROS: la politica de fila deja al titular ver solo
         // lo suyo. La consulta devuelve unicamente un id de usuario, no la fila, y por eso es
         // el unico lugar donde se lee con rol de sistema.
-        var fila = bo.aportaya.plataforma.datos.Datos.comoSistema(
+        // El alias es visible y no es unico (`participante.alias` no tiene indice unico): si dos
+        // personas distintas lo comparten, no hay destino. Se piden hasta dos usuarios distintos y
+        // solo se resuelve cuando hay exactamente uno; con `LIMIT 1` ganaba cualquiera de los dos
+        // y la transferencia podia llegar a una persona ajena (F1.S4.M2, L3 DINERO-002).
+        var filas = bo.aportaya.plataforma.datos.Datos.comoSistema(
                 dsl,
-                () -> dsl.fetchOne(
+                () -> dsl.fetch(
                         """
-                SELECT p.usuario_id AS usuario
+                SELECT DISTINCT p.usuario_id AS usuario
                   FROM grupos.participante p
                  WHERE p.alias = ? AND p.estado = 'ACTIVO'
-                 LIMIT 1
+                 LIMIT 2
                 """,
                         alias));
+        if (filas.size() != 1) {
+            return Optional.empty();
+        }
+        var fila = filas.get(0);
         return fila == null ? Optional.empty() : Optional.ofNullable(fila.get("usuario", UUID.class));
     }
 
