@@ -80,20 +80,25 @@ public class CU64TraspasarCupo {
                     && !entrada.grupoDeLaRuta().get().equals(cupo.grupoId())) {
                 throw new ErrorDeNegocio(CodigoError.de(64, 1), "Ese cupo no existe.");
             }
+            // Reintento: el MISMO acuerdo ya traspaso ESTE cupo a ESTE entrante y quien llama es quien lo traspaso. Va
+            // ANTES de exigir que quien llama sea el titular: despues del traspaso el titular ya es el entrante, y
+            // sin esto el reintento (o el pedido que llega justo despues del commit del primero) recibia
+            // AP-CU64-06 en lugar del traspaso original (regla 96.3.3, B39).
+            if (entrada.acuerdoId().isPresent()) {
+                var previo = traspasos.yaTraspasadoPor(
+                        dsl,
+                        entrada.cupoId(),
+                        entrada.acuerdoId().get(),
+                        entrada.entranteId(),
+                        entrada.titularQueLlama());
+                if (previo.isPresent()) {
+                    return previo.get();
+                }
+            }
             // Traspasa quien tiene el cupo (decision de Pablo, 2026-10-30): el grupo ya aprobo el traspaso
             // por votacion, asi que no hace falta un organizador de intermediario. Nadie mas puede.
             if (entrada.titularQueLlama().isPresent() && !cupo.participanteId().equals(entrada.titularQueLlama())) {
                 throw noEsTitular();
-            }
-
-            // Reintento: el MISMO acuerdo ya traspaso ESTE cupo a ESTE entrante. Se devuelve ese traspaso; sin
-            // esto repetir la peticion (la app, el usuario) creaba otro traspaso y movia el cupo de nuevo (B39).
-            if (entrada.acuerdoId().isPresent()) {
-                var previo = traspasos.yaTraspasado(
-                        dsl, entrada.cupoId(), entrada.acuerdoId().get(), entrada.entranteId());
-                if (previo.isPresent()) {
-                    return previo.get();
-                }
             }
 
             // Un id de acuerdo no es un acuerdo: si viene, tiene que existir, ser de este grupo,
