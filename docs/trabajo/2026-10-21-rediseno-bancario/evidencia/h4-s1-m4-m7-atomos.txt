@@ -22,3 +22,6 @@ CI del PR #776 (job Frontend): 3 pruebas de apps/movil en rojo, 1419 ok. Causa: 
 Reproducido aquí con los clientes Dart bajados del artefacto de CI (gradle local genera otros). Goldens regenerados y visto anverso-360.png.
 $ flutter test paso_capturas_test.dart h4_ci_icono_visual_test.dart -> +5: All tests passed!
 No cubierto: el resto de la suite de apps/movil (en CI solo esas 3 fallaban).
+
+CI «App — goldens (Linux)»: 54 goldens de apps/movil en rojo por el mismo cambio buscado (ChipEstado con ícono, más ancho; a texto 130 % algunos títulos bajan una línea).
+Reproducido: flutter test test/goldens --timeout 60s -> 54 «Pixel test failed». Regenerado con --update-goldens (+322 ok), vistos h8-ayuda-oscura-360-130-lista y en-espera-oscuro-360; segunda corrida sin --update-goldens: +322: All tests passed!
