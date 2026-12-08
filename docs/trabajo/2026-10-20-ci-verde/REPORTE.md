@@ -1,3 +1,5 @@
+> **AVANCE: 10 / 14 — 71,4 %.** (cierre de sueltos 2026-12-08; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-10-20-ci-verde/PLAN.md`)
+
 # Reporte — CI en verde en dev y test sin regresiones
 
 > **AVANCE: 9 / 14 — 64,3 %.** El CI del backend quedó en VERDE en #168 (test) y #169 (dev) sobre `3c29e51b`: los 10 jobs que corren pasan, «Los cinco corredores» incluido. Quedan abiertos: Frontend (el CI lo saltea porque esta PR no lo toca) y `diseno_flutter` (de Pablo). Las PRs NO se mergearon.
@@ -102,3 +104,9 @@ pass | Bóveda, seguridad, carriles y despliegue coherentes · Esquema, semillas
 pass | Detectar impacto del cambio
 skipping | Frontend, App (goldens, iOS), Contratos y clientes generados, OSV, Punta a punta
 ```
+
+## Cierre de sueltos 2026-12-08
+Estados del PLAN actualizados con evidencia en `evidencia/` (triage contra `origin/dev` ef4874cc8; PostgreSQL 16 local, Flutter 3.44.8, doble de lo externo declarado en cada fila).
+
+### No cubierto (consolidado)
+Solo se citó una corrida de CI existente; no se disparó ninguna.

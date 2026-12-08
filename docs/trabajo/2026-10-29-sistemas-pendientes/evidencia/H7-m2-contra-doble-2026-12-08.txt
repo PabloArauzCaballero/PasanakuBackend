@@ -1,0 +1,8 @@
+# 2026-12-08 · H7.S1.M2 cerrada CONTRA DOBLE (regla 65): sin credenciales ni permiso para tocar TEST
+$ yarn ng test --include=src/app/rutas/sistemas/**/*.spec.ts  (apps/backoffice; datos, vacio y error de las pestañas con el cliente simulado)
+ Test Files  52 passed (52)
+      Tests  253 passed (253)
+   Start at  14:43:04
+   Duration  23.95s (transform 1.50s, setup 679ms, import 1.98s, tests 20.39s, environment 600ms)
+
+# Contra TEST real NO se ejercito: ingreso como ADMIN_PLATAFORMA y confirmar fuenteDisponible=true en Outbox.
