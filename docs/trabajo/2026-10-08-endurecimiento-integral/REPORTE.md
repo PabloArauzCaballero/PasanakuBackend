@@ -1,6 +1,6 @@
 # Reporte — Endurecimiento integral (cierre tras el corte por falta de RAM)
 
-> **AVANCE: 96 / 118 — 81,4 %.** (`microtareas HECHO / total` de `PLAN.md`, calculado con `python3 .claude/hooks/plan_status.py`; `A MEDIAS` cuenta como no hecha. Cierre 2026-12-08: de 93 a 96; 1 DESCARTADO aparte.)
+> **AVANCE: 97 / 118 — 82,2 %.** Cierre 2026-12-08 (sesión de implementación): `python3 .claude/hooks/plan_status.py` sobre `PLAN.md`; `A MEDIAS` cuenta como no hecha. H17.S9.M1 pasó a HECHO; H14.S1.M5 pasó de TODO a A MEDIAS.
 
 - Fecha: 2026-10-08 · Plan: [PLAN.md](./PLAN.md) · Notas: [NOTAS.md](./NOTAS.md) · Repos: PasanakuBackend (principal), PasanakuFrontend (carril E). Integrado sobre `origin/test` en la rama `justin/feature/cierre-endurecimiento-2026-10-08` (ver «Integración sobre test»).
 - Peldaño de evidencia alcanzado: **TESTED por servicio** (regla 30, peldaño 4), contra PostgreSQL real vía Testcontainers. **No** se alcanzó `REGRESSION_VERIFIED` global: falta integración real entre servicios y E2E de punta a punta.
@@ -366,3 +366,10 @@ Rama `claude/cierre-endurecimiento-20261208`. Peldaño: **TESTED** en lo que se 
 - Clasificación del único rojo inicial de backoffice (`entrada-estricta.spec.ts`, 10 fallos): `ENVIRONMENT`, faltaba el artefacto generado `packages/simulado/generado`; tras `yarn workspace @aportaya/simulado run build` pasa 228/228. No se tocó código ni tests.
 - No avanzaron (sin cambio de estado): H17.S9.M1 y los bloqueos de TEST necesitan el daemon de Docker, que esta sesión no tiene. H17.S9.M4, M5 y M7 necesitan Flutter, que tampoco hay. H17.S9.M6 pide una captura a 360 px de un componente que no corre aislado sin la app. H15 y H16 siguen en `DECISION_REQUIRED` (negocio). Falta solo la corrida en TEST/dispositivo (Mac de Pablo) para los que dependen de ellos.
 - No cubierto: móvil, capturas visuales, `ng lint`, E2E.
+
+
+## Cierre 2026-12-08 (2) — integración real con Docker local
+- H17.S9.M1: `:servicios:grupos:integrationTest` rc=0, 377 tests 0 fallos, incluye `CU69AceptacionIdempotenteTest` (evidencia en `../2026-10-03-campania-cu-principales/evidencia/impl-20261208/`). → HECHO.
+- H14.S1.M5: `scripts/entrega_simulada.sh` existe y `bash -n` rc=0; no se corrió (levanta servidores/Docker del stack). A MEDIAS: falta solo la corrida en un clon limpio (Mac de Pablo).
+- Siguen sin cerrar y por qué: H3.S1.M4, H17.S7.M3 (TEST/clave SSH, simulado contra doble en 3 niveles); H15.*/H16.* (DECISION_REQUIRED de negocio); H12.S1.M2/M4, H14.S1.M1/M4, H17.S9.M4/M5/M6/M7 (Flutter, capturas con servidor, CI macOS: falta solo la corrida en TEST/dispositivo (Mac de Pablo)).
+- No cubierto: Flutter, capturas visuales, runtime HTTP. Peldaño: TESTED.
