@@ -38,6 +38,9 @@
 - Qué falta exactamente: `CU30TipoDeCambioTest` en `integrationTest` (USD→BOB con cotización `BCB` sintética cargada, repetición con la misma clave, sin cotización → 422 `AP-CU30-05`, fuente `MANUAL` → 422); quién carga `catalogo.tipo_cambio` con la fuente BCB y su procedencia (hoy solo hay una fila `MANUAL` sintética en `sql/61_dev`).
 - Dónde quedó: rama del trabajo, compila, `spotlessCheck` verde.
 
+### Actualización posterior (CI de #790 en `40142f070`)
+`Los cinco corredores` (incluye `transparencia:integrationTest` con `AgregadosRepositorioTest`) pasó en verde en el CI con Docker, y los 19 checks del PR terminaron en éxito o `skipped`. Antes falló 3 de 178 por un error de mi test (usaba un `grupo_id` inexistente; hay FK), corregido en `40142f070`. Con eso, H1.S1.M2 tiene su prueba contra base real; el avance de arriba (9/12) no se recalculó. Siguen sin ejercitarse en base real el camino convertido de CU-30 y la contracción de tablas.
+
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
