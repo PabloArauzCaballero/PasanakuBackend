@@ -134,6 +134,13 @@ public class BilleteraController extends RutasDelMercadoDeLaBilletera {
         return fondeo.solicitarRecarga(idempotencyKey, cuerpo, sesion.actual());
     }
 
+    @Override
+    @Permiso("BILLETERA_VER")
+    public ResponseEntity<SalidaRecarga> verRecarga(UUID ordenId) {
+        Traza.marcarCasoDeUso("CU-10", ordenId.toString());
+        return fondeo.verRecarga(ordenId, sesion.actual());
+    }
+
     // Acreditar es confirmar que la plata llego: no lo hace quien la pide (91.3). Hasta que
     // exista el webhook de la pasarela para recargas, lo confirma tesoreria.
     @Override

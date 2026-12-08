@@ -45303,6 +45303,125 @@
     }
   },
   {
+    "id": "src-verRecarga",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/billetera/recargas/{ordenId}",
+    "operationId": "verRecarga",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "La orden de recarga propia, con su estado, vencimiento y QR",
+    "explicacionNegocio": "[CONTRATO] (1.11.0) Para que la app siga la orden (PENDIENTE, ACREDITADA, EXPIRADA) y, mientras este PENDIENTE, vuelva a mostrar el QR y la cuenta regresiva sin crear otra orden. Solo el titular de la billetera de la orden: para cualquier otra persona la orden \"no existe\" (404), igual que una orden inexistente. No se distingue ni se filtra nada de la orden ajena (BOLA).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_verRecarga",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro ordenId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaRecarga",
+      "campos": [
+        {
+          "nombre": "ordenRecargaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenRecargaId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 20",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "expiraEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expiraEn de la operación"
+        },
+        {
+          "nombre": "acreditara",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo acreditara de la operación"
+        },
+        {
+          "nombre": "cobroQr",
+          "tipo": "CobroQrRecarga",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El QR dinamico que paga ESTA orden, tal como lo emitio el proveedor. Ausente si el proveedor no emite QR. `origen` PRUEBA es un QR de ambiente de prueba que ningun banco puede pagar: la app lo muestra con un sello y ofrece «Simular pago»."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "ordenId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "ordenRecargaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "Ejemplo de texto",
+      "expiraEn": "2026-10-20T14:30:00Z",
+      "acreditara": {
+        "monto": {},
+        "moneda": {}
+      },
+      "cobroQr": {
+        "contenido": {},
+        "origen": {}
+      }
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `verRecarga`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-acreditarRecarga",
     "servicio": "src",
     "metodo": "POST",

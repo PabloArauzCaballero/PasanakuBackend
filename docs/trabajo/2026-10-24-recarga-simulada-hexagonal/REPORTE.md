@@ -1,6 +1,6 @@
 # Reporte — Recarga de saldo simulada de punta a punta, con puertos y adaptadores
 
-> **AVANCE: 3 / 55 — 5,5 %.** Sesión 2026-12-08: H3.S1.M3 (asiento espejo en el mayor) y H3.S2.M2 (expiración programada) con tests en verde; 6 DESCARTADO (superadas; confirmar con Pablo); 47 siguen TODO. Ver «Implementación 2026-12-08».
+> **AVANCE: 4 / 55 — 7,3 %.** Sesión 2026-12-08: H3.S1.M3 (asiento espejo en el mayor), H3.S2.M2 (expiración programada) y H4.S1.M2 (GET de una recarga) con tests en verde; 6 DESCARTADO (superadas; confirmar con Pablo); 47 siguen TODO. Ver «Implementación 2026-12-08».
 
 - Fecha: 2026-10-24 · Plan: [PLAN.md](./PLAN.md) · Inventario: [PENDIENTES-HEREDADOS.md](./PENDIENTES-HEREDADOS.md) · Rama: `claude/plan-recarga-simulada-hexagonal` (desde `dev` 46d285dd)
 - Peldaño de evidencia alcanzado: `DISCOVERED` para el código (triage contra `origin/dev` efe586a58); H0.S1.M1 es documental y tiene su salida en `evidencia/h0-m1.txt`. Hay hallazgos citados con ruta, que vienen de cuatro agentes de planificación de solo lectura. No se escribió código ni se corrió ninguna prueba.
@@ -31,6 +31,7 @@ Entorno: PostgreSQL 16 local en 5433 (`sql/aplicar.sql`, rc=0) y `dockerd` local
 **Amenaza/control (90.6):** una recarga acreditada sin asiento dejaría libro y mayor distintos → el asiento es parte de la transacción y sin mapeo de cuentas no se acredita (`AP-CU24-02`, test `invalido`). Riesgo residual: en un entorno cuya semilla no tenga la puente enlazada a una cuenta del plan ni `SALDO_USUARIOS` en la moneda, acreditar falla (a propósito, regla 91); en USD no hay mapeo hoy.
 
 | H3.S2.M2 | `ExpiracionDeRecargas` (cron `aportaya.recarga.expiracion.cron`, por defecto cada minuto) llama a `CU10RecargarSaldo.expirarVencidas`: pasa a `EXPIRADA` las órdenes vencidas y publica `recarga_expirada` (outbox, misma transacción). Idempotente por la precondición del `UPDATE` | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU10ExpiracionTest' --tests '*CU10*'` | PASS: 5/5 y 81/81; `evidencia/h3s2m2-expiracion.txt`. Esquemas de eventos: `extraer --verificar` 0 deriva |
+| H4.S1.M2 | `GET /billetera/recargas/{ordenId}` (`verRecarga`, `BILLETERA_VER`): estado, vencimiento, `acreditara` y el QR solo mientras está PENDIENTE; solo el titular, cualquier otra persona recibe 404 `AP-CU10-09` igual que una orden inexistente | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU10ConsultaDeRecargaTest'` · `:webTest` | PASS: 4/4 y webTest 158/158; `evidencia/h4s1m2-*.txt`. Contrato 1.11.0 (aditivo), `generar_catalogo_operaciones.py` regenerado (solo suma 119 líneas) |
 
 **Ambigüedad A2 (a contabilidad):** las cuentas del espejo (1.1.01 y 2.1.01 en BOB, por la semilla `minimos`) reusan las del circuito de aportes; que contabilidad las valide.
 **Clasificación de un fallo intermedio:** la primera corrida conjunta falló con `uq_usuario_telefono_e164` duplicado — clase `ENVIRONMENT`/`DATA`: reusé una base persistente (`APORTAYA_TEST_DB_URL`) y las fixturas asumen base limpia. Se repitió con Testcontainers (base nueva) y pasó; no se tocó ningún test.

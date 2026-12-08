@@ -31,12 +31,13 @@
 #                                      algo que no coincide con la orden
 #   AP-CU11-15  PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO · no hay proveedor de desembolso
 #                                      contratado (P-15): la orden queda AUTORIZADA y retenida
+#   AP-CU10-09  RECARGA_NO_ENCONTRADA · 404 de verRecarga: la orden no existe o no es de quien pregunta (1.11.0)
 #   AP-CU11-16  RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)
 #   AP-CU11-17  SOLO_OPERADOR        · aprobar o rechazar desde una sesion que no es de operador (403, 1.7.0, H10)
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 1.10.0
+  version: 1.11.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -255,6 +256,35 @@ paths:
           # AP-CU10-05 ORDEN_EXPIRADA
           # AP-CU10-06 COTIZACION_REQUERIDA · AP-CU10-07 COTIZACION_VENCIDA
           # AP-CU10-08 COTIZACION_NO_COINCIDE
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/recargas/{ordenId}:
+    get:
+      operationId: verRecarga                 # CU-10
+      summary: La orden de recarga propia, con su estado, vencimiento y QR
+      description: >-
+        [CONTRATO] (1.11.0) Para que la app siga la orden (PENDIENTE, ACREDITADA, EXPIRADA)
+        y, mientras este PENDIENTE, vuelva a mostrar el QR y la cuenta regresiva sin crear
+        otra orden. Solo el titular de la billetera de la orden: para cualquier otra
+        persona la orden "no existe" (404), igual que una orden inexistente. No se
+        distingue ni se filtra nada de la orden ajena (BOLA).
+      parameters:
+        - name: ordenId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La orden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRecarga' }
+        '404':
+          description: AP-CU10-09 RECARGA_NO_ENCONTRADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
