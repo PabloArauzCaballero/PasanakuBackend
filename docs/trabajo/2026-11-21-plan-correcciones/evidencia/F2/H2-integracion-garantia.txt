@@ -26,3 +26,9 @@ bo.aportaya.garantia.CUIngresoAlFondoTest 11 0 0 0
 bo.aportaya.garantia.FondoRepositorioTest 3 0 0 0
 bo.aportaya.garantia.web.CU23CoberturaManualRetiradaWebTest 1 0 0 0
 total 135
+
+# Otros servicios tocados por H2 (misma base PostgreSQL 16, mismo DDL), ./gradlew :servicios:<s>:integrationTest -> BUILD SUCCESSFUL, exit 0
+entregas 228 pruebas, 0 fallos
+aportes 272 pruebas, 0 fallos
+grupos 384 pruebas, 0 fallos
+identidad 349 pruebas, 0 fallos
