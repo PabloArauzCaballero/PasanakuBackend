@@ -21,11 +21,11 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Aplicar el esquema de `origin/dev` en una base descartable y re-correr los tests web/unitarios citados por impl3 | Los 5 conjuntos de tests citados pasan | `./gradlew :servicios:cumplimiento:webTest … :servicios:entregas:webTest` → BUILD SUCCESSFUL, `evidencia/conteos-tests.txt` | TODO |
-| H1.S1.M2 | campania H6.S4.M1 (D1): BLOQUEADO → HECHO citando impl3-rls | La fila cita `h1-s1-m5-d1-psql.txt` | `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-10-03-campania-cu-principales/PLAN.md` | TODO |
-| H1.S1.M3 | campania H3.S6.M1 y H5.S5.M1 (D1, D2): quedan A MEDIAS con las cuatro respuestas (B28, B18, B19 siguen abiertos) | Sin BLOQUEADO en esas filas | idem | TODO |
-| H1.S1.M4 | campania D16: 5 filas superadas → DESCARTADO con la ruta que las reemplaza | Cada una cita ruta existente | idem | TODO |
-| H1.S1.M5 | ejec2 H2.S1.M10 (D3) → HECHO; ejec6 H3.M2 (D8) y H6.S4.M4 (D4) → HECHO | Sin BLOQUEADO en ejec2/ejec6 | `plan_status.py --path` de ambos | TODO |
+| H1.S1.M1 | Aplicar el esquema de `origin/dev` en una base descartable y re-correr los tests web/unitarios citados por impl3 | Los 5 conjuntos de tests citados pasan | `./gradlew :servicios:cumplimiento:webTest … :servicios:entregas:webTest` → BUILD SUCCESSFUL, `evidencia/conteos-tests.txt` | HECHO · `./gradlew … webTest/test` BUILD SUCCESSFUL: AmbitoDeLaPersonaWebTest 8, SubastaYMercadoFueraDelContratoWebTest 19, IncumplimientosControllerWebTest 3, ConversionConTipoDeCambioOficialTest 11, AgregadosWebTest 9, 0 fallos (`evidencia/conteos-tests.txt`, `gradle-web-unit.txt`); esquema aplicado `exit=0` (`evidencia/aplicar-esquema.txt`); `test_generar_permisos.py` exit 0 |
+| H1.S1.M2 | campania H6.S4.M1 (D1): BLOQUEADO → HECHO citando impl3-rls | La fila cita `h1-s1-m5-d1-psql.txt` | `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-10-03-campania-cu-principales/PLAN.md` | HECHO · campania H6.S4.M1 cerrada citando impl3-rls (`evidencia/plan-status-antes-despues.txt`: 83 → 84) |
+| H1.S1.M3 | campania H3.S6.M1 y H5.S5.M1 (D1, D2): quedan A MEDIAS con las cuatro respuestas (B28, B18, B19 siguen abiertos) | Sin BLOQUEADO en esas filas | idem | HECHO · H3.S6.M1 y H5.S5.M1 quedan A MEDIAS con las cuatro respuestas (B28, B18 y B19 siguen abiertos, `evidencia/plan-status-antes-despues.txt`) |
+| H1.S1.M4 | campania D16: 5 filas superadas → DESCARTADO con la ruta que las reemplaza | Cada una cita ruta existente | idem | HECHO · H3.S15.M2, H3.S15.M3, H6.S9.M1, H7.S3.M1 y H5.S3.M1 pasan a DESCARTADO por D16 con su ruta; H5.S3.M3 actualizado (ver REPORTE, ambigüedad 1) |
+| H1.S1.M5 | ejec2 H2.S1.M10 (D3) → HECHO; ejec6 H3.M2 (D8) y H6.S4.M4 (D4) → HECHO | Sin BLOQUEADO en ejec2/ejec6 | `plan_status.py --path` de ambos | HECHO · ejec2 30 → 31 de 32 y ejec6 37 → 38 de 38 (`evidencia/plan-status-antes-despues.txt`) |
 
 ### H1.S2 — Backoffice, acceso por correo, arenas y Atlas
 **CA:** las filas de D6, D7, D9, D10 y D11 reflejan su estado real.
@@ -34,9 +34,9 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | arenas H2.S2.M1 (D10): HECHO con la salida de `AgregadosWebTest` re-corrida y el CI de #790 | Cita `conteos-tests.txt` | `plan_status.py --path` arenas | TODO |
-| H1.S2.M2 | atlas H5.S1.M1 (D11): DESCARTADO por la decisión | Sin BLOQUEADO | `plan_status.py --path` atlas | TODO |
-| H1.S2.M3 | carril-a H7.S4.M1/H7.S5.M1 (D7, D9) y acceso-por-correo H5.S1.M1 (D6): A MEDIAS apuntando a #792 | Sin BLOQUEADO; cuatro respuestas | `plan_status.py --path` ambos | TODO |
+| H1.S2.M1 | arenas H2.S2.M1 (D10): HECHO con la salida de `AgregadosWebTest` re-corrida y el CI de #790 | Cita `conteos-tests.txt` | `plan_status.py --path` arenas | HECHO · arenas 25 → 26 de 36; `AgregadosWebTest` 9/9 re-corrido hoy |
+| H1.S2.M2 | atlas H5.S1.M1 (D11): DESCARTADO por la decisión | Sin BLOQUEADO | `plan_status.py --path` atlas | HECHO · atlas H5.S1.M1 DESCARTADO por D11 (`evidencia/plan-status-antes-despues.txt`) |
+| H1.S2.M3 | carril-a H7.S4.M1/H7.S5.M1 (D7, D9) y acceso-por-correo H5.S1.M1 (D6): A MEDIAS apuntando a #792 | Sin BLOQUEADO; cuatro respuestas | `plan_status.py --path` ambos | HECHO · carril A H7.S4.M1/H7.S5.M1 y acceso por correo H5.S1.M1 en A MEDIAS con las cuatro respuestas, apuntando a #792 (abierto) |
 
 ## H2 — Filas abiertas de los planes chicos (tarea 2)
 **CA:** Dado cada plan chico de la lista, cuando se revisa fila a fila, entonces lo cerrable sin TEST/teléfono/TestFlight/Mac queda HECHO con evidencia citada y lo demás queda A MEDIAS con las cuatro respuestas.
@@ -50,9 +50,9 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | endurecimiento-integral (salvo H15–H16) | Filas abiertas revisadas | `plan_status.py --path` | TODO |
-| H2.S1.M2 | plan maestro alta (2026-10-11), tableros-por-rol, backoffice-roto-en-TEST (2026-10-24) | Filas abiertas revisadas | `plan_status.py --path` | TODO |
-| H2.S1.M3 | catálogo de metadata, escáner, impl-backoffice-viejos, impl2-sueltos, kong-capturas | Filas abiertas revisadas | `plan_status.py --path` | TODO |
+| H2.S1.M1 | endurecimiento-integral (salvo H15–H16) | Filas abiertas revisadas | `plan_status.py --path` | HECHO · H3.S1.M4, H12.S1.M2, H12.S1.M4 y H14.S1.M1 reescritas con las cuatro respuestas; el resto ya las tenía; H15–H16 sin tocar |
+| H2.S1.M2 | plan maestro alta (2026-10-11), tableros-por-rol, backoffice-roto-en-TEST (2026-10-24) | Filas abiertas revisadas | `plan_status.py --path` | HECHO · revisadas: alta-atlas (13 filas), tableros-por-rol (6) y backoffice-correccion (5) ya están en A MEDIAS con las cuatro respuestas o las reescribe #788; todas exigen TEST/teléfono/Mac y no se tocaron (ver REPORTE) |
+| H2.S1.M3 | catálogo de metadata, escáner, impl-backoffice-viejos, impl2-sueltos, kong-capturas | Filas abiertas revisadas | `plan_status.py --path` | HECHO · catálogo de metadata y escáner sin filas abiertas (lo que el script cuenta como pendiente es un falso positivo de texto); kong H1.S3.M5 cita D20; impl-backoffice-viejos M2/M3 apuntan a #788; impl2-sueltos H1.S2.M3 ya tenía las cuatro respuestas y exige `flutter build apk --release` |
 
 ## H3 — Cierre
 **CA:** merge de `origin/dev` sin rebase, gates verdes, un PR a `dev`.
