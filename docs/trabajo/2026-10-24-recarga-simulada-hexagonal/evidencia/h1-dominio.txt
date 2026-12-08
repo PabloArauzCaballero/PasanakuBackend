@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:nucleo-financiero:test --tests *EstadoDeRecargaTest --tests *ConfirmacionDeRecargaTest --tests *OrdenDeRecargaTest --tests ArquitecturaTest
+BUILD SUCCESSFUL in 20s
+exit=0
+('bo.aportaya.nucleofinanciero.ArquitecturaTest', '5', '0', '0', '0')
+('bo.aportaya.nucleofinanciero.dominio.ConfirmacionDeRecargaTest', '4', '0', '0', '0')
+('bo.aportaya.nucleofinanciero.dominio.EstadoDeRecargaTest', '4', '0', '0', '0')
+('bo.aportaya.nucleofinanciero.dominio.OrdenDeRecargaTest', '13', '0', '0', '0')

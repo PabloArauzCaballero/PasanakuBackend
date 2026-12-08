@@ -123,10 +123,10 @@ public interface ProveedorDeRecargas {
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `EstadoDeRecarga` con su tabla de transiciones | `EXPIRADA→ACREDITADA` se rechaza | `…:test --tests '*EstadoDeRecargaTest'` | TODO |
-| H1.S1.M2 | `OrdenDeRecarga.abrir` y `exigirMismaSolicitud` (reusa `Dinero`) | Misma clave con otro monto da `AP-CU10-05` | `…:test --tests '*OrdenDeRecargaTest'` | TODO |
-| H1.S1.M3 | `evaluar(ConfirmacionDeRecarga, ahora, saldoMaximo)` → `Desenlace` (ACREDITAR, YA_ACREDITADA, RECHAZAR, SIGUE_PENDIENTE, DISCREPANCIA(tipo)) | MONTO_DISTINTO, PAGADO_VENCIDO y EXCEDE_SALDO_MAXIMO dan DISCREPANCIA | `…:test --tests '*OrdenDeRecargaTest'` (incluye la prueba de propiedades) | TODO |
-| H1.S1.M4 | `ConfirmacionDeRecarga` con `EstadoEnBanco` enum | Un estado desconocido no se puede construir | `…:test --tests '*ConfirmacionDeRecargaTest'` | TODO |
+| H1.S1.M1 | `EstadoDeRecarga` con su tabla de transiciones | `EXPIRADA→ACREDITADA` se rechaza | `…:test --tests '*EstadoDeRecargaTest'` · salida: `evidencia/h1-dominio.txt` (EstadoDeRecargaTest 4/4; ArquitecturaTest 5/5) | HECHO |
+| H1.S1.M2 | `OrdenDeRecarga.abrir` y `exigirMismaSolicitud` (reusa `Dinero`) | Misma clave con otro monto da `AP-CU10-05` | `…:test --tests '*OrdenDeRecargaTest'` · salida: `evidencia/h1-dominio.txt` (OrdenDeRecargaTest 13/13; ArquitecturaTest 5/5) | HECHO |
+| H1.S1.M3 | `evaluar(ConfirmacionDeRecarga, ahora, saldoMaximo)` → `Desenlace` (ACREDITAR, YA_ACREDITADA, RECHAZAR, SIGUE_PENDIENTE, DISCREPANCIA(tipo)) | MONTO_DISTINTO, PAGADO_VENCIDO y EXCEDE_SALDO_MAXIMO dan DISCREPANCIA | `…:test --tests '*OrdenDeRecargaTest'` (incluye la prueba de propiedades) · salida: `evidencia/h1-dominio.txt` (OrdenDeRecargaTest 13/13 (incluye propiedad); ArquitecturaTest 5/5) | HECHO |
+| H1.S1.M4 | `ConfirmacionDeRecarga` con `EstadoEnBanco` enum | Un estado desconocido no se puede construir | `…:test --tests '*ConfirmacionDeRecargaTest'` · salida: `evidencia/h1-dominio.txt` (ConfirmacionDeRecargaTest 4/4; ArquitecturaTest 5/5) | HECHO |
 | H1.S1.M5 | `Pata` y `TransaccionDeBilletera` pasan al dominio | Patas descuadradas no se construyen | `…:test --tests '*CuadrarPartidas*'` | TODO |
 
 ## H2 — Puertos de salida y adaptadores
@@ -241,6 +241,14 @@ public interface ProveedorDeRecargas {
 - **Siguen TODO (48):** el código hexagonal (H1–H3), `GET` de la orden, QR en `SalidaRecarga` como pide el plan, consulta automática al banco (U2), asiento espejo, `pantalla_recargar.dart` aún tiene selector QR/Tarjeta/Transferencia (`pantalla_recargar.dart:24`), la app no cotiza (sin `cotizacion` en `apps/movil/lib`), no existen `EstadoDeRecarga`, `OrdenDeRecarga`, `BancoSimuladoAdaptador`, `ConsultaDeRecargasPendientes`, `ExpiracionDeRecargas` ni `CuentaRegresiva` (grep sobre origin/dev).
 - **Por qué no se implementaron en esta sesión:** el entorno de la sesión no tiene Docker (Testcontainers), ni Flutter/Dart, ni PostgreSQL en 5433, y `generateJooq` falla (`gradlew :servicios:nucleo-financiero:test` → «Connection to 127.0.0.1:5433 refused»; evidencia `evidencia/gradle-sin-bd.txt`). Sin eso ningún DoD de H1–H7 se puede ejecutar, y cerrar sin ejecutarlo está prohibido (regla 20.6.3). No es una decisión de negocio: es entorno; se retoma en una sesión con base y Docker (regla 65: los dobles de H2.S2 se pueden escribir, pero sin el compilado jOOQ no se verifican).
 - **DECISION_REQUIRED (pregunta concreta para Pablo/Justin):** ¿se mantiene la decisión U2 (banco consultado automáticamente + QA paga desde el backoffice) o se da por buena la simulación desde la app de CORR-A? Si es lo segundo, quedan descartables también H2.S2.M2/M4, H3.S2.M1, H4.S3.M3, H5.S3 y H7.S2.M1 y el plan se reescribe.
+
+## Implementación 2026-12-08 (sesión autónoma, rama `claude/impl-recarga-20261208`)
+
+- **Entorno:** PostgreSQL 16 local levantado con `initdb` en 5433 y `sql/aplicar.sql` aplicado → `generateJooq` y `compileJava` funcionan (`./gradlew :servicios:nucleo-financiero:compileJava` exit 0). Siguen sin existir Docker (Testcontainers) ni Flutter/Dart.
+- **HECHO (4):** H1.S1.M1–M4 — `dominio/EstadoDeRecarga.java`, `OrdenDeRecarga.java` (abrir, exigirMismaSolicitud, evaluar → Desenlace), `ConfirmacionDeRecarga.java`. Desvío: `evaluar` recibe además `saldoActual` (el tope no se puede decidir sin él) y agrega `SIN_EFECTO` y `ESTADO_CONTRADICTORIO/RESPUESTA_INVALIDA` para cubrir toda la matriz estado×banco.
+- **Aún sin enchufar:** estas clases no las usa todavía `CU10RecargarSaldo` (eso es H3.S1.M1, que exige `integrationTest` con Testcontainers para no editar las pruebas `CU10*`). Quedan como dominio puro probado.
+- **H1.S1.M5 sigue TODO** (mover `Pata`/`TransaccionDeBilletera` al dominio toca `LibroDeBilletera` y sus ~10 usuarios; su DoD `*CuadrarPartidas*` no se corrió).
+- **Siguen TODO (44):** H2–H8 salvo lo descartado. Falta solo la corrida con Docker/Testcontainers (H2, H3, H4) y Flutter/dispositivo (H5, H7.S2.M3) en un entorno que los tenga (Mac de Pablo); H6 necesita el cliente Angular regenerado tras H4. La decisión U2 vs CORR-A (arriba) sigue abierta y condiciona H2.S2.M2/M4, H3.S2.M1, H4.S3.M3, H5.S3 y H7.S2.M1.
 
 ## Riesgos y bloqueos previstos
 
