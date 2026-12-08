@@ -1475,7 +1475,6 @@
             "$sql": "(SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1)"
           },
           "permite_cupos_multiples": true,
-          "requiere_avalista": false,
           "permite_ingreso_tardio": false
         }
       ],
@@ -3596,8 +3595,7 @@
           "tasa_recargo_recuperacion": 1.5,
           "vigente_desde": {
             "$sql": "(now() - interval '65 days')"
-          },
-          "exige_aval_previo": false
+          }
         }
       ],
       "comentario": "SINTETICO y SOLO DEV: valores sin procedencia que antes sembraba minimos/02 (regla 97.4.1, F3.L2.M14). Existe solo porque fondo_garantia.politica_cobertura_id es NOT NULL; se va con la contraccion de politica_cobertura (DECISION_REQUIRED de Pablo). Ningun codigo lee sus umbrales: la cobertura manual se retiro (F1.L2.M02)."

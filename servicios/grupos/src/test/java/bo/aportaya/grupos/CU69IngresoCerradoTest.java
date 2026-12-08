@@ -169,8 +169,8 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
                 """
                 INSERT INTO grupos.configuracion_grupo
                   (grupo_id, permite_cupos_multiples, max_cupos_por_persona,
-                   requiere_avalista, permite_ingreso_tardio, hora_limite_pago, tolerancia_monto_parcial)
-                VALUES (?, false, 1, false, false, TIME '23:59', 0.00)
+                   permite_ingreso_tardio, hora_limite_pago, tolerancia_monto_parcial)
+                VALUES (?, false, 1, false, TIME '23:59', 0.00)
                 """,
                 grupo);
     }

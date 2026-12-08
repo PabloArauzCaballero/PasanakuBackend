@@ -102,7 +102,6 @@ package "Fondo de Garantia" {
     - topeCoberturaPorParticipante: Decimal
     - topeCoberturaPorPeriodo: Decimal
     - maxCoberturasPorParticipante: Integer
-    - exigeAvalPrevio: Boolean
     - requiereAprobacionManualDesde: Decimal
     - plazoRecuperacionDias: Integer
     - tasaRecargoRecuperacion: Decimal
@@ -878,7 +877,6 @@ entity "politica_cobertura" as polcob {
   tope_cobertura_por_participante : DECIMAL(14,2)
   tope_cobertura_por_periodo : DECIMAL(14,2)
   max_coberturas_por_participante : SMALLINT
-  exige_aval_previo : BOOLEAN
   requiere_aprobacion_manual_desde : DECIMAL(14,2)
   plazo_recuperacion_dias : SMALLINT
   tasa_recargo_recuperacion : DECIMAL(5,2)
