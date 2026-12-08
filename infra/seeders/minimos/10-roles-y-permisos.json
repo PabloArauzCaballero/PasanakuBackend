@@ -397,6 +397,15 @@
           "exige_motivo": true
         },
         {
+          "codigo": "CADENA_SELLAR",
+          "descripcion": "Sellar un bloque de la cadena de transparencia (CU-72); separado de la lectura de la bitácora",
+          "recurso": "bloque_transparencia",
+          "accion": "ESCRIBIR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "CATALOGO_EDITAR",
           "descripcion": "Editar catálogos regulatorios",
           "recurso": "catalogo",
@@ -1119,6 +1128,26 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "ACCESOS_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CADENA_SELLAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SYSTEMS_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CADENA_SELLAR"
           }
         },
         {

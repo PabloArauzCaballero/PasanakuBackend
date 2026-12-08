@@ -31,7 +31,7 @@
 | H2.M3 | L3L5 H1.S1.M6 importes con moneda y `CHECK >= 0` en `grupos` | `INSERT` negativo falla en la base | `generar_ddl.py` + psql + deriva | HECHO |
 | H2.M4 | L4 H1.S3.M2 diligencia PEP con cuatro ojos del token | mismo actor rechazado; cuerpo con `aprobadaPor` → 400 | pruebas web + psql CHECK | TODO |
 | H2.M5 | L4 H1.S3.M8 controles regulatorios sin booleanos de entrada | `grep comiteConQuorum\|hayNoObjecion` sin parámetros de entrada | pruebas de `cumplimiento` | TODO |
-| H2.M6 | L3L5 H1.S2.M6 sello de la cadena con permiso propio | sin permiso → 403 | webTest transparencia | TODO |
+| H2.M6 | L3L5 H1.S2.M6 sello de la cadena con permiso propio | sin permiso → 403 | webTest transparencia | HECHO |
 
 ## H3 — Triage del resto (sin código, con las cuatro respuestas)
 **CA:** toda fila abierta no cubierta arriba queda con qué anda / qué no anda / qué falta / dónde quedó, o con su dependencia nombrada.
