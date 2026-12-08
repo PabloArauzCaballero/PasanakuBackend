@@ -1,4 +1,4 @@
-> **AVANCE: 60 / 126 — 47,6 %.** (`plan_status.py`, 2026-12-08, tras unir las dos sesiones de hoy fila por fila; queda el estado más alto con evidencia)
+> **AVANCE: 64 / 126 — 50,8 %.** (`plan_status.py`, 2026-12-08, sesión impl4 de hitos pares sobre la rama de impl-B; lo que sube: H4.S2.M5, H4.S3.M3, H4.S3.M7 y H6.S4.M4)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -270,3 +270,37 @@ Entorno: Flutter 3.44.8 instalado en la sesión; sin Docker, así que **no se re
 | H7.S1.M2 | A MEDIAS: barrido de errores crudos vacío | `evidencia/h7-s1-m2-errores-crudos.txt` |
 No cubierto: ninguna de las piezas nuevas está cableada a una pantalla (cambiar pantallas sin captura sería adivinar); sin MP4, capturas ni perfil. Quedan sin tocar en hitos impares: H5.S2.M3, M5, M8, M9, H5.S3.M2 y H7.S1.M1, H7.S2.M2–M4 (TODO); H5.S2.M8 depende de `CelebracionDeExito` (H4.S3.M6, hito par).
 Falta solo la corrida en TEST/dispositivo (Mac de Pablo) para las cinco.
+
+
+## Sesión impl4, hitos pares (2026-12-08, rama `claude/impl4-rediseno-pares-20261208`)
+
+Peldaño: **TESTED** en `diseno_flutter` y `apps/movil` (pruebas dirigidas en verde); los goldens se generaron en
+Linux con Flutter 3.44.8 y se miraron. No es `REGRESSION_VERIFIED`: no se corrió la suite completa de la app ni
+la CI de la rama.
+
+**Entorno.** No existía la imagen `pasanaku-flutter-linux:3.44.8`. Docker levantó (`dockerd`), pero se usó el SDK
+3.44.8 de `storage.googleapis.com` instalado en este contenedor Linux (misma versión y SO que la CI). Antes de
+regenerar nada, los 38 goldens de `diseno_flutter` y 305 de la app pasaron píxel a píxel sin cambios: la línea
+base de este entorno coincide con la versionada. El cliente Dart de `notificaciones` estaba contaminado con
+modelos de identidad en `lib/src` (salida ignorada por git); se regeneró con
+`gradlew :servicios:notificaciones:generarClienteDart`.
+
+**Cerradas (HECHO):** H4.S2.M5 (tarjeta de grupo, datos y peor caso), H4.S3.M3 (vacío y error × 2 temas),
+H4.S3.M7 (teclado), H6.S4.M4 (bandeja, 3 viewports × 2 temas, datos y peor caso).
+**Bug real hallado por la captura:** el chip de estado de `ItemPasanaku` desbordaba 153 px con un estado largo;
+se corrigió con `Flexible`.
+
+**Llamadores:** `EncabezadoDeSaldo` usa `decimalesDiscretos` (con `colorDeDecimales: heroTexto2`, porque `text2`
+es oscuro sobre el verde); `AporteRegistrado` invoca `CelebracionDeExito(confeti: true)` solo con obligación
+PAGADO y aporte nuevo (91.3); `HojaDeConfirmacion` se bloquea sola mientras `cargando`.
+
+**Siguen A MEDIAS solo por el MP4 (no se puede grabar acá):** H4.S1.M3 (además el rodillo no tiene llamador: el
+plan no dice dónde), H4.S1.M6, H4.S2.M3, H4.S3.M2, H4.S3.M5, H4.S3.M6.
+**A MEDIAS por trabajo pendiente real, no tocado:** H4.S1.M9 (91 `Icons.`), H4.S2.M2, H4.S2.M6, H4.S2.M7,
+H4.S3.M4, H6.S1.M1–M4, H6.S2.M1, H6.S2.M9 (sin líneas de desglose en el contrato), H6.S3.M1/M3/M4/M6,
+H6.S4.M1/M5. TODO de pares sin empezar: H4.S3.M8, H6.S2.M3–M8/M10, H6.S3.M2/M5, H6.S4.M2/M3/M6, H8.S1.M4,
+H8.S2.M2/M3, H8.S3.M1/M2.
+
+**Evidencia:** `evidencia/h4-pares-goldens-linux.txt`, `h4-pares-decimales-billetera.txt`,
+`h6-s2-m9-celebracion.txt`, `revision-sistema.md`. **No cubierto:** recorrido web/Playwright, dispositivo real,
+suite completa de la app tras el merge con `dev`.

@@ -95,6 +95,26 @@ void main() {
   );
 
   testWidgets(
+    'cargando bloquea tocar fuera y atrás aunque se haya abierto cerrable',
+    (tester) async {
+      await abrir(tester, hoja(cargando: true));
+      await tester.tapAt(const Offset(10, 10));
+      await avanzar(tester);
+      expect(find.byType(HojaDeConfirmacion), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await avanzar(tester);
+      expect(find.byType(HojaDeConfirmacion), findsOneWidget);
+    },
+  );
+
+  testWidgets('sin operación en curso, atrás sí la cierra', (tester) async {
+    await abrir(tester, hoja());
+    await tester.binding.handlePopRoute();
+    await avanzar(tester);
+    expect(find.byType(HojaDeConfirmacion), findsNothing);
+  });
+
+  testWidgets(
     'peor caso: detalle larguísimo al 200 % no desborda y se desplaza',
     (tester) async {
       await abrir(
