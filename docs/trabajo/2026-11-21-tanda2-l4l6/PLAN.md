@@ -49,7 +49,7 @@
 ### H1.S3 — Resto de F1 de L4 (en orden del anexo, relocalizando cada uno en `dev`)
 | ID | Microtarea | CA (binario) | DoD | Nota de normalización | Estado |
 |---|---|---|---|---|---|
-| H1.S3.M1 | (F1.L4.M03) Arranque fail-closed de secretos. | sin `JWT_CLAVE_FIRMA` o con `INVITACIONES_CLAVE` corta, fuera de un entorno descartable declarado, no arranca. | `RotacionDeClavesDeFirmaTest` + `SecretoDeInvitacionArranqueTest` | (identidad hecho; falta el compose local y `${…:?}` en coolify, fuera de alcance) | A MEDIAS |
+| H1.S3.M1 | (F1.L4.M03) Arranque fail-closed de secretos. | sin `JWT_CLAVE_FIRMA` o con `INVITACIONES_CLAVE` corta, fuera de un entorno descartable declarado, no arranca. | `RotacionDeClavesDeFirmaTest` + `SecretoDeInvitacionArranqueTest` | identidad hecho; cierre 2026-12-08: RotacionDeClavesDeFirmaTest 11/0 + SecretoDeInvitacionArranqueTest 5/0, compose local declara el entorno descartable (evidencia/H1.S3.M1-arranque-fail-closed-cierre-20261208.txt). Residual: `${…:?}` en coolify no aplicado (la app ya falla cerrado) | HECHO |
 | H1.S3.M2 | (F1.L4.M05) Diligencia PEP con cuatro ojos reales | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
 | H1.S3.M3 | (F1.L4.M06) Caso LFT analista ≠ revisor, analista de la sesión | — (no declarado en el plan original) | — (no declarado en el plan original) | cierre 2026-12-08: cumplimiento test CU44* 5/0, webTest Lft* 16/0, specs backoffice casos 31/0, tsc backoffice sin errores (evidencia/H1.S3.M3-lft-cierre-20261208.txt). No cubierto: prueba visual del backoffice e integrationTest | HECHO |
 | H1.S3.M4 | (F1.L4.M07) Segregación del reporte UIF sin hueco por NULL | — (no declarado en el plan original) | — (no declarado en el plan original) | — | TODO |
