@@ -1,0 +1,12 @@
+
+> Task :servicios:grupos:webTest
+
+BUILD SUCCESSFUL in 47s
+35 actionable tasks: 3 executed, 32 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+name="bo.aportaya.grupos.CU20Test" tests="20" skipped="0" failures="0" errors="0"
+name="bo.aportaya.grupos.CU69EnlaceDeGrupoTest" tests="10" skipped="0" failures="0" errors="0"
+name="bo.aportaya.grupos.ArquitecturaTest" tests="5" skipped="0" failures="0" errors="0"
+name="bo.aportaya.grupos.infraestructura.clientes.HechosPorHttpTest" tests="10" skipped="0" failures="0" errors="0"
+name="CU-20 · crear el grupo" tests="16" skipped="0" failures="0" errors="0"
+name="CU-59 · contar un plazo hábil" tests="4" skipped="0" failures="0" errors="0"
