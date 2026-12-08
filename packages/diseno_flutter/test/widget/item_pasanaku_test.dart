@@ -62,7 +62,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(conTema(tarjeta(turnos: 10)));
-    expect(find.bySemanticsLabel(RegExp('Grupo La Ramada, Al día')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Grupo La Ramada, Al día')),
+      findsOneWidget,
+    );
     var toques = 0;
     await tester.pumpWidget(
       conTema(

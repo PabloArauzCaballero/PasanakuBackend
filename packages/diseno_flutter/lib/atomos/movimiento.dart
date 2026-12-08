@@ -31,6 +31,10 @@ abstract final class Movimiento {
   /// Trazado de la marca de cuenta creada.
   static const celebracionDeAlta = Duration(milliseconds: 360);
 
+  /// Confeti de un aporte confirmado: breve, se dispara una sola vez y nunca pasa de
+  /// 900 ms (H4.S3.M6). Solo en éxito de dinero.
+  static const confetiDeAporte = Duration(milliseconds: 900);
+
   /// ConfirmaciÃ³n visual al guardar una captura.
   static const popDeCaptura = Duration(milliseconds: 200);
 
