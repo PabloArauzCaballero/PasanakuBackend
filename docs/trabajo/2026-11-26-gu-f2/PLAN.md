@@ -22,8 +22,8 @@
 
 | ID | Microtarea | CA | DoD | Nota de normalización | Estado |
 |---|---|---|---|---|---|
-| H1.S1.M1 | (F2.M1) Rechazar en el login la cuenta de servicio vencida/revocada | vencida y revocada → AP-CU04-02 sin sesión; vigente y personas, sin cambio | `CU04CuentaDeServicioTest` verde en CI | Original: «EN CURSO (escrito; CI pendiente)»; no hay salida de CI guardada | A MEDIAS |
-| H1.S1.M2 | (F2.M2) Documentar en CU-04 (flujo 1b) y CU-136 | boveda sin fallas | `verificar_boveda` | Original: «HECHO en local (salida: 1 falla previa, no mía)»; la salida no está pegada en evidencia/ ni hay REPORTE | A MEDIAS |
+| H1.S1.M1 | (F2.M1) Rechazar en el login la cuenta de servicio vencida/revocada | vencida y revocada → AP-CU04-02 sin sesión; vigente y personas, sin cambio | `CU04CuentaDeServicioTest` verde en CI | Original: «EN CURSO (escrito; CI pendiente)»; no hay salida de CI guardada | HECHO 2026-12-08: `./gradlew :servicios:identidad:integrationTest --tests *CU04CuentaDeServicioTest` con Postgres real (Testcontainers) → 4 casos, 0 fallos · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/gu-f2-m1-test.txt` |
+| H1.S1.M2 | (F2.M2) Documentar en CU-04 (flujo 1b) y CU-136 | boveda sin fallas | `verificar_boveda` | Original: «HECHO en local (salida: 1 falla previa, no mía)»; la salida no está pegada en evidencia/ ni hay REPORTE | HECHO 2026-12-08: `python3 scripts/verificar_boveda.py` → sin fallas · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/gu-f2-m2-boveda.txt` |
 | H1.S1.M3 | (F2.M3) Capturas de las dos pantallas | 3 anchos × 2 temas, miradas | imágenes en evidencia/ | Original: «HECHO con salvedad»; 30 passed en `evidencia/e2e-visual-resultado.txt`, pero sólo 4 de 30 capturas miradas y backend simulado | A MEDIAS |
 
 ## Estado real de las 13 microtareas del lote F (PR #520, en dev)
