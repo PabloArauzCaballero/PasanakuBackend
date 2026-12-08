@@ -1,4 +1,4 @@
-> **AVANCE: 10 / 70 — 14,3 %.** (`plan_status.py`, 2026-12-08, sesión impl2 de hitos impares.) 10 HECHO, 2 DESCARTADO, 9 A MEDIAS, 5 BLOQUEADO (`DECISION_REQUIRED`), 44 TODO.
+> **AVANCE: 10 / 70 — 14,3 %.** (`plan_status.py`, 2026-12-08, sesión de implementación de hitos pares `b2`.) 10 HECHO, 2 DESCARTADO, 11 A MEDIAS, 6 BLOQUEADO (`DECISION_REQUIRED`), 41 TODO. Esta sesión no cierra ninguna microtarea como HECHO: avanzó M1, M3, M5 y M7 hasta A MEDIAS.
 
 # Reporte — Plan maestro de correcciones de raíz (cierre/conciliación 2026-12-08)
 
@@ -81,6 +81,42 @@ Carpeta [`evidencia/`](evidencia/). Salidas clave: `h1s1-integridad-base.txt` (p
 - No se simuló nada (regla 65): las pendientes no dependen de un servicio inexistente sino de Docker/TEST.
 
 
+## Sesión de implementación, hitos pares (2026-12-08, rama `claude/impl2-correcciones-b-20261208`, desde `origin/dev` a04f36728)
+
+Peldaño de evidencia: `TESTED` (unitarios y de capa web en verde, esquema aplicado dos veces en PostgreSQL 16 local con humo 163 OK / 0 FALLA); no `VERIFIED`: ningún `integrationTest` corrió (sin Docker), no hay clientes generados para el typecheck del backoffice.
+
+| ID | Estado | Qué cambió | Evidencia |
+|---|---|---|---|
+| H2.S1.M1 | A MEDIAS | `cubiertoEmpresa` fuera de `entregas` (dominio, repo, mapeo, controlador, OpenAPI, evento `entregas.pozo_fondeado`, mocks, backoffice, postman humo, ensayos) | `evidencia/F2/M1-cubiertoEmpresa.txt` |
+| H2.S1.M3 | A MEDIAS | 7 tablas de respaldo/contingencia y 2 columnas fuera del modelo; R-GAR-08..13 fuera; R-DES-03 reescrita sin la empresa | `evidencia/F2/M3-esquema-respaldo.txt` |
+| H2.S1.M5 | A MEDIAS | `aval_participante`, `ejecucion_aval`, `acepta_ser_avalista`, R-GAR-03/04 fuera | `evidencia/F2/M5-aval.txt` |
+| H2.S1.M7 | A MEDIAS | `comprobante_manual` fuera; `cobrarAporte` sigue por decisión previa de Pablo | `evidencia/F2/M7-comprobante-manual.txt` |
+| H2.S1.M4 | TODO (nota) | solo el avance por M1 | — |
+| H2.S1.M6 | BLOQUEADO (`DECISION_REQUIRED`) | pregunta concreta en el plan | — |
+| H2.S1.M8, M9 | TODO (nota) | dependen de F3 (hito impar) | — |
+
+Salida literal clave (recortada): `sql/ generado: 383 tablas · 754 claves foráneas · 901 índices · 605 CHECK` · humo `163 OK, 0 FALLA` · `garantia` 64+66, `entregas` 69+111, `aportes` 97+130 pruebas, 0 fallos.
+
+### No cubierto
+- Todos los `integrationTest` (Testcontainers) de `entregas`, `garantia`, `grupos`, `aportes` (sin Docker); `CU133PozoCompleto*Test` y `CU69Test.criterio4` se ajustaron sin correrlos.
+- `yarn typecheck` / `test:front` del backoffice y `flutter analyze`: faltan los clientes generados (`clientes/angular/*`).
+- La bóveda `docs/Modelos` no se regeneró (`generar_boveda.py` arrastra ~110 cambios ajenos ya vencidos; no se mezclaron). `despliegue/ensayos/integracion/h14.py`, `mundo.py`, `recorridos.py` siguen consultando tablas retiradas.
+- Consulta de asientos 9.x en TEST: sin acceso.
+
+### Desvíos del plan
+- M3: las cuentas 9.x NO se quitaron: `RESERVA_RESPALDO` es la cuenta lógica del recargo por mora (`DestinoDelCobro.FONDO_GARANTIA`). R-DES-03 se reescribió en vez de borrarse para conservar el cuadre del pozo (91.2).
+- M7: solo la tabla; el endpoint y `es_manual` siguen por la decisión de Pablo del 2026-11-23.
+
+### Decisiones y ambigüedades (a confirmar)
+- A Pablo: ¿se retira por completo el rol de organizador o solo el profesional? (M6; choca con la regla 91.5). ¿Desde qué versión de la app móvil se puede retirar `cobrarAporte`? (M7).
+- A contabilidad: ¿cuenta propia del fondo de garantía para el recargo por mora, para poder borrar 9.x? (M3).
+- Retiro de `cubiertoEmpresa` y de `coberturaId` del evento: campos siempre en cero/vacío y sin consumidores en `servicios/`; no se subió la versión del contrato `entregas` (96.4). Confirmar con Pablo si exige versión mayor.
+- Quedan columnas vecinas `grupo.requiere_avalista` y `exige_aval_previo` (puede ser aval entre participantes): no se tocaron.
+- `plan_contingencia` se retiró siguiendo el plan, aunque su diseño era más general (disolución, reemplazo); no tenía casos de uso.
+
+### Riesgos residuales
+- Backoffice editado sin typecheck.
+- Procesos: se levantó un PostgreSQL local en el puerto 5433 (`/tmp/pgd`) y un worktree `/home/user/wt-b`; efímeros de esta sesión.
 ## Sesión impl2 (hitos impares, 2026-12-08)
 - Peldaño `WRITTEN` + arnés ad hoc (`RUNS`): H3.S3.M5 — `ResiduoDeRedondeo` y su test JUnit; arnés javac/java PASS en tres niveles (`evidencia/h3s3m5-residuo.txt`).
 - No cubierto: el test JUnit no corrió con Gradle (necesita Postgres en 5433 para `generateJooq`; sin Docker aquí); falta la corrida en TEST/Mac de Pablo.

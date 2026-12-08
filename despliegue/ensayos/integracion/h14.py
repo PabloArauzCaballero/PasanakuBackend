@@ -198,7 +198,7 @@ def h14_m1() -> None:
                       and rec.cuerpo["faltante"]["monto"] == "0.00", str(rec.cuerpo)[:160])
         f = fondear_pozo(e, g, k)
         INF.comprobar(f"H14.S1.M1-T{k}-fondeo", f"turno {k}: pozo completo FONDEADO sin cobertura",
-                      f.estado == 201 and f.cuerpo.get("estado") == "FONDEADO" and f.cuerpo["cubiertoEmpresa"]["monto"] == "0.00", str(f)[:200])
+                      f.estado == 201 and f.cuerpo.get("estado") == "FONDEADO", str(f)[:200])
         entrega = f.cuerpo.get("entregaId")
         a, x = autorizar_y_ejecutar(e, entrega, "6000.00")
         INF.comprobar(f"H14.S1.M1-T{k}-entrega", f"turno {k}: autoriza RESPONSABLE_RIESGOS, ejecuta TESORERIA: ENTREGADA 6000",

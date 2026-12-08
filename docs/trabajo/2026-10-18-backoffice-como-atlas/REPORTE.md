@@ -1,6 +1,6 @@
 # Reporte — Backoffice como Atlas
 
-> **AVANCE: 56 / 61 — 91,8 %** (filas del `PLAN.md`, `plan_status.py`, 2026-12-08). Sigue BLOQUEADO H7.S1.M3 (verificación en vivo en TEST: falta la credencial del operador).
+> **AVANCE: 56 / 61 — 91,8 %** (filas del `PLAN.md`, `plan_status.py`, 2026-12-08). Sigue A MEDIAS H7.S1.M3 (falta solo la corrida en TEST con la credencial del operador, Mac de Pablo).
 >
 > Línea anterior (2026-10-18/19): **AVANCE: 46 / 61 — 75,4 %.** Cifra de `plan_status.py`, marcada por esa herramienta como **NO CONFIABLE** (15 filas sin contar). No se recalculó ni se verificó en esta redacción.
 

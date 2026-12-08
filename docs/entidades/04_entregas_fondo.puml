@@ -590,9 +590,7 @@ entity "fondeo_entrega" as fondeo {
   monto_confirmado : DECIMAL(14,2) <<CK: >= 0>>
   monto_cubierto_mutual : DECIMAL(14,2) <<CK: >= 0>>
   monto_faltante : DECIMAL(14,2) <<CK: >= 0>>
-  monto_cubierto_empresa : DECIMAL(14,2) <<CK: >= 0>>
   monto_pendiente : DECIMAL(14,2) <<CK: >= 0>>
-  cobertura_respaldo_id : UUID <<NULL>>
   estado : VARCHAR(15) <<CK: FONDEADO|CON_PENDIENTE, IDX>>
   corte_en : TIMESTAMPTZ
   fondeada_en : TIMESTAMPTZ <<NULL>>
