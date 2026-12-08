@@ -75,9 +75,9 @@
 |---|---|---|---|---|
 | H4.S1.M1 | Validador `rutaDelAviso` reutilizando la whitelist de `enlaces_profundos.dart` | Acepta internas, rechaza externas/`..`/`//` | `flutter test test/unidad/ruta_del_aviso_test.dart` | HECHO — `+29: All tests passed!` (evidencia/h4s1m1.txt). Lista blanca derivada de `enlaces_profundos.dart` (se agregó el getter público `rutasBaseDeEnlaces`). Nota: `Uri` normaliza `..` dentro de un enlace `aportaya://` y el resultado sigue bajo la base permitida. |
 | H4.S1.M2 | Proveedor que consume `AvisosPush.toques` y navega (dedupe por id, sin sesión = se descarta) | Toque → ruta, 1 vez | `flutter test test/unidad/abridor_de_avisos_test.dart` | HECHO — `+8: All tests passed!` (evidencia/h4s1m2.txt) contra un `Stream` doble; conectado en `app.dart` (`_ConApertura`). Desvío: el dedupe es por destino+ventana de 2 s porque el puerto `AvisosPush.toques` no trae id. Sin SDK push el flujo no emite: los tres caminos (cerrada/fondo/primer plano) NO se pueden ejercitar sin dispositivo. |
-| H4.S2.M1 | Contrato `registrarDispositivoPush` en `notificaciones.yaml` (idempotente) | OpenAPI válido, cliente dart regenerado | lint de OpenAPI + `flutter analyze` | BLOQUEADO — DECISION_REQUIRED (A2/A3): hoy no existe endpoint, tabla ni consumidor en `servicios/notificaciones`; agregarlo exige modelo de datos (regla 97), servicio y test de contrato. Destraba: Pablo decide proveedor y dueño del servicio. |
-| H4.S2.M2 | Registro del token al iniciar sesión, contra doble (200 / 500 / timeout) | Fallo de red no bloquea la sesión | `flutter test test/unidad/registro_token_test.dart` | BLOQUEADO — DECISION_REQUIRED (A2/A3): sin endpoint real, un adaptador sería una fachada que no llama a nada. No se escribe hasta decidir. |
-| H4.S3.M1 | SDK push real nativo | Requiere A2 | — | BLOQUEADO — DECISION_REQUIRED (A2): proveedor (FCM/APNs) y proyecto Firebase/capability Push. Destraba: Pablo. |
+| H4.S2.M1 | Contrato `registrarDispositivoPush` en `notificaciones.yaml` (idempotente) | OpenAPI válido, cliente dart regenerado | lint de OpenAPI + `flutter analyze` | DESCARTADO — superada por `docs/trabajo/2026-12-06-push-alta-token` (contrato `registrarCanalPush`/`darDeBajaCanalPush` publicado en `servicios/notificaciones`, 13/13); superada; confirmar con Pablo. [evidencia](./evidencia/cierre-2026-12-08/push-superado.txt) |
+| H4.S2.M2 | Registro del token al iniciar sesión, contra doble (200 / 500 / timeout) | Fallo de red no bloquea la sesión | `flutter test test/unidad/registro_token_test.dart` | DESCARTADO — superada por `docs/trabajo/2026-12-06-push-alta-token` (adaptador `apps/movil/lib/infraestructura/registro_de_dispositivo_notificaciones.dart` con dobles en tres niveles); superada; confirmar con Pablo. [evidencia](./evidencia/cierre-2026-12-08/push-superado.txt) |
+| H4.S3.M1 | SDK push real nativo | Requiere A2 | — | DESCARTADO — superada por `docs/trabajo/2026-12-06-movil-firebase-push` y `2026-12-06-push-fcm-compose` (SDK Firebase en la app; proveedor FCM decidido allí); superada; confirmar con Pablo. [evidencia](./evidencia/cierre-2026-12-08/push-superado.txt) |
 
 ## H5 — Voz de bienvenida
 **CA:** Dado A4, cuando la persona entra tras autenticarse, entonces la app no falla ni queda silenciosa de forma rota: el puerto devuelve `null` y se entra sin audio.
@@ -103,3 +103,9 @@
 | Push real no verificable sin Firebase/iPhone | H4.S3 queda sin cerrar | Doble de tres niveles + declarar no cubierto |
 | Dependencia nueva rompe el build iOS de TestFlight | Regresión en el otro trabajo | Verificar `pod install` y build de simulador tras cada `pubspec` |
 | Cambios sin commitear del trabajo anterior en el mismo árbol | Mezcla de diffs | Tocar solo archivos propios; `git diff --stat` por microtarea |
+
+
+## Cierre 2026-12-08 — triage
+- H4.S2.M1, H4.S2.M2, H4.S3.M1 → **DESCARTADO**: superadas por `2026-12-06-push-alta-token`, `2026-12-06-movil-firebase-push` y `2026-12-06-push-fcm-compose` (evidencia en `evidencia/cierre-2026-12-08/push-superado.txt`); superada; confirmar con Pablo.
+- H1.S1.M4 sigue `A MEDIAS`: faltan capturas en 3 viewports claro/oscuro de la guía superpuesta y del botón de Perfil. `ENVIRONMENT`: este contenedor no tiene Flutter ni emulador.
+- H5.S1.M1 sigue `BLOQUEADO` (`DECISION_REQUIRED`). Pregunta concreta para Pablo: **¿habrá voz de bienvenida (TTS) en Pasanaku? Si sí, ¿con qué servicio, y se acepta que la voz nombre a la persona (dato personal, regla 90.2)?** Si la respuesta es «no», se descarta; si es «sí», el puerto y su doble de 4 casos se escriben sin esperar al servicio real.

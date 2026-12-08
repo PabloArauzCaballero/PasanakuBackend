@@ -1,0 +1,9 @@
+$ grep GOBIERNO_SESIONAR en semillas (S-8 cerrado)
+110:  ('GOBIERNO_SESIONAR', 'Participación y registro de votos en sesiones de comités de gobierno (CU-94)', 'comite_gobierno', 'SESIONAR', TRUE, 'ALTO', TRUE)
+268:  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'GOBIERNO_SESIONAR')),
+269:  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'GOBIERNO_SESIONAR')),
+270:  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'GOBIERNO_SESIONAR')),
+$ rutas HTTP de comites en cumplimiento.yaml
+950:  /cumplimiento/comites/actas:
+$ columnas de plazo/escalamiento en solicitud_ingreso
+0

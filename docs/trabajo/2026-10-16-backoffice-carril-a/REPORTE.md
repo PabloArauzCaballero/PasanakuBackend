@@ -1,3 +1,5 @@
+> **AVANCE: 53 / 56 — 94,6 %.** (cierre 2026-12-08: H9.S1.M4 desbloqueada y en TODO; H7.S4.M1 y H7.S5.M1 siguen por decisión)
+
 # Reporte — Backoffice financiero · Carril A (dominio, contratos y controles)
 
 > **AVANCE: 53 / 56 — 94,6 %.** Las 3 microtareas no hechas están `BLOQUEADO` por
@@ -241,3 +243,7 @@ Riesgo residual de seguridad: ver «Riesgos residuales».
 | A-10 | Recaudo del día = pagos `ACREDITADO` con acreditación ese día; excepciones = las no `RESUELTA` de esos pagos por valor absoluto; día sin conciliación de custodia = NO cuadrado | Contabilidad + dueño de CU-51 |
 | A-11 | Recaudo en más de una moneda bloquea el cierre (`AP-CU51-07`) hasta que `cierre_diario` modele moneda | dueño del modelo M10 |
 | A-12 | Colas de cumplimiento por rol (`OFICIAL_CUMPLIMIENTO`, `RESPONSABLE_RIESGOS`, `RESPONSABLE_SEGURIDAD`) + `AUDITORIA_LEER`; reportes con `CUMPLIMIENTO_REPORTAR` | Seguridad de la información |
+
+
+## Cierre 2026-12-08
+Triage contra `origin/dev` `ef4874cc8`; detalle y decisiones en la sección «Cierre 2026-12-08» de [PLAN.md](./PLAN.md). Evidencia en `evidencia/cierre-2026-12-08/` (cuando aplica). Trabajo: [`2026-12-08-cierre-atlas-carril-a`](../2026-12-08-cierre-atlas-carril-a/REPORTE.md).

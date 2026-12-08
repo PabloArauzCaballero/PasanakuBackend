@@ -1,0 +1,4 @@
+$ python3 scripts/generar_semillas.py (1a y 2a corrida) ; git status --short
+1a rc=0
+2a rc=0
+(sin diferencias tras la 2a corrida = idempotente)
