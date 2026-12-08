@@ -18,5 +18,5 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Marcar DESCARTADO H5.S1.M2, M4, M5 citando D15 en el plan maestro | Las tres filas dicen DESCARTADO con D15 | `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-11-21-plan-correcciones/PLAN.md` | HECHO (evidencia/h1s1m1-plan-status.txt) |
-| H1.S1.M2 | Correr `CU04CuentaNoHabilitadaTest` y `CU04TotpTest` (identidad) con Docker | Pruebas verdes | `./gradlew :servicios:identidad:integrationTest --tests '*CU04*'` | TODO |
-| H1.S1.M3 | Correr `ResiduoDeRedondeoTest` (garantia) | Prueba verde | `./gradlew :servicios:garantia:test --tests '*ResiduoDeRedondeoTest'` | TODO |
+| H1.S1.M2 | Correr `CU04CuentaNoHabilitadaTest` y `CU04TotpTest` (identidad) con Docker | Pruebas verdes | `./gradlew :servicios:identidad:integrationTest --tests '*CU04*'` | HECHO (evidencia/h1s1m2-suites.txt, h1s1m3-residuo-junit.txt) |
+| H1.S1.M3 | Correr `ResiduoDeRedondeoTest` (garantia) | Prueba verde | `./gradlew :servicios:garantia:test --tests '*ResiduoDeRedondeoTest'` | HECHO (evidencia/h1s1m2-suites.txt, h1s1m3-residuo-junit.txt) |
