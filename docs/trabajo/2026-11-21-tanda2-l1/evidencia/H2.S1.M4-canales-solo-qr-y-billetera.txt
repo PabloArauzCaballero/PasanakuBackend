@@ -1,0 +1,37 @@
+$ python3 scripts/generar_ddl.py  (tras estrechar CanalPago en docs/entidades/03_aportes_pagos_qr.puml)
+ docs/entidades/03_aportes_pagos_qr.puml            | 5 -----
+ sql/10_tablas/03_aportes_pagos_qr/intento_pago.sql | 2 +-
+ sql/10_tablas/03_aportes_pagos_qr/pago.sql         | 2 +-
+ 3 files changed, 2 insertions(+), 7 deletions(-)
+$ psql -f sql/aplicar.sql  -> exit 0 (PG16 local, base t2m4)
+ck_intento_pago_canal|CHECK (((canal)::text = ANY ((ARRAY['BILLETERA_MOVIL'::character varying, 'QR_INTEROPERABLE'::character varying])::text[])))
+ck_pago_canal|CHECK (((canal)::text = ANY ((ARRAY['BILLETERA_MOVIL'::character varying, 'QR_INTEROPERABLE'::character varying])::text[])))
+--- INSERT con canal FONDO_GARANTIA / EFECTIVO_AL_ORGANIZADOR (columnas validas, canal invalido) ---
+BEGIN
+f
+ROLLBACK
+--- semillas dev sobre el esquema nuevo: select canal,count(*) from aportes.pago (exit 0) ---
+BILLETERA_MOVIL|6
+QR_INTEROPERABLE|5
+--- INSERT..SELECT de un pago existente con canal=FONDO_GARANTIA ---
+SELECT 1
+UPDATE 1
+ERROR:  new row for relation "pago" violates check constraint "ck_pago_canal"
+DETAIL:  Failing row contains (b7ed11e7-2322-46de-813c-1db3dfcfe90e, 43ed41f6-1545-4597-b28d-756280dd31b4, null, null, 500.00, BOB, 0.00, 500.00, FONDO_GARANTIA, ACREDITADO, 2026-11-02 14:25:47.482446+00, 2026-11-02 14:25:47.482446+00, INT-P1-01, null, null, ****4001, null, f, demo-pago-p1-01).
+--- INSERT..SELECT de un pago existente con canal=EFECTIVO_AL_ORGANIZADOR ---
+SELECT 1
+UPDATE 1
+ERROR:  new row for relation "pago" violates check constraint "ck_pago_canal"
+DETAIL:  Failing row contains (dee22c94-1f12-4b3b-aa17-8f6df1b007be, 43ed41f6-1545-4597-b28d-756280dd31b4, null, null, 500.00, BOB, 0.00, 500.00, EFECTIVO_AL_ORGANIZADOR, ACREDITADO, 2026-11-02 14:25:47.482446+00, 2026-11-02 14:25:47.482446+00, INT-P1-01, null, null, ****4001, null, f, demo-pago-p1-01).
+--- INSERT..SELECT de un pago existente con canal=TARJETA ---
+SELECT 1
+UPDATE 1
+ERROR:  new row for relation "pago" violates check constraint "ck_pago_canal"
+DETAIL:  Failing row contains (1193f7ee-4ac4-47c5-bb5f-099a4450b37f, 43ed41f6-1545-4597-b28d-756280dd31b4, null, null, 500.00, BOB, 0.00, 500.00, TARJETA, ACREDITADO, 2026-11-02 14:25:47.482446+00, 2026-11-02 14:25:47.482446+00, INT-P1-01, null, null, ****4001, null, f, demo-pago-p1-01).
+--- canal QR_INTEROPERABLE (control, rollback) ---
+BEGIN
+SELECT 1
+UPDATE 1
+ERROR:  duplicate key value violates unique constraint "uq_pago_proveedor_id_referencia_proveedor"
+DETAIL:  Key (proveedor_id, referencia_proveedor)=(null, INT-P1-01) already exists.
+ROLLBACK

@@ -148,12 +148,7 @@ package "Cobro: QR y ordenes" {
 
   enum CanalPago {
     QR_INTEROPERABLE
-    TRANSFERENCIA_BANCARIA
     BILLETERA_MOVIL
-    TARJETA
-    EFECTIVO_AL_ORGANIZADOR
-    COMPENSACION_INTERNA
-    FONDO_GARANTIA
   }
 
   enum EstadoOrdenCobro {

@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS aportes.pago (
   CONSTRAINT ck_pago_monto CHECK (monto > 0),
   CONSTRAINT ck_pago_monto_comision_proveedor CHECK (monto_comision_proveedor >= 0),
   CONSTRAINT ck_pago_monto_neto_acreditado CHECK (monto_neto_acreditado >= 0),
-  CONSTRAINT ck_pago_canal CHECK (canal IN ('BILLETERA_MOVIL', 'COMPENSACION_INTERNA', 'EFECTIVO_AL_ORGANIZADOR', 'FONDO_GARANTIA', 'QR_INTEROPERABLE', 'TARJETA', 'TRANSFERENCIA_BANCARIA')),
+  CONSTRAINT ck_pago_canal CHECK (canal IN ('BILLETERA_MOVIL', 'QR_INTEROPERABLE')),
   CONSTRAINT ck_pago_estado CHECK (estado IN ('ACREDITADO', 'ANULADO', 'EN_DISPUTA', 'EN_PROCESO', 'INICIADO', 'RECHAZADO', 'REVERSADO'))
 );
 

@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS aportes.intento_pago (
   mensaje_proveedor                  VARCHAR(255),
   clave_idempotencia                 VARCHAR(80) NOT NULL,
   CONSTRAINT pk_intento_pago PRIMARY KEY (id),
-  CONSTRAINT ck_intento_pago_canal CHECK (canal IN ('BILLETERA_MOVIL', 'COMPENSACION_INTERNA', 'EFECTIVO_AL_ORGANIZADOR', 'FONDO_GARANTIA', 'QR_INTEROPERABLE', 'TARJETA', 'TRANSFERENCIA_BANCARIA')),
+  CONSTRAINT ck_intento_pago_canal CHECK (canal IN ('BILLETERA_MOVIL', 'QR_INTEROPERABLE')),
   CONSTRAINT ck_intento_pago_estado CHECK (estado IN ('APROBADA', 'DESCONOCIDA', 'EXPIRADA', 'PENDIENTE', 'RECHAZADA'))
 );
 
