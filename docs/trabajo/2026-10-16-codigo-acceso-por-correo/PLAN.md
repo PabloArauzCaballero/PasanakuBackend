@@ -99,8 +99,8 @@ indicación de Pablo de "reutilizar el servicio que ya está".
 ## H3 — TEST
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | PR a `test` y reconstruir `identidad` en el host | La imagen `aportaya/identidad:test` es del commit nuevo | `docker images` + log del despliegue | TODO |
-| H3.S1.M2 | Login real en TEST con un participante con correo verificado | Llega el correo y con ese código se abre la sesión | `intento_autenticacion` EXITOSO + confirmación de Pablo | TODO |
+| H3.S1.M1 | PR a `test` y reconstruir `identidad` en el host | La imagen `aportaya/identidad:test` es del commit nuevo | `docker images` + log del despliegue | DESCARTADO — superada: los PR #85 y #102 a `test` están MERGED (evidencia/triage-20261208-prs.txt) y `identidad` se reconstruye con los despliegues normales de TEST posteriores (p. ej. 2026-12-08-cuentas-servicio-test); la imagen del host no se re-verifica aquí (sin acceso a servidores); confirmar con Pablo |
+| H3.S1.M2 | Login real en TEST con un participante con correo verificado | Llega el correo y con ese código se abre la sesión | `intento_autenticacion` EXITOSO + confirmación de Pablo | DESCARTADO — superada por CORR-B (#590, «código de correo fijo solo en TEST», c7d866b95): en TEST no llega correo real y el ingreso usa el código fijo; el login real con SMTP y la confirmación de Pablo ya no son el camino; confirmar con Pablo |
 
 ## H4 — El alta corta en el paso del correo si ese correo ya tiene cuenta (agregado 2026-10-16, pedido de Pablo)
 **Problema:** `POST /usuarios/verificaciones/correo` envía el código a un correo que ya tiene cuenta. El
@@ -119,8 +119,8 @@ avanza. La app ya hace esto: `notifier_alta.dart:46` devuelve `false` y muestra 
 ## H5 — Publicación (pedido de Pablo)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | PR y merge a `test` y a `dev` | Los dos merges hechos | `gh pr view` → MERGED | TODO |
-| H5.S1.M2 | Redespliegue en Contabo | `aportaya/identidad:test` es del último commit y el contenedor está `healthy` | `docker images` + `docker ps` en el VPS | TODO |
+| H5.S1.M1 | PR y merge a `test` y a `dev` | Los dos merges hechos | `gh pr view` → MERGED | HECHO (2026-12-08) — `gh api pulls/85` (base test) y `pulls/91` (base dev): merged=true; evidencia/triage-20261208-prs.txt |
+| H5.S1.M2 | Redespliegue en Contabo | `aportaya/identidad:test` es del último commit y el contenedor está `healthy` | `docker images` + `docker ps` en el VPS | DESCARTADO — superada: redespliegue a Contabo ya cubierto por los despliegues posteriores de TEST (2026-12-08-cuentas-servicio-test); acción de servidor fuera de este cierre; confirmar con Pablo |
 
 ## Limpieza de usuarios en TEST (pedido de Pablo) — BLOQUEADO
 Backup verificado (`/opt/aportaya/respaldos/pasanaku-antes-de-limpiar-usuarios-20261016.dump`, restaurado

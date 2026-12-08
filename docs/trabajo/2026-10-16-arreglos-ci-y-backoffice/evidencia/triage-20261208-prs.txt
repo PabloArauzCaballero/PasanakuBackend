@@ -1,0 +1,3 @@
+#98 fix: CI de dev en verde — formato, barrido y reglas de frontend | state=closed merged=true base=dev merged_at=2026-10-16T23:10:49Z
+#99 fix(test): formato, barrido y dart format en verde tras #95 | state=closed merged=true base=test merged_at=2026-10-16T23:08:23Z
+#103 fix(dev): CI en verde — formato, barrido y dart format (misma cabeza que #99) | state=closed merged=true base=dev merged_at=2026-10-16T23:10:47Z
