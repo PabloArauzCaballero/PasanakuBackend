@@ -11,7 +11,7 @@ import { crearApiDelSocio } from '../../nucleo/api-del-socio'
 import { ClaveDeOperacion } from '../../nucleo/clave-de-operacion'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import { errorDeFormulario, type ErrorDeFormulario } from '../../nucleo/errores-de-campo'
-import { borradorDe, CAMPOS_DE_PRODUCTO, cambiosDe, entradaDeAlta, errorDeImagen, faltasDe, vuelveAModeracion, type Borrador, type CampoDeProducto, type Producto } from './dominio/productos'
+import { borradorDe, CAMPOS_DE_PRODUCTO, cambiosDe, entradaDeAlta, errorDeImagen, faltasDe, fueraDelContrato, vuelveAModeracion, type Borrador, type CampoDeProducto, type Producto } from './dominio/productos'
 
 const POR_CODIGO: Partial<Record<string, CampoDeProducto>> = { 'AP-CU147-03': 'categoria', 'AP-CU147-05': 'imagen' }
 
@@ -125,7 +125,7 @@ export class FormularioDeProducto {
         if (archivo) return this.subirImagen(guardado, archivo, !p, aModeracion)
         this.terminar(guardado, !p, aModeracion)
       },
-      error: (e: ErrorTraducido) => this.fallar(this.claveDatos, e),
+      error: (e: ErrorTraducido) => this.fallar(this.claveDatos, e, undefined, fueraDelContrato(this.borrador())),
     })
   }
 
@@ -150,10 +150,10 @@ export class FormularioDeProducto {
     this.abierto.set(false)
   }
 
-  private fallar(clave: ClaveDeOperacion, e: ErrorTraducido, campo?: CampoDeProducto): void {
+  private fallar(clave: ClaveDeOperacion, e: ErrorTraducido, campo?: CampoDeProducto, delEsquema?: CampoDeProducto): void {
     clave.cerrar(e)
     this.enviando.set(false)
-    const traducido = errorDeFormulario(e, POR_CODIGO, CAMPOS_DE_PRODUCTO)
+    const traducido = errorDeFormulario(e, POR_CODIGO, CAMPOS_DE_PRODUCTO, delEsquema)
     this.error.set(campo && !traducido.campo ? { ...traducido, campo } : traducido)
   }
 }
