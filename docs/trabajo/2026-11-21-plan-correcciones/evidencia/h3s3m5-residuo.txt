@@ -1,0 +1,8 @@
+javac exit=0
+OK centavo al mayor nivel: [Asignacion[participanteId=8c6ba68a-7d31-4fe6-9864-9db7e881a1cc, monto=33.33], Asignacion[participanteId=1328601c-6ede-45c6-bea7-0cff1fcf1392, monto=33.34], Asignacion[participanteId=9e97dcbb-daa5-4673-be0a-7bf8c9d79b47, monto=33.33]]
+OK desempate por sorteo: [Asignacion[participanteId=485a5b72-ef00-4969-959c-f2c7063591b5, monto=0.00], Asignacion[participanteId=8bcbdb95-68d7-463d-9491-5fea36b462de, monto=0.01], Asignacion[participanteId=04698f16-3b13-444c-9144-b6ccec7b58fc, monto=0.00], Asignacion[participanteId=dd3eebbd-8c3f-411d-8230-382aa9b8d7b8, monto=0.01]]
+OK cuadra 0.00
+OK cuadra 0.01
+OK cuadra 99.99
+OK cuadra 1234.57
+OK invalido: vacio rechazado
