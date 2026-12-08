@@ -9,24 +9,13 @@ import bo.aportaya.entregas.web.generado.modelo.EjecutarEntregaRequest;
 import bo.aportaya.entregas.web.generado.modelo.EntradaAutorizacionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.EntradaFondeoDelPozo;
 import bo.aportaya.entregas.web.generado.modelo.EntradaLiquidacion;
-import bo.aportaya.entregas.web.generado.modelo.EntradaOferta;
-import bo.aportaya.entregas.web.generado.modelo.EntradaPuja;
-import bo.aportaya.entregas.web.generado.modelo.EntradaSubasta;
 import bo.aportaya.entregas.web.generado.modelo.MiCobro;
-import bo.aportaya.entregas.web.generado.modelo.OfertaParaPago;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregas;
-import bo.aportaya.entregas.web.generado.modelo.PaginaDeOfertas;
-import bo.aportaya.entregas.web.generado.modelo.PaginaDeSubastas;
 import bo.aportaya.entregas.web.generado.modelo.SalidaAutorizacion;
-import bo.aportaya.entregas.web.generado.modelo.SalidaCancelacionDeOferta;
-import bo.aportaya.entregas.web.generado.modelo.SalidaCompra;
 import bo.aportaya.entregas.web.generado.modelo.SalidaEjecucionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo;
 import bo.aportaya.entregas.web.generado.modelo.SalidaLiquidacion;
-import bo.aportaya.entregas.web.generado.modelo.SalidaOferta;
-import bo.aportaya.entregas.web.generado.modelo.SalidaPuja;
 import bo.aportaya.entregas.web.generado.modelo.VistaDeEntrega;
-import bo.aportaya.entregas.web.generado.modelo.VistaDeSubasta;
 import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -208,87 +197,5 @@ public class EntregasController implements EntregasApi {
         Traza.marcarCasoDeUso("CU-22", entregaId.toString());
         var salida = pozo.refondear(entregaId, idempotencyKey.toString(), sesion.actual());
         return ResponseEntity.ok(MapeoDeEntregas.refondeo(salida));
-    }
-
-    // --- Cesion de turno retirada (D-L2-1, DECISIONES tanda 7: «subasta y cesion de turno: se elimina») ---
-    // El orden lo fijan el nivel de puntualidad y el sorteo; un turno no se vende ni se subasta. Las operaciones siguen
-    // publicadas solo hasta que la app y nucleo-financiero las suelten (regla 98.1.3): responden 410 sin
-    // efecto. El permiso se sigue exigiendo para no contarle a un anonimo que existieron.
-
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<SalidaOferta> publicarOferta(UUID idempotencyKey, EntradaOferta cuerpo) {
-        throw mercadoRetirado();
-    }
-
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<PaginaDeOfertas> listarOfertas(Integer limite, Integer pagina) {
-        throw mercadoRetirado();
-    }
-
-    /**
-     * El hecho que `nucleo-financiero` pide antes de pagarle al vendedor (pacto `nucleo-financiero-entregas.json`). Sin
-     * mercado ya no hay oferta que pagar: responde lo que el pacto define para una oferta inexistente, y nucleo no
-     * paga (falla cerrado). Se retira cuando nucleo retire su consumidor.
-     */
-    @Override
-    @Permiso("SERVICIO_ENTREGAS")
-    public ResponseEntity<OfertaParaPago> consultarOfertaParaPago(UUID ofertaId) {
-        throw new ErrorDeNegocio(CodigoError.de(130, 5), "Esa oferta no esta disponible.");
-    }
-
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<SalidaCancelacionDeOferta> cancelarOferta(UUID ofertaId) {
-        throw mercadoRetirado();
-    }
-
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<SalidaCompra> comprarOferta(UUID ofertaId, UUID idempotencyKey) {
-        throw mercadoRetirado();
-    }
-
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<VistaDeSubasta> abrirSubastaDeCupo(UUID idempotencyKey, EntradaSubasta cuerpo) {
-        throw subastaRetirada();
-    }
-
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<PaginaDeSubastas> listarSubastasDeCupo(UUID cupoId, Integer limite, Integer pagina) {
-        throw subastaRetirada();
-    }
-
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<VistaDeSubasta> consultarSubastaDeCupo(UUID subastaId) {
-        throw subastaRetirada();
-    }
-
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<SalidaPuja> pujarEnSubasta(UUID subastaId, UUID idempotencyKey, EntradaPuja cuerpo) {
-        throw subastaRetirada();
-    }
-
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<VistaDeSubasta> cancelarSubastaDeCupo(UUID subastaId) {
-        throw subastaRetirada();
-    }
-
-    private static OperacionRetirada mercadoRetirado() {
-        return new OperacionRetirada(
-                CodigoError.de(130, 10),
-                "La venta de turnos ya no existe: el orden lo fijan la puntualidad y el sorteo.");
-    }
-
-    private static OperacionRetirada subastaRetirada() {
-        return new OperacionRetirada(
-                CodigoError.de(136, 9),
-                "La subasta de cupos ya no existe: el orden lo fijan la puntualidad y el sorteo.");
     }
 }

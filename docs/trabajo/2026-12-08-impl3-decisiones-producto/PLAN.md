@@ -41,9 +41,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Cierra fila de origen | Estado |
 |---|---|---|---|---|---|
-| H3.M1 | Quitar del OpenAPI de entregas las 10 operaciones y sus esquemas; quitar los métodos 410 del controlador | Ninguna operación de subasta/mercado en el spec ni en el controlador | `grep -c -E 'SubastaDeCupo\|pujarEnSubasta\|publicarOferta\|listarOfertas\|cancelarOferta\|comprarOferta\|consultarOfertaParaPago' servicios/entregas/src/main/resources/openapi/entregas.yaml` → 0 | tanda2-l2 H1.S1.M2 (parte contrato) | TODO |
-| H3.M2 | Regenerar derivados (catálogo de operaciones, ejemplos simulados, postman, gateway) | Sin referencias huérfanas | scripts de `scripts/` que correspondan, `git diff --stat` | tanda2-l2 H1.S1.M2 | TODO |
-| H3.M3 | Pruebas de entregas verdes tras el retiro | Suite verde | `./gradlew :servicios:entregas:test` | tanda2-l2 H1.S1.M2 | TODO |
+| H3.M1 | Quitar del OpenAPI de entregas las 10 operaciones y sus esquemas; quitar los métodos 410 del controlador | Ninguna operación de subasta/mercado en el spec ni en el controlador | `grep -c -E 'SubastaDeCupo\|pujarEnSubasta\|publicarOferta\|listarOfertas\|cancelarOferta\|comprarOferta\|consultarOfertaParaPago' servicios/entregas/src/main/resources/openapi/entregas.yaml` → 0 operationId | tanda2-l2 H1.S1.M2 (parte contrato) | HECHO — evidencia/H3-retiro-contrato.txt; spec 3.0.0; test `SubastaYMercadoFueraDelContratoWebTest` reemplaza a `CesionRetiradaWebTest` (la exigencia cambió por D12: ya no 410, ahora sin ruta) |
+| H3.M2 | Regenerar derivados (catálogo de operaciones, ejemplos simulados, postman, gateway) | Sin referencias huérfanas | scripts de `scripts/` que correspondan, `git diff --stat` | tanda2-l2 H1.S1.M2 | HECHO — postman, catálogo de operaciones, gateway (`--verificar` exit 0), clientes Dart, ejemplos del simulado (10 borrados) |
+| H3.M3 | Pruebas de entregas verdes tras el retiro | Suite verde | `./gradlew :servicios:entregas:test` | tanda2-l2 H1.S1.M2 | HECHO — `test` y `webTest` BUILD SUCCESSFUL |
 | H3.M4 | Contracción de tablas: decidir y declarar (paso 2 si `cesion_derecho` sigue leída) | Declarado con evidencia de la lectura viva | `grep -rn cesion_derecho servicios/*/src/main` | tanda2-l2 H1.S1.M2 (parte tablas) | TODO |
 
 ## H4 — D14 · Tipo de cambio oficial del BCB con fecha y fuente en tarifas
