@@ -81,7 +81,9 @@ class ItemPasanaku extends StatelessWidget {
             ),
           ),
           const SizedBox(width: Espacio.s3),
-          ChipEstado(texto: estado, tono: tono),
+          Flexible(
+            child: ChipEstado(texto: estado, tono: tono),
+          ),
         ],
       ),
     );
