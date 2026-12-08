@@ -155,4 +155,40 @@ class CUVerificarTitularidadTest {
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-13"));
     }
+
+    private UUID titularConDocumentoEn(String documento, String estado, String fechaExpiracion) {
+        UUID usuario = titulares.conocido(ExpedientesDePrueba.persona(), "Ana", "Quispe");
+        dsl.execute(
+                """
+                INSERT INTO kyc.documento_identidad
+                    (id, usuario_id, tipo, numero_cifrado, version_llave, hash_numero, pais_emision, estado, fecha_expiracion)
+                VALUES (gen_random_uuid(), ?, 'CI', 'cifrado-de-prueba', 1, ?, 'BO', ?, ?::date)
+                """,
+                usuario,
+                DocumentoDeIdentidad.hashDeNumero(documento, PIMIENTA),
+                estado,
+                fechaExpiracion);
+        return usuario;
+    }
+
+    @Test
+    @DisplayName(
+            "F1.L4.M18 · solo un documento APROBADO y vigente coteja; los demas estados dan «no coincide», nunca 500")
+    void soloCotejaContraKycAprobadoVigente() {
+        assertThat(comoServicio(titularConDocumentoEn("7654330", "APROBADA", null), "Ana Quispe", "7654330"))
+                .isTrue();
+        assertThat(comoServicio(titularConDocumentoEn("7654331", "APROBADA", "2999-01-01"), "Ana Quispe", "7654331"))
+                .isTrue();
+        for (String estado : new String[] {"PENDIENTE", "EN_REVISION", "RECHAZADA", "VENCIDA", "NO_INICIADA"}) {
+            assertThat(comoServicio(titularConDocumentoEn("7654332", estado, null), "Ana Quispe", "7654332"))
+                    .as(estado)
+                    .isFalse();
+        }
+        assertThat(comoServicio(titularConDocumentoEn("7654333", "APROBADA", "2000-01-01"), "Ana Quispe", "7654333"))
+                .as("aprobado pero con documento vencido por fecha")
+                .isFalse();
+        assertThat(titulares.pedidos())
+                .as("sin documento verificado no se consulta a identidad")
+                .isEmpty();
+    }
 }

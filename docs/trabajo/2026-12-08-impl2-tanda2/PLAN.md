@@ -18,3 +18,4 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | (L4L6 H1.S3.M4) Segregación del reporte UIF sin hueco por NULL | generador NULL → rechazo | `./gradlew :servicios:cumplimiento:test --tests *SegregacionDelReporteTest` → 4/0 | HECHO |
+| H1.S1.M2 | (L4L6 H1.S3.M6) Titularidad solo contra documento aprobado y vigente | estados no aprobados → no coincide | `./gradlew :servicios:kyc:integrationTest --tests *CUVerificarTitularidadTest` (requiere Docker) | A MEDIAS |
