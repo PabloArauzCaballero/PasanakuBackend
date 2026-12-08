@@ -30,8 +30,8 @@
 |---|---|---|---|---|
 | H1.S3.M1 | Gates Python (bóveda, seguridad, criterios, gateway) | OK | salidas | HECHO |
 | H1.S3.M2 | BD en Docker + gradle build/check de servicios con conflicto | verde | salidas con conteos | HECHO |
-| H1.S3.M3 | Frontend yarn install/lint/typecheck | lint y typecheck verdes en workspaces Node; los dos workspaces Dart sin ejecutar (sin `dart` en el entorno) | salidas | A MEDIAS |
-| H1.S3.M4 | Commit, push, PR a test | PR abierto sin merge | URL del PR | TODO |
+| H1.S3.M3 | Frontend yarn install/lint/typecheck | lint y typecheck verdes en workspaces Node; workspaces Dart (`apps/movil`, `packages/diseno_flutter`): `dart format --set-exit-if-changed` exit 0, `dart analyze --fatal-infos` «No issues found!» exit 0, `verificar_frontend.py` «TODO OK» exit 0 (`evidencia/H1S3M3-dart-lint-analyze.txt`) | salidas | HECHO |
+| H1.S3.M4 | Commit, push, PR a test | PR abierto sin merge | PR #684 (`claude/sync-dev-a-test-20261206` → `test`), luego mergeado por otros; dev y test NO están idénticos hoy (72/27 commits, 24 archivos de diferencia: `evidencia/H1S3M4-estado-dev-test.txt`), por eso no se descarta; la diferencia vigente es el flujo normal de gemelos | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

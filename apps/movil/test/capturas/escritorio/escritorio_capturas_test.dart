@@ -1,3 +1,6 @@
+@Tags(['capturas'])
+library;
+
 import 'package:aportaya_diseno/moviles/como_en_un_telefono.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
