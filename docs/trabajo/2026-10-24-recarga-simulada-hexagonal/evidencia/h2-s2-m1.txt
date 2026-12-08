@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:nucleo-financiero:compileTestJava :servicios:nucleo-financiero:test --tests *ProveedorDeRecargasPorDefectoTest
+BUILD SUCCESSFUL in 25s
+exit=0
+('bo.aportaya.nucleofinanciero.ArquitecturaTest', '5', '0', '0', '0')
+('bo.aportaya.nucleofinanciero.dominio.EstadoDeRecargaTest', '4', '0', '0', '0')
+('bo.aportaya.nucleofinanciero.dominio.OrdenDeRecargaTest', '13', '0', '0', '0')
+('bo.aportaya.nucleofinanciero.dominio.ProveedorDeRecargasPorDefectoTest', '3', '0', '0', '0')

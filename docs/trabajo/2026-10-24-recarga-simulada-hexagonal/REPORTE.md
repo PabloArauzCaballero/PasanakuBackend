@@ -1,6 +1,6 @@
 # Reporte — Recarga de saldo simulada de punta a punta, con puertos y adaptadores
 
-> **AVANCE: 5 / 55 — 9,1 %.** Implementación 2026-12-08: H1.S1.M1–M4 HECHO (+ H0.S1.M1 previa); 6 DESCARTADO (superadas por CORR-A; confirmar con Pablo); 44 siguen TODO por falta de Docker/Testcontainers y Flutter en el entorno. Peldaño: `TESTED` para el dominio nuevo (no enchufado aún a `CU10RecargarSaldo`).
+> **AVANCE: 6 / 55 — 10,9 %.** Implementación 2026-12-08: H1.S1.M1–M4 y H2.S2.M1 HECHO (+ H0.S1.M1 previa); 6 DESCARTADO (superadas por CORR-A; confirmar con Pablo); 43 siguen TODO por falta de Docker/Testcontainers y Flutter en el entorno. Peldaño: `TESTED` para el dominio nuevo (no enchufado aún a `CU10RecargarSaldo`).
 
 - Fecha: 2026-10-24 · Plan: [PLAN.md](./PLAN.md) · Inventario: [PENDIENTES-HEREDADOS.md](./PENDIENTES-HEREDADOS.md) · Rama: `claude/plan-recarga-simulada-hexagonal` (desde `dev` 46d285dd)
 - Peldaño de evidencia alcanzado: `DISCOVERED` para el código (triage contra `origin/dev` efe586a58); H0.S1.M1 es documental y tiene su salida en `evidencia/h0-m1.txt`. Hay hallazgos citados con ruta, que vienen de cuatro agentes de planificación de solo lectura. No se escribió código ni se corrió ninguna prueba.
@@ -22,6 +22,7 @@
 
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
+| H2.S2.M1 | `ProveedorDeRecargas.emitirCobro` y `consultarEnBanco` por defecto; dobles existentes compilan | `./gradlew :servicios:nucleo-financiero:compileTestJava … --tests *ProveedorDeRecargasPorDefectoTest` | PASS 3/3, exit 0 (`evidencia/h2-s2-m1.txt`) |
 | H1.S1.M1–M4 | `EstadoDeRecarga`, `OrdenDeRecarga` (abrir, exigirMismaSolicitud, evaluar), `ConfirmacionDeRecarga` | `./gradlew :servicios:nucleo-financiero:test --tests '*EstadoDeRecargaTest' '*ConfirmacionDeRecargaTest' '*OrdenDeRecargaTest' ArquitecturaTest` | PASS: 4+4+13 y ArquitecturaTest 5/5, exit 0 (`evidencia/h1-dominio.txt`) |
 | (plan) | Plan consolidado con 9 hitos y 50 microtareas, cada una con CA y DoD | `ls docs/trabajo/2026-10-24-recarga-simulada-hexagonal/PLAN.md` | El archivo existe (commit 2a581f22) |
 | (inventario) | Inventario de unos 87 pendientes heredados, clasificados en las clases a–e, con lo ya resuelto y su evidencia | `ls docs/trabajo/2026-10-24-recarga-simulada-hexagonal/PENDIENTES-HEREDADOS.md` | El archivo existe (commit acd8dea3) |
@@ -36,7 +37,7 @@ Ninguna. (Las clases de H1 son dominio puro y probado, pero aún no las usa `CU1
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| 44 microtareas (ver PLAN.md) | TODO | Ejecución por la sesión de Pasanaku, que ya recibió el plan el 2026-10-24 |
+| 43 microtareas (ver PLAN.md) | TODO | Ejecución por la sesión de Pasanaku, que ya recibió el plan el 2026-10-24 |
 | H7.S2.M4 | TODO, con riesgo de quedar BLOQUEADO | Red hacia `*.161.97.85.216.sslip.io` desde el entorno de la sesión. Si no se habilita, se cierra contra el doble según la regla 65 |
 
 ## Evidencia
