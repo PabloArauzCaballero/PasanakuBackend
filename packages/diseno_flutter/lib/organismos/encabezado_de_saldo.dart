@@ -132,6 +132,8 @@ class _EncabezadoDeSaldoState extends State<EncabezadoDeSaldo> {
                             moneda: widget.moneda,
                             etiqueta: widget.etiquetaHablada ?? widget.etiqueta,
                             estilo: estiloCifra,
+                            decimalesDiscretos: true,
+                            colorDeDecimales: t.heroTexto2,
                           ),
                         ),
                 ),

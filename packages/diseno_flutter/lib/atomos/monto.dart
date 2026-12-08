@@ -14,6 +14,7 @@ class Monto extends StatelessWidget {
     this.etiqueta,
     this.estilo,
     this.decimalesDiscretos = false,
+    this.colorDeDecimales,
   });
 
   final String monto;
@@ -25,6 +26,9 @@ class Monto extends StatelessWidget {
 
   /// Decimales más chicos y en `text2` (H4.S1.M3). Solo cambia el aspecto.
   final bool decimalesDiscretos;
+
+  /// Color de los decimales discretos (por omisión `text2`).
+  final Color? colorDeDecimales;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +42,11 @@ class Monto extends StatelessWidget {
       label: montoParaLectura(monto: monto, moneda: moneda, etiqueta: etiqueta),
       excludeSemantics: true,
       child: decimalesDiscretos
-          ? TextoDeMonto(texto: texto, estilo: estilo)
+          ? TextoDeMonto(
+              texto: texto,
+              estilo: estilo,
+              colorDeDecimales: colorDeDecimales,
+            )
           : Text(texto, style: estilo),
     );
   }

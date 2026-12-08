@@ -8,11 +8,19 @@ import '../tokens/tokens.dart';
 /// Solo cambia el aspecto: el texto que se concatena es idéntico al de
 /// `formatearMonto`, así que ninguna cifra se pierde ni se redondea.
 class TextoDeMonto extends StatelessWidget {
-  const TextoDeMonto({super.key, required this.texto, required this.estilo});
+  const TextoDeMonto({
+    super.key,
+    required this.texto,
+    required this.estilo,
+    this.colorDeDecimales,
+  });
 
   /// Salida de `formatearMonto`: termina siempre en `,DD`.
   final String texto;
   final TextStyle estilo;
+
+  /// Color de los decimales; por omisión `text2`. Sobre el héroe verde se pasa `heroTexto2`.
+  final Color? colorDeDecimales;
 
   /// Los decimales miden esta fracción del tamaño de la cifra.
   static const double escalaDeDecimales = 0.6;
@@ -32,7 +40,7 @@ class TextoDeMonto extends StatelessWidget {
           TextSpan(
             text: texto.substring(coma),
             style: TextStyle(
-              color: t.text2,
+              color: colorDeDecimales ?? t.text2,
               fontSize: tamano == null ? null : tamano * escalaDeDecimales,
             ),
           ),

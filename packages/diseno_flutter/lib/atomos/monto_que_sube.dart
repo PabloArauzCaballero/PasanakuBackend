@@ -29,6 +29,7 @@ class MontoQueSube extends StatefulWidget {
     this.etiqueta,
     this.estilo,
     this.decimalesDiscretos = false,
+    this.colorDeDecimales,
     this.duracion = Movimiento.entrada,
   });
 
@@ -42,6 +43,9 @@ class MontoQueSube extends StatefulWidget {
 
   /// Decimales más chicos y en `text2` (H4.S1.M3). Solo cambia el aspecto.
   final bool decimalesDiscretos;
+
+  /// Color de los decimales discretos (por omisión `text2`).
+  final Color? colorDeDecimales;
   final Duration duracion;
 
   @override
@@ -125,7 +129,11 @@ class _MontoQueSubeState extends State<MontoQueSube>
               moneda: widget.moneda,
             );
             return widget.decimalesDiscretos
-                ? TextoDeMonto(texto: texto, estilo: estilo)
+                ? TextoDeMonto(
+                    texto: texto,
+                    estilo: estilo,
+                    colorDeDecimales: widget.colorDeDecimales,
+                  )
                 : Text(texto, style: estilo);
           },
         ),
