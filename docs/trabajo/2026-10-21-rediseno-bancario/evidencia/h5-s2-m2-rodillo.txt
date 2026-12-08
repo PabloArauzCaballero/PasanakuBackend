@@ -1,0 +1,14 @@
+$ flutter test test/widget/rodillo_de_cifras_test.dart
+00:00 +0: loading /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/rodillo_de_cifras_test.dart
+00:00 +0: RodilloDeCifras (H5.S2.M2) correcto: en reposo se lee el importe real
+00:00 +1: RodilloDeCifras (H5.S2.M2) correcto: al cambiar el saldo gira y termina en el nuevo
+00:00 +2: RodilloDeCifras (H5.S2.M2) correcto: el lector recibe el valor final, no el giro
+00:00 +3: RodilloDeCifras (H5.S2.M2) límite: mismo importe, ninguna casilla se mueve
+00:00 +4: RodilloDeCifras (H5.S2.M2) límite: solo gira la cifra que cambió (alineado a la derecha)
+00:00 +5: RodilloDeCifras (H5.S2.M2) límite: con reducir movimiento aparece de una vez
+00:00 +6: RodilloDeCifras (H5.S2.M2) inválido: un importe fuera del contrato se rechaza
+00:01 +7: All tests passed!
+$ dart analyze --fatal-infos lib/atomos/rodillo_de_cifras.dart test/widget/rodillo_de_cifras_test.dart
+Analyzing rodillo_de_cifras.dart, rodillo_de_cifras_test.dart...
+No issues found!
+exit 0
