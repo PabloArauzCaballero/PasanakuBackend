@@ -25,7 +25,14 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
     },
     cum('alertas', 'Alertas de monitoreo', 'alerta'),
     cum('casos', 'Casos de investigación', 'carpeta'),
-    cum('bloqueos', 'Bloqueos de autoridad', 'candado'),
+    {
+      // P-12: los descargos se agrupan con los bloqueos (dos decisiones con consecuencias sobre personas) para no pasar
+      // de ocho pestañas; los casos quedan sueltos porque su ficha tiene migas propias (menu.spec).
+      ruta: '/cumplimiento/bloqueos',
+      texto: 'Bloqueos y descargos',
+      icono: 'candado',
+      grupo: [cum('bloqueos', 'Bloqueos de autoridad', 'candado'), cum('descargos', 'Descargos por resolver', 'balanza')],
+    },
     cum('uif/reportes', 'Reportes a la UIF', 'enviar'),
     cum('uif/requerimientos', 'Requerimientos de autoridad', 'balanza'),
     cum('actas', 'Actas de comité', 'documento'),

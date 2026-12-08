@@ -48,6 +48,20 @@ export const rutasCumplimiento: Routes = [
     title: 'Cuenta destino · AportaYa',
   },
   {
+    // P-12 · Cumplimiento resuelve un descargo, leído el expediente (garantia 1.6.0). `full` por el mismo motivo que `casos`.
+    path: 'descargos',
+    pathMatch: 'full',
+    canMatch: [guardiaDe('descargos')],
+    loadComponent: () => import('./descargos/bandeja-de-descargos').then((m) => m.BandejaDeDescargos),
+    title: 'Descargos por resolver · AportaYa',
+  },
+  {
+    path: 'descargos/:expedienteId',
+    canMatch: [guardiaDe('descargos')],
+    loadComponent: () => import('./descargos/pantalla-de-descargo').then((m) => m.PantallaDeDescargo),
+    title: 'Descargo del expediente · AportaYa',
+  },
+  {
     path: 'alertas',
     // `full`: si no, su `canMatch` corre por prefijo sobre `alertas/:id` y redirige antes de probar la ruta del detalle.
     pathMatch: 'full',

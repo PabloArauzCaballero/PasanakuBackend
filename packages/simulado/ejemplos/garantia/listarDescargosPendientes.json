@@ -1,0 +1,70 @@
+{
+  "servicio": "garantia",
+  "operacion": "listarDescargosPendientes",
+  "metodo": "get",
+  "ruta": "/incumplimientos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "expedienteId": "32020498-c806-4382-8a04-b71afa08b81a",
+            "codigoExpediente": "codigoExpediente",
+            "tipo": "tipo",
+            "severidad": "severidad",
+            "estadoDelDescargo": "PRESENTADO",
+            "montoInvolucrado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "presentadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "pagina": 0,
+        "limite": 0,
+        "total": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "expedienteId": "32020498-c806-4382-8a04-b71afa08b81a",
+            "codigoExpediente": "codigoExpediente",
+            "tipo": "tipo",
+            "severidad": "severidad",
+            "estadoDelDescargo": "PRESENTADO",
+            "montoInvolucrado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "presentadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU25-01",
+        "mensaje": "Obligacion no vencida",
+        "detalle": {},
+        "trazaId": "traza-listarDescargosPendientes-rechazo"
+      }
+    }
+  }
+}
