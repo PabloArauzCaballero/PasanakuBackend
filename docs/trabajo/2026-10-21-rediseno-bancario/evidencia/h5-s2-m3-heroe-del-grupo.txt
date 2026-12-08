@@ -7,7 +7,7 @@ Búsqueda previa: no existía ningún Hero en el repo (`git grep -n "Hero(" apps
 $ (diseno) flutter test test/widget/heroe_de_texto_test.dart   -> +3: All tests passed!
    (vuela y termina con el estilo del título · reducir movimiento llega de una vez sin error · etiqueta repetida falla)
 $ (movil) flutter test test/widget/heroe_del_grupo_test.dart   -> +2: All tests passed!
-   (con el enrutador real: a los 120 ms hay exactamente un nombre con letra a medio camino entre 22 y 28 sp)
+   (con el enrutador real: a los 120 ms hay exactamente un nombre con letra a medio camino entre 17 y 28 sp)
 Mutante: quitando `heroe:` del detalle, la prueba del vuelo FALLA; restaurado, pasa.
 Nota: un `HeroController` propio en la rama NO hace falta (mutante sobrevivió) y se descartó.
 
