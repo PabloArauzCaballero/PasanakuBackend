@@ -44,7 +44,7 @@ suites de `nucleo-financiero` y `aportes`) siguen pasando.
 **DoD:** salidas de los guiones `psql` en `evidencia/`; prueba de humo sin `FALLA` y verificaciones en 0 filas;
 regeneración idempotente (segunda corrida sin diff); verificación de deriva `puml → sql → base` en verde;
 `./gradlew :servicios:nucleo-financiero:test` y `:servicios:aportes:test` (las de Testcontainers declaradas aparte).
-**Estado:** A MEDIAS — H1.S4.M2 y H1.S5.M2 quedan en otros carriles; la integración Java contra la base (Testcontainers) no se corrió (ver REPORTE)
+**Estado:** A MEDIAS — la integración Java contra la base (Testcontainers) no se corrió (sin Docker; ver REPORTE)
 
 ### H1.S1 — Línea base y reproducción
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -71,13 +71,13 @@ regeneración idempotente (segunda corrida sin diff); verificación de deriva `p
 |---|---|---|---|---|
 | H1.S4.M1 | `<<CK>>` en el modelo: `reembolso.monto > 0`; `>= 0` en `pago.monto_comision_proveedor`, `pago.monto_neto_acreditado`, `obligacion_aporte.{monto_pagado,monto_recargo,monto_condonado,monto_cubierto_garantia}`, `disputa_pago.monto_disputado`, `orden_cobro.monto_exacto` | `INSERT`/`UPDATE` negativo con `svc_aportes` → `23514` en cada columna | `evidencia/M3-importes-antes.txt` (18/29) y `M3-importes-despues.txt` (29/29, re-aplicado sobre base existente) | HECHO |
 | H1.S4.M3 | Rehacer desde el modelo los `CHECK >= 0` de importes de `grupos` que traía el PR rechazado #770 (`traspaso_cupo.deuda_transferida`, `periodo.monto_objetivo`/`monto_recaudado`, `turno.monto_estimado_cobro`, `postulacion_emparejamiento.monto_deseado`/`rango_monto_min`/`rango_monto_max`, `propuesta_grupo.monto_aporte`). NO se toca `CanalPago` ni `ck_pago_canal` (el contrato `EntradaCobro` acepta 7 canales) | `INSERT` negativo con el rol de grupos → `23514` en las 8 columnas; `generar_ddl.py` dos veces sin diff; `ck_pago_canal` intacto | `evidencia/M6-importes-grupos.txt` (8/8 columnas; 3 de 8 tablas con filas, el resto con copia de la tabla; re-aplicado sobre base de `origin/dev`) | HECHO |
-| H1.S4.M2 | Respuesta 422 de la API ante reembolso negativo | — | — | TODO (carril L1, F1.L1.M01 partes 1-2: contrato y tipo `Importe`) |
+| H1.S4.M2 | Respuesta 422 de la API ante reembolso negativo | — | `./gradlew :servicios:aportes:webTest --tests '*PagosControllerWebTest'` → `evidencia/M6b-webtest-pagos.txt` | DESCARTADO — superada por F1.L1.M01: el esquema `Importe` (`aportes.yaml:1209`, patrón sin signo) rechaza `-50.00` con 400 en el campo `monto` (`PagosControllerWebTest.java:160`) y `0.00` con 422 `AP-CU19-02`; superada; confirmar con Pablo (el CA decía 422, el contrato da 400 en el borde) |
 
 ### H1.S5 — F1.S1.M4: unicidad de `clave_idempotencia`
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S5.M1 | Inventario: toda columna `clave_idempotencia` tiene índice `UNIQUE` nombrado, y la violación se demuestra en las tablas de dinero | 0 columnas sin `UNIQUE`; `23505` en el segundo `INSERT` | `evidencia/M4a-idempotencia.txt` (10 tablas ejercitadas, 2 sin filas) | HECHO (ya resuelto en `dev`, sin cambio de esquema) |
-| H1.S5.M2 | `clave_idempotencia` en las tablas de dinero que no la tienen (`reembolso`, `movimiento_fondo`, `abono_recuperacion`, `retencion_saldo`, `devolucion_comision`, `deduccion_entrega`) + captura como 200 con el mismo `id` | — | — | TODO (carriles L1/L2/L5: F1.L1.M09, F1.L2.M11, F1.L5.M07; exige cambiar contrato y caso de uso) |
+| H1.S5.M2 | `clave_idempotencia` en las tablas de dinero que no la tienen (`reembolso`, `movimiento_fondo`, `abono_recuperacion`, `retencion_saldo`, `devolucion_comision`, `deduccion_entrega`) + captura como 200 con el mismo `id` | — | `evidencia/M7-idempotencia-seis-tablas.txt` | DESCARTADO — superada: 5 de las 6 tablas ya tienen la columna y su `UNIQUE` nombrado (`uq_reembolso_clave`, `uq_movimiento_fondo_clave`, `uq_abono_recuperacion_clave`, `uq_devolucion_comision_clave`, `uq_deduccion_entrega_clave`); `reembolso` (`CU19ReembolsarPago.java:107`) y `movimiento_fondo` (`FondoRepositorio.java:70`) ya la exigen en el caso de uso; `retencion_saldo` se protege con `RegistroDeIdempotencia` (`CU13RetenerSaldo.java:83`). Quedan columnas anulables y sin escritor en `abono_recuperacion`/`deduccion_entrega` (no hay `INSERT` en Java); superada; confirmar con Pablo |
 
 ### H1.S6 — Regresión y cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |
