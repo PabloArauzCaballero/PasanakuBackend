@@ -1,0 +1,6 @@
+$ (packages/diseno_flutter) flutter test test/widget test/unidad test/a11y
+00:50 +319: All tests passed!
+$ (apps/movil) flutter test test/pasanaku/aporte_acciones_de_saldo_test.dart test/billetera
+00:04 +30: All tests passed!
+$ dart analyze --fatal-infos lib
+No issues found!
