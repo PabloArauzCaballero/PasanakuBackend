@@ -64,7 +64,7 @@ Ninguna.
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S3.M7 | PENDIENTE (TODO) | Insertar `BotonEscribirAlSocio(socioId:, publicacionId:)` en la página del socio y del producto (`pantallas/alianzas/`, Ola 1). Se hace en PR aparte después del merge del L3 de la Ola 1. |
+| H3.S3.M7 | PENDIENTE (TODO) | Insertar `BotonEscribirAlSocio(socioId:, publicacionId:)` en la página del socio y del producto (`pantallas/alianzas/`, Ola 1). Se hace en PR aparte. **Actualización 2026-12-07:** el merge del L3 de la Ola 1 ya ocurrió (`apps/movil/lib/pantallas/alianzas/` está en `dev`); el botón sigue sin insertarse (0 usos fuera de `pantallas/conversaciones`) → ya no espera a nadie, solo falta hacerlo y probarlo. |
 
 ## Evidencia
 
