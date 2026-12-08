@@ -7,3 +7,5 @@ $ flutter test test/a11y test/goldens test/unidad test/widget
 00:55 +391: All tests passed!
 $ dart analyze --fatal-infos
 No issues found!
+00:44 +356: All tests passed!
+No issues found!
