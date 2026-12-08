@@ -1,0 +1,5 @@
+### packages/diseno_flutter
+Analyzing diseno_flutter...
+No issues found!
+Formatted 247 files (0 changed) in 0.59 seconds.
+exit format=0

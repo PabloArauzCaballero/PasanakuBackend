@@ -406,8 +406,8 @@ perfil de rendimiento sin cuadros > 16 ms en la pantalla de Inicio (`flutter run
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Auditoría con `find-animation-opportunities` sobre todas las pantallas, como tabla «momento → propósito → pieza» | ≥ 1 decisión por flujo (animar o no) | `movimiento/oportunidades.md` | TODO |
-| H5.S1.M2 | Vocabulario común (`animation-vocabulary`): nombre exacto de cada efecto usado | Glosario | archivo | TODO |
+| H5.S1.M1 | Auditoría con `find-animation-opportunities` sobre todas las pantallas, como tabla «momento → propósito → pieza» | ≥ 1 decisión por flujo (animar o no) | `movimiento/oportunidades.md` | HECHO (2026-12-08: tabla de 23 decisiones en 17 flujos, usos verificados con `git grep`; `evidencia/movimiento/oportunidades.md`. Sin video: no lo pide este DoD) |
+| H5.S1.M2 | Vocabulario común (`animation-vocabulary`): nombre exacto de cada efecto usado | Glosario | archivo | HECHO (2026-12-08: glosario con los 28 miembros de `Movimiento` y dónde se usa cada uno según `git grep`; `evidencia/movimiento/glosario.md`. Deriva anotada: `pasoEscalonado` sin uso por nombre) |
 | H5.S2.M1 | Entrada escalonada de Inicio (héroe → acciones → secciones, 30 ms de paso) | Video | MP4 + 3 cuadros | A MEDIAS (anda desde 0922bade: las filas del feed entran con 30 ms de paso; el héroe y las secciones no esperan, por decisión fijada en `pantalla_de_saldo_test` — además la guía mide el héroe apenas existe y quedaría corrida; falta: el MP4 y los 3 cuadros) |
 | H5.S2.M2 | Rodillo de cifra del saldo al refrescar | Video | MP4 | TODO |
 | H5.S2.M3 | Hero compartido: tarjeta de grupo → detalle del grupo | Video | MP4 | TODO |
@@ -419,7 +419,7 @@ perfil de rendimiento sin cuadros > 16 ms en la pantalla de Inicio (`flutter run
 | H5.S2.M9 | Prueba de diez segundos en cada pantalla raíz: nada se mueve solo salvo esqueleto y turno actual | Video de 10 s por pantalla raíz | 5 MP4 + nota | TODO |
 | H5.S3.M1 | `fixing-motion-performance`: `RepaintBoundary` en héroe y barra, sin animar layout | Perfil sin jank | salida del perfil pegada | TODO |
 | H5.S3.M2 | Revisión final `review-animations` + `improve-animations` | Hallazgos corregidos | `movimiento/revision.md` | TODO |
-| H5.S3.M3 | Política de hápticos aplicada por el puerto `proveedores/haptica.dart` (`pasanaku-app-movil-ux` §4) | `git grep HapticFeedback apps/movil/lib/pantallas` vacío | grep pegado | TODO |
+| H5.S3.M3 | Política de hápticos aplicada por el puerto `proveedores/haptica.dart` (`pasanaku-app-movil-ux` §4) | `git grep HapticFeedback apps/movil/lib/pantallas` vacío | grep pegado | HECHO (2026-12-08: `git grep HapticFeedback apps/movil/lib/pantallas` → exit 1, vacío; el háptico vive en `infraestructura/haptica_flutter.dart` tras el puerto `proveedores/haptica.dart`; `evidencia/h5-s3-m3-haptica.txt`) |
 | H5.S3.M4 | **Agregada en H0.S1.M4 (bug de la línea base):** el candado se resincroniza cuando «reducir movimiento» cambia con la capa animándose (`didChangeDependencies`). Hoy queda con opacidad 0 | Dado el candado entrando, cuando se activa reducir movimiento, entonces la capa se ve completa en el mismo cuadro | `flutter test test/widget/capa_de_bloqueo_animacion_test.dart` → PASS | HECHO |
 
 ---
@@ -496,7 +496,7 @@ cero cifras de prueba social inventadas (regla 00.2).
 | H7.S2.M2 | Invitación viral (`referrals` y `marketing-ideas` #93): tarjeta del grupo para compartir con QR y vista previa del enlace | Capturas de la tarjeta compartible | captura | TODO |
 | H7.S2.M3 | «Mi turno llegó»: tarjeta celebratoria compartible cuando cobrás tu pozo (`marketing-ideas` #106, al estilo resumen anual) | Captura | captura | TODO |
 | H7.S2.M4 | Propuesta de capturas de tienda (`aso`): 6 láminas con el «después» y titulares | Láminas en `evidencia/aso/` | 6 PNG | TODO |
-| H7.S3.M1 | Lista de ideas de crecimiento priorizadas (`marketing-ideas`, formato de la skill), como propuesta y no implementadas | Documento con 5 ideas | `crecimiento.md` | TODO |
+| H7.S3.M1 | Lista de ideas de crecimiento priorizadas (`marketing-ideas`, formato de la skill), como propuesta y no implementadas | Documento con 5 ideas | `crecimiento.md` | HECHO (2026-12-08: 5 ideas como propuesta, sin cifras ni beneficios inventados, 3 hechos por confirmar marcados; `evidencia/crecimiento.md`) |
 
 ---
 
@@ -508,11 +508,11 @@ están mirados y no hay regresión funcional.
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H8.S1.M1 | Análisis y formato | 0 avisos | `dart analyze --fatal-infos` + `dart format --set-exit-if-changed` | TODO |
-| H8.S1.M2 | Gate de frontend | PASS | `python3 scripts/verificar_frontend.py movil` | TODO |
-| H8.S1.M3 | Tests del paquete y de la app | Verde | `flutter test` (ambos) pegado | TODO |
+| H8.S1.M1 | Análisis y formato | 0 avisos | `dart analyze --fatal-infos` + `dart format --set-exit-if-changed` | HECHO (2026-12-08: `dart analyze --fatal-infos` «No issues found!» y `dart format --set-exit-if-changed` exit 0 en `packages/diseno_flutter` y `apps/movil`; `evidencia/h8-s1-m1-analyze-diseno.txt`, `…-movil.txt` (clientes Dart generados antes con `gradlew generateOpenApiClients` + `generar-clientes.sh`)) |
+| H8.S1.M2 | Gate de frontend | PASS | `python3 scripts/verificar_frontend.py movil` | HECHO (2026-12-08: `verificar_frontend.py movil` y `diseno` → «OK» en todas las reglas; `evidencia/h8-s1-m2-verificar-frontend.txt`) |
+| H8.S1.M3 | Tests del paquete y de la app | Verde | `flutter test` (ambos) pegado | HECHO (2026-12-08: movil `+2024 ~1`, «All other tests passed!», exit 0; diseno `+288: All tests passed!` sobre `test/a11y goldens unidad widget`; `test/capturas` no se corre porque son generadores que exigen `--update-goldens`; el `~1` es un `skip:` que ya existía en `test/e2e_local/cliente_refresco_backend_test.dart:93`; `evidencia/h8-s1-m3-*.txt`) |
 | H8.S1.M4 | Goldens regenerados y **mirados uno por uno** | Lista de goldens con «visto» | `flutter test --update-goldens` + `revision-goldens.md` | TODO |
-| H8.S2.M1 | Accesibilidad: tamaño táctil, contraste y semántica | PASS | `flutter test test/a11y` | TODO |
+| H8.S2.M1 | Accesibilidad: tamaño táctil, contraste y semántica | PASS | `flutter test test/a11y` | HECHO (2026-12-08: `flutter test test/a11y` diseno `+16` y movil `+6`, sin fallos; cubre tamaño táctil, contraste y semántica de lo que esas suites ejercitan; `evidencia/h8-s2-m1-a11y.txt`) |
 | H8.S2.M2 | Peor caso (`break-ui`) en todas las pantallas con datos | Hallazgos corregidos | capturas `peor-caso` + lista | TODO |
 | H8.S2.M3 | Rúbrica `ui-quality-review` final por flujo con capturas delante | Puntaje ≥ objetivo en cada eje | `revision-final.md` | TODO |
 | H8.S3.M1 | Recorrido web real con Playwright (todas las pestañas, consola sin errores) | 0 errores de consola | log pegado | TODO |
@@ -531,7 +531,7 @@ cada pantalla y componente, y el reporte dice con honestidad qué está hecho, q
 | H9.S1.M1 | Galería final generada y publicada | Enlace abre en el celular | URL + captura de la galería | TODO |
 | H9.S1.M2 | `REPORTE.md` (regla 40) | 3 secciones + evidencia + no cubierto | `report_gate.py` no bloquea | TODO |
 | H9.S1.M3 | PR a `dev` con las capturas más importantes embebidas | PR abierto | URL del PR | TODO |
-| H9.S1.M4 | Checklist de verificación en teléfono real para la persona (lo que el contenedor no puede probar: cámara, biometría, hápticos, rendimiento real) | Lista entregada | sección en el reporte | TODO |
+| H9.S1.M4 | Checklist de verificación en teléfono real para la persona (lo que el contenedor no puede probar: cámara, biometría, hápticos, rendimiento real) | Lista entregada | sección en el reporte | HECHO (2026-12-08: lista en el REPORTE, sección «Checklist en teléfono real») |
 
 ---
 
