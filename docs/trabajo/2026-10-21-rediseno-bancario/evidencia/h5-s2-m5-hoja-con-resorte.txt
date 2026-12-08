@@ -17,3 +17,6 @@ $ diseno: flutter test test/unidad test/widget test/a11y test/goldens -> 00:49 +
 $ movil : suites completas + goldens                                  -> 04:09 +1764: All tests passed!
 $ flutter analyze (ambos) -> No issues found!
 Falta: MP4 normal/reducido (dispositivo); migrar las 6 hojas restantes.
+
+Nota posterior (misma sesión): `mostrarHojaDeMarca` pasa a `showDragHandle` nulo = tema (ver h3-s1-m3-superficies.txt); la prueba
+de la hoja suma «sin indicar el asa, manda el tema» y mide el sitio final con el asa: 7 pruebas en total (no 6).

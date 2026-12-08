@@ -37,6 +37,9 @@ Future<void> _montar(WidgetTester t, {bool reducido = false}) async {
 
 double _arriba(WidgetTester t) => t.getTopLeft(find.byType(BottomSheet)).dy;
 
+/// Donde queda la hoja abierta: 800 de alto menos 300 de contenido menos el asa del tema (48, medida).
+const _sitio = 800 - 300 - 48.0;
+
 /// H5.S2.M5: hoja con resorte, arrastrable, que hereda la velocidad al soltar y que se puede
 /// agarrar a mitad de camino.
 void main() {
@@ -50,7 +53,7 @@ void main() {
       final aMitad = _arriba(t);
       await t.pumpAndSettle();
       final fin = _arriba(t);
-      expect(fin, 500, reason: '800 de alto - 300 de hoja');
+      expect(fin, _sitio);
       expect(aMitad, greaterThan(fin), reason: 'todavía venía subiendo');
       expect(aMitad, lessThan(800), reason: 'ya había arrancado');
     },
@@ -82,13 +85,13 @@ void main() {
       await g.moveBy(const Offset(0, 20));
       await g.moveBy(const Offset(0, 20));
       await t.pump();
-      expect(_arriba(t), greaterThan(500), reason: 'sigue al dedo');
+      expect(_arriba(t), greaterThan(_sitio), reason: 'sigue al dedo');
       // Quieto antes de soltar: sin velocidad, la hoja no se cierra.
       await t.pump(const Duration(milliseconds: 300));
       await g.up();
       await t.pumpAndSettle();
       expect(find.text('contenido de la hoja'), findsOneWidget);
-      expect(_arriba(t), 500, reason: 'vuelve a su lugar');
+      expect(_arriba(t), _sitio, reason: 'vuelve a su lugar');
     },
   );
 
@@ -100,7 +103,7 @@ void main() {
       await t.pump();
       await t.pump(const Duration(milliseconds: 170));
       final antes = _arriba(t);
-      expect(antes, greaterThan(500));
+      expect(antes, greaterThan(_sitio));
       final g = await t.startGesture(
         t.getCenter(find.text('contenido de la hoja')),
       );
@@ -120,7 +123,7 @@ void main() {
     await t.tap(find.text('abrir'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 16));
-    expect(_arriba(t), 500);
+    expect(_arriba(t), _sitio);
   });
 
   testWidgets('inválido: tocar fuera la cierra sin devolver nada', (t) async {
@@ -130,5 +133,15 @@ void main() {
     await t.tapAt(const Offset(200, 100));
     await t.pumpAndSettle();
     expect(find.text('contenido de la hoja'), findsNothing);
+  });
+
+  testWidgets('límite: sin indicar el asa, manda el tema (con asa)', (t) async {
+    await _montar(t);
+    await t.tap(find.text('abrir'));
+    await t.pumpAndSettle();
+    expect(
+      t.widget<BottomSheet>(find.byType(BottomSheet)).showDragHandle,
+      isTrue,
+    );
   });
 }

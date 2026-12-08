@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 Future<T?> mostrarHojaDeLaTienda<T>(BuildContext context, Widget hoja) =>
     mostrarHojaDeMarca<T>(
       context,
+      showDragHandle: false,
       backgroundColor: Colors.transparent,
       builder: (_) => hoja,
     );

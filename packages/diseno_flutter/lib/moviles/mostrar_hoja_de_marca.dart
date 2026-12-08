@@ -18,7 +18,8 @@ AnimationStyle estiloDeHoja(BuildContext context) => reducirMovimiento(context)
         reverseCurve: Movimiento.sale,
       );
 
-/// Abre una hoja inferior con el movimiento de la casa. Único punto de entrada: las hojas
+/// Abre una hoja inferior con el movimiento de la casa. [showDragHandle] nulo = lo que diga el
+/// tema (con asa): solo cambia lo que cada llamada ya cambiaba. Único punto de entrada: las hojas
 /// compartidas (`HojaDeConfirmacion.mostrar`, `mostrarHojaDeSeleccion`, la de la tienda)
 /// pasan por acá para no repetir cada una su propia animación.
 Future<T?> mostrarHojaDeMarca<T>(
@@ -26,7 +27,7 @@ Future<T?> mostrarHojaDeMarca<T>(
   required WidgetBuilder builder,
   bool isScrollControlled = true,
   bool useSafeArea = false,
-  bool showDragHandle = false,
+  bool? showDragHandle,
   Color? backgroundColor,
 }) => showModalBottomSheet<T>(
   context: context,
