@@ -1,9 +1,55 @@
 # Reporte — Recarga de saldo simulada de punta a punta, con puertos y adaptadores
 
-> **AVANCE: 10 / 55 — 18,2 %.** (`plan_status.py`, 2026-12-08, tras unir las dos sesiones de hoy fila por fila; queda el estado más alto con evidencia)
+> **AVANCE: 21 / 55 — 38,2 %.** (`plan_status.py`, tras la sesión impl4 del 2026-12-08, con H8.S1.M4 cerrada por este reporte)
 
 - Fecha: 2026-10-24 · Plan: [PLAN.md](./PLAN.md) · Inventario: [PENDIENTES-HEREDADOS.md](./PENDIENTES-HEREDADOS.md) · Rama: `claude/plan-recarga-simulada-hexagonal` (desde `dev` 46d285dd)
 - Peldaño de evidencia alcanzado: `DISCOVERED` para el código (triage contra `origin/dev` efe586a58); H0.S1.M1 es documental y tiene su salida en `evidencia/h0-m1.txt`. Hay hallazgos citados con ruta, que vienen de cuatro agentes de planificación de solo lectura. No se escribió código ni se corrió ninguna prueba.
+
+## Sesión impl4 2026-12-08 (rama `claude/impl4-recarga-20261208`)
+
+Peldaño: **`TESTED`** para el backend (PostgreSQL real, banco como doble; sin TEST desplegado) y **`VERIFIED_FUNCTIONAL_ONLY` + prueba visual con backend simulado** para el backoffice. Nada contra el banco real ni en TEST.
+
+| ID | Resultado | Evidencia |
+|---|---|---|
+| H3.S1.M2, H3.S2.M1, H3.S2.M3 | HECHO: el Sistema acredita y rechaza; consulta automática con `FOR UPDATE SKIP LOCKED` (dos réplicas: 1 movimiento, 1 consulta al banco); tesorería fuerza la consulta | `evidencia/h3s1m2-*`, `h3s2m1-*`, `h3s2m3-*` |
+| H4.S2.M1, H6.S1.M1, H6.S2.M1, H6.S2.M3, H7.S2.M2 | HECHO: ficha, acción «Ver», rutas con permiso, 1696 tests del backoffice, lint, a11y, 42 capturas miradas (un defecto corregido) | `evidencia/h6s*`, `h7s2m2-*` |
+| H8.S1.M1, M2, M3 | HECHO (regresión del módulo, no del monorepo; dinero 91.6; logs sin QR) | `evidencia/h8s1m*` |
+| H7.S2.M1 | DESCARTADO: reemplazado por `CU10SimulacionEscenariosTest` | PLAN |
+
+## A medias
+
+### H4.S3.M3 — escenarios del banco
+- Qué anda: 8 de 9 (`CU10SimulacionEscenariosTest` 10/0).
+- Qué no anda: EXCEDE_SALDO_MAXIMO: no se acredita pero la orden queda PENDIENTE sin discrepancia.
+- Qué falta exactamente: **DECISION_REQUIRED** (Pablo/Justin): valor y desenlace del «saldo máximo»; luego tipo nuevo en `discrepancia_proveedor.tipo` por el modelo y su rama en `RecargasConProveedor.pendiente`.
+- Dónde quedó: rama citada, compila, sin fallos.
+
+### H4.S4.M1 — Postman
+- Qué anda: colecciones regeneradas sin deriva; el recorrido usa `pagarRecargaDePrueba`.
+- Qué no anda: `newman` contra el stack no corrió.
+- Qué falta exactamente: levantar identidad + nucleo-financiero con `aportaya.recarga.qr.modo=prueba` y correr `yarn newman run postman/recorrido.postman_collection.json -e postman/entornos/ensayo-local.postman_environment.json`.
+- Dónde quedó: rama citada, colecciones regeneradas.
+
+### H6.S2.M2 — ficha
+- Qué anda: ficha con 4 estados + sin acceso, discrepancias y asiento enlazado.
+- Qué no anda: marca «balanceado» y aviso debe ≠ haber (el contrato no trae las líneas); sin sección de consultas (se decidió no persistirlas).
+- Qué falta exactamente: `asiento {lineas}` en `VistaDeRecargaOperada` (contrato 1.13.0, aditivo) y su lectura en la ficha.
+- Dónde quedó: rama citada, compila, sin fallos.
+
+### H7.S2.M4 y H8.S1.M2 (heredadas)
+- H8.S1.M2 quedó HECHO (ver arriba). H7.S2.M4: sin cambios: falta el recorrido desde la app con capturas (sin Flutter ni red a TEST).
+
+## Pendiente
+
+H5.S1.M1/M4/M5, H5.S2.M1–M4, H5.S3.M1 y H7.S2.M3: TODO; los destraba una sesión con Flutter/Dart (Mac de Pablo). Plan y desvíos en `PLAN.md` («Implementación 2026-12-08 impl4»).
+
+## No cubierto
+
+Banco real y TEST; `./gradlew verificar` del monorepo; consulta automática de órdenes ya expiradas con pago tardío (solo la detecta tesorería); lector de pantalla real; ficha contra backend real en el navegador.
+
+## Riesgos residuales
+
+La llamada al banco ocurre con la fila bloqueada (acotada por el timeout del cliente); la espera ante fallos vive en memoria de cada réplica; las cuentas del espejo (A2) y la cadencia de 10 s (A1) siguen sin confirmar. El PR #787 ya está fusionado en `dev`.
 
 ## Cierre 2026-12-08 (sesión autónoma, rama `claude/cierre-recarga-simulada-20261208`)
 

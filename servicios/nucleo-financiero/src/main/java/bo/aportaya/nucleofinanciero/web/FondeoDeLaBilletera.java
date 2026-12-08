@@ -148,7 +148,7 @@ class FondeoDeLaBilletera {
     }
 
     ResponseEntity<SalidaAcreditacion> acreditarRecarga(UUID ordenId, ContextoSesion ctx) {
-        return acreditacion(recargas.confirmar(ordenId, ctx));
+        return acreditacion(recargas.forzarConsulta(ordenId, ctx));
     }
 
     private static ResponseEntity<SalidaAcreditacion> acreditacion(CU10RecargarSaldo.SalidaAcreditacion salida) {
