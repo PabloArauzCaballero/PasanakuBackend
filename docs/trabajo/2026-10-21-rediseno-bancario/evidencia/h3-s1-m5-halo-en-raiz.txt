@@ -1,0 +1,19 @@
+H3.S1.M5 · halo `FondoDeMarca.raiz` en Inicio, Grupos, Mi estado y Perfil (2026-12-08)
+Entorno: Linux x86_64, Flutter 3.44.8 (la versión del CI), SDK descargado de storage.googleapis.com; no hay
+imagen `pasanaku-flutter-linux` en este contenedor (Docker se levantó, pero la imagen es local de la Mac).
+Los goldens se regeneraron en Linux con --update-goldens. DECLARADO: no es la imagen del proyecto, es la
+misma versión de Flutter en Linux amd64.
+
+$ flutter test test/widget/halo_en_pantallas_raiz_test.dart
+00:01 +9: All tests passed!        (3 pantallas x {claro, oscuro, un solo halo}; correcto/límite/inválido)
+
+Línea base antes del cambio (lib stasheado): `flutter test test/goldens/h10_billetera_visual_test.dart
+test/goldens/h10_perfil_visual_test.dart` -> +31: All tests passed!  (los goldens vigentes pasan en este Linux)
+Con el cambio, sin --update-goldens: 63 goldens fallan (esperado: el fondo ahora tiene halo).
+
+$ flutter test --update-goldens test/goldens
+00:51 +322: All tests passed!      -> 66 PNG regenerados (Inicio, Grupos/Mi estado, Perfil, texto 200 %, break-ui)
+
+$ flutter analyze  ->  No issues found!
+Revisión visual: h10-billetera-principal-claro-412-130.png (halo tenue, saldo legible) y
+h10-grupos-mi-estado-principal-deuda-oscuro-412-130.png (viñeta más honda, contraste intacto).

@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
@@ -22,38 +23,40 @@ class PantallaMisGrupos extends ConsumerWidget {
     final grupos = ref.watch(misGruposProvider);
     final limites = ref.watch(misLimitesProvider).value;
     return Scaffold(
-      body: SafeArea(
-        // Deslizar hacia abajo vuelve a pedir los grupos: después de crear uno o de que
-        // te acepten en otro, la lista se pone al día sin salir de la pestaña.
-        child: RefreshIndicator(
-          onRefresh: () => ref.refresh(misGruposProvider.future),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(Espacio.s4),
-            children: [
-              // Título grande como Inicio (ADR-053): las pestañas de primer nivel no
-              // llevan barra de fábrica.
-              const CabeceraDeInicio(
-                saludo: TextosPasanaku.saludoMisGrupos,
-                titulo: TextosPasanaku.tituloMisGrupos,
-              ),
-              const SizedBox(height: Espacio.s4),
-              const AvisoDeRevisionEnGrupos(),
-              MarcaDeTutorial(
-                id: 'pasanaku.mi-estado',
-                hijo: EstadoDePantalla<List<GrupoMio>>(
-                  valor: grupos,
-                  etiquetaDeCarga: TextosPasanaku.cargando,
-                  mensajeVacio: TextosPasanaku.sinParticipacion,
-                  vacio: (l) => l.isEmpty,
-                  reintentar: () => ref.invalidate(misGruposProvider),
-                  exito: (lista) =>
-                      SeccionesDeMisGrupos(grupos: lista, limites: limites),
+      body: FondoDeMarca.raiz(
+        hijo: SafeArea(
+          // Deslizar hacia abajo vuelve a pedir los grupos: después de crear uno o de que
+          // te acepten en otro, la lista se pone al día sin salir de la pestaña.
+          child: RefreshIndicator(
+            onRefresh: () => ref.refresh(misGruposProvider.future),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(Espacio.s4),
+              children: [
+                // Título grande como Inicio (ADR-053): las pestañas de primer nivel no
+                // llevan barra de fábrica.
+                const CabeceraDeInicio(
+                  saludo: TextosPasanaku.saludoMisGrupos,
+                  titulo: TextosPasanaku.tituloMisGrupos,
                 ),
-              ),
-              const SizedBox(height: Espacio.s4),
-              AccionesDeGrupo(limites: limites),
-            ],
+                const SizedBox(height: Espacio.s4),
+                const AvisoDeRevisionEnGrupos(),
+                MarcaDeTutorial(
+                  id: 'pasanaku.mi-estado',
+                  hijo: EstadoDePantalla<List<GrupoMio>>(
+                    valor: grupos,
+                    etiquetaDeCarga: TextosPasanaku.cargando,
+                    mensajeVacio: TextosPasanaku.sinParticipacion,
+                    vacio: (l) => l.isEmpty,
+                    reintentar: () => ref.invalidate(misGruposProvider),
+                    exito: (lista) =>
+                        SeccionesDeMisGrupos(grupos: lista, limites: limites),
+                  ),
+                ),
+                const SizedBox(height: Espacio.s4),
+                AccionesDeGrupo(limites: limites),
+              ],
+            ),
           ),
         ),
       ),
