@@ -1,0 +1,23 @@
+# Cierre H1.S3.M1 (2026-12-07) — Docker + Testcontainers real (mirror.gcr.io); PG 5433 solo para generateJooq
+## 1a corrida de check, sin exec de integracion (rojo, clase ENVIRONMENT: el check no dispara integrationTest, ver aportaya.base.gradle.kts:325)
+/tmp/ev/chk.txt:[ant:jacocoReport] Rule violated for bundle identidad: lines covered ratio is 0.27, but expected minimum is 0.79
+/tmp/ev/chk.txt:[ant:jacocoReport] Rule violated for bundle identidad: branches covered ratio is 0.29, but expected minimum is 0.63
+/tmp/ev/chk.txt:   > Rule violated for bundle identidad: lines covered ratio is 0.27, but expected minimum is 0.79
+/tmp/ev/chk.txt:     Rule violated for bundle identidad: branches covered ratio is 0.29, but expected minimum is 0.63
+/tmp/ev/chk.txt:BUILD FAILED in 1m 10s
+/tmp/ev/chk2.txt:[ant:jacocoReport] Rule violated for bundle publicidad: lines covered ratio is 0.35, but expected minimum is 0.81
+/tmp/ev/chk2.txt:[ant:jacocoReport] Rule violated for bundle publicidad: branches covered ratio is 0.33, but expected minimum is 0.73
+/tmp/ev/chk2.txt:   > Rule violated for bundle publicidad: lines covered ratio is 0.35, but expected minimum is 0.81
+/tmp/ev/chk2.txt:     Rule violated for bundle publicidad: branches covered ratio is 0.33, but expected minimum is 0.73
+/tmp/ev/chk2.txt:BUILD FAILED in 8s
+## ./gradlew :servicios:identidad:integrationTest
+BUILD SUCCESSFUL in 1m 21s
+## ./gradlew :servicios:publicidad:integrationTest -> BUILD SUCCESSFUL in 1m 3s
+## ./gradlew :servicios:publicidad:check :servicios:identidad:check
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :servicios:identidad:jacocoTestCoverageVerification UP-TO-DATE
+> Task :servicios:identidad:check
+> Task :servicios:publicidad:jacocoTestCoverageVerification
+> Task :servicios:publicidad:check
+BUILD SUCCESSFUL in 2s
+60 actionable tasks: 3 executed, 57 up-to-date
