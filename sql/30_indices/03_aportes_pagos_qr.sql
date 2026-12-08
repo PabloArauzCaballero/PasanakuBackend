@@ -55,6 +55,14 @@ CREATE INDEX IF NOT EXISTS ix_intento_pago_orden_cobro_id
 CREATE INDEX IF NOT EXISTS ix_pago_obligacion_id
   ON aportes.pago (obligacion_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'aportes' AND c.relname = 'uq_pago_intento_pago_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX aportes.uq_pago_intento_pago_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_intento_pago_id
   ON aportes.pago (intento_pago_id);
 
@@ -117,6 +125,14 @@ CREATE INDEX IF NOT EXISTS ix_movimiento_bancario_conciliado
 CREATE UNIQUE INDEX IF NOT EXISTS uq_conciliacion_pago_id
   ON aportes.conciliacion (pago_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'aportes' AND c.relname = 'uq_conciliacion_movimiento_bancario_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX aportes.uq_conciliacion_movimiento_bancario_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_conciliacion_movimiento_bancario_id
   ON aportes.conciliacion (movimiento_bancario_id);
 

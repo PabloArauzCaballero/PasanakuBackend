@@ -151,6 +151,14 @@ CREATE INDEX IF NOT EXISTS ix_envio_regulatorio_reporte_regulatorio_id
 CREATE INDEX IF NOT EXISTS ix_envio_regulatorio_fecha_envio
   ON cumplimiento.envio_regulatorio (fecha_envio);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'cumplimiento' AND c.relname = 'uq_envio_regulatorio_numero_constancia'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX cumplimiento.uq_envio_regulatorio_numero_constancia;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_envio_regulatorio_numero_constancia
   ON cumplimiento.envio_regulatorio (numero_constancia);
 
@@ -298,6 +306,14 @@ CREATE INDEX IF NOT EXISTS ix_capacitacion_cumplimiento_periodo
 CREATE INDEX IF NOT EXISTS ix_licencia_regulatoria_organismo
   ON catalogo.licencia_regulatoria (organismo);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'catalogo' AND c.relname = 'uq_licencia_regulatoria_numero_resolucion'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX catalogo.uq_licencia_regulatoria_numero_resolucion;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_licencia_regulatoria_numero_resolucion
   ON catalogo.licencia_regulatoria (numero_resolucion);
 
@@ -427,6 +443,14 @@ CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_detectada_en
 CREATE INDEX IF NOT EXISTS ix_reporte_operacion_sospechosa_usuario_id
   ON cumplimiento.reporte_operacion_sospechosa (usuario_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'cumplimiento' AND c.relname = 'uq_reporte_operacion_sospechosa_numero_radicado'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX cumplimiento.uq_reporte_operacion_sospechosa_numero_radicado;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reporte_operacion_sospechosa_numero_radicado
   ON cumplimiento.reporte_operacion_sospechosa (numero_radicado);
 

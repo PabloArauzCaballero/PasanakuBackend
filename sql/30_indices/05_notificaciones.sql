@@ -64,6 +64,14 @@ CREATE INDEX IF NOT EXISTS ix_envio_notificacion_notificacion_id
 CREATE INDEX IF NOT EXISTS ix_envio_notificacion_estado
   ON notificaciones.envio_notificacion (estado);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'notificaciones' AND c.relname = 'uq_envio_notificacion_id_mensaje_proveedor'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX notificaciones.uq_envio_notificacion_id_mensaje_proveedor;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_envio_notificacion_id_mensaje_proveedor
   ON notificaciones.envio_notificacion (id_mensaje_proveedor);
 

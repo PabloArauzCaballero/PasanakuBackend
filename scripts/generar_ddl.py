@@ -807,6 +807,23 @@ def generar():
                 # los nulos no compiten entre si.
                 opcional = len(cols) > 1 and any(c in OPCIONALES.get(tabla, set()) for c in cols)
                 sufijo = " NULLS NOT DISTINCT" if opcional else ""
+                if not opcional and len(cols) == 1 and cols[0] in OPCIONALES.get(tabla, set()):
+                    # La deriva inversa (TEST, 2026-12-08): una version anterior de este generador le ponia
+                    # `NULLS NOT DISTINCT` tambien al unico de UNA columna opcional, y `CREATE ... IF NOT
+                    # EXISTS` nunca lo rehizo. En TEST 18 indices quedaron asi: `uq_usuario_correo` rechazaba la
+                    # segunda cuenta sin correo (las cuentas de servicio) y `uq_pago_intento_pago_id` el segundo
+                    # pago manual. Si el indice existe CON la marca, se borra y el CREATE de abajo lo rehace sin
+                    # ella. Quitarla solo relaja la regla: el CREATE no puede fallar por los datos.
+                    esquema = q(tabla).split(".", 1)[0]
+                    nombre = ident("uq", tabla, *cols)
+                    L.append("DO $nnd$ BEGIN")
+                    L.append("  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid")
+                    L.append("              JOIN pg_namespace n ON n.oid = c.relnamespace")
+                    L.append(f"             WHERE n.nspname = '{esquema}' AND c.relname = '{nombre}'")
+                    L.append("               AND i.indnullsnotdistinct) THEN")
+                    L.append(f"    DROP INDEX {esquema}.{nombre};")
+                    L.append("  END IF;")
+                    L.append("END $nnd$;")
                 if opcional:
                     # Base que ya existe (hallazgo H1 de R0 #620): `CREATE ... IF NOT EXISTS` no
                     # recrea un indice que nacio SIN `NULLS NOT DISTINCT` cuando una columna del
