@@ -259,6 +259,10 @@ DE_DESARROLLO = {
 # Variables que un servicio lee por ENLACE RELAJADO de Spring y que su application.yml no nombra con `${...}`:
 # `variables_de` solo ve las que el yml declara, asi que estas se listan aca para que el compose las propague.
 VARIABLES_SIN_PLACEHOLDER = {
+    # nucleo-financiero · clave de su cuenta de servicio (ConfiguracionDeSocios: `@Value` con omision
+    # ${NUCLEO_FINANCIERO_SERVICIO_CLAVE:}); el yml nombra telefono y semilla pero no la clave. Sin ella la cuenta queda
+    # a medias y la billetera del socio responde 503 AP-CU148-02 (visto en TEST el 2026-12-08).
+    "nucleo-financiero": ["NUCLEO_FINANCIERO_SERVICIO_CLAVE"],
     # notificaciones · push (ConfiguracionDePush, PR #642): interruptor + proveedor + credenciales de FCM HTTP v1.
     "notificaciones": [
         "APORTAYA_NOTIFICACIONES_PUSH_HABILITADO",

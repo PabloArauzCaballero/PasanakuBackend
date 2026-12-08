@@ -10,6 +10,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_telefono_e164
 CREATE INDEX IF NOT EXISTS ix_usuario_telefono_e164
   ON identidad.usuario (telefono_e164);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'identidad' AND c.relname = 'uq_usuario_correo'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX identidad.uq_usuario_correo;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_correo
   ON identidad.usuario (correo);
 
@@ -166,6 +174,14 @@ CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_consumida_vence_en
 CREATE INDEX IF NOT EXISTS ix_solicitud_recuperacion_acceso_usuario_id
   ON identidad.solicitud_recuperacion_acceso (usuario_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'identidad' AND c.relname = 'uq_solicitud_recuperacion_acceso_token_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX identidad.uq_solicitud_recuperacion_acceso_token_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_recuperacion_acceso_token_id
   ON identidad.solicitud_recuperacion_acceso (token_id);
 
