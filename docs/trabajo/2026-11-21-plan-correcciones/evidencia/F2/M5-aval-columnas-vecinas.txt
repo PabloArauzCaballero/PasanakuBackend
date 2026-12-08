@@ -12,3 +12,6 @@ $ python3 scripts/verificar_contratos_limites.py -> exit 0
 Deriva (97.2): jOOQ se introspecciona de la base viva y compila con -Werror; sin tabla/columna ausente ni obligatoria no mapeada.
 Expandir/contraer: las columnas eran NOT NULL DEFAULT FALSE, así que el código nuevo (que no las escribe) convive con una base vieja. El DROP COLUMN en TEST/producción NO se ejecutó: exige respaldo verificado (97.3.6) y lo aplica Pablo.
 No cubierto: bóveda docs/Modelos sin regenerar; valores históricos de CHECK (SER_AVALISTA, EJECUCION_AVAL, AVISO_A_AVALISTA) se conservan a propósito: son filas append-only que pudieron existir.
+
+# Tras `git merge origin/dev` (sin rebase): generar_ddl.py sin diff nuevo; aplicar.sql x2 en base limpia -> 0/0;
+$ ./gradlew --no-build-cache :servicios:garantia:integrationTest --rerun :servicios:grupos:integrationTest --rerun -> BUILD SUCCESSFUL in 1m 47s (garantia 135, grupos 384, 0 fallos)
