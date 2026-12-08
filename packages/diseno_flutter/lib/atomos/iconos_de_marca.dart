@@ -54,6 +54,10 @@ abstract final class IconosDeMarca {
   static const IconData porFiltro = LucideIcons.filterX;
   static const IconData porPermiso = LucideIcons.lock;
 
+  // Estados de error (`EstadoError`)
+  static const IconData sinConexion = LucideIcons.wifiOff;
+  static const IconData falloDeCarga = LucideIcons.circleAlert;
+
   // Canales de pago
   static const IconData canalBilletera = LucideIcons.wallet;
   static const IconData canalQr = LucideIcons.qrCode;
