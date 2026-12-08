@@ -1,6 +1,6 @@
 # Reporte — Tanda 2, lote L2 (garantía y entregas)
 
-> **AVANCE: 12 / 22 — 54,5 %.**
+> **AVANCE: 16 / 22 — 72,7 %.** Cierre 2026-12-08: +4 (H1.S2.M5, H1.S3.M2, H1.S3.M4, H1.S3.M5) y 2 BLOQUEADO por DECISION_REQUIRED destructiva (H1.S1.M2, H1.S3.M6). Detalle en la sección «Cierre 2026-12-08» y en la tabla del PLAN.
 
 - Actualizado: 2026-11-23 · Plan: [PLAN.md](./PLAN.md) · PRs mergeados en `dev`: #419, #421, #422, #424, #429, #459, #462, #463, #471, #472, #474, #477 y #490. #464 se cerró al consolidarse en #463. #484 también está integrado. #498 promovió `dev` a `test`; no quedan PR abiertos de este lote.
 - Peldaño de evidencia alcanzado: `TESTED` en L2.S1.M1 (`test` + `webTest` + gates estáticos locales en verde).
@@ -276,3 +276,10 @@
   `ManejadorGlobalDeErrores`; las copias se borraron ([evidencia](./evidencia/punto5-410-plataforma.txt)).
 - Se borró `CU27ReclamoEnCursoTest.reclamoEnCursoNoEjecutaElAval`: probaba la guarda de reclamos para el aval
   (código 26), que ya no tiene quien la llame. La guarda sigue probada para CU-27.
+
+
+## Cierre 2026-12-08 (sesión autónoma, rama `claude/cierre-tanda2-20261208`)
+
+Triage contra `origin/dev` `efe586a58`. Entorno: PostgreSQL 16 local en 5433 con `sql/aplicar.sql` (para `generateJooq`) y `dockerd` local con Testcontainers `postgres:16` (RYUK desactivado). Peldaño: `TESTED` por microtarea cerrada (tests dirigidos con salida en `evidencia/`); no `VERIFIED` (sin despliegue ni UI real). Evidencia nueva: archivos `evidencia/cierre-20261208-*` y los nombrados en cada fila del PLAN.
+
+Cierre 2026-12-08: +4 (H1.S2.M5, H1.S3.M2, H1.S3.M4, H1.S3.M5) y 2 BLOQUEADO por DECISION_REQUIRED destructiva (H1.S1.M2, H1.S3.M6).

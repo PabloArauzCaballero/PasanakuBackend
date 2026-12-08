@@ -1,6 +1,6 @@
 # Reporte — Tanda 2, lote L1 (`aportes` y `nucleo-financiero`)
 
-> **AVANCE: 12 / 20 — 60,0 %.** M01 y M10c ya están integradas; M11 y M07 siguen a medias por la contracción del endpoint antiguo y el permiso transitorio. El resto está bloqueado por archivos compartidos, otro lote o decisiones (ver Pendiente).
+> **AVANCE: 14 / 20 — 70,0 %.** Cierre 2026-12-08: +2 (H2.S1.M1, H2.S1.M5). Siguen A MEDIAS H1.S1.M3/M5/M13 y TODO H2.S1.M3/M4. Detalle en la sección «Cierre 2026-12-08» y en la tabla del PLAN.
 
 - Actualizado: 2026-11-23 · Plan: [PLAN.md](./PLAN.md) · `dev`: `3debc917`; promoción a `test`: #498 (`5dca19d6`).
 - PR hacia `dev`: #418, #430, #454, #456, #458, #461, #480, #483 y #488 están mergeados; #425/#447/#449/#455 fueron cerrados al consolidarse sus cambios en PRs mergeados. Sin PR abiertos de este lote. #498 promovió `dev` a `test`.
@@ -144,3 +144,10 @@ Cálculo del avance: 20 microtareas en el reporte (14 de H1 + 4 de H2 + L1.P01 +
 - **Idempotencia de la aprobación por estado + actor:** no se persiste el valor del `Idempotency-Key` de la aprobación. La unicidad la da la única salida de `SOLICITADO` (R-BIL-30). Confirmar con Pablo si quiere la clave guardada.
 - **Clave de alta reusada para otro código:** responde `AP-CU99-01`; no hay un código propio en el catálogo de CU-99. Confirmar si se agrega uno.
 - **Permiso para solicitar un reverso:** se usa `REVERSO_AUTORIZAR` para los dos actos. No existe `REVERSO_SOLICITAR` en el catálogo, que es compartido. `CuatroOjos` garantiza que sean dos personas. Confirmar con Pablo si quiere un permiso separado.
+
+
+## Cierre 2026-12-08 (sesión autónoma, rama `claude/cierre-tanda2-20261208`)
+
+Triage contra `origin/dev` `efe586a58`. Entorno: PostgreSQL 16 local en 5433 con `sql/aplicar.sql` (para `generateJooq`) y `dockerd` local con Testcontainers `postgres:16` (RYUK desactivado). Peldaño: `TESTED` por microtarea cerrada (tests dirigidos con salida en `evidencia/`); no `VERIFIED` (sin despliegue ni UI real). Evidencia nueva: archivos `evidencia/cierre-20261208-*` y los nombrados en cada fila del PLAN.
+
+Cierre 2026-12-08: +2 (H2.S1.M1, H2.S1.M5). Siguen A MEDIAS H1.S1.M3/M5/M13 y TODO H2.S1.M3/M4.
