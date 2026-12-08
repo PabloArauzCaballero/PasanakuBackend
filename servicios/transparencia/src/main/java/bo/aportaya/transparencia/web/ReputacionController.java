@@ -135,8 +135,9 @@ public class ReputacionController extends RutasDeEtapas {
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }
 
+    // F1.L5.M22: sellar escribe en la cadena; ya no lo cubre el permiso de LEER la bitacora.
     @Override
-    @Permiso("AUDITORIA_LEER")
+    @Permiso("CADENA_SELLAR")
     public ResponseEntity<SalidaSellado> sellarBloque(UUID idempotencyKey, EntradaSellado cuerpo) {
         Traza.marcarCasoDeUso("CU-72", cuerpo.getGrupoId().toString());
 

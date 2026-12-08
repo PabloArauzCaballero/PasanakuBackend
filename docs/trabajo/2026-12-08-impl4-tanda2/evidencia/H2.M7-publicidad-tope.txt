@@ -1,0 +1,5 @@
+F1.L5.M29 (parte tope) · publicidad · sumarConsumo con precondición en el UPDATE · 2026-12-08
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:publicidad:integrationTest --tests '*CU113*' -> BUILD SUCCESSFUL
+('bo.aportaya.publicidad.CU113RechazosTest', '2', '0', '0', '0')
+('bo.aportaya.publicidad.CU113Test', '9', '0', '0', '0')
+BUILD SUCCESSFUL in 50s
