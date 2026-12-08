@@ -24,7 +24,7 @@ Ninguna. (H2.S1.M1 de 2026-12-07, CU-11, no es de esta tarea y sigue A MEDIAS.)
 Índice en `evidencia/`: `descubrimiento.txt`, `rojo-control.txt`, `bucle-verde.txt`, `grupos-test-spotless-integrationTest.txt`.
 
 ## No cubierto
-- La carrera real no reproduce el rojo ni con el orden viejo (100/100 verdes con el código viejo no medido; el rojo es el test secuencial `reintento…`); la causa se demuestra por el caso determinista, no por la carrera.
+- La carrera paralela no se midió con el orden viejo en bucle (con él solo se corrió la clase una vez: el rojo fue el test secuencial `reintento…`); la causa se demuestra por el caso determinista, no por la carrera.
 - No se corrió contra el servicio levantado por HTTP ni en CI.
 - No se midió el "gate de líneas": el repo no define uno aparte de spotless/cobertura; se corrió `spotlessCheck`. Los cambios son solo documentación.
 
