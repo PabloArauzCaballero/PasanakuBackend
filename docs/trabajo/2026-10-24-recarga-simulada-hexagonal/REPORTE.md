@@ -1,6 +1,6 @@
 # Reporte — Recarga de saldo simulada de punta a punta, con puertos y adaptadores
 
-> **AVANCE: 1 / 55 — 1,8 %.** Cierre autónomo 2026-12-08: 1 HECHO, 6 DESCARTADO (superadas; confirmar con Pablo), 48 siguen TODO por falta de entorno (sin Docker, Flutter ni PostgreSQL:5433). Ver «Cierre 2026-12-08».
+> **AVANCE: 1 / 55 — 1,8 %.** Plan CERRADO el 2026-12-08 por decisión de Pablo: 1 HECHO, 54 DESCARTADO (6 por superadas y 48 por plan superado; ver «Cierre por decisión»).
 
 - Fecha: 2026-10-24 · Plan: [PLAN.md](./PLAN.md) · Inventario: [PENDIENTES-HEREDADOS.md](./PENDIENTES-HEREDADOS.md) · Rama: `claude/plan-recarga-simulada-hexagonal` (desde `dev` 46d285dd)
 - Peldaño de evidencia alcanzado: `DISCOVERED` para el código (triage contra `origin/dev` efe586a58); H0.S1.M1 es documental y tiene su salida en `evidencia/h0-m1.txt`. Hay hallazgos citados con ruta, que vienen de cuatro agentes de planificación de solo lectura. No se escribió código ni se corrió ninguna prueba.
@@ -61,3 +61,8 @@ Ninguna.
 
 - Decisiones U1–U3 del usuario (Justin), registradas en el plan: el QR lo genera el banco con el monto exacto; la confirmación es por consulta automática al banco; lo que no cuadra se trata como problema y no se acredita.
 - Supuestos derivados de esas decisiones (quién acredita, pagos vencidos o que exceden el saldo máximo, nada de pagar desde la app, simulación habilitada en TEST, enmienda a ADR-033, cuentas del espejo) y las ambigüedades A1–A3: ver la sección «Decisiones del usuario» del plan. Se confirman con Justin y, en el caso de las cuentas contables, con contabilidad.
+
+
+## Cierre por decisión (2026-12-08)
+
+Pablo pidió cerrar los planes que ya no sirven. Las 48 filas en TODO pasan a DESCARTADO: el plan no pasó de planificación y su resultado observable lo entregaron `2026-10-30-qr-recarga-dinamico` (QR dinámico y saldo), `2026-11-26-pasarela-simulada-cu21-endpoint` (aviso simulado del banco) y `2026-11-27-qr-interop-activo-en-dev`. El refactor hexagonal propio de este plan no se hace.
