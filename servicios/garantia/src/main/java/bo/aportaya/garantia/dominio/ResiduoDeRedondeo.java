@@ -43,9 +43,8 @@ public final class ResiduoDeRedondeo {
         var asignado = new ArrayList<BigDecimal>();
         BigDecimal suma = BigDecimal.ZERO;
         for (Parte p : partes) {
-            BigDecimal piso = total.monto()
-                    .multiply(p.peso())
-                    .divide(pesoTotal, Dinero.ESCALA, java.math.RoundingMode.DOWN);
+            BigDecimal piso =
+                    total.monto().multiply(p.peso()).divide(pesoTotal, Dinero.ESCALA, java.math.RoundingMode.DOWN);
             asignado.add(piso);
             suma = suma.add(piso);
         }

@@ -28,7 +28,9 @@ class ResiduoDeRedondeoTest {
     void exacta() {
         var partes = List.of(parte(1, 1), parte(1, 2));
         var r = ResiduoDeRedondeo.repartir(Dinero.de("10.00", BOB), partes);
-        assertThat(r).extracting(a -> a.monto().toString()).containsOnly(Dinero.de("5.00", BOB).toString());
+        assertThat(r)
+                .extracting(a -> a.monto().toString())
+                .containsOnly(Dinero.de("5.00", BOB).toString());
     }
 
     @Test
@@ -67,7 +69,8 @@ class ResiduoDeRedondeoTest {
                 new Parte(UUID.randomUUID(), new BigDecimal("11"), 2, 2),
                 new Parte(UUID.randomUUID(), new BigDecimal("13"), 3, 3));
         for (String t : List.of("0.00", "0.01", "1.00", "99.99", "1234.57")) {
-            assertThat(suma(ResiduoDeRedondeo.repartir(Dinero.de(t, BOB), partes))).isEqualTo(Dinero.de(t, BOB));
+            assertThat(suma(ResiduoDeRedondeo.repartir(Dinero.de(t, BOB), partes)))
+                    .isEqualTo(Dinero.de(t, BOB));
         }
     }
 
