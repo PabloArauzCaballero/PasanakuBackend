@@ -67657,6 +67657,194 @@
     }
   },
   {
+    "id": "src-consultarDistribucionPorEtapa",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/reputacion/etapas/distribucion",
+    "operationId": "consultarDistribucionPorEtapa",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Cuantas personas hay en cada etapa («en la Etapa N hay X personas»), solo el conteo",
+    "explicacionNegocio": "D10 (decision de Pablo 2026-12-08): el conteo AGREGADO de personas por etapa, para que la app diga «en la Etapa N hay X personas» sin decir QUIEN. Una fila por etapa del modelo vigente, de la mas baja a la mas alta, aunque la cantidad sea 0. Cuenta solo a quien tiene un puntaje vigente calculado con ese modelo: quien todavia no tiene historial NO se infiere en la etapa base (no se sabe donde estaria). Respuesta minima (regla 90.2.8): codigo, nombre, orden y cantidad; sin identificadores, sin puntajes, sin montos. Lista vacia si no hay modelo vigente.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": [
+      {
+        "codigo": "Ejemplo de texto",
+        "nombre": "Ejemplo de texto",
+        "orden": 0,
+        "personas": 0
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarDistribucionPorEtapa`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarResumenDeCierreDeGrupo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/reputacion/grupos/{grupoId}/resumen-de-cierre",
+    "operationId": "consultarResumenDeCierreDeGrupo",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "El resumen de cierre de un grupo, solo agregados",
+    "explicacionNegocio": "D10 (decision de Pablo 2026-12-08): lo que el grupo dejo en la reputacion, EN CONJUNTO. Cuantos hechos reputacionales se registraron en el grupo, cuantos sumaron y cuantos restaron, cuantas personas distintas los generaron y el conteo por tipo de hecho. Nunca dice quien: sin identificadores de persona, sin puntajes, sin montos (regla 90.2.8). Solo lo ve un integrante del grupo: la pertenencia es de `grupos` y se le pregunta con el token de quien llama; si no responde o responde que no, 403. El estado de cierre del grupo es de `grupos`: esta operacion resume lo registrado hasta ahora y no decide si el grupo cerro. Un grupo sin hechos responde todo en 0 (no es un error).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarResumenDeCierreDeGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResumenDeCierreDeGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "hechosRegistrados",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo hechosRegistrados de la operación"
+        },
+        {
+          "nombre": "hechosQueSumaron",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo hechosQueSumaron de la operación"
+        },
+        {
+          "nombre": "hechosQueRestaron",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo hechosQueRestaron de la operación"
+        },
+        {
+          "nombre": "personasConHechos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo personasConHechos de la operación"
+        },
+        {
+          "nombre": "porTipo",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo porTipo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "hechosRegistrados": 0,
+      "hechosQueSumaron": 0,
+      "hechosQueRestaron": 0,
+      "personasConHechos": 0,
+      "porTipo": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarResumenDeCierreDeGrupo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-listarEtapas",
     "servicio": "src",
     "metodo": "GET",

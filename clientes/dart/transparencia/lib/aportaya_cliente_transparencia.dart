@@ -15,7 +15,9 @@ export 'package:aportaya_cliente_transparencia/src/model/alerta_de_riesgo.dart';
 export 'package:aportaya_cliente_transparencia/src/model/bloque_publicado.dart';
 export 'package:aportaya_cliente_transparencia/src/model/calificacion_para_orden.dart';
 export 'package:aportaya_cliente_transparencia/src/model/componente.dart';
+export 'package:aportaya_cliente_transparencia/src/model/conteo_por_tipo_de_hecho.dart';
 export 'package:aportaya_cliente_transparencia/src/model/desbloqueo_de_etapa.dart';
+export 'package:aportaya_cliente_transparencia/src/model/distribucion_de_etapa.dart';
 export 'package:aportaya_cliente_transparencia/src/model/entrada_certificado.dart';
 export 'package:aportaya_cliente_transparencia/src/model/entrada_cierre_alerta.dart';
 export 'package:aportaya_cliente_transparencia/src/model/entrada_compensacion.dart';
@@ -44,6 +46,7 @@ export 'package:aportaya_cliente_transparencia/src/model/metrica_de_riesgo.dart'
 export 'package:aportaya_cliente_transparencia/src/model/perfil_de_reputacion_en_grupo.dart';
 export 'package:aportaya_cliente_transparencia/src/model/problema.dart';
 export 'package:aportaya_cliente_transparencia/src/model/puntaje_del_usuario.dart';
+export 'package:aportaya_cliente_transparencia/src/model/resumen_de_cierre_de_grupo.dart';
 export 'package:aportaya_cliente_transparencia/src/model/salida_certificado.dart';
 export 'package:aportaya_cliente_transparencia/src/model/salida_evaluacion_riesgo.dart';
 export 'package:aportaya_cliente_transparencia/src/model/salida_evento_reputacion.dart';
