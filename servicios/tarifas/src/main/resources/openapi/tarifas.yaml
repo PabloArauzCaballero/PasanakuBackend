@@ -18,6 +18,9 @@
 #   AP-CU30-03  COTIZACION_VENCIDA     · el precio que se acepta tiene que ser el visto
 #   AP-CU30-04  METODO_INCOHERENTE     · metodo de calculo sin sus valores (R-TAR-03).
 #                                        No esta en el CU: lo exige ck_concepto_metodo
+#   AP-CU30-05  TIPO_DE_CAMBIO_NO_DISPONIBLE · el importe viene en otra moneda que la del tarifario y no hay
+#                                        tipo de cambio OFICIAL (BCB) valido: sin cotizacion, de otra fuente, futura
+#                                        o vencida. No se cobra con un valor inventado (D14, 2026-12-08)
 #
 # CU-31 · Devengar y cobrar la comision
 #   AP-CU31-01  DEVENGO_DUPLICADO      · ese hecho ya devengo esa comision (R-TAR-04)
@@ -65,7 +68,7 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 1.2.0
+  version: 1.3.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -78,6 +81,14 @@ info:
     `EntradaPublicacion.moneda` y `EntradaLiquidacion.moneda` son OPCIONALES: si llegan y contradicen la moneda
     del tarifario base o la del consolidado del mes, 400 AP-VAL-01 con el error en el campo `moneda`.
     No se supone BOB.
+
+
+    1.3.0 (2026-12-08) · D14 (Pablo, DECISIONES-20261208): el tipo de cambio del tarifario es el OFICIAL del BCB, guardado con
+    fecha y fuente en cada calculo. `cotizarComision`: si `montoBase.moneda` no es la `monedaBase` del tarifario, el importe se
+    convierte con la ultima cotizacion oficial de la fuente configurada y el desglose lleva la linea `TIPO_DE_CAMBIO` con
+    la fuente, la fecha y la tasa. Sin cotizacion valida (ausente, de otra fuente, futura o mas vieja que el maximo
+    configurado) responde 422 `AP-CU30-05`. ADITIVO: un codigo de error nuevo y una linea nueva en `desglose`; la misma
+    moneda sigue igual. La cotizacion no se inventa: se lee de `catalogo.tipo_cambio`.
 
 
     1.2.0 (2026-12-02) · EJEC-7c, decision P-27 de Pablo: un mes con dos monedas se liquida POR SEPARADO, una
