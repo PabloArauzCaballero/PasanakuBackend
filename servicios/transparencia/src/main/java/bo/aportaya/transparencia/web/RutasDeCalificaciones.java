@@ -18,7 +18,7 @@ import org.springframework.http.ResponseEntity;
  * grupo (CU-137). Es parte de {@link bo.aportaya.transparencia.web.generado.ReputacionApi} (el generador agrupa por
  * {@code /reputacion}) y vive en su propia clase, como {@link RutasDePerfilEnGrupo} y {@link RutasDeEtapas}.
  */
-abstract class RutasDeCalificaciones extends RutasDePerfilEnGrupo {
+abstract class RutasDeCalificaciones extends RutasDeAgregados {
 
     private final SesionDeLaPeticion sesion;
     private ConsultarCalificacionesParaOrden calificaciones;

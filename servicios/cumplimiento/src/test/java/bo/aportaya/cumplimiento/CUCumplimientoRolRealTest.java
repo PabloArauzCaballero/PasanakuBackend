@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
-import org.jooq.exception.DataAccessException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -118,11 +117,11 @@ class CUCumplimientoRolRealTest extends BaseDeCumplimiento {
                         "SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ?",
                         atacante.usuarioId()))
                 .isEqualTo(1);
-        // ...y despues lo que NO: con la misma sesion, la declaracion de otra persona no se eleva y la politica la
-        // rechaza (500 por 42501; la titularidad por HTTP la exige AdhesionController.soloElPropio).
+        // ...y despues lo que NO: con la misma sesion, declarar por otra persona es un recurso ajeno. D4 (Pablo,
+        // 2026-12-08): el caso de uso lo rechaza ANTES de tocar la base con RecursoAjeno (404 por HTTP). Antes salia un
+        // 500 por 42501 de la politica de fila (R6-04); la politica sigue ahi como segunda barrera.
         assertThatThrownBy(() -> comoServicio(() -> pepCU.ejecutar(EntradaDeclaracion.noPep(victima), atacante)))
-                .isInstanceOf(DataAccessException.class)
-                .hasStackTraceContaining("row-level security policy");
+                .isInstanceOf(bo.aportaya.cumplimiento.aplicacion.RecursoAjeno.class);
         assertThat(contar("SELECT count(*)::int FROM cumplimiento.declaracion_pep WHERE usuario_id = ?", victima))
                 .isZero();
     }

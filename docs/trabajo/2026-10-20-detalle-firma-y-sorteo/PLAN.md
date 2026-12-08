@@ -47,4 +47,4 @@
 | H2.M1 | Detalle del grupo: resumen + tarjetas + hoja de información | N tarjetas, libres incluidas | test de pantalla | HECHO |
 | H2.M2 | Firmar el reglamento | firma y refresca | test de pantalla | HECHO |
 | H2.M3 | Iniciar sorteo + ruleta + orden | comprometer→revelar→ruleta→orden | test de pantalla | HECHO |
-| H2.M4 | APK | APK en Descargas | `flutter build apk` exit 0 | TODO |
+| H2.M4 | APK | APK en Descargas | `flutter build apk` exit 0 | DESCARTADO 2026-12-08: superada; confirmar con Pablo. El APK se arma en CI con `apk-de-prueba.yml` (`docs/trabajo/2026-12-08-impl2-sueltos/evidencia/dev-ci-actual.txt`); el análisis de la app pasa en el job Frontend del CI de `dev` (`docs/trabajo/2026-12-08-impl2-sueltos/evidencia/ci-verde-frontend-dev.txt`) |

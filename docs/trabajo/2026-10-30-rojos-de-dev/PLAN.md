@@ -94,8 +94,8 @@
 ## H3 — Entrega
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | PR a `dev`, checks sin fallos, `mergeable` | PR mergeable | #315 la mergeó PabloArauzCaballero a las 02:33 UTC, con `mergeable_state: unstable`: `14 · integrationTest` (H2.S8) y los dos jobs de iOS (H2.S9) en rojo. El CA «checks sin fallos» no se cumplió | A MEDIAS |
-| H3.S1.M2 | Mismo cambio a `test` (rama propia desde `test`, cherry-pick) | PR mergeable | #316, mergeada a las 02:33 UTC en las mismas condiciones | A MEDIAS |
+| H3.S1.M1 | PR a `dev`, checks sin fallos, `mergeable` | PR mergeable | #315 la mergeó PabloArauzCaballero a las 02:33 UTC, con `mergeable_state: unstable`: `14 · integrationTest` (H2.S8) y los dos jobs de iOS (H2.S9) en rojo. El CA «checks sin fallos» no se cumplió | DESCARTADO 2026-12-08: superada; confirmar con Pablo. #315 se mergeó a `dev` el 2026-10-30 con tres checks en rojo; hoy el CI de `dev` termina en `success` (run del 2026-12-08, commit a04f3672) · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/dev-ci-actual.txt` |
+| H3.S1.M2 | Mismo cambio a `test` (rama propia desde `test`, cherry-pick) | PR mergeable | #316, mergeada a las 02:33 UTC en las mismas condiciones | DESCARTADO 2026-12-08: superada; confirmar con Pablo. #316 se mergeó a `test` en las mismas condiciones; en `test` solo corre hoy el workflow del APK (success), ver `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/dev-ci-actual.txt` |
 | H3.S2.M1 | PR de seguimiento a `dev` con la corrección de H2.S8 (rama de `dev` + commit cdd79852; las PR anteriores ya estaban mergeadas) | PR mergeable con `14 · integrationTest` en verde | `pull_request_read` + checks reales · #322 mergeada en `dev` (0d9481f2) con todos los checks en success o skipped y `mergeable_state: clean` | HECHO |
 | H3.S2.M2 | Gemelo hacia `test` (rama propia desde `test`, cherry-pick) | ídem | ídem · #323 mergeada en `test` (c3fd6259), mismas condiciones | HECHO |
 
