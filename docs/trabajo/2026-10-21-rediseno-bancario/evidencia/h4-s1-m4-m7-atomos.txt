@@ -25,3 +25,9 @@ No cubierto: el resto de la suite de apps/movil (en CI solo esas 3 fallaban).
 
 CI «App — goldens (Linux)»: 54 goldens de apps/movil en rojo por el mismo cambio buscado (ChipEstado con ícono, más ancho; a texto 130 % algunos títulos bajan una línea).
 Reproducido: flutter test test/goldens --timeout 60s -> 54 «Pixel test failed». Regenerado con --update-goldens (+322 ok), vistos h8-ayuda-oscura-360-130-lista y en-espera-oscuro-360; segunda corrida sin --update-goldens: +322: All tests passed!
+
+CI del PR #776 tras los commits de H4.S3.M2/M3/M5/M6/M7 (otra sesión sobre la misma rama): 1 prueba y 25 goldens de apps/movil en rojo.
+  conexion_test esperaba Icons.wifi_off_outlined; EstadoError ahora usa IconosDeMarca.sinConexion (H4.S3.M3). Test actualizado al ícono nuevo, misma intención (ícono + mensaje + reintento).
+  Goldens de billetera/grupos (error, principal, vacío) cambian por EstadoError y ListaDeMovimientos (H4.S3.M2/M3); regenerados, visto h10-billetera-error-claro-360-130.
+$ flutter test test/widget/conexion_test.dart -> +1 ok · flutter test test/goldens -> +322: All tests passed! (tras --update-goldens)
+  Tras traer c36ac2737 (AccionesRapidas escalonada, H4.S2.M3, otra sesión): 4 goldens h10-billetera-{principal,vacio}-{claro,oscuro}-412-130 cambian; regenerados, visto principal-claro-412. flutter test test/goldens -> +322 ok.
