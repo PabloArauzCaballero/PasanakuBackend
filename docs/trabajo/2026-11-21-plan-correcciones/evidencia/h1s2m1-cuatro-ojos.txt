@@ -1,0 +1,10 @@
+$ ./gradlew :plataforma:comun-web:test --tests *CuatroOjos*  -> BUILD SUCCESSFUL in 2m 43s
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.plataforma.web.seguridad.CuatroOjosTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-08T04:03:58.568Z" hostname="vm" time="0.194">
+  <properties/>
+testcase name="invalido: dos usuarios que comparten sesion indican algo roto, y no se firma"
+testcase name="invalido: la misma persona en la misma sesion se rechaza"
+testcase name="limite: la misma persona desde OTRA sesion no son cuatro ojos"
+testcase name="invalido: un actor sin usuario no existe"
+testcase name="limite: primer actor rehidratado sin sesion; decide la persona"
+testcase name="correcto: otra persona en otra sesion firma, y quedan los dos actores"

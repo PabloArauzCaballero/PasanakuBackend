@@ -1,0 +1,16 @@
+$ ./gradlew :servicios:grupos:compileTestJava :servicios:aportes:webTest --tests '*PagosControllerWebTest*'  -> exit=0
+> Task :servicios:aportes:compileTestJava
+> Task :servicios:grupos:compileTestJava
+BUILD SUCCESSFUL in 24s
+servicios/aportes/build/test-results/webTest/TEST-bo.aportaya.aportes.web.PagosControllerWebTest$Disputas.xml:<testsuite name="POST /pagos/{id}/disputas — es de soporte, y es idempotente" tests="3" skipped="0" failures="0" errors="0"
+servicios/aportes/build/test-results/webTest/TEST-bo.aportaya.aportes.web.PagosControllerWebTest$SegregacionDelReembolso.xml:<testsuite name="Pedir un reembolso y aprobarlo son dos actos de dos personas" tests="9" skipped="0" failures="0" errors="0"
+servicios/aportes/build/test-results/webTest/TEST-bo.aportaya.aportes.web.PagosControllerWebTest.xml:<testsuite name="bo.aportaya.aportes.web.PagosControllerWebTest" tests="1" skipped="0" failures="0" errors="0"
+servicios/aportes/build/test-results/webTest/TEST-bo.aportaya.aportes.web.PagosControllerWebTest$SegregacionDelReembolso.xml:testcase name="F1.L1.M01 · limite: un reembolso de 0.01 pasa el contrato"
+servicios/aportes/build/test-results/webTest/TEST-bo.aportaya.aportes.web.PagosControllerWebTest$SegregacionDelReembolso.xml:testcase name="F1.L1.M07 · sin BILLETERA_OPERAR es 403 y sin token es 401, sin llegar al caso de uso"
+servicios/aportes/build/test-results/webTest/TEST-bo.aportaya.aportes.web.PagosControllerWebTest$SegregacionDelReembolso.xml:testcase name="201 al pedirlo, con lo que queda disponible del pago"
+servicios/aportes/build/test-results/webTest/TEST-bo.aportaya.aportes.web.PagosControllerWebTest$SegregacionDelReembolso.xml:testcase name="F1.L1.M07 · otro usuario u otro grupo: el reembolso de un pago ajeno es 404 y no se solicita nada"
+servicios/aportes/build/test-results/webTest/TEST-bo.aportaya.aportes.web.PagosControllerWebTest$SegregacionDelReembolso.xml:testcase name="400: un motivo de reembolso que el contrato no enumera"
+servicios/aportes/build/test-results/webTest/TEST-bo.aportaya.aportes.web.PagosControllerWebTest$SegregacionDelReembolso.xml:testcase name="B-01 · R1-04 · un reembolso de 0.00 pasa el contrato y el rechazo de CU-19 sale como 422 AP-CU19-02, no como 500 ni como el AP-BD-03 de la base"
+servicios/aportes/build/test-results/webTest/TEST-bo.aportaya.aportes.web.PagosControllerWebTest$SegregacionDelReembolso.xml:testcase name="con REVERSO_AUTORIZAR, la aprobacion responde 200 y devuelve la obligacion tocada"
+servicios/aportes/build/test-results/webTest/TEST-bo.aportaya.aportes.web.PagosControllerWebTest$SegregacionDelReembolso.xml:testcase name="F1.L1.M01 · un reembolso de -50.00 es 400 con el error en el campo monto, sin solicitar nada"
+servicios/aportes/build/test-results/webTest/TEST-bo.aportaya.aportes.web.PagosControllerWebTest$SegregacionDelReembolso.xml:testcase name="quien lo pidio NO puede aprobarlo: aprobar exige REVERSO_AUTORIZAR"
