@@ -82,6 +82,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-08 · D3 (Pablo): la vigencia del permiso de un rol. NULL = vigente (todas las filas de antes);
+    # quitar un permiso la cierra, nunca borra la fila (expandir, regla 97.3.5).
+    ("rol_permiso", "vigente_hasta"),
     # 2026-10-30 · CU-64: la votacion del traspaso dice a quien entra.
     ("acuerdo", "entrante_participante_id"),
     # 2026-11-21 · F1.L1.M09: la clave del reembolso. NULL solo en las filas de antes;
@@ -1067,14 +1070,12 @@ NO_BORRABLES = {
     "declaracion_pep": "declaración de debida diligencia: R-AUD-08",
     "factor_mfa": "factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)",
     "puntaje_reputacion": "R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro",
+    "rol_permiso": "D3 (Pablo, 2026-12-08): revocar un permiso cierra su vigencia (`vigente_hasta`), nunca se borra la fila",
 }
 BORRABLES = {
     # tabla: (esquema, quién la borra, por qué no hay nada que conservar)
     "cola_envio": ("notificaciones", "EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83)",
                    "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
-    "rol_permiso": ("identidad", "RolesPersonalizadosRepositorio.quitarPermisos (CU-135)",
-                    "tabla de enlace sin datos propios: los permisos quitados quedan en el evento de bitácora de "
-                    "CU-135 (EventosDeRoles.detalleDeEdicion, por outbox) y, con cuatro ojos, en la solicitud"),
 }
 
 

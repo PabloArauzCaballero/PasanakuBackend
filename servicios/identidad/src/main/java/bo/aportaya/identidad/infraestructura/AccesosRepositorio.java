@@ -43,6 +43,8 @@ public class AccesosRepositorio {
                 .join(PERMISO)
                 .on(PERMISO.ID.eq(ROL_PERMISO.PERMISO_ID))
                 .where(ROL_PERMISO.ROL_ID.eq(rolId))
+                // D3: un permiso quitado (con fecha de fin) deja de contar.
+                .and(ROL_PERMISO.VIGENTE_HASTA.isNull().or(ROL_PERMISO.VIGENTE_HASTA.gt(DSL.currentOffsetDateTime())))
                 .fetch(PERMISO.CODIGO));
     }
 
@@ -189,6 +191,7 @@ public class AccesosRepositorio {
                 .join(USUARIO)
                 .on(USUARIO.ID.eq(ASIGNACION_ROL.USUARIO_ID))
                 .where(PERMISO.CODIGO.eq(codigoDePermiso))
+                .and(ROL_PERMISO.VIGENTE_HASTA.isNull().or(ROL_PERMISO.VIGENTE_HASTA.gt(ahora)))
                 .and(USUARIO.ESTADO.eq("ACTIVO"))
                 .and(ASIGNACION_ROL.REVOCADA_EN.isNull())
                 .and(ASIGNACION_ROL.OTORGADA_EN.le(ahora))
