@@ -31,8 +31,8 @@
 | H1.S1.M1 | `VerificacionesControllerWebTest`: constructor completo con `telefono = null` | Los tests de identidad compilan y `webTest` pasa | `./gradlew :servicios:identidad:webTest` | HECHO (evidencia/01) |
 | H1.S1.M2 | spotless en `ExpedienteDeIdentidad.java` | `spotlessJavaCheck` pasa | `./gradlew :servicios:identidad:spotlessJavaCheck` | HECHO (evidencia/01) |
 | H1.S1.M3 | Barrido: separar `RevisionRepositorio` y `UsuariosControllerWebTest` por debajo de 300 líneas, sin cambiar comportamiento | `testBarrido` pasa y la regresión de identidad sigue igual | `./gradlew :servicios:identidad:check :servicios:identidad:integrationTest` | HECHO (evidencia/01) |
-| H1.S2.M1 | Host: regenerar el cliente Angular de identidad, reconstruir el backoffice y desplegar | La imagen `aportaya/backoffice:test` es de hoy y el contenedor está en marcha | `docker images` + `docker ps` + `grep correo` en el cliente | TODO |
-| H1.S2.M2 | Host: `reconstruir-si-cambio.sh` regenera los clientes Angular cuando cambia un OpenAPI | Un cambio en `servicios/*/src/main/resources/openapi/` dispara la regeneración | `bash -n` + diff del guion (copia `.bak`) | TODO |
+| H1.S2.M1 | Host: regenerar el cliente Angular de identidad, reconstruir el backoffice y desplegar | La imagen `aportaya/backoffice:test` es de hoy y el contenedor está en marcha | `docker images` + `docker ps` + `grep correo` en el cliente | HECHO (2026-12-08) — ejecutado y pegado literal en REPORTE.md «Cierre de H1.S2.M1 / H3.S1.M2» (imagen `aportaya/backoffice:test` Up (healthy), sha 867b9cc, 2026-10-17); no re-ejecutable aquí (sin acceso al host) |
+| H1.S2.M2 | Host: `reconstruir-si-cambio.sh` regenera los clientes Angular cuando cambia un OpenAPI | Un cambio en `servicios/*/src/main/resources/openapi/` dispara la regeneración | `bash -n` + diff del guion (copia `.bak`) | HECHO (2026-12-08) — `bash -n` + diff con copia `.bak-20261016-contratos` pegados en REPORTE.md (PASS) |
 
 ## H2 — `dev` verde
 | ID | Microtarea | CA | DoD | Estado |
@@ -51,8 +51,8 @@ H1.S1.M1–M3 se hicieron en el commit local `d397ac2b`, que no se publica: `tes
 ## H3 — Publicación
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | PRs a `test` y `dev`, CI y merge | MERGED | `gh pr view` | TODO |
-| H3.S1.M2 | Redespliegue en Contabo verificado | Imágenes nuevas y contenedores `healthy` | `docker ps` | TODO |
+| H3.S1.M1 | PRs a `test` y `dev`, CI y merge | MERGED | `gh pr view` | HECHO (2026-12-08) — `gh api pulls/98,99,103`: merged=true (dev, test, dev); evidencia/triage-20261208-prs.txt |
+| H3.S1.M2 | Redespliegue en Contabo verificado | Imágenes nuevas y contenedores `healthy` | `docker ps` | HECHO (2026-12-08) — contenedor backoffice `Up (healthy)` y despliegues Coolify 13·18·19·20 `finished` pegados en REPORTE.md «Cierre de H1.S2.M1 / H3.S1.M2» |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

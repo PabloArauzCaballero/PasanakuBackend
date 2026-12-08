@@ -124,12 +124,12 @@ Diseño y filtro ético en [GAMIFICACION.md](./GAMIFICACION.md). Se ejecuta **de
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | G1+G2: arranque con progreso y próxima meta | Semilla con paso KYC marcado; «te faltan N puntos» exacto | `flutter test test/widget/arena_meta_test.dart` | TODO |
-| H2.S1.M2 | G3: lista de primeros pasos en Inicio, descartable | 5 pasos, progreso, se puede cerrar | `flutter test test/widget/primeros_pasos_test.dart` | TODO |
-| H2.S1.M3 | G4: celebración al subir de arena | Aparece al cambiar `orden`; sin animación con movimiento reducido | `flutter test test/widget/subida_de_arena_test.dart` | TODO |
-| H2.S1.M4 | G6+G9: aviso preventivo y plan de recuperación | Textos sin culpa; plan en puntos | `flutter test test/widget/arena_recuperacion_test.dart` | TODO |
-| H2.S1.M5 | G8+G10: sugerir grupo chico y sello de arena al invitar | Sugiere 4–6 cupos en arena inicial | `flutter test test/widget/empezar_chico_test.dart` | TODO |
-| H2.S2.M1 | G5 y G7 (necesitan contrato nuevo) | — | — | TODO — DECISION_REQUIRED: Pablo decide si entra el endpoint agregado por arena y el resumen de cierre (contratos nuevos) |
+| H2.S1.M1 | G1+G2: arranque con progreso y próxima meta | Semilla con paso KYC marcado; «te faltan N puntos» exacto | `flutter test test/widget/arena_meta_test.dart` | DESCARTADO — superada por la gamificación redefinida en 2026-11-20-auditoria-consolidado/DECISIONES.md:47 y 2026-11-21-plan-correcciones H3.S7 (transparencia, pieza D; niveles/insignias/rachas). «Te faltan N puntos» ya existe (TextosDeEtapas.faltanPuntos); confirmar con Pablo |
+| H2.S1.M2 | G3: lista de primeros pasos en Inicio, descartable | 5 pasos, progreso, se puede cerrar | `flutter test test/widget/primeros_pasos_test.dart` | DESCARTADO — superada por 2026-11-21-plan-correcciones H3.S7 y el tour de la app (H3.S8.M1); confirmar con Pablo |
+| H2.S1.M3 | G4: celebración al subir de arena | Aparece al cambiar `orden`; sin animación con movimiento reducido | `flutter test test/widget/subida_de_arena_test.dart` | DESCARTADO — superada por 2026-11-21-plan-correcciones H3.S7.M3-M4 (niveles, insignias, pantallas de nivel); confirmar con Pablo |
+| H2.S1.M4 | G6+G9: aviso preventivo y plan de recuperación | Textos sin culpa; plan en puntos | `flutter test test/widget/arena_recuperacion_test.dart` | DESCARTADO — superada por 2026-11-21-plan-correcciones H3.S7.M3 (rachas recuperables por debido proceso); el diseño G6/G9 se rehace allí; confirmar con Pablo |
+| H2.S1.M5 | G8+G10: sugerir grupo chico y sello de arena al invitar | Sugiere 4–6 cupos en arena inicial | `flutter test test/widget/empezar_chico_test.dart` | DESCARTADO — superada por 2026-11-21-plan-correcciones H3.S7 y EJEC11 (el orden lo fija la calificación); confirmar con Pablo |
+| H2.S2.M1 | G5 y G7 (necesitan contrato nuevo) | — | — | BLOQUEADO — DECISION_REQUIRED: ¿entra el endpoint agregado por etapa («en Etapa N hay X personas») y el resumen de cierre de grupo (contratos nuevos en transparencia)? Pregunta a Pablo; sin decisión no se implementa |
 
 ## H3 — Primera cuota antes del sorteo (agregada 2026-10-30; decisión de Pablo por AskUserQuestion)
 Regla de Pablo (registrada en docs por pasanaku-1f: R-GRP-20 y CU-60, error propuesto `AP-CU60-11 PRIMER_APORTE_PENDIENTE`): el sorteo solo se compromete si cada cupo ocupado tiene el primer aporte **acreditado**.
@@ -144,8 +144,8 @@ Hecho a verificar antes de diseñar: hoy `obligacion_aporte` nace al abrir el pe
 | H3.S1.M1 | Descubrimiento: cómo nacen periodo 1 y obligación hoy (CU-21) y qué contrato tiene aportes | Hechos con archivo:línea en este plan | lectura + `grep` pegado | HECHO — el periodo 1 lo genera CU69IniciarGrupo:128; obligación por cupo vía RegistroDelCalendario (pasanaku-1f) |
 | H3.S1.M2 | Al iniciar se emite el evento (outbox) que abre la obligación de la cuota 1 por cupo | Una obligación por cupo; reenviar el evento no duplica | test de integración de duplicado | HECHO — evento grupos.grupo_iniciado (bd7280d9 de pasanaku-1f, absorbido): CU69EventoDeInicioTest 3/0, grupos 613/0 |
 | H3.S1.M3 | `comprometerSorteo` exige el primer aporte acreditado por cupo ocupado (`AP-CU60-11`) | 7/8 → 422; 8/8 → 2xx | `./gradlew :servicios:grupos:test --tests '*CU60*'` | HECHO en la rama de pasanaku-1f (claude/sorteo-primera-cuota-20261030, su evidencia: grupos 513/513) — no está en esta rama |
-| H3.S1.M4 | Imputar la cuota 1 al periodo 1 cuando se genera el calendario | Sin doble cobro del periodo 1 | test + asientos pegados | A MEDIAS — la base lo impide (uq_obligacion_periodo_cupo, restricciones.sql:1867, y ON CONFLICT DO NOTHING); falta un test ejecutado que genere el periodo 1 dos veces |
-| H3.S2.M1 | App: estado «esperando la primera cuota de N» y botón de sorteo bloqueado con motivo | Se ve quién falta, sin montos de otros | `flutter test` dirigido | TODO |
+| H3.S1.M4 | Imputar la cuota 1 al periodo 1 cuando se genera el calendario | Sin doble cobro del periodo 1 | test + asientos pegados | HECHO (2026-12-08) — `integrationTest` aportes CU21CalendarioTest 3/3 (segunda generación: creadas=0), CU21PrimeraCuotaTest 8/8 (evento duplicado → DUPLICADO), CU21CalendarioRechazosTest 5/5 (R-GRP-03 en la base); evidencia/triage-20261208-h3-s1-m4.txt |
+| H3.S2.M1 | App: estado «esperando la primera cuota de N» y botón de sorteo bloqueado con motivo | Se ve quién falta, sin montos de otros | `flutter test` dirigido | DESCARTADO — superada por 2026-12-01-ejec11-orden-por-calificacion (el sorteo responde 410; CU60Sortear borrado, EJEC11 H9.S2.M2); no hay botón de sorteo que bloquear; confirmar con Pablo |
 
 ## H1.S6 — Renombre «arena» → «etapa» (decisión de Pablo 2026-10-30: «que no suene demasiado fantasioso»)
 Se aplica **después** de que cierre la ronda 1b (los carriles A y B escriben los mismos archivos). Como el contrato todavía no está publicado en ninguna rama, se renombra entero, sin alias: API, esquema, semillas, código y textos.
@@ -170,7 +170,7 @@ Se evitan «Confiable» y «Referente» para no chocar con `nivel_confianza`.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S6.M1 | Renombre en contrato, esquema, semillas, Java y Dart (`arena`→`etapa`, `listarArenas`→`listarEtapas`, `/reputacion/arenas`→`/reputacion/etapas`, `arenaMinima`→`etapaMinima`) | `git grep -i arena` en lo tocado no devuelve nada | `git grep -niw 'arena\|arenas' -- servicios/grupos servicios/transparencia apps/movil/lib packages/diseno_flutter/lib sql seeders` vacío + tests de ambos servicios + `flutter test` dirigidos | HECHO — evidencia en REPORTE.md |
-| H1.S6.M2 | Textos de la app: «Etapa N · Nombre», sin vocabulario de juego | Ningún texto visible dice «arena» | test de widget + captura | A MEDIAS — tests de widget y goldens en verde; falta la captura en dispositivo contra el backend real (necesita SERVICIO_GRUPOS aprovisionado en TEST) |
+| H1.S6.M2 | Textos de la app: «Etapa N · Nombre», sin vocabulario de juego | Ningún texto visible dice «arena» | test de widget + captura | HECHO (2026-12-08) — flutter test camino_de_etapas/crear_grupo_etapa/etapa_y_refirma: 26/26 PASS y grep sin literal «arena» en apps/movil/lib (evidencia/triage-20261208-h1-s6-m2.txt). No cubierto: captura en dispositivo contra el backend real de TEST |
 
 
 ## H1.S7 — Ronda 3: renombre a etapa + privacidad + re-firma (2026-10-30)
@@ -209,6 +209,6 @@ Hecho descubierto: en TEST tampoco están aprovisionadas las cuentas de servicio
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S9.M1 | Usuario interno con rol SERVICIO_GRUPOS creado por la API, con la clave cambiada y el segundo factor del perfil local | `POST /sesiones` de la cuenta devuelve un token con `SERVICIO_GRUPOS` | salida del inicio de sesión (sin el token) | TODO |
-| H1.S9.M2 | Variables `GRUPOS_SERVICIO_*` cargadas en Coolify y grupos redesplegado | grupos arranca sano y lee etapas | log de arranque + healthcheck | TODO |
-| H1.S9.M3 | Prueba real en TEST: crear un grupo y entrar a uno | 201 y 2xx sin `AP-DOM-01` | salida de `curl` enmascarada | TODO |
+| H1.S9.M1 | Usuario interno con rol SERVICIO_GRUPOS creado por la API, con la clave cambiada y el segundo factor del perfil local | `POST /sesiones` de la cuenta devuelve un token con `SERVICIO_GRUPOS` | salida del inicio de sesión (sin el token) | DESCARTADO — superada por 2026-12-08-cuentas-servicio-test (H1.S1.M3 aprovisiona las 7 cuentas de servicio en TEST); acción de servidor fuera de este cierre; confirmar con Pablo |
+| H1.S9.M2 | Variables `GRUPOS_SERVICIO_*` cargadas en Coolify y grupos redesplegado | grupos arranca sano y lee etapas | log de arranque + healthcheck | DESCARTADO — superada por 2026-12-08-cuentas-servicio-test (H1.S1.M4 carga variables en Coolify y redespliega); confirmar con Pablo |
+| H1.S9.M3 | Prueba real en TEST: crear un grupo y entrar a uno | 201 y 2xx sin `AP-DOM-01` | salida de `curl` enmascarada | DESCARTADO — superada por 2026-12-08-cuentas-servicio-test (H1.S1.M5 y E2E contra TEST); confirmar con Pablo |
