@@ -1,0 +1,5 @@
+# Cierre 2026-12-08 · F2.L2.M01 y F2.L2.M02 re-ejecutados sobre origin/dev efe586a58
+$ grep -rn Respaldo servicios/entregas/src/main ; echo GREP=$?
+GREP=1
+$ grep -rnE "RESERVA_RESPALDO|CAJA_EMPRESA|respaldo_" servicios/garantia/src/main ; echo GREP=$?
+GREP=1

@@ -1,0 +1,10 @@
+H1.S3.M2 (F3.L2.M14, parte de garantía) · 2026-12-08 sobre origin/dev efe586a58
+$ ./gradlew :servicios:garantia:test --tests '*ParametrosDelModeloATest'
+BUILD SUCCESSFUL · ParametrosDelModeloATest: 6 tests, 0 fallas
+  (apagado arranca como hoy · encendido y completo arranca en decimal exacto · sin días de gracia no arranca y nombra la clave ·
+   sin ningún parámetro nombra todos sin inventar · porcentaje negativo/no decimal/días con decimales · umbral en MONTO sin moneda)
+$ python3 scripts/generar_semillas.py ; psql ... -f sql/60_semillas/sembrar.sql  (dos corridas sobre base nueva con sql/aplicar.sql, PG16 en 5433)
+corrida 1: errores=0 · politica_cobertura=0 · tarifas.parametro_financiero=7 · identidad.permiso=81
+corrida 2: errores=0 · politica_cobertura=0 · tarifas.parametro_financiero=7 · identidad.permiso=81   → idempotente, sin insert inferido de política
+No cubierto: la integración de entregas (F3.L2.M05/M07, otra microtarea) y la aprobación de los VALORES financieros del modelo A
+(97.5.4: sin fuente con procedencia no se siembran; DECISION_REQUIRED, ver REPORTE de este cierre).
