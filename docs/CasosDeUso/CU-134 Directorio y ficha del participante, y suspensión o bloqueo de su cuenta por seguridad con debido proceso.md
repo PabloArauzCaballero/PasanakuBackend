@@ -478,6 +478,19 @@ Y deja de estarlo solo cuando un operador registra la liberación con su segundo
 Dado un expediente que no llegó a firme
 Cuando un operador intenta liberar la entrega
 Entonces se rechaza con AP-CU134-12
+
+Dado un operador que abre la ficha de un participante
+Cuando la lectura se sirve
+Entonces el rastro queda a nombre del operador de la sesión
+Y el rastro no contiene el correo ni el teléfono leídos
+
+Dado un operador que abre la ficha de un participante
+Cuando la lectura se sirve
+Entonces no se escribe nada en la bitácora de escritura
+
+Dado un operador con una justificación insuficiente
+Cuando abre la ficha de un participante
+Entonces no se devuelve la ficha ni queda rastro
 ```
 
 ## Decisiones aprobadas

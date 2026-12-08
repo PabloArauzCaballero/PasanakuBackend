@@ -30,7 +30,7 @@ class CU134BitacoraDeLecturaTest extends EscenarioDeCU134 {
 
     @Test
     @DisplayName(
-            "el consultor del rastro es la persona de la SESION, y el rastro no contiene el correo ni el telefono leidos")
+            "Dado un operador que abre la ficha de un participante · Cuando la lectura se sirve · Entonces el rastro queda a nombre del operador de la sesión · Y el rastro no contiene el correo ni el teléfono leídos")
     void rastroSinContenido() {
         UUID operador = persona();
         UUID participante = persona();
@@ -59,7 +59,7 @@ class CU134BitacoraDeLecturaTest extends EscenarioDeCU134 {
 
     @Test
     @DisplayName(
-            "la lectura NO escribe en la bitacora de escritura (comun.bitacora_evento): son dos registros distintos")
+            "Dado un operador que abre la ficha de un participante · Cuando la lectura se sirve · Entonces no se escribe nada en la bitácora de escritura")
     void separadaDeLaBitacoraDeEscritura() {
         UUID operador = persona();
         UUID participante = persona();
@@ -80,7 +80,7 @@ class CU134BitacoraDeLecturaTest extends EscenarioDeCU134 {
 
     @Test
     @DisplayName(
-            "sin rastro no hay lectura: una justificacion insuficiente (< 10 caracteres) no devuelve la ficha ni deja fila")
+            "Dado un operador con una justificación insuficiente · Cuando abre la ficha de un participante · Entonces no se devuelve la ficha ni queda rastro")
     void sinRastroNoHayLectura() {
         UUID operador = persona();
         UUID participante = persona();

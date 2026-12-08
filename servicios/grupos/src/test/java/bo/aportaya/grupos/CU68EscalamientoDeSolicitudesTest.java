@@ -70,7 +70,8 @@ class CU68EscalamientoDeSolicitudesTest extends BaseDeCU68 {
     }
 
     @Test
-    @DisplayName("correcto + limite: 49 h y 48 h exactas escalan; 47 h 59 min no; la resuelta no")
+    @DisplayName(
+            "Dado una solicitud de ingreso pendiente con 49 horas o con 48 horas exactas sin respuesta del organizador · Cuando corre el trabajo de escalamiento · Entonces la solicitud queda escalada con su fecha de escalamiento · Y una pendiente de 47 horas 59 minutos o una ya resuelta no escala")
     void escalaLasVencidas() {
         UUID g = fixtura.grupoConformado(3);
         UUID de49 = solicitud(g, "PENDIENTE", "49 hours");
@@ -89,7 +90,7 @@ class CU68EscalamientoDeSolicitudesTest extends BaseDeCU68 {
 
     @Test
     @DisplayName(
-            "idempotente: la segunda vuelta no escala nada ni mueve la fecha; una hora y un minuto despues escala la que faltaba")
+            "Dado una solicitud ya escalada · Cuando el trabajo de escalamiento corre otra vez · Entonces no se escala de nuevo ni cambia su fecha de escalamiento · Y la que aún no cumplía el plazo escala cuando lo cumple")
     void segundaVueltaNoDuplica() {
         UUID g = fixtura.grupoConformado(3);
         UUID vencida = solicitud(g, "PENDIENTE", "50 hours");
@@ -106,7 +107,8 @@ class CU68EscalamientoDeSolicitudesTest extends BaseDeCU68 {
     }
 
     @Test
-    @DisplayName("la lista de escaladas trae solo las PENDIENTES escaladas, y una resuelta sale de la lista")
+    @DisplayName(
+            "Dado solicitudes pendientes escaladas y no escaladas · Cuando backoffice consulta las escaladas · Entonces ve solo las pendientes escaladas · Y una solicitud resuelta sale de la lista")
     void listaDeEscaladas() {
         UUID g = fixtura.grupoConformado(3);
         UUID escalada = solicitud(g, "PENDIENTE", "60 hours");
@@ -133,7 +135,8 @@ class CU68EscalamientoDeSolicitudesTest extends BaseDeCU68 {
     }
 
     @Test
-    @DisplayName("invalido: un plazo de 0 horas se rechaza al armar el caso de uso")
+    @DisplayName(
+            "Dado un plazo de escalamiento menor a una hora · Cuando se arma el caso de uso · Entonces se rechaza el armado")
     void plazoInvalido() {
         assertThatThrownBy(() -> new EscalamientoDeSolicitudes(new Datos(dsl), Reloj.delSistema(), 0))
                 .isInstanceOf(IllegalArgumentException.class);

@@ -37,7 +37,7 @@ class CU149RetiroRechazosTest extends BaseDeRetiroDeSocio {
 
     @Test
     @DisplayName(
-            "D5: el segundo factor se exige en TODO retiro, sin umbral: 0.01, el maximo disponible y evidencia en blanco")
+            "rechaza el retiro del socio sin segundo factor en todo monto, sin umbral: 0.01, el maximo disponible y evidencia en blanco")
     void segundoFactorSinUmbral() {
         cuentaLista();
         for (String monto : new String[] {"0.01", "10.00", "1000.00"}) {

@@ -219,7 +219,7 @@ class CU15Test extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "D9: leer el extracto de otra persona deja rastro de lectura desde el servidor, sin importes; el propio no")
+            "Dado un operador con permiso delegado de lectura de terceros · Cuando emite el extracto de otra persona · Entonces el servidor deja un rastro de lectura con su origen y sin importes · Y el titular que lee su propio extracto no deja rastro")
     void lecturaAjenaDejaRastro() {
         Caso c = caso("500.00", "500.00");
         UUID operadorId = fixtura.usuario();
@@ -248,7 +248,8 @@ class CU15Test extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("D9: sin permiso no hay lectura ni rastro; con permiso y sin origen de la peticion, no se lee")
+    @DisplayName(
+            "rechaza la lectura ajena sin permiso, y con permiso pero sin origen de la peticion: no se lee y no deja rastro")
     void sinPermisoNiOrigenNoHayLectura() {
         Caso c = caso("500.00", "500.00");
         UUID operadorId = fixtura.usuario();
