@@ -134,7 +134,7 @@
    "descripcion": "Identidad, Usuarios y Seguridad. Saber con certeza a quién le estás confiando plata ajena.",
    "tablas": 37,
    "tablasDeNegocio": 34,
-   "columnas": 377,
+   "columnas": 378,
    "relaciones": 56,
    "appendOnly": 3,
    "conDatosPersonales": 5,
@@ -56025,6 +56025,16 @@
      "sistema": "UUID, obligatoria, clave primaria, referencia a permiso.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "vigente_hasta",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Hasta cuándo rigió esta versión; vacía mientras sigue vigente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {

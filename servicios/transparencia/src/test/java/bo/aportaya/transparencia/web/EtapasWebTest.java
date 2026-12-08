@@ -41,6 +41,8 @@ import org.springframework.test.web.servlet.MockMvc;
             CU75EmitirCertificado.class,
             CU76PublicarResena.class,
             CU97EvaluarRiesgo.class,
+            bo.aportaya.transparencia.aplicacion.ConsultarDistribucionPorEtapa.class,
+            bo.aportaya.transparencia.aplicacion.ConsultarResumenDeCierreDeGrupo.class,
             ConsultarPerfilEnGrupo.class,
             ConsultarEtapasDePersonas.class
         })

@@ -7134,6 +7134,7 @@ El rol `AUDITOR` merece mención aparte: existe para que alguien pueda **leer to
 |---|---|---|---|---|
 | `rol_id` | UUID | Referencia por clave foránea a la entidad `rol`. | UUID, obligatoria, clave primaria, referencia a `rol`. | NINGUNA |
 | `permiso_id` | UUID | Referencia por clave foránea a la entidad `permiso`. | UUID, obligatoria, clave primaria, referencia a `permiso`. | NINGUNA |
+| `vigente_hasta` | TIMESTAMPTZ | Hasta cuándo rigió esta versión; vacía mientras sigue vigente. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `sesion`
 

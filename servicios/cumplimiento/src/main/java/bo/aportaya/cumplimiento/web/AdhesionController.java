@@ -125,7 +125,10 @@ final class AdhesionController {
     }
 
     ResponseEntity<SalidaPep> declararPep(UUID usuarioId, EntradaPep cuerpo) {
-        soloElPropio(usuarioId);
+        // D4: lo ajeno en CU-03 es un 404 (como si no existiera), no un 403.
+        if (!usuarioId.equals(sesion.actual().usuarioId())) {
+            throw new bo.aportaya.cumplimiento.aplicacion.RecursoAjeno();
+        }
         Traza.marcarCasoDeUso("CU-03", usuarioId.toString());
 
         var salida = cu03.ejecutar(
