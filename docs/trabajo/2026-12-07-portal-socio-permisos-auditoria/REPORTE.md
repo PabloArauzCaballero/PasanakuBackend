@@ -1,9 +1,9 @@
 # Reporte — Portal del socio: auditoría de permisos de ruta (familia #727)
 
-> **AVANCE: 7 / 8 — 87,5 %.**
+> **AVANCE: 8 / 8 — 100,0 %.**
 
 - Fecha: 2026-12-07 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/portal-socio-permisos-auditoria` · PR #729 a `dev` (sin merge)
-- Peldaño de evidencia alcanzado: **TESTED** (tests web dirigidos + `check` sin integración). No `VERIFIED`: no se ejercitó el portal con sesión real contra un backend desplegado.
+- Peldaño de evidencia alcanzado: **TESTED** (tests web dirigidos + `check` completo con integración de ambos servicios). No `VERIFIED`: no se ejercitó el portal con sesión real contra un backend desplegado.
 
 ## Causa (reproducida)
 `GuardiaDePermiso` solo deja pasar si el rol o los permisos del token traen el código de `@Permiso` o de `@PermisoAlternativo`. Un usuario de socio (rol ANUNCIANTE, permisos `PORTAL_SOCIO` y `PUBLICIDAD_CAMPANA_GESTIONAR`; `sql/60_semillas/10-roles-y-permisos.sql:193,313`) no tiene `PARTICIPANTE`. De las 34 llamadas HTTP del portal, 4 exigían solo `PARTICIPANTE` → 403 `AP-SEG-01`.
@@ -16,25 +16,21 @@
 | H1.S2.M2 | `@PermisoAlternativo("PORTAL_SOCIO")` en `listarCategoriasDeLaTienda` (+ 403 del contrato) | mismo comando de publicidad (+ `TiendaWebTest`) | PASS 4/4 y 9/9 — [05](./evidencia/05-publicidad-despues-del-arreglo.txt) |
 | H1.S2.M3 | Ídem en `cerrarSesion`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp` (+ descripciones del contrato) | mismo comando de identidad | PASS 7/7 — [03](./evidencia/03-identidad-despues-del-arreglo.txt) |
 | H1.S2.M4 | Catálogo de operaciones regenerado | `python3 scripts/generar_catalogo_operaciones.py` dos veces | segunda corrida sin diff — [06](./evidencia/06-catalogo-diff.txt) |
+| H1.S3.M1 | `check` de publicidad e identidad en verde (jacoco incluido) | `./gradlew :servicios:publicidad:check :servicios:identidad:check` tras `integrationTest` de cada uno | BUILD SUCCESSFUL — [08](./evidencia/08-check-con-integracion.txt). El primer intento fue rojo (ENVIRONMENT: sin exec de integración, jacoco 0,27/0,35); corregido corriendo `integrationTest`, sin tocar umbrales ni tests |
 | H1.S3.M2 | Anotado el e2e simulado (ver abajo) | lectura de `apps/portal-socios/e2e/apoyo/doble.ts` | hallazgo registrado |
 | H1.S3.M3 | Reporte y PR | `gh api` | PR #729 abierto, sin merge |
 
 ## A medias
-### H1.S3.M1 — Gates `check` de publicidad e identidad
-- Qué anda: `check -x integrationTest -x jacocoTestCoverageVerification` en verde en ambos servicios (publicidad: test 107, webTest 126, barrido 2; identidad: test 217, webTest 204, barrido 3; 0 fallos) y `spotlessCheck` en verde tras `spotlessApply` — [07](./evidencia/07-gates-check.txt).
-- Qué no anda: `:servicios:identidad:jacocoTestCoverageVerification` falla (líneas 0,27 < 0,79) porque se excluyó `integrationTest` (sin Docker en el contenedor). Clasificación ENVIRONMENT; no se contrastó contra la base de `dev`.
-- Qué falta exactamente: que CI corra `check` completo de identidad y publicidad (con Testcontainers).
-- Dónde quedó: rama pusheada, compila.
+Ninguna.
 
 ## Pendiente
 Ninguno.
 
 ## Evidencia
-`evidencia/01..07`. BD descartable PG16 local en 5433 (fuera del repo) solo para que jOOQ generara clases. Verificación de deriva de esquema: no aplica (sin cambio de esquema).
+`evidencia/01..08`. BD descartable PG16 local en 5433 (fuera del repo) solo para que jOOQ generara clases. Verificación de deriva de esquema: no aplica (sin cambio de esquema).
 
 ## No cubierto
 - Portal real con sesión TOTP contra un backend desplegado (`apps/portal-socios/e2e-test/*` existe y requiere `PORTAL_API_TEST`; no se corrió).
-- `integrationTest` y cobertura jacoco de identidad.
 - Con base real: `listarCategoriasDeLaTienda` bajo el rol ANUNCIANTE (la tabla `publicidad.categoria_comercial` no tiene RLS ni política, `sql/10_tablas/14_publicidad_campanas/categoria_comercial.sql`; no se ejecutó la consulta como ese rol).
 - Matriz «otro socio → 404» y «sin membresía»: no aplica a las 4 operaciones abiertas (ninguna recibe `socioId`); las 30 que sí lo reciben ya pasaban la guardia y no se tocaron.
 
