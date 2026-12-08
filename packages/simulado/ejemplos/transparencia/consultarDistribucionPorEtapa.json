@@ -1,0 +1,43 @@
+{
+  "servicio": "transparencia",
+  "operacion": "consultarDistribucionPorEtapa",
+  "metodo": "get",
+  "ruta": "/reputacion/etapas/distribucion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "codigo": "codigo",
+          "nombre": "nombre",
+          "orden": 0,
+          "personas": 0
+        }
+      ]
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": []
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "codigo": "codigo",
+          "nombre": "nombre",
+          "orden": 0,
+          "personas": 0
+        }
+      ]
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU61-01",
+        "mensaje": "Sorteo no revelado",
+        "detalle": {},
+        "trazaId": "traza-consultarDistribucionPorEtapa-rechazo"
+      }
+    }
+  }
+}

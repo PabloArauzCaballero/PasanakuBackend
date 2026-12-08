@@ -1,0 +1,51 @@
+--- etapas del modelo v1
+    codigo    | orden | desde  |  hasta  
+--------------+-------+--------+---------
+ RECUPERACION |     0 |   0.00 |  500.00
+ INICIAL      |     1 | 500.00 |  550.00
+ EN_MARCHA    |     2 | 550.00 |  600.00
+ CONSTANTE    |     3 | 600.00 |  650.00
+ PUNTUAL      |     4 | 650.00 |  700.00
+ COMPROMETIDO |     5 | 700.00 |  760.00
+ SOLIDO       |     6 | 760.00 |  820.00
+ DESTACADO    |     7 | 820.00 |  880.00
+ EXPERTO      |     8 | 880.00 |  940.00
+ EJEMPLAR     |     9 | 940.00 |  980.00
+ PILAR        |    10 | 980.00 | 1000.00
+(11 rows)
+
+--- distribucion por etapa (la consulta de EtapaRepositorio.personasPorEtapa)
+    codigo    |         nombre         | orden | personas 
+--------------+------------------------+-------+----------
+ RECUPERACION | En recuperación        |     0 |        1
+ INICIAL      | Etapa 1 · Inicial      |     1 |        0
+ EN_MARCHA    | Etapa 2 · En marcha    |     2 |        2
+ CONSTANTE    | Etapa 3 · Constante    |     3 |        0
+ PUNTUAL      | Etapa 4 · Puntual      |     4 |        0
+ COMPROMETIDO | Etapa 5 · Comprometido |     5 |        0
+ SOLIDO       | Etapa 6 · Sólido       |     6 |        0
+ DESTACADO    | Etapa 7 · Destacado    |     7 |        0
+ EXPERTO      | Etapa 8 · Experto      |     8 |        0
+ EJEMPLAR     | Etapa 9 · Ejemplar     |     9 |        0
+ PILAR        | Etapa 10 · Pilar       |    10 |        1
+(11 rows)
+
+--- resumen de cierre de un grupo sintetico (ResumenDeGrupoRepositorio)
+ hechos | suman | restan | personas 
+--------+-------+--------+----------
+      4 |     2 |      1 |        2
+(1 row)
+
+          tipo           | cantidad 
+-------------------------+----------
+ APORTE_PUNTUAL          |        2
+ APORTE_CON_RETRASO_LEVE |        1
+ KYC_COMPLETADO          |        1
+(3 rows)
+
+--- grupo sin hechos
+ hechos 
+--------
+      0
+(1 row)
+
