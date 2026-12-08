@@ -28,7 +28,7 @@
 |---|---|---|---|---|
 | H2.M1 | L4 H1.S3.M5 OTP de correo: reintento sobre código consumido cuenta intentos y no devuelve el borrador | N+1 códigos sobre consumido → bloqueo sin borrador | prueba dirigida de identidad (tres niveles) | HECHO |
 | H2.M2 | L1 H1.S1.M3 contraer `cobrarAporte` del contrato de `aportes` | la operación no existe en el OpenAPI ni en el controlador; `pagarCuotaConSaldo` intacta | `./gradlew :servicios:aportes:test :servicios:aportes:webTest` + grep vacío | TODO |
-| H2.M3 | L3L5 H1.S1.M6 importes con moneda y `CHECK >= 0` en `grupos` | `INSERT` negativo falla en la base | `generar_ddl.py` + psql + deriva | TODO |
+| H2.M3 | L3L5 H1.S1.M6 importes con moneda y `CHECK >= 0` en `grupos` | `INSERT` negativo falla en la base | `generar_ddl.py` + psql + deriva | HECHO |
 | H2.M4 | L4 H1.S3.M2 diligencia PEP con cuatro ojos del token | mismo actor rechazado; cuerpo con `aprobadaPor` → 400 | pruebas web + psql CHECK | TODO |
 | H2.M5 | L4 H1.S3.M8 controles regulatorios sin booleanos de entrada | `grep comiteConQuorum\|hayNoObjecion` sin parámetros de entrada | pruebas de `cumplimiento` | TODO |
 | H2.M6 | L3L5 H1.S2.M6 sello de la cadena con permiso propio | sin permiso → 403 | webTest transparencia | TODO |
