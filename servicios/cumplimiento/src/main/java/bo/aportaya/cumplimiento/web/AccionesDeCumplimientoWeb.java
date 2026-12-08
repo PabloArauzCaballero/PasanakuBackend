@@ -4,17 +4,30 @@ import bo.aportaya.cumplimiento.aplicacion.AccionesDeCumplimiento;
 import bo.aportaya.cumplimiento.aplicacion.CU43RemitirReportes.SalidaReporte;
 import bo.aportaya.cumplimiento.aplicacion.CU45AtenderRequerimiento.EntradaRequerimiento;
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.EntradaPrueba;
+import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.Asunto;
+import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.Compromiso;
+import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.EntradaSesion;
+import bo.aportaya.cumplimiento.dominio.QuorumDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaEnvioReporte;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaGeneracionReporte;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaPruebaDeContinuidad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRequerimientoDeAutoridad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaRequerimiento;
+import bo.aportaya.cumplimiento.web.generado.modelo.EntradaSesionDeComite;
+import bo.aportaya.cumplimiento.web.generado.modelo.SalidaActaDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaPruebaDeContinuidad;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReporteRegulatorio;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaRequerimientoDeAutoridad;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -105,6 +118,82 @@ class AccionesDeCumplimientoWeb {
         salida.setPlanAccionId(p.planAccionId());
         return estado(r.esNuevo(), salida);
     }
+
+    ResponseEntity<SalidaActaDeComite> sesionar(EntradaSesionDeComite cuerpo) {
+        Traza.marcarCasoDeUso("CU-94", cuerpo.getNumeroDeActa());
+        var asuntos = cuerpo.getAsuntos().stream()
+                .map(a -> new Asunto(
+                        a.getReferenciaTipo(),
+                        a.getReferenciaId(),
+                        a.getResumen(),
+                        a.getDecision().getValue(),
+                        a.getFundamento(),
+                        a.getCompromisos() == null
+                                ? List.<Compromiso>of()
+                                : a.getCompromisos().stream()
+                                        .map(c -> new Compromiso(
+                                                c.getDescripcion(), c.getResponsableId(), c.getFechaLimite()))
+                                        .toList()))
+                .toList();
+        var asistentes = cuerpo.getAsistentes().stream()
+                .map(a -> new QuorumDeComite.Asistente(a.getUsuarioId(), a.getRol()))
+                .toList();
+        var votos = cuerpo.getVotos().stream()
+                .map(v -> new QuorumDeComite.Voto(
+                        v.getAsunto(), v.getUsuarioId(), v.getVoto().getValue(), v.getMotivoAbstencion()))
+                .toList();
+        Map<Integer, Set<UUID>> interesados = new HashMap<>();
+        if (cuerpo.getInteresados() != null) {
+            cuerpo.getInteresados().forEach(i -> interesados
+                    .computeIfAbsent(i.getAsunto(), k -> new java.util.HashSet<>())
+                    .addAll(i.getUsuariosIds()));
+        }
+        var entrada = new EntradaSesion(
+                cuerpo.getComiteTipo(),
+                cuerpo.getNumeroDeActa(),
+                cuerpo.getFechaSesion(),
+                asistentes,
+                votos,
+                interesados,
+                asuntos,
+                aJson(asistentes.stream()
+                        .map(a -> Map.of("usuarioId", a.usuarioId().toString(), "rol", a.rol()))
+                        .toList()),
+                aJson(asuntos.stream().map(Asunto::resumen).toList()),
+                aJson(IntStream.range(0, asuntos.size())
+                        .mapToObj(i -> decision(i, asuntos.get(i)))
+                        .toList()),
+                cuerpo.getHashDocumento());
+        var r = acciones.sesionarComite(entrada, sesion.actual());
+        var s = r.salida();
+        var salida = new SalidaActaDeComite();
+        salida.setActaId(s.actaId());
+        salida.setQuorumAlcanzado(s.quorumAlcanzado());
+        salida.setComposicionCompleta(s.composicionCompleta());
+        salida.setAsuntosResueltos(s.asuntosResueltos());
+        salida.setAsuntosPospuestos(s.asuntosPospuestos());
+        salida.setProximaSesionLimite(s.proximaSesionLimite());
+        return estado(r.esNuevo(), salida);
+    }
+
+    private static Map<String, Object> decision(int indice, Asunto a) {
+        var m = new LinkedHashMap<String, Object>();
+        m.put("asunto", indice);
+        m.put("referenciaTipo", a.referenciaTipo());
+        m.put("decision", a.decision());
+        m.put("compromisos", a.compromisos().size());
+        return m;
+    }
+
+    private static String aJson(Object valor) {
+        try {
+            return JSON.writeValueAsString(valor);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new IllegalStateException("No se pudo serializar la sesion del comite", e);
+        }
+    }
+
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     private static SalidaReporteRegulatorio reporte(SalidaReporte r) {
         var salida = new SalidaReporteRegulatorio();

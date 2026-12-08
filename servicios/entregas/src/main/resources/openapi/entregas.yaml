@@ -963,7 +963,7 @@ paths:
         el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda
         BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente,
         y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La
-        empresa no cubre nada (F2.L2.M01): `cubiertoEmpresa` responde siempre cero. Desde 2.4.0
+        empresa no cubre nada (F2.L2.M01): la respuesta ya no lleva `cubiertoEmpresa`. Desde 2.4.0
         (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200,
         esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.
       parameters:
@@ -1059,7 +1059,7 @@ components:
     SalidaFondeoDelPozo:
       type: object
       additionalProperties: false
-      required: [entregaId, fondeoId, estado, pozo, confirmado, cubiertoMutual, cubiertoEmpresa, pendiente, esNuevo]
+      required: [entregaId, fondeoId, estado, pozo, confirmado, cubiertoMutual, pendiente, esNuevo]
       properties:
         entregaId:       { type: string, format: uuid }
         fondeoId:        { type: string, format: uuid }
@@ -1067,7 +1067,6 @@ components:
         pozo:            { $ref: '#/components/schemas/Dinero' }
         confirmado:      { $ref: '#/components/schemas/Dinero' }
         cubiertoMutual:  { $ref: '#/components/schemas/Dinero' }
-        cubiertoEmpresa: { $ref: '#/components/schemas/Dinero' }
         pendiente:
           $ref: '#/components/schemas/Dinero'
           description: la deuda conservada; cero si el pozo esta completo
@@ -1378,13 +1377,12 @@ components:
     FondeoDeLaEntrega:
       type: object
       additionalProperties: false
-      required: [estado, pozo, confirmado, cubiertoMutual, cubiertoEmpresa, pendiente]
+      required: [estado, pozo, confirmado, cubiertoMutual, pendiente]
       properties:
         estado:          { type: string, enum: [FONDEADO, CON_PENDIENTE] }
         pozo:            { $ref: '#/components/schemas/Dinero' }
         confirmado:      { $ref: '#/components/schemas/Dinero' }
         cubiertoMutual:  { $ref: '#/components/schemas/Dinero' }
-        cubiertoEmpresa: { $ref: '#/components/schemas/Dinero' }
         pendiente:       { $ref: '#/components/schemas/Dinero' }
         fondeadaPor:     { type: string, format: uuid, description: ausente si lo fondeo el sistema }
         fondeadaEn:      { type: string, format: date-time }

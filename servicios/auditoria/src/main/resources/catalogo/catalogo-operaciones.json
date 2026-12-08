@@ -13146,6 +13146,200 @@
     }
   },
   {
+    "id": "src-sesionarComite",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/cumplimiento/comites/sesiones",
+    "operationId": "sesionarComite",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Registrar la sesion de un comite de gobierno y levantar su acta",
+    "explicacionNegocio": "Valida quorum, composicion y partes interesadas, levanta el acta y hace surtir efecto lo aprobado en la misma transaccion. Quien levanta el acta es la sesion: el cuerpo no lleva actor. El numero de acta es unico por comite: repetir la misma sesion (mismo numero y mismo hash) devuelve el acta que ya hay (200); el mismo numero con otro hash es AP-CU94-05. Exige GOBIERNO_SESIONAR.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaSesionDeComite",
+      "campos": [
+        {
+          "nombre": "comiteTipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Campo comiteTipo de la operación"
+        },
+        {
+          "nombre": "numeroDeActa",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 20",
+          "descripcion": "Campo numeroDeActa de la operación"
+        },
+        {
+          "nombre": "fechaSesion",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fechaSesion de la operación"
+        },
+        {
+          "nombre": "asistentes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asistentes de la operación"
+        },
+        {
+          "nombre": "votos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo votos de la operación"
+        },
+        {
+          "nombre": "interesados",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Quienes tienen interes directo en cada asunto. Lo declara quien convoca; no se adivina."
+        },
+        {
+          "nombre": "asuntos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asuntos de la operación"
+        },
+        {
+          "nombre": "hashDocumento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "Campo hashDocumento de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaActaDeComite",
+      "campos": [
+        {
+          "nombre": "actaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actaId de la operación"
+        },
+        {
+          "nombre": "quorumAlcanzado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo quorumAlcanzado de la operación"
+        },
+        {
+          "nombre": "composicionCompleta",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo composicionCompleta de la operación"
+        },
+        {
+          "nombre": "asuntosResueltos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asuntosResueltos de la operación"
+        },
+        {
+          "nombre": "asuntosPospuestos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asuntosPospuestos de la operación"
+        },
+        {
+          "nombre": "proximaSesionLimite",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximaSesionLimite de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "comiteTipo": "Ejemplo de texto",
+      "numeroDeActa": "Ejemplo de texto",
+      "fechaSesion": "2026-10-20",
+      "asistentes": [
+        {}
+      ],
+      "votos": [
+        {}
+      ],
+      "interesados": [
+        {}
+      ],
+      "asuntos": [
+        {}
+      ],
+      "hashDocumento": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "actaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "quorumAlcanzado": true,
+      "composicionCompleta": true,
+      "asuntosResueltos": 1,
+      "asuntosPospuestos": 1,
+      "proximaSesionLimite": "2026-10-20"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `sesionarComite`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-aprobarYEnviarReporte",
     "servicio": "src",
     "metodo": "POST",
@@ -15446,7 +15640,6 @@
         "pozo": {},
         "confirmado": {},
         "cubiertoMutual": {},
-        "cubiertoEmpresa": {},
         "pendiente": {},
         "fondeadaPor": {},
         "fondeadaEn": {}
@@ -16402,7 +16595,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Fondear el pozo completo del turno",
-    "explicacionNegocio": "Recibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores: el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente, y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La empresa no cubre nada (F2.L2.M01): `cubiertoEmpresa` responde siempre cero. Desde 2.4.0 (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200, esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.",
+    "explicacionNegocio": "Recibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores: el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente, y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La empresa no cubre nada (F2.L2.M01): la respuesta ya no lleva `cubiertoEmpresa`. Desde 2.4.0 (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200, esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -16519,13 +16712,6 @@
           "descripcion": "Campo cubiertoMutual de la operación"
         },
         {
-          "nombre": "cubiertoEmpresa",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cubiertoEmpresa de la operación"
-        },
-        {
           "nombre": "pendiente",
           "tipo": "Dinero",
           "requerido": true,
@@ -16563,10 +16749,6 @@
         "moneda": {}
       },
       "cubiertoMutual": {
-        "monto": {},
-        "moneda": {}
-      },
-      "cubiertoEmpresa": {
         "monto": {},
         "moneda": {}
       },
@@ -16701,13 +16883,6 @@
           "descripcion": "Campo cubiertoMutual de la operación"
         },
         {
-          "nombre": "cubiertoEmpresa",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cubiertoEmpresa de la operación"
-        },
-        {
           "nombre": "pendiente",
           "tipo": "Dinero",
           "requerido": true,
@@ -16740,10 +16915,6 @@
         "moneda": {}
       },
       "cubiertoMutual": {
-        "monto": {},
-        "moneda": {}
-      },
-      "cubiertoEmpresa": {
         "monto": {},
         "moneda": {}
       },
@@ -55406,6 +55577,95 @@
         {
           "codigo": "EXITO",
           "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-110-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarSocioComercial",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/publicidad/socios-comerciales/{socioId}",
+    "operationId": "consultarSocioComercial",
+    "modulo": "src",
+    "cu": "CU-110",
+    "proposito": "CU-110 · Consulta un socio comercial y su estado",
+    "explicacionNegocio": "Solo el identificador y el estado: ni el documento ni el correo del negocio salen por aca (los logs y las respuestas llevan identificadores, no contenidos). Un socio que no existe es 404, sin mas detalle. Exige PUBLICIDAD_ANUNCIANTES.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarSocioComercial",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaSocio",
+      "campos": [
+        {
+          "nombre": "socioComercialId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioComercialId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "socioComercialId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "POSTULADO"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarSocioComercial`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
           "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },

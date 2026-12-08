@@ -125,6 +125,13 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<SalidaSocio> consultarSocioComercial(UUID socioId) {
+        Traza.marcarCasoDeUso("CU-110", socioId.toString());
+        return MapeoDePublicidad.consultaDeSocio(socioId, cu110.estadoDelSocio(socioId, sesion.actual()));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<SalidaSocio> verificarSocioComercial(UUID socioId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-110", socioId.toString());
 

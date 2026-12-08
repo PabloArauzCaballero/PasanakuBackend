@@ -34,21 +34,6 @@ ALTER TABLE nucleo_financiero.cierre_diario
   ADD CONSTRAINT fk_cierre_diario_cerrado_por
   FOREIGN KEY (cerrado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
-ALTER TABLE aportes.comprobante_manual DROP CONSTRAINT IF EXISTS fk_comprobante_manual_pago_id;
-ALTER TABLE aportes.comprobante_manual
-  ADD CONSTRAINT fk_comprobante_manual_pago_id
-  FOREIGN KEY (pago_id) REFERENCES aportes.pago (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE aportes.comprobante_manual DROP CONSTRAINT IF EXISTS fk_comprobante_manual_revisado_por;
-ALTER TABLE aportes.comprobante_manual
-  ADD CONSTRAINT fk_comprobante_manual_revisado_por
-  FOREIGN KEY (revisado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE aportes.comprobante_manual DROP CONSTRAINT IF EXISTS fk_comprobante_manual_segunda_revision_por;
-ALTER TABLE aportes.comprobante_manual
-  ADD CONSTRAINT fk_comprobante_manual_segunda_revision_por
-  FOREIGN KEY (segunda_revision_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
 ALTER TABLE aportes.conciliacion DROP CONSTRAINT IF EXISTS fk_conciliacion_conciliado_por;
 ALTER TABLE aportes.conciliacion
   ADD CONSTRAINT fk_conciliacion_conciliado_por

@@ -108,13 +108,7 @@ cobertura del modelo A se declaran con F3.L2.M05.
 
 ## Restricciones aplicables
 
-`R-GAR-08` · `R-GAR-09` · `R-GAR-10` · `R-GAR-11` · `R-GAR-12` · `R-GAR-13`
-
-Son del **respaldo empresarial retirado** y la base las sigue haciendo cumplir sobre sus tablas hasta la
-contracción del esquema (F2.L2.M03), que las retira con ellas: capacidad nunca mayor a su tope (R-GAR-08),
-reserva movida solo por movimientos inmutables (R-GAR-09), una cobertura viva por turno (R-GAR-10), líneas que
-suman el faltante (R-GAR-11), turno del grupo y periodo declarados (R-GAR-12) y una contingencia de caja viva
-por grupo (R-GAR-13). Las restricciones de la cobertura del modelo A se declaran con F3.L2.M05.
+Ninguna restricción propia del respaldo empresarial: se retiró del esquema con sus tablas (F2.S1.M3). Las restricciones de la cobertura del modelo A se declaran con F3.L2.M05.
 
 ## Evidencia que deja
 

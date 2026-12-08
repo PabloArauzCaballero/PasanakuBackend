@@ -102,17 +102,16 @@ export class PasoFondeo {
     const r = this.envio.resultado()
     if (!r) return null
     const m = r.pozo.moneda
-    return [r.confirmado, r.cubiertoMutual, r.cubiertoEmpresa, r.pendiente].every((d) => d.moneda === m) ? m : null
+    return [r.confirmado, r.cubiertoMutual, r.pendiente].every((d) => d.moneda === m) ? m : null
   })
   protected readonly lineas = computed<LineaDeCobro[]>(() => {
     const r = this.envio.resultado()
     if (!r) return []
     const L = this.t.lineas
-    // R4-06 · las cuatro partes del pozo; el total es el pozo que afirma el servidor (no se suma en el cliente).
+    // R4-06 · las tres partes del pozo; el total es el pozo que afirma el servidor (no se suma en el cliente).
     return [
       { concepto: L.confirmado, monto: r.confirmado.monto },
       { concepto: L.cubiertoMutual, monto: r.cubiertoMutual.monto },
-      { concepto: L.cubiertoEmpresa, monto: r.cubiertoEmpresa.monto, detalle: this.t.detalleEmpresa },
       { concepto: L.pendiente, monto: r.pendiente.monto },
     ]
   })

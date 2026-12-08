@@ -2,6 +2,7 @@ package bo.aportaya.cumplimiento;
 
 import bo.aportaya.cumplimiento.aplicacion.AccionesDeCumplimiento;
 import bo.aportaya.cumplimiento.infraestructura.AccionesDeCumplimientoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.GobiernoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.ReporteRegulatorioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -21,6 +22,8 @@ abstract class EscenarioDeAcciones extends EscenarioDeColas {
                 reporteCU,
                 oficioCU,
                 continuidadCU,
+                comiteCU,
+                new GobiernoRepositorio(),
                 new ReporteRegulatorioRepositorio(),
                 new AccionesDeCumplimientoRepositorio());
     }
