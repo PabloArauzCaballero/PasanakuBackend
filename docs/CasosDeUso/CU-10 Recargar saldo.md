@@ -296,6 +296,99 @@ Dada una recarga acreditada con una discrepancia
 Cuando operación abre su ficha
 Entonces ve el asiento y la discrepancia, y la lectura queda registrada
 
+# Consulta automática, Sistema y escenarios del banco
+Dado el actor Sistema y el banco que confirma el pago
+Cuando acredita
+Entonces la orden queda ACREDITADA, el saldo sube una vez y el asiento cuadra
+
+Dada una orden que el Sistema ya acreditó
+Cuando la confirmación llega otra vez
+Entonces AP-CU10-05 y el saldo no sube dos veces
+
+Dada una persona que no es la titular
+Cuando intenta acreditar
+Entonces se rechaza y el saldo no cambia (el Sistema es la excepción, no cualquiera)
+
+Dado el Sistema y una confirmación por otro importe
+Cuando acredita
+Entonces no mueve saldo ni deja asiento
+
+Dadas dos recargas que el banco ya cobró
+Cuando corre la consulta automática
+Entonces el Sistema acredita las dos, una vez cada una
+
+Dado un banco que no responde
+Cuando corre la consulta
+Entonces la orden sigue PENDIENTE, se espera antes de volver a preguntar y al responder se acredita una vez
+
+Dado un banco que informa otro importe
+Cuando corre la consulta
+Entonces se registra la discrepancia, no se acredita y la orden no queda colgada del trabajo
+
+Dado un banco que falla con un error inesperado en una orden
+Cuando corre la consulta
+Entonces las demás órdenes se acreditan igual
+
+Dada una orden vencida
+Cuando corre la consulta
+Entonces no se le pregunta al banco (la expiración la cierra)
+
+Dado el banco que confirmó el pago
+Cuando tesorería (que no es la titular) fuerza la consulta
+Entonces la orden se acredita una vez
+
+Dada una orden ya acreditada
+Cuando tesorería fuerza otra vez la consulta
+Entonces responde lo mismo y el saldo no sube dos veces
+
+Dado un banco que todavía no confirma
+Cuando tesorería fuerza la consulta
+Entonces la orden sigue PENDIENTE y no se acredita nada
+
+Dado un banco que informa otro importe
+Cuando tesorería fuerza la consulta
+Entonces se registra la discrepancia y no se acredita
+
+Dada una recarga pendiente que el banco ya cobró
+Cuando corre la consulta automática
+Entonces el Sistema acredita una vez, con asiento espejo, y avisa recarga_acreditada
+
+Dada una recarga que el banco informa pagada dos veces
+Cuando la consulta corre en paralelo (dos réplicas y tesorería) y otra vez después
+Entonces hay un solo movimiento, un solo asiento y un solo aviso
+
+Dado un cobro del banco un segundo antes del vencimiento
+Cuando corre la consulta
+Entonces se acredita
+
+Dado un banco que no responde a la consulta automática
+Cuando se reintenta
+Entonces la orden sigue PENDIENTE, se espera entre intentos y al responder se acredita una vez
+
+Dado un cobro del banco por otro importe
+Cuando corre la consulta automática
+Entonces hay una discrepancia con alerta y no se acredita
+
+Dado un cobro del banco posterior al vencimiento de la orden
+Cuando corre la consulta
+Entonces hay una discrepancia y no se acredita
+
+Dada una orden ya expirada que el banco cobró
+Cuando tesorería fuerza la consulta
+Entonces hay una discrepancia y no se acredita
+
+Dado un cobro que pasa el límite de recarga del periodo
+Cuando corre la consulta
+Entonces no se acredita, el saldo queda y la corrida sigue
+
+Dado un banco que rechaza la recarga
+Cuando corre la consulta
+Entonces la orden pasa a RECHAZADA, sin saldo, y no se vuelve a consultar
+
+Dado un banco que responde con error 5xx
+Cuando corre la consulta
+Entonces no se acredita, la orden sigue PENDIENTE y se reintenta con espera
+
 # Contra el proveedor real
 Dada una recarga pendiente en el proveedor real
 Cuando se intenta confirmar antes de que el proveedor resuelva

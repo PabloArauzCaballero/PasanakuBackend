@@ -92,7 +92,8 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
     }
 
     @Test
-    @DisplayName("PAGADO (correcto) · el Sistema acredita una vez, con asiento espejo, y avisa recarga_acreditada")
+    @DisplayName(
+            "Dada una recarga pendiente que el banco ya cobró · Cuando corre la consulta automática · Entonces el Sistema acredita una vez, con asiento espejo, y avisa recarga_acreditada")
     void pagado() {
         UUID orden = pedir("esc-pagado", "250.00");
         banco.pagado(orden, "250.00");
@@ -112,7 +113,7 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
     @Test
     @DisplayName(
-            "PAGADO_DOS_VECES (límite) · el banco informa dos veces y la consulta corre en paralelo (dos réplicas y tesorería): un solo movimiento")
+            "Dada una recarga que el banco informa pagada dos veces · Cuando la consulta corre en paralelo (dos réplicas y tesorería) y otra vez después · Entonces hay un solo movimiento, un solo asiento y un solo aviso")
     void pagadoDosVeces() throws Exception {
         UUID orden = pedir("esc-doble", "120.00");
         banco.pagado(orden, "120.00");
@@ -145,7 +146,8 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
     }
 
     @Test
-    @DisplayName("PAGADO_AL_LIMITE (límite) · el banco cobró 1 s antes del vencimiento: se acredita")
+    @DisplayName(
+            "Dado un cobro del banco un segundo antes del vencimiento · Cuando corre la consulta · Entonces se acredita")
     void pagadoAlLimite() {
         UUID orden = pedir("esc-limite", "60.00");
         // 20 s de plazo: el banco no puede informar un cobro del futuro (la tolerancia es de 30 s).
@@ -164,7 +166,7 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
     @Test
     @DisplayName(
-            "SIN_RESPUESTA (límite) · el banco no responde: sigue PENDIENTE, se reintenta con espera y después se acredita una vez")
+            "Dado un banco que no responde a la consulta automática · Cuando se reintenta · Entonces la orden sigue PENDIENTE, se espera entre intentos y al responder se acredita una vez")
     void sinRespuesta() {
         UUID orden = pedir("esc-silencio", "80.00");
         banco.sinRespuesta(orden);
@@ -183,7 +185,7 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
     @Test
     @DisplayName(
-            "MONTO_DISTINTO (inválido) · el banco cobró otro importe: discrepancia, sin acreditar (U3), con una alerta")
+            "Dado un cobro del banco por otro importe · Cuando corre la consulta automática · Entonces hay una discrepancia con alerta y no se acredita")
     void montoDistinto() {
         UUID orden = pedir("esc-monto", "100.00");
         banco.pagado(orden, "90.00");
@@ -197,7 +199,8 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
     }
 
     @Test
-    @DisplayName("PAGADO_VENCIDO (inválido) · el banco cobró después del vencimiento: discrepancia, sin acreditar (U3)")
+    @DisplayName(
+            "Dado un cobro del banco posterior al vencimiento de la orden · Cuando corre la consulta · Entonces hay una discrepancia y no se acredita")
     void pagadoVencido() {
         UUID orden = pedir("esc-vencido", "70.00");
         OffsetDateTime expira = (OffsetDateTime) dsl.fetchOne(
@@ -217,7 +220,7 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
     @Test
     @DisplayName(
-            "PAGADO_VENCIDO (inválido) · la orden ya expiró y tesorería fuerza la consulta: discrepancia, sin acreditar")
+            "Dada una orden ya expirada que el banco cobró · Cuando tesorería fuerza la consulta · Entonces hay una discrepancia y no se acredita")
     void pagadoDespuesDeExpirada() {
         UUID orden = pedir("esc-expirada", "70.00");
         dsl.execute("UPDATE nucleo_financiero.orden_recarga SET estado = 'EXPIRADA' WHERE id = ?", orden);
@@ -231,7 +234,7 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
     @Test
     @DisplayName(
-            "EXCEDE_SALDO_MAXIMO (inválido) · el pago pasa el límite de recarga del periodo: no se acredita, el saldo queda y la corrida sigue")
+            "Dado un cobro que pasa el límite de recarga del periodo · Cuando corre la consulta · Entonces no se acredita, el saldo queda y la corrida sigue")
     void excedeElLimite() {
         // Las dos se piden con el cupo del periodo libre (el consumo solo se acumula al acreditar) y el banco las cobra
         // las dos: la segunda ya no cabe cuando se la quiere acreditar.
@@ -254,7 +257,7 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
     @Test
     @DisplayName(
-            "RECHAZADO (inválido) · el banco rechaza: la orden pasa a RECHAZADA, sin saldo, y no se vuelve a consultar")
+            "Dado un banco que rechaza la recarga · Cuando corre la consulta · Entonces la orden pasa a RECHAZADA, sin saldo, y no se vuelve a consultar")
     void rechazado() {
         UUID orden = pedir("esc-rechazo", "50.00");
         banco.rechazado(orden, "50.00");
@@ -269,7 +272,7 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
     @Test
     @DisplayName(
-            "ERROR_BANCO (inválido) · el banco responde 5xx: no acredita, la orden sigue PENDIENTE y se reintenta con espera")
+            "Dado un banco que responde con error 5xx · Cuando corre la consulta · Entonces no se acredita, la orden sigue PENDIENTE y se reintenta con espera")
     void errorDelBanco() {
         UUID orden = pedir("esc-5xx", "40.00");
         banco.revienta(orden);
