@@ -357,3 +357,12 @@ Rama `claude/cierre-endurecimiento-20261208`. Peldaño: **TESTED** en lo que se 
 **Bloqueado:** H15.S1.M1–M5 y H16.S1.M1–M4 pasan a `DECISION_REQUIRED` con su pregunta concreta (dictamen jurídico, proveedores, capital, fiscal, piloto). H3.S1.M4 y H17.S7.M3 siguen bloqueadas por falta de stack/clave SSH de TEST; no se simuló H3.S1.M4 porque la corrida previa contra el doble (`carril-E/H3.S1.M1-humo-contra-prism.log`) falló por un error de PowerShell y no sirve de evidencia. **TODO:** H14.S1.M5 (requiere instalación limpia con Docker).
 
 **No cubierto:** Dart/Flutter, integrationTest con Testcontainers, E2E real, capturas, lector de pantalla.
+
+
+## Implementación 2026-12-08 (sesión autónoma, sin Docker ni Flutter)
+
+- Peldaño: `TESTED` para H14.S1.M4 en clientes Angular; no sube a `VERIFIED` (sin stack ni capturas).
+- Se corrieron los gates locales: ui 233/233, web 74/74, backoffice 1679/1679, typecheck de web y backoffice rc=0. Evidencia en `evidencia/impl-20261208/`.
+- Clasificación del único rojo inicial de backoffice (`entrada-estricta.spec.ts`, 10 fallos): `ENVIRONMENT`, faltaba el artefacto generado `packages/simulado/generado`; tras `yarn workspace @aportaya/simulado run build` pasa 228/228. No se tocó código ni tests.
+- No avanzaron (sin cambio de estado): H17.S9.M1 y los bloqueos de TEST necesitan el daemon de Docker, que esta sesión no tiene. H17.S9.M4, M5 y M7 necesitan Flutter, que tampoco hay. H17.S9.M6 pide una captura a 360 px de un componente que no corre aislado sin la app. H15 y H16 siguen en `DECISION_REQUIRED` (negocio). Falta solo la corrida en TEST/dispositivo (Mac de Pablo) para los que dependen de ellos.
+- No cubierto: móvil, capturas visuales, `ng lint`, E2E.
