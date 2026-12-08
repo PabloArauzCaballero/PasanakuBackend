@@ -48,7 +48,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | PR a dev y test, despliegue en TEST | Commit desplegado en TEST | PRs mergeadas + healthcheck de identidad | HECHO — #236/#237 mergeadas; contenedor identidad 20261029T123741 healthy con CU07FotoDePerfil.class |
-| H1.S3.M2 | Prueba real en TEST: PUT, GET, perfil, sin sesión 401, otro tipo 422 | Bytes iguales; `url_avatar` = clave | salida de `curl` en `evidencia/` | BLOQUEADO (DECISION_REQUIRED: ¿autorizás una sesión con una cuenta sintética de TEST para el PUT→GET real de la foto? Hoy no hay sesión utilizable desde aquí) |
+| H1.S3.M2 | Prueba real en TEST: PUT, GET, perfil, sin sesión 401, otro tipo 422 | Bytes iguales; `url_avatar` = clave | salida de `curl` en `evidencia/` | HECHO (2026-12-08, en vivo en TEST) — PUT/GET bytes iguales, 401, 422, url_avatar clave: `../2026-12-08-verificaciones-en-vivo-test/evidencia/H1.S1.M4-foto.txt` |
 
 ## Hallazgos de la ejecución
 - Las suites de identidad están partidas (`test`, `webTest`, `integrationTest`, `testBarrido`): un `--tests` sobre `test` no corre los `CU*Test` ni los `*WebTest`.
