@@ -9,6 +9,15 @@
     },
     "monto": {
       "type": "string"
+    },
+    "transaccionId": {
+      "type": "string"
+    },
+    "asientoId": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
     }
   },
   "required": [

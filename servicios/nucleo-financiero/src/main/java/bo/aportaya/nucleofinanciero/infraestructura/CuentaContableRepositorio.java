@@ -28,4 +28,12 @@ public class CuentaContableRepositorio {
                 .where(CUENTA_CONTABLE.CODIGO.eq(codigo))
                 .fetchOptional(r -> new CuentaEncontrada(r.value1(), r.value2()));
     }
+
+    /** El codigo del plan de una cuenta del mayor ya resuelta por identificador (la de una billetera de sistema). */
+    public Optional<String> codigoDe(DSLContext dsl, UUID cuentaContableId) {
+        return dsl.select(CUENTA_CONTABLE.CODIGO)
+                .from(CUENTA_CONTABLE)
+                .where(CUENTA_CONTABLE.ID.eq(cuentaContableId))
+                .fetchOptional(CUENTA_CONTABLE.CODIGO);
+    }
 }

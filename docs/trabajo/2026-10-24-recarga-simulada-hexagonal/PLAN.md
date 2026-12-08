@@ -154,7 +154,7 @@ public interface ProveedorDeRecargas {
 |---|---|---|---|---|
 | H3.S1.M1 | `CU10RecargarSaldo` depende solo de puertos; `solicitar` llama a `emitirCobro` y guarda el QR | Las pruebas `CU10*` existentes pasan sin tocarlas | `…:integrationTest --tests '*CU10*'` | TODO |
 | H3.S1.M2 | Acreditar con **contexto de sistema** (quitar el chequeo de titular) | Dado el actor sistema y el banco PAGADO, entonces queda `ACREDITADA` | `…:integrationTest --tests '*CU10AcreditacionSistemaTest'` | TODO |
-| H3.S1.M3 | Asiento espejo CU-24 en la misma transacción | Recarga acreditada → asiento con debe = haber | `…:integrationTest --tests '*CU10AsientoEspejoTest'` | TODO |
+| H3.S1.M3 | Asiento espejo CU-24 en la misma transacción | Recarga acreditada → asiento con debe = haber | `…:integrationTest --tests '*CU10AsientoEspejoTest'` → 6 tests en verde; regresión nucleo 246 tests en verde (`evidencia/h3s1m3-asiento-espejo.txt`, `evidencia/h3s1m3-regresion-integracion.txt`) | HECHO |
 | H3.S1.M4 | Desenlace DISCREPANCIA: registra `discrepancia_detectada`, no acredita y la orden no queda colgada | MONTO_DISTINTO, PAGADO_VENCIDO y EXCEDE_SALDO_MAXIMO no mueven el saldo | `…:integrationTest --tests '*CU10DiscrepanciasTest'` | TODO |
 | H3.S2.M1 | Trabajo `ConsultaDeRecargasPendientes` (ShedLock + `FOR UPDATE SKIP LOCKED`, cadencia configurable, backoff ante `ERROR_BANCO`/`SIN_RESPUESTA`) | PAGADO_DOS_VECES con dos réplicas del trabajo da un solo movimiento | `…:integrationTest --tests '*CU10ConsultaConcurrenciaTest'` | TODO |
 | H3.S2.M2 | Trabajo `ExpiracionDeRecargas` y evento `recarga_expirada` | Orden vencida sin pago → `EXPIRADA` + evento | `…:integrationTest --tests '*CU10ExpiracionTest'` | TODO |
@@ -252,3 +252,8 @@ public interface ProveedorDeRecargas {
 | Se pierde el contexto de RLS si un adaptador usa `DSLContext` fuera de `conContexto` | Se filtran datos | Los adaptadores fallan sin transacción, más una prueba que lea `current_setting('app.usuario_id')` |
 | Refactorizar una zona con ~10 clases de prueba | Regresión silenciosa | Paso a paso, con `CU10*` en verde **sin editar** las pruebas |
 | La sesión no llega a TEST (red) | No se puede ver en TEST | H7.S2.M4 se cierra contra el doble según la regla 65; Justin habilita la red |
+
+## Implementación 2026-12-08 (sesión autónoma, rama `claude/impl2-recarga-mayor-20261208`)
+
+Entorno: PostgreSQL 16 local en 5433 (`sql/aplicar.sql`, rc=0), `dockerd` local con `postgres:16` (de `mirror.gcr.io`) para Testcontainers.
+Decisión técnica (sin patrón previo en recarga; se sigue `ConsumoDeAportes.java`): el asiento se escribe PRIMERO con `origen_id` = la transacción que va a existir y la transacción nace enlazada (`registrarVinculada`), porque el libro es append-only. Debe: cuenta contable de la billetera puente (`cuenta_billetera.cuenta_contable_id`, 1.1.01 en la semilla). Haber: `SALDO_USUARIOS` (2.1.01 BOB). Sin mapeo → AP-CU24-02 y no se mueve nada (regla 91). Las cuentas las valida contabilidad (A2).

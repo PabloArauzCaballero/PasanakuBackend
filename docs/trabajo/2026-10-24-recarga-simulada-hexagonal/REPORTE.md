@@ -1,6 +1,6 @@
 # Reporte — Recarga de saldo simulada de punta a punta, con puertos y adaptadores
 
-> **AVANCE: 1 / 55 — 1,8 %.** Cierre autónomo 2026-12-08: 1 HECHO, 6 DESCARTADO (superadas; confirmar con Pablo), 48 siguen TODO por falta de entorno (sin Docker, Flutter ni PostgreSQL:5433). Ver «Cierre 2026-12-08».
+> **AVANCE: 2 / 55 — 3,6 %.** Sesión 2026-12-08: H3.S1.M3 (asiento espejo en el mayor) HECHO con tests en verde; 6 DESCARTADO (superadas; confirmar con Pablo); 47 siguen TODO. Ver «Implementación 2026-12-08».
 
 - Fecha: 2026-10-24 · Plan: [PLAN.md](./PLAN.md) · Inventario: [PENDIENTES-HEREDADOS.md](./PENDIENTES-HEREDADOS.md) · Rama: `claude/plan-recarga-simulada-hexagonal` (desde `dev` 46d285dd)
 - Peldaño de evidencia alcanzado: `DISCOVERED` para el código (triage contra `origin/dev` efe586a58); H0.S1.M1 es documental y tiene su salida en `evidencia/h0-m1.txt`. Hay hallazgos citados con ruta, que vienen de cuatro agentes de planificación de solo lectura. No se escribió código ni se corrió ninguna prueba.
@@ -17,6 +17,22 @@
 - **DECISION_REQUIRED:** ¿U2 sigue vigente (consulta automática al banco, QA paga desde el backoffice) o vale la simulación desde la app de CORR-A? Contradice «Pagar desde la app: no». A Pablo/Justin.
 - **No cubierto:** nada de H1–H8 salvo la enmienda. No se ejecutó ninguna prueba de código en esta sesión.
 - **Desvío:** se renumeraron `H0.M1`→`H0.S1.M1` y `H8.M1–M4`→`H8.S1.M1–M4` para que `plan_status.py` los cuente (el total real es 55, no 50). `generar_boveda.py` regenera archivos ajenos; se revirtieron y solo queda la enmienda al ADR.
+
+## Implementación 2026-12-08 (rama `claude/impl2-recarga-mayor-20261208`)
+
+Peldaño: `TESTED` para H3.S1.M3 (tests de integración contra PostgreSQL real, sin despliegue en TEST ni UI: no `VERIFIED`).
+Entorno: PostgreSQL 16 local en 5433 (`sql/aplicar.sql`, rc=0) y `dockerd` local con `postgres:16` (de `mirror.gcr.io`) para Testcontainers.
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H3.S1.M3 | Toda recarga acreditada escribe, en la misma transacción, un asiento CU-24 (debe: cuenta del plan de la billetera puente de custodia; haber: `SALDO_USUARIOS`), enlazado en `transaccion_billetera.asiento_contable_id`; el evento `recarga_acreditada` ahora lleva `transaccionId`, `asientoId` y `moneda` | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU10AsientoEspejoTest'` y `--tests '*CU10*' '*CU14*' '*CU24*' '*CUConsumo*'` | PASS: 6/6 y 246/246 (44 clases); `evidencia/h3s1m3-asiento-espejo.txt`, `evidencia/h3s1m3-regresion-integracion.txt` |
+
+**Evidencia de dinero (regla 91.6):** (1) asiento: `RC-1 debe 500.00 / RC-2 haber 500.00 BOB`, suma debe = haber (test `correcto`, `limite` con 0.01). (2) idempotencia: segunda acreditación de la misma orden → `AP-CU10-05` y un solo asiento, una sola transacción, saldo una vez; el indice `uq_tx_idem` rechaza la misma clave `recarga:<orden>` y el asiento del intento se revierte con ella. (3) cuadre: el delta del mayor (pasivo +450, custodia −450) iguala el saldo de la billetera (450). (4) reversa: CU-14 genera el contra-asiento `REVERSADO` con líneas invertidas, enlazado a la transacción espejo, y las dos cuentas vuelven al valor previo. (5) redondeo: no hay división; el importe es el de la orden con 2 decimales, el residuo no existe.
+**Amenaza/control (90.6):** una recarga acreditada sin asiento dejaría libro y mayor distintos → el asiento es parte de la transacción y sin mapeo de cuentas no se acredita (`AP-CU24-02`, test `invalido`). Riesgo residual: en un entorno cuya semilla no tenga la puente enlazada a una cuenta del plan ni `SALDO_USUARIOS` en la moneda, acreditar falla (a propósito, regla 91); en USD no hay mapeo hoy.
+
+**Ambigüedad A2 (a contabilidad):** las cuentas del espejo (1.1.01 y 2.1.01 en BOB, por la semilla `minimos`) reusan las del circuito de aportes; que contabilidad las valide.
+**Clasificación de un fallo intermedio:** la primera corrida conjunta falló con `uq_usuario_telefono_e164` duplicado — clase `ENVIRONMENT`/`DATA`: reusé una base persistente (`APORTAYA_TEST_DB_URL`) y las fixturas asumen base limpia. Se repitió con Testcontainers (base nueva) y pasó; no se tocó ningún test.
+**No cubierto:** corrida en TEST (Coolify) y verificación de que su semilla tiene la puente enlazada al plan; `webTest`; USD; ejecución real del consumidor de `recarga_acreditada` (nadie lo consume, y esta microtarea no lo requiere).
 
 ## Completado
 

@@ -82,6 +82,12 @@ abstract class BaseDeBilletera {
     /** La cuenta puente: el otro lado de todo ingreso. Una sola para toda la corrida. */
     protected static UUID puente;
 
+    /** El mayor de la recarga: los codigos del plan que la puente y SALDO_USUARIOS usan en esta corrida. */
+    protected static String codigoCustodia;
+
+    protected static String codigoSaldoUsuarios;
+    protected static bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento cu24;
+
     @BeforeAll
     static void armarBilletera() {
         DataSource fuente = fuente();
@@ -108,11 +114,36 @@ abstract class BaseDeBilletera {
                 Reloj.delSistema(),
                 new RegistroDeIdempotencia());
         puente = fixtura.puenteDeCustodia();
+        // H3.S1.M3: la recarga asienta en el mayor. La puente apunta a una cuenta del plan (como en la semilla, 1.1.01)
+        // y
+        // SALDO_USUARIOS tiene mapeo; los codigos son propios de la corrida porque cuenta_contable.codigo es unico.
+        String sufijo = puente.toString().substring(0, 8);
+        codigoCustodia = "RC-1-" + sufijo;
+        codigoSaldoUsuarios = "RC-2-" + sufijo;
+        UUID cuentaCustodia = contable.cuentaDeMovimiento(codigoCustodia, "ACTIVO", "DEUDORA");
+        contable.cuentaDeMovimiento(codigoSaldoUsuarios, "PASIVO", "ACREEDORA");
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = ? WHERE id = ?",
+                cuentaCustodia,
+                puente);
+        cu24 = new bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento(
+                new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio(),
+                new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio(),
+                new Outbox("nucleo_financiero"),
+                Reloj.delSistema());
         recargaCU = new CU10RecargarSaldo(
                 new Datos(dsl),
                 new CuentaBilleteraRepositorio(),
                 new OrdenRecargaRepositorio(),
                 new LibroDeBilletera(),
+                new bo.aportaya.nucleofinanciero.aplicacion.AsientoEspejoDeRecarga(
+                        cu24,
+                        new CuentaBilleteraRepositorio(),
+                        new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio(),
+                        (logica, moneda) ->
+                                "SALDO_USUARIOS".equals(logica) && moneda == bo.aportaya.plataforma.dominio.Moneda.BOB
+                                        ? java.util.Optional.of(codigoSaldoUsuarios)
+                                        : java.util.Optional.empty()),
                 limitesCU,
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
