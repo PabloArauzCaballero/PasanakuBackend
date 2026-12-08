@@ -1,4 +1,4 @@
-> **AVANCE: 58 / 126 — 46,0 %.** (sesión impl-rediseno-b 2026-12-08: +3 — H4.S1.M4, M5, M7; M6 a medias; peldaño TESTED en el paquete, sin `apps/movil` ni MP4)
+> **AVANCE: 59 / 126 — 46,8 %.** (sesión impl-rediseno-b 2026-12-08: +4 — H4.S1.M4, M5, M7 y H4.S2.M1; H4.S1.M6 a medias; peldaño TESTED en el paquete, sin `apps/movil` ni MP4)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 

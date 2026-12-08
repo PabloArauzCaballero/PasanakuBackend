@@ -374,7 +374,7 @@ por componente · `test/a11y` PASS.
 ### H4.S2 — Moléculas
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.S2.M1 | `Tarjeta`: niveles `plana`/`elevada`/`heroe`/`vidrio` por variante semántica | Las 4 capturadas | golden `moleculas_*` | TODO |
+| H4.S2.M1 | `Tarjeta`: niveles `plana`/`elevada`/`heroe`/`vidrio` por variante semántica | Las 4 capturadas | golden `moleculas_*` | HECHO (2026-12-08: `NivelDeTarjeta` en `tarjeta.dart`, por defecto `elevada` sin cambio de API; 2 pruebas + golden `tarjeta/niveles_*` vistos; `evidencia/h4-s1-m4-m7-atomos.txt`. Falta adoptar los niveles en pantallas: eso es H4.S2.M2/M5) |
 | H4.S2.M2 | `TarjetaSaldo` → tarjeta héroe (degradado, ruido, ojo, chips y brillo al tocar) | Captura + video del brillo | 6 capturas + MP4 | A MEDIAS (anda: la tarjeta héroe con degradado, brillo radial, ojo que oculta y chips, en `EncabezadoDeSaldo`; falta: ruido de textura, brillo al tocar con su MP4 y resolver A9 con `TarjetaSaldo`) |
 | H4.S2.M3 | `AccionesRapidas` → círculos de 56 dp con etiqueta y entrada escalonada | Captura + video | idem | A MEDIAS (anda: círculos de 56 dp con la acción destacada en verde sólido, test de roles; falta: entrada escalonada y su MP4, que dependen de H5) |
 | H4.S2.M4 | `FilaDeMovimiento`: avatar por tipo, monto con signo y color + ícono, y subtítulo con hora | Captura de los tipos | captura | HECHO |

@@ -9,3 +9,10 @@ Capturas: packages/diseno_flutter/test/goldens/goldens/atomos_h4_s1/atomos_h4_s1
 Limitación: los goldens del paquete usan la fuente de prueba (bloques) y no cargan Lucide: se ve layout y color,
 no tipografía ni glifos. Fuentes reales solo en apps/movil/test/capturas.
 No cubierto: apps/movil (sin clientes generados aquí, no se corrieron sus tests); MP4 del esqueleto; lector de pantalla real.
+
+H4.S2.M1 — Tarjeta con `NivelDeTarjeta` (plana/elevada/heroe/vidrio; por defecto `elevada` = comportamiento anterior)
+$ dart analyze --fatal-infos -> No issues found! · dart format --set-exit-if-changed -> exit 0
+$ flutter test test/a11y test/goldens test/unidad test/widget -> +308: All tests passed!
+Capturas: test/goldens/goldens/tarjeta/niveles_{claro,oscuro}.png (vistas: los 4 niveles se distinguen; el vidrio solo se aprecia sobre contenido)
+Nota: el golden pedido `moleculas_*` no cambió (nadie usa aún el nivel nuevo); la captura nueva es `tarjeta/niveles_*`.
+No cubierto: ninguna pantalla usa todavía `heroe`/`vidrio`/`plana`; apps/movil sin correr.
