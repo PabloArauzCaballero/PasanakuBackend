@@ -530,7 +530,7 @@ cada pantalla y componente, y el reporte dice con honestidad qué está hecho, q
 |---|---|---|---|---|
 | H9.S1.M1 | Galería final generada y publicada | Enlace abre en el celular | URL + captura de la galería | TODO |
 | H9.S1.M2 | `REPORTE.md` (regla 40) | 3 secciones + evidencia + no cubierto | `report_gate.py` no bloquea | TODO |
-| H9.S1.M3 | PR a `dev` con las capturas más importantes embebidas | PR abierto | URL del PR | TODO |
+| H9.S1.M3 | PR a `dev` con las capturas más importantes embebidas | PR abierto | URL del PR | A MEDIAS (anda: PR #763 abierto a `dev` con el resumen; no anda: no embebe capturas porque este cierre no produjo ninguna y el CI prohíbe versionarlas; falta: capturas de las pantallas rediseñadas cuando existan; quedó en la rama `claude/cierre-rediseno-bancario-20261208`, solo documentación) |
 | H9.S1.M4 | Checklist de verificación en teléfono real para la persona (lo que el contenedor no puede probar: cámara, biometría, hápticos, rendimiento real) | Lista entregada | sección en el reporte | HECHO (2026-12-08: lista en el REPORTE, sección «Checklist en teléfono real») |
 
 ---
