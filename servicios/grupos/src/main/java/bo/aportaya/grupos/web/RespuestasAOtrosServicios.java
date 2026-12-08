@@ -4,6 +4,7 @@ import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.web.generado.modelo.ActividadEnGrupos;
 import bo.aportaya.grupos.web.generado.modelo.AliasResuelto;
 import bo.aportaya.grupos.web.generado.modelo.PaqueteDelSorteo;
+import bo.aportaya.grupos.web.generado.modelo.TitularDelParticipante;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -45,6 +46,17 @@ class RespuestasAOtrosServicios {
         respuesta.setExiste(usuario.isPresent());
         usuario.ifPresent(respuesta::setUsuarioId);
         return ResponseEntity.ok(respuesta);
+    }
+
+    /** De que usuario es un participante, y nada mas (EJEC-19d). Inexistente: 404 sin cuerpo. */
+    ResponseEntity<TitularDelParticipante> consultarTitularDelParticipante(UUID participanteId, ContextoSesion ctx) {
+        return consultas
+                .usuarioDelParticipante(participanteId, ctx)
+                .map(usuario -> new TitularDelParticipante()
+                        .participanteId(participanteId)
+                        .usuarioId(usuario))
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /** En cuantos grupos vivos participa. Cero significa que puede cerrar su billetera. */
