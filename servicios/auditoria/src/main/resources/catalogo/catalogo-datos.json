@@ -112,7 +112,7 @@
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
    "tablas": 34,
    "tablasDeNegocio": 30,
-   "columnas": 384,
+   "columnas": 383,
    "relaciones": 89,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -123,7 +123,7 @@
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
    "tablas": 29,
    "tablasDeNegocio": 26,
-   "columnas": 310,
+   "columnas": 309,
    "relaciones": 49,
    "appendOnly": 5,
    "conDatosPersonales": 2,
@@ -38894,16 +38894,6 @@
      "sensibilidad": "NINGUNA"
     },
     {
-     "nombre": "exige_aval_previo",
-     "tipo": "BOOLEAN",
-     "nulable": false,
-     "pk": false,
-     "negocio": "solo se cubre a quien tiene quién responda.",
-     "origenNegocio": "ficha",
-     "sistema": "BOOLEAN, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
      "nombre": "requiere_aprobacion_manual_desde",
      "tipo": "DECIMAL(14,2)",
      "nulable": false,
@@ -42202,7 +42192,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "Los parámetros operativos finos del grupo, separados de su definición económica.",
-    "negocio": "Cada campo aquí es una decisión que se toma una vez y afecta el comportamiento diario:\n\n- permiteCuposMultiples + maxCuposPorPersona: ¿se permite que alguien tenga dos manos? Es práctica habitual y a la vez es riesgo concentrado — si esa persona falla, el grupo pierde el doble.\n- permitePermutaTurnos: ¿pueden dos participantes intercambiar posiciones? Permitirlo da flexibilidad real (a alguien se le enfermó un familiar y necesita cobrar antes); prohibirlo evita el mercado gris de compra-venta de turnos.\n- requiereAvalista: exige que cada participante tenga quién responda por él (M8). Sube la fricción de entrada y baja drásticamente la morosidad.\n- permiteIngresoTardio: ¿puede entrar alguien con el grupo ya empezado? Tiene implicaciones económicas serias (debe ponerse al día con los períodos ya transcurridos).\n- horaLimitePago y toleranciaMontoParcial: ¿un pago a las 23:50 del día de vencimiento cuenta como puntual? ¿Bs 499 sobre Bs 500 cuenta como pagado? Son las dos preguntas que generan más discusiones reales, y por eso se responden por configuración y no por criterio de quien mire.",
+    "negocio": "Cada campo aquí es una decisión que se toma una vez y afecta el comportamiento diario:\n\n- permiteCuposMultiples + maxCuposPorPersona: ¿se permite que alguien tenga dos manos? Es práctica habitual y a la vez es riesgo concentrado — si esa persona falla, el grupo pierde el doble.\n- permitePermutaTurnos: ¿pueden dos participantes intercambiar posiciones? Permitirlo da flexibilidad real (a alguien se le enfermó un familiar y necesita cobrar antes); prohibirlo evita el mercado gris de compra-venta de turnos.\n- permiteIngresoTardio: ¿puede entrar alguien con el grupo ya empezado? Tiene implicaciones económicas serias (debe ponerse al día con los períodos ya transcurridos).\n- horaLimitePago y toleranciaMontoParcial: ¿un pago a las 23:50 del día de vencimiento cuenta como puntual? ¿Bs 499 sobre Bs 500 cuenta como pagado? Son las dos preguntas que generan más discusiones reales, y por eso se responden por configuración y no por criterio de quien mire.",
     "porQue": "Separada del Grupo porque son ~10 campos que casi nunca se consultan junto con la definición económica, y porque su cambio tiene otro nivel de autorización. validarCoherencia() evita combinaciones absurdas (permitir permutas pero exigir orden estricto por reputación, por ejemplo)."
    },
    "notaDeSistema": "PK compartida con grupo_id: relación 1-a-1 estricta.",
@@ -42238,16 +42228,6 @@
      "negocio": "¿se permite que alguien tenga dos manos? Es práctica habitual y a la vez es riesgo concentrado — si esa persona falla, el grupo pierde el doble.",
      "origenNegocio": "ficha",
      "sistema": "SMALLINT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "requiere_avalista",
-     "tipo": "BOOLEAN",
-     "nulable": false,
-     "pk": false,
-     "negocio": "exige que cada participante tenga quién responda por él (M8). Sube la fricción de entrada y baja drásticamente la morosidad.",
-     "origenNegocio": "ficha",
-     "sistema": "BOOLEAN, obligatoria.",
      "sensibilidad": "NINGUNA"
     },
     {

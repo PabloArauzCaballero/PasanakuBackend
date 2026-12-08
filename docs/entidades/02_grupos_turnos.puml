@@ -129,7 +129,6 @@ package "Definicion del Grupo" {
     - grupoId: UUID
     - permiteCuposMultiples: Boolean
     - maxCuposPorPersona: Integer
-    - requiereAvalista: Boolean
     - permiteIngresoTardio: Boolean
     - horaLimitePago: Time
     - toleranciaMontoParcial: Decimal
@@ -672,7 +671,6 @@ entity "configuracion_grupo" as cfg {
   --
   permite_cupos_multiples : BOOLEAN
   max_cupos_por_persona : SMALLINT
-  requiere_avalista : BOOLEAN
   permite_ingreso_tardio : BOOLEAN
   hora_limite_pago : TIME
   tolerancia_monto_parcial : DECIMAL(5,2)
