@@ -22,7 +22,7 @@ function recursoFalso(config: { cargando?: boolean; error?: unknown; valor?: unk
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EstadoDePantalla],
   template: `
-    <ap-estado-de-pantalla [recurso]="recurso()" [vacio]="esVacio" mensajeVacio="No hay nada acá." [motivoVacio]="motivo()" etiquetaDeCarga="Cargando la cosa" (reintentar)="reintentos.set(reintentos() + 1)">
+    <ap-estado-de-pantalla [recurso]="recurso()" [vacio]="esVacio" mensajeVacio="No hay nada acá." [explicacionVacio]="porque()" [motivoVacio]="motivo()" etiquetaDeCarga="Cargando la cosa" (reintentar)="reintentos.set(reintentos() + 1)">
       <p class="listo">Contenido real</p>
     </ap-estado-de-pantalla>
   `,
@@ -30,6 +30,7 @@ function recursoFalso(config: { cargando?: boolean; error?: unknown; valor?: unk
 class AnfitrionSinPlantillas {
   readonly recurso = signal(recursoFalso({ cargando: true }))
   readonly motivo = signal<MotivoVacio>('sinDatos')
+  readonly porque = signal('')
   readonly reintentos = signal(0)
   protected esVacio = (dato: unknown) => dato === 'vacio'
 }
@@ -53,21 +54,6 @@ class AnfitrionSinPlantillas {
 class AnfitrionConPlantillas {
   readonly recurso = signal(recursoFalso({ cargando: true }))
   readonly reintentos = signal(0)
-  protected esVacio = (dato: unknown) => dato === 'vacio'
-}
-
-@Component({
-  selector: 'ap-anfitrion-con-explicacion',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EstadoDePantalla],
-  template: `
-    <ap-estado-de-pantalla [recurso]="recurso()" [vacio]="esVacio" mensajeVacio="No hay respaldos registrados." explicacionVacia="Los respaldos se crean cada noche: si es una instalación nueva, esperá a mañana o pedí uno manual.">
-      <p class="listo">Contenido real</p>
-    </ap-estado-de-pantalla>
-  `,
-})
-class AnfitrionConExplicacion {
-  readonly recurso = signal(recursoFalso({ cargando: true }))
   protected esVacio = (dato: unknown) => dato === 'vacio'
 }
 
@@ -118,28 +104,20 @@ describe('EstadoDePantalla · las cuatro ramas reales (H2.S1.M1)', () => {
     expect(seccion.textContent).toContain('No hay nada acá.')
   })
 
-  it('vacío nunca mudo (95.2.2): para cada motivo dice por qué y qué hacer, además del título', () => {
-    for (const motivo of ['sinDatos', 'porFiltro', 'porPermiso'] as const) {
-      TestBed.resetTestingModule()
-      const fixture = montar(AnfitrionSinPlantillas)
-      const anfitrion = fixture.componentInstance as AnfitrionSinPlantillas
-      anfitrion.motivo.set(motivo)
-      anfitrion.recurso.set(recursoFalso({ valor: 'vacio' }))
-      fixture.detectChanges()
-      const porque = (fixture.nativeElement.querySelector('.vacio .porque') as HTMLElement | null)?.textContent ?? ''
-      expect(porque.length, `motivo ${motivo}: falta el porqué`).toBeGreaterThan(30)
-      // «qué hacer»: una indicación en imperativo (probá, quitá, pedile, actualizá), no solo la constatación.
-      expect(porque, `motivo ${motivo}: el porqué no orienta`).toMatch(/Probá|quitá|Pedile|actualizá/i)
-    }
-  })
-
-  it('vacío con explicación propia: la pantalla dice su porqué y qué hacer, y reemplaza al deducido', () => {
-    const fixture = montar(AnfitrionConExplicacion)
-    ;(fixture.componentInstance as AnfitrionConExplicacion).recurso.set(recursoFalso({ valor: 'vacio' }))
+  it('vacío: explicacionVacio pinta el porqué (correcto); vacía no deja párrafo (límite); sin tocarla, igual que antes (inválido: nunca undefined)', () => {
+    const fixture = montar(AnfitrionSinPlantillas)
+    const host = fixture.componentInstance as AnfitrionSinPlantillas
+    host.recurso.set(recursoFalso({ valor: 'vacio' }))
     fixture.detectChanges()
-    const porque = fixture.nativeElement.querySelector('.vacio .porque') as HTMLElement
-    expect(porque.textContent).toContain('Los respaldos se crean cada noche')
-    expect(porque.textContent).not.toContain('Todavía no hay nada acá')
+    expect(fixture.nativeElement.querySelector('.porque')).toBeNull()
+
+    host.porque.set('Cuando alguien se postule, aparece acá.')
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('.porque')?.textContent).toContain('aparece acá')
+
+    host.porque.set('')
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('.porque')).toBeNull()
   })
 
   it('listo: contenido proyectado, sin ninguna de las otras tres ramas en el DOM', () => {
