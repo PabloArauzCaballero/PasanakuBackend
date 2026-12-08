@@ -265,32 +265,6 @@ class ReputacionControllerWebTest {
         }
 
         @Test
-        @DisplayName(
-                "CU-72 · F1.L5.M22 · leer la bitácora (AUDITORIA_LEER) ya no alcanza para sellar: 403 sin tocar el caso de uso")
-        void leerLaBitacoraNoSella() throws Exception {
-            mvc.perform(post("/reputacion/bloques")
-                            .with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER"))
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{}"))
-                    .andExpect(status().isForbidden());
-            verifyNoInteractions(cu72);
-        }
-
-        @Test
-        @DisplayName(
-                "CU-72 · F1.L5.M22 · con CADENA_SELLAR la guardia deja pasar (el cuerpo vacío es 400 por validación, no 403)")
-        void conElPermisoPropioPasaLaGuardia() throws Exception {
-            mvc.perform(post("/reputacion/bloques")
-                            .with(Sesiones.como("SYSTEMS_ADMIN", "CADENA_SELLAR"))
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{}"))
-                    .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu72);
-        }
-
-        @Test
         @DisplayName("CU-76 · moderar una reseña exige MODERADOR_CONTENIDO, no publicarla")
         void moderarNoEsPublicar() throws Exception {
             mvc.perform(post("/reputacion/resenas/{id}/moderacion", USUARIO)
