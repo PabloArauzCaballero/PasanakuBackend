@@ -1,0 +1,14 @@
+H5.S2.M8 · éxito de aporte: tilde que se dibuja + háptico `exito` (mediumImpact) + celebración (2026-12-08)
+Entorno: Linux x86_64, Flutter 3.44.8.
+Hallazgo previo: el háptico ya vivía en `pantalla_aportar.dart:50` (`hapticaProvider.exito()` = `HapticFeedback.mediumImpact()`,
+`infraestructura/haptica_flutter.dart:17`); faltaba el tilde. `CelebracionDeExito` (alta) ya dibujaba tilde: se reutiliza,
+parametrizada (`etiqueta`, `onCompleto` opcional); `EstadoDeTramite(marca:)` la recibe en lugar del círculo con ícono.
+El tilde solo se dibuja si `esNuevo`: un reintento reconocido por el servidor no celebra otra vez.
+
+$ (diseno) flutter test test/widget/exito_con_tilde_test.dart   -> +5: All tests passed!
+$ (movil) flutter test test/widget/pantalla_aportar_test.dart   -> +9: All tests passed!
+   (pago nuevo: tilde + 1 sola vibración de éxito · ya registrado: sin tilde · fallo 422: sin tilde ni vibración)
+$ (movil) suites completas + goldens   -> 04:43 +1764: All tests passed!
+$ (diseno) suites completas + goldens  -> 00:47 +339: All tests passed!
+$ flutter analyze (ambos) -> No issues found!
+No cubierto: la sensación real del háptico y el MP4 normal/reducido (dispositivo).

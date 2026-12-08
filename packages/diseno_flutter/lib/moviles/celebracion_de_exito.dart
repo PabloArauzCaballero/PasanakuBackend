@@ -3,11 +3,22 @@ import 'package:flutter/material.dart';
 import '../atomos/movimiento.dart';
 import '../tokens/tokens.dart';
 
-/// Confirmación sobria de cuenta creada: marca que crece y tilde que se dibuja.
+/// Confirmación sobria de algo que salió bien: marca que crece y tilde que se dibuja.
+///
+/// La usan la cuenta creada y el aporte registrado (H5.S2.M8). Con «reducir movimiento»
+/// aparece ya completa, sin crecer ni dibujarse.
 class CelebracionDeExito extends StatefulWidget {
-  const CelebracionDeExito({super.key, required this.onCompleto});
+  const CelebracionDeExito({
+    super.key,
+    this.onCompleto,
+    this.etiqueta = 'Cuenta creada',
+  });
 
-  final VoidCallback onCompleto;
+  /// Se llama una sola vez cuando termina. Sin él, la marca se queda en pantalla.
+  final VoidCallback? onCompleto;
+
+  /// Lo que anuncia el lector de pantalla.
+  final String etiqueta;
 
   @override
   State<CelebracionDeExito> createState() => _CelebracionDeExitoState();
@@ -34,7 +45,7 @@ class _CelebracionDeExitoState extends State<CelebracionDeExito>
     if (estado != AnimationStatus.completed || _notificada) return;
     _notificada = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onCompleto();
+      if (mounted) widget.onCompleto?.call();
     });
   }
 
@@ -61,7 +72,7 @@ class _CelebracionDeExitoState extends State<CelebracionDeExito>
     final t = Tokens.of(context);
     return Semantics(
       liveRegion: true,
-      label: 'Cuenta creada',
+      label: widget.etiqueta,
       child: Center(
         child: AnimatedBuilder(
           animation: _control,

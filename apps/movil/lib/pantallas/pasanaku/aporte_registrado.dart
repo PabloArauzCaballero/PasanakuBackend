@@ -2,6 +2,7 @@ import 'package:aportaya_cliente_aportes/aportaya_cliente_aportes.dart';
 import 'package:aportaya_diseno/atomos/chip_estado.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/moviles/celebracion_de_exito.dart';
 import 'package:aportaya_diseno/organismos/estado_de_tramite.dart';
 import 'package:flutter/material.dart';
 
@@ -22,6 +23,11 @@ class AporteRegistrado extends StatelessWidget {
       titulo: TextosPasanaku.aporteConfirmado,
       // La idempotencia dicha en cristiano: un reintento no cobra dos veces.
       detalle: resultado.esNuevo ? null : TextosPasanaku.pagoYaRegistrado,
+      // H5.S2.M8: el tilde se dibuja solo la primera vez. Un reintento que el servidor
+      // reconoce («ya estaba registrado») no celebra de nuevo un pago que ya ocurrió.
+      marca: resultado.esNuevo
+          ? const CelebracionDeExito(etiqueta: TextosPasanaku.aporteConfirmado)
+          : null,
       extra: ChipEstado(
         texto: _estadoDeObligacion(resultado.estadoObligacion),
         tono: _tonoDeObligacion(resultado.estadoObligacion),
