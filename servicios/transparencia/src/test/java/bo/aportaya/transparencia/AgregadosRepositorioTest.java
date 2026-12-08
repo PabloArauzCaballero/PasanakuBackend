@@ -26,7 +26,7 @@ import org.springframework.security.access.AccessDeniedException;
  * limite (la frontera entre etapas, el ultimo tramo que incluye su tope, el grupo sin hechos, impacto cero) e invalido
  * (quien no es integrante no llega a la consulta). Grupos es un DOBLE declarado; su forma la cubre
  * {@code GruposPorHttpPactoContratoTest}. Datos sinteticos. El esquema de {@code evento_reputacion} es append-only:
- * cada prueba usa un grupo propio y los puntajes se miden por diferencia, sin borrar nada.
+ * cada prueba usa un grupo propio (real: {@code evento_reputacion.grupo_id} tiene FK) y los puntajes se miden por diferencia, sin borrar nada.
  */
 class AgregadosRepositorioTest extends BaseDeEtapas {
 
@@ -151,7 +151,7 @@ class AgregadosRepositorioTest extends BaseDeEtapas {
     @Test
     @DisplayName("cierre · correcto: cuenta hechos, suman, restan, personas distintas y por tipo, sin ids de persona")
     void cierreCuenta() {
-        UUID grupo = UUID.randomUUID();
+        UUID grupo = fixtura.grupo();
         UUID ana = fixtura.usuario();
         UUID beto = fixtura.usuario();
         evento(grupo, ana, "APORTE_PUNTUAL", "5.00");
@@ -159,7 +159,7 @@ class AgregadosRepositorioTest extends BaseDeEtapas {
         evento(grupo, beto, "APORTE_CON_RETRASO_LEVE", "-3.00");
         evento(grupo, beto, "GRUPO_COMPLETADO", "10.00");
         // Otro grupo: no se mezcla.
-        evento(UUID.randomUUID(), ana, "EXPULSION", "-50.00");
+        evento(fixtura.grupo(), ana, "EXPULSION", "-50.00");
 
         var r = resumen(grupo, true);
 
@@ -190,7 +190,7 @@ class AgregadosRepositorioTest extends BaseDeEtapas {
         assertThat(r0.totales().personas()).isZero();
         assertThat(r0.porTipo()).isEmpty();
 
-        UUID grupo = UUID.randomUUID();
+        UUID grupo = fixtura.grupo();
         evento(grupo, fixtura.usuario(), "KYC_COMPLETADO", "0.00");
         var r1 = resumen(grupo, true);
         assertThat(r1.totales().hechos()).isEqualTo(1);
@@ -202,7 +202,7 @@ class AgregadosRepositorioTest extends BaseDeEtapas {
     @Test
     @DisplayName("cierre · invalido: quien no es integrante recibe acceso denegado y la consulta ni se hace")
     void cierreNoIntegrante() {
-        UUID grupo = UUID.randomUUID();
+        UUID grupo = fixtura.grupo();
         evento(grupo, fixtura.usuario(), "APORTE_PUNTUAL", "5.00");
 
         assertThatThrownBy(() -> resumen(grupo, false)).isInstanceOf(AccessDeniedException.class);
