@@ -400,8 +400,6 @@ APPEND_ONLY = {
     "evento_reputacion", "registro_sellado", "bitacora_evento",
     "registro_acceso_datos", "movimiento_fondo", "abono_recuperacion",
     "historial_estado_incumplimiento", "registro_incumplimiento",
-    # carril C: el respaldo empresarial se corrige con movimiento inverso, nunca con UPDATE
-    "movimiento_reserva", "recuperacion_respaldo",
     "asiento_contable", "movimiento_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",

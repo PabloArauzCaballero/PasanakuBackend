@@ -54,7 +54,7 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
         var f = dsl.fetchOne(
                 """
                 SELECT monto_pozo, monto_confirmado, monto_cubierto_mutual, monto_faltante,
-                       monto_pendiente, estado, cobertura_respaldo_id
+                       monto_pendiente, estado
                   FROM entregas.fondeo_entrega WHERE turno_id = ?
                 """,
                 c.e().turnoId());
@@ -65,7 +65,6 @@ class CU133PozoCompletoTest extends BaseDePozoCompleto {
         assertThat(f.get(3, BigDecimal.class)).isEqualByComparingTo("1000.00");
         assertThat(f.get(4, BigDecimal.class)).isEqualByComparingTo("1000.00");
         assertThat(f.get(5, String.class)).isEqualTo("CON_PENDIENTE");
-        assertThat(f.get(6, UUID.class)).isNull();
         assertThat(numero("SELECT monto_bolsa_bruto FROM entregas.entrega_fondo WHERE id = ?", salida.entregaId()))
                 .isEqualByComparingTo("6000.00");
         assertThat(contar(

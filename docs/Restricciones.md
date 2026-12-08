@@ -3067,12 +3067,6 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-05 | Una restricción vigente por usuario y tipo, y su levantamiento se motiva | Consumidor financiero | [[CU-27 Restringir al deudor e incluirlo en la lista interna]] |
 | R-GAR-06 | La devolución del fondo no supera lo aportado ni es negativa | Contabilidad | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-07 | Una alerta temprana abierta por usuario, grupo y código, y no se cierra sin desenlace | Gestión de riesgo | [[CU-97 Anticipar el riesgo con alertas tempranas]] |
-| R-GAR-08 | La capacidad empresarial comprometida nunca supera su tope | Solvencia · respaldo del pozo | [[CU-23 Cubrir un incumplimiento con el fondo]] |
-| R-GAR-09 | La reserva por ciclo se mueve solo con movimientos inmutables y nunca se usa más de lo reservado | Contabilidad · trazabilidad | [[CU-23 Cubrir un incumplimiento con el fondo]] |
-| R-GAR-10 | Una cobertura empresarial viva por turno y su faltante cuadra con el pozo | Integridad del pozo | [[CU-23 Cubrir un incumplimiento con el fondo]] |
-| R-GAR-11 | Las líneas de una cobertura suman exactamente su faltante y se recuperan una vez por pago | Integridad · sin doble cobro | [[CU-23 Cubrir un incumplimiento con el fondo]] |
-| R-GAR-12 | El turno de una cobertura empresarial es del grupo y del periodo que declara | Autorización por objeto | [[CU-23 Cubrir un incumplimiento con el fondo]] |
-| R-GAR-13 | Una contingencia de caja viva por grupo: la falta de respaldo se escala una vez, no una por intento | Solvencia · respaldo del pozo | [[CU-23 Cubrir un incumplimiento con el fondo]] |
 | R-GAR-14 | Un movimiento del fondo por fondo y clave de idempotencia: el mismo hecho (evento reentregado, reintento) no mueve el fondo dos veces | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-15 | Un abono de recuperación por deuda y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-29 Devolver los aportes del fondo de garantía]] (sin escritor todavía: F2 garantía) |
 | R-GAR-16 | El descargo, su historial y su evidencia los lee solo el titular del expediente o quien lo gestiona; el imputado presenta su descargo pero no lo resuelve: el estado lo cambia un rol privilegiado o el sistema, y nunca queda el imputado como quien resolvió | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
@@ -3139,117 +3133,6 @@ CREATE UNIQUE INDEX uq_alerta_temprana_abierta
 ALTER TABLE alerta_riesgo
   ADD CONSTRAINT ck_alerta_riesgo_cierre CHECK (
         estado <> 'CERRADA' OR cerrada_en IS NOT NULL);
-
--- R-GAR-08 · el respaldo empresarial no se sobreasigna: el tope es un dato (A2), el límite lo hace la base
-ALTER TABLE capacidad_respaldo
-  ADD CONSTRAINT ck_capacidad_respaldo_comprometido CHECK (monto_comprometido <= monto_tope);
-
--- R-GAR-09 · la reserva nunca se usa más de lo reservado ni se recupera más de lo aplicado
-ALTER TABLE reserva_respaldo
-  ADD CONSTRAINT ck_reserva_respaldo_uso CHECK (monto_aplicado + monto_liberado <= monto_reservado),
-  ADD CONSTRAINT ck_reserva_respaldo_recuperado CHECK (monto_recuperado <= monto_aplicado);
-
--- Los contadores de la reserva y de la capacidad son CACHÉ del libro (movimiento_reserva): el
--- organismo inserta el movimiento y la base mantiene los contadores, igual que R-BIL-16.
-CREATE OR REPLACE FUNCTION fn_gar_aplicar_movimiento_reserva() RETURNS trigger AS $$
-DECLARE v_estado VARCHAR(10);
-BEGIN
-  SELECT estado INTO v_estado FROM reserva_respaldo WHERE id = NEW.reserva_respaldo_id FOR UPDATE;
-  IF v_estado = 'LIBERADA' AND NEW.tipo IN ('AMPLIACION', 'APLICACION') THEN
-    RAISE EXCEPTION 'R-GAR-09: la reserva % ya fue liberada y no admite %', NEW.reserva_respaldo_id, NEW.tipo;
-  END IF;
-  IF NEW.tipo = 'RESERVA' THEN
-    UPDATE capacidad_respaldo c
-       SET monto_comprometido = c.monto_comprometido + NEW.monto, version = c.version + 1
-      FROM reserva_respaldo r
-     WHERE r.id = NEW.reserva_respaldo_id AND c.id = r.capacidad_respaldo_id;
-  ELSIF NEW.tipo = 'AMPLIACION' THEN
-    UPDATE reserva_respaldo SET monto_reservado = monto_reservado + NEW.monto, version = version + 1
-     WHERE id = NEW.reserva_respaldo_id;
-    UPDATE capacidad_respaldo c
-       SET monto_comprometido = c.monto_comprometido + NEW.monto, version = c.version + 1
-      FROM reserva_respaldo r
-     WHERE r.id = NEW.reserva_respaldo_id AND c.id = r.capacidad_respaldo_id;
-  ELSIF NEW.tipo = 'APLICACION' THEN
-    UPDATE reserva_respaldo SET monto_aplicado = monto_aplicado + NEW.monto, version = version + 1
-     WHERE id = NEW.reserva_respaldo_id;
-  ELSIF NEW.tipo = 'REVERSA_APLICACION' THEN
-    UPDATE reserva_respaldo SET monto_aplicado = monto_aplicado - NEW.monto, version = version + 1
-     WHERE id = NEW.reserva_respaldo_id;
-  ELSIF NEW.tipo = 'RECUPERACION' THEN
-    UPDATE reserva_respaldo SET monto_recuperado = monto_recuperado + NEW.monto, version = version + 1
-     WHERE id = NEW.reserva_respaldo_id;
-  ELSIF NEW.tipo = 'LIBERACION' THEN
-    UPDATE reserva_respaldo SET monto_liberado = monto_liberado + NEW.monto, estado = 'LIBERADA', version = version + 1
-     WHERE id = NEW.reserva_respaldo_id;
-    UPDATE capacidad_respaldo c
-       SET monto_comprometido = c.monto_comprometido - NEW.monto, version = c.version + 1
-      FROM reserva_respaldo r
-     WHERE r.id = NEW.reserva_respaldo_id AND c.id = r.capacidad_respaldo_id;
-  END IF;
-  RETURN NULL;
-END $$ LANGUAGE plpgsql;
-
-CREATE TRIGGER tg_movimiento_reserva_aplica
-  AFTER INSERT ON movimiento_reserva
-  FOR EACH ROW EXECUTE FUNCTION fn_gar_aplicar_movimiento_reserva();
-
--- R-GAR-10 · una cobertura viva por turno; el faltante es exactamente lo que no llegó
-ALTER TABLE cobertura_respaldo
-  ADD CONSTRAINT ck_cobertura_respaldo_cuadra CHECK (monto_faltante = monto_pozo - monto_confirmado - monto_cubierto_mutual),
-  ADD CONSTRAINT ck_cobertura_respaldo_recuperado CHECK (monto_recuperado <= monto_faltante),
-  ADD CONSTRAINT ck_cobertura_respaldo_estado CHECK (
-        (estado = 'RECUPERADA_TOTAL') = (monto_recuperado = monto_faltante)
-    AND (estado <> 'RECUPERADA_PARCIAL' OR (monto_recuperado > 0 AND monto_recuperado < monto_faltante)));
-
-CREATE UNIQUE INDEX uq_cobertura_respaldo_turno_viva
-  ON cobertura_respaldo (turno_id)
-  WHERE (estado <> 'REVERSADA');
-
--- R-GAR-11 · las líneas suman el faltante (al confirmar) y nadie se recupera dos veces
-ALTER TABLE cobertura_respaldo_linea
-  ADD CONSTRAINT ck_cobertura_respaldo_linea_recuperada CHECK (monto_recuperado <= monto_cubierto);
-
-CREATE OR REPLACE FUNCTION fn_gar_lineas_cuadran() RETURNS trigger AS $$
-DECLARE v_lineas NUMERIC(14,2); v_faltante NUMERIC(14,2);
-BEGIN
-  SELECT COALESCE(SUM(monto_cubierto), 0) INTO v_lineas
-    FROM cobertura_respaldo_linea WHERE cobertura_respaldo_id = NEW.cobertura_respaldo_id;
-  SELECT monto_faltante INTO v_faltante FROM cobertura_respaldo WHERE id = NEW.cobertura_respaldo_id;
-  IF v_lineas <> v_faltante THEN
-    RAISE EXCEPTION 'R-GAR-11: las líneas de la cobertura % suman % y el faltante es %',
-                    NEW.cobertura_respaldo_id, v_lineas, v_faltante;
-  END IF;
-  RETURN NULL;
-END $$ LANGUAGE plpgsql;
-
-CREATE CONSTRAINT TRIGGER tg_cobertura_respaldo_linea_cuadra
-  AFTER INSERT ON cobertura_respaldo_linea
-  DEFERRABLE INITIALLY DEFERRED
-  FOR EACH ROW EXECUTE FUNCTION fn_gar_lineas_cuadran();
--- R-GAR-12 · el turno de una cobertura es del grupo y del periodo que dice (BOLA entre grupos)
--- SECURITY DEFINER de alcance minimo: el rol del servicio no lee `grupos`, y la unica
--- pregunta que se hace es si ese turno es de ese grupo y ese periodo. No devuelve datos.
-CREATE OR REPLACE FUNCTION fn_gar_turno_del_grupo() RETURNS trigger AS $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM grupos.turno t
-                  WHERE t.id = NEW.turno_id AND t.grupo_id = NEW.grupo_id AND t.periodo_id = NEW.periodo_id) THEN
-    RAISE EXCEPTION 'R-GAR-12: el turno % no pertenece al grupo % y periodo %',
-                    NEW.turno_id, NEW.grupo_id, NEW.periodo_id;
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
-
-CREATE TRIGGER tg_cobertura_respaldo_turno_del_grupo
-  BEFORE INSERT ON cobertura_respaldo
-  FOR EACH ROW EXECUTE FUNCTION fn_gar_turno_del_grupo();
-
--- R-GAR-13 · una contingencia de caja viva por grupo (la falta de respaldo se escala una vez)
--- Viva = PROPUESTO o APROBADO; al cubrirse el faltante pasa a EJECUTADO y deja de contar. Mientras haya
--- una viva, CU23ReservarRespaldo no reserva para ningun grupo nuevo (no se promete lo que no se puede pagar).
-CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_contingencia_vivo
-  ON plan_contingencia (grupo_id, disparador)
-  WHERE estado IN ('PROPUESTO', 'APROBADO');
 
 -- R-GAR-14 · un movimiento por fondo y clave. La clave se deriva del hecho disparador (tipo, referencia),
 -- no del id del evento: el mismo hecho publicado dos veces con ids distintos sigue siendo uno.
@@ -3578,8 +3461,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_inicial
 -- R-DES-03 · el fondeo del pozo cuadra y el pendiente es la deuda conservada
 ALTER TABLE fondeo_entrega
   ADD CONSTRAINT ck_fondeo_entrega_cuadra CHECK (monto_pozo = monto_confirmado + monto_cubierto_mutual + monto_faltante),
-  ADD CONSTRAINT ck_fondeo_entrega_pendiente CHECK (
-        monto_cubierto_empresa <= monto_faltante AND monto_pendiente = monto_faltante - monto_cubierto_empresa),
+  ADD CONSTRAINT ck_fondeo_entrega_pendiente CHECK (monto_pendiente = monto_faltante),
   ADD CONSTRAINT ck_fondeo_entrega_estado CHECK (
         (estado = 'FONDEADO') = (monto_pendiente = 0)
     AND (estado <> 'FONDEADO' OR fondeada_en IS NOT NULL));
@@ -5128,24 +5010,6 @@ SELECT c.id, c.codigo, c.saldo AS cacheado, COALESCE(l.derivado, 0) AS derivado
 SELECT id, numero, estado, asiento_reversa_id
   FROM asiento_contable
  WHERE (estado = 'REVERSADO') <> (asiento_reversa_id IS NOT NULL);
-
--- R-GAR-09 · contadores de la reserva que no coinciden con su libro de movimientos
-SELECT r.id FROM reserva_respaldo r
-  LEFT JOIN LATERAL (
-        SELECT SUM(CASE WHEN m.tipo IN ('RESERVA', 'AMPLIACION') THEN m.monto ELSE 0 END) AS reservado,
-               SUM(CASE WHEN m.tipo = 'APLICACION' THEN m.monto WHEN m.tipo = 'REVERSA_APLICACION' THEN -m.monto ELSE 0 END) AS aplicado,
-               SUM(CASE WHEN m.tipo = 'RECUPERACION' THEN m.monto ELSE 0 END) AS recuperado,
-               SUM(CASE WHEN m.tipo = 'LIBERACION' THEN m.monto ELSE 0 END) AS liberado
-          FROM movimiento_reserva m WHERE m.reserva_respaldo_id = r.id) l ON TRUE
- WHERE r.monto_reservado <> COALESCE(l.reservado, 0) OR r.monto_aplicado <> COALESCE(l.aplicado, 0)
-    OR r.monto_recuperado <> COALESCE(l.recuperado, 0) OR r.monto_liberado <> COALESCE(l.liberado, 0);
-
--- R-GAR-08 · capacidad cuyo comprometido no es lo reservado menos lo liberado
-SELECT c.id FROM capacidad_respaldo c
-  LEFT JOIN LATERAL (
-        SELECT SUM(r.monto_reservado - r.monto_liberado) AS vivo
-          FROM reserva_respaldo r WHERE r.capacidad_respaldo_id = c.id) l ON TRUE
- WHERE c.monto_comprometido <> COALESCE(l.vivo, 0);
 
 -- R-REP-07 · huecos entre etapas consecutivas de un mismo modelo
 --     La restriccion impide el solape; el hueco solo se ve mirando la vecina. Un

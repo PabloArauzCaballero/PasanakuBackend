@@ -334,7 +334,6 @@ ALTER TABLE entregas.entrega_fondo ALTER COLUMN fecha_autorizacion DROP NOT NULL
 ALTER TABLE entregas.entrega_fondo ALTER COLUMN fecha_entrega DROP NOT NULL;
 ALTER TABLE entregas.entrega_fondo ALTER COLUMN hash_comprobante DROP NOT NULL;
 ALTER TABLE entregas.entrega_fondo ALTER COLUMN observaciones DROP NOT NULL;
-ALTER TABLE entregas.fondeo_entrega ALTER COLUMN cobertura_respaldo_id DROP NOT NULL;
 ALTER TABLE entregas.fondeo_entrega ALTER COLUMN fondeada_en DROP NOT NULL;
 ALTER TABLE entregas.fondeo_entrega ALTER COLUMN fondeada_por DROP NOT NULL;
 ALTER TABLE entregas.historial_estado_entrega ALTER COLUMN ejecutado_por DROP NOT NULL;
@@ -439,8 +438,6 @@ ALTER TABLE garantia.matriz_sancion ALTER COLUMN duracion_dias DROP NOT NULL;
 ALTER TABLE garantia.movimiento_fondo ALTER COLUMN asiento_contable_id DROP NOT NULL;
 ALTER TABLE garantia.movimiento_fondo ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE garantia.movimiento_fondo ALTER COLUMN registrado_por DROP NOT NULL;
-ALTER TABLE garantia.plan_contingencia ALTER COLUMN acuerdo_grupo_id DROP NOT NULL;
-ALTER TABLE garantia.plan_contingencia ALTER COLUMN ejecutado_en DROP NOT NULL;
 ALTER TABLE garantia.politica_cobertura ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE garantia.politica_sancion ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE garantia.promesa_pago ALTER COLUMN evaluada_en DROP NOT NULL;
