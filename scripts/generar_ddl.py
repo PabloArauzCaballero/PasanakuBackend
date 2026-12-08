@@ -82,6 +82,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-08 · D7 (decisiones de Pablo): cuando la solicitud de ingreso sin respuesta del organizador
+    # escaló al backoffice (48 h). NULL en las de antes y mientras no escale (expandir, regla 97.3.5).
+    ("solicitud_ingreso", "escalada_en"),
     # 2026-10-30 · CU-64: la votacion del traspaso dice a quien entra.
     ("acuerdo", "entrante_participante_id"),
     # 2026-11-21 · F1.L1.M09: la clave del reembolso. NULL solo en las filas de antes;

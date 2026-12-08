@@ -59,6 +59,8 @@ ALTER TABLE grupos.periodo ADD COLUMN IF NOT EXISTS cuotas_confirmadas SMALLINT;
 COMMENT ON COLUMN grupos.periodo.cuotas_confirmadas IS 'NULL';
 ALTER TABLE grupos.periodo ADD COLUMN IF NOT EXISTS cuotas_confirmadas_en TIMESTAMPTZ;
 COMMENT ON COLUMN grupos.periodo.cuotas_confirmadas_en IS 'NULL';
+ALTER TABLE grupos.solicitud_ingreso ADD COLUMN IF NOT EXISTS escalada_en TIMESTAMPTZ;
+COMMENT ON COLUMN grupos.solicitud_ingreso.escalada_en IS 'NULL';
 ALTER TABLE nucleo_financiero.bloqueo_saldo ADD COLUMN IF NOT EXISTS registrado_por UUID;
 COMMENT ON COLUMN nucleo_financiero.bloqueo_saldo.registrado_por IS 'FK, NULL';
 ALTER TABLE nucleo_financiero.cierre_diario ADD COLUMN IF NOT EXISTS moneda CHAR(3);

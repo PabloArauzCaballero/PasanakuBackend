@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS grupos.solicitud_ingreso (
   revisada_por                       UUID,
   fecha_solicitud                    TIMESTAMPTZ NOT NULL,
   fecha_resolucion                   TIMESTAMPTZ,
+  escalada_en                        TIMESTAMPTZ,
   CONSTRAINT pk_solicitud_ingreso PRIMARY KEY (id),
   CONSTRAINT ck_solicitud_ingreso_estado CHECK (estado IN ('APROBADA', 'EXPIRADA', 'PENDIENTE', 'RECHAZADA'))
 );

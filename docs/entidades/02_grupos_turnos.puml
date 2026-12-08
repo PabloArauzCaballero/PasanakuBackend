@@ -283,6 +283,7 @@ package "Membresia: Participantes y Cupos" {
     - revisadaPor: UUID
     - fechaSolicitud: DateTime
     - fechaResolucion: DateTime
+    - escaladaEn: DateTime <<NULL>>
     --
     + evaluarAutomaticamente(): Decimal
     + aprobar(revisorId): Participante
@@ -788,6 +789,7 @@ entity "solicitud_ingreso" as soling {
   # revisada_por : UUID <<FK, NULL>>
   fecha_solicitud : TIMESTAMPTZ
   fecha_resolucion : TIMESTAMPTZ <<NULL>>
+  escalada_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "decision_ingreso" as decing {

@@ -123,7 +123,7 @@
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
    "tablas": 29,
    "tablasDeNegocio": 26,
-   "columnas": 310,
+   "columnas": 311,
    "relaciones": 49,
    "appendOnly": 5,
    "conDatosPersonales": 2,
@@ -49333,6 +49333,16 @@
      "nulable": true,
      "pk": false,
      "negocio": "Marca temporal o fecha de resolucion en solicitud_ingreso.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "escalada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de escalada en solicitud_ingreso.",
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"

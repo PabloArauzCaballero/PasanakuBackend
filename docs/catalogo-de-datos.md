@@ -6223,6 +6223,7 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 | `revisada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `fecha_solicitud` | TIMESTAMPTZ | Marca temporal o fecha de solicitud en `solicitud_ingreso`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `fecha_resolucion` | TIMESTAMPTZ | Marca temporal o fecha de resolucion en `solicitud_ingreso`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `escalada_en` | TIMESTAMPTZ | Marca temporal o fecha de escalada en `solicitud_ingreso`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `solicitud_retiro`
 
