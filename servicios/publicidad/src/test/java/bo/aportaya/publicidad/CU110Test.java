@@ -227,8 +227,7 @@ class CU110Test extends BaseDePublicidad {
     }
 
     @Test
-    @DisplayName(
-            "Dado un socio postulado · Cuando se consulta · Entonces devuelve su estado POSTULADO y, tras verificarlo, ACTIVO; uno que no existe da vacío")
+    @DisplayName("cuadre · consulta de un socio: POSTULADO, luego ACTIVO tras verificarlo; uno que no existe da vacío")
     void consultaDeSocio() {
         String nit = "NIT-110-" + UUID.randomUUID().toString().substring(0, 8);
         UUID socioId = transaccion.execute(t -> anuncianteCU.postularSocio(

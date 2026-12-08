@@ -83,7 +83,7 @@ class CU94AccionesTest extends EscenarioDeAcciones {
 
     @Test
     @DisplayName(
-            "Dada una sesión con quórum y mesa completa · Cuando el comité la registra por primera vez · Entonces se levanta un acta nueva con el usuario de la sesión")
+            "reintento · primera vez: una sesión con quórum y mesa completa levanta un acta nueva con el usuario de la sesión")
     void correcto() {
         var sesionado = operador(presidente);
         var r = transaccion.execute(t -> acciones().sesionarComite(sesion("A-1", HASH_A, true), sesionado));
@@ -95,8 +95,7 @@ class CU94AccionesTest extends EscenarioDeAcciones {
     }
 
     @Test
-    @DisplayName(
-            "Dada un acta ya levantada · Cuando se reintenta la misma sesión · Entonces devuelve el mismo acta marcada como existente y no crea otra")
+    @DisplayName("reintento · la misma sesión devuelve el mismo acta marcada como existente y no crea otra")
     void reintentoNoDuplica() {
         var sesionado = operador(presidente);
         var primera = transaccion.execute(t -> acciones().sesionarComite(sesion("A-2", HASH_A, true), sesionado));
