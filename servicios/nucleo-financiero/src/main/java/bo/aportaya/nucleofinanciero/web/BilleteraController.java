@@ -135,6 +135,20 @@ public class BilleteraController extends RutasDelMercadoDeLaBilletera {
     }
 
     @Override
+    @Permiso("RECARGA_VER")
+    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaRecargas> listarRecargas(
+            Integer limite, String estado, java.time.OffsetDateTime despuesDeFecha, UUID despuesDeId) {
+        return fondeo.listarRecargas(limite, estado, despuesDeFecha, despuesDeId, sesion.actual());
+    }
+
+    @Override
+    @Permiso("RECARGA_VER")
+    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRecargaOperada>
+            verRecargaParaOperacion(UUID ordenId) {
+        return fondeo.verRecargaParaOperacion(ordenId, sesion.actual());
+    }
+
+    @Override
     @Permiso("BILLETERA_VER")
     public ResponseEntity<SalidaRecarga> verRecarga(UUID ordenId) {
         Traza.marcarCasoDeUso("CU-10", ordenId.toString());

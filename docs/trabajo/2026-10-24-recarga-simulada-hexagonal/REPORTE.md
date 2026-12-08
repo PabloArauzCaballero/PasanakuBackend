@@ -50,6 +50,14 @@ Estos dos ítems son artefactos de planificación: no cuentan como microtareas d
 
 Ninguna.
 
+## A medias (sesión 2026-12-08)
+
+### H4.S2.M1 — Bandeja de recargas para operación
+- Qué anda: `GET /billetera/recargas` (cursor `(solicitadaEn, id)` descendente, filtro `estado`, sin datos de la persona) y `GET /billetera/recargas/{id}/operacion` (ficha con asiento del mayor y discrepancias; deja rastro en `registro_acceso_datos`, regla 90.2.7), ambos con `@Permiso("RECARGA_VER")`. Permiso `RECARGA_VER` agregado a `infra/seeders/minimos/10-roles-y-permisos.json` (SQL regenerado) y asignado a `TESORERIA`, `AUDITOR_INTERNO` y `ADMIN_PLATAFORMA`. Tests: `CU10BandejaDeRecargasTest` (4, PostgreSQL real con el rol `svc_nucleo_financiero`), `BandejaDeRecargasWebTest` (4); módulo completo 661 integración / 162 web en verde; `verificar_pruebas_web.py` en verde. Contrato 1.12.0 y catálogo de operaciones regenerado.
+- Qué no anda: la ficha no trae «consultas al banco»: esas consultas no existen todavía (la consulta automática, U2/H3.S2.M1, no está implementada). El plan pedía la ruta `/operacion/recargas`; se usó `/billetera/...` porque el contrato reserva los prefijos de este servicio.
+- Qué falta exactamente: sumar la lista de consultas a `VistaDeRecargaOperada` cuando exista H3.S2.M1; confirmar con Pablo qué roles reciben `RECARGA_VER` (se asignó a los tres roles que ya leen auditoría/tesorería).
+- Dónde quedó: rama `claude/impl2-recarga-mayor-20261208`, compila y sus tests pasan.
+
 ## Pendiente
 
 | ID | Estado | Qué lo destraba |

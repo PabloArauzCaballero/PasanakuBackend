@@ -45129,6 +45129,129 @@
     }
   },
   {
+    "id": "src-listarRecargas",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/billetera/recargas",
+    "operationId": "listarRecargas",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Bandeja de recargas para operacion, de la mas nueva a la mas antigua",
+    "explicacionNegocio": "[CONTRATO] Para el backoffice: exige RECARGA_VER. Paginada por cursor (solicitadaEn, id) — el desempate por id hace estable el orden aunque dos ordenes compartan el instante. Cada fila trae identificadores, estado e importes con su moneda y nada de la persona (respuesta minima). Filtra por `estado`. El prefijo es /billetera porque las rutas de este servicio no salen de sus prefijos reservados.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarRecargas",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estado"
+        },
+        {
+          "nombre": "despuesDeFecha",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeFecha"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaRecargas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoFecha",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoFecha de la operación"
+        },
+        {
+          "nombre": "proximoId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "estado": "1",
+      "despuesDeFecha": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoFecha": "2026-10-20T14:30:00Z",
+      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarRecargas`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-solicitarRecarga",
     "servicio": "src",
     "metodo": "POST",
@@ -45391,6 +45514,115 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `verRecarga`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-verRecargaParaOperacion",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/billetera/recargas/{ordenId}/operacion",
+    "operationId": "verRecargaParaOperacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "La ficha de una recarga para operacion, con su asiento y sus discrepancias",
+    "explicacionNegocio": "[CONTRATO] Exige RECARGA_VER. A diferencia de `verRecarga` (solo el titular), la ve quien opera, y cada lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Trae el asiento del mayor (si la recarga se acredito) y las discrepancias que el proveedor dejo registradas. No trae el QR ni datos de la persona.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_verRecargaParaOperacion",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro ordenId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VistaDeRecargaOperada",
+      "campos": [
+        {
+          "nombre": "orden",
+          "tipo": "ItemRecarga",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo orden de la operación"
+        },
+        {
+          "nombre": "asientoContableId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo asientoContableId de la operación"
+        },
+        {
+          "nombre": "discrepancias",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo discrepancias de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "ordenId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "orden": {
+        "ordenRecargaId": {},
+        "cuentaBilleteraId": {},
+        "estado": {},
+        "medio": {},
+        "bruto": {},
+        "acreditara": {},
+        "solicitadaEn": {},
+        "expiraEn": {},
+        "acreditadaEn": {}
+      },
+      "asientoContableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "discrepancias": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `verRecargaParaOperacion`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [

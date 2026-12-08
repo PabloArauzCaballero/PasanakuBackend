@@ -32,12 +32,13 @@
 #   AP-CU11-15  PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO · no hay proveedor de desembolso
 #                                      contratado (P-15): la orden queda AUTORIZADA y retenida
 #   AP-CU10-09  RECARGA_NO_ENCONTRADA · 404 de verRecarga: la orden no existe o no es de quien pregunta (1.11.0)
+#   AP-CU10-10  CURSOR_INCOMPLETO    · listarRecargas: despuesDeFecha y despuesDeId van juntos o ninguno (1.12.0)
 #   AP-CU11-16  RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)
 #   AP-CU11-17  SOLO_OPERADOR        · aprobar o rechazar desde una sesion que no es de operador (403, 1.7.0, H10)
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 1.11.0
+  version: 1.12.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -222,6 +223,33 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
 
   /billetera/recargas:
+    get:
+      operationId: listarRecargas             # CU-10 (bandeja de operacion, 1.12.0)
+      summary: Bandeja de recargas para operacion, de la mas nueva a la mas antigua
+      description: >-
+        [CONTRATO] Para el backoffice: exige RECARGA_VER. Paginada por cursor (solicitadaEn, id)
+        — el desempate por id hace estable el orden aunque dos ordenes compartan el instante.
+        Cada fila trae identificadores, estado e importes con su moneda y nada de la persona
+        (respuesta minima). Filtra por `estado`. El prefijo es /billetera porque las rutas de este
+        servicio no salen de sus prefijos reservados.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: estado, in: query, required: false, schema: { type: string, enum: [PENDIENTE, ACREDITADA, EXPIRADA, RECHAZADA, REVERSADA] } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina de la bandeja (vacia si no hay recargas con ese filtro)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaRecargas' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU10-10 CURSOR_INCOMPLETO
+        '403':
+          description: Sin el permiso RECARGA_VER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
     post:
       operationId: solicitarRecarga           # CU-10
       summary: Abre una orden de recarga y devuelve cuanto se va a acreditar
@@ -285,6 +313,36 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/recargas/{ordenId}/operacion:
+    get:
+      operationId: verRecargaParaOperacion    # CU-10 (1.12.0)
+      summary: La ficha de una recarga para operacion, con su asiento y sus discrepancias
+      description: >-
+        [CONTRATO] Exige RECARGA_VER. A diferencia de `verRecarga` (solo el titular), la ve
+        quien opera, y cada lectura queda en `comun.registro_acceso_datos` (regla 90.2.7).
+        Trae el asiento del mayor (si la recarga se acredito) y las discrepancias que el
+        proveedor dejo registradas. No trae el QR ni datos de la persona.
+      parameters:
+        - name: ordenId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La ficha
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VistaDeRecargaOperada' }
+        '404':
+          description: AP-CU10-09 RECARGA_NO_ENCONTRADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin el permiso RECARGA_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2093,6 +2151,47 @@ components:
           $ref: '#/components/schemas/Dinero'
         cobroQr:
           $ref: '#/components/schemas/CobroQrRecarga'
+    ItemRecarga:
+      type: object
+      additionalProperties: false
+      required: [ordenRecargaId, cuentaBilleteraId, estado, medio, bruto, acreditara, solicitadaEn, expiraEn]
+      properties:
+        ordenRecargaId: { type: string, format: uuid }
+        cuentaBilleteraId: { type: string, format: uuid }
+        estado: { type: string, maxLength: 20 }
+        medio: { type: string, maxLength: 20 }
+        bruto: { $ref: '#/components/schemas/Dinero' }
+        acreditara: { $ref: '#/components/schemas/Dinero' }
+        solicitadaEn: { type: string, format: date-time }
+        expiraEn: { type: string, format: date-time }
+        acreditadaEn: { type: [string, 'null'], format: date-time }
+    PaginaRecargas:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ItemRecarga' }
+        proximoFecha: { type: [string, 'null'], format: date-time }
+        proximoId:    { type: [string, 'null'], format: uuid }
+    DiscrepanciaDeRecarga:
+      type: object
+      additionalProperties: false
+      required: [tipo, detectadaEn]
+      properties:
+        tipo: { type: string, maxLength: 40 }
+        detectadaEn: { type: string, format: date-time }
+    VistaDeRecargaOperada:
+      type: object
+      additionalProperties: false
+      required: [orden, discrepancias]
+      properties:
+        orden: { $ref: '#/components/schemas/ItemRecarga' }
+        asientoContableId: { type: [string, 'null'], format: uuid }
+        discrepancias:
+          type: array
+          items: { $ref: '#/components/schemas/DiscrepanciaDeRecarga' }
     CobroQrRecarga:
       type: object
       additionalProperties: false

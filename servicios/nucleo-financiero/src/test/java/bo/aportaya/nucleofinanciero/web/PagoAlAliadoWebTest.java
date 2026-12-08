@@ -49,7 +49,8 @@ import org.springframework.test.web.servlet.MockMvc;
             CU13LiberarRetencionDelMercado.class,
             RecargasConProveedor.class,
             ConsultarRetiro.class,
-            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga.class
+            bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga.class,
+            bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas.class
         })
 class PagoAlAliadoWebTest {
 
