@@ -229,10 +229,10 @@ public interface ProveedorDeRecargas {
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H8.S1.M1 | Regresión de backend completa | Verde | `./gradlew verificar` | TODO |
-| H8.S1.M2 | Evidencia de dinero (91.6): asientos pegados, idempotencia ejecutada, cuadre billetera = mayor, reversa CU-14 de una recarga, redondeo declarado | Los cinco puntos están en `REPORTE.md` | Salidas en `evidencia/` | A MEDIAS — Qué anda: idempotencia ejecutada en TEST (misma transacción con la misma clave y con otra), cuadre de billetera (DEBITO 25 / CREDITO 25, saldo = suma de movimientos) (`evidencia/cierre-1208-recarga-en-vivo-test.txt`). Qué no anda: NO hay asiento en el mayor contable: `asiento_contable_id` NULL y `asiento_contable` con 0 filas en TEST (es H3.S1.M3). Falta: el espejo CU-24, una reversa CU-14 y el redondeo declarado. Dónde quedó: evidencia en este plan |
-| H8.S1.M3 | `grep` de logs: ni QR, ni referencias del banco, ni PII | Sin hallazgos | `grep -rE "payloadQr\|SIMULADO\\|" <logs>` → vacío | TODO |
-| H8.S1.M4 | `REPORTE.md` con Completado, A medias y Pendiente | `report_gate.py` no protesta | `python .claude/hooks/report_gate.py --self-test` + `python .claude/hooks/plan_status.py` | TODO |
+| H8.S1.M1 | Regresión de backend completa | Verde | `./gradlew verificar` | HECHO (2026-12-08) — regresión del módulo `nucleo-financiero` (no el monorepo completo): `test` 145/0, `webTest` 165/0, `integrationTest` 689/0, `spotlessCheck` y `check` sin fallos; `testBarrido` falló por un archivo de 316 líneas, se partió y pasa (`evidencia/h8s1m1-regresion-modulo.txt`, `evidencia/h8s1m1-barrido.txt`). `./gradlew verificar` de todo el monorepo no se corrió |
+| H8.S1.M2 | Evidencia de dinero (91.6): asientos pegados, idempotencia ejecutada, cuadre billetera = mayor, reversa CU-14 de una recarga, redondeo declarado | Los cinco puntos están en `REPORTE.md` | Salidas en `evidencia/` | HECHO (2026-12-08) — los cinco puntos de la regla 91.6 con su prueba y salida: `evidencia/h8s1m2-dinero.md` |
+| H8.S1.M3 | `grep` de logs: ni QR, ni referencias del banco, ni PII | Sin hallazgos | `grep -rE "payloadQr\|SIMULADO\\|" <logs>` → vacío | HECHO (2026-12-08) — `grep` de `payloadQr`, `SIMULADO|` y `PASANAKU-PRUEBA` sobre las salidas de las pruebas: 0 archivos; el trabajo y su caso de uso solo registran conteos y la clase del error: `evidencia/h8s1m3-logs.txt` |
+| H8.S1.M4 | `REPORTE.md` con Completado, A medias y Pendiente | `report_gate.py` no protesta | `python .claude/hooks/report_gate.py --self-test` + `python .claude/hooks/plan_status.py` | HECHO (2026-12-08) — `REPORTE.md` con AVANCE en la primera línea y Completado, A medias, Pendiente, No cubierto y riesgos; `plan_status.py` y `report_gate.py --self-test` sin quejas: `evidencia/h8s1m4-gates.txt` |
 
 ## Triage 2026-12-08 (cierre autónomo contra `origin/dev` efe586a58)
 

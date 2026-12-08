@@ -1,0 +1,17 @@
+$ grep -rlE "payloadQr|SIMULADO\||PASANAKU-PRUEBA" servicios/nucleo-financiero/build/test-results/*/*.xml | wc -l
+0
+$ lineas de log del trabajo y su caso de uso (solo conteos y clase de error, sin QR, referencia ni persona)
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/trabajos/ConsultaDeRecargasPendientes.java:47:                LOG.info(
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/trabajos/ConsultaDeRecargasPendientes.java-48-                        "CU-10 consulta automatica · {} consultada(s), {} acreditada(s), {} sin cambio, {} fallida(s)",
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/trabajos/ConsultaDeRecargasPendientes.java-49-                        corrida.consultadas(),
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/trabajos/ConsultaDeRecargasPendientes.java-50-                        corrida.acreditadas(),
+--
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/trabajos/ConsultaDeRecargasPendientes.java:55:            LOG.error(
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/trabajos/ConsultaDeRecargasPendientes.java-56-                    "CU-10 consulta automatica · la corrida fallo: {}",
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/trabajos/ConsultaDeRecargasPendientes.java-57-                    fallo.getClass().getSimpleName());
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/trabajos/ConsultaDeRecargasPendientes.java-58-        }
+--
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU10ConsultarRecargasPendientes.java:95:                LOG.warn(
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU10ConsultarRecargasPendientes.java-96-                        "CU-10 consulta automatica · una orden no se pudo resolver: {}",
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU10ConsultarRecargasPendientes.java-97-                        fallo.getClass().getSimpleName());
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU10ConsultarRecargasPendientes.java-98-                fallidas++;

@@ -38,11 +38,10 @@ import org.junit.jupiter.api.Test;
  * PAGADO_VENCIDO, EXCEDE_SALDO_MAXIMO (hoy es el limite de recarga del periodo, ver su prueba), RECHAZADO,
  * ERROR_BANCO.
  */
-class CU10SimulacionEscenariosTest extends BaseDeBilletera {
+class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000013");
 
-    private UUID cuenta;
     private ContextoSesion titular;
     private ContextoSesion sistema;
     private ContextoSesion tesoreria;
@@ -90,35 +89,6 @@ class CU10SimulacionEscenariosTest extends BaseDeBilletera {
                 .ordenRecargaId();
         banco.pendiente(orden, monto);
         return orden;
-    }
-
-    private int saldo() {
-        return contar("SELECT saldo_disponible::int FROM nucleo_financiero.cuenta_billetera WHERE id=?", cuenta);
-    }
-
-    private int creditos() {
-        return contar(
-                "SELECT count(*)::int FROM nucleo_financiero.movimiento_billetera WHERE cuenta_billetera_id=? AND sentido='CREDITO'",
-                cuenta);
-    }
-
-    private String estado(UUID orden) {
-        return (String) dsl.fetchOne("SELECT estado FROM nucleo_financiero.orden_recarga WHERE id=?", orden)
-                .get(0);
-    }
-
-    private int discrepancias(UUID orden, String tipo) {
-        return contar(
-                "SELECT count(*)::int FROM nucleo_financiero.discrepancia_proveedor WHERE referencia_id=? AND tipo=?",
-                orden,
-                tipo);
-    }
-
-    private int eventos(UUID orden, String tipo) {
-        return contar(
-                "SELECT count(*)::int FROM nucleo_financiero.evento_dominio WHERE agregado_id=? AND tipo=?",
-                orden,
-                "nucleo_financiero." + tipo);
     }
 
     @Test
