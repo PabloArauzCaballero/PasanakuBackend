@@ -1,3 +1,5 @@
+> **AVANCE: 7 / 7 — 100,0 %.** (cierre de sueltos 2026-12-08; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-11-25-gu-h/PLAN.md`)
+
 # Reporte — Lote H: pendientes de la app móvil
 
 > **AVANCE: 5 / 7 — 71,4 %.**
@@ -56,3 +58,9 @@ Si el workflow de producción no existe aún, el release firmado depende de que 
 ## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
 
 H1.S5.M1 pasa a HECHO: #521 mergeado 2026-11-25 con CI de `7de86687d` ([run 45638791107](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/45638791107)) «Frontend — Flutter y Angular» y corredores success. H1.S1.M1 (firma de release sin secretos) y H1.S4.M1 (matriz de capturas de grupos/detalle) siguen A MEDIAS; registradas como F-02 y F-01 en `docs/trabajo/2026-12-01-mvp-ciclo-central/INVENTARIO.md` (F-01 asignada a EJEC-3; F-02 necesita Android SDK).
+
+## Cierre de sueltos 2026-12-08
+Estados del PLAN actualizados con evidencia en `evidencia/` (triage contra `origin/dev` ef4874cc8; PostgreSQL 16 local, Flutter 3.44.8, doble de lo externo declarado en cada fila).
+
+### No cubierto (consolidado)
+`assembleRelease` real de Android (Maven Central 429): firma verificada solo contra un arnés que copia la lógica; `assembleDebug` sin cambios no verificado; grupos/detalle: 3 de 18 capturas miradas; esqueleto de carga en claro con contraste muy bajo (anotado, fuera de alcance).

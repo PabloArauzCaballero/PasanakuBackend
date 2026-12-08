@@ -1,9 +1,12 @@
 # Reporte — GU-f2: cuenta de servicio vencida o revocada en el login
 
-> **AVANCE: 3 / 3 — 100,0 %.**
+> **AVANCE: 3 / 3 — 100,0 %.** (cierre de sueltos 2026-12-08; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-11-26-gu-f2/PLAN.md`)
 
 - Fecha: 2026-12-08 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/impl2-sueltos-20261208`
 - Peldaño de evidencia alcanzado: backend `TESTED` (integración contra Postgres real por Testcontainers); bóveda `VERIFIED`; prueba visual `VERIFIED_FUNCTIONAL_ONLY` (backend simulado, declarado).
+# Reporte — Lote F2: cuentas de servicio, vencimiento en el login y capturas
+- Fecha: 2026-12-08 (reporte creado en el cierre de sueltos; el trabajo es de 2026-11-26) · Plan: [PLAN.md](./PLAN.md)
+- Peldaño de evidencia: F2.M1 `TESTED` contra PostgreSQL real; F2.M2 `VERIFIED` (bóveda); F2.M3 `VERIFIED_FUNCTIONAL_ONLY` con visual completa.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -34,3 +37,8 @@ Ninguno.
 
 ## Decisiones y ambigüedades
 Ninguna nueva.
+Ninguna.
+## Cierre de sueltos 2026-12-08
+Estados del PLAN actualizados con evidencia en `evidencia/` (triage contra `origin/dev` ef4874cc8; PostgreSQL 16 local, Flutter 3.44.8, doble de lo externo declarado en cada fila).
+### No cubierto (consolidado)
+Capturas con backend simulado (Prism), no contra el servidor real; flujo de segundo factor y rotación no ejercitados; modal «Nuevo rol» cortado en el borde inferior del viewport sin verificar el scroll.
