@@ -1,0 +1,15 @@
+$ flutter test test/widget/refresco_de_marca_test.dart
+00:00 +0: loading /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/refresco_de_marca_test.dart
+00:00 +0: avanceDeTiron (H5.S2.M6) correcto: proporcional a lo tirado
+00:00 +1: avanceDeTiron (H5.S2.M6) límite: 0 al empezar y 1 al llegar o pasarse del umbral
+00:00 +2: avanceDeTiron (H5.S2.M6) inválido: umbral cero, negativo o NaN no divide ni explota
+00:00 +3: RefrescoDeMarca (H5.S2.M6) correcto: tirar pasado el umbral llama a alRefrescar y gira
+00:01 +4: RefrescoDeMarca (H5.S2.M6) límite: un tirón corto no dispara el refresco
+00:01 +5: RefrescoDeMarca (H5.S2.M6) límite: con reducir movimiento la marca no gira
+00:01 +6: RefrescoDeMarca (H5.S2.M6) inválido: si alRefrescar falla, la marca no queda girando
+00:01 +7: All tests passed!
+$ dart analyze --fatal-infos lib test
+No issues found!
+$ python3 scripts/verificar_frontend.py diseno
+
+TODO OK
