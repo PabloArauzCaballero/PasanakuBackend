@@ -1,0 +1,27 @@
+# H2.S1.M12 — CI del head del PR de cierre #703
+
+Comando: gh api repos/PabloArauzCaballero/PasanakuBackend/commits/017ac7f2b/check-runs?per_page=100 (2026-12-07)
+Head 017ac7f2b · revisión R2 PASS sobre ese head (comentario en #703) · mergeado en dev como 09d5b7c7a a las 2026-12-07T07:13:12Z
+Resumen: success 13, skipped 6 (guardas de main y jobs fuera del impacto), 0 failure
+
+```text
+skipped · App — goldens (Linux) · job 146461338335
+skipped · App — navegación en simulador iOS (macOS) · job 146461338786
+skipped · Dependencias vulnerables (OSV-Scanner) · job 146447923173
+skipped · Punta a punta financiero — nucleo-financiero y outbox · job 146451955538
+skipped · Punta a punta — solo en main · job 146463640497
+skipped · Release iOS (macOS) · job 146461338972
+success · Base efimera, semillas y permisos · job 146447958683
+success · Bóveda, seguridad, carriles y despliegue coherentes · job 146445841653
+success · Contratos y clientes generados · job 146447920558
+success · Dependencias, secretos e imagen · job 146447921094
+success · Detectar impacto del cambio · job 146447921976
+success · Esquema, semillas y prueba de humo sobre PostgreSQL real · job 146445841208
+success · Formato, reglas propias y compilacion · job 146447920807
+success · Frontend — Flutter y Angular (ADR-044) · job 146449040358
+success · La boveda y el esquema no divergen · job 146447920826
+success · Los cinco corredores · job 146451953379
+success · Portal del socio — lint, test, build, E2E y capturas · job 146447922992
+success · Trivy · job 146454462002
+success · bootJar y docker build, multietapa y sin root · job 146451953418
+```

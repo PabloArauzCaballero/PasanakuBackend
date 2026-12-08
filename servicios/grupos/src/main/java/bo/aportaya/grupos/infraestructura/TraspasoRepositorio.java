@@ -35,15 +35,27 @@ public class TraspasoRepositorio {
 
     /** El traspaso que ya aplico ese acuerdo a ese cupo para ese entrante, si existe (reintento). */
     public java.util.Optional<UUID> yaTraspasado(DSLContext dsl, UUID cupoId, UUID acuerdoId, UUID entranteId) {
+        return yaTraspasadoPor(dsl, cupoId, acuerdoId, entranteId, java.util.Optional.empty());
+    }
+
+    /**
+     * Igual que {@link #yaTraspasado}, y si se dice quien llama, solo cuenta el traspaso que ESA persona hizo como
+     * saliente: el reintento devuelve el traspaso a quien lo pidio, no a otro participante que conozca el acuerdo.
+     */
+    public java.util.Optional<UUID> yaTraspasadoPor(
+            DSLContext dsl, UUID cupoId, UUID acuerdoId, UUID entranteId, java.util.Optional<UUID> saliente) {
         var fila = dsl.fetchOne(
                 """
                 SELECT id FROM grupos.traspaso_cupo
                  WHERE cupo_id = ? AND aprobado_por_acuerdo_id = ? AND participante_destino_id = ?
+                   AND (?::uuid IS NULL OR participante_origen_id = ?::uuid)
                  ORDER BY fecha DESC LIMIT 1
                 """,
                 cupoId,
                 acuerdoId,
-                entranteId);
+                entranteId,
+                saliente.orElse(null),
+                saliente.orElse(null));
         return fila == null ? java.util.Optional.empty() : java.util.Optional.of(fila.get("id", UUID.class));
     }
 

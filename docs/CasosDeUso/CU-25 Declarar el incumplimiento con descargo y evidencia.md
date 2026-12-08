@@ -23,8 +23,10 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
 - **Detección automática (P-16, REV-19 R19-02):** `aportes` publica `aportes.cuota_en_mora` el día siguiente al fin de
   la gracia (pacto `contratos/pactos/aportes-garantia-cuota-en-mora.json`) y `garantia` abre el expediente por este mismo
   caso de uso, con origen `AUTOMATICO_VENCIMIENTO`, actor sistema (`es_automatico`) y su plazo de descargo. Un expediente
-  por obligación. Se habilita con `aportaya.garantia.expediente-automatico.habilitado` cuando `grupos` exponga el
-  titular del participante; hasta entonces está verificado contra un doble (ver EJEC-19b).
+  por obligación. Está habilitado (`aportaya.garantia.expediente-automatico.habilitado`, por omisión `true`
+  desde EJEC-19d): el titular del participante lo afirma `grupos` (`GET /grupos/participantes/{id}/titular`, solo
+  `SERVICIO_GARANTIA`, pacto `contratos/pactos/garantia-grupos-titular-del-participante.json`); si no responde, no se abre
+  nada y el aviso se reintenta.
 
 ## Precondiciones
 
@@ -198,6 +200,26 @@ Entonces no abre otro expediente ni avisa de nuevo
 Dado un expediente ya declarado a mano por esa obligacion
 Cuando llega la cuota en mora
 Entonces no se abre otro y queda el declarado a mano
+
+Dada una cuota en mora de un participante que grupos conoce
+Cuando garantia pregunta su titular a grupos y procesa la cuota
+Entonces grupos responde el usuario y el expediente se abre contra ese usuario
+
+Dado el mismo aviso de mora republicado y con grupos real
+Cuando garantia lo procesa de nuevo
+Entonces queda un solo expediente por la obligacion
+
+Dado un participante que grupos no conoce
+Cuando garantia pregunta su titular
+Entonces grupos responde 404 sin cuerpo y garantia no sabe de quien es
+
+Dada una pregunta de titular sin la identidad de servicio de garantia
+Cuando llega a grupos
+Entonces grupos responde 403 o 401 y no revela el usuario
+
+Dado grupos caido
+Cuando garantia procesa la cuota en mora
+Entonces no abre ningun expediente y el aviso se reintenta, y al volver grupos abre uno solo
 ```
 
 ## Ver también

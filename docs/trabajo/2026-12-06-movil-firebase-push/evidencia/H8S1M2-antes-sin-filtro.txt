@@ -1,0 +1,23 @@
+$ flutter test (sin filtro, ANTES de este cambio; Linux 3.44.8, clientes Dart generados con gradlew generateOpenApiClients + build_runner)
++2090 ~1 -2164: Some tests failed.  Fallas por archivo (todas en test/capturas, 20 archivos):
+   1704 test/capturas/rediseno/capturas_test.dart
+    104 test/capturas/escritorio_resto/escritorio_resto_capturas_test.dart
+     78 test/capturas/ejec3_capturas_test.dart
+     66 test/capturas/pie_desplazable_200_test.dart
+     24 test/capturas/h17_capturas_test.dart
+     24 test/capturas/corr_b_alta_capturas_test.dart
+     24 test/capturas/conversaciones_capturas_test.dart
+     24 test/capturas/alta_retomar_capturas_test.dart
+     18 test/capturas/qr_recarga_capturas_test.dart
+     18 test/capturas/pago_simulado_capturas_test.dart
+     18 test/capturas/desbordes_200_test.dart
+     16 test/capturas/tienda_capturas_test.dart
+     12 test/capturas/truncados_200_test.dart
+      8 test/capturas/escritorio/escritorio_capturas_test.dart
+      6 test/capturas/sin_pagos_de_prueba_capturas_test.dart
+      6 test/capturas/h17_billetera_acciones_test.dart
+      4 test/capturas/movimiento/saldo_oculto_test.dart
+      4 test/capturas/movimiento/barra_de_pestanas_test.dart
+      4 test/capturas/continuar_alta_captura_test.dart
+      2 test/capturas/movimiento/cabecera_que_se_compacta_test.dart
+non-existent file: 2164  de  [E]: 2164

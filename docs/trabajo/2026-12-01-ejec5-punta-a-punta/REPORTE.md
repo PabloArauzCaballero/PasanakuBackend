@@ -1,4 +1,4 @@
-> **AVANCE: 30 / 31 — 96,8 %.** H1.S1.M4 queda A MEDIAS por B2 (grupos). El ciclo real llega hasta la **orden de desembolso** del turno 1, se corta en el **periodo 2** (B1) y el **reverso no deja contra-asiento** en el mayor (B7, nuevo).
+> **AVANCE: 30 / 31 — 96,8 %.** (Conciliación 2026-12-07: H1.S1.M4 pasó de A MEDIAS a DESCARTADO — el sorteo CU-60 ya no existe por decisión de la orquestadora/ADR-059; B2 cubierto por `CU137DesempateSorteadoTest` 7/7; ver [evidencia](../2026-12-07-conciliacion-planes/evidencia/ejec5-h1s1m4-sorteo-grupos.txt).) Histórico previo: H1.S1.M4 quedaba A MEDIAS por B2 (grupos). El ciclo real llega hasta la **orden de desembolso** del turno 1, se corta en el **periodo 2** (B1) y el **reverso no deja contra-asiento** en el mayor (B7, nuevo).
 
 # Reporte — EJEC5 · M-03 S2: recorrido de punta a punta del ciclo central del MVP (tercera vuelta, tras la 2.ª revisión de REV-5)
 

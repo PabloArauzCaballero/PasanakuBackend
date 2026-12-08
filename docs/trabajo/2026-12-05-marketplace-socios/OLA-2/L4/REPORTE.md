@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L4: portal del socio (`apps/portal-socios`)
 
-> **AVANCE: 30 / 34 — 88,2 %.** Arreglos R0 de #637 (H2): los 10 hallazgos tienen arreglo o registro, con test rojo→verde. Faltan la CI del head (H1.S0.M4 = H2.S2.M1), su artifact enlazado (H2.S2.M2), el registro del PR (H1.S6.M4) y el aviso «LISTO PARA R1» (H2.S2.M3). Nada en rojo local.
+> **AVANCE: 35 / 35 — 100,0 %.** Cierre de L4: el job del portal existe en `dev` (ci.yml l.524); corrió con pasos reales en verde en el PR #637 (run 47600014124) y por dispatch sobre la rama de cierre (run 47758159729, artifact 16032887634); en los pushes a `dev` se salteó por filtro de rutas, así que todavía no corrió con pasos reales sobre `dev`; #637 mergeado; PR de cierre #706 con CI sin rojos.
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L4-portal-socios` (desde `origin/claude/marketplace-ola2-plan`, `dac2ad16b`; con `origin/claude/marketplace-ola2-plan` `8a6e8ab2e` (#620 tras su R0) y `origin/dev` mergeados, sin conflictos)
 - Revisión R0: FAIL sobre `2b63f55e6` ([veredicto en #645](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/645), `veredictos/R0-637.md`). Arreglos en H2 del PLAN.
@@ -47,28 +47,19 @@ Rojos de `105aab90b` clasificados con su log: (1) «Bóveda, seguridad, carriles
 | H2.S1.M7 | R0 #8: sin «Volver a intentar» en 403/404/501 (salida a otra vista + qué hacer); un único error en Billetera | vitest (7 rojos → verdes) + capturas de error miradas | PASS · [h2s1m7](evidencia/h2s1m7-errores-accionables.txt) |
 | H2.S1.M8 | R0 #9: medidas de `minmax`, trazo y radio como tokens o propiedades con nombre; `verificar_frontend.py` las detecta en el portal | `python3 scripts/verificar_frontend.py portal-socios` (FALLA → OK) | PASS · [h2s1m8](evidencia/h2s1m8-literales.txt) |
 | H2.S1.M9 | R0 #10: el parche de montaje de #633 sigue aplicando sobre L4 (los 6 archivos del portal); riesgo de socio fijo registrado | `git apply --check --exclude=yarn.lock` | PASS · [h2s1m9](evidencia/h2s1m9-coordinacion-633.txt) |
+| H1.S0.M4 | Job `portal-socios` de `ci.yml` existe en `dev` y corre de verdad: p0–p5 + artifact | `gh api …/actions/runs/<id>/jobs` | PASS · run 47600014124 (#637) y run 47758159729 (esta rama, artifact 16032887634) · [cierre-ci-portal-dev](evidencia/cierre-ci-portal-dev.txt) |
+| H2.S2.M3 | «## LISTO PARA R1» publicado en #637 (comentario 7450768540); R1 PASS (7450916454); #637 mergeado (`f57053c89`) | `gh api …/issues/637/comments` | PASS · [cierre-ci-portal-dev](evidencia/cierre-ci-portal-dev.txt) |
+| H1.S6.M4 | REPORTE + PR de cierre a `dev` (#706) | `gh api …/commits/70dec1bf5/check-runs` | PASS · 4 success (portal, bóveda, esquema, detección), 14 skipped, 0 failure |
 
 ## A medias
 
-### H1.S0.M4 — Job del portal en CI
-- Qué anda: el job `portal-socios` está en `.github/workflows/ci.yml` (clientes OpenAPI, yarn, lint, rutas, vitest, build, E2E + axe + capturas, artifacts `portal-socios-capturas` y, si falla, `portal-socios-informe-e2e`). El YAML parsea; los mismos comandos pasan en local ([regresión](evidencia/regresion-final.txt)).
-- Qué no anda / no se sabe: el conflicto con `dev` ya no existe (H2.S0.M1). Falta ver la corrida de GitHub sobre el head nuevo.
-- Qué falta exactamente: ver en #637 el check `Portal del socio — lint, test, build, E2E y capturas` y corregir rojos reales.
-- Dónde quedó: `.github/workflows/ci.yml` en la rama, empujado.
-
-### H1.S6.M4 — Reporte y PR
-- Qué anda: este REPORTE y el PLAN al día.
-- Qué falta: CI verde de #637 y registrar la corrida (el PR a `dev` y el aviso en #620 ya están hechos).
-- Dónde quedó: la rama, empujada.
+ninguna.
 
 ## Pendiente
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | Despliegue del portal en TEST | fuera de L4 (lo hace la orquestadora) | build listo: `yarn workspace @aportaya/portal-socios build` exit 0 |
-| CI de #637 (H1.S0.M4 = H2.S2.M1) | EN CURSO (conflicto resuelto) | la corrida de GitHub sobre el head |
-| H2.S2.M2 · artifact de capturas enlazado | TODO | que la CI suba `portal-socios-capturas` |
-| H2.S2.M3 · «## LISTO PARA R1» en #637 | TODO | CI toda verde |
 | Verificación contra el backend real de la Ola 2 | BLOQUEADO por dependencia (L1–L3 sin desplegar; hoy 501) | L1–L3 en TEST; repetir el E2E sin `page.route` |
 
 ## Evidencia

@@ -30,7 +30,7 @@
 ### H1.S3 — Gates y cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | `check` de publicidad e identidad | verde | salida en `evidencia/` | A MEDIAS (jacoco de identidad exige integrationTest, sin Docker) |
+| H1.S3.M1 | `check` de publicidad e identidad | verde | salida en `evidencia/` | HECHO — [evidencia/08](evidencia/08-check-con-integracion.txt) |
 | H1.S3.M2 | Anotar si el e2e simulado del portal ocultaba el 403 | hallazgo citado con ruta | en REPORTE | HECHO |
 | H1.S3.M3 | REPORTE.md, PR a `dev`, comentario «LISTO PARA R1» | PR abierto sin merge | `gh api` | HECHO (PR #729) |
 

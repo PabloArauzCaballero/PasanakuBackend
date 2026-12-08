@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/localizacion.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/navegacion/rutas.dart';
+import 'package:aportaya_movil/pantallas/conversaciones/estado/proveedores.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../comun.dart';
+import '../../conversaciones/apoyo/grabadora_falsa.dart';
 import 'adaptador_por_contrato.dart';
 import 'inventario.dart';
 
@@ -98,6 +101,8 @@ Future<(AdaptadorPorContrato, Future<List<String>> Function())> montarRuta(
         almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
         sesionProvider.overrideWithValue(sesion),
         dioProvider.overrideWithValue(dio),
+        // Sin micrófono en Linux: doble declarado del puerto (regla 65); sin él `record` lanza MissingPluginException.
+        grabadoraDeAudioProvider.overrideWithValue(GrabadoraFalsa()),
       ],
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
@@ -172,9 +177,16 @@ void _simularPermisos(EstadoDeCaptura estado) {
   });
   const camara = MethodChannel('plugins.flutter.io/camera');
   mensajero.setMockMethodCallHandler(camara, (llamada) async => <Object>[]);
+  // flutter_map pide el directorio de caché de teselas; en el banco no hay plugin nativo.
+  const rutas = MethodChannel('plugins.flutter.io/path_provider');
+  mensajero.setMockMethodCallHandler(
+    rutas,
+    (llamada) async => Directory.systemTemp.path,
+  );
   addTearDown(() {
     mensajero.setMockMethodCallHandler(permisos, null);
     mensajero.setMockMethodCallHandler(camara, null);
+    mensajero.setMockMethodCallHandler(rutas, null);
   });
 }
 

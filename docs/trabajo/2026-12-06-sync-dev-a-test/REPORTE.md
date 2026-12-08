@@ -1,4 +1,4 @@
-> **AVANCE: 9 / 11 — 81,8 %.**
+> **AVANCE: 11 / 11 — 100,0 %.**
 
 # Reporte — Sincronización dev → test (marketplace Olas 1-3)
 
@@ -80,3 +80,9 @@ plataforma/comun-pruebas     test=64  integrationTest=15 contractTest=22
 - `:servicios:notificaciones:check` BUILD SUCCESSFUL tras correr test, webTest, integrationTest y testBarrido: test 93, webTest 47, integrationTest 153, testBarrido 2; 0 fallos, 0 omitidos. Un primer `check` sin integrationTest falló cobertura (0,27 < 0,86), efecto de no haber corrido esa suite.
 - Peldaño: `TESTED` en backend. No cubierto: Dart/Flutter, E2E, regresión de los demás servicios (CI).
 - Evidencia: `generadores2.txt`, `gates-python2.txt`, `clientes2.txt`, `docker2.txt`, `bd-aplicar-semillas2.txt`, `gradle-build2.txt`, `notificaciones-tests.txt`, `notificaciones-check.txt`.
+
+
+## Actualización 2026-12-07 — H1.S3.M3 y H1.S3.M4
+- **H1.S3.M3:** Flutter 3.44.8 / Dart 3.12.2. Ambos workspaces Dart: format exit 0, analyze `--fatal-infos` sin problemas, `verificar_frontend.py` «TODO OK» (`evidencia/H1S3M3-dart-lint-analyze.txt`).
+- **H1.S3.M4:** el PR #684 existió y fue mergeado el 2026-12-07 01:40Z (también #694, #698, #704). No se marca «superado»: `origin/dev` y `origin/test` siguen sin ser ancestros uno del otro (72/27 commits; 24 archivos distintos, casi todo docs y tests Java que dev tiene y test no; detalle en `evidencia/H1S3M4-estado-dev-test.txt`). Es la deriva normal de los PR gemelos, no un sync pendiente de este plan.
+- **No cubierto:** no se evaluó si la diferencia vigente es intencional.

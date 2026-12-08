@@ -1,3 +1,6 @@
+@Tags(['capturas'])
+library;
+
 import 'package:aportaya_cliente_identidad/aportaya_cliente_identidad.dart';
 import 'package:aportaya_movil/pantallas/identidad/continuar_alta.dart';
 import 'package:aportaya_movil/pantallas/identidad/dominio/estado_alta.dart';

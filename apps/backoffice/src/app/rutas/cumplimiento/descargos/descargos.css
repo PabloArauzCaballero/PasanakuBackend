@@ -1,0 +1,16 @@
+/* P-12 · resolución de descargos: solo tokens del sistema; funciona en claro y oscuro porque no fija ningún color. */
+.pantalla { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.pantalla > * { margin: 0; }
+.volver { display: inline-flex; align-items: center; gap: var(--s1); align-self: flex-start; min-height: var(--area-tactil); color: var(--brand-texto); font: var(--t-cuerpo-chico); font-weight: 600; text-decoration: none; }
+.volver:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+.tarjeta { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; max-width: 56rem; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
+.tarjeta h2, .tarjeta h3 { margin: 0; font: var(--t-cuerpo); font-weight: 600; }
+.texto { margin: 0; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.aviso { margin: 0; color: var(--text-2); }
+.referencias { display: flex; flex-direction: column; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.referencias li { padding: var(--s2) var(--s3); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); overflow-wrap: anywhere; }
+.mono { font-family: var(--f-mono); color: var(--text-2); }
+form { display: flex; flex-direction: column; gap: var(--s4); }
+.bloque { border: 0; margin: 0; padding: 0; min-width: 0; }
+.error-campo { margin: 0; color: var(--err-texto); font: var(--t-cuerpo-chico); }
+.acciones { display: flex; gap: var(--s2); flex-wrap: wrap; }

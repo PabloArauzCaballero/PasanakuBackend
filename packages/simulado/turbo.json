@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:front": {
+      "dependsOn": ["^build", "build"],
+      "outputs": []
+    }
+  }
+}
