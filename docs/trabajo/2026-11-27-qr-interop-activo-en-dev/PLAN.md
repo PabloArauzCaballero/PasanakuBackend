@@ -28,7 +28,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Seeder dev/19 + manifiesto + SQL generado | UPDATE solo sobre QR_INTEROP inactivo | generador sin diff posterior | HECHO |
 | H1.S1.M2 | Segunda corrida idempotente (minimos ×2 → inactivo; dev ×2 → activo; produccion lo rechaza) | `UPDATE 1` luego `UPDATE 0` | salida pegada en `evidencia/` | HECHO |
-| H1.S1.M3 | Guion `proveedor_qr_test.sh` (guardas de perfil y entorno, `--estado`, `--retirar`) | sintaxis valida, mismo SQL que el seeder | `bash -n`; ejecucion real BLOQUEADA (sin Docker) | A MEDIAS |
+| H1.S1.M3 | Guion `proveedor_qr_test.sh` (guardas de perfil y entorno, `--estado`, `--retirar`) | sintaxis valida, mismo SQL que el seeder | `bash -n`; ejecucion real BLOQUEADA (sin Docker) | HECHO contra DOBLE · 2026-12-08: guion ejecutado con un doble de `docker` sobre PostgreSQL 16 local: aplicar 1ª (cambia) y 2ª («cambios: 0»), `--estado`, `--retirar`; guardas: perfil prod/vacío → exit 5, dos contenedores → 3, Postgres caído → 3, `app.entorno=production` → 5; `bash -n` 0; generador sin diff (`evidencia/proveedor-qr-test-contra-doble.txt`). No se ejecutó contra el host de TEST |
 | H1.S1.M4 | REPORTE del trabajo anterior a 7/7 con CI de `b9e4b424` | reporte honesto | lectura | HECHO |
 | H1.S1.M5 | spotless/verificaciones, un push, PR contra `dev`, CI verde, aviso a `@parent` | PR verde fuera de borrador | checks del PR | HECHO |
 ## Riesgos

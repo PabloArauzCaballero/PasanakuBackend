@@ -1,4 +1,4 @@
-> **AVANCE: 23 / 25 — 92,0 %.** Las dos microtareas que no cuentan como hechas (H3.S1.M1/M2) son la entrega de #315/#316, que se mergearon con `14 · integrationTest` y los jobs de iOS en rojo: el primero lo cerraron #322/#323 (CI en verde) y el segundo lo cerró otro trabajo (#372/#373, 2026-10-31), no este. El Podfile de iOS no necesitó ningún cambio mío.
+> **AVANCE: 23 / 25 — 92,0 %.** (cierre de sueltos 2026-12-08; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-10-30-rojos-de-dev/PLAN.md`)
 
 # Reporte — Dejar en verde los rojos que quedaron en `dev`
 
@@ -68,3 +68,9 @@ Ver «Desvíos del plan» en [PLAN.md](./PLAN.md): se agregaron H1.S3, H2.S4 a H
 2. **Escenarios de CU-58 y CU-64** — a confirmar con quien hizo #287/#290 y #311/#313: redacté el escenario nuevo de CU-64 y los cinco de CU-58 solo con lo que ya verifica cada prueba; en CU-64 los cinco nombres de rechazo pasaron a empezar con «rechaza», como en `CU64Test`.
 3. **44 px en el backoffice** — a confirmar con diseño: se cumplió el contrato del catálogo (44 px) en los componentes que el backoffice tenía compactos; si el backoffice quiere densidad de escritorio, lo correcto es una variante explícita (hoy no existe), no relajar la prueba.
 4. **Pruebas e2e atrasadas** — los cambios de producto que las dejaron atrás eran intencionales (4f873212, 5d0f8d99, 3d4344e3); se actualizó la prueba, no el producto.
+
+## Cierre de sueltos 2026-12-08
+Estados del PLAN actualizados con evidencia en `evidencia/` (triage contra `origin/dev` ef4874cc8; PostgreSQL 16 local, Flutter 3.44.8, doble de lo externo declarado en cada fila).
+
+### No cubierto (consolidado)
+H3.S1.M1/M2 cerradas como DESCARTADO (PRs ya mergeadas; el CA «checks sin fallos» no se cumplió ese día): superada; confirmar con Pablo.

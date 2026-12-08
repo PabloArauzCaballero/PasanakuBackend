@@ -31,7 +31,7 @@
 | H1.S1.M1 | Dominio `cu90-postulaciones.ts`: bandeja, expediente, resolver, revisar | URLs, cuerpos y clave según contrato | spec del dominio verde | HECHO |
 | H1.S1.M2 | Bandeja (tabla + filtro por estado + paginación por cursor) | lista, vacío, error y carga | spec de la bandeja verde | HECHO |
 | H1.S1.M3 | Expediente + formulario (RESOLVER o REVISAR según `acciones`) | correcto / límite (motivo 1000) / inválido (AP-CU90-04 autoaprobación, AP-CU90-08 revisión) | spec de la pantalla verde | HECHO |
-| H1.S1.M4 | Ruta, permiso de sección y entrada de menú | menú⇔guardias consistente | `menu-y-guardias.spec.ts` verde | A MEDIAS |
+| H1.S1.M4 | Ruta, permiso de sección y entrada de menú | menú⇔guardias consistente | `menu-y-guardias.spec.ts` verde | HECHO · 2026-12-08: `menu-y-guardias.spec.ts` 105/105 y `rutas/postulaciones` 13/13 en verde sobre `origin/dev` (`evidencia/h1s1m4-menu-y-guardias-2026-12-08.txt`); los 2 rojos de octubre ya no se reproducen |
 | H1.S1.M6 | (agregada) Traducciones AP-CU90-03/04/05/07/08 en `nucleo/errores.ts` | el mensaje del servidor no se muestra crudo | spec de la pantalla (AP-CU90-04) | HECHO |
 | H1.S1.M5 | Typecheck + regresión de backoffice | 0 errores nuevos | salida en evidencia/ | HECHO |
 

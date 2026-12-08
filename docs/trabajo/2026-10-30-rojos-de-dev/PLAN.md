@@ -94,8 +94,8 @@
 ## H3 — Entrega
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | PR a `dev`, checks sin fallos, `mergeable` | PR mergeable | #315 la mergeó PabloArauzCaballero a las 02:33 UTC, con `mergeable_state: unstable`: `14 · integrationTest` (H2.S8) y los dos jobs de iOS (H2.S9) en rojo. El CA «checks sin fallos» no se cumplió | A MEDIAS |
-| H3.S1.M2 | Mismo cambio a `test` (rama propia desde `test`, cherry-pick) | PR mergeable | #316, mergeada a las 02:33 UTC en las mismas condiciones | A MEDIAS |
+| H3.S1.M1 | PR a `dev`, checks sin fallos, `mergeable` | PR mergeable | #315 la mergeó PabloArauzCaballero a las 02:33 UTC, con `mergeable_state: unstable`: `14 · integrationTest` (H2.S8) y los dos jobs de iOS (H2.S9) en rojo. El CA «checks sin fallos» no se cumplió | DESCARTADO · superada; confirmar con Pablo. #315 ya está mergeada en `dev` (2026-10-30; el CA «checks sin fallos» no se cumplió ese día, ver nota anterior). El estado vigente de `dev` supera el CA: CI `47980728761` en `efe586a58` con «Los cinco corredores» (integrationTest) y «Punta a punta financiero» en success (`evidencia/h3s1-prs-ya-mergeadas.txt`); los rojos de iOS/integrationTest que citaba el plan se resolvieron en trabajos posteriores (p. ej. `2026-12-07-intermitentes-cu64-cu11`) |
+| H3.S1.M2 | Mismo cambio a `test` (rama propia desde `test`, cherry-pick) | PR mergeable | #316, mergeada a las 02:33 UTC en las mismas condiciones | DESCARTADO · superada; confirmar con Pablo. #316 mergeada en `test` (2026-10-30) y `dev`→`test` se sincronizó después en `docs/trabajo/2026-12-06-sync-dev-a-test`. Misma evidencia que H3.S1.M1 |
 | H3.S2.M1 | PR de seguimiento a `dev` con la corrección de H2.S8 (rama de `dev` + commit cdd79852; las PR anteriores ya estaban mergeadas) | PR mergeable con `14 · integrationTest` en verde | `pull_request_read` + checks reales · #322 mergeada en `dev` (0d9481f2) con todos los checks en success o skipped y `mergeable_state: clean` | HECHO |
 | H3.S2.M2 | Gemelo hacia `test` (rama propia desde `test`, cherry-pick) | ídem | ídem · #323 mergeada en `test` (c3fd6259), mismas condiciones | HECHO |
 

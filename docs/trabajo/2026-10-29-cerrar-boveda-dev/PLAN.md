@@ -37,8 +37,8 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Correr todos los pasos del workflow en local | verificador en 0 FALLA; resto registrado | salida en `evidencia/` | HECHO |
-| H1.S2.M2 | PR a `dev`, CI verde, merge | PR mergeada | `mergeable` + checks | TODO |
-| H1.S2.M3 | Mismo cambio a `test` (rama desde `test`) + línea de backlog de #238 | `dev` y `test` iguales en árbol | `git diff origin/test origin/dev` vacío | TODO |
+| H1.S2.M2 | PR a `dev`, CI verde, merge | PR mergeada | `mergeable` + checks | HECHO · #262 mergeada en `dev` (2026-10-29 16:31 UTC); `verificar_boveda.py` sin fallas hoy; `dev` con CI verde (`evidencia/h1s2m2m3-prs-y-espejo.txt`). Los 3 rojos de la CI de #262 no eran de este trabajo (ver Decisiones del REPORTE) |
+| H1.S2.M3 | Mismo cambio a `test` (rama desde `test`) + línea de backlog de #238 | `dev` y `test` iguales en árbol | `git diff origin/test origin/dev` vacío | DESCARTADO · superada; confirmar con Pablo. #263 llevó el mismo cambio a `test` (mergeada 2026-10-29 16:31 UTC). Que `git diff origin/test origin/dev` sea vacío ya no se sostiene ni conviene: `dev` y `test` divergen por promociones posteriores (`2026-12-06-sync-dev-a-test`). La línea de backlog de #238 no se verificó |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

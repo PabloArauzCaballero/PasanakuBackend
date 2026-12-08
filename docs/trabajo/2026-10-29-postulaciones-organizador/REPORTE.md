@@ -1,3 +1,5 @@
+> **AVANCE: 6 / 6 — 100,0 %.** (cierre de sueltos 2026-12-08; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-10-29-postulaciones-organizador/PLAN.md`)
+
 # Reporte — Bandeja de postulaciones a organizador (CU-90)
 
 > **AVANCE: 5 / 6 — 83,3 %.**
@@ -55,3 +57,9 @@ menu-y-guardias árbol limpio:   Tests 2 failed | 85 passed (87) · 57.11s
 ## Decisiones y ambigüedades
 - Ubicación en Operación, junto a «Admisiones a grupos», con permiso de sección propio (`ver:postulaciones`), igual que admisiones. Confirmar con Pablo si prefiere otra sección.
 - Seguridad (90.6): amenaza = autoaprobación / pisar la decisión de otra persona; control en el servidor (`RutasDeHabilitacion.java`, AP-CU90-04 y AP-CU90-08 con `revisionEsperada`); la UI lo explica (tests de AP-CU90-04 y AP-CU90-08 en verde). Prueba negativa de sección: SOPORTE no alcanza `ver:postulaciones`.
+
+## Cierre de sueltos 2026-12-08
+Estados del PLAN actualizados con evidencia en `evidencia/` (triage contra `origin/dev` ef4874cc8; PostgreSQL 16 local, Flutter 3.44.8, doble de lo externo declarado en cada fila).
+
+### No cubierto (consolidado)
+Ejercicio en TEST con una postulación PENDIENTE real (sigue en Pendiente).
