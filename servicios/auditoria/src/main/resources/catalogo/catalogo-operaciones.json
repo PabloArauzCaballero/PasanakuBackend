@@ -24477,13 +24477,100 @@
         "puntaje": "valor",
         "porEnlace": true,
         "estado": "PENDIENTE",
-        "fechaSolicitud": "2026-10-20T14:30:00Z"
+        "fechaSolicitud": "2026-10-20T14:30:00Z",
+        "escaladaEn": "2026-10-20T14:30:00Z"
       }
     ],
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `listarBandejaDeAdmisiones`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarSolicitudesEscaladas",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/grupos/solicitudes-escaladas",
+    "operationId": "listarSolicitudesEscaladas",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Solicitudes de ingreso que el organizador no respondio en 48 horas, escaladas al backoffice",
+    "explicacionNegocio": "La bandeja de escaladas: solicitudes que siguen PENDIENTE y llevan 48 horas o mas sin que el organizador del grupo las resuelva. Las que llevan mas tiempo escaladas, primero. Cada una trae `escaladaEn`, el instante en que el sistema la escalo. Una solicitud resuelta deja de aparecer. Se resuelven con la decision de siempre (`decidirSolicitudDeIngreso` / `resolverAdmision`). Sin telefono ni correo de nadie. Acotada a `limite` filas (maximo 200). Mismo permiso de lectura que la bandeja de admisiones.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarSolicitudesEscaladas",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "limite": "1"
+    },
+    "payloadRespuesta": [
+      {
+        "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "postulante": "Ejemplo de texto",
+        "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "grupoCodigo": "Ejemplo de texto",
+        "cuposSolicitados": 1,
+        "mensaje": "valor",
+        "puntaje": "valor",
+        "porEnlace": true,
+        "estado": "PENDIENTE",
+        "fechaSolicitud": "2026-10-20T14:30:00Z",
+        "escaladaEn": "2026-10-20T14:30:00Z"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarSolicitudesEscaladas`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [

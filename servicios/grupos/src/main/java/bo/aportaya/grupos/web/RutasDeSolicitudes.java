@@ -107,27 +107,41 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
             String estado, Integer limite) {
         Traza.marcarCasoDeUso("CU-68", "bandeja");
         var lista = cu68Decision.bandeja(estado, limite, sesion.actual()).stream()
-                .map(s -> {
-                    var o = new SolicitudDeAdmision();
-                    o.setSolicitudId(s.id());
-                    o.setUsuarioId(s.usuarioId());
-                    // `grupos` no lee `identidad`: sin nombre visible, el id corto identifica a la persona.
-                    o.setPostulante(
-                            s.nombreVisible() == null || s.nombreVisible().isBlank()
-                                    ? "Usuario " + s.usuarioId().toString().substring(0, 8)
-                                    : s.nombreVisible());
-                    o.setGrupoId(s.grupoId());
-                    o.setGrupoCodigo(s.grupoCodigo());
-                    o.setCuposSolicitados(s.cuposSolicitados());
-                    o.setMensaje(s.mensaje());
-                    o.setPuntaje(s.puntaje() == null ? null : s.puntaje().toPlainString());
-                    o.setPorEnlace(s.porEnlace());
-                    o.setEstado(SolicitudDeAdmision.EstadoEnum.fromValue(s.estado()));
-                    o.setFechaSolicitud(s.fecha());
-                    return o;
-                })
+                .map(RutasDeSolicitudes::aAdmision)
                 .toList();
         return ResponseEntity.ok(lista);
+    }
+
+    /** D7: las solicitudes sin respuesta del organizador a las 48 h, escaladas al backoffice. Mismo permiso de lectura. */
+    @Override
+    @Permiso("SOLICITUD_INGRESO_VER")
+    public ResponseEntity<java.util.List<SolicitudDeAdmision>> listarSolicitudesEscaladas(Integer limite) {
+        Traza.marcarCasoDeUso("CU-68", "escaladas");
+        var lista = cu68Decision.escaladas(limite, sesion.actual()).stream()
+                .map(RutasDeSolicitudes::aAdmision)
+                .toList();
+        return ResponseEntity.ok(lista);
+    }
+
+    private static SolicitudDeAdmision aAdmision(CU68AceptarIngreso.FilaDeBandeja s) {
+        var o = new SolicitudDeAdmision();
+        o.setSolicitudId(s.id());
+        o.setUsuarioId(s.usuarioId());
+        // `grupos` no lee `identidad`: sin nombre visible, el id corto identifica a la persona.
+        o.setPostulante(
+                s.nombreVisible() == null || s.nombreVisible().isBlank()
+                        ? "Usuario " + s.usuarioId().toString().substring(0, 8)
+                        : s.nombreVisible());
+        o.setGrupoId(s.grupoId());
+        o.setGrupoCodigo(s.grupoCodigo());
+        o.setCuposSolicitados(s.cuposSolicitados());
+        o.setMensaje(s.mensaje());
+        o.setPuntaje(s.puntaje() == null ? null : s.puntaje().toPlainString());
+        o.setPorEnlace(s.porEnlace());
+        o.setEstado(SolicitudDeAdmision.EstadoEnum.fromValue(s.estado()));
+        o.setFechaSolicitud(s.fecha());
+        o.setEscaladaEn(s.escaladaEn());
+        return o;
     }
 
     /**

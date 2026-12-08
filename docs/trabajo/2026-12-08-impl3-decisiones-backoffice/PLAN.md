@@ -41,10 +41,10 @@
 
 | ID | Microtarea | CA | DoD | Estado | Cierra |
 |---|---|---|---|---|---|
-| H3.S1.M1 | Modelo: fecha de escalamiento (puml) + regenerar DDL/derivados | columna en DDL generado | `generar_ddl.py` + diff solo esperado | TODO | backoffice-carril-a H7.S4.M1 |
-| H3.S1.M2 | Deriva modelo↔DDL↔base verificada | sin deriva | salida del verificador | TODO | idem |
-| H3.S2.M1 | Trabajo programado idempotente que escala | 2 corridas → 1 escalamiento | test de integración | TODO | idem |
-| H3.S3.M1 | `GET /grupos/solicitudes-escaladas` con permiso y matriz negativa | 401/403/200 | test web | TODO | idem |
+| H3.S1.M1 | Modelo: fecha de escalamiento (puml) + regenerar DDL/derivados | columna en DDL generado | `generar_ddl.py` + diff solo esperado | HECHO | backoffice-carril-a H7.S4.M1 |
+| H3.S1.M2 | Deriva modelo↔DDL↔base verificada | sin deriva | salida del verificador | HECHO | idem |
+| H3.S2.M1 | Trabajo programado idempotente que escala | 2 corridas → 1 escalamiento | test de integración | HECHO | idem |
+| H3.S3.M1 | `GET /grupos/solicitudes-escaladas` con permiso y matriz negativa | 401/403/200 | test web | HECHO | idem |
 | H3.S4.M1 | Bandeja del backoffice (4 estados) | cargando/datos/vacío/error | vitest | TODO | idem |
 
 ## H4 — D9: bitácora de lecturas sensibles desde el servidor
