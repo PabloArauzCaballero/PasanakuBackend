@@ -124,9 +124,13 @@ public class TraspasoRepositorio {
     /**
      * Si el cupo ya cambio de manos con OTRO traspaso desde que se abrio la votacion de ese acuerdo. El voto fue
      * sobre el titular de ese momento: no autoriza a quitarle el cupo a quien lo recibio despues (CU-66 sin titular
-     * que comprobar). Se consulta con el cupo ya bloqueado.
+     * que comprobar). Sin acuerdo no hay voto que vencer. Se consulta con el cupo ya bloqueado.
      */
-    public boolean traspasadoDesdeQueSeVoto(DSLContext dsl, UUID cupoId, UUID acuerdoId) {
+    public boolean traspasadoDesdeQueSeVoto(DSLContext dsl, UUID cupoId, Optional<UUID> acuerdo) {
+        if (acuerdo.isEmpty()) {
+            return false;
+        }
+        UUID acuerdoId = acuerdo.get();
         return dsl.fetchExists(dsl.selectOne()
                 .from(TRASPASO_CUPO)
                 .join(ACUERDO)

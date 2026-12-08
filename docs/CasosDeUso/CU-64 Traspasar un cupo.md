@@ -192,6 +192,11 @@ Dado un cupo con dos acuerdos aprobados para X y para Y
 Cuando su titular dispara los dos traspasos a la vez
 Entonces gana uno, el otro recibe AP-CU64-06
 Y queda 1 traspaso, 1 republicación y el perdedor sigue sin cupo
+
+# El acuerdo se votó contra el titular de ese momento: no sirve contra quien recibió el cupo después (CU-66)
+Dado un cupo ya traspasado a X con su acuerdo
+Cuando llega el acuerdo de Y votado antes de ese traspaso
+Entonces AP-CU64-01 y X conserva el cupo
 ```
 
 La votación es sobre el cupo **y** la persona que entra (decisión 2026-10-30): una votación

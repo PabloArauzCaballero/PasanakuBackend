@@ -25,7 +25,7 @@ ninguna
 La prueba de carrera sigue siendo probabilística (`@RepeatedTest`); la secuencial cubre el orden que la hacía fallar. No se corrió en TEST.
 
 ## Desvíos del plan
-ninguno
+El CI pidió dos cosas que no estaban en el plan: el criterio gherkin en `docs/CasosDeUso/CU-64 Traspasar un cupo.md` (la prueba nueva no tenía criterio en la bóveda) y el formato de spotless. El formato llevó `CU64TraspasarCupo` a 302 líneas; la condición pasó a `traspasadoDesdeQueSeVoto(dsl, cupo, Optional<acuerdo>)` y quedó en 300. Re-corrida completa en `evidencia/H1.S1.M3-regresion.txt`.
 
 ## Riesgos residuales
 La condición usa `traspaso_cupo.fecha` (reloj de la app) contra `acuerdo.abierto_en` (reloj de la base): un desfase de reloj mayor que el tiempo entre abrir la votación y traspasar podría no detectarse. Deuda: guardar el saliente votado en `acuerdo` (cambio de esquema, fuera de alcance).

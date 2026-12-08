@@ -1,3 +1,7 @@
 BUILD SUCCESSFUL in 2m 49s
 EXIT=0
 test 145/0 · webTest 189/0 · integrationTest 385/0 (tests/fallos, de build/test-results)
+Re-corrida tras spotlessApply y compactar la condición (2026-12-08 ~21:20Z):
+spotlessCheck + test + webTest + integrationTest de grupos: BUILD SUCCESSFUL
+test 145/0 · webTest 189/0 · integrationTest 385/0
+verificar_criterios --servicio grupos: Sin divergencias entre la boveda y el codigo.

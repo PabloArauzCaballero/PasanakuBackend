@@ -54,8 +54,10 @@ class CU64AcuerdoDelTitularTest extends BaseDeCU64 {
                 .isEqualTo("AP-CU64-01");
         assertThat(titularDelCupo(e.cupo())).isEqualTo(x);
         assertThat(estadoDelParticipante(x)).isEqualTo("ACTIVO");
-        assertThat(dsl.fetchCount(DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
+        assertThat(dsl.fetchCount(
+                        DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
                 .isEqualTo(1);
-        assertThat(dsl.fetchValue("SELECT estado FROM grupos.acuerdo WHERE id = ?", ay)).isEqualTo("APROBADO");
+        assertThat(dsl.fetchValue("SELECT estado FROM grupos.acuerdo WHERE id = ?", ay))
+                .isEqualTo("APROBADO");
     }
 }
