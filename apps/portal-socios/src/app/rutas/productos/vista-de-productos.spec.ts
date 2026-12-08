@@ -145,6 +145,27 @@ describe('Productos (CU-147)', () => {
     expect(el.querySelector<HTMLInputElement>(`#${id}`)!.value).toBe('Juego de ollas premium')
   })
 
+  it('un 400 del esquema (AP-VAL, sin detalle.campo) en el alta vuelve al único campo fuera del contrato: entrega 31 días', async () => {
+    const { ctrl, el } = await montar()
+    botones(el, 'Nuevo producto')[0]!.click()
+    await estabilizar()
+    await escribir(el, 'Título', 'Licuadora de 600 W')
+    await escribir(el, 'Precio', '389,90')
+    await escribir(el, 'Categoría', 'HOGAR')
+    await escribir(el, 'Entrega en días', '31')
+    botones(el, 'Crear producto')[0]!.click()
+    await estabilizar()
+    const req = pedido(ctrl, 'POST', RUTA)
+    expect(req.request.body.entregaEstimadaDias).toBe(31)
+    fallar(req, 400, error('AP-VAL-01'))
+    await estabilizar()
+    const id = [...el.querySelectorAll('label')].find((l) => l.textContent?.trim().startsWith('Entrega en días'))!.getAttribute('for')!
+    const entrega = el.querySelector<HTMLInputElement>(`#${id}`)!
+    expect(entrega.getAttribute('aria-invalid')).toBe('true')
+    expect(entrega.value).toBe('31')
+    ctrl.expectNone((r) => r.method === 'POST')
+  })
+
   it('con cursor (R0-637 H2): el producto 51 se alcanza con «Ver más productos»', async () => {
     const p = paginado(productos.ok, 'publicacionId', 'e0e00000-0000-4000-8000-000000000051')
     const { ctrl, el } = await montar(p.primera)

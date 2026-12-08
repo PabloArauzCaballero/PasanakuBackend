@@ -36,7 +36,7 @@
 | H1.S2.M4 | Menú (≤ 8 pestañas), sección, ruta | menu.spec + menu-y-guardias + matriz de roles | specs | HECHO |
 | H1.S3.M1 | Regresión completa backoffice + grupos | sin rojos nuevos | suites completas, comparadas con el árbol limpio | HECHO |
 | H1.S3.M2 | Postman + `generar_ddl`/CI coherentes | CI sin rojos nuevos | `gh pr checks` | HECHO — CI de dev sin rojos, Postman con listarGruposDeBackoffice y sin deriva; `evidencia/cierre-2026-12-08/H1.S3.M2-ci-postman.txt` |
-| H1.S3.M3 | Verificación en TEST | listado con los grupos reales | llamada con token + captura | BLOQUEADO (DECISION_REQUIRED: ¿autorizás a una sesión con acceso a TEST a llamar con token a /grupos de backoffice y capturar el listado? Esta sesión no despliega ni toca TEST) |
+| H1.S3.M3 | Verificación en TEST | listado con los grupos reales | llamada con token + captura | HECHO (2026-12-08, en vivo en TEST) — `GET /grupos/backoffice 200`, 3 grupos en la tabla: `../2026-12-08-verificaciones-en-vivo-test/evidencia/H1.S1.M1-M2.txt` |
 
 ## Hallazgos durante la ejecución
 - Un ayudante nuevo inyectado por setter en `RutasDelGrupo` rompía **90/114** tests web (cada test mockea a mano los ayudantes): se agregó el mock de `GruposDeBackoffice` en los 13 tests web del controlador. Suite web después: 122/123.
