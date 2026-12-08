@@ -96,7 +96,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/enlace_pago_rapido.sql
 \ir 10_tablas/03_aportes_pagos_qr/intento_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/pago.sql
-\ir 10_tablas/03_aportes_pagos_qr/comprobante_manual.sql
 \ir 10_tablas/03_aportes_pagos_qr/constancia_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/reembolso.sql
 \ir 10_tablas/03_aportes_pagos_qr/historial_estado_pago.sql

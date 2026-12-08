@@ -405,8 +405,6 @@ VALORES = {
         ["APP", "WEB", "TELEFONO", "PRESENCIAL", "CORREO"],
     ("apelacion_sancion_org", "estado"):
         ["PRESENTADA", "EN_REVISION", "ACEPTADA", "RECHAZADA", "DESISTIDA"],
-    ("comprobante_manual", "estado_revision"):
-        ["PENDIENTE", "APROBADO", "RECHAZADO", "OBSERVADO"],
     ("evento_entrega_mensaje", "tipo_evento"):
         ["ENVIADO", "ENTREGADO", "LEIDO", "FALLIDO", "RECHAZADO", "EXPIRADO"],
 

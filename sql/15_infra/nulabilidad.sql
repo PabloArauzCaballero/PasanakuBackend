@@ -15,10 +15,6 @@
 -- transaccion nadie mas toca esas tablas. Con trafico encima, esto se aplica
 -- en una ventana, no a media tarde.
 
-ALTER TABLE aportes.comprobante_manual ALTER COLUMN fecha_revision DROP NOT NULL;
-ALTER TABLE aportes.comprobante_manual ALTER COLUMN motivo_rechazo DROP NOT NULL;
-ALTER TABLE aportes.comprobante_manual ALTER COLUMN revisado_por DROP NOT NULL;
-ALTER TABLE aportes.comprobante_manual ALTER COLUMN segunda_revision_por DROP NOT NULL;
 ALTER TABLE aportes.conciliacion ALTER COLUMN conciliado_por DROP NOT NULL;
 ALTER TABLE aportes.conciliacion ALTER COLUMN fecha_conciliacion DROP NOT NULL;
 ALTER TABLE aportes.conciliacion ALTER COLUMN moneda DROP NOT NULL;
