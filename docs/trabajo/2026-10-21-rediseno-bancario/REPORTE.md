@@ -1,4 +1,4 @@
-> **AVANCE: 55 / 126 — 43,7 %.** (cierre del 2026-12-08: +9 sobre las 46 del plan; el REPORTE del corte intermedio decía 41)
+> **AVANCE: 58 / 126 — 46,0 %.** (sesión impl-rediseno-b 2026-12-08: +3 — H4.S1.M4, M5, M7; M6 a medias; peldaño TESTED en el paquete, sin `apps/movil` ni MP4)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 

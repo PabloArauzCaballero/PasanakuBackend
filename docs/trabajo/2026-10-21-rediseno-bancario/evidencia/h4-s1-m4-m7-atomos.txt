@@ -1,0 +1,11 @@
+H4.S1.M4–M7 (2026-12-08) — packages/diseno_flutter, Flutter 3.44.8
+$ dart analyze --fatal-infos            -> No issues found!
+$ dart format --set-exit-if-changed lib test -> exit 0
+$ flutter test test/widget/atomos_h4_s1_test.dart test/goldens/atomos_h4_s1_golden_test.dart -> +16: All tests passed!
+$ flutter test test/a11y test/goldens test/unidad test/widget -> +304: All tests passed!
+  (antes de regenerar: -6 en catalogo_golden_test = cambios visuales buscados de ChipEstado/Casilla/Interruptor;
+   regenerados con --update-goldens y vistos: atomos_seleccion_claro, atomos_indicadores_oscuro)
+Capturas: packages/diseno_flutter/test/goldens/goldens/atomos_h4_s1/atomos_h4_s1_{claro,oscuro}.png
+Limitación: los goldens del paquete usan la fuente de prueba (bloques) y no cargan Lucide: se ve layout y color,
+no tipografía ni glifos. Fuentes reales solo en apps/movil/test/capturas.
+No cubierto: apps/movil (sin clientes generados aquí, no se corrieron sus tests); MP4 del esqueleto; lector de pantalla real.

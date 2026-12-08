@@ -70,6 +70,10 @@ abstract final class Movimiento {
   /// Lo que tarda el brillo en cruzar un botón principal.
   static const brillo = Duration(milliseconds: 1100);
 
+  /// Una pasada del brillo diagonal del esqueleto: de baja frecuencia (≈ 0,55 Hz), para que
+  /// la espera no parpadee.
+  static const brilloDeEsqueleto = Duration(milliseconds: 1800);
+
   /// Cada cuánto vuelve a cruzar: lo bastante espaciado para no ser un parpadeo.
   static const pausaDelBrillo = Duration(milliseconds: 4200);
 
