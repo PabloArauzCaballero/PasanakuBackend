@@ -166,6 +166,18 @@ aportaya:
       SALDO_GRUPOS:
         BOB: ${CUENTA_LOGICA_SALDO_GRUPOS_BOB:2.1.02}
         USD: ${CUENTA_LOGICA_SALDO_GRUPOS_USD:}
+      # tarifas.comision_devengada (H1.S2.M1): D 1.2.01 cuentas por cobrar - comisiones / H 4.1 ingresos por comisiones /
+      # H 2.2.01 IVA debito fiscal (el impuesto va ENTERO a una cuenta: el devengo no trae el desglose IVA/IT). Codigos del plan
+      # MINIMO; solo BOB (el plan no tiene cuentas en USD: una comision en dolares se rechaza, AP-CU24-02). Contabilidad confirma.
+      COMISIONES_POR_COBRAR:
+        BOB: ${CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB:1.2.01}
+        USD: ${CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD:}
+      INGRESO_COMISIONES:
+        BOB: ${CUENTA_LOGICA_INGRESO_COMISIONES_BOB:4.1}
+        USD: ${CUENTA_LOGICA_INGRESO_COMISIONES_USD:}
+      IMPUESTO_POR_PAGAR:
+        BOB: ${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB:2.2.01}
+        USD: ${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD:}
 
 management:
   endpoint:

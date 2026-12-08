@@ -91,8 +91,8 @@ public class ConsumoDeAsientos {
     @Transactional
     public Salida procesar(EventoRecibido evento) {
         JsonNode asiento = evento.carga().path("asiento");
-        if (asiento.isMissingNode() || asiento.isNull()) {
-            // Un evento sin partidas (p. ej. respaldo_insuficiente) no es un error: no hay nada que asentar.
+        if (asiento.isMissingNode() || asiento.isNull() || asiento.path("partidas").isEmpty()) {
+            // Un evento sin partidas (p. ej. un devengo exonerado, de total cero) no es un error: no hay nada que asentar.
             return new Salida(Resultado.SIN_ASIENTO, Optional.empty());
         }
         ContextoSesion ctx = ContextoSesion.deSistema(
