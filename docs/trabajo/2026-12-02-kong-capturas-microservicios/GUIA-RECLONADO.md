@@ -1,9 +1,8 @@
 # Guía de re-clonado tras la reescritura del historial (H1.S3.M5)
 
-> **No uses esta guía todavía.** La reescritura (H1.S3.M1–M4) **no se ejecutó**: es una acción
-> destructiva sobre algo compartido y espera el OK explícito de Pablo en el momento (PLAN, H1.S3).
-> Esta guía es para el día en que el orquestador avise: «historial reescrito, re-cloná».
-> La única parte que conviene hacer **antes** de ese aviso es la sección 1 (subir todo lo pendiente).
+> **El historial YA SE REESCRIBIÓ (2026-12-08).** Re-cloná cada máquina siguiendo esta guía **antes** de
+> volver a trabajar: un solo push desde un clon viejo re-sube las capturas. Empezá por la sección 1 en el
+> clon viejo **sin** hacer `git fetch`. La Mac principal ya está hecha (`Pasanaku-nuevo`, clon viejo sin push).
 
 - Microtarea: H1.S3.M5 del [PLAN](./PLAN.md). Evidencia de cada comando: [evidencia/H1.S3.M5.txt](./evidencia/H1.S3.M5.txt)
   (sandbox sintético, git 2.43.0, Linux).
