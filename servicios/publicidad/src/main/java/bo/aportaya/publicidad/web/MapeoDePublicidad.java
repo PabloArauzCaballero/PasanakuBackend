@@ -128,4 +128,13 @@ final class MapeoDePublicidad {
         respuesta.setTotal(monto(total));
         return respuesta;
     }
+
+    /** La consulta de un socio: 200 con id y estado, o 404 sin más detalle. */
+    static org.springframework.http.ResponseEntity<SalidaSocio> consultaDeSocio(
+            UUID socioId, java.util.Optional<String> estado) {
+        return estado.map(SalidaSocio.EstadoEnum::fromValue)
+                .map(e -> org.springframework.http.ResponseEntity.ok(socio(socioId, e)))
+                .orElseGet(
+                        () -> org.springframework.http.ResponseEntity.notFound().build());
+    }
 }

@@ -160,7 +160,7 @@ export const ErroresCU26 = {
 
 ## Restricciones aplicables
 
-`R-BIL-01` · `R-BIL-06` · `R-AUD-01` · `R-AUD-05` · `R-GAR-03` · `R-GAR-04`
+`R-BIL-01` · `R-BIL-06` · `R-AUD-01` · `R-AUD-05`
 
 ## Evidencia que deja
 

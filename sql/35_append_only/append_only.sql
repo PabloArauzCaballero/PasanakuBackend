@@ -228,11 +228,6 @@ CREATE TRIGGER tg_movimiento_fondo_append_only
   BEFORE UPDATE OR DELETE ON garantia.movimiento_fondo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
-DROP TRIGGER IF EXISTS tg_movimiento_reserva_append_only ON garantia.movimiento_reserva;
-CREATE TRIGGER tg_movimiento_reserva_append_only
-  BEFORE UPDATE OR DELETE ON garantia.movimiento_reserva
-  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
-
 DROP TRIGGER IF EXISTS tg_pago_append_only ON aportes.pago;
 CREATE TRIGGER tg_pago_append_only
   BEFORE UPDATE OR DELETE ON aportes.pago
@@ -251,11 +246,6 @@ CREATE TRIGGER tg_parametro_congelado_grupo_append_only
 DROP TRIGGER IF EXISTS tg_pedido_refondeo_append_only ON entregas.pedido_refondeo;
 CREATE TRIGGER tg_pedido_refondeo_append_only
   BEFORE UPDATE OR DELETE ON entregas.pedido_refondeo
-  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
-
-DROP TRIGGER IF EXISTS tg_recuperacion_respaldo_append_only ON garantia.recuperacion_respaldo;
-CREATE TRIGGER tg_recuperacion_respaldo_append_only
-  BEFORE UPDATE OR DELETE ON garantia.recuperacion_respaldo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_reembolso_append_only ON aportes.reembolso;

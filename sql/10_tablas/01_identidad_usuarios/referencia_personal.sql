@@ -10,7 +10,6 @@ CREATE TABLE IF NOT EXISTS identidad.referencia_personal (
   relacion                           VARCHAR(20) NOT NULL,
   verificada                         BOOLEAN DEFAULT FALSE NOT NULL,
   verificada_en                      TIMESTAMPTZ,
-  acepta_ser_avalista                BOOLEAN DEFAULT FALSE NOT NULL,
   CONSTRAINT pk_referencia_personal PRIMARY KEY (id),
   CONSTRAINT ck_referencia_personal_relacion CHECK (relacion IN ('FAMILIAR', 'LABORAL', 'VECINAL'))
 );

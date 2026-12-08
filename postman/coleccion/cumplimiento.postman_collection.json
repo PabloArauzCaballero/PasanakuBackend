@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · cumplimiento",
-    "description": "# AportaYa · cumplimiento\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**32 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · cumplimiento\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**33 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -2241,6 +2241,91 @@
       ]
     },
     {
+      "name": "sesionarComite · Registrar la sesion de un comite de gobierno y levantar su acta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/cumplimiento/comites/sesiones",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "cumplimiento",
+            "comites",
+            "sesiones"
+          ],
+          "variable": []
+        },
+        "description": "## Registrar la sesion de un comite de gobierno y levantar su acta\n\nValida quorum, composicion y partes interesadas, levanta el acta y hace surtir efecto lo aprobado en la misma transaccion. Quien levanta el acta es la sesion: el cuerpo no lleva actor. El numero de acta es unico por comite: repetir la misma sesion (mismo numero y mismo hash) devuelve el acta que ya hay (200); el mismo numero con otro hash es AP-CU94-05. Exige GOBIERNO_SESIONAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `sesionarComite` |\n| **Ruta** | `POST /api/v1/cumplimiento/comites/sesiones` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"comiteTipo\": \"comiteTipo-de-prueba\",\n  \"numeroDeActa\": \"numeroDeActa-de-prueba\",\n  \"fechaSesion\": \"{{fecha_hoy}}\",\n  \"asistentes\": [\n    {\n      \"usuarioId\": \"{{usuarioId}}\",\n      \"rol\": \"rol-de-prueba\"\n    }\n  ],\n  \"votos\": [\n    {\n      \"asunto\": 0,\n      \"usuarioId\": \"{{usuarioId}}\",\n      \"voto\": \"A_FAVOR\",\n      \"motivoAbstencion\": \"motivoAbstencion-de-prueba\"\n    }\n  ],\n  \"interesados\": [\n    {\n      \"asunto\": 0,\n      \"usuariosIds\": [\n        \"{{usuariosIds}}\"\n      ]\n    }\n  ],\n  \"asuntos\": [\n    {\n      \"referenciaTipo\": \"referenciaTipo-de-prueba\",\n      \"referenciaId\": \"{{referenciaId}}\",\n      \"resumen\": \"resumen-de-prueba\",\n      \"decision\": \"APROBAR\",\n      \"fundamento\": \"fundamento-de-prueba\",\n      \"compromisos\": [\n        {\n          \"descripcion\": \"descripcion-de-prueba\",\n          \"responsableId\": \"{{responsableId}}\",\n          \"fechaLimite\": \"{{fecha_hoy}}\"\n        }\n      ]\n    }\n  ],\n  \"hashDocumento\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 201, 401, 403, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "aprobarYEnviarReporte · Aprobar el reporte y registrar su envio al organismo",
       "request": {
         "method": "POST",
@@ -2880,6 +2965,10 @@
     },
     {
       "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "usuariosIds",
       "value": ""
     }
   ]

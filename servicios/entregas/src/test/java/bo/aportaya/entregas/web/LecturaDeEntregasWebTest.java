@@ -79,7 +79,6 @@ class LecturaDeEntregasWebTest {
                 new BigDecimal("6000.00"),
                 BigDecimal.ZERO,
                 BigDecimal.ZERO,
-                BigDecimal.ZERO,
                 x,
                 OffsetDateTime.parse("2026-12-02T09:00:00Z"),
                 null,

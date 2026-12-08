@@ -127,10 +127,8 @@ class CU66Test extends BaseDeGarantia {
         SalidaReemplazo salida = transaccion.execute(t -> reemplazoCU.proponer(
                 new EntradaReemplazo(c.expedienteId(), c.escenario().cupoId(), null, bob("0.00"), true), c.gestor()));
 
-        // HUECO DECLARADO: `plan_contingencia` existe en el modelo pero ningun caso de
-        // uso de este carril lo escribe, y el trabajo de vencimiento no esta cableado.
-        // Ver H-5 del informe. Lo que si queda es la senal: un reemplazo BUSCANDO sin
-        // candidato es exactamente la condicion que dispara la contingencia.
+        // `plan_contingencia` se retiro del modelo (F2.M3). Lo que queda es la senal: un
+        // reemplazo BUSCANDO sin candidato.
         assertThat(salida.estado()).isEqualTo("BUSCANDO");
         assertThat(contar(
                         """

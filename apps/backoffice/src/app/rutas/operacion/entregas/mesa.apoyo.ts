@@ -17,7 +17,7 @@ export const GW = 'http://gw/api/v1'
 export const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 export const ENTREGA = U(99)
 export const dinero = (monto: string, moneda = 'BOB') => ({ monto, moneda })
-export const FONDEO = { entregaId: ENTREGA, fondeoId: U(98), estado: 'FONDEADO', pozo: dinero('1200.00'), confirmado: dinero('1200.00'), cubiertoMutual: dinero('0.00'), cubiertoEmpresa: dinero('0.00'), pendiente: dinero('0.00'), esNuevo: true }
+export const FONDEO = { entregaId: ENTREGA, fondeoId: U(98), estado: 'FONDEADO', pozo: dinero('1200.00'), confirmado: dinero('1200.00'), cubiertoMutual: dinero('0.00'), pendiente: dinero('0.00'), esNuevo: true }
 export const sinRespuesta = (r: TestRequest) => r.error(new ProgressEvent('error'), { status: 0, statusText: '' })
 export const rechazo = (r: TestRequest, status: number, codigo: string) => r.flush({ codigo, mensaje: 'CRUDO-DEL-SERVIDOR', trazaId: 't' }, { status, statusText: 'x' })
 export const texto = (f: ComponentFixture<unknown>) => (f.nativeElement as HTMLElement).textContent ?? ''
