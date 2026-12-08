@@ -4,6 +4,7 @@ import '../atomos/boton.dart';
 import '../atomos/boton_tamano.dart';
 import '../atomos/boton_variante.dart';
 import '../tokens/tokens.dart';
+import 'mostrar_hoja_de_marca.dart';
 
 /// Panel inferior con asa y esquinas `Radios.xl`. Para confirmar una operación de
 /// dinero: dice **qué** y **por cuánto**, y el botón de confirmar es el único naranja.
@@ -27,9 +28,8 @@ class HojaDeConfirmacion extends StatelessWidget {
   final bool peligro;
 
   static Future<T?> mostrar<T>(BuildContext context, {required Widget hoja}) =>
-      showModalBottomSheet<T>(
-        context: context,
-        isScrollControlled: true,
+      mostrarHojaDeMarca<T>(
+        context,
         backgroundColor: Colors.transparent,
         builder: (_) => hoja,
       );
