@@ -7,6 +7,8 @@
 #   · Aplica infra/seeders/dev/17-usuarios-e2e-sinteticos.json (el SQL de abajo lo genera scripts/generar_semillas.py;
 #     no se edita): 4 usuarios sinteticos (otorgante, A, B, OP), sus roles, el segundo factor SMS de A y B, la habilitacion de A como organizador
 #     y su contrato de organizador SINTETICO (R-ORG-02 lo exige para crear un grupo).
+#     Ademas, la billetera BOB de A y B, en cero y con los valores de AperturaDeBilleteras: en TEST nadie emite
+#     identidad.usuario_registrado para estas cuentas sembradas, y sin billetera no pueden recargar (AP-CU13-01).
 #   · Les pone credencial (A y B siempre; OP SOLO si viene CUENTA_OP_CLAVE, sin ella OP queda sin credencial): Argon2id de `contrasena + pimienta`, igual que Argon2Hasheador. La pimienta se lee
 #     del entorno del contenedor de identidad (docker exec ... printenv): no pasa por la linea de comandos,
 #     no se imprime y no se guarda. Las contrasenas vienen de un archivo que vive FUERA del repositorio.
@@ -231,6 +233,16 @@ BEGIN
     INSERT INTO contrato_organizador (id, organizador_id, version, contenido_hash, obligaciones, causales_rescision, firmado_en, token_firma_id, vigente_desde, vigente_hasta, rescindido_en, motivo_rescision) VALUES
       ('e2e00000-0000-4000-8000-0000000000e1', 'e2e00000-0000-4000-8000-0000000000c1', 'SINT-1', '29c7ac9cd1b84f6b377809ed16bca25fa6ac3d4263b396bea0e4a727eff6b38e', 'SINTETICO sandbox de TEST: contrato de organizador de prueba, sin valor juridico', 'SINTETICO sandbox de TEST: se retira con sembrar_test.sh --retirar', now() - interval '1 hour', 'e2e00000-0000-4000-8000-0000000000f1', current_date - 1, NULL, NULL, NULL)
     ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO cuenta_billetera (id, numero_cuenta, tipo, usuario_id, moneda, estado, nivel_debida_diligencia, permite_saldo_negativo, fecha_apertura, politica_billetera_id) VALUES
+      ('e2e00000-0000-4000-8000-0000000b0001', 'BOB-8000000000000001', 'USUARIO', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-E2E-A'), 'BOB', 'ACTIVA', 'SIMPLIFICADA', FALSE, now(), (SELECT id FROM politica_billetera WHERE codigo = 'GENERAL_BOB')),
+      ('e2e00000-0000-4000-8000-0000000b0002', 'BOB-8000000000000002', 'USUARIO', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-E2E-B'), 'BOB', 'ACTIVA', 'SIMPLIFICADA', FALSE, now(), (SELECT id FROM politica_billetera WHERE codigo = 'GENERAL_BOB'))
+    ON CONFLICT (numero_cuenta) DO NOTHING;
   END IF;
 END $siembra$;
 SQL_SEMILLA_E2E

@@ -1,0 +1,3 @@
+testsuite name="bo.aportaya.grupos.AliasDeTransferenciaRepositorioTest" tests="11" skipped="0" failures="0" errors="0"
+testsuite name="CU-68 · postularse a un grupo" tests="2" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.web.GruposPostulacionWebTest" tests="2" skipped="0" failures="0" errors="0"

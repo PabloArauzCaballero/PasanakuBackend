@@ -1122,6 +1122,8 @@ entity "usuario_interno" as usuint {
 entity "rol_permiso" as rolperm {
   * # rol_id : UUID <<PK, FK>>
   * # permiso_id : UUID <<PK, FK>>
+  --
+  vigente_hasta : TIMESTAMPTZ <<NULL>>
 }
 
 entity "asignacion_rol" as asigrol {

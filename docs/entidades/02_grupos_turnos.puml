@@ -752,7 +752,7 @@ entity "traspaso_cupo" as trasp {
   # participante_origen_id : UUID <<FK>>
   # participante_destino_id : UUID <<FK>>
   motivo : VARCHAR(30) <<CK>>
-  deuda_transferida : DECIMAL(14,2)
+  deuda_transferida : DECIMAL(14,2) <<CK: >= 0>>
   derecho_cobro_transferido : BOOLEAN
   # aprobado_por_acuerdo_id : UUID <<FK, NULL>>
   fecha : TIMESTAMPTZ
@@ -866,8 +866,8 @@ entity "periodo" as periodo {
   fecha_fin_gracia : DATE
   fecha_entrega_prevista : DATE
   estado : VARCHAR(15) <<CK, IDX>>
-  monto_objetivo : DECIMAL(14,2)
-  monto_recaudado : DECIMAL(14,2)
+  monto_objetivo : DECIMAL(14,2) <<CK: >= 0>>
+  monto_recaudado : DECIMAL(14,2) <<CK: >= 0>>
   cupos_morosos : SMALLINT
   cuotas_confirmadas : SMALLINT <<NULL>>
   cuotas_confirmadas_en : TIMESTAMPTZ <<NULL>>
@@ -882,7 +882,7 @@ entity "turno" as turno {
   orden_asignado : SMALLINT
   estado : VARCHAR(15) <<CK>>
   criterio_asignacion : VARCHAR(25)
-  monto_estimado_cobro : DECIMAL(14,2)
+  monto_estimado_cobro : DECIMAL(14,2) <<CK: >= 0>>
   confirmado_en : TIMESTAMPTZ <<NULL>>
 }
 
@@ -948,9 +948,9 @@ entity "postulacion_emparejamiento" as postul {
   * id : UUID <<PK>>
   --
   # usuario_id : UUID <<FK, IDX>>
-  monto_deseado : DECIMAL(14,2)
-  rango_monto_min : DECIMAL(14,2)
-  rango_monto_max : DECIMAL(14,2)
+  monto_deseado : DECIMAL(14,2) <<CK: >= 0>>
+  rango_monto_min : DECIMAL(14,2) <<CK: >= 0>>
+  rango_monto_max : DECIMAL(14,2) <<CK: >= 0>>
   periodicidad_deseada : VARCHAR(15)
   fecha_inicio_deseada : DATE
   preferencia_turno : VARCHAR(15) <<CK>>
@@ -975,7 +975,7 @@ entity "propuesta_grupo" as propu {
   * id : UUID <<PK>>
   --
   # criterio_id : UUID <<FK>>
-  monto_aporte : DECIMAL(14,2)
+  monto_aporte : DECIMAL(14,2) <<CK: >= 0>>
   periodicidad : VARCHAR(15)
   puntaje_cohesion : DECIMAL(5,2)
   riesgo_estimado : DECIMAL(5,2)

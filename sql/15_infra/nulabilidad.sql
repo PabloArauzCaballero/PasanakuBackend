@@ -577,6 +577,7 @@ ALTER TABLE identidad.rol ALTER COLUMN creado_por DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN departamento DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN descripcion DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN retirado_en DROP NOT NULL;
+ALTER TABLE identidad.rol_permiso ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE identidad.sesion ALTER COLUMN geolocalizacion_aprox DROP NOT NULL;
 ALTER TABLE identidad.sesion ALTER COLUMN motivo_revocacion DROP NOT NULL;
 ALTER TABLE identidad.sesion ALTER COLUMN refresco_familia_id DROP NOT NULL;

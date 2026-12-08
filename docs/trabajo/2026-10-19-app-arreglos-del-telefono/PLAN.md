@@ -69,7 +69,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H5.M1 | Reproducir en emulador con PIN | Se observa (o no) el fallo con el APK v8 | `adb` + captura | HECHO |
-| H5.M2 | Arreglo del lado nativo/Dart según la causa | Tocar el botón muestra el PIN del sistema, también tras apagar la pantalla | emulador + captura | A MEDIAS — anda en emulador solo-PIN; falta el teléfono del usuario |
+| H5.M2 | Arreglo del lado nativo/Dart según la causa | Tocar el botón muestra el PIN del sistema, también tras apagar la pantalla | emulador + captura | A MEDIAS — Qué anda: en emulador con solo PIN el botón muestra el PIN del sistema. Qué no anda: no se probó en el teléfono del usuario ni tras apagar la pantalla en equipo real. Qué falta exactamente: probar en el teléfono de Pablo (tocar el botón, apagar y encender la pantalla, volver a tocar). Dónde quedó: código en `dev`; falta solo la corrida en TEST/dispositivo (Mac de Pablo). |
 | H5.M3 | «Entrar con mi contraseña» sin espera muda | Se cierra local al instante; la revocación remota sigue sola | `flutter test test/dominio/cierre_de_sesion_test.dart` | HECHO |
 
 ## H6 — Login: sin contraseñas de puros espacios

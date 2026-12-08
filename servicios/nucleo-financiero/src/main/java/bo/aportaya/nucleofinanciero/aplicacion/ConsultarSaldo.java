@@ -33,7 +33,12 @@ public class ConsultarSaldo {
     }
 
     public Salida ejecutar(UUID cuentaId, ContextoSesion ctx) {
-        Salida propia = lectura.ejecutar(cuentaId, ctx);
+        return ejecutar(cuentaId, ctx, false);
+    }
+
+    /** D2: {@code tienePermisoDelegado} sale del TOKEN ({@code BILLETERA_VER_TERCEROS}), nunca del cuerpo. */
+    public Salida ejecutar(UUID cuentaId, ContextoSesion ctx, boolean tienePermisoDelegado) {
+        Salida propia = lectura.ejecutar(cuentaId, ctx, tienePermisoDelegado);
         if (propia.titularId() == null) {
             // Una cuenta de grupo o de sistema no tiene un titular persona al que preguntarle.
             return propia;

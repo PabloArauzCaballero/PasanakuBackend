@@ -1,0 +1,10 @@
+## 1) base EXISTENTE (sql de origin/dev) — columna vigente_hasta antes:
+aplicar(old) exit=0
+0
+filas rol_permiso antes: 0, DELETE de svc_identidad: true
+## 2) se aplica el sql NUEVO encima (expandir, 97.3.5)
+aplicar(new) exit=0
+columna vigente_hasta: 1
+filas rol_permiso despues: 0, con vigencia cerrada: 0, DELETE de svc_identidad: false
+## 3) segunda aplicacion (idempotente)
+aplicar(new) 2a vez exit=0

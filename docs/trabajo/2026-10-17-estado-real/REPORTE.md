@@ -1,3 +1,5 @@
+> **AVANCE: 6 / 6 — 100,0 %.** (cierre de sueltos 2026-12-08; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-10-17-estado-real/PLAN.md`)
+
 # Reporte — «Arquitectura y estado» con la salud REAL de cada servicio
 
 > **AVANCE: 5 / 6 — 83,3 %.** Falta H1.S3.M1 (PRs a dev y test con CI en verde).
@@ -56,3 +58,9 @@ ninguna
 ## Decisiones y ambigüedades
 - A1: quién ve la salud → TABLERO_SISTEMAS_VER o AUDITORIA_LEER; la pantalla sigue abierta y sin permiso lo dice.
   Confirmar con Pablo.
+
+## Cierre de sueltos 2026-12-08
+Estados del PLAN actualizados con evidencia en `evidencia/` (triage contra `origin/dev` ef4874cc8; PostgreSQL 16 local, Flutter 3.44.8, doble de lo externo declarado en cada fila).
+
+### No cubierto (consolidado)
+No se ejerció el kill-test (apagar un servicio y ver la pantalla) en este turno.

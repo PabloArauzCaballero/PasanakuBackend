@@ -158,7 +158,7 @@ class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
     @Test
     @DisplayName("movimientos · 200 con cada línea; 400 con un límite fuera de 1..100")
     void movimientos() throws Exception {
-        when(consultasDeMovimientos.ejecutar(eq(CUENTA), eq(5), any()))
+        when(consultasDeMovimientos.ejecutar(eq(CUENTA), eq(5), any(), org.mockito.ArgumentMatchers.anyBoolean()))
                 .thenReturn(new ConsultarMovimientosBilletera.Salida(
                         CUENTA,
                         List.of(new ConsultarMovimientosBilletera.Movimiento(

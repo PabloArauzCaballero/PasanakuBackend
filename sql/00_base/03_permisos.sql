@@ -217,10 +217,9 @@ REVOKE DELETE ON cumplimiento.beneficiario_final FROM svc_cumplimiento;  -- decl
 REVOKE DELETE ON cumplimiento.declaracion_pep FROM svc_cumplimiento;  -- declaración de debida diligencia: R-AUD-08
 REVOKE DELETE ON identidad.factor_mfa FROM svc_identidad;  -- factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)
 REVOKE DELETE ON transparencia.puntaje_reputacion FROM svc_transparencia;  -- R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro
+REVOKE DELETE ON identidad.rol_permiso FROM svc_identidad;  -- D3 (Pablo, 2026-12-08): revocar un permiso cierra su vigencia (`vigente_hasta`), nunca se borra la fila
 -- EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83): cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta.
 GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
--- RolesPersonalizadosRepositorio.quitarPermisos (CU-135): tabla de enlace sin datos propios: los permisos quitados quedan en el evento de bitácora de CU-135 (EventosDeRoles.detalleDeEdicion, por outbox) y, con cuatro ojos, en la solicitud.
-GRANT DELETE ON identidad.rol_permiso TO svc_identidad;
 
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero
 --   la escritura en caliente la tiene solo el servicio dueño del ciclo

@@ -48,6 +48,13 @@ aportaya:
     # Lo que se cotiza es lo que se cobra (R-TAR-02), y una cotizacion vieja deja de
     # serlo: pasado este plazo se vuelve a cotizar contra el tarifario de hoy.
     vigencia-de-cotizacion: PT15M
+  tarifas:
+    tipo-cambio:
+      # D14 (Pablo, 2026-12-08): el tipo de cambio del tarifario es el OFICIAL del BCB, leido de catalogo.tipo_cambio con su
+      # fecha y su fuente; este servicio no inventa ni completa cotizaciones. Sin cotizacion valida no se cobra.
+      fuente: ${TIPO_CAMBIO_FUENTE:BCB}
+      # PROPUESTO, a confirmar por negocio/cumplimiento (regla 97.5.4): cuantos dias de atraso tolera la cotizacion.
+      antiguedad-maxima-dias: ${TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS:5}
 
 management:
   endpoint:

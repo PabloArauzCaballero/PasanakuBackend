@@ -117,3 +117,7 @@ Salida literal clave (recortada): `sql/ generado: 383 tablas · 754 claves forá
 ### Riesgos residuales
 - Backoffice editado sin typecheck.
 - Procesos: se levantó un PostgreSQL local en el puerto 5433 (`/tmp/pgd`) y un worktree `/home/user/wt-b`; efímeros de esta sesión.
+## Sesión impl2 (hitos impares, 2026-12-08)
+- Peldaño `WRITTEN` + arnés ad hoc (`RUNS`): H3.S3.M5 — `ResiduoDeRedondeo` y su test JUnit; arnés javac/java PASS en tres niveles (`evidencia/h3s3m5-residuo.txt`).
+- No cubierto: el test JUnit no corrió con Gradle (necesita Postgres en 5433 para `generateJooq`; sin Docker aquí); falta la corrida en TEST/Mac de Pablo.
+- Sin avanzar en esta sesión: el resto de microtareas impares (H3.S1–S8, H1 A MEDIAS) por alcance enorme y falta de base/Docker; siguen como estaban en `PLAN.md`.

@@ -1,3 +1,5 @@
+> **AVANCE: 20 / 21 — 95,2 %.** (cierre de sueltos 2026-12-08; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-10-29-sistemas-pendientes/PLAN.md`)
+
 # Reporte — Cerrar los pendientes de Sistemas
 
 > **AVANCE: 19 / 21 — 90,5 %** (1 `DESCARTADO` y 1 `A MEDIAS`: la verificación en TEST con sesión real). Mergeado en `test` (#243) y `dev` (#244).
@@ -81,3 +83,9 @@ Todo dato de prueba es sintético: códigos `P…`, `M…`, `T…`, fechas de 20
 2. Outbox por servicio, a partir de métricas: auditoria no puede leer el esquema de otros servicios.
 3. Detectado y Mitigado cuentan como abiertos; Post mortem y Resuelto, como cerrados.
 4. El costo de Proveedores es el del último mes cerrado en hora de La Paz.
+
+## Cierre de sueltos 2026-12-08
+Estados del PLAN actualizados con evidencia en `evidencia/` (triage contra `origin/dev` ef4874cc8; PostgreSQL 16 local, Flutter 3.44.8, doble de lo externo declarado en cada fila).
+
+### No cubierto (consolidado)
+TEST real: ingreso como ADMIN_PLATAFORMA y `fuenteDisponible=true` en Outbox. Cerrada contra doble (cliente simulado).

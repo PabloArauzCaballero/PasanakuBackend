@@ -495,6 +495,13 @@ CK_AMPLIADOS = {
     "pago": ["monto_comision_proveedor", "monto_neto_acreditado"],
     "reembolso": ["monto"],
     "disputa_pago": ["monto_disputado"],
+    # 2026-12-08: F1.S1.M6 (ANF-DINERO-001, regla 91.2.2) — CHECK de importe no negativo en los importes de grupos
+    # (rehecho desde el modelo tras el PR #770 rechazado). Sin esta entrada una base ya aplicada (TEST) no los recibe.
+    "traspaso_cupo": ["deuda_transferida"],
+    "periodo": ["monto_objetivo", "monto_recaudado"],
+    "turno": ["monto_estimado_cobro"],
+    "postulacion_emparejamiento": ["monto_deseado", "rango_monto_min", "rango_monto_max"],
+    "propuesta_grupo": ["monto_aporte"],
     # 2026-11-24: CU-134 (D-14, D-15) — cuenta comprometida como motivo de bloqueo, y la
     # ficha del participante y el correo como datos cuya lectura deja rastro.
     "bloqueo_cuenta": ["motivo"],
