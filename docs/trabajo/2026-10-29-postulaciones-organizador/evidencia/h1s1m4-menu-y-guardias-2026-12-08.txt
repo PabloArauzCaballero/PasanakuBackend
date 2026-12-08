@@ -1,0 +1,12 @@
+$ yarn ng test --include=src/app/nucleo/menu-y-guardias.spec.ts --watch=false  (apps/backoffice, origin/dev ef4874cc8 + esta rama, 2026-12-08)
+ Test Files  1 passed (1)
+      Tests  105 passed (105)
+   Start at  14:11:42
+   Duration  19.17s (transform 3.81s, setup 330ms, import 444ms, tests 17.75s, environment 500ms)
+
+
+$ yarn ng test --include=src/app/rutas/postulaciones/*.spec.ts --watch=false
+      Tests  13 passed (13)
+   Start at  14:12:12
+   Duration  1.74s (transform 246ms, setup 256ms, import 286ms, tests 660ms, environment 411ms)
+

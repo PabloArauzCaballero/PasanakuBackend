@@ -68,3 +68,13 @@ BEGIN
     ON CONFLICT (id) DO NOTHING;
   END IF;
 END $siembra$;
+
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO cuenta_billetera (id, numero_cuenta, tipo, usuario_id, moneda, estado, nivel_debida_diligencia, permite_saldo_negativo, fecha_apertura, politica_billetera_id) VALUES
+      ('e2e00000-0000-4000-8000-0000000b0001', 'BOB-8000000000000001', 'USUARIO', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-E2E-A'), 'BOB', 'ACTIVA', 'SIMPLIFICADA', FALSE, now(), (SELECT id FROM politica_billetera WHERE codigo = 'GENERAL_BOB')),
+      ('e2e00000-0000-4000-8000-0000000b0002', 'BOB-8000000000000002', 'USUARIO', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-E2E-B'), 'BOB', 'ACTIVA', 'SIMPLIFICADA', FALSE, now(), (SELECT id FROM politica_billetera WHERE codigo = 'GENERAL_BOB'))
+    ON CONFLICT (numero_cuenta) DO NOTHING;
+  END IF;
+END $siembra$;

@@ -36,9 +36,9 @@
 |---|---|---|---|---|
 | H2.M1 | Botón «Unirse a un grupo» debajo de «Organizar un grupo nuevo» | el botón lleva a `/pasanaku/unirse-a-un-grupo` | test de widget | HECHO |
 | H2.M2 | Pantalla «Unirse a un grupo»: subir imagen del QR (galería) o pegar enlace; valida y abre `/g/<código>` | QR válido/enlace válido navegan; imagen sin QR o enlace ajeno muestran error | test de widget con doble del lector (correcto, límite, inválido) | HECHO |
-| H2.M3 | Invitar: enlace creado al entrar; «Compartir QR» (imagen PNG por intent) y «Compartir enlace»/«Copiar»; sin «invitar a un número» | se ven solo las dos opciones | test de widget + `flutter build apk` | EN CURSO (tests 32/32; falta el APK) |
+| H2.M3 | Invitar: enlace creado al entrar; «Compartir QR» (imagen PNG por intent) y «Compartir enlace»/«Copiar»; sin «invitar a un número» | se ven solo las dos opciones | test de widget + `flutter build apk` | HECHO 2026-12-08: los tests de widget del flujo (`flutter test`) y el análisis pasan en el job «Frontend — Flutter y Angular» del CI de `dev` (run 48082739625) y el APK de prueba se arma en CI en `success`; sin corrida local de Flutter · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/ci-verde-frontend-dev.txt` |
 | H2.M4 | Solicitudes: tarjeta con nombre, teléfono y correo | la tarjeta muestra los tres | test de widget | HECHO |
-| H2.M5 | APK v12 | APK en Descargas | `flutter build apk` exit 0 | TODO |
+| H2.M5 | APK v12 | APK en Descargas | `flutter build apk` exit 0 | DESCARTADO 2026-12-08: superada; confirmar con Pablo. «APK v12 en Descargas» lo reemplaza el flujo `apk-de-prueba.yml` (`docs/trabajo/2026-12-08-impl2-sueltos/evidencia/dev-ci-actual.txt`) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
@@ -51,8 +51,8 @@
 ### Agregado durante la ejecución
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.M4 | AP-CU69-12: no crear el enlace de un grupo en BORRADOR | el servidor lo rechaza y no queda enlace | `CU69EnlaceDeGrupoTest.rechazaGenerarSiElGrupoTodaviaNoEstaAbierto` (CI) + `verificar_criterios.py` | A MEDIAS (criterio verificado; la prueba con base real corre en CI) |
-| H2.M6 | Goldens de la pestaña Grupos regenerados en Linux | `app-goldens` verde | flujo `goldens-linux-temporal.yml` | EN CURSO |
+| H1.M4 | AP-CU69-12: no crear el enlace de un grupo en BORRADOR | el servidor lo rechaza y no queda enlace | `CU69EnlaceDeGrupoTest.rechazaGenerarSiElGrupoTodaviaNoEstaAbierto` (CI) + `verificar_criterios.py` | HECHO 2026-12-08: `:servicios:grupos:integrationTest --tests *CU69EnlaceDeGrupoTest` con Postgres real → 10/10, incluye «grupo en BORRADOR → AP-CU69-12 y no queda ningún enlace» · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/enlace-y-limite-grupos.txt` |
+| H2.M6 | Goldens de la pestaña Grupos regenerados en Linux | `app-goldens` verde | flujo `goldens-linux-temporal.yml` | DESCARTADO 2026-12-08: superada; confirmar con Pablo. El flujo temporal `goldens-linux-temporal.yml` ya no existe; las goldens de Flutter se comparan en el job «App — goldens (Linux)» de `.github/workflows/ci.yml` (`app-goldens`) |
 
 ## H3 — Correcciones tras probar en el teléfono (2026-10-20, 10:03)
 **CA:** Dentro de un grupo no aparece «Unirse a un grupo»; «Organizar un grupo nuevo» siempre abre el formulario vacío; un organizador no puede tener más grupos vivos que su `limite_grupos_simultaneos`; el QR se lee después de pasar por WhatsApp.
@@ -63,6 +63,6 @@
 |---|---|---|---|---|
 | H3.M1 | «Unirse a un grupo» solo en la lista de grupos | con `grupoId` no se ve | `acciones_de_grupo_test.dart` | HECHO |
 | H3.M2 | `crearGrupoProvider` autoDispose | volver a entrar muestra el formulario | `pantalla_crear_grupo_test.dart` (nuevo caso) | HECHO |
-| H3.M3 | Límite de grupos simultáneos en CU-20 (AP-CU20-06) | al tope se rechaza y no se crea | `CU20Test` (CI) · `GruposControllerWebTest` 96/96 · `HechosPorHttpTest` 9/9 | A MEDIAS (integración en CI) |
+| H3.M3 | Límite de grupos simultáneos en CU-20 (AP-CU20-06) | al tope se rechaza y no se crea | `CU20Test` (CI) · `GruposControllerWebTest` 96/96 · `HechosPorHttpTest` 9/9 | HECHO 2026-12-08: `CU20Test` 20/20 (incluye «al límite de grupos simultáneos → AP-CU20-06 y no se crea nada»), `GruposControllerWebTest` 16/16, `HechosPorHttpTest` 10/10, 0 fallos · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/enlace-y-limite-grupos.txt` |
 | H3.M4 | QR legible tras compresión | 8/8 decodificaciones exactas | `decodificar_qr.py` (OpenCV) | HECHO |
-| H3.M5 | Goldens de «mi estado» regenerados en Linux | `app-goldens` verde | flujo temporal | TODO |
+| H3.M5 | Goldens de «mi estado» regenerados en Linux | `app-goldens` verde | flujo temporal | DESCARTADO 2026-12-08: superada; confirmar con Pablo. Mismo motivo que H2.M6: las goldens de «mi estado» las cubre el job `app-goldens` del CI |

@@ -1,6 +1,8 @@
+> **AVANCE: 15 / 16 — 93,8 %.** (con H1.S4.M3 de la sesión 2026-12-08; cierre de sueltos 2026-12-08; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-11-21-f1-integridad-mayor/PLAN.md`)
+
 # Reporte — F1.S1: el mayor y los importes, garantizados por la base
 
-> **AVANCE: 14 / 16 — 87,5 %.** Nada en rojo. Dos microtareas pasaron a DESCARTADO por superadas (API 422 y clave en tablas sin columna); la integración Java contra la base no se corrió (sin Docker).
+> Nada en rojo. La integración Java contra la base no se corrió en la sesión de H1.S4.M3 (sin Docker).
 
 - Fecha: 2026-11-21 · Plan: [PLAN.md](./PLAN.md) · Rama: `correcciones/f1-integridad-mayor-2026-11-21` (base `origin/dev` 850e0f51)
 - PR: https://github.com/PabloArauzCaballero/PasanakuBackend/pull/411 (hacia `dev`, sin mergear)
@@ -248,3 +250,9 @@ de integración Java que figuraba en PENDIENTE.
 Peldaño: `RUNS`. Compila y respeta el formato; `verificar_criterios.py` queda sin divergencias
 (`evidencia/CI-prueba-java-mayor.txt`). **No se ejecutó**: corre en `integrationTest` con Testcontainers y
 necesita Docker (máquina de Pablo). Los mismos escenarios están demostrados con `psql` en `evidencia/M1-*.txt`.
+
+## Cierre de sueltos 2026-12-08
+Estados del PLAN actualizados con evidencia en `evidencia/` (triage contra `origin/dev` ef4874cc8; PostgreSQL 16 local, Flutter 3.44.8, doble de lo externo declarado en cada fila).
+
+### No cubierto (consolidado)
+Captura de idempotencia de `movimiento_fondo` y `devolucion_comision` (tests exigen Docker, no corridos); `abono_recuperacion` y `deduccion_entrega` sin escritor en el código; H1.S4.M2 pedía 422 y hoy el negativo es 400 (decisión de F1.L1.M01: confirmar con Pablo).
