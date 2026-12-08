@@ -24,14 +24,14 @@
 ## H1 — El operador resuelve postulaciones desde el backoffice
 **CA:** Dada una postulación PENDIENTE, cuando el operador la abre y la aprueba con motivo, entonces el servidor recibe `POST …/resolucion` con `{decision, motivo, revisionEsperada}` y clave, y la pantalla muestra la decisión registrada.
 **DoD:** specs dirigidos + menú⇔guardias + typecheck en verde; ejercicio en TEST cuando haya una postulación.
-**Estado:** A MEDIAS — ver REPORTE.md
+**Estado:** HECHO en lo local (TESTED); falta solo el ejercicio en TEST con una postulación real — ver REPORTE.md
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Dominio `cu90-postulaciones.ts`: bandeja, expediente, resolver, revisar | URLs, cuerpos y clave según contrato | spec del dominio verde | HECHO |
 | H1.S1.M2 | Bandeja (tabla + filtro por estado + paginación por cursor) | lista, vacío, error y carga | spec de la bandeja verde | HECHO |
 | H1.S1.M3 | Expediente + formulario (RESOLVER o REVISAR según `acciones`) | correcto / límite (motivo 1000) / inválido (AP-CU90-04 autoaprobación, AP-CU90-08 revisión) | spec de la pantalla verde | HECHO |
-| H1.S1.M4 | Ruta, permiso de sección y entrada de menú | menú⇔guardias consistente | `menu-y-guardias.spec.ts` verde | A MEDIAS |
+| H1.S1.M4 | Ruta, permiso de sección y entrada de menú | menú⇔guardias consistente | `menu-y-guardias.spec.ts` verde | HECHO — 2026-12-08, sobre origin/dev: menu-y-guardias 105/105, 4 archivos / 170 tests verdes, typecheck exit 0 (`evidencia/menu-y-guardias-dev-2026-12-08.txt`) |
 | H1.S1.M6 | (agregada) Traducciones AP-CU90-03/04/05/07/08 en `nucleo/errores.ts` | el mensaje del servidor no se muestra crudo | spec de la pantalla (AP-CU90-04) | HECHO |
 | H1.S1.M5 | Typecheck + regresión de backoffice | 0 errores nuevos | salida en evidencia/ | HECHO |
 

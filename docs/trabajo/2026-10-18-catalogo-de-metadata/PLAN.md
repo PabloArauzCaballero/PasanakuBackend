@@ -33,7 +33,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Entidad `ficha_gobierno_tabla` en `09_auditoria_reportes.puml` + ficha `.md` + enums | DDL generado con CK de estado y revisión, UQ (esquema, tabla), FK a `politica_retencion` | `python3 scripts/generar_ddl.py` → exit 0 | HECHO — `evidencia/H1-S1-M1-esquema.txt` (338 tablas, bóveda «TODO OK», CU-130 escrito) |
+| H1.S1.M1 | Entidad `ficha_gobierno_tabla` en `09_auditoria_reportes.puml` + ficha `.md` + enums | DDL generado con CK de estado y revisión, UQ (esquema, tabla), FK a `politica_retencion` | `python3 scripts/generar_ddl.py` → exit 0 | HECHO — `evidencia/H1-S1-M1-esquema.txt` (338 tablas, bóveda sin hallazgos, CU-130 escrito) |
 | H1.S1.M2 | Permiso `CATALOGO_DATOS_EDITAR` en seeders mínimos y otorgado a ADMIN_PLATAFORMA | SQL de semillas regenerado lo contiene | generador de semillas + segunda corrida idempotente | HECHO — `evidencia/H1-S1-M2-semillas.txt` (mismo md5 en la segunda corrida) |
 | H1.S1.M3 | Repositorio jOOQ: leer todas las fichas; guardar con versión (insert o update condicionado) | Test contra PostgreSQL real: guarda, lee, versión vieja → conflicto | `./gradlew :servicios:auditoria:integrationTest --tests '*CU130Test'` | HECHO — `evidencia/H1-cu130-integracion.txt` (5/5) |
 
