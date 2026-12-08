@@ -65,19 +65,18 @@ class FondeoDelPozoWebTest {
     }
 
     private static RegistroDelFondeo.Salida salida(boolean nuevo, String pendiente, String estado) {
-        Dinero empresa = bob("1000.00").menos(bob(pendiente));
         return new RegistroDelFondeo.Salida(
                 ENTREGA,
                 FONDEO,
                 estado,
                 new FondeoDelPozo.Resultado(
-                        bob("6000.00"), bob("5000.00"), bob("0.00"), bob("1000.00"), empresa, bob(pendiente)),
+                        bob("6000.00"), bob("5000.00"), bob("0.00"), bob("1000.00"), bob(pendiente)),
                 nuevo);
     }
 
     @Test
     @DisplayName(
-            "201 con el pozo completo, lo que puso la empresa y la deuda en cero; el cuerpo trae solo identificadores")
+            "201 con el pozo completo, la deuda en cero y sin cobertura empresarial; el cuerpo trae solo identificadores")
     void fondeado() throws Exception {
         when(pozo.fondear(any(), any())).thenReturn(salida(true, "0.00", "FONDEADO"));
 
@@ -89,7 +88,7 @@ class FondeoDelPozoWebTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estado").value("FONDEADO"))
                 .andExpect(jsonPath("$.pozo.monto").value("6000.00"))
-                .andExpect(jsonPath("$.cubiertoEmpresa.monto").value("1000.00"))
+                .andExpect(jsonPath("$.cubiertoEmpresa").doesNotExist())
                 .andExpect(jsonPath("$.pendiente.monto").value("0.00"));
 
         var captor = ArgumentCaptor.forClass(CU22EntregarPozoCompleto.Entrada.class);

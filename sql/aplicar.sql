@@ -96,7 +96,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/enlace_pago_rapido.sql
 \ir 10_tablas/03_aportes_pagos_qr/intento_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/pago.sql
-\ir 10_tablas/03_aportes_pagos_qr/comprobante_manual.sql
 \ir 10_tablas/03_aportes_pagos_qr/constancia_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/reembolso.sql
 \ir 10_tablas/03_aportes_pagos_qr/historial_estado_pago.sql
@@ -206,23 +205,14 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/08_garantia_incumplimiento/subrogacion.sql
 \ir 10_tablas/08_garantia_incumplimiento/abono_recuperacion.sql
 \ir 10_tablas/08_garantia_incumplimiento/castigo_deuda.sql
-\ir 10_tablas/08_garantia_incumplimiento/aval_participante.sql
-\ir 10_tablas/08_garantia_incumplimiento/ejecucion_aval.sql
 \ir 10_tablas/08_garantia_incumplimiento/politica_sancion.sql
 \ir 10_tablas/08_garantia_incumplimiento/matriz_sancion.sql
 \ir 10_tablas/08_garantia_incumplimiento/sancion.sql
 \ir 10_tablas/08_garantia_incumplimiento/apelacion_sancion.sql
 \ir 10_tablas/08_garantia_incumplimiento/reemplazo_participante.sql
 \ir 10_tablas/08_garantia_incumplimiento/candidato_reemplazo.sql
-\ir 10_tablas/08_garantia_incumplimiento/plan_contingencia.sql
 \ir 10_tablas/08_garantia_incumplimiento/disolucion_anticipada.sql
 \ir 10_tablas/08_garantia_incumplimiento/liquidacion_participante.sql
-\ir 10_tablas/08_garantia_incumplimiento/capacidad_respaldo.sql
-\ir 10_tablas/08_garantia_incumplimiento/reserva_respaldo.sql
-\ir 10_tablas/08_garantia_incumplimiento/movimiento_reserva.sql
-\ir 10_tablas/08_garantia_incumplimiento/cobertura_respaldo.sql
-\ir 10_tablas/08_garantia_incumplimiento/cobertura_respaldo_linea.sql
-\ir 10_tablas/08_garantia_incumplimiento/recuperacion_respaldo.sql
 --    módulo 09 — Auditoría, Reportes y Cumplimiento
 \ir 10_tablas/09_auditoria_reportes/bitacora_evento.sql
 \ir 10_tablas/09_auditoria_reportes/registro_acceso_datos.sql
