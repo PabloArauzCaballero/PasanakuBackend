@@ -1,0 +1,36 @@
+$ git rev-parse origin/dev origin/test
+93d52a905a82ffae59c692ee0c1637b75abef08c
+ae82ccc5335aac107f9e62eb8fee1f2668a53cce
+$ git merge-base --is-ancestor origin/dev origin/test; echo $?
+1
+$ git rev-list --left-right --count origin/dev...origin/test
+72	27
+$ git diff --stat origin/dev origin/test
+ .../2026-12-05-marketplace-socios/OLA-2/L2/PLAN.md |  10 +-
+ .../OLA-2/L2/REPORTE.md                            |  60 ++----
+ .../OLA-2/L2/evidencia/H2S1M12-ci-head-703.txt     |  27 ---
+ .../OLA-2/L2/evidencia/R4-M11-mutantes.txt         |  11 --
+ .../OLA-2/L2/evidencia/R4-dod-completo.txt         |  35 ----
+ .../OLA-2/L2/evidencia/R5-integrationTest.txt      | 148 ---------------
+ .../OLA-2/L2/evidencia/R5-test.txt                 |  65 -------
+ .../2026-12-05-marketplace-socios/OLA-2/L4/PLAN.md |   6 +-
+ .../OLA-2/L4/REPORTE.md                            |  19 +-
+ .../OLA-2/L4/evidencia/cierre-ci-portal-dev.txt    |  43 -----
+ .../2026-12-05-marketplace-socios/OLA-3/L2/PLAN.md |   5 +-
+ .../OLA-3/L2/REPORTE.md                            |  15 +-
+ .../OLA-3/L2/evidencia/H3.S2.M8-ci-remota.txt      |  32 ----
+ .../L2/evidencia/H3.S2.M8-cierre-corridas.txt      |  11 --
+ docs/trabajo/2026-12-06-push-alta-token/PLAN.md    |   2 +-
+ docs/trabajo/2026-12-06-push-alta-token/REPORTE.md |  10 +-
+ docs/trabajo/2026-12-06-push-fcm-compose/PLAN.md   |   6 +-
+ .../trabajo/2026-12-06-push-fcm-compose/REPORTE.md |  16 +-
+ .../evidencia/arranque-real-push.txt               |  24 ---
+ .../chat/ContratoConL1RealResilienciaTest.java     | 136 --------------
+ .../notificaciones/ArranqueConPushTest.java        |  88 ---------
+ .../notificaciones/chat/BaseDePushDelChat.java     |   7 -
+ .../CanalRegistradoEnElEmisorResilienciaTest.java  | 106 -----------
+ .../socios/CU148MutantesDeLaBilleteraTest.java     | 205 ---------------------
+ 24 files changed, 64 insertions(+), 1023 deletions(-)
+$ gh api repos/.../pulls/684 (PR de ESTE plan)
+684 Sync dev → test: marketplace Olas 1-3 | closed | merged_at 2026-12-07T01:40:35Z | base test | head claude/sync-dev-a-test-20261206
+Otros PR de sync mergeados a test: #694, #698, #704.

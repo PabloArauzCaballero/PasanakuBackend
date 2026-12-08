@@ -41,6 +41,8 @@ aportaya:
   servicios:
     # A quien se le pregunta (invariante 11): el recaudo del pozo lo afirma aportes, no el cliente.
     aportes: ${URL_APORTES:http://aportes:8080}
+    # EJEC-19d: de que usuario es un participante (lo afirma grupos, no se lee su base: regla 98.1).
+    grupos: ${URL_GRUPOS:http://grupos:8080}
     # H13.S1.M6: un reclamo en curso no es una deuda ejecutable ni una sancion firme (efecto de los reclamos).
     cumplimiento: ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
     # F1.L1.M07: donde garantia entra con su cuenta de servicio (ADR-024, unico emisor).
@@ -55,6 +57,15 @@ aportaya:
         telefono: ${GARANTIA_SERVICIO_TELEFONO:}
         clave: ${GARANTIA_SERVICIO_CLAVE}
         factor-totp-semilla: ${GARANTIA_SERVICIO_TOTP_SEMILLA:}
+    expediente-automatico:
+      # La clave completa es aportaya.garantia.expediente-automatico.habilitado: hasta EJEC-19d el bloque colgaba de
+      # `aportaya:` (sin `garantia`) y la variable de entorno nunca encendia el consumidor.
+      # R19-02 (EJEC-19b/19d): abrir solo el expediente de CU-25 cuando aportes publica aportes.cuota_en_mora. ENCENDIDO desde
+      # EJEC-19d: el titular (usuario) del participante lo afirma grupos (TitularDelParticipantePorHttp, con la cuenta de
+      # servicio de garantia: GARANTIA_SERVICIO_*). Sin esa credencial el titular no se resuelve y el aviso se reintenta, sin
+      # abrir nada. El grupo de consumo lee desde el principio del topico (ver REPORTE de EJEC-19b). Apagable con
+      # EXPEDIENTE_AUTOMATICO_HABILITADO=false.
+      habilitado: ${EXPEDIENTE_AUTOMATICO_HABILITADO:true}
   incumplimiento:
     # Lo que tiene el participante para presentar su descargo antes de que la
     # declaracion quede firme. Es debido proceso, no un parametro tecnico.
@@ -66,12 +77,6 @@ aportaya:
     # los sirve el registro central cuando exista (F3.S8.M2).
     habilitado: ${MODELO_A_HABILITADO:false}
 
-  expediente-automatico:
-    # R19-02 (EJEC-19b): abrir solo el expediente de CU-25 cuando aportes publica aportes.cuota_en_mora. Apagado hasta
-    # que grupos exponga el titular (usuario) de un participante: encendido sin un adaptador de TitularDelParticipante,
-    # garantia NO ARRANCA (falta el bean). Al encenderlo, el grupo de consumo nuevo debe leer desde el principio del
-    # topico para no perder las cuotas que pasaron a mora mientras estuvo apagado (ver REPORTE de EJEC-19b).
-    habilitado: ${EXPEDIENTE_AUTOMATICO_HABILITADO:false}
 
 management:
   endpoint:

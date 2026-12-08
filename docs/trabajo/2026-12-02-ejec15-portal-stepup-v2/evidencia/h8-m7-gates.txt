@@ -1,0 +1,6 @@
+# H8.M7 · gates
+gradle check garantia: BUILD SUCCESSFUL (ver h8-m7-gradle-check.txt)
+yarn lint backoffice: TODO OK · yarn test:front 1679/1679 · test:a11y 111/111 · typecheck EXIT=0
+python3 scripts/verificar_seguridad.py: TODO OK (0 bloquean; 0 avisos en servicios/garantia)
+python3 scripts/verificar_boveda.py: TODO OK
+Deriva de esquema: SKIP, no se toco esquema ni seeds (lectura sobre tablas existentes).

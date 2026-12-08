@@ -1,0 +1,15 @@
+CU-64 mismoAcuerdoEnParalelo — causa demostrada
+Causa: CU64TraspasarCupo.ejecutar evaluaba "quien llama es el titular" (AP-CU64-06) ANTES de la respuesta
+idempotente del mismo acuerdo. Tras el commit del 1.o, el titular del cupo es el entrante: el saliente que repite
+(o el 2.o pedido que lee el cupo despues del commit) recibia 06 en vez del traspaso original. Nunca hubo doble traspaso.
+ROJO deterministico (codigo anterior): CU64TitularYAcuerdoTest.reintentoDelMismoAcuerdoDevuelveElMismoTraspaso
+  -> ErrorDeNegocio: Solo quien tiene el cupo puede traspasarlo. (CU64TraspasarCupo.noEsTitular) — ver cu64-rojo.xml
+  (110 tests, 1 fallo; la carrera x100 con el codigo anterior no cayo en esta maquina: es rara, la prueba secuencial es el rojo).
+Arreglo: el reintento (mismo cupo+acuerdo+entrante, hecho por quien llama como saliente) se resuelve antes de la
+verificacion de titular; TraspasoRepositorio.yaTraspasadoPor filtra por saliente para que otro participante no
+reciba el id del traspaso ajeno (negativo: mismoAcuerdoPorOtroEsRechazado -> AP-CU64-06).
+VERDE: CU64TitularYAcuerdoTest con la carrera x100 + determinista: 110 tests, 0 fallos (cu64-verde.xml).
+integrationTest completo de grupos tras el arreglo: 370 tests, 0 fallos, rc=0 (cu64-integrationTest.txt).
+Tests ajustados por el contrato pedido (mismo traspaso o AP-CU64-05, nunca 06): mismoAcuerdoEnParalelo
+(aserta TRASPASADO|05) y CU64TraspasoConcurrenteTest.mismoAcuerdoLlegaDespues (ahora TRASPASADO).
+No cubierto: carrera real x100 no reproducia el rojo antes; no se probo contra el servicio levantado con HTTP.

@@ -1,0 +1,5 @@
+TitularDelParticipanteRepositorioTest > correcto · un participante activo da el usuario del que es, aunque quien pregunta sea otro FAILED
+TitularDelParticipanteRepositorioTest > limite · EN_MORA y un estado terminal se resuelven igual; dos participantes del grupo no se confunden FAILED
+3 tests completed, 2 failed
+> Task :servicios:grupos:integrationTest FAILED
+BUILD FAILED in 15s

@@ -1,4 +1,4 @@
-> **AVANCE: 12 / 13 — 92,3 %.**
+> **AVANCE: 13 / 13 — 100,0 %.**
 
 # Reporte — Alta del token de dispositivo para push (notificaciones + app)
 
@@ -23,6 +23,7 @@
 | H1.S4.M2 | Cliente Dart regenerado (barrel +2 exports) | `./gradlew :servicios:notificaciones:generarClienteDart` + `build_runner` | OK |
 | H1.S5.M1/M2 | Adaptador y baja en la app | `dart format --set-exit-if-changed`, `dart analyze --fatal-infos` ("No issues found!"), `flutter test` (6 archivos) | 43 pruebas pasan |
 | H1.S6.M1 | Gates | `verificar_boveda`, `verificar_seguridad`, `verificar_criterios` | exit 0 los tres; generadores (ddl, semillas, postman, catálogo, gateway) sin diff |
+| H1.S3.M4 | El emisor REAL (consumidor → CU-80 → CU-83 → `EnrutadorDePush`) despacha por el canal registrado con `GestionarCanalPush` y no por el dado de baja | `./gradlew :servicios:notificaciones:integrationTest --tests '*CanalRegistradoEnElEmisorResilienciaTest'` | PASS: 5 tests, 0 fallos/errores (registrado recibe el push; token rotado → solo el nuevo; tras la baja no sale push; sin canal no sale; FCM rechaza el token → canal `NO_ALCANZABLE`). Contra DOBLE DECLARADO de FCM/APNs (`BaseDePushDelChat`, regla 65) |
 | H1.S6.M2 | PR a `dev`, sin mergear | `gh api …/pulls` | ver el PR |
 
 ### Evidencia 97.7 y 90.6
@@ -32,16 +33,13 @@
 - **Riesgo residual:** quien conozca el token de un aparato puede reclamarlo (traspaso); un solo dispositivo por persona.
 
 ## A medias
-### H1.S3.M4 — El emisor usa el canal registrado
-- Qué anda: la consulta `canalVerificado` del emisor ve el token registrado y ninguno tras la baja (test dirigido).
-- Qué no anda: no se ejercitó un despacho CU-80/CU-83 completo con un token registrado por este endpoint.
-- Qué falta exactamente: un test de integración que registre por `GestionarCanalPush` y despache un aviso por PUSH hasta el proveedor (doble) y su `marcarNoAlcanzable`.
-- Dónde quedó: rama `claude/push-alta-token-dispositivo`, compila y todo en verde.
+Ninguna.
 
 ## Pendiente
 Ninguno aparte de lo anterior.
 
 ## No cubierto
+H1.S3.M4 quedó verificado contra un doble de FCM/APNs; el envío a FCM real sigue sin ejercitarse (A4). Corrida de cierre: `:servicios:notificaciones:check` y `integrationTest` exit 0 — webTest 55/0, test 93/0, testBarrido 2/0, integrationTest 175/0 (XML de Gradle, Postgres 16 desechable).
 Entrega real por FCM/APNs; app contra un backend real (los tests de la app usan un transporte HTTP doble, declarado); multi-dispositivo; prueba visual (sin cambio de UI); suites completas de `apps/movil` (solo los 6 archivos relacionados + `dart analyze` global); regresión de otros servicios.
 
 ## Desvíos del plan

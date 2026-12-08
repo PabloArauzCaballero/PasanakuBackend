@@ -9,6 +9,7 @@ import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.ActividadEnGrupos;
 import bo.aportaya.grupos.web.generado.modelo.AliasResuelto;
 import bo.aportaya.grupos.web.generado.modelo.PaqueteDelSorteo;
+import bo.aportaya.grupos.web.generado.modelo.TitularDelParticipante;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -69,6 +70,14 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
     public ResponseEntity<ActividadEnGrupos> consultarActividad(UUID usuarioId) {
         Traza.marcarCasoDeUso("CU-16", usuarioId.toString());
         return respuestas.consultarActividad(usuarioId, sesion.actual());
+    }
+
+    /** EJEC-19d: de que usuario es un participante; solo la identidad de servicio de garantia (regla 98.6). */
+    @Override
+    @Permiso("SERVICIO_GARANTIA")
+    public ResponseEntity<TitularDelParticipante> consultarTitularDelParticipante(UUID participanteId) {
+        Traza.marcarCasoDeUso("CU-25", participanteId.toString());
+        return respuestas.consultarTitularDelParticipante(participanteId, sesion.actual());
     }
 
     /** Deprecada (ADR-059): solo sirve a los sorteos historicos, que conservan su orden. */

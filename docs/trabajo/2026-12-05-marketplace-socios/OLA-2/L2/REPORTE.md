@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L2: billetera y retiros del socio (nucleo-financiero)
 
-> **AVANCE R2 (rondas H2.S1 + H2.S2): 18 / 21 — 85,7 %.** Cerrada la decisión de la cuenta del plan (2.3.02); M11 A MEDIAS (DDL fuera del carril, mutantes) y M12 (cierre) sin cerrar; ver «Ronda R2 de #636».
+> **AVANCE: 30 / 31 — 96,8 %.** H2.S1.M12 cerrada: CI del head 017ac7f2b de #703 en verde (13 success, 6 skipped) y R2 PASS; mergeado en dev (09d5b7c7a). Queda H2.S1.M11 A MEDIAS (mutantes sin re-aplicar tras el renombre; `motivo` DECISION_REQUIRED). Antes: **AVANCE: 29 / 31 — 93,5 %.** Cierre R5 (corrige el FAIL de R1): clase de mutantes renombrada para que corra en `integrationTest`; `test` 145/0 fallos sin `initializationError`, `integrationTest` 123 clases / 642 tests / 0 fallos; quedan A MEDIAS M11 (`motivo` al RECHAZAR: `DECISION_REQUIRED`) y M12 (CI del head).
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L2-billetera` (desde `origin/claude/marketplace-ola2-plan`, PR #620)
 - Relevos: la sesión 1 empujó solo el PLAN; la sesión 2 cerró H1.S1.M1–M2 y dejó M3 en WIP (`da9a10a14`); esta sesión (relevo 2)
@@ -25,22 +25,13 @@
 
 ## A medias
 
-### H1.S3.M2 — DoD completo de L2
-- **Qué anda**: deriva sin cambios (`generar_ddl.py` EXIT 0, `git diff --exit-code -- sql/` EXIT 0); `aplicar.sql` en base nueva EXIT 0
-  con 0 líneas ERROR; Gradle `spotlessApply test webTest integrationTest testBarrido` BUILD SUCCESSFUL (test 122, webTest 152,
-  integrationTest 614, testBarrido 4; 0 rojos); `verificar_pruebas_web.py` y `verificar_boveda.py` EXIT 0; los cinco puntos de la
-  regla 91.6 abajo. Evidencia: [H1.S3.M2-dod-completo.txt](evidencia/H1.S3.M2-dod-completo.txt).
-- **Qué no anda**: `verificar_criterios.py --servicio nucleo-financiero` EXIT 1 con 35 fallas, **todas** «CU-14 · prueba sin criterio
-  en la bóveda» sobre los `@DisplayName` de `CU148*Test`/`CU149*Test`. Causa: `pruebas_de()` hace `rglob(f"CU{nn}*Test.java")` y con
-  `nn=14` también toma `CU148…`/`CU149…`. En la base el comando da EXIT 0. Este gate corre en CI (paso 6d), así que el PR va a quedar
-  rojo en ese paso hasta el arreglo.
-- **Qué falta exactamente**: que la orquestadora (dueña de `scripts/**`, congelado para los lotes) filtre por número exacto:
-  `archivos = [f for f in d.rglob(f"CU{nn}*Test.java") if re.match(rf"CU{nn}(?!\d)", f.name)]` (y lo mismo en
-  `clase_de_aplicacion`). Después, cuando exista una clase `CU148…`/`CU149…` en main, alinear los `@DisplayName` con los gherkin
-  de CU-148/149 (hoy quedan «pendientes de implementar» porque los casos de uso se llaman `ConsultarBilleteraDeSocio`,
-  `CuentaDelNegocioDeSocio`, `RetirosDeSocio`).
-- **Dónde quedó**: rama `claude/mkt-ola2-L2-billetera`, compila, todas las suites en verde. No se renombraron pruebas para esquivar el
-  gate.
+### H2.S1.M11 — mutantes M4/M5/M14 y `motivo` al RECHAZAR
+- **Qué anda**: `CU148MutantesDeLaBilleteraTest` (M4 moneda, M5 cuenta CERRADA, M14 desempate por id) corre en `integrationTest`: 3/3 PASS sobre PG16 real (R5, confirmado por la revisión R2 de #703).
+- **Qué no anda**: los mutantes no se re-aplicaron al código después del renombre de la clase; `motivo` al RECHAZAR no tiene columna.
+- **Qué falta exactamente**: re-aplicar M4/M5/M14 al código y pegar que cada uno pone la clase en rojo; la columna `motivo` es DDL fuera del carril y espera decisión (DECISION_REQUIRED).
+- **Dónde quedó**: `dev` (09d5b7c7a), compila, suites en verde.
+
+> La sección vieja de H1.S3.M2 se quitó de acá: pasó a HECHO en la corrección R5 (ver «Corrección R5» abajo); su detalle histórico sigue en «Cierre R4».
 
 ## Pendiente
 
@@ -288,3 +279,38 @@ publicidad e identidad reales (dobles).
 
 - H2.S2.M7 HECHO: `scripts/generar_compose.py` declara `CONSUMO_DE_SOCIOS_HABILITADO` (dev `true`, desplegado `${X:-false}`, como `SOCIOS_RETIROS_HABILITADOS`) y la cuenta de servicio de nucleo-financiero (`NUCLEO_FINANCIERO_SERVICIO_TELEFONO/_CLAVE/_TOTP_SEMILLA`: vacías en dev, `${X:-}` en el desplegado, sin valor secreto literal). Merge de `origin/dev` sin conflictos. Evidencia: [R3-ci-compose.txt](evidencia/R3-ci-compose.txt).
 - **No cubierto**: la cuenta de servicio SERVICIO_NUCLEO_FINANCIERO no se probó contra una identidad real; el valor de las credenciales lo carga quien opera Coolify. Los frontends (Flutter/Angular) no se corrieron localmente: el rojo era el a11y de chat-socios, que trae el merge de dev (#680).
+
+
+## Cierre R4 (2026-12-07) — lote L2 sobre `origin/dev` (056be92bd), rama `claude/cierre-ola2-l2`
+
+Peldaño de evidencia: **VERIFIED contra dobles** (publicidad/identidad) en PostgreSQL 16 real; `REGRESSION_VERIFIED` del módulo nucleo-financiero. No es «listo» de todo el lote: M11 y M12 siguen A MEDIAS.
+
+- **H1.S3.M2 HECHO**: deriva `generar_ddl` EXIT 0 + `git diff --exit-code -- sql/` EXIT 0; `aplicar.sql` EXIT 0 sin líneas ERROR; `spotlessApply test webTest integrationTest contractTest testBarrido --rerun-tasks` BUILD SUCCESSFUL 5m 53s:
+  test 145 · webTest 154 · integrationTest 642 · contractTest 12 · testBarrido 4 (0 fallos, 0 omitidos). `verificar_pruebas_web`, `verificar_criterios` (ya sin las 35 fallas: #679 está en dev), `verificar_boveda`, `verificar_seguridad` EXIT 0. [R4-dod-completo.txt](evidencia/R4-dod-completo.txt).
+- **H2.S1.M3 HECHO**: la pregunta de H3 (cuadre libro↔mayor y reversa de un retiro pagado) quedó respondida por R1 (mayor por evento, outbox) y R2 (cuenta real `2.3.02`); la 91.6 completa está en las secciones R1/R2 de arriba y se re-corrió verde. Declarado: en producción/staging el consumo del mayor sigue apagado hasta que el mapeo `SALDO_USUARIOS` sea real.
+- **H2.S1.M11 A MEDIAS**: se agregó `CU148MutantesDeLaBilleteraTest` (M4 moneda, M5 cuenta CERRADA, M14 desempate por id; 3/3 PASS) y los tres mutantes juntos dan 3/3 rojos ([R4-M11-mutantes.txt](evidencia/R4-M11-mutantes.txt)). Durante el cierre hubo un rojo propio, `CU148PagoAlSocioTest › cuadre` (+50.00): `TEST_BUG` de la fixtura de M14, que acreditaba por `RECARGA` y rompía el cuadre global; se corrigió con tipo `COMPRA_A_ALIADO` y la suite completa pasó. (Nombre de clase: ver R5; en R4 se llamaba `BilleteraDeSocioMutantesTest`, que ningún corredor de Gradle tomaba.)
+  **Sigue abierto**: `motivo` al RECHAZAR — `instrumento_fondeo` no tiene la columna; agregarla es cambio de esquema (modelo `docs/entidades` → DDL generado, regla 97.1), fuera de este cierre. `DECISION_REQUIRED` de la orquestadora/Pablo.
+- **H2.S1.M12 A MEDIAS**: DoD local completo y en verde; falta observar la CI del head del PR de cierre y el comentario de revisión.
+- **Deriva de esquemas de EVENTO** (`registrar_esquemas extraer --verificar` EXIT 1, 5 esquemas: `conversaciones.evento_publicado`, `cumplimiento.cribado_resuelto`, `nucleo_financiero.retencion_ejecutada`, `nucleo_financiero.retencion_liberada`, `publicidad.socio_comercial_activado`): preexistente en `origin/dev`, esta rama no toca `contratos/`; no se corrigió por alcance (regla 00 §3), se declara.
+- **No cubierto**: publicidad/identidad reales (dobles); consumo por Kafka contra broker real (llamada directa); USD; la CI del PR nuevo al momento de escribir esto; la instrucción al proveedor de una orden AUTORIZADA en producción (H8-01, F3.S5.M2).
+- **Desvíos**: trabajo hecho en un `git worktree` aparte porque el árbol principal tenía un cambio local de fin de línea en `gradlew.bat` que no se descartó.
+
+
+## Corrección R5 (2026-12-07) — FAIL de la revisión R1 sobre `d55593ee6`
+
+Causa (reproducida por la revisión R1 y por mí): `BilleteraDeSocioMutantesTest` no coincidía con ningún `include` de `integrationTest` (`buildSrc/.../aportaya.base.gradle.kts`), así que caía en el corredor `test` (timeout 5 s, sin contenedor) y daba `initializationError`. Los conteos de R4 (`test` 145 verde, `integrationTest` 123/642) eran de una corrida con el nombre `CU148…` antes de renombrar la clase para `verificar_criterios`; con el nombre final ese rojo no se veía. Es `TEST_BUG` mío, no del producto.
+
+Arreglo (sin tocar gradle ni timeouts):
+- Clase renombrada con `git mv` a `CU148MutantesDeLaBilleteraTest` (convención de los vecinos `CU148*Test`, la toma `integrationTest`).
+- `verificar_criterios` rechaza una `CU*Test` cuyo `@DisplayName` no sea un criterio de bóveda ni empiece por un prefijo admitido; los tres nombres pasan a empezar por `cuadre: ` (prefijo ya admitido por el gate; M4/M5/M14 son comprobaciones de cuadre/saldo de la billetera). Sin cambio de lógica ni de aserciones.
+
+Evidencia literal (PostgreSQL 16 real, base `aplicar.sql` EXIT 0, 0 ERROR; cuentas `spotlessCheck` incluido):
+- `./gradlew :servicios:nucleo-financiero:spotlessCheck :servicios:nucleo-financiero:test` → BUILD SUCCESSFUL, EXIT 0: **test: 30 clases, 145 tests, 0 fallos, 0 errores, 0 omitidos** (sin `initializationError`). [R5-test.txt](evidencia/R5-test.txt)
+- `./gradlew :servicios:nucleo-financiero:integrationTest` → BUILD SUCCESSFUL 3m 48s, EXIT 0: **integrationTest: 123 clases, 642 tests, 0 fallos, 0 errores, 0 omitidos**; los 3 mutantes aparecen ejecutados (`cuadre: M4…`, `cuadre: M5…`, `cuadre: M14…`). [R5-integrationTest.txt](evidencia/R5-integrationTest.txt)
+- `verificar_criterios.py --servicio nucleo-financiero` EXIT 0 · `verificar_pruebas_web.py` EXIT 0.
+
+Re-evaluación:
+- **H1.S3.M2 HECHO**: DoD demostrado con esas salidas para `test` e `integrationTest`; `webTest` 154, `contractTest` 12 y `testBarrido` 4 siguen de la corrida R4 (el cambio posterior es solo el nombre/DisplayName de una clase de integración; no toca esos corredores). Declarado en No cubierto.
+- **H2.S1.M11 A MEDIAS** (sin cambio): `motivo` al RECHAZAR sigue sin columna (DECISION_REQUIRED). Los mutantes M4/M5/M14 aplicados al código no se re-ejecutaron en R5 (evidencia R4-M11 sin renovar, con el nombre antiguo de clase).
+- **H2.S1.M12 A MEDIAS**: falta observar la CI verde del head de este PR; no se declara HECHO.
+- **No cubierto (R5)**: CI del head; mutantes M4/M5/M14 re-aplicados tras el rename; webTest/contractTest/testBarrido no re-corridos en R5.

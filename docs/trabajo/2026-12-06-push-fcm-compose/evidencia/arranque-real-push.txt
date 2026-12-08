@@ -1,0 +1,24 @@
+# Arranque real del jar de notificaciones (bootJar) contra Postgres desechable; valores sinteticos; sin secretos
+
+## apagado (exit: 124 = el proceso seguia vivo y lo corto timeout 40s)
+[main] INFO  b.aportaya.notificaciones.Aplicacion [app=notificaciones traza=sin-traza cu= usr=] - Started Aplicacion in 5.355 seconds (process running for 5.817)
+[main] INFO  o.s.b.w.e.tomcat.TomcatWebServer [app=notificaciones traza=sin-traza cu= usr=] - Tomcat started on port 18089 (http) with context path '/'
+errores 'Unexpected error' en el log: 0
+
+## encendido (exit: 1)
+Caused by: java.lang.IllegalStateException: la clave="[PROTEGIDO]" del proveedor push no es un PEM PKCS#8 RSA valido
+Caused by: org.springframework.beans.BeanInstantiationException: Failed to instantiate [bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush]: Factory method 'proveedorDePush' threw exception with message: la clave="[PROTEGI
+Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'proveedorDePush' defined in class path resource [bo/aportaya/notificaciones/infraestructura/push/ConfiguracionDePush.class]: Failed
+Caused by: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'enrutadorDePush' defined in class path resource [bo/aportaya/notificaciones/infraestructura/push/ConfiguracionDePush.class
+[main] ERROR o.s.boot.SpringApplication [app=notificaciones traza=sin-traza cu= usr=] - Application run failed
+[main] WARN  o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext [app=notificaciones traza=sin-traza cu= usr=] - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.bean
+errores 'Unexpected error' en el log: 0
+
+## ausentes (exit: 1)
+Caused by: java.lang.IllegalStateException: Required key 'aportaya.notificaciones.push.fcm.proyecto' not found
+Caused by: org.springframework.beans.BeanInstantiationException: Failed to instantiate [bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush]: Factory method 'proveedorDePush' threw exception with message: Required key 'apor
+Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'proveedorDePush' defined in class path resource [bo/aportaya/notificaciones/infraestructura/push/ConfiguracionDePush.class]: Failed
+Caused by: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'enrutadorDePush' defined in class path resource [bo/aportaya/notificaciones/infraestructura/push/ConfiguracionDePush.class
+[main] ERROR o.s.boot.SpringApplication [app=notificaciones traza=sin-traza cu= usr=] - Application run failed
+[main] WARN  o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext [app=notificaciones traza=sin-traza cu= usr=] - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.bean
+errores 'Unexpected error' en el log: 0

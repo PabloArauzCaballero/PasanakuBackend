@@ -64,7 +64,7 @@ Ninguna.
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H3.M2 | BLOQUEADO (resuelto en la rama de EJEC-9, sin integrar) | CU-71 falla con `svc_transparencia` (`permission denied for table componente_score`). EJEC-9 agregó el `GRANT DELETE` sobre `componente_score` y `puntaje_reputacion` en `claude/mvp-ejec9-grant-delete` (`BORRABLES` del generador) y lo probó con el rol real. Se destraba al integrar esa rama. |
-| H6.S2.M3 | BLOQUEADO (resuelto en la rama de EJEC-9, sin integrar) | EJEC-9 puso `snapshot_reputacion` en `lectura_por_titular` (`docs/Restricciones.md`, R-SEG-03) en `claude/mvp-ejec9-grant-delete`. Al integrarla, se puede quitar el `comoSistema` de `SnapshotRepositorio` (trabajo posterior a la integración). |
+| H6.S2.M3 | HECHO (2026-12-07) | La política ya está en `dev`; `SnapshotRepositorio` lee sin `comoSistema`. Evidencia en `docs/trabajo/2026-12-07-conciliacion-planes/evidencia/h6s2m3-*.txt` (172 tests de integración transparencia / 0 fallos; mutación sin política → 4 rojos). |
 | H6.S4.M4 | BLOQUEADO (DECISION_REQUIRED) | R6-04: el contrato de CU-03 no tiene código de error de titularidad. Hoy rechazan la web (`soloElPropio`) y la política (42501 → 500). Hace falta definir el código (p. ej. `AP-CU03-03`) con Pablo. |
 
 ## Evidencia (salidas literales en `evidencia/`)

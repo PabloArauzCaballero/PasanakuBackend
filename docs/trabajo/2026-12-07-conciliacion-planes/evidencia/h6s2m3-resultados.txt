@@ -1,0 +1,4 @@
+<testsuite name="bo.aportaya.transparencia.CU71SnapshotTitularRolRealTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.transparencia.CU75RechazosTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.transparencia.CU75Test" tests="9" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.transparencia.CUTransparenciaRolRealTest" tests="5" skipped="0" failures="0" errors="0"
