@@ -264,8 +264,6 @@ public class RegistroDelFondeo {
 
     private void anunciarFondeo(
             DSLContext dsl, UUID entregaId, UUID turnoId, FondeoDelPozo.Resultado c, ContextoSesion ctx) {
-        // cubiertoEmpresa y coberturaId siguen en el sobre por compatibilidad del evento (98.1.3): la empresa ya no
-        // cubre (F2.L2.M01), asi que van en cero y vacio hasta la contraccion del contrato.
         outbox.emitir(
                 dsl,
                 new EventoDominio(
@@ -277,8 +275,6 @@ public class RegistroDelFondeo {
                                 "pozo", c.pozo().toString(),
                                 "confirmado", c.confirmado().toString(),
                                 "cubiertoMutual", c.cubiertoMutual().toString(),
-                                "cubiertoEmpresa", c.cubiertoEmpresa().toString(),
-                                "coberturaId", "",
                                 "moneda", c.pozo().moneda().name()),
                         UUID.fromString(ctx.traza().id())));
     }

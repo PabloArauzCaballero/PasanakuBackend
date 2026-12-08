@@ -38,7 +38,6 @@ public final class LecturaDeEntrega {
             BigDecimal pozo,
             BigDecimal confirmado,
             BigDecimal cubiertoMutual,
-            BigDecimal cubiertoEmpresa,
             BigDecimal pendiente,
             UUID fondeadaPor,
             OffsetDateTime fondeadaEn,

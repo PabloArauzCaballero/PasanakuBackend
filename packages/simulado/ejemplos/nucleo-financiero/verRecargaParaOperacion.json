@@ -1,0 +1,99 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "verRecargaParaOperacion",
+  "metodo": "get",
+  "ruta": "/billetera/recargas/{ordenId}/operacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "orden": {
+          "ordenRecargaId": "3e1fdfd3-de10-40ed-800f-bf3e1c3040c0",
+          "cuentaBilleteraId": "bd4c7842-ec2a-4802-8166-8040a9777044",
+          "estado": "estado",
+          "medio": "medio",
+          "bruto": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "acreditara": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "solicitadaEn": "2026-01-15T10:30:00Z",
+          "expiraEn": "2026-01-15T10:30:00Z",
+          "acreditadaEn": "2026-01-15T10:30:00Z"
+        },
+        "asientoContableId": "31e3020f-c8d7-43d1-8934-41defaba45e0",
+        "discrepancias": [
+          {
+            "tipo": "tipo",
+            "detectadaEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "orden": {
+          "ordenRecargaId": "3e1fdfd3-de10-40ed-800f-bf3e1c3040c0",
+          "cuentaBilleteraId": "bd4c7842-ec2a-4802-8166-8040a9777044",
+          "estado": "estado",
+          "medio": "medio",
+          "bruto": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "acreditara": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "solicitadaEn": "2026-01-15T10:30:00Z",
+          "expiraEn": "2026-01-15T10:30:00Z",
+          "acreditadaEn": "2026-01-15T10:30:00Z"
+        },
+        "asientoContableId": "31e3020f-c8d7-43d1-8934-41defaba45e0",
+        "discrepancias": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "orden": {
+          "ordenRecargaId": "3e1fdfd3-de10-40ed-800f-bf3e1c3040c0",
+          "cuentaBilleteraId": "bd4c7842-ec2a-4802-8166-8040a9777044",
+          "estado": "estado",
+          "medio": "medio",
+          "bruto": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "acreditara": {
+            "monto": "4.44",
+            "moneda": "BOB"
+          },
+          "solicitadaEn": "2026-01-15T10:30:00Z",
+          "expiraEn": "2026-01-15T10:30:00Z",
+          "acreditadaEn": "2026-01-15T10:30:00Z"
+        },
+        "asientoContableId": "31e3020f-c8d7-43d1-8934-41defaba45e0",
+        "discrepancias": [
+          {
+            "tipo": "tipo",
+            "detectadaEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU10-09",
+        "mensaje": "Recarga no encontrada",
+        "detalle": {},
+        "trazaId": "traza-verRecargaParaOperacion-rechazo"
+      }
+    }
+  }
+}

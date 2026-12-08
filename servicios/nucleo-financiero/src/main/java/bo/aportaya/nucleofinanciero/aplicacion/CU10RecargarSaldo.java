@@ -6,6 +6,7 @@ import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRecargas.Confirma
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -47,6 +48,7 @@ public class CU10RecargarSaldo {
     private final CuentaBilleteraRepositorio cuentas;
     private final OrdenRecargaRepositorio ordenes;
     private final LibroDeBilletera libro;
+    private final AsientoEspejoDeRecarga espejo;
     private final CU40EvaluarLimites limites;
     private final Outbox outbox;
     private final Reloj reloj;
@@ -58,6 +60,7 @@ public class CU10RecargarSaldo {
             CuentaBilleteraRepositorio cuentas,
             OrdenRecargaRepositorio ordenes,
             LibroDeBilletera libro,
+            AsientoEspejoDeRecarga espejo,
             CU40EvaluarLimites limites,
             Outbox outbox,
             Reloj reloj,
@@ -67,6 +70,7 @@ public class CU10RecargarSaldo {
         this.cuentas = cuentas;
         this.ordenes = ordenes;
         this.libro = libro;
+        this.espejo = espejo;
         this.limites = limites;
         this.outbox = outbox;
         this.reloj = reloj;
@@ -203,8 +207,14 @@ public class CU10RecargarSaldo {
                 throw new ErrorDeNegocio(CodigoError.de(10, 5), "Esa orden de recarga ya vencio.");
             }
 
-            UUID transaccionId = libro.registrar(
+            // El asiento espejo PRIMERO (apunta a la transaccion que va a existir) y la transaccion nace ya
+            // enlazada: el libro es append-only, enlazarlos despues exigiria un UPDATE (regla 91.1.3).
+            UUID transaccionId = UUID.randomUUID();
+            UUID asientoId =
+                    espejo.asentar(dsl, cuentaPuenteDeCustodia, orden.id(), transaccionId, orden.acreditado(), ctx);
+            libro.registrarVinculada(
                     dsl,
+                    transaccionId,
                     "RECARGA",
                     "ORDEN_RECARGA",
                     orden.id(),
@@ -215,6 +225,7 @@ public class CU10RecargarSaldo {
                     List.of(
                             Pata.debito(cuentaPuenteDeCustodia, orden.acreditado(), "Ingreso desde custodia"),
                             Pata.credito(cuenta.id(), orden.acreditado(), "Recarga acreditada")),
+                    new Vinculos(Optional.empty(), Optional.of(asientoId)),
                     ahora);
 
             // Si otra confirmacion gano la carrera, la transaccion se revierte entera:
@@ -240,7 +251,10 @@ public class CU10RecargarSaldo {
                             orden.id(),
                             Map.of(
                                     "cuentaBilleteraId", cuenta.id().toString(),
-                                    "monto", orden.acreditado().toString()),
+                                    "transaccionId", transaccionId.toString(),
+                                    "asientoId", asientoId.toString(),
+                                    "monto", orden.acreditado().toString(),
+                                    "moneda", orden.acreditado().moneda().name()),
                             UUID.fromString(ctx.traza().id())));
 
             var despues = cuentas.ver(dsl, cuenta.id()).orElseThrow();
@@ -264,12 +278,6 @@ public class CU10RecargarSaldo {
             }
             return new SalidaAcreditacion(orden.id(), orden.transaccionId(), ordenes.saldoDeLaAcreditacion(dsl, orden));
         });
-    }
-
-    @Transactional
-    public int expirarVencidas(ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> ordenes.expirarVencidas(dsl, ahora));
     }
 
     public record SalidaSolicitud(UUID ordenRecargaId, String estado, OffsetDateTime expiraEn, Dinero acreditara) {}

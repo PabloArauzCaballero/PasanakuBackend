@@ -263,6 +263,39 @@ Cuando cada uno solicita su recarga
 Entonces cada uno tiene su propia orden: la clave se ampara en la billetera
 Y repetir la clave de uno devuelve su orden, no la del otro
 
+# Mayor, vencimiento y lectura de la orden
+Dada una recarga pendiente que el banco confirmó
+Cuando se acredita
+Entonces existe un asiento con debe igual a haber, enlazado a su transacción de billetera
+
+Dada una orden de recarga vencida sin pago
+Cuando corre el vencimiento
+Entonces pasa a EXPIRADA, publica recarga_expirada con su moneda y no mueve saldo
+
+Dada una orden de recarga vencida sin pago
+Cuando corre el trabajo programado de expiración
+Entonces la orden queda EXPIRADA y se publica un único aviso
+
+Dado el titular de una orden de recarga pendiente
+Cuando consulta su orden
+Entonces ve su estado, su vencimiento y el QR guardado
+
+Dada una orden de recarga que ya no está pendiente
+Cuando su titular la consulta
+Entonces la ve sin QR
+
+Dadas varias recargas pedidas
+Cuando operación recorre la bandeja por cursor
+Entonces ve cada orden una sola vez, sin saltear ninguna
+
+Dadas recargas en distintos estados
+Cuando operación filtra por un estado
+Entonces ve solo ese estado y cada fila trae su moneda
+
+Dada una recarga acreditada con una discrepancia
+Cuando operación abre su ficha
+Entonces ve el asiento y la discrepancia, y la lectura queda registrada
+
 # Contra el proveedor real
 Dada una recarga pendiente en el proveedor real
 Cuando se intenta confirmar antes de que el proveedor resuelva

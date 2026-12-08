@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.dominio.ArchivoRegulatorio;
+import bo.aportaya.cumplimiento.dominio.SegregacionDelReporte;
 import bo.aportaya.cumplimiento.infraestructura.GobiernoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.OperacionRelevanteRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.ReporteRegulatorioRepositorio;
@@ -167,9 +168,16 @@ public class CU43RemitirReportes {
                             CodigoError.de(43, 1), "El periodo " + entrada.periodo() + " todavia no se genero."));
 
             // AP-CU43-02 · R-SEG-04.
-            if (entrada.aprobadoPor().equals(reporte.generadoPor())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(43, 2), "Quien aprueba el reporte no puede ser quien lo genero (R-SEG-04).");
+            // F1.L4.M07: `generado_por` admite NULL; un generador desconocido NO prueba segregacion (falla cerrado).
+            switch (SegregacionDelReporte.evaluar(reporte.generadoPor(), entrada.aprobadoPor())) {
+                case PERMITIDA -> {}
+                case APROBADOR_ES_EL_GENERADOR ->
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(43, 2), "Quien aprueba el reporte no puede ser quien lo genero (R-SEG-04).");
+                case GENERADOR_DESCONOCIDO, APROBADOR_DESCONOCIDO ->
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(43, 2),
+                            "No se puede verificar que quien aprueba el reporte no sea quien lo genero (R-SEG-04).");
             }
             if (!reportes.aprobar(dsl, reporte.id(), entrada.aprobadoPor())) {
                 throw new ErrorDeNegocio(CodigoError.de(43, 3), "Ese reporte ya no esta en estado GENERADO.");

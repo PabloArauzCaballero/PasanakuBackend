@@ -64,7 +64,9 @@ export const MENU: readonly Grupo[] = [
         texto: 'Operación',
         prefijos: ['/operacion', '/admisiones', '/postulaciones-organizador', '/grupos'],
         pantallas: [
-          { ruta: '/operacion/retiros', texto: 'Retiros en revisión', icono: 'retiro', requiere: [OPERACION, p('RETIRO_APROBAR')] },
+          { ruta: '/operacion/retiros', texto: 'Retiros y recargas', icono: 'retiro', grupo: [ // Plata que sale (CU-11) y plata que entra (CU-10); agrupadas: máx. ocho pestañas.
+              { ruta: '/operacion/retiros', texto: 'Retiros en revisión', icono: 'retiro', requiere: [OPERACION, p('RETIRO_APROBAR')] },
+              { ruta: '/operacion/recargas', texto: 'Recargas de saldo', icono: 'moneda', requiere: [OPERACION, p('RECARGA_VER')] }] },
           { ruta: '/operacion/entregas', texto: 'Entregas', icono: 'entrega', grupo: [ // Del pozo al pago (CU-22 + CU-28); agrupadas: máx. ocho pestañas.
               { ruta: '/operacion/entregas', texto: 'Mesa de entrega', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR')] },
               { ruta: '/operacion/desembolsos', texto: 'Desembolsos', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'AUDITORIA_LEER')] }] },

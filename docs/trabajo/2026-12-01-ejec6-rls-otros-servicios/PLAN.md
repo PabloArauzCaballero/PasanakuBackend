@@ -47,12 +47,12 @@ como superusuario y no hay 42501.
 **CA:** Dado un camino que falla con el rol real, cuando se aplica el contexto antes de tocar la tabla, entonces la
 prueba pasa y sin el arreglo falla.
 **DoD:** prueba en rojo sin arreglo (salida) + en verde con arreglo (salida).
-**Estado:** A MEDIAS — H3.M1, M3, M4 HECHO; H3.M2 y H3.M5 BLOQUEADO (DECISION_REQUIRED)
+**Estado:** HECHO — H3.M1 a M5 cerradas (H3.M2 por D8, ver su fila)
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H3.M1 | transparencia · CU-75: el titular no podía emitir su certificado (RLS ocultaba `snapshot_reputacion`) → `SnapshotRepositorio.disponiblesDelTitular` lee con `Datos.comoSistema`, filtrando por titular + test negativo de foto ajena | rojo sin arreglo, verde con arreglo | `--tests CUTransparenciaRolRealTest` | HECHO |
-| H3.M2 | transparencia · CU-71: `DELETE componente_score/puntaje_reputacion` sin GRANT para `svc_transparencia` | reproducción SQL + propuesta probada y revertida | `evidencia/grant-delete-faltante.txt` | BLOQUEADO (DECISION_REQUIRED: GRANT en `sql/` vía `scripts/generar_ddl.py`, fuera del alcance de EJEC-6; dueño: Pablo / quien mantiene el generador) |
+| H3.M2 | transparencia · CU-71: `DELETE componente_score/puntaje_reputacion` sin GRANT para `svc_transparencia` | reproducción SQL + propuesta probada y revertida | `evidencia/grant-delete-faltante.txt` | HECHO — cierre 2026-12-08 por D8 (Pablo: los GRANT de cada servicio se generan en `scripts/generar_ddl.py`). En `dev` el generador ya trae `BORRABLES`/`NO_BORRABLES` (EJEC-9) y #791 agregó `scripts/test_generar_permisos.py`, que cruza el generador con `sql/00_base/03_permisos.sql` y con `APPEND_ONLY`. Re-corrido hoy: `OK · 1 BORRABLES, 5 NO_BORRABLES, 63 APPEND_ONLY verificadas`, exit 0 (`2026-12-08-impl4-conciliacion/evidencia/d8-test-generar-permisos.txt`) |
 | H3.M3 | cumplimiento · CU-03: INSERT `declaracion_pep` bajo PARTICIPANTE violaba RLS → la declaración PROPIA se registra con `Datos.comoSistema` + test negativo (A declara por B → rechazo) | rojo sin arreglo, verde con arreglo | `--tests CUCumplimientoRolRealTest` | HECHO |
 | H3.M4 | cumplimiento · CU-03: `DELETE beneficiario_final` sin GRANT → no se emite si no hay beneficiarios previos (primera declaración) | rojo (permission denied) → verde | `--tests CUCumplimientoRolRealTest` | HECHO |
 | H3.M5 | cumplimiento · CU-03: volver a declarar CON beneficiarios previos | re-declarar funciona con el rol real | resuelto por H7 (B-27): se sustituye, no se borra | HECHO |
@@ -85,7 +85,7 @@ fila sigue mandando). Lo que queda abierto es la decisión de cambiar el esquema
 CU-75 no depende de un `UUID` suelto, cada prueba negativa nueva falla sin el arreglo, y las bajas quedan aplicadas o
 registradas con su ID.
 **DoD:** cada microtarea con su rojo → verde pegado en `evidencia/rev6-*.txt`; regresión única de los 4 módulos en verde.
-**Estado:** A MEDIAS (2 microtareas BLOQUEADO por decisión)
+**Estado:** A MEDIAS (H6.S4.M4 cerrada por D4; ver el estado de las demás filas de H6)
 
 ### H6.S1 — R6-01 (ALTA): CU-03 no puede bajar la calificación de riesgo
 **CA:** Dada una calificación ALTO de un analista, cuando la persona se declara «no PEP» con `svc_cumplimiento`, entonces
@@ -128,7 +128,7 @@ titular hace fallar una prueba.
 | H6.S4.M1 | R6-06.1: el control negativo afirma `current_user = svc_grupos`, `rolsuper = f`, `rolbypassrls = f` | verde | `--tests CU69CicloRolRealTest` | HECHO |
 | H6.S4.M2 | R6-06.2/3/4 y R6-05 (nombre de la prueba de #556) en la propuesta | texto corregido | `evidencia/propuesta-base-rol-real.md` | HECHO |
 | H6.S4.M3 | R6-05: palabras del REPORTE al peldaño real, evidencia del cierre, corrida única de regresión | REPORTE corregido | `REPORTE.md`, `evidencia/regresion.txt` | HECHO |
-| H6.S4.M4 | R6-04: rechazar en el caso de uso a un no privilegiado que declara por otro, con error de contrato | — | — | BLOQUEADO (DECISION_REQUIRED: el contrato de CU-03 no tiene código de titularidad (`AP-CU03-01/02` solamente); inventarlo viola la regla 00 §1. Hoy: web `soloElPropio` + RLS (500). Confirmar código con Pablo) |
+| H6.S4.M4 | R6-04: rechazar en el caso de uso a un no privilegiado que declara por otro, con error de contrato | — | — | HECHO — cierre 2026-12-08 por D4 (Pablo: recurso ajeno en CU-03 = 404 sin código nuevo), implementada en #791: declarar PEP por otra persona sin ser privilegiado responde 404 `AP-VAL-05` (código ya existente) y el caso de uso lo rechaza antes de abrir nada. Re-corrido hoy: `AmbitoDeLaPersonaWebTest` 8/8, 0 fallos (`2026-12-08-impl4-conciliacion/evidencia/conteos-tests.txt`, `gradle-web-unit.txt`); `CU03RecursoAjenoRolRealTest` (integración con rol real) no se re-corrió hoy, lo cubre el CI de #791 |
 | H6.S4.M5 | R6-07: check-then-act del DELETE y re-declaración 500 | sin DELETE; candado por persona en `reemplazarBeneficiarios` | H7 (B-27) | HECHO |
 
 ### H6.S5 — Cierre

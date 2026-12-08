@@ -1,4 +1,4 @@
-> **AVANCE: 53 / 56 — 94,6 %.** (cierre 2026-12-08: H9.S1.M4 desbloqueada y en TODO; H7.S4.M1 y H7.S5.M1 siguen por decisión)
+> **AVANCE: 54 / 56 — 96,4 %.** (2026-12-08: H9.S1.M4 CU-94 sesionar por HTTP hecha y verificada; H7.S4.M1 y H7.S5.M1 siguen por decisión de negocio)
 
 # Reporte — Backoffice financiero · Carril A (dominio, contratos y controles)
 

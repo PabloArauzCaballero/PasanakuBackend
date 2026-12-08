@@ -73,7 +73,6 @@ final class MapeoDeEntregas {
             f.setPozo(dinero(d.pozo(), d.moneda()));
             f.setConfirmado(dinero(d.confirmado(), d.moneda()));
             f.setCubiertoMutual(dinero(d.cubiertoMutual(), d.moneda()));
-            f.setCubiertoEmpresa(dinero(d.cubiertoEmpresa(), d.moneda()));
             f.setPendiente(dinero(d.pendiente(), d.moneda()));
             f.setFondeadaPor(d.fondeadaPor());
             f.setFondeadaEn(d.fondeadaEn());
@@ -172,7 +171,6 @@ final class MapeoDeEntregas {
         respuesta.setPozo(dinero(c.pozo()));
         respuesta.setConfirmado(dinero(c.confirmado()));
         respuesta.setCubiertoMutual(dinero(c.cubiertoMutual()));
-        respuesta.setCubiertoEmpresa(dinero(c.cubiertoEmpresa()));
         respuesta.setPendiente(dinero(c.pendiente()));
         respuesta.setEsNuevo(false);
         return respuesta;

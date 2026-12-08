@@ -41,7 +41,7 @@
 | H1.S1.M1 | Política `debeAutolanzar(visto, sesionRestaurada)` pura | Devuelve true solo si no visto | `flutter test test/unidad/tutoriales/autolanzamiento_test.dart` (correcto, límite: ya visto, inválido: sin catálogo) | HECHO — `+7: All tests passed!` (evidencia/h1s1m1.txt) |
 | H1.S1.M2 | Conectar en el inicio (shell/pantalla de saldo) | La primera entrada llama `motor.iniciar('intro-app')` una vez | `flutter test test/widget/tutoriales/autolanzamiento_inicio_test.dart` | HECHO — `+5: All tests passed!` contra motor real (evidencia/h1s1m2.txt). Cubre el lanzador; el montaje post-frame en `PantallaDeSaldo` solo se verificó porque sus tests existentes siguen verdes (`+16`). |
 | H1.S1.M3 | Entrada "Ver guía otra vez" en Perfil | Reinicia y lanza `intro-app` | `flutter test test/widget/tutoriales/ver_guia_otra_vez_test.dart` | HECHO — `+2: All tests passed!`. Cubre la acción (provider); el botón en `PantallaDePerfil` compila pero no tiene test de widget propio. |
-| H1.S1.M4 | Prueba visual (3 viewports, claro/oscuro) | Capturas inspeccionadas | `evidencia/h1-*.png` mirados | A MEDIAS — Qué anda: lanzador y botón de Perfil probados por lógica (H1.S1.M2/M3). Qué no anda/falta: no hay capturas de la guía superpuesta ni del botón en Perfil, ni corrida en simulador con sesión (el mock Prism no completa el login, ver memoria del proyecto). Falta: correr la app contra el backend TEST y capturar en 3 viewports. Dónde quedó: código compila, tests en verde. |
+| H1.S1.M4 | Prueba visual (3 viewports, claro/oscuro) | Capturas inspeccionadas | `evidencia/h1-*.png` mirados | A MEDIAS — Qué anda: lo ya simulado/probado en local, descrito a continuación. Qué no anda, qué falta y dónde quedó (sin código nuevo en esta sesión): Qué anda: lanzador y botón de Perfil probados por lógica (H1.S1.M2/M3). Qué no anda/falta: no hay capturas de la guía superpuesta ni del botón en Perfil, ni corrida en simulador con sesión (el mock Prism no completa el login, ver memoria del proyecto). Falta: correr la app contra el backend TEST y capturar en 3 viewports. Dónde quedó: código compila, tests en verde. Falta solo la corrida en TEST/dispositivo (Mac de Pablo). |
 
 ## H2 — Escáner QR
 **CA:** Dado la pantalla de escaneo, cuando la cámara lee un QR, entonces se entrega el payload a un único manejador (cerrojo anti multi-lectura), la cámara se apaga al perder foco y hay entrada manual alternativa. Nada se acredita por escanear (regla 91.3); el payload no se loguea (90.2.1).
@@ -81,11 +81,11 @@
 
 ## H5 — Voz de bienvenida
 **CA:** Dado A4, cuando la persona entra tras autenticarse, entonces la app no falla ni queda silenciosa de forma rota: el puerto devuelve `null` y se entra sin audio.
-**Estado:** BLOQUEADO (DECISION_REQUIRED A4)
+**Estado:** DESCARTADO por D11 (voz en la app: no por ahora)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Puerto `VozDeBienvenida` + doble (audio / null / error / timeout) | Todo fallo = entrar en silencio | `flutter test test/unidad/voz_de_bienvenida_test.dart` | BLOQUEADO — DECISION_REQUIRED (A4): no hay servicio TTS en Pasanaku y la voz nombra a la persona (PII). Un puerto sin consumidor real sería fachada. Destraba: Pablo decide si habrá voz y con qué servicio. |
+| H5.S1.M1 | Puerto `VozDeBienvenida` + doble (audio / null / error / timeout) | Todo fallo = entrar en silencio | `flutter test test/unidad/voz_de_bienvenida_test.dart` | DESCARTADO — decisión D11 de Pablo (2026-12-08, `docs/trabajo/2026-12-08-decisiones-pablo/DECISIONES.md`): voz de bienvenida en la app, no por ahora. No se crea el puerto `VozDeBienvenida` (sería una fachada sin consumidor y la voz nombraría a la persona, regla 90.2) |
 
 ## H6 — Cierre transversal
 **CA:** `flutter analyze` y toda la suite de `apps/movil` en verde; acople con sesión, rutas, tema claro/oscuro y tutoriales comprobado.

@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -171,12 +172,31 @@ public class OrdenRecargaRepositorio {
                 > 0;
     }
 
-    public int expirarVencidas(DSLContext dsl, OffsetDateTime ahora) {
+    /** Una orden que acaba de pasar a {@code EXPIRADA}: lo justo para avisar el hecho sin releerla. */
+    public record Expirada(UUID id, UUID cuentaId, Dinero bruto) {}
+
+    /**
+     * Pasa a {@code EXPIRADA} las ordenes pendientes cuyo plazo ya vencio y devuelve cuales fueron. La precondicion
+     * ({@code estado = 'PENDIENTE'}) va en el propio {@code UPDATE}: una orden que otra transaccion acredito en ese
+     * instante no coincide, y dos corridas a la vez no expiran (ni avisan) dos veces la misma.
+     */
+    public List<Expirada> expirarVencidas(DSLContext dsl, OffsetDateTime ahora) {
         return dsl.update(DSL.table(DSL.name("nucleo_financiero", "orden_recarga")))
                 .set(DSL.field("estado", String.class), "EXPIRADA")
                 .where(DSL.field("estado").eq("PENDIENTE"))
                 .and(DSL.field("expira_en", OffsetDateTime.class).lt(ahora))
-                .execute();
+                .returning(
+                        DSL.field("id", UUID.class),
+                        DSL.field("cuenta_billetera_id", UUID.class),
+                        DSL.field("monto_bruto", java.math.BigDecimal.class),
+                        DSL.field("moneda", String.class))
+                .fetch()
+                .map(r -> new Expirada(
+                        r.get(0, UUID.class),
+                        r.get(1, UUID.class),
+                        Dinero.de(
+                                r.get(2, java.math.BigDecimal.class),
+                                Moneda.valueOf(r.get(3, String.class).trim()))));
     }
 
     /**

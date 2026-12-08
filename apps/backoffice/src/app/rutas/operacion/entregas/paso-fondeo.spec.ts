@@ -40,7 +40,7 @@ describe('Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el p
     expect(texto(f)).toContain('Fondeo registrado.')
     expect(texto(f)).toContain('Pozo del turno (bolsa bruta)')
     expect(texto(f)).toContain('Bs 1.200,00')
-    expect(texto(f)).toContain('Cubierto por la empresa')
+    expect(texto(f)).not.toContain('Cubierto por la empresa')
     expect(texto(f)).toContain(ENTREGA)
   })
 
