@@ -257,3 +257,21 @@ public interface ProveedorDeRecargas {
 
 Entorno: PostgreSQL 16 local en 5433 (`sql/aplicar.sql`, rc=0), `dockerd` local con `postgres:16` (de `mirror.gcr.io`) para Testcontainers.
 Decisión técnica (sin patrón previo en recarga; se sigue `ConsumoDeAportes.java`): el asiento se escribe PRIMERO con `origen_id` = la transacción que va a existir y la transacción nace enlazada (`registrarVinculada`), porque el libro es append-only. Debe: cuenta contable de la billetera puente (`cuenta_billetera.cuenta_contable_id`, 1.1.01 en la semilla). Haber: `SALDO_USUARIOS` (2.1.01 BOB). Sin mapeo → AP-CU24-02 y no se mueve nada (regla 91). Las cuentas las valida contabilidad (A2).
+
+## Implementación 2026-12-08 (sesión autónoma impl4, rama `claude/impl4-recarga-20261208`, sobre `dev` con #787 ya fusionado)
+
+Diseño vigente: la recarga de prueba es `POST /recargas-de-prueba/{ordenId}/pago` con `GuardiaDeRecargaDePrueba` (CORR-A); el diseño hexagonal puro quedó descartado. Se hicieron las filas que siguen teniendo sentido con él; las que no, quedaron DESCARTADO con la ruta del código que las reemplaza. Entorno: PostgreSQL 16 local en 5433 (`sql/aplicar.sql` rc=0, se volvió a aplicar tras el merge de `dev`), `dockerd --iptables=false` con `postgres:16` de `mirror.gcr.io` para Testcontainers, Node 22 con corepack (yarn 4). No hay Flutter ni Dart.
+
+Decisiones técnicas (sin patrón previo en la consulta automática; se siguió `ExpiracionDeRecargas` y `ReconciliacionDeRetiros`):
+
+- **Actor Sistema acredita y rechaza:** `CU10RecargarSaldo.acreditar/consultarPropia/resultadoConfirmado` y `CU10RechazarRecarga.rechazar` aceptan `ctx.esSistema()`; la transacción nace sin autor humano (`iniciadaPor` vacío, FK a `identidad.usuario`). Una persona que no es la titular sigue rechazada.
+- **Tesorería «fuerza la consulta»:** `RecargasConProveedor.forzarConsulta` convierte el contexto con `ReglasDeEjecucion.comoOperacion` (conserva el id de quien pidió) y llama a `confirmar`. No es otro camino para acreditar: sin PAGADO del banco por el importe exacto no mueve nada.
+- **Consulta automática:** una orden por transacción; `FOR UPDATE SKIP LOCKED` (`OrdenRecargaRepositorio.reclamarPendiente`). **Sin ShedLock** (no es dependencia del servicio; regla 90.4). **Compromiso declarado:** la llamada al banco ocurre con la fila bloqueada, acotada por el timeout del cliente. La espera exponencial (10 s, 20 s, 30 s de tope) vive en memoria de cada réplica. Cadencia 10 s (A1, a confirmar con Justin): `aportaya.recarga.consulta.cadencia-ms`.
+- **PAGADO_VENCIDO (orden aún pendiente):** `RecargasConProveedor.pendiente` registra `ESTADO_CONTRADICTORIO` (tipo existente) en vez de rechazar mudo. Una orden ya `EXPIRADA` que el banco cobró solo se detecta si tesorería fuerza la consulta (la consulta automática no vuelve a preguntar por vencidas: serían miles de llamadas inútiles).
+- **Postman:** el recorrido usa `pagarRecargaDePrueba`; `acreditarRecarga` exige `TESORERIA`.
+
+Ambigüedades y decisiones de negocio (`DECISION_REQUIRED`):
+
+- **Saldo máximo (EXCEDE_SALDO_MAXIMO):** no existe el parámetro; no se infiere (97.5.4). Hoy el pago que supera el límite de recarga del periodo no se acredita y la orden queda PENDIENTE sin discrepancia. A Pablo/Justin: qué desenlace quieren y con qué valor. Con eso: tipo nuevo en `discrepancia_proveedor.tipo` por el modelo.
+- **Líneas del asiento en la ficha:** el contrato no las trae; sumarlas es un cambio aditivo de contrato (1.13.0).
+- **Flutter (H5, H7.S2.M3):** sin SDK en el entorno, no se escribe código que no se pueda correr. Quedan TODO; el cliente Dart ya está regenerado al contrato 1.12.0 (commit `cdaea8b16`).
