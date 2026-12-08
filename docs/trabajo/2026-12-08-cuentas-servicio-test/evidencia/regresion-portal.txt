@@ -12,3 +12,14 @@ exit=0
 
 $ tsc -p apps/portal-socios/tsconfig.app.json --noEmit
 exit=0
+
+$ yarn workspace @aportaya/portal-socios playwright test e2e/portal.e2e.ts --workers=1   (backend simulado, tras alinear el desafío v1)
+  ✓  1 [chromium] › e2e/portal.e2e.ts:11:7 › portal del socio · backend simulado › analítica: llega como vista inicial, con tarjetas, gráficos y su tabla alternativa (696ms)
+  ✓  2 [chromium] › e2e/portal.e2e.ts:25:7 › portal del socio · backend simulado › roles: VENTAS no ve Usuarios ni Retirar; ATENCIÓN no ve Productos ni Billetera; no hay «Inicio» (841ms)
+  ✓  3 [chromium] › e2e/portal.e2e.ts:45:7 › portal del socio · backend simulado › invitación: enlace → código QR → código de 6 dígitos y clave → cuenta activa (528ms)
+  ✓  4 [chromium] › e2e/portal.e2e.ts:69:7 › portal del socio · backend simulado › productos: alta en el cajón con precio como cadena decimal, y publicar con una sola petición (1.8s)
+  ✓  5 [chromium] › e2e/portal.e2e.ts:96:7 › portal del socio · backend simulado › importación: planilla → vista previa por celda → confirmar crea los borradores (900ms)
+  ✓  6 [chromium] › e2e/portal.e2e.ts:118:7 › portal del socio · backend simulado › billetera: Disponible / Por liberar / En retiro desde el doble, con «Procesando» (650ms)
+  ✓  7 [chromium] › e2e/portal.e2e.ts:127:7 › portal del socio · backend simulado › retiro con segundo factor: desafío de RETIRO (contrato v1), código, y UN solo retiro aunque se insista (1.6s)
+  7 passed (19.2s)
+exit=0

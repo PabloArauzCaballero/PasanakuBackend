@@ -53,7 +53,7 @@ export class FlujoDeRetiro {
     this.limpiar()
   }
 
-  /** Paso 1 → 2: valida el monto contra el disponible (sin float) y abre el desafío atado a ese monto. */
+  /** Paso 1 → 2: valida el monto contra el disponible (sin float) y abre el desafío de RETIRO (contrato v1). */
   continuar(disponible: string): void {
     if (this.enviando()) return
     const r = validarMonto(this.montoEscrito(), disponible)
