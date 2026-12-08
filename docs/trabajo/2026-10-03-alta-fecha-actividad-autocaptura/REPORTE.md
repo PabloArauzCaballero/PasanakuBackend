@@ -1,3 +1,5 @@
+> **AVANCE: 23 / 27 — 85,2 %.**
+
 # Reporte — Alta: fecha en tres selects, actividad con buscador, por qué no deja hacer el alta y captura automática
 
 > **AVANCE: 21 / 27 — 77,8 %.** Bloqueadas: API de TEST caída, prueba en teléfono real, push de la rama y firma de iOS (las dos últimas por permisos/credenciales). A medias: compilar el APK y el workflow que lo compila en GitHub.
@@ -109,3 +111,9 @@ $ flutter test --concurrency=1 (diseño)  01:16 +63 -15   — los 15: goldens de
 4. El escáner queda **encendido por omisión** (como en Atlas para desarrollo, preview y producción). Se apaga con `--dart-define=ESCANER_DOCUMENTO=false`.
 5. «Expo Go» se tomó como el build de prueba de Pasanaku (Flutter). Expo Go es de Atlas.
 6. «Otra» en actividad usa el código `OTRA`, que vive solo en la app. Si algún día el perfil viaja al servidor, hay que alinearlo con `perfil_transaccional.codigo_ciiu`.
+
+## Cierre 2026-12-08 (triage contra origin/dev ef4874cc8)
+- H5.S2.M3 y H7.S1.M1 HECHO (APK de CI success sobre test, prerelease apk-prueba-70).
+- Evidencia: `evidencia/cierre-2026-12-08/` (salidas de `gh api` y `git cat-file` del 2026-12-08).
+- Peldaño: lo HECHO de este cierre es de entrega (PR mergeado, CI/APK observado); no es `VERIFIED` de comportamiento. No cubierto: cualquier ejercicio en vivo en TEST (esta sesión no despliega ni toca TEST).
+- Los DESCARTADO por «superada» se confirman con Pablo.

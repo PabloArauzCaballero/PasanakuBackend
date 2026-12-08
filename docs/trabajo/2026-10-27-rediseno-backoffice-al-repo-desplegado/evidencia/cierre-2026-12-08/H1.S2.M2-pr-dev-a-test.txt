@@ -1,0 +1,4 @@
+Comandos (2026-12-08, origin/dev=ef4874cc8):
+PR #694: test | merged=true | 2026-12-07T04:06:37Z | sync: dev → test (Firebase en la app, alta del token push, moderación 
+$ git cat-file -e origin/test:apps/backoffice/src/app/layout/icono-de-seccion.ts -> existe
+ok

@@ -67,7 +67,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Desplegado y verificado en vivo | Estado cambiado persiste tras recargar | captura en vivo + consulta a la base | TODO |
+| H4.S1.M1 | Desplegado y verificado en vivo | Estado cambiado persiste tras recargar | captura en vivo + consulta a la base | BLOQUEADO (DECISION_REQUIRED: ¿autorizás una verificación en vivo en TEST (cambiar el estado de una ficha, recargar y consultar la base)? Esta sesión no despliega ni toca TEST) |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

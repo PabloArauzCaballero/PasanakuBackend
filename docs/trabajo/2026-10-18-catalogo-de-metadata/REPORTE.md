@@ -1,3 +1,5 @@
+> **AVANCE: 9 / 11 — 81,8 %.**
+
 # Reporte — Catálogo de metadata del backoffice, con estado y revisión como el portal de Atlas
 
 > **AVANCE: 11 / 12 — 91,7 %.** H1, H2 y H3 HECHO; #137 y #138 mergeados y desplegados en TEST (`fceaf81`). H4 A MEDIAS: falta guardar una ficha con el admin de TEST en la pantalla (no tengo acceso a sus credenciales).
@@ -69,3 +71,9 @@ Test Files 127 passed (127) · Tests 839 passed (839)
 1. **«Catalogación de la metadata, los elementos activos»** se tomó como el catálogo de datos con ficha de gobierno (pantalla «Catálogo de datos» de Atlas), no como los catálogos operativos de valores. Confirmar con Pablo.
 2. **Sensibilidad derivada, no editable** (en Atlas son banderas editables): una sola fuente de verdad, las columnas del modelo. Confirmar con Pablo.
 3. **Permiso nuevo** `CATALOGO_DATOS_EDITAR` en lugar de reusar `CATALOGO_EDITAR` («Editar catálogos regulatorios»), para no cambiar su significado.
+
+## Cierre 2026-12-08 (triage contra origin/dev ef4874cc8)
+- H4.S1.M1 BLOQUEADO (verificación en vivo en TEST, DECISION_REQUIRED). Ojo: el plan sigue con H1–H3 en TODO según la tabla; no se tocaron.
+- Evidencia: `evidencia/cierre-2026-12-08/` (salidas de `gh api` y `git cat-file` del 2026-12-08).
+- Peldaño: lo HECHO de este cierre es de entrega (PR mergeado, CI/APK observado); no es `VERIFIED` de comportamiento. No cubierto: cualquier ejercicio en vivo en TEST (esta sesión no despliega ni toca TEST).
+- Los DESCARTADO por «superada» se confirman con Pablo.

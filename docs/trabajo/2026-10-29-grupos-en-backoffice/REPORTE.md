@@ -1,3 +1,5 @@
+> **AVANCE: 9 / 10 — 90,0 %.**
+
 # Reporte — Grupos en el backoffice: listado y detalle con cupos
 
 > **AVANCE: 8 / 10 — 80,0 %.**
@@ -54,3 +56,9 @@ yarn typecheck → EXIT 0
 ## Decisiones y ambigüedades
 - Permiso: `ADMIN_PLATAFORMA` o `AUDITORIA_LEER` (patrón de las lecturas del backoffice); no se creó un permiso nuevo.
 - Seguridad (90.6): amenaza = exponer datos de participantes o abrir la consulta a quien no opera la plataforma; control = permiso en el controlador + respuesta mínima; pruebas negativas (participante, organizador, soporte, sin sesión) en verde.
+
+## Cierre 2026-12-08 (triage contra origin/dev ef4874cc8)
+- H1.S3.M2 HECHO; H1.S3.M3 BLOQUEADO (verificación en TEST, DECISION_REQUIRED).
+- Evidencia: `evidencia/cierre-2026-12-08/` (salidas de `gh api` y `git cat-file` del 2026-12-08).
+- Peldaño: lo HECHO de este cierre es de entrega (PR mergeado, CI/APK observado); no es `VERIFIED` de comportamiento. No cubierto: cualquier ejercicio en vivo en TEST (esta sesión no despliega ni toca TEST).
+- Los DESCARTADO por «superada» se confirman con Pablo.

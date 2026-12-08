@@ -1,0 +1,4 @@
+Comandos (2026-12-08, origin/dev=ef4874cc8):
+APK de prueba (Android) | success | test | 2efffc20cde91e44f6eeae6b3ec885fc9a27b509 | 2026-12-08T01:12:18Z
+apk-prueba-70 true 2026-12-08T01:32:42Z aportaya-test-70.apk
+workflow compila: flutter build apk --release (.github/workflows/apk-de-prueba.yml:118-126); el adaptador de camara vive en origin/test:

@@ -1,3 +1,5 @@
+> **AVANCE: 6 / 8 — 75,0 %.**
+
 # Reporte — Rediseño del backoffice en el repo que despliega Coolify
 
 > **AVANCE: 5 / 8 — 62,5 %.** Integración, typecheck, lint, pruebas y build en verde. Faltan los dos PR (en curso en esta misma sesión) y la verificación en el despliegue, que requiere redeploy y credenciales.
@@ -53,3 +55,9 @@ Ver la sección «Desvíos registrados» del PLAN.
 ## Decisiones y ambigüedades
 - Fuente de verdad del frontend: se tomó PasanakuBackend porque es el que despliega. **Confirmar con Pablo** si PasanakuFrontend se abandona o se sincroniza.
 - Dependabot de PasanakuFrontend no se trajo. **Confirmar con Pablo** si esas actualizaciones se quieren en Backend (en otro PR).
+
+## Cierre 2026-12-08 (triage contra origin/dev ef4874cc8)
+- H1.S2.M2 HECHO (PR #694); H1.S2.M3 BLOQUEADO (captura en TEST, DECISION_REQUIRED).
+- Evidencia: `evidencia/cierre-2026-12-08/` (salidas de `gh api` y `git cat-file` del 2026-12-08).
+- Peldaño: lo HECHO de este cierre es de entrega (PR mergeado, CI/APK observado); no es `VERIFIED` de comportamiento. No cubierto: cualquier ejercicio en vivo en TEST (esta sesión no despliega ni toca TEST).
+- Los DESCARTADO por «superada» se confirman con Pablo.

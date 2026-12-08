@@ -1,3 +1,5 @@
+> **AVANCE: 6 / 7 — 85,7 %.**
+
 # Reporte — Terminar el pulido que dejó Gemini
 
 > **AVANCE: 6 / 7 — 85,7 %.** Pulido corregido, verificado en pantalla y en verde (940/940). Commit y PRs abiertos; el merge lo hace Pablo (el permiso bloqueó el merge sin revisión).
@@ -55,3 +57,9 @@ $ yarn test:front   (árbol compartido con el trabajo de Gemini, antes de mis ar
 
 ## Decisiones y ambigüedades
 - La intención de Gemini se dedujo del diff. Confirmar con Pablo que quiere la barra lateral clara en tema claro (antes era verde oscuro en ambos temas).
+
+## Cierre 2026-12-08 (triage contra origin/dev ef4874cc8)
+- H1.S2.M3 DESCARTADO (PRs #183/#184 mergeados con rojos ajenos; confirmar con Pablo).
+- Evidencia: `evidencia/cierre-2026-12-08/` (salidas de `gh api` y `git cat-file` del 2026-12-08).
+- Peldaño: lo HECHO de este cierre es de entrega (PR mergeado, CI/APK observado); no es `VERIFIED` de comportamiento. No cubierto: cualquier ejercicio en vivo en TEST (esta sesión no despliega ni toca TEST).
+- Los DESCARTADO por «superada» se confirman con Pablo.
