@@ -1,0 +1,11 @@
+# Corridas locales sobre dev (056be92bd) + prueba de contrato nueva · Postgres 16 real (aplicar.sql EXIT=0), Kafka real (Testcontainers)
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*CU153*" --tests "*ContratoConL1Real*" -i  → BUILD SUCCESSFUL in 2m 40s, EXIT=0
+    LATENCIA_ENTRE_REPLICAS n=50 p50=1028ms p95=1048ms max=3073ms
+    KAFKA_CAIDO guardado=1 reanudacion_aplico=[1] duplicados_aplicados=0 publicado_al_volver=true
+XML integrationTest conversaciones: 62 tests, 0 omitidos, 0 fallos
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*ContratoConL1RealResilienciaTest*" → BUILD SUCCESSFUL EXIT=0; 3 tests, 0 fallos:
+  - correcto y limite: el evento_publicado REAL de L1 cumple el esquema y el fan-out lo difunde
+  - correcto: el mensaje_recibido REAL de L1 cumple el esquema (destinatarios = lista de UUID en texto)
+  - invalido: una carga ilegible o sin conversacion se rechaza, no se difunde
+$ ./gradlew :servicios:notificaciones:test --tests "*ConsumidorDeMensajesDeChat*" :servicios:notificaciones:integrationTest --tests "*PushDelChat*" → BUILD SUCCESSFUL EXIT=0
+XML: test 9/9, integrationTest 7/7, 0 omitidos, 0 fallos

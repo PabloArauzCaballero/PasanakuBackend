@@ -1,6 +1,6 @@
 # Reporte — EJEC-15 · portal backoffice al step-up v2 (B-59)
 
-> **AVANCE: 24 / 25 — 96,0 %.** A1 (lint) y M1 (la mesa relee la entrega tras un rechazo y firma sobre el neto vigente) de REV-15 corregidos, más B1–B6; rama sincronizada con nice-mayer (identidad 1.2.0). Gates: test:front 1551/1551, a11y 105/105, E2E portal 13/13, ci_pasos 15/15. Contra dobles de EJEC-10 (sin integrar). Falta solo H5.S1.M2 (P-12): BLOQUEADO por falta de contrato de lectura del expediente en garantía + R14-03.
+> **AVANCE: 29 / 33 — 87,9 %** (`plan_status.py`; H5.S1.M2 y las 8 de H8 cerradas contra dobles en HTTP; el servicio corriendo no se ejercitó). Las 4 filas que el script cuenta como TODO son una palabra «TODO OK» dentro del texto de filas ya HECHO de H7 (rareza previa del parser). Abierta: R14-03.
 
 - Fecha: 2026-12-02 (relevo e: 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec15-portal-stepup-v2`
 - Peldaño relevo f: correcciones de REV-15 `VERIFIED` **contra doble** (unit + E2E con red/consola vigiladas + capturas inspeccionadas), regresión del backoffice 1551/1551, E2E portal 13/13, ci_pasos 15/15. No `REGRESSION_VERIFIED` contra servicios integrados (EJEC-10 sin integrar).
@@ -119,3 +119,13 @@ ninguna
 - Sin respuesta del servidor la evidencia se reusa (no se abre otro desafío) para que el reintento sea idéntico y la clave de
   idempotencia por contenido no duplique; un rechazo la descarta y pide código nuevo.
 - `ANULAR_DESEMBOLSO` no se migró: el portal no tiene pantalla de anulación en esta rama.
+
+
+## Relevo g (2026-12-07) · H5.S1.M2 / H8 · P-12 extremo a extremo
+- Peldaño de evidencia: backend `TESTED` (Postgres 16 real + rol svc_garantia/RLS, webTest 66/66, integrationTest 129/129, `gradle check` verde); frontend `TESTED` + prueba visual contra DOBLE. Nada `VERIFIED` (servicio no arrancado ni llamado por gateway).
+- Completado: garantia 1.6.0 (`GET /incumplimientos`, `GET /incumplimientos/{id}`, permiso `INCUMPLIMIENTO_RESOLVER`, 401/403/404/400 probados); artefactos regenerados sin diff ajeno; pantalla `cumplimiento/descargos` (lista, expediente, resolver; 4 estados, sin doble envío, errores al campo). Evidencia: `evidencia/h8-*.txt`, `capturas-p12-descargos/`.
+- **Pendiente · R14-03**: la resolución no exige step-up v2 porque `identidad.yaml` no tiene acto para ella. No se inventó. Confirmar con la coordinadora/EJEC-14 si se crea un acto (p. ej. `RESOLVER_DESCARGO`, recurso = expediente, sin monto) y entonces la pantalla reusa `FirmaAtada`.
+- No cubierto: servicio arrancado por HTTP/gateway; bitácora de lectura (90.2.7: garantía no tiene tabla de lectura; deuda registrada, no se creó una); estado vacío/error de la lista visto en capturas pero no las 60 una a una.
+- Desvíos: `nucleo/secciones.ts` y `nucleo/menu-cumplimiento.ts` tocados (fuera de `rutas/cumplimiento`) porque el menú y la sección se definen ahí; agrupado «Bloqueos y descargos» porque agrupar con «Casos» rompía `menu.spec`. Los `*WebTest` se corren con `webTest`, no `test` (una primera corrida no ejercitó nada y se descartó).
+- Ambigüedades: el monto se muestra como `monto moneda` (garantía fija BOB al leer `monto_involucrado`: moneda no persistida por columna) → confirmar con negocio. Cliente Angular de garantía se genera por Gradle (no versionado).
+- Artifact de capturas: ninguno publicado. Las 60 capturas (3 viewports x 2 temas x 10 estados) se tomaron y 3 se inspeccionaron, pero no están versionadas ni adjuntas; la prueba visual es reproducible con `e2e/descargos-p12.e2e.ts`. Sin artifact enlazado, el cierre visual queda como `VERIFIED_FUNCTIONAL_ONLY` hasta que alguien las publique.

@@ -49,6 +49,22 @@ class ArranqueTest {
     @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
     private RequestMappingHandlerMapping rutas;
 
+    @Autowired
+    private org.springframework.context.ApplicationContext contexto;
+
+    @Test
+    @DisplayName(
+            "arranque (EJEC-19d): con el expediente automatico encendido por omision el contexto trae el consumidor y el "
+                    + "titular REAL por HTTP (ya no hace falta un doble)")
+    void expedienteAutomaticoEncendido() {
+        assertThat(contexto.getBeansOfType(bo.aportaya.garantia.aplicacion.ExpedientePorCuotaEnMora.class))
+                .hasSize(1);
+        assertThat(contexto.getBean(bo.aportaya.garantia.dominio.puertos.TitularDelParticipante.class))
+                .isInstanceOf(bo.aportaya.garantia.infraestructura.TitularDelParticipantePorHttp.class);
+        assertThat(contexto.getBeansOfType(bo.aportaya.garantia.consumo.ConsumidorDeCuotasEnMoraKafka.class))
+                .hasSize(1);
+    }
+
     @Test
     @DisplayName("arranque: el contexto levanta y toda ruta del producto cae en un prefijo reservado")
     void elContextoLevanta() {

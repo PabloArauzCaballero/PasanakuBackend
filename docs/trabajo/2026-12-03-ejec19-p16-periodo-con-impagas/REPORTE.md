@@ -1,4 +1,4 @@
-> **AVANCE: 29 / 30 — 96,7 %.** EJEC-19c: **R19-07 corregido (TESTED)** — toda transición a `EN_MORA` (trabajo diario, apertura, y ahora pago parcial CU-21, reversa CU-14, reembolso CU-19 y compensación) pasa por UN punto (`MoraDeCuotasVencidas`) que publica `aportes.cuota_en_mora` por outbox en la misma transacción y **una sola vez por cuota** (marca estable en `aportes.evento_consumido`); rojo 5/8 → verde, tres niveles incluido rollback por fallo de publicación. **R19-02r** (Baja) corregida: el listener de `garantia` arranca en `earliest`. Regresión `aportes` y `garantia` 0 fallos, `ci_pasos.sh` 15/15, `merge-tree` limpio. Queda TODO H2.S2.M4 (titular real desde `grupos`). **No VERIFIED**: sin stack real con Kafka.
+> **AVANCE: 37 / 37 — 100 %.** EJEC-19d: **titular real del participante desde `grupos` (TESTED, contra el proceso real de `grupos`)** — `grupos` expone `consultarTitularDelParticipante` (solo `SERVICIO_GARANTIA`, respuesta mínima), `garantia` lo consume con `TitularDelParticipantePorHttp` (timeout, circuito, sin reintento) y el expediente automático de CU-25 queda **ENCENDIDO** (`true` por omisión). Corregido de paso: la clave del `application.yml` no coincidía con la que lee el código, así que la variable de entorno nunca lo habría encendido. `check` de `grupos` y `garantia` verdes. **No VERIFIED**: sin Kafka real ni traza con `correlationId` entre servicios.
 
 # Reporte — EJEC19 · P-16: abrir el periodo N con cuotas del N-1 impagas
 
@@ -9,6 +9,7 @@
     `svc_aportes`, rojo antes y verde después, regresión completa del módulo en verde.
   - Integración con `garantia` (expediente): **UNKNOWN / no construida** (A1).
   - EJEC-19c, R19-07 (`aportes`) y R19-02r (`garantia`): **TESTED** — rojo antes, verde después, regresión en verde.
+  - EJEC-19d, titular real (`grupos` + `garantia`): **TESTED** — `grupos` real (bootJar en proceso aparte, firma de token verificada) preguntado por el adaptador real de `garantia`; caída de `grupos` ejercitada de verdad; sin Kafka real.
   - Peldaño del trabajo: **TESTED** (el más bajo en alcance).
 
 ## Qué hace ahora el sistema
@@ -27,6 +28,38 @@
    `EstadoDelParticipanteRepositorio` (`obligaciones_en_mora`) y el trabajo de recargos existente.
 
 **Endpoint nuevo: ninguno** (nada para la sesión de Kong).
+
+## EJEC-19d — titular real del participante desde `grupos` (H4 del PLAN, cierra H2.S2.M4)
+
+Rama `claude/ejec19-titular-participante` (desde `origin/dev`), PR a `dev`. Búsqueda previa (96.1): `grupos` no exponía
+participante → usuario (solo `listarMisParticipaciones`, lo propio, y `consultarActividad`/`resolverAlias`, que no sirven).
+
+- **`grupos` 2.1.0 (compatible)** · `GET /grupos/participantes/{participanteId}/titular` (`consultarTitularDelParticipante`):
+  `@Permiso("SERVICIO_GARANTIA")` (existe en el seeder), respuesta `{participanteId, usuarioId}` con
+  `additionalProperties: false`, 404 sin cuerpo si no existe. Se lee con rol de sistema (la política de fila deja ver solo lo
+  propio); sin esto 2 de 3 pruebas fallan (`evidencia/h4-s1m3-mutacion-sin-rol-sistema.txt`).
+- **`garantia`** · `TitularDelParticipantePorHttp`: credencial de servicio, cliente con tiempo máximo de la plataforma,
+  `ClienteConCircuito` (10 llamadas / 50 % / 30 s), SIN reintento propio (lo hace el broker), todo lo que no sea un 200 de ESE
+  participante → vacío → `TitularNoResuelto` → el aviso se reintenta. Pacto `contratos/pactos/garantia-grupos-titular-del-participante.json`.
+- **Encendido** · `aportaya.garantia.expediente-automatico.habilitado` = `true` por omisión (yml), en el generador de compose y
+  en `docker-compose.coolify.yml` (regenerado; solo cambia esa línea y `URL_GRUPOS` de garantia, derivada). Apagable con
+  `EXPEDIENTE_AUTOMATICO_HABILITADO=false`.
+
+### Evidencia 98.8 (cambio que cruza servicios)
+1. **Saltos**: aportes →(outbox/Kafka `aportes.cuota_en_mora`)→ garantia →(HTTP, servicio)→ grupos. Un solo salto síncrono.
+2. **Contrato**: productor `TitularDelParticipanteWebTest` 8/8 + `TitularDelParticipanteRepositorioTest` 3/3 (Postgres real, `svc_grupos`);
+   consumidor `TitularDelParticipantePorHttpTest` 10/10 (incluye comparación con el OpenAPI real de grupos). Salidas en `evidencia/h4-*.txt`.
+3. **Duplicado**: `CU25TitularContraGruposRealTest#sinDobleExpediente` — mismo `event_id` → `DUPLICADO`, otro `event_id` →
+   `YA_EXISTIA`; un solo expediente (`evidencia/h4-s2m2-grupos-real.txt`).
+4. **Caída del dependido**: `…#gruposCaido` apaga el proceso real de `grupos`: `TitularNoResuelto`, 0 expedientes; al volver,
+   el mismo aviso abre UNO. (Apagar el proceso, no mockearlo.)
+5. **Traza `correlationId`**: NO ejercitada (ver No cubierto).
+6. **Inconsistente si falla en el medio**: nada se escribe sin titular; el aviso queda en el broker hasta que `grupos` responda.
+
+Dinero (91): el cambio no calcula ni mueve importes; el expediente no sanciona (91.4). Seguridad (90.6): amenaza = un servicio o
+persona que pregunta el usuario de un participante ajeno (BOLA/BFLA) · control `@Permiso("SERVICIO_GARANTIA")` en
+`RutasAOtrosServicios` + respuesta mínima · test `autorizacionDeGrupos` (403 otro permiso, 401 sin token, 401 clave ajena, 401 payload
+alterado, sin fuga del usuario) · riesgo residual: la cuenta de servicio de garantia debe existir en cada entorno.
 
 ## EJEC-19c — R19-07 y R19-02r (H3 del PLAN, segunda pasada de REV-19)
 
@@ -125,19 +158,14 @@ el más bajo en alcance.
 | Grupo CONFORMADO sin turnos | `grupoConformadoSinTurnos` | **`aportes` genera y pasa a mora igual**: no ve el estado del grupo. Que un grupo `CONFORMADO` sin sorteo no abra periodos lo tiene que decidir/impedir `grupos` (pregunta 2 de REV-8, sigue abierta) |
 
 ## A medias
-### H2.S2.M3 / R19-02 — el expediente automático existe pero está apagado
-- Qué anda: `ConsumidorDeCuotasEnMoraKafka` lee el pacto y rechaza lo ilegible (12/12); `ExpedientePorCuotaEnMora` +
-  `AperturaAutomaticaDelExpediente` abren UN expediente CU-25 `NOTIFICADO`, origen `AUTOMATICO_VENCIMIENTO`, plazo de
-  descargo de 5 días guardado, evidencia inmutable, historial `es_automatico`, sin sanción/restricción/cobertura;
-  idempotente por evento y por obligación; sin titular no escribe ni marca (6/6 con el rol real `svc_garantia`).
-- Qué no anda: en producción nadie resuelve participante → usuario: el consumidor y el caso de uso solo existen con
-  `aportaya.garantia.expediente-automatico.habilitado=true`, que hoy es `false` (encendido sin adaptador, no arranca).
-- Qué falta exactamente: (1) una operación de `grupos` que devuelva el `usuarioId` de un participante a la identidad de
-  servicio `SERVICIO_GARANTIA` (endpoint nuevo → sesión de Kong); (2) su adaptador `TitularDelParticipantePorHttp` con
-  timeout y circuit breaker (patrón `RecaudoPorHttp`) y su pacto consumidor; (3) al encender, el grupo de consumo
-  `garantia-cuotas-en-mora` debe leer desde el principio del tópico (o `aportes` re-emitir) para no perder las cuotas que
-  pasaron a mora mientras estuvo apagado; (4) stack real con Kafka.
-- Dónde quedó: rama `claude/mvp-ejec19-p16-periodo-con-impagas`, compila, regresión `garantia` en verde.
+### H2.S2.M3 + M4 / R19-02 — el expediente automático ya está encendido (TESTED; falta el stack real)
+- Qué anda: todo lo de EJEC-19b más el titular real: `grupos` real responde el usuario, 404 y 403/401; `garantia` abre un
+  expediente con ese usuario, uno solo ante duplicados, y nada si `grupos` está caído (5/5, `CU25TitularContraGruposRealTest`).
+- Qué no anda / falta: (1) recorrido con Kafka real (el jar de `grupos` corre sin broker en la prueba) y traza con `correlationId`;
+  (2) en cada entorno la cuenta de servicio `GARANTIA_SERVICIO_*` debe estar cargada: sin ella el titular no se resuelve y los
+  avisos quedan reintentándose (falla cerrado, no abre nada); (3) el grupo de consumo `garantia-cuotas-en-mora` lee desde el
+  principio del tópico (R19-02r), así que al encender procesa las cuotas pasadas a mora mientras estuvo apagado.
+- Dónde quedó: rama `claude/ejec19-titular-participante`, compila, `check` de `grupos` y `garantia` en verde.
 
 ### H1 — sigue en TESTED, no VERIFIED
 - Qué anda: el cambio de estado, el rastro y el evento, idempotentes y atómicos, demostrados contra Postgres real, ahora
@@ -148,7 +176,6 @@ el más bajo en alcance.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S2.M4 · titular real desde `grupos` + encendido del expediente automático | TODO | Endpoint nuevo en `grupos` (sesión de Kong / Pablo). Contrato nombrado y simulado en tres niveles (regla 65) |
 | Recorrido en el stack real con Kafka | TODO | Levantar el stack completo; no se hizo |
 | R19-04 grupo `CONFORMADO` sin turnos | sin cambio | `grupos` (REV-8 pregunta 2) |
 | R19-08 precondición 3 de CU-25 | sin cambio | DECISION_REQUIRED de Pablo (A6) |
@@ -246,7 +273,13 @@ Datos de prueba sintéticos; ninguna salida contiene datos de personas.
 - Riesgo residual: el evento lleva `montoPendiente` (como `aporte_cobrado` lleva `monto`), por Kafka interno.
 
 ## No cubierto
-- EJEC-19c: los caminos se ejercitaron por sus casos de uso con transacción real; los bordes HTTP/Kafka que los disparan
+
+- EJEC-19d: Kafka real (el bootJar de `grupos` corre sin broker; el consumidor de `garantia` se ejercitó llamando al caso de uso);
+  traza `correlationId` entre `aportes` → `garantia` → `grupos`; la cuenta de servicio real emitida por `identidad` (el token lo
+  firma la prueba con su clave y un JWKS local); `grupos` con el rol `svc_grupos` como usuario del proceso (la prueba lo corre con el
+  usuario del contenedor; el rol real sí lo cubre `TitularDelParticipanteRepositorioTest`); el apagado con
+  `EXPEDIENTE_AUTOMATICO_HABILITADO=false` (solo por lectura del yml); `ci_pasos.sh` 15/15 no se corrió en esta tanda;
+  Kong/gateway (la ruta nueva es interna entre servicios).- EJEC-19c: los caminos se ejercitaron por sus casos de uso con transacción real; los bordes HTTP/Kafka que los disparan
   (`POST` de cobro y reembolso, consumidores de reversa y compensación) no se re-ejecutaron con este escenario (sí en su
   regresión `webTest`/`integrationTest`, verdes).
 - EJEC-19c: concurrencia de dos caminos a la vez sobre la misma cuota no se probó con hilos; los caminos toman el candado
@@ -271,7 +304,14 @@ Datos de prueba sintéticos; ninguna salida contiene datos de personas.
 - Prueba de caída del dependido (98.8.4) y traza con `correlationId` cruzando servicios: no aplican sin consumidor; no hechas.
 
 ## Desvíos del plan
-- EJEC-19c: H3.S1.M4 (`DevolucionDeUnPago`) no estaba planificada: la regresión falló por el barrido de tamaño
+
+- EJEC-19d: (a) archivos generados fuera de `grupos`/`garantia` que cambian por su generador y solo con la operación nueva:
+  `servicios/auditoria/.../catalogo-operaciones.json`, `apps/backoffice/.../operaciones.json`, `postman/*/grupos*`,
+  `scripts/generar_compose.py` y `docker-compose.coolify.yml` (necesarios para que no haya deriva); (b) se corrigió la clave de
+  `application.yml` (`expediente-automatico` colgaba de `aportaya:` y no de `aportaya.garantia:`), defecto previo que habría
+  dejado la variable de entorno sin efecto; (c) la prueba contra `grupos` real vive en `garantia` y exige `:servicios:grupos:bootJar`
+  antes de `integrationTest` (dependencia de tarea de Gradle, no de código); (d) la bóveda de CU-25 ganó 5 escenarios y su texto
+  de habilitación se actualizó.- EJEC-19c: H3.S1.M4 (`DevolucionDeUnPago`) no estaba planificada: la regresión falló por el barrido de tamaño
   (`CU19ReembolsarPago.java 308 lineas (limite 300)`; ya tenía 299). Se agregó al plan y se resolvió separando la pieza
   repetida, sin cambiar comportamiento.
 - EJEC-19c: `ci_pasos.sh` falló la primera vez en 6b (`verificar_seguridad.py`: SQL concatenado con `+` en las pruebas
@@ -302,7 +342,10 @@ Datos de prueba sintéticos; ninguna salida contiene datos de personas.
 - El daemon de Docker no estaba corriendo: se levantó `dockerd` en el contenedor.
 
 ## Riesgos residuales y deuda
-- ~~Mora que vence después de abrir N~~: resuelto por R19-01 (trabajo diario).
+
+- EJEC-19d: el expediente automático queda ENCENDIDO por omisión también en el compose desplegado. Si la cuenta de servicio de
+  garantia no está cargada en un entorno, los avisos de mora se reintentan sin abrir nada (sin pérdida, con ruido de reintentos).
+  Esa es la decisión que pide confirmación abajo.- ~~Mora que vence después de abrir N~~: resuelto por R19-01 (trabajo diario).
 - Mientras el expediente automático esté apagado, `aportes.cuota_en_mora` se publica y nadie lo consume. EJEC-19c: el grupo
   nuevo arranca en `earliest` (R19-02r), así que al encenderlo lee lo retenido; lo que ya salió de la retención del tópico se
   pierde igual y exige re-emisión desde `aportes.evento_dominio`.
@@ -322,7 +365,11 @@ Datos de prueba sintéticos; ninguna salida contiene datos de personas.
 - `dias_mora` de la fila no se actualiza (nadie lo mantiene hoy); el atraso viaja en el evento.
 
 ## Decisiones y ambigüedades (a confirmar con Pablo)
-- **A7 (supuesto, EJEC-19c)**: «una sola vez» se interpretó como **un aviso por cuota en toda su vida**, no uno por cada
+
+- EJEC-19d: (1) se reutilizó el permiso `SERVICIO_GARANTIA` ya sembrado en vez de crear uno específico: a confirmar con
+  Seguridad/Pablo. (2) Encender por omisión en el compose desplegado (y no solo en dev) se tomó porque el pedido era «encender»;
+  a confirmar con Pablo antes del despliegue a producción. (3) `grupos` expone el titular de un participante en CUALQUIER estado
+  (incluso retirado): el expediente es contra la persona que tenía la cuota; a confirmar con Pablo si un retirado debería excluirse.- **A7 (supuesto, EJEC-19c)**: «una sola vez» se interpretó como **un aviso por cuota en toda su vida**, no uno por cada
   entrada a la mora (una cuota pagada y revertida no abre un segundo expediente; `garantia` igual tiene uno por obligación).
 - **A8 (supuesto, EJEC-19c)**: un `RECARGO_MORA` vencido no avisa (mismo alcance que el trabajo diario). Confirmar si el
   recargo impago también debe abrir expediente.

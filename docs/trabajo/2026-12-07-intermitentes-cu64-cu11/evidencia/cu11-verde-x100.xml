@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" tests="104" skipped="0" failures="0" errors="0" timestamp="2026-12-07T19:25:46.139Z" hostname="vm" time="64.001">
+  <properties/>
+  <testcase name="repetition 1 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="4.033"/>
+  <testcase name="repetition 2 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.947"/>
+  <testcase name="repetition 3 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.83"/>
+  <testcase name="repetition 4 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.7"/>
+  <testcase name="repetition 5 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.904"/>
+  <testcase name="repetition 6 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.672"/>
+  <testcase name="repetition 7 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.714"/>
+  <testcase name="repetition 8 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.687"/>
+  <testcase name="repetition 9 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.495"/>
+  <testcase name="repetition 10 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.525"/>
+  <testcase name="repetition 11 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.639"/>
+  <testcase name="repetition 12 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.632"/>
+  <testcase name="repetition 13 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.575"/>
+  <testcase name="repetition 14 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.552"/>
+  <testcase name="repetition 15 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.627"/>
+  <testcase name="repetition 16 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.618"/>
+  <testcase name="repetition 17 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.656"/>
+  <testcase name="repetition 18 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.629"/>
+  <testcase name="repetition 19 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.588"/>
+  <testcase name="repetition 20 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.59"/>
+  <testcase name="repetition 21 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.593"/>
+  <testcase name="repetition 22 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.652"/>
+  <testcase name="repetition 23 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.562"/>
+  <testcase name="repetition 24 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.566"/>
+  <testcase name="repetition 25 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.482"/>
+  <testcase name="repetition 26 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.523"/>
+  <testcase name="repetition 27 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.466"/>
+  <testcase name="repetition 28 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.492"/>
+  <testcase name="repetition 29 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.537"/>
+  <testcase name="repetition 30 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.536"/>
+  <testcase name="repetition 31 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.591"/>
+  <testcase name="repetition 32 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.662"/>
+  <testcase name="repetition 33 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.586"/>
+  <testcase name="repetition 34 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.566"/>
+  <testcase name="repetition 35 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.471"/>
+  <testcase name="repetition 36 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.458"/>
+  <testcase name="repetition 37 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.459"/>
+  <testcase name="repetition 38 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.427"/>
+  <testcase name="repetition 39 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.483"/>
+  <testcase name="repetition 40 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.446"/>
+  <testcase name="repetition 41 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.394"/>
+  <testcase name="repetition 42 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.419"/>
+  <testcase name="repetition 43 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.439"/>
+  <testcase name="repetition 44 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.412"/>
+  <testcase name="repetition 45 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.445"/>
+  <testcase name="repetition 46 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.429"/>
+  <testcase name="repetition 47 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.408"/>
+  <testcase name="repetition 48 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.435"/>
+  <testcase name="repetition 49 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.451"/>
+  <testcase name="repetition 50 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.568"/>
+  <testcase name="repetition 51 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.517"/>
+  <testcase name="repetition 52 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.421"/>
+  <testcase name="repetition 53 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.409"/>
+  <testcase name="repetition 54 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.408"/>
+  <testcase name="repetition 55 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.385"/>
+  <testcase name="repetition 56 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.571"/>
+  <testcase name="repetition 57 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.487"/>
+  <testcase name="repetition 58 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.477"/>
+  <testcase name="repetition 59 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.428"/>
+  <testcase name="repetition 60 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.475"/>
+  <testcase name="repetition 61 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.403"/>
+  <testcase name="repetition 62 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.424"/>
+  <testcase name="repetition 63 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.439"/>
+  <testcase name="repetition 64 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.428"/>
+  <testcase name="repetition 65 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.416"/>
+  <testcase name="repetition 66 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.374"/>
+  <testcase name="repetition 67 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.439"/>
+  <testcase name="repetition 68 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.406"/>
+  <testcase name="repetition 69 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.396"/>
+  <testcase name="repetition 70 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.389"/>
+  <testcase name="repetition 71 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.37"/>
+  <testcase name="repetition 72 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.411"/>
+  <testcase name="repetition 73 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.379"/>
+  <testcase name="repetition 74 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.412"/>
+  <testcase name="repetition 75 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.428"/>
+  <testcase name="repetition 76 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.393"/>
+  <testcase name="repetition 77 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.414"/>
+  <testcase name="repetition 78 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.376"/>
+  <testcase name="repetition 79 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.419"/>
+  <testcase name="repetition 80 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.385"/>
+  <testcase name="repetition 81 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.395"/>
+  <testcase name="repetition 82 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.403"/>
+  <testcase name="repetition 83 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.463"/>
+  <testcase name="repetition 84 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.478"/>
+  <testcase name="repetition 85 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.506"/>
+  <testcase name="repetition 86 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.517"/>
+  <testcase name="repetition 87 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.422"/>
+  <testcase name="repetition 88 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.436"/>
+  <testcase name="repetition 89 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.49"/>
+  <testcase name="repetition 90 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.429"/>
+  <testcase name="repetition 91 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.454"/>
+  <testcase name="repetition 92 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.378"/>
+  <testcase name="repetition 93 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.376"/>
+  <testcase name="repetition 94 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.381"/>
+  <testcase name="repetition 95 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.383"/>
+  <testcase name="repetition 96 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.401"/>
+  <testcase name="repetition 97 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.415"/>
+  <testcase name="repetition 98 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.413"/>
+  <testcase name="repetition 99 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.401"/>
+  <testcase name="repetition 100 of 100" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.359"/>
+  <testcase name="Dado el proveedor real que muere con la orden pendiente · Cuando se resuelve la orden con el proveedor caído y luego vuelve con su archivo · Entonces caído el resultado es desconocido y el dinero sigue retenido · Y al volver se resuelve sin segundo envío: una operación y un débito" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.486"/>
+  <testcase name="Dado el proveedor real que liquida y pierde la respuesta · Cuando se despacha la orden · Entonces la consulta por referencia encuentra la operación y el libro paga una sola vez · Y repetir el despacho devuelve lo mismo sin otra operación en el proveedor" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.377"/>
+  <testcase name="concurrencia: tres despachos simultaneos contra el proceso real, una operacion y un debito" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.468"/>
+  <testcase name="Dada una orden despachada que el proveedor real rechaza · Cuando se resuelve la orden · Entonces el dinero vuelve a estar disponible y no queda nada retenido · Y el libro no registra ningún débito" classname="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" time="0.495"/>
+  <system-out><![CDATA[19:25:46.290 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+19:25:46.294 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+19:25:46.353 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+19:25:46.811 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+19:25:47.467 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+19:25:47.472 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+19:25:47.502 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+19:25:47.508 [Test worker] WARN org.testcontainers.utility.ResourceReaper -- 
+********************************************************************************
+Ryuk has been disabled. This can cause unexpected behavior in your environment.
+********************************************************************************
+19:25:47.516 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+19:25:47.519 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+19:25:47.529 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Using mirror.gcr.io/postgres:16 as a substitute image for postgres:16 (using image substitutor: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor'))
+19:25:47.630 [Test worker] INFO tc.mirror.gcr.io/postgres:16 -- Creating container for image: mirror.gcr.io/postgres:16
+19:25:47.639 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: mirror.gcr.io/postgres:16, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+19:25:47.661 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Using mirror.gcr.io/alpine:3.17 as a substitute image for alpine:3.17 (using image substitutor: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor'))
+19:25:48.173 [Test worker] INFO tc.mirror.gcr.io/postgres:16 -- Container mirror.gcr.io/postgres:16 is starting: c25fc58aa7462e7a7451242eb26ea00d86a2e7279d757f67f833b357b0ca48e1
+19:25:49.311 [Test worker] INFO tc.mirror.gcr.io/postgres:16 -- Container mirror.gcr.io/postgres:16 started in PT1.680301009S
+19:25:49.313 [Test worker] INFO tc.mirror.gcr.io/postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32778/pasanaku?loggerLevel=OFF)
+19:25:54.441 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+19:25:54.443 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Views (and table valued functions) are the most underrated SQL feature! They work very well together with jOOQ and jOOQ's code generator! https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-database/codegen-database-table-valued-functions/
+
+19:25:55.019 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+19:25:55.215 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

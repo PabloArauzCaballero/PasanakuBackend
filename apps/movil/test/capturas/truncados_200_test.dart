@@ -1,3 +1,6 @@
+@Tags(['capturas'])
+library;
+
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_movil/pantallas/billetera/resumen_de_pasanakus.dart';

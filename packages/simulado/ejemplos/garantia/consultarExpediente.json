@@ -1,0 +1,119 @@
+{
+  "servicio": "garantia",
+  "operacion": "consultarExpediente",
+  "metodo": "get",
+  "ruta": "/incumplimientos/{expedienteId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "9407b915-e1e5-4c23-85e2-c53675ed3538",
+        "codigoExpediente": "codigoExpediente",
+        "tipo": "tipo",
+        "severidad": "severidad",
+        "estado": "estado",
+        "montoInvolucrado": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "diasMoraAlDetectar": 1,
+        "numeroReincidencia": 1,
+        "notificadoEn": "2026-01-15T10:30:00Z",
+        "fechaLimiteSubsanacion": "2026-01-15T10:30:00Z",
+        "descargo": {
+          "descargoId": "3d88b664-34fb-453a-8973-c35e72842b9e",
+          "estado": "PRESENTADO",
+          "argumento": "argumento",
+          "evidenciasJson": "evidenciasJson",
+          "presentadoEn": "2026-01-15T10:30:00Z",
+          "resolucion": "resolucion",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "evidencias": [
+          {
+            "evidenciaId": "2a6ae639-aa89-4ffd-80e3-39c4d4f4c636",
+            "tipo": "ACTA_ACUERDO",
+            "descripcion": "descripcion",
+            "urlArchivo": "urlArchivo",
+            "hashArchivo": "hashArchivo",
+            "fechaHora": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "9407b915-e1e5-4c23-85e2-c53675ed3538",
+        "codigoExpediente": "codigoExpediente",
+        "tipo": "tipo",
+        "severidad": "severidad",
+        "estado": "estado",
+        "montoInvolucrado": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "diasMoraAlDetectar": 0,
+        "numeroReincidencia": 0,
+        "notificadoEn": "2026-01-15T10:30:00Z",
+        "fechaLimiteSubsanacion": "2026-01-15T10:30:00Z",
+        "descargo": {
+          "descargoId": "3d88b664-34fb-453a-8973-c35e72842b9e",
+          "estado": "PRESENTADO",
+          "argumento": "argumento",
+          "evidenciasJson": "evidenciasJson",
+          "presentadoEn": "2026-01-15T10:30:00Z",
+          "resolucion": "resolucion",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "evidencias": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "9407b915-e1e5-4c23-85e2-c53675ed3538",
+        "codigoExpediente": "codigoExpediente",
+        "tipo": "tipo",
+        "severidad": "severidad",
+        "estado": "estado",
+        "montoInvolucrado": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "diasMoraAlDetectar": 1,
+        "numeroReincidencia": 1,
+        "notificadoEn": "2026-01-15T10:30:00Z",
+        "fechaLimiteSubsanacion": "2026-01-15T10:30:00Z",
+        "descargo": {
+          "descargoId": "3d88b664-34fb-453a-8973-c35e72842b9e",
+          "estado": "PRESENTADO",
+          "argumento": "argumento",
+          "evidenciasJson": "evidenciasJson",
+          "presentadoEn": "2026-01-15T10:30:00Z",
+          "resolucion": "resolucion",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "evidencias": [
+          {
+            "evidenciaId": "2a6ae639-aa89-4ffd-80e3-39c4d4f4c636",
+            "tipo": "ACTA_ACUERDO",
+            "descripcion": "descripcion",
+            "urlArchivo": "urlArchivo",
+            "hashArchivo": "hashArchivo",
+            "fechaHora": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU25-01",
+        "mensaje": "Obligacion no vencida",
+        "detalle": {},
+        "trazaId": "traza-consultarExpediente-rechazo"
+      }
+    }
+  }
+}

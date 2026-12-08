@@ -1,0 +1,20 @@
+H6.S1.M10 — segunda sesion (2026-12-07), rama claude/kong-h6s1m10-intermitente (desde origin/dev)
+CLASIFICACION: SIGUE NO REPRODUCIDO, causa SIN DEMOSTRAR. No se aplico ningun arreglo (seria especulativo, regla 80.4.2 / 80.5).
+
+(a) Runs de CI desde 2026-12-05 (gh api actions/runs, status=failure, workflow CI): 8 jobs "Frontend" fallidos.
+    Busqueda de "captureScreenshot|Unable to capture" en sus logs: 0 en 7; 1 solo en 47517719090 (la ocurrencia original).
+    Artifacts 'web-e2e-reporte' (trace): ninguno existe todavia -> no hay ocurrencia nueva ni trace que analizar.
+(b) capturar() (apps/web/pruebas/e2e/invitacion.e2e.ts:17): setViewportSize -> evaluate(data-theme) -> screenshot({fullPage:true}).
+    Busqueda web (WebSearch): sin causa confirmada para este mensaje; pistas adyacentes (paginas muy altas, carrera de resize)
+    sin fuente que las respalde. Pagina de 'sin codigo' es corta: la hipotesis "tamano" ya estaba refutada en M10.
+(c) Sonda (scratchpad, replica capturar() 3 viewports x 2 temas, fullPage, 6 paginas en paralelo en UN browser, taskset -c 0 = 1 CPU):
+    {"ok":360,"fallas":0}
+    Con 4 bucles de CPU extra en el mismo core y 8 paginas paralelas: el proceso se ahogo y llego al timeout (exit 124) sin
+    el mensaje buscado (error distinto, de newContext al matarlo el timeout) -> inconcluso, no cuenta como reproduccion.
+DoD (con el estado actual de dev, sin cambios de codigo en apps/web):
+  yarn workspace @aportaya/web exec playwright test pruebas/e2e/invitacion.e2e.ts:71 --repeat-each=60 --workers=1 --reporter=dot
+    60 passed (1.2m)
+  yarn workspace @aportaya/web test:e2e
+    36 passed (42.3s)
+No cubierto: la causa; el artifact web-e2e-reporte en GitHub Actions; un runner de GitHub real.
+Setup: Yarn 4.18.0 desde npm (repo.yarnpkg.com bloqueado); clientes/angular tomados del artifact clientes-openapi del head de dev.

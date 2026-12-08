@@ -1,0 +1,104 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins
+> Task :buildSrc:generateScriptPluginAdapters
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:compilePluginsBlocks
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors
+> Task :buildSrc:compileKotlin
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+> Task :plataforma:comun-datos:processResources
+> Task :plataforma:comun-pruebas:processResources
+> Task :plataforma:comun-mensajeria:processResources
+
+> Task :plataforma:comun-web:erroresCatalogo
+catalogo de errores: 340 restricciones -> 179 reglas · errores-restricciones.properties
+mensajes de regla: 220 · errores-reglas.properties
+  AVISO: 4 reglas con restriccion y sin fila en la boveda: R-BIL-21, R-BIL-22, R-SEG-17, R-UIF-13
+
+> Task :plataforma:comun-web:processResources
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-dominio:compileJava
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes
+> Task :plataforma:comun-dominio:jar
+> Task :plataforma:comun-datos:compileJava
+> Task :plataforma:comun-datos:classes
+> Task :plataforma:comun-datos:jar
+
+> Task :servicios:grupos:generarServidorOpenApi
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+Failed to get the schema name: null
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+
+> Task :plataforma:comun-pruebas:compileJava
+> Task :plataforma:comun-pruebas:classes
+> Task :plataforma:comun-pruebas:jar
+> Task :plataforma:comun-mensajeria:compileJava
+> Task :plataforma:comun-mensajeria:classes
+> Task :plataforma:comun-mensajeria:jar
+> Task :plataforma:comun-web:compileJava
+> Task :plataforma:comun-web:classes
+> Task :plataforma:comun-web:jar
+> Task :plataforma:comun-web:compileTestFixturesJava
+> Task :plataforma:comun-web:testFixturesClasses
+> Task :plataforma:comun-web:testFixturesJar
+
+> Task :servicios:grupos:generarServidorOpenApi
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/PasanakuBackend/servicios/grupos/build/generated/openapi
+
+> Task :servicios:grupos:generateJooq
+Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+Ambiguous key name       : The one-to-many key grupos.fk_decision_ingreso_propuesta generates an inbound key method name decisionIngreso on table grupos.decision_ingreso which conflicts with the previously generated key method name for key grupos.fk_decision_ingreso_propuesta. Use a custom generator strategy to disambiguate the method names for ForeignKeyDefinition, InverseForeignKeyDefinition, and/or ManyToManyKeyDefinition, or simply turn off the feature. More information here:
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
+Ambiguous key name       : The one-to-many key grupos.fk_participante_invitado_por_id generates an inbound key method name participante on table grupos.participante which conflicts with the previously generated key method name for key grupos.fk_participante_invitado_por_id. Use a custom generator strategy to disambiguate the method names for ForeignKeyDefinition, InverseForeignKeyDefinition, and/or ManyToManyKeyDefinition, or simply turn off the feature. More information here:
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
+
+> Task :servicios:grupos:compileJava
+> Task :servicios:grupos:processResources
+> Task :servicios:grupos:classes
+> Task :servicios:grupos:compileTestJava
+> Task :servicios:grupos:processTestResources
+> Task :servicios:grupos:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:grupos:integrationTest
+
+2026-12-07 19:19:04.747 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=grupos-revocaciones-a3a263fc-f250-44c0-8a19-6cb0ab18aa9f, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-07 19:19:04.748 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=grupos-revocaciones-a3a263fc-f250-44c0-8a19-6cb0ab18aa9f, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-07 19:19:04.757 [kafka-2] INFO  o.s.k.l.KafkaMessageListenerContainer [app=grupos traza=sin-traza cu= usr=] - grupos-apertura: Consumer stopped
+2026-12-07 19:19:04.766 [kafka-1] INFO  o.s.k.l.KafkaMessageListenerContainer [app=grupos traza=sin-traza cu= usr=] - grupos-cesiones: Consumer stopped
+2026-12-07 19:19:04.781 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=grupos traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-07 19:19:04.788 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=grupos traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-07 19:19:04.811 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=grupos traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown initiated...
+2026-12-07 19:19:04.820 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-apertura-4, groupId=grupos-apertura] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-07 19:19:04.820 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-apertura-4, groupId=grupos-apertura] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-07 19:19:04.824 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=grupos traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown completed.
+2026-12-07 19:19:04.840 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=grupos-revocaciones-de6e89c7-98ad-40a1-9309-f2f20dce4fe1, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-07 19:19:04.840 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=grupos-revocaciones-de6e89c7-98ad-40a1-9309-f2f20dce4fe1, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-07 19:19:04.864 [kafka-2] INFO  o.s.k.l.KafkaMessageListenerContainer [app=grupos traza=sin-traza cu= usr=] - grupos-apertura: Consumer stopped
+2026-12-07 19:19:04.866 [kafka-1] INFO  o.s.k.l.KafkaMessageListenerContainer [app=grupos traza=sin-traza cu= usr=] - grupos-cesiones: Consumer stopped
+2026-12-07 19:19:04.866 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=grupos traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-07 19:19:04.867 [kafka-admin-client-thread | adminclient-2] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-2] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-07 19:19:04.872 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=grupos traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-07 19:19:04.879 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=grupos traza=sin-traza cu= usr=] - HikariPool-2 - Shutdown initiated...
+2026-12-07 19:19:04.881 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=grupos traza=sin-traza cu= usr=] - HikariPool-2 - Shutdown completed.
+
+BUILD SUCCESSFUL in 2m
+33 actionable tasks: 33 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
