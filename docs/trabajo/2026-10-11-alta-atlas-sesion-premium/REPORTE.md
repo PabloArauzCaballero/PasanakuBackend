@@ -1,4 +1,4 @@
-> **AVANCE: 200 / 213 — 93,9 %.** (cierre 2026-12-08: sin cambios; las 13 restantes exigen emulador/teléfono, ver «Cierre 2026-12-08» del PLAN)
+> **AVANCE: 200 / 213 — 93,9 %.** (cierre 2026-12-08: las 13 restantes están A MEDIAS con las cuatro respuestas; falta solo la corrida en emulador/dispositivo, Mac de Pablo)
 
 # Reporte — Alta Atlas, sesión y experiencia móvil
 

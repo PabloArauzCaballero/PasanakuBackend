@@ -10,6 +10,7 @@ import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -133,9 +134,16 @@ public class RegistroRepositorio {
 
     /** El hash del numero (con pimienta) del documento de la persona: lo que compara el cotejo de titularidad. */
     public Optional<String> hashDelDocumento(DSLContext dsl, UUID usuarioId) {
+        // F1.L4.M18: «declaro un documento» no es «documento verificado»: solo cuenta el APROBADO y vigente. Pendiente,
+        // en revision, rechazado, vencido o con fecha de expiracion pasada no se cotejan (denegar por omision).
         return dsl.select(DOCUMENTO_IDENTIDAD.HASH_NUMERO)
                 .from(DOCUMENTO_IDENTIDAD)
                 .where(DOCUMENTO_IDENTIDAD.USUARIO_ID.eq(usuarioId))
+                .and(DOCUMENTO_IDENTIDAD.ESTADO.eq("APROBADA"))
+                .and(DOCUMENTO_IDENTIDAD
+                        .FECHA_EXPIRACION
+                        .isNull()
+                        .or(DOCUMENTO_IDENTIDAD.FECHA_EXPIRACION.ge(DSL.currentLocalDate())))
                 .limit(1)
                 .fetchOptional(DOCUMENTO_IDENTIDAD.HASH_NUMERO);
     }

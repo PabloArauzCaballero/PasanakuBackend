@@ -225,4 +225,23 @@ class CU110Test extends BaseDePublicidad {
         assertThat(contar("SELECT count(*)::int FROM publicidad.anunciante WHERE organizador_id = ?", suspendido))
                 .isZero();
     }
+
+    @Test
+    @DisplayName("cuadre · consulta de un socio: POSTULADO, luego ACTIVO tras verificarlo; uno que no existe da vacío")
+    void consultaDeSocio() {
+        String nit = "NIT-110-" + UUID.randomUUID().toString().substring(0, 8);
+        UUID socioId = transaccion.execute(t -> anuncianteCU.postularSocio(
+                new EntradaSocio("Ferreteria Norte", nit, "COMERCIO", "norte@ejemplo.bo"), operaciones));
+
+        java.util.Optional<String> alPostular =
+                transaccion.execute(t -> anuncianteCU.estadoDelSocio(socioId, operaciones));
+        assertThat(alPostular).contains("POSTULADO");
+        transaccion.execute(t -> anuncianteCU.verificarSocio(socioId, operaciones));
+        java.util.Optional<String> alVerificar =
+                transaccion.execute(t -> anuncianteCU.estadoDelSocio(socioId, operaciones));
+        assertThat(alVerificar).contains("ACTIVO");
+        java.util.Optional<String> inexistente =
+                transaccion.execute(t -> anuncianteCU.estadoDelSocio(UUID.randomUUID(), operaciones));
+        assertThat(inexistente).isEmpty();
+    }
 }
