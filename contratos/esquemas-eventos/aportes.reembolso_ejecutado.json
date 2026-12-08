@@ -4,6 +4,13 @@
   "description": "Carga de aportaya.aportes.reembolso_ejecutado. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU19ReembolsarPago.java",
   "type": "object",
   "properties": {
+    "canal": {},
+    "grupoId": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
+    },
     "monto": {
       "type": "string"
     },
@@ -12,12 +19,19 @@
     },
     "pagoId": {
       "type": "string"
+    },
+    "reembolsoId": {
+      "type": "string"
     }
   },
   "required": [
+    "canal",
+    "grupoId",
+    "moneda",
     "monto",
     "obligacionId",
-    "pagoId"
+    "pagoId",
+    "reembolsoId"
   ],
   "additionalProperties": false
 }
