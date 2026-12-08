@@ -170,6 +170,19 @@ public class RecargasConProveedor {
     private CU10RecargarSaldo.SalidaAcreditacion pendiente(Orden orden, Confirmacion confirmacion, ContextoSesion ctx) {
         switch (confirmacion.estado()) {
             case "CONFIRMADO" -> {
+                // Pagada fuera de plazo (U3): el banco cobro y el libro ya no puede acreditar. Es un problema para
+                // una persona, no un rechazo mudo: queda la evidencia y la alerta, sin mover saldo.
+                if (orden.expiraEn() != null
+                        && confirmacion.liquidadaEn() != null
+                        && !confirmacion.liquidadaEn().isBefore(orden.expiraEn())) {
+                    return discrepancia(
+                            orden,
+                            Tipo.ESTADO_CONTRADICTORIO,
+                            huellaDe(confirmacion),
+                            Optional.empty(),
+                            "El proveedor cobro esta orden despues de su vencimiento.",
+                            ctx);
+                }
                 try {
                     return recargas.acreditar(orden.id(), confirmacion, ctx);
                 } catch (ErrorDeNegocio conflicto) {

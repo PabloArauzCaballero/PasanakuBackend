@@ -82,9 +82,15 @@ public class CU10ConsultarRecargasPendientes {
         int fallidas = 0;
         while (consultadas < maximo) {
             Resultado resultado;
+            var enCurso = new java.util.concurrent.atomic.AtomicReference<UUID>();
             try {
-                resultado = transaccion.execute(estado -> resolverUna(sistema, vistas));
+                resultado = transaccion.execute(estado -> resolverUna(sistema, vistas, enCurso));
             } catch (RuntimeException fallo) {
+                // El banco fallo (5xx) o la transaccion se revirtio: la orden sigue pendiente y se espera antes de
+                // volver a preguntar, igual que si no hubiera respondido.
+                if (enCurso.get() != null) {
+                    esperar(enCurso.get());
+                }
                 // Una orden que falla no tumba a las demas; la proxima corrida la reintenta. Sin datos en el log.
                 LOG.warn(
                         "CU-10 consulta automatica · una orden no se pudo resolver: {}",
@@ -110,7 +116,8 @@ public class CU10ConsultarRecargasPendientes {
         return new Corrida(consultadas, acreditadas, sinCambio, fallidas);
     }
 
-    private Resultado resolverUna(ContextoSesion sistema, Set<UUID> vistas) {
+    private Resultado resolverUna(
+            ContextoSesion sistema, Set<UUID> vistas, java.util.concurrent.atomic.AtomicReference<UUID> enCurso) {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         Optional<UUID> reclamada = datos.conContexto(sistema, dsl -> ordenes.reclamarPendiente(dsl, ahora, vistas));
         if (reclamada.isEmpty()) {
@@ -118,6 +125,7 @@ public class CU10ConsultarRecargasPendientes {
         }
         UUID id = reclamada.get();
         vistas.add(id);
+        enCurso.set(id);
         try {
             recargas.confirmar(id, sistema);
             return new Resultado(Optional.of(id), true);
