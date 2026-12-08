@@ -79,8 +79,17 @@ public class CU03DeclararPep {
         this.diasPlazoCasoLft = diasPlazoCasoLft;
     }
 
+    /** Los mismos roles que la politica de fila trata como privilegiados (`fn_seg_rol_privilegiado`). */
+    private static final java.util.Set<String> ROLES_PRIVILEGIADOS =
+            java.util.Set.of("BACKOFFICE", "CUMPLIMIENTO", "AUDITOR");
+
     @Transactional
     public SalidaDeclaracion ejecutar(EntradaDeclaracion entrada, ContextoSesion ctx) {
+        // D4 (R6-04): declarar por otra persona sin ser privilegiado es un recurso ajeno: 404, antes de abrir nada.
+        boolean propia = entrada.usuarioId().equals(ctx.usuarioId());
+        if (!propia && !ROLES_PRIVILEGIADOS.contains(ctx.rol())) {
+            throw new RecursoAjeno();
+        }
         Declaracion declaracion = new Declaracion(
                 entrada.esPep(),
                 entrada.tipoPep().map(ClasificacionPep.TipoPep::valueOf),
@@ -117,7 +126,6 @@ public class CU03DeclararPep {
         //     calificacion que dejo un analista (REV-6 ATQ-8). Criterio conservador; confirmacion de cumplimiento
         //     pendiente (Pablo).
         // La declaracion de OTRA persona sigue con el contexto de la sesion, y la politica decide como hasta ahora.
-        boolean propia = entrada.usuarioId().equals(ctx.usuarioId());
         return datos.conContexto(ctx, dsl -> {
             UUID declaracionId = comoSistemaSi(propia, dsl, () -> registrarDeclaracion(dsl, entrada, ahora));
             String nivelVigente =
