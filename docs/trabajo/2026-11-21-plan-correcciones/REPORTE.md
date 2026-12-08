@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 70 — 11,4 %.** (`plan_status.py`, 2026-12-08.) 8 HECHO, 2 DESCARTADO (superadas; confirmar con Pablo), 7 A MEDIAS, 5 BLOQUEADO (`DECISION_REQUIRED`), 48 TODO. Este plan maestro se concilió contra `origin/dev` (efe586a58); el resto de las filas depende de trabajo de código que aún no existe.
+> **AVANCE: 9 / 70 — 12,9 %.** (`plan_status.py`, 2026-12-08, tras juntar las sesiones de hitos impares y pares.) 9 HECHO, 2 DESCARTADO, 9 A MEDIAS, 5 BLOQUEADO (`DECISION_REQUIRED`), 45 TODO.
 
 # Reporte — Plan maestro de correcciones de raíz (cierre/conciliación 2026-12-08)
 
@@ -60,3 +60,22 @@ Carpeta [`evidencia/`](evidencia/). Salidas clave: `h1s1-integridad-base.txt` (p
 ## Decisiones y ambigüedades
 - «Superada» en H5.S1.M1 y M3: supuesto mío; confirmar con Pablo.
 - Un alias duplicado se trata como «sin destino» (no como error distinto): confirmar con Pablo si debe haber un mensaje propio.
+
+
+## Sesión de implementación, hitos impares (2026-12-08) — rama `claude/impl-correcciones-a-20261208`
+- Entorno: sin demonio Docker ni Flutter. Sí hay PostgreSQL 16 local (esquema + semillas aplicados, UTF8) y Gradle; webTest corre con `BD_URL_ADMIN`.
+- Resultado honesto: **no se cerró ninguna microtarea nueva**. H1 ya estaba hecho lo local; H3 (flujo nuevo) y H5 son implementación grande o decisión de negocio.
+- H1.S2.M2 pasó de TODO a A MEDIAS: `CU23CoberturaManualRetiradaWebTest` y `GarantiaControllerWebTest` en verde (`BUILD SUCCESSFUL`, `evidencia/h1s2m2-garantia-webtest.txt`) prueban que cobertura manual y devolución con `grupoCerrado`/`deudasVivas` ya responden 410. Quedan datos del cliente en `EntradaDeclaracion`, `EntradaDisolucion` (garantia) y `EntradaLiquidacion.deducciones` (entregas).
+- H1.S2.M1: se precisó que lo único que queda en petición es `aprobadoPor` de tarifas, deprecado hasta 2027-02-28 (compatibilidad).
+- H1.S2.M3: el verificador estático no es la matriz negativa; sigue TODO.
+- No cubierto: ninguna `integrationTest` (Docker), `flutter test`, ni el resto de H3/H5.
+- Siguiente paso real: puerto de lectura del mayor/aportes para garantia y entregas con doble en tres niveles (regla 65), y versión nueva de los contratos.
+
+## Sesión de implementación, hitos pares (2026-12-08, rama `claude/impl-correcciones-b-20261208`)
+
+- **H2.S1.M2 → HECHO** (peldaño `TESTED`-equivalente de lectura de configuración, sin código nuevo): `scripts/listar_topicos.py` no lista `respaldo` ni `cobertura_empresarial` (`evidencia/F2/M2-topicos.txt`). No cubierto: arranque real del consumidor (sin Docker/Kafka acá).
+- **H2.S1.M1 → A MEDIAS** con las cuatro respuestas en el `PLAN.md`: el respaldo ya responde 410 y no tiene consumidor; falta retirar `cubiertoEmpresa` (contrato `entregas`, columna, backoffice, simulado, postman), que es un cambio de contrato incompatible y exige versión mayor y coordinación (regla 96.4).
+- **H2.S1.M3–M9 → siguen TODO.** Motivo concreto: son cambios de esquema (fuente `scripts/modelo.py` / `docs/entidades`, 12 archivos de `sql/62_volumen`), contrato y UI en 5+ servicios cuyas pruebas de integración usan Testcontainers (esta sesión no tiene Docker). M3 además exige consultar asientos 9.x en TEST antes de migrar (regla 91/97.3). Hacerlos sin poder correr esas pruebas sería declarar sin evidencia (regla 30).
+- **H0.S1.M2 sigue A MEDIAS:** requiere `docker compose` (sin demonio).
+- Hallazgo fuera de alcance: `gradlew.bat` aparece modificado en el árbol de trabajo por finales de línea; quedó guardado en `git stash` (no se tocó).
+- No se simuló nada (regla 65): las pendientes no dependen de un servicio inexistente sino de Docker/TEST.
