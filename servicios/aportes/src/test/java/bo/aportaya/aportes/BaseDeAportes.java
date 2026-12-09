@@ -108,7 +108,8 @@ abstract class BaseDeAportes {
                 pagos,
                 secretoFijo,
                 Reloj.delSistema(),
-                new InterpreteDeWebhookJson(new ObjectMapper()));
+                new InterpreteDeWebhookJson(new ObjectMapper()),
+                new bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio());
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

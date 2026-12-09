@@ -5,6 +5,7 @@ import bo.aportaya.aportes.dominio.InterpreteDeWebhook.EventoDePago;
 import bo.aportaya.aportes.dominio.InterpreteDeWebhook.PayloadIlegible;
 import bo.aportaya.aportes.dominio.ProveedorDeSecretoWebhook;
 import bo.aportaya.aportes.dominio.VerificadorDeFirmaWebhook;
+import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ProveedorPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.WebhookRepositorio;
@@ -62,6 +63,7 @@ public class CU100RecibirWebhookPasarela {
     private final ProveedorDeSecretoWebhook secretos;
     private final Reloj reloj;
     private final InterpreteDeWebhook interprete;
+    private final OrdenCobroRepositorio ordenes;
 
     public CU100RecibirWebhookPasarela(
             Datos datos,
@@ -70,7 +72,8 @@ public class CU100RecibirWebhookPasarela {
             PagoRepositorio pagos,
             ProveedorDeSecretoWebhook secretos,
             Reloj reloj,
-            InterpreteDeWebhook interprete) {
+            InterpreteDeWebhook interprete,
+            OrdenCobroRepositorio ordenes) {
         this.datos = datos;
         this.proveedores = proveedores;
         this.webhooks = webhooks;
@@ -78,6 +81,7 @@ public class CU100RecibirWebhookPasarela {
         this.secretos = secretos;
         this.reloj = reloj;
         this.interprete = interprete;
+        this.ordenes = ordenes;
     }
 
     @Transactional
@@ -149,6 +153,12 @@ public class CU100RecibirWebhookPasarela {
 
             // Paso 3 — la regla de negocio: nunca se acredita "lo que vino".
             String referencia = evento.referenciaProveedor();
+            if (referencia != null) {
+                var orden = ordenes.porReferencia(dsl, referencia);
+                if (orden.isPresent()) {
+                    return procesarOrden(dsl, webhookId, orden.get(), evento, ahora);
+                }
+            }
             var pagoOpt = referencia == null
                     ? java.util.Optional.<PagoRepositorio.PagoParaConciliar>empty()
                     : pagos.porReferenciaProveedor(dsl, referencia);
@@ -167,6 +177,33 @@ public class CU100RecibirWebhookPasarela {
             webhooks.marcarProcesado(dsl, webhookId, "PROCESADO", null, pago.id(), ahora);
             return Resultado.procesado(webhookId, pago.id());
         });
+    }
+
+    /**
+     * H3.S1.M2 · el pago contra una orden de cobro: monto y moneda EXACTOS y orden vigente. La vigencia y el estado
+     * van en el {@code UPDATE} (precondicion en la escritura): dos eventos distintos sobre la misma orden cobran una
+     * sola vez; el segundo queda DESCARTADO. No acredita aqui: el aporte cobrado lo publica H3.S1.M3.
+     */
+    private Resultado procesarOrden(
+            org.jooq.DSLContext dsl,
+            UUID webhookId,
+            OrdenCobroRepositorio.Orden orden,
+            EventoDePago evento,
+            OffsetDateTime ahora) {
+        var monto = evento.monto();
+        if (monto.isEmpty()
+                || monto.get().monto().compareTo(orden.monto()) != 0
+                || !monto.get().moneda().name().equals(orden.moneda())) {
+            webhooks.marcarProcesado(
+                    dsl, webhookId, "DESCARTADO", "el monto o la moneda no coinciden con la orden", null, ahora);
+            return Resultado.descartado(webhookId, "el monto o la moneda no coinciden con la orden");
+        }
+        if (!ordenes.marcarPagadaSiVigente(dsl, orden.id(), ahora)) {
+            webhooks.marcarProcesado(dsl, webhookId, "DESCARTADO", "la orden esta vencida o ya no esta abierta", null, ahora);
+            return Resultado.descartado(webhookId, "la orden esta vencida o ya no esta abierta");
+        }
+        webhooks.marcarProcesado(dsl, webhookId, "PROCESADO", null, null, ahora);
+        return Resultado.procesado(webhookId, null);
     }
 
     public record Entrada(String proveedorCodigo, String cuerpoCrudo, String firma, String timestamp) {}
