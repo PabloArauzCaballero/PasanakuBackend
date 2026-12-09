@@ -30,7 +30,7 @@
 | H2.S1.M1 | tableros-por-rol H4.S1.M8 / H4.S2.M3 (financiero) | pantalla = API = tabla = origen | `playwright -c playwright.real.config.ts tableros` | HECHO — `evidencia/tableros/` |
 | H2.S1.M2 | tableros-por-rol H5.S2.M2 (comercial) y H6.S3.M4 (sistemas) | pantalla = cuadre | idem | A MEDIAS — comercial: ningún operador sembrado con COMERCIAL (422 AP-CU08-10); sistemas: sin Prometheus local |
 | H2.S2.M1 | portal-socios H2.S1.M4 | E2E retiro contra backend local real | `playwright -c playwright.local-env.config.ts` | HECHO — 3/3, `evidencia/portal-socios/` |
-| H2.S2.M2 | portal-socios H2.S1.M3 (perfil+productos+importación) | 4/4 | idem | A MEDIAS — 3/4 PASS; importación ENVIRONMENT: sin MinIO local (503 AP-CU143-08 fail-closed) |
+| H2.S2.M2 | portal-socios H2.S1.M3 (perfil+productos+importación) | 4/4 | idem | HECHO — 2026-12-09 (dec3): 4/4 en perfil+productos+importación contra el stack local con MinIO real (`bitnamilegacy/minio` del espejo); evidencia `2026-12-07-portal-socios-e2e-test/evidencia/H2S1M3-importacion-local-real.txt`. Antes: 3/4 por ENVIRONMENT (sin almacén S3). |
 | H2.S3.M1 | backoffice-correccion-y-atlas H1.S1.M2/M3 + H2.S0 recorrido | sesión real local + recorrido de 60 rutas | script Playwright | A MEDIAS — la sesión real local anda (login TOTP en `tableros.real.ts`); el recorrido de las 60 rutas NO se corrió y la fila origen sigue A MEDIAS |
 | H2.S4.M1 | resto de filas listadas (campania, alta-atlas, acceso-por-correo, backoffice-como-atlas, portar-atlas, impl2-sueltos, carril-a, impl-backoffice-viejos, recorrido-real-local) | cerrar o clasificar | reporte | A MEDIAS — NO abordadas en esta sesión (ver REPORTE) |
 

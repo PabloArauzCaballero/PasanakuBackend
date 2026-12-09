@@ -1,0 +1,20 @@
+$ yarn playwright test -c playwright.local-env.config.ts e2e-test/perfil-productos-importacion e2e-test/retiro-con-segundo-factor   (2026-12-09, stack LOCAL real: 8 servicios + publicidad + MinIO real bitnamilegacy/minio, Postgres 16, Kafka; datos sintéticos; trace/captura de la corrida en .playwright/, no versionados)
+
+Running 7 tests using 1 worker
+
+  ✓  1 [chromium] › e2e-test/perfil-productos-importacion.e2e.ts:29:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › ingreso real: correo, clave y código de la app llevan al portal, con consola y red limpias (21.2s)
+  ✓  2 [chromium] › e2e-test/perfil-productos-importacion.e2e.ts:35:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › perfil: un teléfono fuera del contrato se pinta junto a su campo sin enviar nada, lo escrito se cons
+  ✓  3 [chromium] › e2e-test/perfil-productos-importacion.e2e.ts:57:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › productos: una entrega a 31 días que el servidor rechaza vuelve a su campo, se envía UNA vez y no s
+  ✓  4 [chromium] › e2e-test/perfil-productos-importacion.e2e.ts:84:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › importación: una planilla con una fila inválida muestra el error por celda, no ofrece crear nada y 
+  ✓  5 [chromium] › e2e-test/retiro-con-segundo-factor.e2e.ts:57:7 › portal del socio · backend REAL de TEST · retiro con segundo factor (saldo cero) › CU-149: el menú ofrece «Retirar» solo si el contrato lo habilita; si lo habilita, la pantalla d
+  ✓  6 [chromium] › e2e-test/retiro-con-segundo-factor.e2e.ts:89:7 › portal del socio · backend REAL de TEST · retiro con segundo factor (saldo cero) › el servidor exige segundo factor: sin evidencia o con evidencia falsa, el retiro se rechaza con un
+  ✓  7 [chromium] › e2e-test/retiro-con-segundo-factor.e2e.ts:98:7 › portal del socio · backend REAL de TEST · retiro con segundo factor (saldo cero) › step-up real: el desafío de RETIRO pide el código, la evidencia llega, y sin saldo el retiro se 
+
+  7 passed (1.4m)
+
+$ ListObjectsV2 aportaya-archivos (SigV4, curl)
+<Key>prueba/a.txt</Key>
+<Key>prueba/diez</Key>
+<Key>prueba/vacio</Key>
+<Key>socios/<uuid>/catalogo/<uuid></Key>
+<Key>socios/<uuid>/catalogo/<uuid></Key>
