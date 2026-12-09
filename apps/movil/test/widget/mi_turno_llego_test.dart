@@ -1,4 +1,9 @@
 import 'package:aportaya_diseno/organismos/tarjeta_mi_turno_llego.dart';
+import 'package:aportaya_movil/dominio/puertos/compartir.dart';
+import 'package:aportaya_movil/proveedores/compartir.dart';
+import 'package:aportaya_movil/proveedores/imagen_del_qr.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:typed_data';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/mi_cobro.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/pantalla_cobrar_mi_turno.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +28,42 @@ MiCobro _cobro(String estado, {String neto = '2400.00'}) => MiCobro(
   ),
 );
 
-Future<void> _ver(WidgetTester t, MiCobro c) async {
+class _Compartir implements Compartir {
+  _Compartir({this.abre = true});
+  final bool abre;
+  String? ruta;
+  String? texto;
+  @override
+  Future<bool> imagen({
+    required String ruta,
+    required String texto,
+    bool porWhatsApp = true,
+  }) async {
+    this.ruta = ruta;
+    this.texto = texto;
+    return abre;
+  }
+
+  @override
+  Future<bool> porWhatsApp({
+    required String telefono,
+    required String texto,
+  }) async => true;
+  @override
+  Future<bool> porSms({
+    required String telefono,
+    required String texto,
+  }) async => true;
+  @override
+  Future<bool> conOtraApp({required String texto}) async => true;
+}
+
+Future<void> _ver(
+  WidgetTester t,
+  MiCobro c, {
+  Compartir? compartir,
+  List<Uint8List>? guardadas,
+}) async {
   t.view.physicalSize = const Size(412, 1800);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -35,10 +75,31 @@ Future<void> _ver(WidgetTester t, MiCobro c) async {
         ),
       ),
       dio: dioSimulado().dio,
+      extra: [
+        if (compartir != null) compartirProvider.overrideWithValue(compartir),
+        imagenDeLaTarjetaProvider.overrideWithValue((png) async {
+          guardadas?.add(png);
+          return '/cache/compartir/tarjeta-del-grupo.png';
+        }),
+      ],
     ),
   );
   await t.pump();
 }
+
+Future<void> _abrirHoja(WidgetTester t) async {
+  await t.tap(find.byKey(const ValueKey('compartir-mi-turno')));
+  await t.pumpAndSettle();
+}
+
+Future<void> _confirmar(WidgetTester t, bool Function() terminado) =>
+    t.runAsync(() async {
+      await t.tap(find.byKey(const ValueKey('confirmar-compartir-mi-turno')));
+      final limite = DateTime.now().add(const Duration(seconds: 10));
+      while (!terminado() && DateTime.now().isBefore(limite)) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
 
 void main() {
   testWidgets(
@@ -78,5 +139,78 @@ void main() {
   testWidgets('inválido: un estado desconocido no celebra', (t) async {
     await _ver(t, _cobro('ESTADO_RARO'));
     expect(find.byType(TarjetaMiTurnoLlego), findsNothing);
+  });
+
+  group('compartir la tarjeta (H7.S2.M3)', () {
+    testWidgets(
+      'correcto: la hoja muestra la vista previa con el importe oculto',
+      (t) async {
+        await _ver(t, _cobro('ENTREGADA'), compartir: _Compartir());
+        await _abrirHoja(t);
+        expect(find.text('Compartir tu tarjeta'), findsOneWidget);
+        // La de la pantalla y la de la hoja: la de la hoja sale oculta por defecto.
+        final tarjetas = t.widgetList<TarjetaMiTurnoLlego>(
+          find.byType(TarjetaMiTurnoLlego),
+        );
+        expect(tarjetas.map((x) => x.ocultarImporte), [false, true]);
+        expect(find.text('Bs ••••••'), findsOneWidget);
+      },
+    );
+
+    testWidgets('correcto: mostrar el importe lo muestra en lo que se manda', (
+      t,
+    ) async {
+      await _ver(t, _cobro('ENTREGADA'), compartir: _Compartir());
+      await _abrirHoja(t);
+      await t.tap(find.byKey(const ValueKey('mostrar-importe')));
+      await t.pumpAndSettle();
+      final tarjetas = t.widgetList<TarjetaMiTurnoLlego>(
+        find.byType(TarjetaMiTurnoLlego),
+      );
+      expect(tarjetas.map((x) => x.ocultarImporte), [false, false]);
+      expect(find.text('Bs ••••••'), findsNothing);
+    });
+
+    testWidgets(
+      'correcto: compartir guarda un PNG real y lo manda sin la cifra en el texto',
+      (t) async {
+        final compartir = _Compartir();
+        final guardadas = <Uint8List>[];
+        await _ver(
+          t,
+          _cobro('ENTREGADA'),
+          compartir: compartir,
+          guardadas: guardadas,
+        );
+        await _abrirHoja(t);
+        await _confirmar(t, () => compartir.ruta != null);
+        expect(guardadas, hasLength(1));
+        expect(guardadas.single.sublist(0, 4), [137, 80, 78, 71]);
+        expect(compartir.ruta, '/cache/compartir/tarjeta-del-grupo.png');
+        expect(compartir.texto, isNot(contains('2400')));
+      },
+    );
+
+    testWidgets('inválido: si la app para compartir no abre, lo dice', (
+      t,
+    ) async {
+      final compartir = _Compartir(abre: false);
+      await _ver(t, _cobro('ENTREGADA'), compartir: compartir);
+      await _abrirHoja(t);
+      await _confirmar(t, () => compartir.ruta != null);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 300));
+      expect(
+        find.text('No se pudo abrir la app para compartir. Probá con otra.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('límite: sin entrega acreditada no hay botón de compartir', (
+      t,
+    ) async {
+      await _ver(t, _cobro('AUTORIZADA'), compartir: _Compartir());
+      expect(find.byKey(const ValueKey('compartir-mi-turno')), findsNothing);
+    });
   });
 }
