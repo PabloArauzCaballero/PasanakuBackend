@@ -1,0 +1,10 @@
+corrida 1: 00:01 +2: All tests passed!
+corrida 2: 00:01 +2: All tests passed!
+corrida 3: 00:01 +2: All tests passed!
+corrida 4: 00:01 +2: All tests passed!
+corrida 5: 00:01 +2: All tests passed!
+corrida 6: 00:01 +2: All tests passed!
+corrida 7: 00:01 +2: All tests passed!
+corrida 8: 00:01 +2: All tests passed!
+corrida 9: 00:01 +2: All tests passed!
+corrida 10: 00:01 +2: All tests passed!

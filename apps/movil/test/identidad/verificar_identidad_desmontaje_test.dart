@@ -84,7 +84,13 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    // El borrado sale sin esperar (unawaited) y en CI la E/S real puede tardar más de un turno:
+    // se espera por condición, con tope de 1 s, nunca por un tiempo fijo.
+    await tester.runAsync(() async {
+      for (var i = 0; i < 50 && await foto.exists(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
     await tester.pump();
 
     expect(c.read(altaProvider).modo, isNot(ModoDelAlta.soloVerificacion));
