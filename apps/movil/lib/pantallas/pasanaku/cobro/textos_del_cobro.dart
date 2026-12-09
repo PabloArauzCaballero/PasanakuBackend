@@ -139,4 +139,20 @@ abstract final class TextosDelCobro {
   static const netoCero =
       'Los descuentos cubren todo el pozo, así que esta vez no te llega dinero. '
       'Cada descuento está detallado arriba.';
+
+  // Compartir «Mi turno llegó» (H7.S2.M3). El importe sale oculto por defecto.
+  static const compartirTarjeta = 'Compartir mi tarjeta';
+  static const compartirTitulo = 'Compartir tu tarjeta';
+  static const compartirExplicacion =
+      'Esto es lo que se va a mandar. Elegís vos a quién, y el importe sale oculto '
+      'salvo que lo muestres.';
+  static const mostrarImporte = 'Mostrar el importe';
+  static const mostrarImporteDetalle =
+      'Quien la reciba va a ver cuánto cobraste.';
+  static const compartir = 'Compartir';
+  static const mensajeDeLaTarjeta = 'Recibí mi entrega en AportaYa.';
+  static const noSePudoArmarLaTarjeta =
+      'No pudimos armar la imagen de tu tarjeta. Probá de nuevo en un momento.';
+  static const noSePudoCompartir =
+      'No se pudo abrir la app para compartir. Probá con otra.';
 }

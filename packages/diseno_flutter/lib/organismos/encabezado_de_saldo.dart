@@ -10,15 +10,9 @@ import '../tokens/tokens.dart';
 
 part 'encabezado_de_saldo_piezas.dart';
 
-/// El saldo, como **tarjeta héroe** verde de la pantalla de inicio (ADR-053).
-///
-/// Hasta el rediseño bancario era texto suelto en tinta: se le había sacado la tarjeta
-/// para que la superficie señalara solo lo que vence. La persona usuaria pidió el
-/// lenguaje de sus apps bancarias, donde el saldo es el objeto protagonista. Lo que vence
-/// sigue teniendo su propia tarjeta, con el único naranja de la pantalla.
-///
-/// El saldo se puede ocultar (en la calle, alguien mira por encima del hombro): el ojo
-/// lo tapa con puntos y el lector anuncia «Saldo oculto».
+/// El saldo, como **tarjeta héroe** verde de la pantalla de inicio (ADR-053). Antes era texto suelto; la persona usuaria pidió el lenguaje de sus apps bancarias, donde
+/// el saldo es el protagonista. Lo que vence sigue con su propia tarjeta (único naranja).
+/// El ojo oculta el saldo con puntos y el lector anuncia «Saldo oculto».
 class EncabezadoDeSaldo extends StatefulWidget {
   const EncabezadoDeSaldo({
     super.key,
@@ -29,6 +23,7 @@ class EncabezadoDeSaldo extends StatefulWidget {
     this.cifras = const [],
     this.distintivo,
     this.acciones,
+    this.ocultable = true,
   });
 
   final String etiqueta;
@@ -49,6 +44,9 @@ class EncabezadoDeSaldo extends StatefulWidget {
 
   /// Va debajo de la tarjeta (las acciones circulares viven sobre el fondo).
   final Widget? acciones;
+
+  /// Sin el ojo de ocultar, para una muestra que no se toca.
+  final bool ocultable;
 
   @override
   State<EncabezadoDeSaldo> createState() => _EncabezadoDeSaldoState();
@@ -101,10 +99,11 @@ class _EncabezadoDeSaldoState extends State<EncabezadoDeSaldo> {
                       ),
                     ),
                   ),
-                  _BotonDeOcultar(
-                    oculto: _oculto,
-                    alTocar: () => setState(() => _oculto = !_oculto),
-                  ),
+                  if (widget.ocultable)
+                    _BotonDeOcultar(
+                      oculto: _oculto,
+                      alTocar: () => setState(() => _oculto = !_oculto),
+                    ),
                 ],
               ),
               Padding(

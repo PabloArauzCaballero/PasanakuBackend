@@ -138,7 +138,10 @@ void main() {
       find.byType(PantallaDeSaldo),
       matchesGoldenFile('$_evidencia/billetera-360-200.png'),
     );
-    await tester.drag(find.byType(ListView).first, const Offset(0, -280));
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -280),
+    );
     await tester.pumpAndSettle();
     comprobarEscala200(tester);
     await expectLater(

@@ -77,7 +77,7 @@ void main() {
             escalaDeTexto: 1.0,
           );
           await asentar(t);
-          await t.enterText(find.byType(TextField).first, '150,00');
+          await teclearMonto(t, '150,00');
           await t.pump();
           await t.tap(find.widgetWithText(FilledButton, 'Recargar'));
           await asentar(t);

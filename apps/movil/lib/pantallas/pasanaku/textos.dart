@@ -88,6 +88,16 @@ class TextosPasanaku {
   static const neto = 'Neto a recibir el turno';
   static const aportando = 'Cobrando tu aporte…';
   static const aporteConfirmado = 'Tu aporte quedó registrado';
+  // H6.S2.M9: espera honesta (regla 91.3): no está pagado hasta que el servidor lo confirma.
+  static const aporteEnProceso = 'Tu aporte está en proceso';
+  static const aporteEnProcesoDetalle =
+      'Todavía no está confirmado: cuenta como pagado cuando la pasarela lo confirma. No hace falta que pagues de nuevo; te avisamos apenas se acredite.';
+  static const aporteParcial = 'Registramos una parte de tu aporte';
+  static String aporteParcialDetalle(String importe) =>
+      'Todavía falta $importe para completar la cuota.';
+  static const pasoPedidoRegistrado = 'Pedido registrado';
+  static const pasoConfirmaLaPasarela = 'Confirma la pasarela';
+  static const pasoAporteAcreditado = 'Aporte acreditado';
   static const aporteDelPeriodo = 'Aporte de este período';
   static const loFijaElReglamento = 'Lo fija el reglamento de tu grupo.';
   static const seCobraDelSaldo =
@@ -125,6 +135,7 @@ class TextosPasanaku {
   static const sinParticipacion =
       'Todavía no participás en ningún grupo. Unite con el QR o el enlace que te mandó el organizador, u organizá uno con tu gente.';
   static const sinRestriccion = 'No tenés restricciones vigentes.';
+  static const pagarParaLevantar = 'Pagar mi cuota';
   // Tarjeta de aporte (ADR-053): cada cifra con su nombre a la vista.
   static const alDiaTitulo = 'Estás al día';
   static const etiquetaDeudaVigente = 'Deuda vigente con el grupo';

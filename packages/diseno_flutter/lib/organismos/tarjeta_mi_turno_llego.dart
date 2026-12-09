@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../atomos/iconos_de_marca.dart';
 import '../atomos/monto.dart';
+import '../dinero/formatear.dart' show prefijoDe;
 import '../tokens/tokens.dart';
 
 /// **«Mi turno llegó»** (H7.S2.M3, `marketing-ideas` #106): la tarjeta que celebra que la
@@ -104,7 +105,7 @@ class TarjetaMiTurnoLlego extends StatelessWidget {
                 if (ocultarImporte)
                   ExcludeSemantics(
                     child: Text(
-                      'Bs ••••••',
+                      '${prefijoDe(moneda)} ••••••',
                       style: Tipo.cifraSaldo.copyWith(color: t.heroTexto),
                     ),
                   )

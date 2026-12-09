@@ -10,9 +10,12 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../dominio/cu11_cuenta_de_retiro.dart';
 import '../../dominio/cu11_retirar_saldo.dart';
+import '../../proveedores/sesion.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
 import 'comprobante_de_retiro.dart';
+import 'tarjeta_de_cuenta_destino.dart';
 import 'textos.dart';
 
 /// CU-11 — retirar saldo. **Hueco declarado:** CU-18 (registrar y verificar cuenta
@@ -35,9 +38,19 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
   String _instrumentoDestinoId = '';
   String _factorMfa = '';
 
+  /// H6.S1.M3: con una cuenta conocida, el destino sale de ella; sin contrato de cuenta
+  /// (`PuertoCuentaDeRetiro`) se sigue pidiendo el identificador.
+  CuentaDeRetiro? _cuenta;
+
+  String get _destino => _cuenta?.instrumentoId ?? _instrumentoDestinoId;
+
+  bool get _cuentaUsable =>
+      _cuenta == null || _cuenta!.estado == EstadoDeInstrumento.verificado;
+
   bool get _puedeEnviar =>
       _monto != null &&
-      _instrumentoDestinoId.isNotEmpty &&
+      _destino.isNotEmpty &&
+      _cuentaUsable &&
       _factorMfa.length == 6;
 
   @override
@@ -45,6 +58,7 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
     final estado = ref.watch(retirarSaldoProvider);
     final notifier = ref.read(retirarSaldoProvider.notifier);
     final resultado = estado.value;
+    _cuenta = ref.watch(cuentaDeRetiroProvider).value;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -63,21 +77,31 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                             const SizedBox(height: Espacio.s5),
                             CampoMontoGrande(
                               etiqueta: TextosBilletera.montoARetirar,
+                              tecladoPropio: true,
                               onChanged: (v) => setState(() => _monto = v),
                             ),
                             const SizedBox(height: Espacio.s6),
+                            if (_cuenta != null) ...[
+                              TarjetaDeCuentaDestino(
+                                cuenta: _cuenta!,
+                                ahora: ref.watch(relojDeSesionProvider)(),
+                              ),
+                              const SizedBox(height: Espacio.s3),
+                            ],
                             Tarjeta(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Campo(
-                                    etiqueta: TextosBilletera.cuentaDestino,
-                                    ayuda: TextosBilletera.ayudaCuentaDestino,
-                                    onChanged: (v) => setState(
-                                      () => _instrumentoDestinoId = v,
+                                  if (_cuenta == null) ...[
+                                    Campo(
+                                      etiqueta: TextosBilletera.cuentaDestino,
+                                      ayuda: TextosBilletera.ayudaCuentaDestino,
+                                      onChanged: (v) => setState(
+                                        () => _instrumentoDestinoId = v,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: Espacio.s3),
+                                    const SizedBox(height: Espacio.s3),
+                                  ],
                                   Campo(
                                     etiqueta: TextosBilletera.factorMfa,
                                     ayuda: TextosBilletera.ayudaFactorMfa,
@@ -115,16 +139,18 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                     variante: BotonVariante.primario,
                     expandido: true,
                     cargando: estado.isLoading,
-                    motivoDeBloqueo: TextosBilletera.motivoRetiro(
-                      hayMonto: _monto != null,
-                      hayCuenta: _instrumentoDestinoId.isNotEmpty,
-                      factorCompleto: _factorMfa.length == 6,
-                    ),
+                    motivoDeBloqueo: !_cuentaUsable
+                        ? TextosBilletera.motivoCuentaSinVerificar
+                        : TextosBilletera.motivoRetiro(
+                            hayMonto: _monto != null,
+                            hayCuenta: _destino.isNotEmpty,
+                            factorCompleto: _factorMfa.length == 6,
+                          ),
                     onPressed: _puedeEnviar
                         ? () => notifier.enviar(
                             cuentaId: widget.cuentaId,
                             monto: _monto!,
-                            instrumentoDestinoId: _instrumentoDestinoId,
+                            instrumentoDestinoId: _destino,
                             factorMfa: _factorMfa,
                           )
                         : null,
