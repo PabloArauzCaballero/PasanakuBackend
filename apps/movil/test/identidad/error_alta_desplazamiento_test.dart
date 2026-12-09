@@ -58,7 +58,10 @@ void main() {
         expect(find.text('Referencia: ${paso.name}'), findsOneWidget);
         final arriba = tester.getTopLeft(banner).dy;
         expect(arriba, greaterThanOrEqualTo(0), reason: 'paso ${paso.name}');
-        expect(arriba, lessThan(300), reason: 'paso ${paso.name}');
+        // Relativo al inicio del área desplazable y no a la pantalla: la cabecera
+        // (PantallaConCabecera + fase) ocupa un alto propio que cambia con el diseño.
+        final desdeElInicio = arriba - tester.getTopLeft(scroll).dy;
+        expect(desdeElInicio, lessThan(200), reason: 'paso ${paso.name}');
 
         alta.limpiarError();
         await tester.pumpAndSettle();
