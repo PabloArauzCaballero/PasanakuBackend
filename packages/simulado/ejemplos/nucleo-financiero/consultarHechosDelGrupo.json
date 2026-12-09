@@ -1,0 +1,58 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarHechosDelGrupo",
+  "metodo": "get",
+  "ruta": "/contabilidad/grupos/{grupoId}/hechos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "e50430be-cbcd-4042-8ec9-10fcb0d15100",
+        "desde": "2026-01-15T10:30:00Z",
+        "hasta": "2026-01-15T10:30:00Z",
+        "hechos": [
+          {
+            "tipoEntidad": "ASIENTO_CONTABLE",
+            "entidadId": "fad61854-a96b-4c46-83bd-1412a441249a",
+            "ocurridoEn": "2026-01-15T10:30:00Z",
+            "campos": {}
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "e50430be-cbcd-4042-8ec9-10fcb0d15100",
+        "desde": "2026-01-15T10:30:00Z",
+        "hasta": "2026-01-15T10:30:00Z",
+        "hechos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "e50430be-cbcd-4042-8ec9-10fcb0d15100",
+        "desde": "2026-01-15T10:30:00Z",
+        "hasta": "2026-01-15T10:30:00Z",
+        "hechos": [
+          {
+            "tipoEntidad": "ASIENTO_CONTABLE",
+            "entidadId": "fad61854-a96b-4c46-83bd-1412a441249a",
+            "ocurridoEn": "2026-01-15T10:30:00Z",
+            "campos": {}
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU72-07",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-consultarHechosDelGrupo-rechazo"
+      }
+    }
+  }
+}

@@ -47768,6 +47768,129 @@
     }
   },
   {
+    "id": "src-consultarHechosDelGrupo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/contabilidad/grupos/{grupoId}/hechos",
+    "operationId": "consultarHechosDelGrupo",
+    "modulo": "src",
+    "cu": "CU-72",
+    "proposito": "Los asientos del mayor de un grupo en un periodo, como hechos para sellar",
+    "explicacionNegocio": "Lectura de SOLO servicio para `transparencia` (sellar el bloque CU-72), que dejaba que quien llamaba mandara los hechos en el cuerpo. Devuelve UN hecho por asiento NO borrador del grupo cuya fecha cae en `[desde, hasta)`, ordenados por numero de asiento, con el total del debe y del haber POR MONEDA (nunca se suman monedas distintas, regla 91.1.2). Los reversos son asientos propios y aparecen como tales: el mayor no se corrige, se contra-asienta (regla 91.1.3). Un periodo sin asientos devuelve la lista vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarHechosDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro desde"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro hasta"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "HechosDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hasta de la operación"
+        },
+        {
+          "nombre": "hechos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hechos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid",
+      "desde": "1",
+      "hasta": "1"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "desde": "2026-10-20T14:30:00Z",
+      "hasta": "2026-10-20T14:30:00Z",
+      "hechos": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campañas de fidelización, referidos e incentivos comunitarios",
+      "paso": "Paso operativo `consultarHechosDelGrupo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-72-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-consultarCuentasContables",
     "servicio": "src",
     "metodo": "GET",

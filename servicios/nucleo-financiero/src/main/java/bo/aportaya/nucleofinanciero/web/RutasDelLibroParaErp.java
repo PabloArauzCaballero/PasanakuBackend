@@ -1,10 +1,13 @@
 package bo.aportaya.nucleofinanciero.web;
 
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDelPeriodo;
 import bo.aportaya.nucleofinanciero.web.generado.ContabilidadApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaContableResumida;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentasContables;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.HechoDelMayor;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.HechosDelGrupo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SaldoDeCuentaContable;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SaldosDelPeriodo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.TotalDelPeriodo;
@@ -13,6 +16,8 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
@@ -33,11 +38,55 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
 
     private SesionDeLaPeticion sesionDelLibro;
     private ObjectProvider<ConsultarLibroDelPeriodo> libro;
+    private ObjectProvider<ConsultarHechosDelGrupo> hechosDelGrupo;
 
     @Autowired
-    void conLibroParaErp(SesionDeLaPeticion sesion, ObjectProvider<ConsultarLibroDelPeriodo> libro) {
+    void conLibroParaErp(
+            SesionDeLaPeticion sesion,
+            ObjectProvider<ConsultarLibroDelPeriodo> libro,
+            ObjectProvider<ConsultarHechosDelGrupo> hechosDelGrupo) {
         this.sesionDelLibro = sesion;
         this.libro = libro;
+        this.hechosDelGrupo = hechosDelGrupo;
+    }
+
+    /** F4.L5.M52: los asientos de un grupo para que transparencia los selle. Solo {@code SERVICIO_TRANSPARENCIA}. */
+    @Override
+    @Permiso("SERVICIO_TRANSPARENCIA")
+    public ResponseEntity<HechosDelGrupo> consultarHechosDelGrupo(
+            UUID grupoId, OffsetDateTime desde, OffsetDateTime hasta) {
+        Traza.marcarCasoDeUso("CU-72", grupoId.toString());
+        var asientos = hechosDelGrupo
+                .getObject()
+                .de(grupoId, desde, hasta, IdentidadDeServicio.como(sesionDelLibro, "SERVICIO_TRANSPARENCIA"));
+        var respuesta = new HechosDelGrupo();
+        respuesta.setGrupoId(grupoId);
+        respuesta.setDesde(desde);
+        respuesta.setHasta(hasta);
+        respuesta.setHechos(asientos.stream()
+                .map(a -> {
+                    var campos = new LinkedHashMap<String, String>();
+                    campos.put("numero", Long.toString(a.numero()));
+                    campos.put("origenTipo", a.origenTipo());
+                    campos.put("origenId", a.origenId().toString());
+                    campos.put("estado", a.estado());
+                    a.porMoneda().forEach(p -> {
+                        campos.put("debe." + p.moneda(), importe(p.debe()));
+                        campos.put("haber." + p.moneda(), importe(p.haber()));
+                    });
+                    var hecho = new HechoDelMayor();
+                    hecho.setTipoEntidad(HechoDelMayor.TipoEntidadEnum.ASIENTO_CONTABLE);
+                    hecho.setEntidadId(a.id());
+                    hecho.setOcurridoEn(a.fecha());
+                    hecho.setCampos(campos);
+                    return hecho;
+                })
+                .toList());
+        return ResponseEntity.ok(respuesta);
+    }
+
+    private static String importe(BigDecimal monto) {
+        return monto.setScale(2, RoundingMode.UNNECESSARY).toPlainString();
     }
 
     @Override

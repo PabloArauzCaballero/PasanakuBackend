@@ -1,0 +1,75 @@
+{
+  "consumidor": "transparencia",
+  "productor": "nucleo-financiero",
+  "version": 1,
+  "estado": "VIGENTE en dev (dec4, F4.L5.M52; fila l3l5 H1.S2.M6). Consumidor: HechosDelMayorPorHttp (transparencia), usado por CU72SellarDesdeElMayor. Productor: consultarHechosDelGrupo en nucleo-financiero.yaml (RutasDelLibroParaErp). Pruebas: HechosDelMayorPactoContratoTest (transparencia: cliente real contra un servidor HTTP del JDK que responde este archivo) y HechosDelGrupoPactoWebTest (nucleo-financiero: el controlador real devuelve exactamente los campos del ejemplo). La lectura contra PostgreSQL real esta en HechosDelGrupoRepositorioTest.",
+  "descripcion": "transparencia sella el bloque de un grupo con los asientos que el mayor tiene en [desde, hasta), no con los que mande quien llama. Un hecho por asiento no borrador; el debe y el haber de cada moneda por separado (`debe.BOB`, `haber.BOB`), como cadena decimal con dos decimales. Si nucleo-financiero no responde, transparencia falla cerrado (AP-CU72-05, 503 reintentable): nunca sella un periodo vacio por no haber podido saber.",
+  "identidades": {
+    "SERVICIO_TRANSPARENCIA": "Authorization: Bearer <credencial de servicio de transparencia, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "con-asientos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/contabilidad/grupos/f7200000-0000-4000-8000-000000000001/hechos",
+        "consulta": { "desde": "2026-12-01T00:00:00Z", "hasta": "2026-12-31T00:00:00Z" },
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f7200000-0000-4000-8000-000000000001",
+          "desde": "2026-12-01T00:00:00Z",
+          "hasta": "2026-12-31T00:00:00Z",
+          "hechos": [
+            {
+              "tipoEntidad": "ASIENTO_CONTABLE",
+              "entidadId": "f7200000-0000-4000-8000-0000000000a1",
+              "ocurridoEn": "2026-12-05T15:00:00Z",
+              "campos": {
+                "numero": "101",
+                "origenTipo": "PAGO",
+                "origenId": "f7200000-0000-4000-8000-0000000000b1",
+                "estado": "CONFIRMADO",
+                "debe.BOB": "500.00",
+                "haber.BOB": "500.00"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sin-asientos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/contabilidad/grupos/f7200000-0000-4000-8000-000000000002/hechos",
+        "consulta": { "desde": "2026-12-01T00:00:00Z", "hasta": "2026-12-31T00:00:00Z" },
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f7200000-0000-4000-8000-000000000002",
+          "desde": "2026-12-01T00:00:00Z",
+          "hasta": "2026-12-31T00:00:00Z",
+          "hechos": []
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/contabilidad/grupos/f7200000-0000-4000-8000-000000000001/hechos",
+        "consulta": { "desde": "2026-12-01T00:00:00Z", "hasta": "2026-12-31T00:00:00Z" },
+        "identidad": "SERVICIO_ERP",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": { "estado": 403 }
+    }
+  ]
+}
