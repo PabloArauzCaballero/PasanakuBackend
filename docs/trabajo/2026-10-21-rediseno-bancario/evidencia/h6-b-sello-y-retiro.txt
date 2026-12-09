@@ -40,3 +40,12 @@ $ flutter test test/pasanaku test/widget test/unidad test/goldens test/a11y test
 Capturas: despues-b/grupos/sorteo-turno-rueda__{360,412,600}__{claro,oscuro}.png (6), miradas 412 claro y 360 oscuro: rueda de 200 dp con los tramos cobrados en color, el turno actual a medio tono y mi turno con punto; riel y paquete del sorteo debajo.
 Observado y no corregido (fuera de alcance de la fila): a 360 el riel de números se corta en el 7 (desplazamiento horizontal ya existente).
 No cubierto: movimiento del «momento del sorteo» (revelado) y reducir movimiento de la rueda (la rueda es estática; sin animación nueva).
+
+--- H6.S2.M3 · `/grupos/nuevo` con vista previa de la tarjeta del grupo ---
+Cambio: `ItemPasanaku` (la misma tarjeta de «Mis grupos») arriba del formulario, con el nombre que se escribe («Tu grupo nuevo» si está vacío o solo espacios), la rueda de tantos turnos como cupos, «Vas a administrar este grupo» (D25: quien crea administra, sin custodia, regla 91.5) y «Por armar». No calcula nada.
+$ flutter test test/pasanaku/pantalla_crear_grupo_test.dart  -> 00:03 +6: All tests passed!  (1 prueba nueva: vacío, escrito, solo espacios)
+Ajuste de dos pruebas existentes (crear_grupo_plan_test:217, pantalla_crear_grupo_test:188): `find.text('Grupo de prueba')` pasó a buscar el EditableText con ese texto, porque el nombre ahora aparece también en la tarjeta. Misma aserción (el campo conserva lo escrito), sin debilitarla.
+$ flutter test test/pasanaku test/widget test/unidad test/goldens test/a11y test/navegacion --timeout 120s
+05:20 +1543: All tests passed!  (exit=0)
+Capturas: despues-b/grupos/nuevo__{datos,peorCaso,vacio,error,cargando}__{360,412,600}__{claro,oscuro}.png; miradas nuevo__datos 360 oscuro y nuevo__peorCaso 412 claro.
+No cubierto: asistente por pasos con `BarraDePasos` y monto grande protagonista (siguen como formulario de una sola hoja); la vista previa no refleja monto ni periodicidad.
