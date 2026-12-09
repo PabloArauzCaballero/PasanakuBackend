@@ -10,12 +10,15 @@ import org.junit.jupiter.api.Test;
 
 /**
  * D31 · tope del piloto (AP-CU01-14), contra Postgres real. La base de pruebas se comparte entre clases, asi que el
- * tope se arma RELATIVO a las cuentas con plaza de antes: «la 100.ª entra, la 101.ª no» sobre cien lugares libres. Los
+ * tope se arma RELATIVO a las cuentas con plaza de antes: «la ultima plaza entra y la siguiente no» sobre {@value #PLAZAS} lugares libres. Los
  * telefonos y documentos son sinteticos.
  */
 class CU01LimiteDelPilotoTest extends BaseDeCU01 {
 
-    private static final AtomicInteger SECUENCIA = new AtomicInteger(4_000_000);
+    /** Lugares libres del borde. Chico a proposito: la base se comparte y otras pruebas arman la app con el tope real de 100. */
+    private static final int PLAZAS = 3;
+
+    private static final AtomicInteger SECUENCIA = new AtomicInteger(9_000_000);
 
     private int conPlaza() {
         return dsl.fetchOne(
@@ -29,28 +32,28 @@ class CU01LimiteDelPilotoTest extends BaseDeCU01 {
 
     private bo.aportaya.identidad.aplicacion.CU01RegistrarUsuario.EntradaRegistro nueva() {
         int n = SECUENCIA.incrementAndGet();
-        return entrada("+5917" + n, String.valueOf(n), true, true);
+        return entrada("+5916" + n, String.valueOf(n), true, true);
     }
 
     @Test
     @DisplayName(
-            "Rechaza la persona 101 (correcto y limite): con cien lugares libres la persona 100 entra y la 101 sale como AP-CU01-14")
+            "Rechaza la persona N+1 (correcto y limite): con N lugares libres la ultima entra y la siguiente sale como AP-CU01-14")
     void laCienEntraYLaCientoUnaNo() {
         int antes = conPlaza();
-        var conTope = registrarConTope(antes + 100);
+        var conTope = registrarConTope(antes + PLAZAS);
 
-        for (int i = 1; i <= 100; i++) {
+        for (int i = 1; i <= PLAZAS; i++) {
             var salida = transaccion.execute(tx -> conTope.ejecutar(nueva(), contexto()));
             assertThat(salida.usuarioId()).as("persona %d entra", i).isNotNull();
         }
-        assertThat(conPlaza()).isEqualTo(antes + 100);
+        assertThat(conPlaza()).isEqualTo(antes + PLAZAS);
 
         assertThatThrownBy(() -> transaccion.execute(tx -> conTope.ejecutar(nueva(), contexto())))
                 .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
                     assertThat(e.codigo().valor()).isEqualTo("AP-CU01-14");
-                    assertThat(e.detalle()).containsEntry("maximo", antes + 100);
+                    assertThat(e.detalle()).containsEntry("maximo", antes + PLAZAS);
                 });
-        assertThat(conPlaza()).as("el rechazo no deja una cuenta a medias").isEqualTo(antes + 100);
+        assertThat(conPlaza()).as("el rechazo no deja una cuenta a medias").isEqualTo(antes + PLAZAS);
     }
 
     @Test
