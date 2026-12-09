@@ -1,0 +1,32 @@
+# H1.S1.M3 · simulacro de sql/15_infra/contract_l2s1m2_subastas.sql en copia descartable (contraer_sim, tablas = DOBLE mínimo: solo id/FK; el script solo cuenta y borra). Sintético. NO es el conteo en TEST.
+## INVÁLIDO: 1 fila en cesion_derecho → debe abortar sin borrar
+NOTICE:  L2.S1.M2 contract puja_subasta: 0 filas
+NOTICE:  L2.S1.M2 contract subasta_cupo: 0 filas
+NOTICE:  L2.S1.M2 contract cesion_derecho: 1 filas
+ERROR:  L2.S1.M2 contract cesion_derecho: entregas.cesion_derecho tiene 1 filas; no se borra nada (D27 exige conteo 0)
+CONTEXT:  PL/pgSQL function inline_code_block line 23 at RAISE
+exit=3
+tablas que quedan: 4 (esperado 4)
+## LÍMITE: 1 fila en la hija puja_subasta (la otra pasada cuenta TODAS antes de borrar) → aborta, no borra ninguna
+NOTICE:  L2.S1.M2 contract puja_subasta: 1 filas
+ERROR:  L2.S1.M2 contract puja_subasta: entregas.puja_subasta tiene 1 filas; no se borra nada (D27 exige conteo 0)
+CONTEXT:  PL/pgSQL function inline_code_block line 23 at RAISE
+exit=3
+tablas que quedan: 4 (esperado 4)
+## CORRECTO: 0 filas → DROP de las 4 sin CASCADE
+NOTICE:  L2.S1.M2 contract puja_subasta: 0 filas
+NOTICE:  L2.S1.M2 contract subasta_cupo: 0 filas
+NOTICE:  L2.S1.M2 contract cesion_derecho: 0 filas
+NOTICE:  L2.S1.M2 contract oferta_turno: 0 filas
+NOTICE:  L2.S1.M2 contract puja_subasta: entregas.puja_subasta eliminada (0 filas)
+NOTICE:  L2.S1.M2 contract subasta_cupo: entregas.subasta_cupo eliminada (0 filas)
+NOTICE:  L2.S1.M2 contract cesion_derecho: entregas.cesion_derecho eliminada (0 filas)
+NOTICE:  L2.S1.M2 contract oferta_turno: entregas.oferta_turno eliminada (0 filas)
+exit=0
+tablas que quedan: 0 (esperado 0)
+## LÍMITE 2: segunda corrida (idempotencia, tablas ya inexistentes)
+NOTICE:  L2.S1.M2 contract puja_subasta: entregas.puja_subasta ya no existe
+NOTICE:  L2.S1.M2 contract subasta_cupo: entregas.subasta_cupo ya no existe
+NOTICE:  L2.S1.M2 contract cesion_derecho: entregas.cesion_derecho ya no existe
+NOTICE:  L2.S1.M2 contract oferta_turno: entregas.oferta_turno ya no existe
+exit=0

@@ -139,7 +139,7 @@ void main() {
       expect(_aportar, findsNothing);
 
       await tester.fling(
-        find.byType(SingleChildScrollView),
+        find.byType(CustomScrollView).first,
         const Offset(0, 400),
         1000,
       );

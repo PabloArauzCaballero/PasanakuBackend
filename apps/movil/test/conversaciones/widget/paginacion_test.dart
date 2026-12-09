@@ -108,7 +108,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await hasta(t, find.text('Socio C0'), find.byType(ListView), -400);
+    await hasta(t, find.text('Socio C0'), find.byType(CustomScrollView), -400);
     expect(find.text('Socio C0'), findsOneWidget);
     expect(find.byType(FilaDeChat), findsWidgets);
     expect(
