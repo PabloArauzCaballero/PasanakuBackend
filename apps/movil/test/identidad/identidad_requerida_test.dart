@@ -88,6 +88,37 @@ void main() {
   );
 
   testWidgets(
+    'límite: con letra al 200 % en 360 × 800 el contenido se desplaza y no desborda',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(perfil, (s) => s.reply(200, cuenta('INCOMPLETO_KYC')));
+
+      await tester.pumpWidget(
+        conApp(
+          const MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: PantallaIdentidadRequerida(),
+          ),
+          dio: dio,
+        ),
+      );
+      await asentar(tester);
+
+      expect(tester.takeException(), isNull);
+      // El botón de «Ahora no» se alcanza desplazando.
+      await tester.scrollUntilVisible(
+        find.text('Ahora no'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Ahora no'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'límite: en revisión no pide el carnet de nuevo, muestra el estado',
     (tester) async {
       final (:dio, :adaptador) = dioSimulado();

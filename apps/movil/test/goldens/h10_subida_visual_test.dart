@@ -183,7 +183,8 @@ void main() {
             MediaQuery.textScalerOf(contexto).scale(10),
             closeTo(13, 0.001),
           );
-          expect(find.text(TextosDeSubida.tituloSubiendo), findsOneWidget);
+          // La cabecera grande dice el título dos veces: el grande y el compacto.
+          expect(find.text(TextosDeSubida.tituloSubiendo), findsNWidgets(2));
           for (final cara in CapturasDelExpediente.orden) {
             expect(find.text(tituloDeCaptura(cara)), findsOneWidget);
           }

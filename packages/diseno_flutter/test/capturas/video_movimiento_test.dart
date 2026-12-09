@@ -261,7 +261,20 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
-        await _grabar(t, 'tarjeta-$sufijo', 0, 300);
+        // El dedo baja sobre la tarjeta, la recorre de derecha a izquierda y se levanta
+        // (H4.S2.M2): con movimiento reducido no debe verse ningún brillo.
+        var n = await _grabar(t, 'tarjeta-$sufijo', 0, 200);
+        final caja = t.getRect(find.byType(EncabezadoDeSaldo));
+        final dedo = await t.startGesture(
+          caja.topRight + Offset(-caja.width * 0.2, Espacio.s7 * 1.5),
+        );
+        n = await _grabar(t, 'tarjeta-$sufijo', n, 200);
+        for (var i = 0; i < 6; i++) {
+          await dedo.moveBy(Offset(-caja.width * 0.1, Espacio.s2));
+          n = await _grabar(t, 'tarjeta-$sufijo', n, 66);
+        }
+        await dedo.up();
+        await _grabar(t, 'tarjeta-$sufijo', n, 300);
         debugDisableShadows = true;
       });
 

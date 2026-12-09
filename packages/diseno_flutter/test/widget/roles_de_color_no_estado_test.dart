@@ -4,13 +4,14 @@ import 'package:aportaya_diseno/atomos/avatar.dart';
 import 'package:aportaya_diseno/atomos/marca.dart';
 import 'package:aportaya_diseno/atomos/pintor_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
+import 'package:aportaya_diseno/atomos/rodillo_de_cifras.dart';
+import 'package:aportaya_diseno/organismos/encabezado_de_saldo.dart';
 import 'package:aportaya_diseno/moleculas/acciones_rapidas.dart';
 import 'package:aportaya_diseno/moleculas/campo_de_fecha.dart';
 import 'package:aportaya_diseno/moleculas/desglose_de_cobro.dart';
 import 'package:aportaya_diseno/moleculas/fila_de_movimiento.dart';
 import 'package:aportaya_diseno/moleculas/medidor_de_rango.dart';
 import 'package:aportaya_diseno/moleculas/resumen_de_periodo.dart';
-import 'package:aportaya_diseno/moleculas/tarjeta_saldo.dart';
 import 'package:aportaya_diseno/moleculas/tipo_de_movimiento.dart';
 import 'package:aportaya_diseno/organismos/lista_de_movimientos.dart';
 import 'package:aportaya_diseno/organismos/panel_sorteo.dart';
@@ -165,25 +166,23 @@ void main() {
       );
       expect(circuloDe(Icons.savings).color, tokens.verdeSolido);
 
+      // A9 (2026-12-09): `TarjetaSaldo` se retiró; el saldo es la tarjeta héroe.
       await tester.pumpWidget(
         conTema(
-          const TarjetaSaldo(disponible: '100.00', moneda: 'BOB'),
+          const EncabezadoDeSaldo(
+            etiqueta: 'Disponible',
+            monto: '100.00',
+            moneda: 'BOB',
+          ),
           brillo: brillo,
         ),
       );
-      final tarjeta = find
-          .descendant(
-            of: find.byType(TarjetaSaldo),
-            matching: find.byType(Container),
-          )
-          .first;
       expect(
-        (tester.widget<Container>(tarjeta).decoration! as BoxDecoration).color,
-        tokens.surface2,
-      );
-      expect(
-        tester.widget<Monto>(find.byType(Monto).first).estilo?.color,
-        tokens.text,
+        tester
+            .widget<RodilloDeCifras>(find.byType(RodilloDeCifras))
+            .estilo
+            ?.color,
+        tokens.heroTexto,
       );
 
       await tester.pumpWidget(
