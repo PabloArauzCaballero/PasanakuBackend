@@ -1,4 +1,4 @@
-> **AVANCE: 86 / 126 — 68,3 %.** (`plan_status.py`, 2026-12-09, sesión dec3-B: ninguna fila nueva llegó a HECHO; `A MEDIAS` cuenta como no hecha)
+> **AVANCE: 93 / 126 — 73,8 %.** (`plan_status.py`, 2026-12-09, sesión dec3-rediseno-c; `A MEDIAS` cuenta como no hecha)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -447,7 +447,7 @@ Procesos: Postgres de la sesión (contenedor `pg`) bajado; sin procesos en backg
 
 Filas tomadas: H6.S3.M1/M3/M4/M6, H6.S4.M1/M5, H7.S1.M1, H7.S2.M2/M3, H9.S1.M1/M3.
 
-**HECHO (6):** H6.S3.M1 portada con vista previa de la billetera · H6.S3.M6 bienvenida con checklist · H6.S4.M1 perfil con escalera de nivel KYC · H6.S4.M5 ayuda con temas en tarjetas · H7.S2.M2 tarjeta de invitación como imagen con resumen · H7.S2.M3 «Mi turno llegó» compartible con importe oculto por defecto. Evidencia por fila en `evidencia/h6-*`, `evidencia/h7-*`.
+**HECHO (7, con H9.S1.M3):** H6.S3.M1 portada con vista previa de la billetera · H6.S3.M6 bienvenida con checklist · H6.S4.M1 perfil con escalera de nivel KYC · H6.S4.M5 ayuda con temas en tarjetas · H7.S2.M2 tarjeta de invitación como imagen con resumen · H7.S2.M3 «Mi turno llegó» compartible con importe oculto por defecto. Evidencia por fila en `evidencia/h6-*`, `evidencia/h7-*`.
 
 **A MEDIAS (5), cada una con su motivo en el PLAN:**
 - H6.S3.M3: celdas OTP hechas; biometría en `/ingreso` es `DECISION_REQUIRED` (guardar una credencial protegida por biometría; la sesión hoy no persiste credenciales).
