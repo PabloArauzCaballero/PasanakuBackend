@@ -13,7 +13,7 @@
 | cumplimiento | 33 | 26 | 16 | 15 | 0 |
 | entregas | 20 | 20 | 17 | 17 | 5 |
 | erp | 24 | 16 | 24 | 24 | 0 |
-| garantia | 21 | 14 | 13 | 12 | 1 |
+| garantia | 15 | 14 | 13 | 12 | 1 |
 | grupos | 40 | 31 | 17 | 13 | 0 |
 | identidad | 69 | 61 | 39 | 37 | 0 |
 | inversiones | 20 | 16 | 20 | 20 | 0 |
@@ -24,7 +24,7 @@
 | publicidad | 68 | 43 | 30 | 27 | 0 |
 | tarifas | 18 | 15 | 14 | 14 | 0 |
 | transparencia | 24 | 15 | 18 | 15 | 0 |
-| **Total** | 513 | 405 | 302 | 280 | 12 |
+| **Total** | 507 | 405 | 302 | 280 | 12 |
 
 ## Por endpoint
 
@@ -187,12 +187,6 @@
 | garantia | POST | `/garantia/grupos/{grupoId}/disolucion` | `iniciarDisolucion` | sí | CU-67 | sí | — |
 | garantia | POST | `/garantia/reemplazos/{reemplazoId}/aprobacion` | `aprobarReemplazo` | sí | CU-66 | sí | — |
 | garantia | POST | `/garantia/reemplazos/{reemplazoId}/ejecucion` | `ejecutarReemplazo` | sí | CU-66 | sí | — |
-| garantia | POST | `/garantia/respaldo/coberturas` | `cubrirConRespaldo` | **no** | — | — | — |
-| garantia | POST | `/garantia/respaldo/coberturas/{coberturaId}/reversa` | `reversarCoberturaRespaldo` | **no** | — | — | — |
-| garantia | POST | `/garantia/respaldo/recuperaciones` | `recuperarRespaldo` | **no** | — | — | — |
-| garantia | POST | `/garantia/respaldo/reservas` | `reservarRespaldo` | **no** | — | — | — |
-| garantia | POST | `/garantia/respaldo/reservas/{reservaId}/ampliacion` | `ampliarRespaldo` | **no** | — | — | — |
-| garantia | POST | `/garantia/respaldo/reservas/{reservaId}/liberacion` | `liberarRespaldo` | **no** | — | — | — |
 | garantia | GET | `/incumplimientos` | `listarDescargosPendientes` | **no** | CU-25 | sí | — |
 | garantia | POST | `/incumplimientos` | `declararIncumplimiento` | sí | CU-25 | sí | aporte-mora-cobertura |
 | garantia | GET | `/incumplimientos/{expedienteId}` | `consultarExpediente` | sí | CU-25 | sí | — |

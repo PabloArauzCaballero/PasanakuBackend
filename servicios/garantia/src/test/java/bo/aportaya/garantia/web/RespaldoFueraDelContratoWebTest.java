@@ -2,7 +2,6 @@ package bo.aportaya.garantia.web;
 
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
@@ -21,14 +20,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * F2.L2.M02 · El respaldo empresarial se retiro (ADR-055 E7): la empresa no reserva ni cubre nada. Las seis rutas de
- * {@code /garantia/respaldo} responden 410 AP-CU23-15 con su permiso y sin efecto; sin sesion siguen respondiendo 401.
- *
- * <p>Que no haya efecto lo prueba la estructura: el controlador ya no tiene casos de uso del respaldo a los que llamar,
- * y los que si tiene (reemplazo y disolucion) no se tocan.
+ * H2.S1.M1 / H2.S1.M4 (ADR-055 E7, garantia 3.0.0): el respaldo empresarial salio del contrato. Las seis rutas de
+ * {@code /garantia/respaldo} ya no existen: con sesion y permiso responden 404 y no llaman a ningun caso de uso; la
+ * deprecacion (410 AP-CU23-15) corrio desde 1.3.0.
  */
 @PruebaWeb(GarantiaController.class)
-class RespaldoRetiradoWebTest {
+class RespaldoFueraDelContratoWebTest {
 
     private static final String ID = "b5000000-0000-4000-8000-000000000001";
     private static final String CLAVE = "b5000000-0000-4000-8000-0000000000ff";
@@ -88,17 +85,14 @@ class RespaldoRetiradoWebTest {
                         "ADMIN_PLATAFORMA"));
     }
 
-    @ParameterizedTest(name = "{0} · 410 AP-CU23-15")
+    @ParameterizedTest(name = "{0} · 404, la ruta ya no existe")
     @MethodSource("retiradas")
     void retirada(String operacion, MockHttpServletRequestBuilder pedido, String permiso) throws Exception {
-        mvc.perform(pedido.with(Sesiones.como("ADMIN", permiso)))
-                .andExpect(status().isGone())
-                .andExpect(jsonPath("$.codigo").value("AP-CU23-15"))
-                .andExpect(jsonPath("$.trazaId").exists());
+        mvc.perform(pedido.with(Sesiones.como("ADMIN", permiso))).andExpect(status().isNotFound());
         verifyNoInteractions(cu66, cu67, reclamosEnCurso);
     }
 
-    @ParameterizedTest(name = "{0} · 401 sin sesion")
+    @ParameterizedTest(name = "{0} · sin sesion no se entera de que existio")
     @MethodSource("retiradas")
     void sinSesion(String operacion, MockHttpServletRequestBuilder pedido, String permiso) throws Exception {
         mvc.perform(pedido).andExpect(status().isUnauthorized());
