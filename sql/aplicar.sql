@@ -126,10 +126,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/04_entregas_fondo/evidencia_step_up_entrega.sql
 \ir 10_tablas/04_entregas_fondo/pedido_refondeo.sql
 \ir 10_tablas/04_entregas_fondo/turno_del_grupo.sql
-\ir 10_tablas/04_entregas_fondo/oferta_turno.sql
-\ir 10_tablas/04_entregas_fondo/cesion_derecho.sql
-\ir 10_tablas/04_entregas_fondo/subasta_cupo.sql
-\ir 10_tablas/04_entregas_fondo/puja_subasta.sql
 \ir 10_tablas/04_entregas_fondo/verificacion_cuenta_destino.sql
 --    módulo 05 — Notificaciones y Comunicaciones
 \ir 10_tablas/05_notificaciones/evento_notificable.sql
@@ -452,6 +448,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 
 -- 2d') H4.S3.M3: expediente de identidad a kyc (copia idempotente, antes de las FK).
 \ir 15_infra/migracion_h4s3m3_expediente_a_kyc.sql
+
+-- 2d''') L2.S1.M2: contract — quita las tablas de subastas y cesion de entregas (aborta si tienen filas).
+\ir 15_infra/contract_l2s1m2_subastas.sql
 
 -- 3) Claves foráneas (después de todas las tablas)
 \ir 20_claves/01_identidad_usuarios.sql

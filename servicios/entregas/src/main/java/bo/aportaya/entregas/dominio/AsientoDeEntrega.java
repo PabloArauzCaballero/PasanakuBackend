@@ -2,6 +2,7 @@ package bo.aportaya.entregas.dominio;
 
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -15,29 +16,64 @@ import java.util.UUID;
  * ({@code ENTREGA}, id de la entrega): un evento entregado dos veces se registra una sola vez.
  *
  * <p>Las cuentas son <b>logicas</b>: el plan de cuentas lo gobierna contabilidad y aca no se inventa un codigo
- * (ambiguedad A5 del carril C). Sale el principal COMPLETO, sin deducciones (A6).
+ * (ambiguedad A5 del carril C). La entrega neta explica, linea por linea, de donde salio cada descuento (regla 91.3.4):
+ *
+ * <ul>
+ *   <li><b>Debe</b> {@code POZO_GRUPO}: la bolsa que sale = neto + deducciones.
+ *   <li><b>Haber</b> {@code DESEMBOLSO_CONFIRMADO}: el neto que el proveedor confirmo.
+ *   <li><b>Haber</b> {@code DEDUCCION_<TIPO>}: una linea por deduccion aplicada (la suma de deducciones nunca supera la
+ *       bolsa: lo garantiza la base, {@code ck_entrega_neto_no_negativo}). Sin deducciones, sale el principal COMPLETO
+ *       (A6) y el asiento queda como siempre.
+ * </ul>
  */
-public record AsientoDeEntrega(UUID entregaId, Dinero monto) {
+public record AsientoDeEntrega(UUID entregaId, Dinero monto, List<Deduccion> deducciones) {
 
-    public enum Cuenta {
-        POZO_GRUPO,
-        DESEMBOLSO_CONFIRMADO
-    }
+    public static final String POZO_GRUPO = "POZO_GRUPO";
+    public static final String DESEMBOLSO_CONFIRMADO = "DESEMBOLSO_CONFIRMADO";
+    public static final String PREFIJO_DEDUCCION = "DEDUCCION_";
 
     public static final String ORIGEN_TIPO = "ENTREGA";
+
+    /** Una deduccion aplicada a la entrega: su tipo (catalogo cerrado de la base) y su importe. */
+    public record Deduccion(String tipo, Dinero monto) {
+        public Deduccion {
+            if (tipo == null || !tipo.matches("[A-Z_]+")) {
+                throw new ErrorDeDominio("El tipo de deduccion no es un codigo del catalogo: " + tipo);
+            }
+            if (monto.esCero() || monto.esNegativo()) {
+                throw new ErrorDeDominio("Una deduccion es por un importe positivo: " + monto);
+            }
+        }
+    }
+
+    public AsientoDeEntrega(UUID entregaId, Dinero monto) {
+        this(entregaId, monto, List.of());
+    }
 
     public AsientoDeEntrega {
         if (monto.esCero() || monto.esNegativo()) {
             throw new ErrorDeDominio("El asiento de una entrega es por un importe positivo: " + monto);
         }
+        deducciones = List.copyOf(deducciones);
+        for (Deduccion d : deducciones) {
+            if (!d.monto().moneda().equals(monto.moneda())) {
+                throw new ErrorDeDominio("Una deduccion en otra moneda no se suma a la entrega (regla 91.1.2).");
+            }
+        }
     }
 
-    public record Partida(Cuenta cuenta, Dinero debe, Dinero haber) {}
+    public record Partida(String cuenta, Dinero debe, Dinero haber) {}
 
     public List<Partida> partidas() {
         Dinero cero = Dinero.cero(monto.moneda());
-        return List.of(
-                new Partida(Cuenta.POZO_GRUPO, monto, cero), new Partida(Cuenta.DESEMBOLSO_CONFIRMADO, cero, monto));
+        Dinero bolsa = deducciones.stream().map(Deduccion::monto).reduce(monto, Dinero::mas);
+        List<Partida> partidas = new ArrayList<>();
+        partidas.add(new Partida(POZO_GRUPO, bolsa, cero));
+        partidas.add(new Partida(DESEMBOLSO_CONFIRMADO, cero, monto));
+        for (Deduccion d : deducciones) {
+            partidas.add(new Partida(PREFIJO_DEDUCCION + d.tipo(), cero, d.monto()));
+        }
+        return partidas;
     }
 
     /** La forma que viaja en el evento: cadenas decimales, nunca numeros. */
@@ -51,7 +87,7 @@ public record AsientoDeEntrega(UUID entregaId, Dinero monto) {
                 partidas().stream()
                         .map(p -> Map.<String, Object>of(
                                 "cuenta",
-                                p.cuenta().name(),
+                                p.cuenta(),
                                 "debe",
                                 p.debe().toString(),
                                 "haber",
