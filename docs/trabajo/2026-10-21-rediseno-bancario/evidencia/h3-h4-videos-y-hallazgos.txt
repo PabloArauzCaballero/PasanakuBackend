@@ -40,3 +40,10 @@ H4.S3.M8: flutter test test/capturas --update-goldens --dart-define=FASE=despues
   evidencia/componentes/despues/*.png (8 grupos x 2 temas) mirados: estados, tarjetas, barra flotante, hoja, chips, alertas.
 
 NO COBERTO: reproducción real en dispositivo (hápticos, 120 Hz); los MP4 son de cuadros de prueba con reloj simulado.
+
+H4.S3.M4 (agregado 2026-12-09) — BarraPestanas
+  flutter test test/capturas/video_movimiento_test.dart --plain-name barra --dart-define=ANCHO=360|412|640 -> +4: All tests passed! (x3)
+  mp4/barra-{claro,oscuro}-{normal,reducido}[-412|-640].mp4 (12). Se ve: cápsula flotante con 4 pestañas + QR central levantado;
+  al pasar de Inicio a Perfil la píldora de la pestaña activa se desliza con resorte crítico (sin rebote) y el icono activo se
+  rellena; la insignia «2» de Grupos queda fija. Reducido: la píldora salta de una. Legible en 360/412/640 y en los dos temas.
+  El indicador con resorte lo implementó H5.S2.M4 (barra_pestanas_resorte_test.dart); acá solo se aporta el MP4 que pedía H4.S3.M4.

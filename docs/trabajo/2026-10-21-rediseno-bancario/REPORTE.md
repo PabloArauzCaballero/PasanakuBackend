@@ -1,4 +1,4 @@
-> **AVANCE: 74 / 126 — 58,7 %.** (`plan_status.py`, 2026-12-09, sesión dec2-a: H3.S1.M3/M4/M5, H4.S1.M3/M6, H4.S2.M3, H4.S3.M2/M5/M6/M8 cerradas)
+> **AVANCE: 75 / 126 — 59,5 %.** (`plan_status.py`, 2026-12-09, sesión dec2-a: H3.S1.M3/M4/M5, H4.S1.M3/M6, H4.S2.M3, H4.S3.M2/M4/M5/M6/M8 cerradas)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 

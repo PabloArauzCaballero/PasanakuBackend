@@ -6,6 +6,7 @@ import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto_con_rodillo.dart';
 import 'package:aportaya_diseno/moleculas/acciones_rapidas.dart';
 import 'package:aportaya_diseno/moleculas/tipo_de_movimiento.dart';
+import 'package:aportaya_diseno/moviles/barra_pestanas.dart';
 import 'package:aportaya_diseno/moviles/celebracion_de_exito.dart';
 import 'package:aportaya_diseno/moviles/hoja_de_confirmacion.dart';
 import 'package:aportaya_diseno/organismos/encabezado_de_saldo.dart';
@@ -110,6 +111,63 @@ void main() {
         debugDisableShadows = false;
         await t.pumpWidget(_app(home, brillo, reducido));
       }
+
+      testWidgets('barra de pestañas · $sufijo', (t) async {
+        Widget barra(int actual) => MediaQuery(
+          data: MediaQueryData(size: _tam, disableAnimations: reducido),
+          child: conTema(
+            Scaffold(
+              body: const SizedBox.shrink(),
+              bottomNavigationBar: BarraPestanas(
+                destinos: const [
+                  (
+                    texto: 'Inicio',
+                    icono: IconosDeMarca.inicio,
+                    iconoActivo: IconosDeMarca.inicio,
+                    novedades: 0,
+                  ),
+                  (
+                    texto: 'Grupos',
+                    icono: IconosDeMarca.grupos,
+                    iconoActivo: IconosDeMarca.grupos,
+                    novedades: 2,
+                  ),
+                  (
+                    texto: 'Tienda',
+                    icono: IconosDeMarca.tienda,
+                    iconoActivo: IconosDeMarca.tienda,
+                    novedades: 0,
+                  ),
+                  (
+                    texto: 'Perfil',
+                    icono: IconosDeMarca.perfil,
+                    iconoActivo: IconosDeMarca.perfil,
+                    novedades: 0,
+                  ),
+                ],
+                actual: actual,
+                onChanged: (_) {},
+                central: (
+                  icono: IconosDeMarca.escanear,
+                  etiqueta: 'Escanear invitación',
+                  alTocar: () {},
+                ),
+              ),
+            ),
+            brillo: brillo,
+            pantallaEntera: true,
+          ),
+        );
+        t.view.physicalSize = _tam;
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        debugDisableShadows = false;
+        await t.pumpWidget(barra(0));
+        await t.pumpAndSettle();
+        await t.pumpWidget(barra(3));
+        await _grabar(t, 'barra-$sufijo', 0, 500);
+        debugDisableShadows = true;
+      });
 
       testWidgets('esqueleto brillante · $sufijo', (t) async {
         await montar(
