@@ -4,7 +4,7 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**174 con prueba negativa · 122 huecos** sobre 296 endpoints con identificador de recurso.
+**176 con prueba negativa · 120 huecos** sobre 296 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
@@ -16,9 +16,9 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | erp | 6 | 5 |
 | garantia | 7 | 9 |
 | grupos | 16 | 9 |
-| identidad | 22 | 14 |
+| identidad | 23 | 13 |
 | inversiones | 7 | 2 |
-| kyc | 8 | 2 |
+| kyc | 9 | 1 |
 | notificaciones | 1 | 1 |
 | nucleo-financiero | 24 | 2 |
 | organizador | 10 | 8 |
@@ -88,7 +88,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | grupos | GET | `/grupos/sorteos/{sorteoId}/paquete` | consultarPaqueteDelSorteo |
 | identidad | PATCH | `/usuarios-internos/{id}` | actualizarUsuarioInterno |
 | identidad | POST | `/usuarios-internos/{id}/desbloquear` | desbloquearUsuarioInterno |
-| identidad | POST | `/roles/solicitudes/{solicitudId}/rechazo` | rechazarSolicitudDeRol |
 | identidad | PATCH | `/roles/{rolId}` | editarRol |
 | identidad | POST | `/roles/{rolId}/retiro` | retirarRol |
 | identidad | POST | `/identidad/participantes/{usuarioId}/revelaciones` | revelarDatoDeParticipante |
@@ -102,7 +101,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | identidad | POST | `/usuarios-de-socio/{usuarioId}/revocacion` | revocarAccesoDeSocio |
 | inversiones | GET | `/inversiones/posiciones/{posicionId}/comprobantes` | listarComprobantesDeInversion |
 | inversiones | GET | `/inversiones/productos/{codigo}` | verProductoDeInversion |
-| kyc | PUT | `/usuarios/verificaciones/correo/{verificacionId}/borrador` | guardarBorradorOnboarding |
 | kyc | POST | `/usuarios/{usuarioId}/documentos` | subirDocumento |
 | notificaciones | POST | `/notificaciones/webhooks/{proveedor}` | procesarRespuestaEntrante |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-mercado` | liberarRetencionDelMercado |

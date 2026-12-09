@@ -46,6 +46,7 @@ RE_NEGATIVO = re.compile(
     r"|\b(?:401|403|404)\b\s*,\s*[a-zA-Z_.()]*\.(?:statusCode|getStatus)"
     r"|HttpStatus\.(?:UNAUTHORIZED|FORBIDDEN|NOT_FOUND)|AccessDenied|RecursoAjeno|NoEsDelGrupo"
 )
+RE_RECHAZO_4XX = re.compile(r"isUnprocessableEntity\(\)|isConflict\(\)|isBadRequest\(\)|status\(\)\.is\(4\d\d\)")
 RE_TEST = re.compile(r"@(?:ParameterizedTest|Test)\b")
 # Prueba de caso de uso (sin HTTP): lanza el error de negocio Y lo hace con un actor que no es el dueño.
 RE_LANZA = re.compile(r"assertThatThrownBy|assertThrows|catchThrowable|isInstanceOf\(\s*ErrorDeNegocio")
@@ -67,7 +68,8 @@ def negativas_del_servicio(servicio: str, raiz: pathlib.Path = RAIZ) -> set[tupl
         # Las constantes de ruta viven en el archivo, no en el método: se pasan juntas.
         constantes = "\n".join(re.findall(r"^\s*(?:private |public |static |final )*String\s+\w+\s*=\s*\"[^\"]*\"\s*;", texto, re.M))
         for bloque in metodos_de_prueba(texto):
-            if RE_NEGATIVO.search(bloque):
+            # 401/403/404 a secas, o un 4xx de negocio (422, 409) en una prueba que dice que el recurso es de otro.
+            if RE_NEGATIVO.search(bloque) or (RE_RECHAZO_4XX.search(bloque) and RE_AJENO.search(bloque)):
                 salida |= rutas_pedidas(constantes + "\n" + bloque)
     return salida
 
