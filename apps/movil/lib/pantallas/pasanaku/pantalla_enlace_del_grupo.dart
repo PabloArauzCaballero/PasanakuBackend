@@ -134,6 +134,7 @@ class _PantallaEnlaceDelGrupoState
                     ? null
                     : enlaceDelGrupo(guardado.codigo, baseWeb: widget.appWeb);
                 return VistaEnlaceDelGrupo(
+                  nombre: widget.nombre,
                   enlace: enlace,
                   expiraEn: guardado?.expiraEn,
                   trabajando: _trabajando || esperando,

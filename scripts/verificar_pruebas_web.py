@@ -81,14 +81,13 @@ ESTADO = {"OK": "200", "CREATED": "201", "ACCEPTED": "202", "NO_CONTENT": "204"}
 # estados, o el controlador deja de distinguirlos. Lo segundo perderia informacion que
 # hoy el cliente usa. Hasta que se decida, la lista impide que crezca.
 DIVERGENCIA_DE_ESTADO = {
-    "aportes": ["cobrarAporte", "solicitarReembolso", "registrarDisputa"],
+    "aportes": ["solicitarReembolso", "registrarDisputa"],
     "entregas": ["anotarRespuestaDesembolso"],  # EJEC10: emitirOrdenDesembolso declara su 200; 2.9.0 registrarCuentaDestino tambien (P-25b)
     "garantia": [
         "devolverFondo",
         "iniciarDisolucion",
         "declararIncumplimiento",
         "presentarDescargo",
-        "cubrirIncumplimiento",
         "ejecutarAval",
         "restringirDeudor",
         "proponerReemplazo",

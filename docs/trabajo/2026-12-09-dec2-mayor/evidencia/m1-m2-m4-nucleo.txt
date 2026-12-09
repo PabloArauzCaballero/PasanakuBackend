@@ -1,0 +1,4 @@
+    ASIENTO | tarifas.comision_devengada | debe=11.30 haber=11.30 lineas=3 | consumido 2 veces -> asientos=1
+    ASIENTO | garantia.fondo_devuelto | debe=40.00 haber=40.00 lineas=2 | consumido 2 veces -> asientos=2 | reserva 0 -> -40.00 | contra-asiento -> 0.00
+    REEMBOLSO | aporte 500 -> reembolso 200 | libro usuario=700.00 grupo=300.00 | contra-asiento D grupos 200 / H usuarios 200 | entregado 3 veces -> transacciones DEVOLUCION=1 | debe-haber de aporte + contra-asiento=0.00
+BUILD SUCCESSFUL in 15s

@@ -1,5 +1,6 @@
 package bo.aportaya.garantia.aplicacion;
 
+import bo.aportaya.garantia.dominio.AsientoDeDevolucionDelFondo;
 import bo.aportaya.garantia.dominio.DevolucionDelFondo;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -152,7 +153,10 @@ public class CU29DevolverFondo {
                                     "consumidoPorCoberturas", consumidoTotal.toString(),
                                     "beneficiarios",
                                             Integer.toString(
-                                                    reparto.devoluciones().size())),
+                                                    reparto.devoluciones().size()),
+                                    // D24: el movimiento del fondo va al mayor (propuesta; la registra
+                                    // nucleo-financiero).
+                                    "asiento", new AsientoDeDevolucionDelFondo(fondo.id(), devuelto).comoCarga()),
                             UUID.fromString(ctx.traza().id())));
 
             return new SalidaDevolucion(

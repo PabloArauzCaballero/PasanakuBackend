@@ -166,6 +166,14 @@ Entonces la transacción no confirma y se abre un descuadre
 Dado un fondo con una cobertura todavía abierta
 Cuando se intenta cerrarlo
 Entonces se rechaza con COBERTURA_EN_CURSO
+
+Dado un fondo que devuelve un total mayor que cero
+Cuando se publica la devolución
+Entonces el evento propone un asiento con la reserva del fondo al debe y el saldo de usuarios al haber por ese total
+
+Dado un fondo que se cierra en cero
+Cuando se publica la devolución
+Entonces el evento no propone ningún asiento
 ```
 
 ## Ver también

@@ -115,6 +115,8 @@ paths:
           # AP-CU01-01 KYC_RECHAZADO · AP-CU01-02 COINCIDENCIA_EN_LISTA
           # AP-CU01-03 CUENTA_YA_EXISTE (R-BIL-04) · AP-CU01-04 CONTRATO_NO_ACEPTADO
           # AP-CU01-05 SERVICIO_NO_AUTORIZADO (R-LIC-01)
+          # AP-CU01-14 LIMITE_DEL_PILOTO_DE_PERSONAS (D31: ya hay `detalle.maximo` personas con plaza; 422; con maximo 0 es
+          #            la pausa de altas. Parametro `aportaya.piloto.max-personas`, fuente: Pablo, D31, 2026-12-09)
           # AP-CU01-06 CLAVE_RECHAZADA: corta, o derivada del telefono o del documento
           # AP-CU01-07 DOCUMENTO_VENCIDO: la fecha de vencimiento ya paso
           # AP-CU01-12 VERIFICACION_YA_INICIADA (solo en POST /usuarios/{id}/verificacion)

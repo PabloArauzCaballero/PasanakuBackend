@@ -2,6 +2,7 @@ import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -41,9 +42,9 @@ class BotonesDeCompartir extends ConsumerWidget {
               _ => TextosInvitacion.compartirConOtraApp,
             },
             icono: switch (opcion) {
-              'WHATSAPP' => Icons.chat_rounded,
-              'SMS' => Icons.sms_rounded,
-              _ => Icons.ios_share_rounded,
+              'WHATSAPP' => IconosDeMarca.chat,
+              'SMS' => IconosDeMarca.mensaje,
+              _ => IconosDeMarca.compartir,
             },
             variante: indice == 0
                 ? BotonVariante.primario

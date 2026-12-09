@@ -1,6 +1,7 @@
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -41,7 +42,7 @@ class AvisoDeRevisionEnGrupos extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.hourglass_top, color: t.brand),
+                    Icon(IconosDeMarca.enEspera, color: t.brand),
                     const SizedBox(width: Espacio.s2),
                     Expanded(
                       child: Text(

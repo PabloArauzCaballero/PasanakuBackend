@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/identidad/pasos_alta/bloque_de_formulario.dart';
 import 'package:aportaya_movil/pantallas/identidad/pasos_alta/cabecera_de_fase.dart';
 import 'package:aportaya_movil/pantallas/identidad/pasos_alta/tarjeta_de_confianza.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -83,7 +84,7 @@ void main() {
           body: Column(
             children: [
               BloqueDeFormulario(
-                icono: Icons.mail_outline,
+                icono: IconosDeMarca.correo,
                 titulo: 'Cómo te contactamos',
                 hijos: [Text('Correo electrónico')],
               ),
@@ -96,7 +97,7 @@ void main() {
 
     expect(find.text('CÓMO TE CONTACTAMOS'), findsOneWidget);
     expect(find.text('Correo electrónico'), findsOneWidget);
-    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(find.byIcon(IconosDeMarca.candado), findsOneWidget);
     expect(find.text(TarjetaDeConfianza.mensaje), findsOneWidget);
   });
 

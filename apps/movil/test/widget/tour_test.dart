@@ -4,6 +4,7 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/navegacion/rutas.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -51,7 +52,7 @@ void main() {
     expect(find.text(TextosIdentidad.portadaYaTengoCuenta), findsNothing);
     expect(find.byType(Boton), findsOneWidget);
     expect(find.text(TextosIdentidad.tourEmpezar), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+    expect(find.byIcon(IconosDeMarca.siguiente), findsOneWidget);
     expect(tester.getSize(find.byType(Boton)).width, anchoAntes);
     expect(
       tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity).last).opacity,

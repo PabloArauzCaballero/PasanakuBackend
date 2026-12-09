@@ -83,6 +83,7 @@ abstract class BaseDeEtapaMinimaWeb {
         when(afuera.restriccion(any())).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
         when(afuera.reputacion(any())).thenReturn(new HechosDeOtrosServicios.Reputacion(true, new BigDecimal("400")));
         when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
+        when(afuera.nivelDeKycSiResponde(any())).thenReturn(Optional.of("BASICO"));
     }
 
     protected ResultActions postular() throws Exception {

@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/atomos/campo.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -35,14 +36,14 @@ class BloqueContactoDeCuenta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BloqueDeFormulario(
-    icono: Icons.contact_mail_outlined,
+    icono: IconosDeMarca.contacto,
     titulo: 'Cómo te contactamos',
     hijos: [
       Campo(
         etiqueta: TextosIdentidad.telefono,
         controlador: telefono,
         foco: focoTelefono,
-        icono: Icons.smartphone_outlined,
+        icono: IconosDeMarca.celular,
         prefijo: prefijoBolivia,
         ejemplo: TextosDelAlta.ejemploTelefono,
         ayuda: TextosIdentidad.telefonoAyuda,
@@ -58,7 +59,7 @@ class BloqueContactoDeCuenta extends StatelessWidget {
         etiqueta: TextosIdentidad.correo,
         controlador: correo,
         foco: focoCorreo,
-        icono: Icons.mail_outline_rounded,
+        icono: IconosDeMarca.correo,
         ejemplo: TextosDelAlta.ejemploCorreo,
         ayuda: TextosIdentidad.correoAyuda,
         error: errorCorreo,

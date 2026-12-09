@@ -92,9 +92,9 @@ describe('MenuLateral', () => {
   })
 
   it('límite (2026-10-29): un rótulo largo que se corta con «…» conserva el texto completo en title y su nombre accesible', async () => {
-    const { el } = await montar(['ver:operacion', 'ver:postulaciones', 'ver:admisiones'], '/postulaciones-organizador')
-    const largo = Array.from(el.querySelectorAll('a')).find((a) => a.textContent?.trim() === 'Postulaciones a organizador')!
-    expect(largo.getAttribute('title')).toBe('Postulaciones a organizador')
+    const { el } = await montar(['ver:operacion', 'ver:admisiones', 'ver:grupos'], '/admisiones')
+    const largo = Array.from(el.querySelectorAll('a')).find((a) => a.textContent?.trim() === 'Admisiones a grupos')!
+    expect(largo.getAttribute('title')).toBe('Admisiones a grupos')
     expect(largo.getAttribute('aria-label')).toBeNull()
     expect(largo.getAttribute('aria-current')).toBe('page')
     expect(el.querySelector('.subgrupo')?.getAttribute('title')).toBe('Grupos y admisiones')

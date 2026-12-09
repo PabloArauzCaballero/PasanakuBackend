@@ -479,6 +479,7 @@ package "Contabilidad de doble partida" {
     - fecha: Date
     - tipoCambio: Decimal
     - fuente: String <<BCB | PROVEEDOR | MANUAL>>
+    - fuenteUrl: String <<URL de la que se descargo; obligatoria si fuente = BCB (D29)>>
     - cargadoEn: DateTime
     --
     + convertir(monto): Decimal {static}
@@ -962,6 +963,7 @@ entity "tipo_cambio" as tcambio {
   fecha : DATE <<IDX>>
   tipo_cambio : DECIMAL(12,6) <<CK: > 0>>
   fuente : VARCHAR(15) <<CK>>
+  fuente_url : VARCHAR(500) <<NULL>>
   cargado_en : TIMESTAMPTZ
 }
 

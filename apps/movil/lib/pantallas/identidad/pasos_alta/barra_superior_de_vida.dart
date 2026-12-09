@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../textos_de_captura.dart';
@@ -28,7 +29,7 @@ class BarraSuperiorDeVida extends StatelessWidget {
           IconButton(
             tooltip: 'Salir de la prueba de vida',
             onPressed: onSalir,
-            icon: const Icon(Icons.close_rounded, color: Paleta.white),
+            icon: const Icon(IconosDeMarca.cerrar, color: Paleta.white),
           ),
           Expanded(
             child: Semantics(

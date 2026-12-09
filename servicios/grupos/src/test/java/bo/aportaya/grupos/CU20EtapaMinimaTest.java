@@ -29,14 +29,12 @@ class CU20EtapaMinimaTest extends BaseDeCU20 {
         var e = entrada(tarifario, true, true);
         return new EntradaCreacion(
                 e.datos(),
-                e.organizador(),
-                e.organizadorHabilitado(),
                 e.tarifarioVigenteId(),
                 e.licenciaHabilitaElServicio(),
                 e.claveIdempotencia(),
-                e.limiteDeGrupos(),
                 e.nombreDelCreador(),
-                minima);
+                minima,
+                null);
     }
 
     @Test
@@ -114,17 +112,7 @@ class CU20EtapaMinimaTest extends BaseDeCU20 {
     }
 
     private static EntradaCreacion pedida(EntradaCreacion e, UUID clave, BigDecimal minima, String etapa) {
-        return new EntradaCreacion(
-                e.datos(),
-                e.organizador(),
-                true,
-                e.tarifarioVigenteId(),
-                true,
-                clave,
-                e.limiteDeGrupos(),
-                e.nombreDelCreador(),
-                minima,
-                etapa);
+        return new EntradaCreacion(e.datos(), e.tarifarioVigenteId(), true, clave, e.nombreDelCreador(), minima, etapa);
     }
 
     @Test
@@ -148,14 +136,12 @@ class CU20EtapaMinimaTest extends BaseDeCU20 {
             var repetido = transaccion.execute(t -> crearGrupo.ejecutar(
                     new EntradaCreacion(
                             reintento.datos(),
-                            reintento.organizador(),
-                            reintento.organizadorHabilitado(),
                             reintento.tarifarioVigenteId(),
                             reintento.licenciaHabilitaElServicio(),
                             primera.claveIdempotencia(),
-                            reintento.limiteDeGrupos(),
                             reintento.nombreDelCreador(),
-                            reintento.reputacionMinima()),
+                            reintento.reputacionMinima(),
+                            null),
                     contexto()));
             assertThat(repetido.grupoId()).isEqualTo(creado.grupoId());
         }
@@ -165,12 +151,9 @@ class CU20EtapaMinimaTest extends BaseDeCU20 {
         // Otra etapa PEDIDA con la misma clave si es otra creacion.
         var otraPedida = new EntradaCreacion(
                 primera.datos(),
-                primera.organizador(),
-                primera.organizadorHabilitado(),
                 primera.tarifarioVigenteId(),
                 primera.licenciaHabilitaElServicio(),
                 primera.claveIdempotencia(),
-                primera.limiteDeGrupos(),
                 primera.nombreDelCreador(),
                 new BigDecimal("0.00"),
                 "BAJA");

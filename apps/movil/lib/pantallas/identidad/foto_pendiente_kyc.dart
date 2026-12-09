@@ -2,6 +2,7 @@ import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import 'dominio/cara_del_carril.dart';
@@ -84,7 +85,7 @@ class FotoPendienteKyc extends StatelessWidget {
             Boton(
               texto: TextoCompletarKyc.tomarFoto,
               variante: BotonVariante.secundario,
-              icono: Icons.photo_camera_outlined,
+              icono: IconosDeMarca.camara,
               cargando: cargando,
               onPressed: cargando ? null : onPressed,
             ),

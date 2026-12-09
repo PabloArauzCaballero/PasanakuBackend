@@ -55,6 +55,13 @@ aportaya:
       fuente: ${TIPO_CAMBIO_FUENTE:BCB}
       # PROPUESTO, a confirmar por negocio/cumplimiento (regla 97.5.4): cuantos dias de atraso tolera la cotizacion.
       antiguedad-maxima-dias: ${TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS:5}
+      bcb:
+        # D29 (Pablo, 2026-12-09): la cotizacion oficial se descarga cada dia de la portada del BCB (formato verificado
+        # el 2026-12-09, ver docs/trabajo/2026-12-09-dec2-contratos/evidencia/bcb). Si cambia la pagina, la tarea alerta.
+        url: ${TIPO_CAMBIO_BCB_URL:https://www.bcb.gob.bo/}
+        tiempo-maximo: PT20S
+        tope-bytes: 2097152     # una portada que no cabe en 2 MiB no es la que se espera: se descarta
+        cron: ${TIPO_CAMBIO_BCB_CRON:0 0 8,12 * * *}   # 08:00 y 12:00 (La Paz); la segunda es el reintento
 
 management:
   endpoint:

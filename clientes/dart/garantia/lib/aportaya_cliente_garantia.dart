@@ -17,7 +17,6 @@ export 'package:aportaya_cliente_garantia/src/model/devolucion_de_participante.d
 export 'package:aportaya_cliente_garantia/src/model/dinero.dart';
 export 'package:aportaya_cliente_garantia/src/model/dinero_entrada.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_ampliacion_respaldo.dart';
-export 'package:aportaya_cliente_garantia/src/model/entrada_cobertura.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_cobertura_respaldo.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_declaracion.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_descargo.dart';
@@ -39,7 +38,6 @@ export 'package:aportaya_cliente_garantia/src/model/restriccion_vigente.dart';
 export 'package:aportaya_cliente_garantia/src/model/resumen_de_descargo_pendiente.dart';
 export 'package:aportaya_cliente_garantia/src/model/salida_ampliacion_respaldo.dart';
 export 'package:aportaya_cliente_garantia/src/model/salida_cierre_disolucion.dart';
-export 'package:aportaya_cliente_garantia/src/model/salida_cobertura.dart';
 export 'package:aportaya_cliente_garantia/src/model/salida_cobertura_respaldo.dart';
 export 'package:aportaya_cliente_garantia/src/model/salida_declaracion.dart';
 export 'package:aportaya_cliente_garantia/src/model/salida_descargo.dart';

@@ -56,8 +56,8 @@ class PantallaVerificarSorteo extends ConsumerWidget {
                             : TextosPasanaku.coincideNo,
                         tono: v.verifica ? Tono.ok : Tono.error,
                         icono: v.verifica
-                            ? Icons.verified
-                            : Icons.error_outline,
+                            ? IconosDeMarca.verificada
+                            : IconosDeMarca.estadoError,
                       ),
                     ),
                     const SizedBox(height: Espacio.s4),

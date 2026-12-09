@@ -2,6 +2,7 @@ import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,7 +25,7 @@ class AccesoAlCobro extends StatelessWidget {
       child: Boton(
         key: const ValueKey('cobrar-mi-turno'),
         texto: TextosDelCobro.accionDesdeElGrupo,
-        icono: Icons.account_balance_wallet_outlined,
+        icono: IconosDeMarca.billetera,
         expandido: true,
         variante: BotonVariante.secundario,
         onPressed: () => context.push(

@@ -53,6 +53,7 @@ public class AperturaDelAlta {
     private final HasheadorDeCredencial hasheador;
     private final VerificacionCorreoRepositorio verificacionesCorreo;
     private final PoliticaDeClave politica;
+    private final int maximoDePersonasDelPiloto;
 
     public AperturaDelAlta(
             Datos datos,
@@ -65,7 +66,13 @@ public class AperturaDelAlta {
             // De configuracion y no de una constante: el largo minimo es politica, y la
             // politica se cambia sin recompilar (invariante 10).
             @Value("${identidad.clave.largo-minimo:8}") int largoMinimoDeClave,
-            @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten) {
+            @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten,
+            // D31: tope del piloto, de configuracion (aportaya.piloto.max-personas). 0 = pausa de altas.
+            @Value("${aportaya.piloto.max-personas}") int maximoDePersonasDelPiloto) {
+        if (maximoDePersonasDelPiloto < 0) {
+            throw new IllegalStateException("aportaya.piloto.max-personas no puede ser negativo");
+        }
+        this.maximoDePersonasDelPiloto = maximoDePersonasDelPiloto;
         this.datos = datos;
         this.registros = registros;
         this.outbox = outbox;
@@ -129,6 +136,10 @@ public class AperturaDelAlta {
                 // Denegar por omision: sin licencia vigente que habilite el servicio,
                 // no se abre nada. R-LIC-01 lo hace cumplir del otro lado tambien.
                 throw new ErrorDeNegocio(CodigoError.de(1, 5), "El servicio no esta habilitado en este momento.");
+            }
+            if (incompletoExistente == null) {
+                // Retomar una cuenta incompleta no ocupa una plaza nueva: ya la tenia.
+                LimiteDelPilotoDePersonas.exigirPlaza(dsl, maximoDePersonasDelPiloto);
             }
 
             // Elegir el correo sin dar un correo dejaria a la persona esperando algo

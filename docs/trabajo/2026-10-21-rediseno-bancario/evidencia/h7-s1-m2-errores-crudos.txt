@@ -13,3 +13,34 @@ exit 1
 -- patrón: (e|error)\.message\b
 exit 1
 -- lectura: la única coincidencia (cu20_crear_grupo.dart:92) LEE el cuerpo del 4xx para mapearlo a ExcesoDeEtapa; no lo pinta.
+
+=== Continuación 2026-12-08 · capturas de error + auditoría del catálogo (H7.S1.M2) ===
+Entorno: Linux x86_64, Flutter 3.44.8 (declaración de imagen: ver h3-s1-m5-halo-en-raiz.txt).
+
+1) Defecto REAL encontrado y corregido: `EstadoError` pintaba «Referencia: » sin dato cuando `trazaId` venía vacío
+   (`ErrorDeApi` lo deja en '' si ni el cuerpo ni la cabecera traen id: `traduccion_de_errores.dart`). La prueba falló antes del arreglo
+   («Found 1 widget with text containing Referencia:») y pasa después (`organismos/estado_error.dart:50`, `&& traza.isNotEmpty`).
+   $ (diseno) flutter test test/widget/estado_error_test.dart -> +4: All tests passed!
+2) Auditoría de TODO el catálogo (69 códigos `AP-…` de `lib/dominio/errores*.dart`): ninguno vacío, técnico, sin cierre ni con llaves o códigos.
+   $ (movil) flutter test test/unidad/mensajes_de_error_legibles_test.dart -> +6: All tests passed!  (control negativo incluido)
+3) Capturas: 18 goldens en `apps/movil/test/goldens/imagenes/h7_error_{servicio,saldo,sinconexion}_{claro,oscuro}_{360,412,600}.png`.
+   $ flutter test --update-goldens test/goldens/h7_errores_visual_test.dart ; flutter test test/goldens/h7_errores_visual_test.dart -> +18 (dos corridas)
+   Mirados: saldo claro 360 (qué pasó + «Recargá tu billetera e intentá de nuevo» + Referencia + botón) y sin conexión oscuro 600
+   (sin referencia, a propósito: nunca llegó al backend; botón «Volver a intentar»).
+4) Mensajes del catálogo SIN pista de acción (13 de 69, heurística por verbos; revisión humana pendiente). NO se reescribieron: cambiar un
+   texto es decisión de voz y 18 pruebas del catálogo fijan los textos actuales.
+   AP-CU04-01 El celular o la contraseña no coinciden.
+   AP-CU12-09 Ese QR ya se usó. Cada QR se paga una sola vez.
+   AP-CU13-01 Tu billetera todavía no está activa.
+   AP-CU139-09 / AP-CU139-10 (la 09 sí trae acción: «Tocá «Comprar» de nuevo»; falso positivo de la heurística)
+   AP-CU20-02 Tu cuenta todavía no está habilitada para organizar grupos.
+   AP-CU20-06 Ya organizás el máximo de grupos que permite tu cuenta.
+   AP-CU21-04 El período de esta cuota ya cerró y no admite pagos.
+   AP-CU21-06 Esta cuota no es tuya.
+   AP-CU69-01 Ya no hay cupos libres en este grupo.
+   AP-CU69-03 Esa persona ya forma parte del grupo.
+   AP-CU69-04 Ya reenviaste esta invitación demasiadas veces.
+   AP-VAL-03 Este vale ya se usó. Cada vale se canjea una sola vez.
+   Casi todos son estados terminales sin acción posible; los candidatos a sumar una acción son CU04-01, CU13-01, CU20-02 y CU21-04.
+$ (movil) suites completas + goldens -> 04:32 +1824: All tests passed!  ·  (diseno) -> 00:49 +360: All tests passed!  ·  flutter analyze -> No issues found!
+No cubierto: pantallas con error propio fuera de `EstadoError` (10 usos); los 13 textos de arriba; la regla 95.2.3 en dispositivo.

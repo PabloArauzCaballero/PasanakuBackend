@@ -38,20 +38,27 @@ class CU20Test extends BaseDeCU20 {
     }
 
     @Test
-    void noCreaSinAdministradorHabilitado() {
-        var pedido = entrada(UUID.randomUUID(), true, true);
-        var sinOrganizador = new bo.aportaya.grupos.aplicacion.CU20CrearGrupo.EntradaCreacion(
-                pedido.datos(),
-                java.util.Optional.empty(),
-                true,
-                pedido.tarifarioVigenteId(),
-                true,
-                UUID.randomUUID(),
-                100,
-                null);
-        assertThatThrownBy(() -> transaccion.execute(tx -> crearGrupo.ejecutar(sinOrganizador, contexto())))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("habilitado");
+    @DisplayName(
+            "Dado un participante sin ninguna fila de organizador · Cuando crea un grupo con un tarifario vigente y KYC aprobado · "
+                    + "Entonces el grupo se crea sin organizador habilitado y el creador queda como su administrador")
+    void elCreadorSinFilaDeOrganizadorCreaElGrupoYQuedaComoAdministrador() {
+        UUID tarifa = UUID.randomUUID();
+        dobles.publicarTarifario(tarifa);
+        assertThat(dsl.fetchOne("SELECT count(*)::int FROM organizador.organizador WHERE usuario_id = ?", creador)
+                        .get(0, Integer.class))
+                .isZero();
+        var alta = transaccion.execute(tx -> crearGrupo.ejecutar(entrada(tarifa, true, true), contexto()));
+        assertThat(dsl.fetchOne(
+                                "SELECT organizador_id IS NULL AND NOT es_autogestionado FROM grupos.grupo WHERE id = ?",
+                                alta.grupoId())
+                        .get(0, Boolean.class))
+                .isTrue();
+        assertThat(dsl.fetchOne(
+                                "SELECT count(*)::int FROM grupos.participante WHERE grupo_id=? AND usuario_id=? AND es_organizador",
+                                alta.grupoId(),
+                                creador)
+                        .get(0, Integer.class))
+                .isEqualTo(1);
     }
 
     @Test
@@ -80,48 +87,10 @@ class CU20Test extends BaseDeCU20 {
                 pedido.datos().cupos(),
                 pedido.datos().fechaDeInicio());
         var diferente = new bo.aportaya.grupos.aplicacion.CU20CrearGrupo.EntradaCreacion(
-                otroGrupo,
-                pedido.organizador(),
-                true,
-                pedido.tarifarioVigenteId(),
-                true,
-                pedido.claveIdempotencia(),
-                100,
-                null);
+                otroGrupo, pedido.tarifarioVigenteId(), true, pedido.claveIdempotencia(), null);
         assertThatThrownBy(() -> transaccion.execute(tx -> crearGrupo.ejecutar(diferente, contexto())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("idempotencia");
-    }
-
-    @Test
-    @DisplayName("Dado un organizador que ya llego a su limite de grupos simultaneos · Cuando crea otro grupo · "
-            + "Entonces recibe AP-CU20-06 y no se crea nada")
-    void noSuperaElLimiteDeGruposSimultaneos() {
-        UUID tarifa = UUID.randomUUID();
-        dobles.publicarTarifario(tarifa);
-        int vivos = gruposVivosDelOrganizador();
-        var alTope = entrada(tarifa, true, true, vivos);
-        assertThatThrownBy(() -> transaccion.execute(tx -> crearGrupo.ejecutar(alTope, contexto())))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(
-                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU20-06"))
-                .hasMessageContaining("maximo");
-        assertThat(gruposVivosDelOrganizador()).isEqualTo(vivos);
-    }
-
-    @Test
-    @DisplayName("Dado un organizador con un lugar libre en su limite · Cuando crea un grupo · "
-            + "Entonces se crea y el siguiente ya no entra")
-    void elUltimoLugarDelLimiteSeUsaUnaSolaVez() {
-        UUID tarifa = UUID.randomUUID();
-        dobles.publicarTarifario(tarifa);
-        int limite = gruposVivosDelOrganizador() + 1;
-        transaccion.execute(tx -> crearGrupo.ejecutar(entrada(tarifa, true, true, limite), contexto()));
-        assertThat(gruposVivosDelOrganizador()).isEqualTo(limite);
-        assertThatThrownBy(() ->
-                        transaccion.execute(tx -> crearGrupo.ejecutar(entrada(tarifa, true, true, limite), contexto())))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("maximo");
     }
 
     @Test

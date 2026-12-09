@@ -1,0 +1,16 @@
+H4.S1.M1 (2026-12-09) contrato de recarga en nucleo-financiero.yaml
+Comando: ./gradlew :servicios:nucleo-financiero:generateJooq --rerun :servicios:nucleo-financiero:generarServidorOpenApi :servicios:nucleo-financiero:compileJava
+BUILD SUCCESSFUL in 11s
+exit=0
+
+Hechos en el YAML (nucleo-financiero.yaml):
+292:      operationId: verRecarga                 # CU-10
+321:      operationId: verRecargaParaOperacion    # CU-10 (1.12.0)
+1843:        cotizacionId:
+1862:        cotizacionId:
+2138:        cotizacionId:
+2154:        cobroQr:
+2197:    CobroQrRecarga:
+Clase generada con cobroQr: SalidaRecarga.java (campo cobroQr, tipo CobroQrRecarga)
+Nombres vigentes distintos del plan: cobroQr (no qr), verRecarga (no consultarRecarga); estado sigue string (enum solo en el filtro de la bandeja) para no romper clientes viejos.
+No cubierto: compatibilidad con clientes viejos no ejercitada con un cliente real; clientes Dart/Angular no regenerados.

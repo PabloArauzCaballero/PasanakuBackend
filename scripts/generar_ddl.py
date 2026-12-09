@@ -46,6 +46,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     esquema_de, rol_de,
                     MUDANZA_H4S5M6, MUDANZA_H4S5M6_ORIGEN, CONTRAER_H4S5M6,
                     MUDANZA_H4S3M3, MUDANZA_H4S3M3_ORIGEN, FK_CORTADAS_H4S3M3, CONTRAER_H4S3M3,
+                    RETIRO_L2S1M2, RETIRO_L2S1M2_ESQUEMA, CONTRAER_L2S1M2,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 
@@ -82,6 +83,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-09 · D29 (Pablo): la URL de la que se descargo la cotizacion oficial del BCB (con `fecha` y
+    # `cargado_en` forman su procedencia, regla 97.4.2). NULL en las cargadas a mano y en las de antes.
+    ("tipo_cambio", "fuente_url"),
     # 2026-12-08 · D7 (decisiones de Pablo): cuando la solicitud de ingreso sin respuesta del organizador
     # escaló al backoffice (48 h). NULL en las de antes y mientras no escale (expandir, regla 97.3.5).
     ("solicitud_ingreso", "escalada_en"),
@@ -869,6 +873,7 @@ def generar():
     escribir_correccion_r1014()
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
+    escribir_contract_l2s1m2()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -1829,6 +1834,62 @@ def escribir_migracion_h4s3m3():
          ""]
     contract.write_text("\n".join(C), encoding="utf-8")
 
+def escribir_contract_l2s1m2():
+    """CONTRACT del retiro de las tablas de subastas (D27): aborta si hay filas, si no DROP sin CASCADE."""
+    contract = OUT / "15_infra" / "contract_l2s1m2_subastas.sql"
+    if not CONTRAER_L2S1M2:
+        if contract.exists():
+            contract.unlink()
+        return
+    esq = RETIRO_L2S1M2_ESQUEMA
+    lista = ", ".join(f"'{t}'" for t in RETIRO_L2S1M2)
+    C = ["-- tanda2-l2 H1.S1.M2 · CONTRACT: quita las tablas de la subasta de cupos y la cesion de turno de `entregas`.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_L2S1M2 (scripts/modelo.py).",
+         "-- Toma LOCK EXCLUSIVE de las cuatro, cuenta sus filas y, si hay UNA sola, aborta todo aplicar.sql sin borrar",
+         "-- nada. Sin filas: DROP TABLE sin CASCADE, hijas antes que padres (si algo todavia depende de una, falla).",
+         f"-- Si no obtiene un lock en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada. En una base nueva no hay nada que quitar.",
+         "-- REVERSA: restaurar las tablas desde el respaldo previo (pg_dump -t entregas.<tabla>) y apagar la bandera.",
+         "",
+         "DO $l2s1m2c$",
+         "DECLARE",
+         "  t TEXT;",
+         "  n BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         "    BEGIN",
+         f"      EXECUTE format('LOCK TABLE {esq}.%I IN EXCLUSIVE MODE', t);",
+         "    EXCEPTION WHEN lock_not_available THEN",
+         f"      RAISE EXCEPTION 'L2.S1.M2 contract %: sin lock sobre {esq}.% en %; no se borra nada', t, t, current_setting('lock_timeout');",
+         "    END;",
+         "  END LOOP;",
+         "  -- 1.a pasada: se cuentan las cuatro ANTES de borrar ninguna. Una sola fila aborta todo.",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         f"    EXECUTE format('SELECT count(*) FROM {esq}.%I', t) INTO n;",
+         "    RAISE NOTICE 'L2.S1.M2 contract %: % filas', t, n;",
+         "    IF n > 0 THEN",
+         f"      RAISE EXCEPTION 'L2.S1.M2 contract %: {esq}.% tiene % filas; no se borra nada (D27 exige conteo 0)', t, t, n;",
+         "    END IF;",
+         "  END LOOP;",
+         "  -- 2.a pasada: hijas antes que padres, sin CASCADE.",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    IF to_regclass(format('{esq}.%I', t)) IS NULL THEN",
+         f"      RAISE NOTICE 'L2.S1.M2 contract %: {esq}.% ya no existe', t, t;",
+         "      CONTINUE;",
+         "    END IF;",
+         f"    EXECUTE format('DROP TABLE {esq}.%I', t);",
+         f"    RAISE NOTICE 'L2.S1.M2 contract %: {esq}.% eliminada (0 filas)', t, t;",
+         "  END LOOP;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $l2s1m2c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
 def escribir_convergencia(opcionales):
     """Pone al dia la nulabilidad de una base que YA existe.
 
@@ -2002,6 +2063,9 @@ def escribir_orquestador(mods):
     if CONTRAER_H4S3M3:
         L += ["", "-- 2d'') H4.S3.M3: contract — quita el expediente de identidad (encendido tras el conteo en TEST).",
               "\\ir 15_infra/contract_h4s3m3_expediente_identidad.sql"]
+    if CONTRAER_L2S1M2:
+        L += ["", "-- 2d''') L2.S1.M2: contract — quita las tablas de subastas y cesion de entregas (aborta si tienen filas).",
+              "\\ir 15_infra/contract_l2s1m2_subastas.sql"]
     L += ["", "-- 3) Claves foráneas (después de todas las tablas)"]
     for k in sorted(mods):
         L.append(f"\\ir 20_claves/{k}_{MODULOS[k][1].split('_', 1)[1]}.sql")

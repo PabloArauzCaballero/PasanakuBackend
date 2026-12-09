@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -67,7 +68,11 @@ class MapaOsm extends StatelessWidget {
                   width: Espacio.s6,
                   height: Espacio.s6,
                   alignment: Alignment.topCenter,
-                  child: Icon(Icons.place, color: t.errTexto, size: Espacio.s6),
+                  child: Icon(
+                    IconosDeMarca.ubicacion,
+                    color: t.errTexto,
+                    size: Espacio.s6,
+                  ),
                 ),
               ],
             ),

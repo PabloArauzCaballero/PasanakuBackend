@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 /// El título del paso y la pista arriba del visor — "Gira la cabeza hacia tu
@@ -22,7 +23,7 @@ class CabeceraDeCamara extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.arrow_back, color: Paleta.white),
+            icon: const Icon(IconosDeMarca.volver, color: Paleta.white),
             onPressed: onVolver,
           ),
           Expanded(

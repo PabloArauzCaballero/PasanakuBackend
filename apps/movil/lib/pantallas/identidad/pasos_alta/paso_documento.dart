@@ -3,6 +3,7 @@ import 'package:aportaya_diseno/atomos/campo_de_seleccion.dart';
 import 'package:aportaya_diseno/moleculas/campo_de_fecha.dart';
 import 'package:aportaya_diseno/moleculas/referencia_de_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -102,7 +103,7 @@ class _PasoDocumentoState extends ConsumerState<PasoDocumento> {
       etiqueta: TextosIdentidad.numeroDocumento,
       controlador: _numero,
       foco: _focoNumero,
-      icono: Icons.badge_outlined,
+      icono: IconosDeMarca.credencial,
       ejemplo: TextosDelAlta.ejemploNumeroDocumento,
       ayuda: TextosIdentidad.documentoAyuda,
       lineasDeAyuda: 8,
@@ -135,7 +136,7 @@ class _PasoDocumentoState extends ConsumerState<PasoDocumento> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BloqueDeFormulario(
-          icono: Icons.badge_outlined,
+          icono: IconosDeMarca.credencial,
           titulo: 'Tu carnet',
           hijos: [
             CamposDelCarnet(numero: campoNumero, expedicion: campoExpedicion),
@@ -144,7 +145,7 @@ class _PasoDocumentoState extends ConsumerState<PasoDocumento> {
               etiqueta: TextosIdentidad.fechaExpiracion,
               valor: _vence,
               foco: _focoVence,
-              icono: Icons.event_available_outlined,
+              icono: IconosDeMarca.fechaConfirmada,
               primera: DateTime(1950),
               ultima: DateTime(2100, 12, 31),
               inicial: DateTime(hoy.year + 1, hoy.month, hoy.day),

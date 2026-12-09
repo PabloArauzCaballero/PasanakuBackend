@@ -6,6 +6,7 @@ import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
 import 'package:aportaya_diseno/organismos/estado_vacio.dart';
 import 'package:aportaya_diseno/organismos/motivo_vacio.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -126,22 +127,22 @@ class _PantallaCentroDeAyudaState extends ConsumerState<PantallaCentroDeAyuda> {
                 (
                   clave: FiltroDeEstado.todos,
                   texto: TextosSoporte.todos,
-                  icono: Icons.list_alt,
+                  icono: IconosDeMarca.lista,
                 ),
                 (
                   clave: FiltroDeEstado.pendiente,
                   texto: TextosSoporte.pendientes,
-                  icono: Icons.circle_outlined,
+                  icono: IconosDeMarca.circulo,
                 ),
                 (
                   clave: FiltroDeEstado.enProgreso,
                   texto: TextosSoporte.enProgreso,
-                  icono: Icons.play_circle_outline,
+                  icono: IconosDeMarca.reproducir,
                 ),
                 (
                   clave: FiltroDeEstado.completado,
                   texto: TextosSoporte.completados,
-                  icono: Icons.check_circle_outline,
+                  icono: IconosDeMarca.listo,
                 ),
               ],
               valor: _filtro,

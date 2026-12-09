@@ -21,6 +21,7 @@ import bo.aportaya.grupos.web.generado.modelo.SalidaTraspaso;
 import bo.aportaya.grupos.web.generado.modelo.SalidaVencimientoLocal;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -214,9 +215,16 @@ public class GruposController extends RutasAOtrosServicios {
                 ? EtapaDelIngreso.SIN_CONSULTAR
                 : EtapaDelIngreso.alTraspasar(
                         afuera, consultas.condicionesDeIngreso(grupoId, ctx), cuerpo.getUsuarioEntranteId());
-        // F1.L3.M05: el KYC del entrante lo dice `identidad`, no el minimo del grupo. Sin respuesta vale NINGUNO
-        // (degradacion declarada del puerto): falla cerrado. El reintento devuelve el original antes de mirarlo.
-        String kycDelEntrante = reintento ? "NINGUNO" : afuera.nivelDeKyc(cuerpo.getUsuarioEntranteId());
+        // F1.L3.M05: el KYC del entrante lo dice `identidad`, no el minimo del grupo. D26: si identidad no contesta, el
+        // traspaso falla cerrado con 503 reintentable (no se confunde con un KYC no aprobado, que es 422). El reintento
+        // devuelve el original antes de mirarlo.
+        String kycDelEntrante = reintento
+                ? "NINGUNO"
+                : afuera.nivelDeKycSiResponde(cuerpo.getUsuarioEntranteId())
+                        .orElseThrow(() -> new ServicioNoDisponible(
+                                CodigoError.de(64, 7),
+                                "No pudimos verificar tu identidad ahora, probá en unos minutos.",
+                                60));
         var saliente = afuera.estadoDePagos(titular);
 
         UUID traspasoId = cu64.ejecutar(

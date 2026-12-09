@@ -1,0 +1,4 @@
+Kill-test: borrado de eliminarRutaLocal anulado temporalmente
+Expected: false
+  Actual: <true>
+00:01 +1 -1: Some tests failed.

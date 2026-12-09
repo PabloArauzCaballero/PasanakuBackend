@@ -28,10 +28,8 @@ public class ConsultarMisLimites {
 
     @Transactional(readOnly = true)
     public Limites consultar(ContextoSesion ctx) {
-        // El limite de organizar lo dice `organizador`; se pregunta afuera de la transaccion de lectura propia.
-        OptionalInt limiteDeOrganizar = afuera.organizadorHabilitadoDelUsuario(ctx.usuarioId())
-                .map(afuera::limiteDeGruposDelOrganizador)
-                .orElse(OptionalInt.empty());
+        // D25: ya no hay habilitacion de organizador, asi que no hay un limite de organizar que consultar.
+        OptionalInt limiteDeOrganizar = OptionalInt.empty();
         return datos.conContexto(ctx, dsl -> {
             int organizados = dsl.fetchOne(
                             """

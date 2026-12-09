@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 /// Mensaje de privacidad al pie de cada formulario del alta.
@@ -21,7 +22,7 @@ class TarjetaDeConfianza extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.lock_outline, size: 18, color: t.text3),
+          Icon(IconosDeMarca.candado, size: 18, color: t.text3),
           const SizedBox(width: Espacio.s2),
           Expanded(
             child: Text(

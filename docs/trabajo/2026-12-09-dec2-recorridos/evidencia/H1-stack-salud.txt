@@ -1,0 +1,12 @@
+8081 {"status":"UP"}
+8082 {"status":"UP"}
+8083 {"status":"UP"}
+8084 {"status":"UP"}
+8085 {"status":"UP"}
+8086 {"status":"UP"}
+8087 {"status":"UP"}
+8088 {"status":"UP"}
+aportaya-kafka Up 3 minutes
+aportaya-postgres Up 3 minutes (healthy)
+
+489

@@ -1,3 +1,5 @@
+import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
+import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
@@ -22,13 +24,13 @@ class PantallaMisGrupos extends ConsumerWidget {
     final grupos = ref.watch(misGruposProvider);
     final limites = ref.watch(misLimitesProvider).value;
     return Scaffold(
-      body: SafeArea(
-        // Deslizar hacia abajo vuelve a pedir los grupos: después de crear uno o de que
-        // te acepten en otro, la lista se pone al día sin salir de la pestaña.
-        child: RefreshIndicator(
-          onRefresh: () => ref.refresh(misGruposProvider.future),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
+      body: FondoDeMarca.raiz(
+        hijo: SafeArea(
+          // Deslizar hacia abajo vuelve a pedir los grupos: después de crear uno o de que
+          // te acepten en otro, la lista se pone al día sin salir de la pestaña.
+          child: ListaConRefrescoDeMarca(
+            alRefrescar: () => ref.refresh(misGruposProvider.future),
+
             padding: const EdgeInsets.all(Espacio.s4),
             children: [
               // Título grande como Inicio (ADR-053): las pestañas de primer nivel no

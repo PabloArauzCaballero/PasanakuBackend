@@ -1,5 +1,8 @@
+import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
+
+import 'abrir_mi_grupo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
@@ -42,32 +45,31 @@ class PantallaDelGrupo extends ConsumerWidget {
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       body: PantallaConCabecera(
         titulo: titulo ?? TextosDetalleDelGrupo.tituloPorDefecto,
+        heroe: etiquetaDeHeroeDelGrupo(grupoId),
         cuerpo: SafeArea(
           top: false,
-          child: RefreshIndicator(
+          child: ListaConRefrescoDeMarca(
             // R3-27: recargar también vuelve a pedir la cuota del acceso al aporte.
-            onRefresh: () {
+            alRefrescar: () {
               final p = participanteId;
               if (p != null && p.isNotEmpty) {
                 ref.invalidate(obligacionesAbiertasProvider(p));
               }
               return ref.refresh(detalleDelGrupoProvider(grupoId).future);
             },
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(Espacio.s4),
-              children: [
-                // UX-M-01: desde el grupo, pagar la cuota es la acción principal.
-                // H7: en escritorio, el botón de pagar no cruza las dos columnas.
-                if (esEscritorio(context))
-                  SoloColumnaPrincipal(
-                    hijo: AccesoAlAporte(participanteId: participanteId ?? ''),
-                  )
-                else
-                  AccesoAlAporte(participanteId: participanteId ?? ''),
-                SeccionDelGrupo(grupoId: grupoId),
-              ],
-            ),
+
+            padding: const EdgeInsets.all(Espacio.s4),
+            children: [
+              // UX-M-01: desde el grupo, pagar la cuota es la acción principal.
+              // H7: en escritorio, el botón de pagar no cruza las dos columnas.
+              if (esEscritorio(context))
+                SoloColumnaPrincipal(
+                  hijo: AccesoAlAporte(participanteId: participanteId ?? ''),
+                )
+              else
+                AccesoAlAporte(participanteId: participanteId ?? ''),
+              SeccionDelGrupo(grupoId: grupoId),
+            ],
           ),
         ),
       ),

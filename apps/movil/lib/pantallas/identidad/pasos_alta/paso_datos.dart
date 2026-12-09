@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/moleculas/campo_de_fecha.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -124,7 +125,7 @@ class _PasoDatosState extends ConsumerState<PasoDatos> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BloqueDeFormulario(
-            icono: Icons.person_outline_rounded,
+            icono: IconosDeMarca.persona,
             titulo: 'Quién sos',
             hijos: [
               CamposDeNombre(

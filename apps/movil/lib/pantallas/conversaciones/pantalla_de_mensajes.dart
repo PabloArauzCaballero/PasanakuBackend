@@ -39,7 +39,7 @@ class PantallaDeMensajes extends ConsumerWidget {
               child: CabeceraDeSeccion(
                 titulo: TextosDelChat.titulo,
                 accion: BotonIcono(
-                  icono: Icons.tune,
+                  icono: IconosDeMarca.filtros,
                   etiqueta: TextosDelChat.ajustesDelChat,
                   onPressed: () => abrirVistoGlobal(context),
                 ),

@@ -41,8 +41,6 @@ dependencies:
     path: ../../clientes/dart/entregas
   aportaya_cliente_garantia:
     path: ../../clientes/dart/garantia
-  aportaya_cliente_organizador:
-    path: ../../clientes/dart/organizador
   aportaya_cliente_notificaciones:
     path: ../../clientes/dart/notificaciones
   # El alta lo necesita: `aceptaContratos` de CU-01 son UUID, y los ids de los

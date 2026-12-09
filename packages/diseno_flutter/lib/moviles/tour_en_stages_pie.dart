@@ -34,7 +34,7 @@ class _PieDelTour extends StatelessWidget {
             children: List.generate(etapas.length, (i) {
               final activa = i == paginaActual;
               return AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
+                duration: duracion(context, Movimiento.cambioDeEstado),
                 margin: const EdgeInsets.symmetric(horizontal: 4),
                 height: 6,
                 width: activa ? 24 : 6,
