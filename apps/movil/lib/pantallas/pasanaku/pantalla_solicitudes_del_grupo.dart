@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/atomos/avatar.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
@@ -29,36 +30,34 @@ class PantallaSolicitudesDelGrupo extends ConsumerWidget {
     final solicitudes = ref.watch(solicitudesDelGrupoProvider(grupoId));
     return Scaffold(
       body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () =>
+        child: ListaConRefrescoDeMarca(
+          alRefrescar: () =>
               ref.refresh(solicitudesDelGrupoProvider(grupoId).future),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
-            children: [
-              const CabeceraDeSeccion(
-                titulo: TextosEnlaceDelGrupo.tituloSolicitudes,
-              ),
-              EstadoDePantalla<List<SolicitudDeIngreso>>(
-                valor: solicitudes,
-                mensajeVacio: TextosEnlaceDelGrupo.sinSolicitudes,
-                tituloVacio: TextosEnlaceDelGrupo.tituloSinSolicitudes,
-                iconoVacio: IconosDeMarca.solicitudes,
-                vacio: (l) => l.isEmpty,
-                reintentar: () =>
-                    ref.invalidate(solicitudesDelGrupoProvider(grupoId)),
-                exito: (lista) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final s in lista) ...[
-                      _TarjetaDeSolicitud(grupoId: grupoId, solicitud: s),
-                      const SizedBox(height: Espacio.s3),
-                    ],
+
+          padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
+          children: [
+            const CabeceraDeSeccion(
+              titulo: TextosEnlaceDelGrupo.tituloSolicitudes,
+            ),
+            EstadoDePantalla<List<SolicitudDeIngreso>>(
+              valor: solicitudes,
+              mensajeVacio: TextosEnlaceDelGrupo.sinSolicitudes,
+              tituloVacio: TextosEnlaceDelGrupo.tituloSinSolicitudes,
+              iconoVacio: IconosDeMarca.solicitudes,
+              vacio: (l) => l.isEmpty,
+              reintentar: () =>
+                  ref.invalidate(solicitudesDelGrupoProvider(grupoId)),
+              exito: (lista) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final s in lista) ...[
+                    _TarjetaDeSolicitud(grupoId: grupoId, solicitud: s),
+                    const SizedBox(height: Espacio.s3),
                   ],
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -3330,24 +3330,16 @@ ALTER TABLE intento_desembolso
 -- DEL BENEFICIARIO de la entrega (R10-01, EJEC10, 2026-12-02). Sin la última condición, quien
 -- emite elegía libremente a dónde iba el pozo: la firma de quien autorizó («corresponde pagarle
 -- a X») no cubría el dato que importa. El usuario beneficiario lo dicen los datos de entregas:
--- si el derecho se cedió, el comprador del título; si no, el titular del turno que publicó
--- grupos (réplica turno_del_grupo), y solo si ese titular ES el beneficiario de la entrega.
+-- el titular del turno que publicó grupos (réplica turno_del_grupo), y solo si ese titular ES el beneficiario
+-- de la entrega. La cesión del derecho (el comprador del título cobraba) se retiró con la subasta (D27).
 -- Si no se puede saber, NULL: la orden se rechaza (falla cerrado).
 -- R10-17: vive en el esquema de ENTREGAS (no en el de reglas): solo lee tablas de entregas y entregas la
 -- ejecuta para decidir lo mismo que el trigger; un servicio no ejecuta nada del esquema de otro (98.1).
 CREATE OR REPLACE FUNCTION entregas.fn_ent_usuario_beneficiario(p_entrega_id UUID) RETURNS UUID AS $$
-  SELECT COALESCE(
-           (SELECT c.comprador_usuario_id
-              FROM entregas.cesion_derecho c
-             WHERE c.turno_id = e.turno_id
-               AND c.participante_destino_id = e.beneficiario_participante_id
-               AND c.estado IN ('TITULO_ASIGNADO', 'LIQUIDADA')
-             ORDER BY c.titulo_asignado_en DESC NULLS LAST, c.id DESC
-             LIMIT 1),
-           (SELECT t.titular_usuario_id
-              FROM entregas.turno_del_grupo t
-             WHERE t.turno_id = e.turno_id
-               AND t.titular_participante_id = e.beneficiario_participante_id))
+  SELECT (SELECT t.titular_usuario_id
+            FROM entregas.turno_del_grupo t
+           WHERE t.turno_id = e.turno_id
+             AND t.titular_participante_id = e.beneficiario_participante_id)
     FROM entregas.entrega_fondo e
    WHERE e.id = p_entrega_id;
 $$ LANGUAGE sql STABLE SET search_path = entregas;
@@ -3494,28 +3486,8 @@ ALTER TABLE fondeo_entrega
         (estado = 'FONDEADO') = (monto_pendiente = 0)
     AND (estado <> 'FONDEADO' OR fondeada_en IS NOT NULL));
 
--- R-DES-04 · una oferta viva por turno
-CREATE UNIQUE INDEX uq_oferta_turno_activa
-  ON oferta_turno (turno_id)
-  WHERE (estado IN ('PUBLICADA', 'RESERVADA', 'LIQUIDANDO'));
-
-ALTER TABLE oferta_turno
-  ADD CONSTRAINT ck_oferta_turno_cargos CHECK (monto_cargos <= monto_precio);
-
--- R-DES-05 · una cesión viva por turno, entre partes distintas; sin retención no hay título
-CREATE UNIQUE INDEX uq_cesion_derecho_turno_viva
-  ON cesion_derecho (turno_id)
-  WHERE (estado <> 'FALLIDA');
-
-ALTER TABLE cesion_derecho
-  ADD CONSTRAINT ck_cesion_derecho_partes CHECK (participante_origen_id <> participante_destino_id),
-  ADD CONSTRAINT ck_cesion_derecho_retencion CHECK (
-        estado NOT IN ('FONDOS_RETENIDOS', 'TITULO_ASIGNADO', 'LIQUIDADA') OR retencion_ref IS NOT NULL),
-  ADD CONSTRAINT ck_cesion_derecho_titulo CHECK (
-        estado NOT IN ('TITULO_ASIGNADO', 'LIQUIDADA') OR titulo_asignado_en IS NOT NULL),
-  ADD CONSTRAINT ck_cesion_derecho_liquidada CHECK (
-        estado <> 'LIQUIDADA' OR (liquidacion_ref IS NOT NULL AND liquidada_en IS NOT NULL)),
-  ADD CONSTRAINT ck_cesion_derecho_fallo CHECK (estado <> 'FALLIDA' OR motivo_fallo IS NOT NULL);
+-- R-DES-04 y R-DES-05 (oferta viva por turno; una cesion viva por turno) se retiraron con las tablas
+-- `oferta_turno` y `cesion_derecho` (D-L2-1 y D27: la subasta y el mercado de turnos ya no existen).
 
 -- R-DES-06 · sin autor solo si la abrió el sistema (F3.L2.M01: la entrega automática con faltante).
 -- origen NULL es una fila anterior a la columna: cuenta como PERSONA (todas tienen autor). COALESCE porque

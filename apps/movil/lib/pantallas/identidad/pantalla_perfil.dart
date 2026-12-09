@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
 import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
@@ -53,102 +54,104 @@ class _PantallaDePerfilState extends ConsumerState<PantallaDePerfil> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
-          child: ListView(
-            children: [
-              const MarcaDeTutorial(
-                id: 'identidad.perfil',
-                hijo: CabeceraDeInicio(
-                  saludo: TextosPerfil.saludo,
-                  titulo: TextosIdentidad.tituloPerfil,
+      body: FondoDeMarca.raiz(
+        hijo: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
+            child: ListView(
+              children: [
+                const MarcaDeTutorial(
+                  id: 'identidad.perfil',
+                  hijo: CabeceraDeInicio(
+                    saludo: TextosPerfil.saludo,
+                    titulo: TextosIdentidad.tituloPerfil,
+                  ),
                 ),
-              ),
-              const SizedBox(height: Espacio.s4),
-              const FotoDePerfilEditable(),
-              const SizedBox(height: Espacio.s6),
-              const TituloDeSeccion(titulo: TextosPerfil.seccionCuenta),
-              const SeccionVerificacionKyc(),
-              const SizedBox(height: Espacio.s4),
-              // El correo identifica la cuenta: se muestra, no se edita. Cambiarlo
-              // desde acá rompía la relación con la verificación hecha; lo único
-              // editable del perfil es la contraseña (2026-10-19).
-              Campo(
-                etiqueta: TextosPerfil.correo,
-                controlador: _correo,
-                habilitado: false,
-                ayuda: TextosIdentidad.correoNoEditable,
-              ),
-              const SizedBox(height: Espacio.s6),
-              const TituloDeSeccion(titulo: TextosPerfil.seccionSeguridad),
-              GrupoDeFilas(
-                filas: [
-                  FilaDeAccionDePerfil(
-                    claveSemantica: const ValueKey('perfil-fila-contrasena'),
-                    icono: IconosDeMarca.contrasena,
-                    texto: TextosIdentidad.tituloContrasenaNueva,
-                    pista: TextosPerfil.pistaContrasena,
-                    onPressed: () => context.push('/identidad/contrasena'),
-                  ),
-                  FilaDeAccionDePerfil(
-                    claveSemantica: const ValueKey('perfil-fila-guia'),
-                    icono: IconosDeMarca.guia,
-                    texto: TextosIdentidad.verGuiaOtraVez,
-                    pista: TextosPerfil.pistaGuia,
-                    onPressed: () =>
-                        ref.read(verGuiaDeInicioOtraVezProvider)().ignore(),
-                  ),
-                  // Ayuda dejó la barra de pestañas (ADR-053, A6) y cuelga de acá.
-                  FilaDeAccionDePerfil(
-                    claveSemantica: const ValueKey('perfil-fila-ayuda'),
-                    icono: IconosDeMarca.ayuda,
-                    texto: TextosPerfil.ayuda,
-                    pista: TextosPerfil.pistaAyuda,
-                    onPressed: () => context.go('/soporte/ayuda'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Espacio.s6),
-              // CORR-A H2 (cambio mínimo en archivo de CORR-B): la cuenta de cobro, fijada acá.
-              const FilaMiCuentaDeCobro(),
-              const SizedBox(height: Espacio.s5),
-              // Cerrar sesión no estaba en ningún lado: se podía entrar y no salir.
-              // Y «dar de baja» no se parece: una se deshace volviendo a ingresar, la otra
-              // no, y en una app de dinero no pueden verse iguales.
-              Boton(
-                texto: _cerrandoSesion
-                    ? TextosPerfil.cerrandoSesion
-                    : TextosIdentidad.cerrarSesion,
-                variante: BotonVariante.secundario,
-                expandido: true,
-                cargando: _cerrandoSesion,
-                onPressed: () async {
-                  if (_cerrandoSesion) return;
-                  setState(() => _cerrandoSesion = true);
-                  await ref
-                      .read(sesionIdentidadProvider.notifier)
-                      .cerrarSesion();
-                },
-              ),
-              const SizedBox(height: Espacio.s5),
-              // Lo irreversible, al final y sin competir: una fila roja, no el segundo botón
-              // más grande de la pantalla. La baja pide confirmación en su propia pantalla.
-              GrupoDeFilas(
-                filas: [
-                  FilaDeAccionDePerfil(
-                    claveSemantica: const ValueKey('perfil-fila-baja'),
-                    icono: IconosDeMarca.darDeBaja,
-                    texto: TextosIdentidad.tituloBaja,
-                    pista: TextosPerfil.pistaBaja,
-                    destructiva: true,
-                    onPressed: () => context.push('/identidad/baja'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Espacio.s6),
-            ],
+                const SizedBox(height: Espacio.s4),
+                const FotoDePerfilEditable(),
+                const SizedBox(height: Espacio.s6),
+                const TituloDeSeccion(titulo: TextosPerfil.seccionCuenta),
+                const SeccionVerificacionKyc(),
+                const SizedBox(height: Espacio.s4),
+                // El correo identifica la cuenta: se muestra, no se edita. Cambiarlo
+                // desde acá rompía la relación con la verificación hecha; lo único
+                // editable del perfil es la contraseña (2026-10-19).
+                Campo(
+                  etiqueta: TextosPerfil.correo,
+                  controlador: _correo,
+                  habilitado: false,
+                  ayuda: TextosIdentidad.correoNoEditable,
+                ),
+                const SizedBox(height: Espacio.s6),
+                const TituloDeSeccion(titulo: TextosPerfil.seccionSeguridad),
+                GrupoDeFilas(
+                  filas: [
+                    FilaDeAccionDePerfil(
+                      claveSemantica: const ValueKey('perfil-fila-contrasena'),
+                      icono: IconosDeMarca.contrasena,
+                      texto: TextosIdentidad.tituloContrasenaNueva,
+                      pista: TextosPerfil.pistaContrasena,
+                      onPressed: () => context.push('/identidad/contrasena'),
+                    ),
+                    FilaDeAccionDePerfil(
+                      claveSemantica: const ValueKey('perfil-fila-guia'),
+                      icono: IconosDeMarca.guia,
+                      texto: TextosIdentidad.verGuiaOtraVez,
+                      pista: TextosPerfil.pistaGuia,
+                      onPressed: () =>
+                          ref.read(verGuiaDeInicioOtraVezProvider)().ignore(),
+                    ),
+                    // Ayuda dejó la barra de pestañas (ADR-053, A6) y cuelga de acá.
+                    FilaDeAccionDePerfil(
+                      claveSemantica: const ValueKey('perfil-fila-ayuda'),
+                      icono: IconosDeMarca.ayuda,
+                      texto: TextosPerfil.ayuda,
+                      pista: TextosPerfil.pistaAyuda,
+                      onPressed: () => context.go('/soporte/ayuda'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Espacio.s6),
+                // CORR-A H2 (cambio mínimo en archivo de CORR-B): la cuenta de cobro, fijada acá.
+                const FilaMiCuentaDeCobro(),
+                const SizedBox(height: Espacio.s5),
+                // Cerrar sesión no estaba en ningún lado: se podía entrar y no salir.
+                // Y «dar de baja» no se parece: una se deshace volviendo a ingresar, la otra
+                // no, y en una app de dinero no pueden verse iguales.
+                Boton(
+                  texto: _cerrandoSesion
+                      ? TextosPerfil.cerrandoSesion
+                      : TextosIdentidad.cerrarSesion,
+                  variante: BotonVariante.secundario,
+                  expandido: true,
+                  cargando: _cerrandoSesion,
+                  onPressed: () async {
+                    if (_cerrandoSesion) return;
+                    setState(() => _cerrandoSesion = true);
+                    await ref
+                        .read(sesionIdentidadProvider.notifier)
+                        .cerrarSesion();
+                  },
+                ),
+                const SizedBox(height: Espacio.s5),
+                // Lo irreversible, al final y sin competir: una fila roja, no el segundo botón
+                // más grande de la pantalla. La baja pide confirmación en su propia pantalla.
+                GrupoDeFilas(
+                  filas: [
+                    FilaDeAccionDePerfil(
+                      claveSemantica: const ValueKey('perfil-fila-baja'),
+                      icono: IconosDeMarca.darDeBaja,
+                      texto: TextosIdentidad.tituloBaja,
+                      pista: TextosPerfil.pistaBaja,
+                      destructiva: true,
+                      onPressed: () => context.push('/identidad/baja'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Espacio.s6),
+              ],
+            ),
           ),
         ),
       ),

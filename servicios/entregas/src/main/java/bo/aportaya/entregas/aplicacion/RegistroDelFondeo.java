@@ -1,7 +1,6 @@
 package bo.aportaya.entregas.aplicacion;
 
 import bo.aportaya.entregas.dominio.FondeoDelPozo;
-import bo.aportaya.entregas.infraestructura.CesionRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -42,7 +41,6 @@ public class RegistroDelFondeo {
     private final Datos datos;
     private final FondeoRepositorio fondeos;
     private final EntregaRepositorio entregas;
-    private final CesionRepositorio cesiones;
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration slaDeLaIncidencia;
@@ -51,14 +49,12 @@ public class RegistroDelFondeo {
             Datos datos,
             FondeoRepositorio fondeos,
             EntregaRepositorio entregas,
-            CesionRepositorio cesiones,
             Outbox outbox,
             Reloj reloj,
             @Value("${aportaya.incidencia-fondo.sla}") Duration slaDeLaIncidencia) {
         this.datos = datos;
         this.fondeos = fondeos;
         this.entregas = entregas;
-        this.cesiones = cesiones;
         this.outbox = outbox;
         this.reloj = reloj;
         this.slaDeLaIncidencia = slaDeLaIncidencia;
@@ -184,8 +180,7 @@ public class RegistroDelFondeo {
                     e.periodoId(),
                     e.turnoId(),
                     e.cupoId(),
-                    // Si el derecho de cobro se cedio, el pozo es de quien lo compro: el titulo manda.
-                    cesiones.destinoDelTitulo(dsl, e.turnoId()).orElse(e.beneficiarioId()),
+                    e.beneficiarioId(),
                     cifras.pozo(),
                     e.metodoDesembolso(),
                     e.fechaProgramada());

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
  * R10-01 (REV-10, BLOQUEANTE) · la orden de desembolso solo puede ir a una cuenta DEL BENEFICIARIO de la entrega,
  * con el ROL REAL {@code svc_entregas}. Antes, quien emitia elegia cualquier cuenta verificada (la suya). Ahora lo
  * decide el servidor (AP-CU28-12/13) y lo repite la base (R-DES-02, {@code fn_ent_usuario_beneficiario}).
+ * La cesion del derecho (el comprador del titulo cobraba) se retiro con la subasta (D-L2-1, D27).
  */
 class CU28TitularDelDestinoTest extends EscenarioDeDesembolso {
 
@@ -128,57 +129,5 @@ class CU28TitularDelDestinoTest extends EscenarioDeDesembolso {
                 .hasMessageContaining("R-DES-02")
                 .hasMessageContaining("no es del beneficiario");
         assertThat(ordenes(c.entregaId())).isZero();
-    }
-
-    @Test
-    @DisplayName(
-            "rls · LIMITE · derecho cedido: el pago va a la cuenta del COMPRADOR del titulo, no a la del titular original")
-    void cesionDelDerecho() {
-        UUID vendedor = fixtura.usuario();
-        var e = fixtura.escenario(vendedor);
-        var comprador = fixtura.miembro(e.grupoId());
-        UUID oferta = UUID.randomUUID();
-        dslFixtura.execute(
-                """
-                INSERT INTO entregas.oferta_turno
-                    (id, grupo_id, turno_id, cupo_id, participante_origen_id, vendedor_usuario_id, moneda,
-                     monto_derecho, monto_precio, monto_cargos, estado, vigente_hasta, publicada_en,
-                     clave_idempotencia, version)
-                VALUES (?, ?, ?, ?, ?, ?, 'BOB', 6000.00, 5500.00, 50.00, 'LIQUIDANDO', now() + interval '1 day', now(),
-                        ?, 0)""",
-                oferta,
-                e.grupoId(),
-                e.turnoId(),
-                e.cupoId(),
-                e.participanteId(),
-                vendedor,
-                "oferta-" + oferta);
-        dslFixtura.execute(
-                """
-                INSERT INTO entregas.cesion_derecho
-                    (oferta_turno_id, turno_id, participante_origen_id, participante_destino_id, comprador_usuario_id,
-                     moneda, monto_precio, estado, retencion_ref, liquidacion_ref, clave_idempotencia, creada_en,
-                     titulo_asignado_en, liquidada_en, version)
-                VALUES (?, ?, ?, ?, ?, 'BOB', 5500.00, 'LIQUIDADA', gen_random_uuid(), gen_random_uuid(), ?, now(),
-                        now(), now(), 0)""",
-                oferta,
-                e.turnoId(),
-                e.participanteId(),
-                comprador.participanteId(),
-                comprador.usuarioId(),
-                "cesion-" + oferta);
-        UUID entregaId = comoServicio(() -> entregaFondeada(e, "TRANSFERENCIA_BANCARIA", tesoreria()));
-        comoServicio(() -> entregaCU.autorizar(entregaId, null, tesoreria()));
-        UUID delVendedor = cuentaPropiaVerificada(contextoDe(vendedor));
-        UUID delComprador = cuentaPropiaVerificada(contextoDe(comprador.usuarioId()));
-        UUID proveedor = fixtura.proveedor();
-
-        rechaza(
-                new EntradaOrden(entregaId, proveedor, delVendedor, "Turno 1", "r1001-f", false, null),
-                tesoreria(),
-                "AP-CU28-12");
-        var salida = comoServicio(() -> desembolsoCU.emitir(
-                new EntradaOrden(entregaId, proveedor, delComprador, "Turno 1", "r1001-g", false, null), tesoreria()));
-        assertThat(salida.esNueva()).isTrue();
     }
 }
