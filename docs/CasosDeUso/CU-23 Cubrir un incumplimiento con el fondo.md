@@ -17,7 +17,7 @@ normas: [Contabilidad, debido proceso, ASFI riesgo]
 > [!warning] **Pendiente de implementar** ([[ADR-055 Sin aprobaciones en el circuito|ADR-055]] E7 y ADR-056, modelo A)
 > Los dos caminos anteriores se retiraron:
 > - la **cobertura manual** del fondo mutual, con monto, mora y aprobador del pedido (F1.L2.M02):
->   `POST /incumplimientos/{id}/cobertura` responde **410 `AP-CU23-14`**;
+>   `POST /incumplimientos/{id}/cobertura` **dejó de existir** (404; salió del contrato en `garantia` 2.0.0, D27);
 > - el **respaldo empresarial** por ciclo (F2.L2.M02, ADR-051 reemplazado): las seis rutas
 >   `/garantia/respaldo/*` responden **410 `AP-CU23-15`**. La empresa no reserva ni cubre nada.
 >
@@ -51,7 +51,7 @@ normas: [Contabilidad, debido proceso, ASFI riesgo]
 | :-: | --- | --- |
 | 2a | El fondo del grupo no alcanza | No se cubre: la entrega queda en espera explícita y visible, sin dinero de la empresa |
 | 2b | El vencimiento se procesa dos veces | No cubre dos veces: unicidad por (grupo, periodo, participante) y clave por `message_id` |
-| 2c | Alguien pide la cobertura a mano | 410 `AP-CU23-14`, sin efecto (F1.L2.M02) |
+| 2c | Alguien pide la cobertura a mano | 404: la ruta ya no existe (F1.L2.M02, `garantia` 2.0.0) |
 | 2d | Alguien llama una ruta del respaldo empresarial | 410 `AP-CU23-15`, sin efecto (F2.L2.M02) |
 
 ## Postcondiciones
@@ -84,7 +84,7 @@ export const ErroresCU23 = {
 | `RESERVA_NO_DISPONIBLE` | Retirado: era del respaldo empresarial |
 
 Declarados en `openapi/garantia.yaml`: `AP-CU23-09` a `AP-CU23-13` eran del respaldo y quedan retirados con él;
-`AP-CU23-14` (410, cobertura manual) y `AP-CU23-15` (410, respaldo) son los que responden hoy. Los códigos de la
+`AP-CU23-14` (cobertura manual) quedó reservado: su ruta salió del contrato; `AP-CU23-15` (410, respaldo) es el que responde hoy. Los códigos de la
 cobertura del modelo A se declaran con F3.L2.M05.
 
 ## Descomposición atómica (objetivo)

@@ -88,7 +88,6 @@ DIVERGENCIA_DE_ESTADO = {
         "iniciarDisolucion",
         "declararIncumplimiento",
         "presentarDescargo",
-        "cubrirIncumplimiento",
         "ejecutarAval",
         "restringirDeudor",
         "proponerReemplazo",

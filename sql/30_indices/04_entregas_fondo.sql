@@ -99,69 +99,6 @@ CREATE INDEX IF NOT EXISTS ix_turno_del_grupo_grupo_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_turno_del_grupo_periodo_id
   ON entregas.turno_del_grupo (periodo_id);
 
-CREATE INDEX IF NOT EXISTS ix_oferta_turno_grupo_id
-  ON entregas.oferta_turno (grupo_id);
-
-CREATE INDEX IF NOT EXISTS ix_oferta_turno_turno_id
-  ON entregas.oferta_turno (turno_id);
-
-CREATE INDEX IF NOT EXISTS ix_oferta_turno_vendedor_usuario_id
-  ON entregas.oferta_turno (vendedor_usuario_id);
-
-CREATE INDEX IF NOT EXISTS ix_oferta_turno_estado
-  ON entregas.oferta_turno (estado);
-
-CREATE INDEX IF NOT EXISTS ix_oferta_turno_vigente_hasta
-  ON entregas.oferta_turno (vigente_hasta);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_oferta_turno_clave_idempotencia
-  ON entregas.oferta_turno (clave_idempotencia);
-
-CREATE INDEX IF NOT EXISTS ix_cesion_derecho_oferta_turno_id
-  ON entregas.cesion_derecho (oferta_turno_id);
-
-CREATE INDEX IF NOT EXISTS ix_cesion_derecho_turno_id
-  ON entregas.cesion_derecho (turno_id);
-
-CREATE INDEX IF NOT EXISTS ix_cesion_derecho_comprador_usuario_id
-  ON entregas.cesion_derecho (comprador_usuario_id);
-
-CREATE INDEX IF NOT EXISTS ix_cesion_derecho_estado
-  ON entregas.cesion_derecho (estado);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_cesion_derecho_clave_idempotencia
-  ON entregas.cesion_derecho (clave_idempotencia);
-
-CREATE INDEX IF NOT EXISTS ix_subasta_cupo_grupo_id
-  ON entregas.subasta_cupo (grupo_id);
-
-CREATE INDEX IF NOT EXISTS ix_subasta_cupo_cupo_id
-  ON entregas.subasta_cupo (cupo_id);
-
-CREATE INDEX IF NOT EXISTS ix_subasta_cupo_vendedor_usuario_id
-  ON entregas.subasta_cupo (vendedor_usuario_id);
-
-CREATE INDEX IF NOT EXISTS ix_subasta_cupo_estado
-  ON entregas.subasta_cupo (estado);
-
-CREATE INDEX IF NOT EXISTS ix_subasta_cupo_cierra_en
-  ON entregas.subasta_cupo (cierra_en);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_subasta_cupo_clave_idempotencia
-  ON entregas.subasta_cupo (clave_idempotencia);
-
-CREATE INDEX IF NOT EXISTS ix_puja_subasta_subasta_cupo_id
-  ON entregas.puja_subasta (subasta_cupo_id);
-
-CREATE INDEX IF NOT EXISTS ix_puja_subasta_postor_usuario_id
-  ON entregas.puja_subasta (postor_usuario_id);
-
-CREATE INDEX IF NOT EXISTS ix_puja_subasta_estado
-  ON entregas.puja_subasta (estado);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_puja_subasta_clave_idempotencia
-  ON entregas.puja_subasta (clave_idempotencia);
-
 CREATE INDEX IF NOT EXISTS ix_verificacion_cuenta_destino_cuenta_destino_id
   ON entregas.verificacion_cuenta_destino (cuenta_destino_id);
 

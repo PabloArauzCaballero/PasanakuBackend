@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest  (esquema NUEVO, sin las cuatro tablas; Postgres 16 por Testcontainers)
+BUILD SUCCESSFUL in 1m 56s
+EXIT=0
+test tests=69 skipped=0 failures=0 errors=0
+webTest tests=110 skipped=0 failures=0 errors=0
+integrationTest tests=225 skipped=0 failures=0 errors=0
