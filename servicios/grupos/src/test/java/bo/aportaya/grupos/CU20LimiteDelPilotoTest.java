@@ -22,7 +22,8 @@ class CU20LimiteDelPilotoTest extends BaseDeCU20 {
     }
 
     @Test
-    @DisplayName("correcto y limite: con diez lugares libres el 10.º grupo entra y el 11.º sale como AP-CU20-09")
+    @DisplayName(
+            "Rechaza el grupo 11 (correcto y limite): con diez lugares libres el 10.º grupo entra y el 11.º sale como AP-CU20-09")
     void elDecimoEntraYElOnceNo() {
         UUID tarifa = UUID.randomUUID();
         dobles.publicarTarifario(tarifa);
@@ -44,7 +45,7 @@ class CU20LimiteDelPilotoTest extends BaseDeCU20 {
     }
 
     @Test
-    @DisplayName("limite: el reintento de un alta ya hecha devuelve el grupo original aunque el piloto este lleno")
+    @DisplayName("Reintento (limite): de un alta ya hecha devuelve el grupo original aunque el piloto este lleno")
     void elReintentoNoCuentaComoGrupoNuevo() {
         UUID tarifa = UUID.randomUUID();
         dobles.publicarTarifario(tarifa);
@@ -59,7 +60,7 @@ class CU20LimiteDelPilotoTest extends BaseDeCU20 {
 
     @Test
     @DisplayName(
-            "invalido y pausa: con tope 0 no entra ningun grupo y los existentes siguen intactos; tope negativo no arranca")
+            "Rechaza en pausa (invalido): con tope 0 no entra ningun grupo y los existentes siguen intactos; tope negativo no arranca")
     void conTopeCeroSePausaSinTocarLoExistente() {
         UUID tarifa = UUID.randomUUID();
         dobles.publicarTarifario(tarifa);

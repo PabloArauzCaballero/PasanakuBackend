@@ -33,7 +33,8 @@ class CU01LimiteDelPilotoTest extends BaseDeCU01 {
     }
 
     @Test
-    @DisplayName("correcto y limite: con cien lugares libres la persona 100 entra y la 101 sale como AP-CU01-14")
+    @DisplayName(
+            "Rechaza la persona 101 (correcto y limite): con cien lugares libres la persona 100 entra y la 101 sale como AP-CU01-14")
     void laCienEntraYLaCientoUnaNo() {
         int antes = conPlaza();
         var conTope = registrarConTope(antes + 100);
@@ -54,7 +55,7 @@ class CU01LimiteDelPilotoTest extends BaseDeCU01 {
 
     @Test
     @DisplayName(
-            "invalido y pausa: con tope 0 no se abre ninguna cuenta y las existentes siguen; tope negativo no arranca")
+            "Rechaza en pausa (invalido): con tope 0 no se abre ninguna cuenta y las existentes siguen; tope negativo no arranca")
     void conTopeCeroSePausa() {
         var existente = transaccion.execute(tx -> registrarUsuario.ejecutar(nueva(), contexto()));
         int antes = conPlaza();

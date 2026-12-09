@@ -70,10 +70,6 @@ abstract class BaseDeCU01 {
 
     /** El alta armada con otro tope del piloto, sobre la misma base y el mismo doble de kyc. */
     protected static CU01RegistrarUsuario registrarConTope(int tope) {
-        var fuente = new DriverManagerDataSource(
-                BaseDePrueba.contenedor().getJdbcUrl(),
-                BaseDePrueba.contenedor().getUsername(),
-                BaseDePrueba.contenedor().getPassword());
         return new CU01RegistrarUsuario(
                 new Datos(dsl),
                 new RegistroRepositorio(),
