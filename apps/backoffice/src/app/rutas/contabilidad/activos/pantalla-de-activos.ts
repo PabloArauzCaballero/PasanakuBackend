@@ -67,7 +67,7 @@ const EXPORTABLES = [
       }
       @if (depreciado(); as codigo) { <ap-alerta tono="ok" titulo="Cuota calculada">El activo {{ codigo }} ya tiene su cuota del período. La lista muestra el valor en libros nuevo.</ap-alerta> }
       <ap-error-de-envio [error]="errorDeEnvio()" />
-      <ap-tabla-por-cursor [titulo]="t.titulo" [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="activos" [textoVacio]="t.enCero" ayudaDeBusqueda="Busca por código, descripción o categoría en la página cargada: el servidor no busca por texto.">
+      <ap-tabla-por-cursor [titulo]="t.titulo" explicacionVacio="Todavía no hay activos registrados. Se crean desde una compra capitalizable; cuando exista el primero aparece acá." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="activos" [textoVacio]="t.enCero" ayudaDeBusqueda="Busca por código, descripción o categoría en la página cargada: el servidor no busca por texto.">
         <ng-template #celda let-a let-columna="columna">
           @switch (columna.clave) {
             @case ('costoAdquisicion') { <ap-monto [monto]="a.costoAdquisicion.monto" [moneda]="a.costoAdquisicion.moneda" [etiqueta]="t.costo" /> }

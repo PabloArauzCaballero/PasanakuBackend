@@ -64,6 +64,7 @@ const COLUMNAS: Columna<ParticipanteResumen>[] = [
           [recurso]="directorio"
           [vacio]="vacio"
           [mensajeVacio]="t.vacio"
+          explicacionVacio="Todavía no hay participantes registrados. Cuando se registre la primera persona aparece acá."
           motivoVacio="porFiltro"
           [etiquetaDeCarga]="t.cargando"
           (reintentar)="directorio.reload()"

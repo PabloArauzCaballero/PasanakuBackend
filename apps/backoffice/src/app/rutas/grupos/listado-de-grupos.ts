@@ -44,7 +44,7 @@ export function tonoDeGrupo(estado: string): Tono {
         (selectorChange)="filtrar($event.nombre, $event.valor)"
         (limpiar)="limpiar()"
       />
-      <ap-estado-de-pantalla [recurso]="grupos" [vacio]="esVacio" [mensajeVacio]="t.vacioTitulo" [etiquetaDeCarga]="t.cargando" (reintentar)="grupos.reload()">
+      <ap-estado-de-pantalla [recurso]="grupos" [vacio]="esVacio" [mensajeVacio]="t.vacioTitulo" explicacionVacio="Aún no hay grupos en la plataforma. Cuando una persona organizadora cree el primero, aparece acá." [etiquetaDeCarga]="t.cargando" (reintentar)="grupos.reload()">
         @if (encontrados().length === 0) {
           <ap-estado-vacio motivo="porFiltro" [titulo]="t.vacioFiltroTitulo" [explicacion]="t.vacioFiltroExplicacion" (actuar)="limpiar()" />
         } @else {

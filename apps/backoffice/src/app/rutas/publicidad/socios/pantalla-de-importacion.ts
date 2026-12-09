@@ -43,7 +43,7 @@ const t = textosSocios.importacion
       } @else if (importacion(); as i) {
         <p class="resumen" role="status">{{ t.resumen(i.filasValidas, i.filasConError, i.filasTotal) }}</p>
         @if (i.filasConError > 0) { <ap-alerta tono="aviso">{{ t.conErrores }}</ap-alerta> }
-        @if (i.filas.length === 0) { <ap-estado-vacio [titulo]="t.vacia" icono="sinResultados" /> }
+        @if (i.filas.length === 0) { <ap-estado-vacio [titulo]="t.vacia" explicacion="El archivo no trae filas para importar. Revisá que tenga encabezados y datos, y volvé a subirlo." icono="sinResultados" /> }
         @else { <ap-vista-previa-de-filas [filas]="i.filas" /> }
         @if (i.proximoCursor) { <ap-boton icono="mas" [cargando]="ocupado() === 'mas'" [deshabilitado]="!!ocupado()" (pulsado)="masFilas()">{{ t.masFilas }}</ap-boton> }
         <ap-error-de-envio [error]="general()" />

@@ -48,7 +48,7 @@ const PROPOSITO_ESTADO =
         <ap-tarjeta-kpi etiqueta="No responden" [valor]="cuenta('error')" icono="alerta" tono="error" [pista]="pista()" />
       </div>
       <p class="consulta" role="status" aria-live="polite">{{ leyenda() }}</p>
-      <ap-listado titulo="Servicios por nivel de criticidad" [columnas]="columnas" [listado]="listado" [identidad]="identidad" ayudaDeBusqueda="Busca por servicio o por el motivo del nivel." nombreDeRegistros="servicios" nombreDeExportacion="estado de los servicios" textoVacio="No hay servicios en la arquitectura.">
+      <ap-listado titulo="Servicios por nivel de criticidad" explicacionVacio="Todavía no hay servicios clasificados por criticidad. Cuando se publique la primera evaluación aparece acá." [columnas]="columnas" [listado]="listado" [identidad]="identidad" ayudaDeBusqueda="Busca por servicio o por el motivo del nivel." nombreDeRegistros="servicios" nombreDeExportacion="estado de los servicios" textoVacio="No hay servicios en la arquitectura.">
         <ng-template #celda let-fila let-columna="columna">
           @switch (columna.clave) {
             @case ('salud') { <ap-chip-estado [tono]="fila.tono">{{ fila.salud }}</ap-chip-estado> }

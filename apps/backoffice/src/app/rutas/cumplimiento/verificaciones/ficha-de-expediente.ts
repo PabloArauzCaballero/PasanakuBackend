@@ -33,7 +33,7 @@ const T = textosVerificaciones.ficha
   template: `
     <section class="pantalla">
       <a class="volver" routerLink=".."><ap-icono nombre="flechaIzquierda" tamano="s4" />{{ t.volver }}</a>
-      <ap-estado-de-pantalla [recurso]="remoto.recurso" [mensajeVacio]="t.noEncontrado" [etiquetaDeCarga]="t.cargando" (reintentar)="remoto.recurso.reload()">
+      <ap-estado-de-pantalla [recurso]="remoto.recurso" [mensajeVacio]="t.noEncontrado" explicacionVacio="No encontramos este expediente. Puede haberse cerrado o el enlace ser incorrecto; volvé a la bandeja de verificaciones y abrilo desde ahí." [etiquetaDeCarga]="t.cargando" (reintentar)="remoto.recurso.reload()">
         @if (remoto.expediente(); as e) {
           <ap-cabecera-de-pagina [eyebrow]="t.eyebrow" [titulo]="e.nombreCompleto" [descripcion]="explicacion(e.estado)">
             <ap-chip-estado acciones [tono]="tono(e)">{{ estado(e.estado) }}</ap-chip-estado>

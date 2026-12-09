@@ -31,7 +31,7 @@ import { textosGobierno as t } from './textos-gobierno'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AreaDeTexto, Boton, CabeceraDePagina, CabeceraDeSeccion, Campo, ChipEstado, DialogoDeConfirmacion, EstadoDeError, EstadoDePantalla, Interruptor, ListaDeOpciones, Tarjeta],
   template: `
-    <ap-estado-de-pantalla [recurso]="remoto" [mensajeVacio]="textos.ficha.noExiste(esquema() + '.' + tabla())" [etiquetaDeCarga]="textos.cargando" (reintentar)="remoto.reload()">
+    <ap-estado-de-pantalla [recurso]="remoto" [mensajeVacio]="textos.ficha.noExiste(esquema() + '.' + tabla())" explicacionVacio="La tabla no figura en el catálogo de gobierno. Volvé al catálogo y elegila de la lista; puede haber cambiado de nombre." [etiquetaDeCarga]="textos.cargando" (reintentar)="remoto.reload()">
       @if (ficha(); as f) {
         <ap-cabecera-de-pagina [eyebrow]="t.eyebrow" [titulo]="t.configurar" [descripcion]="t.descripcion(f.esquema + '.' + f.tabla)">
           <ap-boton acciones variante="fantasma" tamano="sm" icono="flechaIzquierda" (pulsado)="volver()">{{ t.volver }}</ap-boton>
