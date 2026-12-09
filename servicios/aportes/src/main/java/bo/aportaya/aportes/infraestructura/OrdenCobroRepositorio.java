@@ -22,6 +22,8 @@ public class OrdenCobroRepositorio {
     public record Orden(
             UUID id,
             UUID obligacionId,
+            UUID proveedorId,
+            UUID usuarioPagadorId,
             BigDecimal monto,
             String moneda,
             String referenciaUnica,
@@ -39,7 +41,8 @@ public class OrdenCobroRepositorio {
             String referenciaUnica,
             OffsetDateTime emitidaEn,
             OffsetDateTime expiraEn,
-            String claveIdempotencia) {
+            String claveIdempotencia,
+            UUID usuarioPagadorId) {
         return dsl.insertInto(DSL.table(DSL.name("aportes", "orden_cobro")))
                         .set(DSL.field("id", UUID.class), id)
                         .set(DSL.field("obligacion_id", UUID.class), obligacionId)
@@ -51,6 +54,7 @@ public class OrdenCobroRepositorio {
                         .set(DSL.field("emitida_en", OffsetDateTime.class), emitidaEn)
                         .set(DSL.field("expira_en", OffsetDateTime.class), expiraEn)
                         .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
+                        .set(DSL.field("usuario_pagador_id", UUID.class), usuarioPagadorId)
                         .onConflictDoNothing()
                         .execute()
                 == 1;
@@ -98,6 +102,8 @@ public class OrdenCobroRepositorio {
         return new org.jooq.SelectField<?>[] {
             DSL.field("id", UUID.class),
             DSL.field("obligacion_id", UUID.class),
+            DSL.field("proveedor_id", UUID.class),
+            DSL.field("usuario_pagador_id", UUID.class),
             DSL.field("monto_exacto", BigDecimal.class),
             DSL.field("moneda", String.class),
             DSL.field("referencia_unica", String.class),
@@ -113,6 +119,8 @@ public class OrdenCobroRepositorio {
         return Optional.of(new Orden(
                 f.get("id", UUID.class),
                 f.get("obligacion_id", UUID.class),
+                f.get("proveedor_id", UUID.class),
+                f.get("usuario_pagador_id", UUID.class),
                 f.get("monto_exacto", BigDecimal.class),
                 f.get("moneda", String.class),
                 f.get("referencia_unica", String.class),

@@ -8,8 +8,8 @@ import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela.Resultado;
 import bo.aportaya.aportes.aplicacion.CU21EmitirOrdenDeCobro;
 import bo.aportaya.aportes.dominio.VerificadorDeFirmaWebhook;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio;
-import bo.aportaya.aportes.infraestructura.ProveedorPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.aportes.infraestructura.ProveedorPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.WebhookRepositorio;
 import bo.aportaya.aportes.infraestructura.pasarela.simulada.InterpreteDeWebhookJson;
 import bo.aportaya.plataforma.datos.Datos;
@@ -45,6 +45,8 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
     }
 
     private UUID proveedor;
+    private UUID obligacionDeLaOrden;
+    private UUID pagador;
 
     private void ordenEmitida(String ref, String monto) {
         UUID usuario = fixtura.usuario();
@@ -53,18 +55,22 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
             proveedor = fixtura.proveedor("QR_TEST", false, 1);
         }
         UUID prov = proveedor;
-        var ctx = ContextoSesion.de(usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        obligacionDeLaOrden = ob.id();
+        pagador = usuario;
+        var ctx = ContextoSesion.de(
+                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
         transaccion.execute(t -> new CU21EmitirOrdenDeCobro(new Datos(dsl), ordenes, Reloj.fijo(T0))
                 .emitir(
                         new CU21EmitirOrdenDeCobro.Entrada(
-                                ob.id(), prov, Dinero.de(monto, Moneda.BOB), ref, "k-" + ref, VIGENCIA),
+                                ob.id(), prov, Dinero.de(monto, Moneda.BOB), ref, "k-" + ref, VIGENCIA, usuario),
                         ctx));
     }
 
     private Resultado enviar(String evento, String ref, String monto, String moneda, Instant ahora, long ts) {
-        String cuerpo = """
+        String cuerpo =
+                """
                 {"evento":"pago.acreditado","idEvento":"%s","referenciaProveedor":"%s","monto":"%s","moneda":"%s"}"""
-                .formatted(evento, ref, monto, moneda);
+                        .formatted(evento, ref, monto, moneda);
         String firma = VerificadorDeFirmaWebhook.firmar(String.valueOf(ts), cuerpo, SECRETO_DE_PRUEBA);
         var cu = new CU100RecibirWebhookPasarela(
                 new Datos(dsl),
@@ -74,7 +80,7 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
                 codigo -> Optional.of(SECRETO_DE_PRUEBA),
                 Reloj.fijo(ahora),
                 new InterpreteDeWebhookJson(new ObjectMapper()),
-                ordenes);
+                acreditacionDeOrden);
         return transaccion.execute(t -> cu.recibir(new Entrada("QR_TEST", cuerpo, firma, String.valueOf(ts))));
     }
 
@@ -86,13 +92,42 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
     @DisplayName("correcto: firma, monto y moneda exactos, orden vigente -> PROCESADO y la orden queda PAGADA")
     void cobraUnaVez() {
         ordenEmitida("ref-w-1", "250.00");
-        var r = enviar("e-1", "ref-w-1", "250.00", "BOB", T0.plusSeconds(60), T0.plusSeconds(60).getEpochSecond());
+        var r = enviar(
+                "e-1",
+                "ref-w-1",
+                "250.00",
+                "BOB",
+                T0.plusSeconds(60),
+                T0.plusSeconds(60).getEpochSecond());
         assertThat(r.estado()).isEqualTo(Resultado.Estado.PROCESADO);
         assertThat(estadoDeOrden("ref-w-1")).isEqualTo("PAGADA");
+        // M3: el cobro quedo registrado (un pago, con la clave de la orden) y el aviso esta en el outbox
+        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE id = '" + r.pagoId() + "'"))
+                .isEqualTo(1);
+        assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'"
+                        + " AND agregado_id = '" + obligacionDeLaOrden + "'"))
+                .isEqualTo(1);
+        var aviso = dsl.fetchOne(
+                "SELECT payload->>'usuarioId', payload->>'moneda', payload->>'canal' FROM aportes.evento_dominio"
+                        + " WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
+                obligacionDeLaOrden);
+        assertThat(aviso.get(0, String.class)).isEqualTo(pagador.toString());
+        assertThat(aviso.get(1, String.class)).isEqualTo("BOB");
+        assertThat(aviso.get(2, String.class)).isEqualTo("QR_INTEROPERABLE");
+        // Caida del consumidor (regla 65, doble: ningun consumidor corre en esta prueba): el aviso queda PENDIENTE en
+        // el
+        // outbox, no se pierde, y el cobro ya esta registrado.
+        assertThat(dsl.fetchOne(
+                                "SELECT publicado_en IS NULL FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'"
+                                        + " AND agregado_id = ?",
+                                obligacionDeLaOrden)
+                        .get(0, Boolean.class))
+                .isTrue();
     }
 
     @Test
-    @DisplayName("límite: el mismo evento dos veces cobra una sola vez; un evento nuevo sobre orden ya pagada se descarta")
+    @DisplayName(
+            "límite: el mismo evento dos veces cobra una sola vez; un evento nuevo sobre orden ya pagada se descarta")
     void duplicadoYOrdenYaPagada() {
         ordenEmitida("ref-w-2", "250.00");
         Instant ahora = T0.plusSeconds(60);
@@ -104,6 +139,12 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
         assertThat(b.estado()).isEqualTo(Resultado.Estado.DUPLICADO);
         assertThat(c.estado()).isEqualTo(Resultado.Estado.DESCARTADO);
         assertThat(contar("SELECT count(*)::int FROM aportes.webhook_pasarela WHERE estado = 'PROCESADO'"))
+                .isEqualTo(1);
+        // duplicado: un solo pago y un solo aviso, aunque el proveedor reintente
+        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = '" + obligacionDeLaOrden + "'"))
+                .isEqualTo(1);
+        assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'"
+                        + " AND agregado_id = '" + obligacionDeLaOrden + "'"))
                 .isEqualTo(1);
     }
 
@@ -128,22 +169,33 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
         Instant ahora = T0.plusSeconds(10);
         long ts = ahora.getEpochSecond();
 
-        String cuerpo = "{\"idEvento\":\"e-5\",\"referenciaProveedor\":\"ref-w-5\",\"monto\":\"100.00\",\"moneda\":\"BOB\"}";
+        String cuerpo =
+                "{\"idEvento\":\"e-5\",\"referenciaProveedor\":\"ref-w-5\",\"monto\":\"100.00\",\"moneda\":\"BOB\"}";
         var cu = new CU100RecibirWebhookPasarela(
-                new Datos(dsl), new ProveedorPagoRepositorio(), new WebhookRepositorio(), new PagoRepositorio(),
-                codigo -> Optional.of(SECRETO_DE_PRUEBA), Reloj.fijo(ahora),
-                new InterpreteDeWebhookJson(new ObjectMapper()), ordenes);
+                new Datos(dsl),
+                new ProveedorPagoRepositorio(),
+                new WebhookRepositorio(),
+                new PagoRepositorio(),
+                codigo -> Optional.of(SECRETO_DE_PRUEBA),
+                Reloj.fijo(ahora),
+                new InterpreteDeWebhookJson(new ObjectMapper()),
+                acreditacionDeOrden);
         var malaFirma = transaccion.execute(t -> cu.recibir(new Entrada("QR_TEST", cuerpo, "00", String.valueOf(ts))));
         assertThat(malaFirma.estado()).isEqualTo(Resultado.Estado.FIRMA_INVALIDA);
 
-        assertThat(enviar("e-6", "ref-w-5", "99.99", "BOB", ahora, ts).estado())
-                .isEqualTo(Resultado.Estado.DESCARTADO);
+        assertThat(enviar("e-6", "ref-w-5", "99.99", "BOB", ahora, ts).estado()).isEqualTo(Resultado.Estado.DESCARTADO);
         assertThat(enviar("e-7", "ref-w-5", "100.00", "USD", ahora, ts).estado())
                 .isEqualTo(Resultado.Estado.DESCARTADO);
         Instant tarde = T0.plus(VIGENCIA).plusSeconds(30);
-        assertThat(enviar("e-8", "ref-w-5", "100.00", "BOB", tarde, tarde.getEpochSecond()).estado())
+        assertThat(enviar("e-8", "ref-w-5", "100.00", "BOB", tarde, tarde.getEpochSecond())
+                        .estado())
                 .isEqualTo(Resultado.Estado.DESCARTADO);
         assertThat(estadoDeOrden("ref-w-5")).isEqualTo("GENERADA");
+        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = '" + obligacionDeLaOrden + "'"))
+                .isZero();
+        assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'"
+                        + " AND agregado_id = '" + obligacionDeLaOrden + "'"))
+                .isZero();
     }
 
     private int contar(String sql) {

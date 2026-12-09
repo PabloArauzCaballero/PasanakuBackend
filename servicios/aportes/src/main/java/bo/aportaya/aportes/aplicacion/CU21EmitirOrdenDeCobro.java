@@ -38,7 +38,8 @@ public class CU21EmitirOrdenDeCobro {
             Dinero monto,
             String referenciaUnica,
             String claveIdempotencia,
-            Duration vigencia) {
+            Duration vigencia,
+            UUID usuarioPagadorId) {
 
         public Entrada {
             if (claveIdempotencia == null || claveIdempotencia.isBlank()) {
@@ -49,6 +50,9 @@ public class CU21EmitirOrdenDeCobro {
             }
             if (vigencia == null || vigencia.isZero() || vigencia.isNegative()) {
                 throw new IllegalArgumentException("La orden de cobro exige una vigencia positiva.");
+            }
+            if (usuarioPagadorId == null) {
+                throw new IllegalArgumentException("La orden de cobro exige quien paga.");
             }
             if (referenciaUnica == null || referenciaUnica.isBlank()) {
                 throw new IllegalArgumentException("La orden de cobro exige referencia única.");
@@ -70,7 +74,8 @@ public class CU21EmitirOrdenDeCobro {
                     e.referenciaUnica(),
                     emitida,
                     emitida.plus(e.vigencia()),
-                    e.claveIdempotencia());
+                    e.claveIdempotencia(),
+                    e.usuarioPagadorId());
             Orden orden = ordenes.porClave(dsl, e.obligacionId(), e.claveIdempotencia())
                     .orElseThrow(() -> new IllegalStateException("La orden no quedó registrada."));
             if (!nueva

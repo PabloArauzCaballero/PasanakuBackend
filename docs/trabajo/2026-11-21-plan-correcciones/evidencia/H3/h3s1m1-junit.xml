@@ -1,36 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="bo.aportaya.aportes.CU21OrdenDeCobroTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T14:40:43.921Z" hostname="vm" time="3.49">
+<testsuite name="bo.aportaya.aportes.OrdenCobroRepositorioTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T14:52:55.933Z" hostname="vm" time="1.16">
   <properties/>
-  <testcase name="inválido: una orden pagada no se paga dos veces; clave con otro monto, sin vigencia o sin clave fallan" classname="bo.aportaya.aportes.CU21OrdenDeCobroTest" time="1.284"/>
-  <testcase name="límite: un instante antes del vencimiento se paga; en el instante exacto ya no" classname="bo.aportaya.aportes.CU21OrdenDeCobroTest" time="0.381"/>
-  <testcase name="inválido: orden vencida no acepta pagos, se marca EXPIRADA y tampoco se paga después" classname="bo.aportaya.aportes.CU21OrdenDeCobroTest" time="0.275"/>
-  <testcase name="límite: repetir la misma clave devuelve la misma orden y no duplica la fila" classname="bo.aportaya.aportes.CU21OrdenDeCobroTest" time="0.289"/>
-  <testcase name="correcto: emite la orden GENERADA con vencimiento = emisión + vigencia" classname="bo.aportaya.aportes.CU21OrdenDeCobroTest" time="0.22"/>
-  <system-out><![CDATA[14:40:45.011 [Test worker] INFO org.jooq.Constants -- 
-                                      
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
-@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
-@@@@@@@@@@        @@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@        @@        @@@@@@@@@@
-@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
-@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
-@@@@@@@@@@        @@  @  @  @@@@@@@@@@
-@@@@@@@@@@        @@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
-                                      
-14:40:45.017 [Test worker] INFO org.jooq.Constants -- 
-
-jOOQ tip of the day: Want to exclude some columns from your write operations? No problem, specify them as 'readonly' in the code generator: https://www.jooq.org/doc/latest/manual/sql-building/column-expressions/readonly-columns/
-
-14:40:45.265 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
-]]></system-out>
+  <testcase name="inválido: una orden pagada no se paga dos veces; clave con otro monto, sin vigencia o sin clave fallan" classname="bo.aportaya.aportes.OrdenCobroRepositorioTest" time="0.254"/>
+  <testcase name="límite: un instante antes del vencimiento se paga; en el instante exacto ya no" classname="bo.aportaya.aportes.OrdenCobroRepositorioTest" time="0.276"/>
+  <testcase name="inválido: orden vencida no acepta pagos, se marca EXPIRADA y tampoco se paga después" classname="bo.aportaya.aportes.OrdenCobroRepositorioTest" time="0.234"/>
+  <testcase name="límite: repetir la misma clave devuelve la misma orden y no duplica la fila" classname="bo.aportaya.aportes.OrdenCobroRepositorioTest" time="0.213"/>
+  <testcase name="correcto: emite la orden GENERADA con vencimiento = emisión + vigencia" classname="bo.aportaya.aportes.OrdenCobroRepositorioTest" time="0.178"/>
+  <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

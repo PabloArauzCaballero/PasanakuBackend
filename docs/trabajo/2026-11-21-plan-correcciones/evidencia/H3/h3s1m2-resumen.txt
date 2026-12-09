@@ -1,3 +1,6 @@
-<testsuite name="bo.aportaya.aportes.CU100WebhookOrdenTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-09T14
-<testsuite name="bo.aportaya.aportes.CU100WebhookTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-09T14:43:4
-<testsuite name="bo.aportaya.aportes.CU21OrdenDeCobroTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T14:
+<testsuite name="bo.aportaya.aportes.CU100AvisoSimuladoTest" tests="5" skipped="0" failures="0" errors="0" tim
+<testsuite name="bo.aportaya.aportes.CU100PasarelaSimuladaTest" tests="6" skipped="0" failures="0" errors="0" 
+<testsuite name="bo.aportaya.aportes.CU100SimularPagosDePasarelaTest" tests="6" skipped="0" failures="0" error
+<testsuite name="bo.aportaya.aportes.CU100WebhookOrdenTest" tests="4" skipped="0" failures="0" errors="0" time
+<testsuite name="bo.aportaya.aportes.CU100WebhookTest" tests="9" skipped="0" failures="0" errors="0" timestamp
+<testsuite name="bo.aportaya.aportes.OrdenCobroRepositorioTest" tests="5" skipped="0" failures="0" errors="0" 
