@@ -14,4 +14,10 @@ abstract final class TextosDePortada {
       'Tu carnet de los dos lados y una foto de tu cara, con buena luz';
   static const necesitasDespues =
       'Si no tenés el carnet a mano, podés abrir la cuenta y verificarte después';
+
+  // Vista previa de la billetera (H6.S3.M1): una cuenta nueva empieza en cero.
+  static const vistaPrevia = 'Así se ve tu billetera';
+  static const vistaPreviaLectura =
+      'Vista previa de tu billetera: saldo disponible en cero y en custodia, '
+      'separado del dinero de la empresa';
 }
