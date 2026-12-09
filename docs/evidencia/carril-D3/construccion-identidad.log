@@ -1,60 +1,60 @@
-#23 203.2 ############################################################################################
-#23 203.2 # Thanks for using OpenAPI Generator.                                                      #
-#23 203.2 # We appreciate your support! Please consider donation to help us maintain this project.   #
-#23 203.2 # https://opencollective.com/openapi_generator/donate                                      #
-#23 203.2 ############################################################################################
-#23 203.2 Successfully generated code to /construccion/servicios/identidad/build/generated/openapi
-#23 204.6 
-#23 204.6 > Task :servicios:identidad:generateJooq
-#23 204.6 Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.15 (Debian 16.15-1.pgdg13+2). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
-#23 204.6 Ambiguous key name       : The one-to-many key identidad.fk_token_verificacion_rotado_de_id generates an inbound key method name tokenVerificacion on table identidad.token_verificacion which conflicts with the previously generated key method name for key identidad.fk_token_verificacion_rotado_de_id. Use a custom generator strategy to disambiguate the method names for ForeignKeyDefinition, InverseForeignKeyDefinition, and/or ManyToManyKeyDefinition, or simply turn off the feature. More information here:
-#23 204.6  - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
-#23 204.6  - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
-#23 204.6  - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
-#23 210.1 
-#23 210.1 > Task :servicios:identidad:compileJava
-#23 210.1 > Task :servicios:identidad:processResources
-#23 210.1 > Task :servicios:identidad:classes
-#23 210.1 > Task :servicios:identidad:resolveMainClassName
-#23 213.4 > Task :servicios:identidad:bootJar
-#23 213.4 
-#23 213.4 BUILD SUCCESSFUL in 3m 33s
-#23 213.4 29 actionable tasks: 29 executed
-#23 213.4 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
-#23 DONE 214.0s
+#22 0.526 	at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:130)
+#22 0.526 	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:383)
+#22 0.526 	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:326)
+#22 0.526 	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:321)
+#22 0.527 	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.checkServerCerts(CertificateMessage.java:1287)
+#22 0.527 	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.onConsumeCertificate(CertificateMessage.java:1164)
+#22 0.527 	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.consume(CertificateMessage.java:1107)
+#22 0.527 	at java.base/sun.security.ssl.SSLHandshake.consume(SSLHandshake.java:393)
+#22 0.527 	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:477)
+#22 0.527 	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:448)
+#22 0.527 	at java.base/sun.security.ssl.TransportContext.dispatch(TransportContext.java:206)
+#22 0.527 	at java.base/sun.security.ssl.SSLTransport.decode(SSLTransport.java:172)
+#22 0.527 	at java.base/sun.security.ssl.SSLSocketImpl.decode(SSLSocketImpl.java:1505)
+#22 0.527 	at java.base/sun.security.ssl.SSLSocketImpl.readHandshakeRecord(SSLSocketImpl.java:1420)
+#22 0.527 	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:455)
+#22 0.527 	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:426)
+#22 0.527 	at java.base/sun.net.www.protocol.https.HttpsClient.afterConnect(HttpsClient.java:593)
+#22 0.527 	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:190)
+#22 0.527 	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1705)
+#22 0.527 	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1629)
+#22 0.527 	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:531)
+#22 0.527 	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:307)
+#22 0.527 	at org.gradle.wrapper.Download.download(SourceFile:1)
+#22 0.527 	at org.gradle.wrapper.Install.forceFetch(SourceFile)
+#22 0.527 	at org.gradle.wrapper.Install.lambda$createDist$0(SourceFile:9)
+#22 0.528 	at org.gradle.wrapper.Install.createDist(SourceFile:24)
+#22 0.528 	at org.gradle.wrapper.GradleWrapperMain.lambda$prepareWrapper$0(SourceFile:2)
+#22 0.528 	at org.gradle.wrapper.GradleWrapperMain.main(SourceFile:2)
+#22 0.528 Caused by: sun.security.validator.ValidatorException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+#22 0.528 	at java.base/sun.security.validator.PKIXValidator.doBuild(PKIXValidator.java:388)
+#22 0.528 	at java.base/sun.security.validator.PKIXValidator.engineValidate(PKIXValidator.java:271)
+#22 0.528 	at java.base/sun.security.validator.Validator.validate(Validator.java:256)
+#22 0.528 	at java.base/sun.security.ssl.X509TrustManagerImpl.checkTrusted(X509TrustManagerImpl.java:230)
+#22 0.528 	at java.base/sun.security.ssl.X509TrustManagerImpl.checkServerTrusted(X509TrustManagerImpl.java:132)
+#22 0.528 	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.checkServerCerts(CertificateMessage.java:1271)
+#22 0.528 	... 23 more
+#22 0.528 Caused by: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+#22 0.528 	at java.base/sun.security.provider.certpath.SunCertPathBuilder.build(SunCertPathBuilder.java:148)
+#22 0.528 	at java.base/sun.security.provider.certpath.SunCertPathBuilder.engineBuild(SunCertPathBuilder.java:129)
+#22 0.528 	at java.base/java.security.cert.CertPathBuilder.build(CertPathBuilder.java:297)
+#22 0.528 	at java.base/sun.security.validator.PKIXValidator.doBuild(PKIXValidator.java:383)
+#22 0.528 	... 28 more
+#22 ERROR: process "/bin/sh -c BD_URL_ADMIN=${BD_URL_ADMIN}     BD_USUARIO_ADMIN=${BD_USUARIO_ADMIN}     BD_CLAVE_ADMIN=\"$(cat /run/secrets/bd_clave_admin 2>/dev/null || echo \"${BD_CLAVE_ADMIN}\")\"     ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.parallel=false \"-Dorg.gradle.jvmargs=-Xmx1g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8\" --no-parallel --max-workers=2       -Dorg.gradle.jvmargs=\"-Xmx1536m -XX:MaxMetaspaceSize=384m -Dfile.encoding=UTF-8\"       :${MODULO}:${SERVICIO}:bootJar -x test" did not complete successfully: exit code: 1
 
-#24 [construccion 14/15] RUN mkdir -p /capas && cd /capas     && java -Djarmode=tools -jar /construccion/servicios/identidad/build/libs/*.jar extract --layers --launcher --destination /capas
-#24 DONE 1.1s
-
-#25 [construccion 15/15] RUN mkdir -p /nativo /tmp/nativo && cd /tmp/nativo     && case "$(uname -m)" in x86_64) prefijo=linux-x86-64 ;; aarch64) prefijo=linux-aarch64 ;; *) prefijo=desconocido ;; esac     && for j in /capas/dependencies/BOOT-INF/lib/jna-[0-9]*.jar; do          [ -f "$j" ] && jar xf "$j" "com/sun/jna/${prefijo}/libjnidispatch.so" && cp "com/sun/jna/${prefijo}/libjnidispatch.so" /nativo/; done     && for j in /capas/dependencies/BOOT-INF/lib/argon2-jvm-[0-9]*.jar; do          [ -f "$j" ] && jar xf "$j" "${prefijo}/libargon2.so" && cp "${prefijo}/libargon2.so" /nativo/; done     ; ls -l /nativo
-#25 0.215 total 324
-#25 0.215 -rw-r--r-- 1 root root 194040 Oct 10 02:50 libargon2.so
-#25 0.215 -rw-r--r-- 1 root root 134447 Oct 10 02:50 libjnidispatch.so
-#25 DONE 0.2s
-
-#26 [runtime 4/8] COPY --from=construccion --chown=app:app /capas/dependencies/ ./
-#26 DONE 1.6s
-
-#27 [runtime 5/8] COPY --from=construccion --chown=app:app /capas/spring-boot-loader/ ./
-#27 DONE 0.1s
-
-#28 [runtime 6/8] COPY --from=construccion --chown=app:app /capas/snapshot-dependencies/ ./
-#28 DONE 0.0s
-
-#29 [runtime 7/8] COPY --from=construccion --chown=app:app /capas/application/ ./
-#29 DONE 0.1s
-
-#30 [runtime 8/8] COPY --from=construccion /nativo/ /app/nativo/
-#30 DONE 0.0s
-
-#31 exporting to image
-#31 exporting layers
-#31 exporting layers 3.6s done
-#31 exporting manifest sha256:084eb6b4d0ff6efb50f7f869b817e8803848d4a12fdcfdbff82c807033528fcc 0.0s done
-#31 exporting config sha256:bbef7242e5f6bcbede24dd090370f22ef94d7de68784e70c744d9edeb0fd8b65 done
-#31 exporting attestation manifest sha256:e9288fdc6a8047ed39f3a8e15a2a1401f54a7bba4bc3873dec6abe4efe29fa46 0.0s done
-#31 exporting manifest list sha256:78ba85b403714a4411419cfa18f5ecfc4bbfac26ebac16ffd375e9891d96b1bf 0.0s done
-#31 naming to docker.io/aportaya/identidad:test done
-#31 unpacking to docker.io/aportaya/identidad:test
-#31 unpacking to docker.io/aportaya/identidad:test 0.4s done
-#31 DONE 4.1s
+#10 [runtime 2/8] RUN groupadd --system app && useradd --system --gid app app     && apt-get update     && apt-get install -y --no-install-recommends wget libssl3t64 libbrotli1 apt libapt-pkg6.0t64 libc6 libc-bin     && rm -rf /var/lib/apt/lists/*
+#10 CANCELED
+------
+ > [construccion 13/15] RUN --mount=type=cache,target=/root/.gradle     --mount=type=secret,id=bd_clave_admin,required=false     BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5444/pasanaku     BD_USUARIO_ADMIN=pasanaku     BD_CLAVE_ADMIN="$(cat /run/secrets/bd_clave_admin 2>/dev/null || echo "<BD_CLAVE_ADMIN>")"     ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.parallel=false "-Dorg.gradle.jvmargs=-Xmx1g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8" --no-parallel --max-workers=2       -Dorg.gradle.jvmargs="-Xmx1536m -XX:MaxMetaspaceSize=384m -Dfile.encoding=UTF-8"       :servicios:identidad:bootJar -x test:
+0.528 	at java.base/sun.security.ssl.X509TrustManagerImpl.checkTrusted(X509TrustManagerImpl.java:230)
+0.528 	at java.base/sun.security.ssl.X509TrustManagerImpl.checkServerTrusted(X509TrustManagerImpl.java:132)
+0.528 	at java.base/sun.security.ssl.CertificateMessage$T13CertificateConsumer.checkServerCerts(CertificateMessage.java:1271)
+0.528 	... 23 more
+0.528 Caused by: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+0.528 	at java.base/sun.security.provider.certpath.SunCertPathBuilder.build(SunCertPathBuilder.java:148)
+0.528 	at java.base/sun.security.provider.certpath.SunCertPathBuilder.engineBuild(SunCertPathBuilder.java:129)
+0.528 	at java.base/java.security.cert.CertPathBuilder.build(CertPathBuilder.java:297)
+0.528 	at java.base/sun.security.validator.PKIXValidator.doBuild(PKIXValidator.java:383)
+0.528 	... 28 more
+------
+ERROR: failed to build: failed to solve: process "/bin/sh -c BD_URL_ADMIN=${BD_URL_ADMIN}     BD_USUARIO_ADMIN=${BD_USUARIO_ADMIN}     BD_CLAVE_ADMIN=\"$(cat /run/secrets/bd_clave_admin 2>/dev/null || echo \"${BD_CLAVE_ADMIN}\")\"     ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.parallel=false \"-Dorg.gradle.jvmargs=-Xmx1g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8\" --no-parallel --max-workers=2       -Dorg.gradle.jvmargs=\"-Xmx1536m -XX:MaxMetaspaceSize=384m -Dfile.encoding=UTF-8\"       :${MODULO}:${SERVICIO}:bootJar -x test" did not complete successfully: exit code: 1
