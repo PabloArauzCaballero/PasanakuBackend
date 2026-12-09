@@ -1,0 +1,1 @@
+check «bootJar y docker build, multietapa y sin root» del PR #815: pass 6m13s (run 48311527970, paso 17b2 Trivy incluido)
