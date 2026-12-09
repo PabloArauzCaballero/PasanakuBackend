@@ -29,7 +29,8 @@ class PasarelaConfiguracionTest {
                     PasarelaSimulada.class,
                     InterpreteDeWebhookJson.class,
                     GuardiaDePasarelaSimulada.class,
-                    PasarelaRealNoImplementada.class)
+                    PasarelaRealNoImplementada.class,
+                    ConfiguracionDeDineroReal.class)
             .withPropertyValues("aportaya.aportes.pasarela.proveedor-codigo=QR_INTEROP");
 
     @Test
@@ -46,19 +47,68 @@ class PasarelaConfiguracionTest {
             "invalido: production, staging o sin perfil con modo simulada NO arrancan y el mensaje nombra la propiedad")
     void fueraDeLocalNoArranca() {
         for (String perfil : new String[] {"production", "staging"}) {
-            runner.withPropertyValues("spring.profiles.active=" + perfil, "aportaya.aportes.pasarela.modo=simulada")
+            runner.withPropertyValues(
+                            "spring.profiles.active=" + perfil,
+                            "aportaya.aportes.pasarela.modo=simulada",
+                            "aportaya.dinero-real.habilitado=true")
                     .run(ctx -> assertThat(ctx)
                             .hasFailed()
                             .getFailure()
                             .hasStackTraceContaining("aportaya.aportes.pasarela.modo=simulada"));
         }
-        runner.run(ctx -> assertThat(ctx).hasFailed()); // sin perfil y sin modo: el defecto es simulada => falla
+        // sin perfil, sin modo (el defecto es simulada) y sin interruptor: falla nombrando la propiedad obligatoria
+        runner.run(ctx -> assertThat(ctx)
+                .hasFailed()
+                .getFailure()
+                .hasStackTraceContaining("aportaya.dinero-real.habilitado"));
     }
 
     @Test
     @DisplayName("limite: modo=real no cae en el doble: sin adaptador real el arranque se niega diciendo por que")
     void modoRealSinAdaptadorFalla() {
-        runner.withPropertyValues("spring.profiles.active=production", "aportaya.aportes.pasarela.modo=real")
+        runner.withPropertyValues(
+                        "spring.profiles.active=production",
+                        "aportaya.aportes.pasarela.modo=real",
+                        "aportaya.dinero-real.habilitado=true")
                 .run(ctx -> assertThat(ctx).hasFailed().getFailure().hasStackTraceContaining("no hay adaptador real"));
+    }
+
+    // ---- D30: interruptor de dinero real ----
+
+    @Test
+    @DisplayName("correcto D30: production con dinero real apagado arranca con la pasarela simulada")
+    void produccionBetaConSimuladaArranca() {
+        runner.withPropertyValues(
+                        "spring.profiles.active=production",
+                        "aportaya.aportes.pasarela.modo=simulada",
+                        "aportaya.dinero-real.habilitado=false")
+                .run(ctx -> assertThat(ctx).hasNotFailed().hasSingleBean(PasarelaDePagos.class));
+    }
+
+    @Test
+    @DisplayName("limite D30: local/test sin la propiedad arrancan (apagado por omision); production sin ella no")
+    void omitidaSoloEnDesarrollo() {
+        runner.withPropertyValues("spring.profiles.active=local")
+                .run(ctx -> assertThat(ctx).hasNotFailed());
+        runner.withPropertyValues("spring.profiles.active=production", "aportaya.aportes.pasarela.modo=simulada")
+                .run(ctx -> assertThat(ctx)
+                        .hasFailed()
+                        .getFailure()
+                        .hasStackTraceContaining("aportaya.dinero-real.habilitado"));
+    }
+
+    @Test
+    @DisplayName("invalido D30: valor no booleano, o modo=real con dinero real apagado, no arrancan")
+    void valorInvalidoYRealApagado() {
+        runner.withPropertyValues("spring.profiles.active=production", "aportaya.dinero-real.habilitado=1")
+                .run(ctx -> assertThat(ctx)
+                        .hasFailed()
+                        .getFailure()
+                        .hasStackTraceContaining("aportaya.dinero-real.habilitado"));
+        runner.withPropertyValues(
+                        "spring.profiles.active=production",
+                        "aportaya.aportes.pasarela.modo=real",
+                        "aportaya.dinero-real.habilitado=false")
+                .run(ctx -> assertThat(ctx).hasFailed().getFailure().hasStackTraceContaining("AP-CU99-07"));
     }
 }

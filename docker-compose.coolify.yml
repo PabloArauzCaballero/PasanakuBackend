@@ -130,6 +130,7 @@ services:
       esquema:
         condition: service_completed_successfully
     environment:
+      DINERO_REAL_HABILITADO: "${DINERO_REAL_HABILITADO:-false}"
       APORTES_PASARELA_MODO: "${APORTES_PASARELA_MODO:-simulada}"
       APORTES_PASARELA_PROVEEDOR: "${APORTES_PASARELA_PROVEEDOR:-QR_INTEROP}"
       APORTES_WEBHOOK_SECRETO: "${APORTES_WEBHOOK_SECRETO}"
