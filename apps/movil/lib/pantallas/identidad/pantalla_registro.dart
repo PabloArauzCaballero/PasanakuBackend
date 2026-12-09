@@ -24,6 +24,7 @@ import 'pasos_alta/paso_perfil_transaccional.dart';
 import 'pasos_alta/paso_retomar_alta.dart';
 import 'pasos_alta/transicion_de_paso_alta.dart';
 import 'mostrar_celebracion_de_alta.dart';
+import 'intro_del_paso.dart';
 import 'textos.dart';
 import '../../navegacion/retorno_de_invitacion.dart';
 import '../../proveedores/haptica.dart';
@@ -128,12 +129,15 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // La advertencia va en el primer paso y no en todos: es sobre
-                          // estos campos. Al retomar no: ahí la contraseña va al final.
+                          // Una línea de contexto por paso (H6.S3.M4): qué se pide y qué se
+                          // puede dejar para después. En el primero, la advertencia sobre
+                          // estos campos; al retomar no: ahí la contraseña va al final.
                           // H6 (CORR-B): se desplaza con el formulario; fija arriba le
                           // quitaba a un teléfono chico un cuarto del alto útil.
-                          if (estado.paso == PasoAlta.cuenta && !retomando)
+                          if (introDelPaso(estado.paso, retomando: retomando)
+                              case final intro?)
                             Padding(
+                              key: const ValueKey('alta-intro-del-paso'),
                               padding: const EdgeInsets.fromLTRB(
                                 Espacio.s4,
                                 Espacio.s3,
@@ -141,7 +145,7 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
                                 0,
                               ),
                               child: Text(
-                                TextosIdentidad.registroIntro,
+                                intro,
                                 style: Tipo.cuerpoChico.copyWith(
                                   color: t.text2,
                                 ),

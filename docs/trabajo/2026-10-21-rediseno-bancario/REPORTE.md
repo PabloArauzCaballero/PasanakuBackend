@@ -1,4 +1,4 @@
-> **AVANCE: 89 / 126 — 70,6 %.** (`plan_status.py`, 2026-12-09, tras la sesión dec3-rediseno-a: cierra H4.S2.M2, M6 y M7; `A MEDIAS` cuenta como no hecha)
+> **AVANCE: 102 / 126 — 81,0 %.** (`plan_status.py`, 2026-12-09, tras mergear dec3-a, b2 y c en dec4; `A MEDIAS` cuenta como no hecha)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -415,33 +415,6 @@ Dispositivo real (háptico, cuadros, cámara); los MP4 **no están en git** (`.g
 ### Procesos
 Ninguno corriendo al cerrar (verificar con `pgrep -f flutter`). `dart_test.yaml` de `apps/movil` restaurado.
 
-
----
-
-## Sesión dec3-rediseno-a (2026-12-09) — cierre de las filas abiertas de H1 a H4
-
-Peldaño de evidencia de estas tres filas: **TESTED** en paquete y app, con **prueba visual** (capturas y MP4 mirados, claro y oscuro,
-360/412/600 dp según la pieza). **No VERIFIED**: no se recorrió contra backend en runtime ni en teléfono real (queda para la persona).
-
-### Completado (en esta sesión)
-| ID | Qué se logró | Evidencia | Resultado |
-|---|---|---|---|
-| H4.S2.M2 | Tarjeta héroe con grano (`TexturaDeRuido`) y brillo que sigue al dedo (`BrilloAlTocar`, apagado con reducir movimiento); A9: se retira `TarjetaSaldo` | `evidencia/h4-s2-m2-ruido-brillo-y-a9.txt` | PASS (paquete +484, app goldens +364) |
-| H4.S2.M6 | Las 5 pantallas con `AppBar` que quedaban pasan a la cabecera grande; `git grep "AppBar(" apps/movil/lib` = 0 | `evidencia/h4-s2-m6-cabecera-en-el-alta.txt` | PASS (app identidad+goldens +587) |
-| H4.S2.M7 | `Alerta`, `Panel`, `Pestanas`, `BarraDePasos`, `ChipsDeFiltro`, `TarjetaKPI`, `RielDeTurnos` re-estilizados | `evidencia/h4-s2-m7-moleculas.txt` | PASS (8 pruebas nuevas) |
-
-### Riesgos residuales nuevos
-- **Letra al 200 % en 360 × 800:** el contrato, la verificación de identidad y la pantalla «identidad requerida» (en error de red) ya desbordaban antes (378 px,
-  3 excepciones, 198 px, reproducido con `git stash`). Con la cabecera grande el desborde del contrato pasa a 568 px y el de «requerida» en error a 388 px.
-  «Requerida» con datos ahora se desplaza y no desborda (prueba nueva). El contrato necesita rediseñar su panel de aceptación: no se tocó (fuera de alcance, anotado).
-- El contrato no compacta la cabecera (su desplazamiento tiene controlador propio).
-- **A9 resuelta por supuesto del plan, sin Pablo:** se borró `TarjetaSaldo` (solo estaba en el catálogo y en un test); revertible desde git.
-- El registro «después» del catálogo ya no lista el desborde de 22 px del «Banner de pauta»; no se investigó por qué.
-- Los goldens de la app se regeneraron en Linux (88 PNG en `test/goldens/imagenes` y los que viven bajo `docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia`).
-
-### No cubierto
-Dispositivo real (háptico, 120 Hz, atrás del sistema, teclado); lector de pantalla real en las pestañas nuevas; 412 y 600 dp de las moléculas sueltas (solo 360; las pantallas reales sí están en los 3 viewports).
-
 ## Sesión dec3-B, H5 en adelante (2026-12-09, rama `claude/dec3-rediseno-b-20261209`, base `origin/dev`)
 Avance de esta sesión: **0 filas pasan a HECHO** (86 / 126 se mantiene); 5 filas de H6.S2 siguen `A MEDIAS` con más cosas andando. Ninguna cumple todavía su CA completa ni la comparación «antes → después».
 Peldaño de evidencia por área (regla 30): app móvil **TESTED** + prueba visual de las pantallas tocadas (capturas en Linux, miradas); no VERIFIED (sin runtime contra backend).
@@ -468,3 +441,21 @@ Filas H5.S2.M3/M6, H5.S3.M1, H6.S1.M1–M4, H6.S2.M1/M4/M9, H6.S3.*, H6.S4.M1/M2
 4. Fuera de alcance, anotado: a 360 dp el riel de turnos se corta en el 7 (desplazamiento horizontal).
 5. Entorno: Flutter no estaba instalado; se instaló 3.44.8 en `/opt/flutter` y se regeneraron clientes y tokens (nada de eso se versiona).
 Procesos: Postgres de la sesión (contenedor `pg`) bajado; sin procesos en background.
+
+
+## Sesión dec3-rediseno-c (2026-12-09, rama `claude/dec3-rediseno-c-20261209`, base `origin/dev`)
+
+Filas tomadas: H6.S3.M1/M3/M4/M6, H6.S4.M1/M5, H7.S1.M1, H7.S2.M2/M3, H9.S1.M1/M3.
+
+**HECHO (7, con H9.S1.M3):** H6.S3.M1 portada con vista previa de la billetera · H6.S3.M6 bienvenida con checklist · H6.S4.M1 perfil con escalera de nivel KYC · H6.S4.M5 ayuda con temas en tarjetas · H7.S2.M2 tarjeta de invitación como imagen con resumen · H7.S2.M3 «Mi turno llegó» compartible con importe oculto por defecto. Evidencia por fila en `evidencia/h6-*`, `evidencia/h7-*`.
+
+**A MEDIAS (5), cada una con su motivo en el PLAN:**
+- H6.S3.M3: celdas OTP hechas; biometría en `/ingreso` es `DECISION_REQUIRED` (guardar una credencial protegida por biometría; la sesión hoy no persiste credenciales).
+- H6.S3.M4: línea de contexto por paso y auditoría de fricción; quitar o fusionar campos es decisión de negocio/Cumplimiento.
+- H7.S1.M1: una mejora aplicada («a jugar» → «Entendido»); AP-CU13-01, AP-CU21-04, AP-CU69-04 exigen decisión de negocio; AP-CU20-02 se retira con D25.
+- H9.S1.M1: galería privada de esta sesión publicada (ver PLAN); no es la galería final ni se miró en teléfono real.
+- H9.S1.M3: ver PLAN (PR).
+
+**Verificación:** Flutter 3.44.8 en Linux. `apps/movil` `flutter test` completo: 2200 pruebas; en la corrida completa falló una sola (`h8_centro_ayuda_oscuro`, golden esperado por el cambio, regenerado y mirado) y `etapa_y_refirma_del_grupo_test` apareció en rojo una vez y pasó 8/8 al correrlo solo (intermitente, no investigado: sin tocar). `flutter analyze` sin hallazgos en `apps/movil` y `packages/diseno_flutter`. `testBarrido` y `spotlessApply` BUILD SUCCESSFUL; `verificar_criterios.py` sin divergencias; generadores (`generar_ddl`, `catalogo_de_datos --escribir`, `inyectar_metadata`, `matriz_de_pruebas`) sin diff.
+
+**No cubierto / riesgos:** nada se probó en teléfono real ni contra TEST; el nivel KYC y el resumen del grupo se probaron con dobles de proveedor (no contra identidad/grupos reales); la hoja de compartir del sistema y WhatsApp son un doble declarado. `packages/diseno_flutter`: 58 pruebas de catálogo (`catalogo_capturas_test` y afines) fallan igual antes y después de estos cambios (conjunto idéntico, ENVIRONMENT/preexistente, no clasificado a fondo). Se conserva `selector_de_tema.dart` sin uso en pantalla porque otro test (`selector_de_tema_con_teclado_test`) lo cubre; su dueño decide retirarlo con su prueba.

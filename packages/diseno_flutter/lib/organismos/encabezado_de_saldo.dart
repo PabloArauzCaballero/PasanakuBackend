@@ -31,6 +31,7 @@ class EncabezadoDeSaldo extends StatefulWidget {
     this.cifras = const [],
     this.distintivo,
     this.acciones,
+    this.ocultable = true,
   });
 
   final String etiqueta;
@@ -51,6 +52,9 @@ class EncabezadoDeSaldo extends StatefulWidget {
 
   /// Va debajo de la tarjeta (las acciones circulares viven sobre el fondo).
   final Widget? acciones;
+
+  /// Sin el ojo de ocultar, para una muestra que no se toca.
+  final bool ocultable;
 
   @override
   State<EncabezadoDeSaldo> createState() => _EncabezadoDeSaldoState();
@@ -85,10 +89,11 @@ class _EncabezadoDeSaldoState extends State<EncabezadoDeSaldo> {
                     ),
                   ),
                 ),
-                _BotonDeOcultar(
-                  oculto: _oculto,
-                  alTocar: () => setState(() => _oculto = !_oculto),
-                ),
+                if (widget.ocultable)
+                  _BotonDeOcultar(
+                    oculto: _oculto,
+                    alTocar: () => setState(() => _oculto = !_oculto),
+                  ),
               ],
             ),
             Padding(

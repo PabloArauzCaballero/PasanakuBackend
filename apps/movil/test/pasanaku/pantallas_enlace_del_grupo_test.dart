@@ -87,6 +87,11 @@ void main() {
           imagenDelQrProvider.overrideWithValue(
             (contenido, {titulo}) async => '/cache/compartir/qr-del-grupo.png',
           ),
+          imagenDeLaTarjetaProvider.overrideWithValue(
+            (png) async => png.isEmpty
+                ? throw StateError('PNG vacío')
+                : '/cache/compartir/tarjeta-del-grupo.png',
+          ),
           if (lector != null)
             lectorDeQrEnImagenProvider.overrideWithValue(lector),
         ],
@@ -148,9 +153,18 @@ void main() {
         expect(find.text('Por enlace'), findsWidgets);
         expect(find.text('Invitar a un número en particular'), findsNothing);
 
-        await tester.tap(find.text('Compartir QR por WhatsApp'));
+        // H7.S2.M2: lo que se comparte es la tarjeta como imagen (toImage necesita
+        // reloj real, por eso `runAsync`), no el QR pelado.
+        await tester.runAsync(() async {
+          await tester.tap(find.text('Compartir QR por WhatsApp'));
+          final limite = DateTime.now().add(const Duration(seconds: 10));
+          while (compartir.imagenRuta == null &&
+              DateTime.now().isBefore(limite)) {
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+          }
+        });
         await asentar(tester);
-        expect(compartir.imagenRuta, '/cache/compartir/qr-del-grupo.png');
+        expect(compartir.imagenRuta, '/cache/compartir/tarjeta-del-grupo.png');
         expect(compartir.texto, contains('Unirse a un grupo'));
         expect(compartir.texto, contains('«Del barrio»'));
       },
