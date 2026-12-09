@@ -32,15 +32,15 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Descargar el bundle servido por TEST y acotar el commit por literales de cada commit | Hay un intervalo de commits con literales presentes/ausentes | `evidencia/H1-S1-M4-version-desplegada.txt` con el recuento por literal | TODO |
+| H1.S1.M1 | Descargar el bundle servido por TEST y acotar el commit por literales de cada commit | Hay un intervalo de commits con literales presentes/ausentes | `evidencia/H1-S1-M4-version-desplegada.txt` con el recuento por literal | HECHO — intervalo `f8054b6ad`..`6ef0a1049`; archivo de evidencia con recuentos |
 
 ### H1.S2 — Exportaciones y accesos (H4.S1.M5)
 **CA:** El contrato de `Exportador` queda ejercitado en los tres niveles y la lista de rutas conocidas sin contrato dice la verdad. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Spec de `Exportador.solicitar`: aceptado, límite (tope agotado, 422) e inválido (500/red) | 3 casos verdes | `yarn workspace @aportaya/backoffice test:front -- exportador` → PASS | TODO |
-| H1.S2.M2 | Sacar de `CONOCIDAS_SIN_CONTRATO` las tres entradas que ya no aplican (`accesos`, `solicitudes-escaladas`, `socios-comerciales/{x}`) | `verificar_rutas_frontend.py` ya no las marca podridas | `python3 -I scripts/verificar_rutas_frontend.py` → sin «lista podrida» | TODO |
+| H1.S2.M1 | Spec de `Exportador.solicitar`: aceptado, límite (tope agotado, 422) e inválido (500/red) | 3 casos verdes | `npx ng test --include='src/app/nucleo/exportador.spec.ts'` → PASS | HECHO — 3 passed; mutación de la ruta → 3 failed (`evidencia/H1-S2-M1-exportador-spec.txt`) |
+| H1.S2.M2 | Sacar de `CONOCIDAS_SIN_CONTRATO` las tres entradas que ya no aplican (`accesos`, `solicitudes-escaladas`, `socios-comerciales/{x}`) | `verificar_rutas_frontend.py` ya no las marca podridas | `python3 -I scripts/verificar_rutas_frontend.py` → sin «lista podrida» | HECHO — ya no hay «YA tienen contrato»; el script sigue en rojo por 14 rutas NUEVAS ajenas (publicidad/socios, cumplimiento/cuentas-destino, acceso), fuera de alcance, anotado (`evidencia/H1-S2-M2-rutas.txt`) |
 
 ### H1.S3 — Rastro de lectura del servidor (H7.S5.M2, D9)
 **CA:** Dado un operador que consulta el saldo o los movimientos de la billetera de otra persona, cuando la lectura se sirve, entonces queda una fila en `registro_acceso_datos` y un test lo demuestra. **Estado:** TODO
