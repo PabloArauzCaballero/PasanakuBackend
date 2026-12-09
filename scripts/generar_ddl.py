@@ -83,6 +83,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-09 · H3.S1.M3: a nombre de quien se acredita lo que cobra el webhook (la orden no lo cambia despues).
+    # NULL en las de antes: ninguna orden se emitia todavia.
+    ("orden_cobro", "usuario_pagador_id"),
     # 2026-12-09 · D29 (Pablo): la URL de la que se descargo la cotizacion oficial del BCB (con `fecha` y
     # `cargado_en` forman su procedencia, regla 97.4.2). NULL en las cargadas a mano y en las de antes.
     ("tipo_cambio", "fuente_url"),
