@@ -48,7 +48,9 @@ public class ConsumidorDeAsientosKafka {
             // consumidor: aunque alguien los publique, no entra ningun asiento contra la caja de la empresa.
             topics = {
                 // El desembolso que el proveedor CONFIRMO: entregas propone el asiento, el mayor lo registra una vez.
-                "aportaya.entregas.desembolso_acreditado"
+                "aportaya.entregas.desembolso_acreditado",
+                // La comision devengada: tarifas propone D comisiones por cobrar / H ingreso e impuesto (H1.S2.M1).
+                "aportaya.tarifas.comision_devengada"
             },
             groupId = "${spring.application.name}-asientos")
     public void alRecibir(ConsumerRecord<String, String> registro) {
