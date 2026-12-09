@@ -1,4 +1,4 @@
-> **AVANCE: 64 / 126 — 50,8 %.** (`plan_status.py`, 2026-12-08, sesión impl4 de hitos pares sobre la rama de impl-B; lo que sube: H4.S2.M5, H4.S3.M3, H4.S3.M7 y H6.S4.M4)
+> **AVANCE: 70 / 126 — 55,6 %.** (`plan_status.py` sobre el plan fusionado con `origin/dev`, 2026-12-09, sesión impl-B de H5 en adelante; esta sesión cerró H5.S2.M1, M4, M5, M8, M9, H5.S3.M2 y H7.S2.M1. Nota: el contador marcaba HECHO a H7.S2.M1 por error —su texto viejo decía «hecho»—; el número vigente ya es verdadero)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -304,3 +304,37 @@ H8.S2.M2/M3, H8.S3.M1/M2.
 **Evidencia:** `evidencia/h4-pares-goldens-linux.txt`, `h4-pares-decimales-billetera.txt`,
 `h6-s2-m9-celebracion.txt`, `revision-sistema.md`. **No cubierto:** recorrido web/Playwright, dispositivo real,
 suite completa de la app tras el merge con `dev`.
+
+## Sesión impl-B, H5 en adelante (2026-12-09, rama `claude/dec2-rediseno-b-20261209`)
+Peldaño de evidencia: **TESTED** en paquete y app, **prueba visual** con video (cuadros miradas) y capturas; **no VERIFIED** (sin teléfono real ni runtime contra backend).
+
+### Completado
+| ID | Qué se logró | Verificación | Resultado |
+|---|---|---|---|
+| H5.S2.M1 | Video de la entrada de Inicio (app real) + 3 cuadros por tema | `videos_de_pantallas_test.dart` → `+7`; `evidencia/movimiento/videos-h5.md` | PASS |
+| H5.S2.M4 | MP4 de la píldora de la barra, interrumpible (normal/reducido, 2 temas) | `videos_de_piezas_test.dart` → `+20` | PASS |
+| H5.S2.M5 | MP4 de la hoja con gesto (física del modal de Material) | idem | PASS |
+| H5.S2.M8 | MP4 del éxito de aporte; **bug corregido: tilde verde sobre verde** | `celebracion_de_exito_test` con mutante; diseno `+396`; movil `haptica`/`pasanaku`/`a11y` `+257` | PASS |
+| H5.S2.M9 | 5 MP4 de 10 s: 0 de 300 cuadros distintos (Ayuda 1) | `evidencia/movimiento/diez-segundos.md` | PASS |
+| H5.S3.M2 | Revisión: 44 archivos animados, 3 hallazgos (tour 250 ms literal corregido con prueba y mutante) | `evidencia/movimiento/revision.md` | PASS |
+| H7.S2.M1 | Checklist de activación en Inicio con datos reales (2 pasos, no 3) | 7 pruebas; movil `+1041`; 30 capturas miradas | PASS |
+
+Salidas: `evidencia/h5-videos-y-tilde.txt`, `evidencia/h7-s2-m1-checklist-inicio.md`, `evidencia/h7-s2-m1-gates.txt`.
+
+### A medias
+- **H5.S2.M2 / M6** — Anda: `RodilloDeCifras` y `RefrescoDeMarca` con su MP4 mirado. No anda: ninguna pantalla los usa. Falta: cablearlos (Inicio / 10 pantallas con `RefreshIndicator`) con captura. Quedó en esta rama, compila.
+- **H5.S3.M1** — Anda: capas `RepaintBoundary` (sesión anterior). Falta el perfil de cuadros: en `flutter test` no hay rasterizador real; exige dispositivo.
+
+### Pendiente (sin tocar en esta sesión)
+H5.S2.M3 (héroe compartido); H6.S1.M1–M4, H6.S2.M1/M3/M4/M6/M7/M8/M9/M10, H6.S3.M1–M6, H6.S4.M1–M3/M5/M6; H7.S1.M1/M2, H7.S2.M2–M4; H8 (goldens uno por uno, peor caso, rúbrica final, recorrido web, backoffice); H9.S1.M1–M3. Sin bloqueo externo: faltó tiempo de sesión.
+
+### No cubierto
+Dispositivo real (háptico, cuadros, cámara); los MP4 **no están en git** (`.gitignore` y `sin_capturas.sh` los prohíben): quedan en el contenedor de la sesión, con huellas en `evidencia/movimiento/videos-h5-huellas.txt` y reproducibles con el comando de `videos-h5.md`. Perfil de rendimiento. H7.S1.M2 sin capturas de error.
+
+### Decisiones y ambigüedades (a confirmar con Pablo)
+1. Checklist con 2 pasos: no hay dato de identidad en Inicio ni tipo de movimiento (no se adivina por la glosa).
+2. Cuatro duraciones de `Movimiento` > 320 ms (`celebracionDeAlta`, `reintento`, `destelloDeCaptura`, `confetiDeAporte`): se asumió que no son «disparadas por la persona».
+3. La hoja usa la física del modal de Material, no un resorte propio.
+
+### Procesos
+Ninguno corriendo al cerrar (verificar con `pgrep -f flutter`). `dart_test.yaml` de `apps/movil` restaurado.
