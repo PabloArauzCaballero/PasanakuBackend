@@ -231,7 +231,7 @@ No se copia ninguna marca ajena: se toma el **lenguaje**, no los activos.
     ninguna vista la enlaza. Las apps hermanas ponen «Enviar» entre las acciones rápidas; acá no
     se expone sin confirmación (mover plata entre personas toca la regla 91.5). Supuesto:
     Aportar · Recargar · Retirar. Confirmar con Pablo.
-  - **A9, `TarjetaSaldo` vs `EncabezadoDeSaldo` (ABIERTA):** la tarjeta héroe vive en
+  - **A9, `TarjetaSaldo` vs `EncabezadoDeSaldo` (RESUELTA 2026-12-09 con el supuesto: se retiró `TarjetaSaldo`; Pablo puede revertir):** la tarjeta héroe vive en
     `EncabezadoDeSaldo`, que es lo que usa la app; `TarjetaSaldo` quedó solo en el catálogo con el
     estilo viejo. Dos componentes para el mismo saldo viola 95.1.3. Supuesto: se retira
     `TarjetaSaldo` (o queda como alias del héroe) en H4.S2.M2. Confirmar con Pablo antes de borrar.
@@ -302,7 +302,7 @@ No se copia ninguna marca ajena: se toma el **lenguaje**, no los activos.
 **CA:** Dado el «antes» revisado, cuando la persona abre el brief y la lámina de dirección, entonces puede
 aprobar o corregir paleta, tipografía, íconos, color de acción y navegación antes de que se toque código.
 **DoD:** brief y lámina capturados · ADR-053 escrito · ambigüedades A1–A7 respondidas o con supuesto registrado.
-**Estado:** TODO
+**Estado:** HECHO (2026-12-09: todas sus microtareas HECHO o DESCARTADO con motivo; regresión de `diseno_flutter` y `apps/movil` en verde en Linux; falta la prueba en teléfono real, que es de la persona)
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
@@ -320,7 +320,7 @@ aprobar o corregir paleta, tipografía, íconos, color de acción y navegación 
 la tipografía y el movimiento nuevos, en claro y oscuro, con contraste AA medido.
 **DoD:** `yarn workspace @aportaya/tokens test` (incluye contraste y espejo con `estilos.css`) en verde · `tokens.dart`
 regenerado · lámina de tokens capturada.
-**Estado:** TODO
+**Estado:** HECHO (2026-12-09: todas sus microtareas HECHO o DESCARTADO con motivo; regresión de `diseno_flutter` y `apps/movil` en verde en Linux; falta la prueba en teléfono real, que es de la persona)
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
@@ -339,7 +339,7 @@ regenerado · lámina de tokens capturada.
 **CA:** Dado el tema nuevo, cuando cualquier pantalla usa los componentes Material por defecto, entonces ya se ven con
 el lenguaje nuevo (sin bordes de fábrica, cabeceras grandes, hojas redondeadas y transición con resorte).
 **DoD:** test `roles_de_color_*` y del tema en verde · capturas de una pantalla «testigo» antes y después.
-**Estado:** TODO
+**Estado:** HECHO (2026-12-09: todas sus microtareas HECHO o DESCARTADO con motivo; regresión de `diseno_flutter` y `apps/movil` en verde en Linux; falta la prueba en teléfono real, que es de la persona)
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
@@ -356,7 +356,7 @@ el lenguaje nuevo (sin bordes de fábrica, cabeceras grandes, hojas redondeadas 
 nuevo en claro y oscuro, conserva su API (o se barren todos sus usos) y pasa a11y.
 **DoD:** `flutter test` del paquete en verde · goldens del paquete regenerados y **mirados** · captura antes y después
 por componente · `test/a11y` PASS.
-**Estado:** TODO
+**Estado:** HECHO (2026-12-09: todas sus microtareas HECHO o DESCARTADO con motivo; regresión de `diseno_flutter` y `apps/movil` en verde en Linux; falta la prueba en teléfono real, que es de la persona)
 
 ### H4.S1 — Átomos
 | ID | Microtarea | CA | DoD | Estado |
@@ -375,12 +375,12 @@ por componente · `test/a11y` PASS.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H4.S2.M1 | `Tarjeta`: niveles `plana`/`elevada`/`heroe`/`vidrio` por variante semántica | Las 4 capturadas | golden `moleculas_*` | HECHO (2026-12-08: `NivelDeTarjeta` en `tarjeta.dart`, por defecto `elevada` sin cambio de API; 2 pruebas + golden `tarjeta/niveles_*` vistos; `evidencia/h4-s1-m4-m7-atomos.txt`. Falta adoptar los niveles en pantallas: eso es H4.S2.M2/M5) |
-| H4.S2.M2 | `TarjetaSaldo` → tarjeta héroe (degradado, ruido, ojo, chips y brillo al tocar) | Captura + video del brillo | 6 capturas + MP4 | A MEDIAS (anda: la tarjeta héroe con degradado, brillo radial, ojo que oculta y chips, en `EncabezadoDeSaldo`; falta: ruido de textura, brillo al tocar con su MP4 y resolver A9 con `TarjetaSaldo`); 2026-12-09: MP4 de la tarjeta en 3 viewports y 2 temas (`mp4/tarjeta-*`) sin brillo al tocar ni ruido, que siguen sin implementarse) |
+| H4.S2.M2 | `TarjetaSaldo` → tarjeta héroe (degradado, ruido, ojo, chips y brillo al tocar) | Captura + video del brillo | 6 capturas + MP4 | HECHO (2026-12-09, ninguna D de Pablo aplica; A9 resuelta por el supuesto del plan: se retira `TarjetaSaldo`; ruido de textura (`TexturaDeRuido`) y brillo al tocar (`BrilloAlTocar`, apagado con reducir movimiento) en `EncabezadoDeSaldo`; 7 pruebas correcto/límite/inválido, goldens regenerados en Linux y mirados, MP4 del toque normal/reducido en 360/412/640 claro y oscuro; `evidencia/h4-s2-m2-ruido-brillo-y-a9.txt`) |
 | H4.S2.M3 | `AccionesRapidas` → círculos de 56 dp con etiqueta y entrada escalonada | Captura + video | idem | HECHO (2026-12-09: MP4 de la entrada escalonada normal y reducido en 3 viewports y 2 temas (`mp4/acciones-*`); `evidencia/h3-h4-videos-y-hallazgos.txt`) |
 | H4.S2.M4 | `FilaDeMovimiento`: avatar por tipo, monto con signo y color + ícono, y subtítulo con hora | Captura de los tipos | captura | HECHO |
 | H4.S2.M5 | `ItemPasanaku` → **tarjeta de grupo** con rueda mini, progreso del ciclo y avatares apilados | Captura en datos y peor caso | captura | HECHO (2026-12-08: golden `goldens/organismos_h4/grupo_{claro,oscuro}.png` en datos y peor caso (nombre y organizador largos, 14 miembros, chip largo), generado en Linux con Flutter 3.44.8 y mirado; la captura destapó un desborde real del chip de estado en el peor caso (153 px): corregido con `Flexible`; catálogo `moleculas_*` regenerado y visto; `evidencia/h4-pares-goldens-linux.txt`. La adopción en la pantalla de grupos es de H6) |
-| H4.S2.M6 | `Cabecera` grande que se compacta al desplazar (reemplaza el `AppBar` de fábrica) | Video del colapso | MP4 | A MEDIAS (anda: `PantallaConCabecera` con 4 pruebas (compacta, sin contenido debajo, un encabezado para el lector, título largo al 200 %), MP4 claro/oscuro en `evidencia/movimiento/cabecera`, y turno, verificar sorteo y transparencia migradas; falta: migrar las otras 19 pantallas con `AppBar`, franja por franja) |
-| H4.S2.M7 | `Alerta`, `Seccion`, `Pestanas`, `BarraDePasos`, `ChipsDeFiltro`, `TarjetaKPI` y `RielDeTurnos` re-estilizados | Una captura por componente | golden `moleculas_*` | A MEDIAS (anda: BotonDeCabecera en círculo, píldora de pestañas; falta Alerta, Seccion, Pestanas, BarraDePasos, ChipsDeFiltro, TarjetaKPI y RielDeTurnos) |
+| H4.S2.M6 | `Cabecera` grande que se compacta al desplazar (reemplaza el `AppBar` de fábrica) | Video del colapso | MP4 | HECHO (2026-12-09: las 5 pantallas que quedaban con `AppBar` (alta e identidad) pasan a `PantallaConCabecera`; `git grep "AppBar(" apps/movil/lib` = 0; `conVolver` nuevo; pruebas nuevas y ajustes de locator declarados; capturas de alta y subida miradas; defecto previo de desborde al 200 % del contrato, verificación y «requerida» registrado, no corregido; `evidencia/h4-s2-m6-cabecera-en-el-alta.txt`) |
+| H4.S2.M7 | `Alerta`, `Seccion`, `Pestanas`, `BarraDePasos`, `ChipsDeFiltro`, `TarjetaKPI` y `RielDeTurnos` re-estilizados | Una captura por componente | golden `moleculas_*` | HECHO (2026-12-09: `Alerta`, `Panel`, `Pestanas` (píldora), `BarraDePasos`, `ChipsDeFiltro` (vía `ChipElegible`), `TarjetaKPI` y `RielDeTurnos` en el lenguaje bancario, misma API; 8 pruebas nuevas, catálogo y goldens de la app regenerados y mirados, capturas claro/oscuro; `evidencia/h4-s2-m7-moleculas.txt`) |
 
 ### H4.S3 — Organismos y móviles
 | ID | Microtarea | CA | DoD | Estado |

@@ -17,7 +17,7 @@ const _fase = String.fromEnvironment('FASE', defaultValue: 'antes');
 const _salida =
     '../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/$_fase';
 
-Future<void> _cargarFuentesReales() async {
+Future<void> cargarFuentesReales() async {
   Future<void> familia(String nombre, List<String> rutas) async {
     final cargador = FontLoader(nombre);
     for (final r in rutas) {
@@ -50,7 +50,7 @@ Future<void> _cargarFuentesReales() async {
 
 void main() {
   final hallazgos = <String>[];
-  setUpAll(_cargarFuentesReales);
+  setUpAll(cargarFuentesReales);
   // Un desborde con las fuentes reales es un HALLAZGO del antes: se anota y se fotografía.
   tearDownAll(
     () =>

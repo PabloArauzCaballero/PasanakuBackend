@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
@@ -33,35 +34,39 @@ class PantallaIdentidadRequerida extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final estado = ref.watch(estadoDeCuentaProvider);
     return Scaffold(
-      appBar: AppBar(leading: CloseButton(onPressed: () => _cerrar(context))),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(Espacio.s4),
-          child: EstadoDePantalla<EstadoDeCuenta>(
-            valor: estado,
-            mensajeVacio: '',
-            reintentar: () => ref.invalidate(estadoDeCuentaProvider),
-            exito: (cuenta) => _Contenido(
-              cuenta: cuenta,
-              onCerrar: () => _cerrar(context),
-              onVerificar: () =>
-                  context.pushReplacement(rutaDeVerificarIdentidad),
-              onVerEstado: () =>
-                  context.pushReplacement(rutaDeVerificacionDeSesion),
-              onContinuar: () => context.go(volver ?? '/billetera/inicio'),
-              onActivar: () async {
-                final listo = await ref.read(renovarAccesoProvider)();
-                if (!context.mounted) return;
-                if (listo) {
-                  context.go(volver ?? '/billetera/inicio');
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(TextosDeVerificacion.noSePudoActivar),
-                    ),
-                  );
-                }
-              },
+      body: PantallaConCabecera(
+        titulo: TextosDeVerificacion.requeridaCabecera,
+        alVolver: () => _cerrar(context),
+        cuerpo: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.all(Espacio.s4),
+            child: EstadoDePantalla<EstadoDeCuenta>(
+              valor: estado,
+              mensajeVacio: '',
+              reintentar: () => ref.invalidate(estadoDeCuentaProvider),
+              exito: (cuenta) => _Contenido(
+                cuenta: cuenta,
+                onCerrar: () => _cerrar(context),
+                onVerificar: () =>
+                    context.pushReplacement(rutaDeVerificarIdentidad),
+                onVerEstado: () =>
+                    context.pushReplacement(rutaDeVerificacionDeSesion),
+                onContinuar: () => context.go(volver ?? '/billetera/inicio'),
+                onActivar: () async {
+                  final listo = await ref.read(renovarAccesoProvider)();
+                  if (!context.mounted) return;
+                  if (listo) {
+                    context.go(volver ?? '/billetera/inicio');
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(TextosDeVerificacion.noSePudoActivar),
+                      ),
+                    );
+                  }
+                },
+              ),
             ),
           ),
         ),
@@ -119,7 +124,7 @@ class _Contenido extends StatelessWidget {
       ),
     };
     final t = Tokens.of(context);
-    return Column(
+    final columna = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Icon(icono, size: Espacio.s7, color: t.brand),
@@ -155,6 +160,17 @@ class _Contenido extends StatelessWidget {
           onPressed: onCerrar,
         ),
       ],
+    );
+
+    // Con letra grande el contenido no entra en el alto: se desplaza (y la cabecera
+    // grande se compacta), y con letra normal el botón sigue abajo gracias al Spacer.
+    return LayoutBuilder(
+      builder: (context, caja) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: caja.maxHeight),
+          child: IntrinsicHeight(child: columna),
+        ),
+      ),
     );
   }
 }

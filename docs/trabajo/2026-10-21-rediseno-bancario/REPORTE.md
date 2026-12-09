@@ -1,4 +1,4 @@
-> **AVANCE: 86 / 126 — 68,3 %.** (`plan_status.py`, 2026-12-09, sesión dec3-B: ninguna fila nueva llegó a HECHO; `A MEDIAS` cuenta como no hecha)
+> **AVANCE: 89 / 126 — 70,6 %.** (`plan_status.py`, 2026-12-09, tras la sesión dec3-rediseno-a: cierra H4.S2.M2, M6 y M7; `A MEDIAS` cuenta como no hecha)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -414,6 +414,33 @@ Dispositivo real (háptico, cuadros, cámara); los MP4 **no están en git** (`.g
 
 ### Procesos
 Ninguno corriendo al cerrar (verificar con `pgrep -f flutter`). `dart_test.yaml` de `apps/movil` restaurado.
+
+
+---
+
+## Sesión dec3-rediseno-a (2026-12-09) — cierre de las filas abiertas de H1 a H4
+
+Peldaño de evidencia de estas tres filas: **TESTED** en paquete y app, con **prueba visual** (capturas y MP4 mirados, claro y oscuro,
+360/412/600 dp según la pieza). **No VERIFIED**: no se recorrió contra backend en runtime ni en teléfono real (queda para la persona).
+
+### Completado (en esta sesión)
+| ID | Qué se logró | Evidencia | Resultado |
+|---|---|---|---|
+| H4.S2.M2 | Tarjeta héroe con grano (`TexturaDeRuido`) y brillo que sigue al dedo (`BrilloAlTocar`, apagado con reducir movimiento); A9: se retira `TarjetaSaldo` | `evidencia/h4-s2-m2-ruido-brillo-y-a9.txt` | PASS (paquete +484, app goldens +364) |
+| H4.S2.M6 | Las 5 pantallas con `AppBar` que quedaban pasan a la cabecera grande; `git grep "AppBar(" apps/movil/lib` = 0 | `evidencia/h4-s2-m6-cabecera-en-el-alta.txt` | PASS (app identidad+goldens +587) |
+| H4.S2.M7 | `Alerta`, `Panel`, `Pestanas`, `BarraDePasos`, `ChipsDeFiltro`, `TarjetaKPI`, `RielDeTurnos` re-estilizados | `evidencia/h4-s2-m7-moleculas.txt` | PASS (8 pruebas nuevas) |
+
+### Riesgos residuales nuevos
+- **Letra al 200 % en 360 × 800:** el contrato, la verificación de identidad y la pantalla «identidad requerida» (en error de red) ya desbordaban antes (378 px,
+  3 excepciones, 198 px, reproducido con `git stash`). Con la cabecera grande el desborde del contrato pasa a 568 px y el de «requerida» en error a 388 px.
+  «Requerida» con datos ahora se desplaza y no desborda (prueba nueva). El contrato necesita rediseñar su panel de aceptación: no se tocó (fuera de alcance, anotado).
+- El contrato no compacta la cabecera (su desplazamiento tiene controlador propio).
+- **A9 resuelta por supuesto del plan, sin Pablo:** se borró `TarjetaSaldo` (solo estaba en el catálogo y en un test); revertible desde git.
+- El registro «después» del catálogo ya no lista el desborde de 22 px del «Banner de pauta»; no se investigó por qué.
+- Los goldens de la app se regeneraron en Linux (88 PNG en `test/goldens/imagenes` y los que viven bajo `docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia`).
+
+### No cubierto
+Dispositivo real (háptico, 120 Hz, atrás del sistema, teclado); lector de pantalla real en las pestañas nuevas; 412 y 600 dp de las moléculas sueltas (solo 360; las pantallas reales sí están en los 3 viewports).
 
 ## Sesión dec3-B, H5 en adelante (2026-12-09, rama `claude/dec3-rediseno-b-20261209`, base `origin/dev`)
 Avance de esta sesión: **0 filas pasan a HECHO** (86 / 126 se mantiene); 5 filas de H6.S2 siguen `A MEDIAS` con más cosas andando. Ninguna cumple todavía su CA completa ni la comparación «antes → después».

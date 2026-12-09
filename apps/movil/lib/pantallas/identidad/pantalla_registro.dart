@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 import 'dart:async';
 
 import 'package:aportaya_diseno/atomos/tono.dart';
@@ -94,87 +95,87 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
     final retomando = widget.continuar && !estado.codigoConfirmado;
     final errorArriba = estado.error ?? estado.errorCodigo;
     return Scaffold(
-      appBar: AppBar(
+      body: PantallaConCabecera(
         // Sin título, la pantalla arrancaba con una flecha suelta sobre una barra de
         // pasos: quien llega acá desde «Crear mi cuenta» no leía en ningún lado que
         // está creando una cuenta.
-        title: const Text(TextosIdentidad.registroTitulo),
-        leading: estado.numeroDePaso > 1
-            ? BackButton(onPressed: notifier.atras)
-            : null,
-      ),
-      // H6 (CORR-B): en tablet y escritorio el formulario no se estira a 1280 px.
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: anchoDelAlta),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      CabeceraDeFase(
-                        numero: estado.numeroDeFase,
-                        total: estado.totalDeFases,
-                        titulo: estado.paso.fase.titulo,
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
+        titulo: TextosIdentidad.registroTitulo,
+        alVolver: estado.numeroDePaso > 1 ? notifier.atras : null,
+        cuerpo: SafeArea(
+          top: false,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: anchoDelAlta),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // La advertencia va en el primer paso y no en todos: es sobre
-                        // estos campos. Al retomar no: ahí la contraseña va al final.
-                        // H6 (CORR-B): se desplaza con el formulario; fija arriba le
-                        // quitaba a un teléfono chico un cuarto del alto útil.
-                        if (estado.paso == PasoAlta.cuenta && !retomando)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              Espacio.s4,
-                              Espacio.s3,
-                              Espacio.s4,
-                              0,
-                            ),
-                            child: Text(
-                              TextosIdentidad.registroIntro,
-                              style: Tipo.cuerpoChico.copyWith(color: t.text2),
-                            ),
-                          ),
-                        if (errorArriba != null)
-                          Padding(
-                            key: alertaErrorKey,
-                            padding: const EdgeInsets.fromLTRB(
-                              Espacio.s4,
-                              Espacio.s4,
-                              Espacio.s4,
-                              0,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Alerta(tono: Tono.error, titulo: errorArriba),
-                                ReferenciaDeError(trazaId: estado.trazaId),
-                              ],
-                            ),
-                          ),
-                        TransicionDePasoAlta(
-                          child: KeyedSubtree(
-                            key: ValueKey(estado.paso),
-                            child: cuerpo(),
-                          ),
+                        CabeceraDeFase(
+                          numero: estado.numeroDeFase,
+                          total: estado.totalDeFases,
+                          titulo: estado.paso.fase.titulo,
                         ),
                       ],
                     ),
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // La advertencia va en el primer paso y no en todos: es sobre
+                          // estos campos. Al retomar no: ahí la contraseña va al final.
+                          // H6 (CORR-B): se desplaza con el formulario; fija arriba le
+                          // quitaba a un teléfono chico un cuarto del alto útil.
+                          if (estado.paso == PasoAlta.cuenta && !retomando)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                Espacio.s4,
+                                Espacio.s3,
+                                Espacio.s4,
+                                0,
+                              ),
+                              child: Text(
+                                TextosIdentidad.registroIntro,
+                                style: Tipo.cuerpoChico.copyWith(
+                                  color: t.text2,
+                                ),
+                              ),
+                            ),
+                          if (errorArriba != null)
+                            Padding(
+                              key: alertaErrorKey,
+                              padding: const EdgeInsets.fromLTRB(
+                                Espacio.s4,
+                                Espacio.s4,
+                                Espacio.s4,
+                                0,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Alerta(tono: Tono.error, titulo: errorArriba),
+                                  ReferenciaDeError(trazaId: estado.trazaId),
+                                ],
+                              ),
+                            ),
+                          TransicionDePasoAlta(
+                            child: KeyedSubtree(
+                              key: ValueKey(estado.paso),
+                              child: cuerpo(),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

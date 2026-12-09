@@ -1,0 +1,38 @@
+H4.S2.M6 — Cabecera grande en las pantallas que quedaban con AppBar (2026-12-09)
+Máquina: Linux amd64, Flutter 3.44.8. Sesión autónoma dec3-rediseno-a.
+
+ANTES: `git grep -n "AppBar(" -- apps/movil/lib` -> 6 coincidencias en 5 pantallas (alta/identidad). Las otras 14 pantallas ya estaban migradas por sesiones previas.
+DESPUÉS: `git grep -n "AppBar(" -- apps/movil/lib | wc -l` -> 0
+
+PANTALLAS MIGRADAS A `PantallaConCabecera` (apps/movil/lib/pantallas/identidad/)
+  pantalla_contrato.dart (2 ramas: con contrato y con error/incompleto) · pantalla_identidad_requerida.dart · pantalla_registro.dart
+  pantalla_subida_del_expediente.dart · pantalla_verificar_identidad.dart
+  Se conserva la conducta: registro y verificación vuelven al paso anterior con `alVolver` (sin flecha en el primer paso sin pila); la subida no tiene flecha mientras sube.
+  API nueva y aditiva en el paquete: `PantallaConCabecera.conVolver` (por defecto true).
+  Texto nuevo: `TextosDeVerificacion.requeridaCabecera = 'Tu identidad'` (la pantalla «requerida» no tenía título; el del contenido cambia con el estado de la cuenta).
+  El corte a mano del título en 2 renglones al 200 % de la subida ya no hace falta: la cabecera baja de renglón sola.
+
+DoD EJECUTADO
+  flutter analyze --fatal-infos (apps/movil y diseno_flutter) -> No issues found!
+  Pruebas nuevas: test/identidad/cabecera_grande_en_el_alta_test.dart (4 pantallas con cabecera y sin AppBar; registro al 200 % sin desborde; sin «Volver» en el primer paso sin pila) +
+    identidad_requerida_test.dart «límite: al 200 % en 360 × 800 se desplaza y no desborda» (mutante con alto fijo -> falla por 807 px; real -> pasa; envoltura LayoutBuilder+scroll+IntrinsicHeight) +
+    pantalla_con_cabecera_test.dart grupo conVolver (3 pruebas: por defecto, en falso, sin pila).
+  Pruebas existentes ajustadas, sin debilitar el requisito (TEST_BUG de locator, clasificado con evidencia):
+    estructura_del_alta_test: `find.byType(BackButton)` -> botón «Volver» de la cabecera (BotonDeCabecera).
+    pantalla_contrato_test: `find.byType(Scrollable).first` ya era el de la cabecera; ahora es el ancestro del cuerpo del contrato.
+    h10_subida_visual_test y h8_subida_oscura_test: el título aparece 2 veces (grande y compacto): findsNWidgets(2); h8 al 200 % ya no exige el salto de línea manual, exige el título entero (2 textos) y sin excepción.
+  flutter test test/identidad test/goldens (apps/movil) -> +587: All tests passed!   (goldens de alta, contrato, subida y h8 regenerados en Linux; segunda corrida estable)
+  flutter test test/widget test/unidad test/a11y test/goldens (diseno_flutter) -> +484: All tests passed!
+  python3 scripts/verificar_frontend.py movil -> TODO OK
+
+MIRADO (h10-visual, 412 dp): contrato en «Crear cuenta · Fase 4 de 4» con flecha circular y título grande; subida «Enviando tus documentos» en dos renglones, sin flecha, claro y oscuro; sin desbordes. El colapso al desplazar tiene su MP4 desde antes (evidencia/movimiento/cabecera).
+
+HALLAZGOS PREVIOS (no corregidos, fuera de alcance; reproducidos SIN mis cambios con git stash, 360 × 800, letra al 200 %):
+  Contrato: desborde de 378 px abajo (con la cabecera grande, 568 px: el título grande ocupa ~190 dp mientras el contrato desplaza solo su cuerpo).
+  Verificar identidad: 3 excepciones de desborde. «Identidad requerida» en error de red: 198 px (con cabecera, 388 px).
+  El contrato además no compacta la cabecera: su desplazamiento tiene controlador propio y no se acopla a la cabecera.
+  Esto es un riesgo de accesibilidad con letra al 200 % que queda abierto y se declara en el REPORTE.
+
+NO COBERTO
+  Recorrido real en dispositivo (flecha atrás del sistema, teclado sobre la cabecera en el registro).
+  Verificar identidad: la cruz «X» de cierre pasó a flecha «Volver» cuando no hay paso previo.

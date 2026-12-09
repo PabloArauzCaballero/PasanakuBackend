@@ -166,7 +166,7 @@ void main() {
     final contexto = tester.element(pantalla);
     expect(Theme.of(contexto).brightness, Brightness.dark);
     expect(MediaQuery.textScalerOf(contexto).scale(10), closeTo(13, 0.001));
-    expect(find.text(TextosDeSubida.tituloSubiendo), findsOneWidget);
+    expect(find.text(TextosDeSubida.tituloSubiendo), findsNWidgets(2));
     for (final cara in CapturasDelExpediente.orden) {
       expect(find.text(tituloDeCaptura(cara)), findsOneWidget);
     }
@@ -271,7 +271,7 @@ void main() {
     final contexto = tester.element(pantalla);
     expect(Theme.of(contexto).brightness, Brightness.dark);
     expect(MediaQuery.textScalerOf(contexto).scale(10), closeTo(13, 0.001));
-    expect(find.text(TextosDeSubida.tituloSubiendo), findsOneWidget);
+    expect(find.text(TextosDeSubida.tituloSubiendo), findsNWidgets(2));
     expect(find.text(ErrorDeRed().mensaje), findsOneWidget);
     expect(find.text(TextosDeSubida.reintentar), findsOneWidget);
     expect(
@@ -305,7 +305,9 @@ void main() {
       MediaQuery.textScalerOf(contextoCompacto).scale(10),
       closeTo(20, 0.001),
     );
-    expect(find.text('Enviando tus\ndocumentos'), findsOneWidget);
+    // La cabecera grande baja de renglón sola: el título entero, sin el corte a mano
+    // que hacía falta con el AppBar (grande y compacto = 2 textos).
+    expect(find.text(TextosDeSubida.tituloSubiendo), findsNWidgets(2));
     expect(tester.takeException(), isNull);
     await expectLater(
       pantalla,

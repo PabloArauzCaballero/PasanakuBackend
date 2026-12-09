@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 import 'dart:async';
 
 import 'package:aportaya_diseno/atomos/boton.dart';
@@ -122,16 +123,17 @@ class _PantallaVerificarIdentidadState
             _ => const PasoDocumento(),
           };
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(TextosDeVerificacion.verificarTitulo),
-        leading: enModo && estado.paso != PasoAlta.documento
-            ? BackButton(onPressed: _alta.atras)
-            : const CloseButton(),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: TransicionDePasoAlta(
-            child: KeyedSubtree(key: ValueKey(estado.paso), child: cuerpo),
+      body: PantallaConCabecera(
+        titulo: TextosDeVerificacion.verificarTitulo,
+        alVolver: enModo && estado.paso != PasoAlta.documento
+            ? _alta.atras
+            : null,
+        cuerpo: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: TransicionDePasoAlta(
+              child: KeyedSubtree(key: ValueKey(estado.paso), child: cuerpo),
+            ),
           ),
         ),
       ),

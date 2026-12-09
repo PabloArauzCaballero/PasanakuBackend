@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
@@ -10,6 +11,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
+
+/// El botón «Volver» de la cabecera grande (antes, el `BackButton` del `AppBar`).
+final _volver = find.byWidgetPredicate(
+  (w) => w is BotonDeCabecera && w.etiqueta == 'Volver',
+);
 
 void main() {
   testWidgets('el cambio de paso usa el eje y duraciones de entrada/salida', (
@@ -131,18 +137,18 @@ void main() {
     expect(find.text('FASE 4 DE 4'), findsOneWidget);
     expect(find.text('Contrato'), findsOneWidget);
 
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(_volver);
     await tester.pumpAndSettle();
     expect(contenedor.read(altaProvider).paso, PasoAlta.actividad);
 
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(_volver);
     await tester.pumpAndSettle();
     expect(contenedor.read(altaProvider).paso, PasoAlta.datos);
     expect(
       tester.widget<TextField>(find.byType(TextField).first).controller!.text,
       'Rosa',
     );
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(_volver);
     await tester.pumpAndSettle();
     expect(contenedor.read(altaProvider).paso, PasoAlta.documento);
     expect(
@@ -151,9 +157,9 @@ void main() {
     );
     expect(contenedor.read(altaProvider).datos.lugarExpedicion, 'LP');
 
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(_volver);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(_volver);
     await tester.pumpAndSettle();
     expect(contenedor.read(altaProvider).paso, PasoAlta.cuenta);
     final camposCuenta = tester

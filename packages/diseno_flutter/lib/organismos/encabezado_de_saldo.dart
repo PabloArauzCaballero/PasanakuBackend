@@ -2,9 +2,11 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../atomos/brillo_al_tocar.dart';
 import '../atomos/iconos_de_marca.dart';
 import '../atomos/monto.dart';
 import '../atomos/rodillo_de_cifras.dart';
+import '../atomos/textura_de_ruido.dart';
 import '../atomos/movimiento.dart';
 import '../tokens/tokens.dart';
 
@@ -61,126 +63,105 @@ class _EncabezadoDeSaldoState extends State<EncabezadoDeSaldo> {
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     final estiloCifra = Tipo.cifraSaldo.copyWith(color: t.heroTexto);
-    final tarjeta = DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radios.xxl),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [t.heroInicio, t.heroFin],
+    final tarjeta = _Superficie(
+      t: t,
+      hijo: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Espacio.s5,
+          Espacio.s4,
+          Espacio.s3,
+          Espacio.s5,
         ),
-        boxShadow: Elevacion.heroe(t),
-      ),
-      child: DecoratedBox(
-        // El brillo de arriba a la derecha: la luz que hace que el verde no sea plano.
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radios.xxl),
-          gradient: RadialGradient(
-            center: Alignment.topRight,
-            radius: 1.1,
-            colors: [t.heroBrillo, t.heroBrillo.withValues(alpha: 0)],
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Espacio.s5,
-            Espacio.s4,
-            Espacio.s3,
-            Espacio.s5,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: ExcludeSemantics(
-                      child: Text(
-                        widget.etiqueta,
-                        style: Tipo.cuerpoChico.copyWith(color: t.heroTexto2),
-                      ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: ExcludeSemantics(
+                    child: Text(
+                      widget.etiqueta,
+                      style: Tipo.cuerpoChico.copyWith(color: t.heroTexto2),
                     ),
                   ),
-                  _BotonDeOcultar(
-                    oculto: _oculto,
-                    alTocar: () => setState(() => _oculto = !_oculto),
-                  ),
+                ),
+                _BotonDeOcultar(
+                  oculto: _oculto,
+                  alTocar: () => setState(() => _oculto = !_oculto),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: Espacio.s3),
+              child: AnimatedSwitcher(
+                duration: duracion(context, Movimiento.ocultarSaldo),
+                transitionBuilder: _desenfoqueYFundido,
+                layoutBuilder: _alineadasALaIzquierda,
+                child: _oculto
+                    ? Semantics(
+                        key: const ValueKey('oculto'),
+                        label: 'Saldo oculto',
+                        child: ExcludeSemantics(
+                          child: Text('Bs ••••••', style: estiloCifra),
+                        ),
+                      )
+                    : FittedBox(
+                        key: const ValueKey('visible'),
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: RodilloDeCifras(
+                          monto: widget.monto,
+                          moneda: widget.moneda,
+                          etiqueta: widget.etiquetaHablada ?? widget.etiqueta,
+                          estilo: estiloCifra,
+                          decimalesDiscretos: true,
+                          colorDeDecimales: t.heroTexto2,
+                        ),
+                      ),
+              ),
+            ),
+            if (widget.cifras.isNotEmpty) ...[
+              const SizedBox(height: Espacio.s4),
+              Wrap(
+                spacing: Espacio.s2,
+                runSpacing: Espacio.s2,
+                children: [
+                  for (final c in widget.cifras)
+                    _Chip(
+                      hijo: _oculto
+                          ? Semantics(
+                              label: '${c.etiqueta} oculto',
+                              child: ExcludeSemantics(
+                                child: Text('${c.etiqueta} ••••'),
+                              ),
+                            )
+                          // Wrap y no Row: con texto grande, la cifra baja de
+                          // renglón en vez de salirse del chip.
+                          : Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                // [Monto] ya anuncia «Retenido: Bs 150,00».
+                                ExcludeSemantics(child: Text('${c.etiqueta} ')),
+                                Monto(
+                                  monto: c.monto,
+                                  moneda: widget.moneda,
+                                  etiqueta: c.etiqueta,
+                                  estilo: Tipo.cuerpoChico.copyWith(
+                                    color: t.heroTexto,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.only(right: Espacio.s3),
-                child: AnimatedSwitcher(
-                  duration: duracion(context, Movimiento.ocultarSaldo),
-                  transitionBuilder: _desenfoqueYFundido,
-                  layoutBuilder: _alineadasALaIzquierda,
-                  child: _oculto
-                      ? Semantics(
-                          key: const ValueKey('oculto'),
-                          label: 'Saldo oculto',
-                          child: ExcludeSemantics(
-                            child: Text('Bs ••••••', style: estiloCifra),
-                          ),
-                        )
-                      : FittedBox(
-                          key: const ValueKey('visible'),
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: RodilloDeCifras(
-                            monto: widget.monto,
-                            moneda: widget.moneda,
-                            etiqueta: widget.etiquetaHablada ?? widget.etiqueta,
-                            estilo: estiloCifra,
-                            decimalesDiscretos: true,
-                            colorDeDecimales: t.heroTexto2,
-                          ),
-                        ),
-                ),
-              ),
-              if (widget.cifras.isNotEmpty) ...[
-                const SizedBox(height: Espacio.s4),
-                Wrap(
-                  spacing: Espacio.s2,
-                  runSpacing: Espacio.s2,
-                  children: [
-                    for (final c in widget.cifras)
-                      _Chip(
-                        hijo: _oculto
-                            ? Semantics(
-                                label: '${c.etiqueta} oculto',
-                                child: ExcludeSemantics(
-                                  child: Text('${c.etiqueta} ••••'),
-                                ),
-                              )
-                            // Wrap y no Row: con texto grande, la cifra baja de
-                            // renglón en vez de salirse del chip.
-                            : Wrap(
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  // [Monto] ya anuncia «Retenido: Bs 150,00».
-                                  ExcludeSemantics(
-                                    child: Text('${c.etiqueta} '),
-                                  ),
-                                  Monto(
-                                    monto: c.monto,
-                                    moneda: widget.moneda,
-                                    etiqueta: c.etiqueta,
-                                    estilo: Tipo.cuerpoChico.copyWith(
-                                      color: t.heroTexto,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                  ],
-                ),
-              ],
-              if (widget.distintivo != null) ...[
-                const SizedBox(height: Espacio.s4),
-                _Garantia(texto: widget.distintivo!),
-              ],
             ],
-          ),
+            if (widget.distintivo != null) ...[
+              const SizedBox(height: Espacio.s4),
+              _Garantia(texto: widget.distintivo!),
+            ],
+          ],
         ),
       ),
     );
