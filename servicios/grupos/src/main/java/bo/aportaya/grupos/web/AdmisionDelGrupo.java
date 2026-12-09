@@ -39,7 +39,8 @@ public class AdmisionDelGrupo {
      */
     public SustitucionAdministrador sustituir(
             UUID grupoId, UUID clave, EntradaSustitucionAdministrador cuerpo, ContextoSesion ctx) {
-        if (!bo.aportaya.grupos.dominio.TraspasoAdmisible.NivelDeKyc.suficiente(afuera.nivelDeKyc(cuerpo.getNuevoAdministradorId()), "BASICO")) {
+        if (!bo.aportaya.grupos.dominio.TraspasoAdmisible.NivelDeKyc.suficiente(
+                afuera.nivelDeKyc(cuerpo.getNuevoAdministradorId()), "BASICO")) {
             throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                     bo.aportaya.plataforma.dominio.CodigoError.de(68, 14),
                     "El nuevo administrador debe tener su identidad verificada.");

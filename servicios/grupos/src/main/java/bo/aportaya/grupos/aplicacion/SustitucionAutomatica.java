@@ -116,7 +116,8 @@ public class SustitucionAutomatica {
         var candidatos = transaccion.execute(e -> datos.conContexto(ctx, dsl -> sustituciones.candidatos(dsl, grupo)));
         for (var candidato : candidatos) {
             // Fuera de transaccion. Sin respuesta de identidad vale NINGUNO: no se supone verificado (D25).
-            if (!bo.aportaya.grupos.dominio.TraspasoAdmisible.NivelDeKyc.suficiente(afuera.nivelDeKyc(candidato.usuarioId()), "BASICO")) {
+            if (!bo.aportaya.grupos.dominio.TraspasoAdmisible.NivelDeKyc.suficiente(
+                    afuera.nivelDeKyc(candidato.usuarioId()), "BASICO")) {
                 continue;
             }
             var registro = transaccion.execute(e -> sustituir.ejecutarAutomatica(

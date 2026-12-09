@@ -112,14 +112,7 @@ class CU20EtapaMinimaTest extends BaseDeCU20 {
     }
 
     private static EntradaCreacion pedida(EntradaCreacion e, UUID clave, BigDecimal minima, String etapa) {
-        return new EntradaCreacion(
-                e.datos(),
-                e.tarifarioVigenteId(),
-                true,
-                clave,
-                e.nombreDelCreador(),
-                minima,
-                etapa);
+        return new EntradaCreacion(e.datos(), e.tarifarioVigenteId(), true, clave, e.nombreDelCreador(), minima, etapa);
     }
 
     @Test

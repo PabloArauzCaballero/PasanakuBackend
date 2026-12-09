@@ -102,12 +102,7 @@ public class CU20CrearGrupo {
                 return new SalidaCreacion(alta.grupoId(), alta.fondo());
             }
             UUID grupo = creacion.crear(
-                    dsl,
-                    entrada.datos(),
-                    codigoPublico(),
-                    quorumPorOmision,
-                    entrada.reputacionMinima(),
-                    ahora);
+                    dsl, entrada.datos(), codigoPublico(), quorumPorOmision, entrada.reputacionMinima(), ahora);
             creacion.configurar(dsl, grupo);
 
             String reglamento = TextoDelReglamento.de(entrada.datos());
@@ -177,7 +172,14 @@ public class CU20CrearGrupo {
                 boolean licenciaHabilitaElServicio,
                 UUID claveIdempotencia,
                 String nombreDelCreador) {
-            this(datos, tarifarioVigenteId, licenciaHabilitaElServicio, claveIdempotencia, nombreDelCreador, BigDecimal.ZERO, null);
+            this(
+                    datos,
+                    tarifarioVigenteId,
+                    licenciaHabilitaElServicio,
+                    claveIdempotencia,
+                    nombreDelCreador,
+                    BigDecimal.ZERO,
+                    null);
         }
     }
 

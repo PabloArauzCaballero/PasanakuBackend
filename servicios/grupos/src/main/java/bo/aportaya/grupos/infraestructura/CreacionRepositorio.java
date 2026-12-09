@@ -74,12 +74,7 @@ public class CreacionRepositorio {
 
     public record Alta(UUID grupoId, UUID creadorId, String huella, String fondo) {}
 
-    public UUID crear(
-            DSLContext dsl,
-            GrupoNuevo datos,
-            String codigoPublico,
-            BigDecimal quorum,
-            OffsetDateTime ahora) {
+    public UUID crear(DSLContext dsl, GrupoNuevo datos, String codigoPublico, BigDecimal quorum, OffsetDateTime ahora) {
         return crear(dsl, datos, codigoPublico, quorum, BigDecimal.ZERO, ahora);
     }
 
