@@ -1,0 +1,4 @@
+generar_ddl 2a corrida: sin cambios
+aplicar.sql sobre base viva exit=0
+escalada_en|timestamp with time zone|YES
+jOOQ regenerado desde la base viva incluye: servicios/grupos/build/generated/jooq/bo/aportaya/grupos/generado/tables/SolicitudIngreso.java

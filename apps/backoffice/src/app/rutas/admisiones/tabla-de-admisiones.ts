@@ -37,7 +37,7 @@ type FilaAdmision = SolicitudDeAdmision & { acciones?: string }
           @case ('cuposSolicitados') { <span class="cupos">{{ fila.cuposSolicitados }}</span> }
           @case ('puntaje') { <span class="puntaje">{{ puntaje(fila.puntaje) }}</span> }
           @case ('fechaSolicitud') { <time [attr.datetime]="fila.fechaSolicitud">{{ dia(fila.fechaSolicitud) }}</time> }
-          @case ('estado') { <ap-chip-estado [tono]="tonoEstado(fila.estado)">{{ estadoLegible(fila.estado) }}</ap-chip-estado> }
+          @case ('estado') { <ap-chip-estado [tono]="tonoEstado(fila.escaladaEn ? 'ESCALADA' : fila.estado)">{{ estadoLegible(fila.escaladaEn && fila.estado === 'PENDIENTE' ? 'ESCALADA' : fila.estado) }}</ap-chip-estado> }
           @case ('acciones') {
             <ap-boton variante="fantasma" tamano="sm" icono="ojo" [routerLink]="['/admisiones', fila.solicitudId]">
               {{ t.verExpediente }}

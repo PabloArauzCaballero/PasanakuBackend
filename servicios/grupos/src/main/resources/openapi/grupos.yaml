@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 2.1.0
+  version: 2.2.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -93,6 +93,32 @@ paths:
       responses:
         '200':
           description: Solicitudes, la mas nueva primero
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 200
+                items: { $ref: '#/components/schemas/SolicitudDeAdmision' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+  /grupos/solicitudes-escaladas:
+    get:
+      operationId: listarSolicitudesEscaladas   # CU-68 · D7 (decisiones de Pablo 2026-12-08): escalamiento a las 48 h
+      summary: Solicitudes de ingreso que el organizador no respondio en 48 horas, escaladas al backoffice
+      description: >-
+        La bandeja de escaladas: solicitudes que siguen PENDIENTE y llevan 48 horas o mas sin que el organizador del
+        grupo las resuelva. Las que llevan mas tiempo escaladas, primero. Cada una trae `escaladaEn`, el instante en
+        que el sistema la escalo. Una solicitud resuelta deja de aparecer. Se resuelven con la decision de siempre
+        (`decidirSolicitudDeIngreso` / `resolverAdmision`). Sin telefono ni correo de nadie. Acotada a `limite` filas
+        (maximo 200). Mismo permiso de lectura que la bandeja de admisiones.
+      parameters:
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 200 }
+      responses:
+        '200':
+          description: Solicitudes escaladas, la de mas tiempo escalada primero
           content:
             application/json:
               schema:
@@ -1536,6 +1562,7 @@ components:
         porEnlace:        { type: boolean, description: 'La pidio con el enlace del grupo' }
         estado:           { type: string, enum: [PENDIENTE, ACEPTADA, RECHAZADA, EXPIRADA] }
         fechaSolicitud:   { type: string, format: date-time }
+        escaladaEn:       { type: [string, 'null'], format: date-time, description: 'Cuando escalo al backoffice por falta de respuesta del organizador (D7); null si no escalo' }
     MisLimites:
       type: object
       additionalProperties: false

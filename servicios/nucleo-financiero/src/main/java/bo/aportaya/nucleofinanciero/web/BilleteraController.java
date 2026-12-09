@@ -243,14 +243,11 @@ public class BilleteraController extends RutasDeRecargasDeLaBilletera {
     @Permiso("BILLETERA_VER")
     public ResponseEntity<SalidaExtracto> emitirExtracto(UUID cuentaId, LocalDate desde, LocalDate hasta) {
         Traza.marcarCasoDeUso("CU-15", cuentaId.toString());
-
-        // El permiso delegado sale del token, no del cuerpo: quien pide el extracto de
-        // otro tiene que traerlo firmado, no afirmarlo.
+        // El permiso delegado sale del token, no del cuerpo: quien pide el de otro tiene que traerlo firmado.
         boolean delegado = sesion.permisos().contains("BILLETERA_VER_TERCEROS");
-
-        var salida =
-                cu15.emitir(new CU15EmitirExtracto.EntradaExtracto(cuentaId, desde, hasta, delegado), sesion.actual());
-
+        var salida = cu15.emitir(
+                new CU15EmitirExtracto.EntradaExtracto(cuentaId, desde, hasta, delegado, OrigenDeLaPeticion.ip()),
+                sesion.actual());
         return ResponseEntity.ok(MapeoDeBilletera.extracto(salida));
     }
 

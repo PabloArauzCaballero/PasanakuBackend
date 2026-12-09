@@ -233,6 +233,12 @@ public class CU68AceptarIngreso {
         return bandeja.leer(estado, limite, ctx);
     }
 
+    /** D7: las solicitudes pendientes que escalaron al backoffice a las 48 h sin respuesta del organizador. */
+    @Transactional(readOnly = true)
+    public List<FilaDeBandeja> escaladas(Integer limite, ContextoSesion ctx) {
+        return bandeja.escaladas(limite, ctx);
+    }
+
     @Transactional
     public Resultado decidir(
             UUID solicitudId, boolean aceptar, String motivo, java.math.BigDecimal reputacion, ContextoSesion ctx) {
@@ -268,7 +274,8 @@ public class CU68AceptarIngreso {
             String estado,
             OffsetDateTime fecha,
             String nombreVisible,
-            boolean porEnlace) {}
+            boolean porEnlace,
+            OffsetDateTime escaladaEn) {}
 
     public record Resultado(UUID solicitudId, String estado, UUID participanteId, UUID cupoId) {}
 

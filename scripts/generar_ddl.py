@@ -82,6 +82,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-08 · D7 (decisiones de Pablo): cuando la solicitud de ingreso sin respuesta del organizador
+    # escaló al backoffice (48 h). NULL en las de antes y mientras no escale (expandir, regla 97.3.5).
+    ("solicitud_ingreso", "escalada_en"),
     # 2026-12-08 · D3 (Pablo): la vigencia del permiso de un rol. NULL = vigente (todas las filas de antes);
     # quitar un permiso la cierra, nunca borra la fila (expandir, regla 97.3.5).
     ("rol_permiso", "vigente_hasta"),
