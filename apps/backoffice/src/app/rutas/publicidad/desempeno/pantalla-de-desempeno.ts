@@ -22,7 +22,7 @@ import { textosPublicidad } from '../textos'
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Publicidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
       <ap-consulta-de-consumo [textoAccion]="t.buscar" (consulta)="consultar($event)" />
-      <ap-estado-de-pantalla [recurso]="consumo" [mensajeVacio]="t.elegi" [etiquetaDeCarga]="t.cargando" (reintentar)="consumo.reload()">
+      <ap-estado-de-pantalla [recurso]="consumo" [mensajeVacio]="t.elegi" explicacionVacio="Elegí un socio y un período para ver su desempeño. Si ya elegiste, ese socio no tuvo consumo en el rango." [etiquetaDeCarga]="t.cargando" (reintentar)="consumo.reload()">
         @if (valor(); as c) {
           <div class="resultado">
             <ap-tarjeta-kpi [etiqueta]="t.totalConsumido" [valor]="c.total" icono="moneda" [pista]="pedido()?.anunciante + ' · ' + c.periodo" />

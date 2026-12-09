@@ -1,0 +1,11 @@
+# Ensayo local con almacén S3 (dec3) — orden exacto
+
+Todo local, descartable, datos sintéticos; secretos solo en `$ENSAYO_DIR` (`/tmp/ensayo-ejec4`), fuera del repo.
+
+1. `sudo dockerd &` · `docker pull mirror.gcr.io/library/postgres:16 && docker tag … postgres:16`
+2. `bash docs/trabajo/2026-12-01-ejec4-portal-ciclo/ensayo/levantar.sh` (Postgres 5433 con semillas y dev, Kafka, 8 servicios). Falla al final en `yarn` si no se hizo `corepack enable`; es inocuo.
+3. **Almacén S3 (regla 65 / ENVIRONMENT de `quay.io`)**: `docker run -d --name aportaya-minio-doble -p 127.0.0.1:9000:9000 -e MINIO_ROOT_USER=aportaya -e MINIO_ROOT_PASSWORD=aportaya-local -e MINIO_DEFAULT_BUCKETS=aportaya-archivos mirror.gcr.io/bitnamilegacy/minio:latest` — es MinIO real (no un mock), otra distribución: **no sustituye** la imagen `quay.io/minio/minio` del compose, solo destraba la corrida local.
+4. `./gradlew :servicios:publicidad:bootJar` y `./gradlew :servicios:{identidad,nucleo-financiero,publicidad}:generarClienteAngular --rerun-tasks` (sin `--rerun-tasks` el cliente puede quedar viejo y el portal no compila) · `yarn install --immutable` · `yarn workspace @aportaya/tokens build`.
+5. `pip install argon2-cffi pyotp` · desde `docs/trabajo/2026-12-09-dec2-recorridos/ensayo`: `cuenta_servicio_nucleo.py`, `cuenta_servicio_publicidad.py`, `totp_socio.py`; y `python3 ../../2026-12-09-dec3-cierres/ensayo/socio_credencial.py`.
+6. Reiniciar `nucleo-financiero` y lanzar `publicidad` **con este envoltorio** (suma `publicidad`=8093 al mapa de URLs; `lanzar.py` no se tocó): `python3 lanzar_publicidad.py publicidad ARCHIVOS_URL=http://127.0.0.1:9000 ARCHIVOS_USUARIO=aportaya ARCHIVOS_CLAVE=aportaya-local ARCHIVOS_BUCKET=aportaya-archivos PUBLICIDAD_SERVICIO_*=…` y `python3 lanzar_publicidad.py proxy`. (Sin esto nucleo no resuelve `URL_PUBLICIDAD` y el retiro/billetera responde 503 AP-CU148-02.)
+7. `apps/portal-socios`: `PORTAL_API_TEST=http://127.0.0.1:8081 PORTAL_PROXY_LOCAL=$ENSAYO_DIR/proxy.json PORTAL_TEST_CORREO=sint-e2e-soc@example.invalid PORTAL_TEST_CLAVE=… PORTAL_TEST_TOTP_SEMILLA=… yarn playwright test -c playwright.local-env.config.ts e2e-test/perfil-productos-importacion e2e-test/retiro-con-segundo-factor`

@@ -107,6 +107,14 @@ Dado un grupo que ya congeló un parámetro en un nivel
 Cuando se intenta congelar otra versión del mismo parámetro y nivel para ese grupo
 Entonces se rechaza y el grupo conserva la versión que congeló al iniciar
 
+Dado un grupo que inicia con parámetros aprobados vigentes
+Cuando se consume grupos.grupo_iniciado
+Entonces se congela la versión vigente de cada parámetro y la consulta por grupo la devuelve
+
+Dado un grupo que ya congeló sus parámetros al iniciar
+Cuando se aprueba una versión nueva y llega otro grupo_iniciado del mismo grupo
+Entonces el grupo conserva lo que congeló
+
 Dado un parámetro con versiones aprobadas y propuestas
 Cuando se consulta su historial
 Entonces devuelve todas las versiones en orden de vigencia descendente

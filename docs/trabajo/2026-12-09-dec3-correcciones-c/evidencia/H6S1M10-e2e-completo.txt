@@ -1,0 +1,4 @@
+$ yarn workspace @aportaya/web test:e2e  (completo, 1 worker)
+[35/36] [chromium] › pruebas/e2e/web-verificacion.e2e.ts:35:7 › verificación pública recomputada en el cliente › el sorteo público muestra el veredicto del servidor y lo recomputa en el naveg
+[36/36] [chromium] › pruebas/e2e/web-verificacion.e2e.ts:67:7 › verificación pública recomputada en el cliente › la página de verificación de certificado (CU-75) es noindex
+  36 passed (51.8s)

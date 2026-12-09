@@ -46,6 +46,7 @@ abstract class BaseDeAportes {
     protected static Consumidos consumidos;
 
     protected static CU21CobrarAporte cobroCU;
+    protected static bo.aportaya.aportes.aplicacion.AcreditacionDeOrdenDeCobro acreditacionDeOrden;
     protected static CU19ReembolsarPago reembolsoCU;
     protected static CU99EnrutarProveedor proveedorCU;
     protected static CU100RecibirWebhookPasarela webhookCU;
@@ -86,6 +87,8 @@ abstract class BaseDeAportes {
 
         cobroCU = new CU21CobrarAporte(
                 datos, obligaciones, pagos, outbox, BaseDeCalendario.mora(Reloj.delSistema()), Reloj.delSistema());
+        acreditacionDeOrden = new bo.aportaya.aportes.aplicacion.AcreditacionDeOrdenDeCobro(
+                new bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio(), obligaciones, cobroCU);
         reembolsoCU = new CU19ReembolsarPago(
                 datos,
                 pagos,
@@ -108,7 +111,8 @@ abstract class BaseDeAportes {
                 pagos,
                 secretoFijo,
                 Reloj.delSistema(),
-                new InterpreteDeWebhookJson(new ObjectMapper()));
+                new InterpreteDeWebhookJson(new ObjectMapper()),
+                acreditacionDeOrden);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

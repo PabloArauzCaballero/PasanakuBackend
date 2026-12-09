@@ -44,7 +44,7 @@ const PROPOSITO = 'Las identidades con las que un servicio le habla a otro: qui�
       }
       @if (aviso(); as a) { <ap-alerta tono="ok" titulo="Listo">{{ a }}</ap-alerta> }
 
-      <ap-estado-de-pantalla [recurso]="recurso" [vacio]="estaVacio" mensajeVacio="Todavía no hay cuentas de servicio registradas. Registrá una cuenta ya aprovisionada para ponerle nombre y vencimiento, y poder rotar su clave." accionVacio="Registrar cuenta" etiquetaDeCarga="Cargando cuentas de servicio" (reintentar)="recurso.reload()" (actuarEnVacio)="abrirRegistro()">
+      <ap-estado-de-pantalla [recurso]="recurso" [vacio]="estaVacio" mensajeVacio="Todavía no hay cuentas de servicio registradas. Registrá una cuenta ya aprovisionada para ponerle nombre y vencimiento, y poder rotar su clave." explicacionVacio="Registrá una cuenta para que figure con su nombre y vencimiento y poder rotar su clave a tiempo." accionVacio="Registrar cuenta" etiquetaDeCarga="Cargando cuentas de servicio" (reintentar)="recurso.reload()" (actuarEnVacio)="abrirRegistro()">
         <ap-tabla-de-datos titulo="Cuentas de servicio" [columnas]="columnas" [filas]="cuentas()" [totalDeRegistros]="cuentas().length" [cabecera]="true" textoRegistros="Cuentas" textoVacio="Sin cuentas.">
           <ng-template #celda let-c let-col="columna">
             @switch (col.clave) {

@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:entregas:webTest  -> BUILD SUCCESSFUL (contrato entregas 4.0.0, sin saldoRetenido)
+POST /desembolsos/{id}/respuesta — lo que contestó el proveedor 4 0 0 0
+POST /desembolsos — emitir la orden 11 0 0 0
+   PASS CU-28 · 4.0.0 · INVALIDO: saldoRetenido (true o false) es un campo no declarado: 400 y no se emite
+   PASS CU-28 · 4.0.0 · CORRECTO: sin saldoRetenido el pedido llega: ya no lo decide ni lo conoce el cliente
+bo.aportaya.entregas.web.DesembolsosBandejaWebTest 6 0 0 0
+$ ./gradlew :servicios:entregas:test :servicios:entregas:testBarrido -> BUILD SUCCESSFUL
+$ python3 scripts/verificar_criterios.py -> Sin divergencias entre la boveda y el codigo.
+$ generar_ddl.py, catalogo_de_datos.py --escribir, inyectar_metadata.py, matriz_de_pruebas.py, generateOpenApiClients -> sin diff en git

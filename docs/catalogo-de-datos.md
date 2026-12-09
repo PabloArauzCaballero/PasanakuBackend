@@ -398,6 +398,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `emitida_en` | TIMESTAMPTZ | Marca temporal o fecha de emitida en `orden_cobro`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `expira_en` | TIMESTAMPTZ | Marca temporal o fecha de expira en `orden_cobro`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria. | NINGUNA |
+| `usuario_pagador_id` | UUID | Identificador de referencia para el concepto de usuario pagador en `orden_cobro`. | UUID, opcional. | NINGUNA |
 
 ### `pago`
 
