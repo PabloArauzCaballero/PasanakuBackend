@@ -7,6 +7,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / '2026-12-01
 import lanzar
 lanzar.PUERTOS['publicidad'] = 8093
 lanzar.PUERTOS['kyc'] = 8094
+lanzar.PUERTOS.update({'conversaciones': 8095, 'erp': 8096, 'inversiones': 8097})
 if sys.argv[1] == 'proxy':
     import generar_proxy  # noqa: F401  (escribe $ENSAYO_DIR/proxy.json al importarse)
 else:
