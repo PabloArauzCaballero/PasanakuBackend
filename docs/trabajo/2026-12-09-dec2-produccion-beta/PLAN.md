@@ -44,7 +44,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Inventario en `docs/trabajo/2026-11-21-plan-correcciones/evidencia/parametros-provisionales.md` | tabla completa con ruta:línea | `grep -c '^|' ` + revisión de rutas | A MEDIAS · inventario generado (`plan-correcciones/evidencia/parametros-provisionales.md`); falta la firma de Pablo |
+| H3.S1.M1 | Inventario en `docs/trabajo/2026-11-21-plan-correcciones/evidencia/parametros-provisionales.md` | tabla completa con ruta:línea | `grep -c '^|' ` + revisión de rutas | HECHO · D32 (Pablo aprobó los 268 valores tal cual, `plan-correcciones/evidencia/parametros-provisionales-APROBACION.md`). DoD 2026-12-09: 189/189 referencias ruta:línea existen, hash del inventario = hash aprobado (`evidencia/H3.S1.M1-rutas.txt`). La confirmación de Cumplimiento es otra fila (plan-correcciones H3.S8.M7, BLOQUEADO, persona) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
