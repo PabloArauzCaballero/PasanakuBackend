@@ -62,7 +62,11 @@ class CU24ComisionEventosTest extends BaseDeEventosDeAsientos {
             "evento duplicado: un devengo de 11.30 con impuesto 1.30 se asienta UNA vez, en 3 lineas, debe = haber")
     void elDevengoSeAsientaUnaVez() {
         UUID devengo = UUID.randomUUID();
-        var e = evento(UUID.randomUUID(), "tarifas.comision_devengada", devengo("11.30", devengo, "10.00", "1.30"));
+        // D21: el evento lleva el CODIGO de cuenta de la decision (el consumidor lo verifica contra el plan).
+        var e = evento(
+                UUID.randomUUID(),
+                "tarifas.comision_devengada",
+                conCodigos(devengo("11.30", devengo, "10.00", "1.30")));
 
         var primera = procesar(e);
         var segunda = procesar(e);
@@ -132,6 +136,25 @@ class CU24ComisionEventosTest extends BaseDeEventosDeAsientos {
         assertThatThrownBy(() -> procesar(d));
         assertThat(asientos(descuadrado)).isZero();
         assertThat(marcas(d.eventoId())).isZero();
+
+        // D21: un codigo que el plan no tiene rechaza el evento entero (AP-CU24-02), con su cuenta logica mapeada o no.
+        UUID codigoInexistente = UUID.randomUUID();
+        var carga = conCodigos(devengo("11.30", codigoInexistente, "10.00", "1.30"));
+        ((com.fasterxml.jackson.databind.node.ObjectNode) carga.path("asiento").path("partidas").get(0))
+                .put("cuentaCodigo", "9.9.99");
+        var c = evento(UUID.randomUUID(), "tarifas.comision_devengada", carga);
+        assertThatThrownBy(() -> procesar(c)).satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-02"));
+        assertThat(asientos(codigoInexistente)).isZero();
+        assertThat(marcas(c.eventoId())).isZero();
+    }
+
+    /** Lo que hace tarifas desde D21: cada partida con el codigo del plan de su cuenta (aca, el de la fixtura). */
+    private static JsonNode conCodigos(JsonNode carga) {
+        for (JsonNode p : carga.path("asiento").path("partidas")) {
+            ((com.fasterxml.jackson.databind.node.ObjectNode) p)
+                    .put("cuentaCodigo", MAPEO.get(p.path("cuenta").asText() + "." + p.path("moneda").asText()));
+        }
+        return carga;
     }
 
     private JsonNode devengo(String total, UUID devengo, String ingreso, String impuesto) {
