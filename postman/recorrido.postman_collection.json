@@ -176,7 +176,7 @@
       ]
     },
     {
-      "name": "04 · nucleo-financiero · acreditarRecarga",
+      "name": "04 · nucleo-financiero · pagarRecargaDePrueba",
       "request": {
         "method": "POST",
         "header": [
@@ -191,15 +191,14 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/billetera/recargas/:ordenId/acreditacion",
+          "raw": "{{base_url}}{{prefijo_api}}/recargas-de-prueba/:ordenId/pago",
           "host": [
             "{{base_url}}{{prefijo_api}}"
           ],
           "path": [
-            "billetera",
-            "recargas",
+            "recargas-de-prueba",
             ":ordenId",
-            "acreditacion"
+            "pago"
           ],
           "variable": [
             {
@@ -209,7 +208,7 @@
             }
           ]
         },
-        "description": "Paso 4 del recorrido. Servicio `nucleo-financiero`, operacion `acreditarRecarga`."
+        "description": "Paso 4 del recorrido. Servicio `nucleo-financiero`, operacion `pagarRecargaDePrueba`."
       },
       "response": [],
       "event": [
@@ -218,7 +217,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"acreditar mueve el saldo y devuelve el asiento\", () => {",
+              "// La recarga vigente en ambientes de prueba: la titular simula el pago del QR de prueba y el sistema acredita por el",
+              "// mismo camino de siempre (la acreditacion manual de tesoreria es otra operacion y exige TESORERIA).",
+              "pm.test(\"pagar el QR de prueba acredita: mueve el saldo y devuelve la transaccion\", () => {",
               "    pm.expect(pm.response.code).to.eql(200);",
               "    pm.expect(pm.response.json()).to.have.property(\"transaccionId\");",
               "});",
@@ -229,7 +230,7 @@
       ]
     },
     {
-      "name": "05 · nucleo-financiero · acreditarRecarga · REPETIDA",
+      "name": "05 · nucleo-financiero · pagarRecargaDePrueba · REPETIDA",
       "request": {
         "method": "POST",
         "header": [
@@ -244,15 +245,14 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/billetera/recargas/:ordenId/acreditacion",
+          "raw": "{{base_url}}{{prefijo_api}}/recargas-de-prueba/:ordenId/pago",
           "host": [
             "{{base_url}}{{prefijo_api}}"
           ],
           "path": [
-            "billetera",
-            "recargas",
+            "recargas-de-prueba",
             ":ordenId",
-            "acreditacion"
+            "pago"
           ],
           "variable": [
             {
@@ -262,7 +262,7 @@
             }
           ]
         },
-        "description": "Paso 5 del recorrido. Servicio `nucleo-financiero`, operacion `acreditarRecarga`."
+        "description": "Paso 5 del recorrido. Servicio `nucleo-financiero`, operacion `pagarRecargaDePrueba`."
       },
       "response": [],
       "event": [

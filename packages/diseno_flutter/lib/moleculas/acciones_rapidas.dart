@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../atomos/hundido_al_tocar.dart';
+import 'aparicion_escalonada.dart';
 import '../atomos/texto_grande.dart';
 import '../tokens/tokens.dart';
 
@@ -9,12 +10,21 @@ import '../tokens/tokens.dart';
 /// verde de marca; [destacada] (si hay) va en verde sólido: es lo que la persona viene a
 /// hacer. Cuatro como máximo: más que eso ya no es «rápido».
 class AccionesRapidas extends StatelessWidget {
-  const AccionesRapidas({super.key, required this.acciones, this.destacada});
+  const AccionesRapidas({
+    super.key,
+    required this.acciones,
+    this.destacada,
+    this.entradaEscalonada = false,
+  });
 
   final List<({String texto, IconData icono, VoidCallback onTap})> acciones;
 
   /// Índice de la acción principal, o `null` si ninguna se destaca.
   final int? destacada;
+
+  /// Los círculos entran uno tras otro (45 ms de escalón) al abrir la pantalla; con
+  /// «reducir movimiento» aparecen de una. Solo en fila: apiladas (texto grande) no.
+  final bool entradaEscalonada;
 
   /// A partir de esta escala de texto las acciones se apilan (el mismo umbral que
   /// `SelectorSegmentado` y `CuerpoConPie`).
@@ -30,6 +40,15 @@ class AccionesRapidas extends StatelessWidget {
         children: [
           for (final (i, a) in acciones.indexed)
             _Accion(accion: a, destacada: i == destacada, apilada: true),
+        ],
+      );
+    }
+    if (entradaEscalonada) {
+      return AparicionEscalonada(
+        direccion: Axis.horizontal,
+        children: [
+          for (final (i, a) in acciones.indexed)
+            _Accion(accion: a, destacada: i == destacada),
         ],
       );
     }

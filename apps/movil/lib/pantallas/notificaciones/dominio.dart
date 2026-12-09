@@ -1,3 +1,5 @@
+import 'textos.dart';
+
 /// Un aviso de la bandeja. **`/notificaciones/bandeja` es la fuente de verdad**
 /// (ADR-035): lo que llega por push solo avisa que hay algo nuevo acá — si el push
 /// no llega, el aviso sigue estando en la lista.
@@ -48,3 +50,27 @@ const Set<String> eventosSinAviso = {
 };
 
 bool notifica(String evento) => !eventosSinAviso.contains(evento);
+
+/// El aviso agrupado por el día en que llegó, del más nuevo al más viejo. Puro: recibe
+/// el «ahora» para poder probarse sin reloj.
+List<({DateTime dia, List<Notificacion> avisos})> agruparPorDia(
+  List<Notificacion> avisos,
+) {
+  final grupos = <DateTime, List<Notificacion>>{};
+  for (final a in avisos) {
+    final c = a.cuando;
+    grupos.putIfAbsent(DateTime(c.year, c.month, c.day), () => []).add(a);
+  }
+  final dias = grupos.keys.toList()..sort((a, b) => b.compareTo(a));
+  return [for (final d in dias) (dia: d, avisos: grupos[d]!)];
+}
+
+/// «Hoy», «Ayer» o `dd/mm/aaaa`. Compara por día de calendario, no por 24 horas.
+String etiquetaDeDia(DateTime dia, DateTime ahora) {
+  final hoy = DateTime(ahora.year, ahora.month, ahora.day);
+  final dias = hoy.difference(DateTime(dia.year, dia.month, dia.day)).inDays;
+  if (dias == 0) return TextosNotificaciones.hoy;
+  if (dias == 1) return TextosNotificaciones.ayer;
+  return '${dia.day.toString().padLeft(2, '0')}/'
+      '${dia.month.toString().padLeft(2, '0')}/${dia.year}';
+}

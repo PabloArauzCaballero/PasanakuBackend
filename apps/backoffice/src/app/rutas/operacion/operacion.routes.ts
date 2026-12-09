@@ -84,6 +84,21 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('RETIRO_APROBAR')],
   },
   {
+    // CU-10 · bandeja `listarRecargas` (exige RECARGA_VER). Solo lectura.
+    path: 'recargas',
+    pathMatch: 'full',
+    loadComponent: () => import('./recargas/bandeja-de-recargas').then((m) => m.BandejaDeRecargas),
+    title: 'Recargas de saldo · AportaYa',
+    canMatch: [requierePermiso('RECARGA_VER')],
+  },
+  {
+    // CU-10 · ficha de una recarga para operación (`verRecargaParaOperacion`, exige RECARGA_VER). Solo lectura.
+    path: 'recargas/:ordenId',
+    loadComponent: () => import('./recargas/ficha-de-recarga').then((m) => m.FichaDeRecarga),
+    title: 'Recarga de saldo · AportaYa',
+    canMatch: [requierePermiso('RECARGA_VER')],
+  },
+  {
     // CU-11 · segunda firma de una orden (fila de la bandeja o enlace profundo por id).
     path: 'retiros/:ordenId',
     loadComponent: () => import('./retiros/pantalla-de-aprobacion-de-retiro').then((m) => m.PantallaDeAprobacionDeRetiro),

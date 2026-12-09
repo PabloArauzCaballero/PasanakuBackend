@@ -1,0 +1,4 @@
+$ flutter test test/notificaciones
+00:00 +8: All tests passed!
+$ dart analyze --fatal-infos lib test/notificaciones
+No issues found!

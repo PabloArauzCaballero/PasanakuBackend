@@ -158,10 +158,10 @@ class FixturaDeGarantia {
                 INSERT INTO garantia.politica_cobertura
                     (id, grupo_id, porcentaje_constitucion, dias_mora_para_activar,
                      porcentaje_maximo_cobertura_por_aporte, tope_cobertura_por_participante,
-                     tope_cobertura_por_periodo, max_coberturas_por_participante, exige_aval_previo,
+                     tope_cobertura_por_periodo, max_coberturas_por_participante,
                      requiere_aprobacion_manual_desde, plazo_recuperacion_dias,
                      tasa_recargo_recuperacion, vigente_desde)
-                VALUES (?, ?, 10.00, ?, ?, ?, ?, ?, false, ?, 30, 2.00, now() - interval '1 day')
+                VALUES (?, ?, 10.00, ?, ?, ?, ?, ?, ?, 30, 2.00, now() - interval '1 day')
                 """,
                 id,
                 grupoId,

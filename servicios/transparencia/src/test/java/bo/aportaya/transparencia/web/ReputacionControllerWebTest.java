@@ -251,7 +251,7 @@ class ReputacionControllerWebTest {
     class SeparacionDePermisos {
 
         @Test
-        @DisplayName("CU-72 · sellar el bloque exige AUDITORIA_LEER: SOPORTE no alcanza")
+        @DisplayName("CU-72 · sellar el bloque exige CADENA_SELLAR: SOPORTE no alcanza")
         void sellarNoEsDeSoporte() throws Exception {
             // Quien registra eventos de reputacion no puede ademas sellar la cadena que
             // los vuelve inmodificables: seria poder escribir y cerrar el acta.

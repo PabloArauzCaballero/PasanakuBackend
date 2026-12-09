@@ -1,0 +1,7 @@
+$ dart analyze --fatal-infos (apps/movil)
+No issues found!
+$ flutter test test/billetera test/goldens/h10_billetera_visual_test.dart
+00:07 +48: All tests passed!
+$ flutter test test/goldens (antes de regenerar): 305 pasan, 17 fallan, todos de h10_billetera_visual_test (decimales discretos); resto de goldens de la app idénticos píxel a píxel en Linux 3.44.8
+$ flutter test test/widget/encabezado_de_saldo_test.dart (diseno)
+00:00 +5: All tests passed!

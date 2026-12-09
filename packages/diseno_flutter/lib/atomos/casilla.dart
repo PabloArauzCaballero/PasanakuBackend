@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../moviles/alcance_haptica.dart';
 import '../tokens/tokens.dart';
+import 'fila_de_control.dart';
 
-/// Casilla con su etiqueta como una sola cosa tocable (48 dp).
+/// Casilla con su etiqueta como una sola cosa tocable (48 dp), sin `ListTile` de fábrica.
 class Casilla extends StatelessWidget {
   const Casilla({
     super.key,
@@ -20,28 +21,36 @@ class Casilla extends StatelessWidget {
   final bool valor;
   final ValueChanged<bool>? onChanged;
 
+  void _alternar(BuildContext context) {
+    unawaited(AlcanceHaptica.maybeOf(context)?.seleccion());
+    onChanged!(!valor);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
-    // La tinta del toque se pinta en el `Material` más cercano: dentro de una
-    // `Tarjeta` (fondo propio) quedaba tapada y Flutter lo avisa en debug.
-    return Material(
-      type: MaterialType.transparency,
-      child: CheckboxListTile(
-        value: valor,
-        onChanged: onChanged == null
-            ? null
-            : (v) {
-                unawaited(AlcanceHaptica.maybeOf(context)?.seleccion());
-                onChanged!(v ?? false);
-              },
-        title: Text(etiqueta),
-        subtitle: detalle == null ? null : Text(detalle!),
-        controlAffinity: ListTileControlAffinity.leading,
-        activeColor: t.verdeSolido,
-        checkColor: t.sobreVerdeSolido,
-        contentPadding: EdgeInsets.zero,
-        minTileHeight: Tactil.minimo,
+    final alternar = onChanged == null ? null : () => _alternar(context);
+    return FilaDeControl(
+      etiqueta: etiqueta,
+      detalle: detalle,
+      onTap: alternar,
+      semantica: (hijo) => Semantics(
+        container: true,
+        checked: valor,
+        enabled: alternar != null,
+        label: detalle == null ? etiqueta : '$etiqueta. $detalle',
+        onTap: alternar,
+        child: hijo,
+      ),
+      // La casilla pinta el estado; el toque lo recibe toda la fila.
+      control: IgnorePointer(
+        child: Checkbox(
+          value: valor,
+          onChanged: alternar == null ? null : (_) {},
+          activeColor: t.verdeSolido,
+          checkColor: t.sobreVerdeSolido,
+          materialTapTargetSize: MaterialTapTargetSize.padded,
+        ),
       ),
     );
   }

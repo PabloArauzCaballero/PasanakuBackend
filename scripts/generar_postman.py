@@ -917,14 +917,16 @@ pm.test("la recarga queda pendiente y con vencimiento", () => {
 });
 pm.collectionVariables.set("ordenId", pm.response.json().ordenRecargaId);
 """),
-    ("nucleo-financiero", "POST", "/billetera/recargas/{ordenId}/acreditacion", "acreditarRecarga", None, """
-pm.test("acreditar mueve el saldo y devuelve el asiento", () => {
+    ("nucleo-financiero", "POST", "/recargas-de-prueba/{ordenId}/pago", "pagarRecargaDePrueba", None, """
+// La recarga vigente en ambientes de prueba: la titular simula el pago del QR de prueba y el sistema acredita por el
+// mismo camino de siempre (la acreditacion manual de tesoreria es otra operacion y exige TESORERIA).
+pm.test("pagar el QR de prueba acredita: mueve el saldo y devuelve la transaccion", () => {
     pm.expect(pm.response.code).to.eql(200);
     pm.expect(pm.response.json()).to.have.property("transaccionId");
 });
 pm.collectionVariables.set("saldoTrasRecarga", pm.response.json().saldoDespues.monto);
 """),
-    ("nucleo-financiero", "POST", "/billetera/recargas/{ordenId}/acreditacion", "acreditarRecarga · REPETIDA", None, """
+    ("nucleo-financiero", "POST", "/recargas-de-prueba/{ordenId}/pago", "pagarRecargaDePrueba · REPETIDA", None, """
 // El mismo paso otra vez. La red duplica; reintentar tiene que ser seguro.
 pm.test("el reintento no acredita dos veces", () => {
     pm.expect(pm.response.code, "un reintento nunca es un 500").to.be.below(500);
@@ -990,7 +992,7 @@ def recorrido(todos: dict) -> dict:
         # proposito. Un `{{$guid}}` nuevo probaria otra cosa —dos operaciones
         # distintas— y no que reintentar es seguro.
         for cabecera in item["request"]["header"]:
-            if cabecera["key"] == "Idempotency-Key" and "acreditarRecarga" in nombre:
+            if cabecera["key"] == "Idempotency-Key" and "pagarRecargaDePrueba" in nombre:
                 cabecera["value"] = "{{claveDeLaAcreditacion}}"
                 cabecera["description"] = "Fija en los dos pasos: es lo que se esta probando."
         if esquema_cuerpo is not None:

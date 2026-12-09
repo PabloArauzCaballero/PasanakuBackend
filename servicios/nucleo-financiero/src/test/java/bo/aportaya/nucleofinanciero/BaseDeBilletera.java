@@ -108,11 +108,13 @@ abstract class BaseDeBilletera {
                 Reloj.delSistema(),
                 new RegistroDeIdempotencia());
         puente = fixtura.puenteDeCustodia();
+        FixturaDeEspejo.armar(dslFixtura, contable, puente);
         recargaCU = new CU10RecargarSaldo(
                 new Datos(dsl),
                 new CuentaBilleteraRepositorio(),
                 new OrdenRecargaRepositorio(),
                 new LibroDeBilletera(),
+                FixturaDeEspejo.actual().asiento(),
                 limitesCU,
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),

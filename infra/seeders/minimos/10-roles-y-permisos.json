@@ -461,6 +461,15 @@
           "exige_motivo": true
         },
         {
+          "codigo": "CADENA_SELLAR",
+          "descripcion": "Sellar un bloque de la cadena de transparencia (CU-72); separado de la lectura de la bitácora",
+          "recurso": "bloque_transparencia",
+          "accion": "ESCRIBIR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "CATALOGO_EDITAR",
           "descripcion": "Editar catálogos regulatorios",
           "recurso": "catalogo",
@@ -1143,6 +1152,15 @@
           "requiere_mfa": true,
           "nivel_riesgo": "MEDIO",
           "exige_motivo": false
+        },
+        {
+          "codigo": "RECARGA_VER",
+          "descripcion": "Ver la bandeja y la ficha de las recargas de saldo para operarlas (H4.S2.M1, CU-10); cada lectura de una ficha queda en el registro de acceso a datos",
+          "recurso": "orden_recarga",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -1183,6 +1201,26 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "ACCESOS_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CADENA_SELLAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SYSTEMS_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CADENA_SELLAR"
           }
         },
         {
@@ -2933,6 +2971,36 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PORTAL_SOCIO"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECARGA_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_INTERNO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECARGA_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECARGA_VER"
           }
         }
       ]
