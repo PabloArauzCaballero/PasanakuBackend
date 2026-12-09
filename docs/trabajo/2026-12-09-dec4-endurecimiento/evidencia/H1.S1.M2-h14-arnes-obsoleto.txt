@@ -1,0 +1,10 @@
+$ python3 despliegue/ensayos/integracion/recorridos.py h14m1   (INTEGRACION_GATEWAY=http://127.0.0.1/api/v1, contenedores aportaya-postgres/aportaya-kafka; entorno sintetico fuera del repo)
+FAIL  H14.S1.M1 h14_m1 se interrumpio  -> RuntimeError: psql: ERROR:  relation "garantia.capacidad_respaldo" does not exist
+LINE 1: SELECT id FROM garantia.capacidad_respaldo WHERE ambito = 'G...
+                       ^
+
+
+RESUMEN integracion-real: 0 PASS, 1 FAIL, 0 GAP (brechas declaradas)
+
+$ docker exec aportaya-postgres psql ... tablas garantia.%respaldo%
+0
