@@ -18,7 +18,7 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | `MapeoDeAltaDeGrupo` y `CU20CrearGrupo` dejan de exigir organizador habilitado y límite | crear grupo sin fila en `organizador` funciona | `./gradlew :servicios:grupos:test --tests '*CU20*'` | TODO |
+| H1.M1 | `MapeoDeAltaDeGrupo` y `CU20CrearGrupo` dejan de exigir organizador habilitado y límite | crear grupo sin fila en `organizador` funciona | `./gradlew :servicios:grupos:test --tests '*CU20*'` | HECHO |
 | H1.M2 | Test negativo: sin KYC → AP-CU20-05 | rechazo, sin grupo | mismo comando | TODO |
 | H1.M3 | Suite completa de `grupos` | verde | `./gradlew :servicios:grupos:test` | TODO |
 

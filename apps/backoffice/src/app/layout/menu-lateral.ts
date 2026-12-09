@@ -72,7 +72,7 @@ import { UrlActual } from './url-actual'
   styles: `
     /*
      * Una sola columna que no crece con el texto (2026-10-29): un ítem de grid tiene «min-width: auto» y la pista se
-     * estiraba al rótulo más largo — «Postulaciones a organizador» ensanchaba todo el menú más allá de la barra (scroll
+     * estiraba al rótulo más largo — un rótulo largo ensanchaba todo el menú más allá de la barra (scroll
      * horizontal, la píldora activa cortada contra el borde y, con fuentes más anchas, el texto cortado sin aviso).
      */
     :host { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s3); color: var(--white); }
