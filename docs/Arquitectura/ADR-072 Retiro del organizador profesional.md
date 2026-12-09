@@ -16,6 +16,10 @@ fecha: 2026-12-09
 > qué hace el servicio `organizador` mientras tanto (regla 98.7). **Pendiente de confirmación de Pablo** en los puntos
 > marcados.
 
+## Contexto
+
+D25 retira al organizador profesional, pero el servicio `organizador` aloja además automatización (CU-95/96), sanciones (CU-93) y el estado que consume `publicidad`. Hay que decidir qué hace el servicio mientras tanto (regla 98.7).
+
 ## Decisión
 
 1. **Quien crea un grupo es un participante con KYC aprobado (mínimo `BASICO`) y queda como su administrador**
@@ -32,16 +36,25 @@ fecha: 2026-12-09
 4. Un servicio que queda con automatización y poco más es candidato a **módulo de otro servicio** (regla 98.7: «si la
    razón es para que no crezca el otro, es un módulo»). Decidirlo cuando se resuelva el punto 2 de publicidad.
 
-## Por qué no se retira el servicio ya
+## Motivo
 
 Retirarlo hoy rompe a `publicidad` (CU-110/112) y deja sin dueño a la automatización. Las tablas de `organizador`
 tienen datos de desarrollo y el `DROP` exige backup restaurado y conteo previo (regla 97.3.6), que esta sesión no
 hizo. Se hace en una tanda propia con `CONTRAER_*` y verificación de deriva.
 
-## Consecuencias y pendientes
+## Alternativas descartadas
+
+- **Retirar el servicio y todas sus tablas ya:** rompe `publicidad` y la automatización, y exige backup restaurado (regla 97.3.6) que no existe.
+- **Mantener la habilitación como opcional:** contradice D25.
+
+## Consecuencias
 
 - Sin tope de grupos simultáneos por creador: el límite salía de la habilitación y no hay fuente para uno nuevo
   (regla 97.5.4). **A confirmar con Pablo.**
 - `grupos` conserva un cliente HTTP muerto hacia `organizador` (`HechosPorHttp`); se retira con el servicio.
 - `consultarMisLimites.limiteDeOrganizar` llega siempre nulo (campo conservado por compatibilidad dentro de 3.0.0).
 - El rol `ORGANIZADOR` y las semillas `17-organizador-y-emparejamiento.sql` siguen vigentes hasta la tanda del punto 3.
+
+## Cómo se verifica
+
+`CU20Test.elCreadorSinFilaDeOrganizadorCreaElGrupoYQuedaComoAdministrador` (sin fila en `organizador.organizador`) y `GruposControllerWebTest` (sin KYC → `AP-CU20-05`). El retiro del backend se verificará con la deriva del esquema y los tests de contrato de `organizador` v2.
