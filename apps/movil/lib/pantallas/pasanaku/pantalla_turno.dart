@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
+import 'package:aportaya_diseno/atomos/rueda.dart';
 import 'package:aportaya_diseno/moleculas/riel_de_turnos.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
@@ -46,6 +47,23 @@ class PantallaTurno extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (total > 0) ...[
+                  // La rueda es la protagonista: cada tramo es un turno, el tuyo lleva un punto.
+                  Center(
+                    child: Rueda(
+                      turnos: total,
+                      cobrados: (turnoActual - 1).clamp(0, total),
+                      miTurno: miTurno >= 1 && miTurno <= total
+                          ? miTurno - 1
+                          : null,
+                      turnoActual: turnoActual >= 1 && turnoActual <= total
+                          ? turnoActual - 1
+                          : null,
+                      diametro: 200,
+                    ),
+                  ),
+                  const SizedBox(height: Espacio.s4),
+                ],
                 Tarjeta(
                   child: RielDeTurnos(
                     total: total,

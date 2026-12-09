@@ -1,0 +1,3 @@
+01:21 +363: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+01:21 +364: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: (tearDownAll)
+01:21 +364: All tests passed!

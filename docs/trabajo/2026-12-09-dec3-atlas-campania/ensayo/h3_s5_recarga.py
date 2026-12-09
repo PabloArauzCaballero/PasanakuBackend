@@ -1,0 +1,27 @@
+"""H3.S5.M1 · CU-10: recarga solicitada y acreditada DOS veces con la misma clave (doble de prueba del QR, camino del titular)."""
+import uuid
+from campania_lib import llamar, login, sql
+
+cuenta = sql("select id from nucleo_financiero.cuenta_billetera where numero_cuenta='BOB-0000090'")
+saldo = lambda: sql("select saldo_disponible from nucleo_financiero.cuenta_billetera where numero_cuenta='BOB-0000090'")
+t90, t2 = login("USR90"), login("USR2")
+print("saldo antes:", saldo())
+e, o = llamar("POST", "/billetera/recargas", t90, idem=True, cuerpo={"cuentaBilleteraId": cuenta, "monto": {"monto": "200.00", "moneda": "BOB"}, "medio": "QR_INTEROPERABLE"})
+oid = o["ordenRecargaId"]; print("orden:", oid, o["estado"], o["acreditara"])
+print("-- negativo: un tercero (USR2) intenta pagar la orden ajena")
+llamar("POST", f"/recargas-de-prueba/{oid}/pago", t2, idem=True)
+K = str(uuid.uuid4())
+print("-- acreditar con la clave K")
+e1, r1 = llamar("POST", f"/recargas-de-prueba/{oid}/pago", t90, idem=K); print("   respuesta 1:", r1)
+print("-- repetir la MISMA clave K")
+e2, r2 = llamar("POST", f"/recargas-de-prueba/{oid}/pago", t90, idem=K); print("   respuesta 2:", r2)
+print("-- repetir con clave NUEVA")
+e3, r3 = llamar("POST", f"/recargas-de-prueba/{oid}/pago", t90, idem=True); print("   respuesta 3:", r3)
+print("saldo despues:", saldo())
+print("SQL orden:", sql(f"select estado||' bruto='||monto_bruto||' acreditado='||monto_acreditado from nucleo_financiero.orden_recarga where id='{oid}'"))
+print("SQL transacciones con esa orden (debe ser 1):", sql(f"select count(*) from nucleo_financiero.transaccion_billetera where origen_id='{oid}'"))
+tx = sql(f"select id from nucleo_financiero.transaccion_billetera where origen_id='{oid}' limit 1")
+print("SQL patas del libro de billetera:", sql(f"select sentido||' '||monto from nucleo_financiero.movimiento_billetera where transaccion_id='{tx}' order by orden").replace("\n", " ; "))
+print("SQL asiento enlazado:", sql(f"select a.numero||' '||a.origen_tipo||' debe='||sum(m.debe)||' haber='||sum(m.haber)||' cuadra='||(sum(m.debe)=sum(m.haber)) from nucleo_financiero.transaccion_billetera t join nucleo_financiero.asiento_contable a on a.id=t.asiento_contable_id join nucleo_financiero.movimiento_contable m on m.asiento_id=a.id where t.id='{tx}' group by a.numero,a.origen_tipo"))
+print("SQL lineas del asiento:", sql(f"select c.codigo||' D'||m.debe||' H'||m.haber||' '||m.moneda from nucleo_financiero.transaccion_billetera t join nucleo_financiero.movimiento_contable m on m.asiento_id=t.asiento_contable_id join nucleo_financiero.cuenta_contable c on c.id=m.cuenta_id where t.id='{tx}'").replace("\n", " ; "))
+print("SQL cuadre global del mayor:", sql("select sum(debe)||' = '||sum(haber)||' cuadra='||(sum(debe)=sum(haber)) from nucleo_financiero.movimiento_contable"))
