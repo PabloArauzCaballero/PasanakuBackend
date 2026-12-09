@@ -1,10 +1,6 @@
 package bo.aportaya.aportes.web;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -14,9 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.ConsultarEstadoDelParticipante;
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDelPeriodo;
-import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -109,162 +103,55 @@ class AportesControllerWebTest {
     }
 
     @Nested
-    @DisplayName("POST /aportes/obligaciones/{id}/pagos — cobrar")
-    class Cobrar {
+    @DisplayName("POST /aportes/obligaciones/{id}/pagos — RETIRADO (D28)")
+    class CobrarRetirado {
 
         @Test
-        @DisplayName("201 cuando el cobro se acredita ahora")
-        void cobroNuevo() throws Exception {
-            when(conSaldo.pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any()))
-                    .thenReturn(salida(true));
-
+        @DisplayName("correcto · 410 AP-CU21-11 con el cuerpo viejo, y no se cobra ni se consulta nada")
+        void responde410SinEfecto() throws Exception {
             cobrar(COBRO)
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.pagoId").value(PAGO.toString()))
-                    .andExpect(jsonPath("$.estadoObligacion").value("PAGADO"))
-                    .andExpect(jsonPath("$.esNuevo").value(true))
-                    .andExpect(jsonPath("$.pendiente.monto").value("0.00"));
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU21-11"));
+            verifyNoInteractions(cu21, conSaldo, grupos);
         }
 
         @Test
-        @DisplayName("200 cuando el reintento devuelve el pago que ya existia — no 201 ni 409")
-        void reintento() throws Exception {
-            when(conSaldo.pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any()))
-                    .thenReturn(salida(false));
-
-            cobrar(COBRO)
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.pagoId").value(PAGO.toString()))
-                    .andExpect(jsonPath("$.esNuevo").value(false));
+        @DisplayName("limite · 410 con cualquier canal valido del contrato (incluidos los manuales retirados)")
+        void ignoraElCanal() throws Exception {
+            cobrar(COBRO.replace("BILLETERA_MOVIL", "EFECTIVO_AL_ORGANIZADOR"))
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU21-11"));
+            verifyNoInteractions(cu21, conSaldo, grupos);
         }
 
         @Test
-        @DisplayName("la clave de idempotencia de la CABECERA es la que llega al caso de uso")
-        void laClaveViajaEntera() throws Exception {
-            when(conSaldo.pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any()))
-                    .thenReturn(salida(true));
-
-            cobrar(COBRO).andExpect(status().isCreated());
-
-            verify(conSaldo)
-                    .pagarConSaldo(
-                            eq(CLAVE),
-                            eq(OBLIGACION),
-                            eq(java.util.Optional.of(bob("350.00"))),
-                            eq(true),
-                            any(),
-                            any());
-
-            // Si la clave se perdiera o se reescribiera en la pagina, el caso de uso
-            // trataria cada reintento como un cobro nuevo — y el participante pagaria
-            // dos veces. El caso de uso no puede detectarlo solo. El monto declarado viaja
-            // para que el caso de uso lo compare con el pendiente (F1.L1.M11).
+        @DisplayName("invalido · un cuerpo que ni el esquema acepta: 400 y no se cobra (la validacion va antes)")
+        void cuerpoFueraDelEsquema() throws Exception {
+            cobrar("{\"canal\":\"TRUEQUE\"}").andExpect(status().isBadRequest());
+            verifyNoInteractions(cu21, conSaldo, grupos);
         }
 
         @Test
-        @DisplayName("400: sin Idempotency-Key no se cobra — y el caso de uso ni se entera")
-        void sinClaveNoSeCobra() throws Exception {
+        @DisplayName("invalido · sin sesion: 401, a quien no puede invocarla no se le cuenta que existio")
+        void sinSesion() throws Exception {
             mvc.perform(post("/aportes/obligaciones/{id}/pagos", OBLIGACION)
-                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                            .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(COBRO))
-                    .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu21);
+                    .andExpect(status().isUnauthorized());
+            verifyNoInteractions(cu21, conSaldo);
         }
 
         @Test
-        @DisplayName("F1.L1.M01 · un cobro con monto negativo es 400 y no se acredita nada")
-        void montoNegativo() throws Exception {
-            cobrar(COBRO.replace("\"350.00\"", "\"-350.00\"")).andExpect(status().isBadRequest());
-            org.mockito.Mockito.verify(conSaldo, org.mockito.Mockito.never())
-                    .pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any());
-        }
-
-        @Test
-        @DisplayName("400: un canal de cobro que el contrato no enumera")
-        void canalFueraDelContrato() throws Exception {
-            cobrar(COBRO.replace("BILLETERA_MOVIL", "TRUEQUE")).andExpect(status().isBadRequest());
-            verifyNoInteractions(cu21);
-        }
-
-        @Test
-        @DisplayName("400: falta la referencia del proveedor, que el contrato exige")
-        void faltaLaReferencia() throws Exception {
-            cobrar(
-                            """
-                    {"monto":{"monto":"350.00","moneda":"BOB"},"canal":"BILLETERA_MOVIL"}
-                    """)
-                    .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu21);
-        }
-
-        @Test
-        @DisplayName("B15 · 422: nadie paga la obligacion de otro, y no se registra nada")
-        void obligacionAjena() throws Exception {
-            when(grupos.admisibilidad(DUENO, PERIODO))
-                    .thenReturn(java.util.Optional.of(
-                            new bo.aportaya.aportes.aplicacion.HechosDeGrupos.Admisibilidad(false, true)));
-
-            cobrar(COBRO)
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU21-06"));
-            org.mockito.Mockito.verify(conSaldo, org.mockito.Mockito.never())
-                    .pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any());
-        }
-
-        @Test
-        @DisplayName("B15 · 422: si grupos no contesta no se asume que si, se rechaza (dinero)")
-        void gruposNoContesta() throws Exception {
-            when(grupos.admisibilidad(DUENO, PERIODO)).thenReturn(java.util.Optional.empty());
-
-            cobrar(COBRO)
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU21-07"));
-            org.mockito.Mockito.verify(conSaldo, org.mockito.Mockito.never())
-                    .pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any());
-        }
-
-        @Test
-        @DisplayName("B5 · el periodo cerrado llega al caso de uso como periodoAbierto=false (ya no es un true fijo)")
-        void periodoCerrado() throws Exception {
-            when(grupos.admisibilidad(DUENO, PERIODO))
-                    .thenReturn(java.util.Optional.of(
-                            new bo.aportaya.aportes.aplicacion.HechosDeGrupos.Admisibilidad(true, false)));
-            when(conSaldo.pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any()))
-                    .thenThrow(new ErrorDeNegocio(CodigoError.de(21, 4), "El periodo ya se cerro."));
-
-            cobrar(COBRO)
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU21-04"));
-            // El periodo cerrado llega como false: el caso de uso es quien lo rechaza.
-            org.mockito.Mockito.verify(conSaldo)
-                    .pagarConSaldo(eq(CLAVE), eq(OBLIGACION), any(), eq(false), any(), any());
-        }
-
-        @Test
-        @DisplayName("422: una obligacion que no existe (o que no es visible para quien paga)")
-        void obligacionInexistente() throws Exception {
-            when(cu21.contextoDe(any(), any())).thenReturn(java.util.Optional.empty());
-            cobrar(COBRO)
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU21-01"));
-            org.mockito.Mockito.verify(conSaldo, org.mockito.Mockito.never())
-                    .pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any());
-        }
-
-        @Test
-        @DisplayName("422: la regla del caso de uso sale con su codigo y sin filtrar nada")
-        void reglaDeNegocio() throws Exception {
-            when(conSaldo.pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any()))
-                    .thenThrow(new ErrorDeNegocio(
-                            CodigoError.de(21, 3),
-                            "El aporte no cubre la obligacion.",
-                            java.util.Map.of("faltan", "50.00")));
-
-            cobrar(COBRO)
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU21-03"))
-                    .andExpect(jsonPath("$.detalle.faltan").value("50.00"));
+        @DisplayName("invalido · sin BILLETERA_OPERAR: 403")
+        void sinPermiso() throws Exception {
+            mvc.perform(post("/aportes/obligaciones/{id}/pagos", OBLIGACION)
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(COBRO))
+                    .andExpect(status().isForbidden());
+            verifyNoInteractions(cu21, conSaldo);
         }
     }
 

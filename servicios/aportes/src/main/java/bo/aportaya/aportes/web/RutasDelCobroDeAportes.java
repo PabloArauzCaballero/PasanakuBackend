@@ -8,6 +8,7 @@ import bo.aportaya.aportes.web.generado.modelo.EntradaCobro;
 import bo.aportaya.aportes.web.generado.modelo.SalidaCobro;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -22,9 +23,8 @@ import org.springframework.http.ResponseEntity;
 
 /**
  * CU-21, el cobro de la cuota (F1.L1.M11). Nada del cobro sale del cuerpo: el monto es el pendiente que lee el
- * servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija el servidor. {@code cobrarAporte} se
- * retira (expandir y contraer, regla 98.1.3): mientras la app no pase a {@code pagarCuotaConSaldo}, solo acepta
- * exactamente lo que el servidor habria fijado.
+ * servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija el servidor. {@code cobrarAporte}
+ * esta retirado desde D28: responde 410 AP-CU21-11 sin efecto.
  */
 abstract class RutasDelCobroDeAportes implements AportesApi {
 
@@ -64,33 +64,16 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
                 ctx));
     }
 
-    // Contrato legado que la app movil publicada sigue usando: el OpenAPI lo marca obsoleto y la
-    // implementacion lo declara igual, para que el retiro se vea en el codigo y no solo en el YAML.
+    // RETIRADO (D28, 2026-12-09): el cobro por este camino ya no existe. El permiso se conserva para que la guardia
+    // responda 401/403 antes que el 410: a quien no puede invocarla no se le cuenta que existio. Sin efecto alguno.
     @Override
     @Deprecated
     @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<SalidaCobro> cobrarAporte(UUID idempotencyKey, UUID obligacionId, EntradaCobro cuerpo) {
+    public ResponseEntity<Void> cobrarAporte(UUID idempotencyKey, UUID obligacionId, EntradaCobro cuerpo) {
         Traza.marcarCasoDeUso("CU-21", obligacionId.toString());
-        // Lo que el servidor fija no lo dicta el cliente: se rechaza antes de mirar la obligacion.
-        if (cuerpo.getCanal() != EntradaCobro.CanalEnum.BILLETERA_MOVIL
-                || (cuerpo.getRecargo() != null
-                        && !MapeoDeAportes.dinero(cuerpo.getRecargo()).esCero())
-                || cuerpo.getProveedorId() != null
-                || Boolean.TRUE.equals(cuerpo.getEsManual())) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(21, 10),
-                    "El canal, el recargo y el proveedor los fija el servidor: solo se paga con el saldo.");
-        }
-        var ctx = sesion.actual();
-        var admisible = admisible(obligacionId);
-        // El monto tiene que ser el pendiente (AP-CU21-02): el pago parcial ya no lo decide el cliente.
-        return respuesta(conSaldo.pagarConSaldo(
-                idempotencyKey.toString(),
-                obligacionId,
-                Optional.of(MapeoDeAportes.dinero(cuerpo.getMonto())),
-                admisible.periodoAbierto(),
-                admisible.rotulo(),
-                ctx));
+        throw new OperacionRetirada(
+                CodigoError.de(21, 11),
+                "Esta version de la app ya no puede pagar la cuota: actualiza la app para pagar con tu saldo.");
     }
 
     /**

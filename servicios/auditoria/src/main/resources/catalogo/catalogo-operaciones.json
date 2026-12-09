@@ -7,8 +7,8 @@
     "operationId": "cobrarAporte",
     "modulo": "src",
     "cu": null,
-    "proposito": "Acreditar el pago de una obligacion de aporte (se retira; usar pagarCuotaConSaldo)",
-    "explicacionNegocio": "El dinero lo mueve nucleo-financiero (invariante 12): esta operacion aplica el pago a la obligacion y pide el movimiento por evento. La clave de idempotencia se valida ANTES de escribir.\n\nF1.L1.M11: SE RETIRA (expandir y contraer, regla 98.1.3). El servidor ya no confia en lo que este cuerpo dice: solo acepta `canal` BILLETERA_MOVIL, un `monto` igual al pendiente de la obligacion (AP-CU21-02 si no), sin `recargo`, sin `proveedorId` y sin `esManual` (AP-CU21-10 LO_FIJA_EL_SERVIDOR). La referencia la fija el servidor. Se borra cuando la app pase a `pagarCuotaConSaldo`.",
+    "proposito": "RETIRADO (D28) - usar pagarCuotaConSaldo",
+    "explicacionNegocio": "El dinero lo mueve nucleo-financiero (invariante 12): esta operacion aplica el pago a la obligacion y pide el movimiento por evento. La clave de idempotencia se valida ANTES de escribir.\n\nD28 (2026-12-09): RETIRADA. Responde 410 `AP-CU21-11` sin efecto alguno y sin leer el cuerpo; el mensaje pide actualizar la app. El pago de la cuota es `pagarCuotaConSaldo` o el webhook firmado.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -72,46 +72,7 @@
         }
       ]
     },
-    "dtoSalida": {
-      "nombre": "SalidaCobro",
-      "campos": [
-        {
-          "nombre": "pagoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo pagoId de la operación"
-        },
-        {
-          "nombre": "obligacionId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo obligacionId de la operación"
-        },
-        {
-          "nombre": "estadoObligacion",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, PAGADO_PARCIAL, PAGADO, EN_MORA",
-          "descripcion": "Campo estadoObligacion de la operación"
-        },
-        {
-          "nombre": "pendiente",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo pendiente de la operación"
-        },
-        {
-          "nombre": "esNuevo",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "false cuando la respuesta viene de un reintento con la misma clave"
-        }
-      ]
-    },
+    "dtoSalida": null,
     "payloadEjemplo": {
       "monto": {
         "monto": {},
@@ -126,16 +87,7 @@
       "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "esManual": true
     },
-    "payloadRespuesta": {
-      "pagoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estadoObligacion": "PENDIENTE",
-      "pendiente": {
-        "monto": {},
-        "moneda": {}
-      },
-      "esNuevo": true
-    },
+    "payloadRespuesta": null,
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",

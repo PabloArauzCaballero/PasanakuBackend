@@ -6,7 +6,7 @@
   },
   "item": [
     {
-      "name": "cobrarAporte · Acreditar el pago de una obligacion de aporte (se retira; usar pagarCuotaConSaldo)",
+      "name": "cobrarAporte · RETIRADO (D28) - usar pagarCuotaConSaldo",
       "request": {
         "method": "POST",
         "header": [
@@ -43,7 +43,7 @@
             }
           ]
         },
-        "description": "## Acreditar el pago de una obligacion de aporte (se retira; usar pagarCuotaConSaldo)\n\nEl dinero lo mueve nucleo-financiero (invariante 12): esta operacion aplica el pago a la obligacion y pide el movimiento por evento. La clave de idempotencia se valida ANTES de escribir.\n\nF1.L1.M11: SE RETIRA (expandir y contraer, regla 98.1.3). El servidor ya no confia en lo que este cuerpo dice: solo acepta `canal` BILLETERA_MOVIL, un `monto` igual al pendiente de la obligacion (AP-CU21-02 si no), sin `recargo`, sin `proveedorId` y sin `esManual` (AP-CU21-10 LO_FIJA_EL_SERVIDOR). La referencia la fija el servidor. Se borra cuando la app pase a `pagarCuotaConSaldo`.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `cobrarAporte` |\n| **Ruta** | `POST /api/v1/aportes/obligaciones/{obligacionId}/pagos` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU21-10` | Lo fija el servidor |\n| `AP-CU21-01` | Obligacion no vigente |\n| `AP-CU21-02` | Monto no coincide |\n| `AP-CU21-04` | Periodo cerrado |\n| `AP-CU21-06` | Obligacion ajena |\n| `AP-CU21-07` | No verificable |\n| `AP-CU21-10` | Lo fija el servidor |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## RETIRADO (D28) - usar pagarCuotaConSaldo\n\nEl dinero lo mueve nucleo-financiero (invariante 12): esta operacion aplica el pago a la obligacion y pide el movimiento por evento. La clave de idempotencia se valida ANTES de escribir.\n\nD28 (2026-12-09): RETIRADA. Responde 410 `AP-CU21-11` sin efecto alguno y sin leer el cuerpo; el mensaje pide actualizar la app. El pago de la cuota es `pagarCuotaConSaldo` o el webhook firmado.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `cobrarAporte` |\n| **Ruta** | `POST /api/v1/aportes/obligaciones/{obligacionId}/pagos` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"monto\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"recargo\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"canal\": \"BILLETERA_MOVIL\",\n  \"referenciaProveedor\": \"referenciaProveedor-de-prueba\",\n  \"proveedorId\": \"{{proveedorId}}\",\n  \"esManual\": true\n}",
@@ -62,7 +62,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [410];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
