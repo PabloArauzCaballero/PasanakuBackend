@@ -2,7 +2,7 @@
 
 > No editar a mano: se regenera con `python3 scripts/inventario_endpoints.py`. El CI falla (`--check`) si un endpoint implementado no esta en su OpenAPI, o viceversa (H2.S1 del carril PR4-seguridad).
 
-**Total de endpoints relevados:** 513.
+**Total de endpoints relevados:** 507.
 
 | Service | Method | Path | Permission | Ownership | Idempotency | Rate limit | MFA | Audit | Tests | Sensible |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -163,12 +163,6 @@
 | garantia | POST | `/garantia/grupos/{grupoId}/disolucion` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | garantia | POST | `/garantia/reemplazos/{reemplazoId}/aprobacion` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | garantia | POST | `/garantia/reemplazos/{reemplazoId}/ejecucion` | GRUPO_ADMINISTRAR | revisar (id en la ruta) | no | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
-| garantia | POST | `/garantia/respaldo/coberturas` | ENTREGA_EJECUTAR | n/a | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
-| garantia | POST | `/garantia/respaldo/coberturas/{coberturaId}/reversa` | ADMIN_PLATAFORMA | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
-| garantia | POST | `/garantia/respaldo/recuperaciones` | ADMIN_PLATAFORMA | n/a | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
-| garantia | POST | `/garantia/respaldo/reservas` | ADMIN_PLATAFORMA | n/a | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
-| garantia | POST | `/garantia/respaldo/reservas/{reservaId}/ampliacion` | ADMIN_PLATAFORMA | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
-| garantia | POST | `/garantia/respaldo/reservas/{reservaId}/liberacion` | ADMIN_PLATAFORMA | revisar (id en la ruta) | si | borde (gateway, H7.S4 — Pablo) | no aplica | critica (ver security-matrix.md) | ver *WebTest del servicio | si |
 | garantia | GET | `/incumplimientos` | INCUMPLIMIENTO_RESOLVER | n/a | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | garantia | POST | `/incumplimientos` | GRUPO_ADMINISTRAR | n/a | si | n/a | no aplica | no critica | ver *WebTest del servicio | no |
 | garantia | GET | `/incumplimientos/{expedienteId}` | INCUMPLIMIENTO_RESOLVER | revisar (id en la ruta) | no | n/a | no aplica | no critica | ver *WebTest del servicio | no |

@@ -40,7 +40,6 @@ class CU21Test extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-" + clave,
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
     }
@@ -161,7 +160,6 @@ class CU21Test extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-colision-scope-1",
                         Optional.empty(),
-                        false,
                         true),
                 contextoDe(usuario1)));
         SalidaCobro b = transaccion.execute(t -> cobroCU.acreditar(
@@ -173,7 +171,6 @@ class CU21Test extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-colision-scope-2",
                         Optional.empty(),
-                        false,
                         true),
                 contextoDe(usuario2)));
 

@@ -61,7 +61,6 @@ class AuditoriaCriticaTest extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-audit-1",
                         Optional.empty(),
-                        false,
                         true),
                 ctxSolicitante));
         SalidaSolicitud solicitud = transaccion.execute(t -> reembolsoCU.solicitar(

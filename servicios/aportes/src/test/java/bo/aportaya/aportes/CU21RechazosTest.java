@@ -38,7 +38,6 @@ class CU21RechazosTest extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-" + clave,
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
     }
@@ -120,9 +119,9 @@ class CU21RechazosTest extends BaseDeAportes {
                         """
                         INSERT INTO aportes.pago (id, obligacion_id, clave_idempotencia, monto, moneda,
                                                   monto_comision_proveedor, monto_neto_acreditado, canal,
-                                                  referencia_proveedor, estado, fecha_hora_pago, es_manual)
+                                                  referencia_proveedor, estado, fecha_hora_pago)
                         VALUES (gen_random_uuid(), '%s', 'cob-dup', 100.00, 'BOB', 0, 100.00,
-                                'BILLETERA_MOVIL', 'otra-ref', 'ACREDITADO', now(), false)
+                                'BILLETERA_MOVIL', 'otra-ref', 'ACREDITADO', now())
                         """
                                 .formatted(obligacion.id())))
                 .contains("uq_pago_idem");

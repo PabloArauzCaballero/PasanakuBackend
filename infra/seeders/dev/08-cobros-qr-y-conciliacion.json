@@ -380,7 +380,6 @@
           "pagador_documento": "9000001",
           "cuenta_origen_enmascarada": "****4001",
           "registrado_por": null,
-          "es_manual": false,
           "clave_idempotencia": "demo-pago-p2-01"
         },
         {
@@ -412,7 +411,6 @@
           "pagador_documento": "9000002",
           "cuenta_origen_enmascarada": "****4002",
           "registrado_por": null,
-          "es_manual": false,
           "clave_idempotencia": "demo-pago-p2-02"
         },
         {
@@ -444,7 +442,6 @@
           "pagador_documento": "9000003",
           "cuenta_origen_enmascarada": "****4003",
           "registrado_por": null,
-          "es_manual": false,
           "clave_idempotencia": "demo-pago-p2-03"
         },
         {
@@ -476,7 +473,6 @@
           "pagador_documento": "9000005",
           "cuenta_origen_enmascarada": "****4005",
           "registrado_por": null,
-          "es_manual": false,
           "clave_idempotencia": "demo-pago-p2-05"
         },
         {
@@ -508,7 +504,6 @@
           "pagador_documento": "9000006",
           "cuenta_origen_enmascarada": "****4006",
           "registrado_por": null,
-          "es_manual": false,
           "clave_idempotencia": "demo-pago-p2-06"
         }
       ]

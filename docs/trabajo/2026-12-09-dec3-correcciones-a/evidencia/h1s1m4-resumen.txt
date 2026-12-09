@@ -1,0 +1,5 @@
+H1.S1.M4 — doble envío con base real (PostgreSQL 16 en Testcontainers), 2026-12-09
+entregas: ./gradlew :servicios:entregas:integrationTest --tests *Idempotencia* *RefondeoIdempotente* *CU133*  -> 30 pruebas, 0 fallos (h1s1m4-entregas.txt)
+garantia + nucleo-financiero: integrationTest (Idempoten*, CU29*, CU27*, CU10*, CU11*, CU12*, CUIngresoAlFondo*) -> garantia 137, nucleo-financiero 129, 0 fallos (h1s1m4-garantia-nucleo.txt)
+nucleo-financiero pago_a_proveedor: CU13PagoAlAliado* -> 13 pruebas, 0 fallos (pagarAlAliado x3 con 2 claves -> mismo transaccionId, un solo asiento)
+No cubierto: retiros contra la pasarela real; fondeo_entrega con filas semilla en TEST (se ejerce solo por las pruebas).

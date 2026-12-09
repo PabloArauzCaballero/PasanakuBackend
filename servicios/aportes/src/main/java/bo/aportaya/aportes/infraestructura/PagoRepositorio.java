@@ -36,7 +36,6 @@ public class PagoRepositorio {
             String canal,
             String referenciaProveedor,
             String claveIdempotencia,
-            boolean esManual,
             Optional<UUID> registradoPor,
             OffsetDateTime ahora) {
 
@@ -55,7 +54,6 @@ public class PagoRepositorio {
                 .set(DSL.field("fecha_hora_acreditacion", OffsetDateTime.class), ahora)
                 .set(DSL.field("referencia_proveedor", String.class), referenciaProveedor)
                 .set(DSL.field("registrado_por", UUID.class), registradoPor.orElse(null))
-                .set(DSL.field("es_manual", Boolean.class), esManual)
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
                 .execute();
         return id;

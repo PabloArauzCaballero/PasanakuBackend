@@ -2096,7 +2096,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tarifarioBaseId\": \"{{tarifarioBaseId}}\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipoCambio\": \"INCREMENTO\",\n  \"diasPreaviso\": 0,\n  \"aprobadoPor\": \"{{aprobadoPor}}\",\n  \"actaComite\": \"actaComite-de-prueba\",\n  \"urlPublicacion\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"hashDocumento\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"canalAviso\": \"canalAviso-de-prueba\",\n  \"permiteRescisionSinCosto\": true,\n  \"deltaIngresoEstimado\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"usuariosImpactados\": 0\n}",
+              "raw": "{\n  \"tarifarioBaseId\": \"{{tarifarioBaseId}}\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipoCambio\": \"INCREMENTO\",\n  \"diasPreaviso\": 0,\n  \"actaComite\": \"actaComite-de-prueba\",\n  \"urlPublicacion\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"hashDocumento\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"canalAviso\": \"canalAviso-de-prueba\",\n  \"permiteRescisionSinCosto\": true,\n  \"deltaIngresoEstimado\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"usuariosImpactados\": 0\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2188,7 +2188,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tarifarioBaseId\": \"{{id}}\",\n  \"nombre\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"tipoCambio\": \"ELIMINACION\",\n  \"diasPreaviso\": 0,\n  \"aprobadoPor\": \"{{id}}\",\n  \"actaComite\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"urlPublicacion\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"hashDocumento\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"canalAviso\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"permiteRescisionSinCosto\": false,\n  \"deltaIngresoEstimado\": \"5000.00\",\n  \"moneda\": \"USD\",\n  \"usuariosImpactados\": 0\n}",
+              "raw": "{\n  \"tarifarioBaseId\": \"{{id}}\",\n  \"nombre\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"tipoCambio\": \"ELIMINACION\",\n  \"diasPreaviso\": 0,\n  \"actaComite\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"urlPublicacion\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"hashDocumento\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"canalAviso\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"permiteRescisionSinCosto\": false,\n  \"deltaIngresoEstimado\": \"5000.00\",\n  \"moneda\": \"USD\",\n  \"usuariosImpactados\": 0\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2246,7 +2246,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tarifarioBaseId\": \"{{tarifarioBaseId}}\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipoCambio\": \"INCREMENTO\",\n  \"diasPreaviso\": 0,\n  \"aprobadoPor\": \"{{aprobadoPor}}\",\n  \"actaComite\": \"actaComite-de-prueba\",\n  \"urlPublicacion\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"hashDocumento\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"canalAviso\": \"canalAviso-de-prueba\",\n  \"permiteRescisionSinCosto\": true,\n  \"deltaIngresoEstimado\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"usuariosImpactados\": 0\n}",
+              "raw": "{\n  \"tarifarioBaseId\": \"{{tarifarioBaseId}}\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipoCambio\": \"INCREMENTO\",\n  \"diasPreaviso\": 0,\n  \"actaComite\": \"actaComite-de-prueba\",\n  \"urlPublicacion\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"hashDocumento\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"canalAviso\": \"canalAviso-de-prueba\",\n  \"permiteRescisionSinCosto\": true,\n  \"deltaIngresoEstimado\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"usuariosImpactados\": 0\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2308,7 +2308,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipoCambio\": \"INCREMENTO\",\n  \"diasPreaviso\": 0,\n  \"aprobadoPor\": \"{{aprobadoPor}}\",\n  \"actaComite\": \"actaComite-de-prueba\",\n  \"urlPublicacion\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"hashDocumento\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"canalAviso\": \"canalAviso-de-prueba\",\n  \"permiteRescisionSinCosto\": true,\n  \"deltaIngresoEstimado\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"usuariosImpactados\": 0,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"tipoCambio\": \"INCREMENTO\",\n  \"diasPreaviso\": 0,\n  \"actaComite\": \"actaComite-de-prueba\",\n  \"urlPublicacion\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n  \"hashDocumento\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"canalAviso\": \"canalAviso-de-prueba\",\n  \"permiteRescisionSinCosto\": true,\n  \"deltaIngresoEstimado\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"usuariosImpactados\": 0,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4780,10 +4780,6 @@
   "variable": [
     {
       "key": "antesDeId",
-      "value": ""
-    },
-    {
-      "key": "aprobadoPor",
       "value": ""
     },
     {

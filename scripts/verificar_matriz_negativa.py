@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""
+Matriz negativa de autorización por endpoint (H1.S2.M3 del plan de correcciones).
+
+    python3 scripts/verificar_matriz_negativa.py              (imprime el resumen y falla si un servicio empeora)
+    python3 scripts/verificar_matriz_negativa.py --escribir   (además escribe docs/auditoria-produccion/matriz-negativa.md)
+    python3 scripts/verificar_matriz_negativa.py --self-test
+
+Qué mide: cada endpoint del contrato cuya ruta identifica un recurso (`{...}`) y que cambia o lee datos
+de una persona o de un grupo debe tener, en las pruebas del servicio, UN método de prueba que lo pida
+y afirme un rechazo de objeto ajeno (401, 403 o 404). El borde sin token y con rol insuficiente lo
+cubre `SeguridadWebTest` para todas las rutas; lo que no cubre es el recurso ajeno (BOLA), y eso es lo
+que se cuenta acá.
+
+Qué NO es: no ejecuta nada. Es el inventario estático que dice dónde falta la prueba. La prueba
+que demuestra el rechazo sigue siendo la del servicio, contra la base real.
+
+Puerta: `docs/auditoria-produccion/matriz-negativa-tope.json` guarda los huecos por servicio. Un servicio
+no puede tener más huecos que su tope (un endpoint nuevo sale con su prueba negativa); al cerrar huecos
+se baja el tope con `--bajar-tope`.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import re
+import sys
+from collections import defaultdict
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+from inventario_endpoints import relevar  # noqa: E402
+from matriz_de_pruebas import _cu_de_controladores, normalizar_ruta, rutas_pedidas  # noqa: E402
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+SALIDA = RAIZ / "docs" / "auditoria-produccion" / "matriz-negativa.md"
+TOPE = RAIZ / "docs" / "auditoria-produccion" / "matriz-negativa-tope.json"
+
+RE_NEGATIVO = re.compile(
+    r"isForbidden\(\)|isNotFound\(\)|isUnauthorized\(\)|is4xxClientError\(\)"
+    r"|status\(\)\.is\((?:401|403|404)\)|statusCode\(\s*(?:401|403|404)\s*\)"
+    r"|\b(?:401|403|404)\b\s*,\s*[a-zA-Z_.()]*\.(?:statusCode|getStatus)"
+    r"|HttpStatus\.(?:UNAUTHORIZED|FORBIDDEN|NOT_FOUND)|AccessDenied|RecursoAjeno|NoEsDelGrupo"
+)
+RE_RECHAZO_4XX = re.compile(r"isUnprocessableEntity\(\)|isConflict\(\)|isBadRequest\(\)|status\(\)\.is\(4\d\d\)")
+RE_TEST = re.compile(r"@(?:ParameterizedTest|Test)\b")
+# Prueba de caso de uso (sin HTTP): lanza el error de negocio Y lo hace con un actor que no es el dueño.
+RE_LANZA = re.compile(r"assertThatThrownBy|assertThrows|catchThrowable|isInstanceOf\(\s*ErrorDeNegocio")
+RE_AJENO = re.compile(r"(?i)\b(ajen[oa]s?|intruso|otro ?usuari[oa]|otra ?persona|no es (?:de|suy[oa]|del)|otroGrupo|otroTitular|noEsTitular)\b")
+
+
+def metodos_de_prueba(texto: str) -> list[str]:
+    """Cada bloque que arranca en `@Test` hasta el siguiente `@Test` (una prueba = un bloque)."""
+    cortes = [m.start() for m in RE_TEST.finditer(texto)]
+    return [texto[a:b] for a, b in zip(cortes, cortes[1:] + [len(texto)])]
+
+
+def negativas_del_servicio(servicio: str, raiz: pathlib.Path = RAIZ) -> set[tuple[str, str]]:
+    """(verbo, ruta normalizada) que algún método de prueba pide y a la vez afirma un rechazo 401/403/404."""
+    salida: set[tuple[str, str]] = set()
+    base = raiz / "servicios" / servicio / "src" / "test"
+    for p in base.rglob("*Test.java"):
+        texto = p.read_text(encoding="utf-8")
+        # Las constantes de ruta viven en el archivo, no en el método: se pasan juntas.
+        constantes = "\n".join(re.findall(r"^\s*(?:private |public |static |final )*String\s+\w+\s*=\s*\"[^\"]*\"\s*;", texto, re.M))
+        for bloque in metodos_de_prueba(texto):
+            # 401/403/404 a secas, o un 4xx de negocio (422, 409) en una prueba que dice que el recurso es de otro.
+            if RE_NEGATIVO.search(bloque) or (RE_RECHAZO_4XX.search(bloque) and RE_AJENO.search(bloque)):
+                salida |= rutas_pedidas(constantes + "\n" + bloque)
+    return salida
+
+
+def cus_negativos_del_servicio(servicio: str, raiz: pathlib.Path = RAIZ) -> set[str]:
+    """Números de CU (`18`) que tienen, en su `CU<nn>*Test`, un método que lanza el error con un actor ajeno."""
+    salida: set[str] = set()
+    base = raiz / "servicios" / servicio / "src" / "test"
+    for p in base.rglob("CU*Test.java"):
+        m = re.match(r"CU(\d+)", p.name)
+        if not m:
+            continue
+        for bloque in metodos_de_prueba(p.read_text(encoding="utf-8")):
+            if RE_LANZA.search(bloque) and RE_AJENO.search(bloque):
+                salida.add(m.group(1))
+                break
+    return salida
+
+
+def identifica_recurso(ruta: str) -> bool:
+    return "{" in ruta
+
+
+def construir(raiz: pathlib.Path = RAIZ) -> list[dict]:
+    endpoints, _ = relevar()
+    por_servicio: dict[str, set[tuple[str, str]]] = {}
+    por_cu: dict[str, set[str]] = {}
+    cu_de_op: dict[str, dict[str, str]] = {}
+    filas = []
+    for e in endpoints:
+        if not identifica_recurso(e.ruta):
+            continue
+        if e.servicio not in por_servicio:
+            por_servicio[e.servicio] = negativas_del_servicio(e.servicio, raiz)
+            por_cu[e.servicio] = cus_negativos_del_servicio(e.servicio, raiz)
+            cu_de_op[e.servicio] = _cu_de_controladores(e.servicio)
+        con = (e.metodo.lower(), normalizar_ruta(e.ruta)) in por_servicio[e.servicio]
+        if not con:
+            cu = e.cu or cu_de_op[e.servicio].get(e.operation_id) or ""
+            con = bool(re.search(r"\d+", cu)) and re.search(r"\d+", cu).group(0) in por_cu[e.servicio]
+        filas.append({"servicio": e.servicio, "metodo": e.metodo, "ruta": e.ruta, "operacion": e.operation_id, "negativa": con})
+    return filas
+
+
+def resumen(filas: list[dict]) -> dict[str, dict[str, int]]:
+    r: dict[str, dict[str, int]] = defaultdict(lambda: {"con": 0, "hueco": 0})
+    for f in filas:
+        r[f["servicio"]]["con" if f["negativa"] else "hueco"] += 1
+    return dict(sorted(r.items()))
+
+
+def markdown(filas: list[dict]) -> str:
+    res = resumen(filas)
+    t_con = sum(v["con"] for v in res.values())
+    t_h = sum(v["hueco"] for v in res.values())
+    l = ["# Matriz negativa de autorización por endpoint", "",
+         "Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice dónde hay un método de prueba",
+         "que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo",
+         "cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).", "",
+         f"**{t_con} con prueba negativa · {t_h} huecos** sobre {t_con + t_h} endpoints con identificador de recurso.", "",
+         "| Servicio | Con prueba negativa | Huecos |", "|---|---|---|"]
+    l += [f"| {s} | {v['con']} | {v['hueco']} |" for s, v in res.items()]
+    l += ["", "## Huecos", "", "| Servicio | Verbo | Ruta | operationId |", "|---|---|---|---|"]
+    l += [f"| {f['servicio']} | {f['metodo']} | `{f['ruta']}` | {f['operacion']} |" for f in filas if not f["negativa"]]
+    return "\n".join(l) + "\n"
+
+
+def tope_actual() -> dict[str, int]:
+    return json.loads(TOPE.read_text(encoding="utf-8")) if TOPE.exists() else {}
+
+
+def self_test() -> int:
+    import tempfile
+    fallas = 0
+    with tempfile.TemporaryDirectory() as d:
+        t = pathlib.Path(d) / "servicios" / "x" / "src" / "test"
+        t.mkdir(parents=True)
+        (t / "AWebTest.java").write_text(
+            'class AWebTest {\n  private static final String R = "/g/{id}/m";\n'
+            '  @Test void ok() { mvc.perform(get("/g/" + id + "/ok")).andExpect(status().isOk()); }\n'
+            '  @Test void ajeno() { mvc.perform(get("/g/" + id + "/m")).andExpect(status().isForbidden()); }\n}\n',
+            encoding="utf-8")
+        n = negativas_del_servicio("x", pathlib.Path(d))
+        for esperado, nombre in (((("get", "/g/{}/m")) in n, "correcto: pide y rechaza"),
+                                 ((("get", "/g/{}/ok")) not in n, "límite: pide pero no afirma rechazo"),
+                                 (("post", "/g/{}/m") not in n, "inválido: otro verbo no cuenta")):
+            print(("PASS " if esperado else "FAIL ") + nombre)
+            fallas += 0 if esperado else 1
+    return 1 if fallas else 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--escribir", action="store_true")
+    ap.add_argument("--bajar-tope", action="store_true", help="guarda los huecos actuales como nuevo tope (solo si no suben)")
+    ap.add_argument("--self-test", action="store_true")
+    a = ap.parse_args()
+    if a.self_test:
+        return self_test()
+    filas = construir()
+    res = resumen(filas)
+    tope = tope_actual()
+    mal = []
+    for s, v in res.items():
+        if s in tope and v["hueco"] > tope[s]:
+            mal.append(f"{s}: {v['hueco']} huecos > tope {tope[s]}")
+        elif s not in tope and tope and v["hueco"]:
+            mal.append(f"{s}: servicio sin tope con {v['hueco']} huecos")
+    if a.bajar_tope or not tope:
+        nuevo = {s: min(v["hueco"], tope.get(s, v["hueco"])) for s, v in res.items()}
+        TOPE.write_text(json.dumps(nuevo, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print(f"tope escrito: {sum(nuevo.values())} huecos")
+    if a.escribir:
+        SALIDA.write_text(markdown(filas), encoding="utf-8")
+    for s, v in res.items():
+        print(f"{s:20} con={v['con']:3} huecos={v['hueco']:3}")
+    print(f"TOTAL con={sum(v['con'] for v in res.values())} huecos={sum(v['hueco'] for v in res.values())}")
+    for m in mal:
+        print("FALLA", m)
+    return 1 if mal else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

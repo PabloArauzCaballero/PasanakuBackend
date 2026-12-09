@@ -64,7 +64,6 @@ class AutorizacionNegativaTest extends BaseDeAportes {
                                 "BILLETERA_MOVIL",
                                 "ref-" + UUID.randomUUID(),
                                 Optional.empty(),
-                                false,
                                 true),
                         ctx(usuario)))
                 .pagoId();

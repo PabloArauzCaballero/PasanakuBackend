@@ -85,5 +85,5 @@ lo que quedo contra doble esta en `docs/trabajo/2026-10-08-endurecimiento-integr
 
 ## Tercera vuelta (carril B3)
 
-- **Circuit breaker** en `RecaudoPorHttp`, `RespaldoPorHttp` y `TitularPorHttp` (`ClienteConCircuito`, parametros sinteticos en
+- **Circuit breaker** en `RecaudoPorHttp` y `TitularPorHttp` (`RespaldoPorHttp` se retiro con el respaldo empresarial, H2.S1.M1) (`ClienteConCircuito`, parametros sinteticos en
   `aportaya.resiliencia.circuito.*`).

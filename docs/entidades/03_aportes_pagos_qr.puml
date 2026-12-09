@@ -48,8 +48,6 @@ package "Obligacion de Aporte" {
   enum EstadoAporte {
     PROGRAMADO
     PENDIENTE
-    REPORTADO_POR_USUARIO
-    EN_VERIFICACION
     PAGADO_PARCIAL
     PAGADO
     VENCIDO
@@ -818,7 +816,6 @@ entity "pago" as pago {
   pagador_documento : VARCHAR(30) <<NULL>>
   cuenta_origen_enmascarada : VARCHAR(40) <<NULL>>
   # registrado_por : UUID <<FK, NULL>>
-  es_manual : BOOLEAN
   clave_idempotencia : VARCHAR(80)
 }
 

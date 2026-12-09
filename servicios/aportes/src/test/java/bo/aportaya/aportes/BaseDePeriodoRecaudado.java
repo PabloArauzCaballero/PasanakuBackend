@@ -82,7 +82,6 @@ abstract class BaseDePeriodoRecaudado extends BaseDeReversaDeAporte {
                         "BILLETERA_MOVIL",
                         "ref-" + clave,
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
     }
