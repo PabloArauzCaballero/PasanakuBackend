@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
 import 'package:aportaya_diseno/atomos/esqueleto.dart';
 import 'package:aportaya_diseno/atomos/esqueleto_brillante.dart';
+import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,27 +30,30 @@ class PantallaDeSaldo extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AutolanzadorDeGuia(
-      hijo: Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Sin «Hola» suelto: sin el nombre de la persona se leía como un dato
-                // que faltaba cargar.
-                const CabeceraDeInicio(
-                  titulo: TextosBilletera.titulo,
-                  acciones: [AccionDeAyuda(), AccionDeAvisos()],
-                ),
-                Expanded(
-                  child: ResolverCuenta(
-                    cuentaId: cuentaId,
-                    construir: (id) => _SaldoDeLaCuenta(cuentaId: id),
+      hijo: FondoDeMarca.raiz(
+        hijo: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Sin «Hola» suelto: sin el nombre de la persona se leía como un dato
+                  // que faltaba cargar.
+                  const CabeceraDeInicio(
+                    titulo: TextosBilletera.titulo,
+                    acciones: [AccionDeAyuda(), AccionDeAvisos()],
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: ResolverCuenta(
+                      cuentaId: cuentaId,
+                      construir: (id) => _SaldoDeLaCuenta(cuentaId: id),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

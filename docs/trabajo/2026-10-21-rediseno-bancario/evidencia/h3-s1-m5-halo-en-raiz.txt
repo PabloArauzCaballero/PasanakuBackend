@@ -1,0 +1,12 @@
+H3.S1.M5 — FondoDeMarca.raiz en Inicio, Grupos (Mi estado), Tienda y Perfil (2026-12-09)
+Cambio: cada pantalla raíz envuelve su Scaffold: FondoDeMarca.raiz(hijo: Scaffold(backgroundColor: transparent, ...)).
+  apps/movil/lib/pantallas/{billetera/pantalla_de_saldo,pasanaku/pantalla_mi_estado,identidad/pantalla_perfil,alianzas/pantalla_tienda}.dart
+Prerrequisito del entorno: ./gradlew generateOpenApiClients --no-parallel (clientes Dart) + yarn workspace @aportaya/movil build.
+  flutter analyze (apps/movil) -> No issues found!
+Pruebas (sin goldens): flutter test test/billetera test/pasanaku test/identidad test/alianzas test/navegacion test/widget test/unidad -> +1421: All tests passed!
+Goldens: con el cambio fallaban 69 (el fondo cambia, intencional); sin el cambio pasaban (línea base Linux verde).
+  Regenerados SOLO los 9 archivos afectados con --update-goldens; después `flutter test test/goldens` -> +322: All tests passed!
+Capturas (las 6 pedidas: 360/412/600 dp x claro/oscuro) para Inicio: docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-billetera-principal-*-{360,412,600}-130.png
+  (y mi-estado, perfil, tienda en sus golden). MIRADAS: halo suave arriba-izquierda en claro, viñeteo en oscuro; el saldo, las filas y las
+  alertas se leen igual; sin desbordes. Perfil oscuro 412 y Mi estado claro 360/oscuro 412 también mirados.
+NO CUBIERTO: Tienda y Perfil solo por golden (sin MP4: no hay movimiento); dispositivo real.
