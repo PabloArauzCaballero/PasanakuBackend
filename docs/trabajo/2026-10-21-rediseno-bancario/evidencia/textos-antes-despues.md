@@ -1,4 +1,4 @@
-# Barrido de microcopy (H7.S1.M1) — 2026-12-08
+# Barrido de microcopy (H7.S1.M1) — 2026-12-08 (actualizado 2026-12-09)
 
 **Estado: A MEDIAS.** Hay barrido y hay tabla; **no hay una mejora aplicada por pantalla**, porque lo que el barrido
 encontró es de dos clases y ninguna se puede cerrar sin una persona: (a) copy que exige saber qué hace el negocio
@@ -37,3 +37,13 @@ qué puede hacer la persona sería inventar una regla de negocio (regla 00 §1.7
 - La mejora «≥ 1 por pantalla» no se cumple: faltan los textos de las 17 pantallas revisados uno a uno con `ux-writing-microcopy`
   y cada propuesta confirmada por Pablo (voz) o por negocio (las `DECISION_REQUIRED`).
 - No se aplicó ningún cambio de texto en esta sesión.
+
+## Actualización 2026-12-09 (sesión dec3-rediseno-c)
+- **Aplicada**: «¡Entendido, a jugar!» → «Entendido» en `packages/diseno_flutter/lib/moviles/tour_en_stages_pie.dart`
+  (hallazgo de `voz.md` #4: «jugar» sugiere azar). Prueba `tour_en_stages_movimiento_test.dart` ajustada, 4 verdes.
+- **AP-CU04-01** (propuesta «recuperá tu acceso»): se **retira la propuesta**. La app dice hoy «Todavía no se puede recuperar
+  desde la app» (`textos.dart` `sesionOlvideAyuda`): prometer ese camino sería falso (regla 00 §1.7).
+- **AP-CU20-02**: no se toca. Es un texto de aprobación humana que se retira con la eliminación del organizador profesional
+  (D25, `docs/trabajo/2026-12-09-decisiones-pablo-2/DECISIONES.md`); su prueba `errores_de_aprobacion_humana_test.dart` lo ata al servidor.
+- Siguen `DECISION_REQUIRED`: AP-CU13-01, AP-CU21-04, AP-CU69-04.
+- `¡NUEVO LOGRO!` (`celebracion_stage_pintores.dart`) sigue sin consumidor: no se toca fuera de alcance.

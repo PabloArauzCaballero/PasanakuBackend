@@ -1,0 +1,2 @@
+00:40 +254: All tests passed!
+Capturas miradas: apps/movil/test/goldens/goldens/h7-s2-m2-tarjeta-resumen-{claro,oscuro}.png (nombre, aporte/periodicidad/cupos libres del servidor, QR sobre blanco y vista previa del enlace). PNG real verificado (firma 89 50 4E 47, > 1000 bytes) en test/pasanaku/tarjeta_compartible_test.dart.
