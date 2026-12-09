@@ -5,7 +5,6 @@ import 'package:aportaya_movil/pantallas/identidad/escalera_de_nivel_kyc.dart';
 import 'package:aportaya_movil/pantallas/identidad/pantalla_perfil.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos_del_perfil.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 

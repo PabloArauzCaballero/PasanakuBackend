@@ -8,7 +8,7 @@ import 'cargar_fuentes_de_aplicacion.dart';
 
 /// H7.S2.M3 — la hoja de «Compartir tu tarjeta»: importe oculto por defecto y mostrado si la
 /// persona lo enciende. Datos sintéticos.
-final _cobro = MiCobro(
+const _cobro = MiCobro(
   grupoId: 'c6900000-0000-4000-8000-0000000000f1',
   turnoId: 'c6900000-0000-4000-8000-0000000000a1',
   turnoNumero: 3,
@@ -16,10 +16,10 @@ final _cobro = MiCobro(
     entregaId: 'c6900000-0000-4000-8000-0000000000b1',
     estado: 'ENTREGADA',
     moneda: 'BOB',
-    bruto: const Importe(monto: '2500.00', moneda: 'BOB'),
-    deducciones: const [],
-    totalDeducciones: const Importe(monto: '0.00', moneda: 'BOB'),
-    neto: const Importe(monto: '2500.00', moneda: 'BOB'),
+    bruto: Importe(monto: '2500.00', moneda: 'BOB'),
+    deducciones: [],
+    totalDeducciones: Importe(monto: '0.00', moneda: 'BOB'),
+    neto: Importe(monto: '2500.00', moneda: 'BOB'),
   ),
 );
 
@@ -41,7 +41,7 @@ void main() {
           addTearDown(t.platformDispatcher.clearAllTestValues);
           await t.pumpWidget(
             conApp(
-              Scaffold(
+              const Scaffold(
                 body: SingleChildScrollView(
                   child: VistaDelCobro(
                     cobro: _cobro,

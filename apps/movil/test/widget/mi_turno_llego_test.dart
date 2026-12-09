@@ -2,7 +2,6 @@ import 'package:aportaya_diseno/organismos/tarjeta_mi_turno_llego.dart';
 import 'package:aportaya_movil/dominio/puertos/compartir.dart';
 import 'package:aportaya_movil/proveedores/compartir.dart';
 import 'package:aportaya_movil/proveedores/imagen_del_qr.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:typed_data';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/mi_cobro.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/pantalla_cobrar_mi_turno.dart';
