@@ -1,0 +1,2 @@
+TEST-bo.aportaya.plataforma.dominio.InterruptorDeDineroRealTest.xml ('12', '0', '0', '0')
+$ ./gradlew :plataforma:comun-dominio:test --tests *InterruptorDeDineroReal* -> BUILD SUCCESSFUL

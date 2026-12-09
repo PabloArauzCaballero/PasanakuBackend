@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
 import 'dart:async';
 
 import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
@@ -30,26 +31,29 @@ class PantallaDeSaldo extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return AutolanzadorDeGuia(
       hijo: Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Sin «Hola» suelto: sin el nombre de la persona se leía como un dato
-                // que faltaba cargar.
-                const CabeceraDeInicio(
-                  titulo: TextosBilletera.titulo,
-                  acciones: [AccionDeAyuda(), AccionDeAvisos()],
-                ),
-                Expanded(
-                  child: ResolverCuenta(
-                    cuentaId: cuentaId,
-                    construir: (id) => _SaldoDeLaCuenta(cuentaId: id),
+        // Halo de pantalla raíz (H3.S1.M5): a media fuerza, sin competir con el saldo.
+        body: FondoDeMarca.raiz(
+          hijo: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Sin «Hola» suelto: sin el nombre de la persona se leía como un dato
+                  // que faltaba cargar.
+                  const CabeceraDeInicio(
+                    titulo: TextosBilletera.titulo,
+                    acciones: [AccionDeAyuda(), AccionDeAvisos()],
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: ResolverCuenta(
+                      cuentaId: cuentaId,
+                      construir: (id) => _SaldoDeLaCuenta(cuentaId: id),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

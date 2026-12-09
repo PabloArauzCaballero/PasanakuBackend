@@ -371,8 +371,8 @@
               {
                 "servicio": "aportes",
                 "metodo": "POST",
-                "ruta": "/aportes/obligaciones/{obligacionId}/pagos",
-                "operationId": "cobrarAporte"
+                "ruta": "/aportes/obligaciones/{obligacionId}/pago-con-saldo",
+                "operationId": "pagarCuotaConSaldo"
               },
               {
                 "servicio": "aportes",

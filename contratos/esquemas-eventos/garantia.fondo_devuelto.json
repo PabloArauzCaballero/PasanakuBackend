@@ -4,6 +4,7 @@
   "description": "Carga de aportaya.garantia.fondo_devuelto. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CU29DevolverFondo.java",
   "type": "object",
   "properties": {
+    "asiento": {},
     "beneficiarios": {},
     "consumidoPorCoberturas": {
       "type": "string"
@@ -19,6 +20,7 @@
     }
   },
   "required": [
+    "asiento",
     "beneficiarios",
     "consumidoPorCoberturas",
     "grupoId",

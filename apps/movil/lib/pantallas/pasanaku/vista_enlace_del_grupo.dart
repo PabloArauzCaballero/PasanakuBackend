@@ -1,9 +1,9 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/codigo_q_r.dart';
 import 'package:aportaya_diseno/atomos/fecha.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/organismos/estado_vacio.dart';
+import 'package:aportaya_diseno/organismos/tarjeta_de_invitacion.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
@@ -25,6 +25,7 @@ class VistaEnlaceDelGrupo extends StatelessWidget {
     required this.alCopiar,
     required this.alGenerarOtro,
     required this.alAnular,
+    this.nombre,
   });
 
   final String? enlace;
@@ -36,6 +37,9 @@ class VistaEnlaceDelGrupo extends StatelessWidget {
   final ValueChanged<String> alCopiar;
   final VoidCallback alGenerarOtro;
   final VoidCallback alAnular;
+
+  /// El nombre del grupo, si se conoce: va en la tarjeta de invitación.
+  final String? nombre;
 
   @override
   Widget build(BuildContext context) {
@@ -80,12 +84,13 @@ class VistaEnlaceDelGrupo extends StatelessWidget {
             const SizedBox(height: Espacio.s1),
             Text(TextosEnlaceDelGrupo.porQrDetalle, style: detalle),
             const SizedBox(height: Espacio.s3),
-            Center(
-              child: CodigoQR(
-                key: const ValueKey('qr-enlace-del-grupo'),
-                contenido: e,
-                etiqueta: TextosEnlaceDelGrupo.qrEtiqueta,
-              ),
+            // H7.S2.M2: el QR viaja dentro de la tarjeta de invitación, con el nombre del grupo
+            // y la vista previa del enlace.
+            TarjetaDeInvitacion(
+              nombre: nombre,
+              enlace: e,
+              etiquetaDelQr: TextosEnlaceDelGrupo.qrEtiqueta,
+              claveDelQr: const ValueKey('qr-enlace-del-grupo'),
             ),
             const SizedBox(height: Espacio.s3),
             Boton(

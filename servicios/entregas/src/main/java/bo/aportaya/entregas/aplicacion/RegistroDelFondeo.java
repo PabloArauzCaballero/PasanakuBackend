@@ -1,6 +1,9 @@
 package bo.aportaya.entregas.aplicacion;
 
+import bo.aportaya.entregas.dominio.DeduccionesDeLaEntrega;
 import bo.aportaya.entregas.dominio.FondeoDelPozo;
+import bo.aportaya.entregas.dominio.puertos.DeudaCubiertaPorElFondo;
+import bo.aportaya.entregas.infraestructura.DeduccionRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -44,6 +47,7 @@ public class RegistroDelFondeo {
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration slaDeLaIncidencia;
+    private final DeduccionRepositorio deducciones = new DeduccionRepositorio();
 
     public RegistroDelFondeo(
             Datos datos,
@@ -60,6 +64,7 @@ public class RegistroDelFondeo {
         this.slaDeLaIncidencia = slaDeLaIncidencia;
     }
 
+    /** {@code deudas}: la deuda propia cubierta por el fondo (D23); vacia, el pozo sale entero. */
     public record Entrada(
             UUID grupoId,
             UUID periodoId,
@@ -68,7 +73,8 @@ public class RegistroDelFondeo {
             UUID beneficiarioId,
             String metodoDesembolso,
             LocalDate fechaProgramada,
-            String clave) {}
+            String clave,
+            List<DeudaCubiertaPorElFondo.Linea> deudas) {}
 
     public record Salida(
             UUID entregaId, UUID fondeoId, String estadoDelFondeo, FondeoDelPozo.Resultado cifras, boolean esNuevo) {}
@@ -184,6 +190,10 @@ public class RegistroDelFondeo {
                     cifras.pozo(),
                     e.metodoDesembolso(),
                     e.fechaProgramada());
+            // D23: solo la deuda propia cubierta por el fondo, una linea por deuda, sin superar la bolsa.
+            for (var d : DeduccionesDeLaEntrega.acotar(cifras.pozo(), e.deudas())) {
+                deducciones.agregar(dsl, entregaId, d.coberturaId(), d.monto(), ahora);
+            }
             if (!cifras.completo()) {
                 entregas.cambiarEstado(
                         dsl,

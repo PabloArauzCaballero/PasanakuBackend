@@ -17,7 +17,6 @@ export 'package:aportaya_cliente_aportes/src/model/dia_salteado_del_calendario.d
 export 'package:aportaya_cliente_aportes/src/model/dinero.dart';
 export 'package:aportaya_cliente_aportes/src/model/entrada_aviso_simulado.dart';
 export 'package:aportaya_cliente_aportes/src/model/entrada_avisos_simulados_del_grupo.dart';
-export 'package:aportaya_cliente_aportes/src/model/entrada_cobro.dart';
 export 'package:aportaya_cliente_aportes/src/model/entrada_disputa.dart';
 export 'package:aportaya_cliente_aportes/src/model/entrada_enrutamiento.dart';
 export 'package:aportaya_cliente_aportes/src/model/entrada_proveedor.dart';

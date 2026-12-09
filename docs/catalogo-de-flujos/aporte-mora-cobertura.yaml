@@ -34,7 +34,7 @@ pasos:
     servicio: aportes
     operacion: pagarCuotaConSaldo
     # F1.L1.M11: el cliente no dicta monto, canal ni referencia; paga el pendiente con el saldo recargado por QR
-    # (P-06). `cobrarAporte` se retira y mientras tanto solo admite lo mismo (AP-CU21-10 para el resto). El webhook
+    # (P-06). `cobrarAporte` se retiró (D28): su ruta responde 410 AP-CU21-11. El webhook
     # firmado de la pasarela (H3.S1) es el otro camino, descrito en objetivo-modelo-A.md.
     precondicion: Obligación PENDIENTE del propio participante, en un período abierto.
     exito: aplicar-al-pozo
@@ -82,7 +82,7 @@ pasos:
   - id: cobrar-recargo
     actor: PARTICIPANTE
     servicio: aportes
-    operacion: cobrarAporte
+    operacion: pagarCuotaConSaldo   # cobrarAporte se retiró (D28, 410)
     precondicion: Obligación RECARGO_MORA pendiente del participante.
     exito: FIN   # hoy nucleo-financiero lo asienta contra la reserva de respaldo; P-05 y la tanda 9 lo mandan al
                  # fondo del grupo (o a quien esperó si el fondo no alcanzó)

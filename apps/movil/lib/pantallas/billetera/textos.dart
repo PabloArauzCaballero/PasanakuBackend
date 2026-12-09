@@ -5,10 +5,10 @@ abstract final class TextosBilletera {
   static const disponible = 'Disponible';
   static const enPasanakus = 'En pasanakus';
   static const tusPasanakus = 'Tus pasanakus';
-  // Checklist de activación (H7.S2.M1): dos pasos que salen de datos reales.
-  static const empezaEnDosPasos = 'Empezá en dos pasos';
-  static const pasoSumarPlata = 'Sumá plata a tu billetera';
-  static const pasoPrimerPasanaku = 'Sumate a tu primer pasanaku';
+  // Checklist de activación de Inicio (H7.S2.M1): cada paso dice qué hacer, no qué falta.
+  static const activacionIdentidad = 'Verificá tu identidad';
+  static const activacionGrupo = 'Entrá a tu primer grupo';
+  static const activacionRecarga = 'Recargá tu billetera';
   // Estados de una operación de dinero: dónde está, sin decir que ya pasó (regla 91.3).
   static const montoARecargar = 'Monto a recargar';
   static const montoARetirar = 'Monto a retirar';

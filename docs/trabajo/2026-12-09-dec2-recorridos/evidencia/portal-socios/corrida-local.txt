@@ -1,0 +1,63 @@
+
+Running 15 tests using 1 worker
+
+  ✓   1 [chromium] › e2e-test/perfil-productos-importacion.e2e.ts:29:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › ingreso real: correo, clave y código de la app llevan al portal, con consola y red limpias (1.7s)
+  ✓   2 [chromium] › e2e-test/perfil-productos-importacion.e2e.ts:35:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › perfil: un teléfono fuera del contrato se pinta junto a su campo sin enviar nada, lo escrito se conserva y no se guarda nada (644ms)
+  ✓   3 [chromium] › e2e-test/perfil-productos-importacion.e2e.ts:57:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › productos: una entrega a 31 días que el servidor rechaza vuelve a su campo, se envía UNA vez y no se crea el producto (1.1s)
+  ✘   4 [chromium] › e2e-test/perfil-productos-importacion.e2e.ts:84:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › importación: una planilla con una fila inválida muestra el error por celda, no ofrece crear nada y se descarta (15.5s)
+  ✓   5 [chromium] › e2e-test/retiro-con-segundo-factor.e2e.ts:57:7 › portal del socio · backend REAL de TEST · retiro con segundo factor (saldo cero) › CU-149: el menú ofrece «Retirar» solo si el contrato lo habilita; si lo habilita, la pantalla dice qué hacer y el monto fuera del disponible va al campo (73ms)
+  ✓   6 [chromium] › e2e-test/retiro-con-segundo-factor.e2e.ts:89:7 › portal del socio · backend REAL de TEST · retiro con segundo factor (saldo cero) › el servidor exige segundo factor: sin evidencia o con evidencia falsa, el retiro se rechaza con un error accionable (75ms)
+  ✓   7 [chromium] › e2e-test/retiro-con-segundo-factor.e2e.ts:98:7 › portal del socio · backend REAL de TEST · retiro con segundo factor (saldo cero) › step-up real: el desafío de RETIRO pide el código, la evidencia llega, y sin saldo el retiro se rechaza; reintentar con la misma clave no retira nada (22.2s)
+  ✓   8 [chromium] › e2e-test/totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=59s → 94287082 (1ms)
+  ✓   9 [chromium] › e2e-test/totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=1111111109s → 07081804 (1ms)
+  ✓  10 [chromium] › e2e-test/totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=1111111111s → 14050471 (0ms)
+  ✓  11 [chromium] › e2e-test/totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=1234567890s → 89005924 (1ms)
+  ✓  12 [chromium] › e2e-test/totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=2000000000s → 69279037 (0ms)
+  ✓  13 [chromium] › e2e-test/totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=20000000000s → 65353130 (1ms)
+  ✓  14 [chromium] › e2e-test/totp-rfc6238.e2e.ts:26:7 › TOTP RFC 6238 (vectores publicados) › con 6 dígitos es el sufijo del de 8 (truncado dinámico) y respeta el paso de 30 s (3ms)
+  ✓  15 [chromium] › e2e-test/totp-rfc6238.e2e.ts:33:7 › TOTP RFC 6238 (vectores publicados) › una semilla que no es base32 se rechaza sin mostrarla (1ms)
+
+
+  1) [chromium] › e2e-test/perfil-productos-importacion.e2e.ts:84:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › importación: una planilla con una fila inválida muestra el error por celda, no ofrece crear nada y se descarta 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/Hay \d+ filas? con errores/)
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText(/Hay \d+ filas? con errores/) with timeout 15000ms
+      - waiting for getByText(/Hay \d+ filas? con errores/)
+
+
+      87 |     await page.getByLabel('Planilla de productos').setInputFiles(planilla)
+      88 |     await page.getByRole('button', { name: 'Validar planilla' }).click()
+    > 89 |     await expect(page.getByText(/Hay \d+ filas? con errores/)).toBeVisible()
+         |                                                                ^
+      90 |     const tabla = page.getByRole('table', { name: 'Vista previa de la planilla' })
+      91 |     await expect(tabla).toContainText('no-es-un-precio')
+      92 |     await expect(tabla).toContainText(/1 error|\d+ errores/)
+        at /home/user/PasanakuBackend/apps/portal-socios/e2e-test/perfil-productos-importacion.e2e.ts:89:64
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../.playwright/portal-socios-local-env/perfil-productos-importaci-f16cf-ce-crear-nada-y-se-descarta-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../.playwright/portal-socios-local-env/perfil-productos-importaci-f16cf-ce-crear-nada-y-se-descarta-chromium/error-context.md
+
+    Error Context: ../../.playwright/portal-socios-local-env/perfil-productos-importaci-f16cf-ce-crear-nada-y-se-descarta-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../.playwright/portal-socios-local-env/perfil-productos-importaci-f16cf-ce-crear-nada-y-se-descarta-chromium/trace.zip
+    Usage:
+
+        yarn playwright show-trace ../../.playwright/portal-socios-local-env/perfil-productos-importaci-f16cf-ce-crear-nada-y-se-descarta-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e-test/perfil-productos-importacion.e2e.ts:84:7 › portal del socio · backend REAL de TEST · perfil, productos e importación › importación: una planilla con una fila inválida muestra el error por celda, no ofrece crear nada y se descarta 
+  14 passed (51.2s)
+exit=1

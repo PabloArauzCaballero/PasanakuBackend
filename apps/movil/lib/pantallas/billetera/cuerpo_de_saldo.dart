@@ -10,7 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../navegacion/escritorio/corte.dart';
 import '../escritorio/inicio_en_columnas.dart';
 import 'acciones_de_saldo.dart';
-import 'checklist_de_inicio.dart';
+import 'activacion_de_inicio.dart';
 import 'explicacion_del_retenido.dart';
 import 'lista_de_movimientos.dart';
 import 'resumen_de_pasanakus.dart';
@@ -76,7 +76,9 @@ class CuerpoDeSaldo extends StatelessWidget {
           ),
         ),
         ExplicacionDelRetenido(monto: saldo.retenido.monto),
-        ChecklistDeInicio(cuentaId: saldo.cuentaId, movimientos: movimientos),
+        // Para quien recién llega: tres pasos hasta su primera recarga y su primer grupo.
+        // Se oculta sola al completarlos y mientras no se sepa alguno.
+        ActivacionDeInicio(cuentaId: saldo.cuentaId),
         const SizedBox(height: Espacio.s5),
         const TituloDeSeccion(titulo: TextosBilletera.tusPasanakus),
         const ResumenDePasanakus(),

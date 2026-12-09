@@ -131,7 +131,7 @@ class FixturaDeUif {
         dsl.execute(
                 """
                 INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
-                VALUES (gen_random_uuid(), ?, 'USD', current_date, ?::numeric, 'BCB', now())
+                VALUES (gen_random_uuid(), ?, 'USD', current_date, ?::numeric, 'MANUAL', now())
                 ON CONFLICT DO NOTHING
                 """,
                 origen,

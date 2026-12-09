@@ -4,6 +4,7 @@ import '../atomos/boton.dart';
 import '../atomos/boton_variante.dart';
 import '../atomos/movimiento.dart';
 import '../tokens/tokens.dart';
+import 'mostrar_hoja_de_marca.dart';
 
 part 'tour_en_stages_datos.dart';
 part 'tour_en_stages_pagina.dart';
@@ -48,9 +49,8 @@ class TourEnStages extends StatefulWidget {
     BuildContext context, {
     List<EtapaDelTour> etapas = etapasPorDefecto,
     VoidCallback? onCompletar,
-  }) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
+  }) => mostrarHojaDeMarca<void>(
+    context,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     builder: (c) => TourEnStages(
@@ -82,24 +82,30 @@ class _TourEnStagesState extends State<TourEnStages> {
     super.dispose();
   }
 
+  /// Cambia de etapa. Con «reducir movimiento» salta sin recorrido: `animateToPage` no
+  /// admite duración cero (lo comprueba el framework), así que ahí se usa `jumpToPage`.
+  void _irA(int pagina) {
+    if (reducirMovimiento(context)) {
+      _pageController.jumpToPage(pagina);
+    } else {
+      _pageController.animateToPage(
+        pagina,
+        duration: Movimiento.pagina,
+        curve: Movimiento.llega,
+      );
+    }
+  }
+
   void _irASiguiente() {
     if (_paginaActual < widget.etapas.length - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-      );
+      _irA(_paginaActual + 1);
     } else {
       widget.onCompletar?.call();
     }
   }
 
   void _irAAtras() {
-    if (_paginaActual > 0) {
-      _pageController.previousPage(
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-      );
-    }
+    if (_paginaActual > 0) _irA(_paginaActual - 1);
   }
 
   @override

@@ -167,9 +167,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @Override
     public EstadoDePagos estadoDePagos(UUID participanteId) {
         return aportes.consultar("/aportes/participantes/" + participanteId + "/estado", Estado.class)
-                // Un cuerpo sin los importes (`{}`) no es una respuesta: es «sin dato». Antes era un NPE (500) en vez
-                // del
-                // fallback declarado (carril I: hallado por HechosCaidaTest cuando el circuito vuelve a semiabrirse).
+                // Un cuerpo sin los importes (`{}`) no es una respuesta: es «sin dato» (antes, un NPE 500; carril I).
                 .filter(e -> e.totalAportado() != null && e.deudaVigente() != null && e.porAportar() != null)
                 .map(e -> new EstadoDePagos(
                         e.alDia(),
@@ -178,8 +176,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
                         new BigDecimal(e.porAportar()),
                         e.obligacionesAbiertas(),
                         e.moneda()))
-                // Sin respuesta no se afirma que esta al dia: es lo unico que no se
-                // puede suponer sin arriesgar el turno de otro.
+                // Sin respuesta no se afirma que esta al dia: es lo unico que no se puede suponer.
                 .orElse(new EstadoDePagos(false, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, "BOB"));
     }
 
@@ -228,8 +225,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
 
     @Override
     public boolean contactoSuprimido(String identificador, String categoria) {
-        // El contacto viaja en el CUERPO, no en la URL (90.2.2): una URL queda en historiales, proxies y logs del
-        // gateway.
+        // El contacto viaja en el CUERPO, no en la URL (90.2.2): una URL queda en historiales y logs.
         return notificaciones
                 .consultarPorCuerpo(
                         "/notificaciones/supresion/consultas",
@@ -262,6 +258,11 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @Override
     public String nivelDeKyc(UUID usuarioId) {
         return personas.nivelDeKyc(usuarioId);
+    }
+
+    @Override
+    public Optional<String> nivelDeKycSiResponde(UUID usuarioId) {
+        return personas.nivelDeKycSiResponde(usuarioId);
     }
 
     @Override

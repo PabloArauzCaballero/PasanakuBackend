@@ -24,6 +24,7 @@ class EstadoDeTramite extends StatelessWidget {
     this.fallo = false,
     this.caso,
     this.extra,
+    this.marca,
   });
 
   final IconData icono;
@@ -45,6 +46,11 @@ class EstadoDeTramite extends StatelessWidget {
   /// Algo propio del trámite entre el detalle y las etapas (un importe, por ejemplo).
   final Widget? extra;
 
+  /// Reemplaza el círculo con el ícono por otra marca de 96 dp (por ejemplo, la
+  /// celebración con el tilde que se dibuja). Va excluida de la semántica: el título ya
+  /// dice lo que pasó.
+  final Widget? marca;
+
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
@@ -54,17 +60,22 @@ class EstadoDeTramite extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ExcludeSemantics(
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: fondo, shape: BoxShape.circle),
-              child: SizedBox.square(
-                dimension: Tactil.minimo * 2,
-                child: Icon(
-                  icono,
-                  size: Espacio.s7 - Espacio.s2,
-                  color: frente,
-                ),
-              ),
-            ),
+            child: marca != null
+                ? SizedBox.square(dimension: Tactil.minimo * 2, child: marca)
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: fondo,
+                      shape: BoxShape.circle,
+                    ),
+                    child: SizedBox.square(
+                      dimension: Tactil.minimo * 2,
+                      child: Icon(
+                        icono,
+                        size: Espacio.s7 - Espacio.s2,
+                        color: frente,
+                      ),
+                    ),
+                  ),
           ),
           const SizedBox(height: Espacio.s5),
           Text(

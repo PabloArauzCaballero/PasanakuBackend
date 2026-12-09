@@ -1,5 +1,7 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/superficie_viva.dart';
+import 'package:aportaya_diseno/moviles/celebracion_de_exito.dart';
+import 'package:aportaya_movil/dominio/puertos/haptica.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligacion_abierta.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligaciones_por_api.dart';
@@ -23,6 +25,7 @@ void main() {
     dio, {
     String? monto,
     String? estado,
+    Haptica? haptica,
   }) async {
     tester.view.physicalSize = const Size(1080, 2280);
     tester.view.devicePixelRatio = 1;
@@ -31,6 +34,7 @@ void main() {
       conApp(
         const PantallaAportar(obligacionId: _obligacion),
         dio: dio,
+        haptica: haptica,
         // UX-M-02: el monto sale de la cuota leída del servidor (lectura propuesta,
         // servida acá por un doble del puerto), ya no de un parámetro de la ruta.
         extra: [
@@ -93,6 +97,66 @@ void main() {
     expect(find.text('Tu aporte quedó registrado'), findsOneWidget);
     expect(find.textContaining('PENDIENTE'), findsNothing);
   });
+
+  testWidgets(
+    'correcto: un pago nuevo celebra con el tilde y vibra una sola vez',
+    (tester) async {
+      final (:dio, :adaptador) = dioSimulado();
+      final haptica = _HapticaContada();
+      adaptador.onPost(
+        _ruta,
+        (s) => s.reply(201, {...pagoOk(), 'esNuevo': true}),
+      );
+      await abrir(tester, dio, haptica: haptica);
+      expect(find.byType(CelebracionDeExito), findsNothing);
+      await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
+      // La celebración es un diálogo que se cierra solo al terminar: se mira mientras corre.
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(CelebracionDeExito), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await asentar(tester);
+      expect(find.text('Tu aporte quedó registrado'), findsOneWidget);
+      expect(haptica.exitos, 1);
+    },
+  );
+
+  testWidgets('límite: un pago ya registrado no vuelve a celebrar', (
+    tester,
+  ) async {
+    final (:dio, :adaptador) = dioSimulado();
+    adaptador.onPost(
+      _ruta,
+      (s) => s.reply(200, {...pagoOk(), 'esNuevo': false}),
+    );
+    await abrir(tester, dio);
+    await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
+    await asentar(tester);
+    expect(find.byType(CelebracionDeExito), findsNothing);
+    expect(find.text('Tu aporte quedó registrado'), findsOneWidget);
+  });
+
+  testWidgets(
+    'inválido: si el cobro falla, no hay tilde ni vibración de éxito',
+    (tester) async {
+      final (:dio, :adaptador) = dioSimulado();
+      final haptica = _HapticaContada();
+      adaptador.onPost(
+        _ruta,
+        (s) => s.reply(422, {
+          'codigo': 'AP-CU21-03',
+          'mensaje': 'x',
+          'detalle': {},
+          'trazaId': 't',
+        }),
+      );
+      await abrir(tester, dio, haptica: haptica);
+      await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
+      await asentar(tester);
+      expect(find.byType(CelebracionDeExito), findsNothing);
+      expect(haptica.exitos, 0);
+    },
+  );
 
   testWidgets('límite: la respuesta de un reintento (200) también confirma', (
     tester,
@@ -182,4 +246,18 @@ class _CuotaDe implements PuertoDeObligaciones {
   });
   @override
   Future<List<ObligacionAbierta>> abiertas(String p) async => const [];
+}
+
+class _HapticaContada implements Haptica {
+  int exitos = 0;
+  @override
+  Future<void> exito() async => exitos++;
+  @override
+  Future<void> seleccion() async {}
+  @override
+  Future<void> botonPrimario() async {}
+  @override
+  Future<void> avisoDeCredencialesIncorrectas() async {}
+  @override
+  Future<void> errorQueBloqueaDinero() async {}
 }

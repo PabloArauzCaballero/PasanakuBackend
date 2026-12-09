@@ -83,6 +83,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-09 · D29 (Pablo): la URL de la que se descargo la cotizacion oficial del BCB (con `fecha` y
+    # `cargado_en` forman su procedencia, regla 97.4.2). NULL en las cargadas a mano y en las de antes.
+    ("tipo_cambio", "fuente_url"),
     # 2026-12-08 · D7 (decisiones de Pablo): cuando la solicitud de ingreso sin respuesta del organizador
     # escaló al backoffice (48 h). NULL en las de antes y mientras no escale (expandir, regla 97.3.5).
     ("solicitud_ingreso", "escalada_en"),

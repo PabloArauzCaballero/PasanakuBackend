@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_pasos.dart';
 import 'package:aportaya_diseno/moleculas/desglose_de_cobro.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
+import 'package:aportaya_diseno/organismos/tarjeta_mi_turno_llego.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
@@ -17,8 +18,17 @@ bool esCero(String monto) => RegExp(r'^0+(\.0+)?$').hasMatch(monto.trim());
 /// La entrega del turno: en qué paso va y, línea por línea, de dónde sale lo que te llega
 /// (regla 91.3.4). El bruto, cada descuento y el neto son los del servidor: no se recalculan.
 class TarjetaDeEntrega extends StatelessWidget {
-  const TarjetaDeEntrega({super.key, required this.entrega});
+  const TarjetaDeEntrega({
+    super.key,
+    required this.entrega,
+    this.nombreDelGrupo,
+    this.turno,
+  });
   final MiEntrega entrega;
+
+  /// Para la tarjeta «Mi turno llegó», que los nombra.
+  final String? nombreDelGrupo;
+  final int? turno;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +40,17 @@ class TarjetaDeEntrega extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // H7.S2.M3: solo con la entrega ya ACREDITADA y con algo que recibir (neto > 0).
+        // Antes de estar cobrada no se celebra nada (regla 91.3); con neto cero tampoco.
+        if (e.etapa == EtapaDeEntrega.entregada && !esCero(e.neto.monto)) ...[
+          TarjetaMiTurnoLlego(
+            monto: e.neto.monto,
+            moneda: e.moneda,
+            grupo: nombreDelGrupo,
+            turno: turno,
+          ),
+          const SizedBox(height: Espacio.s3),
+        ],
         Tarjeta(
           etiqueta: TextosDelCobro.tuEntrega,
           child: Column(

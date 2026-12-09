@@ -1366,6 +1366,14 @@ CREATE TRIGGER tg_cargo_comision_moneda_del_devengo
   BEFORE INSERT OR UPDATE OF moneda, devengo_id ON cargo_comision
   FOR EACH ROW EXECUTE FUNCTION fn_tar_cargo_moneda_del_devengo();
 
+-- R-TAR-21 · una cotizacion del BCB lleva la URL de la que se descargo (D29, Pablo 2026-12-09; regla 97.4.2:
+-- procedencia registrada). Con `fecha` y `cargado_en` (la hora) es lo que permite reconstruir de donde salio el valor.
+-- La URL no se infiere: la tarea de descarga la escribe junto con la cotizacion y la base rechaza la que no la trae.
+ALTER TABLE tipo_cambio DROP CONSTRAINT IF EXISTS ck_tipo_cambio_url_del_bcb;
+ALTER TABLE tipo_cambio DROP CONSTRAINT IF EXISTS ck_tipo_cambio_url_del_bcb;
+ALTER TABLE tipo_cambio
+  ADD CONSTRAINT ck_tipo_cambio_url_del_bcb CHECK (fuente <> 'BCB' OR (fuente_url IS NOT NULL AND length(btrim(fuente_url)) > 0));
+
 
 -- ---------------------------------------------------------------------
 -- R-UIF — Prevención de LGI/FT y reportes

@@ -100,6 +100,7 @@ ALTER TABLE catalogo.tarifario ALTER COLUMN publicado_en DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN tarifario_anterior_id DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN url_publicacion DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN vigente_hasta DROP NOT NULL;
+ALTER TABLE catalogo.tipo_cambio ALTER COLUMN fuente_url DROP NOT NULL;
 ALTER TABLE catalogo.umbral_reporte_uif ALTER COLUMN ventana_dias_calendario DROP NOT NULL;
 ALTER TABLE catalogo.umbral_reporte_uif ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE comun.bitacora_evento ALTER COLUMN actor_rol DROP NOT NULL;
