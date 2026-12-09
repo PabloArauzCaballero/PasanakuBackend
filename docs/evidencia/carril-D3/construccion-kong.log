@@ -1,0 +1,60 @@
+#1 transferring dockerfile: 2.61kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/kong:3.9.1
+#2 DONE 1.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 100.42kB done
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/library/kong:3.9.1@sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c
+#5 resolve docker.io/library/kong:3.9.1@sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c 0.0s done
+#5 sha256:c7ab210ff1d911c416f671eca9d48ae5fecf4835361a65a1ee7293b0fd543c71 1.05MB / 90.69MB 0.2s
+#5 sha256:c7ab210ff1d911c416f671eca9d48ae5fecf4835361a65a1ee7293b0fd543c71 24.12MB / 90.69MB 0.3s
+#5 sha256:ae500fe64d1ab1a86893be2364c944fec4890fb5e90e294ff9df4f46f60e6eb3 1.16kB / 1.16kB 0.2s done
+#5 sha256:29c50d4d5acfb66154ee918bd062a98f61ccaae3d5666394983282597191a922 125B / 125B 0.1s done
+#5 sha256:cb259a83ac3dd9fea0b394df41df2b298adf0df938fef5999475af18a751c257 0B / 29.73MB 0.2s
+#5 sha256:cb259a83ac3dd9fea0b394df41df2b298adf0df938fef5999475af18a751c257 29.73MB / 29.73MB 0.4s done
+#5 sha256:c7ab210ff1d911c416f671eca9d48ae5fecf4835361a65a1ee7293b0fd543c71 56.62MB / 90.69MB 0.6s
+#5 extracting sha256:cb259a83ac3dd9fea0b394df41df2b298adf0df938fef5999475af18a751c257
+#5 sha256:c7ab210ff1d911c416f671eca9d48ae5fecf4835361a65a1ee7293b0fd543c71 73.40MB / 90.69MB 0.8s
+#5 sha256:c7ab210ff1d911c416f671eca9d48ae5fecf4835361a65a1ee7293b0fd543c71 90.69MB / 90.69MB 0.9s
+#5 sha256:c7ab210ff1d911c416f671eca9d48ae5fecf4835361a65a1ee7293b0fd543c71 90.69MB / 90.69MB 1.0s done
+#5 extracting sha256:cb259a83ac3dd9fea0b394df41df2b298adf0df938fef5999475af18a751c257 0.7s done
+#5 DONE 1.2s
+
+#5 [1/4] FROM docker.io/library/kong:3.9.1@sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c
+#5 extracting sha256:29c50d4d5acfb66154ee918bd062a98f61ccaae3d5666394983282597191a922 done
+#5 extracting sha256:c7ab210ff1d911c416f671eca9d48ae5fecf4835361a65a1ee7293b0fd543c71
+#5 extracting sha256:c7ab210ff1d911c416f671eca9d48ae5fecf4835361a65a1ee7293b0fd543c71 2.7s done
+#5 DONE 3.9s
+
+#5 [1/4] FROM docker.io/library/kong:3.9.1@sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c
+#5 extracting sha256:ae500fe64d1ab1a86893be2364c944fec4890fb5e90e294ff9df4f46f60e6eb3 done
+#5 DONE 3.9s
+
+#6 [2/4] COPY --chown=kong:kong kong.test.yml /opt/aportaya/kong.yml
+#6 DONE 1.6s
+
+#7 [3/4] COPY --chown=kong:kong inyectar.lua arrancar.sh rutas-solo-test.yml /opt/aportaya/
+#7 DONE 0.0s
+
+#8 [4/4] COPY --chown=kong:kong salud.sh /opt/aportaya/
+#8 DONE 0.0s
+
+#9 exporting to image
+#9 exporting layers 0.0s done
+#9 exporting manifest sha256:6cfdf951e921122fc4a723c7dba6f96fdd6b318023fd62e8a66e3f471cb594c3 done
+#9 exporting config sha256:d437a9fb1b63637e02ee1feb47e5ef5a33b97d7a48be0e273cf9e1ed136e8168 done
+#9 exporting attestation manifest sha256:636902380390be4dff08add54def5a77f7dd62c57aefeed4753811462ddcf818 done
+#9 exporting manifest list sha256:68b604bfa3e0ff2ab81842ac07bb5da05527a6c26c64d0848cfe3a431385cb3e done
+#9 naming to docker.io/aportaya/kong:test
+#9 naming to docker.io/aportaya/kong:test done
+#9 unpacking to docker.io/aportaya/kong:test
+#9 unpacking to docker.io/aportaya/kong:test 3.4s done
+#9 DONE 3.5s

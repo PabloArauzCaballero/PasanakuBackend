@@ -95,8 +95,8 @@ log "tablas: $(docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "
 
 # --- 4. Jars e imagenes ----------------------------------------------------------------------------
 if [ $SIN_BUILD = 0 ]; then
-  TAREAS=(:plataforma:gateway:bootJar); for s in "${SERVICIOS[@]}"; do TAREAS+=(":servicios:$s:bootJar"); done
-  log "gradle bootJar (15 servicios + gateway)"
+  TAREAS=(); for s in "${SERVICIOS[@]}"; do TAREAS+=(":servicios:$s:bootJar"); done
+  log "gradle bootJar (15 servicios; el gateway es Kong, ADR-060, sin Gradle)"
   ./gradlew --no-daemon -q "${TAREAS[@]}" >"$TMP/gradle.log" 2>&1 || { tail -30 "$TMP/gradle.log"; exit 7; }
 fi
 cat >"$TMP/wget" <<'SH'
@@ -128,8 +128,9 @@ EXPOSE 8080
 ENV JAVA_TOOL_OPTIONS="-Xmx300m -Xss512k -XX:MaxMetaspaceSize=200m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"
 ENTRYPOINT ["java","-Djava.security.egd=file:/dev/urandom","-Djna.boot.library.path=/app/nativo","-Djna.library.path=/app/nativo","-Djna.nounpack=true","org.springframework.boot.loader.launch.JarLauncher"]
 DF
-for s in gateway "${SERVICIOS[@]}"; do
-  [ "$s" = gateway ] && jar=plataforma/gateway/build/libs/gateway-1.0.0.jar || jar="servicios/$s/build/libs/$s-1.0.0.jar"
+docker build -q -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.yml -t aportaya/kong:local despliegue/kong >/dev/null 2>"$TMP/img-kong.log" || { log "ERROR imagen kong"; tail -20 "$TMP/img-kong.log"; exit 8; }
+for s in "${SERVICIOS[@]}"; do
+  jar="servicios/$s/build/libs/$s-1.0.0.jar"
   [ -f "$jar" ] || { log "ERROR: falta $jar"; exit 8; }
   cp "$jar" "$TMP/app.jar"
   docker build -q -t "aportaya/$s:local" "$TMP" >/dev/null 2>"$TMP/img-$s.log" || { log "ERROR imagen $s"; cat "$TMP/img-$s.log"; exit 8; }
@@ -149,12 +150,12 @@ IDENTIDAD_CONTENEDOR=aportaya-identidad SECRETOS_DIR="$TMP/secretos" CRYPTO_PYLI
 rc_cuentas=$?
 grep -E 'creadas|ERROR' "$TMP/cuentas.log"
 if [ $rc_cuentas -ne 0 ] || grep -q 'ERROR' "$TMP/cuentas.log"; then log "ERROR: el aprovisionamiento de cuentas de servicio fallo (rc=$rc_cuentas)"; exit 9; fi
-for s in grupos entregas inversiones garantia; do
+for s in grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad; do
   [ -s "$TMP/secretos/$s-cuenta-servicio-test.env" ] || { log "ERROR: falta $TMP/secretos/$s-cuenta-servicio-test.env"; exit 9; }
 done
 # servicios.yml las declara con valor literal vacio: se inyectan con un override TEMPORAL (fuera del repo, modo 600).
 OVR="$TMP/secretos/override.yml"; umask 077; echo "services:" >"$OVR"
-for s in grupos entregas inversiones garantia; do
+for s in grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad; do
   echo "  $s:" >>"$OVR"; echo "    environment:" >>"$OVR"
   sed -E 's/^([A-Z_]+)=(.*)$/      \1: "\2"/' "$TMP/secretos/$s-cuenta-servicio-test.env" | grep -E '^      [A-Z_]+:' >>"$OVR"
 done
@@ -167,8 +168,8 @@ sed -i '/^  grupos:$/{n;a\      APORTAYA_GRUPOS_TRABAJOS_APERTURA_PERIODOS_CRON:
 sed -i '/^  grupos:$/{n;a\      APORTAYA_GRUPOS_TRABAJOS_RECONCILIACION_CUOTAS_CRON: "45 * * * * *"\n      APORTAYA_GRUPOS_TRABAJOS_RECONCILIACION_CUOTAS_MARGEN: "PT1M"
 }' "$OVR"
 umask 022
-log "arrancando 15 servicios + gateway + nginx"
-docker compose -f "$BASE" -f "$SERV" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps "${SERVICIOS[@]}" gateway nginx >"$TMP/up.log" 2>&1 || { tail -20 "$TMP/up.log"; exit 9; }
+log "arrancando 15 servicios + gateway (Kong)"
+docker compose -f "$BASE" -f "$SERV" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps "${SERVICIOS[@]}" gateway >"$TMP/up.log" 2>&1 || { tail -20 "$TMP/up.log"; exit 9; }
 for i in $(seq 1 90); do
   sanos=0; malos=""
   for s in "${SERVICIOS[@]}" gateway; do
@@ -181,5 +182,5 @@ done
 log "servicios healthy: $sanos/16${malos:+ · pendientes:$malos}"
 docker ps --format '{{.Names}}\t{{.Status}}' | sort
 [ $sanos = 16 ] || exit 10
-code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/nginx-vivo); log "nginx /nginx-vivo -> $code"
-[ "$code" = 200 ] || { log "ERROR: NGINX no responde 200"; exit 11; }
+code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/.well-known/jwks.json); log "gateway /.well-known/jwks.json -> $code"
+[ "$code" = 200 ] || { log "ERROR: el gateway no responde 200 al JWKS"; exit 11; }
