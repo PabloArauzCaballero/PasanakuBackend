@@ -140,6 +140,11 @@ class _PantallaDePruebaDeVidaState extends ConsumerState<PantallaDePruebaDeVida>
 
   String? _pistaActual() {
     if (_prueba.finalizada || _prueba.fotoTomada) return null;
+    // Sin permiso no hay cara que buscar: el aviso del visor ya explica qué hacer.
+    if (_prueba.permiso == EstadoDePermiso.denegado ||
+        _prueba.permiso == EstadoDePermiso.denegadoParaSiempre) {
+      return null;
+    }
     if (_prueba.estado.fase == FaseDePose.cuentaAtras) {
       return TextosDeCaptura.instruccionDuranteCuenta(_prueba.pose);
     }

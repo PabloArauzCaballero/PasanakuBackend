@@ -1,7 +1,9 @@
 @Tags(['capturas'])
 library;
 
+import 'package:aportaya_movil/pantallas/arranque/pantalla_configuracion_invalida.dart';
 import 'package:aportaya_movil/pantallas/identidad/pantalla_tour.dart';
+import 'package:aportaya_movil/pantallas/soporte/pantalla_bloqueo_plataforma.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/vista_enlace_del_grupo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -93,6 +95,36 @@ void main() {
           );
         });
       }
+      testWidgets('configuración inválida · $ancho · $tema', (t) async {
+        t.platformDispatcher.platformBrightnessTestValue = brillo;
+        addTearDown(t.platformDispatcher.clearAllTestValues);
+        t.view.physicalSize = tam;
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        await t.pumpWidget(const PantallaConfiguracionInvalida());
+        await t.pumpAndSettle();
+        await fotoDeCaptura(
+          t,
+          '$_salida/configuracion-invalida-$ancho-$tema.png',
+          'configuracion invalida $ancho $tema',
+        );
+      });
+      testWidgets('bloqueo de plataforma · $ancho · $tema', (t) async {
+        await montarParaCaptura(
+          t,
+          const PantallaBloqueoPlataforma(),
+          dioSimulado().dio,
+          brillo,
+          tam,
+          escalaDeTexto: 1.0,
+        );
+        await asentar(t);
+        await fotoDeCaptura(
+          t,
+          '$_salida/bloqueo-plataforma-$ancho-$tema.png',
+          'bloqueo plataforma $ancho $tema',
+        );
+      });
     }
   }
 }
