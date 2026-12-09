@@ -39,6 +39,21 @@ public class EntregaRepositorio {
                 .fetchOptional(this::aEntrega);
     }
 
+    /**
+     * Las deducciones VIGENTES de la entrega (las no revertidas), por tipo, en la moneda de la entrega: lo que el asiento del
+     * desembolso tiene que explicar linea por linea (regla 91.3.4).
+     */
+    public List<bo.aportaya.entregas.dominio.AsientoDeEntrega.Deduccion> deduccionesVigentes(
+            DSLContext dsl, UUID entregaId, Moneda moneda) {
+        return dsl.select(DSL.field("tipo", String.class), DSL.field("monto", BigDecimal.class))
+                .from(DSL.table(DSL.name("entregas", "deduccion_entrega")))
+                .where(DSL.field("entrega_id", UUID.class).eq(entregaId))
+                .and(DSL.field("revertida_en").isNull())
+                .orderBy(DSL.field("aplicada_en"), DSL.field("id"))
+                .fetch(r -> new bo.aportaya.entregas.dominio.AsientoDeEntrega.Deduccion(
+                        r.get(0, String.class), Dinero.de(r.get(1, BigDecimal.class), moneda)));
+    }
+
     public UUID crear(
             DSLContext dsl,
             UUID grupoId,

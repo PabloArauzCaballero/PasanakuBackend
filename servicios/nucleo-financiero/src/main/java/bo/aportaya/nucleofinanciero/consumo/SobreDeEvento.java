@@ -52,6 +52,13 @@ final class SobreDeEvento {
         return UUID.fromString(cuerpo.get(campo).asText());
     }
 
+    String texto(String campo) {
+        if (!cuerpo.hasNonNull(campo) || cuerpo.get(campo).asText().isBlank()) {
+            throw new IllegalArgumentException("El evento no trae " + campo);
+        }
+        return cuerpo.get(campo).asText();
+    }
+
     private String cabecera(String nombre) {
         Header h = registro.headers().lastHeader(nombre);
         if (h == null || h.value() == null) {
