@@ -12,15 +12,20 @@
 ## H1 — Cerrar las filas
 **CA:** Dado el estado de dev, cuando se corre el DoD de cada fila, entonces queda HECHO/DESCARTADO/BLOQUEADO con evidencia.
 **DoD:** plan_status de los cuatro planes sin las filas en A MEDIAS salvo DECISION_REQUIRED declaradas.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS
+
+### H1.S1 — Las ocho filas
+**CA:** cada fila con su estado final y evidencia.
+**DoD:** `plan_status.py` de los cuatro planes.
+**Estado:** A MEDIAS
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | l4l6 H2.S1.M4 app sin subasta | sin pantalla ni ruta de subasta | `flutter analyze`, `flutter test` | TODO |
-| H1.M2 | l2 H1.S1.M2 tablas de subastas fuera (D27, #805) | tablas no existen en base nueva; contract aborta con filas | aplicar.sql + generadores sin diff | TODO |
-| H1.M3 | l2 H1.S2.M4 cobertura manual 410 (D27) | 410 sin escritura | webTest garantía | TODO |
-| H1.M4 | l2 H1.S2.M7 cifras de disolución/reemplazo de sus dueños | contrato simulado en 3 niveles | tests | TODO |
-| H1.M5 | l1 H1.S1.M5 BOLA aportes / recaudo | matriz negativa | webTest aportes | TODO |
-| H1.M6 | l1 H1.S1.M13 webhook_pasarela particionada | partición por retención | aplicar.sql + deriva | TODO |
-| H1.M7 | l3l5 H1.S2.M6 sello de cadena | hechos desde el mayor, 3 niveles | test transparencia | TODO |
-| H1.M8 | l3l5 H1.S2.M10 publicidad | tope; resto DECISION_REQUIRED | CU113Test | TODO |
+| H1.S1.M1 | l4l6 H2.S1.M4 app sin subasta | sin pantalla ni ruta de subasta | `flutter analyze`, `flutter test` | HECHO |
+| H1.S1.M2 | l2 H1.S1.M2 tablas de subastas fuera (D27, #805) | tablas no existen en base nueva; contract aborta con filas | aplicar.sql + generadores sin diff | HECHO |
+| H1.S1.M3 | l2 H1.S2.M4 cobertura manual 410 (D27) | 410 sin escritura | webTest garantía | HECHO |
+| H1.S1.M4 | l2 H1.S2.M7 cifras de disolución/reemplazo de sus dueños | contrato simulado en 3 niveles | tests | BLOQUEADO |
+| H1.S1.M5 | l1 H1.S1.M5 BOLA aportes / recaudo | matriz negativa | webTest aportes | HECHO |
+| H1.S1.M6 | l1 H1.S1.M13 webhook_pasarela particionada | partición por retención | aplicar.sql + deriva | HECHO |
+| H1.S1.M7 | l3l5 H1.S2.M6 sello de cadena | hechos desde el mayor, 3 niveles | test transparencia | BLOQUEADO |
+| H1.S1.M8 | l3l5 H1.S2.M10 publicidad | tope; resto DECISION_REQUIRED | CU113Test | HECHO |
