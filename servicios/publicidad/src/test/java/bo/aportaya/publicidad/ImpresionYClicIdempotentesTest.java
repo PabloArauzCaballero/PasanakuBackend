@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** CU-113 · F1.L5.M29 · un reintento con la misma clave no cobra dos veces (regla 91.1.4, R-PUB-15 y R-PUB-16). */
-class CU113IdempotenciaTest extends EscenarioDeCampana {
+class ImpresionYClicIdempotentesTest extends EscenarioDeCampana {
 
     @Test
     @DisplayName(

@@ -24,7 +24,7 @@ import org.springframework.beans.factory.support.StaticListableBeanFactory;
  * entregas y nucleo-financiero todavia no exponen esas cifras, asi que esto prueba el CONTRATO que garantia espera en
  * sus tres niveles (regla 65) y no sustituye la integracion real.
  */
-class CU67ConCifrasDeSusDuenosTest extends BaseDeGarantia {
+class DisolucionConCifrasDeDuenosConDobleTest extends BaseDeGarantia {
 
     @AfterEach
     void limpiar() {

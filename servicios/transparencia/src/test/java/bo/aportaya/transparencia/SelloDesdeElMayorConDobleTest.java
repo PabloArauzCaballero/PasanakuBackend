@@ -24,7 +24,7 @@ import org.springframework.beans.factory.support.StaticListableBeanFactory;
  * (nucleo-financiero, F4.L5.M52) todavia no expone el endpoint, asi que esto prueba el CONTRATO que transparencia
  * espera en sus tres niveles (regla 65) y no sustituye la integracion real.
  */
-class CU72DesdeElMayorTest extends BaseDeTransparencia {
+class SelloDesdeElMayorConDobleTest extends BaseDeTransparencia {
 
     private static final OffsetDateTime HASTA = OffsetDateTime.now(ZoneOffset.UTC);
     private static final OffsetDateTime DESDE = HASTA.minusDays(30);
