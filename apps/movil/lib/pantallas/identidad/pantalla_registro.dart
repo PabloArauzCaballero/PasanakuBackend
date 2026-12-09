@@ -24,6 +24,7 @@ import 'pasos_alta/paso_retomar_alta.dart';
 import 'pasos_alta/transicion_de_paso_alta.dart';
 import 'mostrar_celebracion_de_alta.dart';
 import 'textos.dart';
+import 'textos_del_alta.dart';
 import '../../navegacion/retorno_de_invitacion.dart';
 import '../../proveedores/haptica.dart';
 
@@ -130,12 +131,15 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // La advertencia va en el primer paso y no en todos: es sobre
-                        // estos campos. Al retomar no: ahí la contraseña va al final.
+                        // Una línea de contexto por paso (H6.S3.M4): qué se pide y qué se
+                        // puede dejar para después. En el primero, la advertencia sobre
+                        // estos campos; al retomar no: ahí la contraseña va al final.
                         // H6 (CORR-B): se desplaza con el formulario; fija arriba le
                         // quitaba a un teléfono chico un cuarto del alto útil.
-                        if (estado.paso == PasoAlta.cuenta && !retomando)
+                        if (introDelPaso(estado.paso, retomando: retomando)
+                            case final intro?)
                           Padding(
+                            key: const ValueKey('alta-intro-del-paso'),
                             padding: const EdgeInsets.fromLTRB(
                               Espacio.s4,
                               Espacio.s3,
@@ -143,7 +147,7 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
                               0,
                             ),
                             child: Text(
-                              TextosIdentidad.registroIntro,
+                              intro,
                               style: Tipo.cuerpoChico.copyWith(color: t.text2),
                             ),
                           ),
@@ -186,3 +190,15 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
 /// Ancho máximo del alta en pantallas anchas: un formulario de una columna se lee
 /// mejor a 560 dp que estirado al ancho de un monitor.
 const double anchoDelAlta = 560;
+
+/// La línea de contexto de cada paso, o `null` si el paso ya se explica solo: el primero
+/// trae su advertencia (salvo al retomar), el del código dice adónde llegó, y el contrato
+/// abre con «Último paso».
+String? introDelPaso(PasoAlta paso, {bool retomando = false}) => switch (paso) {
+  PasoAlta.cuenta => retomando ? null : TextosIdentidad.registroIntro,
+  PasoAlta.correo => null,
+  PasoAlta.documento => TextosDelAlta.introDocumento,
+  PasoAlta.datos => TextosDelAlta.introDatos,
+  PasoAlta.actividad => TextosDelAlta.introActividad,
+  PasoAlta.contrato => null,
+};
