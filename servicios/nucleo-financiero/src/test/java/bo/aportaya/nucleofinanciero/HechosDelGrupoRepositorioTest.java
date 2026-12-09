@@ -127,7 +127,7 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
 
         var hechos = transaccion.execute(t -> consulta.de(grupo, DESDE, HASTA, transparencia()));
 
-        assertThat(hechos).extracting(HechosDelGrupoRepositorio.Asiento::id).containsExactly(primero, segundo);
+        assertThat(hechos).extracting(ConsultarHechosDelGrupo.Asiento::id).containsExactly(primero, segundo);
         assertThat(hechos.get(0).porMoneda()).singleElement().satisfies(p -> {
             assertThat(p.moneda()).isEqualTo("BOB");
             assertThat(p.debe()).isEqualByComparingTo("500.00");
@@ -155,16 +155,14 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
 
         var hechos = transaccion.execute(t -> consulta.de(grupo, DESDE, HASTA, transparencia()));
 
-        assertThat(hechos)
-                .extracting(HechosDelGrupoRepositorio.Asiento::id)
-                .containsExactly(enElBordeInferior, reverso);
+        assertThat(hechos).extracting(ConsultarHechosDelGrupo.Asiento::id).containsExactly(enElBordeInferior, reverso);
     }
 
     @Test
     @DisplayName("limite: sin asientos la lista es vacia; dos monedas son dos hechos, nunca una suma")
     void vacioYDosMonedas() {
         UUID grupo = grupo();
-        List<HechosDelGrupoRepositorio.Asiento> ninguno =
+        List<ConsultarHechosDelGrupo.Asiento> ninguno =
                 transaccion.execute(t -> consulta.de(grupo, DESDE, HASTA, transparencia()));
         assertThat(ninguno).isEmpty();
 
