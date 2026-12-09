@@ -20,4 +20,9 @@
 | H1.S1.M3 | H17.S9.M7: prueba de billetera | 6/6 | `flutter test h17_billetera_acciones_test` | HECHO |
 
 ## H2 — Filas contra el stack local
-Una por fila de origen; se ejecutan según capacidad del entorno y se registran en cada plan de origen. **Estado:** TODO
+**Estado:** A MEDIAS (ver REPORTE). Se levantó Postgres 5433 + Kafka + 8 servicios y la reproducción de `tableros.real.ts` pasó 2/2; `mesa-de-entrega` y `roles-y-cuentas` fallaron por falta de cuentas de servicio del ensayo (ENVIRONMENT).
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | H7.S5.M2: inventario exhaustivo de lecturas sin rastro | tabla de 30 filas con helper a reutilizar | `evidencia/H7.S5.M2-inventario-sin-rastro.md` | HECHO |
+| H2.S1.M2 | Resto de las filas del encargo (H3.S1.M4, H12, H14, H16.S1.M2, H17.S7.M3, planes de octubre) | cada una HECHO o con simulación 65 | corrida contra el stack local | A MEDIAS |
