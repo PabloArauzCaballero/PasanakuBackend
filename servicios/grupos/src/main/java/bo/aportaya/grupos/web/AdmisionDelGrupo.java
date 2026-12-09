@@ -34,16 +34,15 @@ public class AdmisionDelGrupo {
     }
 
     /**
-     * Sustituye al administrador. Que el entrante sea organizador habilitado se pregunta ANTES de la transaccion
+     * Sustituye al administrador. Que el entrante tenga KYC suficiente (D25: ya no hay organizador habilitado) se pregunta ANTES de la transaccion
      * (invariante 6) a quien lo sabe; sin respuesta afirmativa no se sustituye (denegar por omision).
      */
     public SustitucionAdministrador sustituir(
             UUID grupoId, UUID clave, EntradaSustitucionAdministrador cuerpo, ContextoSesion ctx) {
-        if (afuera.organizadorHabilitadoDelUsuario(cuerpo.getNuevoAdministradorId())
-                .isEmpty()) {
+        if (!bo.aportaya.grupos.dominio.TraspasoAdmisible.NivelDeKyc.suficiente(afuera.nivelDeKyc(cuerpo.getNuevoAdministradorId()), "BASICO")) {
             throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                     bo.aportaya.plataforma.dominio.CodigoError.de(68, 14),
-                    "El nuevo administrador debe estar habilitado como organizador.");
+                    "El nuevo administrador debe tener su identidad verificada.");
         }
         var s = sustitucion.ejecutar(
                 new SustituirAdministrador.Entrada(

@@ -83,9 +83,6 @@ public class CU20CrearGrupo {
             throw new ErrorDeNegocio(
                     CodigoError.de(20, 1), "No hay un tarifario vigente, asi que todavia no se puede crear el grupo.");
         }
-        if (entrada.organizador().isEmpty() || !entrada.organizadorHabilitado()) {
-            throw new ErrorDeNegocio(CodigoError.de(20, 2), "Ese organizador no esta habilitado.");
-        }
         if (!entrada.licenciaHabilitaElServicio()) {
             throw new ErrorDeNegocio(CodigoError.de(20, 4), "El servicio no esta habilitado en este momento.");
         }
@@ -93,7 +90,7 @@ public class CU20CrearGrupo {
         return datos.conContexto(ctx, dsl -> {
             // En la huella entra la etapa PEDIDA, no la minima derivada: omitida, la minima sale de la etapa actual del
             // organizador, que puede cambiar entre el alta y su reintento; y las altas de antes conservan su huella.
-            String huella = TextoDelReglamento.hash(entrada.datos().toString() + "|" + entrada.organizador()
+            String huella = TextoDelReglamento.hash(entrada.datos().toString()
                     + (entrada.etapaMinimaPedida() != null ? "|" + entrada.etapaMinimaPedida() : ""));
             var anterior = creacion.altaAnterior(dsl, ctx.usuarioId(), entrada.claveIdempotencia());
             if (anterior.isPresent()) {
@@ -104,12 +101,10 @@ public class CU20CrearGrupo {
                 }
                 return new SalidaCreacion(alta.grupoId(), alta.fondo());
             }
-            exigirCupoDeOrganizador(dsl, entrada.organizador().orElseThrow(), entrada.limiteDeGrupos());
             UUID grupo = creacion.crear(
                     dsl,
                     entrada.datos(),
                     codigoPublico(),
-                    entrada.organizador(),
                     quorumPorOmision,
                     entrada.reputacionMinima(),
                     ahora);
@@ -158,97 +153,31 @@ public class CU20CrearGrupo {
                 .isPresent());
     }
 
-    /**
-     * Limite de grupos simultaneos de la habilitacion (CU-20, {@code AP-CU20-06}). Cuentan los
-     * grupos que siguen vivos; los finalizados, cancelados o disueltos no. Un candado por organizador dentro de la
-     * transaccion: sin el, dos altas al mismo tiempo cuentan lo mismo y pasan las dos.
-     */
-    private static void exigirCupoDeOrganizador(org.jooq.DSLContext dsl, UUID organizador, int limite) {
-        int vivos = Datos.comoSistema(dsl, () -> {
-            dsl.fetch("SELECT pg_advisory_xact_lock(hashtext(?))", "cu20-organizador-" + organizador);
-            return dsl.fetchOne(
-                            """
-                            SELECT count(*)::int FROM grupos.grupo
-                             WHERE organizador_id = ?
-                               AND estado NOT IN ('FINALIZADO', 'CANCELADO', 'DISUELTO_ANTICIPADAMENTE')
-                            """,
-                            organizador)
-                    .get(0, Integer.class);
-        });
-        if (vivos >= limite) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(20, 6),
-                    "Ya organizas %d grupos, el maximo que te permite tu habilitacion. Termina o cancela uno antes de crear otro."
-                            .formatted(vivos));
-        }
-    }
-
     private String codigoPublico() {
         return "GR-" + ids.nuevo().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
     }
 
+    /**
+     * D25 (2026-12-09): ya no hay organizador profesional. Quien crea el grupo —participante con KYC suficiente,
+     * verificado antes por el mapeo web— queda como su administrador, sin custodia (regla 91.5).
+     */
     public record EntradaCreacion(
             GrupoNuevo datos,
-            Optional<UUID> organizador,
-            boolean organizadorHabilitado,
             Optional<UUID> tarifarioVigenteId,
             boolean licenciaHabilitaElServicio,
             UUID claveIdempotencia,
-            int limiteDeGrupos,
             String nombreDelCreador,
             BigDecimal reputacionMinima,
             String etapaMinimaPedida) {
 
-        /** Con la minima ya resuelta y sin etapa pedida (la del organizador por omision). */
-        @SuppressWarnings("checkstyle:ParameterNumber")
+        /** Sin etapa minima (reputacion_minima 0): la forma de antes de las etapas. */
         public EntradaCreacion(
                 GrupoNuevo datos,
-                Optional<UUID> organizador,
-                boolean organizadorHabilitado,
                 Optional<UUID> tarifarioVigenteId,
                 boolean licenciaHabilitaElServicio,
                 UUID claveIdempotencia,
-                int limiteDeGrupos,
-                String nombreDelCreador,
-                BigDecimal reputacionMinima) {
-            this(
-                    datos,
-                    organizador,
-                    organizadorHabilitado,
-                    tarifarioVigenteId,
-                    licenciaHabilitaElServicio,
-                    claveIdempotencia,
-                    limiteDeGrupos,
-                    nombreDelCreador,
-                    reputacionMinima,
-                    null);
-        }
-
-        /**
-         * Sin etapa minima (reputacion_minima 0): la forma de antes de las etapas, para los llamadores que no la
-         * resuelven. La API siempre la resuelve ({@code MapeoDeAltaDeGrupo}).
-         */
-        @SuppressWarnings("checkstyle:ParameterNumber")
-        public EntradaCreacion(
-                GrupoNuevo datos,
-                Optional<UUID> organizador,
-                boolean organizadorHabilitado,
-                Optional<UUID> tarifarioVigenteId,
-                boolean licenciaHabilitaElServicio,
-                UUID claveIdempotencia,
-                int limiteDeGrupos,
                 String nombreDelCreador) {
-            this(
-                    datos,
-                    organizador,
-                    organizadorHabilitado,
-                    tarifarioVigenteId,
-                    licenciaHabilitaElServicio,
-                    claveIdempotencia,
-                    limiteDeGrupos,
-                    nombreDelCreador,
-                    BigDecimal.ZERO,
-                    null);
+            this(datos, tarifarioVigenteId, licenciaHabilitaElServicio, claveIdempotencia, nombreDelCreador, BigDecimal.ZERO, null);
         }
     }
 

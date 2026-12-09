@@ -117,16 +117,16 @@ class GruposControllerWebTest {
         }
 
         @Test
-        void sinHabilitacionDelCreadorNoInvocaElAlta() throws Exception {
+        void sinKycDelCreadorNoInvocaElAlta() throws Exception {
             crear(GRUPO_NUEVO).andExpect(status().isUnprocessableEntity());
             verifyNoInteractions(cu20);
         }
 
         @Test
-        void noPermiteElegirOrganizadorAjeno() throws Exception {
-            when(afuera.organizadorHabilitadoDelUsuario(any())).thenReturn(java.util.Optional.of(UUID.randomUUID()));
+        void elContrato3NoAceptaOrganizadorId() throws Exception {
+            when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
             String pedido = GRUPO_NUEVO.replaceFirst("\\{", "{\"organizadorId\":\"" + UUID.randomUUID() + "\",");
-            crear(pedido).andExpect(status().isUnprocessableEntity());
+            crear(pedido).andExpect(status().isBadRequest());
             verifyNoInteractions(cu20);
         }
 
