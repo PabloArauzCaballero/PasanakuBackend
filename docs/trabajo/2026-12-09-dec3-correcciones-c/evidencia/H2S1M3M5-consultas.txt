@@ -1,0 +1,12 @@
+# H2.S1.M3 / M5 — consultas de verificación sobre la base aplicada desde sql/ (PostgreSQL 16, 5433), 2026-12-09
+## tablas de respaldo/contingencia/aval (esperado 0)
+0
+## columnas retiradas (esperado 0)
+0
+## cuentas 9.x en el plan de cuentas sembrado (las que M3 NO quitó, por el recargo por mora)
+ERROR:  relation "contabilidad.cuenta_contable" does not exist
+LINE 1: select codigo, nombre from contabilidad.cuenta_contable wher...
+                                   ^
+## reglas R-GAR-08..13 (esperado 0)
+0
+(la semilla de cuentas 9.x vive en sql/60_semillas/22-cuentas-de-sistema.sql; esta base se aplicó con aplicar.sql sin consultar asientos de TEST)
