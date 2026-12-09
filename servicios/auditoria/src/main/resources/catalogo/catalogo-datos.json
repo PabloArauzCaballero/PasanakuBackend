@@ -3171,6 +3171,18 @@
      "titulo": "Sellar el bloque de transparencia",
      "endpoints": [
       {
+       "servicio": "aportes",
+       "metodo": "GET",
+       "ruta": "/aportes/grupos/{grupoId}/excepciones-de-conciliacion",
+       "operationId": "consultarExcepcionesDelGrupo"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/hechos",
+       "operationId": "consultarHechosDelGrupo"
+      },
+      {
        "servicio": "transparencia",
        "metodo": "GET",
        "ruta": "/publico/grupos/{grupoId}/bloques",
@@ -3181,6 +3193,12 @@
        "metodo": "POST",
        "ruta": "/reputacion/bloques",
        "operationId": "sellarBloque"
+      },
+      {
+       "servicio": "transparencia",
+       "metodo": "POST",
+       "ruta": "/reputacion/bloques/desde-el-mayor",
+       "operationId": "sellarBloqueDesdeElMayor"
       }
      ]
     },
@@ -7081,6 +7099,18 @@
      "titulo": "Sellar el bloque de transparencia",
      "endpoints": [
       {
+       "servicio": "aportes",
+       "metodo": "GET",
+       "ruta": "/aportes/grupos/{grupoId}/excepciones-de-conciliacion",
+       "operationId": "consultarExcepcionesDelGrupo"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/hechos",
+       "operationId": "consultarHechosDelGrupo"
+      },
+      {
        "servicio": "transparencia",
        "metodo": "GET",
        "ruta": "/publico/grupos/{grupoId}/bloques",
@@ -7091,6 +7121,12 @@
        "metodo": "POST",
        "ruta": "/reputacion/bloques",
        "operationId": "sellarBloque"
+      },
+      {
+       "servicio": "transparencia",
+       "metodo": "POST",
+       "ruta": "/reputacion/bloques/desde-el-mayor",
+       "operationId": "sellarBloqueDesdeElMayor"
       }
      ]
     },
@@ -46290,6 +46326,18 @@
      "titulo": "Sellar el bloque de transparencia",
      "endpoints": [
       {
+       "servicio": "aportes",
+       "metodo": "GET",
+       "ruta": "/aportes/grupos/{grupoId}/excepciones-de-conciliacion",
+       "operationId": "consultarExcepcionesDelGrupo"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/hechos",
+       "operationId": "consultarHechosDelGrupo"
+      },
+      {
        "servicio": "transparencia",
        "metodo": "GET",
        "ruta": "/publico/grupos/{grupoId}/bloques",
@@ -46300,6 +46348,12 @@
        "metodo": "POST",
        "ruta": "/reputacion/bloques",
        "operationId": "sellarBloque"
+      },
+      {
+       "servicio": "transparencia",
+       "metodo": "POST",
+       "ruta": "/reputacion/bloques/desde-el-mayor",
+       "operationId": "sellarBloqueDesdeElMayor"
       }
      ]
     },
@@ -93755,6 +93809,18 @@
      "titulo": "Sellar el bloque de transparencia",
      "endpoints": [
       {
+       "servicio": "aportes",
+       "metodo": "GET",
+       "ruta": "/aportes/grupos/{grupoId}/excepciones-de-conciliacion",
+       "operationId": "consultarExcepcionesDelGrupo"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/hechos",
+       "operationId": "consultarHechosDelGrupo"
+      },
+      {
        "servicio": "transparencia",
        "metodo": "GET",
        "ruta": "/publico/grupos/{grupoId}/bloques",
@@ -93765,6 +93831,12 @@
        "metodo": "POST",
        "ruta": "/reputacion/bloques",
        "operationId": "sellarBloque"
+      },
+      {
+       "servicio": "transparencia",
+       "metodo": "POST",
+       "ruta": "/reputacion/bloques/desde-el-mayor",
+       "operationId": "sellarBloqueDesdeElMayor"
       }
      ]
     },
@@ -96281,6 +96353,18 @@
      "titulo": "Sellar el bloque de transparencia",
      "endpoints": [
       {
+       "servicio": "aportes",
+       "metodo": "GET",
+       "ruta": "/aportes/grupos/{grupoId}/excepciones-de-conciliacion",
+       "operationId": "consultarExcepcionesDelGrupo"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/hechos",
+       "operationId": "consultarHechosDelGrupo"
+      },
+      {
        "servicio": "transparencia",
        "metodo": "GET",
        "ruta": "/publico/grupos/{grupoId}/bloques",
@@ -96291,6 +96375,12 @@
        "metodo": "POST",
        "ruta": "/reputacion/bloques",
        "operationId": "sellarBloque"
+      },
+      {
+       "servicio": "transparencia",
+       "metodo": "POST",
+       "ruta": "/reputacion/bloques/desde-el-mayor",
+       "operationId": "sellarBloqueDesdeElMayor"
       }
      ]
     },
