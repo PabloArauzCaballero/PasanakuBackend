@@ -68,8 +68,11 @@ class CU132CongelamientoTest extends BaseDeTarifas {
 
     private int congeladosDe(UUID grupo) {
         return contar(
-                "SELECT count(*)::int FROM tarifas.parametro_congelado_grupo c"
-                        + " JOIN tarifas.parametro_financiero p ON p.id = c.parametro_id WHERE c.grupo_id = ? AND p.codigo = ?",
+                """
+                SELECT count(*)::int FROM tarifas.parametro_congelado_grupo c
+                  JOIN tarifas.parametro_financiero p ON p.id = c.parametro_id
+                 WHERE c.grupo_id = ? AND p.codigo = ?
+                """,
                 grupo,
                 codigo);
     }
