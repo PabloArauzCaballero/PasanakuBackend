@@ -1,5 +1,6 @@
 -- webhook_pasarela · módulo 03 — Aportes, Pagos QR y Conciliación
 -- clase de dominio: WebhookPasarela
+-- APPEND-ONLY: sin UPDATE ni DELETE (ver sql/40_reglas)
 -- Generado por scripts/generar_ddl.py — no editar a mano.
 
 CREATE TABLE IF NOT EXISTS aportes.webhook_pasarela (
@@ -20,7 +21,7 @@ CREATE TABLE IF NOT EXISTS aportes.webhook_pasarela (
   CONSTRAINT ck_webhook_pasarela_estado CHECK (estado IN ('DESCARTADO', 'DUPLICADO', 'FALLIDO', 'PROCESADO', 'RECIBIDO'))
 );
 
-COMMENT ON TABLE aportes.webhook_pasarela IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. Cada notificación que la pasarela envía al sistema, guardada en crudo antes de procesarla.';
+COMMENT ON TABLE aportes.webhook_pasarela IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. [append-only] Cada notificación que la pasarela envía al sistema, guardada en crudo antes de procesarla.';
 COMMENT ON COLUMN aportes.webhook_pasarela.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN aportes.webhook_pasarela.proveedor_id IS 'FK, IDX';
 COMMENT ON COLUMN aportes.webhook_pasarela.recibido_en IS 'IDX';

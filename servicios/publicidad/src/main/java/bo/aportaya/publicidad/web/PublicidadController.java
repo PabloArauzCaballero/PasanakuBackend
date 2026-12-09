@@ -231,9 +231,7 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
     public ResponseEntity<SalidaEntrega> entregarAnuncio(UUID espacioId, UUID idempotencyKey, EntradaEntrega cuerpo) {
         Traza.marcarCasoDeUso("CU-113", espacioId.toString());
 
-        var salida = cu113.entregar(
-                new CU113EntregarAnuncio.Entrada(espacioId, cuerpo == null ? null : cuerpo.getUsuarioId()),
-                sesion.actual());
+        var salida = cu113.entregar(MapeoDePublicidad.entrada(espacioId, cuerpo, idempotencyKey), sesion.actual());
 
         var respuesta = new SalidaEntrega();
         respuesta.setAnuncioId(salida.anuncioId());
@@ -250,7 +248,7 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
     public ResponseEntity<SalidaClic> registrarClic(UUID impresionId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-113", impresionId.toString());
 
-        var salida = cu113.registrarClic(impresionId, sesion.actual());
+        var salida = cu113.registrarClic(impresionId, MapeoDePublicidad.clave(idempotencyKey), sesion.actual());
 
         var respuesta = new SalidaClic();
         respuesta.setClicId(salida.clicId());

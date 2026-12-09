@@ -41,7 +41,7 @@ const PERMISO_DE_RESOLUCION = 'ADMIN_PLATAFORMA'
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Admisiones" [titulo]="t.titulo" [descripcion]="t.proposito" />
       <a class="volver" routerLink="/admisiones"><ap-icono nombre="flechaIzquierda" tamano="s4" />{{ t.volver }}</a>
-      <ap-estado-de-pantalla [recurso]="historial" [mensajeVacio]="t.sinDecisiones" [etiquetaDeCarga]="t.cargando" (reintentar)="historial.reload()">
+      <ap-estado-de-pantalla [recurso]="historial" [mensajeVacio]="t.sinDecisiones" explicacionVacio="Todavía nadie decidió sobre esta solicitud. Cuando se apruebe o rechace, la decisión queda registrada acá con quién y cuándo." [etiquetaDeCarga]="t.cargando" (reintentar)="historial.reload()">
         @if (historial.hasValue()) {
           <div class="cuerpo">
             <ap-historial-de-admision [decisiones]="decisiones()" />

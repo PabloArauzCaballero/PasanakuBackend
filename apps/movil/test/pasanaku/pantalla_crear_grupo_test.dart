@@ -17,6 +17,28 @@ import '../comun.dart';
 /// el botón se habilita (la fecha ya viene elegida con el valor sugerido, UX-M-03), que
 /// envía una sola petición, y que sin monto sigue apagado.
 void main() {
+  testWidgets(
+    'H6.S2.M3 · la vista previa nombra el grupo mientras se escribe',
+    (tester) async {
+      final (:dio, :adaptador) = dioSimulado();
+      await tester.pumpWidget(conApp(const PantallaCrearGrupo(), dio: dio));
+      await asentar(tester);
+      await tester.pump();
+      // Límite: vacío, usa el nombre de reemplazo.
+      expect(find.text('Tu grupo nuevo'), findsOneWidget);
+      expect(find.text('Por armar'), findsOneWidget);
+      // Correcto: lo escrito pasa a la tarjeta.
+      await tester.enterText(find.byType(EditableText).first, 'Los del barrio');
+      await tester.pump();
+      expect(find.text('Los del barrio'), findsNWidgets(2));
+      expect(find.text('Tu grupo nuevo'), findsNothing);
+      // Límite: solo espacios vuelve al reemplazo.
+      await tester.enterText(find.byType(EditableText).first, '   ');
+      await tester.pump();
+      expect(find.text('Tu grupo nuevo'), findsOneWidget);
+    },
+  );
+
   Boton boton(WidgetTester tester) =>
       tester.widget<Boton>(find.widgetWithText(Boton, 'Crear grupo'));
 
@@ -163,7 +185,12 @@ void main() {
 
       expect(find.textContaining('todavía no está disponible'), findsOneWidget);
       expect(find.textContaining('traza-h3'), findsOneWidget);
-      expect(find.text('Grupo de prueba'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is EditableText && w.controller.text == 'Grupo de prueba',
+        ),
+        findsOneWidget,
+      );
       expect(boton(tester).onPressed, isNotNull);
     },
   );

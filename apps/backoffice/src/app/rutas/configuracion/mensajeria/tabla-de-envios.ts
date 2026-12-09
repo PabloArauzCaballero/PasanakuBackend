@@ -50,7 +50,7 @@ const EXPORTABLES = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ChipEstado, Fecha, TablaPorCursor],
   template: `
-    <ap-tabla-por-cursor [titulo]="t.envios.titulo" [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="envíos" [textoVacio]="t.envios.vacio" ayudaDeBusqueda="Busca por proveedor, canal o código de error en la página cargada: el servidor no busca por texto.">
+    <ap-tabla-por-cursor [titulo]="t.envios.titulo" explicacionVacio="No hay envíos en el rango elegido. Ampliá las fechas o quitá filtros; los envíos aparecen al disparar un mensaje." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="envíos" [textoVacio]="t.envios.vacio" ayudaDeBusqueda="Busca por proveedor, canal o código de error en la página cargada: el servidor no busca por texto.">
       <ng-template #celda let-r let-columna="columna">
         @switch (columna.clave) {
           @case ('estado') { <ap-chip-estado [tono]="r.estado === 'FALLIDO' || r.estado === 'RECHAZADO' || r.estado === 'EXPIRADO' ? 'error' : r.estado === 'ENTREGADO' || r.estado === 'LEIDO' ? 'ok' : 'neutro'">{{ estado(r) }}</ap-chip-estado> }

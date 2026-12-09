@@ -1,0 +1,38 @@
+  sesion titular sintetica POST /sesiones X-Request-Id=0c87bf28-7952-49f8-ba4a-5a5b29f0a23e
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "82471a94-1434-45c1-be61-3c4e125815f0", "expiraEn": "2026-12-10T00:49:08.993535Z", "requiereFactorAdicional": false, "dispositivoConfiable": true, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  cuenta propia GET /billetera/cuentas/propia?moneda=BOB X-Request-Id=5a51332e-bc82-4b44-9b33-23b3f1f93b85
+    -> 200 {"cuentaId": "63de3368-7078-48d9-b5ae-e22e31f25538", "moneda": "BOB", "estado": "ACTIVA"}
+SALDO ANTES (suma de movimientos) = 625.00 BOB
+  pedir recarga 25,00 BOB POST /billetera/recargas X-Request-Id=591795de-040b-49d5-8af7-582917540927 Idempotency-Key=08a4f953-41ff-4faf-93ff-438221aacc7d
+    pedido: {"cuentaBilleteraId": "63de3368-7078-48d9-b5ae-e22e31f25538", "monto": {"monto": "25.00", "moneda": "BOB"}, "medio": "QR"}
+    -> 201 {"ordenRecargaId": "3a472c4e-3c77-49f9-9868-8f3661a6e530", "estado": "PENDIENTE", "expiraEn": "2026-12-09T17:19:09.370073Z", "acreditara": {"monto": "25.00", "moneda": "BOB"}, "cobroQr": {"contenido": "<enmascarado>", "origen": "PRUEBA"}}
+  IDEMPOTENCIA: pedir otra vez con la MISMA clave POST /billetera/recargas X-Request-Id=c6841250-5ea5-4310-a5b3-abe3265dc508 Idempotency-Key=08a4f953-41ff-4faf-93ff-438221aacc7d
+    pedido: {"cuentaBilleteraId": "63de3368-7078-48d9-b5ae-e22e31f25538", "monto": {"monto": "25.00", "moneda": "BOB"}, "medio": "QR"}
+    -> 201 {"ordenRecargaId": "3a472c4e-3c77-49f9-9868-8f3661a6e530", "estado": "PENDIENTE", "expiraEn": "2026-12-09T17:19:09.370073Z", "acreditara": {"monto": "25.00", "moneda": "BOB"}, "cobroQr": {"contenido": "<enmascarado>", "origen": "PRUEBA"}}
+  pedir x2 misma clave: 201/201  mismo id=True  estado=PENDIENTE  con QR=True
+  INVALIDO pagar orden inexistente POST /recargas-de-prueba/c3f99b0c-ad2a-45fd-92c3-872c0c3a6df4/pago X-Request-Id=5c655f61-de4f-4556-b040-60ecb1861859 Idempotency-Key=a71e5f4f-9a4d-43a4-a659-616fa525ab27
+    -> 422 {"codigo": "AP-CU10-05", "mensaje": "Esa orden no existe.", "detalle": {}, "trazaId": "5c655f61-de4f-4556-b040-60ecb1861859"}
+  INVALIDO pagar sin sesion POST /recargas-de-prueba/3a472c4e-3c77-49f9-9868-8f3661a6e530/pago X-Request-Id=1b57575d-38a2-4b59-be39-ea8152841a52 Idempotency-Key=d72624b8-3159-4dae-85d8-4f8fbdd4bab6
+    -> 401 null
+  pago de prueba POST /recargas-de-prueba/3a472c4e-3c77-49f9-9868-8f3661a6e530/pago X-Request-Id=8c1cf693-a17e-4f48-940a-f945190b4f2d Idempotency-Key=60560def-257a-4761-8c39-5c2239ec5ca3
+    -> 200 {"ordenRecargaId": "3a472c4e-3c77-49f9-9868-8f3661a6e530", "transaccionId": "c70694b3-f4bd-4841-8dd8-7c654bc0da56", "saldoDespues": {"monto": "650.00", "moneda": "BOB"}}
+  IDEMPOTENCIA: mismo pago, misma clave POST /recargas-de-prueba/3a472c4e-3c77-49f9-9868-8f3661a6e530/pago X-Request-Id=243ee678-c5c8-4971-b2ca-ccce25f468a3 Idempotency-Key=60560def-257a-4761-8c39-5c2239ec5ca3
+    -> 200 {"ordenRecargaId": "3a472c4e-3c77-49f9-9868-8f3661a6e530", "transaccionId": "c70694b3-f4bd-4841-8dd8-7c654bc0da56", "saldoDespues": {"monto": "650.00", "moneda": "BOB"}}
+  IDEMPOTENCIA: segundo pago, OTRA clave POST /recargas-de-prueba/3a472c4e-3c77-49f9-9868-8f3661a6e530/pago X-Request-Id=58c8aae5-e5a7-4f97-9c71-c715c5ed7b03 Idempotency-Key=31fa67c7-6af3-41ac-90e6-a41eaa83e951
+    -> 200 {"ordenRecargaId": "3a472c4e-3c77-49f9-9868-8f3661a6e530", "transaccionId": "c70694b3-f4bd-4841-8dd8-7c654bc0da56", "saldoDespues": {"monto": "650.00", "moneda": "BOB"}}
+  pagos: 200/200/200 tx iguales=True  invalidos: inexistente=422 sin sesion=401
+SALDO DESPUES = 650.00 BOB (esperado antes + 25.00, una sola vez)
+
+-- orden
+[['ACREDITADA', '25.00', '25.00', 'BOB', 't']]
+-- transacciones de billetera de la orden (debe ser 1)
+[['1']]
+-- movimientos de billetera
+[['1', 'DEBITO', '25.00', '-9975.00'], ['2', 'CREDITO', '25.00', '650.00']]
+-- ASIENTO del mayor (por transaccion_billetera.asiento_contable_id): lineas
+[['28', 'CONFIRMADO', 'BILLETERA', '1.1.01', '25.00', '0.00', 'BOB'], ['28', 'CONFIRMADO', 'BILLETERA', '2.1.01', '0.00', '25.00', 'BOB']]
+-- CUADRE D=H y total del mayor vs libro de billetera (consulta pegada arriba)
+[['1', '25.00', '25.00', 't']]
+
+VEREDICTO: PASS

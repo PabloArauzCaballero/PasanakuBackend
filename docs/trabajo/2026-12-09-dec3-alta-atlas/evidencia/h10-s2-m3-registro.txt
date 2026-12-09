@@ -1,0 +1,69 @@
+[  12 s] POST /api/v1/sesiones 200
+[  13 s] GET /api/v1/billetera/cuentas/propia 200
+[  13 s] GET /api/v1/billetera/{id}/saldo 200
+[  14 s] GET /api/v1/grupos/participaciones 200
+[  14 s] GET /api/v1/usuarios/{id}/verificacion 404
+[  14 s] GET /api/v1/billetera/{id}/movimientos 200
+[  14 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[  14 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[  14 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[  16 s] ingreso: Tu billeteraAyudaAvisos, ninguno sin lee
+[  19 s] toque 1: dentro · ExtractoElegí un períodoElegí las fechas
+[ 104 s] GET /api/v1/billetera/{id}/saldo 200
+[ 105 s] GET /api/v1/grupos/participaciones 200
+[ 105 s] GET /api/v1/billetera/{id}/movimientos 200
+[ 105 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 105 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 105 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 107 s] toque 2: dentro · Tu billeteraAyudaAvisos, ninguno sin lee
+[ 194 s] toque 3: dentro · ExtractoElegí un períodoElegí las fechas
+[ 280 s] GET /api/v1/billetera/{id}/saldo 200
+[ 280 s] GET /api/v1/grupos/participaciones 200
+[ 280 s] GET /api/v1/billetera/{id}/movimientos 200
+[ 281 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 281 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 281 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 282 s] toque 4: dentro · Tu billeteraAyudaAvisos, ninguno sin lee
+[ 370 s] toque 5: dentro · ExtractoElegí un períodoElegí las fechas
+[ 455 s] GET /api/v1/billetera/{id}/saldo 200
+[ 456 s] GET /api/v1/grupos/participaciones 200
+[ 456 s] GET /api/v1/billetera/{id}/movimientos 200
+[ 456 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 456 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 456 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 458 s] toque 6: dentro · Tu billeteraAyudaAvisos, ninguno sin lee
+[ 546 s] toque 7: dentro · ExtractoElegí un períodoElegí las fechas
+[ 631 s] GET /api/v1/billetera/{id}/saldo 200
+[ 631 s] GET /api/v1/billetera/{id}/movimientos 200
+[ 631 s] GET /api/v1/grupos/participaciones 200
+[ 632 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 632 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 632 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 633 s] toque 8: dentro · Tu billeteraAyudaAvisos, ninguno sin lee
+[ 721 s] toque 9: dentro · ExtractoElegí un períodoElegí las fechas
+[ 806 s] GET /api/v1/billetera/{id}/saldo 200
+[ 807 s] GET /api/v1/grupos/participaciones 200
+[ 807 s] GET /api/v1/billetera/{id}/movimientos 200
+[ 807 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 807 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 807 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 809 s] toque 10: dentro · Tu billeteraAyudaAvisos, ninguno sin lee
+[ 897 s] toque 11: dentro · ExtractoElegí un períodoElegí las fechas
+[ 982 s] GET /api/v1/billetera/{id}/saldo 401
+[ 982 s] POST /api/v1/sesion/refrescar 200
+[ 982 s] GET /api/v1/billetera/{id}/saldo 200
+[ 983 s] GET /api/v1/grupos/participaciones 200
+[ 983 s] GET /api/v1/billetera/{id}/movimientos 200
+[ 983 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 983 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 983 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[ 984 s] toque 12: dentro · Tu billeteraAyudaAvisos, ninguno sin lee
+[1072 s] toque 13: dentro · ExtractoElegí un períodoElegí las fechas
+[1157 s] GET /api/v1/billetera/{id}/saldo 200
+[1158 s] GET /api/v1/grupos/participaciones 200
+[1158 s] GET /api/v1/billetera/{id}/movimientos 200
+[1158 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[1158 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[1158 s] GET /api/v1/aportes/participantes/{id}/estado 200
+[1160 s] toque 14: dentro · Tu billeteraAyudaAvisos, ninguno sin lee
+[1245 s] final: Tu billeteraAyudaAvisos, ninguno sin leerOcultar saldoReteni

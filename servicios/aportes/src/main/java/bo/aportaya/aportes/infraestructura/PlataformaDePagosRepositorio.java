@@ -34,13 +34,17 @@ public class PlataformaDePagosRepositorio {
     public List<Webhook> webhooks(DSLContext dsl, int limite) {
         return dsl.fetch(
                         """
-                        select w.id, p.codigo, w.evento, w.estado, w.firma_valida, w.recibido_en, w.procesado_en,
-                               w.intentos_procesamiento
+                        select w.id, p.codigo, w.evento, %s as estado, w.firma_valida, w.recibido_en, %s as procesado_en,
+                               %s as intentos_procesamiento
                           from aportes.webhook_pasarela w
                           join aportes.proveedor_pago p on p.id = w.proveedor_id
                          order by w.recibido_en desc, w.id
                          limit ?
-                        """,
+                        """
+                                .formatted(
+                                        WebhookRepositorio.ESTADO_VIGENTE,
+                                        WebhookRepositorio.PROCESADO_EN,
+                                        WebhookRepositorio.INTENTOS),
                         limite)
                 .map(r -> new Webhook(
                         r.get("id", UUID.class),

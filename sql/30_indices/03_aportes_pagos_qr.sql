@@ -98,6 +98,9 @@ CREATE INDEX IF NOT EXISTS ix_reembolso_pago_id
 CREATE INDEX IF NOT EXISTS ix_historial_estado_pago_pago_id
   ON aportes.historial_estado_pago (pago_id);
 
+CREATE INDEX IF NOT EXISTS ix_historial_estado_webhook_webhook_id
+  ON aportes.historial_estado_webhook (webhook_id);
+
 CREATE INDEX IF NOT EXISTS ix_historial_estado_reembolso_reembolso_id
   ON aportes.historial_estado_reembolso (reembolso_id);
 

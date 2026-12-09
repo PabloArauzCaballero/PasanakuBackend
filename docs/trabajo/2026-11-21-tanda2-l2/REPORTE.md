@@ -1,6 +1,6 @@
 # Reporte — Tanda 2, lote L2 (garantía y entregas)
 
-> **AVANCE: 22 / 27 — 81,5 %.** Cierre 2026-12-09 (D27 + D12): +5 (H1.S1.M3 a M7; el plan pasó de 22 a 27 microtareas) y 3 siguen A MEDIAS (H1.S1.M2: falta aplicar en TEST; H1.S2.M4: falta decidir `politica_cobertura`; H1.S2.M7). Detalle en «Cierre 2026-12-09».
+> **AVANCE: 25 / 27 — 92,6 %.** Cierre 2026-12-09 (dec3-tanda2-2): +2 (H1.S1.M2, H1.S2.M4); H1.S2.M7 BLOQUEADA contra un doble. Detalle en docs/trabajo/2026-12-09-dec3-tanda2-2/REPORTE.md.
 
 - Actualizado: 2026-11-23 · Plan: [PLAN.md](./PLAN.md) · PRs mergeados en `dev`: #419, #421, #422, #424, #429, #459, #462, #463, #471, #472, #474, #477 y #490. #464 se cerró al consolidarse en #463. #484 también está integrado. #498 promovió `dev` a `test`; no quedan PR abiertos de este lote.
 - Peldaño de evidencia alcanzado: `TESTED` en L2.S1.M1 (`test` + `webTest` + gates estáticos locales en verde).

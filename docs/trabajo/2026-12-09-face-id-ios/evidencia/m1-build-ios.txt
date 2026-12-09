@@ -1,0 +1,3 @@
+$ flutter build ios --release --no-codesign ...
+Xcode build done. 72,4s
+✓ Built build/ios/iphoneos/Runner.app (38.8MB)

@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS aportes.orden_cobro (
   emitida_en                         TIMESTAMPTZ NOT NULL,
   expira_en                          TIMESTAMPTZ NOT NULL,
   clave_idempotencia                 VARCHAR(80) NOT NULL,
+  usuario_pagador_id                 UUID,
   CONSTRAINT pk_orden_cobro PRIMARY KEY (id),
   CONSTRAINT ck_orden_cobro_monto_exacto CHECK (monto_exacto >= 0),
   CONSTRAINT ck_orden_cobro_estado CHECK (estado IN ('ANULADA', 'ENTREGADA', 'ESCANEADA', 'EXPIRADA', 'GENERADA', 'PAGADA'))

@@ -1,0 +1,18 @@
+H6.S1.M10 · 3.ª sesión (2026-12-09, dec3) — PRIMER TRACE REAL del intermitente (artifact `web-e2e-reporte`, creado 2026-12-09T00:56Z)
+Origen: corrida de CI 48196672466, rama claude/impl4-rediseno-impares-20261208, sha f0bd209e (lo subió la regla 80.3.8 agregada en #659).
+$ gh api repos/<repo>/actions/artifacts?name=web-e2e-reporte  → 1 artifact (198 571 bytes) · descargado y abierto (trace.zip + error-context.md)
+
+Test: pruebas/e2e/invitacion.e2e.ts:35 «con secreto en el fragmento…» — mismo test y mismo error que el del 2026-12-05.
+Error: page.screenshot: Protocol error (Page.captureScreenshot): Unable to capture screenshot  (log: «taking page screenshot / waiting for fonts to load / fonts loaded»).
+
+Secuencia de acciones en test.trace (todas las anteriores OK):
+  Navigate → 4× expect OK → Evaluate → 3× expect OK → Set viewport size 360×740 → Evaluate (data-theme=light) → Screenshot {fullPage:true} ✘
+Hechos demostrados por el trace:
+  1. Falla la PRIMERA captura del test (móvil, light): ninguna captura anterior tuvo éxito en esa página; no es degradación tras muchas capturas.
+  2. Ocurre inmediatamente después de `setViewportSize` (de 1280×720 por defecto a 360×740) y de un `evaluate` que cambia `data-theme`: dos cambios de layout/estilo seguidos, sin ceder un frame.
+  3. El mensaje es de CDP (`Page.captureScreenshot`), no de Playwright: la fuente de fuentes ya había cargado (`fonts loaded`).
+  4. Los 4 hechos de la página (veredicto visible, URL sin token, almacenamiento limpio) estaban en verde: la página no estaba rota.
+Hipótesis (NO demostrada): fullPage tras un cambio de viewport sin frame intermedio deja a Chromium sin superficie que capturar durante una ventana de milisegundos (carrera entre el redimensionado de emulación y la captura).
+Falsable: una barrera de dos `requestAnimationFrame` entre `evaluate` y `screenshot` debería dejar la tasa en 0; sin ella debería poder reproducirse con carga de CPU.
+Por qué NO se tocó código: una sola ocurrencia (1 en 83 jobs del CI) y las sesiones anteriores no la reprodujeron en local (≈2000 capturas, 1250 corridas del archivo y 0/400 de la sonda, según `H6.S1.M10*.txt`); aplicar la barrera sin reproducir sería un arreglo especulativo que no se puede distinguir de la casualidad (regla 10 fase 5).
+Siguiente experimento concreto: reproducir en el CI (no en local) con la misma imagen: `--repeat-each=50` del archivo en un job manual, con y sin la barrera, y comparar tasas.

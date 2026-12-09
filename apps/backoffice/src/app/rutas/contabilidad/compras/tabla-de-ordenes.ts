@@ -53,7 +53,7 @@ const EXPORTABLES = [
   template: `
     @if (aprobada(); as numero) { <ap-alerta tono="ok" titulo="Orden aprobada">La orden {{ numero }} quedó aprobada: ya se puede facturar contra ella.</ap-alerta> }
     <ap-error-de-envio [error]="errorDeEnvio()" />
-    <ap-tabla-por-cursor [titulo]="t.ordenes" [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="órdenes" [textoVacio]="t.enCeroOrdenes" ayudaDeBusqueda="Busca por número, proveedor o centro de costo en la página cargada: el servidor no busca por texto.">
+    <ap-tabla-por-cursor [titulo]="t.ordenes" explicacionVacio="No hay órdenes de compra. Creá la primera con el botón de nueva orden y queda acá para su seguimiento." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="órdenes" [textoVacio]="t.enCeroOrdenes" ayudaDeBusqueda="Busca por número, proveedor o centro de costo en la página cargada: el servidor no busca por texto.">
       <ng-template #celda let-o let-columna="columna">
         @switch (columna.clave) {
           @case ('centroCostoNombre') { <span class="texto">{{ centro(o) }}</span> }

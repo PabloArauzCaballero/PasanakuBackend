@@ -117,7 +117,7 @@ class PublicidadControllerWebTest {
         @Test
         @DisplayName("CU-113 · el clic se cobra aparte y devuelve su propio costo")
         void clic() throws Exception {
-            when(cu113.registrarClic(any(), any()))
+            when(cu113.registrarClic(any(), any(), any()))
                     .thenReturn(new CU113EntregarAnuncio.SalidaClic(
                             UUID.fromString("a2000000-0000-4000-8000-00000000000c"), new BigDecimal("0.0120")));
 

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.aportes.CU100WebhookOrdenTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-09T15:03:00.332Z" hostname="vm" time="1.133">
+  <properties/>
+  <testcase name="inválido: firma mala, monto distinto, moneda distinta, orden vencida: sin efecto sobre la orden" classname="bo.aportaya.aportes.CU100WebhookOrdenTest" time="0.303"/>
+  <testcase name="límite: un evento un instante antes de vencer la orden se acepta; en el instante exacto, no" classname="bo.aportaya.aportes.CU100WebhookOrdenTest" time="0.334"/>
+  <testcase name="correcto: firma, monto y moneda exactos, orden vigente -&gt; PROCESADO y la orden queda PAGADA" classname="bo.aportaya.aportes.CU100WebhookOrdenTest" time="0.253"/>
+  <testcase name="límite: el mismo evento dos veces cobra una sola vez; un evento nuevo sobre orden ya pagada se descarta" classname="bo.aportaya.aportes.CU100WebhookOrdenTest" time="0.239"/>
+  <system-out><![CDATA[15:03:00.419 [Test worker] WARN bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela -- webhook rechazado: firma invalida
+15:03:00.815 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=dd9e5130-fc0b-4a67-9875-0d615f6d30d3, obligacion=bd619b82-94d6-47be-bb13-eeb8adb247af, estado=PAGADO
+15:03:01.071 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=7003b45f-c1df-4053-948d-4f75de825456, obligacion=2b7abb80-7ea9-4f2b-aae3-28f96eb192d9, estado=PAGADO
+15:03:01.309 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=915c0a9b-19f3-4c5b-a68d-a4b7cfc29500, obligacion=145b9179-802a-4ae8-a232-5a4e44bcf3fa, estado=PAGADO
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

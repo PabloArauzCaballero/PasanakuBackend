@@ -1,0 +1,24 @@
+H0.S1.M2 · 17 servicios de negocio con sus JAR (bootJar) en este contenedor (2026-12-09, dec3). NO es 'docker compose up': ver No cubierto.
+Postgres 16 (compose base.yml, aportaya-postgres, 5433), Kafka cp-kafka 7.7.1 en 9092, almacén S3 = MinIO real 'bitnamilegacy/minio' del espejo en 9000.
+identidad 8081 {"status":"UP"}
+entregas 8082 {"status":"UP"}
+aportes 8083 {"status":"UP"}
+cumplimiento 8084 {"status":"UP"}
+organizador 8085 {"status":"UP"}
+grupos 8086 {"status":"UP"}
+nucleo-financiero 8087 {"status":"UP"}
+auditoria 8088 {"status":"UP"}
+garantia 8089 {"status":"UP"}
+transparencia 8090 {"status":"UP"}
+notificaciones 8091 {"status":"UP"}
+tarifas 8092 {"status":"UP"}
+publicidad 8093 {"status":"UP"}
+kyc 8094 {"status":"UP"}
+conversaciones 8095 {"status":"UP"}
+erp 8096 {"status":"UP"}
+inversiones 8097 {"status":"UP"}
+MinIO 200
+aportaya-minio-doble Up 39 minutes
+aportaya-kafka Up 39 minutes
+aportaya-postgres Up 39 minutes (healthy)
+No cubierto: build de las imágenes Docker de servicio y 'docker compose ps' (los 17 corren como procesos java, no como contenedores); Kong/gateway; pgbouncer/redis/schema-registry/Tempo del compose; la imagen quay.io/minio/minio (aquí se usó bitnamilegacy/minio).

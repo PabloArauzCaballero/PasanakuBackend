@@ -17,7 +17,7 @@ const TIPO: Readonly<Record<SolicitudDeRol['tipo'], string>> = { CREAR: 'Crear r
   template: `
     <section aria-labelledby="titulo-solicitudes" class="panel">
       <h2 id="titulo-solicitudes">Pendientes de una segunda persona</h2>
-      <ap-estado-de-pantalla [recurso]="recurso" [vacio]="estaVacio" mensajeVacio="No hay cambios de rol esperando aprobación. Cuando alguien proponga un rol con permisos de riesgo alto o crítico, aparece acá para que otra persona lo resuelva." etiquetaDeCarga="Cargando solicitudes" (reintentar)="recurso.reload()">
+      <ap-estado-de-pantalla [recurso]="recurso" [vacio]="estaVacio" mensajeVacio="No hay cambios de rol esperando aprobación. Cuando alguien proponga un rol con permisos de riesgo alto o crítico, aparece acá para que otra persona lo resuelva." explicacionVacio="Nadie tiene que aprobar nada ahora. Si esperabas una solicitud, revisá que la persona haya enviado el cambio de rol." etiquetaDeCarga="Cargando solicitudes" (reintentar)="recurso.reload()">
         <ul class="lista">
           @for (s of solicitudes(); track s.id) {
             <li>

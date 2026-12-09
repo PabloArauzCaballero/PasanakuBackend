@@ -90,7 +90,7 @@ class CU100SimularPagosDePasarelaTest extends BaseDeAportes {
 
     @AfterEach
     void limpiar() {
-        dsl.execute("DELETE FROM aportes.webhook_pasarela");
+        // El aviso es append-only (R-BIL-36): fixtura.limpiar() lo borra con la barrera de prueba abierta.
         fixtura.limpiar();
     }
 

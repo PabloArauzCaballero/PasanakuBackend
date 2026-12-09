@@ -31,7 +31,7 @@ import { importeSinMoneda } from '../../operacion/comun/importe-sin-moneda'
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Publicidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
       <ap-consulta-de-consumo textoAccion="Consultar consumo" (consulta)="consultar($event)" />
-      <ap-estado-de-pantalla [recurso]="consumo" [mensajeVacio]="t.elegi" [etiquetaDeCarga]="t.cargando" (reintentar)="consumo.reload()">
+      <ap-estado-de-pantalla [recurso]="consumo" [mensajeVacio]="t.elegi" explicacionVacio="Elegí un socio y un período para ver su liquidación. Sin esa selección no hay nada que calcular." [etiquetaDeCarga]="t.cargando" (reintentar)="consumo.reload()">
         @if (valor(); as c) {
           <div class="resultado">
             <ap-tarjeta-kpi [etiqueta]="t.totalAFacturar" [valor]="cifra(c.total)" icono="moneda" [pista]="'Moneda no registrada · ' + pedido()?.anunciante + ' · ' + c.periodo" />

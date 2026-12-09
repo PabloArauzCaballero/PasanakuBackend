@@ -30,7 +30,7 @@ import { textosGrupos } from './textos'
         <!-- EJEC-18c · R18-01: solo si el servidor tiene el simulador (la sonda respondió 200); en producción no existe. -->
         <a class="volver" routerLink="/operacion/pagos-simulados" [queryParams]="{ grupo: grupoId() }"><ap-icono nombre="qr" tamano="s4" />{{ t.cargarPagosSimulados }}</a>
       }
-      <ap-estado-de-pantalla [recurso]="detalle" [mensajeVacio]="t.sinCupos" [etiquetaDeCarga]="t.cargandoDetalle" (reintentar)="detalle.reload()">
+      <ap-estado-de-pantalla [recurso]="detalle" [mensajeVacio]="t.sinCupos" explicacionVacio="El grupo todavía no tiene cupos cargados. Se generan al activarlo; revisá su estado o volvé a consultarlo después." [etiquetaDeCarga]="t.cargandoDetalle" (reintentar)="detalle.reload()">
         @if (detalle.hasValue() && detalle.value(); as d) {
           <div class="cuerpo">
             <ap-seccion-clave-valor [titulo]="t.datos" [items]="datos()" />

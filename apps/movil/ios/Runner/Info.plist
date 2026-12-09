@@ -91,6 +91,8 @@
 	<!-- El texto que muestra iOS al pedir el permiso. Sin esta clave la app no
 	     pide nada: se cierra en el acto al tocar la camara. Dice para que se usa y
 	     que pasa si se dice que no, porque un permiso sin motivo se deniega. -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>AportaYa usa Face ID para que entres a tu cuenta y confirmes tus operaciones sin escribir la contraseña.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>AportaYa usa la camara para fotografiar tu documento y tu cara, que es como se verifica tu identidad al abrir la cuenta, y para mandar una foto en el chat con un socio. Si preferis que no, podes cargar tus datos a mano o elegir una foto que ya tengas.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

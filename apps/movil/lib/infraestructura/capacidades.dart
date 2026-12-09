@@ -97,7 +97,7 @@ const _capacidadesAndroid = Capacidades(
 /// |---                 |---          |---|
 /// | AlmacenSeguro       | soportado   | `AlmacenSeguroIos` usa Keychain vía `flutter_secure_storage`, ya multiplataforma. |
 /// | Conectividad        | soportado   | `connectivity_plus` es un plugin federado con implementación iOS real (ver `docs/entregables/decision-conectividad.md`); la sonda al gateway es Dart puro. |
-/// | Biometria           | noSoportado | Sin `local_auth` (ni ningún paquete que resuelva `LocalAuthentication`) en `pubspec.yaml`: agregarlo sin decidirlo es una dependencia nueva sin justificar (regla 90.4.2, H2.S1.M5). Deuda declarada. |
+/// | Biometria           | soportado   | `DesbloqueoLocalIos` en `AppDelegate.swift` atiende `bo.aportaya/biometria` con `LocalAuthentication` (Face ID / Touch ID y el código del teléfono). Canal propio, sin dependencia nueva (2026-12-09). |
 /// | AvisosPush          | degradado   | `AvisosPushFirebase` (FCM sobre APNs) con entitlement de push y `remote-notification`. Degradado porque la entrega real exige la clave APNs (.p8) cargada en Firebase, que todavía no está (depende de Pablo): hay token, pero el aviso puede no llegar. `/notificaciones/bandeja` sigue siendo la fuente de verdad (ADR-035). |
 /// | Camara              | soportado   | `image_picker` es multiplataforma real; no hay ningún `MethodChannel` propio detrás. |
 /// | ProteccionPantalla  | degradado   | iOS no tiene `FLAG_SECURE`: `AppDelegate.swift` atiende `bo.aportaya/proteccion_pantalla` colgando la ventana del lienzo seguro de un `UITextField`, que tapa capturas y grabaciones. Degradado porque es un comportamiento de UIKit no documentado como API de privacidad. Es CRÍTICA (`seguridadCriticaSoportada`). |
@@ -105,7 +105,7 @@ const _capacidadesAndroid = Capacidades(
 const _capacidadesIos = Capacidades(
   almacenSeguro: GradoDeSoporte.soportado,
   conectividad: GradoDeSoporte.soportado,
-  biometria: GradoDeSoporte.noSoportado,
+  biometria: GradoDeSoporte.soportado,
   avisosPush: GradoDeSoporte.degradado,
   camara: GradoDeSoporte.soportado,
   proteccionPantalla: GradoDeSoporte.degradado,

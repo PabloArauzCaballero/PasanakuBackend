@@ -60,6 +60,7 @@ const FILAS_POR_PAGINA = [10, 20, 50]
         [recurso]="recursoActivo()"
         [vacio]="esVacio"
         [mensajeVacio]="enEscaladas() ? t.vacioEscaladasTitulo : t.vacioTitulo"
+        explicacionVacio="No hay solicitudes en esta cola. Cuando alguien pida entrar a un grupo aparece acá; podés cambiar de pestaña para revisar las escaladas."
         [etiquetaDeCarga]="t.cargando"
         (reintentar)="recursoActivo().reload()"
       >
