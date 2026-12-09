@@ -71,7 +71,7 @@ class RecaudoWebTest {
                                 bob("1000.00"),
                                 List.of(new RecaudoDelPeriodo.Pendiente(OBLIGACION, bob("1000.00"))))));
 
-        mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO).with(Sesiones.como("OPERADOR", "ENTREGA_EJECUTAR")))
+        mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO).with(Sesiones.como("PARTICIPANTE", "SERVICIO_ENTREGAS")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.grupoId").value(GRUPO.toString()))
                 .andExpect(jsonPath("$.pozo.monto").value("6000.00"))
@@ -81,7 +81,7 @@ class RecaudoWebTest {
     }
 
     @Test
-    @DisplayName("GET /recaudo · 403 sin el permiso de ejecutar la entrega y 401 sin sesion; no llega al caso de uso")
+    @DisplayName("GET /recaudo · 403 sin identidad de servicio y 401 sin sesion; no llega al caso de uso")
     void sinPermiso() throws Exception {
         mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO).with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isForbidden());
@@ -96,10 +96,10 @@ class RecaudoWebTest {
         when(recaudos.ejecutar(any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(21, 5), "Ese periodo no tiene obligaciones."));
 
-        mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO).with(Sesiones.como("OPERADOR", "ENTREGA_EJECUTAR")))
+        mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO).with(Sesiones.como("PARTICIPANTE", "SERVICIO_ENTREGAS")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU21-05"));
-        mvc.perform(get("/aportes/periodos/no-es-un-uuid/recaudo").with(Sesiones.como("OPERADOR", "ENTREGA_EJECUTAR")))
+        mvc.perform(get("/aportes/periodos/no-es-un-uuid/recaudo").with(Sesiones.como("PARTICIPANTE", "SERVICIO_ENTREGAS")))
                 .andExpect(status().isBadRequest());
     }
 

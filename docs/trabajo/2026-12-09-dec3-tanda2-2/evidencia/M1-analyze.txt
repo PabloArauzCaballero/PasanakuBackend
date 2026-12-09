@@ -1,0 +1,4 @@
+$ dart analyze --fatal-infos
+Analyzing movil...
+No issues found!
+exit=0

@@ -179,12 +179,12 @@ public class AportesController extends RutasDeObligacionesDelParticipante {
 
     /**
      * El recaudo del pozo lo preguntan {@code entregas} y {@code garantia} con su identidad de servicio (F1.L1.M07,
-     * regla 98.6). {@code ENTREGA_EJECUTAR} queda solo mientras se despliegan las credenciales de servicio: se retira en
-     * el paso 3 (contraer), cuando los dos lleguen con la suya.
+     * regla 98.6). Paso 3 (contraer) hecho: {@code ENTREGA_EJECUTAR} ya no abre este recaudo, solo las dos
+     * identidades de servicio.
      */
     @Override
     @Permiso("SERVICIO_ENTREGAS")
-    @PermisoAlternativo({"SERVICIO_GARANTIA", "ENTREGA_EJECUTAR"})
+    @PermisoAlternativo("SERVICIO_GARANTIA")
     public ResponseEntity<RecaudoDelPeriodo> consultarRecaudoDelPeriodo(UUID periodoId) {
         Traza.marcarCasoDeUso("CU-21", periodoId.toString());
 
