@@ -76,6 +76,7 @@ public class ConsumoDeAportes {
     public static final String SALDO_GRUPOS = "SALDO_GRUPOS";
 
     static final String CANAL_BILLETERA = "BILLETERA_MOVIL";
+    public static final String CANAL_BILLETERA_MOVIL = CANAL_BILLETERA;
     private static final String ORIGEN_TRANSACCION = "OBLIGACION_APORTE";
 
     /** El identificador de proceso del actor Sistema; no es una persona ni una fila de usuario. */
