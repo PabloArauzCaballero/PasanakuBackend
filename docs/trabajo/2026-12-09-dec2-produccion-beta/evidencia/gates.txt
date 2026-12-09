@@ -1,0 +1,6 @@
+$ ./gradlew testBarrido -> BUILD SUCCESSFUL (todos los módulos, archivos < 300 líneas)
+$ python3 scripts/verificar_criterios.py -> "casos de uso implementados y verificados: 130 ... Sin divergencias entre la boveda y el codigo."
+$ ./gradlew spotlessApply -> BUILD SUCCESSFUL
+$ generar_catalogo_operaciones.py / generar_gateway.py -> sin diff; generar_compose.py (+ --coolify) -> regenerado, diff solo las 3 variables nuevas
+$ ./gradlew :servicios:{grupos,identidad,aportes}:integrationTest --tests *Arranque* y *ArquitecturaTest -> BUILD SUCCESSFUL (aportes Arranque 3, grupos 1+2, identidad 1+2+6+4; Arquitectura 9/5/5)
+Corridas posteriores al merge de origin/dev: CU20LimiteDelPilotoTest+CU20Test, CU01LimiteDelPilotoTest+CU01Test, PasanakuConfiguracion/Arquitectura aportes, Interruptor comun-dominio: BUILD SUCCESSFUL

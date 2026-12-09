@@ -21,9 +21,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `InterruptorDeDineroReal` en `comun-dominio` (valor + `exigirHabilitado`) con código de contrato | `exigirHabilitado` con false lanza `ErrorDeNegocio` con código estable | `./gradlew :plataforma:comun-dominio:test --tests '*InterruptorDeDineroReal*'` | TODO |
-| H1.S1.M2 | Lectura estricta en arranque (falla si falta) y guardias de `aportes` | production sin propiedad no arranca; modo=real con false no arranca; simulada+false arranca en production | `./gradlew :servicios:aportes:test --tests '*PasarelaConfiguracionTest'` | TODO |
-| H1.S1.M3 | Lista de verificación de despliegue de producción (`despliegue/`) | existe, sin secretos, lista lo de Pablo | `ls despliegue/PRODUCCION-BETA.md` + grep de secretos | TODO |
+| H1.S1.M1 | `InterruptorDeDineroReal` en `comun-dominio` (valor + `exigirHabilitado`) con código de contrato | `exigirHabilitado` con false lanza `ErrorDeNegocio` con código estable | `./gradlew :plataforma:comun-dominio:test --tests '*InterruptorDeDineroReal*'` | HECHO · `evidencia/H1.S1.M1-interruptor.txt` (12 tests, 0 fallos) |
+| H1.S1.M2 | Lectura estricta en arranque (falla si falta) y guardias de `aportes` | production sin propiedad no arranca; modo=real con false no arranca; simulada+false arranca en production | `./gradlew :servicios:aportes:test --tests '*PasarelaConfiguracionTest'` | HECHO · `evidencia/H1.S1.M2-aportes.txt` (PasarelaConfiguracionTest 6, ArquitecturaTest 9, PasarelaSimuladaPerfilTest 5; Arranque 3) |
+| H1.S1.M3 | Lista de verificación de despliegue de producción (`despliegue/`) | existe, sin secretos, lista lo de Pablo | `ls despliegue/PRODUCCION-BETA.md` + grep de secretos | HECHO · `despliegue/PRODUCCION-BETA.md` creado; sin secretos (grep 0 coincidencias) |
 
 ## H2 — Límites del piloto en el servidor (D31) = endurecimiento H16.S1.M1/M2
 **CA:** Dado 10 grupos vivos, cuando se crea el 11.º, entonces 422 `AP-CU20-07`; el 10.º entra. Dadas 100 personas ACTIVO, la 101.ª no pasa a ACTIVO (`AP-CU01-…`).
@@ -32,10 +32,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Límite de grupos vivos en `grupos` | el 10.º entra, el 11.º `AP-CU20-07` | test `LimiteDePilotoDeGruposTest` | TODO |
-| H2.S1.M2 | Límite de personas con alta aprobada en `identidad` | la 100.ª entra, la 101.ª se rechaza | test en `identidad` | TODO |
-| H2.S1.M3 | Simulacro de pausar admisión/activación sin borrar compromisos (H16.S1.M2) | con límites en 0 se rechazan altas nuevas y los grupos/cuotas existentes siguen | test de pausa + conteo antes/después | TODO |
-| H2.S1.M4 | Recorrer A MEDIAS del plan de endurecimiento y documentar bloqueos H15/H16.S1.M3-M4 | cada fila con estado honesto | `plan_status.py` | TODO |
+| H2.S1.M1 | Límite de grupos vivos en `grupos` | el 10.º entra, el 11.º `AP-CU20-07` | test `LimiteDePilotoDeGruposTest` | HECHO · `evidencia/H2.S1.M1-grupos.txt` (borde 10/11 y mutación que lo rompe) |
+| H2.S1.M2 | Límite de personas con alta aprobada en `identidad` | la 100.ª entra, la 101.ª se rechaza | test en `identidad` | HECHO · `evidencia/H2.S1.M2-identidad.txt` (borde 100/101) |
+| H2.S1.M3 | Simulacro de pausar admisión/activación sin borrar compromisos (H16.S1.M2) | con límites en 0 se rechazan altas nuevas y los grupos/cuotas existentes siguen | test de pausa + conteo antes/después | A MEDIAS · pausa con tope 0 probada contra Postgres real en grupos e identidad; falta stack integrado con pagos en marcha (ver endurecimiento H16.S1.M2) |
+| H2.S1.M4 | Recorrer A MEDIAS del plan de endurecimiento y documentar bloqueos H15/H16.S1.M3-M4 | cada fila con estado honesto | `plan_status.py` | HECHO · `plan_status.py` endurecimiento: 97→98/118; filas H12/H14 recorridas, siguen A MEDIAS con motivo; H15.*, H16.S1.M3/M4 BLOQUEADO con responsable escrito |
 
 ## H3 — Inventario de parámetros financieros (D32) = plan-correcciones H3.S8.M6
 **CA:** Dado el repo, cuando Pablo abre `parametros-provisionales.md`, entonces ve cada parámetro con valor, dónde vive, procedencia y columna de aprobación; ningún valor inventado.
@@ -44,7 +44,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Inventario en `docs/trabajo/2026-11-21-plan-correcciones/evidencia/parametros-provisionales.md` | tabla completa con ruta:línea | `grep -c '^|' ` + revisión de rutas | TODO |
+| H3.S1.M1 | Inventario en `docs/trabajo/2026-11-21-plan-correcciones/evidencia/parametros-provisionales.md` | tabla completa con ruta:línea | `grep -c '^|' ` + revisión de rutas | A MEDIAS · inventario generado (`plan-correcciones/evidencia/parametros-provisionales.md`); falta la firma de Pablo |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
