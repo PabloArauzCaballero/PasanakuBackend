@@ -3202,38 +3202,6 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 ## Esquema `entregas`
 
-### `cesion_derecho`
-
-**Qué es.** La compra de un turno ofrecido: el paso del derecho a cobrar de un participante a otro, con sus estados hasta liquidarse.
-
-**Para qué sirve.** Que el comprador no pierda su plata si la cesión falla, y que el vendedor no pierda su turno sin haber cobrado: primero se retienen los fondos, después se asigna el título y al final se liquida.
-
-**Por qué existe.** La cesión mueve dinero y cambia quién cobra. Sin un registro con estados no hay forma de saber en qué paso quedó una cesión interrumpida ni de compensarla.
-
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`)
-
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.participante`, `grupos.turno`, `oferta_turno`. Reglas nombradas: `uq_cesion_derecho_turno_viva`, `ck_cesion_derecho_partes`, `ck_cesion_derecho_retencion`, `ck_cesion_derecho_titulo`, `ck_cesion_derecho_liquidada`, `ck_cesion_derecho_fallo`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `oferta_turno_id` | UUID | Referencia por clave foránea a la entidad `oferta_turno`. | UUID, obligatoria, referencia a `oferta_turno`, índice b-tree. | NINGUNA |
-| `turno_id` | UUID | Referencia por clave foránea a la entidad `turno`. | UUID, obligatoria, referencia a `turno`, índice b-tree. | NINGUNA |
-| `participante_origen_id` | UUID | Referencia por clave foránea a la entidad `participante`. | UUID, obligatoria, referencia a `participante`. | NINGUNA |
-| `participante_destino_id` | UUID | Referencia por clave foránea a la entidad `participante`. | UUID, obligatoria, referencia a `participante`. | NINGUNA |
-| `comprador_usuario_id` | UUID | Identificador de referencia para el concepto de comprador usuario en `cesion_derecho`. | UUID, obligatoria, índice b-tree. | NINGUNA |
-| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
-| `monto_precio` | DECIMAL(14,2) | Importe monetario correspondiente a precio en `cesion_derecho`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `estado` | VARCHAR(16) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(16), obligatoria, índice b-tree. | NINGUNA |
-| `retencion_ref` | UUID | Atributo que representa retencion ref en el modelo de `cesion_derecho`. | UUID, opcional. | NINGUNA |
-| `liquidacion_ref` | UUID | Atributo que representa liquidacion ref en el modelo de `cesion_derecho`. | UUID, opcional. | NINGUNA |
-| `motivo_fallo` | VARCHAR(200) | Atributo que representa motivo fallo en el modelo de `cesion_derecho`. | VARCHAR(200), opcional. | NINGUNA |
-| `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria, restricción única. | NINGUNA |
-| `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `titulo_asignado_en` | TIMESTAMPTZ | Marca temporal o fecha de titulo asignado en `cesion_derecho`. | TIMESTAMPTZ, opcional. | NINGUNA |
-| `liquidada_en` | TIMESTAMPTZ | Marca temporal o fecha de liquidada en `cesion_derecho`. | TIMESTAMPTZ, opcional. | NINGUNA |
-| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
-
 ### `confirmacion_recepcion`
 
 **Qué es.** La confirmación del beneficiario de que efectivamente recibió su plata.
@@ -3583,36 +3551,6 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `mensaje_proveedor` | VARCHAR(255) | Atributo que representa mensaje proveedor en el modelo de `intento_desembolso`. | VARCHAR(255), opcional. | NINGUNA |
 | `reintentable_en` | TIMESTAMPTZ | Marca temporal o fecha de reintentable en `intento_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
-### `oferta_turno`
-
-**Qué es.** La publicación de un participante que ofrece vender su derecho a cobrar un turno.
-
-**Para qué sirve.** Que quien necesita la plata antes (o después) pueda ceder su turno a otra persona por un precio, dentro de la plataforma y con reglas, en lugar de arreglos de palabra fuera del grupo.
-
-**Por qué existe.** El derecho a cobrar un turno vale dinero. Sin una oferta registrada no hay forma de impedir que el mismo turno se venda dos veces ni de saber qué se ofreció, a qué precio y con qué cargos.
-
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`)
-
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.turno`. La referencian `cesion_derecho`. Reglas nombradas: `uq_oferta_turno_activa`, `ck_oferta_turno_cargos`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, referencia a `grupo`, índice b-tree. | NINGUNA |
-| `turno_id` | UUID | Referencia por clave foránea a la entidad `turno`. | UUID, obligatoria, referencia a `turno`, índice b-tree. | NINGUNA |
-| `cupo_id` | UUID | Referencia por clave foránea a la entidad `cupo`. | UUID, obligatoria, referencia a `cupo`. | NINGUNA |
-| `participante_origen_id` | UUID | Referencia por clave foránea a la entidad `participante`. | UUID, obligatoria, referencia a `participante`. | NINGUNA |
-| `vendedor_usuario_id` | UUID | Identificador de referencia para el concepto de vendedor usuario en `oferta_turno`. | UUID, obligatoria, índice b-tree. | NINGUNA |
-| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
-| `monto_derecho` | DECIMAL(14,2) | Importe monetario correspondiente a derecho en `oferta_turno`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `monto_precio` | DECIMAL(14,2) | Importe monetario correspondiente a precio en `oferta_turno`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `monto_cargos` | DECIMAL(14,2) | Importe monetario correspondiente a cargos en `oferta_turno`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
-| `vigente_hasta` | TIMESTAMPTZ | Hasta cuándo rigió esta versión; vacía mientras sigue vigente. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
-| `publicada_en` | TIMESTAMPTZ | Marca temporal o fecha de publicada en `oferta_turno`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria, restricción única. | NINGUNA |
-| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
-
 ### `orden_desembolso`
 
 **Qué es.** La instrucción concreta al proveedor de pagos para transferir el neto a la cuenta del beneficiario.
@@ -3664,29 +3602,6 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `pedido_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
 | `pedido_en` | TIMESTAMPTZ | Marca temporal o fecha de pedido en `pedido_refondeo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
-### `puja_subasta`
-
-**Qué es.** Una oferta por un cupo en subasta: quién ofrece, cuánto y en qué estado está (`VIGENTE`, `SUPERADA`, `LIBERADA`, `GANADORA`, `RECHAZADA`).
-
-**Para qué sirve.** Que ofrecer sea serio y no cueste plata a quien pierde: el monto queda retenido en la billetera del postor y, si alguien lo supera, se le devuelve al instante.
-
-**Por qué existe.** Cada puja mueve saldo retenido (`retencion_ref`). Sin su registro no hay forma de liberar la retención correcta cuando la superan, ni de saber cuál ganó al cierre.
-
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `subasta_cupo`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `subasta_cupo_id` | UUID | Referencia por clave foránea a la entidad `subasta_cupo`. | UUID, obligatoria, referencia a `subasta_cupo`, índice b-tree. | NINGUNA |
-| `postor_usuario_id` | UUID | Identificador de referencia para el concepto de postor usuario en `puja_subasta`. | UUID, obligatoria, índice b-tree. | NINGUNA |
-| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
-| `monto` | DECIMAL(14,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
-| `retencion_ref` | UUID | Atributo que representa retencion ref en el modelo de `puja_subasta`. | UUID, opcional. | NINGUNA |
-| `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria, restricción única. | NINGUNA |
-| `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
-
 ### `regla_entrega`
 
 **Qué es.** El catálogo de controles previos, con su orden, si bloquean y quién puede omitirlos.
@@ -3726,39 +3641,6 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `lock_until` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_at` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_by` | VARCHAR(255) | — | VARCHAR(255), obligatoria. | NINGUNA |
-
-### `subasta_cupo`
-
-**Qué es.** El cupo que su titular pone en subasta: precio base, plazo de cierre y el estado de la venta, de `ABIERTA` hasta `VENDIDA`, `DESIERTA`, `CANCELADA` o `FALLIDA`.
-
-**Para qué sirve.** Que quien ya no puede seguir en el pasanaku venda su lugar sin votación del grupo: cualquiera que cumpla lo que pide el grupo ofrece, gana la oferta más alta al cierre y el turno no se mueve.
-
-**Por qué existe.** El cierre cruza tres servicios (entregas adjudica, grupos pasa el cupo, la billetera paga) y lo irreversible va al final. Sin un registro con estados no se sabe en qué paso quedó una subasta interrumpida ni a quién se adjudicó.
-
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.cupo`, `grupos.grupo`, `grupos.participante`. La referencian `puja_subasta`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, referencia a `grupo`, índice b-tree. | NINGUNA |
-| `cupo_id` | UUID | Referencia por clave foránea a la entidad `cupo`. | UUID, obligatoria, referencia a `cupo`, índice b-tree. | NINGUNA |
-| `participante_origen_id` | UUID | Referencia por clave foránea a la entidad `participante`. | UUID, obligatoria, referencia a `participante`. | NINGUNA |
-| `vendedor_usuario_id` | UUID | Identificador de referencia para el concepto de vendedor usuario en `subasta_cupo`. | UUID, obligatoria, índice b-tree. | NINGUNA |
-| `nombre_grupo` | VARCHAR(120) | Atributo que representa nombre grupo en el modelo de `subasta_cupo`. | VARCHAR(120), obligatoria. | NINGUNA |
-| `periodicidad` | VARCHAR(15) | Atributo que representa periodicidad en el modelo de `subasta_cupo`. | VARCHAR(15), obligatoria. | NINGUNA |
-| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
-| `monto_aporte` | DECIMAL(14,2) | Importe monetario correspondiente a aporte en `subasta_cupo`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `monto_base` | DECIMAL(14,2) | Importe monetario correspondiente a base en `subasta_cupo`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `monto_ganador` | DECIMAL(14,2) | Importe monetario correspondiente a ganador en `subasta_cupo`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
-| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
-| `abierta_en` | TIMESTAMPTZ | Marca temporal o fecha de abierta en `subasta_cupo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `cierra_en` | TIMESTAMPTZ | Marca temporal o fecha de cierra en `subasta_cupo`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
-| `puja_ganadora_id` | UUID | Identificador de referencia para el concepto de puja ganadora en `subasta_cupo`. | UUID, opcional. | NINGUNA |
-| `traspaso_ref` | UUID | Atributo que representa traspaso ref en el modelo de `subasta_cupo`. | UUID, opcional. | NINGUNA |
-| `liquidacion_ref` | UUID | Atributo que representa liquidacion ref en el modelo de `subasta_cupo`. | UUID, opcional. | NINGUNA |
-| `motivo_fallo` | VARCHAR(200) | Atributo que representa motivo fallo en el modelo de `subasta_cupo`. | VARCHAR(200), opcional. | NINGUNA |
-| `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria, restricción única. | NINGUNA |
-| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
 
 ### `turno_del_grupo`
 
@@ -5497,7 +5379,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `participante`. La referencian `aportes.obligacion_aporte`, `calificacion_turno`, `entregas.entrega_fondo`, `entregas.oferta_turno`, `entregas.subasta_cupo`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `traspaso_cupo`, `turno`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `participante`. La referencian `aportes.obligacion_aporte`, `calificacion_turno`, `entregas.entrega_fondo`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `traspaso_cupo`, `turno`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5623,7 +5505,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-137 Asignar el orden de cobro por calificación
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador.organizador`. La referencian `acuerdo`, `aportes.obligacion_aporte`, `aportes.politica_mora`, `auditoria.ejecucion_reporte`, `calificacion_turno`, `catalogo.dia_no_habil`, `comun.bitacora_evento`, `configuracion_grupo`, `cumplimiento.alerta_cumplimiento`, `cupo`, `enlace_grupo`, `entregas.entrega_fondo`, `entregas.oferta_turno`, `entregas.subasta_cupo`, `garantia.alerta_temprana`, `garantia.deuda_participante`, `garantia.disolucion_anticipada`, `garantia.fondo_garantia`, `garantia.politica_cobertura`, `garantia.politica_sancion`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.score_riesgo_incumplimiento`, `historial_estado_grupo`, `invitacion`, `notificaciones.programacion_recordatorio`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.cuenta_contable`, `nucleo_financiero.transaccion_billetera`, `nucleo_financiero.transferencia_p2p`, `organizador.tarea_automatizada`, `participante`, `periodo`, `propuesta_grupo`, `reglamento_grupo`, `solicitud_ingreso`, `sorteo_turnos`, `tarifas.asignacion_tarifario`, `tarifas.devengo_comision`, `tarifas.exencion_comision`, `tarifas.tarifa_congelada_grupo`, `transparencia.bloque_transparencia`, `transparencia.evento_reputacion`, `transparencia.metrica_grupo`, `transparencia.resena_participante`, `turno`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador.organizador`. La referencian `acuerdo`, `aportes.obligacion_aporte`, `aportes.politica_mora`, `auditoria.ejecucion_reporte`, `calificacion_turno`, `catalogo.dia_no_habil`, `comun.bitacora_evento`, `configuracion_grupo`, `cumplimiento.alerta_cumplimiento`, `cupo`, `enlace_grupo`, `entregas.entrega_fondo`, `garantia.alerta_temprana`, `garantia.deuda_participante`, `garantia.disolucion_anticipada`, `garantia.fondo_garantia`, `garantia.politica_cobertura`, `garantia.politica_sancion`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.score_riesgo_incumplimiento`, `historial_estado_grupo`, `invitacion`, `notificaciones.programacion_recordatorio`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.cuenta_contable`, `nucleo_financiero.transaccion_billetera`, `nucleo_financiero.transferencia_p2p`, `organizador.tarea_automatizada`, `participante`, `periodo`, `propuesta_grupo`, `reglamento_grupo`, `solicitud_ingreso`, `sorteo_turnos`, `tarifas.asignacion_tarifario`, `tarifas.devengo_comision`, `tarifas.exencion_comision`, `tarifas.tarifa_congelada_grupo`, `transparencia.bloque_transparencia`, `transparencia.evento_reputacion`, `transparencia.metrica_grupo`, `transparencia.resena_participante`, `turno`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5726,7 +5608,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`, `participante`. La referencian `aceptacion_reglamento`, `aportes.obligacion_aporte`, `aportes.plan_regularizacion`, `calificacion_turno`, `cupo`, `entregas.cesion_derecho`, `entregas.entrega_fondo`, `entregas.oferta_turno`, `entregas.subasta_cupo`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.devolucion_fondo`, `garantia.liquidacion_participante`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.sancion`, `nucleo_financiero.cuenta_contable`, `participante`, `solicitud_retiro`, `tarifas.devengo_comision`, `transparencia.evento_reputacion`, `transparencia.resena_participante`, `traspaso_cupo`, `voto_participante`. Reglas nombradas: `uq_participante_vigente_grupo_usuario`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`, `participante`. La referencian `aceptacion_reglamento`, `aportes.obligacion_aporte`, `aportes.plan_regularizacion`, `calificacion_turno`, `cupo`, `entregas.entrega_fondo`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.devolucion_fondo`, `garantia.liquidacion_participante`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.sancion`, `nucleo_financiero.cuenta_contable`, `participante`, `solicitud_retiro`, `tarifas.devengo_comision`, `transparencia.evento_reputacion`, `transparencia.resena_participante`, `traspaso_cupo`, `voto_participante`. Reglas nombradas: `uq_participante_vigente_grupo_usuario`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -6073,7 +5955,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-62 Permutar turnos entre participantes (`solicitarPermuta`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-137 Asignar el orden de cobro por calificación
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cupo`, `grupo`, `periodo`. La referencian `entregas.cesion_derecho`, `entregas.entrega_fondo`, `entregas.fondeo_entrega`, `entregas.oferta_turno`. Reglas nombradas: `uq_turno_periodo`, `uq_turno_orden`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cupo`, `grupo`, `periodo`. La referencian `entregas.entrega_fondo`, `entregas.fondeo_entrega`. Reglas nombradas: `uq_turno_periodo`, `uq_turno_orden`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

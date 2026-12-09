@@ -1,0 +1,14 @@
+# Ensayo LOCAL del procedimiento de respaldo (bases descartables en el 5433; NO es TEST). Datos: base de desarrollo sintetica.
+$ pg_dump -Fc pasanaku > respaldo.dump
+exit=0 bytes=7838747
+$ createdb pasanaku_restaurada && pg_restore --no-owner --no-acl -d pasanaku_restaurada respaldo.dump
+CREATE DATABASE
+restore exit=0
+tablas origen:     489
+tablas restaurada: 489
+-- pasanaku: filas de las cuatro tablas de subastas
+puja_subasta=0 subasta_cupo=0 cesion_derecho=0 oferta_turno=0
+-- pasanaku_restaurada: filas de las cuatro tablas de subastas
+puja_subasta=0 subasta_cupo=0 cesion_derecho=0 oferta_turno=0
+-- filas por tabla de entregas (origen vs restaurada): diferencias ->
+(ninguna diferencia)
