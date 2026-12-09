@@ -32,6 +32,32 @@ void main() {
     expect(Movimiento.confetiDeAporte.inMilliseconds, lessThanOrEqualTo(900));
   });
 
+  for (final (nombre, tokens) in [
+    ('claro', Tokens.claro),
+    ('oscuro', Tokens.oscuro),
+  ]) {
+    testWidgets('el tilde se distingue del círculo ($nombre)', (tester) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: conTema(
+            CelebracionDeExito(onCompleto: () {}),
+            brillo: nombre == 'claro' ? Brightness.light : Brightness.dark,
+          ),
+        ),
+      );
+      final tilde = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<CustomPainter>()
+          .where((p) => p.runtimeType.toString() == '_TildeDeExito')
+          .single;
+      final color = (tilde as dynamic).color as Color;
+      expect(color, tokens.sobreVerdeSolido);
+      expect(color, isNot(tokens.brand), reason: 'verde sobre verde no se ve');
+    });
+  }
+
   testWidgets('por defecto no hay confeti (cuenta creada sigue sobria)', (
     tester,
   ) async {

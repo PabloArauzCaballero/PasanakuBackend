@@ -63,6 +63,8 @@ Future<(AdaptadorPorContrato, Future<List<String>> Function())> montarRuta(
   Brightness brillo, {
   // Para envolver la app como la web (marco de teléfono, escritorio: CORR-D, H7).
   Widget Function(GoRouter enrutador, Widget app)? envolver,
+  // `false`: devuelve apenas montada, para grabar la entrada de la pantalla desde el primer cuadro.
+  bool asentar = true,
 }) async {
   t.view.physicalSize = viewport;
   t.view.devicePixelRatio = 1;
@@ -123,7 +125,7 @@ Future<(AdaptadorPorContrato, Future<List<String>> Function())> montarRuta(
     await t.pump();
     enrutador.go(p.ruta, extra: p.extra);
   }
-  await _asentarAcotado(t, estado);
+  if (asentar) await _asentarAcotado(t, estado);
   Future<List<String>> salir() async {
     final halladas = <String>[];
     Future<void> paso(Future<void> Function() accion) async {

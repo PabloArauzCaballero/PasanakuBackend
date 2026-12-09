@@ -1,4 +1,4 @@
-> **AVANCE: 80 / 126 — 63,5 %.** (`plan_status.py`, 2026-12-09, tras fusionar `origin/dev`; sesión dec2-a cierra H3.S1.M4, H4.S1.M3/M6/M9, H4.S2.M3, H4.S3.M2/M4/M5/M6/M8; `A MEDIAS` cuenta como no hecha)
+> **AVANCE: 86 / 126 — 68,3 %.** (`plan_status.py`, 2026-12-09, tras fusionar `origin/dev` con las sesiones dec2-a e impl-B; `A MEDIAS` cuenta como no hecha)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -380,3 +380,37 @@ suite completa de la app tras el merge con `dev`.
 - Detalle y comandos: [evidencia/h3-h4-videos-y-hallazgos.txt](./evidencia/h3-h4-videos-y-hallazgos.txt) y [evidencia/h4-s1-m9-barrido-iconos.txt](./evidencia/h4-s1-m9-barrido-iconos.txt). Los MP4 y capturas nuevas NO se versionan (gate de CI): se regeneran con `video_movimiento_test.dart` + `herramientas/cuadros_a_mp4.sh`.
 - Corregidos por lo visto en los cuadros: tilde invisible de `CelebracionDeExito`, brillo invisible del esqueleto en oscuro, destello de fondo en `TransicionDeEje`.
 - No cubierto: dispositivo real; íconos Material que aún dibujan componentes del paquete; desborde de 22 px del «Banner de pauta» (preexistente).
+
+## Sesión impl-B, H5 en adelante (2026-12-09, rama `claude/dec2-rediseno-b-20261209`)
+Peldaño de evidencia: **TESTED** en paquete y app, **prueba visual** con video (cuadros miradas) y capturas; **no VERIFIED** (sin teléfono real ni runtime contra backend).
+
+### Completado
+| ID | Qué se logró | Verificación | Resultado |
+|---|---|---|---|
+| H5.S2.M1 | Video de la entrada de Inicio (app real) + 3 cuadros por tema | `videos_de_pantallas_test.dart` → `+7`; `evidencia/movimiento/videos-h5.md` | PASS |
+| H5.S2.M2 | MP4 del rodillo de cifras (el cableado a Inicio es de la sesión impares) | `videos_de_piezas_test.dart` → `+20` | PASS |
+| H5.S2.M4 | MP4 de la píldora de la barra, interrumpible (normal/reducido, 2 temas) | idem | PASS |
+| H5.S2.M5 | MP4 de la hoja con gesto (física del modal de Material) | idem | PASS |
+| H5.S2.M8 | MP4 del éxito de aporte; **bug corregido: tilde verde sobre verde** (`celebracion_de_exito_test` con mutante) | idem; diseno `+399` | PASS |
+| H5.S2.M9 | 5 MP4 de 10 s: 0 de 300 cuadros distintos (Ayuda 1) | `evidencia/movimiento/diez-segundos.md` | PASS |
+
+Salidas: `evidencia/h5-videos-y-tilde.txt`. Revisión complementaria de movimiento: `evidencia/movimiento/revision-impl-b.md`.
+
+**Duplicado resuelto al fusionar:** impl-B había implementado una checklist de Inicio (`ChecklistDeInicio`, 2 pasos) y el arreglo del tour (H5.S3.M2) que la sesión impares ya había mergeado a `dev` (PR #801: `ActivacionDeInicio`, 3 pasos, y su revisión). Se **retiró la versión de impl-B** y se adoptó la de `dev`; H7.S2.M1 y H5.S3.M2 son de esa sesión.
+
+### A medias
+- **H5.S2.M6** — Anda: `RefrescoDeMarca` con su MP4 mirado. No anda: ninguna pantalla lo usa. Falta: migrar las 10 pantallas con `RefreshIndicator` (pasan a `CustomScrollView`) con captura. Quedó en esta rama, compila.
+- **H5.S3.M1** — Anda: capas `RepaintBoundary` (sesión anterior). Falta el perfil de cuadros: en `flutter test` no hay rasterizador real; exige dispositivo.
+
+### Pendiente (sin tocar en esta sesión)
+H5.S2.M3 (en `dev` figura A MEDIAS, sin video); H6.S1.M1–M4, H6.S2.M1/M3/M4/M6/M7/M8/M9/M10, H6.S3.M1–M6, H6.S4.M1–M3/M5/M6; H7.S1.M1/M2, H7.S2.M2–M4; H8 (goldens uno por uno, peor caso, rúbrica final, recorrido web, backoffice); H9.S1.M1–M3. Sin bloqueo externo: faltó tiempo de sesión.
+
+### No cubierto
+Dispositivo real (háptico, cuadros, cámara); los MP4 **no están en git** (`.gitignore` y `sin_capturas.sh` los prohíben): quedan en el contenedor de la sesión, con huellas en `evidencia/movimiento/videos-h5-huellas.txt` y reproducibles con el comando de `videos-h5.md`. Perfil de rendimiento. H7.S1.M2 sin capturas de error.
+
+### Decisiones y ambigüedades (a confirmar con Pablo)
+1. Cuatro duraciones de `Movimiento` > 320 ms (`celebracionDeAlta`, `reintento`, `destelloDeCaptura`, `confetiDeAporte`): se asumió que no son «disparadas por la persona».
+2. La hoja usa la física del modal de Material, no un resorte propio.
+
+### Procesos
+Ninguno corriendo al cerrar (verificar con `pgrep -f flutter`). `dart_test.yaml` de `apps/movil` restaurado.
