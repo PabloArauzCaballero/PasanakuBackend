@@ -15,9 +15,7 @@ import 'cargar_fuentes_de_aplicacion.dart';
 /// ruta `/pasanaku/grupos/:grupoId`) en {360, 412, 600 dp} × {claro, oscuro} × {principal,
 /// cargando, error}, con texto al 130 %. El servidor es un doble del contrato (la prueba
 /// cubre la pantalla, no la integración); nombres, importes y códigos son sintéticos.
-const _evidencia =
-    '../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/'
-    'evidencia/h10-visual/';
+const _baselines = 'h10_grupos_detalle/';
 const _grupo = 'c6900000-0000-4000-8000-0000000000f1';
 const _cupos = [
   'c6900000-0000-4000-8000-0000000000a1',
@@ -128,7 +126,7 @@ void main() {
           await expectLater(
             find.byType(PantallaDelGrupo),
             matchesGoldenFile(
-              '$_evidencia'
+              '$_baselines'
               'h10-grupos-detalle-${fixture.name}-$tema-$ancho-130.png',
             ),
           );

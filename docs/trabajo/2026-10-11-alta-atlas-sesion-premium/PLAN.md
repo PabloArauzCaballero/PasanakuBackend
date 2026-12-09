@@ -2487,7 +2487,7 @@ Cada recorrido de cliente se ejecuta en AVD Android (el usuario indicó que no s
 
 | ID | Microtarea | DoD | Estado |
 |---|---|---|---|
-| H10.S3.M1 | Matriz de capturas: cada pantalla del alcance × {360, 412, 600+ dp} × {claro, oscuro} × {estado principal, vacío/cargando, error} | [228/228 celdas de las 20 superficies existentes inspeccionadas](./evidencia/h10-visual/LEIDO.md); falta grupos/detalle, sin ruta/contrato | HECHO — dec3: las celdas de grupos/detalle quedan cubiertas (18/18, ver H8.S4.M4; 228 + 18 celdas mirados, `h10-visual/LEIDO.md`). El detalle no tiene estado vacío propio |
+| H10.S3.M1 | Matriz de capturas: cada pantalla del alcance × {360, 412, 600+ dp} × {claro, oscuro} × {estado principal, vacío/cargando, error} | [228/228 celdas de las 20 superficies existentes inspeccionadas](./evidencia/h10-visual/LEIDO.md); falta grupos/detalle, sin ruta/contrato | HECHO — dec3: las celdas de grupos/detalle quedan cubiertas (18/18, ver H8.S4.M4; 228 + 18 celdas mirados, `h10-visual/LEIDO.md`; PNG en `apps/movil/test/goldens/h10_grupos_detalle/`). El detalle no tiene estado vacío propio |
 | H10.S3.M2 | **Mirar** cada captura y anotar lo visto (una línea por captura); lo que esté mal reabre su microtarea | `evidencia/h10-visual/LEIDO.md` (228/228 celdas existentes, incluidas las 24 reutilizaciones H8) | HECHO |
 | H10.S3.M3 | Rúbrica `ui-quality-review` final: 0 críticos, 0 mayores | [rúbrica final](./evidencia/h8-rubrica-despues.md) | 0 críticos, 0 mayores en las 20 superficies disponibles; límites y no cubiertos explícitos | HECHO |
 | H10.S3.M4 | Texto grande del sistema al 200 % en ingreso, alta y billetera: nada cortado ni superpuesto | [7 capturas inspeccionadas + prueba](./evidencia/h10-texto-200.md) | HECHO |

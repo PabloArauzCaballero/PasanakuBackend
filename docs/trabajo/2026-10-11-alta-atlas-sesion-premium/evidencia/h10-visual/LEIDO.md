@@ -307,7 +307,7 @@ Estas 84 celdas se abrieron individualmente para cumplir la regla de una observa
 
 ## Detalle de grupo (dec3, 2026-12-09, Linux, Flutter 3.44.8)
 
-Las 18 capturas `h10-grupos-detalle-{principal,cargando,error}-{claro,oscuro}-{360,412,600}-130.png` se miraron en tres hojas de contacto (una por estado, seis anchos/temas cada una).
+Las 18 capturas (ahora baselines en `apps/movil/test/goldens/h10_grupos_detalle/`, regla 95.7.1) `h10-grupos-detalle-{principal,cargando,error}-{claro,oscuro}-{360,412,600}-130.png` se miraron en tres hojas de contacto (una por estado, seis anchos/temas cada una).
 
 | Estado | Lectura |
 |---|---|
