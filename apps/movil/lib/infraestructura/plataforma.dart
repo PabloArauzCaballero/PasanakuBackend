@@ -57,12 +57,10 @@ Conectividad conectividadDeLaPlataforma() => ConectividadAndroid();
 Haptica hapticaDeLaPlataforma() =>
     !kIsWeb && Platform.isIOS ? HapticaIos() : HapticaAndroid();
 
-/// **No soportado en iOS** (`capacidades.dart`): sin `local_auth` en
-/// `pubspec.yaml`, no hay cómo resolver `LocalAuthentication` sin agregar una
-/// dependencia nueva sin justificar (regla 90.4.2). `BiometriaIos` no abre ningún
-/// canal nativo.
+/// Face ID / Touch ID en iOS (`DesbloqueoLocalIos` en `AppDelegate.swift`), huella o
+/// PIN en Android (`DesbloqueoLocal.kt`): mismo canal y mismo contrato.
 Biometria biometriaDeLaPlataforma() =>
-    !kIsWeb && Platform.isIOS ? const BiometriaIos() : BiometriaAndroid();
+    !kIsWeb && Platform.isIOS ? BiometriaIos() : BiometriaAndroid();
 
 /// **Un solo adaptador para Android e iOS**: `AvisosPushFirebase`, sobre
 /// `firebase_messaging` (docs/trabajo/2026-12-06-movil-firebase-push). Sin la
