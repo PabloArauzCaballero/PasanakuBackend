@@ -1,6 +1,6 @@
 # Reporte — Entrar con Face ID en iOS (y huella en Android)
 
-> **AVANCE: 2 / 4 — 50,0 %.**
+> **AVANCE: 3 / 4 — 75,0 %.**
 
 - Fecha: 2026-12-09 · Plan: [PLAN.md](./PLAN.md) · Rama: `pablo/movil/face-id-ios`
 - Peldaño de evidencia alcanzado: `TESTED` (capa Dart) y `RUNS` (build iOS). Falta `VERIFIED` en el iPhone.
@@ -9,6 +9,7 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | Receptor `DesbloqueoLocalIos` (LocalAuthentication, Face ID + código) en `AppDelegate.swift` y `NSFaceIDUsageDescription` | `flutter build ios --release --no-codesign` | PASS · `evidencia/m1-build-ios.txt` |
+| H1.S1.M3 | TestFlight 202612091656 subido con Face ID (compilado desde origin/test + este cambio) | `xcodebuild -exportArchive` | PASS · `evidencia/m3-testflight.txt` |
 | H1.S1.M2 | `BiometriaIos` habla por `bo.aportaya/biometria`; iOS: biometría soportada; el candado dice «Entrar con Face ID o código» en iPhone | `flutter test` (7 archivos) + `flutter analyze` | PASS · `evidencia/m2-tests.txt` |
 
 ## A medias
@@ -17,7 +18,6 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M3 | TODO | Merge a dev y pase a test; luego build de TestFlight desde la Mac |
 | H1.S1.M4 | TODO | Pablo abre la app en su iPhone con la sesión guardada |
 
 ## Evidencia

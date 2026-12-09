@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Receptor Swift `DesbloqueoLocalIos` en `AppDelegate.swift` + `NSFaceIDUsageDescription` | `disponible`/`confirmar` responden por el canal | `flutter build ios --no-codesign` → exit 0 | HECHO · `evidencia/m1-build-ios.txt` («Built Runner.app») |
 | H1.S1.M2 | `BiometriaIos` usa el canal; capacidades iOS: biometría soportada; tests reescritos al contrato nuevo | Los tests de capacidades y candado pasan | `flutter test test/unidad/capacidades_test.dart test/widget/` → verde | HECHO · `evidencia/m2-tests.txt` (7 archivos verdes, analyze sin issues). Test nuevo `capa_de_bloqueo_face_id_test.dart`; el de «iOS no abre canal» se reemplazó por correcto/límite/inválido del canal |
-| H1.S1.M3 | Build TestFlight con el cambio | Build subido | `xcodebuild -exportArchive` → «Upload succeeded» | TODO |
+| H1.S1.M3 | Build TestFlight con el cambio | Build subido | `xcodebuild -exportArchive` → «Upload succeeded» | HECHO · build 202612091656 (origin/test + este cambio), «Upload succeeded / EXPORT SUCCEEDED» en `evidencia/m3-testflight.txt` |
 | H1.S1.M4 | Pablo entra con Face ID en su iPhone | Entra sin contraseña tras cerrar la app | Observación de Pablo | TODO |
 
 ## Riesgos
