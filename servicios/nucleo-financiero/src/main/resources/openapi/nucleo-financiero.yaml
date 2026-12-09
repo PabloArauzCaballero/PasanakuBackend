@@ -38,11 +38,15 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 1.12.0
+  version: 1.13.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    1.13.0 (2026-12-09) · FICHA DE RECARGA CON EL ASIENTO (CU-10, H6.S2.M2), aditivo: `VistaDeRecargaOperada` suma
+    `asiento.lineas[{cuenta, debe, haber}]`, tal como estan en el mayor, para que operacion vea si debe = haber. Ninguna
+    operacion existente cambia; el campo es opcional y solo viaja si la orden tiene asiento.
 
     1.10.0 (2026-12-05) · MARKETPLACE OLA 2 (CU-148, CU-149; ADR-065), aditivo: prefijo propio `/billeteras-de-socio`
     con la billetera por socio (cuenta SOCIO_COMERCIAL calculada del mayor), sus movimientos, la cuenta bancaria del
@@ -2184,6 +2188,22 @@ components:
       properties:
         tipo: { type: string, maxLength: 40 }
         detectadaEn: { type: string, format: date-time }
+    AsientoDeRecarga:
+      type: object
+      additionalProperties: false
+      required: [lineas]
+      properties:
+        lineas:
+          type: array
+          items: { $ref: '#/components/schemas/LineaDeAsientoDeRecarga' }
+    LineaDeAsientoDeRecarga:
+      type: object
+      additionalProperties: false
+      required: [cuenta, debe, haber]
+      properties:
+        cuenta: { type: string, maxLength: 20 }
+        debe:   { $ref: '#/components/schemas/Dinero' }
+        haber:  { $ref: '#/components/schemas/Dinero' }
     VistaDeRecargaOperada:
       type: object
       additionalProperties: false
@@ -2191,6 +2211,7 @@ components:
       properties:
         orden: { $ref: '#/components/schemas/ItemRecarga' }
         asientoContableId: { type: [string, 'null'], format: uuid }
+        asiento: { $ref: '#/components/schemas/AsientoDeRecarga' }
         discrepancias:
           type: array
           items: { $ref: '#/components/schemas/DiscrepanciaDeRecarga' }

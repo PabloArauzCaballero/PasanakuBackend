@@ -45,6 +45,10 @@ export const textosRecargas = {
     },
     asiento: 'Asiento en el mayor',
     asientoEnlazado: 'Enlazado',
+    lineas: { cuenta: 'Cuenta', debe: 'Debe', haber: 'Haber', total: 'Total' },
+    balanceado: 'Balanceado: lo que entra al debe es igual a lo que sale por el haber.',
+    descuadrado:
+      'El asiento no cuadra: el debe y el haber son distintos, o no hay líneas. Es un descuadre del mayor: avisá a contabilidad.',
     asientoAusenteAcreditada:
       'Esta recarga está acreditada y no tiene asiento enlazado. Es un descuadre entre la billetera y el mayor: avisá a contabilidad.',
     asientoAusentePendiente: 'Todavía no hay asiento: se escribe junto con la acreditación.',

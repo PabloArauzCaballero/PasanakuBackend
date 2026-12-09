@@ -69,6 +69,27 @@ public class BandejaDeRecargasRepositorio {
                         r.get("titular_id", UUID.class)));
     }
 
+    /**
+     * Las lineas del asiento del mayor, en orden estable (debe primero). Solo lectura sobre
+     * `movimiento_contable` (append-only): la bandeja muestra lo que el mayor dice, no lo recalcula.
+     */
+    public List<LineaDeAsiento> lineasDelAsiento(DSLContext dsl, UUID asientoId) {
+        var m = DSL.table(DSL.name("nucleo_financiero", "movimiento_contable")).as("m");
+        var c = DSL.table(DSL.name("nucleo_financiero", "cuenta_contable")).as("c");
+        return dsl.select(
+                        DSL.field("c.codigo", String.class),
+                        DSL.field("m.debe", BigDecimal.class),
+                        DSL.field("m.haber", BigDecimal.class),
+                        DSL.field("m.moneda", String.class))
+                .from(m)
+                .join(c)
+                .on(DSL.field("c.id", UUID.class).eq(DSL.field("m.cuenta_id", UUID.class)))
+                .where(DSL.field("m.asiento_id", UUID.class).eq(asientoId))
+                .orderBy(DSL.field("m.debe").desc(), DSL.field("c.codigo"), DSL.field("m.id"))
+                .fetch(r -> new LineaDeAsiento(
+                        r.value1(), r.value2(), r.value3(), r.value4().strip()));
+    }
+
     public List<Discrepancia> discrepanciasDe(DSLContext dsl, UUID ordenId) {
         return dsl.select(DSL.field("tipo", String.class), DSL.field("detectada_en", OffsetDateTime.class))
                 .from(DSL.table(DSL.name("nucleo_financiero", "discrepancia_proveedor")))
@@ -141,4 +162,6 @@ public class BandejaDeRecargasRepositorio {
     public record Ficha(Fila fila, Optional<UUID> asientoId, UUID titularId) {}
 
     public record Discrepancia(String tipo, OffsetDateTime detectadaEn) {}
+
+    public record LineaDeAsiento(String cuenta, BigDecimal debe, BigDecimal haber, String moneda) {}
 }

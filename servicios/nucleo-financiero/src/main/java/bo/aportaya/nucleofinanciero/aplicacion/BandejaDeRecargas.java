@@ -65,7 +65,10 @@ public class BandejaDeRecargas {
 
     public record Pagina(List<Fila> items, Optional<OffsetDateTime> proximoFecha, Optional<UUID> proximoId) {}
 
-    public record Vista(Fila orden, Optional<UUID> asientoId, List<Discrepancia> discrepancias) {}
+    /** Una linea del asiento tal como esta en el mayor. */
+    public record Linea(String cuenta, Dinero debe, Dinero haber) {}
+
+    public record Vista(Fila orden, Optional<UUID> asientoId, List<Linea> lineas, List<Discrepancia> discrepancias) {}
 
     @Transactional(readOnly = true)
     public Pagina listar(
@@ -103,7 +106,14 @@ public class BandejaDeRecargas {
             var discrepancias = bandeja.discrepanciasDe(dsl, ordenId).stream()
                     .map(d -> new Discrepancia(d.tipo(), d.detectadaEn()))
                     .toList();
-            return new Vista(fila(ficha.fila()), ficha.asientoId(), discrepancias);
+            var lineas = ficha.asientoId().stream()
+                    .flatMap(id -> bandeja.lineasDelAsiento(dsl, id).stream())
+                    .map(l -> {
+                        var moneda = bo.aportaya.plataforma.dominio.Moneda.valueOf(l.moneda());
+                        return new Linea(l.cuenta(), Dinero.de(l.debe(), moneda), Dinero.de(l.haber(), moneda));
+                    })
+                    .toList();
+            return new Vista(fila(ficha.fila()), ficha.asientoId(), lineas, discrepancias);
         });
     }
 }

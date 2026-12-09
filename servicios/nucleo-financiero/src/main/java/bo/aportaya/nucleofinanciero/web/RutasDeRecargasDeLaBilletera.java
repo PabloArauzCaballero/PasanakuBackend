@@ -4,9 +4,11 @@ import bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas;
 import bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas.Fila;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.AsientoDeRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CobroQrRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.DiscrepanciaDeRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ItemRecarga;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.LineaDeAsientoDeRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaRecargas;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRecargaOperada;
@@ -74,6 +76,19 @@ abstract class RutasDeRecargasDeLaBilletera extends RutasDelMercadoDeLaBilletera
         var respuesta = new VistaDeRecargaOperada();
         respuesta.setOrden(item(vista.orden()));
         respuesta.setAsientoContableId(vista.asientoId().orElse(null));
+        if (vista.asientoId().isPresent()) {
+            var asiento = new AsientoDeRecarga();
+            asiento.setLineas(vista.lineas().stream()
+                    .map(l -> {
+                        var linea = new LineaDeAsientoDeRecarga();
+                        linea.setCuenta(l.cuenta());
+                        linea.setDebe(MapeoDeBilletera.dinero(l.debe()));
+                        linea.setHaber(MapeoDeBilletera.dinero(l.haber()));
+                        return linea;
+                    })
+                    .toList());
+            respuesta.setAsiento(asiento);
+        }
         respuesta.setDiscrepancias(vista.discrepancias().stream()
                 .map(d -> {
                     var discrepancia = new DiscrepanciaDeRecarga();

@@ -96,11 +96,30 @@ class BandejaDeRecargasWebTest extends BaseDeOperacionesWeb {
     void ficha() throws Exception {
         UUID asiento = UUID.fromString("dddddddd-0000-4000-8000-0000000000b3");
         when(bandejaDeRecargasMock.ficha(eq(ORDEN), any(), any()))
-                .thenReturn(new BandejaDeRecargas.Vista(fila(), Optional.of(asiento), List.of()));
+                .thenReturn(new BandejaDeRecargas.Vista(
+                        fila(),
+                        Optional.of(asiento),
+                        List.of(
+                                new BandejaDeRecargas.Linea(
+                                        "1.1.01",
+                                        bo.aportaya.plataforma.dominio.Dinero.de(
+                                                "140.00", bo.aportaya.plataforma.dominio.Moneda.BOB),
+                                        bo.aportaya.plataforma.dominio.Dinero.cero(
+                                                bo.aportaya.plataforma.dominio.Moneda.BOB)),
+                                new BandejaDeRecargas.Linea(
+                                        "2.1.01",
+                                        bo.aportaya.plataforma.dominio.Dinero.cero(
+                                                bo.aportaya.plataforma.dominio.Moneda.BOB),
+                                        bo.aportaya.plataforma.dominio.Dinero.de(
+                                                "140.00", bo.aportaya.plataforma.dominio.Moneda.BOB))),
+                        List.of()));
 
         mvc.perform(get("/billetera/recargas/{id}/operacion", ORDEN).with(Sesiones.como("TESORERIA", "RECARGA_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.asientoContableId").value(asiento.toString()))
+                .andExpect(jsonPath("$.asiento.lineas.length()").value(2))
+                .andExpect(jsonPath("$.asiento.lineas[0].debe.monto").value("140.00"))
+                .andExpect(jsonPath("$.asiento.lineas[1].haber.monto").value("140.00"))
                 .andExpect(jsonPath("$.discrepancias").isEmpty())
                 .andExpect(jsonPath("$.orden.cobroQr").doesNotExist());
 
