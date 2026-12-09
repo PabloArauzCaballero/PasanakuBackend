@@ -156,7 +156,7 @@ H0 (sin red) → H1 (necesita la red) → H2 (recorrido real) → H3 y H4 (corre
 
 | ID | Subtarea | Rutas | Estado |
 |---|---|---|---|
-| H2.S0 | Script Playwright de recorrido: inicia sesión real, visita las 60 rutas, captura `loading` (bloqueando la respuesta hasta ver el esqueleto), `resolved`, consola y red; genera la matriz | — | TODO |
+| H2.S0 | Script Playwright de recorrido: inicia sesión real, visita las 60 rutas, captura `loading` (bloqueando la respuesta hasta ver el esqueleto), `resolved`, consola y red; genera la matriz | — | A MEDIAS — 2026-12-09 (dec3): Qué anda: `apps/backoffice/e2e-real/recorrido-de-rutas.real.ts` inicia sesión real (TOTP) en el stack local y visita las 56 rutas estáticas con 4 operadores; 45 limpias, 11 sin acceso, 0 con error (`2026-12-09-dec2-recorridos/evidencia/H2S3M1-matriz-de-rutas.md`). Qué no anda: no captura `loading` (bloqueando la respuesta hasta ver el esqueleto) ni `resolved` por ruta, ni viewports/temas; 11 rutas sin operador con permiso. Qué falta exactamente: el bloqueo de la respuesta para el esqueleto, las capturas por viewport y tema inspeccionadas, y operadores sintéticos con los permisos de publicidad/comercial/compras. Dónde quedó: script en `dev` tras el PR de dec3, compila y pasa. |
 | H2.S1 | Ingreso y arranque: `/ingreso`, `/arranque`, restaurar sesión, salir | 2 | TODO |
 | H2.S2 | Tablero: inicio, financiero, sistemas, comercial, catálogo de datos (lista, ficha ×5 pestañas, ficha de gobierno, revisar columna) | 8 | TODO |
 | H2.S3 | Operación: bandejas, billetera, reclamos, solicitudes escaladas, retiros (+ aprobación), custodia/conciliación, cierres, reversos, desembolsos, estado | 11 | TODO |
