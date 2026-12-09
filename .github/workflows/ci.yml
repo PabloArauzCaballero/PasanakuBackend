@@ -659,13 +659,14 @@ jobs:
   # de este job).
   app-integracion:
     name: App — navegación en simulador iOS (macOS)
-    # macOS 26 + Xcode 26.6 no expone iPhones a xcodebuild en test-without-building.
-    # La imagen macOS 15 trae Xcode 26.3 y el runtime iOS 26.2 correspondiente.
-    runs-on: macos-15
+    # Runner propio (Mac de Pablo, label ios-sim-mac, decision de Pablo 2026-12-09): los macos-15 de
+    # GitHub quedaban en fila y se cancelaban sin arrancar. Verificado en esa Mac con Xcode 26.6 y el
+    # runtime iOS 26.5: patrol arranque_y_registro_test 1/1 en 30 s.
+    runs-on: [self-hosted, ios-sim-mac]
     needs: [detectar-cambios, frontend]
     if: ${{ !cancelled() && needs.detectar-cambios.outputs.mobile == 'true' && needs.frontend.result == 'success' }}
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
