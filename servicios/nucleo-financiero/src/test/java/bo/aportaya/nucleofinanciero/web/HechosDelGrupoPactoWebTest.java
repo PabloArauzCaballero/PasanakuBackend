@@ -9,9 +9,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo.Asiento;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo.PorMoneda;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDelPeriodo;
-import bo.aportaya.nucleofinanciero.infraestructura.HechosDelGrupoRepositorio.Asiento;
-import bo.aportaya.nucleofinanciero.infraestructura.HechosDelGrupoRepositorio.PorMoneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import com.fasterxml.jackson.databind.JsonNode;

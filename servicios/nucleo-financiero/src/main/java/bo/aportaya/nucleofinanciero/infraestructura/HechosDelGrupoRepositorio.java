@@ -1,5 +1,7 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo.Asiento;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo.PorMoneda;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -83,15 +85,4 @@ public class HechosDelGrupoRepositorio {
         }
         return List.copyOf(porAsiento.values());
     }
-
-    public record Asiento(
-            UUID id,
-            long numero,
-            OffsetDateTime fecha,
-            String origenTipo,
-            UUID origenId,
-            String estado,
-            List<PorMoneda> porMoneda) {}
-
-    public record PorMoneda(String moneda, BigDecimal debe, BigDecimal haber) {}
 }

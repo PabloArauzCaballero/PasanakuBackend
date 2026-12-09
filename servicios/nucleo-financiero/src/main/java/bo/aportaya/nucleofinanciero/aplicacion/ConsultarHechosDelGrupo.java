@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -35,8 +36,7 @@ public class ConsultarHechosDelGrupo {
     }
 
     @Transactional(readOnly = true)
-    public List<HechosDelGrupoRepositorio.Asiento> de(
-            UUID grupoId, OffsetDateTime desde, OffsetDateTime hasta, ContextoSesion ctx) {
+    public List<Asiento> de(UUID grupoId, OffsetDateTime desde, OffsetDateTime hasta, ContextoSesion ctx) {
         ReglasDeEjecucion.exigirServicio(ctx, SERVICIO_TRANSPARENCIA, CodigoError.de(72, 7));
         if (!hasta.isAfter(desde) || Duration.between(desde, hasta).compareTo(PERIODO_MAXIMO) > 0) {
             throw new ErrorDeNegocio(
@@ -44,4 +44,16 @@ public class ConsultarHechosDelGrupo {
         }
         return datos.conContexto(ctx, dsl -> hechos.deLosAsientos(dsl, grupoId, desde, hasta));
     }
+
+    /** Un asiento del grupo con sus importes por moneda; el repositorio lo arma y la web lo publica. */
+    public record Asiento(
+            UUID id,
+            long numero,
+            OffsetDateTime fecha,
+            String origenTipo,
+            UUID origenId,
+            String estado,
+            List<PorMoneda> porMoneda) {}
+
+    public record PorMoneda(String moneda, BigDecimal debe, BigDecimal haber) {}
 }
