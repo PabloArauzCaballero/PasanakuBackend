@@ -20,4 +20,9 @@ abstract final class TextosDePortada {
   static const vistaPreviaLectura =
       'Vista previa de tu billetera: saldo disponible en cero y en custodia, '
       'separado del dinero de la empresa';
+
+  // Checklist de la bienvenida (H6.S3.M6).
+  static const checklistTitulo = 'Para empezar a usar AportaYa';
+  static const primerGrupo = 'Entrá a tu primer grupo';
+  static const primeraRecarga = 'Recargá tu billetera';
 }

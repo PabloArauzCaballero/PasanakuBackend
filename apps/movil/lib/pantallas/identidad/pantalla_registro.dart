@@ -23,8 +23,8 @@ import 'pasos_alta/paso_perfil_transaccional.dart';
 import 'pasos_alta/paso_retomar_alta.dart';
 import 'pasos_alta/transicion_de_paso_alta.dart';
 import 'mostrar_celebracion_de_alta.dart';
+import 'intro_del_paso.dart';
 import 'textos.dart';
-import 'textos_del_alta.dart';
 import '../../navegacion/retorno_de_invitacion.dart';
 import '../../proveedores/haptica.dart';
 
@@ -190,15 +190,3 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
 /// Ancho máximo del alta en pantallas anchas: un formulario de una columna se lee
 /// mejor a 560 dp que estirado al ancho de un monitor.
 const double anchoDelAlta = 560;
-
-/// La línea de contexto de cada paso, o `null` si el paso ya se explica solo: el primero
-/// trae su advertencia (salvo al retomar), el del código dice adónde llegó, y el contrato
-/// abre con «Último paso».
-String? introDelPaso(PasoAlta paso, {bool retomando = false}) => switch (paso) {
-  PasoAlta.cuenta => retomando ? null : TextosIdentidad.registroIntro,
-  PasoAlta.correo => null,
-  PasoAlta.documento => TextosDelAlta.introDocumento,
-  PasoAlta.datos => TextosDelAlta.introDatos,
-  PasoAlta.actividad => TextosDelAlta.introActividad,
-  PasoAlta.contrato => null,
-};

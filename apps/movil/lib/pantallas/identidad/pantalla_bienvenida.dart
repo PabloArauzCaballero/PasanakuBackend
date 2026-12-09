@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'dominio/estado_alta.dart';
 import 'textos.dart';
+import 'textos_de_portada.dart';
 
 /// D-9 de la maqueta: bono de bienvenida y estado de cuenta nueva, al cerrar el
 /// alta de seis pasos. El monto del bono es catálogo del backend (no se inventa un
@@ -73,16 +74,16 @@ class PantallaDeBienvenida extends StatelessWidget {
                         // se recalcula con datos reales en Inicio (H7.S2.M1).
                         const SizedBox(height: Espacio.s4),
                         ChecklistDeActivacion(
-                          titulo: TextosIdentidad.bienvenidaChecklistTitulo,
+                          titulo: TextosDePortada.checklistTitulo,
                           pasos: [
                             (
-                              texto: TextosIdentidad.bienvenidaPrimerGrupo,
+                              texto: TextosDePortada.primerGrupo,
                               completo: false,
                               alTocar: () =>
                                   context.push('/pasanaku/unirse-a-un-grupo'),
                             ),
                             (
-                              texto: TextosIdentidad.bienvenidaPrimeraRecarga,
+                              texto: TextosDePortada.primeraRecarga,
                               completo: false,
                               alTocar: () => context.go('/billetera/inicio'),
                             ),

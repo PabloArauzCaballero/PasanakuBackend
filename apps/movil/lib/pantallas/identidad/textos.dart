@@ -8,9 +8,6 @@ class TextosIdentidad {
   static const bienvenidaSinNombre = 'tu cuenta está lista';
   static const bienvenidaIrABilletera = 'Ver mi billetera';
   static const bienvenidaCompletarPerfil = 'Completar mi perfil';
-  static const bienvenidaChecklistTitulo = 'Para empezar a usar AportaYa';
-  static const bienvenidaPrimerGrupo = 'Entrá a tu primer grupo';
-  static const bienvenidaPrimeraRecarga = 'Recargá tu billetera';
   static const cargando = 'Un momento…';
 
   static const portadaSaltar = 'Crear cuenta';

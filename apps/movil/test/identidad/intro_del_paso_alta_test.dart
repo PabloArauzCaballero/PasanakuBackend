@@ -1,5 +1,5 @@
 import 'package:aportaya_movil/pantallas/identidad/dominio/estado_alta.dart';
-import 'package:aportaya_movil/pantallas/identidad/pantalla_registro.dart';
+import 'package:aportaya_movil/pantallas/identidad/intro_del_paso.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos_del_alta.dart';
 import 'package:flutter_test/flutter_test.dart';
