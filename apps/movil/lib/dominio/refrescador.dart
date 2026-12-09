@@ -8,7 +8,7 @@ import '../proveedores/sesion.dart';
 /// `_TrazaYSesion`, un `401` del propio refresco reentraría a este mismo mecanismo.
 ///
 /// El refresco en vuelo se comparte **por sesión**, no por instancia (DEFECTO-003):
-/// `cliente.dart`, `renovar_acceso.dart` y `habilitacion_basica.dart` crean cada uno su
+/// `cliente.dart` y `renovar_acceso.dart` crean cada uno su
 /// `Refrescador`, y dos refrescos simultáneos gastarían el mismo token de refresco dos
 /// veces, lo que el servidor castiga revocando la sesión por reuso.
 class Refrescador {

@@ -6,12 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../proveedores/sesion.dart';
-import 'contrato_de_organizador.dart';
 import 'crear_grupo_plan.dart';
 import 'dominio/cu20_crear_grupo.dart';
 import 'dominio/mis_grupos.dart';
-import 'dominio/habilitacion_basica.dart';
-import 'no_habilitado.dart';
 import 'organismos_crear_grupo.dart';
 import 'textos.dart';
 
@@ -29,16 +26,11 @@ abstract class PantallaCrearGrupoControles {
   bool get completo;
 }
 
-/// CU-20 · crear grupo. Antes del formulario se chequea si quien organiza está
-/// habilitado (D-16): si no, la pantalla explica por qué en vez de dejar completar
-/// un formulario que el backend va a rechazar igual — el mismo patrón que D-20 usa
-/// para el mercado.
+/// CU-20 · crear grupo. D25 (2026-12-09): ya no hay organizador profesional ni habilitación previa; quien
+/// crea es un participante con KYC aprobado y queda como administrador del grupo, sin custodia (regla 91.5).
+/// Si el servidor rechaza por KYC insuficiente (AP-CU20-05), el formulario muestra el error accionable.
 class PantallaCrearGrupo extends ConsumerStatefulWidget {
-  const PantallaCrearGrupo({super.key, this.organizadorId});
-
-  /// Nulo cuando el grupo lo administra la plataforma (RN-18): no hace falta
-  /// habilitación de organizador.
-  final String? organizadorId;
+  const PantallaCrearGrupo({super.key});
 
   @override
   ConsumerState<PantallaCrearGrupo> createState() => _PantallaCrearGrupoState();
@@ -87,63 +79,15 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
     final estado = ref.watch(crearGrupoProvider);
     final resultado = estado.value;
 
-    if (widget.organizadorId != null) {
-      final habilitacion = ref.watch(
-        habilitacionOrganizadorProvider(widget.organizadorId!),
-      );
-      return _ConCabecera(
-        hijo: EstadoDePantalla(
-          valor: habilitacion,
-          etiquetaDeCarga: TextosPasanaku.cargando,
-          mensajeVacio: TextosPasanaku.requisitosAyuda,
-          reintentar: () => ref.invalidate(
-            habilitacionOrganizadorProvider(widget.organizadorId!),
-          ),
-          exito: (h) {
-            if (!h.habilitado) {
-              return NoHabilitado(nivel: h.nivel);
-            }
-            return FormularioCrearGrupo(
-              estado: estado,
-              resultado: resultado,
-              onEnviar: _enviar,
-              controles: this,
-            );
-          },
-        ),
-      );
-    }
-
-    // Sin `organizadorId` en la ruta: es la persona la que quiere organizar. Si todavía
-    // no es organizadora, primero ve y acepta el contrato Aprendiz (CU-90 vía básica).
-    final basica = ref.watch(habilitacionBasicaProvider);
     return _ConCabecera(
-      hijo: EstadoDePantalla(
-        valor: basica,
-        etiquetaDeCarga: TextosPasanaku.cargando,
-        mensajeVacio: TextosPasanaku.requisitosAyuda,
-        reintentar: () => ref.invalidate(habilitacionBasicaProvider),
-        exito: (h) {
-          if (!h.habilitado) {
-            return ContratoDeOrganizadorVista(
-              contrato: h,
-              onAceptado: () => ref.invalidate(habilitacionBasicaProvider),
-            );
-          }
-          _organizadorPropio = h.organizadorId;
-          return FormularioCrearGrupo(
-            estado: estado,
-            resultado: resultado,
-            onEnviar: _enviar,
-            controles: this,
-          );
-        },
+      hijo: FormularioCrearGrupo(
+        estado: estado,
+        resultado: resultado,
+        onEnviar: _enviar,
+        controles: this,
       ),
     );
   }
-
-  /// El `organizadorId` de quien crea, cuando no vino en la ruta.
-  String? _organizadorPropio;
 
   Future<void> _enviar() async {
     if (!completo) return;
@@ -158,7 +102,6 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
           cupos: cupos,
           diaCobro: diaCobro,
           fechaDeInicio: fechaDeInicio!,
-          organizadorId: widget.organizadorId ?? _organizadorPropio,
         );
     // El grupo nuevo aparece en «Grupos» sin tener que recargar a mano.
     final creado = ref.read(crearGrupoProvider);
