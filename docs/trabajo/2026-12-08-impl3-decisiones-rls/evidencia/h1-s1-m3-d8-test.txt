@@ -1,0 +1,19 @@
+# mutante: GRANT DELETE a mano sobre rol_permiso
+FALLOS:
+  GRANT DELETE sobre NO_BORRABLE rol_permiso
+exit=1
+# real
+OK · 1 BORRABLES, 5 NO_BORRABLES, 63 APPEND_ONLY verificadas
+exit=0
+ M scripts/generar_ddl.py  M scripts/metadata_enriquecida.json  M sql/00_base/03_permisos.sql  M sql/10_tablas/01_identidad_usuarios/rol_permiso.sql  M sql/15_infra/columnas_agregadas.sql  M sql/15_infra/nulabilidad.sql  M sql/60_semillas/24-metadata-comentarios.sql ?? scripts/test_generar_permisos.py 
+# regenerar es idempotente: git diff entre dos corridas
+sin diferencias entre corridas
+              tabla               |        rol         | delete | update 
+----------------------------------+--------------------+--------+--------
+ identidad.rol_permiso            | svc_identidad      | f      | t
+ transparencia.puntaje_reputacion | svc_transparencia  | f      | t
+ transparencia.componente_score   | svc_transparencia  | f      | f
+ notificaciones.cola_envio        | svc_notificaciones | t      | t
+ cumplimiento.beneficiario_final  | svc_cumplimiento   | f      | t
+(5 rows)
+

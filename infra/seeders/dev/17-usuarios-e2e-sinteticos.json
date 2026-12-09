@@ -22,7 +22,9 @@
   "bloques": [
     {
       "tabla": "usuario",
-      "conflicto": ["codigo_publico"],
+      "conflicto": [
+        "codigo_publico"
+      ],
       "comentario": "SINTETICO · apto_produccion=false. Cuatro personas inventadas (otorgante, A, B y el operador OP). nivel_kyc BASICO en A y B es una asignacion de la semilla, no el resultado de una verificacion (ver advertencia).",
       "filas": [
         {
@@ -37,7 +39,9 @@
           "nivel_kyc": "NINGUNO",
           "idioma": "es-BO",
           "zona_horaria": "America/La_Paz",
-          "fecha_registro": { "$sql": "now()" }
+          "fecha_registro": {
+            "$sql": "now()"
+          }
         },
         {
           "id": "e2e00000-0000-4000-8000-000000000001",
@@ -51,7 +55,9 @@
           "nivel_kyc": "BASICO",
           "idioma": "es-BO",
           "zona_horaria": "America/La_Paz",
-          "fecha_registro": { "$sql": "now()" }
+          "fecha_registro": {
+            "$sql": "now()"
+          }
         },
         {
           "id": "e2e00000-0000-4000-8000-000000000002",
@@ -65,7 +71,9 @@
           "nivel_kyc": "BASICO",
           "idioma": "es-BO",
           "zona_horaria": "America/La_Paz",
-          "fecha_registro": { "$sql": "now()" }
+          "fecha_registro": {
+            "$sql": "now()"
+          }
         },
         {
           "id": "e2e00000-0000-4000-8000-000000000003",
@@ -79,136 +87,227 @@
           "nivel_kyc": "BASICO",
           "idioma": "es-BO",
           "zona_horaria": "America/La_Paz",
-          "fecha_registro": { "$sql": "now()" }
+          "fecha_registro": {
+            "$sql": "now()"
+          }
         }
       ]
     },
     {
       "tabla": "asignacion_rol",
-      "conflicto": ["id"],
+      "conflicto": [
+        "id"
+      ],
       "comentario": "A: ORGANIZADOR (trae GRUPO_CREAR y GRUPO_ADMINISTRAR) y PARTICIPANTE; B: PARTICIPANTE. Ambito GLOBAL como en 15-usuarios-dev.json. OP: ADMIN_PLATAFORMA (rol GLOBAL; R-SEG-10 le exige TOTP: lleva un TOTP marcador, ver factor_mfa). Nadie se asigna un rol a si mismo (ck_asignacion_no_autoasignada): firma el otorgante sintetico SINT-E2E-0.",
       "filas": [
         {
           "id": "e2e00000-0000-4000-8000-0000000000a1",
-          "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-A" },
-          "rol_id": { "$ref": "rol", "codigo": "ORGANIZADOR" },
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-A"
+          },
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ORGANIZADOR"
+          },
           "ambito": "GLOBAL",
           "ambito_id": null,
-          "otorgada_por": { "$ref": "usuario", "codigo_publico": "SINT-E2E-0" },
-          "otorgada_en": { "$sql": "now() - interval '1 hour'" },
+          "otorgada_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-0"
+          },
+          "otorgada_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
           "vigente_hasta": null
         },
         {
           "id": "e2e00000-0000-4000-8000-0000000000a2",
-          "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-A" },
-          "rol_id": { "$ref": "rol", "codigo": "PARTICIPANTE" },
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-A"
+          },
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "PARTICIPANTE"
+          },
           "ambito": "GLOBAL",
           "ambito_id": null,
-          "otorgada_por": { "$ref": "usuario", "codigo_publico": "SINT-E2E-0" },
-          "otorgada_en": { "$sql": "now() - interval '1 hour'" },
+          "otorgada_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-0"
+          },
+          "otorgada_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
           "vigente_hasta": null
         },
         {
           "id": "e2e00000-0000-4000-8000-0000000000a3",
-          "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-B" },
-          "rol_id": { "$ref": "rol", "codigo": "PARTICIPANTE" },
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-B"
+          },
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "PARTICIPANTE"
+          },
           "ambito": "GLOBAL",
           "ambito_id": null,
-          "otorgada_por": { "$ref": "usuario", "codigo_publico": "SINT-E2E-0" },
-          "otorgada_en": { "$sql": "now() - interval '1 hour'" },
+          "otorgada_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-0"
+          },
+          "otorgada_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
           "vigente_hasta": null
         },
         {
           "id": "e2e00000-0000-4000-8000-0000000000a4",
-          "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-OP" },
-          "rol_id": { "$ref": "rol", "codigo": "ADMIN_PLATAFORMA" },
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-OP"
+          },
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
           "ambito": "GLOBAL",
           "ambito_id": null,
-          "otorgada_por": { "$ref": "usuario", "codigo_publico": "SINT-E2E-0" },
-          "otorgada_en": { "$sql": "now() - interval '1 hour'" },
+          "otorgada_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-0"
+          },
+          "otorgada_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
           "vigente_hasta": null
         }
       ]
     },
     {
       "tabla": "factor_mfa",
-      "conflicto": ["id"],
+      "conflicto": [
+        "id"
+      ],
       "comentario": "A y B: segundo factor SMS. OP: NO lleva SMS (R-SEG-10) sino un TOTP MARCADOR (enc:v1:sintetico-…-pendiente) que cumple la exigencia de verificar_seguridad.py (todo operador de dev tiene TOTP) igual que el de USR000091 en 15-usuarios-dev, pero no descifra ni autentica nada: OP no puede entrar hasta que arrancar_totp_test.sh desactive el marcador y siembre el TOTP real. Segundo factor SMS enrolado y confirmado: sin factor, el ingreso de un dispositivo nuevo termina en AP-CU04-04. El secreto es un marcador, no un secreto: el codigo lo decide el perfil local de TEST.",
       "filas": [
         {
           "id": "e2e00000-0000-4000-8000-0000000000b1",
-          "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-A" },
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-A"
+          },
           "tipo": "SMS",
           "secreto_cifrado": "enc:v1:sintetico-e2e-sms-a",
           "activo": true,
           "es_principal": true,
-          "confirmado_en": { "$sql": "now() - interval '1 hour'" },
+          "confirmado_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
           "version_llave": 1
         },
         {
           "id": "e2e00000-0000-4000-8000-0000000000b2",
-          "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-B" },
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-B"
+          },
           "tipo": "SMS",
           "secreto_cifrado": "enc:v1:sintetico-e2e-sms-b",
           "activo": true,
           "es_principal": true,
-          "confirmado_en": { "$sql": "now() - interval '1 hour'" },
+          "confirmado_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
           "version_llave": 1
         },
         {
           "id": "e2e00000-0000-4000-8000-0000000000b3",
-          "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-OP" },
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-OP"
+          },
           "tipo": "TOTP",
           "secreto_cifrado": "enc:v1:sintetico-e2e-totp-op-pendiente",
           "activo": true,
           "es_principal": true,
-          "confirmado_en": { "$sql": "now() - interval '1 hour'" },
+          "confirmado_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
           "version_llave": 1
         }
       ]
     },
     {
       "tabla": "organizador",
-      "conflicto": ["usuario_id"],
+      "conflicto": [
+        "usuario_id"
+      ],
       "comentario": "SINTETICO · A figura HABILITADO, nivel APRENDIZ, con los limites iniciales de aportaya.organizador (2 grupos, 30000.00): es lo unico que consulta grupos antes de crear un grupo. No hubo postulacion ni capacitacion; el contrato es una fila sintetica por R-ORG-02 (ver advertencia).",
       "filas": [
         {
           "id": "e2e00000-0000-4000-8000-0000000000c1",
-          "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-A" },
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-A"
+          },
           "estado": "HABILITADO",
           "nivel": "APRENDIZ",
           "limite_grupos_simultaneos": 2,
-          "limite_monto_administrado": 30000.00,
+          "limite_monto_administrado": 30000.0,
           "grupos_activos": 0,
           "grupos_historicos": 0,
           "monto_administrado_actual": 0,
           "calificacion_promedio": 0,
           "indice_morosidad_cartera": 0,
-          "fecha_postulacion": { "$sql": "now()" },
-          "fecha_habilitacion": { "$sql": "now()" }
+          "fecha_postulacion": {
+            "$sql": "now()"
+          },
+          "fecha_habilitacion": {
+            "$sql": "now()"
+          }
         }
       ]
     },
     {
       "tabla": "token_verificacion",
-      "conflicto": ["id"],
+      "conflicto": [
+        "id"
+      ],
       "comentario": "SINTETICO · token de firma ya CONSUMIDO que respalda el contrato de abajo (ck_contrato_org_firma exige que un contrato firmado apunte al token con el que se firmo). No lo emitio identidad ni lo recibio nadie: el hash es el de un texto fijo, no el de un secreto, y no sirve para firmar nada (estado CONSUMIDO, vencido). Destino enmascarado sobre un correo @example.invalid.",
       "filas": [
         {
           "id": "e2e00000-0000-4000-8000-0000000000f1",
-          "usuario_id": { "$ref": "usuario", "codigo_publico": "SINT-E2E-A" },
-          "politica_id": { "$sql": "(SELECT id FROM politica_token WHERE proposito = 'FIRMA_REGLAMENTO' ORDER BY vigente_desde DESC LIMIT 1)" },
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-A"
+          },
+          "politica_id": {
+            "$sql": "(SELECT id FROM politica_token WHERE proposito = 'FIRMA_REGLAMENTO' ORDER BY vigente_desde DESC LIMIT 1)"
+          },
           "tipo_token": "ENLACE",
           "proposito": "FIRMA_REGLAMENTO",
-          "hash_token": { "$sql": "encode(digest('sint-e2e-firma-contrato-organizador-a', 'sha256'), 'hex')" },
+          "hash_token": {
+            "$sql": "encode(digest('sint-e2e-firma-contrato-organizador-a', 'sha256'), 'hex')"
+          },
           "algoritmo_hash": "SHA-256",
           "canal_entrega": "CORREO",
           "destino_enmascarado": "s***@example.invalid",
           "estado": "CONSUMIDO",
-          "emitido_en": { "$sql": "now() - interval '2 hours'" },
-          "expira_en": { "$sql": "now() - interval '1 hour'" },
-          "enviado_en": { "$sql": "now() - interval '2 hours'" },
-          "consumido_en": { "$sql": "now() - interval '2 hours'" },
+          "emitido_en": {
+            "$sql": "now() - interval '2 hours'"
+          },
+          "expira_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "enviado_en": {
+            "$sql": "now() - interval '2 hours'"
+          },
+          "consumido_en": {
+            "$sql": "now() - interval '2 hours'"
+          },
           "intentos_fallidos": 0,
           "max_intentos": 5,
           "reenvios": 0,
@@ -223,7 +322,9 @@
     },
     {
       "tabla": "contrato_organizador",
-      "conflicto": ["id"],
+      "conflicto": [
+        "id"
+      ],
       "comentario": "SINTETICO · contrato de organizador de A, firmado y vigente. Sin esto el trigger R-ORG-02 (grupos.fn_org_validar_contrato_grupo) rechaza el INSERT del grupo y la API responde 500 AP-INT-01 (medido en TEST: evidencia/carril-L2). Emitirlo y firmarlo por la API exige ADMIN_PLATAFORMA y un token de firma real. No hubo emision ni firma: la fila apunta al token sintetico de arriba. No tiene valor juridico.",
       "filas": [
         {
@@ -233,12 +334,65 @@
           "contenido_hash": "29c7ac9cd1b84f6b377809ed16bca25fa6ac3d4263b396bea0e4a727eff6b38e",
           "obligaciones": "SINTETICO sandbox de TEST: contrato de organizador de prueba, sin valor juridico",
           "causales_rescision": "SINTETICO sandbox de TEST: se retira con sembrar_test.sh --retirar",
-          "firmado_en": { "$sql": "now() - interval '1 hour'" },
+          "firmado_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
           "token_firma_id": "e2e00000-0000-4000-8000-0000000000f1",
-          "vigente_desde": { "$sql": "current_date - 1" },
+          "vigente_desde": {
+            "$sql": "current_date - 1"
+          },
           "vigente_hasta": null,
           "rescindido_en": null,
           "motivo_rescision": null
+        }
+      ]
+    },
+    {
+      "tabla": "cuenta_billetera",
+      "conflicto": [
+        "numero_cuenta"
+      ],
+      "nota": "La billetera BOB de A y B, con los valores de AperturaDeBilleteras (numero BOB-<ultimos 16 hex del usuario>, ACTIVA, SIMPLIFICADA, politica vigente GENERAL_BOB, sin cuenta contable espejo). En TEST nadie emite identidad.usuario_registrado para estas cuentas sembradas, asi que sin esta fila no pueden recargar (AP-CU13-01). En cero: el saldo nace de una recarga, nunca de la semilla.",
+      "filas": [
+        {
+          "id": "e2e00000-0000-4000-8000-0000000b0001",
+          "numero_cuenta": "BOB-8000000000000001",
+          "tipo": "USUARIO",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-A"
+          },
+          "moneda": "BOB",
+          "estado": "ACTIVA",
+          "nivel_debida_diligencia": "SIMPLIFICADA",
+          "permite_saldo_negativo": false,
+          "fecha_apertura": {
+            "$sql": "now()"
+          },
+          "politica_billetera_id": {
+            "$ref": "politica_billetera",
+            "codigo": "GENERAL_BOB"
+          }
+        },
+        {
+          "id": "e2e00000-0000-4000-8000-0000000b0002",
+          "numero_cuenta": "BOB-8000000000000002",
+          "tipo": "USUARIO",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-B"
+          },
+          "moneda": "BOB",
+          "estado": "ACTIVA",
+          "nivel_debida_diligencia": "SIMPLIFICADA",
+          "permite_saldo_negativo": false,
+          "fecha_apertura": {
+            "$sql": "now()"
+          },
+          "politica_billetera_id": {
+            "$ref": "politica_billetera",
+            "codigo": "GENERAL_BOB"
+          }
         }
       ]
     }

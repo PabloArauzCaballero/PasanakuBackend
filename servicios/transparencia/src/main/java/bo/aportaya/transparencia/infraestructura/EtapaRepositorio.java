@@ -61,6 +61,39 @@ public class EtapaRepositorio {
                 });
     }
 
+    /**
+     * D10: cuantas personas hay en cada etapa del modelo, SOLO el conteo. Una fila por etapa (con 0 si nadie), de la
+     * mas baja a la mas alta. Cuenta puntajes VIGENTES calculados con ese modelo; las mismas fronteras que
+     * {@link EtapasDeReputacion#ubicar}: {@code desde} incluido, {@code hasta} excluido, salvo la ultima que lo incluye.
+     * Quien no tiene puntaje no se cuenta en ninguna: no se infiere su etapa. La lectura va con rol de sistema porque
+     * la politica de fila de {@code puntaje_reputacion} deniega por omision, y lo que sale no identifica a nadie.
+     */
+    public List<ConteoDeEtapa> personasPorEtapa(DSLContext dsl, UUID modeloId) {
+        return dsl.fetch(
+                        """
+                        SELECT a.codigo, a.nombre, a.orden, count(p.id) AS personas
+                          FROM transparencia.etapa a
+                          LEFT JOIN transparencia.puntaje_reputacion p
+                            ON p.modelo_id = a.modelo_id
+                           AND p.vigente_hasta IS NULL
+                           AND p.puntaje >= a.desde
+                           AND (p.puntaje < a.hasta
+                                OR (a.orden = (SELECT max(u.orden) FROM transparencia.etapa u WHERE u.modelo_id = a.modelo_id)
+                                    AND p.puntaje <= a.hasta))
+                         WHERE a.modelo_id = ?
+                         GROUP BY a.codigo, a.nombre, a.orden
+                         ORDER BY a.orden
+                        """,
+                        modeloId)
+                .map(f -> new ConteoDeEtapa(
+                        f.get("codigo", String.class),
+                        f.get("nombre", String.class),
+                        f.get("orden", Short.class),
+                        f.get("personas", Long.class)));
+    }
+
+    public record ConteoDeEtapa(String codigo, String nombre, short orden, long personas) {}
+
     /** El identificador del modelo que lleva esa version; vacio si la version no existe. */
     public Optional<UUID> modeloDeLaVersion(DSLContext dsl, String version) {
         return dsl.select(DSL.field("id", UUID.class))

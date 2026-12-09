@@ -34,8 +34,13 @@ public class ConsultarMovimientosBilletera {
         this.topeDeMovimientos = topeDeMovimientos;
     }
 
-    @Transactional(readOnly = true)
     public Salida ejecutar(UUID cuentaId, Integer limite, ContextoSesion ctx) {
+        return ejecutar(cuentaId, limite, ctx, false);
+    }
+
+    /** D2: los movimientos de una cuenta ajena exigen {@code BILLETERA_VER_TERCEROS} en el token. */
+    @Transactional(readOnly = true)
+    public Salida ejecutar(UUID cuentaId, Integer limite, ContextoSesion ctx, boolean tienePermisoDelegado) {
         int cantidad = limite == null ? 5 : limite;
         if (cantidad < 1 || cantidad > topeDeMovimientos) {
             throw new ErrorDeNegocio(
@@ -45,6 +50,9 @@ public class ConsultarMovimientosBilletera {
         return datos.conContexto(ctx, dsl -> {
             var cuenta = cuentas.ver(dsl, cuentaId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 1), "Esa cuenta no existe."));
+            if (cuenta.usuarioId() != null && !cuenta.usuarioId().equals(ctx.usuarioId()) && !tienePermisoDelegado) {
+                throw new ErrorDeNegocio(CodigoError.de(13, 1), "Esa cuenta no existe.");
+            }
             return new Salida(
                     cuenta.id(),
                     movimientos.recientes(dsl, cuenta.id(), cuenta.moneda(), cantidad).stream()

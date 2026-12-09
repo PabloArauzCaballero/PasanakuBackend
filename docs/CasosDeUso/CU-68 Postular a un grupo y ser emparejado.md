@@ -216,6 +216,25 @@ Cuando lo pide el organizador de otro grupo, o un organizador por la resolucion 
 Entonces recibe AP-CU68-06 antes de que la API mire la etapa del solicitante
 Y para el administrador del grupo con una clave nueva si hay que mirar la etapa
 Y con la misma clave ya registrada no se la vuelve a pedir y proponer devuelve la decision original
+
+Dado una solicitud de ingreso pendiente con 49 horas o con 48 horas exactas sin respuesta del organizador
+Cuando corre el trabajo de escalamiento
+Entonces la solicitud queda escalada con su fecha de escalamiento
+Y una pendiente de 47 horas 59 minutos o una ya resuelta no escala
+
+Dado una solicitud ya escalada
+Cuando el trabajo de escalamiento corre otra vez
+Entonces no se escala de nuevo ni cambia su fecha de escalamiento
+Y la que aún no cumplía el plazo escala cuando lo cumple
+
+Dado solicitudes pendientes escaladas y no escaladas
+Cuando backoffice consulta las escaladas
+Entonces ve solo las pendientes escaladas
+Y una solicitud resuelta sale de la lista
+
+Dado un plazo de escalamiento menor a una hora
+Cuando se arma el caso de uso
+Entonces se rechaza el armado
 ```
 
 ## Ver también

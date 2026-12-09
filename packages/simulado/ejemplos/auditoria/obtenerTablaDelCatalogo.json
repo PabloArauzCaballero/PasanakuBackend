@@ -340,26 +340,6 @@
             },
             {
               "columna": "pago_id",
-              "tabla": "ejecucion_aval",
-              "esquema": "garantia",
-              "columnaDestino": "id",
-              "restriccion": "fk_ejecucion_aval_pago_id",
-              "alBorrar": "SET NULL",
-              "cardinalidad": "N:1",
-              "obligatoria": false
-            },
-            {
-              "columna": "pago_id",
-              "tabla": "recuperacion_respaldo",
-              "esquema": "garantia",
-              "columnaDestino": "id",
-              "restriccion": "fk_recuperacion_respaldo_pago_id",
-              "alBorrar": "RESTRICT",
-              "cardinalidad": "1:1",
-              "obligatoria": true
-            },
-            {
-              "columna": "pago_id",
               "tabla": "orden_recarga",
               "esquema": "nucleo_financiero",
               "columnaDestino": "id",

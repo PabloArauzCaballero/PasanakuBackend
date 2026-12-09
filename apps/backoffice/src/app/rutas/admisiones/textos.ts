@@ -26,6 +26,8 @@ export const textosAdmisiones = {
   estadoEscalada: 'Escalada',
   vacioTitulo: 'No hay solicitudes de ingreso',
   vacioExplicacion: 'No se encontraron solicitudes registradas en el sistema.',
+  vacioEscaladasTitulo: 'No hay solicitudes escaladas',
+  vacioEscaladasExplicacion: 'Ninguna solicitud lleva 48 horas sin respuesta del organizador. Cuando una cumpla el plazo, aparece acá para que la resuelva backoffice.',
   vacioFiltroTitulo: 'Ninguna solicitud coincide',
   vacioFiltroExplicacion: 'Probá ajustando la búsqueda o quitando los filtros de estado.',
   registros: 'solicitudes',

@@ -46,7 +46,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(
         value = BilleteraController.class,
         properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
-@org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
+@org.springframework.context.annotation.Import({FondeoDeLaBilletera.class, MocksDeLecturaDeRecargas.class})
 @MockitoBean(types = {CU13LiberarRetencionDelMercado.class, RecargasConProveedor.class, ConsultarRetiro.class})
 class InversionesWebTest {
 
@@ -136,7 +136,7 @@ class InversionesWebTest {
         @DisplayName("200 con titularId y comprometidoEnPozos como cadena decimal, tal como lo lee LibroPorHttp")
         void conCompromisos() throws Exception {
             UUID titular = UUID.fromString("eeeeeeee-0000-4000-8000-0000000000aa");
-            when(saldos.ejecutar(any(), any()))
+            when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
                     .thenReturn(new ConsultarSaldo.Salida(
                             CUENTA,
                             bob("5000.00"),
@@ -154,7 +154,7 @@ class InversionesWebTest {
         @Test
         @DisplayName("sin respuesta de aportes el campo se OMITE (no es null ni cero): el consumidor falla cerrado")
         void sinCompromisos() throws Exception {
-            when(saldos.ejecutar(any(), any()))
+            when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
                     .thenReturn(new ConsultarSaldo.Salida(
                             CUENTA, bob("5000.00"), bob("0.00"), OffsetDateTime.now(ZoneOffset.UTC)));
             mvc.perform(get("/billetera/{id}/saldo", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))

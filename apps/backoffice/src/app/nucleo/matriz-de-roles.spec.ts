@@ -39,6 +39,16 @@ const ESPERADO: Record<string, string[]> = {
   PARTICIPANTE: [],
   ORGANIZADOR: [],
   ANUNCIANTE: [],
+  // D6 (decisiones de Pablo, 2026-12-08): los 8 roles de Atlas sembrados sin permisos. Denegar por omisión: no abren NINGUNA sección
+  // hasta que se defina su reparto (ver docs/trabajo/2026-12-08-impl3-decisiones-backoffice/evidencia/d6-permisos-pendientes.md).
+  SUPER_ADMIN: [],
+  RISK_MANAGER: [],
+  COMPLIANCE_MANAGER: [],
+  COMPLIANCE_ANALYST: [],
+  FINANCE_MANAGER: [],
+  MERCHANT_OPERATIONS: [],
+  AUDITOR_READONLY: [],
+  SUPPORT_AGENT: [],
   // Identidades de servicio: no son personas ni abren pantallas del backoffice.
   SERVICIO_CUMPLIMIENTO: [],
   SERVICIO_ENTREGAS: [],
@@ -68,8 +78,8 @@ const ESPERADO: Record<string, string[]> = {
 }
 
 describe('matriz de roles · qué secciones abre cada rol del catálogo', () => {
-  it('el catálogo parseado tiene los cuarenta y un roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
-    expect(CATALOGO.roles.size).toBe(41)
+  it('el catálogo parseado tiene los cuarenta y nueve roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
+    expect(CATALOGO.roles.size).toBe(49)
     expect([...CATALOGO.roles].sort()).toEqual(Object.keys(ESPERADO).sort())
   })
 

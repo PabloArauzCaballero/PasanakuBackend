@@ -131,58 +131,61 @@ class _BarraPestanasState extends State<BarraPestanas>
     );
     final mitad = (destinos.length / 2).ceil();
     final casilleros = destinos.length + (central == null ? 0 : 1);
-    return ColoredBox(
-      color: t.bg,
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: Espacio.s2),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Espacio.s3,
-            Espacio.s1,
-            Espacio.s3,
-            0,
-          ),
-          // La sombra va por fuera y la superficie es un `Material`: los toques de cada
-          // destino necesitan uno, y sin recortar, para que el círculo del medio sobresalga.
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Radios.xxl),
-              boxShadow: Elevacion.superpuesta(t),
+    // En su propia capa: la píldora que se desliza no repinta lo que hay detrás (H5.S3.M1).
+    return RepaintBoundary(
+      child: ColoredBox(
+        color: t.bg,
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: Espacio.s2),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Espacio.s3,
+              Espacio.s1,
+              Espacio.s3,
+              0,
             ),
-            child: Material(
-              color: t.surface,
-              shape: RoundedRectangleBorder(
+            // La sombra va por fuera y la superficie es un `Material`: los toques de cada
+            // destino necesitan uno, y sin recortar, para que el círculo del medio sobresalga.
+            child: DecoratedBox(
+              decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Radios.xxl),
-                side: oscuro
-                    ? BorderSide(color: t.border, width: Borde.fino)
-                    : BorderSide.none,
+                boxShadow: Elevacion.superpuesta(t),
               ),
-              child: SizedBox(
-                height: Tactil.minimo + Espacio.s5 + extra,
-                child: Stack(
-                  children: [
-                    // La píldora, detrás de los íconos.
-                    _Pildora(
-                      posicion: _posicion,
-                      casilleros: casilleros,
-                      color: t.brandBg,
-                    ),
-                    Row(
-                      children: [
-                        if (central == null)
-                          for (var i = 0; i < destinos.length; i++) destino(i)
-                        else ...[
-                          for (var i = 0; i < mitad; i++) destino(i),
-                          Expanded(
-                            child: _BotonCentral(accion: central, tokens: t),
-                          ),
-                          for (var i = mitad; i < destinos.length; i++)
-                            destino(i),
+              child: Material(
+                color: t.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Radios.xxl),
+                  side: oscuro
+                      ? BorderSide(color: t.border, width: Borde.fino)
+                      : BorderSide.none,
+                ),
+                child: SizedBox(
+                  height: Tactil.minimo + Espacio.s5 + extra,
+                  child: Stack(
+                    children: [
+                      // La píldora, detrás de los íconos.
+                      _Pildora(
+                        posicion: _posicion,
+                        casilleros: casilleros,
+                        color: t.brandBg,
+                      ),
+                      Row(
+                        children: [
+                          if (central == null)
+                            for (var i = 0; i < destinos.length; i++) destino(i)
+                          else ...[
+                            for (var i = 0; i < mitad; i++) destino(i),
+                            Expanded(
+                              child: _BotonCentral(accion: central, tokens: t),
+                            ),
+                            for (var i = mitad; i < destinos.length; i++)
+                              destino(i),
+                          ],
                         ],
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -2023,6 +2023,28 @@ CREATE POLICY pol_usuario_titular ON usuario
   USING (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
   WITH CHECK (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
 
+-- D1 (Pablo, 2026-12-08) · el alias de un compañero lo lee QUIEN COMPARTE GRUPO con él, y nadie más.
+-- Reemplaza el rol de sistema con que `grupos` resolvía el alias para transferir (campania H6.S4.M1 / H3.S6.M1): una
+-- política de FILA, no una elevación de privilegio. Va aparte de `pol_participante_titular` y solo para SELECT: las
+-- políticas permisivas se combinan con OR, así que lo propio, lo del operador y lo del sistema no cambian, y la
+-- escritura sigue siendo solo del titular.
+-- La función es SECURITY DEFINER de alcance mínimo: contesta una sola pregunta («¿la sesión es participante ACTIVO de
+-- ese grupo?») y no devuelve datos. Sin ella la política consultaría `grupos.participante` desde la propia política
+-- de `grupos.participante` y PostgreSQL abortaría por recursión infinita. Como las demás SECURITY DEFINER de este
+-- archivo, depende de que su dueño omita la RLS (superusuario o BYPASSRLS): FORCE aplica también al dueño.
+CREATE OR REPLACE FUNCTION fn_seg_comparte_grupo(p_grupo_id UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM grupos.participante yo
+                  WHERE yo.grupo_id = p_grupo_id
+                    AND yo.usuario_id = NULLIF(pg_catalog.current_setting('app.usuario_id', true), '')::uuid
+                    AND yo.estado = 'ACTIVO');
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP POLICY IF EXISTS pol_participante_companero ON grupos.participante;
+DROP POLICY IF EXISTS pol_participante_companero ON grupos.participante;
+CREATE POLICY pol_participante_companero ON grupos.participante
+  FOR SELECT TO rol_aplicacion
+  USING (estado = 'ACTIVO' AND fn_seg_comparte_grupo(grupo_id));
+
 -- R-GRP-21 · la foto de la calificación con que se asignó el turno (ADR-059) la lee SOLO su titular, como el
 -- puntaje en su origen (`transparencia.puntaje_reputacion`, FORCE). No tiene usuario_id: el titular se resuelve por
 -- su participante. Escribe solo el proceso (sistema o privilegiado); la tabla además es append-only.
@@ -3072,39 +3094,6 @@ CREATE TRIGGER tg_evidencia_inmutable
   BEFORE UPDATE OR DELETE ON evidencia_incumplimiento
   FOR EACH ROW EXECUTE FUNCTION fn_gar_evidencia_inmutable();
 
--- R-GAR-03 · una ejecución por aval y expediente
-ALTER TABLE ejecucion_aval DROP CONSTRAINT IF EXISTS uq_ejecucion_aval_registro;
-ALTER TABLE ejecucion_aval DROP CONSTRAINT IF EXISTS ck_ejecucion_aval_monto;
-ALTER TABLE ejecucion_aval DROP CONSTRAINT IF EXISTS ck_ejecucion_aval_plazo;
-ALTER TABLE ejecucion_aval
-  ADD CONSTRAINT uq_ejecucion_aval_registro UNIQUE (aval_id, registro_id),
-  ADD CONSTRAINT ck_ejecucion_aval_monto CHECK (monto_ejecutado > 0),
-  ADD CONSTRAINT ck_ejecucion_aval_plazo CHECK (plazo_respuesta > notificada_en);
-
--- R-GAR-04 · el tope firmado no se estira
-CREATE OR REPLACE FUNCTION fn_gar_validar_tope_aval() RETURNS trigger AS $$
-DECLARE v_tope NUMERIC(14,2); v_usado NUMERIC(14,2); v_estado VARCHAR(15);
-BEGIN
-  SELECT monto_maximo_avalado, estado INTO v_tope, v_estado
-    FROM aval_participante WHERE id = NEW.aval_id FOR UPDATE;
-  IF v_estado <> 'VIGENTE' THEN
-    RAISE EXCEPTION 'R-GAR-04: el aval % no está vigente', NEW.aval_id;
-  END IF;
-  SELECT COALESCE(SUM(monto_ejecutado), 0) INTO v_usado
-    FROM ejecucion_aval
-   WHERE aval_id = NEW.aval_id AND estado <> 'ANULADA' AND id <> NEW.id;
-  IF v_usado + NEW.monto_ejecutado > v_tope THEN
-    RAISE EXCEPTION 'R-GAR-04: la ejecución (% + %) supera el tope avalado %',
-                    v_usado, NEW.monto_ejecutado, v_tope;
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS tg_ejecucion_aval_tope ON ejecucion_aval;
-CREATE TRIGGER tg_ejecucion_aval_tope
-  BEFORE INSERT OR UPDATE ON ejecucion_aval
-  FOR EACH ROW EXECUTE FUNCTION fn_gar_validar_tope_aval();
-
 -- R-GAR-05 · una restricción viva por usuario y tipo; levantarla exige motivo
 ALTER TABLE restriccion_usuario DROP CONSTRAINT IF EXISTS ck_restriccion_levantamiento;
 ALTER TABLE restriccion_usuario DROP CONSTRAINT IF EXISTS ck_restriccion_vigencia;
@@ -3150,127 +3139,6 @@ ALTER TABLE alerta_riesgo DROP CONSTRAINT IF EXISTS ck_alerta_riesgo_cierre;
 ALTER TABLE alerta_riesgo
   ADD CONSTRAINT ck_alerta_riesgo_cierre CHECK (
         estado <> 'CERRADA' OR cerrada_en IS NOT NULL);
-
--- R-GAR-08 · el respaldo empresarial no se sobreasigna: el tope es un dato (A2), el límite lo hace la base
-ALTER TABLE capacidad_respaldo DROP CONSTRAINT IF EXISTS ck_capacidad_respaldo_comprometido;
-ALTER TABLE capacidad_respaldo
-  ADD CONSTRAINT ck_capacidad_respaldo_comprometido CHECK (monto_comprometido <= monto_tope);
-
--- R-GAR-09 · la reserva nunca se usa más de lo reservado ni se recupera más de lo aplicado
-ALTER TABLE reserva_respaldo DROP CONSTRAINT IF EXISTS ck_reserva_respaldo_uso;
-ALTER TABLE reserva_respaldo DROP CONSTRAINT IF EXISTS ck_reserva_respaldo_recuperado;
-ALTER TABLE reserva_respaldo
-  ADD CONSTRAINT ck_reserva_respaldo_uso CHECK (monto_aplicado + monto_liberado <= monto_reservado),
-  ADD CONSTRAINT ck_reserva_respaldo_recuperado CHECK (monto_recuperado <= monto_aplicado);
-
--- Los contadores de la reserva y de la capacidad son CACHÉ del libro (movimiento_reserva): el
--- organismo inserta el movimiento y la base mantiene los contadores, igual que R-BIL-16.
-CREATE OR REPLACE FUNCTION fn_gar_aplicar_movimiento_reserva() RETURNS trigger AS $$
-DECLARE v_estado VARCHAR(10);
-BEGIN
-  SELECT estado INTO v_estado FROM reserva_respaldo WHERE id = NEW.reserva_respaldo_id FOR UPDATE;
-  IF v_estado = 'LIBERADA' AND NEW.tipo IN ('AMPLIACION', 'APLICACION') THEN
-    RAISE EXCEPTION 'R-GAR-09: la reserva % ya fue liberada y no admite %', NEW.reserva_respaldo_id, NEW.tipo;
-  END IF;
-  IF NEW.tipo = 'RESERVA' THEN
-    UPDATE capacidad_respaldo c
-       SET monto_comprometido = c.monto_comprometido + NEW.monto, version = c.version + 1
-      FROM reserva_respaldo r
-     WHERE r.id = NEW.reserva_respaldo_id AND c.id = r.capacidad_respaldo_id;
-  ELSIF NEW.tipo = 'AMPLIACION' THEN
-    UPDATE reserva_respaldo SET monto_reservado = monto_reservado + NEW.monto, version = version + 1
-     WHERE id = NEW.reserva_respaldo_id;
-    UPDATE capacidad_respaldo c
-       SET monto_comprometido = c.monto_comprometido + NEW.monto, version = c.version + 1
-      FROM reserva_respaldo r
-     WHERE r.id = NEW.reserva_respaldo_id AND c.id = r.capacidad_respaldo_id;
-  ELSIF NEW.tipo = 'APLICACION' THEN
-    UPDATE reserva_respaldo SET monto_aplicado = monto_aplicado + NEW.monto, version = version + 1
-     WHERE id = NEW.reserva_respaldo_id;
-  ELSIF NEW.tipo = 'REVERSA_APLICACION' THEN
-    UPDATE reserva_respaldo SET monto_aplicado = monto_aplicado - NEW.monto, version = version + 1
-     WHERE id = NEW.reserva_respaldo_id;
-  ELSIF NEW.tipo = 'RECUPERACION' THEN
-    UPDATE reserva_respaldo SET monto_recuperado = monto_recuperado + NEW.monto, version = version + 1
-     WHERE id = NEW.reserva_respaldo_id;
-  ELSIF NEW.tipo = 'LIBERACION' THEN
-    UPDATE reserva_respaldo SET monto_liberado = monto_liberado + NEW.monto, estado = 'LIBERADA', version = version + 1
-     WHERE id = NEW.reserva_respaldo_id;
-    UPDATE capacidad_respaldo c
-       SET monto_comprometido = c.monto_comprometido - NEW.monto, version = c.version + 1
-      FROM reserva_respaldo r
-     WHERE r.id = NEW.reserva_respaldo_id AND c.id = r.capacidad_respaldo_id;
-  END IF;
-  RETURN NULL;
-END $$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS tg_movimiento_reserva_aplica ON movimiento_reserva;
-CREATE TRIGGER tg_movimiento_reserva_aplica
-  AFTER INSERT ON movimiento_reserva
-  FOR EACH ROW EXECUTE FUNCTION fn_gar_aplicar_movimiento_reserva();
-
--- R-GAR-10 · una cobertura viva por turno; el faltante es exactamente lo que no llegó
-ALTER TABLE cobertura_respaldo DROP CONSTRAINT IF EXISTS ck_cobertura_respaldo_cuadra;
-ALTER TABLE cobertura_respaldo DROP CONSTRAINT IF EXISTS ck_cobertura_respaldo_recuperado;
-ALTER TABLE cobertura_respaldo DROP CONSTRAINT IF EXISTS ck_cobertura_respaldo_estado;
-ALTER TABLE cobertura_respaldo
-  ADD CONSTRAINT ck_cobertura_respaldo_cuadra CHECK (monto_faltante = monto_pozo - monto_confirmado - monto_cubierto_mutual),
-  ADD CONSTRAINT ck_cobertura_respaldo_recuperado CHECK (monto_recuperado <= monto_faltante),
-  ADD CONSTRAINT ck_cobertura_respaldo_estado CHECK (
-        (estado = 'RECUPERADA_TOTAL') = (monto_recuperado = monto_faltante)
-    AND (estado <> 'RECUPERADA_PARCIAL' OR (monto_recuperado > 0 AND monto_recuperado < monto_faltante)));
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_cobertura_respaldo_turno_viva
-  ON cobertura_respaldo (turno_id)
-  WHERE (estado <> 'REVERSADA');
-
--- R-GAR-11 · las líneas suman el faltante (al confirmar) y nadie se recupera dos veces
-ALTER TABLE cobertura_respaldo_linea DROP CONSTRAINT IF EXISTS ck_cobertura_respaldo_linea_recuperada;
-ALTER TABLE cobertura_respaldo_linea
-  ADD CONSTRAINT ck_cobertura_respaldo_linea_recuperada CHECK (monto_recuperado <= monto_cubierto);
-
-CREATE OR REPLACE FUNCTION fn_gar_lineas_cuadran() RETURNS trigger AS $$
-DECLARE v_lineas NUMERIC(14,2); v_faltante NUMERIC(14,2);
-BEGIN
-  SELECT COALESCE(SUM(monto_cubierto), 0) INTO v_lineas
-    FROM cobertura_respaldo_linea WHERE cobertura_respaldo_id = NEW.cobertura_respaldo_id;
-  SELECT monto_faltante INTO v_faltante FROM cobertura_respaldo WHERE id = NEW.cobertura_respaldo_id;
-  IF v_lineas <> v_faltante THEN
-    RAISE EXCEPTION 'R-GAR-11: las líneas de la cobertura % suman % y el faltante es %',
-                    NEW.cobertura_respaldo_id, v_lineas, v_faltante;
-  END IF;
-  RETURN NULL;
-END $$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS tg_cobertura_respaldo_linea_cuadra ON cobertura_respaldo_linea;
-CREATE CONSTRAINT TRIGGER tg_cobertura_respaldo_linea_cuadra
-  AFTER INSERT ON cobertura_respaldo_linea
-  DEFERRABLE INITIALLY DEFERRED
-  FOR EACH ROW EXECUTE FUNCTION fn_gar_lineas_cuadran();
--- R-GAR-12 · el turno de una cobertura es del grupo y del periodo que dice (BOLA entre grupos)
--- SECURITY DEFINER de alcance minimo: el rol del servicio no lee `grupos`, y la unica
--- pregunta que se hace es si ese turno es de ese grupo y ese periodo. No devuelve datos.
-CREATE OR REPLACE FUNCTION fn_gar_turno_del_grupo() RETURNS trigger AS $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM grupos.turno t
-                  WHERE t.id = NEW.turno_id AND t.grupo_id = NEW.grupo_id AND t.periodo_id = NEW.periodo_id) THEN
-    RAISE EXCEPTION 'R-GAR-12: el turno % no pertenece al grupo % y periodo %',
-                    NEW.turno_id, NEW.grupo_id, NEW.periodo_id;
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
-
-DROP TRIGGER IF EXISTS tg_cobertura_respaldo_turno_del_grupo ON cobertura_respaldo;
-CREATE TRIGGER tg_cobertura_respaldo_turno_del_grupo
-  BEFORE INSERT ON cobertura_respaldo
-  FOR EACH ROW EXECUTE FUNCTION fn_gar_turno_del_grupo();
-
--- R-GAR-13 · una contingencia de caja viva por grupo (la falta de respaldo se escala una vez)
--- Viva = PROPUESTO o APROBADO; al cubrirse el faltante pasa a EJECUTADO y deja de contar. Mientras haya
--- una viva, CU23ReservarRespaldo no reserva para ningun grupo nuevo (no se promete lo que no se puede pagar).
-CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_contingencia_vivo
-  ON plan_contingencia (grupo_id, disparador)
-  WHERE estado IN ('PROPUESTO', 'APROBADO');
 
 -- R-GAR-14 · un movimiento por fondo y clave. La clave se deriva del hecho disparador (tipo, referencia),
 -- no del id del evento: el mismo hecho publicado dos veces con ids distintos sigue siendo uno.
@@ -3605,8 +3473,7 @@ ALTER TABLE fondeo_entrega DROP CONSTRAINT IF EXISTS ck_fondeo_entrega_pendiente
 ALTER TABLE fondeo_entrega DROP CONSTRAINT IF EXISTS ck_fondeo_entrega_estado;
 ALTER TABLE fondeo_entrega
   ADD CONSTRAINT ck_fondeo_entrega_cuadra CHECK (monto_pozo = monto_confirmado + monto_cubierto_mutual + monto_faltante),
-  ADD CONSTRAINT ck_fondeo_entrega_pendiente CHECK (
-        monto_cubierto_empresa <= monto_faltante AND monto_pendiente = monto_faltante - monto_cubierto_empresa),
+  ADD CONSTRAINT ck_fondeo_entrega_pendiente CHECK (monto_pendiente = monto_faltante),
   ADD CONSTRAINT ck_fondeo_entrega_estado CHECK (
         (estado = 'FONDEADO') = (monto_pendiente = 0)
     AND (estado <> 'FONDEADO' OR fondeada_en IS NOT NULL));

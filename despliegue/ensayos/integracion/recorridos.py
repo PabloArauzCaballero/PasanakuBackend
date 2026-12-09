@@ -103,7 +103,7 @@ def h8_m4() -> None:
     r = fondear_pozo(e, g, 1)
     INF.comprobar("H8.S1.M4-fondeo", "pozo completo (6000, sin cobertura) FONDEADO con pozo = confirmado + cubierto",
                   r.estado == 201 and r.cuerpo.get("estado") == "FONDEADO" and r.cuerpo["pozo"]["monto"] == "6000.00"
-                  and r.cuerpo["cubiertoEmpresa"]["monto"] == "0.00" and r.cuerpo["pendiente"]["monto"] == "0.00", str(r)[:300])
+                  and r.cuerpo["pendiente"]["monto"] == "0.00", str(r)[:300])
     entrega = r.cuerpo.get("entregaId")
     a = e.riesgos.post(f"/entregas/{entrega}/autorizacion")
     INF.comprobar("H8.S1.M4-autoriza", "quien autoriza (RESPONSABLE_RIESGOS) autoriza", a.estado == 200 and a.cuerpo.get("estado") == "AUTORIZADA", str(a)[:200])

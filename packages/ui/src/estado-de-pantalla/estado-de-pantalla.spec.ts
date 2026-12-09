@@ -22,7 +22,7 @@ function recursoFalso(config: { cargando?: boolean; error?: unknown; valor?: unk
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EstadoDePantalla],
   template: `
-    <ap-estado-de-pantalla [recurso]="recurso()" [vacio]="esVacio" mensajeVacio="No hay nada acá." [motivoVacio]="motivo()" etiquetaDeCarga="Cargando la cosa" (reintentar)="reintentos.set(reintentos() + 1)">
+    <ap-estado-de-pantalla [recurso]="recurso()" [vacio]="esVacio" mensajeVacio="No hay nada acá." [explicacionVacio]="porque()" [motivoVacio]="motivo()" etiquetaDeCarga="Cargando la cosa" (reintentar)="reintentos.set(reintentos() + 1)">
       <p class="listo">Contenido real</p>
     </ap-estado-de-pantalla>
   `,
@@ -30,6 +30,7 @@ function recursoFalso(config: { cargando?: boolean; error?: unknown; valor?: unk
 class AnfitrionSinPlantillas {
   readonly recurso = signal(recursoFalso({ cargando: true }))
   readonly motivo = signal<MotivoVacio>('sinDatos')
+  readonly porque = signal('')
   readonly reintentos = signal(0)
   protected esVacio = (dato: unknown) => dato === 'vacio'
 }
@@ -101,6 +102,22 @@ describe('EstadoDePantalla · las cuatro ramas reales (H2.S1.M1)', () => {
     expect(seccion.getAttribute('role')).toBe('status')
     expect(seccion.getAttribute('aria-live')).toBe('polite')
     expect(seccion.textContent).toContain('No hay nada acá.')
+  })
+
+  it('vacío: explicacionVacio pinta el porqué (correcto); vacía no deja párrafo (límite); sin tocarla, igual que antes (inválido: nunca undefined)', () => {
+    const fixture = montar(AnfitrionSinPlantillas)
+    const host = fixture.componentInstance as AnfitrionSinPlantillas
+    host.recurso.set(recursoFalso({ valor: 'vacio' }))
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('.porque')).toBeNull()
+
+    host.porque.set('Cuando alguien se postule, aparece acá.')
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('.porque')?.textContent).toContain('aparece acá')
+
+    host.porque.set('')
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('.porque')).toBeNull()
   })
 
   it('listo: contenido proyectado, sin ninguna de las otras tres ramas en el DOM', () => {

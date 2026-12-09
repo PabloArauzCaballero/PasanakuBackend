@@ -122,8 +122,6 @@ class _EncabezadoDeSaldoState extends State<EncabezadoDeSaldo> {
                           ),
                         )
                       : FittedBox(
-                          // Partir `9.999.999,99` entre grupos cambia cómo se lee el
-                          // saldo: un importe largo se achica hasta caber en una línea.
                           key: const ValueKey('visible'),
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
@@ -132,6 +130,8 @@ class _EncabezadoDeSaldoState extends State<EncabezadoDeSaldo> {
                             moneda: widget.moneda,
                             etiqueta: widget.etiquetaHablada ?? widget.etiqueta,
                             estilo: estiloCifra,
+                            decimalesDiscretos: true,
+                            colorDeDecimales: t.heroTexto2,
                           ),
                         ),
                 ),
@@ -187,7 +187,9 @@ class _EncabezadoDeSaldoState extends State<EncabezadoDeSaldo> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        tarjeta,
+        // La tarjeta héroe lleva dos degradados y una sombra grande: en su propia capa,
+        // lo que se anima dentro (cifra, ojo) no la vuelve a pintar entera (H5.S3.M1).
+        RepaintBoundary(child: tarjeta),
         if (widget.acciones != null) ...[
           const SizedBox(height: Espacio.s5),
           widget.acciones!,

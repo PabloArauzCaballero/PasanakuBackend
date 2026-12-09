@@ -1,3 +1,4 @@
+import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
 /// Preferencia única para consultar el movimiento reducido del sistema.
@@ -30,6 +31,10 @@ abstract final class Movimiento {
 
   /// Trazado de la marca de cuenta creada.
   static const celebracionDeAlta = Duration(milliseconds: 360);
+
+  /// Confeti de un aporte confirmado: breve, se dispara una sola vez y nunca pasa de
+  /// 900 ms (H4.S3.M6). Solo en éxito de dinero.
+  static const confetiDeAporte = Duration(milliseconds: 900);
 
   /// ConfirmaciÃ³n visual al guardar una captura.
   static const popDeCaptura = Duration(milliseconds: 200);
@@ -69,6 +74,10 @@ abstract final class Movimiento {
 
   /// Lo que tarda el brillo en cruzar un botón principal.
   static const brillo = Duration(milliseconds: 1100);
+
+  /// Una pasada del brillo diagonal del esqueleto: de baja frecuencia (≈ 0,55 Hz), para que
+  /// la espera no parpadee.
+  static const brilloDeEsqueleto = Duration(milliseconds: 1800);
 
   /// Cada cuánto vuelve a cruzar: lo bastante espaciado para no ser un parpadeo.
   static const pausaDelBrillo = Duration(milliseconds: 4200);
@@ -118,8 +127,40 @@ abstract final class Movimiento {
   /// píxeles lógicos). Lo justo para que el número deje de leerse antes de desaparecer.
   static const desenfoqueDeSaldo = 6.0;
 
+  /// La curva de la transición de página: el resorte crítico muestreado (sin rebote).
+  static const llegaConResorte = CurvaDeResorte(resorteCritico);
+
   /// Cuánto se corre lateralmente una pantalla al entrar, en píxeles lógicos.
   /// Treinta es lo que usa Material para su eje compartido: se lee como dirección
   /// sin que la pantalla viaje.
   static const corrimiento = 30.0;
+}
+
+/// **Un resorte visto como curva**: para lo que Flutter anima por duración (la transición de
+/// página) y no por física. Muestrea [SpringSimulation] de 0 a 1 en [asentamiento] y lo
+/// normaliza para que termine exactamente en 1: la animación nunca queda a medio camino.
+///
+/// Con el resorte crítico (ζ = 1) no rebota; con uno subamortiguado pasa de 1 y vuelve, y
+/// eso es lo que se pide solo después de un gesto con velocidad, no en una navegación.
+class CurvaDeResorte extends Curve {
+  const CurvaDeResorte(
+    this.resorte, {
+    this.asentamiento = const Duration(milliseconds: 450),
+  });
+
+  final SpringDescription resorte;
+
+  /// Tiempo físico que representa el recorrido completo de la curva.
+  final Duration asentamiento;
+
+  @override
+  double transformInternal(double t) {
+    final segundos =
+        asentamiento.inMicroseconds / Duration.microsecondsPerSecond;
+    final sim = SpringSimulation(resorte, 0, 1, 0);
+    final fin = sim.x(segundos);
+    // Cierra el resto del recorrido en forma lineal para que t = 1 sea exactamente 1.
+    final x = sim.x(t * segundos);
+    return x + (1 - fin) * t;
+  }
 }

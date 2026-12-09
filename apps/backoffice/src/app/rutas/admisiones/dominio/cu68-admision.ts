@@ -131,6 +131,8 @@ export type SolicitudDeAdmision = {
   porEnlace?: boolean
   estado: 'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA' | 'CANCELADA' | 'EXPIRADA' | string
   fechaSolicitud: string
+  /** D7: cuándo escaló al backoffice por falta de respuesta del organizador (48 h); null si no escaló. */
+  escaladaEn?: string | null
 }
 
 /**
@@ -139,6 +141,15 @@ export type SolicitudDeAdmision = {
 export function solicitudesDeAdmision() {
   const gateway = inject(GATEWAY)
   return httpResource<SolicitudDeAdmision[]>(() => `${gateway}/grupos/solicitudes`)
+}
+
+/**
+ * `GET /grupos/solicitudes-escaladas` (D7): las PENDIENTES que el organizador no respondió en 48 h. Solo pide cuando
+ * `activa` es verdadera: la bandeja general no paga una segunda consulta.
+ */
+export function solicitudesEscaladas(activa: Signal<boolean>) {
+  const gateway = inject(GATEWAY)
+  return httpResource<SolicitudDeAdmision[]>(() => (activa() ? `${gateway}/grupos/solicitudes-escaladas` : undefined))
 }
 
 /** Lo que acepta `POST /grupos/solicitudes/{id}/decision` (`EntradaDecisionDeIngreso`: motivo de 5 a 300). */

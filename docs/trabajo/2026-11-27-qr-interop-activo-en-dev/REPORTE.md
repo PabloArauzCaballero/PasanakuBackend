@@ -1,4 +1,4 @@
-> **AVANCE: 4 / 5 — 80 %.**
+> **AVANCE: 5 / 5 — 100,0 %.** (cierre de sueltos 2026-12-08; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-11-27-qr-interop-activo-en-dev/PLAN.md`)
 
 # Reporte — QR_INTEROP activo solo en la semilla de dev/TEST
 
@@ -53,3 +53,9 @@
 Los IDs del PLAN.md pasaron de `H<n>.M<n>` a `H<n>.S1.M<n>` (y `H3.M8.<n>` a `H3.S8.M<n>`) para que `plan_status.py` los cuente (regla 20: tres capas). Mismo contenido, mismo orden.
 
 H1.M5 → HECHO: #549 mergeado 2026-11-27 con CI de `4e4156257` ([run 45931386817](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/45931386817)) corredores y formato success. H1.M3 (correr el guion en TEST) sigue A MEDIAS: necesita acceso a TEST (P-01, Pablo).
+
+## Cierre de sueltos 2026-12-08
+Estados del PLAN actualizados con evidencia en `evidencia/` (triage contra `origin/dev` ef4874cc8; PostgreSQL 16 local, Flutter 3.44.8, doble de lo externo declarado en cada fila).
+
+### No cubierto (consolidado)
+Guion no ejecutado contra el host de TEST real; solo contra un doble de `docker` sobre PostgreSQL local.

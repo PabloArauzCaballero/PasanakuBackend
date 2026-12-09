@@ -1,0 +1,36 @@
+H4.S1.M4–M7 (2026-12-08) — packages/diseno_flutter, Flutter 3.44.8
+$ dart analyze --fatal-infos            -> No issues found!
+$ dart format --set-exit-if-changed lib test -> exit 0
+$ flutter test test/widget/atomos_h4_s1_test.dart test/goldens/atomos_h4_s1_golden_test.dart -> +16: All tests passed!
+$ flutter test test/a11y test/goldens test/unidad test/widget -> +304: All tests passed!
+  (antes de regenerar: -6 en catalogo_golden_test = cambios visuales buscados de ChipEstado/Casilla/Interruptor;
+   regenerados con --update-goldens y vistos: atomos_seleccion_claro, atomos_indicadores_oscuro)
+Capturas: packages/diseno_flutter/test/goldens/goldens/atomos_h4_s1/atomos_h4_s1_{claro,oscuro}.png
+Limitación: los goldens del paquete usan la fuente de prueba (bloques) y no cargan Lucide: se ve layout y color,
+no tipografía ni glifos. Fuentes reales solo en apps/movil/test/capturas.
+No cubierto: apps/movil (sin clientes generados aquí, no se corrieron sus tests); MP4 del esqueleto; lector de pantalla real.
+
+H4.S2.M1 — Tarjeta con `NivelDeTarjeta` (plana/elevada/heroe/vidrio; por defecto `elevada` = comportamiento anterior)
+$ dart analyze --fatal-infos -> No issues found! · dart format --set-exit-if-changed -> exit 0
+$ flutter test test/a11y test/goldens test/unidad test/widget -> +308: All tests passed!
+Capturas: test/goldens/goldens/tarjeta/niveles_{claro,oscuro}.png (vistas: los 4 niveles se distinguen; el vidrio solo se aprecia sobre contenido)
+Nota: el golden pedido `moleculas_*` no cambió (nadie usa aún el nivel nuevo); la captura nueva es `tarjeta/niveles_*`.
+No cubierto: ninguna pantalla usa todavía `heroe`/`vidrio`/`plana`; apps/movil sin correr.
+
+CI del PR #776 (job Frontend): 3 pruebas de apps/movil en rojo, 1419 ok. Causa: PRODUCT (cambio buscado): el chip «Pendiente» pasó de punto a ícono (H4.S1.M5).
+  paso_capturas_test (peek 360, marco claro/oscuro 360) y h4_ci_icono_visual_test (anverso 360): ~440 px de diferencia (0,15 %).
+Reproducido aquí con los clientes Dart bajados del artefacto de CI (gradle local genera otros). Goldens regenerados y visto anverso-360.png.
+$ flutter test paso_capturas_test.dart h4_ci_icono_visual_test.dart -> +5: All tests passed!
+No cubierto: el resto de la suite de apps/movil (en CI solo esas 3 fallaban).
+
+CI «App — goldens (Linux)»: 54 goldens de apps/movil en rojo por el mismo cambio buscado (ChipEstado con ícono, más ancho; a texto 130 % algunos títulos bajan una línea).
+Reproducido: flutter test test/goldens --timeout 60s -> 54 «Pixel test failed». Regenerado con --update-goldens (+322 ok), vistos h8-ayuda-oscura-360-130-lista y en-espera-oscuro-360; segunda corrida sin --update-goldens: +322: All tests passed!
+
+CI del PR #776 tras los commits de H4.S3.M2/M3/M5/M6/M7 (otra sesión sobre la misma rama): 1 prueba y 25 goldens de apps/movil en rojo.
+  conexion_test esperaba Icons.wifi_off_outlined; EstadoError ahora usa IconosDeMarca.sinConexion (H4.S3.M3). Test actualizado al ícono nuevo, misma intención (ícono + mensaje + reintento).
+  Goldens de billetera/grupos (error, principal, vacío) cambian por EstadoError y ListaDeMovimientos (H4.S3.M2/M3); regenerados, visto h10-billetera-error-claro-360-130.
+$ flutter test test/widget/conexion_test.dart -> +1 ok · flutter test test/goldens -> +322: All tests passed! (tras --update-goldens)
+  Tras traer c36ac2737 (AccionesRapidas escalonada, H4.S2.M3, otra sesión): 4 goldens h10-billetera-{principal,vacio}-{claro,oscuro}-412-130 cambian; regenerados, visto principal-claro-412. flutter test test/goldens -> +322 ok.
+  CI 3f44b4132 (lint de diseno_flutter): `dart format --set-exit-if-changed` fallaba por test/widget/acciones_rapidas_entrada_test.dart (H4.S2.M3, otra sesión). Formateado; `dart format --output=none --set-exit-if-changed lib test` -> exit 0 y verificar_frontend diseno -> TODO OK.
+  CI 624b6b40e («App — goldens»): 6 goldens del catálogo de diseno_flutter (moleculas/organismos/moviles × claro/oscuro) cambian por los componentes nuevos de H4.S2/S3 (otra sesión). Reproducido y regenerado (+32 ok), visto moleculas_claro.png. Goldens de apps/movil: 0 fallos.
+  CI 96da98364 («Contratos y clientes generados»): `python3 scripts/generar_postman.py && git diff --exit-code -- postman/` fallaba: postman/{coleccion,humo}/nucleo-financiero quedó sin regenerar tras traer a la rama contratos de dev (billetera/retiros/:ordenId). Regenerado con el script; no es trabajo de rediseño (fuera de alcance, mínimo, generado). Verificar contra dev si ya estaba rojo allí.

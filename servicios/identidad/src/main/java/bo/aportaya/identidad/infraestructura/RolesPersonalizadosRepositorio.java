@@ -132,7 +132,10 @@ public class RolesPersonalizadosRepositorio {
         }
         dsl.insertInto(ROL_PERMISO, ROL_PERMISO.ROL_ID, ROL_PERMISO.PERMISO_ID)
                 .select(dsl.select(DSL.val(rolId), PERMISO.ID).from(PERMISO).where(PERMISO.CODIGO.in(codigos)))
-                .onConflictDoNothing()
+                // D3: volver a dar un permiso que se habia quitado REABRE su vigencia (la fila nunca se borro).
+                .onConflict(ROL_PERMISO.ROL_ID, ROL_PERMISO.PERMISO_ID)
+                .doUpdate()
+                .set(ROL_PERMISO.VIGENTE_HASTA, (OffsetDateTime) null)
                 .execute();
     }
 
@@ -140,8 +143,12 @@ public class RolesPersonalizadosRepositorio {
         if (codigos.isEmpty()) {
             return;
         }
-        dsl.deleteFrom(ROL_PERMISO)
+        // D3 (Pablo, 2026-12-08): revocar un permiso es ponerle FECHA DE FIN, nunca borrar la fila. Cierra
+        // ejec2-seguridad-rls H2.S1.M10: svc_identidad no tiene DELETE sobre rol_permiso.
+        dsl.update(ROL_PERMISO)
+                .set(ROL_PERMISO.VIGENTE_HASTA, DSL.currentOffsetDateTime())
                 .where(ROL_PERMISO.ROL_ID.eq(rolId))
+                .and(ROL_PERMISO.VIGENTE_HASTA.isNull())
                 .and(ROL_PERMISO.PERMISO_ID.in(
                         dsl.select(PERMISO.ID).from(PERMISO).where(PERMISO.CODIGO.in(codigos))))
                 .execute();

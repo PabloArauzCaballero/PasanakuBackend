@@ -32,6 +32,19 @@ final class BandejaDeAdmisiones {
     }
 
     List<CU68AceptarIngreso.FilaDeBandeja> leer(String estado, Integer limite, ContextoSesion ctx) {
+        return consultar(estado, false, limite, ctx);
+    }
+
+    /**
+     * D7: las solicitudes que siguen {@code PENDIENTE} y ya escalaron al backoffice (el organizador no respondio en el
+     * plazo), las que llevan mas tiempo escaladas primero. Una vez resuelta deja de estar pendiente y sale de la lista.
+     */
+    List<CU68AceptarIngreso.FilaDeBandeja> escaladas(Integer limite, ContextoSesion ctx) {
+        return consultar("PENDIENTE", true, limite, ctx);
+    }
+
+    private List<CU68AceptarIngreso.FilaDeBandeja> consultar(
+            String estado, boolean soloEscaladas, Integer limite, ContextoSesion ctx) {
         String enBase = estado == null ? null : "ACEPTADA".equals(estado) ? "APROBADA" : estado;
         int tope = limite == null ? FILAS_DE_LA_BANDEJA : Math.max(1, Math.min(limite, FILAS_DE_LA_BANDEJA));
         var sistema =
@@ -40,15 +53,19 @@ final class BandejaDeAdmisiones {
                         """
                         SELECT s.id, s.usuario_id, s.grupo_id, g.codigo_publico, s.cupos_solicitados, s.mensaje,
                                s.puntaje_compatibilidad, s.estado, s.fecha_solicitud, s.nombre_visible,
-                               s.enlace_grupo_id IS NOT NULL AS por_enlace
+                               s.enlace_grupo_id IS NOT NULL AS por_enlace, s.escalada_en
                           FROM grupos.solicitud_ingreso s
                           JOIN grupos.grupo g ON g.id = s.grupo_id
                          WHERE (?::varchar IS NULL OR s.estado = ?::varchar)
-                         ORDER BY s.fecha_solicitud DESC, s.id
+                           AND (NOT ?::boolean OR s.escalada_en IS NOT NULL)
+                         ORDER BY CASE WHEN ?::boolean THEN s.escalada_en END ASC,
+                                  s.fecha_solicitud DESC, s.id
                          LIMIT ?
                         """,
                         enBase,
                         enBase,
+                        soloEscaladas,
+                        soloEscaladas,
                         tope)
                 .map(r -> new CU68AceptarIngreso.FilaDeBandeja(
                         r.get("id", UUID.class),
@@ -61,6 +78,7 @@ final class BandejaDeAdmisiones {
                         "APROBADA".equals(r.get("estado", String.class)) ? "ACEPTADA" : r.get("estado", String.class),
                         r.get("fecha_solicitud", OffsetDateTime.class),
                         r.get("nombre_visible", String.class),
-                        Boolean.TRUE.equals(r.get("por_enlace", Boolean.class)))));
+                        Boolean.TRUE.equals(r.get("por_enlace", Boolean.class)),
+                        r.get("escalada_en", OffsetDateTime.class))));
     }
 }

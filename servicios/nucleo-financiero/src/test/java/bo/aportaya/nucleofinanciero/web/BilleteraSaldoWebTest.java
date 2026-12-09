@@ -56,6 +56,12 @@ class BilleteraSaldoWebTest {
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiroPorId;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga consultarRecargaPorId;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas bandejaDeRecargasMock;
+
     @MockitoBean
     private ConsultarSaldo saldos;
 
@@ -116,7 +122,7 @@ class BilleteraSaldoWebTest {
     @Test
     @DisplayName("200 con disponible y retenido separados, los dos como cadena decimal")
     void consultarSaldo() throws Exception {
-        when(saldos.ejecutar(any(), any()))
+        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
                 .thenReturn(new ConsultarSaldo.Salida(
                         CUENTA,
                         bob("1234.56"),
@@ -139,5 +145,48 @@ class BilleteraSaldoWebTest {
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(saldos);
+    }
+
+    // ---- D2 (Pablo, 2026-12-08): la billetera ajena exige BILLETERA_VER_TERCEROS -------------------------------
+
+    private static ConsultarSaldo.Salida unSaldo() {
+        return new ConsultarSaldo.Salida(
+                CUENTA, bob("10.00"), bob("0.00"), OffsetDateTime.of(2026, 3, 15, 14, 30, 0, 0, ZoneOffset.UTC));
+    }
+
+    @Test
+    @DisplayName("D2: sin BILLETERA_VER_TERCEROS en el token, el saldo se pide como NO delegado")
+    void sinElPermisoDeTercerosNoEsDelegado() throws Exception {
+        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
+                .thenReturn(unSaldo());
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk());
+        org.mockito.Mockito.verify(saldos).ejecutar(any(), any(), org.mockito.ArgumentMatchers.eq(false));
+    }
+
+    @Test
+    @DisplayName("D2: con BILLETERA_VER_TERCEROS en el token (sin BILLETERA_VER) pasa la guardia y va como delegado")
+    void conElPermisoDeTercerosVaComoDelegado() throws Exception {
+        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
+                .thenReturn(unSaldo());
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA)
+                        .with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "BILLETERA_VER_TERCEROS")))
+                .andExpect(status().isOk());
+        org.mockito.Mockito.verify(saldos).ejecutar(any(), any(), org.mockito.ArgumentMatchers.eq(true));
+    }
+
+    @Test
+    @DisplayName("D2 · matriz negativa: sin token 401; sin ninguno de los dos permisos 403; otro permiso 403")
+    void matrizNegativaDelSaldo() throws Exception {
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA).with(Sesiones.sinPermisos()))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/billetera/{id}/movimientos", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/billetera/{id}/movimientos", CUENTA)).andExpect(status().isUnauthorized());
+        verifyNoInteractions(saldos);
+        verifyNoInteractions(consultasDeMovimientos);
     }
 }

@@ -34,6 +34,7 @@
 #   AP-CU113-01  SIN_ANUNCIO_ELEGIBLE        · el espacio no muestra nada. NO es un error
 #                                              de cliente: viaja con 200 y anuncioId nulo
 #   AP-CU113-02  ESPACIO_SIN_CUPO            · el espacio esta en su capacidad maxima
+#   AP-CU113-03  PRESUPUESTO_AGOTADO         · el cargo supera el presupuesto restante de la campana (422)
 #
 # CU-114 · Liquidar y facturar el gasto publicitario
 #   AP-CU114-01  SIN_CONSUMO_EN_EL_PERIODO   · no hay obligacion de facturar cero
@@ -704,6 +705,27 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaSocio' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /publicidad/socios-comerciales/{socioId}:
+    get:
+      operationId: consultarSocioComercial   # CU-110 (backoffice H4.B.M3)
+      summary: CU-110 · Consulta un socio comercial y su estado
+      description: >-
+        Solo el identificador y el estado: ni el documento ni el correo del negocio salen por aca (los logs y las
+        respuestas llevan identificadores, no contenidos). Un socio que no existe es 404, sin mas detalle.
+        Exige PUBLICIDAD_ANUNCIANTES.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+      responses:
+        '200':
+          description: El socio y su estado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaSocio' }
+        '404':
+          description: No existe un socio con ese identificador
+        '403':
+          description: Sin PUBLICIDAD_ANUNCIANTES
 
   /publicidad/socios-comerciales/{socioId}/verificacion:
     post:

@@ -149,10 +149,7 @@ final class CondicionesDeEmision {
                 .map(FondeoRepositorio.Fondeo::cifras)
                 .filter(c -> c.pendiente().esCero())
                 .filter(c -> c.pozo().moneda() == entrega.neto().moneda())
-                .map(c -> !c.confirmado()
-                        .mas(c.cubiertoMutual())
-                        .mas(c.cubiertoEmpresa())
-                        .esMenorQue(entrega.neto()))
+                .map(c -> !c.confirmado().mas(c.cubiertoMutual()).esMenorQue(entrega.neto()))
                 .orElse(false);
     }
 

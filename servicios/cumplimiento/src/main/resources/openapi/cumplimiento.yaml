@@ -100,7 +100,7 @@
 #   AP-CU94-02  COMPOSICION_INCOMPLETA · falta en la mesa un rol que la composicion exige
 #   AP-CU94-03  PARTE_INTERESADA       · quien tiene interes directo no vota
 #   AP-CU94-04  FUERA_DE_FACULTAD      · reservado
-#   AP-CU94-05  ACTA_YA_CERRADA        · reservado; lo frena la unicidad del numero
+#   AP-CU94-05  ACTA_YA_CERRADA        · ese numero de acta ya existe en el comite con otro documento (mismo hash = reintento, 200)
 #   AP-CU94-06  COMITE_INACTIVO        · el comite no existe o no esta activo
 #   AP-CU94-07  FILTRO_DE_LISTADO_INVALIDO · cursor a medias (carril A · H9)
 #
@@ -968,6 +968,41 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
           description: Sin OFICIAL_CUMPLIMIENTO ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cumplimiento/comites/sesiones:
+    post:
+      operationId: sesionarComite   # CU-94 (backoffice carril A · H9.S1.M4)
+      summary: Registrar la sesion de un comite de gobierno y levantar su acta
+      description: >-
+        Valida quorum, composicion y partes interesadas, levanta el acta y hace surtir efecto lo aprobado en la
+        misma transaccion. Quien levanta el acta es la sesion: el cuerpo no lleva actor. El numero de acta es unico por
+        comite: repetir la misma sesion (mismo numero y mismo hash) devuelve el acta que ya hay (200); el mismo numero
+        con otro hash es AP-CU94-05. Exige GOBIERNO_SESIONAR.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaSesionDeComite' }
+      responses:
+        '201':
+          description: Acta levantada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaActaDeComite' }
+        '200':
+          description: Ya estaba levantada (reintento)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaActaDeComite' }
+        '422':
+          # AP-CU94-01 · AP-CU94-02 · AP-CU94-03 · AP-CU94-05 · AP-CU94-06
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin GOBIERNO_SESIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1849,6 +1884,92 @@ components:
         rtoMinutos: { type: integer }
         rpoMinutos: { type: integer }
         resultado: { type: string, enum: [EXITOSA, PARCIAL, FALLIDA] }
+    EntradaSesionDeComite:
+      type: object
+      additionalProperties: false
+      required: [comiteTipo, numeroDeActa, fechaSesion, asistentes, votos, asuntos, hashDocumento]
+      properties:
+        comiteTipo: { type: string, maxLength: 40 }
+        numeroDeActa: { type: string, minLength: 1, maxLength: 20 }
+        fechaSesion: { type: string, format: date }
+        asistentes:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/AsistenteDeSesion' }
+        votos:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/VotoDeSesion' }
+        interesados:
+          type: array
+          maxItems: 100
+          description: Quienes tienen interes directo en cada asunto. Lo declara quien convoca; no se adivina.
+          items: { $ref: '#/components/schemas/InteresadosDeAsunto' }
+        asuntos:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: { $ref: '#/components/schemas/AsuntoDeSesion' }
+        hashDocumento: { type: string, pattern: '^[0-9a-f]{64}$' }
+    AsistenteDeSesion:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, rol]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        rol: { type: string, maxLength: 40 }
+    VotoDeSesion:
+      type: object
+      additionalProperties: false
+      required: [asunto, usuarioId, voto]
+      properties:
+        asunto: { type: integer, minimum: 0 }
+        usuarioId: { type: string, format: uuid }
+        voto: { type: string, enum: [A_FAVOR, EN_CONTRA, ABSTENCION] }
+        motivoAbstencion: { type: string, maxLength: 500 }
+    InteresadosDeAsunto:
+      type: object
+      additionalProperties: false
+      required: [asunto, usuariosIds]
+      properties:
+        asunto: { type: integer, minimum: 0 }
+        usuariosIds:
+          type: array
+          maxItems: 50
+          items: { type: string, format: uuid }
+    AsuntoDeSesion:
+      type: object
+      additionalProperties: false
+      required: [referenciaTipo, resumen, decision, fundamento]
+      properties:
+        referenciaTipo: { type: string, maxLength: 60 }
+        referenciaId: { type: string, format: uuid }
+        resumen: { type: string, minLength: 1, maxLength: 500 }
+        decision: { type: string, enum: [APROBAR, RECHAZAR, POSPONER] }
+        fundamento: { type: string, minLength: 1, maxLength: 2000 }
+        compromisos:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/CompromisoDeSesion' }
+    CompromisoDeSesion:
+      type: object
+      additionalProperties: false
+      required: [descripcion, responsableId, fechaLimite]
+      properties:
+        descripcion: { type: string, minLength: 1, maxLength: 500 }
+        responsableId: { type: string, format: uuid }
+        fechaLimite: { type: string, format: date }
+    SalidaActaDeComite:
+      type: object
+      additionalProperties: false
+      required: [actaId, quorumAlcanzado, composicionCompleta, asuntosResueltos, asuntosPospuestos]
+      properties:
+        actaId: { type: string, format: uuid }
+        quorumAlcanzado: { type: boolean }
+        composicionCompleta: { type: boolean }
+        asuntosResueltos: { type: integer }
+        asuntosPospuestos: { type: integer }
+        proximaSesionLimite: { type: string, format: date }
     PaginaDeActas:
       type: object
       additionalProperties: false

@@ -1,6 +1,8 @@
+> **AVANCE: 15 / 16 — 93,8 %.** (con H1.S4.M3 de la sesión 2026-12-08; cierre de sueltos 2026-12-08; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-11-21-f1-integridad-mayor/PLAN.md`)
+
 # Reporte — F1.S1: el mayor y los importes, garantizados por la base
 
-> **AVANCE: 13 / 15 — 86,7 %.** Nada en rojo. Dos microtareas quedan TODO en otros carriles (API 422 y clave en tablas sin columna); la integración Java contra la base no se corrió (sin Docker).
+> Nada en rojo. La integración Java contra la base no se corrió en la sesión de H1.S4.M3 (sin Docker).
 
 - Fecha: 2026-11-21 · Plan: [PLAN.md](./PLAN.md) · Rama: `correcciones/f1-integridad-mayor-2026-11-21` (base `origin/dev` 850e0f51)
 - PR: https://github.com/PabloArauzCaballero/PasanakuBackend/pull/411 (hacia `dev`, sin mergear)
@@ -11,6 +13,14 @@
   - M2 y M4a: `TESTED` (ya resueltos en `dev`, demostrado con guion y control negativo).
 - Hallazgos de origen: L5 `TYA-DINERO-001` (S1, reproducido acá en `dev` y cerrado en la base), L1
   `ANF-DINERO-001` (S1, parte base), L1 `ANF-DINERO-004` (S2).
+
+## Cierre 2026-12-08 (rama `claude/impl2-mayor-integridad-20261208`)
+
+- **H1.S4.M3 — HECHO.** `CHECK >= 0` en 8 importes de `grupos` desde el modelo (`docs/entidades/02_grupos_turnos.puml` + `CK_AMPLIADOS` en `scripts/modelo.py` → `sql/`), rehecho de lo útil del PR rechazado #770 **sin** tocar `CanalPago` ni `ck_pago_canal` (sigue con los 7 canales). Evidencia: `evidencia/M6-importes-grupos.txt` — `-0.01` rechazado `23514` con `svc_grupos` en `periodo` (2) y `turno`; en las 5 columnas de tablas sin filas (`traspaso_cupo`, `postulacion_emparejamiento`, `propuesta_grupo`) se probó una copia con los CHECK (la tabla real no se ejercitó); `0.00` y `0.01` aceptados; re-aplicado sobre una base de `origin/dev` (0 → CHECK presentes, 3 corridas `exit=0`); regresión: humo `OK=165 FALLA=0`, verificaciones 0 filas. Peldaño `TESTED` (esquema, PostgreSQL 16 local). Falta la deriva contra el ORM y la integración Java.
+- **H1.S4.M2 — DESCARTADO**: superada por F1.L1.M01. `./gradlew :servicios:aportes:webTest --tests '*PagosControllerWebTest'` → `BUILD SUCCESSFUL`, 13 tests, 0 fallos (`evidencia/M6b-webtest-pagos.txt`): `-50.00` → 400 en `monto`; `0.00` → 422 `AP-CU19-02`. Superada; confirmar con Pablo (el CA decía 422, el contrato responde 400 en el borde).
+- **H1.S5.M2 — DESCARTADO**: superada (`evidencia/M7-idempotencia-seis-tablas.txt`): 5 de 6 tablas tienen columna + `UNIQUE` nombrado; `retencion_saldo` usa `RegistroDeIdempotencia`. Ojo: las columnas son anulables y `abono_recuperacion`/`deduccion_entrega` no tienen escritor Java; confirmar con Pablo.
+- Operaciones de dinero sin asiento: plan nuevo [`2026-12-08-mayor-otras-operaciones`](../2026-12-08-mayor-otras-operaciones/REPORTE.md).
+- Entorno: sin Docker; la base fue un PostgreSQL 16 local desechable (puerto 5433, ya apagado al cerrar).
 
 ## Completado
 
@@ -240,3 +250,9 @@ de integración Java que figuraba en PENDIENTE.
 Peldaño: `RUNS`. Compila y respeta el formato; `verificar_criterios.py` queda sin divergencias
 (`evidencia/CI-prueba-java-mayor.txt`). **No se ejecutó**: corre en `integrationTest` con Testcontainers y
 necesita Docker (máquina de Pablo). Los mismos escenarios están demostrados con `psql` en `evidencia/M1-*.txt`.
+
+## Cierre de sueltos 2026-12-08
+Estados del PLAN actualizados con evidencia en `evidencia/` (triage contra `origin/dev` ef4874cc8; PostgreSQL 16 local, Flutter 3.44.8, doble de lo externo declarado en cada fila).
+
+### No cubierto (consolidado)
+Captura de idempotencia de `movimiento_fondo` y `devolucion_comision` (tests exigen Docker, no corridos); `abono_recuperacion` y `deduccion_entrega` sin escritor en el código; H1.S4.M2 pedía 422 y hoy el negativo es 400 (decisión de F1.L1.M01: confirmar con Pablo).

@@ -1,0 +1,37 @@
+# Corrida local contra un Postgres 16 de Docker (contenedor aportaya-postgres, esquema y semillas minimas del repo). Perfil omitido: no hay contenedor aportes.
+bash -n: exit 0
+== --estado (antes)
+[estado] qr_interop_activo=0 qr_interop_filas=1 otros_proveedores_activos=0 
+exit=0
+== aplicar (1a corrida)
+[qr] antes:   qr_interop_activo=0 qr_interop_filas=1 otros_proveedores_activos=0 
+[qr] despues: qr_interop_activo=1 qr_interop_filas=1 otros_proveedores_activos=0 
+[qr] cambios: si (antes != despues)
+[listo] QR_INTEROP activo en TEST (doble de la pasarela; no hay contrato real). Retirar: --retirar.
+exit=0
+== aplicar (2a corrida, idempotencia)
+[qr] antes:   qr_interop_activo=1 qr_interop_filas=1 otros_proveedores_activos=0 
+[qr] despues: qr_interop_activo=1 qr_interop_filas=1 otros_proveedores_activos=0 
+[qr] cambios: 0 (idempotente)
+[listo] QR_INTEROP activo en TEST (doble de la pasarela; no hay contrato real). Retirar: --retirar.
+exit=0
+== --estado (despues)
+[estado] qr_interop_activo=1 qr_interop_filas=1 otros_proveedores_activos=0 
+exit=0
+== --retirar
+[retirar] antes:   qr_interop_activo=1 qr_interop_filas=1 otros_proveedores_activos=0 
+[retirar] despues: qr_interop_activo=0 qr_interop_filas=1 otros_proveedores_activos=0 
+exit=0
+== --estado (tras retirar)
+[estado] qr_interop_activo=0 qr_interop_filas=1 otros_proveedores_activos=0 
+exit=0
+== argumento invalido
+argumento desconocido: --nada
+exit=2
+== guarda de perfil (sin OMITIR_GUARDA_DE_PERFIL, sin contenedor aportes)
+ERROR: esperaba UN contenedor «aportes-…» en marcha y hay: 
+exit=3
+== guarda de entorno (app.entorno=produccion, perfil omitido)
+ERROR: la base esta marcada app.entorno=«produccion»: aca no se activa QR_INTEROP
+exit=5
+QR_INTEROP.activo tras la guarda: f

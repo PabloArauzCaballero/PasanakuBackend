@@ -1,0 +1,6 @@
+exit=1
+55:CU68EscalamientoDeSolicitudesTest > idempotente: la segunda vuelta no escala nada ni mueve la fecha; a los 48 min mas escala la que faltaba FAILED
+56:    java.lang.AssertionError: 
+57:    Expecting
+67:> Task :servicios:grupos:integrationTest FAILED
+(mutación: quitar 'AND escalada_en IS NULL' → el test falla; restaurado)

@@ -89,6 +89,12 @@ public class CU110AltaDeAnunciante {
         });
     }
 
+    /** El estado del socio, si existe: solo lectura, sin documento ni correo. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<String> estadoDelSocio(UUID socioId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> anunciantes.socio(dsl, socioId).map(socio -> socio.estado()));
+    }
+
     /** Operaciones verifica al socio: recien ahi puede ser anunciante. */
     @Transactional
     public boolean verificarSocio(UUID socioId, ContextoSesion ctx) {

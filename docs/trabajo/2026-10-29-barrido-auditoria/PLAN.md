@@ -25,7 +25,7 @@
 | H1.M1 | Retirar el `99.5` del código de `SaludDeServicios` (constante y valor por omisión) y el constructor de conveniencia; ajustar la línea 121 del web test | no queda `99.5` en código de `src/main/java` de `auditoria` (solo un ejemplo en un javadoc) | `grep -rn '99\.5' servicios/auditoria/src/main/java` + réplica del barrido (`evidencia/01-replica-del-barrido.txt`) | HECHO (contra la réplica; el CI aún no corrió) |
 | H1.M2 | Retirar los `BigDecimal.valueOf(100)` (`CIEN` y la validación del constructor) con una sola validación del objetivo | la réplica del barrido no marca ni `DisponibilidadDelServicio` ni `SaludDeServicios` | réplica del barrido (`evidencia/01-replica-del-barrido.txt`) | HECHO (contra la réplica; el CI aún no corrió) |
 | H1.M3 | Mover el bloque del catálogo de datos de `IndicadoresController` a `CatalogoDeDatosController` | `IndicadoresController` < 300 líneas, ningún archivo nuevo ≥ 300, mismas anotaciones por método | `wc -l` + réplica del barrido + comparación de las firmas y `@Permiso` antes/después (`evidencia/01-replica-del-barrido.txt`) | HECHO (contra la réplica; el CI aún no corrió) |
-| H1.M4 | Entrega: push, CI de la rama y estado del PR | `auditoria:testBarrido` pasa en el CI | `actions_list` sobre el run de la rama | TODO |
+| H1.M4 | Entrega: push, CI de la rama y estado del PR | `auditoria:testBarrido` pasa en el CI | `actions_list` sobre el run de la rama | HECHO 2026-12-08: `./gradlew :servicios:auditoria:testBarrido` → BUILD SUCCESSFUL, `BarridoTest` 2/2, 0 fallos, sobre el código actual de `dev` · `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/barrido-auditoria.txt` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

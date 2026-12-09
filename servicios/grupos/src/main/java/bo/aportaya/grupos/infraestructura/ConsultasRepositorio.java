@@ -33,23 +33,22 @@ public class ConsultasRepositorio {
      * transfiere ya sabe a quien le manda; esta consulta no es un directorio.
      */
     public Optional<UUID> usuarioDelAlias(DSLContext dsl, String alias) {
-        // Busca entre los participantes de OTROS: la politica de fila deja al titular ver solo
-        // lo suyo. La consulta devuelve unicamente un id de usuario, no la fila, y por eso es
-        // el unico lugar donde se lee con rol de sistema.
+        // D1 (Pablo, 2026-12-08): ya NO se lee con rol de sistema. La politica de fila `pol_participante_companero`
+        // deja ver el participante ACTIVO de un grupo al que la sesion tambien pertenece (ACTIVA), y a nadie mas:
+        // quien no comparte grupo con el dueno del alias no lo resuelve. La consulta devuelve unicamente un id de
+        // usuario, no la fila. Cierra campania-cu-principales H6.S4.M1 y H3.S6.M1.
         // El alias es visible y no es unico (`participante.alias` no tiene indice unico): si dos
         // personas distintas lo comparten, no hay destino. Se piden hasta dos usuarios distintos y
         // solo se resuelve cuando hay exactamente uno; con `LIMIT 1` ganaba cualquiera de los dos
         // y la transferencia podia llegar a una persona ajena (F1.S4.M2, L3 DINERO-002).
-        var filas = bo.aportaya.plataforma.datos.Datos.comoSistema(
-                dsl,
-                () -> dsl.fetch(
-                        """
+        var filas = dsl.fetch(
+                """
                 SELECT DISTINCT p.usuario_id AS usuario
                   FROM grupos.participante p
                  WHERE p.alias = ? AND p.estado = 'ACTIVO'
                  LIMIT 2
                 """,
-                        alias));
+                alias);
         if (filas.size() != 1) {
             return Optional.empty();
         }

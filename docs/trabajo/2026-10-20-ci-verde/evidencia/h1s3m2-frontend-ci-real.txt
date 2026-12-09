@@ -1,0 +1,19 @@
+$ gh api repos/PabloArauzCaballero/pasanakubackend/actions/runs/47984891644 (CI real, pull_request, rama claude/cierre-backoffice-viejos-20261208, head cb9611a40)
+https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47984891644	cb9611a403c293f6fca1136a0427782575087b4b	pull_request	success
+$ ...jobs | select(Frontend) | steps (nombre, conclusión)
+f0a · compartir clientes Dart con los trabajos de macOS	success
+f0b · el plan coincide con la maqueta	success
+f0c · yarn install (nunca npm ni pnpm)	success
+f0d · tokens, simulado y clientes Dart (build_runner)	success
+f1 · lint y tipos — angular-eslint, flutter analyze y el barrido de reglas propias	success
+f2 · test:front — vitest (unidad, componente, contrato) + flutter test (unidad, widget, contrato)	success
+f3 · test:a11y — vitest-axe + meetsGuideline	success
+app · formato (dart format)	success
+app · analisis estatico (dart analyze --fatal-infos)	success
+app · pruebas (unidad, widget, contrato, identidad, pasanaku)	success
+app · accesibilidad	success
+f4 · las dos apps Angular compilan bajo presupuesto	success
+f5 · el catalogo de @aportaya/ui en el navegador — prerenderizado, noindex, area tactil y capturas en los dos temas	success
+f6 · e2e del backoffice — el mock y el servidor los levanta Playwright, un worker	success
+f6b · capturas del backoffice como artifact (no van al repo)	success
+f7 · humo (Postman CLI) contra un backend real, si hay uno vivo	success

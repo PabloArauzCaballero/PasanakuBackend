@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
 import '../atomos/tono.dart';
 import '../tokens/tokens.dart';
 
-/// Estado con nombre y punto: «Al día», «Vencido», «En revisión».
+/// Estado con ícono, nombre y tono: «Al día», «Vencido», «En revisión».
+///
+/// Nunca se dice solo con color (regla 95.4.6): si no se pasa `icono`, lleva el del tono.
 class ChipEstado extends StatelessWidget {
   const ChipEstado({
     super.key,
@@ -40,11 +43,7 @@ class ChipEstado extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icono ?? Icons.circle,
-              size: icono == null ? Espacio.s2 : Espacio.s4,
-              color: frente,
-            ),
+            Icon(icono ?? _iconoDe(tono), size: Espacio.s4, color: frente),
             const SizedBox(width: Espacio.s2),
             Flexible(
               child: Text(
@@ -62,3 +61,12 @@ class ChipEstado extends StatelessWidget {
     );
   }
 }
+
+IconData _iconoDe(Tono tono) => switch (tono) {
+  Tono.ok => IconosDeMarca.estadoOk,
+  Tono.aviso => IconosDeMarca.estadoAviso,
+  Tono.error => IconosDeMarca.estadoError,
+  Tono.info => IconosDeMarca.estadoInfo,
+  Tono.neutro => IconosDeMarca.estadoNeutro,
+  Tono.marca => IconosDeMarca.estadoMarca,
+};

@@ -15,10 +15,6 @@
 -- transaccion nadie mas toca esas tablas. Con trafico encima, esto se aplica
 -- en una ventana, no a media tarde.
 
-ALTER TABLE aportes.comprobante_manual ALTER COLUMN fecha_revision DROP NOT NULL;
-ALTER TABLE aportes.comprobante_manual ALTER COLUMN motivo_rechazo DROP NOT NULL;
-ALTER TABLE aportes.comprobante_manual ALTER COLUMN revisado_por DROP NOT NULL;
-ALTER TABLE aportes.comprobante_manual ALTER COLUMN segunda_revision_por DROP NOT NULL;
 ALTER TABLE aportes.conciliacion ALTER COLUMN conciliado_por DROP NOT NULL;
 ALTER TABLE aportes.conciliacion ALTER COLUMN fecha_conciliacion DROP NOT NULL;
 ALTER TABLE aportes.conciliacion ALTER COLUMN moneda DROP NOT NULL;
@@ -334,7 +330,6 @@ ALTER TABLE entregas.entrega_fondo ALTER COLUMN fecha_autorizacion DROP NOT NULL
 ALTER TABLE entregas.entrega_fondo ALTER COLUMN fecha_entrega DROP NOT NULL;
 ALTER TABLE entregas.entrega_fondo ALTER COLUMN hash_comprobante DROP NOT NULL;
 ALTER TABLE entregas.entrega_fondo ALTER COLUMN observaciones DROP NOT NULL;
-ALTER TABLE entregas.fondeo_entrega ALTER COLUMN cobertura_respaldo_id DROP NOT NULL;
 ALTER TABLE entregas.fondeo_entrega ALTER COLUMN fondeada_en DROP NOT NULL;
 ALTER TABLE entregas.fondeo_entrega ALTER COLUMN fondeada_por DROP NOT NULL;
 ALTER TABLE entregas.historial_estado_entrega ALTER COLUMN ejecutado_por DROP NOT NULL;
@@ -403,9 +398,6 @@ ALTER TABLE garantia.alerta_temprana ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE garantia.apelacion_sancion ALTER COLUMN resolucion DROP NOT NULL;
 ALTER TABLE garantia.apelacion_sancion ALTER COLUMN resuelta_en DROP NOT NULL;
 ALTER TABLE garantia.apelacion_sancion ALTER COLUMN resuelta_por DROP NOT NULL;
-ALTER TABLE garantia.aval_participante ALTER COLUMN aceptado_en DROP NOT NULL;
-ALTER TABLE garantia.aval_participante ALTER COLUMN liberado_en DROP NOT NULL;
-ALTER TABLE garantia.aval_participante ALTER COLUMN token_aceptacion_id DROP NOT NULL;
 ALTER TABLE garantia.castigo_deuda ALTER COLUMN asiento_contable_id DROP NOT NULL;
 ALTER TABLE garantia.cobertura_incumplimiento ALTER COLUMN aplicada_en DROP NOT NULL;
 ALTER TABLE garantia.cobertura_incumplimiento ALTER COLUMN aprobada_por DROP NOT NULL;
@@ -419,7 +411,6 @@ ALTER TABLE garantia.deuda_participante ALTER COLUMN cobertura_id DROP NOT NULL;
 ALTER TABLE garantia.devolucion_fondo ALTER COLUMN motivo_retencion DROP NOT NULL;
 ALTER TABLE garantia.disolucion_anticipada ALTER COLUMN acuerdo_grupo_id DROP NOT NULL;
 ALTER TABLE garantia.disolucion_anticipada ALTER COLUMN cerrada_en DROP NOT NULL;
-ALTER TABLE garantia.ejecucion_aval ALTER COLUMN pago_id DROP NOT NULL;
 ALTER TABLE garantia.estrategia_cobranza ALTER COLUMN plantilla_notificacion_codigo DROP NOT NULL;
 ALTER TABLE garantia.estrategia_cobranza ALTER COLUMN siguiente_etapa DROP NOT NULL;
 ALTER TABLE garantia.evidencia_incumplimiento ALTER COLUMN aportada_por DROP NOT NULL;
@@ -443,8 +434,6 @@ ALTER TABLE garantia.matriz_sancion ALTER COLUMN duracion_dias DROP NOT NULL;
 ALTER TABLE garantia.movimiento_fondo ALTER COLUMN asiento_contable_id DROP NOT NULL;
 ALTER TABLE garantia.movimiento_fondo ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE garantia.movimiento_fondo ALTER COLUMN registrado_por DROP NOT NULL;
-ALTER TABLE garantia.plan_contingencia ALTER COLUMN acuerdo_grupo_id DROP NOT NULL;
-ALTER TABLE garantia.plan_contingencia ALTER COLUMN ejecutado_en DROP NOT NULL;
 ALTER TABLE garantia.politica_cobertura ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE garantia.politica_sancion ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE garantia.promesa_pago ALTER COLUMN evaluada_en DROP NOT NULL;
@@ -510,6 +499,7 @@ ALTER TABLE grupos.propuesta_postulacion ALTER COLUMN respondido_en DROP NOT NUL
 ALTER TABLE grupos.reglamento_grupo ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE grupos.solicitud_ingreso ALTER COLUMN correo_contacto DROP NOT NULL;
 ALTER TABLE grupos.solicitud_ingreso ALTER COLUMN enlace_grupo_id DROP NOT NULL;
+ALTER TABLE grupos.solicitud_ingreso ALTER COLUMN escalada_en DROP NOT NULL;
 ALTER TABLE grupos.solicitud_ingreso ALTER COLUMN fecha_resolucion DROP NOT NULL;
 ALTER TABLE grupos.solicitud_ingreso ALTER COLUMN mensaje DROP NOT NULL;
 ALTER TABLE grupos.solicitud_ingreso ALTER COLUMN nombre_visible DROP NOT NULL;
@@ -588,6 +578,7 @@ ALTER TABLE identidad.rol ALTER COLUMN creado_por DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN departamento DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN descripcion DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN retirado_en DROP NOT NULL;
+ALTER TABLE identidad.rol_permiso ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE identidad.sesion ALTER COLUMN geolocalizacion_aprox DROP NOT NULL;
 ALTER TABLE identidad.sesion ALTER COLUMN motivo_revocacion DROP NOT NULL;
 ALTER TABLE identidad.sesion ALTER COLUMN refresco_familia_id DROP NOT NULL;

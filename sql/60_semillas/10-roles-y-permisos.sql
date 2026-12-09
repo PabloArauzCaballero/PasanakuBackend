@@ -42,7 +42,15 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion) 
   ('EXECUTIVE_READONLY', 'Acceso ejecutivo solo lectura', 'GLOBAL', TRUE, 'EJECUTIVO', 'Acceso ejecutivo solo lectura'),
   ('SUPERVISOR_CUMPLIMIENTO', 'Supervisor de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Levanta los bloqueos de saldo por orden de autoridad que registró otra persona; no los registra (P-3, segregación de funciones)'),
   ('APROBADOR_PUBLICIDAD', 'Aprobador de publicidad', 'GLOBAL', TRUE, 'COMERCIAL', 'Aprueba o rechaza campañas publicitarias; no da de alta anunciantes ni modera piezas (P-3, segregación de funciones)'),
-  ('SERVICIO_NUCLEO_FINANCIERO', 'Identidad de servicio: nucleo-financiero (socios)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: nucleo-financiero pregunta a publicidad si una persona representa a un socio y con que rol (MKT Ola 2, CU-148/149), nunca con el token de una persona')
+  ('SERVICIO_NUCLEO_FINANCIERO', 'Identidad de servicio: nucleo-financiero (socios)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: nucleo-financiero pregunta a publicidad si una persona representa a un socio y con que rol (MKT Ola 2, CU-148/149), nunca con el token de una persona'),
+  ('SUPER_ADMIN', 'Superadministrador ATLAS', 'GLOBAL', TRUE, 'SISTEMAS', 'Acceso total al backend interno; reservado a bootstrap y emergencia auditada'),
+  ('RISK_MANAGER', 'Jefatura de riesgo', 'GLOBAL', TRUE, 'RIESGOS', 'Revisa scoring, políticas de riesgo y overrides controlados'),
+  ('COMPLIANCE_MANAGER', 'Jefatura de cumplimiento', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Gobierna KYC, consentimientos, privacidad, auditoría y requerimientos regulatorios'),
+  ('COMPLIANCE_ANALYST', 'Analista de cumplimiento (Atlas)', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Consulta y revisa KYC, consentimientos, privacidad y evidencias'),
+  ('FINANCE_MANAGER', 'Jefatura financiera', 'GLOBAL', TRUE, 'FINANZAS', 'Consulta y administra conciliación, liquidaciones y reportes financieros internos'),
+  ('MERCHANT_OPERATIONS', 'Operaciones de comercios', 'GLOBAL', TRUE, 'OPERACIONES', 'Gestiona onboarding, soporte y operación diaria de comercios'),
+  ('AUDITOR_READONLY', 'Auditor solo lectura', 'GLOBAL', TRUE, 'AUDITORIA', 'Consulta auditoría, catálogos y reportes sin capacidad de mutación'),
+  ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios')
 ON CONFLICT (codigo) DO NOTHING;
 
 -- `requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros.
@@ -52,6 +60,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('BILLETERA_OPERAR', 'Recargar, transferir y retirar', 'billetera', 'ESCRIBIR', TRUE, 'CRITICO', TRUE),
   ('BILLETERA_VER', 'Ver saldo y movimientos propios', 'billetera', 'LEER', FALSE, 'BAJO', FALSE),
   ('BILLETERA_VER_TERCEROS', 'Ver billeteras de terceros (backoffice)', 'billetera', 'LEER_TERCEROS', TRUE, 'ALTO', TRUE),
+  ('CADENA_SELLAR', 'Sellar un bloque de la cadena de transparencia (CU-72); separado de la lectura de la bitácora', 'bloque_transparencia', 'ESCRIBIR', TRUE, 'CRITICO', TRUE),
   ('CATALOGO_EDITAR', 'Editar catálogos regulatorios', 'catalogo', 'ESCRIBIR', TRUE, 'ALTO', TRUE),
   ('CATALOGO_DATOS_EDITAR', 'Editar la ficha de gobierno de las tablas del catálogo de datos: estado, revisión, responsable y retención (CU-130)', 'catalogo', 'ESCRIBIR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_ACTIVOS_FIJOS', 'Dar de alta y de baja activos fijos', 'activo_fijo', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
@@ -127,7 +136,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('PARTICIPANTES_MEDIDA_PROPONER', 'Proponer una suspensión o un bloqueo cautelar de la cuenta de un participante (CU-134)', 'expediente_medida_cuenta', 'PROPONER', TRUE, 'ALTO', TRUE),
   ('PARTICIPANTES_MEDIDA_DECIDIR', 'Decidir con fundamento una medida sobre la cuenta propuesta por otra persona (CU-134)', 'expediente_medida_cuenta', 'DECIDIR', TRUE, 'CRITICO', TRUE),
   ('PARTICIPANTES_APELACION_RESOLVER', 'Resolver en segunda instancia la apelación de una medida sobre la cuenta (CU-134)', 'apelacion_medida_cuenta', 'RESOLVER', TRUE, 'CRITICO', TRUE),
-  ('PORTAL_SOCIO', 'Entrar al portal del socio comercial (apps/portal-socios); lo que ve y hace lo decide su rol en el socio (ADMIN, VENTAS, ATENCION)', 'socio_comercial', 'OPERAR', TRUE, 'MEDIO', FALSE)
+  ('PORTAL_SOCIO', 'Entrar al portal del socio comercial (apps/portal-socios); lo que ve y hace lo decide su rol en el socio (ADMIN, VENTAS, ATENCION)', 'socio_comercial', 'OPERAR', TRUE, 'MEDIO', FALSE),
+  ('RECARGA_VER', 'Ver la bandeja y la ficha de las recargas de saldo para operarlas (H4.S2.M1, CU-10); cada lectura de una ficha queda en el registro de acceso a datos', 'orden_recarga', 'LEER', FALSE, 'MEDIO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -136,6 +146,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'CATALOGO_EDITAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'CATALOGO_DATOS_EDITAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'ACCESOS_ADMINISTRAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'CADENA_SELLAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SYSTEMS_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'CADENA_SELLAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PUBLICAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'CUMPLIMIENTO_ALERTAS')),
@@ -310,7 +322,10 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_APELACION_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_APELACION_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'SERVICIO_ENTREGAS'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_MEDIDA_VIGENTE_LEER')),
-  ((SELECT id FROM rol WHERE codigo = 'ANUNCIANTE'), (SELECT id FROM permiso WHERE codigo = 'PORTAL_SOCIO'))
+  ((SELECT id FROM rol WHERE codigo = 'ANUNCIANTE'), (SELECT id FROM permiso WHERE codigo = 'PORTAL_SOCIO')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'RECARGA_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'AUDITOR_INTERNO'), (SELECT id FROM permiso WHERE codigo = 'RECARGA_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'RECARGA_VER'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).

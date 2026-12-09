@@ -1,0 +1,19 @@
+## plan_gate --self-test
+
+plan_gate self-test: 11 PASS, 0 FAIL
+exit=0
+## report_gate --self-test
+
+report_gate self-test: 14 PASS, 0 FAIL
+exit=0
+## blocker_gate --self-test
+
+blocker_gate self-test: 11 PASS, 0 FAIL
+exit=0
+## plan_status --self-test
+
+plan_status self-test: 31 PASS, 0 FAIL
+exit=0
+## planes malformados
+['docs/trabajo/2026-10-15-backoffice-financiero/PLAN.md', 'docs/trabajo/2026-10-16-tableros-por-rol/PLAN.md', 'docs/trabajo/2026-10-17-correcciones-app-v5/PLAN.md', 'docs/trabajo/2026-10-17-kyc-diferido/PLAN.md', 'docs/trabajo/2026-10-18-app-aprobacion-recarga-invitar/PLAN.md', 'docs/trabajo/2026-10-18-backoffice-como-atlas/PLAN.md', 'docs/trabajo/2026-10-19-app-arreglos-del-telefono/PLAN.md', 'docs/trabajo/2026-10-19-enlace-de-grupo-qr/PLAN.md', 'docs/trabajo/2026-10-20-detalle-firma-y-sorteo/PLAN.md', 'docs/trabajo/2026-10-20-unirse-por-qr-y-enlace/PLAN.md', 'docs/trabajo/2026-10-24-backoffice-correccion-y-atlas/PLAN.md', 'docs/trabajo/2026-10-25-bandeja-de-admisiones/PLAN.md', 'docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/PLAN.md', 'docs/trabajo/2026-10-27-backoffice-rediseno/PLAN.md', 'docs/trabajo/2026-10-28-foto-de-perfil/PLAN.md', 'docs/trabajo/2026-10-28-movil-rediseno-conversion/PLAN.md', 'docs/trabajo/2026-10-29-barrido-auditoria/PLAN.md', 'docs/trabajo/2026-10-29-rediseno-bancario-al-repo-desplegado/PLAN.md', 'docs/trabajo/2026-10-30-arenas-e-inicio-75/PLAN.md', 'docs/trabajo/2026-10-30-autodespliegue-checkout/PLAN.md', 'docs/trabajo/2026-10-30-test-sano-e-ilustraciones/PLAN.md', 'docs/trabajo/2026-10-30-votacion-con-entrante/PLAN.md', 'docs/trabajo/2026-12-01-ejec3-movil-ciclo/PLAN.md', 'docs/trabajo/2026-12-01-ejec6-rls-otros-servicios/PLAN.md', 'docs/trabajo/2026-12-05-marketplace-socios/PLAN.md', 'docs/trabajo/2026-12-06-fix-traza-substring/PLAN.md', 'docs/trabajo/2026-12-06-sync-dev-a-test/PLAN.md']
+ 16 files changed, 1665 insertions(+), 30 deletions(-)

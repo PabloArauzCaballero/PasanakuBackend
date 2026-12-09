@@ -1,0 +1,50 @@
+## 2026-10-03-campania-cu-principales (dev → rama)
+dev:  /tmp/claude-0/s/x.md
+dev:    Avance: 83/117 microtareas HECHO  (70.9%)
+rama: docs/trabajo/2026-10-03-campania-cu-principales/PLAN.md
+rama:   Avance: 84/117 microtareas HECHO  (71.8%)
+## 2026-12-01-ejec2-seguridad-rls (dev → rama)
+dev:  /tmp/claude-0/s/x.md
+dev:    Avance: 30/32 microtareas HECHO  (93.8%)
+rama: docs/trabajo/2026-12-01-ejec2-seguridad-rls/PLAN.md
+rama:   Avance: 31/32 microtareas HECHO  (96.9%)
+## 2026-12-01-ejec6-rls-otros-servicios (dev → rama)
+dev:  /tmp/claude-0/s/x.md
+dev:    Avance: 37/38 microtareas HECHO  (97.4%)  <-- NO CONFIABLE: 17 fila(s) sin contar
+rama: docs/trabajo/2026-12-01-ejec6-rls-otros-servicios/PLAN.md
+rama:   Avance: 38/38 microtareas HECHO  (100.0%)  <-- NO CONFIABLE: 17 fila(s) sin contar
+## 2026-10-16-backoffice-carril-a (dev → rama)
+dev:  /tmp/claude-0/s/x.md
+dev:    Avance: 53/56 microtareas HECHO  (94.6%)
+rama: docs/trabajo/2026-10-16-backoffice-carril-a/PLAN.md
+rama:   Avance: 53/56 microtareas HECHO  (94.6%)
+## 2026-10-17-acceso-por-correo-y-backoffice (dev → rama)
+dev:  /tmp/claude-0/s/x.md
+dev:    Avance: 14/15 microtareas HECHO  (93.3%)
+rama: docs/trabajo/2026-10-17-acceso-por-correo-y-backoffice/PLAN.md
+rama:   Avance: 14/15 microtareas HECHO  (93.3%)
+## 2026-10-30-arenas-e-inicio-75 (dev → rama)
+dev:  /tmp/claude-0/s/x.md
+dev:    Avance: 25/36 microtareas HECHO  (69.4%)
+rama: docs/trabajo/2026-10-30-arenas-e-inicio-75/PLAN.md
+rama:   Avance: 26/36 microtareas HECHO  (72.2%)
+## 2026-09-30-portar-comportamiento-atlas (dev → rama)
+dev:  /tmp/claude-0/s/x.md
+dev:    Avance: 15/20 microtareas HECHO  (75.0%)
+rama: docs/trabajo/2026-09-30-portar-comportamiento-atlas/PLAN.md
+rama:   Avance: 15/20 microtareas HECHO  (75.0%)
+## 2026-10-08-endurecimiento-integral (dev → rama)
+dev:  /tmp/claude-0/s/x.md
+dev:    Avance: 97/118 microtareas HECHO  (82.2%)
+rama: docs/trabajo/2026-10-08-endurecimiento-integral/PLAN.md
+rama:   Avance: 97/118 microtareas HECHO  (82.2%)
+## 2026-12-02-kong-capturas-microservicios (dev → rama)
+dev:  /tmp/claude-0/s/x.md
+dev:    Avance: 83/99 microtareas HECHO  (83.8%)
+rama: docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+rama:   Avance: 83/99 microtareas HECHO  (83.8%)
+## 2026-12-08-impl-backoffice-viejos (dev → rama)
+dev:  /tmp/claude-0/s/x.md
+dev:    Avance: 2/4 microtareas HECHO  (50.0%)
+rama: docs/trabajo/2026-12-08-impl-backoffice-viejos/PLAN.md
+rama:   Avance: 2/4 microtareas HECHO  (50.0%)
