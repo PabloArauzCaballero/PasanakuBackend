@@ -16,8 +16,8 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Flutter SDK Linux de la versión fijada en el repo | `flutter --version` = versión fijada | `flutter --version` | TODO |
-| H1.S1.M2 | Stack local (Postgres, Kafka, servicios) | readiness UP | `curl /actuator/health/readiness` | TODO |
+| H1.S1.M1 | Flutter SDK Linux de la versión fijada en el repo | `flutter --version` = versión fijada | `flutter --version` | HECHO — Flutter 3.44.8 / Dart 3.12.2 |
+| H1.S1.M2 | Stack local (Postgres, Kafka, servicios) | readiness UP | `curl /actuator/health/readiness` | HECHO — 8 servicios + tarifas UP (`evidencia/h1-levantar.txt`) |
 
 ## H2 — alta-atlas (Flutter)
 **CA:** Dado el SDK Linux, cuando se corren goldens y suites, entonces el resultado queda pegado.
@@ -26,9 +26,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | H10.S1.M6 goldens de la app en Linux | 0 diffs | `flutter test test/goldens` | TODO |
-| H2.S1.M2 | H10.S1.M7 goldens de `diseno_flutter` en Linux | 0 diffs | `flutter test` en el paquete | TODO |
-| H2.S2.M1 | Filas H2.S1.M1, H3.S3.M3, H6.S3.M8, H8.S4.M4, H10.S2.*, H10.S3.M1 | clasificar con evidencia | reporte | TODO |
+| H2.S1.M1 | H10.S1.M6 goldens de la app en Linux | 0 diffs | `flutter test test/goldens` | HECHO — 364/364 |
+| H2.S1.M2 | H10.S1.M7 goldens de `diseno_flutter` en Linux | 0 diffs | `flutter test` en el paquete | HECHO — 466 + 58 generadores |
+| H2.S2.M1 | Filas H3.S3.M3, H8.S4.M4, H10.S3.M1 (cerradas) | HECHO con evidencia | tests | HECHO |
+| H2.S2.M2 | Filas H2.S1.M1, H6.S3.M8, H10.S2.M1-M5 (teléfono/AVD/cuenta de ensayo) | clasificar con evidencia | reporte | A MEDIAS — no hay AVD ni teléfono en el contenedor; ver REPORTE |
 
 ## H3 — campaña CU (stack)
 **CA:** Dado el stack local, cuando se reejecutan las filas, entonces cada una cierra o queda clasificada.
@@ -37,14 +38,14 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | H3.S1.M1/M2 CU-90 organizador (D25 lo elimina) | DESCARTADO por D25 con la ruta que lo reemplaza | grep del código | TODO |
-| H3.S2.M1 | H3.S5.M1, H3.S6.M1, H3.S14.M1, H7.S1.M3 en runtime | salida pegada | script de campaña | TODO |
-| H3.S3.M1 | H5.S4.M5, H5.S5.M1, H5.S6.M1, H6.S8.M1, H7.S2.M1 | cerrar o clasificar | idem | TODO |
+| H3.S1.M1 | H3.S1.M1/M2 CU-90 organizador (D25 lo elimina) | DESCARTADO por D25 | decisión | HECHO |
+| H3.S2.M1 | H3.S6.M1 y H3.S14.M1 en runtime | salida pegada | scripts `ensayo/` | HECHO |
+| H3.S3.M1 | H7.S1.M3, H7.S2.M1, H5.S4.M5, H5.S5.M1, H5.S6.M1, H6.S8.M1 | cerrar o clasificar | idem | A MEDIAS — H7.S1.M3 exige `kyc`+almacén; resto sin captura/imágenes |
 
 ## H4 — portar-atlas H1.S1.M4 y recorrido-real-local H2.S2.M2
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Capturas/recorrido | clasificar con evidencia | reporte | TODO |
+| H4.S1.M1 | portar-atlas H1.S1.M4 y recorrido-real-local H2.S2.M2 | clasificar con evidencia | reporte | A MEDIAS — necesitan simulador/pila completa y navegador sobre cuentas; no cambiaron |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

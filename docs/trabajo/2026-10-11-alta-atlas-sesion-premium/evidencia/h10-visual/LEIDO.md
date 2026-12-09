@@ -304,3 +304,13 @@ Estas 84 celdas se abrieron individualmente para cumplir la regla de una observa
 | `h10-perfil-inicial-oscuro-360-130.png` | Campo y cinco acciones visibles; los roles se distinguen por texto/forma además de color. |
 | `h10-perfil-inicial-oscuro-412-130.png` | Misma jerarquía en oscuro; etiquetas completas, sin solapamiento. |
 | `h10-perfil-inicial-oscuro-600-130.png` | Acciones y campo completos; no se muestra correo real ni se activa acción. |
+
+## Detalle de grupo (dec3, 2026-12-09, Linux, Flutter 3.44.8)
+
+Las 18 capturas `h10-grupos-detalle-{principal,cargando,error}-{claro,oscuro}-{360,412,600}-130.png` se miraron en tres hojas de contacto (una por estado, seis anchos/temas cada una).
+
+| Estado | Lectura |
+|---|---|
+| principal | Título, tarjeta de resumen, acciones «Invitar» y «Ver quién pidió unirse», «Traspasar mi cupo» e integrantes con estado en texto e icono (no solo color); sin recorte; oscuro legible. |
+| error | Icono, «No pudimos cargarlo», explicación y «Volver a intentar» completos en los seis casos. |
+| cargando | Esqueleto de tres barras. Observación: en claro el contraste del esqueleto es casi nulo (pre-existente, no corregido). |
