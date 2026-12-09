@@ -499,6 +499,7 @@ ALTER TABLE grupos.propuesta_postulacion ALTER COLUMN respondido_en DROP NOT NUL
 ALTER TABLE grupos.reglamento_grupo ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE grupos.solicitud_ingreso ALTER COLUMN correo_contacto DROP NOT NULL;
 ALTER TABLE grupos.solicitud_ingreso ALTER COLUMN enlace_grupo_id DROP NOT NULL;
+ALTER TABLE grupos.solicitud_ingreso ALTER COLUMN escalada_en DROP NOT NULL;
 ALTER TABLE grupos.solicitud_ingreso ALTER COLUMN fecha_resolucion DROP NOT NULL;
 ALTER TABLE grupos.solicitud_ingreso ALTER COLUMN mensaje DROP NOT NULL;
 ALTER TABLE grupos.solicitud_ingreso ALTER COLUMN nombre_visible DROP NOT NULL;

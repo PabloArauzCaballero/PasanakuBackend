@@ -1,0 +1,5 @@
+CU64AcuerdoDelTitularTest > Dado un cupo ya traspasado a X con su acuerdo · Cuando llega el acuerdo de Y votado antes de ese traspaso · Entonces AP-CU64-01 y X conserva el cupo FAILED
+    Expecting code to raise a throwable.
+        at bo.aportaya.grupos.CU64AcuerdoDelTitularTest.acuerdoVotadoContraOtroTitular(CU64AcuerdoDelTitularTest.java:51)
+BUILD FAILED in 16s
+EXIT=1

@@ -1,7 +1,6 @@
 import type { HttpInterceptorFn } from '@angular/common/http'
 import { erroresInterceptor } from './errores.interceptor'
 import { idempotenciaInterceptor } from './idempotencia.interceptor'
-import { registroDeAccesoInterceptor } from './registro-de-acceso.interceptor'
 import { sesionInterceptor } from './sesion.interceptor'
 import { timeoutInterceptor } from './timeout.interceptor'
 import { trazaInterceptor } from './traza.interceptor'
@@ -15,6 +14,9 @@ import { trazaInterceptor } from './traza.interceptor'
  *   (pegado al servidor) y convertía el 401 en un objeto traducido ANTES de que `sesion` lo viera, y `sesion` solo refresca ante un
  *   `HttpErrorResponse`: el refresco de sesión por 401 nunca se disparaba en la aplicación real.
  * - `idempotencia` y `timeout`: la clave por contenido se decide antes de plazo; el plazo vencido sale como error traducido.
+ *
+ * No hay interceptor de «registro de acceso a datos»: el rastro de lectura de datos sensibles lo escribe el SERVIDOR que entrega el
+ * dato (D9, regla 90.2.7), no el navegador. `POST /extraccion/accesos` se descartó.
  */
 export const INTERCEPTORES_DE_RED: HttpInterceptorFn[] = [
   trazaInterceptor,
@@ -22,5 +24,4 @@ export const INTERCEPTORES_DE_RED: HttpInterceptorFn[] = [
   sesionInterceptor,
   idempotenciaInterceptor,
   timeoutInterceptor,
-  registroDeAccesoInterceptor,
 ]

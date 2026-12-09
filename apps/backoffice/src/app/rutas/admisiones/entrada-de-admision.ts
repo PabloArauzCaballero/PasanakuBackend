@@ -9,7 +9,7 @@ import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pant
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import { Paginacion } from '@aportaya/ui/paginacion/paginacion'
 import { ExplicadorDeVista } from '../../nucleo/explicador-de-vista'
-import { solicitudesDeAdmision, type SolicitudDeAdmision } from './dominio/cu68-admision'
+import { solicitudesDeAdmision, solicitudesEscaladas, type SolicitudDeAdmision } from './dominio/cu68-admision'
 import { TablaDeAdmisiones } from './tabla-de-admisiones'
 import { textosAdmisiones } from './textos'
 
@@ -57,14 +57,19 @@ const FILAS_POR_PAGINA = [10, 20, 50]
       />
 
       <ap-estado-de-pantalla
-        [recurso]="recurso"
+        [recurso]="recursoActivo()"
         [vacio]="esVacio"
-        [mensajeVacio]="t.vacioTitulo"
+        [mensajeVacio]="enEscaladas() ? t.vacioEscaladasTitulo : t.vacioTitulo"
         [etiquetaDeCarga]="t.cargando"
-        (reintentar)="recurso.reload()"
+        (reintentar)="recursoActivo().reload()"
       >
         @if (encontradas().length === 0) {
-          <ap-estado-vacio motivo="porFiltro" [titulo]="t.vacioFiltroTitulo" [explicacion]="t.vacioFiltroExplicacion" (actuar)="limpiarTodo()" />
+          <ap-estado-vacio
+            motivo="porFiltro"
+            [titulo]="enEscaladas() ? t.vacioEscaladasTitulo : t.vacioFiltroTitulo"
+            [explicacion]="enEscaladas() ? t.vacioEscaladasExplicacion : t.vacioFiltroExplicacion"
+            (actuar)="limpiarTodo()"
+          />
         } @else {
           <ap-tabla-de-admisiones [filas]="filasPaginadas()" [total]="encontradas().length" />
           <ap-paginacion
@@ -118,13 +123,19 @@ export class EntradaDeAdmision {
   })
 
   protected readonly recurso = solicitudesDeAdmision()
+  /** D7: con el filtro «Escalada» la lista sale de `GET /grupos/solicitudes-escaladas`, no de filtrar la general. */
+  protected readonly enEscaladas = computed(() => this.filtros().estado.trim().toUpperCase() === 'ESCALADA')
+  private readonly recursoEscaladas = solicitudesEscaladas(this.enEscaladas)
+  protected readonly recursoActivo = computed(() => (this.enEscaladas() ? this.recursoEscaladas : this.recurso))
   protected readonly esVacio = (items: SolicitudDeAdmision[]) => !items || items.length === 0
 
   protected readonly encontradas = computed<SolicitudDeAdmision[]>(() => {
-    const items = this.recurso.hasValue() ? (this.recurso.value() ?? []) : []
+    const activo = this.recursoActivo()
+    const items = activo.hasValue() ? (activo.value() ?? []) : []
     const f = this.filtros()
     const termino = f.q.trim().toLowerCase()
-    const filtroEstado = f.estado.trim().toUpperCase()
+    // «Escalada» no es un estado de la base: ya vino filtrada del servidor, no se vuelve a comparar contra `estado`.
+    const filtroEstado = this.enEscaladas() ? '' : f.estado.trim().toUpperCase()
 
     return items.filter((item) => {
       const coincideEstado = !filtroEstado || item.estado.toUpperCase() === filtroEstado

@@ -113,7 +113,8 @@ class GruposBandejaWebTest {
                 estado,
                 OffsetDateTime.parse("2026-10-20T12:00:00Z"),
                 nombreVisible,
-                true);
+                true,
+                null);
     }
 
     @Test
@@ -196,6 +197,63 @@ class GruposBandejaWebTest {
     void limiteFueraDeRango() throws Exception {
         for (var limite : new String[] {"0", "201"}) {
             mvc.perform(get("/grupos/solicitudes")
+                            .param("limite", limite)
+                            .with(Sesiones.como("SOPORTE", "SOLICITUD_INGRESO_VER")))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(cu68Decision);
+    }
+
+    // ---- D7: GET /grupos/solicitudes-escaladas ----
+
+    @Test
+    @DisplayName("D7 · 200: lista las escaladas con su escaladaEn; el filtro de limite llega al caso de uso")
+    void escaladas() throws Exception {
+        var escalada = OffsetDateTime.parse("2026-10-22T12:00:00Z");
+        when(cu68Decision.escaladas(any(), any()))
+                .thenReturn(List.of(new FilaDeBandeja(
+                        SOLICITUD,
+                        USUARIO,
+                        GRUPO,
+                        "PASA-0001",
+                        1,
+                        null,
+                        null,
+                        "PENDIENTE",
+                        OffsetDateTime.parse("2026-10-20T12:00:00Z"),
+                        null,
+                        false,
+                        escalada)));
+
+        mvc.perform(get("/grupos/solicitudes-escaladas")
+                        .param("limite", "25")
+                        .with(Sesiones.como("SOPORTE", "SOLICITUD_INGRESO_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].solicitudId").value(SOLICITUD.toString()))
+                .andExpect(jsonPath("$[0].estado").value("PENDIENTE"))
+                .andExpect(jsonPath("$[0].escaladaEn").value("2026-10-22T12:00:00Z"))
+                .andExpect(jsonPath("$[0].telefonoContacto").doesNotExist())
+                .andExpect(jsonPath("$[0].correoContacto").doesNotExist());
+        verify(cu68Decision).escaladas(eq(25), any());
+    }
+
+    @Test
+    @DisplayName("D7 · 403: ni un participante ni el organizador de un grupo ven las escaladas del backoffice")
+    void escaladasSinPermiso() throws Exception {
+        mvc.perform(get("/grupos/solicitudes-escaladas").with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/grupos/solicitudes-escaladas").with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(cu68Decision);
+    }
+
+    @Test
+    @DisplayName("D7 · 401 sin sesion; 400 con limite fuera de 1..200")
+    void escaladasSinSesionYLimite() throws Exception {
+        mvc.perform(get("/grupos/solicitudes-escaladas")).andExpect(status().isUnauthorized());
+        for (var limite : new String[] {"0", "201"}) {
+            mvc.perform(get("/grupos/solicitudes-escaladas")
                             .param("limite", limite)
                             .with(Sesiones.como("SOPORTE", "SOLICITUD_INGRESO_VER")))
                     .andExpect(status().isBadRequest());

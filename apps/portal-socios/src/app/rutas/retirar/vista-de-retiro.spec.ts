@@ -110,6 +110,24 @@ describe('Retirar con segundo factor (CU-149)', () => {
     expect(el.textContent).toContain('Llega a tu cuenta')
   })
 
+  it('D5: el segundo factor se pide en TODO retiro, sin umbral: hasta un monto mínimo abre el desafío de RETIRO y manda la evidencia', async () => {
+    const { ctrl, el } = await montar()
+    await escribirMonto(el, '0,01')
+    boton(el, 'Continuar')!.click()
+    await estabilizar()
+    pedido(ctrl, 'POST', DESAFIOS).flush(desafio)
+    await estabilizar()
+    await escribirCodigo(el, '123456')
+    boton(el, 'Confirmar retiro')?.click()
+    await estabilizar()
+    pedido(ctrl, 'POST', VERIFICACION).flush(evidencia)
+    await estabilizar()
+    const req = pedido(ctrl, 'POST', RETIROS)
+    expect(req.request.body).toEqual({ monto: { monto: '0.01', moneda: 'BOB' }, evidenciaMfa: evidencia.evidencia })
+    req.flush(retiro)
+    await estabilizar()
+  })
+
   it('código equivocado (AP-CU04-04): error en el campo del código y no se pide el retiro', async () => {
     const { ctrl, el } = await montar()
     await hastaElCodigo(el, ctrl)

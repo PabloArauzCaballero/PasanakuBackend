@@ -156,7 +156,8 @@ public class CU64TraspasarCupo {
                         return Optional.<UUID>empty();
                     }
                 }
-                if (!bloqueado.participanteId().equals(Optional.of(saliente))) {
+                if (!bloqueado.participanteId().equals(Optional.of(saliente))
+                        || traspasos.traspasadoDesdeQueSeVoto(dsl, entrada.cupoId(), entrada.acuerdoId())) {
                     throw cupoCambioDeTitular(entrada);
                 }
                 if (!"OCUPADO".equals(bloqueado.estado()) || bloqueado.turnoCobrado()) {
@@ -226,9 +227,8 @@ public class CU64TraspasarCupo {
     }
 
     /**
-     * El cupo cambio de titular entre la lectura y el bloqueo (otro traspaso gano la carrera). Si quien llama dijo ser el
-     * titular, ya no lo es: AP-CU64-06. Si no (CU-66, sin titular que comprobar), el cupo ya no se puede traspasar con
-     * lo que se leyo: AP-CU64-01. Los dos codigos estan en el contrato.
+     * Otro traspaso gano la carrera, o el cupo cambio de titular desde que se voto el acuerdo. Quien dijo ser titular
+     * ya no lo es: AP-CU64-06; sin titular que comprobar (CU-66): AP-CU64-01. Ambos codigos estan en el contrato.
      */
     private static ErrorDeNegocio cupoCambioDeTitular(EntradaTraspaso entrada) {
         if (entrada.titularQueLlama().isPresent()) {

@@ -64,6 +64,31 @@ public class ExtractoRepositorio {
         return Dinero.de(total.subtract(retenido), Moneda.BOB);
     }
 
+    /**
+     * D9 · rastro de la lectura del extracto de OTRA persona en {@code comun.registro_acceso_datos} (R-SEG-02, regla
+     * 90.2.7). Sin contenido: ni importes ni movimientos; la justificacion es fija. Sin IP no hay rastro valido, y sin
+     * rastro no se lee.
+     */
+    public void registrarLecturaAjena(DSLContext dsl, UUID consultor, UUID afectado, String ip, OffsetDateTime ahora) {
+        if (ip == null || ip.isBlank()) {
+            throw new IllegalArgumentException("El rastro de una lectura ajena exige el origen de la peticion.");
+        }
+        dsl.insertInto(DSL.table(DSL.name("comun", "registro_acceso_datos")))
+                .set(DSL.field(DSL.name("usuario_consultor_id"), UUID.class), consultor)
+                .set(DSL.field(DSL.name("usuario_afectado_id"), UUID.class), afectado)
+                .set(DSL.field(DSL.name("tipo_dato"), String.class), "HISTORIAL_PAGOS")
+                .set(DSL.field(DSL.name("operacion"), String.class), "LECTURA")
+                .set(
+                        DSL.field(DSL.name("justificacion"), String.class),
+                        "CU-15: extracto de otra persona (BILLETERA_VER_TERCEROS)")
+                .set(DSL.field(DSL.name("cantidad_registros"), Integer.class), 1)
+                .set(
+                        DSL.field(DSL.name("ip_origen"), String.class),
+                        DSL.field("cast({0} as inet)", String.class, DSL.val(ip)))
+                .set(DSL.field(DSL.name("fecha_hora"), OffsetDateTime.class), ahora)
+                .execute();
+    }
+
     public int contarMovimientos(DSLContext dsl, UUID cuentaId, LocalDate desde, LocalDate hasta) {
         Integer cuantos = (Integer) dsl.fetchOne(
                         """

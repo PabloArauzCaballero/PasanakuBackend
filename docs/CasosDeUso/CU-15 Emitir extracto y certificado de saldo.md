@@ -137,6 +137,11 @@ Entonces el sistema confirma su autenticidad
 Dada una diferencia entre el extracto calculado y el saldo diario
 Cuando se intenta emitir
 Entonces la emisión se bloquea y se registra el descuadre
+
+Dado un operador con permiso delegado de lectura de terceros
+Cuando emite el extracto de otra persona
+Entonces el servidor deja un rastro de lectura con su origen y sin importes
+Y el titular que lee su propio extracto no deja rastro
 ```
 
 ## Ver también

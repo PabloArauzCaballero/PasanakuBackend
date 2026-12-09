@@ -69,6 +69,13 @@ public class CU15EmitirExtracto {
                         CodigoError.de(15, 3), "No hay permiso para emitir el extracto de esa cuenta.");
             }
 
+            // D9 (regla 90.2.7): leer el extracto de OTRA persona deja rastro de lectura, escrito aca en el servidor y
+            // en la misma transaccion: si el rastro no se escribe, no se devuelve el extracto. El rastro dice quien,
+            // de quien, que clase de dato y desde donde; nunca los importes ni los movimientos leidos.
+            if (!cuenta.usuarioId().equals(ctx.usuarioId())) {
+                extractos.registrarLecturaAjena(dsl, ctx.usuarioId(), cuenta.usuarioId(), entrada.ipOrigen(), ahora);
+            }
+
             // AP-CU15-01.
             var cierreFinal = extractos
                     .cierreDelDia(dsl, cuenta.id(), entrada.hasta())
@@ -198,8 +205,17 @@ public class CU15EmitirExtracto {
         }
     }
 
+    /**
+     * @param ipOrigen desde donde se pidio: lo exige el rastro de la lectura AJENA (D9); la lectura propia no deja
+     *     rastro y puede ir sin ella
+     */
     public record EntradaExtracto(
-            UUID cuentaBilleteraId, LocalDate desde, LocalDate hasta, boolean tienePermisoDelegado) {}
+            UUID cuentaBilleteraId, LocalDate desde, LocalDate hasta, boolean tienePermisoDelegado, String ipOrigen) {
+
+        public EntradaExtracto(UUID cuentaBilleteraId, LocalDate desde, LocalDate hasta, boolean tienePermisoDelegado) {
+            this(cuentaBilleteraId, desde, hasta, tienePermisoDelegado, null);
+        }
+    }
 
     /**
      * @param emitido false cuando el extracto no cuadra: la emision se bloquea pero el
