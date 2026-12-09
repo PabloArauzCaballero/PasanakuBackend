@@ -1,0 +1,47 @@
+---
+tags:
+  - arquitectura
+  - adr
+  - grupos
+  - organizador
+titulo: "ADR-072 — Retiro del organizador profesional; el creador administra sin custodia"
+estado: propuesta
+fecha: 2026-12-09
+---
+
+# ADR-072 — Retiro del organizador profesional
+
+> Decisión D25 de Pablo (2026-12-09): «Se elimina el organizador profesional (postulación, habilitación, contrato,
+> evaluación, CU-90). El creador del grupo, con KYC aprobado, lo administra sin custodia (regla 91.5)». Este ADR fija
+> qué hace el servicio `organizador` mientras tanto (regla 98.7). **Pendiente de confirmación de Pablo** en los puntos
+> marcados.
+
+## Decisión
+
+1. **Quien crea un grupo es un participante con KYC aprobado (mínimo `BASICO`) y queda como su administrador**
+   (`participante.es_organizador`, el nombre de la columna no cambia). `grupo.organizador_id` queda nulo en los grupos
+   nuevos. `grupos` 3.0.0 lo implementa (CU-20 sin `AP-CU20-02` de habilitación ni `AP-CU20-06`).
+2. **El servicio `organizador` NO se retira todavía.** Hoy sostiene tres cosas que D25 no nombra:
+   - CU-95/CU-96 (reglas y tareas de automatización): D25 de hecho las deja («lo que sobreviva (automatización)»).
+   - `consultarEstadoDeOrganizador`, que `publicidad` usa en CU-110/CU-112 (un anunciante cuelga de `organizador_id`).
+   - CU-93 (sanción al organizador y su apelación): D25 no la nombra. Sancionar a quien administra un grupo pasa por
+     el debido proceso general (regla 91.4); si CU-93 sobrevive o se absorbe ahí es decisión de Pablo.
+3. **Lo que sí se retira** (hecho en backoffice y app; el backend sigue pendiente): postulación, habilitación básica y
+   profesional, contrato, evaluación de desempeño y CU-90/91/92: endpoints de `organizador.yaml`, sus casos de uso,
+   tablas y semillas.
+4. Un servicio que queda con automatización y poco más es candidato a **módulo de otro servicio** (regla 98.7: «si la
+   razón es para que no crezca el otro, es un módulo»). Decidirlo cuando se resuelva el punto 2 de publicidad.
+
+## Por qué no se retira el servicio ya
+
+Retirarlo hoy rompe a `publicidad` (CU-110/112) y deja sin dueño a la automatización. Las tablas de `organizador`
+tienen datos de desarrollo y el `DROP` exige backup restaurado y conteo previo (regla 97.3.6), que esta sesión no
+hizo. Se hace en una tanda propia con `CONTRAER_*` y verificación de deriva.
+
+## Consecuencias y pendientes
+
+- Sin tope de grupos simultáneos por creador: el límite salía de la habilitación y no hay fuente para uno nuevo
+  (regla 97.5.4). **A confirmar con Pablo.**
+- `grupos` conserva un cliente HTTP muerto hacia `organizador` (`HechosPorHttp`); se retira con el servicio.
+- `consultarMisLimites.limiteDeOrganizar` llega siempre nulo (campo conservado por compatibilidad dentro de 3.0.0).
+- El rol `ORGANIZADOR` y las semillas `17-organizador-y-emparejamiento.sql` siguen vigentes hasta la tanda del punto 3.
