@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Dónde caen los cuadros: `$AY_CUADROS` (por defecto `/tmp/aportaya-cuadros`).
 /// Dónde cae el MP4: `$AY_VIDEOS` (si no está definida, solo se escriben los cuadros).
 const cuadrosPorSegundo = 30;
-final pasoDeCuadro = Duration(microseconds: 1000000 ~/ cuadrosPorSegundo);
+const pasoDeCuadro = Duration(microseconds: 1000000 ~/ cuadrosPorSegundo);
 
 class _EscritorDeCuadros extends GoldenFileComparator {
   _EscritorDeCuadros(this.carpeta);
@@ -58,6 +58,8 @@ Future<void> grabarVideo(
   );
 
   if (antes != null) await antes();
+  // El primer cuadro tiene que estar pintado (un `pump` de 0 ms no avanza el reloj).
+  await tester.pump();
   final total = duracion.inMicroseconds ~/ pasoDeCuadro.inMicroseconds;
   for (var i = 0; i <= total; i++) {
     if (alCuadro != null) await alCuadro(i);
@@ -67,16 +69,29 @@ Future<void> grabarVideo(
 
   final destino = Platform.environment['AY_VIDEOS'];
   if (destino == null) return;
-  await Directory(destino).create(recursive: true);
-  // Ancho y alto pares (H.264 yuv420p), sin tocar la imagen: se rellena con el fondo.
-  final r = await tester.runAsync(() => Process.run('ffmpeg', [
-    '-v', 'error', '-y',
-    '-framerate', '$cuadrosPorSegundo',
-    '-i', '${carpeta.path}/c%04d.png',
-    '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2',
-    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20',
-    '-movflags', '+faststart',
-    '$destino/$nombre.mp4',
-  ]));
+  final r = await tester.runAsync(() async {
+    await Directory(destino).create(recursive: true);
+    // Ancho y alto pares (H.264 yuv420p), sin tocar la imagen: se rellena con el fondo.
+    return Process.run('ffmpeg', [
+      '-v',
+      'error',
+      '-y',
+      '-framerate',
+      '$cuadrosPorSegundo',
+      '-i',
+      '${carpeta.path}/c%04d.png',
+      '-vf',
+      'pad=ceil(iw/2)*2:ceil(ih/2)*2',
+      '-c:v',
+      'libx264',
+      '-pix_fmt',
+      'yuv420p',
+      '-crf',
+      '20',
+      '-movflags',
+      '+faststart',
+      '$destino/$nombre.mp4',
+    ]);
+  });
   expect(r!.exitCode, 0, reason: 'ffmpeg: ${r.stderr}');
 }
