@@ -4,3 +4,7 @@ $ (apps/movil) flutter test test/widget/haptica_test.dart test/pasanaku test/a11
 00:34 +257: All tests passed!
 $ dart analyze --fatal-infos (movil y diseno_flutter) → No issues found!
 $ python3 scripts/verificar_frontend.py diseno → TODO OK
+$ (packages/diseno_flutter) flutter test test/widget/tour_en_stages_movimiento_test.dart
+00:00 +3: All tests passed!
+(mutante: con el literal de 250 ms vuelto a poner → "Expected: Set:[Duration:0:00:00.000000]  Actual: Set:[Duration:0:00:00.250000]", +1 -2)
+$ (apps/movil) AY_VIDEOS=... flutter test test/capturas/movimiento/videos_de_pantallas_test.dart → 03:08 +7: All tests passed!
