@@ -126,6 +126,7 @@ class TextosPasanaku {
   static const sinParticipacion =
       'Todavía no participás en ningún grupo. Unite con el QR o el enlace que te mandó el organizador, u organizá uno con tu gente.';
   static const sinRestriccion = 'No tenés restricciones vigentes.';
+  static const pagarParaLevantar = 'Pagar mi cuota';
   // Tarjeta de aporte (ADR-053): cada cifra con su nombre a la vista.
   static const alDiaTitulo = 'Estás al día';
   static const etiquetaDeudaVigente = 'Deuda vigente con el grupo';

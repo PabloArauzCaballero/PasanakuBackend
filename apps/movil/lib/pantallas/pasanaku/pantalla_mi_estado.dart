@@ -6,7 +6,11 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/atomos/boton_variante.dart';
+import 'package:go_router/go_router.dart';
 import 'acciones_de_grupo.dart';
+import 'aporte/dominio/obligacion_abierta.dart';
 import 'aporte/acceso_al_aporte.dart';
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
 import 'pantalla_mis_grupos.dart';
@@ -47,6 +51,13 @@ class PantallaMiEstado extends ConsumerWidget {
     final estado = ref.watch(estadoDelParticipanteProvider(participanteId));
     final restriccion = ref.watch(restriccionVigenteProvider(usuarioId));
     final nombre = nombreDelGrupo;
+    // H6.S2.M1: la cuota que vence primero, para ofrecerla en la alerta de restricción.
+    final cuotaAbierta = participanteId.isEmpty
+        ? null
+        : ref
+              .watch(obligacionesAbiertasProvider(participanteId))
+              .value
+              ?.firstOrNull;
     // R3-14: mientras «Aportar» puede ser la acción principal (cargando, con cuota o apagado
     // con motivo), «Invitar» va como secundario; solo sin cuotas vuelve a ser el primario.
     final sinCuotas =
@@ -125,6 +136,7 @@ class PantallaMiEstado extends ConsumerWidget {
                           ref.invalidate(restriccionVigenteProvider(usuarioId)),
                       exito: (r) => AvisoDeRestriccion(
                         vigente: r.vigente,
+                        accion: _pagarParaLevantar(context, cuotaAbierta),
                         // Garantía 1.5.0: lo que la levanta viene por moneda, cada suma con la
                         // suya; nunca se suman monedas distintas (regla 91.1.2). Vacío: no hay
                         // deudas vivas, y la pantalla no inventa un monto ni una moneda.
@@ -149,6 +161,18 @@ class PantallaMiEstado extends ConsumerWidget {
       ),
     );
   }
+
+  Widget? _pagarParaLevantar(BuildContext context, ObligacionAbierta? cuota) =>
+      cuota == null
+      ? null
+      : Boton(
+          key: const ValueKey('restriccion-pagar'),
+          texto: TextosPasanaku.pagarParaLevantar,
+          variante: BotonVariante.urgencia,
+          onPressed: () => context.push(
+            '/pasanaku/obligaciones/${cuota.obligacionId}/aportar',
+          ),
+        );
 
   void _volverAPedirLaCuota(WidgetRef ref) {
     if (participanteId.isEmpty) return;

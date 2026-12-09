@@ -114,16 +114,35 @@ class _Resumen extends ConsumerWidget {
               ),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final a in avisos) ...[
-          _Aviso(grupo: a.grupo, aviso: a.aviso, tono: a.tono),
-          const SizedBox(height: Espacio.s2),
-        ],
-      ],
+    // H6.S1.M1: con un solo grupo que pide algo, una tarjeta a lo ancho; con dos o más, un
+    // carrusel horizontal que deja asomar la siguiente (así se sabe que hay más). Sigue sin
+    // listar los grupos que no piden nada (no repite la pestaña Grupos).
+    if (avisos.length == 1) {
+      final a = avisos.single;
+      return _Aviso(grupo: a.grupo, aviso: a.aviso, tono: a.tono);
+    }
+    final ancho = MediaQuery.sizeOf(context).width * 0.78;
+    return SizedBox(
+      height: _altoDelCarrusel(context),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: avisos.length,
+        separatorBuilder: (_, _) => const SizedBox(width: Espacio.s2),
+        itemBuilder: (_, i) => SizedBox(
+          width: ancho.clamp(Espacio.s7 * 5, Espacio.s7 * 8),
+          child: _Aviso(
+            grupo: avisos[i].grupo,
+            aviso: avisos[i].aviso,
+            tono: avisos[i].tono,
+          ),
+        ),
+      ),
     );
   }
+
+  /// Alto de una tarjeta con nombre y chip; crece con el tamaño de letra del sistema.
+  double _altoDelCarrusel(BuildContext context) =>
+      Espacio.s7 * 2 * MediaQuery.textScalerOf(context).scale(1);
 }
 
 class _Aviso extends ConsumerWidget {

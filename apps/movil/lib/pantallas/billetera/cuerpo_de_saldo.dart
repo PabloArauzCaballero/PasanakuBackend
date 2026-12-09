@@ -14,6 +14,7 @@ import 'activacion_de_inicio.dart';
 import 'explicacion_del_retenido.dart';
 import 'lista_de_movimientos.dart';
 import 'resumen_de_pasanakus.dart';
+import 'tarjeta_de_proximo_aporte.dart';
 import 'textos.dart';
 
 /// La cifra, las acciones principales y el contexto financiero de la billetera.
@@ -76,6 +77,7 @@ class CuerpoDeSaldo extends StatelessWidget {
           ),
         ),
         ExplicacionDelRetenido(monto: saldo.retenido.monto),
+        const TarjetaDeProximoAporte(),
         // Para quien recién llega: tres pasos hasta su primera recarga y su primer grupo.
         // Se oculta sola al completarlos y mientras no se sepa alguno.
         ActivacionDeInicio(cuentaId: saldo.cuentaId),
