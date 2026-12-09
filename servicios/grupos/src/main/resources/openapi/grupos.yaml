@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 2.2.0
+  version: 2.3.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -23,6 +23,11 @@ info:
 
     2.1.0 (2026-12-07, EJEC-19d, compatible): se AGREGA consultarTitularDelParticipante, solo servicio
     (SERVICIO_GARANTIA): de que usuario es un participante, para que garantia abra el expediente automatico de CU-25.
+
+    2.3.0 (2026-12-09, D26, compatible): `traspasarCupo` suma `503` AP-CU64-07 IDENTIDAD_NO_DISPONIBLE (con
+    `Retry-After`): si `identidad` no contesta al verificar el KYC del entrante, el traspaso falla cerrado y se puede
+    reintentar; antes salia 422 AP-CU64-03 como si el KYC no estuviera aprobado. El 422 sigue siendo solo para un KYC
+    realmente insuficiente. Alta de grupo y postulacion no cambian.
 
     Decision P-19 (2026-12-02, compatible): entre quienes no tienen historial el orden sale de un sorteo verificable
     que el inicio deja REVELADO; `DetalleDelGrupo.sorteo` lo trae en los grupos por calificacion y
@@ -593,6 +598,10 @@ paths:
           # La etapa del entrante es de OTRA persona: grupos la lee con su identidad de servicio
           # (`GET /reputacion/etapas/de-personas` de transparencia), nunca con el puntaje exacto.
           # El traspaso NO es un ingreso nuevo: AP-CU69-17 no aplica (el cupo ya existe y sigue ocupado).
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU64-07 IDENTIDAD_NO_DISPONIBLE (D26): identidad no contesto al verificar el KYC del entrante; no se
+          # creo nada y se puede reintentar (cabecera Retry-After, en segundos).
 
   /grupos/{grupoId}/invitaciones:
     post:
@@ -1899,6 +1908,17 @@ components:
         detalle:  { type: object }
         trazaId:  { type: string }
   responses:
+    ServicioNoDisponible:
+      description: >-
+        Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion
+        fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.
+      headers:
+        Retry-After:
+          description: Segundos a esperar antes de reintentar
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:

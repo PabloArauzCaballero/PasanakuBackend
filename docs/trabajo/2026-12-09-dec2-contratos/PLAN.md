@@ -22,8 +22,8 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Excepción reutilizable `ServicioNoDisponible` → 503 + `Retry-After` en `ManejadorGlobalDeErrores` | La excepción sale 503 con código y mensaje | `./gradlew :plataforma:comun-web:test --tests '*ServicioNoDisponible*'` | HECHO |
 | H1.S1.M2 | Puerto `nivelDeKycOCaida` en `HechosDeOtrosServicios` + `PersonasPorHttp` (distingue caída de NINGUNO; `nivelDeKyc` intacto) | caída/circuito abierto/5xx → vacío; 200 → nivel; 404 → NINGUNO | `./gradlew :servicios:grupos:test --tests '*HechosCaidaTest'` | HECHO |
-| H1.S1.M3 | `GruposController.traspasar` usa el puerto nuevo y lanza 503; `TraspasoKycDelEntranteWebTest` en tres niveles | identidad caída → 503 y `cu64.ejecutar` nunca se llama | `./gradlew :servicios:grupos:webTest --tests '*TraspasoKycDelEntranteWebTest'` | TODO |
-| H1.S1.M4 | Contrato de errores (grupos.yaml 503) y CU-64 actualizados; clientes sin diff | `generateOpenApiClients` sin diff tras regenerar | gates de generadores | TODO |
+| H1.S1.M3 | `GruposController.traspasar` usa el puerto nuevo y lanza 503; `TraspasoKycDelEntranteWebTest` en tres niveles | identidad caída → 503 y `cu64.ejecutar` nunca se llama | `./gradlew :servicios:grupos:webTest --tests '*TraspasoKycDelEntranteWebTest'` | HECHO |
+| H1.S1.M4 | Contrato de errores (grupos.yaml 503) y CU-64 actualizados; clientes sin diff | `generateOpenApiClients` sin diff tras regenerar | gates de generadores | HECHO |
 
 ## H2 — D28 · Retiro de `cobrarAporte`
 **CA:** Dado el contrato de aportes, cuando alguien llama `POST /aportes/obligaciones/{id}/pagos`, entonces 410 con mensaje de actualizar la app, sin efecto; `pagarCuotaConSaldo` intacta; la operación no existe en OpenAPI ni clientes.

@@ -6,6 +6,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.grupos.aplicacion.CU59CalcularPlazo;
@@ -28,8 +30,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
  *
  * <p>Antes, el controlador pasaba {@code politica.kycMinimo()} como KYC del entrante, y el control de debida
  * diligencia aprobaba siempre. El doble de {@code identidad} es el puerto {@link HechosDeOtrosServicios}, en sus tres
- * niveles: correcto (nivel de sobra), limite (justo el minimo del grupo) e invalido (identidad no responde: el puerto
- * devuelve {@code NINGUNO}, su degradacion declarada). Como {@code CU64} es un doble aca, lo que se fija es el valor
+ * niveles: correcto (nivel de sobra), limite (justo el minimo del grupo) e invalido (KYC no aprobado: 422 por la regla; y
+ * identidad que no responde, D26: 503 reintentable, nunca confundido con un KYC no aprobado). Como {@code CU64} es un doble aca, lo que se fija es el valor
  * que recibe, y la regla de dominio {@link TraspasoAdmisible} decide con ese mismo valor.
  */
 @PruebaWeb(
@@ -82,16 +84,16 @@ class TraspasoKycDelEntranteWebTest extends BaseDeEtapaMinimaWeb {
     @Test
     @DisplayName("Correcto · el nivel del entrante sale de identidad (INTERMEDIO), no del minimo del grupo")
     void elNivelEsElDeIdentidad() throws Exception {
-        when(afuera.nivelDeKyc(ENTRANTE)).thenReturn("INTERMEDIO");
+        when(afuera.nivelDeKycSiResponde(ENTRANTE)).thenReturn(Optional.of("INTERMEDIO"));
 
         assertThat(kycQueRecibeElCasoDeUso()).isEqualTo("INTERMEDIO");
-        verify(afuera).nivelDeKyc(ENTRANTE);
+        verify(afuera).nivelDeKycSiResponde(ENTRANTE);
     }
 
     @Test
     @DisplayName("Límite · un entrante con justo el nivel minimo del grupo pasa el control")
     void justoElMinimoAlcanza() throws Exception {
-        when(afuera.nivelDeKyc(ENTRANTE)).thenReturn(MINIMO_DEL_GRUPO);
+        when(afuera.nivelDeKycSiResponde(ENTRANTE)).thenReturn(Optional.of(MINIMO_DEL_GRUPO));
 
         assertThat(admitido(kycQueRecibeElCasoDeUso())).isTrue();
     }
@@ -99,7 +101,7 @@ class TraspasoKycDelEntranteWebTest extends BaseDeEtapaMinimaWeb {
     @Test
     @DisplayName("Inválido · KYC no aprobado: el caso de uso recibe NINGUNO y la regla lo rechaza (ENTRANTE_SIN_KYC)")
     void sinKycSeRechaza() throws Exception {
-        when(afuera.nivelDeKyc(ENTRANTE)).thenReturn("NINGUNO");
+        when(afuera.nivelDeKycSiResponde(ENTRANTE)).thenReturn(Optional.of("NINGUNO"));
 
         String recibido = kycQueRecibeElCasoDeUso();
         assertThat(recibido).isEqualTo("NINGUNO");
@@ -108,12 +110,27 @@ class TraspasoKycDelEntranteWebTest extends BaseDeEtapaMinimaWeb {
     }
 
     @Test
-    @DisplayName("Inválido · identidad caida: el puerto degrada a NINGUNO y el traspaso falla cerrado")
-    void identidadCaidaFallaCerrado() throws Exception {
-        // HechosCaidaTest fija que el adaptador devuelve NINGUNO con identidad caida o lenta.
-        when(afuera.nivelDeKyc(ENTRANTE)).thenReturn("NINGUNO");
+    @DisplayName("Inválido · identidad caida (D26): 503 con su codigo y Retry-After, y el traspaso nunca se ejecuta")
+    void identidadCaidaEs503() throws Exception {
+        when(afuera.nivelDeKycSiResponde(ENTRANTE)).thenReturn(Optional.empty());
 
-        assertThat(admitido(kycQueRecibeElCasoDeUso())).isFalse();
+        traspasar()
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(header().string("Retry-After", "60"))
+                .andExpect(jsonPath("$.codigo").value("AP-CU64-07"))
+                .andExpect(
+                        jsonPath("$.mensaje").value("No pudimos verificar tu identidad ahora, probá en unos minutos."));
+        verify(cu64, never()).ejecutar(any(), any());
+    }
+
+    @Test
+    @DisplayName("Reintento tras la caida: con identidad de vuelta el mismo pedido se ejecuta (el 503 no dejo efecto)")
+    void despuesDeLaCaidaSePuedeReintentar() throws Exception {
+        when(afuera.nivelDeKycSiResponde(ENTRANTE)).thenReturn(Optional.empty()).thenReturn(Optional.of("INTERMEDIO"));
+
+        traspasar().andExpect(status().isServiceUnavailable());
+        traspasar().andExpect(status().isCreated());
+        verify(cu64).ejecutar(any(), any());
     }
 
     @Test
@@ -122,6 +139,6 @@ class TraspasoKycDelEntranteWebTest extends BaseDeEtapaMinimaWeb {
         when(cu64.yaTraspasado(eq(CUPO), any(), any(), any())).thenReturn(true);
 
         traspasar().andExpect(status().isCreated());
-        verify(afuera, never()).nivelDeKyc(any());
+        verify(afuera, never()).nivelDeKycSiResponde(any());
     }
 }
