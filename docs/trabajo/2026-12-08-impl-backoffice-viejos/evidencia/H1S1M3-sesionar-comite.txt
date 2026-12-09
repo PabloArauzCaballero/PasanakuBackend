@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:cumplimiento:webTest --tests "*SesionDeComiteWebTest*" --no-daemon -q   (origin/dev 34ae2339e, 2026-12-09, #788 ya mergeado)
+rc=0
+<testsuite name="bo.aportaya.cumplimiento.web.SesionDeComiteWebTest" tests="6" skipped="0" failures="0" errors="0"
+testcase name="401: sin sesión no se sesiona"
+testcase name="200: repetir la misma sesión devuelve el acta que ya hay"
+testcase name="201: GOBIERNO_SESIONAR registra la sesión del comité y el actor sale de la sesión"
+testcase name="422: la falta de quórum sale con AP-CU94-01, nunca como 500"
+testcase name="400: un actor o un campo no declarado en el cuerpo se rechaza; también una decisión fuera del contrato"
+testcase name="403: sin GOBIERNO_SESIONAR no se sesiona, aunque el rol sea el del oficial"

@@ -60,6 +60,17 @@ public class CU113EntregarAnuncio {
     public Salida entregar(Entrada entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
+            // Reintento con la misma clave: la impresion ya cobrada, sin cobrar de nuevo (regla 91.1.4, R-PUB-15).
+            if (entrada.claveIdempotencia() != null) {
+                var previa = entregas.impresionDeLaClave(dsl, entrada.claveIdempotencia());
+                if (previa.isPresent()) {
+                    return new Salida(
+                            previa.get().anuncioId(),
+                            previa.get().id(),
+                            previa.get().costo(),
+                            null);
+                }
+            }
             var espacio = campanas.espacio(dsl, entrada.espacioPublicitarioId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(113, 1), "Ese espacio no existe."));
             if (!Boolean.TRUE.equals(espacio.activo())) {
@@ -90,8 +101,22 @@ public class CU113EntregarAnuncio {
 
             entregas.marcarEnEntrega(dsl, elegido.anuncioId(), ahora);
             BigDecimal costo = elegido.costoDeLaImpresion();
-            UUID impresionId = entregas.registrarImpresion(
-                    dsl, elegido.anuncioId(), entrada.usuarioId(), costo, origen.moneda(), ahora);
+            var nueva = entregas.registrarImpresion(
+                    dsl,
+                    elegido.anuncioId(),
+                    entrada.usuarioId(),
+                    costo,
+                    origen.moneda(),
+                    entrada.claveIdempotencia(),
+                    ahora);
+            if (nueva.isEmpty()) {
+                // Otra transaccion con la misma clave entro entre el SELECT y el INSERT: gano ella, no se cobra dos
+                // veces.
+                var ganadora = entregas.impresionDeLaClave(dsl, entrada.claveIdempotencia())
+                        .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(113, 1), "Esa impresion no existe."));
+                return new Salida(ganadora.anuncioId(), ganadora.id(), ganadora.costo(), null);
+            }
+            UUID impresionId = nueva.get();
 
             cargar(dsl, origen, costo);
             outbox.emitir(
@@ -111,12 +136,30 @@ public class CU113EntregarAnuncio {
 
     @Transactional
     public SalidaClic registrarClic(UUID impresionId, ContextoSesion ctx) {
+        return registrarClic(impresionId, null, ctx);
+    }
+
+    /** Con clave de idempotencia (R-PUB-16): el reintento devuelve el clic ya cobrado y no vuelve a cargar. */
+    @Transactional
+    public SalidaClic registrarClic(UUID impresionId, String clave, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
+            if (clave != null) {
+                var previo = entregas.clicDeLaClave(dsl, clave);
+                if (previo.isPresent()) {
+                    return new SalidaClic(previo.get().id(), previo.get().costo());
+                }
+            }
             var origen = entregas.origenDeLaImpresion(dsl, impresionId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(113, 1), "Esa impresion no existe."));
             BigDecimal costo = SubastaDelEspacio.costoDeClic(origen.modeloPuja(), origen.pujaMaxima());
-            UUID clicId = entregas.registrarClic(dsl, impresionId, ctx.usuarioId(), costo, origen.moneda(), ahora);
+            var nuevo = entregas.registrarClic(dsl, impresionId, ctx.usuarioId(), costo, origen.moneda(), clave, ahora);
+            if (nuevo.isEmpty()) {
+                var ganador = entregas.clicDeLaClave(dsl, clave)
+                        .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(113, 1), "Ese clic no existe."));
+                return new SalidaClic(ganador.id(), ganador.costo());
+            }
+            UUID clicId = nuevo.get();
             cargar(dsl, origen, costo);
             outbox.emitir(
                     dsl,
@@ -181,7 +224,12 @@ public class CU113EntregarAnuncio {
                 .forEach(conjuntoId -> campanas.agotarConjunto(dsl, conjuntoId));
     }
 
-    public record Entrada(UUID espacioPublicitarioId, UUID usuarioId) {}
+    /** Sin clave, cada llamada es una vista nueva (dos vistas del mismo banner son dos impresiones). */
+    public record Entrada(UUID espacioPublicitarioId, UUID usuarioId, String claveIdempotencia) {
+        public Entrada(UUID espacioPublicitarioId, UUID usuarioId) {
+            this(espacioPublicitarioId, usuarioId, null);
+        }
+    }
 
     public record Salida(UUID anuncioId, UUID impresionId, BigDecimal costo, String motivo) {
 

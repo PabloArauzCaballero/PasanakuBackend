@@ -64,7 +64,7 @@ const EXPORTABLES = [
         </div>
       }
       @if (cobrada(); as nombre) { <ap-alerta tono="ok" titulo="Cobro registrado">El cobro de {{ nombre }} quedó registrado. La lista ya muestra el saldo nuevo.</ap-alerta> }
-      <ap-tabla-por-cursor [titulo]="t.titulo" [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="cuentas" [textoVacio]="t.enCero" ayudaDeBusqueda="Busca por origen o tercero en la página cargada: el servidor no busca por texto.">
+      <ap-tabla-por-cursor [titulo]="t.titulo" explicacionVacio="No hay cuentas por cobrar abiertas. Cuando se emita un cobro pendiente aparece acá hasta que se cancele." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="cuentas" [textoVacio]="t.enCero" ayudaDeBusqueda="Busca por origen o tercero en la página cargada: el servidor no busca por texto.">
         <ng-template #celda let-c let-columna="columna">
           @switch (columna.clave) {
             @case ('origenTipo') { <span class="texto">{{ origen(c) }}</span> }

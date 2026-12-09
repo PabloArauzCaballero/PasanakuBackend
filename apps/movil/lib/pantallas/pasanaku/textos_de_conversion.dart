@@ -7,6 +7,9 @@
 /// app no dice «te avisamos» ni «le avisamos al organizador».
 abstract final class TextosDeConversion {
   // Organizar un grupo (CU-20)
+  static const vistaPreviaSinNombre = 'Tu grupo nuevo';
+  static const vistaPreviaRol = 'Vas a administrar este grupo';
+  static const vistaPreviaEstado = 'Por armar';
   static const crearTitulo = 'Armá el pasanaku con tu gente';
   static const crearExplicacion =
       'Elegí el monto y cada cuánto se aporta. Después compartís el enlace del grupo '

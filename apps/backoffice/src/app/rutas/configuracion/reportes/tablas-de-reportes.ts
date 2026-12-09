@@ -39,7 +39,7 @@ const EXPORTABLES_CATALOGO = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Boton, ChipEstado, TablaPorCursor],
   template: `
-    <ap-tabla-por-cursor [titulo]="t.definiciones.titulo" [columnas]="COLUMNAS" [listado]="listado()" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="reportes" [textoVacio]="t.definiciones.vacio" ayudaDeBusqueda="Busca por nombre, tipo o descripción en la página cargada: el servidor no busca por texto.">
+    <ap-tabla-por-cursor [titulo]="t.definiciones.titulo" explicacionVacio="No hay reportes definidos. Creá la primera definición para poder programar y ejecutar reportes." [columnas]="COLUMNAS" [listado]="listado()" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="reportes" [textoVacio]="t.definiciones.vacio" ayudaDeBusqueda="Busca por nombre, tipo o descripción en la página cargada: el servidor no busca por texto.">
       <ng-template #celda let-r let-columna="columna">
         @switch (columna.clave) {
           @case ('accion') {
@@ -87,7 +87,7 @@ const COLUMNAS_EJECUCIONES: Columna<EjecucionDeReporteEnLista>[] = [
   imports: [ChipEstado, Fecha, TablaPorCursor],
   template: `
     <p class="nota">{{ t.ejecuciones.corte }}</p>
-    <ap-tabla-por-cursor [titulo]="t.ejecuciones.titulo" [columnas]="COLUMNAS" [listado]="listado()" [identidad]="identidad" [exportables]="exportables" nombreDeRegistros="ejecuciones" [textoVacio]="t.ejecuciones.vacio" ayudaDeBusqueda="Busca por reporte o huella en la página cargada: el servidor no busca por texto.">
+    <ap-tabla-por-cursor [titulo]="t.ejecuciones.titulo" explicacionVacio="Este reporte todavía no se ejecutó. Ejecutalo desde su definición y el resultado aparece acá." [columnas]="COLUMNAS" [listado]="listado()" [identidad]="identidad" [exportables]="exportables" nombreDeRegistros="ejecuciones" [textoVacio]="t.ejecuciones.vacio" ayudaDeBusqueda="Busca por reporte o huella en la página cargada: el servidor no busca por texto.">
       <ng-template #celda let-r let-columna="columna">
         @switch (columna.clave) {
           @case ('iniciadaEn') { <ap-fecha [iso]="r.iniciadaEn" /> }

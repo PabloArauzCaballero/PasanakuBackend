@@ -177,6 +177,7 @@ package "Cobro: QR y ordenes" {
     - emitidaEn: DateTime
     - expiraEn: DateTime
     - claveIdempotencia: String
+    - usuarioPagadorId: UUID <<quien paga la orden; lo fija el servidor desde el token, nunca el cliente (H3.S1.M3)>>
     --
     + generar(): QRCobro
     + regenerarPorExpiracion(): OrdenCobro
@@ -758,6 +759,7 @@ entity "orden_cobro" as orden {
   emitida_en : TIMESTAMPTZ
   expira_en : TIMESTAMPTZ <<IDX>>
   clave_idempotencia : VARCHAR(80)
+  usuario_pagador_id : UUID <<NULL>>
 }
 
 entity "qr_cobro" as qr {
@@ -854,6 +856,17 @@ entity "historial_estado_pago" as histpago {
   estado_anterior : VARCHAR(15)
   estado_nuevo : VARCHAR(15)
   motivo : VARCHAR(200)
+  fecha_hora : TIMESTAMPTZ
+}
+
+entity "historial_estado_webhook" as histwebh {
+  * id : UUID <<PK>>
+  --
+  # webhook_id : UUID <<FK, IDX>>
+  estado_anterior : VARCHAR(15)
+  estado_nuevo : VARCHAR(15)
+  error_procesamiento : TEXT <<NULL>>
+  # pago_id : UUID <<FK, NULL>>
   fecha_hora : TIMESTAMPTZ
 }
 
@@ -1046,6 +1059,7 @@ conc }o--o| movban : "cruza con"
 conc ||--o{ excep : "levanta"
 extracto ||--o{ movban : "contiene"
 webh }o--o| pago : "genera"
+webh ||--o{ histwebh : "transiciona"
 asiento ||--|{ movcta : "detalla"
 cta ||--o{ movcta : "afecta"
 cta |o--o{ cta : "agrupa (plan de cuentas)"

@@ -24,11 +24,11 @@
   {
    "nombre": "aportes",
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
-   "tablas": 23,
-   "tablasDeNegocio": 19,
-   "columnas": 234,
-   "relaciones": 38,
-   "appendOnly": 4,
+   "tablas": 24,
+   "tablasDeNegocio": 20,
+   "columnas": 242,
+   "relaciones": 40,
+   "appendOnly": 6,
    "conDatosPersonales": 1,
    "servicio": "aportes"
   },
@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 30,
    "tablasDeNegocio": 27,
-   "columnas": 267,
+   "columnas": 269,
    "relaciones": 54,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -2042,6 +2042,132 @@
    ]
   },
   {
+   "tabla": "historial_estado_webhook",
+   "esquema": "aportes",
+   "tipo": "NEGOCIO",
+   "modulo": "03",
+   "nombreModulo": "Aportes, Pagos QR y Conciliación",
+   "servicio": "aportes",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Cómo terminó de procesarse cada aviso de la pasarela: de qué estado salió (RECIBIDO), a cuál llegó (PROCESADO, DESCARTADO o FALLIDO), el motivo y el pago que acreditó, si lo hubo.",
+    "negocio": "El aviso en crudo es el respaldo de una conciliación y no se edita (R-BIL-30, regla 91.1.3). Su resultado se agrega acá; la fila del aviso queda tal cual llegó. El estado vigente es la última fila; sin filas, RECIBIDO.",
+    "porQue": "Un UPDATE sobre el aviso borra lo que la pasarela dijo y cómo lo tratamos. Desde cada estado se sale una sola vez (uq_historial_estado_webhook_salida)."
+   },
+   "reglas": [
+    "uq_historial_estado_webhook_salida"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "webhook_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "webhook_pasarela",
+     "negocio": "Referencia por clave foránea a la entidad webhook_pasarela.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a webhook_pasarela, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "aportes"
+    },
+    {
+     "nombre": "estado_anterior",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa estado anterior en el modelo de historial_estado_webhook.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado_nuevo",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa estado nuevo en el modelo de historial_estado_webhook.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "error_procesamiento",
+     "tipo": "TEXT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa error procesamiento en el modelo de historial_estado_webhook.",
+     "origenNegocio": "convencion",
+     "sistema": "TEXT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pago_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "pago",
+     "negocio": "Referencia por clave foránea a la entidad pago.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a pago.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "aportes"
+    },
+    {
+     "nombre": "fecha_hora",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de hora en historial_estado_webhook.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "webhook_id",
+      "tabla": "webhook_pasarela",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_historial_estado_webhook_webhook_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "pago_id",
+      "tabla": "pago",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_historial_estado_webhook_pago_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de pago, webhook_pasarela. Reglas nombradas: uq_historial_estado_webhook_salida.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "intento_pago",
    "esquema": "aportes",
    "tipo": "NEGOCIO",
@@ -3197,6 +3323,16 @@
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(80), obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_pagador_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de usuario pagador en orden_cobro.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -3652,6 +3788,16 @@
      },
      {
       "columna": "pago_id",
+      "tabla": "historial_estado_webhook",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_historial_estado_webhook_pago_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "pago_id",
       "tabla": "disputa_pago",
       "esquema": "aportes",
       "columnaDestino": "id",
@@ -3702,7 +3848,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, intento_pago, obligacion_aporte, proveedor_pago. La referencian conciliacion, constancia_pago, disputa_pago, garantia.abono_recuperacion, historial_estado_pago, nucleo_financiero.orden_recarga, reembolso, webhook_pasarela. Reglas nombradas: uq_pago_idem.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, intento_pago, obligacion_aporte, proveedor_pago. La referencian conciliacion, constancia_pago, disputa_pago, garantia.abono_recuperacion, historial_estado_pago, historial_estado_webhook, nucleo_financiero.orden_recarga, reembolso, webhook_pasarela. Reglas nombradas: uq_pago_idem.",
    "clasificacion": {
     "personales": 1,
     "financieros": 3,
@@ -5166,7 +5312,7 @@
    "modulo": "03",
    "nombreModulo": "Aportes, Pagos QR y Conciliación",
    "servicio": "aportes",
-   "appendOnly": false,
+   "appendOnly": true,
    "negocio": {
     "queEs": "Cada notificación que la pasarela envía al sistema, guardada en crudo antes de procesarla.",
     "negocio": "Es el punto de entrada del dinero automático, y por eso es también el punto de mayor riesgo. Dos protecciones críticas:\n\n1. claveIdempotencia es UNIQUE. Las pasarelas reenvían el mismo evento —lo hacen sistemáticamente, por diseño, cuando no reciben confirmación a tiempo. Sin idempotencia, un reintento del proveedor acredita el aporte dos veces. Ese es el bug clásico que descuadra la bolsa y hace que alguien cobre de más.\n2. firmaValida se verifica ANTES de confiar en el payload. Un webhook es un endpoint público: cualquiera puede enviarle un JSON que diga \"pago aprobado por Bs 5.000\". La firma es lo único que distingue a la pasarela real de un atacante.\n\npayloadCrudo se guarda completo y sin interpretar. Cuando hay una disputa con el proveedor, lo que vale es lo que él mandó, no lo que el sistema entendió.",
@@ -5334,9 +5480,20 @@
       "obligatoria": false
      }
     ],
-    "entrantes": []
+    "entrantes": [
+     {
+      "columna": "webhook_id",
+      "tabla": "historial_estado_webhook",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_historial_estado_webhook_webhook_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de pago, proveedor_pago. Reglas nombradas: uq_webhook_idem.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de pago, proveedor_pago. La referencian historial_estado_webhook. Reglas nombradas: uq_webhook_idem.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -81702,7 +81859,9 @@
     "queEs": "Un evento de clic, derivado de una impresión.",
     "porQue": "impresion_anuncio y clic_anuncio pueden crecer mucho más rápido que cualquier otra tabla del sistema. Se marcaron APPEND_ONLY desde ya. No se particionaron por fecha todavía porque conversion_anuncio las referencia por FK, y este modelo solo particiona tablas que nadie referencia (ver scripts/modelo.py, PARTICIONADAS, y la nota de bitacora_evento/notificacion sobre el mismo trade-off). Cuando el volumen lo justifique, la migración es mover esas FK a clave compuesta antes de particionar — está declarado como riesgo en el plan de implementación, no ignorado.\n\nCómo se factura, sin inventar un tercer libro:\n\nfactura_publicidad es la liquidación de origen — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: factura_electronica (M11) para el comprobante fiscal ante el SIN, y cuenta_por_cobrar (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku."
    },
-   "reglas": [],
+   "reglas": [
+    "uq_clic_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -81767,6 +81926,16 @@
      "origenNegocio": "convencion",
      "sistema": "CHAR(3), obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -81805,7 +81974,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, impresion_anuncio. La referencian conversion_anuncio.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, impresion_anuncio. La referencian conversion_anuncio. Reglas nombradas: uq_clic_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -84382,7 +84551,9 @@
     "queEs": "Un evento de exhibición.",
     "porQue": "impresion_anuncio y clic_anuncio pueden crecer mucho más rápido que cualquier otra tabla del sistema. Se marcaron APPEND_ONLY desde ya. No se particionaron por fecha todavía porque conversion_anuncio las referencia por FK, y este modelo solo particiona tablas que nadie referencia (ver scripts/modelo.py, PARTICIONADAS, y la nota de bitacora_evento/notificacion sobre el mismo trade-off). Cuando el volumen lo justifique, la migración es mover esas FK a clave compuesta antes de particionar — está declarado como riesgo en el plan de implementación, no ignorado.\n\nCómo se factura, sin inventar un tercer libro:\n\nfactura_publicidad es la liquidación de origen — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: factura_electronica (M11) para el comprobante fiscal ante el SIN, y cuenta_por_cobrar (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku."
    },
-   "reglas": [],
+   "reglas": [
+    "uq_impresion_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -84447,6 +84618,16 @@
      "origenNegocio": "convencion",
      "sistema": "CHAR(3), obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -84495,7 +84676,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de anuncio, identidad.usuario. La referencian clic_anuncio, conversion_anuncio.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de anuncio, identidad.usuario. La referencian clic_anuncio, conversion_anuncio. Reglas nombradas: uq_impresion_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

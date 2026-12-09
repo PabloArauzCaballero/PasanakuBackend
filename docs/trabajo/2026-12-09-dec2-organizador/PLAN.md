@@ -26,7 +26,7 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | OpenAPI de grupos con versión nueva (AP-CU20-02/06 retirados) y CU-20 actualizado | `verificar_criterios.py` verde | `python3 scripts/verificar_criterios.py` → «Sin divergencias» | HECHO |
-| H2.S1.M2 | Retirar CU-90/91/92 de `docs/CasosDeUso` | no quedan referencias vivas | `grep` | TODO |
+| H2.S1.M2 | Retirar CU-90/91/92 de `docs/CasosDeUso` | no quedan referencias vivas | `grep` | TODO — triage 2026-12-09 (dec3, D25): no se retiran solo los documentos mientras `servicios/organizador` conserve los casos de uso, controladores, tablas y semillas de CU-90/91/92 (dejar la documentación sin código —o el código sin documentación— abre la divergencia que `verificar_criterios.py` y la matriz de pruebas existen para impedir). Orden correcto: H4.S1.M2 (contracción con backup restaurado y la decisión sobre publicidad y CU-93, que D25 no nombra) → retirar los casos de uso del servicio con contrato `organizador` v2 → recién entonces los `CU-90/91/92`. Es trabajo de ejecución grande, no una decisión: queda para su propia sesión con el backup de TEST. |
 
 ## H3 — Pantallas
 | ID | Microtarea | CA | DoD | Estado |

@@ -214,7 +214,12 @@ void main() {
       expect(find.textContaining('Tu etapa permite grupos'), findsNothing);
       expect(find.textContaining('Revisá lo marcado'), findsOneWidget);
       expect(find.textContaining('traza-m15'), findsOneWidget);
-      expect(find.text('Grupo de prueba'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is EditableText && w.controller.text == 'Grupo de prueba',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('100,00'), findsOneWidget);
       expect(find.text('10 personas'), findsOneWidget);
       expect(find.widgetWithText(Boton, 'Crear grupo'), findsOneWidget);

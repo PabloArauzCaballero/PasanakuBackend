@@ -1,0 +1,16 @@
+$ flutter test test/unidad/capacidades_test.dart
+00:00 +15: All tests passed!
+$ flutter test test/widget/capa_de_bloqueo_face_id_test.dart
+00:00 +2: All tests passed!
+$ flutter test test/widget/bloqueo_plataforma_test.dart
+00:00 +4: All tests passed!
+$ flutter test test/widget/capa_de_bloqueo_fallo_test.dart
+00:00 +3: All tests passed!
+$ flutter test test/widget/capa_de_bloqueo_interaccion_test.dart
+00:00 +5: All tests passed!
+$ flutter test test/widget/capa_de_bloqueo_test.dart
+00:00 +7: All tests passed!
+$ flutter test test/widget/capa_de_bloqueo_animacion_test.dart
+00:00 +1: All tests passed!
+$ flutter analyze lib test
+No issues found! (ran in 5.3s)

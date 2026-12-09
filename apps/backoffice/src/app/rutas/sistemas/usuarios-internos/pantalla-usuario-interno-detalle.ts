@@ -29,7 +29,7 @@ import { ModalCompletarFecha } from './modal-completar-fecha'
   template: `
     <section class="pantalla">
       <ap-migas [migas]="[{ texto: 'Usuarios internos', ruta: '/sistemas/usuarios-internos' }, { texto: titulo() }]" />
-      <ap-estado-de-pantalla [recurso]="recurso" [vacio]="esVacio" [mensajeVacio]="t.vacio" [etiquetaDeCarga]="t.cargando" (reintentar)="recurso.reload()">
+      <ap-estado-de-pantalla [recurso]="recurso" [vacio]="esVacio" [mensajeVacio]="t.vacio" explicacionVacio="No encontramos a este usuario interno. Volvé al listado y elegilo de nuevo; si lo diste de alta hace poco, esperá unos segundos." [etiquetaDeCarga]="t.cargando" (reintentar)="recurso.reload()">
         @if (recurso.hasValue() && recurso.value(); as u) {
           <ap-cabecera-de-pagina [eyebrow]="t.detalle" [titulo]="u.nombres + ' ' + u.apellidos" [descripcion]="u.cargo + ' · ' + u.departamento">
             @if (gestiona() && !deBaja(u)) {

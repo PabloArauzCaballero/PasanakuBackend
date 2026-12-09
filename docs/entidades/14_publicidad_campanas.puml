@@ -877,6 +877,7 @@ entity "impresion_anuncio" as impanun {
   mostrada_en : TIMESTAMPTZ <<IDX>>
   costo : DECIMAL(10,4)
   moneda : CHAR(3)
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "clic_anuncio" as clicanun {
@@ -887,6 +888,7 @@ entity "clic_anuncio" as clicanun {
   clic_en : TIMESTAMPTZ <<IDX>>
   costo : DECIMAL(10,4)
   moneda : CHAR(3)
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "conversion_anuncio" as convanun {

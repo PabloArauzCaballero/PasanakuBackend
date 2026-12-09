@@ -62,6 +62,7 @@ export type TipoDeTablero = 'financiero' | 'comercial' | 'sistemas'
         [recurso]="tablero"
         [vacio]="sinIndicadores"
         [mensajeVacio]="t.vacio"
+        explicacionVacio="Tu rol todavía no tiene indicadores publicados. Pedile a quien administra los accesos que revise los permisos del tablero o volvé más tarde."
         [etiquetaDeCarga]="t.cargando"
         (reintentar)="tablero.reload()"
       >

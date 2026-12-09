@@ -9,9 +9,9 @@ import 'package:aportaya_movil/infraestructura/ios/proteccion_pantalla_ios.dart'
 /// plataformas, con la plataforma FORZADA (`forzarIOSParaPruebas`) en vez de confiar
 /// en el sistema operativo real donde corre el test runner (que nunca es iOS).
 ///
-/// También cubre H2.S1.M2: los adaptadores "no soportados en iOS" no abren ningún
-/// `MethodChannel` -- se lo verifica con un `MethodChannelMock` que hace fallar la
-/// prueba si alguien invoca el canal.
+/// También cubre el adaptador de Face ID (2026-12-09), que reemplazó al «no soportado»
+/// de H2.S1.M2: habla por `bo.aportaya/biometria` con el contrato de Android, en sus
+/// tres niveles (confirmado, cancelado/sin sensor, error del sistema).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -43,8 +43,8 @@ void main() {
       },
     );
 
-    test('iOS: Biometria NO soportada (sin local_auth en pubspec.yaml)', () {
-      expect(ios.biometria, GradoDeSoporte.noSoportado);
+    test('iOS: Biometria soportada (Face ID por DesbloqueoLocalIos)', () {
+      expect(ios.biometria, GradoDeSoporte.soportado);
     });
 
     test(
@@ -93,33 +93,57 @@ void main() {
     );
   });
 
-  group('los adaptadores "no soportado en iOS" nunca abren un canal nativo', () {
-    setUp(() {
-      // Cualquier invocación a CUALQUIER canal durante este grupo hace fallar la
-      // prueba: es la forma de comprobar que "no soportado" es una decisión, no un
-      // `MissingPluginException` atrapado por accidente.
+  group('BiometriaIos habla con el receptor nativo de Face ID', () {
+    const canal = MethodChannel('bo.aportaya/biometria');
+    final llamadas = <MethodCall>[];
+
+    void responder(Object? Function(MethodCall) r) {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            const MethodChannel('bo.aportaya/biometria'),
-            (call) =>
-                fail('BiometriaIos invocó un canal nativo: ${call.method}'),
-          );
-    });
+          .setMockMethodCallHandler(canal, (call) async {
+            llamadas.add(call);
+            return r(call);
+          });
+    }
 
     tearDown(() {
+      llamadas.clear();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            const MethodChannel('bo.aportaya/biometria'),
-            null,
-          );
+          .setMockMethodCallHandler(canal, null);
+    });
+
+    test('correcto: disponible y confirmado, con el motivo visible', () async {
+      responder((call) => true);
+      final biometria = BiometriaIos();
+      expect(await biometria.disponible(), isTrue);
+      expect(await biometria.confirmar('Desbloqueá AportaYa'), isTrue);
+      expect(llamadas.map((c) => c.method), ['disponible', 'confirmar']);
+      expect(llamadas.last.arguments, {'motivo': 'Desbloqueá AportaYa'});
+      expect(biometria.ultimoFallo, isNull);
     });
 
     test(
-      'BiometriaIos.disponible()/confirmar() devuelven el valor seguro sin canal',
+      'límite: sin Face ID ni código, o la persona cancela → false',
       () async {
-        const biometria = BiometriaIos();
+        responder((call) => false);
+        final biometria = BiometriaIos();
         expect(await biometria.disponible(), isFalse);
-        expect(await biometria.confirmar('confirmar envío'), isFalse);
+        expect(await biometria.confirmar('Desbloqueá AportaYa'), isFalse);
+        expect(biometria.ultimoFallo, isNull);
+      },
+    );
+
+    test(
+      'inválido: el sistema no abre el diálogo → false y el fallo queda dicho',
+      () async {
+        responder(
+          (call) => throw PlatformException(
+            code: 'DESBLOQUEO',
+            message: '-8: Biometry is locked out',
+          ),
+        );
+        final biometria = BiometriaIos();
+        expect(await biometria.confirmar('Desbloqueá AportaYa'), isFalse);
+        expect(biometria.ultimoFallo, '-8: Biometry is locked out');
       },
     );
   });

@@ -1,10 +1,9 @@
 import 'package:aportaya_cliente_transparencia/aportaya_cliente_transparencia.dart';
-import 'package:aportaya_diseno/atomos/chip_estado.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
-import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
+import 'package:aportaya_diseno/organismos/estado_de_tramite.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/moleculas/fila_de_dato.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
@@ -63,49 +62,56 @@ class _Resultado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fallido = v.componenteFallido;
-    // Sin desplazamiento propio: lo pone la pantalla, para todos los estados.
+    final t = Tokens.of(context);
+    // El sello es el héroe: lo primero que se lee es si la cadena está entera. El pozo y el
+    // libro de movimientos NO salen de este contrato (CU-73 solo trae integridad y conteo):
+    // inventarlos sería una segunda fuente de verdad (regla 91.1.5).
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const IntroDePantalla(
-          icono: IconosDeMarca.custodia,
-          titulo: TextosDeVerificacionDelGrupo.transparenciaTitulo,
-          explicacion: TextosDeVerificacionDelGrupo.transparenciaExplicacion,
-        ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: ChipEstado(
-            texto: v.integra
-                ? TextosPasanaku.cadenaVerificada
-                : TextosPasanaku.cadenaRota,
-            tono: v.integra ? Tono.ok : Tono.error,
-            icono: v.integra
-                ? IconosDeMarca.verificada
-                : IconosDeMarca.estadoError,
-          ),
-        ),
-        const SizedBox(height: Espacio.s4),
         Tarjeta(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FilaDeDato(
-                etiqueta: TextosDeVerificacionDelGrupo.bloquesVerificados,
-                valor: '${v.bloquesVerificados}',
-              ),
-              if (!v.integra && v.primerBloqueFallido != null)
-                FilaDeDato(
-                  etiqueta: TextosDeVerificacionDelGrupo.fallaEn,
-                  valor: TextosDeVerificacionDelGrupo.desdeBloque(
-                    v.primerBloqueFallido!,
-                    TextosDeVerificacionDelGrupo.componente(
-                      fallido?.name ?? '',
-                    ),
+          child: EstadoDeTramite(
+            icono: v.integra
+                ? IconosDeMarca.custodia
+                : IconosDeMarca.estadoError,
+            tono: v.integra ? Tono.ok : Tono.error,
+            titulo: v.integra
+                ? TextosPasanaku.cadenaVerificada
+                : TextosPasanaku.cadenaRotaTitulo,
+            detalle: v.integra
+                ? TextosDeVerificacionDelGrupo.transparenciaExplicacion
+                : TextosPasanaku.cadenaRota,
+            extra: Semantics(
+              label:
+                  '${TextosDeVerificacionDelGrupo.bloquesVerificados}: ${v.bloquesVerificados}',
+              excludeSemantics: true,
+              child: Column(
+                children: [
+                  Text(
+                    '${v.bloquesVerificados}',
+                    style: Tipo.cifraGrande.copyWith(color: t.text),
                   ),
-                ),
-            ],
+                  Text(
+                    TextosDeVerificacionDelGrupo.bloquesVerificados,
+                    style: Tipo.cuerpoChico.copyWith(color: t.text2),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
+        if (!v.integra && v.primerBloqueFallido != null) ...[
+          const SizedBox(height: Espacio.s4),
+          Tarjeta(
+            child: FilaDeDato(
+              etiqueta: TextosDeVerificacionDelGrupo.fallaEn,
+              valor: TextosDeVerificacionDelGrupo.desdeBloque(
+                v.primerBloqueFallido!,
+                TextosDeVerificacionDelGrupo.componente(fallido?.name ?? ''),
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

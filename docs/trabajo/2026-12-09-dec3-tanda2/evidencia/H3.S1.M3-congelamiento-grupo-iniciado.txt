@@ -1,0 +1,19 @@
+$ ./gradlew :servicios:tarifas:integrationTest --tests "*CU132*"  (Postgres 16 real por Testcontainers) -> BUILD SUCCESSFUL
+bo.aportaya.tarifas.CU132CongelamientoTest 5 0 0 0
+   PASS duplicado: el mismo grupo_iniciado dos veces congela una vez (DUPLICADO, sin filas nuevas)
+   PASS invalido: una version propuesta (sin aprobar) o con vigencia futura no se congela
+   PASS limite: una version aprobada despues, con otro evento, no cambia lo que el grupo congelo
+   PASS limite: un grupo que inicia despues toma la version nueva; el anterior conserva la suya
+   PASS correcto: congela la version vigente y la consulta por grupo la devuelve
+bo.aportaya.tarifas.CU132Test 10 0 0 0
+   PASS Rechaza en la base a quien aprueba lo que propuso y un valor negativo (R-TAR-14, R-TAR-15)
+   PASS Rechaza reutilizar la misma clave de propuesta con distinta fuente, referencia o fecha
+   PASS Dado un código de parámetro que no existe · Cuando se consulta su historial · Entonces falla con AP-CU132-01
+   PASS Dada una versión de parámetro propuesta por una persona · Cuando la misma persona intenta aprobarla · Entonces
+   PASS Dado un parámetro con versiones aprobadas y propuestas · Cuando se consulta su historial · Entonces devuelve t
+   PASS Dada una versión de parámetro propuesta por una persona · Cuando otra persona la aprueba con su propio token ·
+   PASS Dado un grupo que ya congeló un parámetro en un nivel · Cuando se intenta congelar otra versión del mismo pará
+   PASS Rechaza una segunda aprobación de otra persona: no reescribe la primera
+   PASS Dada una versión de parámetro APROBADA · Cuando alguien intenta cambiar su valor o borrarla · Entonces se rech
+   PASS Reintento · repetir la propuesta con la misma clave no crea otra fila
+$ ./gradlew :servicios:tarifas:test --tests "*ConsumidorDeGrupoIniciado*" --tests "*ArquitecturaTest*" -> BUILD SUCCESSFUL (3/0 y 5/0)

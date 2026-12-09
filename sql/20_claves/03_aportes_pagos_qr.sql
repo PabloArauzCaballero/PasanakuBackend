@@ -119,6 +119,16 @@ ALTER TABLE aportes.historial_estado_reembolso
   ADD CONSTRAINT fk_historial_estado_reembolso_reembolso_id
   FOREIGN KEY (reembolso_id) REFERENCES aportes.reembolso (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE aportes.historial_estado_webhook DROP CONSTRAINT IF EXISTS fk_historial_estado_webhook_pago_id;
+ALTER TABLE aportes.historial_estado_webhook
+  ADD CONSTRAINT fk_historial_estado_webhook_pago_id
+  FOREIGN KEY (pago_id) REFERENCES aportes.pago (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE aportes.historial_estado_webhook DROP CONSTRAINT IF EXISTS fk_historial_estado_webhook_webhook_id;
+ALTER TABLE aportes.historial_estado_webhook
+  ADD CONSTRAINT fk_historial_estado_webhook_webhook_id
+  FOREIGN KEY (webhook_id) REFERENCES aportes.webhook_pasarela (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE aportes.intento_pago DROP CONSTRAINT IF EXISTS fk_intento_pago_orden_cobro_id;
 ALTER TABLE aportes.intento_pago
   ADD CONSTRAINT fk_intento_pago_orden_cobro_id

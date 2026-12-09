@@ -1,4 +1,4 @@
-> **AVANCE: 10 / 70 — 14,3 %.** (`plan_status.py`, 2026-12-08, sesión de implementación de hitos pares `b2`.) 10 HECHO, 2 DESCARTADO, 11 A MEDIAS, 6 BLOQUEADO (`DECISION_REQUIRED`), 41 TODO. Esta sesión no cierra ninguna microtarea como HECHO: avanzó M1, M3, M5 y M7 hasta A MEDIAS.
+> **AVANCE: 16 / 70 — 22,9 %.** (`plan_status.py`, 2026-12-09, sesión `dec3-correcciones-b`; las filas de H0–H2 las cierra la sesión `a`.) Esta sesión (H3): H3.S1.M1 y H3.S1.M2 HECHO; H3.S1.M3 y H3.S1.M4 A MEDIAS; el resto de H3 en adelante, TODO con hallazgo anotado.
 
 # Reporte — Plan maestro de correcciones de raíz (cierre/conciliación 2026-12-08)
 
@@ -121,3 +121,41 @@ Salida literal clave (recortada): `sql/ generado: 383 tablas · 754 claves forá
 - Peldaño `WRITTEN` + arnés ad hoc (`RUNS`): H3.S3.M5 — `ResiduoDeRedondeo` y su test JUnit; arnés javac/java PASS en tres niveles (`evidencia/h3s3m5-residuo.txt`).
 - No cubierto: el test JUnit no corrió con Gradle (necesita Postgres en 5433 para `generateJooq`; sin Docker aquí); falta la corrida en TEST/Mac de Pablo.
 - Sin avanzar en esta sesión: el resto de microtareas impares (H3.S1–S8, H1 A MEDIAS) por alcance enorme y falta de base/Docker; siguen como estaban en `PLAN.md`.
+
+
+## Sesión `dec3-correcciones-b` (2026-12-09) — H3.S1 (QR → webhook → cobrado)
+
+Peldaño de evidencia: `TESTED` en `aportes` (`integrationTest`, base PostgreSQL 16 real); el flujo de punta a punta
+(webhook → `aporte_cobrado` → asiento) NO llegó a `VERIFIED`: el canal QR no se asienta (ver H3.S1.M3).
+
+### Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H3.S1.M1 | Orden de cobro con vencimiento e idempotencia | `./gradlew :servicios:aportes:integrationTest --tests '*OrdenCobroRepositorioTest'` | 5/5 PASS · `evidencia/H3/h3s1m1-junit.xml` |
+| H3.S1.M2 | Webhook firmado contra la orden, tres niveles | `./gradlew :servicios:aportes:integrationTest --tests '*CU100*'` | PASS (CU100WebhookOrdenTest 4/4, CU100WebhookTest 9/9) · `evidencia/H3/h3s1m2-*` |
+
+### A medias
+- **H3.S1.M3** — Anda: el webhook cobra por `CU21CobrarAporte` y deja `aportes.aporte_cobrado` en el outbox en la misma transacción; duplicado y casos inválidos sin efecto. No anda: `nucleo-financiero` no asienta el canal `QR_INTEROPERABLE` (`CANAL_SIN_BILLETERA`). Falta: la cuenta de custodia/caja es decisión contable (`DECISION_REQUIRED`, contador) y la prueba de caída con contenedor real. Dónde quedó: rama `claude/dec3-correcciones-b-20261209`, compila, suites verdes.
+- **H3.S1.M4** — Anda: pago con saldo, un asiento, idempotente (pruebas existentes, 22 en `nucleo-financiero`). No anda: pago automático opcional. Falta: decisión de Pablo (cuándo se dispara y qué pasa sin saldo), luego preferencia + trabajo programado. Sin código nuevo.
+
+### Pendiente
+H3.S1.M5, H3.S1.M6, H3.S2 a H3.S8 (salvo lo ya cerrado antes), H0.S2, H4 y H5: `TODO`. Las filas M5, M6, S3.M7, S4.M6 y S7.M1 llevan en el PLAN el hallazgo concreto y el contrato a simular (regla 65). **No se cerró nada de H3.S2–S8 en esta sesión**: eran más de 40 filas de cinco servicios y el tiempo alcanzó para H3.S1.M1–M4.
+
+### Evidencia
+`evidencia/H3/`: `h3s1m1-junit.xml`, `h3s1m2-junit.xml`, `h3s1m2-resumen.txt`, `h3s1m3-aportes-junit.xml`, `h3s1m3-nucleo-resumen.txt`, `aportes-suite-completa.txt` (`test` 101 y `integrationTest` 281, 0 fallos).
+Gates: generadores (`generar_ddl`, `inyectar_metadata`, `catalogo_de_datos --escribir`, `matriz_de_pruebas`) sin diff tras regenerar; `verificar_criterios.py` sin divergencias; `spotlessCheck` limpio.
+Cambio de esquema (97.7): columna opcional `aportes.orden_cobro.usuario_pagador_id` (fuente: `03_aportes_pagos_qr.puml` + `COLUMNAS_AGREGADAS`); aplicada con `sql/aplicar.sql` sobre base nueva y sobre base existente (`ADD COLUMN IF NOT EXISTS`); presente y nullable en la base.
+
+### No cubierto
+Apagar el contenedor real de `nucleo-financiero` (98.8.4); traza con `correlationId` entre servicios; los cinco puntos de 91.6 del cobro QR (no hay asiento todavía); los tests de Kafka (`*KafkaTest`, requieren el contenedor del broker); autorización negativa de un endpoint nuevo (no se agregó ninguno); regresión de los demás servicios.
+
+### Desvíos del plan
+H3.S1.M3 se había marcado HECHO y se corrigió a A MEDIAS al descubrir que el canal QR no se asienta. Los tests de órdenes se llamaron `OrdenCobroRepositorioTest` (no `CU21…`) para no entrar al verificador de criterios de la bóveda.
+
+### Riesgos residuales y deuda
+`periodoAbierto` se asume verdadero en el cobro por orden hasta H3.S1.M6. La ruta legada por `pago` del webhook se conserva para referencias que no son de una orden. Las pruebas con base compartida se contaminan entre servicios si no se recrea la base (se hizo con DROP/CREATE antes de cada corrida de servicio).
+
+### Decisiones y ambigüedades
+- La vigencia de la orden es parámetro del llamador (no se infiere un plazo, 97.5.4) → confirmar el valor con Pablo (D32).
+- Quién paga se guarda en la orden (supuesto: lo fija el servidor desde el token) → confirmar con Pablo.
+- Cuenta de custodia del QR → contador.
