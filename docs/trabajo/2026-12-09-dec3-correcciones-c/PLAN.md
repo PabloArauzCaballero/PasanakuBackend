@@ -16,10 +16,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | H1.S4.M1 `CampoMonto` con Flutter (D-sin; F1.S4.M1) | casos «12.50»→`12.50`, «1.250,50»→`1250.50` pasan | `flutter test test/unidad/interpretar_monto_test.dart` en `packages/diseno_flutter` | TODO |
-| H1.M2 | H0.S1.M2 stack local completo (compose, MinIO desde espejo) | todos los servicios healthy | `docker compose ps` + `curl /actuator/health` | TODO |
-| H1.M3 | H1.S2.M2 campos de negocio del cliente (garantia/entregas) | triage con código | `grep` de DTO de entrada | TODO |
-| H1.M4 | H2.S1.M3 y M5 esquema (deriva, humo) | deriva verde | `scripts/generar_ddl.py`, aplicar.sql x2, humo | TODO |
-| H1.M5 | H2.S1.M6 organizador (D25) | triage con código | lectura de `servicios/organizador` | TODO |
-| H1.M6 | kong H6.S1.M10 intermitente | triage | `--repeat-each` del e2e | TODO |
-| H1.M7 | gates, merge origin/dev, REPORTE, PR a dev | gates verdes | ver tarea | TODO |
+| H1.S1.M1 | H1.S4.M1 `CampoMonto` con Flutter (F1.S4.M1) | casos «12.50»→`12.50`, «1.250,50»→`1250.50` pasan | `flutter test test/unidad/interpretar_monto_test.dart` en `packages/diseno_flutter` | HECHO — 32 verdes rc=0 (`evidencia/H1S4M1-flutter-unidad.txt`) |
+| H1.S1.M2 | H0.S1.M2 stack local completo (compose, MinIO desde espejo) | todos los servicios healthy | `docker compose ps` + `curl /actuator/health` | TODO |
+| H1.S1.M3 | H1.S2.M2 campos de negocio del cliente (garantia/entregas) | triage con código | `grep` de DTO de entrada | TODO |
+| H1.S1.M4 | H2.S1.M3 y M5 esquema (deriva, humo) | deriva verde | `scripts/generar_ddl.py`, aplicar.sql x2, humo | TODO |
+| H1.S1.M5 | H2.S1.M6 organizador (D25) | triage con código | lectura de `servicios/organizador` | TODO |
+| H1.S1.M6 | kong H6.S1.M10 intermitente | triage | `--repeat-each` del e2e | TODO |
+| H1.S1.M7 | gates, merge origin/dev, REPORTE, PR a dev | gates verdes | ver tarea | TODO |
