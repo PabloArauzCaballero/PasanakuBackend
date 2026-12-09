@@ -55,10 +55,9 @@ class TextosPasanaku {
   static const pedirRetiro = 'Solicitar el retiro';
   static const enviandoRetiro = 'Calculando tu posición…';
   static const posicionAcreedora =
-      'Tu posición es ACREEDORA: se te liquida recién al cierre del ciclo, no antes.';
-  static const posicionDeudora =
-      'Tu posición es DEUDORA: tenés saldo pendiente con el grupo.';
-  static const posicionNeutra = 'Tu posición es NEUTRA: no debés ni te deben.';
+      'Estás a favor: se te liquida recién al cierre del ciclo, no antes.';
+  static const posicionDeudora = 'Tenés saldo pendiente con el grupo.';
+  static const posicionNeutra = 'No debés ni te deben.';
 
   // Turno
   static const tituloTurno = 'El turno del grupo';
@@ -158,7 +157,8 @@ class TextosPasanaku {
 
   // Transparencia (CU-72/73)
   static const tituloTransparencia = 'Transparencia del grupo';
-  static const cadenaVerificada = 'La cadena de bloques del grupo verifica.';
+  static const cadenaVerificada = 'El registro está íntegro';
+  static const cadenaRotaTitulo = 'El registro no verifica';
   static const cadenaRota =
       'La cadena no verifica desde el bloque señalado. Es un hallazgo, se escaló.';
   static const verificarCadena = 'Verificar la cadena';
