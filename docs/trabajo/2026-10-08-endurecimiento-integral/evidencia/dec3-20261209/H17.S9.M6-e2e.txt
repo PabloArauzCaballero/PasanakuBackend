@@ -1,0 +1,6 @@
+$ cd apps/backoffice && PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npx playwright test e2e/h17-pago-a-proveedor.e2e.ts --workers=1 --trace off
+  ✓  1 [chromium] › e2e/h17-pago-a-proveedor.e2e.ts:14:7 › H17 · pago a proveedor › el formulario ofrece solo las formas que la base admite, en 3 viewports y 2 temas (3.2s)
+  1 passed (1.2m)
+(contra Prism/@aportaya/simulado; consola sin errores es una aserción del test; sin desborde horizontal es aserción de capturas-f2.ts)
+Inspección de las capturas a 360 px (movil), claro y oscuro: el botón «Registrar el pago de F-2026-001» parte en dos líneas y queda
+dentro del relleno del diálogo, con el mismo margen lateral que «Cancelar» y los campos. No se sale en ningún tema.
