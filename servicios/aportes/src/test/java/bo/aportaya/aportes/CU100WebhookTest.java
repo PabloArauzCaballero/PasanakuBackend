@@ -87,7 +87,8 @@ class CU100WebhookTest extends BaseDeAportes {
                 new PagoRepositorio(),
                 codigo -> Optional.of(SECRETO_DE_PRUEBA),
                 Reloj.fijo(AHORA_DE_BORDE),
-                new InterpreteDeWebhookJson(new ObjectMapper()));
+                new InterpreteDeWebhookJson(new ObjectMapper()),
+                acreditacionDeOrden);
         return transaccion.execute(t ->
                 casoDeUso.recibir(new Entrada(proveedorCodigo, cuerpo, firma, String.valueOf(timestampEpochSegundos))));
     }

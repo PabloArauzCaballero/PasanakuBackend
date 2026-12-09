@@ -217,6 +217,7 @@ class CU100PasarelaSimuladaTest extends BaseDeAportes {
                 new PagoRepositorio(),
                 codigo -> Optional.of(SECRETO_DE_PRUEBA),
                 Reloj.fijo(ahora),
-                new InterpreteDeWebhookJson(new ObjectMapper()));
+                new InterpreteDeWebhookJson(new ObjectMapper()),
+                acreditacionDeOrden);
     }
 }

@@ -52,6 +52,7 @@ const EJERCICIO_INEXISTENTE = 'AP-CU100-05'
           [recurso]="periodos"
           [vacio]="vacio"
           [mensajeVacio]="t.enCero"
+          explicacionVacio="El ejercicio todavía no tiene períodos. Se generan al abrirlo; revisá que el ejercicio elegido sea el correcto."
           [etiquetaDeCarga]="t.cargando"
           (reintentar)="periodos.reload()"
         >

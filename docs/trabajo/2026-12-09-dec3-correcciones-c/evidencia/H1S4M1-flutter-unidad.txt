@@ -1,0 +1,16 @@
+$ flutter test unidad/interpretar_monto + logica_pura + widget/campo_monto_grande
+00:02 +11: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: CalendarioDeCuotas el total exigible no suma lo futuro ni lo pagado
+00:02 +12: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: CalendarioDeCuotas la más urgente manda el color del día
+00:02 +13: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: devuelve la cadena del contrato, nunca un double
+00:03 +14: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: «12.50» viaja como 12.50 y se muestra lo que se va a enviar
+00:03 +15: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: tiene nombre accesible y la etiqueta se ve
+00:03 +16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: los montos sugeridos rellenan el campo y se marcan
+00:03 +17: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: a 320 px y texto al 200 % no desborda
+00:03 +18: All tests passed!
+rc=0
+$ flutter test test/widget/comportamiento_test.dart test/widget/campo_de_ejemplo_test.dart test/goldens/atomos_h4_s1_golden_test.dart
+00:02 +29: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: TarjetaDeSolicitud no deja rechazar en blanco
+00:02 +30: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/atomos_h4_s1_golden_test.dart: atomos h4.s1 · claro
+00:03 +31: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/atomos_h4_s1_golden_test.dart: atomos h4.s1 · oscuro
+00:03 +32: All tests passed!
+rc=0

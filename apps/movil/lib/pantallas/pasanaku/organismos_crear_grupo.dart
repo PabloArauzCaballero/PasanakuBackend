@@ -3,10 +3,12 @@ import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/atomos/campo_monto.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
+import 'package:aportaya_diseno/moleculas/item_pasanaku.dart';
 import 'package:aportaya_diseno/moleculas/pregunta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -80,6 +82,19 @@ class FormularioCrearGrupo extends StatelessWidget {
               titulo: TextosDeConversion.crearTitulo,
               explicacion: TextosDeConversion.crearExplicacion,
             ),
+            // Vista previa: así se va a ver el grupo en «Mis grupos» (rueda de tantos turnos
+            // como cupos). Solo refleja lo que se escribe; no calcula nada.
+            ItemPasanaku(
+              nombre: controles.nombre.text.trim().isEmpty
+                  ? TextosDeConversion.vistaPreviaSinNombre
+                  : controles.nombre.text.trim(),
+              rol: TextosDeConversion.vistaPreviaRol,
+              avance: 0,
+              estado: TextosDeConversion.vistaPreviaEstado,
+              tono: Tono.info,
+              turnos: controles.cupos,
+            ),
+            const SizedBox(height: Espacio.s5),
             Pregunta(
               etiqueta: TextosPasanaku.nombreDelGrupo,
               control: Campo(

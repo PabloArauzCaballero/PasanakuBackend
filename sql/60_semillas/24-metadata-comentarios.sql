@@ -934,6 +934,7 @@ COMMENT ON COLUMN aportes.orden_cobro.estado IS '[NEGOCIO] Estado operativo o fa
 COMMENT ON COLUMN aportes.orden_cobro.emitida_en IS '[NEGOCIO] Marca temporal o fecha de emitida en `orden_cobro`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.orden_cobro.expira_en IS '[NEGOCIO] Marca temporal o fecha de expira en `orden_cobro`. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN aportes.orden_cobro.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(80), obligatoria (NOT NULL).';
+COMMENT ON COLUMN aportes.orden_cobro.usuario_pagador_id IS '[NEGOCIO] Identificador de referencia para el concepto de usuario pagador en `orden_cobro`. [SISTEMA] uuid, opcional.';
 COMMENT ON TABLE aportes.qr_cobro IS '[NEGOCIO] El código QR interoperable propiamente dicho: el payload EMVCo, la imagen, el CRC, el banco emisor.. Es la interfaz de pago que el mercado boliviano efectivamente usa. El QR interoperable permite que alguien pague desde la app de **cualquier** banco, no solo del banco de la plataforma. Ese detalle define si el producto es usable o no: obligar a los participantes a abrir cuenta en un banco específico mataría la adopción.
 
 `escaneos` y `registrarEscaneo()` permiten medir el embudo real: cuánta gente ve el QR, cuánta lo escanea, cuánta termina pagando. Si hay muchos escaneos y pocos pagos, hay un problema en la app del banco, no en el recordatorio.

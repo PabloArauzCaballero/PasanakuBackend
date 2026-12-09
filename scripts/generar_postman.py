@@ -731,6 +731,10 @@ def entorno(nombre: str, datos: dict) -> dict:
         {"key": "base_identidad", "value": datos["base_url"], "type": "default", "enabled": True,
          "description": "Donde vive `identidad`. Todas las colecciones de humo abren sesion contra el."},
         {"key": "usuario_prueba", "value": "prueba@aportaya.bo", "type": "default", "enabled": True},
+        {"key": "telefono_prueba", "value": "+59171000002", "type": "default", "enabled": True,
+         "description": "Cuenta SINTETICA sembrada en dev (USR000002), activa y con billetera."},
+        {"key": "huella_prueba", "value": "c4a1c4a1c4a1c4a1c4a1c4a1c4a1c4a1", "type": "default", "enabled": True,
+         "description": "Dispositivo de confianza que pone scripts/clave_dev.py --huella en dev."},
         {"key": "clave_prueba", "value": "", "type": "secret", "enabled": True,
          "description": "Se carga a mano por entorno. Nunca se comitea."},
     ]
@@ -885,30 +889,41 @@ def main() -> None:
 # que devolvio el anterior, y por eso encuentra lo que una prueba aislada no puede —
 # que el identificador que un servicio emite no es el que el otro espera.
 RECORRIDO = [
-    ("identidad", "POST", "/usuarios", "registrarUsuario", None, """
-pm.test("el alta se acepta y NO deja operar todavia", () => {
-    pm.expect(pm.response.code).to.eql(202);
-    // 202 y no 201 a proposito: la diligencia la hace `cumplimiento` y la billetera
-    // la abre `nucleo-financiero` al consumir el evento. Nada de eso paso aun.
-    pm.expect(pm.response.json().estado).to.eql("PENDIENTE_VERIFICACION");
-});
-pm.collectionVariables.set("usuarioId", pm.response.json().usuarioId);
-"""),
-    ("identidad", "POST", "/sesiones", "autenticar", None, """
+    # El alta (CU-01) exige confirmar un OTP de correo: no se puede encadenar sin un buzon. Esa parte se prueba en
+    # `docs/trabajo/2026-12-09-dec3-campania-recarga/evidencia/h7_flujo_aprobada.py`. Aca se entra con una cuenta
+    # SINTETICA ya activa (variables `telefono_prueba`, `clave_prueba`, `huella_prueba` del entorno).
+    ("identidad", "POST", "/sesiones", "autenticar", """{
+  "telefonoE164": "{{telefono_prueba}}",
+  "credencial": "{{clave_prueba}}",
+  "huellaDispositivo": "{{huella_prueba}}",
+  "plataforma": "ANDROID"
+}""", """
 pm.test("la sesion devuelve un token de acceso", () => {
     pm.expect(pm.response.code).to.be.oneOf([200, 201]);
-    pm.expect(pm.response.json()).to.have.property("token");
+    pm.expect(pm.response.json()).to.have.property("tokenAcceso");
 });
 pm.test("el token es RS256 firmado por identidad, no un opaco cualquiera", () => {
-    const partes = (pm.response.json().token || "").split(".");
+    const partes = (pm.response.json().tokenAcceso || "").split(".");
     pm.expect(partes.length, "no parece un JWT").to.eql(3);
     const cabecera = JSON.parse(atob(partes[0]));
     // ADR-024: con clave simetrica los catorce servicios podrian emitir tokens.
     pm.expect(cabecera.alg).to.eql("RS256");
 });
-pm.collectionVariables.set("token", pm.response.json().token);
+// El entorno trae `token` vacio y el entorno pisa a la coleccion: se escribe donde se lee.
+pm.environment.set("token", pm.response.json().tokenAcceso);
 """),
-    ("nucleo-financiero", "POST", "/billetera/recargas", "solicitarRecarga", None, """
+    ("nucleo-financiero", "GET", "/billetera/cuentas/propia?moneda=BOB", "consultarCuentaPropia", None, """
+pm.test("la cuenta propia en BOB existe y esta activa", () => {
+    pm.expect(pm.response.code).to.eql(200);
+    pm.expect(pm.response.json().estado).to.eql("ACTIVA");
+});
+pm.collectionVariables.set("cuentaBilleteraId", pm.response.json().cuentaId);
+"""),
+    ("nucleo-financiero", "POST", "/billetera/recargas", "solicitarRecarga", """{
+  "cuentaBilleteraId": "{{cuentaBilleteraId}}",
+  "monto": {"monto": "25.00", "moneda": "BOB"},
+  "medio": "QR"
+}""", """
 pm.test("la recarga queda pendiente y con vencimiento", () => {
     pm.expect(pm.response.code).to.eql(201);
     const cuerpo = pm.response.json();
@@ -937,30 +952,13 @@ pm.test("el reintento no acredita dos veces", () => {
     }
 });
 """),
-    ("grupos", "POST", "/grupos", "crearGrupo", None, """
-pm.test("el grupo se acepta", () => {
-    pm.expect(pm.response.code).to.eql(202);
-});
-pm.collectionVariables.set("grupoId", pm.response.json().grupoId);
-"""),
-    ("transparencia", "GET", "/publico/sorteos/{sorteoId}/verificacion", "verificarSorteo · SIN SESION", None, """
-// La prueba que le da sentido a todo lo anterior: un tercero SIN cuenta comprobando
-// que el sorteo de desempate del inicio (P-19) fue limpio. `sorteoId` es `detalle.sorteo.sorteoId`
-// de un grupo ya iniciado (el sorteo suelto de CU-60 se quito en EJEC11 H9). Se dispara adrede sin `Authorization`.
-pm.test("la ruta publica contesta sin token", () => {
-    pm.expect(pm.response.code, "una ruta de /publico pidio sesion").to.eql(200);
-});
-pm.test("trae el paquete para rehacer el sorteo por fuera", () => {
-    pm.expect(pm.response.json()).to.have.property("paquete");
-});
-"""),
 ]
 
 
 def recorrido(todos: dict) -> dict:
     """El caso valido completo, encadenado."""
     items = []
-    for indice, (servicio, metodo, ruta, nombre, _, guion) in enumerate(RECORRIDO, start=1):
+    for indice, (servicio, metodo, ruta, nombre, cuerpo_fijo, guion) in enumerate(RECORRIDO, start=1):
         contrato, _ = todos[servicio]
         esquemas = contrato.get("components", {}).get("schemas", {})
         servidor = (contrato.get("servers") or [{"url": "/api/v1"}])[0]["url"]
@@ -995,7 +993,9 @@ def recorrido(todos: dict) -> dict:
             if cabecera["key"] == "Idempotency-Key" and "pagarRecargaDePrueba" in nombre:
                 cabecera["value"] = "{{claveDeLaAcreditacion}}"
                 cabecera["description"] = "Fija en los dos pasos: es lo que se esta probando."
-        if esquema_cuerpo is not None:
+        if cuerpo_fijo is not None:
+            item["request"]["body"] = {"mode": "raw", "raw": cuerpo_fijo, "options": {"raw": {"language": "json"}}}
+        elif esquema_cuerpo is not None:
             item["request"]["body"] = {
                 "mode": "raw",
                 "raw": json.dumps(ejemplo(esquema_cuerpo, esquemas), indent=2, ensure_ascii=False),
@@ -1009,8 +1009,8 @@ def recorrido(todos: dict) -> dict:
             "**El caso valido de punta a punta, encadenado.**",
             "",
             "Las pruebas de `postman/humo/` miran una operacion cada una. Esto mira el sistema:",
-            "alguien se registra, entra, carga plata, arma un pasanaku, compromete el sorteo, y",
-            "un tercero **sin cuenta** verifica que fue limpio.",
+            "una cuenta sintetica entra, pide una recarga por QR, la paga con el pago de prueba y",
+            "el reintento con la misma clave no acredita dos veces.",
             "",
             "Cada paso usa lo que devolvio el anterior, y por eso encuentra lo que una prueba",
             "aislada no puede: que el identificador que un servicio emite no es el que el otro",

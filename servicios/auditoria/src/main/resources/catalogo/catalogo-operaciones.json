@@ -15995,13 +15995,6 @@
           "descripcion": "Campo glosa de la operación"
         },
         {
-          "nombre": "saldoRetenido",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "IGNORADO desde 2.3.0 (R2): el servidor decide si el saldo esta retenido desde el fondeo del pozo de la entrega; afirmarlo desde el cliente no cambia nada. Se acepta hasta la contraccion para no romper clientes que todavia lo mandan."
-        },
-        {
           "nombre": "evidenciaMfa",
           "tipo": "string",
           "requerido": false,
@@ -16055,7 +16048,6 @@
       "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "cuentaDestinoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "glosa": "Ejemplo de texto",
-      "saldoRetenido": true,
       "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {

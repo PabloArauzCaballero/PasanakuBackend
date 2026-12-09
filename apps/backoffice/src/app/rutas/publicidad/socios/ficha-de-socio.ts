@@ -40,7 +40,7 @@ const REQUISITOS = Object.keys(t.faltantes) as Faltante[]
         <ap-esqueleto forma="filas" [lineas]="6" etiqueta="Cargando el expediente" />
       } @else if (expediente.error()) {
         @if (estadoDeError() === 403) { <ap-estado-vacio motivo="porPermiso" [titulo]="t.ficha.sinPermiso" icono="candado" /> }
-        @else if (estadoDeError() === 404) { <ap-estado-vacio [titulo]="t.ficha.noExiste" icono="sinResultados" /> }
+        @else if (estadoDeError() === 404) { <ap-estado-vacio [titulo]="t.ficha.noExiste" explicacion="El socio no existe o fue dado de baja. Volvé al listado de socios y elegí otro." icono="sinResultados" /> }
         @else { <ap-estado-de-error [mensaje]="mensajeDeError()" [trazaId]="trazaDeError()" (reintentar)="expediente.reload()" /> }
       } @else if (expediente.value(); as e) {
         <ap-cabecera-de-pagina eyebrow="Socio comercial" [titulo]="e.razonSocial" [descripcion]="t.ficha.proposito">
