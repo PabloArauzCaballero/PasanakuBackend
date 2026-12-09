@@ -63421,13 +63421,6 @@
           "descripcion": "Campo diasPreaviso de la operación"
         },
         {
-          "nombre": "aprobadoPor",
-          "tipo": "string (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "DEPRECADO (F1.L5.M28, retiro 2027-02-28). El aprobador es el actor de la sesion; si se envia y nombra a otra persona, 422 AP-CU34-06."
-        },
-        {
           "nombre": "actaComite",
           "tipo": "string",
           "requerido": true,
@@ -63537,7 +63530,6 @@
       "nombre": "Ejemplo de texto",
       "tipoCambio": "INCREMENTO",
       "diasPreaviso": 0,
-      "aprobadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "actaComite": "Ejemplo de texto",
       "urlPublicacion": "Ejemplo de texto",
       "hashDocumento": "Ejemplo de texto",
