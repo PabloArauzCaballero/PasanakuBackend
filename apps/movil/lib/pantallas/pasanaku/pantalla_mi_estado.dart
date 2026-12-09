@@ -98,56 +98,64 @@ class PantallaMiEstado extends ConsumerWidget {
                 ]);
               },
               padding: const EdgeInsets.all(Espacio.s4),
+              // Un solo hijo: la pantalla es corta y el contenido se construye entero, como
+              // cuando era un `SingleChildScrollView` (la lectura del lector de pantalla y las
+              // pruebas ven todo sin tener que desplazarse).
               children: [
-                MarcaDeTutorial(
-                  id: 'pasanaku.mi-estado',
-                  hijo: EstadoDePantalla<EstadoDelParticipante>(
-                    valor: estado,
-                    etiquetaDeCarga: TextosPasanaku.cargando,
-                    mensajeVacio: TextosPasanaku.alDia,
-                    // R3-27: el estado y la cuota caen juntos cuando cae `aportes`;
-                    // reintentar uno solo dejaba «Pagar mi cuota» apagado.
-                    reintentar: () {
-                      ref.invalidate(
-                        estadoDelParticipanteProvider(participanteId),
-                      );
-                      _volverAPedirLaCuota(ref);
-                    },
-                    exito: (e) => TarjetaDeAporte(e: e),
-                  ),
-                ),
-                const SizedBox(height: Espacio.s4),
-                // UX-M-01/M-10: pagar es la acción principal cuando hay cuota.
-                AccesoAlAporte(
-                  participanteId: participanteId,
-                  // Con el estado caído, su «Volver a intentar» ya vuelve a pedir la
-                  // cuota (R3-27): no se repite el botón.
-                  conReintentoPropio: !estado.hasError,
-                ),
-                const SizedBox(height: Espacio.s2),
-                EstadoDePantalla(
-                  valor: restriccion,
-                  etiquetaDeCarga: TextosPasanaku.cargando,
-                  mensajeVacio: TextosPasanaku.sinRestriccion,
-                  reintentar: () =>
-                      ref.invalidate(restriccionVigenteProvider(usuarioId)),
-                  exito: (r) => AvisoDeRestriccion(
-                    vigente: r.vigente,
-                    accion: _pagarParaLevantar(context, cuotaAbierta),
-                    // Garantía 1.5.0: lo que la levanta viene por moneda, cada suma con la
-                    // suya; nunca se suman monedas distintas (regla 91.1.2). Vacío: no hay
-                    // deudas vivas, y la pantalla no inventa un monto ni una moneda.
-                    montoQueLaLevanta: r.porMoneda.isEmpty
-                        ? null
-                        : r.porMoneda
-                              .map((d) => _importe(d.monto, d.moneda.value))
-                              .join(' y '),
-                  ),
-                ),
-                const SizedBox(height: Espacio.s5),
-                AccionesDeGrupo(
-                  grupoId: grupoId,
-                  hayAccionPrincipal: !sinCuotas,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    MarcaDeTutorial(
+                      id: 'pasanaku.mi-estado',
+                      hijo: EstadoDePantalla<EstadoDelParticipante>(
+                        valor: estado,
+                        etiquetaDeCarga: TextosPasanaku.cargando,
+                        mensajeVacio: TextosPasanaku.alDia,
+                        // R3-27: el estado y la cuota caen juntos cuando cae `aportes`;
+                        // reintentar uno solo dejaba «Pagar mi cuota» apagado.
+                        reintentar: () {
+                          ref.invalidate(
+                            estadoDelParticipanteProvider(participanteId),
+                          );
+                          _volverAPedirLaCuota(ref);
+                        },
+                        exito: (e) => TarjetaDeAporte(e: e),
+                      ),
+                    ),
+                    const SizedBox(height: Espacio.s4),
+                    // UX-M-01/M-10: pagar es la acción principal cuando hay cuota.
+                    AccesoAlAporte(
+                      participanteId: participanteId,
+                      // Con el estado caído, su «Volver a intentar» ya vuelve a pedir la
+                      // cuota (R3-27): no se repite el botón.
+                      conReintentoPropio: !estado.hasError,
+                    ),
+                    const SizedBox(height: Espacio.s2),
+                    EstadoDePantalla(
+                      valor: restriccion,
+                      etiquetaDeCarga: TextosPasanaku.cargando,
+                      mensajeVacio: TextosPasanaku.sinRestriccion,
+                      reintentar: () =>
+                          ref.invalidate(restriccionVigenteProvider(usuarioId)),
+                      exito: (r) => AvisoDeRestriccion(
+                        vigente: r.vigente,
+                        accion: _pagarParaLevantar(context, cuotaAbierta),
+                        // Garantía 1.5.0: lo que la levanta viene por moneda, cada suma con la
+                        // suya; nunca se suman monedas distintas (regla 91.1.2). Vacío: no hay
+                        // deudas vivas, y la pantalla no inventa un monto ni una moneda.
+                        montoQueLaLevanta: r.porMoneda.isEmpty
+                            ? null
+                            : r.porMoneda
+                                  .map((d) => _importe(d.monto, d.moneda.value))
+                                  .join(' y '),
+                      ),
+                    ),
+                    const SizedBox(height: Espacio.s5),
+                    AccionesDeGrupo(
+                      grupoId: grupoId,
+                      hayAccionPrincipal: !sinCuotas,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -163,7 +171,8 @@ class PantallaMiEstado extends ConsumerWidget {
       : Boton(
           key: const ValueKey('restriccion-pagar'),
           texto: TextosPasanaku.pagarParaLevantar,
-          variante: BotonVariante.urgencia,
+          // Secundario: «Aportar» de arriba ya es el único naranja de la pantalla (A2).
+          variante: BotonVariante.secundario,
           onPressed: () => context.push(
             '/pasanaku/obligaciones/${cuota.obligacionId}/aportar',
           ),

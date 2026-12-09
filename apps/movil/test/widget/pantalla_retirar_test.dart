@@ -115,7 +115,7 @@ void main() {
         find.text('Tu cuenta está en espera de seguridad'),
         findsOneWidget,
       );
-      expect(find.text('Podés retirar a esta cuenta en'), findsOneWidget);
+      expect(find.text('Disponible desde'), findsOneWidget);
     },
   );
 

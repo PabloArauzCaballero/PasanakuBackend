@@ -137,7 +137,7 @@ abstract final class TextosBilletera {
   static const cuentaEnEnfriamiento = 'Tu cuenta está en espera de seguridad';
   static const cuentaEnEnfriamientoDetalle =
       'Después de registrar o cambiar la cuenta esperamos un tiempo antes de enviarle plata. Si pedís el retiro ahora, lo vamos a rechazar.';
-  static const cuentaDisponibleDesde = 'Podés retirar a esta cuenta en';
+  static const cuentaDisponibleDesde = 'Disponible desde';
   static const motivoCuentaSinVerificar =
       'La cuenta de destino todavía no está verificada.';
   static const alias = 'Alias';
