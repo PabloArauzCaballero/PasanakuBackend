@@ -1,0 +1,5 @@
+TEST-bo.aportaya.nucleofinanciero.CU12ProyeccionTest.xml tests="4" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.nucleofinanciero.CU13BilleteraAjenaTest.xml tests="7" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.nucleofinanciero.CU15RechazosTest.xml tests="3" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.nucleofinanciero.CU15Test.xml tests="11" skipped="0" failures="0" errors="0"
+Mutación: se quita registrarLecturaAjena de LecturaDeSaldo -> 7 tests completed, 2 failed (rastro correcto y sin-origen); restaurado (git diff solo con el cambio previsto).

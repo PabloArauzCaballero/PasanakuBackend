@@ -47,7 +47,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | `consultarSaldo` y `listarMovimientosBilletera` registran la lectura ajena (helper `ExtractoRepositorio.registrarLecturaAjena`) | lectura ajena → 1 fila; lectura propia → 0 | `./gradlew :servicios:nucleo-financiero:test` (+ integración si hay PostgreSQL) | TODO |
+| H1.S3.M1 | `consultarSaldo` y `listarMovimientosBilletera` registran la lectura ajena (helper `ExtractoRepositorio.registrarLecturaAjena`) | lectura ajena → 1 fila; lectura propia → 0 | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU13BilleteraAjenaTest'` → 7/7 | HECHO — 7/7, mutación 2 rojos, regresión `test` 145 · `webTest` 165 · `testBarrido` 4 · `integrationTest` 706 sin fallas (`evidencia/H1-S3-M1-*.txt`) |
 
 ### H1.S4 — Tableros (tableros-por-rol H6.S1.M3, H6.S2.M3, H6.S3.M4)
 **CA:** Con Collector caído el servicio sigue respondiendo 200. **Estado:** TODO

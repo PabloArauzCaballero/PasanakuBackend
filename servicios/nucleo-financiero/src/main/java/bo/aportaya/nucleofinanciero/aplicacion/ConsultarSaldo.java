@@ -38,7 +38,12 @@ public class ConsultarSaldo {
 
     /** D2: {@code tienePermisoDelegado} sale del TOKEN ({@code BILLETERA_VER_TERCEROS}), nunca del cuerpo. */
     public Salida ejecutar(UUID cuentaId, ContextoSesion ctx, boolean tienePermisoDelegado) {
-        Salida propia = lectura.ejecutar(cuentaId, ctx, tienePermisoDelegado);
+        return ejecutar(cuentaId, ctx, tienePermisoDelegado, null);
+    }
+
+    /** D9: {@code ipOrigen} es el origen de la peticion; la lectura de una cuenta ajena lo exige para dejar rastro. */
+    public Salida ejecutar(UUID cuentaId, ContextoSesion ctx, boolean tienePermisoDelegado, String ipOrigen) {
+        Salida propia = lectura.ejecutar(cuentaId, ctx, tienePermisoDelegado, ipOrigen);
         if (propia.titularId() == null) {
             // Una cuenta de grupo o de sistema no tiene un titular persona al que preguntarle.
             return propia;
