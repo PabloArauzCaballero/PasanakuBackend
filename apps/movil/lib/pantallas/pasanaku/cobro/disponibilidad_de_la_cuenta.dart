@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/reloj_de_plazo.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,7 +31,7 @@ class DisponibilidadDeLaCuenta extends ConsumerWidget {
         tono: Tono.aviso,
         accion: Boton(
           texto: TextosDelCobro.reintentar,
-          icono: Icons.refresh_rounded,
+          icono: IconosDeMarca.reintentar,
           variante: BotonVariante.secundario,
           cargando: d.isLoading,
           onPressed: d.isLoading ? null : () => ref.invalidate(proveedor),

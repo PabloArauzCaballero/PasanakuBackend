@@ -74,7 +74,7 @@ class TarjetaDeCesion extends StatelessWidget {
               children: [
                 Expanded(child: Divider(color: t.border)),
                 ExcludeSemantics(
-                  child: Icon(Icons.arrow_downward_rounded, color: t.text3),
+                  child: Icon(IconosDeMarca.bajar, color: t.text3),
                 ),
                 Expanded(child: Divider(color: t.border)),
               ],

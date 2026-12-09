@@ -3,6 +3,7 @@ import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../dominio/capturas_del_expediente.dart';
@@ -34,7 +35,7 @@ class OpcionesDeCapturaRechazada extends StatelessWidget {
       Boton(
         texto: textoParaRepetir(cara),
         variante: BotonVariante.secundario,
-        icono: Icons.refresh_rounded,
+        icono: IconosDeMarca.reintentar,
         expandido: true,
         onPressed: onRepetir,
       ),

@@ -94,7 +94,7 @@ class _Perfil extends ConsumerWidget {
           Boton(
             key: const ValueKey('socio-sugerir'),
             texto: TextosDelSocio.sugerir,
-            icono: Icons.lightbulb_outline,
+            icono: IconosDeMarca.idea,
             variante: BotonVariante.secundario,
             expandido: true,
             onPressed: () => HojaDeSugerir.mostrar(context, perfil),

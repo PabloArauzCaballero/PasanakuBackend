@@ -1,6 +1,7 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../dominio/capturas_del_expediente.dart';
@@ -37,11 +38,7 @@ class PieDeCapturas extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.info_outline_rounded,
-                size: Espacio.s4,
-                color: t.text3,
-              ),
+              Icon(IconosDeMarca.estadoInfo, size: Espacio.s4, color: t.text3),
               const SizedBox(width: Espacio.s1 + Borde.desfase),
               Flexible(
                 child: Text(

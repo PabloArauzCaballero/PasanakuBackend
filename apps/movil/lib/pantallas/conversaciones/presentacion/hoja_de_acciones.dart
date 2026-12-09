@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/organismos/chat/selector_de_reacciones.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../dominio/api_de_conversaciones.dart';
@@ -65,7 +66,7 @@ Future<AccionSobreMensaje?> elegirAccion(
               ),
               const SizedBox(height: Espacio.s3),
               ListTile(
-                leading: const Icon(Icons.delete_outline),
+                leading: const Icon(IconosDeMarca.eliminar),
                 title: const Text(TextosDelChat.borrarParaMi),
                 onTap: () => Navigator.pop(
                   context,
@@ -74,7 +75,7 @@ Future<AccionSobreMensaje?> elegirAccion(
               ),
               if (minutos != null)
                 ListTile(
-                  leading: const Icon(Icons.delete_forever_outlined),
+                  leading: const Icon(IconosDeMarca.eliminarParaSiempre),
                   title: const Text(TextosDelChat.borrarParaTodos),
                   subtitle: Text(TextosDelChat.quedan(minutos)),
                   onTap: () => Navigator.pop(
@@ -84,7 +85,7 @@ Future<AccionSobreMensaje?> elegirAccion(
                 ),
               if (!m.esMio)
                 ListTile(
-                  leading: const Icon(Icons.flag_outlined),
+                  leading: const Icon(IconosDeMarca.bandera),
                   title: const Text(TextosDelChat.denunciar),
                   onTap: () => Navigator.pop(context, const Denunciar()),
                 ),

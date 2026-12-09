@@ -2,6 +2,7 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/identidad/pasos_alta/paso_documento.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +36,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.badge_outlined), findsWidgets);
+    expect(find.byIcon(IconosDeMarca.credencial), findsWidgets);
     expect(find.byIcon(Icons.credit_card), findsNothing);
     expect(tester.takeException(), isNull);
     // La evidencia H4 en docs conserva la captura histórica. El baseline del
@@ -47,7 +48,7 @@ void main() {
 
     await tester.ensureVisible(find.text('Número de CI'));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.badge_outlined), findsWidgets);
+    expect(find.byIcon(IconosDeMarca.credencial), findsWidgets);
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(PasoDocumento),

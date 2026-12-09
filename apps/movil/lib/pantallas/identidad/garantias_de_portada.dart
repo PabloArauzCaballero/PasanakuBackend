@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import 'textos.dart';
@@ -19,13 +20,16 @@ class GarantiasDePortada extends StatelessWidget {
   const GarantiasDePortada({super.key});
 
   static const _garantias = <({IconData icono, String texto})>[
-    (icono: Icons.lock_outline, texto: TextosIdentidad.portadaGarantiaCustodia),
     (
-      icono: Icons.receipt_long_outlined,
+      icono: IconosDeMarca.candado,
+      texto: TextosIdentidad.portadaGarantiaCustodia,
+    ),
+    (
+      icono: IconosDeMarca.comprobante,
       texto: TextosIdentidad.portadaGarantiaRegistro,
     ),
     (
-      icono: Icons.event_available_outlined,
+      icono: IconosDeMarca.fechaConfirmada,
       texto: TextosIdentidad.portadaGarantiaTurno,
     ),
   ];

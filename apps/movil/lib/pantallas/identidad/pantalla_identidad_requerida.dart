@@ -2,6 +2,7 @@ import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -89,28 +90,28 @@ class _Contenido extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icono, titulo, detalle, accion, alTocar) = switch (cuenta) {
       EstadoDeCuenta.sinVerificar => (
-        Icons.verified_user_outlined,
+        IconosDeMarca.identidadVerificada,
         TextosDeVerificacion.requeridaTitulo,
         TextosDeVerificacion.requeridaDetalle,
         TextosDeVerificacion.requeridaVerificar,
         onVerificar,
       ),
       EstadoDeCuenta.enRevision => (
-        Icons.hourglass_top,
+        IconosDeMarca.enEspera,
         TextosDeVerificacion.cuentaEnVerificacionTitulo,
         TextosDeVerificacion.requeridaEnRevisionDetalle,
         TextosDeVerificacion.requeridaVerEstado,
         onVerEstado,
       ),
       EstadoDeCuenta.verificada => (
-        Icons.check_circle,
+        IconosDeMarca.listo,
         TextosDeVerificacion.requeridaVerificadaTitulo,
         TextosDeVerificacion.requeridaVerificadaDetalle,
         TextosDeVerificacion.activarCuenta,
         onActivar,
       ),
       EstadoDeCuenta.otro => (
-        Icons.info_outline,
+        IconosDeMarca.estadoInfo,
         TextosDeVerificacion.requeridaTitulo,
         TextosDeVerificacion.requeridaNoDisponible,
         null,

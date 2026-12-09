@@ -163,7 +163,7 @@ class _InvitacionCreadaState extends ConsumerState<InvitacionCreada> {
             texto: _copiado
                 ? TextosInvitacion.copiado
                 : TextosInvitacion.copiarEnlace,
-            icono: _copiado ? Icons.check_rounded : Icons.copy_rounded,
+            icono: _copiado ? IconosDeMarca.tilde : IconosDeMarca.copiar,
             variante: BotonVariante.fantasma,
             expandido: true,
             onPressed: () => _copiar(enlace),

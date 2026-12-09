@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/movimiento.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 /// El marco que va encima de la cámara al escanear: oscurece lo que queda afuera y
@@ -60,7 +61,7 @@ class MarcoDeEscaneo extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.qr_code_scanner_rounded,
+                      IconosDeMarca.escanearQr,
                       size: Espacio.s4 + Espacio.s1,
                       color: t.camaraTinta,
                     ),

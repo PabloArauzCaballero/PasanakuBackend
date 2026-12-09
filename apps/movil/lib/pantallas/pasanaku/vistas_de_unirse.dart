@@ -4,6 +4,7 @@ import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -93,7 +94,7 @@ class IngresoAceptado extends StatelessWidget {
                   color: t.okBg,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.check_rounded, color: t.okTexto),
+                child: Icon(IconosDeMarca.tilde, color: t.okTexto),
               ),
               const SizedBox(width: Espacio.s3),
               Expanded(

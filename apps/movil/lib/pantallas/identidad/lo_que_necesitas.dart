@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import 'textos_de_portada.dart';
@@ -13,11 +14,8 @@ class LoQueNecesitas extends StatelessWidget {
 
   // En el orden del alta: el contacto es el paso 1; el carnet, el 3.
   static const _items = <({IconData icono, String texto})>[
-    (
-      icono: Icons.smartphone_outlined,
-      texto: TextosDePortada.necesitasContacto,
-    ),
-    (icono: Icons.badge_outlined, texto: TextosDePortada.necesitasCarnet),
+    (icono: IconosDeMarca.celular, texto: TextosDePortada.necesitasContacto),
+    (icono: IconosDeMarca.credencial, texto: TextosDePortada.necesitasCarnet),
   ];
 
   @override

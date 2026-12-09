@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../dominio/capturas_del_expediente.dart';
@@ -82,7 +83,7 @@ class _Miniatura extends StatelessWidget {
                 ? ColoredBox(
                     color: Paleta.white.withValues(alpha: 0.1),
                     child: Icon(
-                      Icons.account_circle_outlined,
+                      IconosDeMarca.cuentaDePerfil,
                       color: color,
                       size: 34,
                     ),
@@ -91,7 +92,7 @@ class _Miniatura extends StatelessWidget {
                     image: proveedorDeCaptura(captura!.ruta, cacheWidth: 228),
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => const Icon(
-                      Icons.account_circle_outlined,
+                      IconosDeMarca.cuentaDePerfil,
                       color: Paleta.white,
                     ),
                   ),
