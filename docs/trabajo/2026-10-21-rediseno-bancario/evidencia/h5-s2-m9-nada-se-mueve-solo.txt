@@ -1,0 +1,11 @@
+H5.S2.M9 · prueba de diez segundos en pantallas raíz (2026-12-08)
+Entorno: Linux x86_64, Flutter 3.44.8.
+`apps/movil/test/a11y/nada_se_mueve_solo_test.dart`: monta la pantalla, la asienta, deja correr 10 s de reloj de prueba y exige
+`binding.hasScheduledFrame == false` (ningún cuadro programado: ni shimmer, ni latido, ni loop). Control negativo: un
+`CircularProgressIndicator` SÍ deja cuadro programado (la prueba detecta lo que debe detectar).
+Cubre Inicio, Grupos, Perfil y Ayuda × claro/oscuro. NO cubre la Tienda (5ª pantalla raíz) ni los estados de carga (donde el
+esqueleto SÍ se mueve a propósito) ni el turno actual.
+
+$ flutter test test/a11y/nada_se_mueve_solo_test.dart
+00:01 +9: All tests passed!
+Es una prueba automática, no el MP4 que pide el DoD: queda `A MEDIAS` solo por el video (dispositivo).

@@ -103,5 +103,35 @@ void main() {
       await t.pumpWidget(_rodillo('12,5'));
       expect(t.takeException(), isA<FormatException>());
     });
+
+    testWidgets(
+      'límite: con decimales discretos, solo los decimales se achican y no pierden cifras',
+      (t) async {
+        await t.pumpWidget(
+          conTema(
+            const RodilloDeCifras(
+              monto: '1240.50',
+              moneda: 'BOB',
+              estilo: TextStyle(fontSize: 40),
+              decimalesDiscretos: true,
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(_leido(t), 'Bs 1.240,50');
+        double tam(String c) => t
+            .widgetList<Text>(
+              find.descendant(
+                of: find.byType(RodilloDeCifras),
+                matching: find.text(c),
+              ),
+            )
+            .first
+            .style!
+            .fontSize!;
+        expect(tam('1'), 40);
+        expect(tam('5'), closeTo(24, 0.001));
+      },
+    );
   });
 }

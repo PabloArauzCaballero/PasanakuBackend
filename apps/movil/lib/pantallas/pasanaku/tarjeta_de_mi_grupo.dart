@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/avatar.dart';
 import 'package:aportaya_diseno/atomos/chip_estado.dart';
+import 'package:aportaya_diseno/atomos/heroe_de_texto.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
@@ -46,11 +47,12 @@ class TarjetaDeMiGrupo extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        nombre,
-                        style: Tipo.titulo3.copyWith(color: t.text),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      // Hero compartido: el nombre viaja al título del detalle (H5.S2.M3).
+                      HeroeDeTexto(
+                        etiqueta: etiquetaDeHeroeDelGrupo(grupo.grupoId),
+                        texto: nombre,
+                        estilo: Tipo.titulo3.copyWith(color: t.text),
+                        maxLineas: 2,
                       ),
                       const SizedBox(height: Espacio.s1),
                       Text(
