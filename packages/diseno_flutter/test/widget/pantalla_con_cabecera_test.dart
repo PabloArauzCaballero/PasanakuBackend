@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -179,4 +180,60 @@ void cambioDeTemaEnCaliente() {
       expect(_colorDeLaFranja(t), Tokens.claro.bg);
     });
   }
+
+  group('conVolver', () {
+    Finder volver() => find.byWidgetPredicate(
+      (w) => w is BotonDeCabecera && w.etiqueta == 'Volver',
+    );
+
+    Future<void> empujar(WidgetTester t, {required bool conVolver}) async {
+      await t.pumpWidget(
+        conTema(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => Scaffold(
+                    body: PantallaConCabecera(
+                      titulo: 'Subiendo',
+                      conVolver: conVolver,
+                      cuerpo: ListView(),
+                    ),
+                  ),
+                ),
+              ),
+              child: const Text('ir'),
+            ),
+          ),
+          pantallaEntera: true,
+        ),
+      );
+      await t.tap(find.text('ir'));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('correcto: por defecto, con pantalla anterior hay flecha', (
+      t,
+    ) async {
+      await empujar(t, conVolver: true);
+      expect(volver(), findsOneWidget);
+    });
+
+    testWidgets(
+      'límite: con conVolver en falso no hay flecha aunque pueda volver',
+      (t) async {
+        await empujar(t, conVolver: false);
+        expect(volver(), findsNothing);
+        expect(find.text('Subiendo'), findsWidgets);
+      },
+    );
+
+    testWidgets(
+      'inválido: sin pantalla anterior y con conVolver, tampoco hay',
+      (t) async {
+        await t.pumpWidget(conTema(_pantalla('Solo'), pantallaEntera: true));
+        expect(volver(), findsNothing);
+      },
+    );
+  });
 }

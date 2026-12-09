@@ -8,6 +8,7 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
     required this.titulo,
     required this.accion,
     required this.alVolver,
+    required this.conVolver,
     required this.heroe,
     required this.arriba,
     required this.altoDelTitulo,
@@ -18,6 +19,7 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
   final String titulo;
   final Widget? accion;
   final VoidCallback? alVolver;
+  final bool conVolver;
   final Object? heroe;
   final double arriba;
   final double altoDelTitulo;
@@ -36,7 +38,8 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double desplazado, bool encima) {
     final avance = (desplazado / (maxExtent - minExtent)).clamp(0.0, 1.0);
-    final puedeVolver = alVolver != null || Navigator.of(context).canPop();
+    final puedeVolver =
+        conVolver && (alVolver != null || Navigator.of(context).canPop());
     return DecoratedBox(
       decoration: BoxDecoration(
         color: t.bg,
@@ -148,6 +151,7 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
       viejo.titulo != titulo ||
       viejo.accion != accion ||
       viejo.heroe != heroe ||
+      viejo.conVolver != conVolver ||
       viejo.arriba != arriba ||
       viejo.altoDelTitulo != altoDelTitulo;
 }
