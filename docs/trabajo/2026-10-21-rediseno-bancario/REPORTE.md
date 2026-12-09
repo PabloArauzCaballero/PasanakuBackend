@@ -1,4 +1,4 @@
-> **AVANCE: 86 / 126 — 68,3 %.** (`plan_status.py`, 2026-12-09, tras fusionar `origin/dev` con las sesiones dec2-a e impl-B; `A MEDIAS` cuenta como no hecha)
+> **AVANCE: 86 / 126 — 68,3 %.** (`plan_status.py`, 2026-12-09, sesión dec3-B: ninguna fila nueva llegó a HECHO; `A MEDIAS` cuenta como no hecha)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -414,3 +414,30 @@ Dispositivo real (háptico, cuadros, cámara); los MP4 **no están en git** (`.g
 
 ### Procesos
 Ninguno corriendo al cerrar (verificar con `pgrep -f flutter`). `dart_test.yaml` de `apps/movil` restaurado.
+
+## Sesión dec3-B, H5 en adelante (2026-12-09, rama `claude/dec3-rediseno-b-20261209`, base `origin/dev`)
+Avance de esta sesión: **0 filas pasan a HECHO** (86 / 126 se mantiene); 5 filas de H6.S2 siguen `A MEDIAS` con más cosas andando. Ninguna cumple todavía su CA completa ni la comparación «antes → después».
+Peldaño de evidencia por área (regla 30): app móvil **TESTED** + prueba visual de las pantallas tocadas (capturas en Linux, miradas); no VERIFIED (sin runtime contra backend).
+
+### A medias (las cuatro respuestas)
+| Fila | Qué anda | Qué no anda | Qué falta | Dónde quedó |
+|---|---|---|---|---|
+| H6.S2.M6 transparencia | Sello de la cadena como héroe, título corto, cifra de bloques, «Dónde falla»; 4 pruebas; 24 capturas íntegra/rota | Pozo y libro de movimientos | Lectura del mayor por grupo (el contrato CU-73 solo trae integridad y conteo) o decisión de negocio | `pantalla_transparencia.dart`, `textos.dart`; compila, pruebas verdes |
+| H6.S2.M8 retiro | Hoja de confirmación antes de enviar, resultado con `EstadoDeTramite`, sin el valor crudo del servidor; 3 pruebas | Comparación lado a lado de la permuta; la permuta no se re-capturó | Capturas del traspaso y la comparación | `pantalla_retiro.dart`, `textos_de_tramites_del_grupo.dart` |
+| H6.S2.M7 turno | Rueda de 200 dp protagonista; 4 pruebas; 6 capturas | Revelado animado del sorteo | Animación con reducir movimiento y su prueba | `pantalla_turno.dart` |
+| H6.S2.M3 grupos/nuevo | Vista previa de la tarjeta del grupo; 1 prueba nueva, 2 ajustadas (mismo valor, el nombre ahora está también en la tarjeta) | Asistente por pasos y monto grande | Partir el formulario (rompe ~20 pruebas) | `organismos_crear_grupo.dart`, `textos_de_conversion.dart` |
+| H6.S2.M10 escáner | Marco animado sin bucle y quieto con reducir movimiento (3 pruebas), vista previa de unirse | Marco sobre cámara real | Teléfono real; comparación con el «antes» | `test/pasanaku/marco_de_escaneo_test.dart` |
+
+### Evidencia
+`evidencia/h6-b-sello-y-retiro.txt` (comandos y salidas literales). Cierre: `dart analyze --fatal-infos` limpio · `flutter test test/pasanaku test/widget test/unidad test/goldens test/a11y test/navegacion` → `+1543: All tests passed!` (exit 0) · `verificar_frontend.py movil` → «TODO OK» · `verificar_criterios.py` → «Sin divergencias» · `./gradlew testBarrido` → exit 0 (con Postgres 16 en 5433 y `aplicar.sql`) · `generateOpenApiClients` sin diff en git.
+
+### No cubierto
+Filas H5.S2.M3/M6, H5.S3.M1, H6.S1.M1–M4, H6.S2.M1/M4/M9, H6.S3.*, H6.S4.M1/M2/M3/M5/M6/M8, H7.S1.M1, H7.S2.M2/M3, H8.S1.M4, H8.S2.M2/M3, H8.S3.*, H9.S1.M1/M3: no se trabajaron en esta sesión (siguen como estaban). Los PNG viven en `evidencia/despues-b/` y no se versionan (`sin_capturas.sh`). No hay «antes» regenerado para comparar. Perfil de rendimiento y teléfono real: no hay en el contenedor.
+
+### Hallazgos
+1. Corregido: el resultado del retiro mostraba «Tu posición es DEUDORA» (valor crudo del servidor, regla 95.2.3).
+2. Ambigüedad (confirmar con Pablo/Cumplimiento): `cadenaRota` dice «Es un hallazgo, se escaló»; la pantalla no sabe si se escaló algo.
+3. Ambigüedad: la instrucción del visor de QR dice «el organizador» frente a D25.
+4. Fuera de alcance, anotado: a 360 dp el riel de turnos se corta en el 7 (desplazamiento horizontal).
+5. Entorno: Flutter no estaba instalado; se instaló 3.44.8 en `/opt/flutter` y se regeneraron clientes y tokens (nada de eso se versiona).
+Procesos: Postgres de la sesión (contenedor `pg`) bajado; sin procesos en background.

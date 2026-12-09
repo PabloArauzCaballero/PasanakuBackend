@@ -1,0 +1,44 @@
+LOGIN USR90 (+591***90) -> 200 requiereFactor=False token=si
+LOGIN USR2 (+591***02) -> 200 requiereFactor=False token=si
+LOGIN USR8 (+591***08) -> 422 requiereFactor=None token=no
+
+== CU-10 · saldo antes: BOB-0000090 disponible=0.00
+POST  /billetera/recargas                                                              -> 201
+orden: {'ordenRecargaId': '9f8f826c-8299-4543-9ee8-7f401636d59e', 'estado': 'PENDIENTE', 'acreditara': {'monto': '200.00', 'moneda': 'BOB'}}
+-- negativo: USR2 (participante ajeno) intenta acreditar la orden de USR90
+POST  /billetera/recargas/9f8f826c-8299-4543-9ee8-7f401636d59e/acreditacion            -> 403 AP-SEG-01
+-- negativo: USR90, TITULAR de la orden, intenta acreditarsela a si mismo (B20)
+POST  /billetera/recargas/9f8f826c-8299-4543-9ee8-7f401636d59e/acreditacion            -> 403 AP-SEG-01
+-- acreditar (TESORERIA, USR8) con Idempotency-Key K
+POST  /billetera/recargas/9f8f826c-8299-4543-9ee8-7f401636d59e/acreditacion            -> 401
+   respuesta 1: None
+-- repetir la MISMA clave K
+POST  /billetera/recargas/9f8f826c-8299-4543-9ee8-7f401636d59e/acreditacion            -> 401
+   respuesta 2: None
+-- repetir con clave NUEVA (la orden ya esta acreditada)
+POST  /billetera/recargas/9f8f826c-8299-4543-9ee8-7f401636d59e/acreditacion            -> 401
+SQL orden: PENDIENTE bruto=200.00 costo=0.00 acreditado=200.00
+SQL transacciones con esa orden: 0
+SQL patas del libro (sentido, monto): ERROR:  invalid input syntax for type uuid: ""
+LINE 1: ...anciero.movimiento_billetera where transaccion_id='' order b...
+                                                             ^
+SQL cuadre de la transacción (suma por sentido): ERROR:  invalid input syntax for type uuid: ""
+LINE 1: ...anciero.movimiento_billetera where transaccion_id='' group b...
+                                                             ^
+SQL asiento contable enlazado: ERROR:  invalid input syntax for type uuid: ""
+LINE 1: ...L') from nucleo_financiero.transaccion_billetera where id=''
+                                                                     ^
+== CU-10 · saldo después: BOB-0000090 disponible=0.00
+
+== CU-12 · saldos antes: BOB-0000090 disponible=0.00 · BOB-0000002 disponible=650.00
+POST  /billetera/transferencias                                                        -> 422 AP-CU12-02
+transferencia: {'codigo': 'AP-CU12-02', 'mensaje': 'Ese destino no existe.', 'detalle': {}, 'trazaId': '38e3f701-e350-4783-85ca-6581c845a1d0'}
+-- repetir la misma clave
+POST  /billetera/transferencias                                                        -> 422 AP-CU12-02
+   respuesta 2: {'codigo': 'AP-CU12-02', 'mensaje': 'Ese destino no existe.', 'detalle': {}, 'trazaId': '0a445af4-6af9-454a-bfb3-a39003ffc29e'}
+-- negativo: USR2 transfiere desde la cuenta de USR90
+POST  /billetera/transferencias                                                        -> 422 AP-CU12-02
+-- negativo: saldo insuficiente
+POST  /billetera/transferencias                                                        -> 422 AP-CU12-02
+== CU-12 · saldos después: BOB-0000090 disponible=0.00 · BOB-0000002 disponible=650.00
+SQL transacciones TRANSFERENCIA por la clave: 0
