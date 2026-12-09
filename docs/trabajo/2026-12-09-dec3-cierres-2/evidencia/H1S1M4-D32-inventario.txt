@@ -1,0 +1,10 @@
+$ grep -c "^|" parametros-provisionales.md
+281
+$ git hash-object parametros-provisionales.md
+bc7066e087ada3b997fbcfe226c5d623bf542768
+(aprobado: bc7066e087ada3b997fbcfe226c5d623bf542768)
+$ muestra de filas con ruta:línea
+| P001 | politica_billetera · GENERAL_BOB / BOB | dias_inactividad_para_limitar=365; requiere_mfa_desde=500.0; ventana_enfriamiento_retiro_horas=24; dias_vigencia_retencion=30; permite_saldo_negativo
+| P002 | politica_redondeo · BOB_COMISION / BOB | unidad_minima=0.1; modo=MAS_CERCANO; aplica_a=COMISION | `infra/seeders/minimos/02-politicas.json:35` | SIN PROCEDENCIA PROPIA (el seeder solo descri
+| P003 | politica_redondeo · BOB_IMPUESTO / BOB | unidad_minima=0.01; modo=MAS_CERCANO; aplica_a=IMPUESTO | `infra/seeders/minimos/02-politicas.json:42` | SIN PROCEDENCIA PROPIA (el seeder solo descr
+| P004 | politica_redondeo · BOB_TOTAL / BOB | unidad_minima=0.1; modo=MAS_CERCANO; aplica_a=TOTAL | `infra/seeders/minimos/02-politicas.json:49` | SIN PROCEDENCIA PROPIA (el seeder solo describe el 

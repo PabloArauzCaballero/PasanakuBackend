@@ -44,7 +44,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Inventario en `docs/trabajo/2026-11-21-plan-correcciones/evidencia/parametros-provisionales.md` | tabla completa con ruta:línea | `grep -c '^|' ` + revisión de rutas | A MEDIAS · inventario generado (`plan-correcciones/evidencia/parametros-provisionales.md`); falta la firma de Pablo |
+| H3.S1.M1 | Inventario en `docs/trabajo/2026-11-21-plan-correcciones/evidencia/parametros-provisionales.md` | tabla completa con ruta:línea | `grep -c '^|' ` + revisión de rutas · 2026-12-09 (dec3-cierres-2, D32): HECHO. Pablo firmó el inventario en `dev` (#825, `parametros-provisionales-APROBACION.md`, hash `bc7066e0`). DoD: `grep -c '^|'` → 281 filas; `git hash-object parametros-provisionales.md` = `bc7066e087ada3b997fbcfe226c5d623bf542768` = hash aprobado; filas con `ruta:línea` (`docs/trabajo/2026-12-09-dec3-cierres-2/evidencia/H1S1M4-D32-inventario.txt`). La confirmación de Cumplimiento es plan-correcciones H3.S8.M7 (BLOQUEADO, de Cumplimiento/Pablo, no bloquea la beta D30). | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
