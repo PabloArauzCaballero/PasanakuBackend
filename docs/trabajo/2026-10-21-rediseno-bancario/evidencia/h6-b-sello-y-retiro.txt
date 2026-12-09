@@ -49,3 +49,9 @@ $ flutter test test/pasanaku test/widget test/unidad test/goldens test/a11y test
 05:20 +1543: All tests passed!  (exit=0)
 Capturas: despues-b/grupos/nuevo__{datos,peorCaso,vacio,error,cargando}__{360,412,600}__{claro,oscuro}.png; miradas nuevo__datos 360 oscuro y nuevo__peorCaso 412 claro.
 No cubierto: asistente por pasos con `BarraDePasos` y monto grande protagonista (siguen como formulario de una sola hoja); la vista previa no refleja monto ni periodicidad.
+
+--- H6.S2.M10 · visor de QR ---
+Mirado en captura (despues-b/grupos/escanear__datos__412__oscuro.png y unirse__datos__412__claro.png): marco de cuatro esquinas, instrucción, alternativa por enlace; la vista previa del grupo antes de unirse con reglamento y casilla. (Los textos «nombre», «montoAporte moneda» son los datos de ejemplo del contrato del arnés.)
+$ flutter test test/pasanaku/marco_de_escaneo_test.dart -> 00:00 +3: All tests passed!  (animado y no en bucle; reducir movimiento: quieto; rechazado con aviso en texto)
+No cubierto: la cámara real (la captura la deja en negro: no hay cámara en el contenedor; checklist de teléfono real), y la comparación «antes → después» (los PNG «antes» no se regeneraron en esta sesión).
+Observado fuera de alcance: «el organizador» en la instrucción del visor frente a D25 (quien crea administra); texto previo, no se tocó.
