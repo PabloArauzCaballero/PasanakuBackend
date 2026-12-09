@@ -27,7 +27,7 @@ import { textosTablero } from './textos'
       @if (sinFuente()) {
         <ap-alerta tono="aviso">{{ t.sinFuente }}</ap-alerta>
       } @else {
-        <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" [identidad]="porId" densidad="compacta" [exportables]="exportables" nombreDeRegistros="endpoints" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.vacio" (reintentar)="endpoints.reload()">
+        <ap-listado [titulo]="t.titulo" explicacionVacio="Todavía no se registró tráfico hoy. Cuando entren las primeras llamadas aparecen acá; si esperabas verlas, revisá la hora de la consulta o la salud del servicio." [columnas]="columnas" [listado]="listado" [carga]="carga()" [identidad]="porId" densidad="compacta" [exportables]="exportables" nombreDeRegistros="endpoints" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.vacio" (reintentar)="endpoints.reload()">
           <ng-template #celda let-f let-columna="columna">
             @switch (columna.clave) {
               @case ('ruta') { <code class="ruta">@for (s of segmentos(f.ruta); track $index) {<span>{{ s }}</span><wbr />}</code> }

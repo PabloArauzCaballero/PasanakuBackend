@@ -1,6 +1,6 @@
 # Reporte — Backoffice: corregir lo roto y llevarlo al estándar del portal de Atlas (corte H0)
 
-> **AVANCE: 24 / 37 — 64,9 %** (`plan_status.py`, 2026-12-08, tras fusionar con dev; H4.B.M1–M5 renumeradas a H4.S1.M1–M5). Hechas hoy: H4.S1.M1 (bandeja de admisiones, DoD corrido) y H4.S1.M3 (consulta de socio comercial). H3.S3.M1 la lleva la otra sesión (A MEDIAS). Siguen en TEST: H1.S1.M2–M4 y H6.S1.M3; por decisión: H4.S1.M4 y H4.S1.M5.
+> **AVANCE: 24 / 37 — 64,9 %** (`plan_status.py`, 2026-12-08, tras fusionar con dev; H4.B.M1–M5 renumeradas a H4.S1.M1–M5). Hechas hoy: H4.S1.M1 (bandeja de admisiones, DoD corrido) y H4.S1.M3 (consulta de socio comercial). H3.S3.M1 la lleva la otra sesión (A MEDIAS). Siguen en TEST: H1.S1.M2–M4 y H6.S1.M3; por decisión: H4.S1.M4 y H4.S1.M5. · 2026-12-09: H3.S3.M1 pasa a HECHO (ver PLAN.md y evidencia/dec3-20261209/).
 >
 > Línea anterior (2026-10-24): **AVANCE: 15 / 31 — 48,4 %.** Solo cuenta lo ya desglosado en microtareas (H0, H1, H3.S1/S3, H6); H2, H4.B y H5 todavía no están desglosadas, así que el total real es mayor. **Nada se verificó contra TEST ni contra la API real:** el entorno no alcanza el host de TEST (H1.S1.M1, bloqueado por Pablo). Todo lo visual y de flujo está en `VERIFIED_FUNCTIONAL_ONLY` contra el simulado (Prism).
 

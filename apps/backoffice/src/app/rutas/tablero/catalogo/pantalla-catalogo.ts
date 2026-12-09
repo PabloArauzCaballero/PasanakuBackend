@@ -44,12 +44,12 @@ const VISTAS = ['tablas', 'esquemas'] as const
     <ap-pestanas [etiqueta]="t.etiquetaDeVistas" [pestanas]="pestanas()" [elegida]="vista()" (elegidaChange)="irA($event)" />
     <div role="tabpanel" [id]="'panel-' + vista()" [attr.aria-labelledby]="'pestana-' + vista()" class="panel">
       @if (vista() === 'esquemas') {
-        <ap-estado-de-pantalla [recurso]="resumenRemoto.recurso" [mensajeVacio]="t.vacio" [etiquetaDeCarga]="t.cargando" (reintentar)="resumenRemoto.recurso.reload()">
+        <ap-estado-de-pantalla [recurso]="resumenRemoto.recurso" [mensajeVacio]="t.vacio" explicacionVacio="El catálogo todavía no tiene resumen. Se genera al inventariar los esquemas; reintentá en unos minutos." [etiquetaDeCarga]="t.cargando" (reintentar)="resumenRemoto.recurso.reload()">
           @if (resumen(); as r) { <ap-vista-esquemas [esquemas]="r.esquemas" /> }
         </ap-estado-de-pantalla>
       } @else {
         <ap-barra-de-filtros [etiquetaDeBusqueda]="t.busqueda" [ayudaDeBusqueda]="t.ayudaDeBusqueda" [busqueda]="filtros().q" [selectores]="selectores()" [textoLimpiar]="t.limpiar" (busquedaChange)="filtrar('q', $event)" (selectorChange)="filtrar($event.nombre, $event.valor)" (limpiar)="limpiarTodo()" />
-        <ap-estado-de-pantalla [recurso]="pagina" [mensajeVacio]="t.vacio" [etiquetaDeCarga]="t.cargando" (reintentar)="pagina.reload()">
+        <ap-estado-de-pantalla [recurso]="pagina" [mensajeVacio]="t.vacio" explicacionVacio="No hay tablas que mostrar. Quitá la búsqueda o elegí otro esquema; si el catálogo está vacío, pedí que lo actualicen." [etiquetaDeCarga]="t.cargando" (reintentar)="pagina.reload()">
           @if (datos(); as p) {
             @if (p.total === 0) {
               <ap-estado-vacio motivo="porFiltro" [titulo]="t.vacio" [explicacion]="t.vacioExplicacion" (actuar)="limpiarTodo()" />

@@ -128,8 +128,9 @@ public class DesembolsosController implements DesembolsosApi {
                         cuerpo.getCuentaDestinoId(),
                         cuerpo.getGlosa(),
                         idempotencyKey.toString(),
-                        // R2 (EJEC10): saldoRetenido del cuerpo se acepta por compatibilidad y se IGNORA; lo decide
-                        // el caso de uso desde el fondeo del pozo (regla 90.1.7).
+                        // R2 (EJEC10): la retencion del saldo la decide el caso de uso desde el fondeo del pozo
+                        // (regla 90.1.7); el cuerpo ya no la trae (contrato 4.0.0). Este valor es la medida de la
+                        // cuenta destino (CU-134), no el saldo.
                         retenida,
                         cuerpo.getEvidenciaMfa()),
                 ctx);

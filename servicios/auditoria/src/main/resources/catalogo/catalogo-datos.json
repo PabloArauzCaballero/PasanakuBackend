@@ -26,7 +26,7 @@
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
    "tablas": 23,
    "tablasDeNegocio": 19,
-   "columnas": 234,
+   "columnas": 235,
    "relaciones": 38,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -3196,6 +3196,16 @@
      "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(80), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_pagador_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de usuario pagador en orden_cobro.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],

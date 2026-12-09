@@ -48,7 +48,7 @@ const EXPORTABLES = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ChipEstado, Fecha, TablaPorCursor],
   template: `
-    <ap-tabla-por-cursor [titulo]="t.plantillas.titulo" [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="versiones" [textoVacio]="t.plantillas.vacio" ayudaDeBusqueda="Busca por código, evento o idioma en la página cargada: el servidor no busca por texto.">
+    <ap-tabla-por-cursor [titulo]="t.plantillas.titulo" explicacionVacio="Todavía no hay plantillas. Creá la primera versión para que los mensajes tengan un texto aprobado." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="versiones" [textoVacio]="t.plantillas.vacio" ayudaDeBusqueda="Busca por código, evento o idioma en la página cargada: el servidor no busca por texto.">
       <ng-template #celda let-r let-columna="columna">
         @switch (columna.clave) {
           @case ('estadoAprobacion') { <ap-chip-estado [tono]="r.estadoAprobacion === 'APROBADA' ? 'ok' : r.estadoAprobacion === 'RECHAZADA' ? 'error' : 'neutro'">{{ aprobacion(r) }}</ap-chip-estado> }

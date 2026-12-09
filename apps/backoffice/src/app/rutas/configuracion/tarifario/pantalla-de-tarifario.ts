@@ -64,7 +64,7 @@ const TONO: Record<TarifarioEnLista['estado'], Tono> = { VIGENTE: 'ok', EN_PREAV
       <ap-alerta tono="info">{{ puedeActivar() ? t.ayudaDeAcciones : comun.soloLectura }}</ap-alerta>
       @if (puesto(); as p) { <ap-alerta tono="ok">{{ p }}</ap-alerta> }
       @if (error(); as e) { <ap-alerta tono="error">{{ e.mensaje }}</ap-alerta> }
-      <ap-tabla-por-cursor [titulo]="t.titulo" [columnas]="columnas()" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="versiones" [textoVacio]="t.vacio" ayudaDeBusqueda="Busca por código o nombre en la página cargada: el servidor no busca por texto.">
+      <ap-tabla-por-cursor [titulo]="t.titulo" explicacionVacio="No hay versiones del tarifario. Cargá la primera para que los cobros tengan una tarifa vigente." [columnas]="columnas()" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="versiones" [textoVacio]="t.vacio" ayudaDeBusqueda="Busca por código o nombre en la página cargada: el servidor no busca por texto.">
         <ng-template #celda let-r let-columna="columna">
           @switch (columna.clave) {
             @case ('estado') { <ap-chip-estado [tono]="tonoDe(r)">{{ etiqueta(r) }}</ap-chip-estado> }

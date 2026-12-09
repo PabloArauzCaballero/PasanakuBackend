@@ -1,6 +1,6 @@
 # Reporte — Tanda 2, lote L3L5
 
-> **AVANCE: 14 / 29 — 48,3 %.** Cierre 2026-12-08: +3 (H1.S1.M1, H4.S1.M1, H4.S1.M2) y H1.S2.M8 BLOQUEADO por DECISION_REQUIRED (fuente del tipo de cambio). H3.S1.M3 sigue A MEDIAS: el congelamiento por grupo no está en `tarifas/src/main`. Detalle en la sección «Cierre 2026-12-08» y en la tabla del PLAN.
+> **AVANCE: 18 / 30 — 60,0 %.** Actualizacion 2026-12-09 (dec3, rama claude/dec3-tanda2-20261209): +1 (H3.S1.M3: consumidor idempotente de grupo_iniciado y consulta por grupo, CU132CongelamientoTest 5/0); H1.S2.M10 sigue A MEDIAS (prueba de concurrencia del tope agregada; propiedad de la cuenta y UNIQUE por clic son decision de negocio). Detalle en docs/trabajo/2026-12-09-dec3-tanda2/REPORTE.md. (Texto anterior del cierre, mas abajo en el historial de git.)
 
 - Actualizado: 2026-11-23 · Plan: [PLAN.md](./PLAN.md) · `dev`: `3debc917`; `test`: #498 (`5dca19d6`).
 - PR hacia `dev`: #428, #431, #434, #437, #444, #448, #453, #485, #486 y #492 están mergeados; #423, #438, #440, #443 y #446 se cerraron al consolidarse sus cambios. #498 promovió `dev` a `test`. No hay PR abiertos de este lote.

@@ -115,9 +115,11 @@ ENV SERVICIO=${SERVICIO}
 # construyendo la imagen (sin Docker en la sesion): lo confirma el paso 17b2 del CI.
 # apt y libapt-pkg6.0t64, igual: Trivy (2026-11-21) marca CVE-2026-109518 (HIGH) en 2.8.3; el parche es
 # 2.8.4ubuntu0.1. Lo confirma el paso 17b2 del CI.
+# libc6 y libc-bin, igual: Trivy (2026-12-09) marca CVE-2026-136270 (HIGH, OUTPUT_CHARSET sin sanear) en
+# 2.39-0ubuntu8.9; el parche es 2.39-0ubuntu8.13. Lo confirma el paso 17b2 del CI.
 RUN groupadd --system app && useradd --system --gid app app \
     && apt-get update \
-    && apt-get install -y --no-install-recommends wget libssl3t64 libbrotli1 apt libapt-pkg6.0t64 \
+    && apt-get install -y --no-install-recommends wget libssl3t64 libbrotli1 apt libapt-pkg6.0t64 libc6 libc-bin \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
