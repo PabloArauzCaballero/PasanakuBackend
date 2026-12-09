@@ -1,0 +1,1 @@
+$ ./gradlew :servicios:publicidad:integrationTest --tests "*CU113Test*" (Postgres 16 real) -> BUILD SUCCESSFUL; CU113Test 10 tests, 0 fallos, 0 omitidos; incluye «concurrencia · F1.L5.M29 · tope bajo carrera» (2 clics de 3,00 contra tope 5,00: 1 cobrado, 1 rechazado, 1 fila en clic_anuncio, consumido <= total)

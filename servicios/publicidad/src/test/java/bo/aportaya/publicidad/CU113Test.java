@@ -192,6 +192,47 @@ class CU113Test extends EscenarioDeCampana {
     }
 
     @Test
+    @DisplayName(
+            "concurrencia · F1.L5.M29 · tope bajo carrera · Dos clics de 3,00 a la vez sobre una campana de 5,00 · Entonces uno entra, el otro responde AP-CU113-03 y el consumido nunca supera el total")
+    void elTopeAguantaLaCarrera() throws Exception {
+        var enAire = campanaEnAire("5.00", "5.00", "3.00", "CPC");
+        var primera = transaccion.execute(t -> entregaCU.entregar(new Entrada(espacioId, null), operaciones));
+        var segunda = transaccion.execute(t -> entregaCU.entregar(new Entrada(espacioId, null), operaciones));
+        var barrera = new CountDownLatch(1);
+        var cobrados = new AtomicInteger();
+        var rechazados = new AtomicInteger();
+
+        try (var piscina = Executors.newFixedThreadPool(2)) {
+            for (var impresion : java.util.List.of(primera.impresionId(), segunda.impresionId())) {
+                piscina.submit(() -> {
+                    try {
+                        barrera.await();
+                        transaccion.execute(t -> entregaCU.registrarClic(impresion, operaciones));
+                        cobrados.incrementAndGet();
+                    } catch (RuntimeException | InterruptedException perdio) {
+                        rechazados.incrementAndGet();
+                    }
+                });
+            }
+            barrera.countDown();
+            piscina.shutdown();
+            assertThat(piscina.awaitTermination(30, TimeUnit.SECONDS)).isTrue();
+        }
+
+        assertThat(cobrados.get()).isEqualTo(1);
+        assertThat(rechazados.get()).isEqualTo(1);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM publicidad.campana_publicitaria WHERE id = ? AND presupuesto_consumido <= presupuesto_total",
+                        enAire.campanaId()))
+                .isEqualTo(1);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM publicidad.clic_anuncio WHERE impresion_id IN (?, ?)",
+                        primera.impresionId(),
+                        segunda.impresionId()))
+                .isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("evento duplicado y fuera de orden: un solo efecto")
     void eventoDuplicadoYFueraDeOrden() {
         var enAire = campanaEnAire("500.00", "50.00", "4.00", "CPC");
