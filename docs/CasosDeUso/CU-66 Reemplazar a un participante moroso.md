@@ -101,6 +101,8 @@ export const ErroresCU66 = {
 | `SIN_ACUERDO_DE_EXPULSION` | El reglamento exige acuerdo del grupo y no lo hay |
 | `CANDIDATO_NO_ELEGIBLE` | No alcanza el KYC mínimo, la reputación mínima, o ya ocupa un cupo del grupo |
 | `MOROSO_REGULARIZADO` | Se puso al día durante el proceso: conserva su cupo y el reemplazo se cierra |
+| `GRUPO_NO_ADMINISTRADO` | 404. Quien llama no administra el grupo del reemplazo, o el reemplazo no existe: misma respuesta (BOLA) |
+| `GRUPOS_NO_RESPONDE` | 503 reintentable. `grupos` no respondió y no se pudo confirmar quién administra el grupo; no se hizo nada |
 
 ## Descomposición atómica
 

@@ -110,6 +110,8 @@ export const ErroresCU67 = {
 | `ENTREGA_EN_CURSO` | Hay una entrega autorizada sin ejecutar: no se liquida con dinero en tránsito |
 | `LIQUIDACION_NO_CUADRA` | La suma de liquidaciones no coincide con la bolsa. **La transacción no confirma** (`R-GRP-13`) |
 | `GRUPO_YA_DISUELTO` | Reintento sobre un grupo cerrado; se devuelve la liquidación existente |
+| `GRUPO_NO_ADMINISTRADO` | 404. Quien llama no administra el grupo, o la disolución no existe: misma respuesta (BOLA) |
+| `GRUPOS_NO_RESPONDE` | 503 reintentable. `grupos` no respondió y no se pudo confirmar quién administra el grupo; no se hizo nada |
 
 ## Descomposición atómica
 
