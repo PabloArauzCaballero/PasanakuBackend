@@ -51,8 +51,7 @@ class CU100PasarelaSimuladaTest extends BaseDeAportes {
 
     @AfterEach
     void limpiar() {
-        dsl.deleteFrom(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("aportes", "webhook_pasarela")))
-                .execute();
+        // El aviso es append-only (R-BIL-36): fixtura.limpiar() lo borra con la barrera de prueba abierta.
         fixtura.limpiar();
     }
 

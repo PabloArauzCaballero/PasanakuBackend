@@ -460,6 +460,9 @@ APPEND_ONLY = {
     # F1.L1.M08 (R-BIL-30): el pago y el reembolso son hechos de dinero; su estado
     # cambia agregando una fila a su historial, nunca con UPDATE sobre el hecho.
     "pago", "reembolso", "historial_estado_pago", "historial_estado_reembolso",
+    # F1.L1.M08 (parte webhook): el aviso de la pasarela es el respaldo de una conciliacion; su resultado se agrega al
+    # historial, nunca con UPDATE sobre el aviso.
+    "webhook_pasarela", "historial_estado_webhook",
 }
 
 # --- tablas particionadas por rango de fecha -----------------------------
@@ -552,6 +555,7 @@ CK_ESTRECHADOS = {
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---
 OVERRIDES = {
+    "webhook_id": "webhook_pasarela",
     "obligacion_id": "obligacion_aporte", "obligacion_origen_id": "obligacion_aporte",
     "registro_id": "registro_incumplimiento", "registro_origen_id": "registro_incumplimiento",
     "fondo_id": "fondo_garantia", "deuda_id": "deuda_participante",

@@ -61,7 +61,15 @@ class AppendOnlyTest extends BaseDeAportes {
     }
 
     @ParameterizedTest(name = "svc_aportes no puede UPDATE ni DELETE aportes.{0}")
-    @ValueSource(strings = {"pago", "reembolso", "historial_estado_pago", "historial_estado_reembolso"})
+    @ValueSource(
+            strings = {
+                "pago",
+                "reembolso",
+                "historial_estado_pago",
+                "historial_estado_reembolso",
+                "webhook_pasarela",
+                "historial_estado_webhook"
+            })
     @DisplayName("rechaza la base que el rol de la aplicacion edite o borre un hecho de dinero")
     void rechazaElRolDeLaAplicacion(String tabla) {
         for (String privilegio : new String[] {"UPDATE", "DELETE"}) {

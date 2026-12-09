@@ -28,8 +28,8 @@ import org.springframework.test.web.servlet.MockMvc;
 /**
  * F1.L1.M07 (ANF-SEG-002, BOLA; regla 98.6) · las lecturas de {@code aportes} que hacen otros servicios las hace el
  * servicio con su identidad, no una persona con un permiso generico: morosos y primera cuota solo
- * {@code SERVICIO_GRUPOS}; el recaudo {@code SERVICIO_ENTREGAS} o {@code SERVICIO_GARANTIA} (y, hasta el paso 3,
- * {@code ENTREGA_EJECUTAR}).
+ * {@code SERVICIO_GRUPOS}; el recaudo {@code SERVICIO_ENTREGAS} o {@code SERVICIO_GARANTIA} (el paso 3 retiro
+ * {@code ENTREGA_EJECUTAR}: con ese permiso responde 403).
  */
 @PruebaWeb(AportesController.class)
 class IdentidadDeServicioWebTest {
@@ -109,7 +109,12 @@ class IdentidadDeServicioWebTest {
     }
 
     @ParameterizedTest(name = "invalido · {0} con {1} pide el recaudo del periodo: 403 y no se lee nada")
-    @CsvSource({"PARTICIPANTE, BILLETERA_VER", "ORGANIZADOR, BILLETERA_VER", "PARTICIPANTE, SERVICIO_GRUPOS"})
+    @CsvSource({
+        "PARTICIPANTE, BILLETERA_VER",
+        "ORGANIZADOR, BILLETERA_VER",
+        "PARTICIPANTE, SERVICIO_GRUPOS",
+        "OPERADOR, ENTREGA_EJECUTAR"
+    })
     void recaudoSoloEntregasYGarantia(String rol, String permiso) throws Exception {
         mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO).with(Sesiones.como(rol, permiso)))
                 .andExpect(status().isForbidden());
@@ -117,7 +122,7 @@ class IdentidadDeServicioWebTest {
     }
 
     @ParameterizedTest(name = "correcto · {0} pasa la guardia del recaudo (no 401 ni 403)")
-    @CsvSource({"SERVICIO_ENTREGAS", "SERVICIO_GARANTIA", "ENTREGA_EJECUTAR"})
+    @CsvSource({"SERVICIO_ENTREGAS", "SERVICIO_GARANTIA"})
     void recaudoDeEntregasYGarantia(String permiso) throws Exception {
         // El caso de uso es un doble sin respuesta: lo que se prueba aca es que la guardia deja pasar y se lo llama.
         mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO).with(Sesiones.como("PARTICIPANTE", permiso)));

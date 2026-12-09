@@ -352,6 +352,21 @@ pago no pueden pasar los dos.
 
 ---
 
+### `HistorialEstadoWebhook` / `historial_estado_webhook`
+
+**Qué es.** Cómo terminó de procesarse cada aviso de la pasarela: de qué estado salió
+(`RECIBIDO`), a cuál llegó (`PROCESADO`, `DESCARTADO` o `FALLIDO`), el motivo y el pago
+que acreditó, si lo hubo.
+
+**Para qué sirve (negocio).** El aviso en crudo es el respaldo de una conciliación y no se
+edita (`R-BIL-30`, regla 91.1.3). Su resultado se agrega acá; la fila del aviso queda tal
+cual llegó. El estado vigente es la última fila; sin filas, `RECIBIDO`.
+
+**Por qué debe existir.** Un `UPDATE` sobre el aviso borra lo que la pasarela dijo y cómo
+lo tratamos. Desde cada estado se sale una sola vez (`uq_historial_estado_webhook_salida`).
+
+---
+
 ### `HistorialEstadoReembolso` / `historial_estado_reembolso`
 
 **Qué es.** Cada cambio de estado de un reembolso: de qué estado a cuál, quién lo

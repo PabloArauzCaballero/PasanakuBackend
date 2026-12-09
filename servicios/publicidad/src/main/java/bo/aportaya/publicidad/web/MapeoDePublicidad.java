@@ -137,4 +137,15 @@ final class MapeoDePublicidad {
                 .orElseGet(
                         () -> org.springframework.http.ResponseEntity.notFound().build());
     }
+
+    /** La clave de idempotencia del encabezado como texto estable para la base (R-PUB-15, R-PUB-16). */
+    static String clave(UUID idempotencyKey) {
+        return idempotencyKey == null ? null : idempotencyKey.toString();
+    }
+
+    static bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Entrada entrada(
+            UUID espacioId, bo.aportaya.publicidad.web.generado.modelo.EntradaEntrega cuerpo, UUID idempotencyKey) {
+        return new bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Entrada(
+                espacioId, cuerpo == null ? null : cuerpo.getUsuarioId(), clave(idempotencyKey));
+    }
 }
