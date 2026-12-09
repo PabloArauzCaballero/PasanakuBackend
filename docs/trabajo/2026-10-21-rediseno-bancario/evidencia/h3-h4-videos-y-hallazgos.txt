@@ -7,7 +7,7 @@ COMO SE PRODUJO (video sin dispositivo):
      -> evidencia/movimiento/cuadros/<pieza>-<tema>-<modo>[-<ancho>]/NNN.png  (~30 cuadros/s, fuentes reales)
   bash herramientas/cuadros_a_mp4.sh   (ffmpeg libx264) -> evidencia/movimiento/mp4/*.mp4 y hojas/*.png (8 cuadros)
   Salida: 3 corridas "All tests passed!" (32 pruebas c/u: 8 piezas x 2 temas x 2 modos); 96 MP4.
-  Los PNG de cuadros no se versionan (.gitignore); los MP4 y las hojas de contactos se agregan con `git add -f`.
+  Ni los PNG, ni los MP4, ni las hojas de contactos se versionan (el gate de CI «capturas no se versionan» lo prohíbe): se regeneran con los dos comandos de arriba y quedan en evidencia/movimiento/{mp4,hojas} del equipo que los corre. Para revisar sin correr nada, ver los adjuntos del PR.
   Modo «normal» = movimiento completo; «reducido» = MediaQuery.disableAnimations.
 
 QUE SE VE (mirado en hojas de contactos y cuadros sueltos):
