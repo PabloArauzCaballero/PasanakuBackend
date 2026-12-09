@@ -124,7 +124,7 @@ class CU13BilleteraAjenaTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "D9 correcto: la lectura de saldo y de movimientos de OTRA persona deja un rastro por lectura, con el origen y sin importes; la propia no deja ninguno")
+            "rls: D9 correcto: la lectura de saldo y de movimientos de OTRA persona deja un rastro por lectura, con el origen y sin importes; la propia no deja ninguno")
     void laLecturaAjenaDejaRastro() {
         UUID ana = fixtura.usuario();
         UUID cuenta = fixtura.billetera(ana, "ESTANDAR", new BigDecimal("10.00"));
@@ -151,7 +151,7 @@ class CU13BilleteraAjenaTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "D9 limite: una lectura ajena sin origen de la peticion no se sirve y no deja fila (sin rastro no se lee)")
+            "rls: D9 limite: una lectura ajena sin origen de la peticion no se sirve y no deja fila (sin rastro no se lee)")
     void sinOrigenNoSeLee() {
         UUID ana = fixtura.usuario();
         UUID cuenta = fixtura.billetera(ana, "ESTANDAR", new BigDecimal("10.00"));
@@ -167,7 +167,7 @@ class CU13BilleteraAjenaTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "D9 invalido: la lectura ajena rechazada (sin permiso, o cuenta inexistente) no deja rastro de una lectura que no ocurrio")
+            "rls: D9 invalido: la lectura ajena rechazada (sin permiso, o cuenta inexistente) no deja rastro de una lectura que no ocurrio")
     void laLecturaRechazadaNoDejaRastro() {
         UUID ana = fixtura.usuario();
         UUID cuenta = fixtura.billetera(ana, "ESTANDAR", new BigDecimal("10.00"));

@@ -61,8 +61,8 @@
 ### H1.S5 — Roles D6 y filas que exigen a Pablo
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | Comprobar en `dev` el estado de H5.S1.M1 y de las filas de TEST en vivo y dejar los motivos al día en los 5 planes | cada fila con motivo, simulación y dependencia | `plan_status.py` por plan | TODO |
-| H1.S5.M2 | (no prevista) `verificar_boveda`/criterios/generadores sin diff, spotless, testBarrido sobre lo tocado | gates en verde | `python3 scripts/verificar_criterios.py` etc. | TODO |
+| H1.S5.M1 | Comprobar en `dev` el estado de H5.S1.M1 y de las filas de TEST en vivo y dejar los motivos al día en los 5 planes | cada fila con motivo, simulación y dependencia | `plan_status.py` por plan | HECHO — motivos y simulaciones al día en los 5 planes; #792 ya estaba en `dev` (H5.S1.M1 corregida); filas de TEST en vivo siguen exigiendo a Pablo |
+| H1.S5.M2 | (no prevista) `verificar_boveda`/criterios/generadores sin diff, spotless, testBarrido sobre lo tocado | gates en verde | `python3 scripts/verificar_criterios.py` etc. | HECHO — el gate detectó 3 pruebas sin el prefijo de criterio (`rls:`); corregido; 130 CU sin divergencias; generadores sin diff; `evidencia/gates-tras-merge.txt` |
 
 ### H1.S6 — Prueba visual
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
