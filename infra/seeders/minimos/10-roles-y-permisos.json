@@ -129,6 +129,14 @@
           "descripcion": "Identidad de servicio: erp consulta los saldos del periodo y las cuentas contables en nucleo-financiero (H4.S5.M1), nunca con el token de una persona"
         },
         {
+          "codigo": "SERVICIO_TRANSPARENCIA",
+          "nombre": "Identidad de servicio: transparencia (hechos del mayor)",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Identidad de servicio: transparencia pregunta a nucleo-financiero los asientos de un grupo en un periodo para sellar el bloque (CU-72, F4.L5.M52) y las excepciones de conciliacion abiertas a aportes, nunca con el token de una persona"
+        },
+        {
           "codigo": "SERVICIO_PUBLICIDAD",
           "nombre": "Identidad de servicio: publicidad (estado del organizador)",
           "ambito": "GLOBAL",

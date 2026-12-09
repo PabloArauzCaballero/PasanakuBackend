@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · transparencia",
-    "description": "# AportaYa · transparencia\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**24 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · transparencia\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**25 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -409,7 +409,7 @@
       ]
     },
     {
-      "name": "sellarBloque · Sellar el bloque de transparencia",
+      "name": "sellarBloque · Sellar el bloque de transparencia con los hechos que manda quien llama",
       "request": {
         "method": "POST",
         "header": [
@@ -438,7 +438,7 @@
           ],
           "variable": []
         },
-        "description": "## Sellar el bloque de transparencia\n\nCon excepciones de conciliacion abiertas NO se sella (R-BIL-12). Un hecho ya sellado no se reescribe: la correccion entra al bloque siguiente como movimiento compensatorio y los dos quedan visibles.\n\n| | |\n| --- | --- |\n| **Servicio** | `transparencia` |\n| **Operacion** | `sellarBloque` |\n| **Ruta** | `POST /api/v1/reputacion/bloques` |\n| **Permiso** | `CADENA_SELLAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Sellar el bloque de transparencia con los hechos que manda quien llama\n\nDEPRECADA (F4.L5.M52, regla 98.1.3): quien llama manda los hechos y el sello firma lo que le digan. Usar `sellarBloqueDesdeElMayor`, donde transparencia busca los hechos en su dueno. Retiro: cuando ningun cliente la llame (hoy, ninguno del monorepo: apps/ y packages/ sin referencias) y Pablo fije la fecha. Con excepciones de conciliacion abiertas NO se sella (R-BIL-12). Un hecho ya sellado no se reescribe: la correccion entra al bloque siguiente como movimiento compensatorio y los dos quedan visibles.\n\n| | |\n| --- | --- |\n| **Servicio** | `transparencia` |\n| **Operacion** | `sellarBloque` |\n| **Ruta** | `POST /api/v1/reputacion/bloques` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"motivo\": \"CIERRE_PERIODO\",\n  \"hechos\": [\n    {\n      \"tipoEntidad\": \"ACUERDO\",\n      \"entidadId\": \"{{entidadId}}\",\n      \"campos\": {},\n      \"ocurridoEn\": \"{{momento_ahora}}\"\n    }\n  ],\n  \"desde\": \"{{momento_ahora}}\",\n  \"hasta\": \"{{momento_ahora}}\",\n  \"excepcionesDeConciliacionAbiertas\": 0\n}",
@@ -458,6 +458,91 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [201, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sellarBloqueDesdeElMayor · Sellar el bloque de transparencia con los hechos del mayor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/reputacion/bloques/desde-el-mayor",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "reputacion",
+            "bloques",
+            "desde-el-mayor"
+          ],
+          "variable": []
+        },
+        "description": "## Sellar el bloque de transparencia con los hechos del mayor\n\nEl cuerpo solo dice QUE grupo y QUE periodo: los hechos los lee transparencia de `nucleo-financiero` (asientos del grupo en `[desde, hasta)`) y las excepciones de conciliacion abiertas de `aportes`, con su identidad de servicio. Con excepciones abiertas NO se sella (R-BIL-12) y un periodo sin asientos tampoco (AP-CU72-06). Si un dueno no responde, 503 reintentable (AP-CU72-05): la cadena no avanza y nada se sella a ciegas. Un hecho ya sellado no se reescribe (regla 91.1.3). Exige CADENA_SELLAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `transparencia` |\n| **Operacion** | `sellarBloqueDesdeElMayor` |\n| **Ruta** | `POST /api/v1/reputacion/bloques/desde-el-mayor` |\n| **Permiso** | `CADENA_SELLAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"motivo\": \"CIERRE_PERIODO\",\n  \"desde\": \"{{momento_ahora}}\",\n  \"hasta\": \"{{momento_ahora}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [201, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

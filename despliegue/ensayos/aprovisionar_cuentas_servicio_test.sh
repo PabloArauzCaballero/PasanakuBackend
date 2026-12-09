@@ -48,7 +48,7 @@
 #
 # Fuera de TEST no sirve ni debe correrse: aborta si identidad no corre con el perfil `local`.
 
-POR_OMISION=(grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad)
+POR_OMISION=(grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad transparencia)
 
 # servicio -> codigo publico (<= 12) · telefono SINTETICO NO ASIGNABLE (en Bolivia ningun numero empieza con 0 despues
 # del +591; cumple el patron ^\+591\d{8}$ del login) · prefijo de variables · rol.
@@ -71,6 +71,9 @@ cuenta_de() {
     erp)         echo "SVCERP +59100009008 ERP SERVICIO_ERP" ;;
     cumplimiento) echo "SVCCUMPLIM +59100009009 CUMPLIMIENTO SERVICIO_CUMPLIMIENTO" ;;
     publicidad)  echo "SVCPUBLICID +59100009010 PUBLICIDAD SERVICIO_PUBLICIDAD" ;;
+    # F4.L5.M52 (CU-72): transparencia le pide al mayor los hechos de un grupo y a aportes sus excepciones de
+    # conciliacion abiertas. Siguiente telefono libre del rango sintetico.
+    transparencia) echo "SVCTRANSPAR +59100009011 TRANSPARENCIA SERVICIO_TRANSPARENCIA" ;;
     *) return 1 ;;
   esac
 }
@@ -80,7 +83,7 @@ OTORGANTE_TELEFONO=+59100009000
 uso() {
   echo "uso: ssh <host> 'bash -s [-- SERVICIO ...]' < aprovisionar_cuentas_servicio_test.sh   crea o completa (idempotente)"
   echo "     ssh <host> 'bash -s -- --estado'      < aprovisionar_cuentas_servicio_test.sh   informa, no escribe"
-  echo "     SERVICIO: grupos | entregas | inversiones | garantia | kyc | organizador | nucleo-financiero"
+  echo "     SERVICIO: grupos | entregas | inversiones | garantia | kyc | organizador | nucleo-financiero | transparencia"
 }
 
 # Genera o reusa clave y semilla, y produce el hash y el cifrado. Todo entra por ENTORNO y sale por stdout como

@@ -67,4 +67,29 @@ public class RecaudoDiarioRepositorio {
 
     public record PorMoneda(
             String moneda, BigDecimal recaudado, BigDecimal conciliado, BigDecimal excepciones, int pagos) {}
+
+    /**
+     * Excepciones no resueltas de los pagos acreditados de un grupo con acreditacion en {@code [desde, hasta)}
+     * (F4.L5.M52, R-BIL-12). El grupo es el de la obligacion que el pago salda.
+     */
+    public int excepcionesAbiertasDelGrupo(
+            DSLContext dsl, java.util.UUID grupoId, OffsetDateTime desde, OffsetDateTime hasta) {
+        return dsl.fetchOne(
+                        """
+                SELECT count(*)::int
+                  FROM aportes.excepcion_conciliacion x
+                  JOIN aportes.conciliacion c ON c.id = x.conciliacion_id
+                  JOIN aportes.pago p ON p.id = c.pago_id
+                  JOIN aportes.obligacion_aporte o ON o.id = p.obligacion_id
+                 WHERE x.estado <> 'RESUELTA'
+                   AND o.grupo_id = ?
+                   AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h WHERE h.pago_id = p.id
+                                  ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1), p.estado) = 'ACREDITADO'
+                   AND p.fecha_hora_acreditacion >= ?::timestamptz AND p.fecha_hora_acreditacion < ?::timestamptz
+                """,
+                        grupoId,
+                        desde,
+                        hasta)
+                .get(0, Integer.class);
+    }
 }

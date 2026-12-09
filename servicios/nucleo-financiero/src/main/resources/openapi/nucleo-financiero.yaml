@@ -38,7 +38,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 1.13.0
+  version: 1.14.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1395,6 +1395,45 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/grupos/{grupoId}/hechos:
+    get:
+      operationId: consultarHechosDelGrupo   # CU-72 de transparencia · lectura de servicio (F4.L5.M52, regla 98.1.1)
+      summary: Los asientos del mayor de un grupo en un periodo, como hechos para sellar
+      description: >-
+        Lectura de SOLO servicio para `transparencia` (sellar el bloque CU-72), que dejaba que quien llamaba mandara los
+        hechos en el cuerpo. Devuelve UN hecho por asiento NO borrador del grupo cuya fecha cae en `[desde, hasta)` y cuyo origen es de un tipo
+        que el sello sabe guardar (PAGO, ENTREGA o COBERTURA: el catalogo cerrado de `registro_sellado`; el tipo del
+        hecho es el origen del asiento y su `entidadId` el id de ese origen), ordenados por numero de asiento, con el total del debe y del haber POR MONEDA (nunca se suman monedas distintas,
+        regla 91.1.2). Los reversos son asientos propios y aparecen como tales: el mayor no se corrige, se contra-asienta
+        (regla 91.1.3). Un periodo sin asientos devuelve la lista vacia. Exige la identidad de servicio
+        SERVICIO_TRANSPARENCIA (ADR-024).
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: desde
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+        - name: hasta
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Los hechos del mayor en el periodo (vacio si no hay asientos)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HechosDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU72-07 SOLO_SERVICIO (defensa en profundidad) · AP-CU72-08 periodo invertido o de mas de 366 dias
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/cuentas-contables:
     get:
       operationId: consultarCuentasContables   # CU-106 de erp · lectura de servicio (H4.S5.M1, lote I)
@@ -2515,6 +2554,33 @@ components:
         codigo: { type: string, maxLength: 20 }
         tipo: { type: string, maxLength: 15 }
         saldo: { $ref: '#/components/schemas/Dinero' }
+    HechosDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, desde, hasta, hechos]
+      properties:
+        grupoId: { type: string, format: uuid }
+        desde: { type: string, format: date-time }
+        hasta: { type: string, format: date-time }
+        hechos:
+          type: array
+          maxItems: 5000
+          items: { $ref: '#/components/schemas/HechoDelMayor' }
+    HechoDelMayor:
+      type: object
+      additionalProperties: false
+      required: [tipoEntidad, entidadId, ocurridoEn, campos]
+      properties:
+        tipoEntidad: { type: string, enum: [PAGO, ENTREGA, COBERTURA] }
+        entidadId: { type: string, format: uuid, description: 'el id del origen (pago, entrega o cobertura) del asiento' }
+        ocurridoEn: { type: string, format: date-time }
+        campos:
+          type: object
+          maxProperties: 20
+          additionalProperties: { type: string, maxLength: 80 }
+          description: >-
+            numero, asientoId, estado, y por cada moneda `debe.<MONEDA>` y `haber.<MONEDA>` como cadena
+            decimal con dos decimales. El importe va siempre pegado a su moneda (regla 91.1.2).
     CuentasContables:
       type: object
       additionalProperties: false
