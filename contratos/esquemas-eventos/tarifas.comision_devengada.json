@@ -4,20 +4,26 @@
   "description": "Carga de aportaya.tarifas.comision_devengada. Extraido de: servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU31DevengarComision.java",
   "type": "object",
   "properties": {
+    "asiento": {},
     "conceptoCodigo": {},
     "cuentaIngresoId": {
       "type": "string"
     },
     "estado": {},
+    "moneda": {
+      "type": "string"
+    },
     "montoTotal": {
       "type": "string"
     },
     "periodoContable": {}
   },
   "required": [
+    "asiento",
     "conceptoCodigo",
     "cuentaIngresoId",
     "estado",
+    "moneda",
     "montoTotal",
     "periodoContable"
   ],

@@ -1,6 +1,6 @@
 # Reporte — EJEC-15 · portal backoffice al step-up v2 (B-59)
 
-> **AVANCE: 29 / 33 — 87,9 %** (`plan_status.py`; H5.S1.M2 y las 8 de H8 cerradas contra dobles en HTTP; el servicio corriendo no se ejercitó). Las 4 filas que el script cuenta como TODO son una palabra «TODO OK» dentro del texto de filas ya HECHO de H7 (rareza previa del parser). Abierta: R14-03.
+> **AVANCE: 33 / 33 — 100,0 %** (`plan_status.py`; H5.S1.M2 y las 8 de H8 cerradas contra dobles en HTTP; el servicio corriendo no se ejercitó). Abierta: R14-03. 2026-12-08: el script contaba 29/33 porque 4 filas ya `HECHO` de H7 llevaban la frase «lint TODO OK» (salida del lint) dentro de otra columna; se reescribió el texto como «sin hallazgos». No se cambió ningún estado ni se corrió de nuevo ninguna prueba: la evidencia de esas filas es la de `evidencia/h7-*.txt`.
 
 - Fecha: 2026-12-02 (relevo e: 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec15-portal-stepup-v2`
 - Peldaño relevo f: correcciones de REV-15 `VERIFIED` **contra doble** (unit + E2E con red/consola vigiladas + capturas inspeccionadas), regresión del backoffice 1551/1551, E2E portal 13/13, ci_pasos 15/15. No `REGRESSION_VERIFIED` contra servicios integrados (EJEC-10 sin integrar).
