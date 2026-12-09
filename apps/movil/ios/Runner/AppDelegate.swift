@@ -1,4 +1,5 @@
 import Flutter
+import LocalAuthentication
 import UIKit
 import Vision
 
@@ -6,6 +7,7 @@ import Vision
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let proteccionPantalla = ProteccionPantalla()
   private let lectorDeRostro = LectorDeRostroVision()
+  private let desbloqueo = DesbloqueoLocalIos()
 
   override func application(
     _ application: UIApplication,
@@ -21,6 +23,9 @@ import Vision
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LectorDeRostroVision") {
       lectorDeRostro.registrar(con: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DesbloqueoLocalIos") {
+      desbloqueo.registrar(con: registrar.messenger())
     }
   }
 }
@@ -178,5 +183,65 @@ final class LectorDeRostroVision {
       }
     }
     return buffer
+  }
+}
+
+/// Atiende `bo.aportaya/biometria` con Face ID o Touch ID, y el código del teléfono si
+/// la biometría falla o no está configurada: el mismo contrato que `DesbloqueoLocal.kt`
+/// en Android (`disponible` → Bool; `confirmar(motivo)` → `true` si confirmó, `false` si
+/// la persona canceló, error `DESBLOQUEO` si el sistema no pudo abrir el diálogo).
+/// Confirma presencia local; no autentica ante el servidor (regla 2 del shell).
+final class DesbloqueoLocalIos {
+  private var contextoActual: LAContext?
+
+  func registrar(con mensajero: FlutterBinaryMessenger) {
+    let canal = FlutterMethodChannel(name: "bo.aportaya/biometria", binaryMessenger: mensajero)
+    canal.setMethodCallHandler { [weak self] llamada, resultado in
+      guard let self else { return resultado(false) }
+      switch llamada.method {
+      case "disponible": resultado(self.disponible())
+      case "confirmar":
+        let motivo = (llamada.arguments as? [String: Any])?["motivo"] as? String
+        self.confirmar(motivo ?? "Confirmá que sos vos", resultado)
+      default: resultado(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private func disponible() -> Bool {
+    var error: NSError?
+    return LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &error)
+  }
+
+  private func confirmar(_ motivo: String, _ resultado: @escaping FlutterResult) {
+    // Cada pedido nuevo reemplaza al anterior, como en Android.
+    contextoActual?.invalidate()
+    let contexto = LAContext()
+    contexto.localizedCancelTitle = "Cancelar"
+    contextoActual = contexto
+    var error: NSError?
+    guard contexto.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+      return resultado(
+        FlutterError(
+          code: "DESBLOQUEO",
+          message: "\(error?.code ?? -1): \(error?.localizedDescription ?? "Sin Face ID ni código configurados")",
+          details: nil))
+    }
+    contexto.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: motivo) { ok, fallo in
+      DispatchQueue.main.async {
+        if ok { return resultado(true) }
+        let codigo = (fallo as? LAError)?.code
+        switch codigo {
+        case .userCancel?, .appCancel?, .systemCancel?, .userFallback?, nil:
+          resultado(false)
+        default:
+          resultado(
+            FlutterError(
+              code: "DESBLOQUEO",
+              message: "\(codigo!.rawValue): \(fallo?.localizedDescription ?? "")",
+              details: nil))
+        }
+      }
+    }
   }
 }
