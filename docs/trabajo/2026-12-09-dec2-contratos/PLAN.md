@@ -16,7 +16,7 @@
 ## H1 — D26 · Traspaso con identidad caída → 503
 **CA:** Dado un traspaso cuyo entrante tiene KYC consultable, cuando identidad no responde (red, circuito abierto, 5xx), entonces 503 `AP-CU64-…` reintentable sin crear traspaso; KYC no aprobado sigue siendo 422; alta de grupo y postulación siguen degradando a NINGUNO.
 **DoD:** tests dirigidos en verde, salida en `evidencia/`.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@
 ## H2 — D28 · Retiro de `cobrarAporte`
 **CA:** Dado el contrato de aportes, cuando alguien llama `POST /aportes/obligaciones/{id}/pagos`, entonces 410 con mensaje de actualizar la app, sin efecto; `pagarCuotaConSaldo` intacta; la operación no existe en OpenAPI ni clientes.
 **DoD:** `:servicios:aportes:test :servicios:aportes:webTest` + grep vacío.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -39,13 +39,13 @@
 ## H3 — D29 · Cotización oficial del BCB
 **CA:** Dado el día, cuando corre la tarea, entonces se guarda en `catalogo.tipo_cambio` la cotización oficial con URL, fecha y hora; si la fuente falla no se inventa y se alerta; una cotización vencida rechaza la conversión.
 **DoD:** `CU30TipoDeCambioTest` con base real + doble con HTML grabado en tres niveles.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Verificar el formato real de la página del BCB (regla 00) | Formato documentado en evidencia o BLOQUEADO con causa | `curl` a la página del BCB | HECHO |
-| H3.S1.M2 | Parser + descarga con doble (HTML grabado) en tres niveles | correcto / límite / inválido pasan | `./gradlew :servicios:tarifas:test --tests '*Bcb*'` | TODO |
-| H3.S1.M3 | Tarea programada diaria + persistencia en `catalogo.tipo_cambio` + alerta | segunda corrida no duplica | `CU30TipoDeCambioTest` | TODO |
+| H3.S1.M2 | Parser + descarga con doble (HTML grabado) en tres niveles | correcto / límite / inválido pasan | `./gradlew :servicios:tarifas:test --tests '*Bcb*'` | HECHO |
+| H3.S1.M3 | Tarea programada diaria + persistencia en `catalogo.tipo_cambio` + alerta | segunda corrida no duplica | `CU30TipoDeCambioTest` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

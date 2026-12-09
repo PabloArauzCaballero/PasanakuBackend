@@ -1,0 +1,27 @@
+-- esquema aplicado (aplicar.sql dos veces, exit 0): columna, CK y permisos
+ column_name | is_nullable | character_maximum_length 
+-------------+-------------+--------------------------
+ fuente_url  | YES         |                      500
+(1 row)
+
+          conname           |                                                pg_get_constraintdef                                                 
+----------------------------+---------------------------------------------------------------------------------------------------------------------
+ ck_tipo_cambio_url_del_bcb | CHECK ((((fuente)::text <> 'BCB'::text) OR ((fuente_url IS NOT NULL) AND (length(btrim((fuente_url)::text)) > 0))))
+(1 row)
+
+ insert_svc_tarifas | delete_svc_tarifas | insert_svc_grupos 
+--------------------+--------------------+-------------------
+ t                  | f                  | f
+(1 row)
+
+-- verificacion: huerfanos/duplicados/nulos indebidos (BCB sin URL, par/fecha duplicado)
+ bcb_sin_url 
+-------------
+           0
+(1 row)
+
+ duplicados 
+------------
+          0
+(1 row)
+
