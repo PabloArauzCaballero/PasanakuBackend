@@ -1,0 +1,13 @@
+H6.S2.M4 — «Invitar al grupo» (dec4, 2026-12-09). Peldaño: VERIFIED_FUNCTIONAL_ONLY → con prueba visual real, VERIFIED (visual) para la vista; sin hoja de compartir real.
+
+Comando: cd apps/movil && bash scripts/test_capturas.sh --plain-name "invitar" test/capturas/rediseno/h6_dec4_capturas_test.dart
+Resultado: «+84: All tests passed!» (12 capturas propias: con-enlace/sin-enlace × 360/412/768 × claro/oscuro; el resto son de otros generadores que coinciden con el filtro).
+Capturas (locales, gitignored por política del repo; scripts/ci/sin_capturas.sh): docs/trabajo/2026-12-09-dec4-rediseno/evidencia/capturas/invitar-*.png
+
+Miradas una por una: con-enlace 360 claro, 412 oscuro, 768 claro; sin-enlace 768 claro.
+  - La tarjeta compartible (nombre del grupo, QR sobre blanco, vista previa del enlace) se ve íntegra en ambos temas, sin desborde ni texto cortado.
+  - «Compartir QR por WhatsApp» es la acción primaria; «Compartir enlace» y «Copiar» son secundarias; la vigencia va en palabras («Sirve hasta el 16 dic 2026…»).
+  - Estado vacío orienta («Un enlace para todo el grupo… Crear enlace del grupo»).
+Observaciones (no corregidas, fuera de la CA): en 768 la tarjeta se estira al ancho (no hay tope de ancho como en el alta); la sombra de la tarjeta héroe se ve como un borde gris duro en claro.
+CA «beneficio para ambos solo si existe en el negocio»: no existe beneficio definido → no se muestra (decisión ya tomada en h6-s2-m4-invitar.txt).
+No cubierto: hoja de compartir del sistema y WhatsApp reales (doble `Compartir`); lectura del QR con cámara real.

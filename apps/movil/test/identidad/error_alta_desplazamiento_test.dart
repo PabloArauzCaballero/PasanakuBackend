@@ -58,10 +58,10 @@ void main() {
       expect(find.text('Referencia: ${paso.name}'), findsOneWidget);
       final arriba = tester.getTopLeft(banner).dy;
       expect(arriba, greaterThanOrEqualTo(0), reason: 'paso ${paso.name}');
-      // Con la cabecera grande (H4.S2.M6) el área desplazable empieza más abajo
-      // (el título ocupa hasta ~190 dp): el banner tiene que seguir en la mitad de
-      // arriba de la pantalla de prueba (600 dp de alto), que es lo que importa.
-      expect(arriba, lessThan(400), reason: 'paso ${paso.name}');
+      // Relativo al inicio del área desplazable y no a la pantalla: la cabecera
+      // (PantallaConCabecera + fase) ocupa un alto propio que cambia con el diseño.
+      final desdeElInicio = arriba - tester.getTopLeft(scroll).dy;
+      expect(desdeElInicio, lessThan(200), reason: 'paso ${paso.name}');
 
       alta.limpiarError();
       await tester.pumpAndSettle();
