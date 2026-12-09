@@ -148,13 +148,20 @@ void main() {
     await asentar(tester);
 
     comprobarEscala200(tester);
-    expect(find.text('Tus pasanakus'), findsOneWidget);
     expect(find.textContaining('9.999.999,99'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(PantallaDeSaldo),
       matchesGoldenFile('$_evidencia/billetera-saldo-alto-vacios-200.png'),
     );
+    // H7.S2.M1: la checklist de activación (sin grupos ni créditos) va antes de «Tus pasanakus»:
+    // al 200 % el título queda más abajo y la lista lo arma recién al llegar.
+    await tester.dragUntilVisible(
+      find.text('Tus pasanakus'),
+      find.byType(ListView).first,
+      const Offset(0, -200),
+    );
+    expect(find.text('Tus pasanakus'), findsOneWidget);
     // EJEC-3z2 (UX-M-14): al 200 % las acciones del saldo se apilan y el vacío de
     // pasanakus queda más abajo: se baja hasta él en vez de exigirlo en la primera vista.
     await tester.dragUntilVisible(
