@@ -17,7 +17,7 @@
 ### H1.S1 — Microtareas
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | impl-backoffice-viejos H1.S1.M2 y dec3-cierres H1.S1.M4 (vacíos mudos, ya resueltos por `a23d5f989`) + arreglo `mensaje`→`explicacion` en operaciones | auditoría de vacíos mudos = 0 y spec en verde | `yarn test:front` (backoffice, `vacios-con-explicacion`) + auditoría | TODO |
+| H1.S1.M1 | impl-backoffice-viejos H1.S1.M2 y dec3-cierres H1.S1.M4 (vacíos mudos, ya resueltos por `a23d5f989`) + arreglo `mensaje`→`explicacion` en operaciones | auditoría de vacíos mudos = 0 y spec en verde | `yarn ng test --include=src/app/vacios-con-explicacion.spec.ts` → 1 passed (`evidencia/H1S1M1-spec-vacios.txt`); auditoría `evidencia/H1S1M1-auditoria.txt`: los 6 restantes son vacíos por filtro/permiso con porqué deducido del motivo (criterio del spec). Cierre real: commit `a23d5f989` (H3.S3.M1); aquí se corrigió además `mensaje=` (no es input) → `explicacion=` en `pantalla-operaciones.ts`. Sin spec propio de esa pantalla: el cambio es de atributo, no ejercitado en navegador | HECHO |
 | H1.S1.M2 | dec3-tanda2 H1.S1.M4 y l4l6 H2.S1.M4 (app sin subasta) | `dart analyze` y `flutter test` en verde; ninguna ruta de subasta | `flutter analyze`/`flutter test` en apps/movil | TODO |
 | H1.S1.M3 | cierre-tanda2 H1.S1.M2–M5 (L1, L2, L3L5, L4L6): triage de lo abierto contra `dev` | cada fila abierta re-triada con evidencia; las que ya cierra dev, HECHO | `plan_status.py` de cada plan | TODO |
 | H1.S1.M4 | dec3-cierres H1.S1.M6, M7, M8: triage | estado actual contra `dev`, sin tocar lo de Pablo | lectura + `plan_status.py` | TODO |
