@@ -1,0 +1,122 @@
+package bo.aportaya.aportes.infraestructura;
+
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.Optional;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.jooq.impl.DSL;
+import org.springframework.stereotype.Component;
+
+/**
+ * {@code aportes.orden_cobro}: la instrucción de cobro de una obligación (H3.S1.M1).
+ *
+ * <p>La idempotencia la ampara el índice único {@code uq_orden_cobro_idem (obligacion_id, clave_idempotencia)}: el
+ * insert usa {@code ON CONFLICT DO NOTHING}, no un {@code SELECT} previo (regla 91.2.4). La precondición del pago va
+ * en el {@code UPDATE} (regla 96.3.2): una orden vencida o ya terminal no cambia de estado.
+ */
+@Component
+public class OrdenCobroRepositorio {
+
+    public record Orden(
+            UUID id,
+            UUID obligacionId,
+            BigDecimal monto,
+            String moneda,
+            String referenciaUnica,
+            String estado,
+            OffsetDateTime expiraEn) {}
+
+    /** Inserta la orden; si la clave ya existía para esa obligación devuelve {@code false} y no escribe nada. */
+    public boolean insertarSiNueva(
+            DSLContext dsl,
+            UUID id,
+            UUID obligacionId,
+            UUID proveedorId,
+            BigDecimal monto,
+            String moneda,
+            String referenciaUnica,
+            OffsetDateTime emitidaEn,
+            OffsetDateTime expiraEn,
+            String claveIdempotencia) {
+        return dsl.insertInto(DSL.table(DSL.name("aportes", "orden_cobro")))
+                        .set(DSL.field("id", UUID.class), id)
+                        .set(DSL.field("obligacion_id", UUID.class), obligacionId)
+                        .set(DSL.field("proveedor_id", UUID.class), proveedorId)
+                        .set(DSL.field("monto_exacto", BigDecimal.class), monto)
+                        .set(DSL.field("moneda", String.class), moneda)
+                        .set(DSL.field("referencia_unica", String.class), referenciaUnica)
+                        .set(DSL.field("estado", String.class), "GENERADA")
+                        .set(DSL.field("emitida_en", OffsetDateTime.class), emitidaEn)
+                        .set(DSL.field("expira_en", OffsetDateTime.class), expiraEn)
+                        .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
+                        .onConflictDoNothing()
+                        .execute()
+                == 1;
+    }
+
+    public Optional<Orden> porClave(DSLContext dsl, UUID obligacionId, String claveIdempotencia) {
+        return una(dsl.select(columnas())
+                .from(DSL.table(DSL.name("aportes", "orden_cobro")))
+                .where(DSL.field("obligacion_id", UUID.class).eq(obligacionId))
+                .and(DSL.field("clave_idempotencia", String.class).eq(claveIdempotencia))
+                .fetchOne());
+    }
+
+    public Optional<Orden> porReferencia(DSLContext dsl, String referenciaUnica) {
+        return una(dsl.select(columnas())
+                .from(DSL.table(DSL.name("aportes", "orden_cobro")))
+                .where(DSL.field("referencia_unica", String.class).eq(referenciaUnica))
+                .fetchOne());
+    }
+
+    /**
+     * Marca la orden PAGADA solo si sigue abierta y vigente en {@code ahora}. {@code false} = no se pudo (vencida,
+     * ya pagada, anulada o inexistente): el llamador rechaza el pago.
+     */
+    public boolean marcarPagadaSiVigente(DSLContext dsl, UUID id, OffsetDateTime ahora) {
+        return dsl.update(DSL.table(DSL.name("aportes", "orden_cobro")))
+                        .set(DSL.field("estado", String.class), "PAGADA")
+                        .where(DSL.field("id", UUID.class).eq(id))
+                        .and(DSL.field("estado", String.class).in("GENERADA", "ENTREGADA", "ESCANEADA"))
+                        .and(DSL.field("expira_en", OffsetDateTime.class).gt(ahora))
+                        .execute()
+                == 1;
+    }
+
+    /** Pasa a EXPIRADA las órdenes abiertas que ya vencieron; devuelve cuántas. */
+    public int expirarVencidas(DSLContext dsl, OffsetDateTime ahora) {
+        return dsl.update(DSL.table(DSL.name("aportes", "orden_cobro")))
+                .set(DSL.field("estado", String.class), "EXPIRADA")
+                .where(DSL.field("estado", String.class).in("GENERADA", "ENTREGADA", "ESCANEADA"))
+                .and(DSL.field("expira_en", OffsetDateTime.class).le(ahora))
+                .execute();
+    }
+
+    private static org.jooq.SelectField<?>[] columnas() {
+        return new org.jooq.SelectField<?>[] {
+            DSL.field("id", UUID.class),
+            DSL.field("obligacion_id", UUID.class),
+            DSL.field("monto_exacto", BigDecimal.class),
+            DSL.field("moneda", String.class),
+            DSL.field("referencia_unica", String.class),
+            DSL.field("estado", String.class),
+            DSL.field("expira_en", OffsetDateTime.class)
+        };
+    }
+
+    private static Optional<Orden> una(Record f) {
+        if (f == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new Orden(
+                f.get("id", UUID.class),
+                f.get("obligacion_id", UUID.class),
+                f.get("monto_exacto", BigDecimal.class),
+                f.get("moneda", String.class),
+                f.get("referencia_unica", String.class),
+                f.get("estado", String.class),
+                f.get("expira_en", OffsetDateTime.class)));
+    }
+}
