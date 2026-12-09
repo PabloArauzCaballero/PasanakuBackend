@@ -102,14 +102,14 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
         assertThat(r.estado()).isEqualTo(Resultado.Estado.PROCESADO);
         assertThat(estadoDeOrden("ref-w-1")).isEqualTo("PAGADA");
         // M3: el cobro quedo registrado (un pago, con la clave de la orden) y el aviso esta en el outbox
-        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE id = '" + r.pagoId() + "'"))
+        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE id = ?", r.pagoId()))
                 .isEqualTo(1);
-        assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'"
-                        + " AND agregado_id = '" + obligacionDeLaOrden + "'"))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'  AND agregado_id = ?",
+                        obligacionDeLaOrden))
                 .isEqualTo(1);
         var aviso = dsl.fetchOne(
-                "SELECT payload->>'usuarioId', payload->>'moneda', payload->>'canal' FROM aportes.evento_dominio"
-                        + " WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
+                "SELECT payload->>'usuarioId', payload->>'moneda', payload->>'canal' FROM aportes.evento_dominio  WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
                 obligacionDeLaOrden);
         assertThat(aviso.get(0, String.class)).isEqualTo(pagador.toString());
         assertThat(aviso.get(1, String.class)).isEqualTo("BOB");
@@ -118,8 +118,7 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
         // el
         // outbox, no se pierde, y el cobro ya esta registrado.
         assertThat(dsl.fetchOne(
-                                "SELECT publicado_en IS NULL FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'"
-                                        + " AND agregado_id = ?",
+                                "SELECT publicado_en IS NULL FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'  AND agregado_id = ?",
                                 obligacionDeLaOrden)
                         .get(0, Boolean.class))
                 .isTrue();
@@ -141,10 +140,11 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
         assertThat(contar("SELECT count(*)::int FROM aportes.webhook_pasarela WHERE estado = 'PROCESADO'"))
                 .isEqualTo(1);
         // duplicado: un solo pago y un solo aviso, aunque el proveedor reintente
-        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = '" + obligacionDeLaOrden + "'"))
+        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ?", obligacionDeLaOrden))
                 .isEqualTo(1);
-        assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'"
-                        + " AND agregado_id = '" + obligacionDeLaOrden + "'"))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'  AND agregado_id = ?",
+                        obligacionDeLaOrden))
                 .isEqualTo(1);
     }
 
@@ -191,14 +191,11 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
                         .estado())
                 .isEqualTo(Resultado.Estado.DESCARTADO);
         assertThat(estadoDeOrden("ref-w-5")).isEqualTo("GENERADA");
-        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = '" + obligacionDeLaOrden + "'"))
+        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ?", obligacionDeLaOrden))
                 .isZero();
-        assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'"
-                        + " AND agregado_id = '" + obligacionDeLaOrden + "'"))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'  AND agregado_id = ?",
+                        obligacionDeLaOrden))
                 .isZero();
-    }
-
-    private int contar(String sql) {
-        return dsl.fetchOne(sql).get(0, Integer.class);
     }
 }
