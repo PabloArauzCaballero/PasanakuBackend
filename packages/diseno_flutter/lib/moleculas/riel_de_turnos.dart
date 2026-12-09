@@ -59,6 +59,15 @@ class RielDeTurnos extends StatelessWidget {
                               : t.border,
                           width: Borde.fino,
                         ),
+                        // Tu turno lleva un halo: se encuentra de un vistazo en 12 números.
+                        boxShadow: i == mio
+                            ? [
+                                BoxShadow(
+                                  color: t.halo,
+                                  spreadRadius: Borde.foco,
+                                ),
+                              ]
+                            : null,
                       ),
                       child: Text(
                         '$i',
@@ -76,8 +85,11 @@ class RielDeTurnos extends StatelessWidget {
                   if (i < total)
                     Container(
                       width: Espacio.s3,
-                      height: Borde.foco - Borde.fino,
-                      color: i < actual ? t.verdeSolido : t.border,
+                      height: Borde.foco,
+                      decoration: BoxDecoration(
+                        color: i < actual ? t.verdeSolido : t.border,
+                        borderRadius: BorderRadius.circular(Radios.pill),
+                      ),
                     ),
                 ],
               ],
