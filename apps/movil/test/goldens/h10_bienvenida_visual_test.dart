@@ -55,6 +55,15 @@ void main() {
         expect(find.text('Bienvenida, tu cuenta está lista'), findsOneWidget);
         expect(find.text('Ver mi billetera'), findsOneWidget);
         expect(find.text('Completar mi perfil'), findsOneWidget);
+        // H6.S3.M6: checklist de activación (primer grupo y primera recarga).
+        expect(
+          find.text(TextosIdentidad.bienvenidaPrimerGrupo),
+          findsOneWidget,
+        );
+        expect(
+          find.text(TextosIdentidad.bienvenidaPrimeraRecarga),
+          findsOneWidget,
+        );
         expect(find.text('Te acreditamos '), findsNothing);
         final panel = tester.getRect(find.byType(PanelBienvenida));
         final areaUtil = tester.getRect(find.byType(SafeArea).first);
