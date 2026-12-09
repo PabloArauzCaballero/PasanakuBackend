@@ -1,0 +1,2 @@
+$ ./gradlew :servicios:identidad:integrationTest --tests *CU01LimiteDelPilotoTest --tests *CU01Test --tests *CU01AltaSinDocumentoTest (Postgres 16 real por testcontainers) -> BUILD SUCCESSFUL
+CU01LimiteDelPilotoTest tests=2 failures=0 · CU01Test tests=20 failures=0 · CU01AltaSinDocumentoTest tests=5 failures=0

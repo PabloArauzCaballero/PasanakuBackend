@@ -101,6 +101,7 @@ public class CU01RegistrarUsuario {
             VerificacionCorreoRepositorio verificacionesCorreo,
             int largoMinimoDeClave,
             int clavesQueNoSeRepiten,
+            int maximoDePersonasDelPiloto,
             ExpedienteEnKyc kyc) {
         this(
                 new AperturaDelAlta(
@@ -112,7 +113,8 @@ public class CU01RegistrarUsuario {
                         hasheador,
                         verificacionesCorreo,
                         largoMinimoDeClave,
-                        clavesQueNoSeRepiten),
+                        clavesQueNoSeRepiten,
+                        maximoDePersonasDelPiloto),
                 kyc,
                 reloj);
     }

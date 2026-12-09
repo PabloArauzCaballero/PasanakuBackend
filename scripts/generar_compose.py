@@ -266,6 +266,11 @@ DE_DESARROLLO = {
     "COMPENSACION_CONSUMO_HABILITADO": "true",
     # aportes · pasarela de pagos SIMULADA (doble, regla 65): solo valida en local/test; en otro perfil el arranque falla.
     "APORTES_PASARELA_MODO": "simulada",
+    # D30 · interruptor de servidor del dinero real: apagado en desarrollo (aportes no arranca fuera de local/test sin declararlo).
+    "DINERO_REAL_HABILITADO": "false",
+    # D31 · tope del piloto: en desarrollo sin tope practico (los recorridos y el volumen crean muchos grupos y personas).
+    "PILOTO_MAX_GRUPOS": "100000",
+    "PILOTO_MAX_PERSONAS": "100000",
     "APORTES_PASARELA_PROVEEDOR": "QR_INTEROP",
     # aportes (R-GRP-20) · abre la cuota 1 de cada cupo cuando grupos emite grupo_iniciado: ENCENDIDO.
     # Sin el, ningun grupo puede sortear (AP-CU60-11: la cuota 1 nunca llega a PAGADO).
@@ -513,6 +518,12 @@ DE_ENTORNO = {
     "CONSUMO_DE_APORTES_HABILITADO": "${CONSUMO_DE_APORTES_HABILITADO:-true}",
     "COMPENSACION_CONSUMO_HABILITADO": "${COMPENSACION_CONSUMO_HABILITADO:-true}",
     "APORTES_PASARELA_MODO": "${APORTES_PASARELA_MODO:-simulada}",
+    # D30 · beta cerrada: dinero real APAGADO por omision. Encenderlo exige cerrar H15 (despliegue/PRODUCCION-BETA.md §C).
+    "DINERO_REAL_HABILITADO": "${DINERO_REAL_HABILITADO:-false}",
+    # D31 (Pablo, 2026-12-09) · tamano del piloto: 10 grupos vivos y 100 personas. El TEST que necesite mas lo sube con
+    # la variable de entorno; 0 = pausa de altas.
+    "PILOTO_MAX_GRUPOS": "${PILOTO_MAX_GRUPOS:-10}",
+    "PILOTO_MAX_PERSONAS": "${PILOTO_MAX_PERSONAS:-100}",
     "APORTES_PASARELA_PROVEEDOR": "${APORTES_PASARELA_PROVEEDOR:-QR_INTEROP}",
     "GRUPO_INICIADO_CONSUMO_HABILITADO": "${GRUPO_INICIADO_CONSUMO_HABILITADO:-true}",
     "APERTURA_USUARIOS_HABILITADO": "${APERTURA_USUARIOS_HABILITADO:-true}",

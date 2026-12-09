@@ -33,6 +33,8 @@
 #   AP-CU99-04  SIN_COBERTURA         · ningun proveedor sano al que conmutar
 #   AP-CU99-05  CREDENCIAL_EN_TABLA   · ninguna clave entra a la fila, ni disfrazada
 #   AP-CU99-06  PROVEEDOR_DEGRADADO   · salud bajo el umbral: sale de la cola
+#   AP-CU99-07  DINERO_REAL_DESHABILITADO · D30: interruptor `aportaya.dinero-real.habilitado`=false; todo adaptador real
+#               se niega (422, detalle.operacion). Beta cerrada: solo opera la pasarela simulada.
 #
 # CU-100 · Recibir el webhook de la pasarela (carril PR4-seguridad, Q-02 DECIDIDA 2026-09-21)
 #   Sin codigos AP-CU100-xx: no lanza ErrorDeNegocio. Responde 401 (firma/ventana

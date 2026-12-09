@@ -60,10 +60,28 @@ abstract class BaseDeCU01 {
                 org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio.class),
                 8,
                 5,
+                // D31: sin tope en las pruebas del alta; el tope se prueba en CU01LimiteDelPilotoTest.
+                Integer.MAX_VALUE,
                 kyc = new KycEnMemoria());
         dobles = new DoblesDeLaCoreografia(DSL.using(fuente, SQLDialect.POSTGRES));
         consumidos = new Consumidos("identidad");
         eventosAlEmpezar = contarEventos("identidad.usuario_registrado");
+    }
+
+    /** El alta armada con otro tope del piloto, sobre la misma base y el mismo doble de kyc. */
+    protected static CU01RegistrarUsuario registrarConTope(int tope) {
+        return new CU01RegistrarUsuario(
+                new Datos(dsl),
+                new RegistroRepositorio(),
+                new Outbox("identidad"),
+                Reloj.delSistema(),
+                Ids.seguros(),
+                new Argon2Hasheador("pimienta-de-prueba"),
+                org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio.class),
+                8,
+                5,
+                tope,
+                kyc);
     }
 
     /** El alta corre SIN sesion previa: es el unico momento en que todavia no hay usuario. */

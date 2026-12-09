@@ -1092,6 +1092,8 @@ paths:
           # AP-CU20-07 DESBLOQUEO_DE_ETAPA_EXCEDIDO (cupos o aporte por encima de lo que desbloquea la etapa del
           #            organizador; solo cuentan los desbloqueos VIGENTE · detalle.cuposMax, detalle.aporteMax, detalle.moneda)
           # AP-CU20-08 ETAPA_MINIMA_INVALIDA (no esta en el catalogo, o esta por encima de la etapa del organizador)
+          # AP-CU20-09 LIMITE_DEL_PILOTO_DE_GRUPOS (D31: ya hay `detalle.maximo` grupos vivos en la plataforma; 422; con
+          #            maximo 0 es la pausa de altas. Parametro `aportaya.piloto.max-grupos-vivos`, fuente: Pablo, D31, 2026-12-09)
 
   /grupos/participantes/alias/{alias}:
     get:
