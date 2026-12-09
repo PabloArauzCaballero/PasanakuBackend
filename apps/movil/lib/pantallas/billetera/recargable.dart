@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moviles/refresco_de_marca.dart';
 import 'package:flutter/material.dart';
 
 /// Deslizar hacia abajo vuelve a pedir los datos (2026-10-19). Envuelve contenido que
@@ -21,18 +22,26 @@ class Recargable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: alRecargar,
-      child: LayoutBuilder(
-        builder: (context, limites) => SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: limites.hasBoundedHeight ? limites.maxHeight : 0,
-            ),
-            child: Align(alignment: alineacion, child: hijo),
-          ),
+    // H5.S2.M6: el tirón dibuja la marca; el contenido llena el alto restante y, si es
+    // más bajo que la pantalla, queda alineado como antes.
+    return LayoutBuilder(
+      builder: (context, limites) => CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
         ),
+        slivers: [
+          RefrescoDeMarca(alRefrescar: alRecargar),
+          // Sin `SliverFillRemaining`: calcula dimensiones intrínsecas y un contenido con
+          // `LayoutBuilder` (el extracto) las rechaza.
+          SliverToBoxAdapter(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: limites.hasBoundedHeight ? limites.maxHeight : 0,
+              ),
+              child: Align(alignment: alineacion, child: hijo),
+            ),
+          ),
+        ],
       ),
     );
   }

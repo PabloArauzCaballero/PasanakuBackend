@@ -1,6 +1,7 @@
 import 'package:aportaya_diseno/organismos/panel_bienvenida.dart';
 import 'package:aportaya_movil/pantallas/identidad/pantalla_bienvenida.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos.dart';
+import 'package:aportaya_movil/pantallas/identidad/textos_de_portada.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,6 +56,9 @@ void main() {
         expect(find.text('Bienvenida, tu cuenta está lista'), findsOneWidget);
         expect(find.text('Ver mi billetera'), findsOneWidget);
         expect(find.text('Completar mi perfil'), findsOneWidget);
+        // H6.S3.M6: checklist de activación (primer grupo y primera recarga).
+        expect(find.text(TextosDePortada.primerGrupo), findsOneWidget);
+        expect(find.text(TextosDePortada.primeraRecarga), findsOneWidget);
         expect(find.text('Te acreditamos '), findsNothing);
         final panel = tester.getRect(find.byType(PanelBienvenida));
         final areaUtil = tester.getRect(find.byType(SafeArea).first);

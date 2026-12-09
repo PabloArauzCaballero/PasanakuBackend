@@ -1,3 +1,6 @@
+import 'package:aportaya_cliente_identidad/aportaya_cliente_identidad.dart'
+    show NivelKycNivelEnum;
+
 /// Textos del perfil (ADR-053). Van aparte porque `textos.dart` ya está en el tope de
 /// 200 líneas del gate. Cada texto describe lo que la pantalla hace hoy: no promete
 /// plazos ni resultados que decide otra persona o el servidor.
@@ -8,6 +11,22 @@ abstract final class TextosPerfil {
   static const correo = 'Correo';
   static const cerrandoSesion = 'Cerrando sesión…';
   static const ayuda = 'Ayuda';
+
+  // El nivel de verificación (H6.S4.M1): dice el peldaño y cuál sigue; no promete límites.
+  static String nombreDeNivel(NivelKycNivelEnum n) => switch (n) {
+    NivelKycNivelEnum.NINGUNO => 'Sin nivel',
+    NivelKycNivelEnum.BASICO => 'Básico',
+    NivelKycNivelEnum.INTERMEDIO => 'Intermedio',
+    NivelKycNivelEnum.COMPLETO => 'Completo',
+  };
+  static String nivelDicho(NivelKycNivelEnum n, int peldano, int total) =>
+      n == NivelKycNivelEnum.NINGUNO
+      ? 'Todavía no tenés un nivel de verificación'
+      : 'Nivel ${nombreDeNivel(n)} · $peldano de $total';
+  static String nivelSigue(NivelKycNivelEnum siguiente) =>
+      'El siguiente es ${nombreDeNivel(siguiente)}';
+  static const nivelConsultando = 'Consultando tu nivel…';
+  static const nivelError = 'No pudimos ver tu nivel de verificación.';
 
   // Pistas del lector de pantalla: qué pasa al tocar la fila.
   static const pistaContrasena = 'Abre el cambio de contraseña.';

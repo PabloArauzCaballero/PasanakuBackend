@@ -13,6 +13,17 @@ abstract final class TextosBilletera {
   static const montoARecargar = 'Monto a recargar';
   static const montoARetirar = 'Monto a retirar';
   static const montoATransferir = 'Monto a transferir';
+  // H6.S1.M4: contacto con avatar y hoja de confirmación con resumen.
+  static const contactoVacio = 'Todavía no elegiste a quién';
+  static const contactoGrupo = 'Grupo';
+  static const contactoAlias = 'Alias';
+  static const revisaAntesDeTransferir = 'Revisá antes de transferir';
+  static const confirmarTransferencia = 'Confirmar transferencia';
+  static const resumenVasATransferir = 'Vas a transferir';
+  static const resumenA = 'A';
+  static const resumenConcepto = 'Concepto';
+  static const resumenAvisoTransferencia =
+      'Se asienta en el acto y no se puede deshacer desde la app.';
   static const pasoPedida = 'Pedida';
   static const pasoConfirmaElBanco = 'Confirma el banco';
   static const pasoAcreditada = 'Acreditada';
@@ -118,6 +129,17 @@ abstract final class TextosBilletera {
   static const aliasDeQuienRecibe = 'Alias de quien recibe';
   static const grupoQueRecibe = 'Identificador del grupo';
   static const cuentaDestino = 'Cuenta de destino';
+  // H6.S1.M3: la cuenta enmascarada y el enfriamiento (regla 91.3.3).
+  static const cuentaVerificada = 'Verificada';
+  static const cuentaPendiente = 'Pendiente de verificación';
+  static const cuentaRechazada = 'Rechazada';
+  static const cuentaVencida = 'Verificación vencida';
+  static const cuentaEnEnfriamiento = 'Tu cuenta está en espera de seguridad';
+  static const cuentaEnEnfriamientoDetalle =
+      'Después de registrar o cambiar la cuenta esperamos un tiempo antes de enviarle plata. Si pedís el retiro ahora, lo vamos a rechazar.';
+  static const cuentaDisponibleDesde = 'Disponible desde';
+  static const motivoCuentaSinVerificar =
+      'La cuenta de destino todavía no está verificada.';
   static const alias = 'Alias';
   static const concepto = 'Concepto';
   static const enviarConMfa = 'Confirmar con tu segundo factor';

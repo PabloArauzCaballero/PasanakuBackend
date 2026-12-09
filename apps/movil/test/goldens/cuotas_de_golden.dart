@@ -22,6 +22,9 @@ enum CuotasDeGolden {
 
   /// Una cuota en mora por [pendiente] Bs: «Aportar» es la acción principal.
   enMora,
+
+  /// Una cuota por vencer (PENDIENTE) por [pendiente] Bs: el «próximo aporte» de Inicio.
+  porVencer,
 }
 
 /// Fecha de calendario fija para que el golden no dependa del día en que corre.
@@ -44,6 +47,16 @@ Future<List<ObligacionAbierta>> cuotasDeGolden(
       pendiente: Importe(monto: pendiente, moneda: 'BOB'),
       estado: ObligacionDelParticipanteEstadoEnum.EN_MORA,
       vence: _vence,
+    ),
+  ]),
+  CuotasDeGolden.porVencer => Future.value([
+    ObligacionAbierta(
+      obligacionId: '00000000-0000-4000-8000-0000000000c2',
+      grupoId: 'c6900000-0000-4000-8000-000000000001',
+      periodoId: '00000000-0000-4000-8000-0000000000d2',
+      pendiente: Importe(monto: pendiente, moneda: 'BOB'),
+      estado: ObligacionDelParticipanteEstadoEnum.PENDIENTE,
+      vence: DateTime(2026, 12, 20),
     ),
   ]),
 };

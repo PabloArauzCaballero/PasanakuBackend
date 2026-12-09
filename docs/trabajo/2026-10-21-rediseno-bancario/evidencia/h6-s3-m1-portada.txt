@@ -1,13 +1,2 @@
-# H6.S3.M1 (parcial) — Portada con banda de marca (2026-10-21) · TESTED + prueba visual
-Origen: roast-pantallas-hoy.md (portada genérica: ícono sobre sombra en bloque, tres píldoras).
-BandaDeMarca (archivo propio por el tope de 200 líneas): degradado y brillo del saldo a sangre,
-sello naranja de la marca y palabra en claro. Contenido anclado arriba (centrado dejaba una franja
-blanca sobre la banda). Se conservan las claves, los tres hijos escalonados y los tiempos de entrada.
-Rojo (regla 80.4): h8_portada «las garantías terminan antes de las acciones» a 360×640 con 130 %:
-653 y 581 px contra 560 → PRODUCT_BUG mío (banda alta). Compactada (sello 64, relleno s3/s4); la
-aserción no se tocó.
-$ python3 scripts/verificar_frontend.py movil → TODO OK · dart analyze → No issues found!
-$ flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/a11y → 03:38 +771: All tests passed!
-$ flutter test test/goldens --update-goldens → +274 ; flutter test test/goldens → 01:40 +274: All tests passed!
-Goldens cambiados: 6, mirados (412 claro/oscuro, 600).
-No cubierto: barra de estado real (en test no hay inset), recorrido web, copy.
+00:12 +85: All tests passed!
+Capturas mirada: apps/movil/test/goldens/goldens/h6-s3-m1-portada-{claro,oscuro}-412.png (tarjeta heroe «Así se ve tu billetera» con saldo en cero, sin ojo, sin toque). Golden h10 portada 600 dp regenerado y mirado. En 360×740 con texto 130 % la vista previa no entra (la regla existente exige garantías sobre los botones) y se omite.
