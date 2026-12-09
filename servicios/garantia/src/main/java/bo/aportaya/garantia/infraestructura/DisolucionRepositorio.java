@@ -57,6 +57,14 @@ public class DisolucionRepositorio {
      * <p>{@code tg_disolucion_cuadra} exige que la cuenta del grupo cierre **en cero**
      * (R-GRP-13): un grupo disuelto con saldo es plata de alguien que quedo sin dueno.
      */
+    /** El grupo de una disolucion; vacio si no existe (se responde igual que con una ajena). */
+    public Optional<UUID> grupoDeLaDisolucion(DSLContext dsl, UUID disolucionId) {
+        return dsl.select(DSL.field("grupo_id", UUID.class))
+                .from(DSL.table(DSL.name("garantia", "disolucion_anticipada")))
+                .where(DSL.field("id", UUID.class).eq(disolucionId))
+                .fetchOptional(0, UUID.class);
+    }
+
     public boolean cerrarDisolucion(DSLContext dsl, UUID id, OffsetDateTime ahora) {
         return dsl.update(DSL.table(DSL.name("garantia", "disolucion_anticipada")))
                         .set(DSL.field("estado", String.class), "CERRADA")

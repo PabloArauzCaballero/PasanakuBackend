@@ -1,5 +1,6 @@
 package bo.aportaya.garantia.web;
 
+import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
 import bo.aportaya.garantia.dominio.CuadreDeDisolucion;
@@ -35,11 +36,17 @@ public class GarantiaController implements GarantiaApi {
     private final CU66ReemplazarParticipante cu66;
     private final CU67DisolverGrupo cu67;
     private final SesionDeLaPeticion sesion;
+    private final AdministradorDelGrupo administrador;
 
-    public GarantiaController(CU66ReemplazarParticipante cu66, CU67DisolverGrupo cu67, SesionDeLaPeticion sesion) {
+    public GarantiaController(
+            CU66ReemplazarParticipante cu66,
+            CU67DisolverGrupo cu67,
+            SesionDeLaPeticion sesion,
+            AdministradorDelGrupo administrador) {
         this.cu66 = cu66;
         this.cu67 = cu67;
         this.sesion = sesion;
+        this.administrador = administrador;
     }
 
     /**
@@ -60,6 +67,7 @@ public class GarantiaController implements GarantiaApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<AprobarReemplazo200Response> aprobarReemplazo(UUID reemplazoId) {
         Traza.marcarCasoDeUso("CU-66", reemplazoId.toString());
+        administrador.exigirDelReemplazo(reemplazoId, sesion.actual());
 
         var respuesta = new AprobarReemplazo200Response();
         respuesta.setAprobado(cu66.aprobar(reemplazoId, sesion.actual()));
@@ -70,6 +78,7 @@ public class GarantiaController implements GarantiaApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaReemplazo> ejecutarReemplazo(UUID reemplazoId) {
         Traza.marcarCasoDeUso("CU-66", reemplazoId.toString());
+        administrador.exigirDelReemplazo(reemplazoId, sesion.actual());
         return ResponseEntity.ok(MapeoDeReemplazo.salida(cu66.ejecutar(reemplazoId, sesion.actual())));
     }
 
@@ -77,6 +86,7 @@ public class GarantiaController implements GarantiaApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaDisolucion> iniciarDisolucion(UUID grupoId, EntradaDisolucion cuerpo) {
         Traza.marcarCasoDeUso("CU-67", grupoId.toString());
+        administrador.exigirDelGrupo(grupoId, 67, sesion.actual());
 
         var salida = cu67.iniciar(
                 new CU67DisolverGrupo.EntradaDisolucion(
@@ -113,6 +123,7 @@ public class GarantiaController implements GarantiaApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaCierreDisolucion> cerrarDisolucion(UUID disolucionId) {
         Traza.marcarCasoDeUso("CU-67", disolucionId.toString());
+        administrador.exigirDeLaDisolucion(disolucionId, sesion.actual());
 
         var salida = cu67.cerrar(disolucionId, sesion.actual());
 

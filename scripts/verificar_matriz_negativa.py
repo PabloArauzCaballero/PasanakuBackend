@@ -53,6 +53,24 @@ RE_LANZA = re.compile(r"assertThatThrownBy|assertThrows|catchThrowable|isInstanc
 RE_AJENO = re.compile(r"(?i)\b(ajen[oa]s?|intruso|otro ?usuari[oa]|otra ?persona|no es (?:de|suy[oa]|del)|otroGrupo|otroTitular|noEsTitular)\b")
 
 
+# Actor ajeno con otros nombres habituales y el error que lo rechaza sin contar si el recurso existe.
+RE_EXTRANO = re.compile(r"(?i)\b(extran[oa]s?|extra\u00f1[oa]s?|forastero|noMiembro|sinAcceso)\b")
+RE_DENEGADO = re.compile(r"NoEncontrado|RecursoNoEncontrado|AccesoDenegado|NoEsDelGrupo|NoAutorizado|isForbidden\(\)|isNotFound\(\)")
+# Llamadas del controlador que NO son un caso de uso (construcci\u00f3n de la respuesta, sesi\u00f3n, etc.).
+RUIDO = {
+    "getObject", "actual", "ok", "status", "body", "build", "of", "map", "toList", "stream", "getValue", "orElseThrow",
+    "marcarCasoDeUso", "toString", "accepted", "noContent", "created", "contentType", "valueOf", "equals", "size",
+    "getBytes", "getSize", "isEmpty", "orElse", "collect", "forEach", "format", "formatted", "getInputStream",
+}
+
+
+# receptor.método, atravesando `.getObject()` de los ObjectProvider: `cu156.getObject().bloquear(` -> (cu156, bloquear).
+PARES = re.compile(r"\b([A-Za-z_]\w*)(?:\.getObject\(\))?\s*\.\s*(\w+)\(")
+
+
+RE_RECHAZADA = re.compile(r"(?:assertThatThrownBy|assertThrows|catchThrowable)\(\s*(?:[\w.]+\.class\s*,\s*)?\(\)\s*->(.*?)\)\s*\n?\s*\.(?:as|isInstanceOf|hasMessage|satisfies|isExactlyInstanceOf)", re.S)
+
+
 def metodos_de_prueba(texto: str) -> list[str]:
     """Cada bloque que arranca en `@Test` hasta el siguiente `@Test` (una prueba = un bloque)."""
     cortes = [m.start() for m in RE_TEST.finditer(texto)]
@@ -89,6 +107,43 @@ def cus_negativos_del_servicio(servicio: str, raiz: pathlib.Path = RAIZ) -> set[
     return salida
 
 
+def llamadas_del_controlador(servicio: str, operacion: str, raiz: pathlib.Path = RAIZ) -> set[str]:
+    """Nombres de método que el cuerpo del controlador de `operacion` invoca (candidatos a caso de uso)."""
+    base = raiz / "servicios" / servicio / "src" / "main" / "java"
+    for p in base.rglob("*.java"):
+        t = p.read_text(encoding="utf-8")
+        m = re.search(r"public\s+[^\n(;]*\b" + re.escape(operacion) + r"\s*\(", t)
+        if not m:
+            continue
+        i = t.index("{", m.end())
+        prof, j = 0, i
+        while j < len(t):
+            prof += (t[j] == "{") - (t[j] == "}")
+            j += 1
+            if prof == 0:
+                break
+        return {f"{r}.{n}" for r, n in PARES.findall(t[i:j])
+                if n not in RUIDO and not n.startswith(("get", "set", "with")) and r[0].islower()}
+    return set()
+
+
+def pruebas_de_caso_de_uso(servicio: str, raiz: pathlib.Path = RAIZ) -> list[tuple[str, str, set[str]]]:
+    """(archivo, método de prueba, métodos invocados) de cada prueba que lanza un rechazo con un actor ajeno."""
+    salida = []
+    base = raiz / "servicios" / servicio / "src" / "test"
+    for p in base.rglob("*Test.java"):
+        texto = p.read_text(encoding="utf-8")
+        for bloque in metodos_de_prueba(texto):
+            if not (RE_LANZA.search(bloque) and RE_DENEGADO.search(bloque) and (RE_AJENO.search(bloque) or RE_EXTRANO.search(bloque))):
+                continue
+            nombre = re.search(r"void\s+(\w+)\s*\(", bloque)
+            # Solo lo que está DENTRO del rechazo esperado: lo demás es preparación con un actor legítimo.
+            rechazadas = "\n".join(RE_RECHAZADA.findall(bloque))
+            llamados = {f"{r}.{n}" for r, n in PARES.findall(rechazadas)}
+            salida.append((p.name, nombre.group(1) if nombre else "?", llamados))
+    return salida
+
+
 def identifica_recurso(ruta: str) -> bool:
     return "{" in ruta
 
@@ -98,6 +153,7 @@ def construir(raiz: pathlib.Path = RAIZ) -> list[dict]:
     por_servicio: dict[str, set[tuple[str, str]]] = {}
     por_cu: dict[str, set[str]] = {}
     cu_de_op: dict[str, dict[str, str]] = {}
+    uc_tests: dict[str, list] = {}
     filas = []
     for e in endpoints:
         if not identifica_recurso(e.ruta):
@@ -106,11 +162,25 @@ def construir(raiz: pathlib.Path = RAIZ) -> list[dict]:
             por_servicio[e.servicio] = negativas_del_servicio(e.servicio, raiz)
             por_cu[e.servicio] = cus_negativos_del_servicio(e.servicio, raiz)
             cu_de_op[e.servicio] = _cu_de_controladores(e.servicio)
+            uc_tests[e.servicio] = pruebas_de_caso_de_uso(e.servicio, raiz)
         con = (e.metodo.lower(), normalizar_ruta(e.ruta)) in por_servicio[e.servicio]
         if not con:
             cu = e.cu or cu_de_op[e.servicio].get(e.operation_id) or ""
             con = bool(re.search(r"\d+", cu)) and re.search(r"\d+", cu).group(0) in por_cu[e.servicio]
-        filas.append({"servicio": e.servicio, "metodo": e.metodo, "ruta": e.ruta, "operacion": e.operation_id, "negativa": con})
+        vinculo = ""
+        if not con:
+            llamadas = llamadas_del_controlador(e.servicio, e.operation_id, raiz)
+            # Primero la prueba del propio caso de uso (`cu152` -> `CU152*Test`): es la que mejor lo documenta.
+            candidatas = []
+            for archivo, nombre, llamados in uc_tests[e.servicio]:
+                comunes = sorted(llamadas & llamados)
+                if comunes:
+                    propia = archivo.lower().startswith(comunes[0].split(".")[0].lower())
+                    candidatas.append((not propia, not re.search(r"(?i)ajen|extran|intruso|noRepresentante", nombre), archivo, nombre, comunes[0]))
+            if candidatas:
+                *_, archivo, nombre, par = sorted(candidatas)[0]
+                con, vinculo = True, f"{archivo}#{nombre} ({par})"
+        filas.append({"servicio": e.servicio, "metodo": e.metodo, "ruta": e.ruta, "operacion": e.operation_id, "negativa": con, "vinculo": vinculo})
     return filas
 
 
@@ -134,6 +204,13 @@ def markdown(filas: list[dict]) -> str:
     l += [f"| {s} | {v['con']} | {v['hueco']} |" for s, v in res.items()]
     l += ["", "## Huecos", "", "| Servicio | Verbo | Ruta | operationId |", "|---|---|---|---|"]
     l += [f"| {f['servicio']} | {f['metodo']} | `{f['ruta']}` | {f['operacion']} |" for f in filas if not f["negativa"]]
+    vinc = [f for f in filas if f.get("vinculo")]
+    if vinc:
+        l += ["", "## Cubiertos por prueba de caso de uso encadenada", "",
+              "Operación → método del caso de uso que llama su controlador → prueba contra la base real que lo llama con un",
+              "actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de método: se revisa a mano al agregarlo.", "",
+              "| Servicio | Operación | Prueba (método compartido) |", "|---|---|---|"]
+        l += [f"| {f['servicio']} | {f['operacion']} | {f['vinculo']} |" for f in vinc]
     return "\n".join(l) + "\n"
 
 
@@ -156,6 +233,20 @@ def self_test() -> int:
         for esperado, nombre in (((("get", "/g/{}/m")) in n, "correcto: pide y rechaza"),
                                  ((("get", "/g/{}/ok")) not in n, "límite: pide pero no afirma rechazo"),
                                  (("post", "/g/{}/m") not in n, "inválido: otro verbo no cuenta")):
+            print(("PASS " if esperado else "FAIL ") + nombre)
+            fallas += 0 if esperado else 1
+        # Vínculo encadenado: operación -> receptor.método del controlador -> prueba de caso de uso con actor ajeno.
+        (t / "CU9RechazosTest.java").write_text(
+            'class CU9RechazosTest {\n'
+            '  @Test void ajena() {\n    cu9.preparar(dueno);\n'
+            '    assertThatThrownBy(() -> cu9.leer(c, como(extrano)))\n        .isInstanceOf(NoEncontrado.class);\n  }\n'
+            '  @Test void otraCosa() {\n'
+            '    assertThatThrownBy(() -> otro.leer(c, como(extrano)))\n        .isInstanceOf(NoEncontrado.class);\n  }\n}\n',
+            encoding="utf-8")
+        llamados = set().union(*(l for _, _, l in pruebas_de_caso_de_uso("x", pathlib.Path(d))))
+        for esperado, nombre in (("cu9.leer" in llamados, "correcto: caso de uso llamado dentro del rechazo con actor ajeno"),
+                                 ("cu9.preparar" not in llamados, "límite: la preparación con actor legítimo no cuenta"),
+                                 ("cu9.escribir" not in llamados, "inválido: otro método del mismo caso de uso no cuenta")):
             print(("PASS " if esperado else "FAIL ") + nombre)
             fallas += 0 if esperado else 1
     return 1 if fallas else 0
