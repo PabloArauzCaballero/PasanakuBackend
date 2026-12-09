@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/rodillo_de_cifras.dart';
 import 'package:aportaya_diseno/organismos/encabezado_de_saldo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,14 +82,23 @@ void main() {
     (tester) async {
       await tester.pumpWidget(_enLista(Brightness.light));
       await tester.pumpAndSettle();
-      final rico = tester
-          .widgetList<RichText>(find.byType(RichText))
-          .firstWhere((r) => r.text.toPlainText().endsWith('1.240,00'));
-      final cifra = (rico.text as TextSpan).children!.first as TextSpan;
-      final decimales = cifra.children!.last as TextSpan;
-      expect(decimales.text, ',00');
-      expect(decimales.style!.fontSize, cifra.style!.fontSize! * 0.6);
-      expect(decimales.style!.color, isNot(cifra.style!.color));
+      // La cifra es un rodillo (H5.S2.M2): una casilla por carácter. Las casillas desde la
+      // coma son los decimales; el texto completo sigue siendo el del importe.
+      final casillas = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byType(RodilloDeCifras),
+              matching: find.byType(Text),
+            ),
+          )
+          .toList();
+      expect(casillas.map((c) => c.data).join(), 'Bs 1.240,00');
+      final coma = casillas.indexWhere((c) => c.data == ',');
+      final cifra = casillas.first.style!;
+      for (final d in casillas.sublist(coma)) {
+        expect(d.style!.fontSize, cifra.fontSize! * 0.6);
+        expect(d.style!.color, isNot(cifra.color));
+      }
     },
   );
 }

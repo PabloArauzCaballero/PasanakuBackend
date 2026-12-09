@@ -46,7 +46,13 @@ void main() {
         ),
       );
       await asentar(tester);
-      expect(find.textContaining('1.240,00'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Semantics && (w.properties.label ?? '').contains('1.240,00'),
+        ),
+        findsOneWidget,
+      );
       await expectLater(
         find.byType(PantallaDeSaldo),
         matchesGoldenFile('imagenes/pantalla_de_saldo_$nombre.png'),

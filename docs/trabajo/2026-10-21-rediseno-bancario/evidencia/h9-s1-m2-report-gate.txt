@@ -1,0 +1,8 @@
+H9.S1.M2 · REPORTE.md (2026-12-08)
+`REPORTE.md` ya existía (cortes de otras sesiones); esta sesión agrega la sección «Sesión impl4, hitos impares» con las tres secciones
+obligatorias de la regla 40 reflejadas en el reporte raíz (Completado/A medias/Pendiente siguen arriba; acá, tabla de filas movidas, comandos de cierre,
+no cubierto, desvíos, riesgos, decisiones y procesos). El AVANCE de la primera línea sale de `plan_status.py`.
+$ echo '{"session_id":"impl4-impares","cwd":"<worktree>"}' | python3 .claude/hooks/report_gate.py ; echo exit=$?   -> exit=0
+$ echo '{"session_id":"impl4-impares","cwd":"<worktree>"}' | python3 .claude/hooks/blocker_gate.py ; echo exit=$?  -> exit=0
+$ python3 .claude/hooks/report_gate.py --self-test -> report_gate self-test: 14 PASS, 0 FAIL
+$ python3 .claude/hooks/blocker_gate.py --self-test -> blocker_gate self-test: 11 PASS, 0 FAIL

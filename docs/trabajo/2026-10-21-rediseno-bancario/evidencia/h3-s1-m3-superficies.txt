@@ -1,0 +1,16 @@
+H3.S1.M3 · hoja inferior, diálogo y aviso en el lenguaje nuevo: 6 capturas (2026-12-08)
+Entorno: Linux x86_64, Flutter 3.44.8 (ver h3-s1-m5-halo-en-raiz.txt para la declaración de la imagen).
+`packages/diseno_flutter/test/goldens/superficies_golden_test.dart` -> goldens en `test/goldens/goldens/superficies/`:
+hoja_{claro,oscuro}.png · dialogo_{claro,oscuro}.png · aviso_{claro,oscuro}.png  (360 x 760, tema real del sistema).
+Revisadas con la vista: hoja clara (radio xxl, asa visible, velo detrás), hoja oscura, diálogo claro (radio xxl, botones en verde de marca),
+aviso claro (tinta sobre fondo, radio de tarjeta, flotando con margen).
+Los textos salen como bloques porque `flutter test` usa la fuente Ahem por omisión en el paquete de diseño (igual que el resto de goldens
+de `diseno_flutter`): lo que se juzga es forma, color y espaciado, no la tipografía.
+Hallazgo propio corregido en el camino: `mostrarHojaDeMarca` (H5.S2.M5) pasaba `showDragHandle: false` por omisión y ocultaba el asa del
+tema; ahora nulo = lo que diga el tema (la hoja de la tienda sigue sin asa, explícito). Prueba: «sin indicar el asa, manda el tema».
+
+$ flutter test --update-goldens test/goldens/superficies_golden_test.dart ; flutter test test/goldens/superficies_golden_test.dart
+00:01 +6: All tests passed!   (segunda corrida sin --update-goldens: determinista)
+$ (diseno) flutter test test/unidad test/widget test/a11y test/goldens --timeout 60s -> 00:50 +356: All tests passed!
+$ (movil)  suites completas + goldens -> 04:37 +1773: All tests passed!
+No cubierto: solo 360 dp (no 3 viewports) y sin estados de carga/error: son superficies puntuales, no pantallas.
