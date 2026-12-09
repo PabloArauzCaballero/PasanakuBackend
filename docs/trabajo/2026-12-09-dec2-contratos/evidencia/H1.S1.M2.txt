@@ -1,0 +1,4 @@
+$ ./gradlew :servicios:grupos:test --tests *HechosCaidaTest --tests *NivelDeKycSiRespondeTest --tests *HechosPorHttpTest -> BUILD SUCCESSFUL
+<testsuite name="bo.aportaya.grupos.infraestructura.clientes.NivelDeKycSiRespondeTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.grupos.infraestructura.clientes.HechosCaidaTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.grupos.infraestructura.clientes.HechosPorHttpTest" tests="10" skipped="0" failures="0" errors="0"

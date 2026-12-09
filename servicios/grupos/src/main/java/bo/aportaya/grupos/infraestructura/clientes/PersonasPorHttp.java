@@ -5,6 +5,8 @@ import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Lo que {@code identidad} dice de una persona: su nivel de KYC, el contacto de la sesion y quien tiene un telefono.
@@ -25,6 +27,25 @@ final class PersonasPorHttp {
                 .consultar("/usuarios/" + usuarioId + "/kyc", Kyc.class)
                 .map(Kyc::nivel)
                 .orElse("NINGUNO");
+    }
+
+    /**
+     * Vacio si identidad no contesto: red caida, circuito abierto, 5xx, cuerpo ilegible u otro rechazo que no es «no
+     * existe». Un 404 es una persona sin KYC: NINGUNO. {@link #nivelDeKyc} no cambia (alta de grupo y postulacion).
+     */
+    Optional<String> nivelDeKycSiResponde(UUID usuarioId) {
+        try {
+            var kyc = identidad.ejecutar(rest -> rest.get()
+                    .uri("/usuarios/" + usuarioId + "/kyc")
+                    .headers(ClienteDeServicio::propagarElToken)
+                    .retrieve()
+                    .body(Kyc.class));
+            return Optional.of(kyc == null || kyc.nivel() == null ? "NINGUNO" : kyc.nivel());
+        } catch (RestClientResponseException respondio) {
+            return respondio.getStatusCode().value() == 404 ? Optional.of("NINGUNO") : Optional.empty();
+        } catch (RestClientException seCayo) { // red caida, circuito abierto o cuerpo ilegible
+            return Optional.empty();
+        }
     }
 
     Optional<Contacto> contactoDeLaSesion() {

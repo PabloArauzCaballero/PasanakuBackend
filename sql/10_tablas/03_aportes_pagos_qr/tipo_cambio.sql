@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS catalogo.tipo_cambio (
   fecha                              DATE NOT NULL,
   tipo_cambio                        NUMERIC(12,6) NOT NULL,
   fuente                             VARCHAR(15) NOT NULL,
+  fuente_url                         VARCHAR(500),
   cargado_en                         TIMESTAMPTZ NOT NULL,
   CONSTRAINT pk_tipo_cambio PRIMARY KEY (id),
   CONSTRAINT ck_tipo_cambio_tipo_cambio CHECK (tipo_cambio > 0),

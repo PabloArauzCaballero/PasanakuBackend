@@ -1,0 +1,8 @@
+$ ./gradlew :servicios:grupos:webTest --tests *TraspasoKycDelEntranteWebTest --tests *CU64IdentidadNoDisponibleWebTest --tests *EtapaMinima* --tests *GruposControllerWebTest -> BUILD SUCCESSFUL
+name="bo.aportaya.grupos.web.TraspasoKycDelEntranteWebTest" tests="6" skipped="0" failures="0" errors="0"
+name="bo.aportaya.grupos.web.CU64IdentidadNoDisponibleWebTest" tests="1" skipped="0" failures="0" errors="0"
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 130
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+generadores (catalogo_de_datos --escribir, inyectar_metadata, generar_ddl, generateOpenApiClients): sin diff en git status

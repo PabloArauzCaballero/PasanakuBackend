@@ -1,0 +1,8 @@
+$ ./gradlew spotlessCheck testBarrido erroresCatalogo verificarBoveda verificarSeguridad :plataforma:comun-web:webTest :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest --continue -> BUILD SUCCESSFUL, exit 0 (despues de git merge origin/dev)
+tarifas test tests 77 skipped 0 failures 0 errors 0
+tarifas webTest tests 66 skipped 0 failures 0 errors 0
+tarifas integrationTest tests 168 skipped 0 failures 0 errors 0
+generadores (generar_ddl, inyectar_metadata, catalogo_de_datos --escribir, generar_catalogo_operaciones, matriz_de_pruebas, generateOpenApiClients): sin diff tras el merge
+Sin divergencias entre la boveda y el codigo.
+$ ./gradlew :servicios:{grupos,aportes,auditoria}:{test,webTest} :plataforma:comun-dominio:test (despues del merge con origin/dev) -> BUILD SUCCESSFUL
+grupos 150/0 y 194/0 · aportes 97/0 y 124/0 · auditoria 66/0 y 82/0 (tests/fallos)

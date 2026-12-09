@@ -228,6 +228,7 @@ GRANT INSERT, UPDATE ON catalogo.impuesto TO svc_tarifas;
 GRANT INSERT, UPDATE ON catalogo.licencia_regulatoria TO svc_cumplimiento;
 GRANT INSERT, UPDATE ON catalogo.limite_operativo_billetera TO svc_cumplimiento;
 GRANT INSERT, UPDATE ON catalogo.tarifario TO svc_tarifas;
+GRANT INSERT, UPDATE ON catalogo.tipo_cambio TO svc_tarifas;
 GRANT INSERT, UPDATE ON catalogo.umbral_operativo TO svc_cumplimiento;
 GRANT INSERT, UPDATE ON catalogo.umbral_reporte_uif TO svc_cumplimiento;
 

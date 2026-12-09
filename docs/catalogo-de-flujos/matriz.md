@@ -7,22 +7,24 @@
 
 | Servicio | Endpoints | Con prueba web | Con CU | CU con prueba de integración | En algún flujo |
 |---|---:|---:|---:|---:|---:|
-| aportes | 15 | 15 | 12 | 10 | 2 |
+| aportes | 24 | 24 | 17 | 15 | 2 |
 | auditoria | 22 | 16 | 11 | 11 | 0 |
-| cumplimiento | 28 | 20 | 14 | 13 | 0 |
-| entregas | 21 | 16 | 11 | 11 | 5 |
+| conversaciones | 27 | 13 | 0 | 0 | 0 |
+| cumplimiento | 33 | 26 | 16 | 15 | 0 |
+| entregas | 20 | 20 | 17 | 17 | 5 |
 | erp | 24 | 16 | 24 | 24 | 0 |
-| garantia | 20 | 20 | 14 | 13 | 1 |
-| grupos | 44 | 31 | 18 | 14 | 0 |
-| identidad | 38 | 34 | 18 | 17 | 0 |
+| garantia | 21 | 14 | 13 | 12 | 1 |
+| grupos | 40 | 31 | 17 | 13 | 0 |
+| identidad | 69 | 61 | 39 | 37 | 0 |
 | inversiones | 20 | 16 | 20 | 20 | 0 |
-| notificaciones | 12 | 12 | 10 | 9 | 0 |
-| nucleo-financiero | 29 | 28 | 25 | 24 | 4 |
-| organizador | 25 | 18 | 19 | 18 | 0 |
-| publicidad | 17 | 9 | 14 | 14 | 0 |
-| tarifas | 14 | 10 | 13 | 13 | 0 |
-| transparencia | 21 | 12 | 18 | 15 | 0 |
-| **Total** | 350 | 273 | 241 | 226 | 12 |
+| kyc | 15 | 14 | 9 | 8 | 0 |
+| notificaciones | 13 | 13 | 10 | 10 | 0 |
+| nucleo-financiero | 49 | 48 | 27 | 24 | 4 |
+| organizador | 26 | 20 | 20 | 18 | 0 |
+| publicidad | 68 | 43 | 30 | 27 | 0 |
+| tarifas | 18 | 15 | 14 | 14 | 0 |
+| transparencia | 24 | 15 | 18 | 15 | 0 |
+| **Total** | 513 | 405 | 302 | 280 | 12 |
 
 ## Por endpoint
 
@@ -30,8 +32,12 @@
 |---|---|---|---|---|---|---|---|
 | aportes | GET | `/aportes/grupos/{grupoId}/morosos` | `contarMorosos` | sí | CU-68 | **no** | — |
 | aportes | GET | `/aportes/grupos/{grupoId}/primera-cuota` | `consultarPrimeraCuota` | sí | CU-60 | **no** | — |
-| aportes | POST | `/aportes/obligaciones/{obligacionId}/pagos` | `cobrarAporte` | sí | CU-21 | sí | aporte-mora-cobertura |
+| aportes | GET | `/aportes/obligaciones/{obligacionId}` | `consultarMiObligacion` | sí | — | — | — |
+| aportes | POST | `/aportes/obligaciones/{obligacionId}/pago-con-saldo` | `pagarCuotaConSaldo` | sí | — | — | aporte-mora-cobertura |
+| aportes | POST | `/aportes/obligaciones/{obligacionId}/pagos` | `cobroDeCuotaRetirado` | sí | — | — | — |
 | aportes | GET | `/aportes/participantes/{participanteId}/estado` | `consultarEstadoDelParticipante` | sí | CU-21 | sí | — |
+| aportes | GET | `/aportes/participantes/{participanteId}/obligaciones-abiertas` | `listarMisObligacionesAbiertas` | sí | — | — | — |
+| aportes | GET | `/aportes/periodos/{periodoId}/cuotas` | `consultarCuotasDelPeriodo` | sí | CU-21 | sí | — |
 | aportes | POST | `/aportes/periodos/{periodoId}/obligaciones` | `generarObligacionesDelPeriodo` | sí | CU-21 | sí | aporte-mora-cobertura |
 | aportes | GET | `/aportes/periodos/{periodoId}/recaudo` | `consultarRecaudoDelPeriodo` | sí | CU-21 | sí | — |
 | aportes | GET | `/aportes/recaudo-diario` | `consultarRecaudoDiario` | sí | CU-51 | sí | — |
@@ -43,6 +49,11 @@
 | aportes | POST | `/pagos/webhooks/{proveedorCodigo}` | `recibirWebhookPasarela` | sí | — | — | — |
 | aportes | POST | `/pagos/{pagoId}/disputas` | `registrarDisputa` | sí | CU-19 | sí | — |
 | aportes | POST | `/pagos/{pagoId}/reembolsos` | `solicitarReembolso` | sí | CU-19 | sí | — |
+| aportes | POST | `/qr/simulador/avisos-de-pago` | `emitirAvisoDePagoSimulado` | sí | CU-100 | sí | — |
+| aportes | POST | `/qr/simulador/grupos/{grupoId}/avisos-de-pago` | `emitirAvisosSimuladosDelGrupo` | sí | CU-100 | sí | — |
+| aportes | GET | `/qr/simulador/grupos/{grupoId}/pagos` | `listarPagosSimuladosDelGrupo` | sí | CU-100 | sí | — |
+| aportes | GET | `/qr/simulador/pagos/{pagoId}` | `consultarMiPagoSimulado` | sí | CU-100 | sí | — |
+| aportes | POST | `/qr/simulador/pagos/{pagoId}/aviso` | `simularAvisoDeMiPago` | sí | CU-100 | sí | — |
 | auditoria | GET | `/auditoria/bitacora` | `consultarBitacora` | sí | — | — | — |
 | auditoria | GET | `/auditoria/bitacora/{id}` | `consultarEventoBitacora` | sí | — | — | — |
 | auditoria | GET | `/auditoria/catalogos` | `listarCatalogosOperativos` | sí | — | — | — |
@@ -65,11 +76,43 @@
 | auditoria | GET | `/reportes/ejecuciones` | `listarEjecucionesDeReporte` | sí | CU-58 | sí | — |
 | auditoria | POST | `/reportes/exportaciones/{exportacionId}/descargas` | `descargarExportacion` | sí | CU-58 | sí | — |
 | auditoria | POST | `/reportes/{definicionId}/ejecuciones` | `ejecutarReporte` | sí | CU-58 | sí | — |
+| conversaciones | GET | `/conversaciones` | `listarMisConversaciones` | sí | — | — | — |
+| conversaciones | POST | `/conversaciones` | `iniciarConversacion` | sí | — | — | — |
+| conversaciones | GET | `/conversaciones/denuncias` | `listarDenunciasDeMensajes` | sí | — | — | — |
+| conversaciones | POST | `/conversaciones/denuncias/{denunciaId}/resolucion` | `resolverDenunciaDeMensaje` | sí | — | — | — |
+| conversaciones | GET | `/conversaciones/preferencias` | `verPreferenciasDeChat` | sí | — | — | — |
+| conversaciones | PUT | `/conversaciones/preferencias` | `cambiarPreferenciasDeChat` | sí | — | — | — |
+| conversaciones | GET | `/conversaciones/socios/{socioId}/bandeja` | `listarBandejaDelSocio` | **no** | — | — | — |
+| conversaciones | GET | `/conversaciones/socios/{socioId}/carpetas` | `listarCarpetasDelSocio` | **no** | — | — | — |
+| conversaciones | POST | `/conversaciones/socios/{socioId}/carpetas` | `crearCarpeta` | **no** | — | — | — |
+| conversaciones | DELETE | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | `borrarCarpeta` | **no** | — | — | — |
+| conversaciones | PATCH | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | `editarCarpeta` | **no** | — | — | — |
+| conversaciones | POST | `/conversaciones/tiempo-real/boletos` | `emitirBoletoDeTiempoReal` | sí | — | — | — |
+| conversaciones | GET | `/conversaciones/{conversacionId}` | `verConversacion` | sí | — | — | — |
+| conversaciones | POST | `/conversaciones/{conversacionId}/adjuntos` | `subirAdjunto` | **no** | — | — | — |
+| conversaciones | GET | `/conversaciones/{conversacionId}/adjuntos/{adjuntoId}` | `verAdjunto` | sí | — | — | — |
+| conversaciones | DELETE | `/conversaciones/{conversacionId}/bloqueo` | `desbloquearConversacion` | **no** | — | — | — |
+| conversaciones | PUT | `/conversaciones/{conversacionId}/bloqueo` | `bloquearConversacion` | **no** | — | — | — |
+| conversaciones | PUT | `/conversaciones/{conversacionId}/carpeta` | `moverConversacionACarpeta` | sí | — | — | — |
+| conversaciones | GET | `/conversaciones/{conversacionId}/eventos` | `listarEventosDeConversacion` | **no** | — | — | — |
+| conversaciones | POST | `/conversaciones/{conversacionId}/lectura` | `marcarLectura` | **no** | — | — | — |
+| conversaciones | GET | `/conversaciones/{conversacionId}/mensajes` | `listarMensajes` | sí | — | — | — |
+| conversaciones | POST | `/conversaciones/{conversacionId}/mensajes` | `enviarMensaje` | sí | — | — | — |
+| conversaciones | POST | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/borrado` | `borrarMensaje` | **no** | — | — | — |
+| conversaciones | POST | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/denuncia` | `denunciarMensaje` | sí | — | — | — |
+| conversaciones | DELETE | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` | `quitarReaccion` | **no** | — | — | — |
+| conversaciones | PUT | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` | `reaccionarAMensaje` | **no** | — | — | — |
+| conversaciones | PUT | `/conversaciones/{conversacionId}/preferencias` | `cambiarPreferenciasDeConversacion` | **no** | — | — | — |
+| cumplimiento | POST | `/cribados` | `cribarContraparte` | sí | CU-44 | sí | — |
+| cumplimiento | GET | `/cribados/{cribadoId}` | `consultarCribado` | sí | — | — | — |
+| cumplimiento | POST | `/cribados/{cribadoId}/resolucion` | `resolverCribado` | sí | — | — | — |
 | cumplimiento | GET | `/cumplimiento/alertas` | `listarBandejaDeAlertas` | sí | CU-44 | sí | — |
 | cumplimiento | GET | `/cumplimiento/casos` | `listarBandejaDeCasos` | sí | CU-44 | sí | — |
 | cumplimiento | POST | `/cumplimiento/casos` | `abrirCasoLft` | sí | CU-44 | sí | — |
+| cumplimiento | GET | `/cumplimiento/casos/{casoId}` | `obtenerCasoLft` | sí | CU-44 | sí | — |
 | cumplimiento | POST | `/cumplimiento/casos/{casoId}/decision` | `decidirCasoLft` | sí | CU-44 | sí | — |
 | cumplimiento | GET | `/cumplimiento/comites/actas` | `listarActasDeComite` | sí | — | — | — |
+| cumplimiento | POST | `/cumplimiento/comites/sesiones` | `sesionarComite` | sí | — | — | — |
 | cumplimiento | GET | `/cumplimiento/continuidad/pruebas` | `listarPruebasDeContinuidad` | **no** | — | — | — |
 | cumplimiento | POST | `/cumplimiento/continuidad/pruebas` | `registrarPruebaDeContinuidad` | **no** | — | — | — |
 | cumplimiento | GET | `/cumplimiento/contratos/vigentes` | `listarContratosVigentes` | **no** | CU-01 | **no** | — |
@@ -87,33 +130,32 @@
 | cumplimiento | GET | `/reclamos/usuarios/{usuarioId}/efecto` | `consultarEfectoDeReclamos` | sí | CU-52 | sí | — |
 | cumplimiento | GET | `/reclamos/{reclamoId}` | `consultarReclamo` | sí | CU-52 | sí | — |
 | cumplimiento | POST | `/reclamos/{reclamoId}/respuesta` | `responderReclamo` | sí | CU-52 | sí | — |
-| cumplimiento | GET | `/uif/reportes` | `listarReportesRegulatorios` | **no** | — | — | — |
+| cumplimiento | GET | `/uif/reportes` | `listarReportesRegulatorios` | sí | — | — | — |
 | cumplimiento | POST | `/uif/reportes` | `generarReporteRegulatorio` | **no** | — | — | — |
 | cumplimiento | POST | `/uif/reportes/envios` | `aprobarYEnviarReporte` | sí | — | — | — |
 | cumplimiento | GET | `/uif/requerimientos` | `listarRequerimientosDeAutoridad` | sí | — | — | — |
 | cumplimiento | POST | `/uif/requerimientos` | `registrarRequerimientoDeAutoridad` | **no** | — | — | — |
 | cumplimiento | POST | `/uif/requerimientos/{requerimientoId}/respuesta` | `responderRequerimientoDeAutoridad` | **no** | — | — | — |
 | entregas | POST | `/cuentas-bancarias` | `registrarCuentaDestino` | sí | CU-18 | sí | — |
+| entregas | GET | `/cuentas-bancarias/mia` | `consultarMiCuentaDeCobro` | sí | CU-18 | sí | — |
 | entregas | GET | `/cuentas-bancarias/{cuentaId}/disponibilidad` | `consultarDisponibilidad` | sí | CU-18 | sí | — |
 | entregas | POST | `/cuentas-bancarias/{cuentaId}/principal` | `designarCuentaPrincipal` | sí | CU-18 | sí | — |
 | entregas | POST | `/cuentas-bancarias/{cuentaId}/verificacion` | `verificarCuentaDestino` | sí | CU-18 | sí | — |
+| entregas | POST | `/cuentas-bancarias/{cuentaId}/verificacion-de-prueba` | `verificarCuentaDePrueba` | sí | CU-18 | sí | — |
+| entregas | POST | `/cuentas-bancarias/{cuentaId}/verificacion-operador` | `verificarCuentaPorOperador` | sí | CU-18 | sí | — |
 | entregas | GET | `/desembolsos` | `listarDesembolsos` | sí | CU-28 | sí | — |
 | entregas | POST | `/desembolsos` | `emitirOrdenDesembolso` | sí | CU-28 | sí | entrega-del-turno |
-| entregas | POST | `/desembolsos/{ordenId}/respuesta` | `anotarRespuestaDesembolso` | sí | CU-28 | sí | entrega-del-turno |
-| entregas | POST | `/entregas` | `liquidarEntrega` | sí | CU-22 | sí | — |
-| entregas | GET | `/entregas/mercado/ofertas` | `listarOfertas` | sí | — | — | — |
-| entregas | POST | `/entregas/mercado/ofertas` | `publicarOferta` | sí | — | — | — |
-| entregas | GET | `/entregas/mercado/ofertas/{ofertaId}` | `consultarOfertaParaPago` | sí | — | — | — |
-| entregas | POST | `/entregas/mercado/ofertas/{ofertaId}/cancelacion` | `cancelarOferta` | sí | — | — | — |
-| entregas | POST | `/entregas/mercado/ofertas/{ofertaId}/compra` | `comprarOferta` | sí | — | — | — |
+| entregas | GET | `/desembolsos/estado-de-las-firmas` | `consultarEstadoDeLasFirmas` | sí | CU-28 | sí | — |
+| entregas | POST | `/desembolsos/{ordenId}/anulacion` | `anularOrdenDesembolso` | sí | CU-28 | sí | — |
+| entregas | POST | `/desembolsos/{ordenId}/respuesta` | `anotarRespuestaDesembolso` | sí | — | — | entrega-del-turno |
+| entregas | GET | `/entregas` | `listarEntregas` | sí | CU-22 | sí | — |
+| entregas | POST | `/entregas` | `liquidarEntrega` | sí | — | — | — |
+| entregas | GET | `/entregas/mi-cobro` | `consultarMiCobro` | sí | CU-22 | sí | — |
 | entregas | POST | `/entregas/pozo-completo` | `fondearPozo` | sí | CU-22 | sí | entrega-del-turno |
-| entregas | GET | `/entregas/subastas` | `listarSubastasDeCupo` | **no** | — | — | — |
-| entregas | POST | `/entregas/subastas` | `abrirSubastaDeCupo` | **no** | — | — | — |
-| entregas | GET | `/entregas/subastas/{subastaId}` | `consultarSubastaDeCupo` | **no** | — | — | — |
-| entregas | POST | `/entregas/subastas/{subastaId}/cancelacion` | `cancelarSubastaDeCupo` | **no** | — | — | — |
-| entregas | POST | `/entregas/subastas/{subastaId}/pujas` | `pujarEnSubasta` | **no** | — | — | — |
+| entregas | GET | `/entregas/{entregaId}` | `consultarEntrega` | sí | CU-22 | sí | — |
 | entregas | POST | `/entregas/{entregaId}/autorizacion` | `autorizarEntrega` | sí | CU-22 | sí | entrega-del-turno |
-| entregas | POST | `/entregas/{entregaId}/ejecucion` | `ejecutarEntrega` | sí | CU-22 | sí | entrega-del-turno |
+| entregas | POST | `/entregas/{entregaId}/ejecucion` | `ejecutarEntrega` | sí | — | — | entrega-del-turno |
+| entregas | POST | `/entregas/{entregaId}/refondeo` | `refondearPozo` | sí | CU-22 | sí | — |
 | erp | GET | `/erp/activos` | `listarActivosFijos` | sí | CU-105 | sí | — |
 | erp | POST | `/erp/activos/{activoId}/depreciaciones` | `depreciarActivo` | **no** | CU-105 | sí | — |
 | erp | GET | `/erp/cuentas-por-cobrar` | `listarCuentasPorCobrar` | sí | CU-104 | sí | — |
@@ -141,18 +183,20 @@
 | garantia | GET | `/cobranza/restricciones/vigentes/{usuarioId}` | `consultarRestriccion` | sí | CU-68 | **no** | — |
 | garantia | POST | `/cobranza/restricciones/{restriccionId}/levantamiento` | `levantarRestriccion` | sí | CU-27 | sí | — |
 | garantia | POST | `/garantia/disoluciones/{disolucionId}/cierre` | `cerrarDisolucion` | sí | CU-67 | sí | — |
-| garantia | POST | `/garantia/fondos/{grupoId}/devolucion` | `devolverFondo` | sí | CU-29 | sí | — |
+| garantia | POST | `/garantia/fondos/{grupoId}/devolucion` | `devolverFondo` | sí | — | — | — |
 | garantia | POST | `/garantia/grupos/{grupoId}/disolucion` | `iniciarDisolucion` | sí | CU-67 | sí | — |
 | garantia | POST | `/garantia/reemplazos/{reemplazoId}/aprobacion` | `aprobarReemplazo` | sí | CU-66 | sí | — |
 | garantia | POST | `/garantia/reemplazos/{reemplazoId}/ejecucion` | `ejecutarReemplazo` | sí | CU-66 | sí | — |
-| garantia | POST | `/garantia/respaldo/coberturas` | `cubrirConRespaldo` | sí | — | — | — |
-| garantia | POST | `/garantia/respaldo/coberturas/{coberturaId}/reversa` | `reversarCoberturaRespaldo` | sí | — | — | — |
-| garantia | POST | `/garantia/respaldo/recuperaciones` | `recuperarRespaldo` | sí | — | — | — |
-| garantia | POST | `/garantia/respaldo/reservas` | `reservarRespaldo` | sí | — | — | — |
-| garantia | POST | `/garantia/respaldo/reservas/{reservaId}/ampliacion` | `ampliarRespaldo` | sí | — | — | — |
-| garantia | POST | `/garantia/respaldo/reservas/{reservaId}/liberacion` | `liberarRespaldo` | sí | — | — | — |
+| garantia | POST | `/garantia/respaldo/coberturas` | `cubrirConRespaldo` | **no** | — | — | — |
+| garantia | POST | `/garantia/respaldo/coberturas/{coberturaId}/reversa` | `reversarCoberturaRespaldo` | **no** | — | — | — |
+| garantia | POST | `/garantia/respaldo/recuperaciones` | `recuperarRespaldo` | **no** | — | — | — |
+| garantia | POST | `/garantia/respaldo/reservas` | `reservarRespaldo` | **no** | — | — | — |
+| garantia | POST | `/garantia/respaldo/reservas/{reservaId}/ampliacion` | `ampliarRespaldo` | **no** | — | — | — |
+| garantia | POST | `/garantia/respaldo/reservas/{reservaId}/liberacion` | `liberarRespaldo` | **no** | — | — | — |
+| garantia | GET | `/incumplimientos` | `listarDescargosPendientes` | **no** | CU-25 | sí | — |
 | garantia | POST | `/incumplimientos` | `declararIncumplimiento` | sí | CU-25 | sí | aporte-mora-cobertura |
-| garantia | POST | `/incumplimientos/{expedienteId}/aval/ejecucion` | `ejecutarAval` | sí | CU-26 | sí | — |
+| garantia | GET | `/incumplimientos/{expedienteId}` | `consultarExpediente` | sí | CU-25 | sí | — |
+| garantia | POST | `/incumplimientos/{expedienteId}/aval/ejecucion` | `ejecutarAval` | sí | — | — | — |
 | garantia | POST | `/incumplimientos/{expedienteId}/descargo` | `presentarDescargo` | sí | CU-25 | sí | — |
 | garantia | POST | `/incumplimientos/{expedienteId}/descargo/resolucion` | `resolverDescargo` | sí | CU-25 | sí | — |
 | garantia | POST | `/incumplimientos/{expedienteId}/reemplazo` | `proponerReemplazo` | sí | CU-66 | sí | — |
@@ -170,75 +214,102 @@
 | grupos | POST | `/grupos/invitaciones/enlace/aceptar` | `aceptarInvitacionPorEnlace` | **no** | — | — | — |
 | grupos | POST | `/grupos/invitaciones/enlace/consultar` | `consultarInvitacionPorEnlace` | **no** | — | — | — |
 | grupos | GET | `/grupos/mis-limites` | `consultarMisLimites` | sí | — | — | — |
-| grupos | GET | `/grupos/obligaciones/admisibilidad` | `consultarAdmisibilidadDePago` | **no** | CU-21 | **no** | — |
+| grupos | GET | `/grupos/obligaciones/admisibilidad` | `consultarAdmisibilidadDePago` | **no** | CU-21 | sí | — |
 | grupos | GET | `/grupos/participaciones` | `listarMisParticipaciones` | sí | — | — | — |
 | grupos | GET | `/grupos/participantes/alias/{alias}` | `resolverAlias` | sí | CU-12 | **no** | — |
+| grupos | GET | `/grupos/participantes/{participanteId}/titular` | `consultarTitularDelParticipante` | sí | CU-25 | **no** | — |
 | grupos | GET | `/grupos/participantes/{usuarioId}/actividad` | `consultarActividad` | **no** | CU-16 | **no** | — |
 | grupos | GET | `/grupos/periodos/{periodoId}/calendario-de-aportes` | `consultarCalendarioDeAportes` | sí | — | — | — |
 | grupos | GET | `/grupos/solicitudes` | `listarBandejaDeAdmisiones` | sí | — | — | — |
+| grupos | GET | `/grupos/solicitudes-escaladas` | `listarSolicitudesEscaladas` | sí | — | — | — |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/decision` | `decidirSolicitudDeIngreso` | sí | — | — | — |
 | grupos | GET | `/grupos/solicitudes/{solicitudId}/decisiones` | `historialAdmision` | sí | — | — | — |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/propuestas` | `proponerAdmision` | sí | — | — | — |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/resoluciones` | `resolverAdmision` | **no** | — | — | — |
 | grupos | GET | `/grupos/sorteos/{sorteoId}/paquete` | `consultarPaqueteDelSorteo` | **no** | CU-61 | **no** | — |
 | grupos | POST | `/grupos/{grupoId}/administrador/sustitucion` | `sustituirAdministrador` | **no** | — | — | — |
-| grupos | GET | `/grupos/{grupoId}/cupos/{cupoId}/subastabilidad` | `consultarSubastabilidadDelCupo` | sí | — | — | — |
 | grupos | POST | `/grupos/{grupoId}/cupos/{cupoId}/traspasos` | `traspasarCupo` | **no** | CU-64 | sí | — |
-| grupos | POST | `/grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta` | `traspasarCupoPorSubasta` | **no** | — | — | — |
 | grupos | GET | `/grupos/{grupoId}/detalle` | `consultarDetalleDelGrupo` | sí | — | — | — |
-| grupos | GET | `/grupos/{grupoId}/elegibilidad-para-subasta` | `consultarElegibilidadParaSubasta` | sí | — | — | — |
 | grupos | POST | `/grupos/{grupoId}/enlace-del-grupo` | `generarEnlaceDelGrupo` | sí | CU-68 | sí | — |
 | grupos | POST | `/grupos/{grupoId}/enlace-del-grupo/anulacion` | `anularEnlaceDelGrupo` | sí | — | — | — |
-| grupos | POST | `/grupos/{grupoId}/inicio` | `iniciarGrupo` | sí | — | — | — |
+| grupos | POST | `/grupos/{grupoId}/inicio` | `iniciarGrupo` | sí | CU-137 | sí | — |
 | grupos | GET | `/grupos/{grupoId}/integrantes/{usuarioId}/comparte` | `consultarSiCompartenGrupo` | sí | — | — | — |
 | grupos | POST | `/grupos/{grupoId}/invitaciones` | `invitarAlGrupo` | sí | — | — | — |
 | grupos | POST | `/grupos/{grupoId}/invitaciones/{invitacionId}/canje` | `canjearInvitacion` | sí | — | — | — |
 | grupos | POST | `/grupos/{grupoId}/invitaciones/{invitacionId}/revocacion` | `revocarInvitacionDelGrupo` | sí | — | — | — |
 | grupos | POST | `/grupos/{grupoId}/postulaciones` | `postularAlGrupo` | sí | CU-68 | sí | — |
 | grupos | POST | `/grupos/{grupoId}/reglamento/firma` | `firmarReglamentoDelGrupo` | sí | — | — | — |
-| grupos | POST | `/grupos/{grupoId}/retiros` | `solicitarRetiro` | **no** | CU-65 | sí | — |
+| grupos | POST | `/grupos/{grupoId}/retiros` | `solicitarRetiro` | sí | CU-65 | sí | — |
 | grupos | GET | `/grupos/{grupoId}/solicitudes` | `listarSolicitudesDeIngreso` | **no** | — | — | — |
-| grupos | POST | `/grupos/{grupoId}/sorteo` | `comprometerSorteo` | **no** | CU-60 | sí | — |
-| grupos | POST | `/grupos/{grupoId}/sorteo/revelacion` | `revelarSorteo` | **no** | CU-60 | sí | — |
-| grupos | POST | `/turnos/permutas` | `solicitarPermuta` | sí | CU-62 | sí | — |
+| identidad | POST | `/cuenta/clave` | `cambiarClave` | sí | CU-09 | sí | — |
+| identidad | POST | `/cuenta/invitacion/completar` | `completarInvitacion` | sí | CU-09 | sí | — |
+| identidad | POST | `/cuenta/invitacion/consultar` | `consultarInvitacion` | sí | CU-09 | sí | — |
+| identidad | POST | `/cuenta/invitacion/factor` | `iniciarFactorDeInvitacion` | **no** | CU-09 | sí | — |
+| identidad | GET | `/cuenta/recuperaciones` | `listarRecuperaciones` | sí | — | — | — |
+| identidad | POST | `/cuenta/recuperaciones` | `pedirRecuperacion` | sí | CU-09 | sí | — |
+| identidad | POST | `/cuenta/recuperaciones/{id}/aprobacion` | `aprobarRecuperacion` | sí | CU-09 | sí | — |
+| identidad | POST | `/cuenta/recuperaciones/{id}/rechazo` | `rechazarRecuperacion` | sí | CU-09 | sí | — |
+| identidad | GET | `/cuentas-servicio` | `listarCuentasDeServicio` | sí | — | — | — |
+| identidad | POST | `/cuentas-servicio` | `registrarCuentaDeServicio` | sí | — | — | — |
+| identidad | POST | `/cuentas-servicio/{cuentaId}/revocacion` | `revocarCuentaDeServicio` | sí | — | — | — |
+| identidad | POST | `/cuentas-servicio/{cuentaId}/rotacion` | `rotarCredencialDeCuentaDeServicio` | sí | — | — | — |
 | identidad | GET | `/identidad/contactos/grupos/{grupoId}/integrantes/{usuarioId}` | `consultarContactoEnGrupo` | sí | — | — | — |
-| identidad | GET | `/identidad/verificaciones` | `listarVerificaciones` | sí | — | — | — |
-| identidad | POST | `/identidad/verificaciones/{verificacionId}/decision` | `resolverVerificacion` | sí | — | — | — |
-| identidad | GET | `/identidad/verificaciones/{verificacionId}/fotos/{cara}` | `verFotoDelExpediente` | sí | — | — | — |
-| identidad | GET | `/identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido` | `verContenidoDeFoto` | sí | — | — | — |
+| identidad | GET | `/identidad/medidas-cuenta/{expedienteId}` | `consultarExpedienteDeMedida` | sí | CU-134 | sí | — |
+| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/apelacion` | `apelarMedidaDeCuenta` | **no** | CU-134 | sí | — |
+| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/apelacion/resolucion` | `resolverApelacionDeMedida` | **no** | CU-134 | sí | — |
+| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/decision` | `decidirMedidaDeCuenta` | sí | CU-134 | sí | — |
+| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/descargo` | `presentarDescargoDeMedida` | **no** | CU-134 | sí | — |
+| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/liberacion-de-entrega` | `liberarEntregaRetenidaPorMedida` | sí | CU-134 | sí | — |
+| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/notificacion` | `registrarNotificacionDeMedida` | **no** | CU-134 | sí | — |
+| identidad | POST | `/identidad/participantes/busquedas` | `buscarParticipantes` | sí | CU-134 | sí | — |
+| identidad | POST | `/identidad/participantes/{usuarioId}/ficha` | `abrirFichaDeParticipante` | sí | CU-134 | sí | — |
+| identidad | GET | `/identidad/participantes/{usuarioId}/medida-vigente` | `consultarMedidaVigente` | sí | CU-134 | sí | — |
+| identidad | POST | `/identidad/participantes/{usuarioId}/medidas` | `proponerMedidaDeCuenta` | sí | CU-134 | sí | — |
+| identidad | POST | `/identidad/participantes/{usuarioId}/revelaciones` | `revelarDatoDeParticipante` | sí | CU-134 | sí | — |
 | identidad | GET | `/permisos` | `listarPermisos` | sí | — | — | — |
 | identidad | GET | `/roles` | `listarRoles` | sí | — | — | — |
+| identidad | POST | `/roles` | `crearRol` | sí | — | — | — |
+| identidad | GET | `/roles/solicitudes` | `listarSolicitudesDeRol` | sí | — | — | — |
+| identidad | POST | `/roles/solicitudes/{solicitudId}/aprobacion` | `aprobarSolicitudDeRol` | sí | — | — | — |
+| identidad | POST | `/roles/solicitudes/{solicitudId}/rechazo` | `rechazarSolicitudDeRol` | sí | — | — | — |
+| identidad | PATCH | `/roles/{rolId}` | `editarRol` | sí | — | — | — |
+| identidad | POST | `/roles/{rolId}/retiro` | `retirarRol` | sí | — | — | — |
 | identidad | DELETE | `/sesion` | `cerrarSesion` | sí | — | — | — |
+| identidad | POST | `/sesion/factores/totp` | `iniciarEnrolamientoTotp` | sí | CU-04 | sí | — |
+| identidad | POST | `/sesion/factores/totp/{factorId}/confirmacion` | `confirmarEnrolamientoTotp` | sí | CU-04 | sí | — |
 | identidad | POST | `/sesion/refrescar` | `renovarSesion` | sí | — | — | — |
 | identidad | POST | `/sesiones` | `autenticar` | sí | CU-04 | sí | — |
 | identidad | POST | `/sesiones/desafios` | `abrirDesafioDeStepUp` | sí | CU-04 | sí | — |
 | identidad | POST | `/sesiones/desafios/{desafioId}/verificacion` | `verificarDesafioDeStepUp` | sí | CU-04 | sí | — |
 | identidad | POST | `/usuarios` | `registrarUsuario` | sí | CU-01 | sí | — |
+| identidad | POST | `/usuarios-de-socio/invitaciones` | `invitarUsuarioDeSocio` | sí | — | — | — |
+| identidad | POST | `/usuarios-de-socio/{usuarioId}/revocacion` | `revocarAccesoDeSocio` | sí | — | — | — |
 | identidad | GET | `/usuarios-internos` | `listarUsuariosInternos` | sí | — | — | — |
 | identidad | POST | `/usuarios-internos` | `crearUsuarioInterno` | sí | — | — | — |
+| identidad | GET | `/usuarios-internos/accesos/informe` | `informeDeAccesos` | sí | — | — | — |
+| identidad | POST | `/usuarios-internos/asignaciones/{asignacionId}/revocacion` | `revocarAsignacionDeRol` | sí | — | — | — |
+| identidad | POST | `/usuarios-internos/nombres` | `resolverNombresDeUsuariosInternos` | sí | CU-132 | **no** | — |
 | identidad | GET | `/usuarios-internos/{id}` | `consultarUsuarioInterno` | sí | — | — | — |
 | identidad | PATCH | `/usuarios-internos/{id}` | `actualizarUsuarioInterno` | sí | — | — | — |
+| identidad | POST | `/usuarios-internos/{id}/asignaciones` | `asignarRolDeOperador` | sí | CU-08 | sí | — |
+| identidad | POST | `/usuarios-internos/{id}/baja` | `darDeBajaUsuarioInterno` | sí | — | — | — |
 | identidad | POST | `/usuarios-internos/{id}/desbloquear` | `desbloquearUsuarioInterno` | sí | — | — | — |
 | identidad | PUT | `/usuarios-internos/{id}/roles` | `asignarRolesUsuarioInterno` | sí | CU-08 | sí | — |
 | identidad | POST | `/usuarios/busquedas/por-telefono` | `buscarUsuarioPorTelefono` | sí | — | — | — |
 | identidad | GET | `/usuarios/por-telefono` | `buscarPorTelefono` | sí | CU-69 | sí | — |
+| identidad | POST | `/usuarios/titulares/consulta` | `consultarTitulares` | sí | CU-02 | sí | — |
 | identidad | POST | `/usuarios/tokens/invitacion` | `emitirTokenDeInvitacion` | sí | CU-69 | sí | — |
 | identidad | POST | `/usuarios/tokens/invitacion/validar` | `validarTokenDeInvitacion` | **no** | CU-69 | sí | — |
 | identidad | POST | `/usuarios/tokens/invitacion/{tokenId}/consumos` | `consumirInvitacion` | sí | — | — | — |
 | identidad | POST | `/usuarios/tokens/invitacion/{tokenId}/revocacion` | `revocarInvitacion` | sí | — | — | — |
 | identidad | POST | `/usuarios/verificaciones/correo` | `solicitarVerificacionCorreo` | sí | CU-01 | sí | — |
-| identidad | PUT | `/usuarios/verificaciones/correo/{verificacionId}/borrador` | `guardarBorradorOnboarding` | sí | CU-01 | sí | — |
+| identidad | POST | `/usuarios/verificaciones/correo/{verificacionId}/comprobacion` | `comprobarVerificacionDeCorreo` | sí | CU-01 | sí | — |
 | identidad | POST | `/usuarios/verificaciones/correo/{verificacionId}/confirmacion` | `confirmarVerificacionCorreo` | sí | CU-01 | sí | — |
 | identidad | GET | `/usuarios/yo/foto-de-perfil` | `verMiFotoDePerfil` | sí | — | — | — |
 | identidad | PUT | `/usuarios/yo/foto-de-perfil` | `cambiarMiFotoDePerfil` | **no** | CU-07 | sí | — |
 | identidad | GET | `/usuarios/yo/perfil` | `consultarMiPerfil` | **no** | CU-07 | sí | — |
-| identidad | PUT | `/usuarios/{usuarioId}/documento/fecha-expiracion` | `actualizarFechaExpiracionDocumento` | sí | — | — | — |
-| identidad | POST | `/usuarios/{usuarioId}/documentos` | `subirDocumento` | **no** | — | — | — |
 | identidad | GET | `/usuarios/{usuarioId}/kyc` | `consultarNivelKyc` | sí | CU-20 | **no** | — |
 | identidad | POST | `/usuarios/{usuarioId}/roles/organizador` | `activarRolOrganizador` | sí | CU-90 | sí | — |
-| identidad | POST | `/usuarios/{usuarioId}/titularidad/verificacion` | `verificarTitularidad` | sí | CU-01 | sí | — |
-| identidad | GET | `/usuarios/{usuarioId}/verificacion` | `consultarEstadoDeVerificacion` | sí | CU-02 | sí | — |
-| identidad | POST | `/usuarios/{usuarioId}/verificacion` | `iniciarVerificacion` | sí | CU-02 | sí | — |
 | inversiones | GET | `/inversiones/corridas` | `listarCorridasDeInversiones` | sí | CU-123 | sí | — |
 | inversiones | POST | `/inversiones/devengos` | `correrDevengoDeDpf` | sí | CU-123 | sí | — |
 | inversiones | POST | `/inversiones/instrucciones/reintento` | `reintentarInstruccionesAlLibro` | sí | CU-122 | sí | — |
@@ -259,19 +330,37 @@
 | inversiones | POST | `/inversiones/rescates/{rescateId}/sincronizacion` | `sincronizarRescateDeInversion` | sí | CU-125 | sí | — |
 | inversiones | POST | `/inversiones/simulaciones/caja` | `simularCajaDeInversion` | sí | CU-129 | sí | — |
 | inversiones | POST | `/inversiones/valores-cuota/sincronizacion` | `sincronizarValoresDeCuota` | **no** | CU-123 | sí | — |
+| kyc | GET | `/identidad/verificaciones` | `listarVerificaciones` | sí | — | — | — |
+| kyc | POST | `/identidad/verificaciones/{verificacionId}/decision` | `resolverVerificacion` | sí | — | — | — |
+| kyc | GET | `/identidad/verificaciones/{verificacionId}/fotos/{cara}` | `verFotoDelExpediente` | sí | — | — | — |
+| kyc | GET | `/identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido` | `verContenidoDeFoto` | sí | — | — | — |
+| kyc | POST | `/kyc/altas/{usuarioId}/documento` | `registrarDocumentoDelAlta` | sí | CU-01 | sí | — |
+| kyc | POST | `/kyc/borradores/consulta` | `consultarBorradorDelAlta` | sí | CU-01 | sí | — |
+| kyc | POST | `/kyc/borradores/eliminacion` | `eliminarBorradorDelAlta` | sí | CU-01 | sí | — |
+| kyc | POST | `/kyc/diligencias-reforzadas/comprobacion` | `comprobarDiligenciaReforzada` | sí | CU-90 | **no** | — |
+| kyc | POST | `/kyc/documentos/disponibilidad` | `consultarDisponibilidadDeDocumento` | sí | CU-01 | sí | — |
+| kyc | PUT | `/usuarios/verificaciones/correo/{verificacionId}/borrador` | `guardarBorradorOnboarding` | sí | CU-01 | sí | — |
+| kyc | PUT | `/usuarios/{usuarioId}/documento/fecha-expiracion` | `actualizarFechaExpiracionDocumento` | sí | — | — | — |
+| kyc | POST | `/usuarios/{usuarioId}/documentos` | `subirDocumento` | **no** | — | — | — |
+| kyc | POST | `/usuarios/{usuarioId}/titularidad/verificacion` | `verificarTitularidad` | sí | CU-01 | sí | — |
+| kyc | GET | `/usuarios/{usuarioId}/verificacion` | `consultarEstadoDeVerificacion` | sí | CU-02 | sí | — |
+| kyc | POST | `/usuarios/{usuarioId}/verificacion` | `iniciarVerificacion` | sí | CU-02 | sí | — |
 | notificaciones | POST | `/notificaciones` | `emitirNotificacion` | sí | CU-80 | sí | — |
 | notificaciones | GET | `/notificaciones/avisos-internos` | `consultarAvisosInternos` | sí | CU-80 | sí | — |
 | notificaciones | POST | `/notificaciones/avisos-internos` | `emitirAvisoInterno` | sí | CU-80 | sí | — |
 | notificaciones | POST | `/notificaciones/avisos-internos/marcar-todos-leidos` | `marcarTodosAvisosLeidos` | sí | CU-80 | sí | — |
 | notificaciones | POST | `/notificaciones/avisos-internos/{id}/leido` | `marcarAvisoLeido` | sí | CU-80 | sí | — |
+| notificaciones | DELETE | `/notificaciones/canal-push` | `darDeBajaCanalPush` | sí | — | — | — |
+| notificaciones | PUT | `/notificaciones/canal-push` | `registrarCanalPush` | sí | CU-80 | sí | — |
 | notificaciones | GET | `/notificaciones/envios` | `listarEnvios` | sí | CU-83 | sí | — |
 | notificaciones | GET | `/notificaciones/plantillas` | `listarPlantillas` | sí | CU-80 | sí | — |
 | notificaciones | GET | `/notificaciones/proveedores` | `listarProveedoresDeMensajeria` | sí | — | — | — |
-| notificaciones | GET | `/notificaciones/supresion` | `consultarSupresion` | sí | CU-69 | **no** | — |
 | notificaciones | POST | `/notificaciones/supresion/consultas` | `verificarSupresion` | sí | CU-80 | sí | — |
 | notificaciones | GET | `/notificaciones/webhooks-recibidos` | `listarEventosDeEntregaRecibidos` | sí | — | — | — |
 | notificaciones | POST | `/notificaciones/webhooks/{proveedor}` | `procesarRespuestaEntrante` | sí | CU-82 | sí | — |
+| nucleo-financiero | GET | `/billetera/bloqueos` | `listarBloqueosPorAutoridad` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/bloqueos` | `bloquearPorAutoridad` | sí | CU-17 | sí | — |
+| nucleo-financiero | POST | `/billetera/bloqueos/{bloqueoId}/levantamiento` | `levantarBloqueoPorAutoridad` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/cierres` | `solicitarCierreBilletera` | sí | CU-16 | sí | — |
 | nucleo-financiero | POST | `/billetera/cotizaciones` | `cotizarOperacion` | sí | CU-30 | **no** | — |
 | nucleo-financiero | GET | `/billetera/cuentas/propia` | `consultarCuentaPropia` | sí | — | — | — |
@@ -280,22 +369,40 @@
 | nucleo-financiero | POST | `/billetera/qr` | `emitirQr` | sí | CU-12 | sí | — |
 | nucleo-financiero | POST | `/billetera/qr/lecturas` | `leerQr` | sí | CU-12 | sí | — |
 | nucleo-financiero | POST | `/billetera/qr/pagos` | `pagarQr` | sí | CU-12 | sí | — |
+| nucleo-financiero | GET | `/billetera/recargas` | `listarRecargas` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/recargas` | `solicitarRecarga` | sí | CU-10 | sí | recarga-y-retiro |
+| nucleo-financiero | GET | `/billetera/recargas/{ordenId}` | `verRecarga` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/recargas/{ordenId}/acreditacion` | `acreditarRecarga` | sí | CU-10 | sí | recarga-y-retiro |
+| nucleo-financiero | GET | `/billetera/recargas/{ordenId}/operacion` | `verRecargaParaOperacion` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/retenciones` | `retenerSaldo` | sí | CU-13 | sí | — |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/cierre` | `cerrarRetencion` | sí | CU-13 | sí | — |
+| nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/ejecucion-pendiente` | `marcarEjecucionPendiente` | sí | — | — | — |
+| nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-compra` | `liberarRetencionDeCompra` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-mercado` | `liberarRetencionDelMercado` | **no** | — | — | — |
-| nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/pago-a-tercero` | `pagarAlTercero` | sí | CU-13 | sí | — |
+| nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/pago-a-aliado` | `pagarAlAliado` | sí | — | — | — |
+| nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/pago-a-tercero` | `pagarAlTercero` | sí | — | — | — |
 | nucleo-financiero | GET | `/billetera/retiros` | `listarRetirosEnRevision` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/retiros` | `solicitarRetiro` | sí | CU-11 | sí | recarga-y-retiro |
+| nucleo-financiero | GET | `/billetera/retiros/{ordenId}` | `consultarRetiro` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/retiros/{ordenId}/aprobacion` | `aprobarRetiro` | sí | — | — | recarga-y-retiro |
-| nucleo-financiero | POST | `/billetera/reversos` | `reversarTransaccion` | sí | CU-14 | sí | — |
+| nucleo-financiero | POST | `/billetera/reversos` | `solicitarReverso` | sí | — | — | — |
+| nucleo-financiero | POST | `/billetera/reversos/{solicitudId}/autorizacion` | `autorizarReverso` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/transferencias` | `transferirSaldo` | sí | CU-12 | sí | — |
+| nucleo-financiero | GET | `/billetera/{cuentaId}/consumo-de-limites` | `consultarConsumoDeLimites` | sí | CU-40 | sí | — |
 | nucleo-financiero | GET | `/billetera/{cuentaId}/extracto` | `emitirExtracto` | sí | CU-15 | sí | — |
 | nucleo-financiero | GET | `/billetera/{cuentaId}/movimientos` | `listarMovimientosBilletera` | sí | CU-15 | sí | — |
 | nucleo-financiero | GET | `/billetera/{cuentaId}/saldo` | `consultarSaldo` | sí | CU-13 | sí | — |
+| nucleo-financiero | GET | `/billeteras-de-socio/{socioId}` | `consultarBilleteraDeSocio` | sí | — | — | — |
+| nucleo-financiero | GET | `/billeteras-de-socio/{socioId}/cuenta-bancaria` | `consultarCuentaBancariaDeSocio` | sí | — | — | — |
+| nucleo-financiero | PUT | `/billeteras-de-socio/{socioId}/cuenta-bancaria` | `registrarCuentaBancariaDeSocio` | sí | — | — | — |
+| nucleo-financiero | POST | `/billeteras-de-socio/{socioId}/cuenta-bancaria/verificacion` | `verificarCuentaBancariaDeSocio` | sí | — | — | — |
+| nucleo-financiero | GET | `/billeteras-de-socio/{socioId}/movimientos` | `listarMovimientosDeSocio` | sí | — | — | — |
+| nucleo-financiero | GET | `/billeteras-de-socio/{socioId}/retiros` | `listarRetirosDeSocio` | sí | — | — | — |
+| nucleo-financiero | POST | `/billeteras-de-socio/{socioId}/retiros` | `solicitarRetiroDeSocio` | sí | CU-11 | sí | — |
 | nucleo-financiero | GET | `/contabilidad/cierres-diarios` | `listarCierresDiarios` | sí | CU-51 | sí | — |
 | nucleo-financiero | POST | `/contabilidad/cierres-diarios` | `ejecutarCierreDiario` | sí | CU-50 | sí | — |
+| nucleo-financiero | GET | `/contabilidad/cuentas-contables` | `consultarCuentasContables` | sí | CU-106 | **no** | — |
+| nucleo-financiero | GET | `/contabilidad/periodos/{periodoId}/saldos-del-libro` | `consultarSaldosDelPeriodo` | sí | CU-100 | **no** | — |
 | nucleo-financiero | GET | `/contabilidad/reversos` | `listarReversos` | sí | CU-14 | sí | — |
 | nucleo-financiero | GET | `/custodia/conciliaciones` | `listarConciliaciones` | sí | CU-50 | sí | — |
 | nucleo-financiero | POST | `/custodia/conciliaciones` | `conciliarCustodia` | sí | CU-50 | sí | — |
@@ -321,7 +428,8 @@
 | organizador | POST | `/organizadores/yo/habilitacion-basica` | `aceptarHabilitacionBasica` | sí | CU-90 | sí | — |
 | organizador | POST | `/organizadores/yo/habilitacion-basica/firma` | `firmarHabilitacionBasica` | sí | CU-91 | sí | — |
 | organizador | POST | `/organizadores/{organizadorId}/contratos` | `emitirContrato` | **no** | CU-91 | sí | — |
-| organizador | POST | `/organizadores/{organizadorId}/evaluaciones` | `evaluarDesempeno` | **no** | CU-92 | sí | — |
+| organizador | GET | `/organizadores/{organizadorId}/estado` | `consultarEstadoDeOrganizador` | sí | CU-110 | **no** | — |
+| organizador | POST | `/organizadores/{organizadorId}/evaluaciones` | `evaluarDesempeno` | sí | CU-92 | sí | — |
 | organizador | GET | `/organizadores/{organizadorId}/habilitacion` | `consultarHabilitacion` | sí | CU-20 | **no** | — |
 | organizador | POST | `/organizadores/{organizadorId}/habilitacion` | `habilitarOrganizador` | **no** | CU-90 | sí | — |
 | organizador | POST | `/organizadores/{organizadorId}/sanciones` | `sancionarOrganizador` | sí | CU-93 | sí | — |
@@ -332,6 +440,15 @@
 | publicidad | POST | `/publicidad/campanas` | `crearCampana` | **no** | CU-111 | sí | — |
 | publicidad | POST | `/publicidad/campanas/{campanaId}/aprobacion` | `aprobarCampana` | sí | CU-111 | sí | — |
 | publicidad | POST | `/publicidad/campanas/{campanaId}/rechazo` | `rechazarCampana` | **no** | CU-111 | sí | — |
+| publicidad | GET | `/publicidad/catalogo` | `listarCatalogoDeAliados` | sí | CU-140 | sí | — |
+| publicidad | GET | `/publicidad/catalogo/{publicacionId}` | `verPublicacionDeAliado` | sí | — | — | — |
+| publicidad | GET | `/publicidad/catalogo/{publicacionId}/resenas` | `listarResenasDePublicacion` | **no** | — | — | — |
+| publicidad | GET | `/publicidad/categorias` | `listarCategoriasDeLaTienda` | sí | — | — | — |
+| publicidad | POST | `/publicidad/compras` | `comprarAAliado` | sí | CU-13 | **no** | — |
+| publicidad | GET | `/publicidad/compras/mias` | `listarMisCompras` | sí | — | — | — |
+| publicidad | POST | `/publicidad/compras/{compraId}/cancelacion` | `cancelarCompra` | sí | — | — | — |
+| publicidad | POST | `/publicidad/compras/{compraId}/entrega` | `confirmarEntregaDeCompra` | sí | — | — | — |
+| publicidad | POST | `/publicidad/compras/{compraId}/resena` | `calificarCompra` | sí | — | — | — |
 | publicidad | POST | `/publicidad/conversiones` | `registrarConversion` | **no** | CU-113 | sí | — |
 | publicidad | GET | `/publicidad/cuentas/{cuentaId}/consumo` | `consumoDelPeriodo` | sí | CU-114 | sí | — |
 | publicidad | POST | `/publicidad/cuentas/{cuentaId}/liquidaciones` | `liquidarPeriodo` | sí | CU-114 | sí | — |
@@ -340,8 +457,50 @@
 | publicidad | GET | `/publicidad/piezas-creativas` | `listarPiezasCreativas` | sí | — | — | — |
 | publicidad | POST | `/publicidad/piezas-creativas` | `subirPiezaCreativa` | **no** | CU-112 | sí | — |
 | publicidad | POST | `/publicidad/piezas-creativas/{piezaId}/revision` | `moderarPiezaCreativa` | sí | CU-112 | sí | — |
+| publicidad | POST | `/publicidad/resenas/{resenaId}/denuncia` | `denunciarResena` | sí | — | — | — |
+| publicidad | POST | `/publicidad/resenas/{resenaId}/respuesta` | `responderResena` | **no** | — | — | — |
 | publicidad | POST | `/publicidad/socios-comerciales` | `postularSocioComercial` | **no** | CU-110 | sí | — |
+| publicidad | GET | `/publicidad/socios-comerciales/{socioId}` | `consultarSocioComercial` | sí | CU-110 | sí | — |
 | publicidad | POST | `/publicidad/socios-comerciales/{socioId}/verificacion` | `verificarSocioComercial` | **no** | CU-110 | sí | — |
+| publicidad | GET | `/publicidad/socios/{socioId}` | `verPerfilDeSocio` | sí | — | — | — |
+| publicidad | GET | `/publicidad/socios/{socioId}/catalogo` | `listarCatalogoDelSocio` | sí | — | — | — |
+| publicidad | GET | `/publicidad/socios/{socioId}/resenas` | `listarResenasDeSocio` | **no** | — | — | — |
+| publicidad | GET | `/publicidad/socios/{socioId}/sugerencias` | `listarSugerenciasDelSocio` | **no** | — | — | — |
+| publicidad | POST | `/publicidad/socios/{socioId}/sugerencias` | `sugerirAlSocio` | sí | — | — | — |
+| publicidad | POST | `/publicidad/socios/{socioId}/sugerencias/leidas` | `marcarSugerenciasLeidas` | **no** | — | — | — |
+| publicidad | GET | `/publicidad/sugerencias/mias` | `listarMisSugerencias` | **no** | — | — | — |
+| publicidad | GET | `/socios/expedientes` | `listarExpedientesDeSocio` | sí | — | — | — |
+| publicidad | POST | `/socios/expedientes` | `abrirExpedienteDeSocio` | sí | — | — | — |
+| publicidad | GET | `/socios/expedientes/{socioId}` | `verExpedienteDeSocio` | sí | — | — | — |
+| publicidad | POST | `/socios/expedientes/{socioId}/cribado` | `solicitarCribadoDeSocio` | sí | — | — | — |
+| publicidad | POST | `/socios/expedientes/{socioId}/decision` | `resolverExpedienteDeSocio` | sí | — | — | — |
+| publicidad | POST | `/socios/expedientes/{socioId}/documentos` | `subirDocumentoDeSocio` | **no** | — | — | — |
+| publicidad | GET | `/socios/expedientes/{socioId}/documentos/{documentoId}/contenido` | `descargarDocumentoDeSocio` | **no** | — | — | — |
+| publicidad | PUT | `/socios/expedientes/{socioId}/representante-legal` | `designarRepresentanteLegal` | sí | CU-02 | **no** | — |
+| publicidad | GET | `/socios/interno/{socioId}/representantes/{usuarioId}` | `consultarRepresentacion` | sí | CU-145 | sí | — |
+| publicidad | GET | `/socios/mios` | `listarMisSocios` | sí | CU-145 | sí | — |
+| publicidad | GET | `/socios/plantilla-de-catalogo` | `descargarPlantillaDeCatalogo` | sí | — | — | — |
+| publicidad | GET | `/socios/{socioId}/analitica` | `verAnaliticaDelSocio` | sí | — | — | — |
+| publicidad | POST | `/socios/{socioId}/importaciones` | `cargarImportacionDeCatalogo` | **no** | — | — | — |
+| publicidad | GET | `/socios/{socioId}/importaciones/{importacionId}` | `verImportacionDeCatalogo` | **no** | — | — | — |
+| publicidad | POST | `/socios/{socioId}/importaciones/{importacionId}/confirmacion` | `confirmarImportacionDeCatalogo` | **no** | CU-112 | sí | — |
+| publicidad | POST | `/socios/{socioId}/importaciones/{importacionId}/descarte` | `descartarImportacionDeCatalogo` | **no** | — | — | — |
+| publicidad | GET | `/socios/{socioId}/perfil` | `verPerfilDelPortal` | sí | CU-146 | sí | — |
+| publicidad | PATCH | `/socios/{socioId}/perfil` | `editarPerfilDelSocio` | **no** | CU-146 | sí | — |
+| publicidad | GET | `/socios/{socioId}/productos` | `listarProductosDelSocio` | sí | — | — | — |
+| publicidad | POST | `/socios/{socioId}/productos` | `crearProductoDelSocio` | **no** | — | — | — |
+| publicidad | PATCH | `/socios/{socioId}/productos/{publicacionId}` | `editarProductoDelSocio` | **no** | CU-139 | sí | — |
+| publicidad | POST | `/socios/{socioId}/productos/{publicacionId}/estado` | `cambiarEstadoDeProducto` | **no** | — | — | — |
+| publicidad | POST | `/socios/{socioId}/productos/{publicacionId}/imagen` | `subirImagenDeProducto` | **no** | — | — | — |
+| publicidad | GET | `/socios/{socioId}/resenas` | `listarResenasDelPortal` | sí | — | — | — |
+| publicidad | POST | `/socios/{socioId}/resenas/{resenaId}/respuesta` | `responderResenaDesdeElPortal` | sí | CU-141 | sí | — |
+| publicidad | GET | `/socios/{socioId}/sugerencias` | `listarSugerenciasDelPortal` | sí | — | — | — |
+| publicidad | POST | `/socios/{socioId}/sugerencias/{sugerenciaId}/lectura` | `marcarSugerenciaLeida` | sí | — | — | — |
+| publicidad | GET | `/socios/{socioId}/usuarios` | `listarUsuariosDelSocio` | sí | CU-145 | sí | — |
+| publicidad | POST | `/socios/{socioId}/usuarios` | `invitarUsuarioDelSocio` | sí | CU-145 | sí | — |
+| publicidad | PATCH | `/socios/{socioId}/usuarios/{representanteId}` | `cambiarRolDeUsuarioDelSocio` | sí | CU-145 | sí | — |
+| publicidad | POST | `/socios/{socioId}/usuarios/{representanteId}/revocacion` | `revocarUsuarioDelSocio` | sí | CU-145 | sí | — |
+| publicidad | GET | `/socios/{socioId}/ventas` | `listarVentasDelSocio` | sí | CU-148 | **no** | — |
 | tarifas | POST | `/comisiones/cotizaciones` | `cotizarComision` | sí | CU-30 | sí | — |
 | tarifas | POST | `/comisiones/cotizaciones/{cotizacionId}/aceptacion` | `aceptarCotizacion` | sí | CU-30 | sí | — |
 | tarifas | POST | `/comisiones/devengos` | `devengarComision` | **no** | CU-31 | sí | — |
@@ -349,7 +508,11 @@
 | tarifas | POST | `/comisiones/{devengoId}/devoluciones` | `devolverComision` | sí | CU-33 | sí | — |
 | tarifas | POST | `/facturas` | `emitirFactura` | sí | CU-32 | sí | — |
 | tarifas | GET | `/tarifas/costos-de-proveedor` | `listarCostosDeProveedor` | sí | — | — | — |
-| tarifas | POST | `/tarifas/liquidaciones/{periodo}/cierre` | `cerrarLiquidacion` | **no** | CU-35 | sí | — |
+| tarifas | POST | `/tarifas/liquidaciones/{periodo}/cierre` | `cerrarLiquidacion` | sí | CU-35 | sí | — |
+| tarifas | GET | `/tarifas/parametros` | `listarParametrosFinancieros` | sí | — | — | — |
+| tarifas | POST | `/tarifas/parametros/versiones/{versionId}/aprobacion` | `aprobarVersionDeParametro` | sí | — | — | — |
+| tarifas | GET | `/tarifas/parametros/{codigo}/versiones` | `listarVersionesDeParametro` | sí | CU-132 | sí | — |
+| tarifas | POST | `/tarifas/parametros/{codigo}/versiones` | `proponerVersionDeParametro` | sí | — | — | — |
 | tarifas | POST | `/tarifas/precios/resolver` | `resolverPrecio` | sí | CU-36 | sí | — |
 | tarifas | POST | `/tarifas/segmentos` | `crearSegmento` | **no** | CU-36 | sí | — |
 | tarifas | GET | `/tarifas/tarifarios` | `listarTarifarios` | sí | CU-34 | sí | — |
@@ -358,14 +521,17 @@
 | tarifas | GET | `/tarifas/vigentes/{codigo}` | `consultarTarifarioVigente` | sí | CU-20 | sí | — |
 | transparencia | GET | `/publico/grupos/{grupoId}/bloques` | `listarBloques` | sí | CU-72 | sí | — |
 | transparencia | GET | `/publico/grupos/{grupoId}/verificacion` | `verificarCadena` | sí | CU-73 | sí | — |
-| transparencia | GET | `/publico/sorteos/{sorteoId}/verificacion` | `verificarSorteo` | sí | CU-60 | **no** | — |
+| transparencia | GET | `/publico/sorteos/{sorteoId}/verificacion` | `verificarSorteo` | sí | CU-137 | **no** | — |
 | transparencia | POST | `/reputacion/bloques` | `sellarBloque` | sí | CU-72 | sí | — |
+| transparencia | GET | `/reputacion/calificaciones/de-personas` | `consultarCalificacionesParaOrden` | sí | — | — | — |
 | transparencia | POST | `/reputacion/certificados` | `emitirCertificado` | sí | CU-75 | sí | — |
 | transparencia | POST | `/reputacion/certificados/{codigo}/revocacion` | `revocarCertificado` | **no** | CU-07 | **no** | — |
 | transparencia | GET | `/reputacion/etapas` | `listarEtapas` | sí | — | — | — |
 | transparencia | GET | `/reputacion/etapas/de-personas` | `consultarEtapasDePersonas` | sí | CU-68 | **no** | — |
+| transparencia | GET | `/reputacion/etapas/distribucion` | `consultarDistribucionPorEtapa` | sí | — | — | — |
 | transparencia | POST | `/reputacion/eventos` | `registrarEventoReputacion` | **no** | CU-70 | sí | — |
 | transparencia | POST | `/reputacion/eventos/{eventoId}/compensacion` | `compensarEventoReputacion` | **no** | CU-70 | sí | — |
+| transparencia | GET | `/reputacion/grupos/{grupoId}/resumen-de-cierre` | `consultarResumenDeCierreDeGrupo` | sí | — | — | — |
 | transparencia | POST | `/reputacion/insignias/evaluacion` | `evaluarInsignias` | **no** | CU-74 | sí | — |
 | transparencia | POST | `/reputacion/insignias/{otorgadaId}/revocacion` | `revocarInsignia` | **no** | CU-74 | sí | — |
 | transparencia | POST | `/reputacion/puntajes` | `recalcularPuntaje` | **no** | CU-71 | sí | — |
