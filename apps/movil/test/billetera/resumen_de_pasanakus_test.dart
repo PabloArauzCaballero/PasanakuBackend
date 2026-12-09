@@ -98,6 +98,30 @@ void main() {
       },
     );
 
+    testWidgets(
+      'H6.S1.M1 carrusel: con tres avisos es horizontal, asoma el siguiente y se llega al último',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/participaciones',
+          (s) => s.reply(200, [
+            _grupo('g1', 'Uno', 'ACEPTADO_PENDIENTE_FIRMA'),
+            _grupo('g2', 'Dos', 'EN_MORA'),
+            _grupo('g3', 'Tres', 'SUSPENDIDO'),
+          ]),
+        );
+        await _montar(tester, dio);
+
+        final lista = tester.widget<ListView>(find.byType(ListView));
+        expect(lista.scrollDirection, Axis.horizontal);
+        expect(find.text('Uno'), findsOneWidget);
+        expect(find.text('Dos'), findsOneWidget);
+        await tester.drag(find.byType(ListView), const Offset(-600, 0));
+        await tester.pumpAndSettle();
+        expect(find.text('Tres'), findsOneWidget);
+      },
+    );
+
     testWidgets('tocar un aviso abre ese grupo', (tester) async {
       final (:dio, :adaptador) = dioSimulado();
       adaptador.onGet(

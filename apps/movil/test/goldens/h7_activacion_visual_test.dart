@@ -1,7 +1,9 @@
 import 'package:aportaya_cliente_identidad/aportaya_cliente_identidad.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_de_saldo.dart';
 import 'package:aportaya_movil/pantallas/identidad/dominio/kyc_del_titular.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proxima_cuota.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/mis_grupos.dart';
+import 'cuotas_de_golden.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -59,6 +61,12 @@ void main() {
                         : EstadoDeVerificacionEstadoEnum.APROBADA,
                     fotos: const [],
                   ),
+                ),
+                proximaCuotaProvider.overrideWith(
+                  (ref) async => (await cuotasDeGolden(
+                    CuotasDeGolden.porVencer,
+                    pendiente: '250.00',
+                  )).first,
                 ),
                 misGruposProvider.overrideWith(
                   (ref) async => progreso == _Progreso.dos

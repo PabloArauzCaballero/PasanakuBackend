@@ -29,3 +29,6 @@ arreglo (mutante: «Expected … sobreVerdeSolido») y pasa con él.
 Dispositivo real (háptico, 60/120 Hz, gama baja). La hoja usa la física del modal de Material: el
 rebote es el de Flutter, no un resorte propio de la marca. El video del refresco es de la pieza
 aislada, no de una pantalla de la app (ninguna la usa todavía).
+
+## Héroe del grupo (H5.S2.M3) — 2026-12-09 (dec3-b2)
+`heroe-del-grupo__normal|reducido__claro|oscuro.mp4` (`test/capturas/movimiento/videos_de_piezas_test.dart`, 700 ms a 30 fps, 360×640): normal, el nombre de la tarjeta crece hasta el título grande y la página entra con fundido; reducido (señal de plataforma `disableAnimations`, no `MediaQuery`: la ruta empujada cuelga del `Navigator`, por encima del `home`), el título aparece de una vez. Cuadros mirados con ffmpeg. Huellas en `docs/trabajo/2026-12-09-dec3-rediseno-b2/evidencia/h5-s2-m3-videos-heroe.txt`.

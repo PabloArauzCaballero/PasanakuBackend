@@ -9,6 +9,9 @@ import 'package:aportaya_diseno/moviles/barra_pestanas.dart';
 import 'package:aportaya_diseno/moviles/celebracion_de_exito.dart';
 import 'package:aportaya_diseno/moviles/hoja_de_confirmacion.dart';
 import 'package:aportaya_diseno/moviles/refresco_de_marca.dart';
+import 'package:aportaya_diseno/atomos/heroe_de_texto.dart';
+import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -72,6 +75,67 @@ const _destinos = [
   ),
 ];
 
+/// H5.S2.M3: la tarjeta del grupo (su nombre) y el detalle, con el nombre que viaja de una a
+/// otro (`HeroeDeTexto` + `PantallaConCabecera(heroe:)`), con la misma etiqueta que la app.
+class _OrigenDelHeroe extends StatelessWidget {
+  const _OrigenDelHeroe();
+
+  static const _etiqueta = 'grupo-video';
+  static const _nombre = 'Pasanaku de la oficina';
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Tus grupos',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HeroeDeTexto(
+                      etiqueta: _etiqueta,
+                      texto: _nombre,
+                      // El mismo estilo que la tarjeta real (`TarjetaDeMiGrupo`): `Tipo.titulo3` del sistema.
+                      estilo: Tipo.titulo3.copyWith(
+                        color: Tokens.of(context).text,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const Scaffold(
+                            body: PantallaConCabecera(
+                              titulo: _nombre,
+                              heroe: _etiqueta,
+                              cuerpo: SizedBox.expand(),
+                            ),
+                          ),
+                        ),
+                      ),
+                      child: const Text('Abrir el grupo'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 void main() {
   setUpAll(cargarFuentesReales);
 
@@ -109,6 +173,27 @@ void main() {
           nombre: 'rodillo__${modo}__$tema',
           duracion: const Duration(milliseconds: 900),
           antes: () async => monto.value = '1258.75',
+        );
+      });
+
+      testWidgets('video heroe del grupo · $tema · $modo', (t) async {
+        const tam = Size(360, 640);
+        // La ruta que se empuja cuelga del `Navigator`, por encima del `home`: un MediaQuery
+        // dentro del `home` no la alcanza. Con la señal de plataforma sí (como en un teléfono).
+        if (reducido) {
+          t.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+        }
+        await _montar(t, const _OrigenDelHeroe(), brillo, tam);
+        await t.pumpAndSettle();
+        await grabarVideo(
+          t,
+          nombre: 'heroe-del-grupo__${modo}__$tema',
+          duracion: const Duration(milliseconds: 700),
+          antes: () async {
+            await t.tap(find.text('Abrir el grupo'));
+          },
         );
       });
 

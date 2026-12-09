@@ -166,7 +166,7 @@ void main() {
     // pasanakus queda más abajo: se baja hasta él en vez de exigirlo en la primera vista.
     await tester.dragUntilVisible(
       find.textContaining('Todavía no estás en ningún pasanaku'),
-      find.byType(ListView).first,
+      find.byType(CustomScrollView).first,
       const Offset(0, -200),
     );
     await tester.pumpAndSettle();
@@ -178,7 +178,7 @@ void main() {
     // (ADR-053) es más alto y 560 dp ya no alcanzan para llegar a los movimientos.
     await tester.dragUntilVisible(
       find.textContaining('Todavía no tenés movimientos'),
-      find.byType(ListView).first,
+      find.byType(CustomScrollView).first,
       const Offset(0, -200),
     );
     await tester.pumpAndSettle();
@@ -277,7 +277,7 @@ void main() {
     comprobarEscala200(tester);
     await tester.dragUntilVisible(
       find.text('Movimiento de prueba 00'),
-      find.byType(ListView).first,
+      find.byType(CustomScrollView).first,
       const Offset(0, -200),
     );
     await tester.pumpAndSettle();
@@ -308,7 +308,7 @@ void main() {
     );
     await tester.dragUntilVisible(
       find.text('Movimiento de prueba 00'),
-      find.byType(ListView).first,
+      find.byType(CustomScrollView).first,
       const Offset(0, -200),
     );
     await tester.pumpAndSettle();

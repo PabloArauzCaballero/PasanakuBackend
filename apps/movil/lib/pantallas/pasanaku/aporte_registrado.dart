@@ -6,6 +6,8 @@ import 'package:aportaya_diseno/moviles/celebracion_de_exito.dart';
 import 'package:aportaya_diseno/organismos/estado_de_tramite.dart';
 import 'package:flutter/material.dart';
 
+import 'package:aportaya_diseno/dinero/formatear.dart';
+
 import 'textos.dart';
 
 /// El aporte ya registrado: qué pasó y en qué estado quedó la obligación, en palabras. Antes se
@@ -52,16 +54,41 @@ class _AporteRegistradoState extends State<AporteRegistrado> {
   @override
   Widget build(BuildContext context) {
     final resultado = widget.resultado;
+    final estado = resultado.estadoObligacion;
+    final confirmado = estado == SalidaCobroEstadoObligacionEnum.PAGADO;
+    final parcial = estado == SalidaCobroEstadoObligacionEnum.PAGADO_PARCIAL;
     return EstadoDeTramite(
-      icono: IconosDeMarca.tramiteListo,
-      tono: Tono.ok,
-      titulo: TextosPasanaku.aporteConfirmado,
+      // Solo `PAGADO` del servidor dice que está pagado: lo demás es una espera dicha como tal.
+      icono: confirmado ? IconosDeMarca.tramiteListo : IconosDeMarca.enEspera,
+      tono: confirmado ? Tono.ok : Tono.info,
+      titulo: confirmado
+          ? TextosPasanaku.aporteConfirmado
+          : parcial
+          ? TextosPasanaku.aporteParcial
+          : TextosPasanaku.aporteEnProceso,
       // La idempotencia dicha en cristiano: un reintento no cobra dos veces.
-      detalle: resultado.esNuevo ? null : TextosPasanaku.pagoYaRegistrado,
+      detalle: confirmado
+          ? (resultado.esNuevo ? null : TextosPasanaku.pagoYaRegistrado)
+          : parcial
+          ? TextosPasanaku.aporteParcialDetalle(
+              formatearMonto(
+                monto: resultado.pendiente.monto,
+                moneda: resultado.pendiente.moneda.value,
+              ),
+            )
+          : TextosPasanaku.aporteEnProcesoDetalle,
       extra: ChipEstado(
-        texto: _estadoDeObligacion(resultado.estadoObligacion),
-        tono: _tonoDeObligacion(resultado.estadoObligacion),
+        texto: _estadoDeObligacion(estado),
+        tono: _tonoDeObligacion(estado),
       ),
+      pasos: confirmado
+          ? const []
+          : const [
+              TextosPasanaku.pasoPedidoRegistrado,
+              TextosPasanaku.pasoConfirmaLaPasarela,
+              TextosPasanaku.pasoAporteAcreditado,
+            ],
+      pasoActual: 1,
     );
   }
 }
