@@ -354,6 +354,26 @@ void main() {
     expect(find.text('Permitir cámara'), findsOneWidget);
   });
 
+  // H6.S3.M5 (captura mirada): sin permiso, el estado no puede decir «Buscando tu cara…».
+  for (final permiso in [
+    EstadoDePermiso.denegado,
+    EstadoDePermiso.denegadoParaSiempre,
+  ]) {
+    testWidgets('sin permiso (${permiso.name}) no dice que busca la cara', (
+      tester,
+    ) async {
+      final camara = CamaraDoble(foto: 'x', permiso: permiso);
+      await abrir(tester, camara, [PoseDeVida.frente]);
+      expect(find.text('Buscando tu cara…'), findsNothing);
+    });
+  }
+
+  testWidgets('con permiso, sigue diciendo que busca la cara', (tester) async {
+    final camara = CamaraDoble(foto: 'x');
+    await abrir(tester, camara, [PoseDeVida.frente]);
+    expect(find.text('Buscando tu cara…'), findsOneWidget);
+  });
+
   testWidgets('permiso bloqueado indica abrir los ajustes', (tester) async {
     final camara = CamaraDoble(
       foto: 'x',

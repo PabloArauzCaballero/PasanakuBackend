@@ -59,7 +59,7 @@ void main() {
       conApp(const PantallaRecargar(cuentaId: cuenta), dio: dio),
     );
     await tester.pump();
-    await tester.enterText(find.byType(TextField).first, '250,00');
+    await teclearMonto(tester, '250,00');
     await tester.pump();
     await tester.tap(
       find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
