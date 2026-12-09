@@ -12,11 +12,11 @@
 ## H1 — glibc parchada en la imagen
 **CA:** Dada la imagen de un servicio construida en CI, cuando Trivy la escanea, entonces no hay HIGH/CRITICAL con parche en `libc-bin`/`libc6`.
 **DoD:** paso 17b2 del CI en verde (sin Docker local en esta sesión).
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Nombrar los paquetes de glibc
-**CA:** igual que H1. **DoD:** igual que H1. **Estado:** EN CURSO
+**CA:** igual que H1. **DoD:** igual que H1. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Agregar `libc6 libc-bin` a la instalación de la etapa runtime, con el mismo patrón que libssl3t64/libbrotli1/apt | Trivy sin CVE-2026-136270 | check «bootJar y docker build» del PR → `evidencia/H1.S1.M1.txt` | EN CURSO |
+| H1.S1.M1 | Agregar `libc6 libc-bin` a la instalación de la etapa runtime, con el mismo patrón que libssl3t64/libbrotli1/apt | Trivy sin CVE-2026-136270 | check «bootJar y docker build» del PR → `evidencia/H1.S1.M1.txt` | HECHO |

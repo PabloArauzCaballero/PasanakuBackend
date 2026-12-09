@@ -1,19 +1,17 @@
 # Reporte — Parche de glibc en la imagen de los servicios
 
-> **AVANCE: 0 / 1 — 0,0 %.** (H1.S1.M1 pasa a HECHO cuando el paso 17b2 del CI salga en verde)
+> **AVANCE: 1 / 1 — 100,0 %.**
 
 - Fecha: 2026-12-09 · Plan: [PLAN.md](./PLAN.md) · Rama: pablo/plataforma/glibc-parche
-- Peldaño de evidencia alcanzado: RUNS (la instalación sobre el digest fijado da la versión parchada)
+- Peldaño de evidencia alcanzado: TESTED (Trivy del CI en verde sobre la imagen construida)
 
 ## Completado
-ninguna
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | libc6/libc-bin pasan de 2.39-0ubuntu8.9 a 8.13 en la imagen runtime | check «bootJar y docker build» del PR #815 (Trivy 17b2) | PASS — ,  |
 
 ## A medias
-### H1.S1.M1 — libc6 y libc-bin parchados
-- Qué anda: sobre el digest runtime fijado, `apt-get install libc6 libc-bin` lleva `libc-bin` de 2.39-0ubuntu8.9 a 2.39-0ubuntu8.13 (`evidencia/H1.S1.M1-local.txt`).
-- Qué no anda: falta confirmarlo con Trivy en el CI.
-- Qué falta exactamente: que el check «bootJar y docker build» (paso 17b2) del PR salga en verde.
-- Dónde quedó: `despliegue/Dockerfile`, rama pablo/plataforma/glibc-parche.
+ninguna
 
 ## Pendiente
 ninguna
@@ -22,7 +20,7 @@ ninguna
 - `evidencia/H1.S1.M1-local.txt`: `antes: 2.39-0ubuntu8.9` / `despues: 2.39-0ubuntu8.13 2.39-0ubuntu8.13`.
 
 ## No cubierto
-- Trivy no se corrió en la Mac; lo corre el CI.
+- Trivy no se corrió en la Mac; lo corrió el CI del PR #815.
 
 ## Desvíos del plan
 ninguno
