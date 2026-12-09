@@ -103,7 +103,7 @@ public class ConsumoDeAsientos {
         return datos.conContexto(ctx, dsl -> {
             OrigenAsiento origen = origenDe(asiento);
             UUID origenId = uuidDe(asiento, "origenId");
-            List<Partida> partidas = partidasDe(asiento);
+            List<Partida> partidas = partidasDe(dsl, asiento);
             String glosa = "Evento " + evento.tipo() + " " + evento.eventoId();
 
             if (!consumidos.registrar(dsl, evento.eventoId(), CONSUMIDOR)) {
@@ -128,18 +128,20 @@ public class ConsumoDeAsientos {
     }
 
     /** Las partidas del evento, con el codigo real del plan: sin mapeo para alguna, nada se registra. */
-    private List<Partida> partidasDe(JsonNode asiento) {
+    private List<Partida> partidasDe(org.jooq.DSLContext dsl, JsonNode asiento) {
         List<Partida> partidas = new ArrayList<>();
         try {
             for (JsonNode p : asiento.path("partidas")) {
                 String logica = p.path("cuenta").asText();
                 Moneda moneda = Moneda.valueOf(p.path("moneda").asText());
-                String codigo = logicas.codigoDe(logica, moneda)
-                        .orElseThrow(() -> new ErrorDeNegocio(
-                                CodigoError.de(24, 2),
-                                "La cuenta logica «%s» no tiene codigo en el plan de cuentas para %s."
-                                        .formatted(logica, moneda),
-                                Map.of("cuentaLogica", logica, "moneda", moneda.name())));
+                String codigo = p.path("cuentaCodigo").isTextual()
+                        ? codigoDelEvento(dsl, p.path("cuentaCodigo").asText(), logica, moneda)
+                        : logicas.codigoDe(logica, moneda)
+                                .orElseThrow(() -> new ErrorDeNegocio(
+                                        CodigoError.de(24, 2),
+                                        "La cuenta logica «%s» no tiene codigo en el plan de cuentas para %s."
+                                                .formatted(logica, moneda),
+                                        Map.of("cuentaLogica", logica, "moneda", moneda.name())));
                 partidas.add(new Partida(
                         codigo,
                         Dinero.de(p.path("debe").asText(), moneda).monto(),
@@ -154,6 +156,24 @@ public class ConsumoDeAsientos {
                     "El asiento propuesto por el evento no se puede leer: " + ilegible.getMessage());
         }
         return partidas;
+    }
+
+    /**
+     * D21 · el evento trae el codigo del plan (tarifas no lee el plan, regla 98.1). Aca se verifica contra el plan REAL:
+     * un codigo que no existe, o que es de otra moneda, rechaza el evento entero (AP-CU24-02) y no asienta nada.
+     */
+    private String codigoDelEvento(org.jooq.DSLContext dsl, String codigo, String logica, Moneda moneda) {
+        boolean valido = plan.porCodigo(dsl, codigo)
+                .filter(c -> moneda.name().equals(c.moneda()))
+                .isPresent();
+        if (!valido) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(24, 2),
+                    "El codigo «%s» de la cuenta «%s» no existe en el plan de cuentas para %s."
+                            .formatted(codigo, logica, moneda),
+                    Map.of("cuentaLogica", logica, "cuentaCodigo", codigo, "moneda", moneda.name()));
+        }
+        return codigo;
     }
 
     private static OrigenAsiento origenDe(JsonNode asiento) {
