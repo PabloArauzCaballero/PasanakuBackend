@@ -7,7 +7,6 @@ import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/seccion.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
-import 'package:aportaya_diseno/organismos/estado_vacio.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +17,7 @@ import '../pasanaku/aporte/dominio/situacion_del_aporte.dart';
 import '../pasanaku/dominio/estado_de_mora.dart';
 import '../pasanaku/dominio/mis_grupos.dart';
 import '../pasanaku/textos.dart';
+import 'sin_pasanakus.dart';
 import 'textos.dart';
 
 /// «Tus pasanakus» en el inicio (2026-10-21): no repite la pestaña Grupos, resume
@@ -59,7 +59,7 @@ class _Resumen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Tokens.of(context);
-    if (grupos.isEmpty) return const _SinGrupos();
+    if (grupos.isEmpty) return const SinPasanakus();
     final avisos = <({GrupoMio grupo, String aviso, Tono tono})>[];
     var sinDato = false;
     for (final g in grupos) {
@@ -181,37 +181,4 @@ class _Aviso extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// Sin grupos todavía: el vacío vende la primera acción (ADR-053, rediseño bancario).
-/// Unirse va primero: casi todo el que llega lo hace porque alguien lo invitó.
-class _SinGrupos extends StatelessWidget {
-  const _SinGrupos();
-
-  @override
-  Widget build(BuildContext context) => Tarjeta(
-    child: EstadoVacio(
-      icono: IconosDeMarca.grupos,
-      titulo: TextosBilletera.tituloSinPasanakus,
-      mensaje: TextosBilletera.sinPasanakus,
-      accion: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Boton(
-            texto: TextosBilletera.unirmeAUnGrupo,
-            variante: BotonVariante.primario,
-            expandido: true,
-            onPressed: () => context.push('/pasanaku/unirse-a-un-grupo'),
-          ),
-          const SizedBox(height: Espacio.s2),
-          Boton(
-            texto: TextosBilletera.crearUnGrupo,
-            variante: BotonVariante.secundario,
-            expandido: true,
-            onPressed: () => context.push('/pasanaku/grupos/nuevo'),
-          ),
-        ],
-      ),
-    ),
-  );
 }

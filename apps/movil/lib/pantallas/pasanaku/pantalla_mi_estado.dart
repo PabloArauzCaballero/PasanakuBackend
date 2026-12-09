@@ -14,7 +14,6 @@ import 'acciones_de_grupo.dart';
 import 'aporte/dominio/obligacion_abierta.dart';
 import 'aporte/acceso_al_aporte.dart';
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
-import 'pantalla_mis_grupos.dart';
 import 'tarjeta_de_aporte.dart';
 import 'dominio/estado_de_mora.dart';
 import 'textos.dart';
@@ -181,37 +180,5 @@ class PantallaMiEstado extends ConsumerWidget {
   void _volverAPedirLaCuota(WidgetRef ref) {
     if (participanteId.isEmpty) return;
     ref.invalidate(obligacionesAbiertasProvider(participanteId));
-  }
-}
-
-/// La pestaña «Grupos». Con `participante` y `usuario` en la ruta (al tocar una tarjeta o
-/// desde un aviso) abre el estado de ESE grupo; sin ellos muestra la lista de mis grupos,
-/// una tarjeta por grupo (B36: antes pedía ids vacíos y mostraba solo el primero).
-class PantallaMiEstadoDeLaSesion extends StatelessWidget {
-  const PantallaMiEstadoDeLaSesion({
-    super.key,
-    this.participanteId,
-    this.usuarioId,
-    this.grupoId,
-    this.nombreDelGrupo,
-  });
-  final String? participanteId;
-  final String? usuarioId;
-  final String? grupoId;
-  final String? nombreDelGrupo;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = participanteId;
-    final u = usuarioId;
-    if (p != null && p.isNotEmpty && u != null && u.isNotEmpty) {
-      return PantallaMiEstado(
-        participanteId: p,
-        usuarioId: u,
-        grupoId: grupoId,
-        nombreDelGrupo: nombreDelGrupo,
-      );
-    }
-    return const PantallaMisGrupos();
   }
 }
