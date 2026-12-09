@@ -39,6 +39,8 @@ Ninguno fuera de las 3 filas anteriores.
 ## Evidencia
 Carpeta `evidencia/`: `aplicar-sql.txt`, `h1m1-*`, `h1m2-*`, `h1m3-*`, `h2m1-escenarios.txt`, `h2m2-postman.txt`, `h7s1m3-salida.txt`, `h7s2m1-*` (png + texto), `h7-local-recarga.txt`, `h7-local-reversa.txt`; scripts: `proxy_local.py`, `lanzar_extra.py`, `h7_flujo_aprobada.py`, `h7_recarga_local.py`, `capturas_backoffice.cjs`.
 
+- Artifact de capturas: ninguno publicado. Las 4 capturas de la cola (`h7s2m1-cola-{escritorio,movil}-{light,dark}.png`) no se versionan (regla 95.7.1) y quedaron solo en el contenedor de la sesión, que es efimero; hay que regenerarlas con `node capturas_backoffice.cjs` (stack local) para adjuntarlas al PR.
+
 ## No cubierto
 - Kong/gateway real (se usó `proxy_local.py`); solo 10 de 17 servicios; MinIO de otra distribución (`bitnamilegacy`).
 - Captura en tableta; B18 sin captura (cubierto por webTest y la base).

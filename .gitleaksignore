@@ -828,3 +828,11 @@ ca441edb496aed4616e3615709054df363bd7d12:servicios/notificaciones/src/test/java/
 # («sintetico-dispositivo-de-prueba-uno») escrito como literal en un commit intermedio; el head ya lo
 # arma con String.join. No es material real: huella exacta, sin regla nueva.
 2b22fb858d0b361e5671b7caf26f80ca611a0b6b:servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/web/CanalPushWebTest.java:generic-api-key:40
+
+# dec3-campania-recarga (PR #828): el texto de evidencia h7s2m1-capturas-resumen.txt copió el aviso de consola del servidor
+# de desarrollo de Angular (WebSocket de Vite con ?token= efimero de un ng serve local descartable). No es una credencial;
+# el head ya lo trae enmascarado, el valor solo vive en el commit intermedio.
+18b6e400a55b91c7e5eb2104ba5d159b21302cc3:docs/trabajo/2026-12-09-dec3-campania-recarga/evidencia/h7s2m1-capturas-resumen.txt:generic-api-key:1
+18b6e400a55b91c7e5eb2104ba5d159b21302cc3:docs/trabajo/2026-12-09-dec3-campania-recarga/evidencia/h7s2m1-capturas-resumen.txt:generic-api-key:2
+18b6e400a55b91c7e5eb2104ba5d159b21302cc3:docs/trabajo/2026-12-09-dec3-campania-recarga/evidencia/h7s2m1-capturas-resumen.txt:generic-api-key:3
+18b6e400a55b91c7e5eb2104ba5d159b21302cc3:docs/trabajo/2026-12-09-dec3-campania-recarga/evidencia/h7s2m1-capturas-resumen.txt:generic-api-key:4
