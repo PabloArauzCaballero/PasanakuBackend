@@ -1,3 +1,6 @@
+@Tags(['capturas'])
+library;
+
 import 'package:aportaya_cliente_aportes/aportaya_cliente_aportes.dart';
 import 'package:aportaya_movil/dominio/cu11_cuenta_de_retiro.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_recargar.dart';
