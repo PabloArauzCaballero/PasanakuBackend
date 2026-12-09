@@ -35,7 +35,7 @@ class _EscritorDeCuadros extends GoldenFileComparator {
 /// Graba [duracion] a [cuadrosPorSegundo] y escribe `<nombre>.mp4`. [antes] corre con el
 /// primer cuadro ya pintado (para tocar algo y que arranque la animación). [alCuadro] corre
 /// antes de pintar cada cuadro (gestos con el dedo, por ejemplo): recibe el índice.
-Future<void> grabarVideo(
+Future<Directory> grabarVideo(
   WidgetTester tester, {
   required String nombre,
   required Duration duracion,
@@ -68,7 +68,7 @@ Future<void> grabarVideo(
   }
 
   final destino = Platform.environment['AY_VIDEOS'];
-  if (destino == null) return;
+  if (destino == null) return carpeta;
   final r = await tester.runAsync(() async {
     await Directory(destino).create(recursive: true);
     // Ancho y alto pares (H.264 yuv420p), sin tocar la imagen: se rellena con el fondo.
@@ -94,4 +94,30 @@ Future<void> grabarVideo(
     ]);
   });
   expect(r!.exitCode, 0, reason: 'ffmpeg: ${r.stderr}');
+  return carpeta;
+}
+
+/// Índices de cuadro cuyo PNG difiere del anterior: cero = no se movió nada.
+Future<List<int>> cuadrosQueCambian(WidgetTester t, Directory carpeta) async {
+  final r = await t.runAsync(() async {
+    final archivos = carpeta.listSync().whereType<File>().toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+    final cambian = <int>[];
+    Uint8List? previo;
+    for (var i = 0; i < archivos.length; i++) {
+      final actual = await archivos[i].readAsBytes();
+      if (previo != null && !_iguales(previo, actual)) cambian.add(i);
+      previo = actual;
+    }
+    return cambian;
+  });
+  return r!;
+}
+
+bool _iguales(Uint8List a, Uint8List b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }

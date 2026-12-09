@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../atomos/boton.dart';
 import '../atomos/boton_variante.dart';
+import '../atomos/movimiento.dart';
 import '../tokens/tokens.dart';
 
 part 'tour_en_stages_datos.dart';
