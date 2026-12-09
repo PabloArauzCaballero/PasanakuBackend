@@ -20,6 +20,7 @@ import '../../dominio/cu10_recargar_saldo.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
 import 'cobro_de_recarga.dart';
 import 'textos.dart';
+import 'subir_de_nivel.dart';
 import 'textos_de_recarga.dart';
 
 /// CU-10 — recargar saldo. El importe se escribe con `CampoMonto` (nunca `double`);
@@ -62,6 +63,9 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
                           ? CobroDeRecarga(
                               orden: orden,
                               cuentaId: widget.cuentaId,
+                              generarOtro: () => ref
+                                ..invalidate(recargarSaldoProvider)
+                                ..invalidate(cotizarRecargaProvider),
                             )
                           : Center(child: _Confirmacion(orden: orden))
                     // UX-M-14: con texto > 1,3× el botón entra al desplazamiento.
@@ -85,13 +89,15 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
                             detalle: TextosBilletera.comoSigueLaRecargaDetalle,
                           ),
                           const SizedBox(height: Espacio.s4),
-                          if (error != null)
+                          if (error != null) ...[
                             EstadoError(
                               error: error,
                               reintentar: () => ref
                                 ..invalidate(recargarSaldoProvider)
                                 ..invalidate(cotizarRecargaProvider),
                             ),
+                            SalidaPorLimite(error: error),
+                          ],
                         ],
                         pie: Padding(
                           padding: const EdgeInsets.only(

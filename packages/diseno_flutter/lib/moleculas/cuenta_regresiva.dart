@@ -124,7 +124,12 @@ class _CuentaRegresivaState extends State<CuentaRegresiva> {
       children: [
         Icon(IconosDeMarca.enEspera, size: Espacio.s5, color: t.text2),
         const SizedBox(width: Espacio.s2),
-        Text(widget.etiqueta, style: Tipo.cuerpoChico.copyWith(color: t.text2)),
+        Flexible(
+          child: Text(
+            widget.etiqueta,
+            style: Tipo.cuerpoChico.copyWith(color: t.text2),
+          ),
+        ),
         const SizedBox(width: Espacio.s2),
         // Lo que cambia cada segundo no se lee; lo lee la región viva de abajo.
         ExcludeSemantics(

@@ -46,8 +46,12 @@ class SeguimientoDeRecarga extends AsyncNotifier<SalidaRecarga> {
 
   Future<SalidaRecarga> _consultar() async {
     final dio = ref.read(dioProvider);
-    final r = await DefaultApi(dio).verRecarga(ordenId: ordenId);
-    final orden = r.data!;
+    final SalidaRecarga orden;
+    try {
+      orden = (await DefaultApi(dio).verRecarga(ordenId: ordenId)).data!;
+    } catch (e) {
+      throw errorDeDominio(e);
+    }
     _programarSiguiente(orden);
     return orden;
   }
@@ -81,7 +85,7 @@ class SeguimientoDeRecarga extends AsyncNotifier<SalidaRecarga> {
         _timer?.cancel();
         _timer = Timer(_espera(), _sondear);
       } else {
-        state = AsyncError(errorDeDominio(e), StackTrace.current);
+        state = AsyncError(e, StackTrace.current);
       }
     }
   }

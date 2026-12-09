@@ -46,14 +46,7 @@ void main() {
     );
     adaptador.onPost(
       '/billetera/recargas',
-      (s) => s.reply(
-        201,
-        ejemplo(
-          'nucleo-financiero',
-          'solicitarRecarga',
-          'qrDePrueba',
-        )['cuerpo'],
-      ),
+      (s) => s.reply(201, recargaConQrVigente()),
     );
     adaptador.onGet(
       '/billetera/$cuenta/saldo',

@@ -106,17 +106,7 @@ void main() {
           ejemplo('nucleo-financiero', 'cotizarOperacion', 'ok')['cuerpo'],
         ),
       );
-      adaptador.onPost(
-        ruta,
-        (s) => s.reply(
-          201,
-          ejemplo(
-            'nucleo-financiero',
-            'solicitarRecarga',
-            'qrDePrueba',
-          )['cuerpo'],
-        ),
-      );
+      adaptador.onPost(ruta, (s) => s.reply(201, recargaConQrVigente()));
       adaptador.onGet(
         '/billetera/$cuenta/saldo',
         (s) => s.reply(
@@ -162,17 +152,7 @@ void main() {
           ejemplo('nucleo-financiero', 'cotizarOperacion', 'ok')['cuerpo'],
         ),
       );
-      adaptador.onPost(
-        ruta,
-        (s) => s.reply(
-          201,
-          ejemplo(
-            'nucleo-financiero',
-            'solicitarRecarga',
-            'qrDePrueba',
-          )['cuerpo'],
-        ),
-      );
+      adaptador.onPost(ruta, (s) => s.reply(201, recargaConQrVigente()));
       adaptador.onGet(
         '/billetera/$cuenta/saldo',
         (s) => s.reply(
