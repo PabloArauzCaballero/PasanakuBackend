@@ -48,7 +48,7 @@
 #
 # Fuera de TEST no sirve ni debe correrse: aborta si identidad no corre con el perfil `local`.
 
-POR_OMISION=(grupos entregas inversiones garantia kyc organizador nucleo-financiero transparencia)
+POR_OMISION=(grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad transparencia)
 
 # servicio -> codigo publico (<= 12) · telefono SINTETICO NO ASIGNABLE (en Bolivia ningun numero empieza con 0 despues
 # del +591; cumple el patron ^\+591\d{8}$ del login) · prefijo de variables · rol.
@@ -66,9 +66,14 @@ cuenta_de() {
     # MKT Ola 2 (CU-148/149): nucleo-financiero le pregunta a publicidad quien representa a un socio. Sin cuenta, la
     # billetera del socio responde 503 AP-CU148-02 (falla cerrado). Siguiente telefono libre del rango sintetico.
     nucleo-financiero) echo "SVCNUCLEOFIN +59100009007 NUCLEO_FINANCIERO SERVICIO_NUCLEO_FINANCIERO" ;;
+    # erp, cumplimiento y publicidad no arrancan sin su credencial de servicio (placeholder sin resolver). Siguientes telefonos
+    # libres del rango sintetico.
+    erp)         echo "SVCERP +59100009008 ERP SERVICIO_ERP" ;;
+    cumplimiento) echo "SVCCUMPLIM +59100009009 CUMPLIMIENTO SERVICIO_CUMPLIMIENTO" ;;
+    publicidad)  echo "SVCPUBLICID +59100009010 PUBLICIDAD SERVICIO_PUBLICIDAD" ;;
     # F4.L5.M52 (CU-72): transparencia le pide al mayor los hechos de un grupo y a aportes sus excepciones de
     # conciliacion abiertas. Siguiente telefono libre del rango sintetico.
-    transparencia) echo "SVCTRANSPAR +59100009008 TRANSPARENCIA SERVICIO_TRANSPARENCIA" ;;
+    transparencia) echo "SVCTRANSPAR +59100009011 TRANSPARENCIA SERVICIO_TRANSPARENCIA" ;;
     *) return 1 ;;
   esac
 }
