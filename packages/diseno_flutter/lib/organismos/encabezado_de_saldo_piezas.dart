@@ -1,5 +1,54 @@
 part of 'encabezado_de_saldo.dart';
 
+/// La superficie de la tarjeta héroe: degradado, luz arriba a la derecha, grano fino
+/// (H4.S2.M2) y un brillo que sigue al dedo. Todo decoración: ninguna capa lleva texto
+/// ni intercepta un toque.
+class _Superficie extends StatelessWidget {
+  const _Superficie({required this.t, required this.hijo});
+
+  final Tokens t;
+  final Widget hijo;
+
+  @override
+  Widget build(BuildContext context) {
+    final forma = BorderRadius.circular(Radios.xxl);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: forma,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [t.heroInicio, t.heroFin],
+        ),
+        boxShadow: Elevacion.heroe(t),
+      ),
+      child: ClipRRect(
+        borderRadius: forma,
+        child: DecoratedBox(
+          // El brillo de arriba a la derecha: la luz que hace que el verde no sea plano.
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment.topRight,
+              radius: 1.1,
+              colors: [t.heroBrillo, t.heroBrillo.withValues(alpha: 0)],
+            ),
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(child: TexturaDeRuido(color: t.heroTexto)),
+              BrilloAlTocar(
+                color: t.heroTexto,
+                radio: Espacio.s7 * 3,
+                hijo: hijo,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _BotonDeOcultar extends StatelessWidget {
   const _BotonDeOcultar({required this.oculto, required this.alTocar});
 
