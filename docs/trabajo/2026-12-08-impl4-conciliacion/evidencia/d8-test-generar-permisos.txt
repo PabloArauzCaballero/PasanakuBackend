@@ -1,0 +1,2 @@
+OK · 1 BORRABLES, 5 NO_BORRABLES, 63 APPEND_ONLY verificadas
+exit=0

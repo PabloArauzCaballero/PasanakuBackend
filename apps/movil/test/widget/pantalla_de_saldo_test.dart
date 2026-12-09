@@ -379,8 +379,12 @@ void main() {
           tester.getTopLeft(find.text('Movimiento 0')).dy,
           lessThan(tester.getTopLeft(find.text('Movimiento 1')).dy),
         );
+        // El feed tiene su escalonado; los accesos de arriba tienen el suyo (H4.S2.M3).
         final apariciones = find
-            .byType(AparicionEscalonada)
+            .ancestor(
+              of: find.text('Movimiento 0'),
+              matching: find.byType(AparicionEscalonada),
+            )
             .evaluate()
             .toList();
         expect(apariciones, hasLength(1));

@@ -163,10 +163,17 @@ public class VerificacionCorreoRepositorio {
      * se arma aca adentro: vive en kyc, y pedirselo dentro de esta transaccion la dejaria abierta esperando a otro
      * servicio. Quien llama lo pide despues del commit.
      */
-    public Optional<BorradorOnboardingRepositorio.UsuarioIncompleto> confirmar(
+    public Confirmacion confirmar(
             UUID id, String correo, String codigo, String ip, String agente, OffsetDateTime ahora, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> confirmarEnDsl(dsl, id, correo, codigo, ip, agente, ahora));
     }
+
+    /**
+     * F1.L4.M12 · resultado de confirmar. {@code reintento} es el reenvio del codigo correcto sobre un token ya
+     * consumido: no trae el borrador (PII), que se entrega una sola vez, en la primera confirmacion.
+     */
+    public record Confirmacion(
+            Optional<BorradorOnboardingRepositorio.UsuarioIncompleto> incompleto, boolean reintento) {}
 
     /**
      * H4.S3.M4 · lo que kyc pregunta antes de guardar un borrador (comprobarVerificacionDeCorreo): que el codigo de ESE
@@ -195,7 +202,7 @@ public class VerificacionCorreoRepositorio {
         });
     }
 
-    private Optional<BorradorOnboardingRepositorio.UsuarioIncompleto> confirmarEnDsl(
+    private Confirmacion confirmarEnDsl(
             DSLContext dsl, UUID id, String correo, String codigo, String ip, String agente, OffsetDateTime ahora) {
         Record token = dsl.fetchOne(
                 "SELECT hash_token, firma_hmac, estado, expira_en, intentos_fallidos, max_intentos FROM identidad.token_verificacion WHERE id = ? AND proposito = ? FOR UPDATE",
@@ -213,7 +220,18 @@ public class VerificacionCorreoRepositorio {
         }
         boolean coincide = proteccion.coincide(token.get("hash_token", String.class), correo, codigo);
         if ("CONSUMIDO".equals(token.get("estado", String.class))) {
-            if (coincide) return borradores.usuarioIncompleto(dsl, correo);
+            // F1.L4.M12: el consumido tambien cuenta intentos y, agotados, bloquea aun con el codigo correcto.
+            int previos = token.get("intentos_fallidos", Short.class);
+            int tope = token.get("max_intentos", Short.class);
+            if (previos >= tope) {
+                intento(dsl, id, "BLOQUEADO_POR_INTENTOS", ip, agente, ahora);
+                throw new ErrorDeNegocio(CodigoError.de(1, 9), "El codigo ya fue utilizado.");
+            }
+            if (coincide) return new Confirmacion(Optional.empty(), true);
+            dsl.execute(
+                    "UPDATE identidad.token_verificacion SET intentos_fallidos = intentos_fallidos + 1 WHERE id = ? AND estado = 'CONSUMIDO'",
+                    id);
+            intento(dsl, id, "CODIGO_INCORRECTO", ip, agente, ahora);
             throw new ErrorDeNegocio(CodigoError.de(1, 9), "El codigo ya fue utilizado.");
         }
         if (!"ENVIADO".equals(token.get("estado", String.class))) {
@@ -249,7 +267,7 @@ public class VerificacionCorreoRepositorio {
                 ahora,
                 id);
         intento(dsl, id, "VALIDO", ip, agente, ahora);
-        return borradores.usuarioIncompleto(dsl, correo);
+        return new Confirmacion(borradores.usuarioIncompleto(dsl, correo), false);
     }
 
     /** Se ejecuta dentro de la misma transaccion que crea al usuario. */

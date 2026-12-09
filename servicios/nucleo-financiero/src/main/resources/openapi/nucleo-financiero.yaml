@@ -349,11 +349,13 @@ paths:
   /billetera/recargas/{ordenId}/acreditacion:
     post:
       operationId: acreditarRecarga           # CU-10
-      summary: Acredita una orden que el proveedor confirmo
+      summary: Fuerza la consulta al banco de una orden de recarga (tesoreria)
       description: >-
-        [CONTRATO] La confirmacion del proveedor. Es idempotente por la orden: si dos
-        confirmaciones llegan juntas, una acredita y la otra encuentra la orden ya
-        acreditada — la red duplica, y eso no puede duplicar el saldo.
+        [CONTRATO] Tesoreria (que no tiene que ser la titular) fuerza la consulta al banco sin esperar a la
+        consulta automatica. Nunca acredita por su cuenta: solo si el banco confirma el pago por el importe
+        exacto. Es idempotente por la orden: si dos confirmaciones llegan juntas, una acredita y la otra
+        encuentra la orden ya acreditada — la red duplica, y eso no puede duplicar el saldo. Si el banco
+        todavia no confirma, responde 422 AP-CU10-05 y la orden sigue pendiente.
       parameters:
         - name: ordenId
           in: path

@@ -104,7 +104,6 @@
             "$sql": "(SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1)"
           },
           "permite_cupos_multiples": false,
-          "requiere_avalista": false,
           "permite_ingreso_tardio": false
         }
       ]

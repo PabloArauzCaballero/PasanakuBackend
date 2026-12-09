@@ -1,0 +1,7 @@
+$ flutter test test/widget/monto_h4_s1_m3_test.dart test/widget/monto_que_sube_test.dart
+00:01 +14: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/monto_que_sube_test.dart: un saldo en cero se muestra en cero, sin dar vueltas
+00:01 +15: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/monto_que_sube_test.dart: la cuenta no dura más de lo que alguien tolera esperando su saldo
+00:01 +16: All tests passed!
+$ dart analyze --fatal-infos lib test
+Analyzing lib, test...
+No issues found!

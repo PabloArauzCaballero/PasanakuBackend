@@ -54,8 +54,8 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO configuracion_grupo (grupo_id, max_cupos_por_persona, hora_limite_pago, tolerancia_monto_parcial, politica_mora_id, permite_cupos_multiples, requiere_avalista, permite_ingreso_tardio) VALUES
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-01'), 2, '20:00:00', 50.0, (SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1), TRUE, FALSE, FALSE)
+    INSERT INTO configuracion_grupo (grupo_id, max_cupos_por_persona, hora_limite_pago, tolerancia_monto_parcial, politica_mora_id, permite_cupos_multiples, permite_ingreso_tardio) VALUES
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-01'), 2, '20:00:00', 50.0, (SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1), TRUE, FALSE)
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

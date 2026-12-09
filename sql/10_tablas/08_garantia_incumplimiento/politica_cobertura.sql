@@ -11,7 +11,6 @@ CREATE TABLE IF NOT EXISTS garantia.politica_cobertura (
   tope_cobertura_por_participante    NUMERIC(14,2) NOT NULL,
   tope_cobertura_por_periodo         NUMERIC(14,2) NOT NULL,
   max_coberturas_por_participante    SMALLINT NOT NULL,
-  exige_aval_previo                  BOOLEAN DEFAULT FALSE NOT NULL,
   requiere_aprobacion_manual_desde   NUMERIC(14,2) NOT NULL,
   plazo_recuperacion_dias            SMALLINT NOT NULL,
   tasa_recargo_recuperacion          NUMERIC(5,2) NOT NULL,
@@ -27,7 +26,6 @@ COMMENT ON COLUMN garantia.politica_cobertura.dias_mora_para_activar IS 'no se c
 COMMENT ON COLUMN garantia.politica_cobertura.tope_cobertura_por_participante IS 'evitan el parásito. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal.';
 COMMENT ON COLUMN garantia.politica_cobertura.tope_cobertura_por_periodo IS 'protege contra el colapso masivo. Si en un período fallan seis de doce, el fondo no puede vaciarse cubriéndolos a todos; ahí corresponde un plan de contingencia, no cobertura.';
 COMMENT ON COLUMN garantia.politica_cobertura.max_coberturas_por_participante IS 'evitan el parásito. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal.';
-COMMENT ON COLUMN garantia.politica_cobertura.exige_aval_previo IS 'solo se cubre a quien tiene quién responda.';
 COMMENT ON COLUMN garantia.politica_cobertura.requiere_aprobacion_manual_desde IS 'montos grandes pasan por revisión humana.';
 COMMENT ON COLUMN garantia.politica_cobertura.plazo_recuperacion_dias IS 'el fondo no es un regalo. Es un préstamo forzoso con plazo y con costo.';
 COMMENT ON COLUMN garantia.politica_cobertura.tasa_recargo_recuperacion IS 'el fondo no es un regalo. Es un préstamo forzoso con plazo y con costo.';

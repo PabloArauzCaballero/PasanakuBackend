@@ -1,0 +1,4 @@
+$ ./gradlew :servicios:garantia:webTest --tests *IncumplimientosControllerWebTest*
+BUILD SUCCESSFUL in 31s
+TEST-bo.aportaya.garantia.web.IncumplimientosControllerWebTest$ReclamoEnCurso.xml ('3', '0', '0', '0')
+TEST-bo.aportaya.garantia.web.IncumplimientosControllerWebTest$DebidoProceso.xml ('8', '0', '0', '0')

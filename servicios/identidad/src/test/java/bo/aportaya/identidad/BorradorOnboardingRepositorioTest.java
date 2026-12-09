@@ -65,7 +65,9 @@ class BorradorOnboardingRepositorioTest {
     private static ResultadoConfirmacionCorreo confirmar(String correo, ExpedienteEnKyc kyc) {
         Optional<UsuarioIncompleto> incompleto = tx.execute(s -> repositorio.usuarioIncompleto(dsl, correo));
         var consumo = mock(ConsumoDelCodigoDeCorreo.class);
-        when(consumo.ejecutar(any(), any(), any(), any(), any(), any())).thenReturn(incompleto);
+        when(consumo.ejecutar(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio.Confirmacion(
+                        incompleto, false));
         return new ConfirmarVerificacionCorreo(consumo, kyc)
                 .ejecutar(UUID.randomUUID(), correo, "123456", "ip", "ua", null);
     }

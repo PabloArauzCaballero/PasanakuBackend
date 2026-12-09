@@ -5070,7 +5070,6 @@ Eso resuelve tres problemas de golpe:
 | `tope_cobertura_por_participante` | DECIMAL(14,2) | **evitan el parásito**. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal. | DECIMAL(14,2), obligatoria. | NINGUNA |
 | `tope_cobertura_por_periodo` | DECIMAL(14,2) | protege contra el colapso masivo. Si en un período fallan seis de doce, el fondo no puede vaciarse cubriéndolos a todos; ahí corresponde un plan de contingencia, no cobertura. | DECIMAL(14,2), obligatoria. | NINGUNA |
 | `max_coberturas_por_participante` | SMALLINT | **evitan el parásito**. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal. | SMALLINT, obligatoria. | NINGUNA |
-| `exige_aval_previo` | BOOLEAN | solo se cubre a quien tiene quién responda. | BOOLEAN, obligatoria. | NINGUNA |
 | `requiere_aprobacion_manual_desde` | DECIMAL(14,2) | montos grandes pasan por revisión humana. | DECIMAL(14,2), obligatoria. | NINGUNA |
 | `plazo_recuperacion_dias` | SMALLINT | **el fondo no es un regalo**. Es un préstamo forzoso con plazo y con costo. | SMALLINT, obligatoria. | NINGUNA |
 | `tasa_recargo_recuperacion` | DECIMAL(5,2) | **el fondo no es un regalo**. Es un préstamo forzoso con plazo y con costo. | DECIMAL(5,2), obligatoria. | NINGUNA |
@@ -5441,7 +5440,6 @@ En el pasanaku presencial esto se resuelve en reunión. Digitalmente, `Acuerdo` 
 
 - `permiteCuposMultiples` + `maxCuposPorPersona`: ¿se permite que alguien tenga dos manos? Es práctica habitual y a la vez es riesgo concentrado — si esa persona falla, el grupo pierde el doble.
 - `permitePermutaTurnos`: ¿pueden dos participantes intercambiar posiciones? Permitirlo da flexibilidad real (a alguien se le enfermó un familiar y necesita cobrar antes); prohibirlo evita el mercado gris de compra-venta de turnos.
-- `requiereAvalista`: exige que cada participante tenga quién responda por él (M8). Sube la fricción de entrada y baja drásticamente la morosidad.
 - `permiteIngresoTardio`: ¿puede entrar alguien con el grupo ya empezado? Tiene implicaciones económicas serias (debe ponerse al día con los períodos ya transcurridos).
 - `horaLimitePago` y `toleranciaMontoParcial`: ¿un pago a las 23:50 del día de vencimiento cuenta como puntual? ¿Bs 499 sobre Bs 500 cuenta como pagado? Son las dos preguntas que generan más discusiones reales, y por eso se responden por configuración y no por criterio de quien mire.
 
@@ -5456,7 +5454,6 @@ En el pasanaku presencial esto se resuelve en reunión. Digitalmente, `Acuerdo` 
 | `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, clave primaria, referencia a `grupo`. | NINGUNA |
 | `permite_cupos_multiples` | BOOLEAN | ¿se permite que alguien tenga dos manos? Es práctica habitual y a la vez es riesgo concentrado — si esa persona falla, el grupo pierde el doble. | BOOLEAN, obligatoria. | NINGUNA |
 | `max_cupos_por_persona` | SMALLINT | ¿se permite que alguien tenga dos manos? Es práctica habitual y a la vez es riesgo concentrado — si esa persona falla, el grupo pierde el doble. | SMALLINT, obligatoria. | NINGUNA |
-| `requiere_avalista` | BOOLEAN | exige que cada participante tenga quién responda por él (M8). Sube la fricción de entrada y baja drásticamente la morosidad. | BOOLEAN, obligatoria. | NINGUNA |
 | `permite_ingreso_tardio` | BOOLEAN | ¿puede entrar alguien con el grupo ya empezado? Tiene implicaciones económicas serias (debe ponerse al día con los períodos ya transcurridos). | BOOLEAN, obligatoria. | NINGUNA |
 | `hora_limite_pago` | TIME | ¿un pago a las 23:50 del día de vencimiento cuenta como puntual? ¿Bs 499 sobre Bs 500 cuenta como pagado? Son las dos preguntas que generan más discusiones reales, y por eso se responden por configuración y no por criterio de quien mire. | TIME, obligatoria. | NINGUNA |
 | `tolerancia_monto_parcial` | DECIMAL(5,2) | ¿un pago a las 23:50 del día de vencimiento cuenta como puntual? ¿Bs 499 sobre Bs 500 cuenta como pagado? Son las dos preguntas que generan más discusiones reales, y por eso se responden por configuración y no por criterio de quien mire. | DECIMAL(5,2), obligatoria, sensibilidad financiero. | FINANCIERO |

@@ -81,11 +81,11 @@
 
 ## H5 — Voz de bienvenida
 **CA:** Dado A4, cuando la persona entra tras autenticarse, entonces la app no falla ni queda silenciosa de forma rota: el puerto devuelve `null` y se entra sin audio.
-**Estado:** BLOQUEADO (DECISION_REQUIRED A4)
+**Estado:** DESCARTADO por D11 (voz en la app: no por ahora)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Puerto `VozDeBienvenida` + doble (audio / null / error / timeout) | Todo fallo = entrar en silencio | `flutter test test/unidad/voz_de_bienvenida_test.dart` | BLOQUEADO — DECISION_REQUIRED (A4): no hay servicio TTS en Pasanaku y la voz nombra a la persona (PII). Un puerto sin consumidor real sería fachada. Destraba: Pablo decide si habrá voz y con qué servicio. |
+| H5.S1.M1 | Puerto `VozDeBienvenida` + doble (audio / null / error / timeout) | Todo fallo = entrar en silencio | `flutter test test/unidad/voz_de_bienvenida_test.dart` | DESCARTADO — decisión D11 de Pablo (2026-12-08, `docs/trabajo/2026-12-08-decisiones-pablo/DECISIONES.md`): voz de bienvenida en la app, no por ahora. No se crea el puerto `VozDeBienvenida` (sería una fachada sin consumidor y la voz nombraría a la persona, regla 90.2) |
 
 ## H6 — Cierre transversal
 **CA:** `flutter analyze` y toda la suite de `apps/movil` en verde; acople con sesión, rutas, tema claro/oscuro y tutoriales comprobado.

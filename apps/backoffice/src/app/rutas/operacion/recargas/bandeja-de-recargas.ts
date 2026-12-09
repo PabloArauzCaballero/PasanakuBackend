@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
+import { ActivatedRoute, Router } from '@angular/router'
+import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
@@ -37,12 +39,12 @@ const EXPORTABLES: ColumnaExportable<ItemRecarga>[] = [
 
 /**
  * CU-10 · bandeja de recargas para operación (`listarRecargas`, cursor descendente, exige `RECARGA_VER`). Es de solo
- * lectura: no hay acción de fila porque la ficha de la orden (`verRecargaParaOperacion`) todavía no tiene pantalla.
+ * lectura: la acción de fila abre la ficha de la orden (`FichaDeRecarga`, `verRecargaParaOperacion`).
  */
 @Component({
   selector: 'ap-bandeja-de-recargas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, ChipEstado, Fecha, Monto, ListadoPorCursorVista],
+  imports: [AccionesDeFila, CabeceraDePagina, ChipEstado, Fecha, Monto, ListadoPorCursorVista],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -56,6 +58,9 @@ const EXPORTABLES: ColumnaExportable<ItemRecarga>[] = [
             @default { <ap-monto [monto]="r[columna.clave].monto" [moneda]="r[columna.clave].moneda" [etiqueta]="columna.titulo" /> }
           }
         </ng-template>
+        <ng-template #acciones let-r>
+          <ap-acciones-de-fila [fila]="'recarga ' + r.ordenRecargaId" [ver]="true" [textoVer]="t.ver" (verPulsado)="abrir(r)" />
+        </ng-template>
       </ap-listado-por-cursor>
     </section>
   `,
@@ -66,6 +71,13 @@ const EXPORTABLES: ColumnaExportable<ItemRecarga>[] = [
 export class BandejaDeRecargas {
   constructor() {
     inject(ExplicadorDeVista).fijar(this.t.proposito)
+  }
+  private readonly router = inject(Router)
+  private readonly ruta = inject(ActivatedRoute)
+
+  /** La ficha se pide por id al servidor (`verRecargaParaOperacion`): sirve también como enlace profundo. */
+  protected abrir(r: ItemRecarga): void {
+    void this.router.navigate([r.ordenRecargaId], { relativeTo: this.ruta })
   }
   protected readonly t = T
   protected readonly COLUMNAS = COLUMNAS

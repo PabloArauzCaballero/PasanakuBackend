@@ -140,7 +140,9 @@ class BorradorDelAltaPactoContratoTest {
     private static ResultadoConfirmacionCorreo confirmar(
             JsonNode peticion, Optional<UsuarioIncompleto> incompleto, KycPorHttp kyc) {
         var consumo = mock(ConsumoDelCodigoDeCorreo.class);
-        when(consumo.ejecutar(any(), any(), any(), any(), any(), any())).thenReturn(incompleto);
+        when(consumo.ejecutar(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio.Confirmacion(
+                        incompleto, false));
         return new ConfirmarVerificacionCorreo(consumo, kyc)
                 .ejecutar(UUID.randomUUID(), peticion.path("correo").asText(), "123456", "ip", "ua", null);
     }

@@ -1,0 +1,11 @@
+$ flutter --version (Linux, SDK descargado de storage.googleapis.com)
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+$ flutter test test/a11y test/goldens test/unidad test/widget
+00:55 +390: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: RelojDePlazo (R3-22) lo que falta se dice una sola vez y concordado
+00:55 +391: All tests passed!
+$ dart analyze --fatal-infos
+No issues found!
+00:44 +356: All tests passed!
+No issues found!
