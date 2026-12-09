@@ -63,6 +63,7 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                             const SizedBox(height: Espacio.s5),
                             CampoMontoGrande(
                               etiqueta: TextosBilletera.montoARetirar,
+                              tecladoPropio: true,
                               onChanged: (v) => setState(() => _monto = v),
                             ),
                             const SizedBox(height: Espacio.s6),

@@ -48,7 +48,7 @@ void main() {
       await tester.pump();
 
       // Un importe válido: sin él el botón queda deshabilitado.
-      await tester.enterText(find.byType(TextField).first, '1.240,00');
+      await teclearMonto(tester, '1.240,00');
       await tester.pump();
 
       final boton = find.widgetWithText(FilledButton, 'Recargar');
@@ -102,7 +102,7 @@ void main() {
         conApp(const PantallaRecargar(cuentaId: cuenta), dio: dio),
       );
       await tester.pump();
-      await tester.enterText(find.byType(TextField).first, '150,00');
+      await teclearMonto(tester, '150,00');
       await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Recargar'));
       await asentar(tester);
@@ -146,7 +146,7 @@ void main() {
       await tester.pumpWidget(conApp(const _Billetera(), dio: dio));
       await tester.tap(find.text('Ir a recargar'));
       await asentar(tester);
-      await tester.enterText(find.byType(TextField).first, '150,00');
+      await teclearMonto(tester, '150,00');
       await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Recargar'));
       await asentar(tester);

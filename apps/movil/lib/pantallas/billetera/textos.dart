@@ -13,6 +13,17 @@ abstract final class TextosBilletera {
   static const montoARecargar = 'Monto a recargar';
   static const montoARetirar = 'Monto a retirar';
   static const montoATransferir = 'Monto a transferir';
+  // H6.S1.M4: contacto con avatar y hoja de confirmación con resumen.
+  static const contactoVacio = 'Todavía no elegiste a quién';
+  static const contactoGrupo = 'Grupo';
+  static const contactoAlias = 'Alias';
+  static const revisaAntesDeTransferir = 'Revisá antes de transferir';
+  static const confirmarTransferencia = 'Confirmar transferencia';
+  static const resumenVasATransferir = 'Vas a transferir';
+  static const resumenA = 'A';
+  static const resumenConcepto = 'Concepto';
+  static const resumenAvisoTransferencia =
+      'Se asienta en el acto y no se puede deshacer desde la app.';
   static const pasoPedida = 'Pedida';
   static const pasoConfirmaElBanco = 'Confirma el banco';
   static const pasoAcreditada = 'Acreditada';

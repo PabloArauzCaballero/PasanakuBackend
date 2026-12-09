@@ -84,6 +84,7 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
                           CampoMontoGrande(
                             etiqueta: TextosBilletera.montoARecargar,
                             sugeridos: const [50, 100, 200, 500],
+                            tecladoPropio: true,
                             onChanged: (v) => setState(() => _monto = v),
                           ),
                           const SizedBox(height: Espacio.s6),
