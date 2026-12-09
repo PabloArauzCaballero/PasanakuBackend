@@ -11,9 +11,9 @@
 
 ## H1 — Intentar el stack completo local
 **CA:** Dado el contenedor, cuando se corre el arranque completo, entonces hay 8 servicios + gateway sanos o queda la causa documentada.
-**DoD:** salida literal en `evidencia/`. **Estado:** TODO
+**DoD:** salida literal en `evidencia/`. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Levantar Docker y el compose completo | servicios `healthy` | `docker ps` pegado | TODO |
-| H1.S1.M2 | Cerrar las filas que el stack destraba | cada fila HECHO o simulada 65 | salida en `evidencia/` | TODO |
+| H1.S1.M1 | Levantar Docker y el compose completo | servicios `healthy` | `docker ps` pegado | HECHO · 15 servicios + Kong healthy, `evidencia/H1.S1.M1-docker-ps.txt` |
+| H1.S1.M2 | Cerrar las filas que el stack destraba | cada fila HECHO o simulada 65 | salida en `evidencia/` | A MEDIAS · el arnés H14 está obsoleto (ADR-056); ninguna fila de origen cerró. Ver REPORTE |
