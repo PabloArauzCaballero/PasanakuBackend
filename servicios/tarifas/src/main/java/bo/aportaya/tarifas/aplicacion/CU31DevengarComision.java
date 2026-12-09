@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.tarifas.dominio.AsientoDeComision;
 import bo.aportaya.tarifas.dominio.EstadoDelDevengo;
 import bo.aportaya.tarifas.dominio.PeriodoContable;
 import bo.aportaya.tarifas.dominio.VigenciaDeCotizacion;
@@ -124,6 +125,10 @@ public class CU31DevengarComision {
                     entrada.claveIdempotencia(),
                     ahora);
 
+            Dinero totalDevengado =
+                    entrada.exentoTotal() ? Dinero.cero(cotizacion.montoTotal().moneda()) : cotizacion.montoTotal();
+            Dinero impuestoDevengado =
+                    entrada.exentoTotal() ? Dinero.cero(totalDevengado.moneda()) : cotizacion.montoImpuesto();
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -135,8 +140,14 @@ public class CU31DevengarComision {
                                     "cuentaIngresoId",
                                             concepto.cuentaIngresoId().toString(),
                                     "montoTotal", cotizacion.montoTotal().toString(),
+                                    "moneda", cotizacion.montoTotal().moneda().name(),
                                     "periodoContable", periodo.valor(),
-                                    "estado", estadoInicial),
+                                    "estado", estadoInicial,
+                                    // El mayor lo escribe nucleo-financiero (invariante 12): aca viaja la propuesta que
+                                    // cuadra. Un devengo exonerado viaja con partidas vacias (nada que asentar).
+                                    "asiento",
+                                            new AsientoDeComision(devengoId, totalDevengado, impuestoDevengado)
+                                                    .comoCarga()),
                             UUID.fromString(ctx.traza().id())));
 
             return new SalidaDevengo(devengoId, null, estadoInicial, cotizacion.montoTotal(), true);
