@@ -38,6 +38,8 @@ class CU20Test extends BaseDeCU20 {
     }
 
     @Test
+    @DisplayName("Dado un participante sin ninguna fila de organizador · Cuando crea un grupo con un tarifario vigente y KYC aprobado · "
+            + "Entonces el grupo se crea sin organizador habilitado y el creador queda como su administrador")
     void elCreadorSinFilaDeOrganizadorCreaElGrupoYQuedaComoAdministrador() {
         UUID tarifa = UUID.randomUUID();
         dobles.publicarTarifario(tarifa);
