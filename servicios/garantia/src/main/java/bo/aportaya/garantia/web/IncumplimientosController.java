@@ -6,7 +6,6 @@ import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.garantia.web.generado.IncumplimientosApi;
-import bo.aportaya.garantia.web.generado.modelo.EntradaCobertura;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDeclaracion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDescargo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaReemplazo;
@@ -14,7 +13,6 @@ import bo.aportaya.garantia.web.generado.modelo.EntradaResolucionDescargo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaRestriccion;
 import bo.aportaya.garantia.web.generado.modelo.PaginaDeDescargosPendientes;
 import bo.aportaya.garantia.web.generado.modelo.ResumenDeDescargoPendiente;
-import bo.aportaya.garantia.web.generado.modelo.SalidaCobertura;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDeclaracion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDescargo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaEjecucionAval;
@@ -209,20 +207,6 @@ public class IncumplimientosController implements IncumplimientosApi {
                 SalidaResolucionDescargo.EstadoDelDescargoEnum.fromValue(salida.estadoDelDescargo()));
         respuesta.setEstadoDelExpediente(salida.estadoDelExpediente());
         return ResponseEntity.ok(respuesta);
-    }
-
-    /**
-     * F1.L2.M02 (SEG-003, APROB-002): la cobertura manual decidia dinero con la mora, el monto y el aprobador que
-     * mandaba el cliente. Se retira; la cobertura renace como acto del sistema con datos de sus duenos (modelo A,
-     * F3.L2.M05). 410 sin efecto: no se escribe {@code cobertura_incumplimiento}.
-     */
-    @Deprecated
-    @Override
-    @Permiso("GRUPO_ADMINISTRAR")
-    public ResponseEntity<SalidaCobertura> cubrirIncumplimiento(UUID expedienteId, EntradaCobertura cuerpo) {
-        throw new OperacionRetirada(
-                CodigoError.de(23, 14),
-                "La cobertura ya no se pide a mano: la aplica el sistema con el fondo del grupo.");
     }
 
     /** F2.L2.M04 (P-03): el aval entre participantes se elimino; el fondo del grupo cubre esos casos. 410. */

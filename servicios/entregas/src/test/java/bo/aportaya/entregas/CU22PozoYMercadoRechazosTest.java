@@ -14,13 +14,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * CU-22 · las pruebas de RECHAZO de las restricciones del pozo completo y del mercado de
- * turnos (R-DES-03, R-DES-04 y R-DES-05), una por restriccion citada, mas el pago en efectivo al organizador.
+ * CU-22 · las pruebas de RECHAZO de las restricciones del pozo completo (R-DES-03, R-DES-06 y R-DES-09), una por
+ * restriccion citada, mas el pago en efectivo al organizador.
  *
- * <p>Lo que se prueba aca es que la BASE los rechaza aunque alguien llegue por fuera del caso
- * de uso. El mercado y la subasta de turnos se retiraron (D-L2-1): las filas de oferta y de
- * cesion se escriben por SQL, porque ningun caso de uso las crea ya, y las tablas con sus
- * restricciones siguen vivas hasta la contraccion del esquema (regla 97.3.5).
+ * <p>Lo que se prueba aca es que la BASE los rechaza aunque alguien llegue por fuera del caso de uso. El mercado y la
+ * subasta de turnos se retiraron (D-L2-1) y sus tablas se quitaron del esquema (D27): R-DES-04 y R-DES-05 se fueron
+ * con ellas.
  */
 class CU22PozoYMercadoRechazosTest extends BaseDeEntregas {
 
@@ -29,60 +28,16 @@ class CU22PozoYMercadoRechazosTest extends BaseDeEntregas {
         fixtura.limpiar();
     }
 
-    private record Caso(UUID vendedor, FixturaDeEntregas.Escenario e, FixturaDeEntregas.Miembro comprador) {}
+    private record Caso(UUID vendedor, FixturaDeEntregas.Escenario e) {}
 
     private Caso caso() {
         UUID vendedor = fixtura.usuario();
         var e = fixtura.escenario(vendedor);
-        return new Caso(vendedor, e, fixtura.miembro(e.grupoId()));
+        return new Caso(vendedor, e);
     }
 
     private static Dinero bob(String monto) {
         return Dinero.de(monto, Moneda.BOB);
-    }
-
-    /** Una oferta del turno del caso, escrita directo en la base. */
-    private UUID oferta(Caso c, String estado) {
-        UUID id = UUID.randomUUID();
-        dslFixtura.execute(
-                """
-                INSERT INTO entregas.oferta_turno
-                    (id, grupo_id, turno_id, cupo_id, participante_origen_id, vendedor_usuario_id, moneda,
-                     monto_derecho, monto_precio, monto_cargos, estado, vigente_hasta, publicada_en,
-                     clave_idempotencia, version)
-                VALUES (?, ?, ?, ?, ?, ?, 'BOB', 6000.00, 5500.00, 50.00, ?, now() + interval '1 day', now(), ?, 0)
-                """,
-                id,
-                c.e().grupoId(),
-                c.e().turnoId(),
-                c.e().cupoId(),
-                c.e().participanteId(),
-                c.vendedor(),
-                estado,
-                "oferta-" + id);
-        return id;
-    }
-
-    /** Una cesion LIQUIDADA de la oferta, con retencion, titulo y liquidacion como las dejaba la compra. */
-    private UUID cesionLiquidada(Caso c, UUID ofertaId) {
-        UUID id = UUID.randomUUID();
-        dslFixtura.execute(
-                """
-                INSERT INTO entregas.cesion_derecho
-                    (id, oferta_turno_id, turno_id, participante_origen_id, participante_destino_id,
-                     comprador_usuario_id, moneda, monto_precio, estado, retencion_ref, liquidacion_ref,
-                     clave_idempotencia, creada_en, titulo_asignado_en, liquidada_en, version)
-                VALUES (?, ?, ?, ?, ?, ?, 'BOB', 5500.00, 'LIQUIDADA', gen_random_uuid(), gen_random_uuid(),
-                        ?, now(), now(), now(), 0)
-                """,
-                id,
-                ofertaId,
-                c.e().turnoId(),
-                c.e().participanteId(),
-                c.comprador().participanteId(),
-                c.comprador().usuarioId(),
-                "cesion-" + id);
-        return id;
     }
 
     @Test
@@ -136,49 +91,6 @@ class CU22PozoYMercadoRechazosTest extends BaseDeEntregas {
                         "UPDATE entregas.entrega_fondo SET metodo_desembolso = 'EFECTIVO_ORGANIZADOR' WHERE id = ?",
                         salida.entregaId()))
                 .contains("ck_entrega_fondo_metodo_desembolso");
-    }
-
-    @Test
-    @DisplayName("rechaza por R-DES-04: una segunda oferta viva del mismo turno")
-    void rechazaRDES04() {
-        var c = caso();
-        UUID primera = oferta(c, "PUBLICADA");
-
-        String error = rechazaLaBase(
-                """
-                INSERT INTO entregas.oferta_turno
-                    (id, grupo_id, turno_id, cupo_id, participante_origen_id, vendedor_usuario_id, moneda,
-                     monto_derecho, monto_precio, monto_cargos, estado, vigente_hasta, publicada_en,
-                     clave_idempotencia, version)
-                SELECT gen_random_uuid(), grupo_id, turno_id, cupo_id, participante_origen_id, vendedor_usuario_id,
-                       moneda, monto_derecho, monto_precio, monto_cargos, 'PUBLICADA', vigente_hasta, now(),
-                       'directa-' || gen_random_uuid(), 0
-                  FROM entregas.oferta_turno WHERE id = ?""",
-                primera);
-
-        assertThat(error).contains("uq_oferta_turno_activa");
-    }
-
-    @Test
-    @DisplayName(
-            "rechaza por R-DES-05: una cesion liquidada sin referencias, entre la misma parte o repetida en el turno")
-    void rechazaRDES05() {
-        var c = caso();
-        UUID cesion = cesionLiquidada(c, oferta(c, "VENDIDA"));
-
-        assertThat(rechazaLaBase("UPDATE entregas.cesion_derecho SET liquidacion_ref = NULL WHERE id = ?", cesion))
-                .contains("ck_cesion_derecho_liquidada");
-        assertThat(rechazaLaBase(
-                        """
-                        INSERT INTO entregas.cesion_derecho (id, oferta_turno_id, turno_id, participante_origen_id, participante_destino_id, comprador_usuario_id, moneda, monto_precio, estado, clave_idempotencia, creada_en, version)
-                        SELECT gen_random_uuid(), oferta_turno_id, turno_id, participante_origen_id, participante_destino_id, comprador_usuario_id, moneda, monto_precio, 'VALIDADA', 'otra-' || gen_random_uuid(), now(), 0
-                        FROM entregas.cesion_derecho WHERE id = ?""",
-                        cesion))
-                .contains("uq_cesion_derecho_turno_viva");
-        assertThat(rechazaLaBase(
-                        "UPDATE entregas.cesion_derecho SET participante_destino_id = participante_origen_id WHERE id = ?",
-                        cesion))
-                .contains("ck_cesion_derecho_partes");
     }
 
     @Test

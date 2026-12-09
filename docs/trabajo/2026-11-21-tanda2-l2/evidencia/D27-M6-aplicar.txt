@@ -1,0 +1,44 @@
+== CASO 1: base con las 4 tablas y UNA fila sintetica en puja_subasta -> debe ABORTAR sin borrar
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:81: NOTICE:  H4.S5.M6 contract coincidencia_lista: auditoria.coincidencia_lista ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:81: NOTICE:  H4.S5.M6 contract alerta_cumplimiento: auditoria.alerta_cumplimiento ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:81: NOTICE:  H4.S5.M6 contract reporte_operacion_sospechosa: auditoria.reporte_operacion_sospechosa ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:81: NOTICE:  H4.S5.M6 contract lista_restrictiva_externa: auditoria.lista_restrictiva_externa ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:81: NOTICE:  H4.S5.M6 contract regla_cumplimiento: auditoria.regla_cumplimiento ya no existe
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract puja_subasta: 1 filas
+psql:15_infra/contract_l2s1m2_subastas.sql:43: ERROR:  L2.S1.M2 contract puja_subasta: entregas.puja_subasta tiene 1 filas; no se borra nada (D27 exige conteo 0)
+exit=3
+tablas que siguen: 4
+
+== CASO 2: base VIEJA (con las 4 tablas, 0 filas) + aplicar.sql nuevo -> DROP
+antes: tablas de subastas = 4
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract puja_subasta: 0 filas
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract subasta_cupo: 0 filas
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract cesion_derecho: 0 filas
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract oferta_turno: 0 filas
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract puja_subasta: entregas.puja_subasta eliminada (0 filas)
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract subasta_cupo: entregas.subasta_cupo eliminada (0 filas)
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract cesion_derecho: entregas.cesion_derecho eliminada (0 filas)
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract oferta_turno: entregas.oferta_turno eliminada (0 filas)
+COMMIT
+exit=0
+despues: tablas de subastas = 0
+fn_ent_usuario_beneficiario menciona cesion: f
+
+== CASO 3: aplicar.sql de nuevo sobre la misma base (idempotente: ya no existen)
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract puja_subasta: entregas.puja_subasta ya no existe
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract subasta_cupo: entregas.subasta_cupo ya no existe
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract cesion_derecho: entregas.cesion_derecho ya no existe
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract oferta_turno: entregas.oferta_turno ya no existe
+COMMIT
+exit=0
+
+== CASO 4: base DESDE CERO
+NOTICE:  database "pasanaku_cero" does not exist, skipping
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract puja_subasta: entregas.puja_subasta ya no existe
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract subasta_cupo: entregas.subasta_cupo ya no existe
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract cesion_derecho: entregas.cesion_derecho ya no existe
+psql:15_infra/contract_l2s1m2_subastas.sql:43: NOTICE:  L2.S1.M2 contract oferta_turno: entregas.oferta_turno ya no existe
+COMMIT
+exit=0
+tablas de subastas en base nueva = 0
+tablas totales = 485

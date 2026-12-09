@@ -198,6 +198,19 @@ FK_CORTADAS_H4S3M3 = (
 # (origen = destino, 0 faltantes en las tres) y con el codigo de identidad ya sin lecturas de estas tablas.
 CONTRAER_H4S3M3 = False
 
+# --- tanda2-l2 H1.S1.M2 · retiro de las tablas de subastas y cesion de turno (D12, D27; expand -> contract) ---
+# La subasta de cupos y el mercado de turnos se retiraron (D-L2-1): el contrato de entregas ya no tiene las
+# operaciones y el codigo ya no lee ni escribe estas cuatro tablas (la ultima lectura, CesionRepositorio, salio en
+# H1.S1.M3). Pablo autorizo el DROP (D27) con respaldo restaurado y conteo previo. El .puml ya no las declara, asi que
+# una base nueva no las crea; sobre una base que las tiene, el CONTRACT las quita SOLO si estan vacias.
+# Orden de borrado: hijas antes que padres (puja -> subasta; cesion -> oferta). Esquema: `entregas`.
+RETIRO_L2S1M2_ESQUEMA = "entregas"
+RETIRO_L2S1M2 = ("puja_subasta", "subasta_cupo", "cesion_derecho", "oferta_turno")
+# Encendido: generar_ddl.py emite 15_infra/contract_l2s1m2_subastas.sql, que toma LOCK EXCLUSIVE, cuenta las filas de
+# las cuatro, ABORTA todo aplicar.sql si hay una sola y, si no, hace DROP TABLE sin CASCADE. REVERSA: restaurar desde
+# el pg_dump previo (docs/trabajo/2026-11-21-tanda2-l2/REPORTE.md, procedimiento para TEST) y apagar la bandera.
+CONTRAER_L2S1M2 = True
+
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de
 # servicio (mismo mecanismo de plantilla que APPEND_ONLY): no viven en ningun
