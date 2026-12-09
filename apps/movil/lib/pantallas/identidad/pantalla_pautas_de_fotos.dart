@@ -1,6 +1,7 @@
 import 'package:aportaya_diseno/atomos/selector_segmentado.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
@@ -153,7 +154,7 @@ class _FichaDeEjemplo extends StatelessWidget {
           Row(
             children: [
               Icon(
-                valida ? Icons.check_circle : Icons.cancel,
+                valida ? IconosDeMarca.listo : IconosDeMarca.tramiteFallido,
                 color: color,
                 size: 20,
               ),

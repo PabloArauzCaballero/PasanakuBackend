@@ -1,0 +1,49 @@
+H3.S1.M3/M4 · H4.S1.M3/M6 · H4.S2.M3 · H4.S3.M2/M5/M6/M8 — videos MP4 y capturas (2026-12-09)
+Máquina: Linux, Flutter 3.44.8 (git tag 3.44.8; `flutter --version` -> Framework revision 058e0af2c2, Dart 3.12.2).
+
+COMO SE PRODUJO (video sin dispositivo):
+  cd packages/diseno_flutter
+  flutter test test/capturas/video_movimiento_test.dart --update-goldens --dart-define=ANCHO=360|412|640
+     -> evidencia/movimiento/cuadros/<pieza>-<tema>-<modo>[-<ancho>]/NNN.png  (~30 cuadros/s, fuentes reales)
+  bash herramientas/cuadros_a_mp4.sh   (ffmpeg libx264) -> evidencia/movimiento/mp4/*.mp4 y hojas/*.png (8 cuadros)
+  Salida: 3 corridas "All tests passed!" (32 pruebas c/u: 8 piezas x 2 temas x 2 modos); 96 MP4.
+  Ni los PNG, ni los MP4, ni las hojas de contactos se versionan (el gate de CI «capturas no se versionan» lo prohíbe): se regeneran con los dos comandos de arriba y quedan en evidencia/movimiento/{mp4,hojas} del equipo que los corre. Para revisar sin correr nada, ver los adjuntos del PR.
+  Modo «normal» = movimiento completo; «reducido» = MediaQuery.disableAnimations.
+
+QUE SE VE (mirado en hojas de contactos y cuadros sueltos):
+  esqueleto-*      Banda diagonal clara cruza las barras de arriba-izquierda a abajo-derecha; reducido: barras quietas.
+  rodillo-*        1.240,00 -> 1.245,75: los dígitos que cambian suben/bajan y se asientan en ~300 ms; reducido: cambia de una.
+  acciones-*       4 círculos de 56 dp entran uno tras otro (45 ms de escalón) con fundido y subida; reducido: aparecen juntos.
+  tarjeta-*        Tarjeta héroe (degradado verde, ojo, chips, decimales ,00 chicos y claros). Sin brillo al tocar (no implementado).
+  confeti-*        Círculo con tilde que crece; 18 piezas de confeti salen y se apagan antes de 900 ms; reducido: sin confeti.
+  transicion-*     Pantalla que sale se desvanece y la que llega entra 30 px desde la derecha con resorte; reducido: corte.
+  hoja-*           Hoja sube con agarradera sobre fondo atenuado; arrastrada hacia abajo sigue al dedo con banda elástica y vuelve.
+  encabezados-*    Al desplazar, el encabezado del día queda fijo, opaco, y lo releva el del día siguiente.
+
+HALLAZGOS REALES (vistos al mirar los cuadros) Y SU CORRECCION:
+  1. CelebracionDeExito: la tilde se pintaba con brandTexto (= brand, verde) sobre un círculo brand: INVISIBLE.
+     Fix: círculo verdeSolido + tilde sobreVerdeSolido (par de tokens con contraste en los dos temas).
+     Prueba nueva: 2 casos (claro/oscuro) en test/widget/celebracion_de_exito_test.dart.
+  2. EsqueletoBrillante en oscuro: la banda (surface #10221A) era MÁS OSCURA que la barra (surface2 #142A20): no brillaba.
+     Fix: en oscuro el realce es `border`. Verificado en cuadros (banda verdosa clara cruzando).
+  3. TransicionDeEje: en el fundido «a través» asomaba el fondo de la ventana (blanco/negro puro) en un cuadro.
+     Fix: apps/movil/lib/app_real.dart pone ColoredBox(Tokens.bg) detrás del Navigator. Cuadros nuevos sin destello.
+  4. (NO corregido, fuera de alcance) Catálogo «Organismos»: «Banner de pauta» desborda 22 px a la derecha con fuentes reales
+     (consta desde el «antes», evidencia/componentes/*/registro.txt). Se anota, no se arregla aquí.
+
+VIEWPORTS: 360 (640 alto), 412 y 640 dp (900 alto), claro y oscuro: mirado el último cuadro de tarjeta, hoja, acciones y
+  encabezados a 412 y 640 en los dos temas: sin desbordes ni recortes.
+
+H3.S1.M3: evidencia/componentes/despues/h3-s1-m3-{hoja,dialogo,snackbar}-{claro,oscuro}.png (6) —
+  flutter test test/capturas/temas_de_superficie_test.dart --update-goldens -> +6: All tests passed!
+H4.S3.M8: flutter test test/capturas --update-goldens --dart-define=FASE=despues -> +16: All tests passed!
+  evidencia/componentes/despues/*.png (8 grupos x 2 temas) mirados: estados, tarjetas, barra flotante, hoja, chips, alertas.
+
+NO COBERTO: reproducción real en dispositivo (hápticos, 120 Hz); los MP4 son de cuadros de prueba con reloj simulado.
+
+H4.S3.M4 (agregado 2026-12-09) — BarraPestanas
+  flutter test test/capturas/video_movimiento_test.dart --plain-name barra --dart-define=ANCHO=360|412|640 -> +4: All tests passed! (x3)
+  mp4/barra-{claro,oscuro}-{normal,reducido}[-412|-640].mp4 (12). Se ve: cápsula flotante con 4 pestañas + QR central levantado;
+  al pasar de Inicio a Perfil la píldora de la pestaña activa se desliza con resorte crítico (sin rebote) y el icono activo se
+  rellena; la insignia «2» de Grupos queda fija. Reducido: la píldora salta de una. Legible en 360/412/640 y en los dos temas.
+  El indicador con resorte lo implementó H5.S2.M4 (barra_pestanas_resorte_test.dart); acá solo se aporta el MP4 que pedía H4.S3.M4.

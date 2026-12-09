@@ -3,6 +3,7 @@ import 'package:aportaya_diseno/atomos/campo_de_seleccion.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,7 +121,7 @@ class _PasoActividadState extends ConsumerState<PasoActividad> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BloqueDeFormulario(
-            icono: Icons.work_outline_rounded,
+            icono: IconosDeMarca.trabajo,
             titulo: 'Tu actividad',
             hijos: [
               Column(
@@ -128,7 +129,7 @@ class _PasoActividadState extends ConsumerState<PasoActividad> {
                 children: [
                   CampoDeSeleccion<String>(
                     etiqueta: TextosDelAlta.origenDeFondos,
-                    icono: Icons.savings_outlined,
+                    icono: IconosDeMarca.ahorro,
                     ayuda: TextosDelAlta.origenDeFondosAyuda,
                     textoVacio: TextosDelAlta.elegirOpcion,
                     valor: _origen,

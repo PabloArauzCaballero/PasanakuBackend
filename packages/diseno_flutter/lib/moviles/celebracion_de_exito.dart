@@ -119,13 +119,11 @@ class _CelebracionDeExitoState extends State<CelebracionDeExito>
                   height: 96,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: t.brand,
+                    color: t.verdeSolido,
                     shape: BoxShape.circle,
                   ),
                   child: CustomPaint(
                     size: const Size(48, 48),
-                    // Texto sobre verde sólido, no `brandTexto`: ese vale lo mismo que el relleno
-                    // `brand` y el tilde quedaba verde sobre verde, invisible, en los dos temas.
                     painter: _TildeDeExito(_trazo.value, t.sobreVerdeSolido),
                   ),
                 ),

@@ -79,7 +79,9 @@ class _Resultado extends StatelessWidget {
                 ? TextosPasanaku.cadenaVerificada
                 : TextosPasanaku.cadenaRota,
             tono: v.integra ? Tono.ok : Tono.error,
-            icono: v.integra ? Icons.verified : Icons.error_outline,
+            icono: v.integra
+                ? IconosDeMarca.verificada
+                : IconosDeMarca.estadoError,
           ),
         ),
         const SizedBox(height: Espacio.s4),

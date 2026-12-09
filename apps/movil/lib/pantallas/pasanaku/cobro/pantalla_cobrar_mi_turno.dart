@@ -9,6 +9,7 @@ import 'package:aportaya_diseno/organismos/estado_vacio.dart';
 import 'package:aportaya_diseno/organismos/motivo_vacio.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -155,7 +156,7 @@ class SinLecturaDelCobro extends StatelessWidget {
       tono: Tono.info,
       accion: Boton(
         texto: TextosDelCobro.reintentar,
-        icono: Icons.refresh_rounded,
+        icono: IconosDeMarca.reintentar,
         variante: BotonVariante.secundario,
         cargando: cargando,
         onPressed: cargando ? null : reintentar,

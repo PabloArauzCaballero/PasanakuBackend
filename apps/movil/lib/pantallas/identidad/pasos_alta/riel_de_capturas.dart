@@ -1,6 +1,7 @@
 import 'package:aportaya_diseno/atomos/hundido_al_tocar.dart';
 import 'package:aportaya_diseno/atomos/movimiento.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../dominio/capturas_del_expediente.dart';
@@ -46,11 +47,11 @@ class RielDeCapturas extends StatelessWidget {
 }
 
 IconData iconoDeCara(CaraDelCarril cara) => switch (cara) {
-  CaraDelCarril.anverso => Icons.badge_outlined,
-  CaraDelCarril.reverso => Icons.flip_to_back_rounded,
-  CaraDelCarril.selfie => Icons.face_outlined,
-  CaraDelCarril.perfilIzquierdo => Icons.turn_left,
-  CaraDelCarril.perfilDerecho => Icons.turn_right,
+  CaraDelCarril.anverso => IconosDeMarca.credencial,
+  CaraDelCarril.reverso => IconosDeMarca.darVuelta,
+  CaraDelCarril.selfie => IconosDeMarca.rostro,
+  CaraDelCarril.perfilIzquierdo => IconosDeMarca.giroIzquierda,
+  CaraDelCarril.perfilDerecho => IconosDeMarca.giroDerecha,
 };
 
 class _Cara extends StatelessWidget {
@@ -109,7 +110,7 @@ class _Cara extends StatelessWidget {
                     transitionBuilder: (hijo, a) =>
                         FadeTransition(opacity: a, child: hijo),
                     child: Icon(
-                      lista ? Icons.check_rounded : iconoDeCara(cara),
+                      lista ? IconosDeMarca.tilde : iconoDeCara(cara),
                       key: ValueKey(lista),
                       size: Espacio.s5 - Espacio.s1,
                       color: frente,

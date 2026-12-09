@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/moleculas/acordeon.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../dominio/capturas_del_expediente.dart';
@@ -43,16 +44,16 @@ class ConsejosParaLaFoto extends StatelessWidget {
   }
 
   static const _consejosCarnet = [
-    (Icons.wb_sunny_outlined, 'Buena luz, sin sombras sobre el carnet.'),
-    (Icons.flash_off, 'Sin reflejos — no uses la linterna.'),
-    (Icons.center_focus_strong, 'Imagen nítida: mantené el teléfono quieto.'),
-    (Icons.crop_free, 'Los cuatro bordes del carnet, de frente.'),
+    (IconosDeMarca.luz, 'Buena luz, sin sombras sobre el carnet.'),
+    (IconosDeMarca.flashApagado, 'Sin reflejos — no uses la linterna.'),
+    (IconosDeMarca.enfocar, 'Imagen nítida: mantené el teléfono quieto.'),
+    (IconosDeMarca.encuadre, 'Los cuatro bordes del carnet, de frente.'),
   ];
 
   static const _consejosRostro = [
-    (Icons.face_outlined, 'De frente y centrado en el encuadre.'),
-    (Icons.face_retouching_off, 'Sin lentes, gorro ni barbijo.'),
-    (Icons.wb_sunny_outlined, 'Luz de frente, no a contraluz.'),
+    (IconosDeMarca.rostro, 'De frente y centrado en el encuadre.'),
+    (IconosDeMarca.sinRostro, 'Sin lentes, gorro ni barbijo.'),
+    (IconosDeMarca.luz, 'Luz de frente, no a contraluz.'),
   ];
 }
 

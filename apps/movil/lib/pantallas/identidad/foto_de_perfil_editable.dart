@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/errores.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -41,13 +42,13 @@ class _FotoDePerfilEditableState extends ConsumerState<FotoDePerfilEditable> {
           children: [
             ListTile(
               key: const ValueKey('foto-perfil-camara'),
-              leading: const Icon(Icons.photo_camera_outlined),
+              leading: const Icon(IconosDeMarca.camara),
               title: const Text('Sacar una foto'),
               onTap: () => Navigator.of(context).pop(_Origen.camara),
             ),
             ListTile(
               key: const ValueKey('foto-perfil-galeria'),
-              leading: const Icon(Icons.photo_library_outlined),
+              leading: const Icon(IconosDeMarca.galeria),
               title: const Text('Elegir de mis fotos'),
               onTap: () => Navigator.of(context).pop(_Origen.galeria),
             ),
@@ -140,7 +141,7 @@ class _FotoDePerfilEditableState extends ConsumerState<FotoDePerfilEditable> {
                           : (tieneFoto ? 'Cambiar foto' : 'Agregar foto'),
                       variante: BotonVariante.secundario,
                       tamano: BotonTamano.sm,
-                      icono: Icons.photo_camera_outlined,
+                      icono: IconosDeMarca.camara,
                       cargando: _subiendo,
                       onPressed: _cambiar,
                     ),

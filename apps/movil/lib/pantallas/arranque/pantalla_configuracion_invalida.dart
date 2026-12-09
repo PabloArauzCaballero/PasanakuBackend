@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 /// Lo que ve quien abre la app cuando `resultadoGateway.valida` (ver
@@ -25,7 +26,7 @@ class PantallaConfiguracionInvalida extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.error_outline, size: Espacio.s7),
+                    const Icon(IconosDeMarca.estadoError, size: Espacio.s7),
                     const SizedBox(height: Espacio.s4),
                     Text(
                       'AportaYa no puede arrancar',

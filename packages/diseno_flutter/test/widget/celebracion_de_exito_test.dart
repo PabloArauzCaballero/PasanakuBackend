@@ -121,4 +121,33 @@ void main() {
       isTrue,
     );
   });
+
+  for (final (nombre, brillo, tokens) in [
+    ('claro', Brightness.light, Tokens.claro),
+    ('oscuro', Brightness.dark, Tokens.oscuro),
+  ]) {
+    testWidgets('la tilde se distingue del círculo en tema $nombre', (t) async {
+      await t.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: conTema(CelebracionDeExito(onCompleto: () {}), brillo: brillo),
+        ),
+      );
+      await t.pump();
+      final circulo = t
+          .widgetList<Container>(find.byType(Container))
+          .map((c) => c.decoration)
+          .whereType<BoxDecoration>()
+          .firstWhere((d) => d.shape == BoxShape.circle);
+      final tilde = t
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((c) => c.painter)
+          .whereType<CustomPainter>()
+          .firstWhere((p) => p.runtimeType.toString() == '_TildeDeExito');
+      final colorTilde = (tilde as dynamic).color as Color;
+      expect(circulo.color, tokens.verdeSolido);
+      expect(colorTilde, tokens.sobreVerdeSolido);
+      expect(colorTilde, isNot(circulo.color));
+    });
+  }
 }

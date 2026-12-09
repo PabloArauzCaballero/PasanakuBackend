@@ -2,6 +2,7 @@ import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/referencia_de_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../../proveedores/sesion.dart';
@@ -43,7 +44,7 @@ Widget notaDeCustodia(BuildContext context) {
   return Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Icon(Icons.lock_outline, size: 16, color: t.text3),
+      Icon(IconosDeMarca.candado, size: 16, color: t.text3),
       const SizedBox(width: Espacio.s2),
       Expanded(
         child: Text(

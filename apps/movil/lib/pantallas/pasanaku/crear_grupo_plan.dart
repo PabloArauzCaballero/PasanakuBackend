@@ -1,6 +1,7 @@
 import 'package:aportaya_diseno/atomos/campo_de_seleccion.dart';
 import 'package:aportaya_diseno/moleculas/campo_de_fecha.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import 'crear_grupo_textos.dart';
@@ -82,7 +83,7 @@ class PlanDelGrupo extends StatelessWidget {
           ultima: DateTime(hoy.year + 1, hoy.month, hoy.day),
           inicial: inicioSugerido(hoy),
           ayuda: TextosCrearGrupo.inicioAyuda,
-          icono: Icons.event_outlined,
+          icono: IconosDeMarca.fecha,
           onElegida: onInicio,
         ),
       ],

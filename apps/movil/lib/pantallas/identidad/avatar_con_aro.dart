@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/avatar.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 /// La foto (o las iniciales) con un aro claro y una insignia de cámara. Tocarla abre lo
@@ -54,7 +55,7 @@ class AvatarConAro extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(Espacio.s1 + Borde.desfase),
                   child: Icon(
-                    Icons.photo_camera_rounded,
+                    IconosDeMarca.camara,
                     size: Espacio.s4,
                     color: t.brandTexto,
                   ),

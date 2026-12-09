@@ -164,7 +164,7 @@ class _PantallaCompletarKycState extends ConsumerState<PantallaCompletarKyc> {
               ultima: DateTime(2100, 12, 31),
               inicial: DateTime(hoy.year + 1, hoy.month, hoy.day),
               ayuda: TextoCompletarKyc.ayudaVencimiento,
-              icono: Icons.event_available_outlined,
+              icono: IconosDeMarca.fechaConfirmada,
               onElegida: (fecha) => setState(() => _fecha = fecha),
             ),
           ),
