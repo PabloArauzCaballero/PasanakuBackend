@@ -1,0 +1,6 @@
+[corrida] inicio-entrada: 40 cuadros · p95 8.84 ms · máx 258.85 ms · > 16 ms: 2
+[corrida] inicio-desplazar-40: 45 cuadros · p95 4.29 ms · máx 6.97 ms · > 16 ms: 0
+[corrida] inicio-entrada: 40 cuadros · p95 8.13 ms · máx 232.31 ms · > 16 ms: 2
+[corrida] inicio-desplazar-40: 45 cuadros · p95 4.29 ms · máx 6.34 ms · > 16 ms: 0
+[corrida] inicio-entrada: 40 cuadros · p95 12.63 ms · máx 338.40 ms · > 16 ms: 2
+[corrida] inicio-desplazar-40: 45 cuadros · p95 3.93 ms · máx 9.95 ms · > 16 ms: 0

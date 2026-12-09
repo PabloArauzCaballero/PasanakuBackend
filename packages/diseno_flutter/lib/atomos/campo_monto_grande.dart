@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../tokens/tokens.dart';
 import 'campo_monto.dart';
+import '../moviles/teclado_numerico.dart';
 import 'chip_elegible.dart';
 
 /// El importe como **protagonista de la pantalla** (ADR-053): una cifra grande y centrada que
@@ -20,6 +21,7 @@ class CampoMontoGrande extends StatefulWidget {
     this.ayuda,
     this.error,
     this.sugeridos = const [],
+    this.tecladoPropio = false,
   });
 
   final String etiqueta;
@@ -30,6 +32,11 @@ class CampoMontoGrande extends StatefulWidget {
 
   /// Atajos de importe, en enteros («50», «100»). Rellenan el campo; no cambian nada más.
   final List<int> sugeridos;
+
+  /// H6.S1: con `true` la cifra no abre el teclado del sistema (no tapa la pantalla): se
+  /// escribe con el [TecladoNumerico] de la marca, que queda debajo. El contrato de salida es
+  /// el mismo (`1240.00` o `null`).
+  final bool tecladoPropio;
 
   @override
   State<CampoMontoGrande> createState() => _CampoMontoGrandeState();
@@ -42,6 +49,20 @@ class _CampoMontoGrandeState extends State<CampoMontoGrande> {
   void dispose() {
     _controlador.dispose();
     super.dispose();
+  }
+
+  void _teclear(String tecla) {
+    final actual = _controlador.text;
+    if (tecla == ',' && actual.contains(',')) return;
+    // Sin ceros a la izquierda: «0» y luego «5» es «5», no «05».
+    final base = actual == '0' && tecla != ',' ? '' : actual;
+    _escribir(base.isEmpty && tecla == ',' ? '0,' : '$base$tecla');
+  }
+
+  void _borrar() {
+    final actual = _controlador.text;
+    if (actual.isEmpty) return;
+    _escribir(actual.substring(0, actual.length - 1));
   }
 
   void _escribir(String valor) {
@@ -91,9 +112,13 @@ class _CampoMontoGrandeState extends State<CampoMontoGrande> {
                       textAlign: TextAlign.center,
                       style: cifra,
                       cursorColor: t.brandTexto,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
+                      readOnly: widget.tecladoPropio,
+                      showCursor: !widget.tecladoPropio,
+                      keyboardType: widget.tecladoPropio
+                          ? TextInputType.none
+                          : const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
                       inputFormatters: [
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                       ],
@@ -158,6 +183,10 @@ class _CampoMontoGrandeState extends State<CampoMontoGrande> {
                 ),
             ],
           ),
+        ],
+        if (widget.tecladoPropio) ...[
+          const SizedBox(height: Espacio.s4),
+          TecladoNumerico(onTecla: _teclear, onBorrar: _borrar),
         ],
       ],
     );

@@ -61,7 +61,7 @@ void main() {
       // de ADR-053 es más alto): se mide después del golden, desplazando hasta ella.
       await tester.dragUntilVisible(
         find.text('Movimientos'),
-        find.byType(ListView).first,
+        find.byType(CustomScrollView).first,
         const Offset(0, -200),
       );
       expect(find.text('Movimientos'), findsOneWidget);
