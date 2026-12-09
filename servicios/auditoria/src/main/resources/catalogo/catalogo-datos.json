@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 30,
    "tablasDeNegocio": 27,
-   "columnas": 267,
+   "columnas": 269,
    "relaciones": 54,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -81712,7 +81712,9 @@
     "queEs": "Un evento de clic, derivado de una impresión.",
     "porQue": "impresion_anuncio y clic_anuncio pueden crecer mucho más rápido que cualquier otra tabla del sistema. Se marcaron APPEND_ONLY desde ya. No se particionaron por fecha todavía porque conversion_anuncio las referencia por FK, y este modelo solo particiona tablas que nadie referencia (ver scripts/modelo.py, PARTICIONADAS, y la nota de bitacora_evento/notificacion sobre el mismo trade-off). Cuando el volumen lo justifique, la migración es mover esas FK a clave compuesta antes de particionar — está declarado como riesgo en el plan de implementación, no ignorado.\n\nCómo se factura, sin inventar un tercer libro:\n\nfactura_publicidad es la liquidación de origen — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: factura_electronica (M11) para el comprobante fiscal ante el SIN, y cuenta_por_cobrar (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku."
    },
-   "reglas": [],
+   "reglas": [
+    "uq_clic_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -81777,6 +81779,16 @@
      "origenNegocio": "convencion",
      "sistema": "CHAR(3), obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -81815,7 +81827,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, impresion_anuncio. La referencian conversion_anuncio.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, impresion_anuncio. La referencian conversion_anuncio. Reglas nombradas: uq_clic_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -84392,7 +84404,9 @@
     "queEs": "Un evento de exhibición.",
     "porQue": "impresion_anuncio y clic_anuncio pueden crecer mucho más rápido que cualquier otra tabla del sistema. Se marcaron APPEND_ONLY desde ya. No se particionaron por fecha todavía porque conversion_anuncio las referencia por FK, y este modelo solo particiona tablas que nadie referencia (ver scripts/modelo.py, PARTICIONADAS, y la nota de bitacora_evento/notificacion sobre el mismo trade-off). Cuando el volumen lo justifique, la migración es mover esas FK a clave compuesta antes de particionar — está declarado como riesgo en el plan de implementación, no ignorado.\n\nCómo se factura, sin inventar un tercer libro:\n\nfactura_publicidad es la liquidación de origen — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: factura_electronica (M11) para el comprobante fiscal ante el SIN, y cuenta_por_cobrar (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku."
    },
-   "reglas": [],
+   "reglas": [
+    "uq_impresion_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -84457,6 +84471,16 @@
      "origenNegocio": "convencion",
      "sistema": "CHAR(3), obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -84505,7 +84529,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de anuncio, identidad.usuario. La referencian clic_anuncio, conversion_anuncio.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de anuncio, identidad.usuario. La referencian clic_anuncio, conversion_anuncio. Reglas nombradas: uq_impresion_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

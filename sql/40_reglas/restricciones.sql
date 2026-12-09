@@ -841,6 +841,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_reembolso_clave
   ON reembolso (pago_id, clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
 
+-- R-PUB-20 · una impresion por clave (F1.L5.M29, regla 91.1.4). Parcial porque las filas de antes no tienen
+-- clave; el reintento con la misma clave devuelve la impresion original y no vuelve a cobrar. Un SELECT previo
+-- no alcanza: entre el SELECT y el INSERT entra el duplicado (regla 91.2.4).
+CREATE UNIQUE INDEX IF NOT EXISTS uq_impresion_clave
+  ON impresion_anuncio (clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+
+-- R-PUB-21 · un clic por clave (F1.L5.M29, regla 91.1.4). Mismo criterio que R-PUB-20.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clic_clave
+  ON clic_anuncio (clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+
 -- R-BIL-29 · moneda al lado del importe (F1.L1.M12). Se declara aca y no en el modelo
 -- porque la columna llega a las bases existentes por 15_infra/columnas_agregadas.sql,
 -- que corre DESPUES de las tablas: este bloque corre despues de los dos. NULL solo en

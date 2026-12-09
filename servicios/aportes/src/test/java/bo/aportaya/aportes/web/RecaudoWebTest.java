@@ -71,7 +71,8 @@ class RecaudoWebTest {
                                 bob("1000.00"),
                                 List.of(new RecaudoDelPeriodo.Pendiente(OBLIGACION, bob("1000.00"))))));
 
-        mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO).with(Sesiones.como("PARTICIPANTE", "SERVICIO_ENTREGAS")))
+        mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO)
+                        .with(Sesiones.como("PARTICIPANTE", "SERVICIO_ENTREGAS")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.grupoId").value(GRUPO.toString()))
                 .andExpect(jsonPath("$.pozo.monto").value("6000.00"))
@@ -96,10 +97,12 @@ class RecaudoWebTest {
         when(recaudos.ejecutar(any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(21, 5), "Ese periodo no tiene obligaciones."));
 
-        mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO).with(Sesiones.como("PARTICIPANTE", "SERVICIO_ENTREGAS")))
+        mvc.perform(get("/aportes/periodos/{id}/recaudo", PERIODO)
+                        .with(Sesiones.como("PARTICIPANTE", "SERVICIO_ENTREGAS")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU21-05"));
-        mvc.perform(get("/aportes/periodos/no-es-un-uuid/recaudo").with(Sesiones.como("PARTICIPANTE", "SERVICIO_ENTREGAS")))
+        mvc.perform(get("/aportes/periodos/no-es-un-uuid/recaudo")
+                        .with(Sesiones.como("PARTICIPANTE", "SERVICIO_ENTREGAS")))
                 .andExpect(status().isBadRequest());
     }
 
