@@ -24,6 +24,6 @@ TOTAL con=176 huecos=120
 TODO OK · 16 aviso(s)
 
 --- Prueba de que la corrección es real (kill-test) ---
-Antes del cambio de CU18RegistrarCuentaDestino.disponibilidad, CU18CuentaAjenaTest fallaba:
+Antes del cambio de CU18RegistrarCuentaDestino.disponibilidad, AislamientoDeCuentaDestinoTest fallaba:
   "Expecting code to raise a throwable" (un usuario con token válido consultaba la disponibilidad de una cuenta ajena).
 Después: ./gradlew :servicios:entregas:integrationTest --tests *CU18* -> 51 pruebas, 0 fallos (h1s2m3-entregas-cu18.txt).

@@ -25,4 +25,4 @@
 | H1.S1.M7 | H0.S1.M2: stack local con healthchecks | servicios sanos | `docker compose ps` | A MEDIAS: minio en quay.io (401) y 17 builds no entraron; sin cambios de código |
 | H1.S1.M8 | H2.S1.M1: retirar las 6 rutas `/garantia/respaldo/*` (garantia 3.0.0) | Ninguna ruta, símbolo ni evento de respaldo vivo | grep + `garantia`/`entregas`/`nucleo-financiero` suites | HECHO (evidencia/h2s1m1-grep.txt, h2s1m1-integration.txt) |
 | H1.S1.M9 | H1.S2.M1: retirar `EntradaPublicacion.aprobadoPor` (tarifas 2.0.0) | Cuerpo con aprobador = 400 AP-VAL-02 | `TarifarioAprobadorWebTest` | HECHO (evidencia/h1s2m1-aprobadopor.txt) |
-| H1.S1.M10 | H1.S2.M3: BOLA en `CU18.disponibilidad` (cuenta ajena) | Otro usuario no consulta la cuenta de otro | `CU18CuentaAjenaTest` falla antes y pasa después; `*CU18*` 51/51 | HECHO (evidencia/h1s2m3-entregas-cu18.txt) |
+| H1.S1.M10 | H1.S2.M3: BOLA en `CU18.disponibilidad` (cuenta ajena) | Otro usuario no consulta la cuenta de otro | `AislamientoDeCuentaDestinoTest` falla antes y pasa después; `*CU18*` 51/51 | HECHO (evidencia/h1s2m3-entregas-cu18.txt) |

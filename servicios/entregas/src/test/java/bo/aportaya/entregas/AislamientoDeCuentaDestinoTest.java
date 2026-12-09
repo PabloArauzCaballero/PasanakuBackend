@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * H1.S2.M3 · BOLA sobre la cuenta de destino: la cuenta es de su titular. Otro usuario, con permiso
  * {@code BILLETERA_OPERAR} y token válido, no puede verificarla, consultar su disponibilidad ni designarla principal.
  */
-class CU18CuentaAjenaTest extends BaseDeEntregas {
+class AislamientoDeCuentaDestinoTest extends BaseDeEntregas {
 
     private static final String NOMBRE = "Titular Sintetico Uno";
     private static final String DOCUMENTO = "7000001";

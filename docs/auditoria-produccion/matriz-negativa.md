@@ -4,7 +4,7 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**176 con prueba negativa · 120 huecos** sobre 296 endpoints con identificador de recurso.
+**176 con prueba negativa · 117 huecos** sobre 293 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
@@ -14,7 +14,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | cumplimiento | 8 | 5 |
 | entregas | 10 | 1 |
 | erp | 6 | 5 |
-| garantia | 7 | 9 |
+| garantia | 7 | 6 |
 | grupos | 16 | 9 |
 | identidad | 23 | 13 |
 | inversiones | 7 | 2 |
@@ -74,9 +74,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | garantia | POST | `/garantia/reemplazos/{reemplazoId}/ejecucion` | ejecutarReemplazo |
 | garantia | POST | `/garantia/grupos/{grupoId}/disolucion` | iniciarDisolucion |
 | garantia | POST | `/garantia/disoluciones/{disolucionId}/cierre` | cerrarDisolucion |
-| garantia | POST | `/garantia/respaldo/reservas/{reservaId}/ampliacion` | ampliarRespaldo |
-| garantia | POST | `/garantia/respaldo/reservas/{reservaId}/liberacion` | liberarRespaldo |
-| garantia | POST | `/garantia/respaldo/coberturas/{coberturaId}/reversa` | reversarCoberturaRespaldo |
 | grupos | POST | `/grupos/{grupoId}/invitaciones/{invitacionId}/canje` | canjearInvitacion |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/propuestas` | proponerAdmision |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/resoluciones` | resolverAdmision |
