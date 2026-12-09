@@ -1,0 +1,12 @@
+[ciclo 21:35:30] sql vuelta 1: aplicar.sql rc=0
+[ciclo 21:35:30] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 21:35:31] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 21:35:34] sql vuelta 2: aplicar.sql rc=0
+[ciclo 21:35:35] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 21:35:35] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 21:35:35] semillas: filas antes de la vuelta 2 = 1971 · despues = 1971
+[ciclo 21:35:35] tablas: 486
+[ciclo 21:35:35] gradle bootJar (15 servicios; el gateway es Kong, ADR-060, sin Gradle)
+[ciclo 21:38:31] imagenes: 18
+[cuentas] creadas: 7 · completadas: 0
+[ciclo 21:39:00] arrancando 15 servicios + gateway (Kong)
