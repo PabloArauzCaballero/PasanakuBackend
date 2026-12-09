@@ -32,6 +32,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** El armado de CU-20, con las piezas construidas a mano. */
 abstract class BaseDeCU20 {
 
+    /** D31: sin tope en las pruebas de CU-20; el tope se prueba en CU20LimiteDelPilotoTest con su propio armado. */
+    protected static final int MAXIMO_DE_GRUPOS_DEL_PILOTO = Integer.MAX_VALUE;
+
     protected static DSLContext dsl;
     protected static TransactionTemplate transaccion;
     protected static CU20CrearGrupo crearGrupo;
@@ -55,7 +58,8 @@ abstract class BaseDeCU20 {
                 new Outbox("grupos"),
                 Reloj.delSistema(),
                 Ids.seguros(),
-                new java.math.BigDecimal("0.600"));
+                new java.math.BigDecimal("0.600"),
+                MAXIMO_DE_GRUPOS_DEL_PILOTO);
         dobles = new DoblesDeTarifasYNucleo(dslFixtura);
         fixtura = new FixturaDeGrupos(dslFixtura);
         consumidos = new Consumidos("grupos");
@@ -69,6 +73,18 @@ abstract class BaseDeCU20 {
                 "INSERT INTO organizador.contrato_organizador (organizador_id, version, contenido_hash, obligaciones, causales_rescision, firmado_en, vigente_desde, token_firma_id) VALUES (?,'sintetico-1',repeat('a',64),'Obligaciones de prueba','Causales de prueba',now(),current_date,?)",
                 organizador,
                 fixtura.tokenDeFirma(creador));
+    }
+
+    /** CU-20 armado con otro tope del piloto, sobre la misma base. */
+    protected static CU20CrearGrupo crearGrupoConTope(int tope) {
+        return new CU20CrearGrupo(
+                new Datos(dsl),
+                new CreacionRepositorio(),
+                new Outbox("grupos"),
+                Reloj.delSistema(),
+                Ids.seguros(),
+                new java.math.BigDecimal("0.600"),
+                tope);
     }
 
     protected ContextoSesion contexto() {
