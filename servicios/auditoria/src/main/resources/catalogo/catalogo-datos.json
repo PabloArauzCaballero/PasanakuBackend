@@ -2931,14 +2931,7 @@
     {
      "casoDeUso": "CU-23",
      "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": [
-      {
-       "servicio": "garantia",
-       "metodo": "POST",
-       "ruta": "/incumplimientos/{expedienteId}/cobertura",
-       "operationId": "cubrirIncumplimiento"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-25",
@@ -33275,14 +33268,7 @@
     {
      "casoDeUso": "CU-23",
      "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": [
-      {
-       "servicio": "garantia",
-       "metodo": "POST",
-       "ruta": "/incumplimientos/{expedienteId}/cobertura",
-       "operationId": "cubrirIncumplimiento"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -34282,14 +34268,7 @@
     {
      "casoDeUso": "CU-23",
      "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": [
-      {
-       "servicio": "garantia",
-       "metodo": "POST",
-       "ruta": "/incumplimientos/{expedienteId}/cobertura",
-       "operationId": "cubrirIncumplimiento"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-29",
@@ -34888,14 +34867,7 @@
     {
      "casoDeUso": "CU-23",
      "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": [
-      {
-       "servicio": "garantia",
-       "metodo": "POST",
-       "ruta": "/incumplimientos/{expedienteId}/cobertura",
-       "operationId": "cubrirIncumplimiento"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-26",
@@ -35627,14 +35599,7 @@
     {
      "casoDeUso": "CU-23",
      "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": [
-      {
-       "servicio": "garantia",
-       "metodo": "POST",
-       "ruta": "/incumplimientos/{expedienteId}/cobertura",
-       "operationId": "cubrirIncumplimiento"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -36302,14 +36267,7 @@
     {
      "casoDeUso": "CU-23",
      "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": [
-      {
-       "servicio": "garantia",
-       "metodo": "POST",
-       "ruta": "/incumplimientos/{expedienteId}/cobertura",
-       "operationId": "cubrirIncumplimiento"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-26",
@@ -36587,14 +36545,7 @@
     {
      "casoDeUso": "CU-23",
      "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": [
-      {
-       "servicio": "garantia",
-       "metodo": "POST",
-       "ruta": "/incumplimientos/{expedienteId}/cobertura",
-       "operationId": "cubrirIncumplimiento"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-26",
@@ -37787,14 +37738,7 @@
     {
      "casoDeUso": "CU-23",
      "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": [
-      {
-       "servicio": "garantia",
-       "metodo": "POST",
-       "ruta": "/incumplimientos/{expedienteId}/cobertura",
-       "operationId": "cubrirIncumplimiento"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-29",
@@ -37985,14 +37929,7 @@
     {
      "casoDeUso": "CU-23",
      "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": [
-      {
-       "servicio": "garantia",
-       "metodo": "POST",
-       "ruta": "/incumplimientos/{expedienteId}/cobertura",
-       "operationId": "cubrirIncumplimiento"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -39221,14 +39158,7 @@
     {
      "casoDeUso": "CU-23",
      "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": [
-      {
-       "servicio": "garantia",
-       "metodo": "POST",
-       "ruta": "/incumplimientos/{expedienteId}/cobertura",
-       "operationId": "cubrirIncumplimiento"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-25",
@@ -40049,14 +39979,7 @@
     {
      "casoDeUso": "CU-23",
      "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": [
-      {
-       "servicio": "garantia",
-       "metodo": "POST",
-       "ruta": "/incumplimientos/{expedienteId}/cobertura",
-       "operationId": "cubrirIncumplimiento"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-26",
@@ -65485,14 +65408,7 @@
     {
      "casoDeUso": "CU-23",
      "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": [
-      {
-       "servicio": "garantia",
-       "metodo": "POST",
-       "ruta": "/incumplimientos/{expedienteId}/cobertura",
-       "operationId": "cubrirIncumplimiento"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-24",

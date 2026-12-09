@@ -1,6 +1,6 @@
 # Reporte — Tanda 2, lote L2 (garantía y entregas)
 
-> **AVANCE: 16 / 22 — 72,7 %.** Cierre 2026-12-08: +4 (H1.S2.M5, H1.S3.M2, H1.S3.M4, H1.S3.M5) y 2 BLOQUEADO por DECISION_REQUIRED destructiva (H1.S1.M2, H1.S3.M6). Detalle en la sección «Cierre 2026-12-08» y en la tabla del PLAN.
+> **AVANCE: 22 / 27 — 81,5 %.** Cierre 2026-12-09 (D27 + D12): +5 (H1.S1.M3 a M7; el plan pasó de 22 a 27 microtareas) y 3 siguen A MEDIAS (H1.S1.M2: falta aplicar en TEST; H1.S2.M4: falta decidir `politica_cobertura`; H1.S2.M7). Detalle en «Cierre 2026-12-09».
 
 - Actualizado: 2026-11-23 · Plan: [PLAN.md](./PLAN.md) · PRs mergeados en `dev`: #419, #421, #422, #424, #429, #459, #462, #463, #471, #472, #474, #477 y #490. #464 se cerró al consolidarse en #463. #484 también está integrado. #498 promovió `dev` a `test`; no quedan PR abiertos de este lote.
 - Peldaño de evidencia alcanzado: `TESTED` en L2.S1.M1 (`test` + `webTest` + gates estáticos locales en verde).
@@ -283,3 +283,49 @@
 Triage contra `origin/dev` `efe586a58`. Entorno: PostgreSQL 16 local en 5433 con `sql/aplicar.sql` (para `generateJooq`) y `dockerd` local con Testcontainers `postgres:16` (RYUK desactivado). Peldaño: `TESTED` por microtarea cerrada (tests dirigidos con salida en `evidencia/`); no `VERIFIED` (sin despliegue ni UI real). Evidencia nueva: archivos `evidencia/cierre-20261208-*` y los nombrados en cada fila del PLAN.
 
 Cierre 2026-12-08: +4 (H1.S2.M5, H1.S3.M2, H1.S3.M4, H1.S3.M5) y 2 BLOQUEADO por DECISION_REQUIRED destructiva (H1.S1.M2, H1.S3.M6).
+
+## Cierre 2026-12-09 (sesión autónoma, rama `claude/dec2-subastas-20261209`, D27 + D12)
+
+Peldaño de evidencia: **`TESTED`** para el código (entregas y garantía) y **`VERIFIED`** solo para la aplicación del esquema sobre
+Postgres 16 real local (5433: base vieja, base desde cero y base con una fila sintética). **No se tocó TEST** ni ningún servidor
+remoto. Los datos son sintéticos y no hay datos de personas en las salidas.
+
+### Completado
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M3 | `CesionRepositorio` fuera; `RegistroDelFondeo` crea la entrega siempre a nombre del beneficiario del turno | `./gradlew :servicios:entregas:test :servicios:entregas:integrationTest --tests 'CU133*' --tests 'CU22*' --tests 'CU28*'` | PASS: test 69/0, integración 175/0 (`evidencia/D27-M3-lectura-cesion-retirada.txt`) |
+| H1.S1.M4 | Las cuatro tablas salen del `.puml`; R-DES-04/05 salen de `Restricciones.md`; `fn_ent_usuario_beneficiario` sin la rama de cesión; `CONTRAER_L2S1M2` genera `15_infra/contract_l2s1m2_subastas.sql` | `psql -f aplicar.sql` con 1 fila sintética | PASS: aborta («tiene 1 filas; no se borra nada»), las 4 tablas siguen; sin filas las borra (`evidencia/D27-M6-aplicar.txt`). entregas test 69/0, webTest 110/0, integración 225/0 (`evidencia/D27-M4-suites-entregas.txt`) |
+| H1.S1.M5 | DDL, GRANTs, catálogo, metadata, cifras de tablas (383→379), clientes, postman y catálogo de operaciones regenerados | ver `evidencia/D27-M5-gates.txt` | PASS: todos exit 0, `testBarrido` y `spotlessCheck` verdes, re-correr los generadores no deja diff |
+| H1.S1.M6 | `aplicar.sql` en base vieja (migrada), repetido (idempotente) y desde cero; deriva y conteos | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` + consultas | PASS: 0 errores, 485 tablas en ambas, 0 tablas del modelo ausentes, `verificaciones.sql` sin filas, semillas 2.ª corrida 154 = 154 (`evidencia/D27-M6-verificacion.txt`) |
+| H1.S1.M7 | Procedimiento para TEST (abajo) con su respaldo probado | `pg_dump -Fc` + `pg_restore` en base descartable | PASS: 489 tablas = 489, conteos iguales (`evidencia/D27-M7-ensayo-respaldo.txt`) |
+
+### A medias
+
+#### H1.S1.M2 — contracción del modelo y de la base
+- **Qué anda:** el repositorio ya no declara las cuatro tablas, y toda base nueva o existente converge a lo mismo (M3–M7).
+- **Qué no anda:** TEST conserva las tablas hasta que alguien corra el procedimiento.
+- **Qué falta exactamente:** ejecutar el procedimiento de abajo en TEST (acceso a TEST, respaldo y conteo previo = 0).
+- **Dónde quedó:** rama `claude/dec2-subastas-20261209`, compila, PR a `dev`.
+
+#### H1.S2.M4 — cobertura manual
+- **Qué anda:** la ruta `POST /incumplimientos/{id}/cobertura`, `EntradaCobertura` (`aprobadaPor`), `SalidaCobertura` y el método del controlador salieron; `garantia` pasa a 2.0.0 (cambio incompatible declarado; la ruta responde 404). Ningún consumidor la llamaba (solo el ejemplo del simulador, retirado). garantía test 69/0, webTest 65/0 (`evidencia/D27-H1.S2.M4-cobertura-fuera-del-contrato.txt`).
+- **Qué no anda:** la tabla `politica_cobertura` sigue y `FondoRepositorio` la lee.
+- **Qué falta exactamente:** una decisión de Pablo que autorice su DROP (D27 no la nombra); no se infirió.
+- **Dónde quedó:** misma rama, compila.
+
+### Procedimiento para TEST (D27 paso 5) — NO ejecutado
+Orden obligatorio: el código sin lectura de `cesion_derecho` primero, el esquema después (un servicio viejo fallaría al leer una tabla ya borrada).
+1. **Respaldo:** `pg_dump -Fc <base_test> > respaldo-aaaammdd.dump` (o `-n entregas`); guardarlo fuera del servidor.
+2. **Restauración probada** en una base descartable: `createdb restaurada && pg_restore --no-owner --no-acl -d restaurada respaldo-aaaammdd.dump`; comparar conteo de tablas y filas por tabla de `entregas` contra TEST (el ensayo local está en `evidencia/D27-M7-ensayo-respaldo.txt`). Sin restauración probada no se sigue.
+3. **Conteo previo, ANTES de desplegar el código de H1.S1.M3:** `SELECT 'puja_subasta', count(*) FROM entregas.puja_subasta UNION ALL SELECT 'subasta_cupo', count(*) FROM entregas.subasta_cupo UNION ALL SELECT 'cesion_derecho', count(*) FROM entregas.cesion_derecho UNION ALL SELECT 'oferta_turno', count(*) FROM entregas.oferta_turno;` Las cuatro deben dar 0. Si `cesion_derecho` tiene una cesión `TITULO_ASIGNADO`/`LIQUIDADA`, el código nuevo pagaría el pozo al vendedor y no al comprador (AMB-2): parar y escalar. Si hay pujas con `retencion_ref`, liberar las retenciones por `nucleo-financiero` antes.
+4. **Desplegar** el servicio `entregas` de esta rama (no lee las tablas).
+5. **Aplicar:** `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql`. El contract toma `LOCK EXCLUSIVE`, vuelve a contar y aborta toda la transacción con una sola fila. Salida esperada: cuatro `NOTICE … 0 filas`, cuatro `eliminada (0 filas)` y `COMMIT`.
+6. **Verificar:** las cuatro tablas ausentes (`information_schema.tables`), `pg_get_functiondef('entregas.fn_ent_usuario_beneficiario(uuid)'::regprocedure)` sin `cesion`, `sql/50_verificacion/verificaciones.sql` sin filas.
+7. **Reversa:** `pg_restore -t <tabla> -n entregas` desde el respaldo del paso 1 y apagar `CONTRAER_L2S1M2` en `scripts/modelo.py`.
+
+### Decisiones y ambigüedades
+- Se retiran, con sus tablas, `CU22PozoYMercadoRechazosTest.rechazaRDES04/05` y `CU28TitularDelDestinoTest.cesionDelDerecho`: probaban restricciones y un comportamiento (el comprador del título cobra) que D27 elimina. No se debilitó ninguna aserción vigente.
+- `CONTRAER_L2S1M2` es un mecanismo nuevo (no existía uno genérico de «retiro»: `CONTRAER_*` eran mudanzas entre esquemas); sigue el patrón de `CONTRAER_H4S3M3` y se apaga/retira cuando TEST y producción converjan.
+- Cobertura manual: se eligió quitar la ruta del contrato (2.0.0, 404) y no dejarla `deprecated` con 410, porque la nota del propio contrato (1.1.0) dice que se borra cuando los mocks y el backoffice la suelten, y ninguno la llama. A confirmar con Pablo en el PR.
+- No cubierto: `integrationTest` de los demás servicios con el esquema nuevo (lo corre el CI del PR); TEST; la tabla `politica_cobertura`; filas H1.S2.M6, M7 y M8 de este plan (dependen de otros servicios; no se tocaron).
