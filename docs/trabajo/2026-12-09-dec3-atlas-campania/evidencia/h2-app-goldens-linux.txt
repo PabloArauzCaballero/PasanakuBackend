@@ -1,0 +1,500 @@
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  geolocator 14.1.2 (14.2.0 available)
+  geolocator_android 5.2.1 (5.3.0 available)
+  geolocator_apple 2.4.4 (2.5.0 available)
+  geolocator_linux 0.2.6 (0.3.0 available)
+  geolocator_platform_interface 4.4.1 (4.5.0 available)
+  geolocator_web 4.1.4 (4.2.0 available)
+  geolocator_windows 0.2.5 (0.3.0 available)
+  go_router 17.5.0 (18.2.0 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  gsettings 0.2.8 (0.2.9 available)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler 13.0.2 (13.1.1 available)
+  permission_handler_android 14.1.0 (14.2.1 available)
+  permission_handler_apple 9.6.2 (9.7.0 available)
+  permission_handler_html 0.1.4+1 (0.1.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.8 available)
+  petitparser 7.0.2 (7.3.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  synchronized 3.6.1+1 (3.6.1+2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.2.0 available)
+Got dependencies!
+70 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_escanear_golden_test.dart
+00:00 +0: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: (setUpAll)
+00:00 +0: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · movil · claro
+00:01 +1: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · claro · 360 dp · texto 130 %
+00:01 +2: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · tableta · claro
+00:01 +3: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · tableta · claro
+00:01 +4: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · claro · 412 dp · texto 130 %
+00:01 +5: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · escritorio · claro
+00:01 +6: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · oscuro · 412 dp · texto 130 %
+00:01 +7: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · movil · oscuro
+00:01 +8: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · claro · 600 dp · texto 130 %
+00:01 +9: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · tableta · oscuro
+00:01 +10: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · oscuro · 600 dp · texto 130 %
+00:01 +11: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · escritorio · oscuro
+00:01 +12: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: (tearDownAll)
+00:04 +12: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_aso_laminas_test.dart: (setUpAll)
+00:04 +12: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_aso_laminas_test.dart: lámina 1 · inicio
+00:05 +13: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_aso_laminas_test.dart: lámina 2 · grupos
+00:06 +14: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_aso_laminas_test.dart: lámina 3 · invitar
+00:06 +15: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_aso_laminas_test.dart: lámina 4 · entrega
+00:06 +16: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_aso_laminas_test.dart: lámina 5 · perfil
+00:06 +17: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_aso_laminas_test.dart: lámina 6 · ayuda
+00:06 +18: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_aso_laminas_test.dart: (tearDownAll)
+00:07 +18: /home/user/PasanakuBackend/apps/movil/test/goldens/transiciones_golden_test.dart: (setUpAll)
+00:07 +18: /home/user/PasanakuBackend/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:09 +19: /home/user/PasanakuBackend/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:09 +20: /home/user/PasanakuBackend/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:09 +21: /home/user/PasanakuBackend/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:10 +22: /home/user/PasanakuBackend/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:10 +23: /home/user/PasanakuBackend/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:10 +24: /home/user/PasanakuBackend/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:10 +25: /home/user/PasanakuBackend/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:10 +26: /home/user/PasanakuBackend/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:10 +27: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 1 · claro · 412 dp · texto 130 %
+00:10 +28: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · claro · 412 dp · texto 130 %
+00:10 +29: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 3 · claro · 412 dp · texto 130 %
+00:11 +30: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · claro · 412 dp · texto 130 %
+00:11 +31: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 1 · oscuro · 412 dp · texto 130 %
+00:11 +32: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_subida_visual_test.dart: (setUpAll)
+00:11 +32: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · oscuro · 412 dp · texto 130 %
+00:11 +33: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · en-curso · claro · 360 dp · texto 130 %
+00:12 +34: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · en-curso · claro · 360 dp · texto 130 %
+00:12 +35: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · en-curso · claro · 360 dp · texto 130 %
+00:12 +36: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 1 · claro · 600 dp · texto 130 %
+00:12 +37: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · error-red · claro · 360 dp · texto 130 %
+00:12 +38: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · claro · 600 dp · texto 130 %
+00:12 +39: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · claro · 600 dp · texto 130 %
+00:12 +40: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · claro · 600 dp · texto 130 %
+00:12 +41: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · en-curso · claro · 412 dp · texto 130 %
+00:12 +42: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 3 · claro · 600 dp · texto 130 %
+00:12 +43: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 3 · claro · 600 dp · texto 130 %
+00:13 +44: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · en-curso · oscuro · 412 dp · texto 130 %
+00:13 +45: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · claro · 600 dp · texto 130 %
+00:13 +46: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · claro · 600 dp · texto 130 %
+00:13 +47: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · claro · 600 dp · texto 130 %
+00:13 +48: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · error-red · claro · 600 dp · texto 130 %
+00:13 +49: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 1 · oscuro · 600 dp · texto 130 %
+00:13 +50: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 1 · oscuro · 600 dp · texto 130 %
+00:13 +51: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · error-red · oscuro · 600 dp · texto 130 %
+00:13 +52: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · oscuro · 600 dp · texto 130 %
+00:13 +53: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 3 · oscuro · 600 dp · texto 130 %
+00:14 +54: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · oscuro · 600 dp · texto 130 %
+00:14 +55: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_tour_visual_test.dart: (tearDownAll)
+00:14 +55: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: (setUpAll)
+00:14 +55: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+00:16 +56: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:16 +57: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · cargando · claro · 360 dp · texto 130 %
+00:16 +58: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:17 +59: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:17 +60: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:17 +61: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:17 +61: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:18 +62: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:18 +63: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 412 dp · texto 130 %
+00:18 +64: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · oscuro · 360 dp · texto 130 %
+00:18 +65: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · cargando · claro · 412 dp · texto 130 %
+00:18 +66: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 412 dp · texto 130 %
+00:18 +67: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:18 +68: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 412 dp · texto 130 %
+00:18 +69: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 600 dp · texto 130 %
+00:18 +70: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 600 dp · texto 130 %
+00:18 +71: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · cargando · oscuro · 412 dp · texto 130 %
+00:19 +72: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · cargando · oscuro · 412 dp · texto 130 %
+00:19 +73: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:19 +74: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 600 dp · texto 130 %
+00:19 +75: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · cargando · claro · 600 dp · texto 130 %
+00:19 +76: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:20 +77: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+00:20 +78: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+00:20 +79: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+00:20 +79: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:20 +80: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+00:21 +81: /home/user/PasanakuBackend/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · oscuro
+00:21 +82: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_perfil_visual_test.dart: (setUpAll)
+00:21 +82: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · claro · 360 dp · texto 130 %
+00:23 +83: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+00:23 +84: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+00:23 +85: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+00:23 +86: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · oscuro · 412 dp · texto 130 %
+00:23 +87: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · oscuro · 412 dp · texto 130 %
+00:23 +88: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · vacio · claro · 360 dp · texto 130 %
+00:24 +89: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · claro · 600 dp · texto 130 %
+00:24 +90: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · claro · 360 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+00:24 +91: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · oscuro · 600 dp · texto 130 %
+00:24 +92: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · oscuro · 360 dp · texto 130 %
+00:24 +93: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil: fila de contraseña mientras se hunde al tocar
+00:24 +94: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · cargando · oscuro · 360 dp · texto 130 %
+00:24 +95: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · vacio · oscuro · 360 dp · texto 130 %
+00:24 +96: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · oscuro · 360 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+00:25 +97: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 412 dp · texto 130 %
+00:25 +98: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · cargando · claro · 412 dp · texto 130 %
+00:25 +99: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: (setUpAll)
+00:25 +99: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · vacio · claro · 412 dp · texto 130 %
+00:25 +100: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:25 +100: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · claro · 412 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+00:25 +101: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:26 +102: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:26 +103: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:26 +104: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:26 +104: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · oscuro · 412 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+00:26 +105: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:26 +106: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 600 dp · texto 130 %
+00:26 +107: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 600 dp · texto 130 %
+00:26 +108: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 600 dp · texto 130 %
+00:26 +109: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · oscuro · 412 dp · texto 130 %
+00:27 +110: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · cargando · claro · 600 dp · texto 130 %
+00:27 +111: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 600 dp · texto 130 %
+00:27 +112: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · vacio · claro · 600 dp · texto 130 %
+00:27 +113: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · vacio · claro · 600 dp · texto 130 %
+00:27 +114: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · claro · 600 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+00:27 +115: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · oscuro · 600 dp · texto 130 %
+00:27 +116: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · cargando · oscuro · 600 dp · texto 130 %
+00:27 +117: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · vacio · oscuro · 600 dp · texto 130 %
+00:28 +118: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · claro · 412 dp · texto 130 %
+00:28 +118: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · oscuro · 600 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+00:28 +119: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · claro · 412 dp · texto 130 %
+00:28 +120: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · oscuro · 412 dp · texto 130 %
+00:29 +121: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · claro · 600 dp · texto 130 %
+00:29 +122: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · oscuro · 600 dp · texto 130 %
+00:29 +123: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:30 +124: /home/user/PasanakuBackend/apps/movil/test/goldens/conversaciones/conversaciones_golden_test.dart: lista · claro
+00:31 +125: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_candado_visual_test.dart: (setUpAll)
+00:31 +125: /home/user/PasanakuBackend/apps/movil/test/goldens/conversaciones/conversaciones_golden_test.dart: lista · oscuro
+00:31 +126: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:32 +127: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:32 +128: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:32 +129: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · oscuro · 360 dp · texto 130 %
+00:32 +130: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 412 dp · texto 130 %
+00:33 +131: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · oscuro · 412 dp · texto 130 %
+00:33 +132: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 600 dp · texto 130 %
+00:33 +133: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:33 +134: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:34 +135: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 360 dp · texto 130 %
+00:34 +136: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 412 dp · texto 130 %
+00:34 +137: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 412 dp · texto 130 %
+00:34 +138: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 600 dp · texto 130 %
+00:34 +139: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: tienda · movil · claro
+00:34 +140: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: tienda · movil · claro
+00:35 +141: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:36 +142: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:36 +143: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:36 +144: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:37 +145: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: tienda · movil · oscuro
+00:37 +146: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: socio · movil · oscuro
+00:37 +147: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: mis compras · movil · oscuro
+00:37 +148: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: calificar · movil · oscuro
+00:37 +149: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: tienda · tablet · claro
+00:38 +150: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+00:38 +151: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+00:38 +152: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+00:38 +153: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+00:39 +154: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: tienda · tablet · oscuro
+00:39 +155: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · oscuro · 360 dp · texto 130 %
+00:39 +156: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: socio · tablet · oscuro
+00:39 +157: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 412 dp · texto 130 %
+00:39 +158: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: mis compras · tablet · oscuro
+00:39 +159: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · oscuro · 412 dp · texto 130 %
+00:39 +160: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: calificar · tablet · oscuro
+00:39 +161: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: calificar · tablet · oscuro
+00:39 +162: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · oscuro · 600 dp · texto 130 %
+00:39 +163: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: tienda · escritorio · claro
+00:39 +164: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: socio · escritorio · claro
+00:40 +165: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: mis compras · escritorio · claro
+00:40 +166: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: calificar · escritorio · claro
+00:40 +167: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: tienda · escritorio · oscuro
+00:40 +168: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_subida_oscura_test.dart: subida del expediente · oscuro · 360 px · texto 130 %
+00:41 +169: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_subida_oscura_test.dart: subida del expediente · oscuro · 360 px · texto 130 %
+00:41 +170: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_subida_oscura_test.dart: subida del expediente · oscuro · 360 px · texto 130 %
+00:41 +171: /home/user/PasanakuBackend/apps/movil/test/goldens/alianzas/tienda_golden_test.dart: calificar · escritorio · oscuro
+00:41 +172: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_subida_oscura_test.dart: fallo de red y reintento · oscuro · 360 px · texto 130 %
+00:41 +173: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_subida_oscura_test.dart: (tearDownAll)
+00:42 +173: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: (setUpAll)
+00:42 +173: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:43 +174: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:45 +175: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:45 +176: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · oscuro · 360 dp · texto 130 %
+00:45 +177: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 412 dp · texto 130 %
+00:45 +178: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · oscuro · 412 dp · texto 130 %
+00:45 +179: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 600 dp · texto 130 %
+00:45 +180: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · oscuro · 600 dp · texto 130 %
+00:46 +181: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:46 +182: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · cero de 3 · oscuro · 360 dp
+00:47 +183: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · cero de 3 · oscuro · 360 dp
+00:47 +184: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · cero de 3 · oscuro · 360 dp
+00:48 +185: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · saldo cero y vacíos · 200 % · oscuro
+00:48 +186: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · uno de 3 · oscuro · 360 dp
+00:48 +187: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:48 +188: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:48 +189: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:49 +190: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:49 +191: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · dos de 3 · claro · 360 dp
+00:49 +192: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · dos de 3 · claro · 360 dp
+00:49 +193: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_break_ui_test.dart: (tearDownAll)
+00:49 +193: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · cero de 3 · oscuro · 412 dp
+00:49 +194: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · uno de 3 · oscuro · 412 dp
+00:49 +195: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · dos de 3 · oscuro · 412 dp
+00:50 +196: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · cero de 3 · claro · 412 dp
+00:50 +197: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · uno de 3 · claro · 412 dp
+00:50 +198: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: portada oscura · 360 px · texto 130 %
+00:51 +199: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: portada oscura · 360 px · texto 130 %
+00:51 +200: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: portada oscura · 360 px · texto 130 %
+00:51 +201: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · uno de 3 · oscuro · 600 dp
+00:51 +202: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · uno de 3 · oscuro · 600 dp
+00:51 +203: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: MFA oscuro inicial · 360 px · texto 130 %
+00:51 +204: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: MFA oscuro inicial · 360 px · texto 130 %
+00:51 +205: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · cero de 3 · claro · 600 dp
+00:52 +205: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: MFA código rechazado · oscuro · 360 px · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:52 +206: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: MFA código rechazado · oscuro · 360 px · texto 130 %
+00:52 +207: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · uno de 3 · claro · 600 dp
+00:52 +208: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: activación · dos de 3 · claro · 600 dp
+00:52 +209: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_activacion_visual_test.dart: (tearDownAll)
+00:53 +209: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ayuda_visual_test.dart: (setUpAll)
+00:53 +209: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:54 +210: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:54 +211: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · lista · claro · 360 dp · texto 130 %
+00:54 +212: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · oscuro · 360 dp · texto 130 %
+00:54 +213: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · lista · oscuro · 360 dp · texto 130 %
+00:55 +214: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 412 dp · texto 130 %
+00:55 +215: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:55 +216: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:55 +217: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:55 +218: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:56 +219: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:56 +220: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:56 +221: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · oscuro · 600 dp · texto 130 %
+00:56 +222: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · cargando · claro · 360 dp · texto 130 %
+00:56 +223: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · cargando · claro · 360 dp · texto 130 %
+00:56 +224: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · claro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:57 +225: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · oscuro · 360 dp · texto 130 %
+00:57 +226: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · cargando · oscuro · 360 dp · texto 130 %
+00:57 +227: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:57 +228: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:57 +229: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:57 +230: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:58 +230: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · claro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:58 +231: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:58 +232: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:58 +233: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:58 +233: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:58 +234: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 412 dp · texto 130 %
+00:58 +235: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso rechaza credenciales · oscuro · 360 px · texto 130 %
+00:58 +236: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso rechaza credenciales · oscuro · 360 px · texto 130 %
+00:58 +237: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso rechaza credenciales · oscuro · 360 px · texto 130 %
+00:59 +237: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · claro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:59 +237: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso rechaza credenciales · oscuro · 360 px · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:59 +238: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso rechaza credenciales · oscuro · 360 px · texto 130 %
+00:59 +239: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · oscuro · 600 dp · texto 130 %
+00:59 +240: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · cargando · oscuro · 600 dp · texto 130 %
+00:59 +241: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:59 +242: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_mfa_visual_test.dart: (tearDownAll)
+00:59 +242: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_errores_visual_test.dart: (setUpAll)
+01:00 +242: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_errores_visual_test.dart: error · servicio · oscuro · 360 dp
+01:00 +243: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:00 +244: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:00 +245: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:00 +246: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:01 +247: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:01 +248: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:01 +249: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:01 +250: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:01 +251: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:01 +252: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:01 +253: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:01 +254: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_errores_visual_test.dart: error · sinconexion · claro · 412 dp
+01:01 +255: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_errores_visual_test.dart: error · servicio · oscuro · 600 dp
+01:01 +256: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_errores_visual_test.dart: error · saldo · oscuro · 600 dp
+01:01 +257: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_errores_visual_test.dart: error · sinconexion · oscuro · 600 dp
+01:01 +258: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_errores_visual_test.dart: error · servicio · claro · 600 dp
+01:01 +259: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_errores_visual_test.dart: error · saldo · claro · 600 dp
+01:01 +260: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_errores_visual_test.dart: error · sinconexion · claro · 600 dp
+01:01 +261: /home/user/PasanakuBackend/apps/movil/test/goldens/h7_errores_visual_test.dart: (tearDownAll)
+01:02 +261: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_camara_identidad_permiso_oscuro_test.dart: (setUpAll)
+01:02 +261: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_camara_identidad_permiso_oscuro_test.dart: permiso de identidad EstadoDePermiso.denegado · oscuro · 360 · texto 130 %
+01:03 +262: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:03 +263: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:03 +264: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_texto_200_test.dart: alta · sistema al 200 %
+01:04 +265: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_texto_200_test.dart: billetera · saldo alto · sistema al 200 %
+01:04 +266: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+01:05 +267: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · en-revision · claro · 360 dp · texto 130 %
+01:05 +268: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · sesion-en-revision · claro · 360 dp · texto 130 %
+01:05 +269: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · aprobada · claro · 360 dp · texto 130 %
+01:05 +270: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · rechazada · claro · 360 dp · texto 130 %
+01:05 +271: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: (setUpAll)
+01:05 +271: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · oscuro · 360 dp · texto 130 %
+01:05 +272: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+01:05 +273: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+01:05 +274: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+01:06 +275: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+01:06 +276: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+01:06 +277: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+01:06 +278: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+01:06 +279: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+01:06 +280: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+01:06 +281: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+01:06 +282: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · oscuro · 412 dp · texto 130 %
+01:06 +283: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado oscuro-360
+01:06 +284: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · en-revision · oscuro · 412 dp · texto 130 %
+01:06 +285: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-412
+01:06 +286: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-412
+01:06 +287: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · aprobada · oscuro · 412 dp · texto 130 %
+01:06 +288: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado oscuro-412
+01:07 +289: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · rechazada · oscuro · 412 dp · texto 130 %
+01:07 +290: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-tablet
+01:07 +291: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-tablet
+01:07 +292: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · en-revision · claro · 600 dp · texto 130 %
+01:07 +293: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado oscuro-desktop
+01:07 +294: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado oscuro-desktop
+01:07 +295: /home/user/PasanakuBackend/apps/movil/test/goldens/h1_candado_visual_test.dart: candado oscuro-desktop
+01:07 +296: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · rechazada · claro · 600 dp · texto 130 %
+01:07 +297: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · oscuro · 600 dp · texto 130 %
+01:07 +298: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · en-revision · oscuro · 600 dp · texto 130 %
+01:07 +299: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · sesion-en-revision · oscuro · 600 dp · texto 130 %
+01:07 +300: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · aprobada · oscuro · 600 dp · texto 130 %
+01:07 +301: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · rechazada · oscuro · 600 dp · texto 130 %
+01:07 +302: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_verificacion_visual_test.dart: (tearDownAll)
+01:08 +302: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: (setUpAll)
+01:08 +302: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+01:09 +303: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · claro · 360 dp · texto 130 %
+01:09 +304: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · claro · 360 dp · texto 130 %
+01:09 +305: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · claro · 360 dp · texto 130 %
+01:09 +306: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado error permite reintentar · oscuro · 360 px · texto 130 %
+01:09 +307: /home/user/PasanakuBackend/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado error permite reintentar · oscuro · 360 px · texto 130 %
+01:09 +308: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · claro · 412 dp · texto 130 %
+01:09 +309: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · oscuro · 412 dp · texto 130 %
+01:09 +310: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · claro · 600 dp · texto 130 %
+01:09 +311: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · oscuro · 600 dp · texto 130 %
+01:09 +312: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: (tearDownAll)
+01:10 +312: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: (setUpAll)
+01:10 +312: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · claro · 360 dp · texto 130 %
+01:11 +313: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+01:11 +314: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+01:11 +315: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+01:12 +316: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+01:12 +317: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · claro · 412 dp · texto 130 %
+01:12 +318: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 360 dp · texto 130 %
+01:12 +319: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-al-dia · claro · 412 dp · texto 130 %
+01:12 +320: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 412 dp · texto 130 %
+01:12 +321: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 412 dp · texto 130 %
+01:12 +322: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · claro · 412 dp · texto 130 %
+01:12 +323: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 412 dp · texto 130 %
+01:12 +324: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · oscuro · 412 dp · texto 130 %
+01:12 +325: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 600 dp · texto 130 %
+01:12 +326: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 600 dp · texto 130 %
+01:13 +327: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · oscuro · 412 dp · texto 130 %
+01:13 +328: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 600 dp · texto 130 %
+01:13 +329: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 600 dp · texto 130 %
+01:13 +330: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · claro · 600 dp · texto 130 %
+01:13 +331: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-al-dia · claro · 600 dp · texto 130 %
+01:13 +332: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · claro · 600 dp · texto 130 %
+01:13 +333: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · claro · 600 dp · texto 130 %
+01:14 +334: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · oscuro · 600 dp · texto 130 %
+01:14 +335: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-al-dia · oscuro · 600 dp · texto 130 %
+01:14 +336: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 360 dp
+01:14 +337: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 360 dp
+01:14 +338: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 360 dp
+01:15 +339: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 768 dp
+01:15 +340: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 1280 dp
+01:15 +341: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+01:15 +342: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+01:16 +343: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+01:16 +344: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+01:16 +345: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+01:16 +346: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+01:16 +347: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+01:16 +348: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+01:16 +349: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · oscuro · 360 dp
+01:16 +350: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 360 dp · texto 130 %
+01:16 +351: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 360 dp · texto 130 %
+01:16 +352: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · oscuro · 1280 dp
+01:16 +353: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 412 dp · texto 130 %
+01:17 +354: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: sin cuenta · oscuro · 412 dp
+01:17 +355: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 412 dp · texto 130 %
+01:17 +356: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 412 dp · texto 130 %
+01:17 +357: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro pendiente: contraste, área táctil y etiquetas
+01:17 +358: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+01:17 +359: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+01:17 +360: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro lista: contraste, área táctil y etiquetas
+01:17 +361: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+01:17 +362: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+01:17 +363: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro carga: contraste y etiquetas
+01:17 +364: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: (tearDownAll)
+01:17 +364: All tests passed!
+exit=0
