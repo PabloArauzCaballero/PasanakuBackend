@@ -108,8 +108,8 @@ test('ficha: «Operaciones» conserva las directas y lista los casos de uso que 
   // Las dos fuentes, una debajo de la otra: el catálogo de operaciones (directas) y los casos de uso de la bóveda.
   await expect(page.getByRole('region', { name: 'Operaciones que usan la tabla' })).toBeVisible()
   const cu21 = page.getByRole('list', { name: 'Casos de uso que la nombran' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: /CU-21/ }) })
-  const cobrar = cu21.getByRole('list', { name: 'Endpoints de CU-21' }).getByRole('listitem').filter({ hasText: 'pagarCuotaConSaldo' })
-  await expect(cobrar).toContainText('/aportes/obligaciones/{obligacionId}/pago-con-saldo')
+  const cobrar = cu21.getByRole('list', { name: 'Endpoints de CU-21' }).getByRole('listitem').filter({ hasText: 'generarObligacionesDelPeriodo' })
+  await expect(cobrar).toContainText('/aportes/periodos/{periodoId}/obligaciones')
   await expect(cobrar.getByText('POST', { exact: true })).toBeVisible()
   await todas(page, P, 'ficha-operaciones')
 })
