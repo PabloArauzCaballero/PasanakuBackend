@@ -32,8 +32,10 @@ class CU24FondoDevueltoEventosTest extends BaseDeEventosDeAsientos {
 
     private BigDecimal saldoDeLaReserva() {
         var f = dsl.fetchOne(
-                "SELECT COALESCE(SUM(m.haber - m.debe), 0) FROM nucleo_financiero.movimiento_contable m"
-                        + " JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id WHERE c.codigo = ?",
+                """
+                SELECT COALESCE(SUM(m.haber - m.debe), 0) FROM nucleo_financiero.movimiento_contable m
+                JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id WHERE c.codigo = ?
+                """,
                 MAPEO.get("RESERVA_RESPALDO.BOB"));
         return (BigDecimal) f.get(0);
     }

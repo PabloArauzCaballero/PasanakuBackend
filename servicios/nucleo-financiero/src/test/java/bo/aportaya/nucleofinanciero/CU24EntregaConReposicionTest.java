@@ -26,8 +26,10 @@ class CU24EntregaConReposicionTest extends BaseDeEventosDeAsientos {
 
     private BigDecimal saldoDe(String logica) {
         return (BigDecimal) dsl.fetchOne(
-                        "SELECT COALESCE(SUM(m.haber - m.debe), 0) FROM nucleo_financiero.movimiento_contable m"
-                                + " JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id WHERE c.codigo = ?",
+                        """
+                SELECT COALESCE(SUM(m.haber - m.debe), 0) FROM nucleo_financiero.movimiento_contable m
+                JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id WHERE c.codigo = ?
+                """,
                         MAPEO.get(logica + ".BOB"))
                 .get(0);
     }
