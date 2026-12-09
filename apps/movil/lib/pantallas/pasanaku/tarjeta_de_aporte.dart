@@ -129,8 +129,13 @@ class AvisoDeRestriccion extends StatelessWidget {
     super.key,
     required this.vigente,
     this.montoQueLaLevanta,
+    this.accion,
   });
   final bool vigente;
+
+  /// H6.S2.M1: lo que la persona puede hacer ya para levantarla (pagar la cuota abierta).
+  /// Null cuando no hay una cuota con id para pagar: no se inventa un camino.
+  final Widget? accion;
 
   /// Ya formateado, con espacio sin corte entre moneda y cifra; una suma por moneda.
   /// Null cuando el backend no informa deudas vivas: no se muestra ningún monto.
@@ -147,6 +152,7 @@ class AvisoDeRestriccion extends StatelessWidget {
             ? TextosPasanaku.restriccionSinMonto
             : TextosPasanaku.levantaRestriccion(monto),
         tono: Tono.aviso,
+        accion: accion,
       );
     }
     return MergeSemantics(

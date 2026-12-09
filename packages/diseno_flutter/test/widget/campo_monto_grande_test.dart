@@ -84,4 +84,71 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  // H6.S1.M2 (teclado propio): correcto, límite e inválido.
+  Widget propio(ValueChanged<String?> onChanged) => conTema(
+    Scaffold(
+      body: SingleChildScrollView(
+        child: CampoMontoGrande(
+          etiqueta: 'Monto a recargar',
+          onChanged: onChanged,
+          tecladoPropio: true,
+        ),
+      ),
+    ),
+    pantallaEntera: true,
+  );
+
+  Future<void> teclas(WidgetTester t, List<String> ts) async {
+    for (final k in ts) {
+      await t.tap(find.bySemanticsLabel(k == ',' ? 'coma decimal' : k).last);
+      await t.pump();
+    }
+  }
+
+  testWidgets(
+    'teclado propio · correcto: 1,2 5 → 12.50 y el campo no abre el del sistema',
+    (tester) async {
+      final semantica = tester.ensureSemantics();
+      String? ultimo;
+      await tester.pumpWidget(propio((v) => ultimo = v));
+      expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+      await teclas(tester, ['1', '2', ',', '5']);
+      expect(ultimo, '12.50');
+      await teclas(tester, ['Borrar']);
+      expect(ultimo, '12.00');
+      semantica.dispose();
+    },
+  );
+
+  testWidgets(
+    'teclado propio · límite: coma inicial, un solo separador, sin ceros a la izquierda',
+    (tester) async {
+      final semantica = tester.ensureSemantics();
+      String? ultimo;
+      await tester.pumpWidget(propio((v) => ultimo = v));
+      await teclas(tester, [',', '5']);
+      expect(ultimo, '0.50');
+      await teclas(tester, [',']);
+      expect(find.text('0,5'), findsOneWidget);
+      await teclas(tester, ['Borrar', 'Borrar', 'Borrar', 'Borrar']);
+      expect(ultimo, isNull);
+      await teclas(tester, ['0', '7']);
+      expect(ultimo, '7.00');
+      semantica.dispose();
+    },
+  );
+
+  testWidgets(
+    'teclado propio · inválido: tres decimales se señalan y no viajan',
+    (tester) async {
+      final semantica = tester.ensureSemantics();
+      String? ultimo = 'sin-cambio';
+      await tester.pumpWidget(propio((v) => ultimo = v));
+      await teclas(tester, ['1', ',', '2', '5', '9']);
+      expect(ultimo, isNull);
+      expect(find.text('Escribí un monto como 1.240,50'), findsOneWidget);
+      semantica.dispose();
+    },
+  );
 }

@@ -69,4 +69,49 @@ void main() {
       expect(AporteRegistrado.celebra(_cobro(e)), isFalse, reason: e.name);
     }
   });
+
+  // H6.S2.M9 (espera honesta, regla 91.3): lo que no está PAGADO no se muestra como pagado.
+  testWidgets(
+    'espera honesta · correcto: PAGADO dice «registrado» y no muestra pasos de espera',
+    (t) async {
+      await montar(t, _cobro(SalidaCobroEstadoObligacionEnum.PAGADO));
+      await t.pump();
+      expect(find.text('Tu aporte quedó registrado'), findsOneWidget);
+      expect(find.text('Confirma la pasarela'), findsNothing);
+      await t.pumpAndSettle(const Duration(seconds: 4));
+    },
+  );
+
+  testWidgets(
+    'espera honesta · límite: parcial dice cuánto falta, sin pasarlo por pagado',
+    (t) async {
+      final r = SalidaCobro(
+        pagoId: 'p',
+        obligacionId: 'o',
+        estadoObligacion: SalidaCobroEstadoObligacionEnum.PAGADO_PARCIAL,
+        pendiente: Dinero(monto: '120.50', moneda: DineroMonedaEnum.BOB),
+        esNuevo: true,
+      );
+      await montar(t, r);
+      await t.pump();
+      expect(find.text('Registramos una parte de tu aporte'), findsOneWidget);
+      expect(find.textContaining('120,50'), findsOneWidget);
+      expect(find.text('Tu aporte quedó registrado'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'espera honesta · inválido: pendiente de la pasarela dice que no cuenta todavía',
+    (t) async {
+      await montar(t, _cobro(SalidaCobroEstadoObligacionEnum.PENDIENTE));
+      await t.pump();
+      expect(find.text('Tu aporte está en proceso'), findsOneWidget);
+      expect(
+        find.textContaining('No hace falta que pagues de nuevo'),
+        findsOneWidget,
+      );
+      expect(find.text('Confirma la pasarela'), findsOneWidget);
+      expect(find.text('Tu aporte quedó registrado'), findsNothing);
+    },
+  );
 }

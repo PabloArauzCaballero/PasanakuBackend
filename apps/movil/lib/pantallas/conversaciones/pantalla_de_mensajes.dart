@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/organismos/chat/fila_de_chat.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/moviles/refresco_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,13 +59,11 @@ class PantallaDeMensajes extends ConsumerWidget {
                 ),
                 vacio: (p) => p.elementos.isEmpty,
                 reintentar: () => ref.invalidate(listaDeChatsProvider),
-                exito: (p) => RefreshIndicator(
-                  onRefresh: () => ref.refresh(listaDeChatsProvider.future),
-                  child: _Lista(
-                    p,
-                    ahora ?? DateTime.now(),
-                    alFinal: ref.read(listaDeChatsProvider.notifier).cargarMas,
-                  ),
+                exito: (p) => _Lista(
+                  p,
+                  ahora ?? DateTime.now(),
+                  alFinal: ref.read(listaDeChatsProvider.notifier).cargarMas,
+                  alRefrescar: () => ref.refresh(listaDeChatsProvider.future),
                 ),
               ),
             ),
@@ -76,7 +75,13 @@ class PantallaDeMensajes extends ConsumerWidget {
 }
 
 class _Lista extends StatelessWidget {
-  const _Lista(this.pagina, this.ahora, {required this.alFinal});
+  const _Lista(
+    this.pagina,
+    this.ahora, {
+    required this.alFinal,
+    required this.alRefrescar,
+  });
+  final Future<void> Function() alRefrescar;
   final PaginaDeConversaciones pagina;
   final DateTime ahora;
   final Future<FalloDelChat?> Function() alFinal;
@@ -86,31 +91,42 @@ class _Lista extends StatelessWidget {
     final t = Tokens.of(context);
     final chats = pagina.elementos;
     final hayMas = pagina.proximoCursor != null;
-    return ListView.separated(
-      padding: const EdgeInsets.only(bottom: Espacio.s6),
-      itemCount: chats.length + (hayMas ? 1 : 0),
-      separatorBuilder: (_, _) => Divider(height: 1, color: t.border),
-      itemBuilder: (context, i) {
-        if (i == chats.length) {
-          return PaginaSiguiente(
-            key: ValueKey(pagina.proximoCursor),
-            cargar: alFinal,
-            etiqueta: TextosDelChat.cargandoMasChats,
-          );
-        }
-        final c = chats[i];
-        return FilaDeChat(
-          nombre: c.nombreSocio,
-          ultimoMensaje: resumenDe(c.ultimoMensaje),
-          hora: horaDeLista(c.ultimoMensajeEn ?? c.creadaEn, ahora),
-          noLeidos: c.noLeidos,
-          silenciada: c.preferencias.silencio != Silencio.ninguno,
-          bloqueada: c.bloqueada,
-          onTap: () => context.push(
-            '/conversaciones/${Uri.encodeComponent(c.conversacionId)}',
+    // H5.S2.M6: el tirón dibuja la marca de AportaYa (antes, `RefreshIndicator` de Material).
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(
+        parent: BouncingScrollPhysics(),
+      ),
+      slivers: [
+        RefrescoDeMarca(alRefrescar: alRefrescar),
+        SliverPadding(
+          padding: const EdgeInsets.only(bottom: Espacio.s6),
+          sliver: SliverList.separated(
+            itemCount: chats.length + (hayMas ? 1 : 0),
+            separatorBuilder: (_, _) => Divider(height: 1, color: t.border),
+            itemBuilder: (context, i) {
+              if (i == chats.length) {
+                return PaginaSiguiente(
+                  key: ValueKey(pagina.proximoCursor),
+                  cargar: alFinal,
+                  etiqueta: TextosDelChat.cargandoMasChats,
+                );
+              }
+              final c = chats[i];
+              return FilaDeChat(
+                nombre: c.nombreSocio,
+                ultimoMensaje: resumenDe(c.ultimoMensaje),
+                hora: horaDeLista(c.ultimoMensajeEn ?? c.creadaEn, ahora),
+                noLeidos: c.noLeidos,
+                silenciada: c.preferencias.silencio != Silencio.ninguno,
+                bloqueada: c.bloqueada,
+                onTap: () => context.push(
+                  '/conversaciones/${Uri.encodeComponent(c.conversacionId)}',
+                ),
+              );
+            },
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 }

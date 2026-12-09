@@ -88,7 +88,7 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.text('Siguiente etapa'), findsNothing);
-      await t.tap(find.text('¡Entendido, a jugar!'));
+      await t.tap(find.text('Entendido'));
       await t.pumpAndSettle();
       expect(completadas, 1);
     },

@@ -1,0 +1,2 @@
+00:16 +53: All tests passed!
+CampoOTP: la celda con digito lleva fondo y borde de marca (el digito es lo que informa). Goldens apps/movil/test/goldens/goldens/h6-s3-m3-mfa-celdas-{claro,oscuro}-{360,412,600}.png mirados. Linea base de packages/diseno_flutter: 58 pruebas de catalogo ya fallaban antes del cambio (mismo conjunto antes y despues, diff vacio).

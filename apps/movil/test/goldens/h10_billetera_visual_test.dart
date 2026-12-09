@@ -145,7 +145,7 @@ void main() {
           // se desplaza.
           Future<void> verHasta(Finder f) => tester.dragUntilVisible(
             f,
-            find.byType(ListView).first,
+            find.byType(CustomScrollView).first,
             const Offset(0, -200),
           );
           if (fixture == _Fixture.principal) {
