@@ -12,11 +12,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** CU-113 · F1.L5.M29 · un reintento con la misma clave no cobra dos veces (regla 91.1.4, R-PUB-15 y R-PUB-16). */
-class ImpresionYClicIdempotentesRepositorioTest extends EscenarioDeCampana {
+class CU113IdempotenciaTest extends EscenarioDeCampana {
 
     @Test
     @DisplayName(
-            "idempotencia · F1.L5.M29 · Dado el mismo reintento con la misma clave · Cuando se entrega y se cliquea dos veces · Entonces una sola impresion y un solo clic, y se cobra una vez")
+            "reintento · R-PUB-15 y R-PUB-16 · Dado el mismo reintento con la misma clave · Cuando se entrega y se cliquea dos veces · Entonces una sola impresion y un solo clic, y se cobra una vez")
     void laMismaClaveNoCobraDosVeces() {
         var enAire = campanaEnAire("500.00", "50.00", "20.00", "CPC");
         var claveDeImpresion = UUID.randomUUID().toString();
@@ -49,7 +49,7 @@ class ImpresionYClicIdempotentesRepositorioTest extends EscenarioDeCampana {
 
     @Test
     @DisplayName(
-            "idempotencia · F1.L5.M29 · Dado el mismo clic con la misma clave a la vez · Cuando dos transacciones compiten · Entonces gana una y la otra devuelve el mismo clic sin cobrar")
+            "concurrencia · R-PUB-16 · Dado el mismo clic con la misma clave a la vez · Cuando dos transacciones compiten · Entonces gana una y la otra devuelve el mismo clic sin cobrar")
     void laMismaClaveBajoCarreraCobraUnaVez() throws Exception {
         var enAire = campanaEnAire("500.00", "50.00", "20.00", "CPC");
         var impresion = transaccion.execute(t -> entregaCU.entregar(new Entrada(espacioId, null), operaciones));

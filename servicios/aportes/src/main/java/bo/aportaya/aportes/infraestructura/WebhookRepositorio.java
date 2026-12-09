@@ -49,9 +49,12 @@ public class WebhookRepositorio {
     /** La MISMA identidad que ampara {@code uq_webhook_idem}: nunca la clave sola. */
     public Optional<Registro> porClaveDeEvento(DSLContext dsl, UUID proveedorId, String clave) {
         Record fila = dsl.fetchOne(
-                "SELECT w.id, " + ESTADO_VIGENTE + " AS estado, " + PAGO_VIGENTE + " AS pago_id"
-                        + " FROM aportes.webhook_pasarela w"
-                        + " WHERE w.proveedor_id = ?::uuid AND w.clave_idempotencia = ?",
+                """
+                SELECT w.id, %s AS estado, %s AS pago_id
+                  FROM aportes.webhook_pasarela w
+                 WHERE w.proveedor_id = ?::uuid AND w.clave_idempotencia = ?
+                """
+                        .formatted(ESTADO_VIGENTE, PAGO_VIGENTE),
                 proveedorId.toString(),
                 clave);
         return Optional.ofNullable(fila)
