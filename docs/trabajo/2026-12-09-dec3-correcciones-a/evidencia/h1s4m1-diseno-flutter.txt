@@ -1,0 +1,18 @@
+00:06 +56: /home/user/wt-dec3a/packages/diseno_flutter/test/widget/comportamiento_test.dart: ChipsDeFiltro se acomodan en varias líneas, nunca en carrusel
+00:07 +57: /home/user/wt-dec3a/packages/diseno_flutter/test/widget/comportamiento_test.dart: TecladoNumerico emite dígitos, coma y borrar
+00:07 +58: /home/user/wt-dec3a/packages/diseno_flutter/test/widget/comportamiento_test.dart: TarjetaDeSolicitud no deja rechazar en blanco
+00:07 +59: All tests passed!
+
+19 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing diseno_flutter...                                     
+No issues found! (ran in 6.5s)
+rc=0
+  /home/user/wt-dec3a/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · claro
+  /home/user/wt-dec3a/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · oscuro
+  /home/user/wt-dec3a/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Móviles · claro
+  /home/user/wt-dec3a/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Móviles · oscuro
+  ... and 54 more
+01:14 +464: /home/user/wt-dec3a/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: CampoDeFecha (R3-20) el botón de calendario mide al menos 48×48
+01:14 +465: /home/user/wt-dec3a/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: RelojDePlazo (R3-22) lo que falta se dice una sola vez y concordado
+01:14 +466: All tests passed!
