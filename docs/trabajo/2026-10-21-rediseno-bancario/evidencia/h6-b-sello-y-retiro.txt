@@ -31,3 +31,12 @@ Revisión mirando las capturas (hallazgos y qué se hizo):
 4. Hoja de retiro (412 claro): título, alerta de aviso, botón rojo y «Cancelar» legibles; el fondo oscurece.
 No cubierto: 360/600 de la hoja y del estado íntegro en claro se generaron pero solo se miraron 412 claro, 360 oscuro y 600 oscuro (resto: mismos componentes).
 Pendiente de datos (regla 91.1.5 / 97.5.4): «pozo del grupo como héroe» y «libro de movimientos» no salen del contrato CU-73 (solo integra, bloquesVerificados, primerBloqueFallido, ultimoSellado). Sin endpoint del mayor para el grupo, mostrarlos sería inventar un cálculo.
+
+--- H6.S2.M7 · «El turno del grupo» con la rueda como protagonista ---
+$ flutter test test/pasanaku/turno_con_rueda_test.dart
+00:01 +4: All tests passed!   (correcto 12 turnos; límite 1 turno; inválido 0 turnos sin rueda; inválido mi turno fuera de rango no se marca)
+$ flutter test test/pasanaku test/widget test/unidad test/goldens test/a11y test/navegacion --timeout 120s
+05:05 +1542: All tests passed!  (exit=0)   ·  verificar_frontend.py movil -> TODO OK
+Capturas: despues-b/grupos/sorteo-turno-rueda__{360,412,600}__{claro,oscuro}.png (6), miradas 412 claro y 360 oscuro: rueda de 200 dp con los tramos cobrados en color, el turno actual a medio tono y mi turno con punto; riel y paquete del sorteo debajo.
+Observado y no corregido (fuera de alcance de la fila): a 360 el riel de números se corta en el 7 (desplazamiento horizontal ya existente).
+No cubierto: movimiento del «momento del sorteo» (revelado) y reducir movimiento de la rueda (la rueda es estática; sin animación nueva).
