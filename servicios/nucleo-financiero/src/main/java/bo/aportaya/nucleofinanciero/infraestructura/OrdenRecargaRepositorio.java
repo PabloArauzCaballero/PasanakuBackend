@@ -132,6 +132,31 @@ public class OrdenRecargaRepositorio {
                 .fetchOne(DSL.field("transaccion_id", UUID.class)));
     }
 
+    /**
+     * Reclama UNA orden pendiente y no vencida para consultarla al banco, con {@code FOR UPDATE SKIP LOCKED}: si otra
+     * replica (o tesoreria, o {@code acreditar}) ya tiene la fila tomada, esta la salta en vez de esperar, y el mismo
+     * pago no se consulta dos veces a la vez. El bloqueo dura lo que la transaccion de quien llama.
+     *
+     * @param excluidas ordenes que esta corrida ya vio o que estan en espera por un intento fallido
+     */
+    public Optional<UUID> reclamarPendiente(
+            DSLContext dsl, OffsetDateTime ahora, java.util.Collection<UUID> excluidas) {
+        var consulta = dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("nucleo_financiero", "orden_recarga")))
+                .where(DSL.field("estado").eq("PENDIENTE"))
+                .and(DSL.field("expira_en", OffsetDateTime.class)
+                        .isNull()
+                        .or(DSL.field("expira_en", OffsetDateTime.class).gt(ahora)));
+        var filtrada = excluidas.isEmpty()
+                ? consulta
+                : consulta.and(DSL.field("id", UUID.class).notIn(excluidas));
+        return Optional.ofNullable(filtrada.orderBy(DSL.field("solicitada_en"), DSL.field("id"))
+                .limit(1)
+                .forUpdate()
+                .skipLocked()
+                .fetchOne(DSL.field("id", UUID.class)));
+    }
+
     /** El proveedor rechazo en firme: la orden se cierra, el libro no se toca. */
     public boolean rechazar(DSLContext dsl, UUID ordenId) {
         return dsl.update(DSL.table(DSL.name("nucleo_financiero", "orden_recarga")))

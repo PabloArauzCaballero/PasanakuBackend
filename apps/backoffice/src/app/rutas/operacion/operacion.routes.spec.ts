@@ -19,6 +19,8 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
   it.each([
     ['retiros', 'RETIRO_APROBAR'],
     ['retiros/:ordenId', 'RETIRO_APROBAR'],
+    ['recargas', 'RECARGA_VER'],
+    ['recargas/:ordenId', 'RECARGA_VER'],
     ['custodia', 'AUDITORIA_LEER'],
     ['cierres-diarios', 'AUDITORIA_LEER'],
     ['reversos', 'AUDITORIA_LEER'],
@@ -35,6 +37,13 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
     const guarda = (rutasOperacion.find((r) => r.path === 'desembolsos')!.canMatch as CanMatchFn[])[0]!
     expect(TestBed.runInInjectionContext(() => guarda({}, [], {} as never))).toBeInstanceOf(UrlTree)
     expect(pasa('custodia', ['RECLAMO_VER'])).toBe(false)
+  })
+
+  it('las recargas (bandeja y ficha) no montan con otro permiso: redirigen al tablero', () => {
+    expect(pasa('recargas', ['AUDITORIA_LEER'])).toBe(false)
+    expect(pasa('recargas/:ordenId', ['AUDITORIA_LEER'])).toBe(false)
+    const guarda = (rutasOperacion.find((r) => r.path === 'recargas/:ordenId')!.canMatch as CanMatchFn[])[0]!
+    expect(TestBed.runInInjectionContext(() => guarda({}, [], {} as never))).toBeInstanceOf(UrlTree)
   })
 
   it('la mesa de entrega no monta solo con lectura de auditoría (no es una bandeja: escribe)', () => {

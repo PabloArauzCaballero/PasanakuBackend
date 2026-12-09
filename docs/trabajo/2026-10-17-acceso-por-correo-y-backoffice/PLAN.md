@@ -74,12 +74,12 @@
 |---|---|---|---|---|
 | H4.S1.M1 | Campo identificador en el ingreso de la app | Test: correo → `correo`; teléfono → `telefonoE164` | `flutter test` de ingreso + goldens macOS + `test:front` contra línea base | HECHO — `evidencia/H4-movil.txt` (14/14; goldens del ingreso regenerados y mirados; test:front +641 −8 = línea base). Diseño: celular por omisión con teclado numérico y enlace «Entrar con mi correo» |
 
-## H5 — Tipos de usuario
+**Estado:** A MEDIAS — D6 (Pablo) trajo los 20 roles de Atlas; sembrados en #792 (abierto), falta el reparto de permisos de los 8 nuevos. Ver H5.S1.M1.
 **Estado:** BLOQUEADO — `DECISION_REQUIRED`: la lista detallada no está en el repo ni en las transcripciones locales. Destraba: Pablo la vuelve a pasar. No se inventa (regla 00 §1).
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Roles y permisos de los tipos de usuario «que habíamos dicho» en `seeders/minimos` | Cada tipo con sus opciones, tal como Pablo los definió | `python3 scripts/generar_semillas.py` + segunda corrida idempotente | BLOQUEADO — `DECISION_REQUIRED` (decisión de negocio, regla 65 §1): falta la lista; no se simula porque lo que falta es el QUÉ, no un contrato |
+| H5.S1.M1 | Roles y permisos de los tipos de usuario «que habíamos dicho» en `seeders/minimos` | Cada tipo con sus opciones, tal como Pablo los definió | `python3 scripts/generar_semillas.py` + segunda corrida idempotente | A MEDIAS — cierre 2026-12-08 por D6 (Pablo: los 20 roles internos de AtlasBackend con su reparto de permisos). Qué anda: en #792 los 20 roles existen (8 nuevos sembrados) y el generador es idempotente (`generar_semillas.py` dos corridas sin cambios, 49 roles, 20/20 de Atlas; `2026-12-08-impl3-decisiones-backoffice/evidencia/h2-semillas.txt`) en la rama `claude/impl3-decisiones-backoffice-20261208`, PR #792 abierto (aún no está en `dev`). Qué no anda: los 8 roles nuevos (`SUPER_ADMIN`, `RISK_MANAGER`, `COMPLIANCE_MANAGER`, `COMPLIANCE_ANALYST`, `FINANCE_MANAGER`, `MERCHANT_OPERATIONS`, `AUDITOR_READONLY`, `SUPPORT_AGENT`) no tienen permisos: no abren ninguna sección. Qué falta exactamente: tabla de equivalencia Atlas → Pasanaku (la referencia usa 69 códigos de Atlas que no existen en el catálogo) y con ella las filas de `rol_permiso`; no se infirió (regla 97.5.2), detalle en `2026-12-08-impl3-decisiones-backoffice/evidencia/d6-permisos-pendientes.md`. Dónde quedó: solo en la rama de #792 |
 
 ## H6 — Rediseño visual del backoffice
 **CA:** Dado cualquier ruta del backoffice, se ve con la misma familia visual que el login nuevo (shell, tablas, tarjetas), en claro y oscuro.

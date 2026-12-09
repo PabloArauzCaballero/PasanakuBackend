@@ -42,7 +42,9 @@ public class CU10RechazarRecarga {
             var orden = ordenes.bloquear(dsl, ordenId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(10, 5), "Esa orden no existe."));
             var cuenta = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
-            if (!ctx.usuarioId().equals(cuenta.usuarioId())) {
+            // El Sistema cierra la orden cuando el banco la rechaza (consulta automatica, U2); una persona, solo la
+            // titular.
+            if (!ctx.esSistema() && !ctx.usuarioId().equals(cuenta.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(10, 4), "Solo el titular puede cerrar esta recarga.");
             }
             if (ordenes.rechazar(dsl, ordenId)) {

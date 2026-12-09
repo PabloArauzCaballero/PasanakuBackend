@@ -75,4 +75,20 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'los decimales del saldo van más chicos y en heroTexto2; el texto es el mismo',
+    (tester) async {
+      await tester.pumpWidget(_enLista(Brightness.light));
+      await tester.pumpAndSettle();
+      final rico = tester
+          .widgetList<RichText>(find.byType(RichText))
+          .firstWhere((r) => r.text.toPlainText().endsWith('1.240,00'));
+      final cifra = (rico.text as TextSpan).children!.first as TextSpan;
+      final decimales = cifra.children!.last as TextSpan;
+      expect(decimales.text, ',00');
+      expect(decimales.style!.fontSize, cifra.style!.fontSize! * 0.6);
+      expect(decimales.style!.color, isNot(cifra.style!.color));
+    },
+  );
 }

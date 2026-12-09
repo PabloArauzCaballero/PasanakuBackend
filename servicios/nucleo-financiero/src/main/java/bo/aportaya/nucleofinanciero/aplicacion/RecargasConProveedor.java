@@ -96,6 +96,16 @@ public class RecargasConProveedor {
 
     public record Solicitada(CU10RecargarSaldo.SalidaSolicitud salida, Optional<CobroQr> qr) {}
 
+    /**
+     * Tesoreria fuerza una consulta al banco sin esperar a la consulta automatica (H3.S2.M3). No es un segundo
+     * camino para acreditar: el banco es quien dice si la orden se pago, y sin su confirmacion por el importe exacto
+     * no se mueve nada. Quien fuerza no tiene que ser la titular (el permiso {@code TESORERIA} se exige en el
+     * controlador); la acreditacion la escribe el Sistema, conservando en el contexto a quien la pidio.
+     */
+    public CU10RecargarSaldo.SalidaAcreditacion forzarConsulta(UUID ordenId, ContextoSesion ctx) {
+        return confirmar(ordenId, ReglasDeEjecucion.comoOperacion(ctx));
+    }
+
     public CU10RecargarSaldo.SalidaAcreditacion confirmar(UUID ordenId, ContextoSesion ctx) {
         var orden = recargas.consultarPropia(ordenId, ctx);
         Confirmacion confirmacion;
@@ -160,6 +170,19 @@ public class RecargasConProveedor {
     private CU10RecargarSaldo.SalidaAcreditacion pendiente(Orden orden, Confirmacion confirmacion, ContextoSesion ctx) {
         switch (confirmacion.estado()) {
             case "CONFIRMADO" -> {
+                // Pagada fuera de plazo (U3): el banco cobro y el libro ya no puede acreditar. Es un problema para
+                // una persona, no un rechazo mudo: queda la evidencia y la alerta, sin mover saldo.
+                if (orden.expiraEn() != null
+                        && confirmacion.liquidadaEn() != null
+                        && !confirmacion.liquidadaEn().isBefore(orden.expiraEn())) {
+                    return discrepancia(
+                            orden,
+                            Tipo.ESTADO_CONTRADICTORIO,
+                            huellaDe(confirmacion),
+                            Optional.empty(),
+                            "El proveedor cobro esta orden despues de su vencimiento.",
+                            ctx);
+                }
                 try {
                     return recargas.acreditar(orden.id(), confirmacion, ctx);
                 } catch (ErrorDeNegocio conflicto) {
