@@ -7,6 +7,7 @@ import bo.aportaya.aportes.web.generado.AportesApi;
 import bo.aportaya.aportes.web.generado.modelo.SalidaCobro;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -22,7 +23,7 @@ import org.springframework.http.ResponseEntity;
 /**
  * CU-21, el cobro de la cuota (F1.L1.M11). Nada del cobro sale del cuerpo: el monto es el pendiente que lee el
  * servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija el servidor. {@code cobrarAporte} se
- * retiro (D28, regla 98.1.3): su ruta responde 410 en {@link CobroRetiradoController}.
+ * retiro (D28, regla 98.1.3): su ruta, {@code cobroDeCuotaRetirado}, responde 410.
  */
 abstract class RutasDelCobroDeAportes implements AportesApi {
 
@@ -60,6 +61,16 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
                 admisible.periodoAbierto(),
                 admisible.rotulo(),
                 ctx));
+    }
+
+    /** D28: la ruta del cobro por cuerpo se retiro; 410 sin leer nada ni tocar la obligacion (regla 91.3). */
+    @Override
+    @Deprecated
+    @Permiso("BILLETERA_OPERAR")
+    public ResponseEntity<Void> cobroDeCuotaRetirado(UUID obligacionId) {
+        throw new OperacionRetirada(
+                CodigoError.de(21, 11),
+                "Esta version de la app ya no puede pagar cuotas: actualizala para pagar con tu saldo.");
     }
 
     /**

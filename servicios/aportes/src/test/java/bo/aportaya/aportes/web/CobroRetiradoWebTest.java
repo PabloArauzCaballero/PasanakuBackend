@@ -4,6 +4,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
+import bo.aportaya.aportes.aplicacion.ConsultarEstadoDelParticipante;
+import bo.aportaya.aportes.aplicacion.ConsultarPrimeraCuota;
+import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDelPeriodo;
+import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDiario;
+import bo.aportaya.aportes.aplicacion.GenerarObligacionesDelPeriodo;
+import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.UUID;
@@ -11,17 +18,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
  * D28 · {@code cobrarAporte} se retiro: {@code POST /aportes/obligaciones/{id}/pagos} responde 410 AP-CU21-11 con el
- * mensaje de actualizar la app y no hace nada. Esta clase carga SOLO su controlador: ningun caso de uso ni doble de otro
- * servicio esta presente, asi que si la ruta tocara la obligacion, el pago o {@code grupos}, el contexto no arrancaria.
+ * mensaje de actualizar la app y no hace nada. Los casos de uso son dobles sin
+ * programar: si la ruta los tocara, el 410 no saldria.
  * Tres niveles: correcto (el cuerpo viejo de la app), limite (cuerpo vacio, sin clave de idempotencia) e invalido (sin
  * sesion, sin permiso).
  */
-@PruebaWeb(CobroRetiradoController.class)
+@PruebaWeb(AportesController.class)
 class CobroRetiradoWebTest {
 
     private static final UUID OBLIGACION = UUID.fromString("d2800000-0000-4000-8000-000000000001");
@@ -32,6 +40,30 @@ class CobroRetiradoWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private CU21CobrarAporte cu21;
+
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo conSaldo;
+
+    @MockitoBean
+    private HechosDeGrupos grupos;
+
+    @MockitoBean
+    private ConsultarEstadoDelParticipante estados;
+
+    @MockitoBean
+    private ConsultarRecaudoDelPeriodo recaudos;
+
+    @MockitoBean
+    private GenerarObligacionesDelPeriodo calendario;
+
+    @MockitoBean
+    private ConsultarRecaudoDiario recaudosDiarios;
+
+    @MockitoBean
+    private ConsultarPrimeraCuota primeraCuota;
 
     private MockHttpServletRequestBuilder llamar(String cuerpo) {
         return post("/aportes/obligaciones/{id}/pagos", OBLIGACION)

@@ -7,7 +7,7 @@
 
 | Servicio | Endpoints | Con prueba web | Con CU | CU con prueba de integración | En algún flujo |
 |---|---:|---:|---:|---:|---:|
-| aportes | 23 | 23 | 17 | 15 | 2 |
+| aportes | 24 | 24 | 17 | 15 | 2 |
 | auditoria | 22 | 16 | 11 | 11 | 0 |
 | conversaciones | 27 | 13 | 0 | 0 | 0 |
 | cumplimiento | 33 | 26 | 16 | 15 | 0 |
@@ -24,7 +24,7 @@
 | publicidad | 68 | 43 | 30 | 27 | 0 |
 | tarifas | 18 | 15 | 14 | 14 | 0 |
 | transparencia | 24 | 15 | 18 | 15 | 0 |
-| **Total** | 513 | 405 | 302 | 280 | 12 |
+| **Total** | 514 | 406 | 302 | 280 | 12 |
 
 ## Por endpoint
 
@@ -34,6 +34,7 @@
 | aportes | GET | `/aportes/grupos/{grupoId}/primera-cuota` | `consultarPrimeraCuota` | sí | CU-60 | **no** | — |
 | aportes | GET | `/aportes/obligaciones/{obligacionId}` | `consultarMiObligacion` | sí | — | — | — |
 | aportes | POST | `/aportes/obligaciones/{obligacionId}/pago-con-saldo` | `pagarCuotaConSaldo` | sí | — | — | aporte-mora-cobertura |
+| aportes | POST | `/aportes/obligaciones/{obligacionId}/pagos` | `cobroDeCuotaRetirado` | sí | — | — | — |
 | aportes | GET | `/aportes/participantes/{participanteId}/estado` | `consultarEstadoDelParticipante` | sí | CU-21 | sí | — |
 | aportes | GET | `/aportes/participantes/{participanteId}/obligaciones-abiertas` | `listarMisObligacionesAbiertas` | sí | — | — | — |
 | aportes | GET | `/aportes/periodos/{periodoId}/cuotas` | `consultarCuotasDelPeriodo` | sí | CU-21 | sí | — |
