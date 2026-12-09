@@ -47,7 +47,6 @@ class CU21ReintentoConcurrenteTest extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-" + clave,
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
     }

@@ -63,7 +63,7 @@ class _PieDelTour extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: Boton(
-                  texto: esUltima ? '¡Entendido, a jugar!' : 'Siguiente etapa',
+                  texto: esUltima ? 'Entendido' : 'Siguiente etapa',
                   variante: BotonVariante.primario,
                   onPressed: onSiguiente,
                 ),

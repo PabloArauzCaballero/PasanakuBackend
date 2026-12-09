@@ -120,7 +120,6 @@ public class CU21CobrarAporte {
                     entrada.canal(),
                     entrada.referenciaProveedor(),
                     entrada.claveIdempotencia(),
-                    entrada.esManual(),
                     Optional.of(ctx.usuarioId()),
                     ahora);
 
@@ -222,7 +221,6 @@ public class CU21CobrarAporte {
             String canal,
             String referenciaProveedor,
             Optional<UUID> proveedorId,
-            boolean esManual,
             boolean periodoAbierto,
             Optional<HechosDeGrupos.Rotulo> rotulo) {
 
@@ -235,7 +233,6 @@ public class CU21CobrarAporte {
                 String canal,
                 String referenciaProveedor,
                 Optional<UUID> proveedorId,
-                boolean esManual,
                 boolean periodoAbierto) {
             this(
                     claveIdempotencia,
@@ -245,7 +242,6 @@ public class CU21CobrarAporte {
                     canal,
                     referenciaProveedor,
                     proveedorId,
-                    esManual,
                     periodoAbierto,
                     Optional.empty());
         }

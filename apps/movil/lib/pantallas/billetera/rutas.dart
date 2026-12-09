@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../pantallas/billetera/pantalla_de_saldo.dart';
 import '../../pantallas/billetera/pantalla_extracto.dart';
+import '../../pantallas/billetera/pantalla_qr_de_recarga.dart';
 import '../../pantallas/billetera/pantalla_recargar.dart';
 import '../../pantallas/billetera/pantalla_retirar.dart';
 import '../../pantallas/billetera/pantalla_transferir.dart';
@@ -29,6 +30,18 @@ final List<RouteBase> rutasBilletera = [
       titulo: TextosBilletera.recargar,
       cuentaId: state.uri.queryParameters['cuenta'],
       construir: (id) => PantallaRecargar(cuentaId: id),
+    ),
+  ),
+  GoRoute(
+    path: '/billetera/recargas/:ordenId',
+    name: 'billetera.recarga-qr',
+    builder: (context, state) => PantallaConCuenta(
+      titulo: TextosBilletera.recargar,
+      cuentaId: state.uri.queryParameters['cuenta'],
+      construir: (id) => PantallaQrDeRecarga(
+        cuentaId: id,
+        ordenId: state.pathParameters['ordenId']!,
+      ),
     ),
   ),
   GoRoute(

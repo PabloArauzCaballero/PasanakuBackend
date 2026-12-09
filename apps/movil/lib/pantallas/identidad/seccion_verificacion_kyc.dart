@@ -12,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'dominio/kyc_del_titular.dart';
+import 'dominio/nivel_kyc_de_la_sesion.dart';
+import 'escalera_de_nivel_kyc.dart';
 import 'textos_del_perfil.dart';
 
 /// La verificación de identidad como **cabecera del perfil** (ADR-053): un escudo en un
@@ -96,6 +98,8 @@ class SeccionVerificacionKyc extends ConsumerWidget {
                       tono: _tonoDe(expediente.estado),
                     ),
                   ),
+                  const SizedBox(height: Espacio.s3),
+                  const _NivelDeVerificacion(),
                   if (faltantes.isNotEmpty &&
                       kycAdmiteCorreccion(expediente)) ...[
                     const SizedBox(height: Espacio.s3),
@@ -133,4 +137,40 @@ class SeccionVerificacionKyc extends ConsumerWidget {
     EstadoDeVerificacionEstadoEnum.EN_REVISION => Tono.info,
     EstadoDeVerificacionEstadoEnum.PENDIENTE => Tono.aviso,
   };
+}
+
+/// El peldaño de verificación debajo del chip de estado. Es un dato secundario: si no se
+/// puede leer, lo dice y deja reintentar sin tapar el resto de la tarjeta.
+class _NivelDeVerificacion extends ConsumerWidget {
+  const _NivelDeVerificacion();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = Tokens.of(context);
+    return ref
+        .watch(nivelKycDeLaSesionProvider)
+        .when(
+          loading: () => Text(
+            TextosPerfil.nivelConsultando,
+            style: Tipo.cuerpoChico.copyWith(color: t.text2),
+          ),
+          error: (_, _) => Row(
+            children: [
+              Expanded(
+                child: Text(
+                  TextosPerfil.nivelError,
+                  style: Tipo.cuerpoChico.copyWith(color: t.text2),
+                ),
+              ),
+              TextButton(
+                onPressed: () => ref.invalidate(nivelKycDeLaSesionProvider),
+                child: const Text(TextosPerfil.identidadReintentar),
+              ),
+            ],
+          ),
+          data: (nivel) => nivel == null
+              ? const SizedBox.shrink()
+              : EscaleraDeNivelKyc(nivel: nivel),
+        );
+  }
 }

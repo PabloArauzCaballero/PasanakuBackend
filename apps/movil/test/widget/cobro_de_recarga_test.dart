@@ -32,6 +32,11 @@ SalidaRecarga _orden({String origen = 'PRUEBA'}) {
   final cuerpo = Map<String, dynamic>.from(
     ejemplo('nucleo-financiero', 'solicitarRecarga', 'qrDePrueba')['cuerpo'],
   );
+  // Vence en el futuro: con la fecha fija del ejemplo, la cuenta regresiva ya habría vencido.
+  cuerpo['expiraEn'] = DateTime.now()
+      .add(const Duration(minutes: 10))
+      .toUtc()
+      .toIso8601String();
   cuerpo['cobroQr'] = <String, dynamic>{
     ...(cuerpo['cobroQr'] as Map<String, dynamic>),
     'origen': origen,
@@ -93,7 +98,11 @@ Future<({Dio dio, _Haptica haptica, List<String?> claves})> _montar(
   await tester.pumpWidget(
     conApp(
       Scaffold(
-        body: CobroDeRecarga(orden: conOrden ?? _orden(), cuentaId: cuenta),
+        body: CobroDeRecarga(
+          orden: conOrden ?? _orden(),
+          cuentaId: cuenta,
+          generarOtro: () {},
+        ),
       ),
       dio: dio,
       haptica: haptica,

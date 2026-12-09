@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS aportes.obligacion_aporte (
   CONSTRAINT ck_obligacion_aporte_monto_recargo CHECK (monto_recargo >= 0),
   CONSTRAINT ck_obligacion_aporte_monto_condonado CHECK (monto_condonado >= 0),
   CONSTRAINT ck_obligacion_aporte_monto_cubierto_garantia CHECK (monto_cubierto_garantia >= 0),
-  CONSTRAINT ck_obligacion_aporte_estado CHECK (estado IN ('ANULADO', 'CONDONADO', 'CUBIERTO_POR_GARANTIA', 'EN_MORA', 'EN_VERIFICACION', 'EXONERADO', 'PAGADO', 'PAGADO_PARCIAL', 'PENDIENTE', 'PROGRAMADO', 'REPORTADO_POR_USUARIO', 'REPROGRAMADO', 'VENCIDO'))
+  CONSTRAINT ck_obligacion_aporte_estado CHECK (estado IN ('ANULADO', 'CONDONADO', 'CUBIERTO_POR_GARANTIA', 'EN_MORA', 'EXONERADO', 'PAGADO', 'PAGADO_PARCIAL', 'PENDIENTE', 'PROGRAMADO', 'REPROGRAMADO', 'VENCIDO'))
 );
 
 -- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).

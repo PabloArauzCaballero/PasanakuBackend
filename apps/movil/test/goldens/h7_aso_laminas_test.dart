@@ -6,7 +6,9 @@ import 'package:aportaya_movil/pantallas/identidad/dominio/kyc_del_titular.dart'
 import 'package:aportaya_movil/pantallas/identidad/pantalla_perfil.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/mi_cobro.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/tarjeta_de_entrega.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proxima_cuota.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/mis_grupos.dart';
+import 'cuotas_de_golden.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_mis_grupos.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/vista_enlace_del_grupo.dart';
 import 'package:aportaya_movil/pantallas/soporte/pantalla_centro_de_ayuda.dart';
@@ -229,6 +231,12 @@ void main() {
                 estado: EstadoDeVerificacionEstadoEnum.APROBADA,
                 fotos: const [],
               ),
+            ),
+            proximaCuotaProvider.overrideWith(
+              (ref) async => (await cuotasDeGolden(
+                CuotasDeGolden.porVencer,
+                pendiente: '250.00',
+              )).first,
             ),
             misGruposProvider.overrideWith(
               (ref) async => const [

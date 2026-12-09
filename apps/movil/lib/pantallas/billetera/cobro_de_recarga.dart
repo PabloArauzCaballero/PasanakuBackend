@@ -8,165 +8,163 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../dominio/cu10_pago_de_prueba.dart';
+import '../../dominio/cu10_seguimiento_de_recarga.dart';
+import '../../dominio/cu13_consultar_saldo.dart';
 import '../../proveedores/haptica.dart';
 import '../../proveedores/pagos_de_prueba.dart';
 import 'acciones_del_cobro.dart';
+import 'disposicion_del_cobro.dart';
 import 'pasos_para_pagar.dart';
 import 'recarga_acreditada.dart';
+import 'reanudar_al_volver.dart';
+import 'resultado_de_recarga.dart';
 import 'saldo_de_la_recarga.dart';
 import 'tarjeta_del_qr.dart';
 import 'textos.dart';
+import 'textos_de_recarga.dart';
 
 /// La orden de recarga con su QR dinámico. Arriba, la tarjeta protagonista (el estado del pago,
-/// cuánto se acredita y el QR); al lado o debajo, cómo pagar, el saldo como dato secundario y la
-/// única acción del momento. Con un QR de PRUEBA (solo TEST) ofrece «Simular pago»; al
-/// acreditarse, la tarjeta confirma y el saldo cuenta del valor anterior al nuevo.
+/// cuánto se acredita, el QR y cuánto falta para que venza); al lado o debajo, cómo pagar, el
+/// saldo como dato secundario y la única acción del momento.
 ///
-/// El saldo va siempre en la misma columna y con la misma clave: así es el MISMO `MontoQueSube`
-/// antes y después del pago, y sube desde donde estaba en vez de rearmarse.
-class CobroDeRecarga extends ConsumerWidget {
+/// **El estado lo manda el servidor**: la pantalla sigue la orden (`seguimientoDeRecargaProvider`)
+/// y pasa a «Acreditada», «Rechazada» o «Vencida» solo cuando el servidor lo dice (o cuando la
+/// cuenta regresiva llega a cero); al acreditarse relee el saldo y los movimientos, nunca los
+/// suma en memoria. Con un QR de PRUEBA (solo TEST) ofrece «Simular pago».
+class CobroDeRecarga extends ConsumerStatefulWidget {
   const CobroDeRecarga({
     super.key,
     required this.orden,
     required this.cuentaId,
+    required this.generarOtro,
   });
   final SalidaRecarga orden;
   final String cuentaId;
 
-  /// Desde este ancho, la tarjeta y el resto van en dos columnas: en una tableta, una sola
-  /// columna estirada deja el QR flotando en el medio y los textos en renglones larguísimos.
-  static const anchoDeDosColumnas = Espacio.s7 * 14;
-
-  /// El ancho máximo de todo el contenido, para que en pantallas grandes no se desparrame.
-  static const anchoMaximo = Espacio.s7 * 20;
-
-  void _pagar(WidgetRef ref) => ref
-      .read(pagarRecargaDePruebaProvider.notifier)
-      .pagar(cuentaId: cuentaId, ordenId: orden.ordenRecargaId);
-
-  bool _dePrueba(WidgetRef ref) =>
-      ref.watch(pagosDePruebaProvider) &&
-      orden.cobroQr?.origen == CobroQrRecargaOrigenEnum.PRUEBA;
+  /// «Generar otro QR»: la pantalla decide cómo empieza una recarga nueva.
+  final VoidCallback generarOtro;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final dePrueba = _dePrueba(ref);
-    ref.listen(pagarRecargaDePruebaProvider, (anterior, siguiente) {
-      if (anterior?.value == null && siguiente.value != null) {
-        unawaited(ref.read(hapticaProvider).exito().catchError((Object _) {}));
+  ConsumerState<CobroDeRecarga> createState() => _CobroDeRecargaState();
+}
+
+class _CobroDeRecargaState extends ConsumerState<CobroDeRecarga> {
+  bool _vencidaLocal = false;
+  bool _exitoAnunciado = false;
+
+  String get _ordenId => widget.orden.ordenRecargaId;
+
+  void _pagar() => ref
+      .read(pagarRecargaDePruebaProvider.notifier)
+      .pagar(cuentaId: widget.cuentaId, ordenId: _ordenId);
+
+  void _alAcreditarse() {
+    // El saldo y los movimientos se vuelven a LEER del servidor (regla 91.1.5).
+    ref.invalidate(saldoProvider(widget.cuentaId));
+    ref.invalidate(movimientosBilleteraProvider(widget.cuentaId));
+    final mensajes = ScaffoldMessenger.maybeOf(context);
+    mensajes?.showSnackBar(
+      const SnackBar(content: Text(TextosDeRecarga.recargaAcreditadaAviso)),
+    );
+    _anunciarExito();
+  }
+
+  /// Una sola vez por orden, venga la acreditación del pago de prueba o del seguimiento.
+  void _anunciarExito() {
+    if (_exitoAnunciado) return;
+    _exitoAnunciado = true;
+    unawaited(ref.read(hapticaProvider).exito().catchError((Object _) {}));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(seguimientoDeRecargaProvider(_ordenId), (anterior, siguiente) {
+      final antes = anterior?.value?.estado;
+      if (siguiente.value?.estado == 'ACREDITADA' && antes != 'ACREDITADA') {
+        _alAcreditarse();
       }
     });
+    ref.listen(pagarRecargaDePruebaProvider, (anterior, siguiente) {
+      if (anterior?.value == null && siguiente.value != null) _anunciarExito();
+    });
+    final vigente =
+        ref.watch(seguimientoDeRecargaProvider(_ordenId)).value ?? widget.orden;
     final pago = ref.watch(pagarRecargaDePruebaProvider);
     final acreditada = pago.value;
-    final principal = acreditada != null
-        ? RecargaAcreditada(orden: orden)
-        : TarjetaDelQr(orden: orden, dePrueba: dePrueba, fallo: pago.hasError);
-    final simulable = dePrueba && acreditada == null && !pago.hasError;
+    final estado = vigente.estado;
+    final acreditadaPorElBanco = estado == 'ACREDITADA' || acreditada != null;
+    final rechazada = estado == 'RECHAZADA';
+    final vencida =
+        estado == 'EXPIRADA' || (_vencidaLocal && estado == 'PENDIENTE');
+    final cerrada = rechazada || vencida;
+    final dePrueba =
+        ref.watch(pagosDePruebaProvider) &&
+        vigente.cobroQr?.origen == CobroQrRecargaOrigenEnum.PRUEBA;
+    final simulable =
+        dePrueba && !acreditadaPorElBanco && !cerrada && !pago.hasError;
     final hayAccion = AccionesDelCobro.hayAccion(
-      acreditada: acreditada != null,
+      acreditada: acreditadaPorElBanco,
       simulable: simulable,
     );
-    final accion = AccionesDelCobro(
-      acreditada: acreditada != null,
-      simulable: simulable,
-      pagando: pago.isLoading,
-      pagar: () => _pagar(ref),
-    );
-    return LayoutBuilder(
-      builder: (context, limites) {
-        final dosColumnas = limites.maxWidth >= anchoDeDosColumnas;
-        // Con error, el aviso es lo primero que se lee (arriba de todo en una columna, arriba de
-        // la columna de al lado en dos), y su botón es el reintento.
-        final aviso = pago.hasError
-            ? Tarjeta(
-                relleno: false,
-                child: EstadoError(
-                  error: pago.error!,
-                  reintentar: () => _pagar(ref),
-                ),
-              )
-            : null;
-        final secundario = Column(
-          key: const ValueKey('columna-secundaria'),
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (dosColumnas && aviso != null) ...[
-              aviso,
-              const SizedBox(height: Espacio.s5),
-            ],
-            if (acreditada == null) ...[
-              const PasosParaPagar(),
-              const SizedBox(height: Espacio.s5),
-            ],
+    final principal = acreditadaPorElBanco
+        ? RecargaAcreditada(orden: vigente)
+        : cerrada
+        ? RecargaSinAcreditar(
+            cierre: rechazada
+                ? CierreDeRecarga.rechazada
+                : CierreDeRecarga.vencida,
+            generarOtro: widget.generarOtro,
+          )
+        : TarjetaDelQr(
+            orden: vigente,
+            dePrueba: dePrueba,
+            fallo: pago.hasError,
+            alVencer: () => setState(() => _vencidaLocal = true),
+          );
+    final aviso = pago.hasError
+        ? Tarjeta(
+            relleno: false,
+            child: EstadoError(error: pago.error!, reintentar: _pagar),
+          )
+        : null;
+    return ReanudarAlVolver(
+      alVolver: () =>
+          ref.read(seguimientoDeRecargaProvider(_ordenId).notifier).reanudar(),
+      child: DisposicionDelCobro(
+        principal: principal,
+        aviso: aviso,
+        secundario: [
+          if (!acreditadaPorElBanco && !cerrada) ...[
+            const PasosParaPagar(),
+            const SizedBox(height: Espacio.s5),
+          ],
+          if (!cerrada)
             SaldoDeLaRecarga(
               key: const ValueKey('saldo-de-la-recarga'),
-              cuentaId: cuentaId,
+              cuentaId: widget.cuentaId,
               saldoDespues: acreditada?.saldoDespues,
             ),
-            if (acreditada == null && !dePrueba && !pago.hasError) ...[
-              const SizedBox(height: Espacio.s3),
-              Text(
-                TextosBilletera.recargaPendienteDetalle,
-                style: Tipo.cuerpoChico.copyWith(
-                  color: Tokens.of(context).text2,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-            // En dos columnas la acción cierra la columna; en una, va anclada abajo.
-            if (dosColumnas && hayAccion) ...[
-              const SizedBox(height: Espacio.s5),
-              accion,
-            ],
-          ],
-        );
-        final contenido = SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: Espacio.s4),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: anchoMaximo),
-              child: dosColumnas
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: principal),
-                        const SizedBox(width: Espacio.s5),
-                        Expanded(child: secundario),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (aviso != null) ...[
-                          aviso,
-                          const SizedBox(height: Espacio.s5),
-                        ],
-                        principal,
-                        const SizedBox(height: Espacio.s5),
-                        secundario,
-                      ],
-                    ),
+          if (!acreditadaPorElBanco &&
+              !cerrada &&
+              !dePrueba &&
+              !pago.hasError) ...[
+            const SizedBox(height: Espacio.s3),
+            Text(
+              TextosBilletera.recargaPendienteDetalle,
+              style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).text2),
+              textAlign: TextAlign.center,
             ),
-          ),
-        );
-        // La misma forma que el botón «Recargar» del paso anterior: fuera del scroll, abajo. El
-        // contenido queda siempre en el mismo lugar del árbol, haya pie o no, para que el saldo
-        // no se rearme al pasar de un estado a otro.
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: contenido),
-            if (!dosColumnas && hayAccion)
-              Padding(
-                padding: const EdgeInsets.only(
-                  top: Espacio.s3,
-                  bottom: Espacio.s4,
-                ),
-                child: accion,
-              ),
           ],
-        );
-      },
+        ],
+        accion: hayAccion
+            ? AccionesDelCobro(
+                acreditada: acreditadaPorElBanco,
+                simulable: simulable,
+                pagando: pago.isLoading,
+                pagar: _pagar,
+              )
+            : null,
+      ),
     );
   }
 }

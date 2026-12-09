@@ -456,7 +456,6 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `pagador_documento` | VARCHAR(30) | quién pagó realmente. Muchas veces paga el esposo, la madre o el jefe por el participante. Registrarlo es necesario para cumplimiento (detectar que una sola persona está pagando por seis participantes distintos, patrón de participantes ficticios) y para resolver reclamos. | VARCHAR(30), opcional, sensibilidad personal. | PERSONAL |
 | `cuenta_origen_enmascarada` | VARCHAR(40) | Atributo que representa cuenta origen enmascarada en el modelo de `pago`. | VARCHAR(40), opcional. | NINGUNA |
 | `registrado_por` | UUID | distingue el pago que entró solo por webhook del que un operador cargó a mano contra un comprobante. Los segundos son intrínsecamente más riesgosos y deben poder auditarse aparte. | UUID, opcional, referencia a `usuario`. | NINGUNA |
-| `es_manual` | BOOLEAN | distingue el pago que entró solo por webhook del que un operador cargó a mano contra un comprobante. Los segundos son intrínsecamente más riesgosos y deben poder auditarse aparte. | BOOLEAN, obligatoria. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria. | NINGUNA |
 
 ### `plan_regularizacion`

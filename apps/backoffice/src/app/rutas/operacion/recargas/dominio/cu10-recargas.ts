@@ -67,3 +67,25 @@ export class BusquedaDeRecarga {
     }
   }
 }
+
+/** Los centavos de una cadena decimal «140.00» sin pasar por `number` (regla 91.1.1). */
+function centavos(monto: string): bigint {
+  const [entero, fraccion = ''] = monto.split('.')
+  return BigInt(entero + (fraccion + '00').slice(0, 2))
+}
+
+const aMonto = (c: bigint): string => `${c / 100n}.${(c % 100n).toString().padStart(2, '0')}`
+
+/**
+ * Si el asiento cuadra: la suma del debe contra la del haber por moneda, exacta. La base lo garantiza con una restricción
+ * diferida; acá se MUESTRA lo que el mayor dice, y si alguna vez no cuadra (o las líneas vienen vacías) se avisa.
+ */
+export function cuadreDelAsiento(
+  lineas: ReadonlyArray<{ debe: { monto: string; moneda: string }; haber: { monto: string; moneda: string } }>,
+): { balanceado: boolean; debe: string; haber: string; moneda: string } {
+  if (lineas.length === 0) return { balanceado: false, debe: '0.00', haber: '0.00', moneda: '' }
+  const monedas = new Set(lineas.flatMap((l) => [l.debe.moneda, l.haber.moneda]))
+  const debe = lineas.reduce((a, l) => a + centavos(l.debe.monto), 0n)
+  const haber = lineas.reduce((a, l) => a + centavos(l.haber.monto), 0n)
+  return { balanceado: monedas.size === 1 && debe === haber, debe: aMonto(debe), haber: aMonto(haber), moneda: [...monedas][0] ?? '' }
+}

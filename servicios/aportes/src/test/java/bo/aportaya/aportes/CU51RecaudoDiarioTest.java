@@ -58,8 +58,8 @@ class CU51RecaudoDiarioTest extends BaseDeAportes {
                 INSERT INTO aportes.pago
                     (id, obligacion_id, monto, moneda, monto_comision_proveedor, monto_neto_acreditado,
                      canal, estado, fecha_hora_pago, fecha_hora_acreditacion, referencia_proveedor,
-                     es_manual, clave_idempotencia)
-                VALUES (?, ?, ?, ?, 0, ?, 'QR_INTEROPERABLE', ?, ?::timestamptz, ?::timestamptz, ?, false, ?)
+                     clave_idempotencia)
+                VALUES (?, ?, ?, ?, 0, ?, 'QR_INTEROPERABLE', ?, ?::timestamptz, ?::timestamptz, ?, ?)
                 """,
                 id,
                 o.id(),

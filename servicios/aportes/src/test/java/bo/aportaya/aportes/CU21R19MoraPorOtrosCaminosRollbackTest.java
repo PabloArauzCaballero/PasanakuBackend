@@ -117,7 +117,6 @@ class CU21R19MoraPorOtrosCaminosRollbackTest extends BaseDeReversaDeAporte {
                 "BILLETERA_MOVIL",
                 "ref-" + UUID.randomUUID(),
                 Optional.empty(),
-                false,
                 true);
 
         assertThatThrownBy(() -> transaccion.execute(t -> rota.acreditar(entrada, contextoDe(usuario))))

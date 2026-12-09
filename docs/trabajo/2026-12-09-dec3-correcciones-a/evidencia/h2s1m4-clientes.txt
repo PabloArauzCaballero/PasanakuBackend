@@ -1,0 +1,19 @@
+generateOpenApiClients rc=0
+ M apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+ M clientes/dart/garantia/lib/aportaya_cliente_garantia.dart
+ M docs/auditoria-produccion/endpoints.md
+ M docs/catalogo-de-flujos/matriz.md
+ M postman/coleccion/garantia.postman_collection.json
+ M postman/humo/garantia.humo.postman_collection.json
+ M servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+ M servicios/entregas/README.md
+ M servicios/nucleo-financiero/README.md
+?? docs/trabajo/2026-12-09-dec3-correcciones-a/evidencia/h2s1m1-grep.txt
+default_api.dart
+respaldo_api.dart
+clientes/dart/garantia/doc/RespaldoApi.md
+clientes/dart/garantia/test/respaldo_api_test.dart
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/umbral: sin limite (`maxLength`/`maximum`/`maxItems`)
+Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+rc=0
+flutter analyze apps/movil tras regenerar clientes y quitar los restos de RespaldoApi: ver línea anterior

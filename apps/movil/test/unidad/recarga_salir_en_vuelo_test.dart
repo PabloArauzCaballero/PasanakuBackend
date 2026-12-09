@@ -60,7 +60,7 @@ void main() {
       Object? errorEnVuelo;
       final envio = c
           .read(recargarSaldoProvider.notifier)
-          .enviar(cuentaId: _cuenta, monto: '100.00', medio: 'QR')
+          .enviar(cuentaId: _cuenta, monto: '100.00')
           .catchError((Object e) {
             errorEnVuelo = e;
           });
@@ -79,7 +79,7 @@ void main() {
       await c.read(recargarSaldoProvider.future);
       await c
           .read(recargarSaldoProvider.notifier)
-          .enviar(cuentaId: _cuenta, monto: '100.00', medio: 'QR');
+          .enviar(cuentaId: _cuenta, monto: '100.00');
       expect(
         errorEnVuelo,
         isNull,

@@ -70,7 +70,6 @@ class CU100PasarelaSimuladaTest extends BaseDeAportes {
                                 "QR_INTEROPERABLE",
                                 orden.referenciaProveedor(),
                                 Optional.empty(),
-                                false,
                                 true),
                         ctx))
                 .pagoId();

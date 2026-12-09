@@ -50,7 +50,6 @@ class CU19RecaudoTrasReembolsoTest extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref",
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
         UUID periodo = dsl.fetchOne("SELECT periodo_id FROM aportes.obligacion_aporte WHERE id = ?", obligacion.id())

@@ -95,7 +95,6 @@ public class CU21PagarConSaldo {
                         CANAL_SALDO,
                         referenciaDelCobro(lectura, claveIdempotencia, obligacionId),
                         Optional.empty(),
-                        false,
                         periodoAbierto,
                         rotulo),
                 ctx);

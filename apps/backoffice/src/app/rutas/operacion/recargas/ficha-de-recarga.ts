@@ -7,7 +7,7 @@ import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
-import { BusquedaDeRecarga } from './dominio/cu10-recargas'
+import { BusquedaDeRecarga, cuadreDelAsiento } from './dominio/cu10-recargas'
 import { textosRecargas } from './textos'
 
 /** El estado nunca viaja solo por color (95.4.6): el chip lleva el texto y el tono lo refuerza. */
@@ -16,8 +16,8 @@ const tonoDe = (estado: string): 'ok' | 'aviso' | 'error' | 'neutro' =>
 
 /**
  * CU-10 · la ficha de una recarga para operación (`verRecargaParaOperacion`, exige `RECARGA_VER`). Solo lectura. Resuelve
- * los estados de una vista que depende de la red: cargando, con datos, la orden no existe, sin acceso y error. El
- * contrato trae el id del asiento pero no sus líneas, así que la ficha dice si hay asiento enlazado; que `debe = haber`
+ * los estados de una vista que depende de la red: cargando, con datos, la orden no existe, sin acceso y error. Con
+ * asiento, muestra sus líneas tal como están en el mayor y la marca «balanceado» (o avisa del descuadre); que `debe = haber`
  * lo garantiza la base (restricción diferida), no esta pantalla.
  */
 @Component({
@@ -63,6 +63,27 @@ const tonoDe = (estado: string): 'ok' | 'aviso' | 'error' | 'neutro' =>
                 <h2>{{ t.asiento }}</h2>
                 @if (v.asientoContableId) {
                   <p class="enlace"><ap-chip-estado tono="ok">{{ t.asientoEnlazado }}</ap-chip-estado><code>{{ v.asientoContableId }}</code></p>
+                  @if (v.asiento; as a) {
+                    @let cuadre = cuadreDe(a.lineas);
+                    <table class="lineas">
+                      <caption class="solo-lector">{{ t.asiento }}</caption>
+                      <thead><tr><th scope="col">{{ t.lineas.cuenta }}</th><th scope="col">{{ t.lineas.debe }}</th><th scope="col">{{ t.lineas.haber }}</th></tr></thead>
+                      <tbody>
+                        @for (l of a.lineas; track $index) {
+                          <tr>
+                            <th scope="row"><code>{{ l.cuenta }}</code></th>
+                            <td><ap-monto [monto]="l.debe.monto" [moneda]="l.debe.moneda" [etiqueta]="t.lineas.debe" /></td>
+                            <td><ap-monto [monto]="l.haber.monto" [moneda]="l.haber.moneda" [etiqueta]="t.lineas.haber" /></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                    @if (cuadre.balanceado) {
+                      <ap-chip-estado tono="ok">{{ t.balanceado }}</ap-chip-estado>
+                    } @else {
+                      <ap-alerta tono="error">{{ t.descuadrado }}</ap-alerta>
+                    }
+                  }
                 } @else if (v.orden.estado === 'ACREDITADA') {
                   <ap-alerta tono="error">{{ t.asientoAusenteAcreditada }}</ap-alerta>
                 } @else if (v.orden.estado === 'PENDIENTE') {
@@ -100,6 +121,10 @@ const tonoDe = (estado: string): 'ok' | 'aviso' | 'error' | 'neutro' =>
     dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
     code { font: var(--t-cuerpo-chico); font-family: var(--mono); overflow-wrap: anywhere; }
     .enlace { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 0; }
+    .lineas { width: 100%; border-collapse: collapse; }
+    .lineas th, .lineas td { padding: var(--s2); text-align: right; border-bottom: var(--borde-fino) solid var(--border); }
+    .lineas th[scope='col']:first-child, .lineas th[scope='row'] { text-align: left; font-weight: inherit; }
+    .solo-lector { position: absolute; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
     .nota { margin: 0; color: var(--text-2); font: var(--t-cuerpo-chico); }
     .discrepancias { display: flex; flex-direction: column; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
     .discrepancias li { display: flex; flex-direction: column; gap: var(--s1); }
@@ -110,6 +135,7 @@ export class FichaDeRecarga {
   protected readonly t = textosRecargas.ficha
   protected readonly c = textosRecargas.ficha.campos
   protected readonly tono = tonoDe
+  protected readonly cuadreDe = cuadreDelAsiento
   protected readonly busqueda = new BusquedaDeRecarga()
   private readonly router = inject(Router)
   /** `recargas/:ordenId` (fila de la bandeja o enlace profundo): la orden llega fijada por la ruta. */

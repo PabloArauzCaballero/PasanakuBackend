@@ -44,7 +44,7 @@
 #   AP-CU34-02  TARIFARIO_VIGENTE_INMUTABLE · se publica la version siguiente (R-TAR-02)
 #   AP-CU34-03  SIN_ACTA_DE_APROBACION · falta el acta del comite (R-LIC-03)
 #   AP-CU34-04  VIGENCIAS_SOLAPADAS    · lo rechaza el EXCLUDE de la base (R-TAR-01)
-#   AP-CU34-06  APROBADOR_DEL_CUERPO   · el aprobador es el actor de la sesion (F1.L5.M28)
+#   AP-CU34-06  (reservado)            · fue el aprobador inventado en el cuerpo; desde 2.0.0 es 400 AP-VAL-02
 #   AP-CU34-05  FILTRO_DE_LISTADO_INVALIDO · estado desconocido o cursor a medias en
 #                                        GET /tarifas/tarifarios (backoffice carril A · A6)
 #
@@ -68,7 +68,7 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 1.3.0
+  version: 2.0.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -96,6 +96,12 @@ info:
     liquidacion que se cierra: los totales salen solo de esa moneda y el cuadre es contra el saldo del mayor en esa
     moneda. Idempotente por (periodo, moneda). 422 AP-CU35-06 queda solo para el pedido sin `moneda` en un mes con
     varias. Sin campos nuevos ni quitados: cambio compatible (lo que antes era siempre 422 ahora cierra con `moneda`).
+
+    2.0.0 (2026-12-09) · H1.S2.M1 (F1.L5.M28, regla 96.2.2): `EntradaPublicacion.aprobadoPor` sale del contrato
+    (estaba `deprecated` con retiro 2027-02-28). CAMBIO INCOMPATIBLE: un cuerpo que lo traiga, aunque nombre al
+    mismo actor, es 400 AP-VAL-02 por campo no declarado (antes se aceptaba si coincidia con la sesion). El
+    aprobador es siempre el actor de la sesion. Fecha de retiro: esta version; ningun cliente del monorepo lo
+    envia (busqueda en apps/, packages/ y clientes/). `AP-CU34-06` queda reservado.
 
 servers:
   - url: /api/v1
@@ -779,13 +785,6 @@ components:
           type: string
           enum: [INCREMENTO, REDUCCION, NUEVO_CONCEPTO, ELIMINACION]
         diasPreaviso: { type: integer, minimum: 0, maximum: 90 }
-        aprobadoPor:
-          type: string
-          format: uuid
-          deprecated: true
-          description: >-
-            DEPRECADO (F1.L5.M28, retiro 2027-02-28). El aprobador es el actor de la sesion; si se
-            envia y nombra a otra persona, 422 AP-CU34-06.
         actaComite:   { type: string, minLength: 1, maxLength: 60 }
         urlPublicacion: { type: string, format: uri }
         hashDocumento:  { type: string, minLength: 64, maxLength: 64 }
