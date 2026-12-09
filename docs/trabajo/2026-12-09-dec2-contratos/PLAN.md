@@ -32,9 +32,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Ruta retirada en aportes responde 410 (`OperacionRetirada`) y se borra `cobrarAporte` del OpenAPI y del controlador | POST a la ruta → 410 con código `AP-CU21-…` | `./gradlew :servicios:aportes:webTest --tests '*Retirad*'` | TODO |
-| H2.S1.M2 | Fixtures de las pruebas que usaban `cobrarAporte` migrados a `pagarCuotaConSaldo` | suites de aportes en verde | `./gradlew :servicios:aportes:test :servicios:aportes:webTest` | TODO |
-| H2.S1.M3 | Clientes regenerados, catálogos y simulado sin `cobrarAporte` | `grep -rI cobrarAporte apps/movil packages` vacío | grep + generadores sin diff | TODO |
+| H2.S1.M1 | Ruta retirada en aportes responde 410 (`OperacionRetirada`) y se borra `cobrarAporte` del OpenAPI y del controlador | POST a la ruta → 410 con código `AP-CU21-…` | `./gradlew :servicios:aportes:webTest --tests '*Retirad*'` | HECHO |
+| H2.S1.M2 | Fixtures de las pruebas que usaban `cobrarAporte` migrados a `pagarCuotaConSaldo` | suites de aportes en verde | `./gradlew :servicios:aportes:test :servicios:aportes:webTest` | HECHO |
+| H2.S1.M3 | Clientes regenerados, catálogos y simulado sin `cobrarAporte` | `grep -rI cobrarAporte apps/movil packages` vacío | grep + generadores sin diff | HECHO |
 
 ## H3 — D29 · Cotización oficial del BCB
 **CA:** Dado el día, cuando corre la tarea, entonces se guarda en `catalogo.tipo_cambio` la cotización oficial con URL, fecha y hora; si la fuente falla no se inventa y se alerta; una cotización vencida rechaza la conversión.

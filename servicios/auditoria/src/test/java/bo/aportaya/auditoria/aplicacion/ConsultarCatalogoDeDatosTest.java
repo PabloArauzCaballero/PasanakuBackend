@@ -192,7 +192,7 @@ class ConsultarCatalogoDeDatosTest {
                 .filter(o -> o.getCasoDeUso().equals("CU-21"))
                 .findFirst()
                 .orElseThrow();
-        assertThat(cu21.getEndpoints()).extracting(e -> e.getOperationId()).contains("pagarCuotaConSaldo");
+        assertThat(cu21.getEndpoints()).extracting(e -> e.getOperationId()).contains("consultarEstadoDelParticipante");
 
         // La infraestructura no la nombra ningún caso de uso: sin operaciones, y el contrato lo admite vacío.
         var borrador = new ObjectMapper()

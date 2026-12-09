@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:aportes:test :servicios:aportes:webTest :servicios:auditoria:test :servicios:auditoria:webTest -> BUILD SUCCESSFUL
+aportes test 97/0 · webTest 124/0 · auditoria test 66/0 · webTest 82/0 (tests/fallos)
+name="bo.aportaya.aportes.web.CobroRetiradoWebTest" tests="4" skipped="0" failures="0" errors="0"
+$ grep -rIn cobrarAporte apps/movil packages --exclude-dir=node_modules
+coincidencias: 0
+$ generateOpenApiClients + yarn build (simulado) + generar_catalogo_operaciones + catalogo_de_datos --escribir + generar_postman: regenerados y commiteados
