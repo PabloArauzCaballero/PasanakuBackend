@@ -1,6 +1,4 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
-import 'package:aportaya_cliente_organizador/aportaya_cliente_organizador.dart'
-    as org;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,7 +32,6 @@ class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
     required int cupos,
     required int diaCobro,
     required DateTime fechaDeInicio,
-    String? organizadorId,
   }) async {
     if (state.isLoading) return;
     state = const AsyncLoading<SalidaGrupo?>();
@@ -52,7 +49,6 @@ class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
           cupos: cupos,
           diaCobro: diaCobro,
           fechaDeInicio: fechaDeInicio,
-          organizadorId: organizadorId,
           etapaMinima: etapaMinima,
         ),
       );
@@ -106,26 +102,3 @@ Object rechazoDeCrear(Object e) {
 /// vez del formulario vacío.
 final crearGrupoProvider =
     AsyncNotifierProvider.autoDispose<CrearGrupo, SalidaGrupo?>(CrearGrupo.new);
-
-/// **Hueco declarado (D-16):** el contrato de `organizador`
-/// (`GET /organizadores/{id}/habilitacion`) devuelve `habilitado`, `nivel` y los
-/// límites del nivel, pero NO la lista descompuesta de los 14 requisitos con
-/// cumplido/faltante y umbral por ítem — esa forma (`Faltante[]`) solo viaja en
-/// `SalidaHabilitacion`, la RESPUESTA de una mutación (`habilitarOrganizador`,
-/// `aprobarPostulacion`), no algo que se pueda pedir de antemano sin disparar un
-/// efecto. Por eso esta pantalla muestra estado y límites vigentes, y NO el listado
-/// ítem por ítem que pide la maqueta; se pide a `organizador` un endpoint de solo
-/// lectura que devuelva los 14 ítems (`docs/planes/informes/carril-M3.md`).
-final habilitacionOrganizadorProvider = FutureProvider.autoDispose
-    .family<org.Habilitacion, String>((ref, organizadorId) async {
-      ref.watch(generacionDeSesionProvider);
-      final dio = ref.watch(dioProvider);
-      try {
-        final r = await org.DefaultApi(
-          dio,
-        ).consultarHabilitacion(organizadorId: organizadorId);
-        return r.data!;
-      } catch (e) {
-        throw errorDeDominio(e);
-      }
-    });

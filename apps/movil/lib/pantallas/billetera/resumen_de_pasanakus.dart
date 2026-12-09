@@ -157,7 +157,7 @@ class _Aviso extends ConsumerWidget {
               ],
             ),
           ),
-          Icon(Icons.chevron_right, color: t.text3),
+          Icon(IconosDeMarca.seguir, color: t.text3),
         ],
       ),
     );

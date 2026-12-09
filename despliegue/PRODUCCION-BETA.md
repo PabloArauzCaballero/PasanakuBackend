@@ -1,0 +1,44 @@
+# Producción = beta cerrada con pagos simulados — lista de verificación de despliegue
+
+Decisión D30 (Pablo, 2026-12-09): «producción» es una **beta cerrada con pagos simulados**: entorno desplegado y
+endurecido, usuarios invitados, y un interruptor de servidor que impide dinero real. No contiene secretos: los valores
+secretos se cargan en el gestor de secretos del despliegue, nunca en este archivo ni en el repositorio.
+
+## A. Antes de desplegar (lo hace quien despliega)
+
+| # | Verificación | Cómo se comprueba |
+|---|---|---|
+| 1 | `DINERO_REAL_HABILITADO=false` declarado en el entorno de `aportes` | `docker compose config \| grep DINERO_REAL_HABILITADO` muestra `"false"`. Sin la variable el servicio **no arranca** (`aportaya.dinero-real.habilitado`, regla 90.3.4). |
+| 2 | `APORTES_PASARELA_MODO=simulada` | Con `real` y el interruptor apagado el arranque falla con `AP-CU99-07`. |
+| 3 | Perfil de producción (`PERFIL_SPRING=production`) | Sin perfil local/test los endpoints de simulación de pago no existen. |
+| 4 | `SOCIOS_RETIROS_HABILITADOS=false` y `SOCIOS_RETIROS_DICTAMEN_L11=false` | Guardia `GuardiaDeRetirosDeSocio`. |
+| 5 | `APORTES_WEBHOOK_SECRETO` cargado desde el gestor (≥ 32 caracteres) | El servicio no arranca sin él. |
+| 6 | Límites del piloto vigentes: 10 grupos vivos, 100 personas (`PILOTO_MAX_GRUPOS`, `PILOTO_MAX_PERSONAS`) | Rechazo `AP-CU20-09` y `AP-CU01-14` (ver `docs/trabajo/2026-12-09-dec2-produccion-beta/evidencia/`). |
+| 7 | Backup verificado de la base antes de cualquier migración | `docs/operacion/backup-recovery.md`. |
+| 8 | Usuarios solo por invitación | Admisión humana obligatoria (`ADMISION_HUMANA_OBLIGATORIA=true`). |
+
+## B. Después de desplegar
+
+1. Arranque de `aportes` sano (`/actuator/health`) y, en el log, ninguna línea con la propiedad `dinero-real` en error.
+2. Intento de crear el grupo número 11 → 422 `AP-CU20-09`.
+3. Ninguna pantalla promete que un pago «se acreditó» sin evento de la pasarela simulada (regla 91.3).
+
+## C. Qué falta para encender dinero real (NO es del código: es de Pablo)
+
+El interruptor no se pone en `true` hasta que **todas** estas filas tengan responsable, fecha y evidencia archivada.
+Detalle de cada una en `docs/trabajo/2026-10-08-endurecimiento-integral/PLAN.md` (H15) y
+`docs/trabajo/2026-11-21-plan-correcciones/`.
+
+| # | Condición | Fila del plan | Quién | Estado |
+|---|---|---|---|---|
+| 1 | Dictamen jurídico por operación y licencias | H15.S1.M1 · `PREGUNTAS-LEGALES.md` | Asesor jurídico (a designar por Pablo) | BLOQUEADO |
+| 2 | Proveedores contratados (custodia, liquidación, QR interoperable) | H15.S1.M2 · `PLAN-PROVEEDORES.md` | Pablo | BLOQUEADO |
+| 3 | Capital y caja que respaldan la cobertura | H15.S1.M3 | Pablo / Dirección | BLOQUEADO |
+| 4 | Matriz fiscal aprobada | H15.S1.M4 | Responsable fiscal (a designar) | BLOQUEADO |
+| 5 | Adaptador real de pasarela + sandbox oficial del proveedor | H15.S1.M5 · `docs/operacion/pasarela-real-como-enchufar.md` | Proveedor + equipo | BLOQUEADO (no existe adaptador) |
+| 6 | Parámetros financieros firmados | plan-correcciones H3.S8.M6 · `evidencia/parametros-provisionales.md` | Pablo; Cumplimiento confirma | A MEDIAS |
+| 7 | Opinión de Cumplimiento | — | Cumplimiento | Pendiente |
+| 8 | Dictamen L-11 (retiros del socio) | `PREGUNTAS-LEGALES.md` | Asesor jurídico | Pendiente |
+
+Encender = (a) las 8 filas cerradas, (b) adaptador real que llame a `InterruptorDeDineroReal.exigirHabilitado(...)`,
+(c) `DINERO_REAL_HABILITADO=true` + `APORTES_PASARELA_MODO=real` en el mismo despliegue, (d) revisión de seguridad 90.5.

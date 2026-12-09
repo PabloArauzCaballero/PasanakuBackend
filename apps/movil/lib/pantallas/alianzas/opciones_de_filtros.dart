@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import 'dominio/filtros_de_la_tienda.dart';
@@ -12,13 +13,13 @@ abstract final class OpcionesDeFiltros {
     (
       clave: null,
       texto: TextosDeFiltros.cualquiera,
-      icono: Icons.all_inclusive,
+      icono: IconosDeMarca.sinLimite,
     ),
     for (final d in diasDeEntrega)
       (
         clave: d,
         texto: TextosDeFiltros.hastaDias(d),
-        icono: Icons.local_shipping_outlined,
+        icono: IconosDeMarca.envio,
       ),
   ];
 
@@ -26,13 +27,13 @@ abstract final class OpcionesDeFiltros {
     (
       clave: null,
       texto: TextosDeFiltros.cualquiera,
-      icono: Icons.all_inclusive,
+      icono: IconosDeMarca.sinLimite,
     ),
     for (final n in estrellasMinimas)
       (
         clave: n,
         texto: TextosDeFiltros.desdeEstrellas(n),
-        icono: Icons.star_outline,
+        icono: IconosDeMarca.estrella,
       ),
   ];
 
@@ -50,10 +51,10 @@ abstract final class OpcionesDeFiltros {
         clave: o,
         texto: textoDe(o),
         icono: switch (o) {
-          OrdenDeLaTienda.recientes => Icons.schedule,
-          OrdenDeLaTienda.precioAsc => Icons.arrow_upward,
-          OrdenDeLaTienda.precioDesc => Icons.arrow_downward,
-          OrdenDeLaTienda.mejorCalificados => Icons.star_outline,
+          OrdenDeLaTienda.recientes => IconosDeMarca.reloj,
+          OrdenDeLaTienda.precioAsc => IconosDeMarca.subir,
+          OrdenDeLaTienda.precioDesc => IconosDeMarca.bajar,
+          OrdenDeLaTienda.mejorCalificados => IconosDeMarca.estrella,
         },
       ),
   ];

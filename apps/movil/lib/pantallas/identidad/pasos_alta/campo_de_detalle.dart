@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 /// El campo que aparece debajo de una lista cerrada cuando se elige «Otro» u
@@ -30,7 +31,7 @@ class CampoDeDetalle extends StatelessWidget {
     child: Campo(
       etiqueta: etiqueta,
       controlador: controlador,
-      icono: Icons.edit_outlined,
+      icono: IconosDeMarca.editar,
       ayuda: ayuda,
       error: error,
       onChanged: (_) => onCambio(),

@@ -1,0 +1,11 @@
+$ ./gradlew :servicios:garantia:test :servicios:garantia:webTest
+BUILD SUCCESSFUL in 35s
+EXIT=0
+test tests=69 skipped=0 failures=0 errors=0
+webTest tests=65 skipped=0 failures=0 errors=0  (eran 66: se retira CoberturaWebTest, que validaba el cuerpo de la ruta retirada)
+CU23CoberturaManualRetiradaWebTest: POST /incumplimientos/{id}/cobertura -> 404 y ningun caso de uso invocado
+$ grep -rln "cubrirIncumplimiento\|EntradaCobertura\b" servicios apps clientes packages postman --exclude-dir=build --exclude-dir=node_modules
+servicios/garantia/src/main/resources/openapi/garantia.yaml
+clientes/dart/garantia/README.md
+clientes/angular/garantia/README.md
+(solo el historial 2.0.0 del contrato, y los catalogos/atlas que cuentan operaciones retiradas, si aparecen arriba)

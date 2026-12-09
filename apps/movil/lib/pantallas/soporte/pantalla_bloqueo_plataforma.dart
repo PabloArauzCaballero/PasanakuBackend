@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 /// Se muestra en vez de la app entera cuando, en un RELEASE de iOS, el almacén
@@ -25,7 +26,7 @@ class PantallaBloqueoPlataforma extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.lock_outline, size: Espacio.s7),
+                const Icon(IconosDeMarca.candado, size: Espacio.s7),
                 const SizedBox(height: Espacio.s4),
                 Text(
                   'AportaYa no puede abrir en este dispositivo',

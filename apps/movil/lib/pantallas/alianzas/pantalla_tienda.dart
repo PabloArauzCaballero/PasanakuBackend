@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_icono.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
@@ -72,95 +73,90 @@ class _PantallaTiendaState extends ConsumerState<PantallaTienda> {
         titulo: TextosDeLaTienda.titulo,
         accion: BotonIcono(
           key: const ValueKey('tienda-mis-compras'),
-          icono: Icons.receipt_long_outlined,
+          icono: IconosDeMarca.comprobante,
           etiqueta: TextosDeMisCompras.abrir,
           onPressed: () => context.push(rutaDeMisCompras),
         ),
         cuerpo: SafeArea(
           top: false,
-          child: RefreshIndicator(
-            onRefresh: () => ref.refresh(catalogoDeAliadosProvider.future),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: Espacio.s4),
-              children: [
+          child: ListaConRefrescoDeMarca(
+            alRefrescar: () => ref.refresh(catalogoDeAliadosProvider.future),
+
+            padding: const EdgeInsets.symmetric(vertical: Espacio.s4),
+            children: [
+              _Margen(
+                Text(
+                  TextosDeLaTienda.intro,
+                  style: Tipo.cuerpo.copyWith(color: t.text2),
+                ),
+              ),
+              if (!tiendaVacia) ...[
+                const SizedBox(height: Espacio.s3),
                 _Margen(
-                  Text(
-                    TextosDeLaTienda.intro,
-                    style: Tipo.cuerpo.copyWith(color: t.text2),
+                  BuscadorDeLaTienda(
+                    key: ValueKey('tienda-buscador-$_limpiezas'),
+                    inicial: filtros.q,
+                    alBuscar: (q) => ref
+                        .read(filtrosDeLaTiendaProvider.notifier)
+                        .poner(ref.read(filtrosDeLaTiendaProvider).con(q: q)),
                   ),
                 ),
-                if (!tiendaVacia) ...[
-                  const SizedBox(height: Espacio.s3),
-                  _Margen(
-                    BuscadorDeLaTienda(
-                      key: ValueKey('tienda-buscador-$_limpiezas'),
-                      inicial: filtros.q,
-                      alBuscar: (q) => ref
-                          .read(filtrosDeLaTiendaProvider.notifier)
-                          .poner(ref.read(filtrosDeLaTiendaProvider).con(q: q)),
-                    ),
-                  ),
-                  const SizedBox(height: Espacio.s3),
-                  const CarruselDeLaTienda(),
-                  const SizedBox(height: Espacio.s3),
-                  const ChipsDeLaTienda(),
-                ],
-                const SizedBox(height: Espacio.s4),
-                _Margen(
-                  noDisponible
-                      ? EstadoVacio(
-                          titulo: TextosDeFiltros.filtros,
-                          mensaje: mensajeNoDisponible,
-                          motivo: MotivoVacio.porFiltro,
-                          accion: Boton(
-                            key: const ValueKey('tienda-ver-toda'),
-                            texto: TextosDeFiltros.noDisponibleAccion,
-                            variante: BotonVariante.secundario,
-                            onPressed: _quitarFiltros,
-                          ),
-                        )
-                      : EstadoDePantalla<EstadoDelCatalogo>(
-                          valor: catalogo,
-                          etiquetaDeCarga: TextosDeLaTienda.cargando,
-                          esqueleto: const Esqueleto(
-                            filas: 4,
-                            alto: Espacio.s7,
-                          ),
-                          reintentar: () =>
-                              ref.invalidate(catalogoDeAliadosProvider),
-                          vacio: (d) => d.items.isEmpty,
-                          motivoVacio: filtros.hayAlguno
-                              ? MotivoVacio.porFiltro
-                              : MotivoVacio.sinDatos,
-                          tituloVacio: filtros.hayAlguno
-                              ? TextosDeFiltros.sinResultadosTitulo
-                              : TextosDeLaTienda.vacioTitulo,
-                          mensajeVacio: filtros.hayAlguno
-                              ? TextosDeFiltros.sinResultadosDetalle
-                              : TextosDeLaTienda.vacioDetalle,
-                          iconoVacio: IconosDeMarca.tienda,
-                          accionVacio: filtros.hayAlguno
-                              ? quitar
-                              : Boton(
-                                  key: const ValueKey('tienda-ir-a-mis-grupos'),
-                                  texto: TextosDeLaTienda.irAMisGrupos,
-                                  variante: BotonVariante.secundario,
-                                  onPressed: () =>
-                                      context.go('/pasanaku/mi-estado'),
-                                ),
-                          exito: (d) => GrillaDePublicaciones(
-                            items: d.items,
-                            cargarMas: hayMas(d)
-                                ? () => ref
-                                      .read(catalogoDeAliadosProvider.notifier)
-                                      .cargarMas()
-                                : null,
-                          ),
-                        ),
-                ),
+                const SizedBox(height: Espacio.s3),
+                const CarruselDeLaTienda(),
+                const SizedBox(height: Espacio.s3),
+                const ChipsDeLaTienda(),
               ],
-            ),
+              const SizedBox(height: Espacio.s4),
+              _Margen(
+                noDisponible
+                    ? EstadoVacio(
+                        titulo: TextosDeFiltros.filtros,
+                        mensaje: mensajeNoDisponible,
+                        motivo: MotivoVacio.porFiltro,
+                        accion: Boton(
+                          key: const ValueKey('tienda-ver-toda'),
+                          texto: TextosDeFiltros.noDisponibleAccion,
+                          variante: BotonVariante.secundario,
+                          onPressed: _quitarFiltros,
+                        ),
+                      )
+                    : EstadoDePantalla<EstadoDelCatalogo>(
+                        valor: catalogo,
+                        etiquetaDeCarga: TextosDeLaTienda.cargando,
+                        esqueleto: const Esqueleto(filas: 4, alto: Espacio.s7),
+                        reintentar: () =>
+                            ref.invalidate(catalogoDeAliadosProvider),
+                        vacio: (d) => d.items.isEmpty,
+                        motivoVacio: filtros.hayAlguno
+                            ? MotivoVacio.porFiltro
+                            : MotivoVacio.sinDatos,
+                        tituloVacio: filtros.hayAlguno
+                            ? TextosDeFiltros.sinResultadosTitulo
+                            : TextosDeLaTienda.vacioTitulo,
+                        mensajeVacio: filtros.hayAlguno
+                            ? TextosDeFiltros.sinResultadosDetalle
+                            : TextosDeLaTienda.vacioDetalle,
+                        iconoVacio: IconosDeMarca.tienda,
+                        accionVacio: filtros.hayAlguno
+                            ? quitar
+                            : Boton(
+                                key: const ValueKey('tienda-ir-a-mis-grupos'),
+                                texto: TextosDeLaTienda.irAMisGrupos,
+                                variante: BotonVariante.secundario,
+                                onPressed: () =>
+                                    context.go('/pasanaku/mi-estado'),
+                              ),
+                        exito: (d) => GrillaDePublicaciones(
+                          items: d.items,
+                          cargarMas: hayMas(d)
+                              ? () => ref
+                                    .read(catalogoDeAliadosProvider.notifier)
+                                    .cargarMas()
+                              : null,
+                        ),
+                      ),
+              ),
+            ],
           ),
         ),
       ),

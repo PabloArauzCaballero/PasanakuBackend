@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/chip_elegible.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,7 +40,7 @@ class ChipsDeLaTienda extends ConsumerWidget {
           ChipElegible(
             key: const ValueKey('tienda-abrir-filtros'),
             texto: TextosDeFiltros.filtrosConCuenta(f.enLaHoja),
-            icono: Icons.tune,
+            icono: IconosDeMarca.filtros,
             seleccionado: f.enLaHoja > 0,
             onTap: () async {
               final nuevos = await HojaDeFiltros.mostrar(context, f);
@@ -49,32 +50,32 @@ class ChipsDeLaTienda extends ConsumerWidget {
           if (f.categoria != null)
             ChipElegible(
               texto: nombreDeCategoria ?? f.categoria!,
-              icono: Icons.category_outlined,
+              icono: IconosDeMarca.categoria,
               onCerrar: () => poner(f.con(categoria: () => null)),
             ),
           if (precio.isNotEmpty)
             ChipElegible(
               texto: precio,
-              icono: Icons.payments_outlined,
+              icono: IconosDeMarca.pagos,
               onCerrar: () =>
                   poner(f.con(precioMin: () => null, precioMax: () => null)),
             ),
           if (f.entregaMaxDias case final d?)
             ChipElegible(
               texto: TextosDeFiltros.hastaDias(d),
-              icono: Icons.local_shipping_outlined,
+              icono: IconosDeMarca.envio,
               onCerrar: () => poner(f.con(entregaMaxDias: () => null)),
             ),
           if (f.calificacionMin case final n?)
             ChipElegible(
               texto: TextosDeFiltros.desdeEstrellas(n),
-              icono: Icons.star_outline,
+              icono: IconosDeMarca.estrella,
               onCerrar: () => poner(f.con(calificacionMin: () => null)),
             ),
           if (f.orden != OrdenDeLaTienda.recientes)
             ChipElegible(
               texto: OpcionesDeFiltros.textoDe(f.orden),
-              icono: Icons.sort,
+              icono: IconosDeMarca.ordenar,
               onCerrar: () => poner(f.con(orden: OrdenDeLaTienda.recientes)),
             ),
         ],

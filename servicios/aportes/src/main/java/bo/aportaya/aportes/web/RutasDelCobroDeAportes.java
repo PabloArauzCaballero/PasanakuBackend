@@ -4,7 +4,6 @@ import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.web.generado.AportesApi;
-import bo.aportaya.aportes.web.generado.modelo.EntradaCobro;
 import bo.aportaya.aportes.web.generado.modelo.SalidaCobro;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -23,8 +22,8 @@ import org.springframework.http.ResponseEntity;
 
 /**
  * CU-21, el cobro de la cuota (F1.L1.M11). Nada del cobro sale del cuerpo: el monto es el pendiente que lee el
- * servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija el servidor. {@code cobrarAporte}
- * esta retirado desde D28: responde 410 AP-CU21-11 sin efecto.
+ * servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija el servidor. {@code cobrarAporte} se
+ * retiro (D28, regla 98.1.3): su ruta, {@code cobroDeCuotaRetirado}, responde 410.
  */
 abstract class RutasDelCobroDeAportes implements AportesApi {
 
@@ -64,16 +63,14 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
                 ctx));
     }
 
-    // RETIRADO (D28, 2026-12-09): el cobro por este camino ya no existe. El permiso se conserva para que la guardia
-    // responda 401/403 antes que el 410: a quien no puede invocarla no se le cuenta que existio. Sin efecto alguno.
+    /** D28: la ruta del cobro por cuerpo se retiro; 410 sin leer nada ni tocar la obligacion (regla 91.3). */
     @Override
     @Deprecated
     @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<Void> cobrarAporte(UUID idempotencyKey, UUID obligacionId, EntradaCobro cuerpo) {
-        Traza.marcarCasoDeUso("CU-21", obligacionId.toString());
+    public ResponseEntity<Void> cobroDeCuotaRetirado(UUID obligacionId) {
         throw new OperacionRetirada(
                 CodigoError.de(21, 11),
-                "Esta version de la app ya no puede pagar la cuota: actualiza la app para pagar con tu saldo.");
+                "Esta version de la app ya no puede pagar cuotas: actualizala para pagar con tu saldo.");
     }
 
     /**

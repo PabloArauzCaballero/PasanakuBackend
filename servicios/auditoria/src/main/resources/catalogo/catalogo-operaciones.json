@@ -1,20 +1,20 @@
 [
   {
-    "id": "src-cobrarAporte",
+    "id": "src-cobroDeCuotaRetirado",
     "servicio": "src",
     "metodo": "POST",
     "ruta": "/aportes/obligaciones/{obligacionId}/pagos",
-    "operationId": "cobrarAporte",
+    "operationId": "cobroDeCuotaRetirado",
     "modulo": "src",
     "cu": null,
-    "proposito": "RETIRADO (D28) - usar pagarCuotaConSaldo",
-    "explicacionNegocio": "El dinero lo mueve nucleo-financiero (invariante 12): esta operacion aplica el pago a la obligacion y pide el movimiento por evento. La clave de idempotencia se valida ANTES de escribir.\n\nD28 (2026-12-09): RETIRADA. Responde 410 `AP-CU21-11` sin efecto alguno y sin leer el cuerpo; el mensaje pide actualizar la app. El pago de la cuota es `pagarCuotaConSaldo` o el webhook firmado.",
+    "proposito": "RETIRADA (410) · el cobro de cuota por cuerpo; usar pagarCuotaConSaldo",
+    "explicacionNegocio": "RETIRADA en 2.0.0 (D28): responde 410 AP-CU21-11 sin efecto y sin leer el cuerpo; el mensaje pide actualizar la app. Se borra del contrato cuando la telemetria no muestre llamadas.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
     "sensible": true,
     "pideSesion": true,
-    "idempotencia": true,
+    "idempotencia": false,
     "tablasImpactadas": [
       {
         "esquema": "src",
@@ -26,72 +26,26 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "EntradaCobro",
+      "nombre": "Parametros_cobroDeCuotaRetirado",
       "campos": [
         {
-          "nombre": "monto",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo monto de la operación"
-        },
-        {
-          "nombre": "recargo",
-          "tipo": "Dinero",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo recargo de la operación"
-        },
-        {
-          "nombre": "canal",
+          "nombre": "obligacionId",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: BILLETERA_MOVIL, COMPENSACION_INTERNA, EFECTIVO_AL_ORGANIZADOR, FONDO_GARANTIA",
-          "descripcion": "Campo canal de la operación"
-        },
-        {
-          "nombre": "referenciaProveedor",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 100",
-          "descripcion": "Campo referenciaProveedor de la operación"
-        },
-        {
-          "nombre": "proveedorId",
-          "tipo": "string (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo proveedorId de la operación"
-        },
-        {
-          "nombre": "esManual",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo esManual de la operación"
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro obligacionId"
         }
       ]
     },
     "dtoSalida": null,
     "payloadEjemplo": {
-      "monto": {
-        "monto": {},
-        "moneda": {}
-      },
-      "recargo": {
-        "monto": {},
-        "moneda": {}
-      },
-      "canal": "BILLETERA_MOVIL",
-      "referenciaProveedor": "Ejemplo de texto",
-      "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "esManual": true
+      "obligacionId": "ejemplo-uuid"
     },
     "payloadRespuesta": null,
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `cobrarAporte`",
+      "paso": "Paso operativo `cobroDeCuotaRetirado`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [
@@ -20668,158 +20622,6 @@
     }
   },
   {
-    "id": "src-cubrirIncumplimiento",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/incumplimientos/{expedienteId}/cobertura",
-    "operationId": "cubrirIncumplimiento",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Cubrir el incumplimiento con el fondo",
-    "explicacionNegocio": "RETIRADA en 1.1.0 (F1.L2.M02: la cobertura no se decide con mora, monto ni aprobador del pedido; la aplica el sistema con el fondo del grupo, modelo A): responde 410 AP-CU23-14 sin efecto.\nEl fondo existe para que el incumplimiento de uno no se lleve puesto al grupo entero. Pero cubrir todo siempre lo VACIA: gana el mas chico de cuatro limites —porcentaje, tope por participante, tope del periodo y saldo—. Y cubrir NO perdona: deja una deuda contra quien incumplio.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "MEDIO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaCobertura",
-      "campos": [
-        {
-          "nombre": "montoSolicitado",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo montoSolicitado de la operación"
-        },
-        {
-          "nombre": "diasMora",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Mín: 0",
-          "descripcion": "Campo diasMora de la operación"
-        },
-        {
-          "nombre": "aprobadaPor",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "obligatorio por encima del umbral de la politica. Automatizar la cobertura de montos grandes es como se vacia un fondo sin que nadie mire"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaCobertura",
-      "campos": [
-        {
-          "nombre": "coberturaId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo coberturaId de la operación"
-        },
-        {
-          "nombre": "deudaId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "cubrir NO perdona — queda la deuda contra quien incumplio"
-        },
-        {
-          "nombre": "montoCubierto",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo montoCubierto de la operación"
-        },
-        {
-          "nombre": "limiteQueMando",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PORCENTAJE_DEL_APORTE, TOPE_POR_PARTICIPANTE, TOPE_POR_PERIODO, SALDO_DEL_FONDO",
-          "descripcion": "Campo limiteQueMando de la operación"
-        },
-        {
-          "nombre": "requiereAprobacion",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo requiereAprobacion de la operación"
-        },
-        {
-          "nombre": "esNueva",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo esNueva de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "montoSolicitado": {
-        "monto": {},
-        "moneda": {}
-      },
-      "diasMora": 0,
-      "aprobadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-    },
-    "payloadRespuesta": {
-      "coberturaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "deudaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "montoCubierto": {
-        "monto": {},
-        "moneda": {}
-      },
-      "limiteQueMando": "PORCENTAJE_DEL_APORTE",
-      "requiereAprobacion": true,
-      "esNueva": true
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `cubrirIncumplimiento`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
     "id": "src-ejecutarAval",
     "servicio": "src",
     "metodo": "POST",
@@ -23978,7 +23780,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Backoffice cambia al administrador del grupo; el saliente conserva sus cupos y obligaciones",
-    "explicacionNegocio": "Continuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser participante activo del grupo y organizador habilitado. El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave. AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés · 14 entrante no habilitado.",
+    "explicacionNegocio": "Continuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser participante activo del grupo y con KYC suficiente (D25). El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave. AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés · 14 entrante sin KYC suficiente.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -26268,7 +26070,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Cuantos grupos organizo y en cuantos participo, contra su tope",
-    "explicacionNegocio": "Para que la app muestre los contadores y no ofrezca lo que el servidor va a rechazar. Los topes se aplican al crear (AP-CU20-06) y al entrar a un grupo (AP-CU69-15); esto solo los informa. `limiteDeOrganizar` es nulo si la persona no esta habilitada como organizadora.",
+    "explicacionNegocio": "Para que la app muestre los contadores y no ofrezca lo que el servidor va a rechazar. El tope de participar se aplica al entrar a un grupo (AP-CU69-15); esto solo lo informa. Desde 3.0.0 `limiteDeOrganizar` llega siempre nulo (ya no hay habilitacion que lo fije).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -27186,7 +26988,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Crear el grupo y disparar el congelamiento del tarifario",
-    "explicacionNegocio": "El grupo nace BORRADOR y emite `grupos.grupo_creado`; `tarifas` congela el precio al consumirlo y responde `tarifas.tarifa_congelada`, y el grupo pasa a ABIERTO_A_INSCRIPCION al consumir esa respuesta. `nucleo-financiero` abre la cuenta del grupo al consumir `grupo_creado`; la apertura de inscripciones no la espera (supuesto A1, a confirmar con producto y con ese servicio).\nQue nazca en borrador no es un rodeo: un grupo sin precio congelado no puede recibir a nadie, porque el precio es justamente lo que cada participante acepta al firmar el reglamento. Dejarlo abierto antes seria pedirle a alguien que se comprometa a un costo que todavia no existe.\nLa cuenta del grupo tiene por titular al GRUPO y nunca al organizador (R-GRP-04): si fuera del organizador, la plata del grupo estaria a nombre de una persona.",
+    "explicacionNegocio": "El grupo nace BORRADOR y emite `grupos.grupo_creado`; `tarifas` congela el precio al consumirlo y responde `tarifas.tarifa_congelada`, y el grupo pasa a ABIERTO_A_INSCRIPCION al consumir esa respuesta. `nucleo-financiero` abre la cuenta del grupo al consumir `grupo_creado`; la apertura de inscripciones no la espera (supuesto A1, a confirmar con producto y con ese servicio).\nQue nazca en borrador no es un rodeo: un grupo sin precio congelado no puede recibir a nadie, porque el precio es justamente lo que cada participante acepta al firmar el reglamento. Dejarlo abierto antes seria pedirle a alguien que se comprometa a un costo que todavia no existe.\nLa cuenta del grupo tiene por titular al GRUPO y nunca a quien lo administra (R-GRP-04): si fuera del administrador, la plata del grupo estaria a nombre de una persona.\nQuien llama es un participante con KYC aprobado (minimo BASICO): queda como administrador del grupo, sin custodia (D25, regla 91.5). Sin KYC suficiente, 422 `AP-CU20-05` y no se crea nada.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -27249,13 +27051,6 @@
           "descripcion": "Campo fechaDeInicio de la operación"
         },
         {
-          "nombre": "organizadorId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Quien lo administra, cuando lo administra alguien. Un grupo sin organizador lo lleva la plataforma, y entonces nadie cobra por administrarlo (RN-18)."
-        },
-        {
           "nombre": "etapaMinima",
           "tipo": [
             "string",
@@ -27263,7 +27058,7 @@
           ],
           "requerido": false,
           "validacion": "Patrón: ^[A-Z][A-Z_]{1,29}$",
-          "descripcion": "Codigo de la etapa minima para entrar (catalogo `GET /reputacion/etapas` de `transparencia`). Entra quien tiene un puntaje mayor o igual al `desde` de esa etapa. Omitida o nula: la etapa actual del organizador; sin organizador, sin etapa minima. No puede estar por encima de la etapa del organizador (AP-CU20-08)."
+          "descripcion": "Codigo de la etapa minima para entrar (catalogo `GET /reputacion/etapas` de `transparencia`). Entra quien tiene un puntaje mayor o igual al `desde` de esa etapa. Omitida o nula: la etapa actual del creador. No puede estar por encima de la etapa del creador (AP-CU20-08)."
         }
       ]
     },
@@ -27278,7 +27073,6 @@
       "cupos": 3,
       "diaCobro": 1,
       "fechaDeInicio": "2026-10-20",
-      "organizadorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "etapaMinima": "valor"
     },
     "payloadRespuesta": null,

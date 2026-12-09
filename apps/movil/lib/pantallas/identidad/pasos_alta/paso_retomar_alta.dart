@@ -4,6 +4,7 @@ import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -91,7 +92,7 @@ class _PasoRetomarAltaState extends ConsumerState<PasoRetomarAlta> {
             etiqueta: TextosIdentidad.correo,
             controlador: _correo,
             foco: _foco,
-            icono: Icons.mail_outline_rounded,
+            icono: IconosDeMarca.correo,
             ejemplo: TextosDelAlta.ejemploCorreo,
             ayuda: TextosIdentidad.correoAyuda,
             error: _intentado ? errorCorreo(_correo.text) : null,

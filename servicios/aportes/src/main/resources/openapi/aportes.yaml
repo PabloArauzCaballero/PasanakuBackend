@@ -33,6 +33,8 @@
 #   AP-CU99-04  SIN_COBERTURA         · ningun proveedor sano al que conmutar
 #   AP-CU99-05  CREDENCIAL_EN_TABLA   · ninguna clave entra a la fila, ni disfrazada
 #   AP-CU99-06  PROVEEDOR_DEGRADADO   · salud bajo el umbral: sale de la cola
+#   AP-CU99-07  DINERO_REAL_DESHABILITADO · D30: interruptor `aportaya.dinero-real.habilitado`=false; todo adaptador real
+#               se niega (422, detalle.operacion). Beta cerrada: solo opera la pasarela simulada.
 #
 # CU-100 · Recibir el webhook de la pasarela (carril PR4-seguridad, Q-02 DECIDIDA 2026-09-21)
 #   Sin codigos AP-CU100-xx: no lanza ErrorDeNegocio. Responde 401 (firma/ventana
@@ -52,14 +54,22 @@
 #                                           no se calcula el vencimiento, no se cuenta corrido
 #   AP-CU21-10  LO_FIJA_EL_SERVIDOR       · el cobro trajo canal, recargo, proveedor o esManual: los
 #                                           fija el servidor (F1.L1.M11)
+#   AP-CU21-11  OPERACION_RETIRADA        · (410) el cobro por cuerpo ya no existe: actualiza la app y paga con
+#                                           `pagarCuotaConSaldo` (D28; la ruta responde solo este 410)
 #   (el periodo que no esta ABIERTO responde AP-CU21-04)
 openapi: 3.1.0
 info:
   title: aportes
-  version: 1.2.0
+  version: 2.0.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    2.0.0 (2026-12-09, D28) es INCOMPATIBLE (reglas 96.4.1 y 98.1.3): se RETIRA el cobro de cuota
+    por cuerpo (`POST /aportes/obligaciones/{obligacionId}/pagos`, CU-21; queda como `cobroDeCuotaRetirado`, 410) y su
+    esquema de entrada. La app movil ya paga con
+    `pagarCuotaConSaldo`. La ruta sigue publicada solo para las apps viejas y responde `410` AP-CU21-11
+    OPERACION_RETIRADA («actualiza la app») sin efecto alguno. Se borra cuando la telemetria no muestre llamadas. `pagarCuotaConSaldo` no cambia.
 
 servers:
   - url: /api/v1
@@ -67,33 +77,23 @@ servers:
 paths:
   /aportes/obligaciones/{obligacionId}/pagos:
     post:
-      operationId: cobrarAporte                # CU-21
-      summary: RETIRADO (D28) - usar pagarCuotaConSaldo
-      # Retirada por D28 (2026-12-09): responde 410 AP-CU21-11 sin efecto; la app usa pagarCuotaConSaldo.
+      operationId: cobroDeCuotaRetirado        # CU-21
+      summary: RETIRADA (410) · el cobro de cuota por cuerpo; usar pagarCuotaConSaldo
       deprecated: true
       description: >-
-        El dinero lo mueve nucleo-financiero (invariante 12): esta operacion aplica el
-        pago a la obligacion y pide el movimiento por evento. La clave de idempotencia
-        se valida ANTES de escribir.
-
-
-        D28 (2026-12-09): RETIRADA. Responde 410 `AP-CU21-11` sin efecto alguno y sin leer el cuerpo; el
-        mensaje pide actualizar la app. El pago de la cuota es `pagarCuotaConSaldo` o el webhook firmado.
+        RETIRADA en 2.0.0 (D28): responde 410 AP-CU21-11 sin efecto y sin leer el cuerpo; el mensaje pide actualizar la
+        app. Se borra del contrato cuando la telemetria no muestre llamadas.
       parameters:
-        - $ref: '#/components/parameters/ClaveIdempotencia'
         - name: obligacionId
           in: path
           required: true
           schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaCobro' }
       responses:
         '410':
           $ref: '#/components/responses/Retirada'
-          # AP-CU21-11
+          # AP-CU21-11 OPERACION_RETIRADA
+        '401': { description: Sin sesion }
+        '403': { description: Sin BILLETERA_OPERAR }
 
   /aportes/obligaciones/{obligacionId}/pago-con-saldo:
     post:
@@ -992,20 +992,6 @@ components:
           type: array
           items: { type: string, format: uuid }
 
-    EntradaCobro:
-      type: object
-      additionalProperties: false
-      required: [monto, canal, referenciaProveedor]
-      properties:
-        monto:      { $ref: '#/components/schemas/Dinero' }
-        recargo:    { $ref: '#/components/schemas/Dinero' }
-        canal:
-          type: string
-          enum: [BILLETERA_MOVIL, COMPENSACION_INTERNA, EFECTIVO_AL_ORGANIZADOR,
-                 FONDO_GARANTIA, QR_INTEROPERABLE, TARJETA, TRANSFERENCIA_BANCARIA]
-        referenciaProveedor: { type: string, maxLength: 100 }
-        proveedorId: { type: string, format: uuid }
-        esManual:    { type: boolean, default: false }
     EntradaPagoConSaldo:
       type: object
       additionalProperties: false
@@ -1223,8 +1209,7 @@ components:
   responses:
     Retirada:
       description: >-
-        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
-        reintentar). El codigo dice cual.
+        La operacion fue retirada y ya no tiene efecto (410, no 404; existio y no hay que reintentar). El codigo dice cual.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../dinero/formatear.dart';
 import '../tokens/tokens.dart';
 import 'movimiento.dart';
+import 'texto_de_monto.dart';
 
 /// El importe como un rodillo: cuando el saldo cambia, **solo las cifras que cambiaron**
 /// giran hacia arriba y las demás se quedan quietas (H5.S2.M2, «rodillo de cifra del saldo
@@ -27,6 +28,8 @@ class RodilloDeCifras extends StatelessWidget {
     this.etiqueta,
     this.estilo,
     this.duracion = Movimiento.entrada,
+    this.decimalesDiscretos = false,
+    this.colorDeDecimales,
   });
 
   /// El importe como cadena del contrato (`^-?\d+\.\d{2}$`).
@@ -37,6 +40,11 @@ class RodilloDeCifras extends StatelessWidget {
   final String? etiqueta;
   final TextStyle? estilo;
   final Duration duracion;
+
+  /// Los decimales (de la coma en adelante) más chicos y en [colorDeDecimales]: solo aspecto,
+  /// cada casilla sigue siendo el carácter del importe real. Igual que `TextoDeMonto`.
+  final bool decimalesDiscretos;
+  final Color? colorDeDecimales;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +57,12 @@ class RodilloDeCifras extends StatelessWidget {
     final caracteres = texto.characters.toList();
     final largo = caracteres.length;
     final tiempo = duracionPara(context);
+    final coma = decimalesDiscretos ? caracteres.lastIndexOf(',') : -1;
+    final tamano = estiloDeCifra.fontSize;
+    final estiloDeDecimales = estiloDeCifra.copyWith(
+      color: colorDeDecimales ?? Tokens.of(context).text2,
+      fontSize: tamano == null ? null : tamano * TextoDeMonto.escalaDeDecimales,
+    );
     return Semantics(
       label: montoParaLectura(monto: monto, moneda: moneda, etiqueta: etiqueta),
       excludeSemantics: true,
@@ -63,7 +77,9 @@ class RodilloDeCifras extends StatelessWidget {
               _Casilla(
                 key: ValueKey('rodillo-${largo - 1 - i}'),
                 caracter: caracteres[i],
-                estilo: estiloDeCifra,
+                estilo: coma >= 0 && i >= coma
+                    ? estiloDeDecimales
+                    : estiloDeCifra,
                 duracion: tiempo,
               ),
           ],

@@ -19,7 +19,6 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -76,9 +75,10 @@ class CU68SustitucionAutomaticaTest extends BaseDeCU68 {
     private void habilitados(UUID... usuariosHabilitados) {
         // Mockito: re-stubbing un metodo que ya lanza obliga a limpiar el doble antes.
         org.mockito.Mockito.reset(afuera);
-        when(afuera.organizadorHabilitadoDelUsuario(any())).thenReturn(Optional.empty());
+        // D25: ya no hay organizador habilitado; el candidato necesita KYC BASICO o superior.
+        when(afuera.nivelDeKyc(any())).thenReturn("NINGUNO");
         for (UUID u : usuariosHabilitados) {
-            when(afuera.organizadorHabilitadoDelUsuario(u)).thenReturn(Optional.of(UUID.randomUUID()));
+            when(afuera.nivelDeKyc(u)).thenReturn("BASICO");
         }
     }
 
@@ -188,10 +188,9 @@ class CU68SustitucionAutomaticaTest extends BaseDeCU68 {
     }
 
     @Test
-    // AUTOMATICA · si organizador no responde (5xx) el evento falla cerrado: no cambia nadie y se puede reprocesar
-    void automaticaConOrganizadorCaidoFallaCerrado() {
-        when(afuera.organizadorHabilitadoDelUsuario(any()))
-                .thenThrow(new ErrorDeDominio("El servicio organizador respondio 503"));
+    // AUTOMATICA · si identidad no responde (5xx) el evento falla cerrado: no cambia nadie y se puede reprocesar
+    void automaticaConIdentidadCaidaFallaCerrado() {
+        when(afuera.nivelDeKyc(any())).thenThrow(new ErrorDeDominio("El servicio identidad respondio 503"));
         UUID evento = UUID.randomUUID();
 
         assertThatThrownBy(() -> reaccion(true).alRevocarseElOrganizador(evento, organizador, UUID.randomUUID()))

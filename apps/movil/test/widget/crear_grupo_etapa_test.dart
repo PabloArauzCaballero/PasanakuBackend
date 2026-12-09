@@ -71,7 +71,6 @@ Future<List<Map<String, dynamic>>> _montar(
   Map<String, dynamic>? rechazo,
 }) async {
   final (:dio, :adaptador) = dioSimulado();
-  organizadorHabilitado(adaptador);
   final sesion = Sesion(AlmacenEnMemoria());
   await sesion.abrir(acceso: _token());
   addTearDown(sesion.dispose);

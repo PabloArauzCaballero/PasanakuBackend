@@ -66,6 +66,10 @@ aportaya:
     # Cuanto vale una afinidad cuando no hay historial con que compararla: el punto
     # medio. Mueve a quien entra en que grupo, asi que es decision de producto.
     afinidad-neutra: 0.50
+  piloto:
+    # D31 (Pablo, 2026-12-09, DECISIONES.md D31): tamaño del piloto. PROVISIONAL del piloto hasta confirmacion de
+    # Cumplimiento. Se controla en el servidor (AP-CU20-09); 0 = pausa de altas sin tocar lo ya comprometido.
+    max-grupos-vivos: ${PILOTO_MAX_GRUPOS:10}
   grupos:
     # Fraccion, no porcentaje: quorum_decisiones es numeric(4,3). Del catalogo
     # cuando exista; por ahora configuracion, nunca una constante en el codigo.

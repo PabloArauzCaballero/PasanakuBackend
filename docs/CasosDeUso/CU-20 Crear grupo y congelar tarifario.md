@@ -5,7 +5,7 @@ tags:
   - modulo/11-tarifas-comisiones-impuestos-y-facturacion
 codigo: CU-20
 criticidad: alta
-actores: [Organizador, Participantes]
+actores: [Participante creador, Participantes]
 normas: [ASFI transparencia y consumidor financiero]
 ---
 
@@ -17,14 +17,15 @@ normas: [ASFI transparencia y consumidor financiero]
 
 ## Actores y disparador
 
-- **Actor principal:** organizador humano habilitado ([[ADR-051 Garantía del pozo, comisión y autogestión|ADR-051]]).
+- **Actor principal:** el participante que crea el grupo, con KYC aprobado (mínimo `BASICO`). Queda como
+  administrador del grupo, **sin custodia** (regla 91.5, RN-18). D25 (2026-12-09) retiró al organizador profesional.
 - **Disparador:** creación de un grupo de pasanaku.
 
 ## Precondiciones
 
-1. El organizador está habilitado ([[organizador]] con contrato vigente). No existen grupos
-   autogestionados ni sin organizador humano: quien no está habilitado rechaza con `AP-CU20-02`
-   ([[ADR-051 Garantía del pozo, comisión y autogestión|ADR-051]], D-12).
+1. Quien crea es un participante con KYC aprobado (mínimo `BASICO`); sin ese nivel rechaza con `AP-CU20-05`.
+   Ya no se exige organizador habilitado: la postulación, la habilitación y el contrato de organizador se retiraron
+   (D25). El creador queda como administrador (`participante.es_organizador`) y `grupo.organizador_id` queda nulo.
 2. Existe [[tarifario]] `VIGENTE` publicado.
 3. La licencia habilita el servicio ([[CU-46 Verificar el alcance de la licencia]]).
 
@@ -38,7 +39,7 @@ normas: [ASFI transparencia y consumidor financiero]
    - se crea [[tarifa_congelada_grupo]] con `snapshot_conceptos` (JSON con los
      conceptos completos) y `hash_snapshot`;
    - se crea la [[cuenta_billetera]] de `tipo='GRUPO'`, cuyo titular es el grupo y
-     **nunca el organizador** (`R-GRP-04`);
+     **nunca quien lo administra** (`R-GRP-04`);
    - se crea la [[cuenta_contable]] espejo del grupo.
 4. Se redacta el [[reglamento_grupo]] y cada participante lo firma
    ([[aceptacion_reglamento]]), viendo el costo que le corresponde.
@@ -93,22 +94,20 @@ export const SalidaCU20 = z.object({
 
 export const ErroresCU20 = {
   SIN_TARIFARIO_VIGENTE: 'AP-CU20-01',
-  ORGANIZADOR_NO_HABILITADO: 'AP-CU20-02',
+  CLAVE_DE_OTRA_CREACION: 'AP-CU20-02',
   TARIFA_YA_CONGELADA: 'AP-CU20-03',
   SERVICIO_NO_AUTORIZADO: 'AP-CU20-04',
   KYC_INSUFICIENTE_DEL_CREADOR: 'AP-CU20-05',
-  LIMITE_DE_GRUPOS_ALCANZADO: 'AP-CU20-06',
 } as const
 ```
 
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `SIN_TARIFARIO_VIGENTE` | No hay tarifario publicado que congelar (R-CON-07) |
-| `ORGANIZADOR_NO_HABILITADO` | El organizador no está habilitado, o su servicio no confirma su límite de grupos |
+| `CLAVE_DE_OTRA_CREACION` | La clave de idempotencia ya creó otro grupo, o el mismo con otra etapa pedida |
 | `TARIFA_YA_CONGELADA` | El grupo ya tiene su snapshot (R-TAR-07) |
 | `SERVICIO_NO_AUTORIZADO` | La licencia no habilita grupos (R-LIC-01) |
 | `KYC_INSUFICIENTE_DEL_CREADOR` | Quien crea no tiene el nivel de verificación mínimo que el grupo le va a exigir a los demás (BASICO) |
-| `LIMITE_DE_GRUPOS_ALCANZADO` | El organizador ya tiene tantos grupos vivos (no finalizados, cancelados ni disueltos) como su `limite_grupos_simultaneos` |
 
 ## Descomposición atómica
 
@@ -132,7 +131,7 @@ export const ErroresCU20 = {
 ## Interfaz
 
 - **App:** Asistente de creación que muestra el costo total del ciclo antes de confirmar.
-- **Backoffice:** Alta de grupos por organizador, con su límite de grupos simultáneos.
+- **Backoffice:** Sin alta de grupos: lo crea el participante desde la app. (`AP-CU20-06`, el límite de grupos simultáneos, se retiró con la habilitación: no hay fuente para un tope nuevo; pendiente de decisión de Pablo.)
 
 ## Restricciones aplicables
 
@@ -170,13 +169,9 @@ Dado un grupo que ya salió de BORRADOR
 Cuando la respuesta de tarifas llega otra vez o fuera de orden
 Entonces el estado no cambia y no se escribe otro historial
 
-Dado un organizador que ya llego a su limite de grupos simultaneos
-Cuando crea otro grupo
-Entonces recibe AP-CU20-06 y no se crea nada
-
-Dado un organizador con un lugar libre en su limite
-Cuando crea un grupo
-Entonces se crea y el siguiente ya no entra
+Dado un participante sin ninguna fila de organizador
+Cuando crea un grupo con un tarifario vigente y KYC aprobado
+Entonces el grupo se crea sin organizador habilitado y el creador queda como su administrador
 
 Dado un tarifario vigente y un organizador que pide una etapa minima cuyo desde es 550,00
 Cuando crea el grupo y alguien que todavia no es integrante lee sus condiciones de ingreso
@@ -202,4 +197,4 @@ Y la misma clave pidiendo otra etapa recibe AP-CU20-02
 
 ## Ver también
 
-[[CU-22 Liquidar y entregar el fondo]] · [[CU-34 Publicar un tarifario nuevo con preaviso]] · [[CU-36 Segmentar comercialmente y aplicar precio diferenciado]] · [[CU-60 Sortear los turnos]] · [[CU-68 Postular a un grupo y ser emparejado]] · [[CU-90 Postular a organizador y habilitarse]] · [[CU-132 Registrar, aprobar y congelar parámetros financieros]]
+[[CU-22 Liquidar y entregar el fondo]] · [[CU-34 Publicar un tarifario nuevo con preaviso]] · [[CU-36 Segmentar comercialmente y aplicar precio diferenciado]] · [[CU-60 Sortear los turnos]] · [[CU-90 Postular a organizador y habilitarse]] (retirado por D25, pendiente de borrar) · [[CU-68 Postular a un grupo y ser emparejado]] · [[CU-132 Registrar, aprobar y congelar parámetros financieros]]

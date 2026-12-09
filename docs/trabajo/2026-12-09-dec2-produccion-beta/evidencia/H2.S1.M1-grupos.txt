@@ -1,0 +1,3 @@
+$ ./gradlew :servicios:grupos:integrationTest --tests *CU20LimiteDelPilotoTest --tests *CU20Test (Postgres 16 real por testcontainers) -> BUILD SUCCESSFUL
+CU20LimiteDelPilotoTest tests=3 failures=0 · CU20Test tests=20 failures=0
+Mutacion (llamada a LimiteDelPilotoDeGrupos.exigirCupo comentada): 2 de 3 tests FALLAN (3 tests completed, 2 failed); restaurada.

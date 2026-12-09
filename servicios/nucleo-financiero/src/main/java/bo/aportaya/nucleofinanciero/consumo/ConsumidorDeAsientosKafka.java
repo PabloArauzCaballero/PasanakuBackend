@@ -44,13 +44,17 @@ public class ConsumidorDeAsientosKafka {
 
     @KafkaListener(
             // F2.L1.M01 (P-04): sin respaldo ni cobertura empresarial. La empresa no pone plata por quien no
-            // pago, asi que los eventos garantia.respaldo_* y garantia.cobertura_empresarial_* ya no tienen
+            // pago, asi que los eventos garantia.respaldo_* y garantia.cobertura_empresarial_* siguen SIN
             // consumidor: aunque alguien los publique, no entra ningun asiento contra la caja de la empresa.
+            // D24 (Pablo): los movimientos del FONDO de garantia si van al mayor, y es plata de los participantes,
+            // no de la empresa: se repone solo garantia.fondo_devuelto, con el asiento que el propio fondo propone.
             topics = {
                 // El desembolso que el proveedor CONFIRMO: entregas propone el asiento, el mayor lo registra una vez.
                 "aportaya.entregas.desembolso_acreditado",
                 // La comision devengada: tarifas propone D comisiones por cobrar / H ingreso e impuesto (H1.S2.M1).
-                "aportaya.tarifas.comision_devengada"
+                "aportaya.tarifas.comision_devengada",
+                // La devolucion del fondo al cerrar el grupo: D reserva del fondo / H saldo de usuarios (D24).
+                "aportaya.garantia.fondo_devuelto"
             },
             groupId = "${spring.application.name}-asientos")
     public void alRecibir(ConsumerRecord<String, String> registro) {

@@ -21,7 +21,8 @@ import java.util.UUID;
  * <ul>
  *   <li><b>Debe</b> {@code POZO_GRUPO}: la bolsa que sale = neto + deducciones.
  *   <li><b>Haber</b> {@code DESEMBOLSO_CONFIRMADO}: el neto que el proveedor confirmo.
- *   <li><b>Haber</b> {@code DEDUCCION_<TIPO>}: una linea por deduccion aplicada (la suma de deducciones nunca supera la
+ *   <li><b>Haber</b> {@code RESERVA_RESPALDO} por la deuda propia cubierta por el fondo (D23: vuelve al fondo) y
+ *       {@code DEDUCCION_<TIPO>} por cualquier otro tipo: una linea por deduccion aplicada (la suma de deducciones nunca supera la
  *       bolsa: lo garantiza la base, {@code ck_entrega_neto_no_negativo}). Sin deducciones, sale el principal COMPLETO
  *       (A6) y el asiento queda como siempre.
  * </ul>
@@ -31,6 +32,11 @@ public record AsientoDeEntrega(UUID entregaId, Dinero monto, List<Deduccion> ded
     public static final String POZO_GRUPO = "POZO_GRUPO";
     public static final String DESEMBOLSO_CONFIRMADO = "DESEMBOLSO_CONFIRMADO";
     public static final String PREFIJO_DEDUCCION = "DEDUCCION_";
+
+    /** D23: la deuda propia cubierta por el fondo VUELVE al fondo: su linea acredita la reserva, no una cuenta de deduccion. */
+    public static final String RESERVA_DEL_FONDO = "RESERVA_RESPALDO";
+
+    public static final String TIPO_REPOSICION_AL_FONDO = "REPOSICION_FONDO_GARANTIA";
 
     public static final String ORIGEN_TIPO = "ENTREGA";
 
@@ -71,9 +77,13 @@ public record AsientoDeEntrega(UUID entregaId, Dinero monto, List<Deduccion> ded
         partidas.add(new Partida(POZO_GRUPO, bolsa, cero));
         partidas.add(new Partida(DESEMBOLSO_CONFIRMADO, cero, monto));
         for (Deduccion d : deducciones) {
-            partidas.add(new Partida(PREFIJO_DEDUCCION + d.tipo(), cero, d.monto()));
+            partidas.add(new Partida(cuentaDe(d), cero, d.monto()));
         }
         return partidas;
+    }
+
+    private static String cuentaDe(Deduccion d) {
+        return TIPO_REPOSICION_AL_FONDO.equals(d.tipo()) ? RESERVA_DEL_FONDO : PREFIJO_DEDUCCION + d.tipo();
     }
 
     /** La forma que viaja en el evento: cadenas decimales, nunca numeros. */

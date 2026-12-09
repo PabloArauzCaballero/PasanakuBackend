@@ -149,7 +149,14 @@ void main() {
 
     comprobarEscala200(tester);
     expect(find.text('Tus pasanakus'), findsOneWidget);
-    expect(find.textContaining('9.999.999,99'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            (w.properties.label ?? '').contains('9.999.999,99'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(PantallaDeSaldo),

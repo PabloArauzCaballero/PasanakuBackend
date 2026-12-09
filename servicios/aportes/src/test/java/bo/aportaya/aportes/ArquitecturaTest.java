@@ -2,6 +2,7 @@ package bo.aportaya.aportes;
 
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackages;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -83,4 +84,18 @@ class ArquitecturaTest {
             .should()
             .dependOnClassesThat()
             .resideInAPackage("..infraestructura.pasarela.real..");
+
+    // D30: todo adaptador real consulta el interruptor de dinero real (AP-CU99-07). Hoy solo existe el marcador.
+    @ArchTest
+    static final ArchRule elAdaptadorRealConsultaElInterruptorDeDineroReal = classes()
+            .that()
+            .resideInAPackage("..infraestructura.pasarela.real..")
+            .and()
+            .areNotInterfaces()
+            .and()
+            .haveSimpleNameNotEndingWith("package-info")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("bo.aportaya.plataforma.dominio.InterruptorDeDineroReal")
+            .allowEmptyShould(true);
 }

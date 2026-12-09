@@ -1,4 +1,4 @@
-import 'package:aportaya_diseno/atomos/monto_que_sube.dart';
+import 'package:aportaya_diseno/atomos/rodillo_de_cifras.dart';
 import 'package:aportaya_diseno/atomos/movimiento.dart';
 import 'package:aportaya_diseno/organismos/encabezado_de_saldo.dart';
 import 'package:flutter/material.dart';
@@ -64,10 +64,11 @@ void main() {
     // rodillo arrancaba de cero — durante el cambio se leían importes que no eran.
     await t.pumpWidget(conTema(_conMovimiento(reducido: false)));
     await t.pumpAndSettle();
-    final antes = t.state(find.byType(MontoQueSube));
+    final antes = t.element(find.byType(RodilloDeCifras));
     await t.tap(find.byTooltip('Ocultar saldo'));
     await t.pump();
     await t.pump(Movimiento.ocultarSaldo ~/ 4);
-    expect(t.state(find.byType(MontoQueSube)), same(antes));
+    // Mismo elemento: el rodillo no se recreó, así que no arranca de cero.
+    expect(t.element(find.byType(RodilloDeCifras)), same(antes));
   });
 }

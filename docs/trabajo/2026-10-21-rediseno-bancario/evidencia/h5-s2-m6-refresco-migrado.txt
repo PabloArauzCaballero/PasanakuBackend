@@ -1,0 +1,18 @@
+H5.S2.M6 · 7 pantallas pasan de RefreshIndicator+ListView a `ListaConRefrescoDeMarca` (2026-12-08)
+Entorno: Linux x86_64, Flutter 3.44.8.
+
+Pantallas migradas (RefreshIndicator -> marca que se dibuja al tirar): Mis grupos, Detalle del grupo,
+Cobrar mi turno, Solicitudes del grupo, Tienda de aliados, Socio, Mis compras.
+Quedan con RefreshIndicator (estructura distinta, declarado): Inicio (Column + CustomScrollView propio),
+Recargable (SingleChildScrollView + LayoutBuilder), Mensajes (lista con paginación), Mi estado
+(NestedScrollView con cabecera).
+
+$ (diseno) flutter test test/widget/lista_con_refresco_de_marca_test.dart
+00:01 +4: All tests passed!  (tirar dispara 1 vez · una fila igual se puede tirar · vacía+padding · fallo se cierra y se reporta)
+$ (diseno) flutter test test/unidad test/widget test/a11y test/goldens
+00:42 +331: All tests passed!
+$ (movil) flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion test/alianzas test/a11y test/goldens --timeout 60s
+ todo en verde tras actualizar el localizador de pantalla_mis_grupos_test (fling sobre ListaConRefrescoDeMarca,
+ mismo requisito: el gesto vuelve a pedir los grupos). goldens: 322 PASS sin cambios (el render estático es igual).
+$ flutter analyze (ambos) -> No issues found!
+Falta: MP4 normal/reducido (dispositivo); migrar las 4 pantallas restantes con su captura.

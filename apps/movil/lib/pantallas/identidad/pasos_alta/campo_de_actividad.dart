@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/atomos/campo_de_seleccion.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../textos_del_alta.dart';
@@ -35,7 +36,7 @@ class CampoDeActividad extends StatelessWidget {
     children: [
       CampoDeSeleccion<String>(
         etiqueta: TextosDelAlta.actividadEconomica,
-        icono: Icons.work_outline,
+        icono: IconosDeMarca.trabajo,
         ayuda: TextosDelAlta.actividadEconomicaAyuda,
         textoVacio: TextosDelAlta.elegirOpcion,
         valor: valor,

@@ -13,12 +13,13 @@ import 'pintor_de_confeti.dart';
 class CelebracionDeExito extends StatefulWidget {
   const CelebracionDeExito({
     super.key,
-    required this.onCompleto,
+    this.onCompleto,
     this.etiqueta = 'Cuenta creada',
     this.confeti = false,
   });
 
-  final VoidCallback onCompleto;
+  /// Se llama una sola vez cuando termina. Sin él, la marca se queda en pantalla.
+  final VoidCallback? onCompleto;
 
   /// Lo que anuncia el lector de pantalla («Aporte confirmado»).
   final String etiqueta;
@@ -55,7 +56,7 @@ class _CelebracionDeExitoState extends State<CelebracionDeExito>
     if (estado != AnimationStatus.completed || _notificada) return;
     _notificada = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onCompleto();
+      if (mounted) widget.onCompleto?.call();
     });
   }
 
@@ -118,12 +119,12 @@ class _CelebracionDeExitoState extends State<CelebracionDeExito>
                   height: 96,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: t.brand,
+                    color: t.verdeSolido,
                     shape: BoxShape.circle,
                   ),
                   child: CustomPaint(
                     size: const Size(48, 48),
-                    painter: _TildeDeExito(_trazo.value, t.brandTexto),
+                    painter: _TildeDeExito(_trazo.value, t.sobreVerdeSolido),
                   ),
                 ),
               ),

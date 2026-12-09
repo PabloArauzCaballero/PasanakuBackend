@@ -10,7 +10,6 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -47,14 +46,8 @@ final class MapeoDeAltaDeGrupo {
             UUID clave,
             java.util.function.BooleanSupplier repeticion) {
 
-        Optional<UUID> organizador = afuera.organizadorHabilitadoDelUsuario(usuarioId);
-        if (organizador.isEmpty()
-                || (cuerpo.getOrganizadorId() != null && !organizador.get().equals(cuerpo.getOrganizadorId()))) {
-            throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
-                    bo.aportaya.plataforma.dominio.CodigoError.de(20, 2),
-                    "El creador debe estar habilitado por backoffice y administrar su propio grupo.");
-        }
-
+        // D25 (2026-12-09): ya no existe el organizador profesional. Quien crea el grupo es un participante con KYC
+        // suficiente y queda como su administrador, sin custodia (regla 91.5).
         // Quien abre un grupo tiene que cumplir el minimo de verificacion que el grupo le va a exigir a
         // los demas (BASICO por omision, como lo fija el alta). Nivel dicho por identidad; sin
         // respuesta vale NINGUNO. Supuesto a confirmar con el oficial de cumplimiento.
@@ -62,16 +55,6 @@ final class MapeoDeAltaDeGrupo {
             throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                     bo.aportaya.plataforma.dominio.CodigoError.de(20, 5),
                     "Necesitas elevar tu nivel de verificacion antes de crear un grupo.");
-        }
-
-        // Cuantos grupos puede organizar a la vez (limite_grupos_simultaneos de su habilitacion). Sin
-        // respuesta de organizador no se abre nada: abrir de mas porque el que controla estaba caido es
-        // justo lo que el limite existe para impedir.
-        var limite = afuera.limiteDeGruposDelOrganizador(organizador.get());
-        if (limite.isEmpty()) {
-            throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
-                    bo.aportaya.plataforma.dominio.CodigoError.de(20, 2),
-                    "No pudimos confirmar cuantos grupos podes organizar. Proba de nuevo en un momento.");
         }
 
         var aporte = MapeoDeGrupos.dinero(cuerpo.getMontoAporte());
@@ -83,12 +66,9 @@ final class MapeoDeAltaDeGrupo {
                         cuerpo.getDiaCobro(),
                         cuerpo.getCupos(),
                         cuerpo.getFechaDeInicio()),
-                organizador,
-                true,
                 afuera.tarifarioVigente(codigoTarifario),
                 afuera.licenciaHabilita(servicioDeLicencia),
                 clave,
-                limite.getAsInt(),
                 afuera.contactoDeLaSesion()
                         .map(HechosDeOtrosServicios.Contacto::nombre)
                         .orElse(null),

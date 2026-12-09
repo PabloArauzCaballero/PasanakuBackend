@@ -126,9 +126,20 @@ public interface HechosDeOtrosServicios {
 
     /**
      * Nivel de KYC vigente de una persona (NINGUNO, BASICO, INTERMEDIO, COMPLETO). Lo dice
-     * {@code identidad}. Sin respuesta, o con un nivel desconocido, vale NINGUNO: denegar por omision.
+     * {@code identidad}. Sin respuesta, o con un nivel desconocido, vale NINGUNO: denegar por omision. Es lo que usan
+     * el alta de grupo y la postulacion; el traspaso distingue la caida con {@link #nivelDeKycSiResponde}.
      */
     String nivelDeKyc(UUID usuarioId);
+
+    /**
+     * Como {@link #nivelDeKyc} pero sin disfrazar la caida: vacio SOLO si {@code identidad} no contesto (red, circuito
+     * abierto, 5xx, cuerpo ilegible u otro rechazo que no sea «no existe»); una persona sin KYC es {@code NINGUNO}, no
+     * vacio. Lo usa el traspaso (D26): la caida es 503 reintentable, no un KYC no aprobado (regla 98.2.4: falla
+     * cerrada, pero con su causa). Por omision responde como {@link #nivelDeKyc}, para los dobles que no la distinguen.
+     */
+    default java.util.Optional<String> nivelDeKycSiResponde(UUID usuarioId) {
+        return java.util.Optional.of(nivelDeKyc(usuarioId));
+    }
 
     record TokenInvitacion(UUID tokenId, String token, java.time.OffsetDateTime expiraEn) {
         @Override

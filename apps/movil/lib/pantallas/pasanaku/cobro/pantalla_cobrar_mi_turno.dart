@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/chip_estado.dart';
@@ -8,6 +9,7 @@ import 'package:aportaya_diseno/organismos/estado_vacio.dart';
 import 'package:aportaya_diseno/organismos/motivo_vacio.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,40 +36,38 @@ class PantallaCobrarMiTurno extends ConsumerWidget {
         titulo: TextosDelCobro.titulo,
         cuerpo: SafeArea(
           top: false,
-          child: RefreshIndicator(
-            onRefresh: () async {
+          child: ListaConRefrescoDeMarca(
+            alRefrescar: () async {
               ref.invalidate(miCobroProvider(grupoId));
               await ref
                   .read(miCobroProvider(grupoId).future)
                   .then((_) {}, onError: (Object _) {});
             },
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(Espacio.s4),
-              children: [
-                switch (cobro.error) {
-                  // Sin la lectura no se sabe si ya hay cuenta: ni «no tenés» ni el
-                  // formulario, que reiniciaría la espera de seguridad (R3-05).
-                  LecturaDelCobroNoDisponible() => SinLecturaDelCobro(
-                    reintentar: reintentar,
-                    cargando: cobro.isLoading,
-                  ),
-                  // Rechazo de regla: reintentar no lo cambia (R3-12).
-                  final RechazoDelCobro r => EstadoVacio(
-                    titulo: TextosDelCobro.soloIntegrantesTitulo,
-                    mensaje: r.mensaje,
-                    motivo: MotivoVacio.porPermiso,
-                  ),
-                  _ => EstadoDePantalla<MiCobro>(
-                    valor: cobro,
-                    etiquetaDeCarga: TextosDelCobro.cargando,
-                    mensajeVacio: TextosDelCobro.sinTurno,
-                    reintentar: reintentar,
-                    exito: (c) => VistaDelCobro(cobro: c, nombre: nombre),
-                  ),
-                },
-              ],
-            ),
+
+            padding: const EdgeInsets.all(Espacio.s4),
+            children: [
+              switch (cobro.error) {
+                // Sin la lectura no se sabe si ya hay cuenta: ni «no tenés» ni el
+                // formulario, que reiniciaría la espera de seguridad (R3-05).
+                LecturaDelCobroNoDisponible() => SinLecturaDelCobro(
+                  reintentar: reintentar,
+                  cargando: cobro.isLoading,
+                ),
+                // Rechazo de regla: reintentar no lo cambia (R3-12).
+                final RechazoDelCobro r => EstadoVacio(
+                  titulo: TextosDelCobro.soloIntegrantesTitulo,
+                  mensaje: r.mensaje,
+                  motivo: MotivoVacio.porPermiso,
+                ),
+                _ => EstadoDePantalla<MiCobro>(
+                  valor: cobro,
+                  etiquetaDeCarga: TextosDelCobro.cargando,
+                  mensajeVacio: TextosDelCobro.sinTurno,
+                  reintentar: reintentar,
+                  exito: (c) => VistaDelCobro(cobro: c, nombre: nombre),
+                ),
+              },
+            ],
           ),
         ),
       ),
@@ -120,7 +120,11 @@ class VistaDelCobro extends StatelessWidget {
         ),
         const SizedBox(height: Espacio.s3),
         if (entrega != null)
-          TarjetaDeEntrega(entrega: entrega)
+          TarjetaDeEntrega(
+            entrega: entrega,
+            nombreDelGrupo: grupo,
+            turno: turno,
+          )
         else
           Text(
             sinTurno
@@ -152,7 +156,7 @@ class SinLecturaDelCobro extends StatelessWidget {
       tono: Tono.info,
       accion: Boton(
         texto: TextosDelCobro.reintentar,
-        icono: Icons.refresh_rounded,
+        icono: IconosDeMarca.reintentar,
         variante: BotonVariante.secundario,
         cargando: cargando,
         onPressed: cargando ? null : reintentar,
