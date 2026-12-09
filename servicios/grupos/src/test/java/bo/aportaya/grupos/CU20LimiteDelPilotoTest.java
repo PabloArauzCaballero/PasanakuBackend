@@ -58,7 +58,8 @@ class CU20LimiteDelPilotoTest extends BaseDeCU20 {
     }
 
     @Test
-    @DisplayName("invalido y pausa: con tope 0 no entra ningun grupo y los existentes siguen intactos; tope negativo no arranca")
+    @DisplayName(
+            "invalido y pausa: con tope 0 no entra ningun grupo y los existentes siguen intactos; tope negativo no arranca")
     void conTopeCeroSePausaSinTocarLoExistente() {
         UUID tarifa = UUID.randomUUID();
         dobles.publicarTarifario(tarifa);
@@ -69,8 +70,9 @@ class CU20LimiteDelPilotoTest extends BaseDeCU20 {
         var pausado = crearGrupoConTope(0);
 
         assertThatThrownBy(() -> transaccion.execute(tx -> pausado.ejecutar(entrada(tarifa, true, true), contexto())))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                        .isEqualTo("AP-CU20-09"));
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU20-09"));
 
         assertThat(vivosEnLaPlataforma()).isEqualTo(antes);
         assertThat(dsl.fetchOne("SELECT estado FROM grupos.grupo WHERE id=?", existente.grupoId())

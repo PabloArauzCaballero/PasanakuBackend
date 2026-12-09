@@ -57,10 +57,8 @@ class PasarelaConfiguracionTest {
                             .hasStackTraceContaining("aportaya.aportes.pasarela.modo=simulada"));
         }
         // sin perfil, sin modo (el defecto es simulada) y sin interruptor: falla nombrando la propiedad obligatoria
-        runner.run(ctx -> assertThat(ctx)
-                .hasFailed()
-                .getFailure()
-                .hasStackTraceContaining("aportaya.dinero-real.habilitado"));
+        runner.run(ctx ->
+                assertThat(ctx).hasFailed().getFailure().hasStackTraceContaining("aportaya.dinero-real.habilitado"));
     }
 
     @Test

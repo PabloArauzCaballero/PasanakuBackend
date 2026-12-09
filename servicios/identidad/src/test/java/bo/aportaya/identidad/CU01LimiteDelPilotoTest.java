@@ -53,15 +53,17 @@ class CU01LimiteDelPilotoTest extends BaseDeCU01 {
     }
 
     @Test
-    @DisplayName("invalido y pausa: con tope 0 no se abre ninguna cuenta y las existentes siguen; tope negativo no arranca")
+    @DisplayName(
+            "invalido y pausa: con tope 0 no se abre ninguna cuenta y las existentes siguen; tope negativo no arranca")
     void conTopeCeroSePausa() {
         var existente = transaccion.execute(tx -> registrarUsuario.ejecutar(nueva(), contexto()));
         int antes = conPlaza();
         var pausado = registrarConTope(0);
 
         assertThatThrownBy(() -> transaccion.execute(tx -> pausado.ejecutar(nueva(), contexto())))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                        .isEqualTo("AP-CU01-14"));
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-14"));
 
         assertThat(conPlaza()).isEqualTo(antes);
         assertThat(dsl.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", existente.usuarioId())
