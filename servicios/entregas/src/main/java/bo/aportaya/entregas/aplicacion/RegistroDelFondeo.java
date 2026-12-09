@@ -1,6 +1,9 @@
 package bo.aportaya.entregas.aplicacion;
 
+import bo.aportaya.entregas.dominio.DeduccionesDeLaEntrega;
 import bo.aportaya.entregas.dominio.FondeoDelPozo;
+import bo.aportaya.entregas.dominio.puertos.DeudaCubiertaPorElFondo;
+import bo.aportaya.entregas.infraestructura.DeduccionRepositorio;
 import bo.aportaya.entregas.infraestructura.CesionRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
@@ -46,6 +49,7 @@ public class RegistroDelFondeo {
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration slaDeLaIncidencia;
+    private final DeduccionRepositorio deducciones = new DeduccionRepositorio();
 
     public RegistroDelFondeo(
             Datos datos,
@@ -72,7 +76,22 @@ public class RegistroDelFondeo {
             UUID beneficiarioId,
             String metodoDesembolso,
             LocalDate fechaProgramada,
-            String clave) {}
+            String clave,
+            List<DeudaCubiertaPorElFondo.Linea> deudas) {
+
+        /** Sin deuda cubierta por el fondo: el pozo sale entero (la entrega no tiene deducciones). */
+        public Entrada(
+                UUID grupoId,
+                UUID periodoId,
+                UUID turnoId,
+                UUID cupoId,
+                UUID beneficiarioId,
+                String metodoDesembolso,
+                LocalDate fechaProgramada,
+                String clave) {
+            this(grupoId, periodoId, turnoId, cupoId, beneficiarioId, metodoDesembolso, fechaProgramada, clave, List.of());
+        }
+    }
 
     public record Salida(
             UUID entregaId, UUID fondeoId, String estadoDelFondeo, FondeoDelPozo.Resultado cifras, boolean esNuevo) {}
@@ -189,6 +208,10 @@ public class RegistroDelFondeo {
                     cifras.pozo(),
                     e.metodoDesembolso(),
                     e.fechaProgramada());
+            // D23: solo la deuda propia cubierta por el fondo, una linea por deuda, sin superar la bolsa.
+            for (var d : DeduccionesDeLaEntrega.acotar(cifras.pozo(), e.deudas())) {
+                deducciones.agregar(dsl, entregaId, d.coberturaId(), d.monto(), ahora);
+            }
             if (!cifras.completo()) {
                 entregas.cambiarEstado(
                         dsl,

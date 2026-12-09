@@ -1,12 +1,16 @@
 package bo.aportaya.entregas.aplicacion;
 
 import bo.aportaya.entregas.dominio.FondeoDelPozo;
+import bo.aportaya.entregas.dominio.puertos.DeudaCubiertaPorElFondo;
 import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -33,10 +37,19 @@ public class CU22EntregarPozoCompleto {
 
     private final RecaudoDelPozo recaudos;
     private final RegistroDelFondeo registro;
+    private final DeudaCubiertaPorElFondo deudas;
 
+    /** Sin garantia conectada: el pozo sale entero. Lo usan las pruebas que no ejercitan la deduccion. */
     public CU22EntregarPozoCompleto(RecaudoDelPozo recaudos, RegistroDelFondeo registro) {
+        this(recaudos, registro, cupo -> Optional.of(List.of()));
+    }
+
+    @Autowired
+    public CU22EntregarPozoCompleto(
+            RecaudoDelPozo recaudos, RegistroDelFondeo registro, DeudaCubiertaPorElFondo deudas) {
         this.recaudos = recaudos;
         this.registro = registro;
+        this.deudas = deudas;
     }
 
     public record Entrada(
@@ -52,7 +65,7 @@ public class CU22EntregarPozoCompleto {
     /** Crea el fondeo; si ya existe lo devuelve sin escribir (R4-17). */
     public RegistroDelFondeo.Salida fondear(Entrada e, ContextoSesion ctx) {
         var recaudo = recaudo(e);
-        return registro.registrar(registroDe(e), FondeoDelPozo.calcular(recaudo), recaudo.corteEn(), ctx);
+        return registro.registrar(registroDe(e, deudaDe(e)), FondeoDelPozo.calcular(recaudo), recaudo.corteEn(), ctx);
     }
 
     /**
@@ -61,7 +74,8 @@ public class CU22EntregarPozoCompleto {
      */
     public RegistroDelFondeo.Salida fondearOCompletar(Entrada e, ContextoSesion ctx) {
         var recaudo = recaudo(e);
-        return registro.refondear(registroDe(e), FondeoDelPozo.calcular(recaudo), recaudo.corteEn(), ctx, false);
+        return registro.refondear(
+                registroDe(e, deudaDe(e)), FondeoDelPozo.calcular(recaudo), recaudo.corteEn(), ctx, false);
     }
 
     /**
@@ -74,10 +88,21 @@ public class CU22EntregarPozoCompleto {
                 .orElseThrow(() -> new ConsultarEntregas.EntregaNoEncontrada(entregaId));
         var recaudo = recaudo(existente);
         return registro.refondear(
-                registroDe(existente), FondeoDelPozo.calcular(recaudo), recaudo.corteEn(), ctx, clave);
+                registroDe(existente, List.of()), FondeoDelPozo.calcular(recaudo), recaudo.corteEn(), ctx, clave);
     }
 
-    private static RegistroDelFondeo.Entrada registroDe(Entrada e) {
+    /**
+     * D23 · la deuda propia cubierta por el fondo, preguntada a garantia FUERA de la transaccion. Sin respuesta no se
+     * fondea: entregar el pozo entero a quien le debe al fondo es perder plata de los demas (AP-CU22-06).
+     */
+    private List<DeudaCubiertaPorElFondo.Linea> deudaDe(Entrada e) {
+        return deudas.delCupo(e.cupoId())
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(22, 6),
+                        "No se pudo confirmar con garantia la deuda cubierta por el fondo: no se fondea nada."));
+    }
+
+    private static RegistroDelFondeo.Entrada registroDe(Entrada e, List<DeudaCubiertaPorElFondo.Linea> deudas) {
         return new RegistroDelFondeo.Entrada(
                 e.grupoId(),
                 e.periodoId(),
@@ -86,7 +111,8 @@ public class CU22EntregarPozoCompleto {
                 e.beneficiarioId(),
                 e.metodoDesembolso(),
                 e.fechaProgramada(),
-                e.clave());
+                e.clave(),
+                deudas);
     }
 
     private RecaudoDelPozo.Recaudo recaudo(Entrada e) {
