@@ -16,16 +16,26 @@ import '../proveedores/sesion.dart';
 class RecargarSaldo extends AsyncNotifier<SalidaRecarga?> {
   static String formularioId(String cuentaId) => 'cu10-recarga-$cuentaId';
 
+  /// Lo que define «el mismo intento»: cotizar y solicitar comparten clave solo si el importe
+  /// es el mismo (la cotización de un importe no vale para otro).
+  static String claveDeContenido(String monto) => '$monto|$medio';
+
   @override
   Future<SalidaRecarga?> build() async {
     ref.watch(generacionDeSesionProvider);
     return null;
   }
 
+  /// La recarga es solo por QR del banco (flujo §4.2 del plan): ya no hay selector de medio.
+  static const medio = 'QR';
+
+  /// [cotizacionId] es el que devolvió `cotizarOperacion` con la MISMA clave (H5.S1.M5): `null`
+  /// solo cuando la operación es gratuita en el tarifario. Sin él, el servidor responde
+  /// `AP-CU10-06 COTIZACION_REQUERIDA`.
   Future<void> enviar({
     required String cuentaId,
     required String monto,
-    required String medio,
+    String? cotizacionId,
   }) async {
     if (state.isLoading) return; // el botón ya está bloqueado; refuerzo
     state = const AsyncLoading<SalidaRecarga?>();
@@ -36,7 +46,7 @@ class RecargarSaldo extends AsyncNotifier<SalidaRecarga?> {
     final idempotencia = ref.read(idempotenciaProvider.notifier);
     final clave = idempotencia.claveDe(
       formularioId(cuentaId),
-      contenido: '$monto|$medio',
+      contenido: claveDeContenido(monto),
     );
     try {
       final r = await DefaultApi(dio).solicitarRecarga(
@@ -45,6 +55,7 @@ class RecargarSaldo extends AsyncNotifier<SalidaRecarga?> {
           cuentaBilleteraId: cuentaId,
           monto: Importe(monto: monto, moneda: ImporteMonedaEnum.BOB),
           medio: medio,
+          cotizacionId: cotizacionId,
         ),
       );
       idempotencia.cerrar(formularioId(cuentaId));

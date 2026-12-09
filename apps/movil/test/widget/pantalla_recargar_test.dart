@@ -18,15 +18,28 @@ void main() {
     'doble toque en la recarga: una sola petición, la misma clave de idempotencia',
     (tester) async {
       final (:dio, :adaptador) = dioSimulado();
+      adaptador.onPost(
+        '/billetera/cotizaciones',
+        (s) => s.reply(
+          200,
+          ejemplo('nucleo-financiero', 'cotizarOperacion', 'ok')['cuerpo'],
+        ),
+      );
 
       var llamadas = 0;
       final claves = <String?>[];
+      final clavesDeCotizar = <String?>[];
       dio.interceptors.add(
         InterceptorsWrapper(
           onRequest: (options, handler) {
             if (options.method == 'POST' && options.path == ruta) {
               llamadas++;
               claves.add(options.headers['Idempotency-Key'] as String?);
+            }
+            if (options.path == '/billetera/cotizaciones') {
+              clavesDeCotizar.add(
+                options.headers['Idempotency-Key'] as String?,
+              );
             }
             handler.next(options);
           },
@@ -51,6 +64,10 @@ void main() {
       await tester.enterText(find.byType(TextField).first, '1.240,00');
       await tester.pump();
 
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
+      );
+      await asentar(tester);
       final boton = find.widgetWithText(FilledButton, 'Recargar');
       await tester.tap(boton);
       await tester
@@ -67,6 +84,9 @@ void main() {
       );
       expect(claves, hasLength(1));
       expect(claves.single, isNotNull);
+      // H5.S1.M5: cotizar y solicitar son el mismo intento, con la misma clave.
+      expect(clavesDeCotizar, hasLength(1));
+      expect(clavesDeCotizar.single, claves.single);
       expect(find.text('Tu recarga quedó en camino.'), findsOneWidget);
       expect(
         find.text('Te avisamos cuando el banco la confirme.'),
@@ -79,6 +99,13 @@ void main() {
     'con QR en la orden, la pantalla muestra el QR en vez del reloj de arena',
     (tester) async {
       final (:dio, :adaptador) = dioSimulado();
+      adaptador.onPost(
+        '/billetera/cotizaciones',
+        (s) => s.reply(
+          200,
+          ejemplo('nucleo-financiero', 'cotizarOperacion', 'ok')['cuerpo'],
+        ),
+      );
       adaptador.onPost(
         ruta,
         (s) => s.reply(
@@ -104,6 +131,10 @@ void main() {
       await tester.pump();
       await tester.enterText(find.byType(TextField).first, '150,00');
       await tester.pump();
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
+      );
+      await asentar(tester);
       await tester.tap(find.widgetWithText(FilledButton, 'Recargar'));
       await asentar(tester);
 
@@ -124,6 +155,13 @@ void main() {
     'volver a entrar a Recargar empieza una recarga nueva, no muestra la orden anterior',
     (tester) async {
       final (:dio, :adaptador) = dioSimulado();
+      adaptador.onPost(
+        '/billetera/cotizaciones',
+        (s) => s.reply(
+          200,
+          ejemplo('nucleo-financiero', 'cotizarOperacion', 'ok')['cuerpo'],
+        ),
+      );
       adaptador.onPost(
         ruta,
         (s) => s.reply(
@@ -148,6 +186,10 @@ void main() {
       await asentar(tester);
       await tester.enterText(find.byType(TextField).first, '150,00');
       await tester.pump();
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
+      );
+      await asentar(tester);
       await tester.tap(find.widgetWithText(FilledButton, 'Recargar'));
       await asentar(tester);
       expect(find.text('Simular pago'), findsOneWidget);
@@ -163,7 +205,10 @@ void main() {
         findsNothing,
         reason: 'la orden anterior no puede reaparecer al volver',
       );
-      expect(find.widgetWithText(FilledButton, 'Recargar'), findsOneWidget);
+      expect(
+        find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
+        findsOneWidget,
+      );
       expect(find.text('Monto a recargar'), findsOneWidget);
     },
   );
