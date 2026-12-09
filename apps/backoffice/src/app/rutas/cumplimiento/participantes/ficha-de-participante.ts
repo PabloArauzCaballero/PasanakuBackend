@@ -53,6 +53,7 @@ const T = textosParticipantes;
         <ap-estado-de-pantalla
           [recurso]="ficha"
           [mensajeVacio]="t.ficha.noEncontrada"
+          explicacionVacio="No encontramos a esta persona. Revisá el identificador o buscala desde el directorio de participantes."
           [etiquetaDeCarga]="t.ficha.cargando"
           (reintentar)="ficha.reload()"
         >

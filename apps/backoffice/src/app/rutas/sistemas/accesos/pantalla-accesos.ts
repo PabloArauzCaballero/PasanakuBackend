@@ -39,7 +39,7 @@ type FilaVisible = FilaDeAcceso & { accion?: undefined }
       </ap-cabecera-de-pagina>
       <ap-lista-de-opciones etiqueta="Qué accesos revisar" [valor]="seccion()" [opciones]="secciones" (valorChange)="cambiarSeccion($event)" />
       @if (aviso(); as mensaje) { <ap-alerta tono="ok" titulo="Revocación confirmada">{{ mensaje }}</ap-alerta> }
-      <ap-estado-de-pantalla [recurso]="accesos" [vacio]="estaVacio" [mensajeVacio]="mensajeVacio()" etiquetaDeCarga="Cargando informe de accesos" (reintentar)="accesos.reload()">
+      <ap-estado-de-pantalla [recurso]="accesos" [vacio]="estaVacio" [mensajeVacio]="mensajeVacio()" explicacionVacio="No hay accesos en el rango elegido. Ampliá las fechas o quitá filtros; si esperabas verlos, avisá a Seguridad." etiquetaDeCarga="Cargando informe de accesos" (reintentar)="accesos.reload()">
         @if (informe(); as i) {
           <ap-tabla-de-datos titulo="Asignaciones de acceso" [columnas]="columnas()" [filas]="i.items" [identidad]="identidad" [totalDeRegistros]="i.total" [cabecera]="true" textoRegistros="Asignaciones" textoVacio="No quedan asignaciones en esta página.">
             <ng-template #celda let-fila let-columna="columna">

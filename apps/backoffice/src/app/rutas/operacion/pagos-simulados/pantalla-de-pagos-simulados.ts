@@ -52,7 +52,7 @@ const TONO_RESULTADO: Readonly<Record<string, Tono>> = { PROCESADO: 'ok', DUPLIC
         } @else if (noDisponible()) {
           <ap-alerta tono="info">{{ t.noDisponible }}</ap-alerta>
         } @else {
-          <ap-estado-de-pantalla [recurso]="pagos" [vacio]="sinPagos" [mensajeVacio]="t.vacio" (reintentar)="pagos.reload()">
+          <ap-estado-de-pantalla [recurso]="pagos" [vacio]="sinPagos" [mensajeVacio]="t.vacio" explicacionVacio="No hay pagos simulados. Se crean al probar un cobro en ensayo; generá uno para verlo acá." (reintentar)="pagos.reload()">
             <ng-template #plantillaVacio let-motivo><ap-estado-vacio [motivo]="motivo" [titulo]="t.vacio" [explicacion]="t.explicacionVacio" /></ng-template>
             <ap-tabla-de-datos [titulo]="t.tabla" [columnas]="COLUMNAS" [filas]="delPeriodo()" [identidad]="identidad" [seleccionable]="true" [elegidas]="elegidos()" (elegidasChange)="elegidos.set($event)">
               <ng-template #celda let-r let-columna="columna">

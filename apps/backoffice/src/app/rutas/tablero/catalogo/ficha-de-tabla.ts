@@ -32,7 +32,7 @@ type Vista = (typeof VISTAS)[number]
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, Pestanas, RouterLink, VistaColumnas, VistaGeneral, VistaGobierno, VistaOperaciones, VistaRelaciones],
   template: `
-    <ap-estado-de-pantalla [recurso]="remoto" [mensajeVacio]="t.noExiste(esquema() + '.' + tabla())" [etiquetaDeCarga]="textos.cargando" (reintentar)="remoto.reload()">
+    <ap-estado-de-pantalla [recurso]="remoto" [mensajeVacio]="t.noExiste(esquema() + '.' + tabla())" explicacionVacio="La tabla no existe en este esquema. Volvé al catálogo y elegila de la lista." [etiquetaDeCarga]="textos.cargando" (reintentar)="remoto.reload()">
       @if (ficha(); as f) {
         <ap-cabecera-de-pagina [eyebrow]="t.eyebrow" [titulo]="f.esquema + '.' + f.tabla" [descripcion]="f.negocio.queEs ?? t.sinDescripcion">
           @if (puedeEditar()) { <ap-boton acciones variante="primario" tamano="sm" icono="editar" (pulsado)="editar()">{{ t.editar }}</ap-boton> }

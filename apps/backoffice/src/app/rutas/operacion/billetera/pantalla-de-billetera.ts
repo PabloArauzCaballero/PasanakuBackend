@@ -30,7 +30,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
       <div class="cuerpo">
         <section class="tarjeta" [attr.aria-label]="t.saldoDe">
           <p class="cuenta"><span>{{ t.saldoDe }}</span> <code>{{ cuentaId() }}</code></p>
-          <ap-estado-de-pantalla data-tutorial-id="operacion-saldo" [recurso]="saldo" [vacio]="enCero" [mensajeVacio]="t.enCero" [etiquetaDeCarga]="t.cargando" (reintentar)="saldo.reload()">
+          <ap-estado-de-pantalla data-tutorial-id="operacion-saldo" [recurso]="saldo" [vacio]="enCero" [mensajeVacio]="t.enCero" explicacionVacio="La billetera no tiene saldo ni movimientos. Cuando entre un aporte o una recarga aparece acá." [etiquetaDeCarga]="t.cargando" (reintentar)="saldo.reload()">
             @if (saldo.hasValue() && saldo.value(); as s) {
               @if (lectura(s); as l) {
                 @if (l.ok) {

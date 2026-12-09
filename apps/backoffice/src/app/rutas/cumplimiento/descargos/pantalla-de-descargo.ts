@@ -39,7 +39,7 @@ const T = textosDescargos.detalle
           @if (c.error.estado === 403) {
             <ap-estado-vacio motivo="porPermiso" [titulo]="t.sinPermiso" />
           } @else if (c.error.estado === 404) {
-            <ap-estado-vacio [titulo]="t.noExiste" />
+            <ap-estado-vacio [titulo]="t.noExiste" explicacion="El enlace puede estar vencido o el expediente fue cerrado. Volvé a la bandeja y abrí el caso desde ahí." />
           } @else {
             <ap-estado-de-error [titulo]="t.errorTitulo" [mensaje]="c.error.mensaje" [trazaId]="c.error.trazaId" (reintentar)="cargar()" />
           }
@@ -47,7 +47,7 @@ const T = textosDescargos.detalle
         @case ('lista') {
           <ap-ficha-del-expediente [expediente]="c.expediente" />
           @if (c.expediente.descargo === null) {
-            <ap-estado-vacio [titulo]="t.sinDescargo" />
+            <ap-estado-vacio [titulo]="t.sinDescargo" explicacion="La persona todavía no presentó su descargo. Mientras corra el plazo no se puede resolver; el plazo restante figura en el expediente." />
           } @else if (resoluble()) {
             <ap-formulario-de-resolucion [expedienteId]="expedienteId()" (resuelto)="alResolver($event)" />
           } @else {
