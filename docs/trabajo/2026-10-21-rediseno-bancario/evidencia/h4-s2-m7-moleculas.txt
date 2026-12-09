@@ -1,0 +1,28 @@
+H4.S2.M7 — Alerta, Seccion (Panel), Pestanas, BarraDePasos, ChipsDeFiltro, TarjetaKPI y RielDeTurnos (2026-12-09)
+Máquina: Linux amd64, Flutter 3.44.8. Sesión autónoma dec3-rediseno-a. Misma API en todos (ningún llamador cambia).
+
+QUÉ CAMBIÓ (solo tokens; ningún literal nuevo de color/radio/espacio)
+  Alerta        ícono de marca por tono (IconosDeMarca.estado*) dentro de un círculo tintado de 32 dp; radio de tarjeta (lg). Antes: Icons.* de Material.
+  Panel         radio xl; en claro sin borde y con sombra de una capa; en oscuro, borde fino y sin sombra (la sombra no se ve). `destacado` igual.
+  Pestanas      píldora segmentada: fondo surface2, activa = cápsula surface elevada con fundido (Movimiento.cambioDeEstado, 0 con reducir movimiento). Antes: subrayado.
+  BarraDePasos  segmentos de 8 dp que se llenan con fundido. Antes: 4 dp sin transición.
+  ChipsDeFiltro (vía ChipElegible) los chips sin elegir pasan a relleno suave surface2. Antes: superficie blanca con borde.
+  TarjetaKPI    cifra en Bricolage 700 con cifras tabulares; la variación lleva ícono de su tono además del color (95.4.6).
+  RielDeTurnos  tu turno con halo (token `halo`) y conectores redondeados de 3 dp.
+
+DoD EJECUTADO
+  flutter analyze --fatal-infos (diseno_flutter) -> No issues found!
+  flutter test test/widget/moleculas_h4_s2_m7_test.dart -> +8: All tests passed!  (ícono por tono, texto al 200 %, pestaña única y cambio, 1 solo paso, KPI con y sin variación, 30 turnos claro y oscuro, panel claro/oscuro)
+  flutter test test/widget test/unidad test/a11y test/goldens (diseno_flutter) -> +481: All tests passed! (goldens moleculas/atomos regenerados en Linux; segunda corrida estable)
+  apps/movil, por carpeta: a11y +15 · widget +447 · billetera +24 · pasanaku +246 · alianzas +61 · notificaciones +8 · navegacion +15 · unidad +444 · contrato +4 · conversaciones +268 · web +216 · identidad+goldens +580 -> All tests passed!
+  Fallo intermedio clasificado: motivo_de_salida_en_ingreso_test (2 pruebas) = diferencia de píxeles de 1,4 % y 1,1 % en el golden de la alerta de ingreso: PRODUCT_CHANGE intencional (Alerta nueva); sin mi cambio pasa. Se regeneró el golden en Linux y se miró.
+  Goldens de la app regenerados en Linux y estables en 2ª corrida (88 PNG en test/goldens/imagenes + 51 PNG de docs/trabajo/2026-10-11.../evidencia que los tests comparan).
+  Capturas «después» (fuentes reales, claro y oscuro, 360 dp): evidencia/componentes/despues/moleculas__*.png (catálogo, cortado a 2400 px) y piezas_m7__*.png (Pestañas, riel, panel; test nuevo test/capturas/piezas_m7_test.dart).
+
+MIRADO
+  Alertas: ícono en círculo y título del color del tono; KPI «+1,2 puntos» con ícono rojo; barra de pasos con segmentos gruesos (3 de 8 llenos); chips sin elegir suaves, el elegido sólido; pestañas en píldora con la activa elevada (en oscuro el contraste de la cápsula activa es suave, el texto en negrita y más claro la distingue); riel con tu turno naranja y halo (el halo es tenue en claro). Pantalla de Ayuda a 412 dp, claro y oscuro: panel «Tu avance» sin borde con sombra, chips nuevos, sin desbordes.
+  Observación: la nota «Organismos desborda 22 px» (Banner de pauta) del registro «antes» ya no aparece en el registro «después» (componentes/despues/registro.txt); no se investigó por qué ni se afirma que quedó corregido.
+
+NO COBERTO
+  Riel de turnos con 12+ turnos queda con desplazamiento horizontal (ya era así); no se probó la pestaña activa con lector de pantalla real.
+  Capturas a 412 y 600 dp de las moléculas sueltas: se miraron a 360; las pantallas reales a 360/412/600 están en los goldens de la app.

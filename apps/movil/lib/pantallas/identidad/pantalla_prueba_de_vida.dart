@@ -138,8 +138,13 @@ class _PantallaDePruebaDeVidaState extends ConsumerState<PantallaDePruebaDeVida>
     ),
   );
 
+  bool get _sinPermiso =>
+      _prueba.permiso == EstadoDePermiso.denegado ||
+      _prueba.permiso == EstadoDePermiso.denegadoParaSiempre;
+
   String? _pistaActual() {
     if (_prueba.finalizada || _prueba.fotoTomada) return null;
+    if (_sinPermiso) return null;
     if (_prueba.estado.fase == FaseDePose.cuentaAtras) {
       return TextosDeCaptura.instruccionDuranteCuenta(_prueba.pose);
     }
@@ -147,8 +152,7 @@ class _PantallaDePruebaDeVidaState extends ConsumerState<PantallaDePruebaDeVida>
   }
 
   Widget _visor(PoseDeVida pose) {
-    if (_prueba.permiso == EstadoDePermiso.denegado ||
-        _prueba.permiso == EstadoDePermiso.denegadoParaSiempre) {
+    if (_sinPermiso) {
       final bloqueado = _prueba.permiso == EstadoDePermiso.denegadoParaSiempre;
       return AvisoDePermisoCamara(
         soloPruebaDeVida: true,

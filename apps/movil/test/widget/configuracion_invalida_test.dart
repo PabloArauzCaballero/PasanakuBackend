@@ -53,4 +53,37 @@ void main() {
     expect(textos.contains('https://'), isFalse);
     expect(textos.toLowerCase().contains('localhost'), isFalse);
   });
+
+  // H6.S4.M6: el error de sistema lleva una referencia que se puede citar a soporte.
+  testWidgets('correcto: muestra la referencia fija para soporte', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const PantallaConfiguracionInvalida());
+    await tester.pumpAndSettle();
+    expect(find.text(PantallaConfiguracionInvalida.referencia), findsOneWidget);
+  });
+
+  testWidgets('límite: en tema oscuro y con texto grande no desborda', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(const PantallaConfiguracionInvalida());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('AportaYa no puede arrancar'), findsOneWidget);
+  });
+
+  testWidgets('inválido: la referencia no contiene datos de la instalación', (
+    tester,
+  ) async {
+    expect(
+      PantallaConfiguracionInvalida.referencia,
+      matches(RegExp(r'^Referencia: [A-Z_]+$')),
+    );
+  });
 }

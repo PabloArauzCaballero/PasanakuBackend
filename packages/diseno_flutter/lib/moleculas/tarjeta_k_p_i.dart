@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../atomos/chip_estado.dart';
+import '../atomos/iconos_de_marca.dart';
 import '../atomos/tono.dart';
 import '../moleculas/tarjeta.dart';
 import '../tokens/tokens.dart';
@@ -43,17 +44,41 @@ class TarjetaKPI extends StatelessWidget {
           ),
           const SizedBox(height: Espacio.s2),
           DefaultTextStyle(
+            // Cifras tabulares: dos tarjetas en fila alinean sus dígitos (ADR-053).
             style: texto.headlineSmall!.copyWith(
               fontFamily: Fuente.display,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
               color: t.text,
             ),
             child: valor,
           ),
           if (variacion != null) ...[
             const SizedBox(height: Espacio.s1),
-            Text(
-              variacion!,
-              style: texto.bodySmall?.copyWith(color: tono.coloresDe(t).$2),
+            // El tono va con su ícono: el color solo no dice si la variación es buena o
+            // mala (95.4.6).
+            Row(
+              children: [
+                Icon(
+                  switch (tono) {
+                    Tono.ok => IconosDeMarca.estadoOk,
+                    Tono.aviso => IconosDeMarca.estadoAviso,
+                    Tono.error => IconosDeMarca.estadoError,
+                    _ => IconosDeMarca.estadoInfo,
+                  },
+                  size: Espacio.s4,
+                  color: tono.coloresDe(t).$2,
+                ),
+                const SizedBox(width: Espacio.s1),
+                Expanded(
+                  child: Text(
+                    variacion!,
+                    style: texto.bodySmall?.copyWith(
+                      color: tono.coloresDe(t).$2,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ],

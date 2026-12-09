@@ -43,7 +43,7 @@ class ChipElegible extends StatelessWidget {
               vertical: Espacio.s2,
             ),
             decoration: BoxDecoration(
-              color: seleccionado ? t.verdeSolido : t.surface,
+              color: seleccionado ? t.verdeSolido : t.surface2,
               border: Border.all(
                 color: seleccionado ? t.verdeSolido : t.border,
                 width: Borde.fino,

@@ -1,4 +1,4 @@
-> **AVANCE: 93 / 126 — 73,8 %.** (`plan_status.py`, 2026-12-09, sesión dec3-rediseno-c; `A MEDIAS` cuenta como no hecha)
+> **AVANCE: 102 / 126 — 81,0 %.** (`plan_status.py`, 2026-12-09, tras mergear dec3-a, b2 y c en dec4; `A MEDIAS` cuenta como no hecha)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 

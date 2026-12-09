@@ -61,7 +61,6 @@ import '../moleculas/resumen_de_periodo.dart';
 import '../moleculas/riel_de_turnos.dart';
 import '../moleculas/tarjeta_de_racha.dart';
 import '../moleculas/tarjeta_k_p_i.dart';
-import '../moleculas/tarjeta_saldo.dart';
 import '../moleculas/tipo_de_movimiento.dart';
 import '../moviles/barra_pestanas.dart';
 import '../moviles/hoja_de_confirmacion.dart';
@@ -74,6 +73,7 @@ import '../organismos/camino_de_etapas.dart';
 import '../organismos/estado_de_cuota.dart';
 import '../organismos/estado_error.dart';
 import '../organismos/estado_vacio.dart';
+import '../organismos/encabezado_de_saldo.dart';
 import '../organismos/lista_de_movimientos.dart';
 import '../organismos/lista_de_requisitos.dart';
 import '../organismos/motivo_vacio.dart';
@@ -415,25 +415,6 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
     grupo: 'Moléculas',
     muestras: [
       (
-        nombre: 'Tarjeta de saldo',
-        widget: () => TarjetaSaldo(
-          disponible: '1240.00',
-          retenido: '150.00',
-          enPasanakus: '2400.00',
-          moneda: 'BOB',
-          accionPrincipal: Boton(
-            texto: 'Recargar',
-            variante: BotonVariante.primario,
-            onPressed: () {},
-          ),
-          accionSecundaria: Boton(
-            texto: 'Retirar',
-            variante: BotonVariante.secundario,
-            onPressed: () {},
-          ),
-        ),
-      ),
-      (
         nombre: 'Tarjeta KPI',
         widget: () => const TarjetaKPI(
           titulo: 'Tasa de morosidad',
@@ -690,6 +671,16 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
   (
     grupo: 'Organismos',
     muestras: [
+      (
+        nombre: 'Tarjeta de saldo (héroe)',
+        widget: () => const EncabezadoDeSaldo(
+          etiqueta: 'Disponible',
+          monto: '1240.00',
+          moneda: 'BOB',
+          cifras: [(etiqueta: 'Retenido', monto: '150.00')],
+          distintivo: 'En custodia, separado del dinero de la empresa',
+        ),
+      ),
       (
         nombre: 'Estado vacío',
         widget: () => const EstadoVacio(

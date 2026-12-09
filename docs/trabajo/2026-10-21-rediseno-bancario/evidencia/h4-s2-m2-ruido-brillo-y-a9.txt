@@ -1,0 +1,31 @@
+H4.S2.M2 — Tarjeta héroe: ruido, brillo al tocar y A9 (2026-12-09)
+Máquina: Linux amd64, Flutter 3.44.8 (Dart 3.12.2). Sesión autónoma dec3-rediseno-a.
+
+QUÉ CAMBIÓ
+  packages/diseno_flutter/lib/atomos/textura_de_ruido.dart   TexturaDeRuido + PintorDeRuido: 1800 granos de semilla fija (53), alpha 0,12 del color heroTexto; decoración (ExcludeSemantics + IgnorePointer).
+  packages/diseno_flutter/lib/atomos/brillo_al_tocar.dart    BrilloAlTocar: Listener translúcido; degradado radial (radio 144 dp, alpha 0,30) que sigue al dedo y se apaga en Movimiento.micro (120 ms). Con «reducir movimiento» no existe.
+  packages/diseno_flutter/lib/organismos/encabezado_de_saldo{,_piezas}.dart   la tarjeta pasa a `_Superficie` (degradado + luz + ruido + brillo, recortada al radio).
+  A9 (decisión por el supuesto del plan, sin Pablo disponible): se RETIRA `moleculas/tarjeta_saldo.dart`; el saldo es `EncabezadoDeSaldo`. Quedaba solo en el catálogo y en un test. El catálogo muestra ahora «Tarjeta de saldo (héroe)» en Organismos. El bloque de `roles_de_color_no_estado_test` que miraba `TarjetaSaldo` (surface2 + text) se reemplazó por el equivalente del héroe (la cifra usa heroTexto): se conserva la intención «el saldo no usa colores de estado»; no se borró ninguna aserción sin sustituto.
+
+DoD EJECUTADO
+  flutter analyze --fatal-infos (diseno_flutter)  -> No issues found!
+  flutter test test/widget/tarjeta_heroe_ruido_y_brillo_test.dart -> +7: All tests passed!
+     correcto: misma semilla = mismos puntos; el brillo aparece donde se toca y se apaga al soltar.
+     límite: 0 puntos; todos en 0..1; el brillo sigue al dedo y el ojo (ocultar saldo) sigue respondiendo.
+     inválido: gesto cancelado apaga el brillo; con reducir movimiento no hay brillo.
+  flutter test test/widget test/unidad test/a11y test/goldens (diseno_flutter) -> +473: All tests passed!   (goldens moleculas/organismos regenerados en Linux)
+  apps/movil: flutter test test/goldens -> +364: All tests passed!  (41 PNG regenerados: billetera 3 vp x 2 temas x 130 %, activación, break-ui, pantalla de saldo, lámina ASO 1; segunda corrida sin diferencias)
+  python3 scripts/verificar_frontend.py movil -> TODO OK
+
+VIDEO Y CAPTURAS (mirados)
+  flutter test test/capturas/video_movimiento_test.dart --plain-name tarjeta --update-goldens --dart-define=ANCHO=360|412|640 -> +4 c/u
+  bash herramientas/cuadros_a_mp4.sh -> evidencia/movimiento/mp4/tarjeta-{claro,oscuro}-{normal,reducido}[-412|-640].mp4 (12)
+  Mirado (412, claro y oscuro): el grano fino se ve como un punteado suave sobre el verde, sin tocar el texto; con el dedo a la derecha la luz sube
+  en ese punto, sigue al dedo hacia la izquierda y se apaga al soltar (diferencia máxima de píxel 56-61 sobre 255 durante el toque, 10-11 al apagarse).
+  Con «reducido»: diferencia 0 en todos los cuadros (sin brillo); el grano queda porque es estático.
+  Primer intento: el MP4 salió idéntico cuadro a cuadro (diferencia 0) porque el dedo caía fuera de la tarjeta; se corrigió el punto del toque en el arnés.
+  Lámina ASO 1 (inicio) mirada: la tarjeta con grano se lee igual, texto nítido.
+
+DECLARADO / NO CUBIERTO
+  Los MP4 son de cuadros con reloj simulado: no hay prueba en dispositivo real (háptico, 120 Hz).
+  Contraste del texto sobre el grano: el grano es alpha 0,12 de heroTexto sobre el verde; el test de contraste de tokens no lo mide (es textura, no fondo plano).
