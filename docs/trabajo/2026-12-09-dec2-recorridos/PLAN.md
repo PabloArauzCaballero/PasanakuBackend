@@ -16,9 +16,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Docker daemon + Postgres sembrado (aplicar.sql + semillas + dev) | 442 tablas | `psql` conteo | TODO |
-| H1.S1.M2 | Kafka + Redis | tópico produce/consume | consola | TODO |
-| H1.S1.M3 | Jars/servicios + gateway en UP | readiness UP | `curl` health | TODO |
+| H1.S1.M1 | Docker daemon + Postgres sembrado (aplicar.sql + semillas + dev) | tablas creadas, dev idempotente | `psql` conteo | HECHO — 489 tablas, `evidencia/H1S1M1-*.txt`, `H1-stack-salud.txt` |
+| H1.S1.M2 | Kafka (Redis no hizo falta) | tópico creado y consumido por auditoría | logs | HECHO — kafka 7.7.1 en 9092; auditoria asignó particiones `*.indicador_calculado` (log) |
+| H1.S1.M3 | Jars/servicios en UP (8 de negocio + publicidad; SIN gateway Kong, declarado) | readiness UP | `curl` health | HECHO — `evidencia/H1-stack-salud.txt` (8×UP; publicidad 8093 UP) |
 
 ## H2 — E2E reales
 **CA:** Dado el stack local, cuando corre Playwright sobre las pantallas de las filas abiertas, entonces cada una pasa con trace y captura, sin errores de consola ni 5xx.
@@ -27,10 +27,12 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | tableros-por-rol H4.S2.M3 / H5.S2.M2 / H6.S3.M4 (tablero financiero/comercial/sistemas) | pantalla carga contra stack real | `test:e2e tablero-*` | TODO |
-| H2.S2.M1 | portal-socios H2.S1.M3 y H2.S1.M4 | E2E corre contra backend real | `test:e2e` del portal | TODO |
-| H2.S3.M1 | backoffice-correccion-y-atlas H1.S1.M2/M3 + H2.S0 recorrido | sesión real local + recorrido | script Playwright | TODO |
-| H2.S4.M1 | resto de filas listadas (campania, alta-atlas, acceso-por-correo, backoffice-como-atlas, portar-atlas, impl2-sueltos) | clasificar con evidencia | reporte | TODO |
+| H2.S1.M1 | tableros-por-rol H4.S1.M8 / H4.S2.M3 (financiero) | pantalla = API = tabla = origen | `playwright -c playwright.real.config.ts tableros` | HECHO — `evidencia/tableros/` |
+| H2.S1.M2 | tableros-por-rol H5.S2.M2 (comercial) y H6.S3.M4 (sistemas) | pantalla = cuadre | idem | A MEDIAS — comercial: ningún operador sembrado con COMERCIAL (422 AP-CU08-10); sistemas: sin Prometheus local |
+| H2.S2.M1 | portal-socios H2.S1.M4 | E2E retiro contra backend local real | `playwright -c playwright.local-env.config.ts` | HECHO — 3/3, `evidencia/portal-socios/` |
+| H2.S2.M2 | portal-socios H2.S1.M3 (perfil+productos+importación) | 4/4 | idem | A MEDIAS — 3/4 PASS; importación ENVIRONMENT: sin MinIO local (503 AP-CU143-08 fail-closed) |
+| H2.S3.M1 | backoffice-correccion-y-atlas H1.S1.M2/M3 + H2.S0 recorrido | sesión real local + recorrido de 60 rutas | script Playwright | A MEDIAS — la sesión real local anda (login TOTP en `tableros.real.ts`); el recorrido de las 60 rutas NO se corrió y la fila origen sigue A MEDIAS |
+| H2.S4.M1 | resto de filas listadas (campania, alta-atlas, acceso-por-correo, backoffice-como-atlas, portar-atlas, impl2-sueltos, carril-a, impl-backoffice-viejos, recorrido-real-local) | cerrar o clasificar | reporte | A MEDIAS — NO abordadas en esta sesión (ver REPORTE) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
