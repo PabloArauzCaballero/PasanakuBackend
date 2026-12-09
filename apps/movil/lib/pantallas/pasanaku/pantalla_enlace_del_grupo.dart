@@ -13,7 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:aportaya_diseno/errores.dart';
 import 'compartir_invitacion.dart';
+import 'dominio/detalle_del_grupo.dart';
 import 'dominio/enlace_del_grupo.dart';
+import 'resumen_para_compartir.dart';
 import 'textos_de_conversion.dart';
 import 'textos_enlace_del_grupo.dart';
 import 'vista_enlace_del_grupo.dart';
@@ -41,6 +43,7 @@ class PantallaEnlaceDelGrupo extends ConsumerStatefulWidget {
 
 class _PantallaEnlaceDelGrupoState
     extends ConsumerState<PantallaEnlaceDelGrupo> {
+  final _tarjeta = GlobalKey();
   bool _trabajando = false;
   bool _yaIntentoCrear = false;
   Object? _error;
@@ -139,8 +142,20 @@ class _PantallaEnlaceDelGrupoState
                   expiraEn: guardado?.expiraEn,
                   trabajando: _trabajando || esperando,
                   alCrear: _crear,
+                  resumen: resumenParaCompartir(
+                    ref
+                        .watch(detalleDelGrupoProvider(widget.grupoId))
+                        .asData
+                        ?.value,
+                  ),
+                  claveDeLaTarjeta: _tarjeta,
                   alCompartirQr: (e) => _avisar(
-                    compartirQrDelGrupo(ref, e, nombre: widget.nombre),
+                    compartirTarjetaDelGrupo(
+                      ref,
+                      _tarjeta,
+                      e,
+                      nombre: widget.nombre,
+                    ),
                   ),
                   alCompartirEnlace: (e) => _avisar(
                     compartirEnlaceDelGrupo(ref, e, nombre: widget.nombre),

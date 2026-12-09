@@ -1,0 +1,2 @@
+00:04 +22: All tests passed!
+Capturas miradas: apps/movil/test/goldens/goldens/h7-s2-m3-hoja-{oculto,con-importe}-{claro,oscuro}-{360,412,600}.png (hoja «Compartir tu tarjeta»: vista previa = lo que se manda, interruptor «Mostrar el importe» apagado por defecto). Compartir genera un PNG real (firma verificada) y el texto del mensaje no lleva la cifra.

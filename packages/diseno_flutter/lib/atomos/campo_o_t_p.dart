@@ -88,46 +88,58 @@ class _CampoOTPState extends State<CampoOTP> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(widget.largo, (i) {
-              return SizedBox(
-                width: Tactil.minimo,
-                height: Tactil.minimo + Espacio.s2,
-                child: TextField(
-                  enabled: widget.habilitado,
-                  controller: _c[i],
-                  focusNode: _f[i],
-                  obscureText: widget.oculto,
-                  textAlign: TextAlign.center,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  style: texto.headlineSmall?.copyWith(
-                    fontFamily: Fuente.display,
-                    color: t.text,
-                  ),
-                  decoration: InputDecoration(
-                    counterText: '',
-                    filled: true,
-                    fillColor: t.surface2,
-                    contentPadding: EdgeInsets.zero,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Radios.md),
-                      borderSide: BorderSide(
-                        color: widget.error != null ? t.err : t.fieldBorder,
-                        width: Borde.fino,
+              // La celda con dígito se ve distinta de la vacía (H6.S3.M3): fondo y borde de
+              // marca. El dígito es lo que informa; el color solo acompaña.
+              return ListenableBuilder(
+                listenable: _c[i],
+                builder: (context, _) {
+                  final lleno = _c[i].text.isNotEmpty && widget.error == null;
+                  return SizedBox(
+                    width: Tactil.minimo,
+                    height: Tactil.minimo + Espacio.s2,
+                    child: TextField(
+                      enabled: widget.habilitado,
+                      controller: _c[i],
+                      focusNode: _f[i],
+                      obscureText: widget.oculto,
+                      textAlign: TextAlign.center,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      style: texto.headlineSmall?.copyWith(
+                        fontFamily: Fuente.display,
+                        color: t.text,
                       ),
-                    ),
-                    // El mismo foco que `Campo`: línea de marca y anillo suave.
-                    focusedBorder: BordeConHalo(
-                      borderRadius: BorderRadius.circular(Radios.md),
-                      borderSide: BorderSide(
-                        color: widget.error != null ? t.err : t.brand,
-                        width: Borde.desfase,
+                      decoration: InputDecoration(
+                        counterText: '',
+                        filled: true,
+                        fillColor: lleno ? t.brandBg : t.surface2,
+                        contentPadding: EdgeInsets.zero,
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(Radios.md),
+                          borderSide: BorderSide(
+                            color: widget.error != null
+                                ? t.err
+                                : lleno
+                                ? t.brand
+                                : t.fieldBorder,
+                            width: lleno ? Borde.fino * 2 : Borde.fino,
+                          ),
+                        ),
+                        // El mismo foco que `Campo`: línea de marca y anillo suave.
+                        focusedBorder: BordeConHalo(
+                          borderRadius: BorderRadius.circular(Radios.md),
+                          borderSide: BorderSide(
+                            color: widget.error != null ? t.err : t.brand,
+                            width: Borde.desfase,
+                          ),
+                          halo: widget.error != null ? t.errBg : t.halo,
+                          anchoDeHalo: Borde.foco,
+                        ),
                       ),
-                      halo: widget.error != null ? t.errBg : t.halo,
-                      anchoDeHalo: Borde.foco,
+                      onChanged: (v) => _cambio(i, v),
                     ),
-                  ),
-                  onChanged: (v) => _cambio(i, v),
-                ),
+                  );
+                },
               );
             }),
           ),
