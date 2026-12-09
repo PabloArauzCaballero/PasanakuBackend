@@ -1,4 +1,3 @@
-
 import '../android/biometria_android.dart';
 
 /// **Face ID / Touch ID en iOS** (2026-12-09, pedido de Pablo: «entrar con rostro en
