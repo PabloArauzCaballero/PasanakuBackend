@@ -39,7 +39,8 @@ Nota en cada fila: «verificado en stack local; el recorrido en TEST lo hace el 
 Ninguna fila fuera de las anteriores. Lo que destraba: dispositivo Android/iOS con cámara (M2, M4 arranque, M8) y TEST (orquestador).
 
 ## Evidencia
-`evidencia/LEEME.md`, `stack.txt`, `build-web.txt`, `h10-s2-m1.md`, `h10-s2-m2.md`, `h10-s2-m3-registro.txt`, `h10-s2-m4.md`, `h10-s2-m5.md`, `h2-s1-m1-tabla.md`, `h1-s1-m4.md`, capturas `*.png` y `trace-*.zip` (Playwright; se conservaron los de M1, M3, M4, M5, H2 y la guía en móvil oscuro para no inflar el repo).
+`evidencia/LEEME.md`, `stack.txt`, `build-web.txt`, `h10-s2-m1.md`, `h10-s2-m2.md`, `h10-s2-m3-registro.txt`, `h10-s2-m4.md`, `h10-s2-m5.md`, `h2-s1-m1-tabla.md`, `h1-s1-m4.md`, registros de texto (`*.md`, `*.txt`).
+- Artifact de capturas: **ninguno publicado**. Las capturas y trazas Playwright se tomaron y se miraron, pero la regla 40 vigente prohíbe versionarlas y esta sesión no puede adjuntarlas al PR ni publicar un artifact de CI; quedaron solo en el contenedor. Los guiones de `ensayo/guiones/` las regeneran contra el stack local. Los nombres `*.png`/`*.zip` citados en los `.md` de evidencia y en los planes no existen en el repo.
 
 ## No cubierto
 Todo lo propio de dispositivo: cámara nativa, escáner de documentos, prueba de vida, push, biometría, rendimiento en gama media, intent Android. TEST. El backend de Pablo.
@@ -52,7 +53,7 @@ Se agregó la pasarela con CORS (el navegador bloquea la API sin ella) y se leva
 2. Perfil → «Tu identidad»: un 404 de `/usuarios/{id}/verificacion` se muestra como «Revisá tu conexión» (texto engañoso; el caso es «sin registro»).
 3. Tras cerrar sesión salen 2 peticiones en vuelo con 401 (`/usuarios/yo/perfil`, `/foto-de-perfil`); sin datos, pero ruido en consola.
 4. En escritorio la hoja de la guía ocupa todo el ancho.
-5. Las evidencias ocupan ~47 MB (trazas Playwright).
+5. Las capturas no están publicadas (ver Evidencia): quien revise debe regenerarlas con los guiones.
 
 ## Decisiones y ambigüedades
 Supuesto: la app web es evidencia válida de lógica de sesión/candado/alta-fase-1 pero no de lo nativo; por eso M4 y M2 quedan A MEDIAS. A confirmar con Pablo: si el arranque en frío debe también bloquear en web (hoy no).
