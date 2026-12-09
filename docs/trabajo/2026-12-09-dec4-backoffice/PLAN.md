@@ -1,0 +1,73 @@
+# Plan — dec4: cerrar las 12 filas abiertas de los planes de backoffice
+
+- Fecha: 2026-12-09 · Repos afectados: `PasanakuBackend` (monorepo) · Predecesor: `2026-10-24-backoffice-correccion-y-atlas`, `2026-10-16-tableros-por-rol`, `2026-10-16-backoffice-carril-a`, `2026-10-17-acceso-por-correo-y-backoffice`, `2026-10-18-backoffice-como-atlas`
+- Rama: `claude/dec4-backoffice-20261209` desde `origin/dev` · Sesión autónoma, sin Pablo; decisiones D1–D32 de `2026-12-08-decisiones-pablo` y `2026-12-09-decisiones-pablo-2`.
+- Resultado observable: cada una de las 12 filas queda `HECHO`, o `BLOQUEADO`/`A MEDIAS` con motivo, prueba de los tres niveles del contrato (regla 65) y lo que exige a Pablo en persona.
+- Kill-test: abrir los 5 `PLAN.md` y ver una fila que sigue en `A MEDIAS` sin que su motivo haya cambiado ni se haya ejercitado nada nuevo → no se hizo nada.
+
+## Las 12 filas (plan_status.py, `incompletas`)
+| Plan | Filas |
+|---|---|
+| backoffice-correccion-y-atlas (6) | H1.S1.M2, H1.S1.M3, H1.S1.M4, H4.S1.M4, H4.S1.M5, H6.S1.M3 |
+| tableros-por-rol (3) | H6.S1.M3, H6.S2.M3, H6.S3.M4 |
+| backoffice-carril-a (1) | H7.S5.M2 |
+| acceso-por-correo-y-backoffice (1) | H5.S1.M1 |
+| backoffice-como-atlas (1) | H7.S1.M3 |
+
+## Alcance
+- IN: la evidencia y el código mínimo que cada fila exige; los `PLAN.md`/`REPORTE.md` de esos cinco trabajos.
+- OUT: lo que exige a Pablo en persona (credencial y segundo factor del operador de TEST, corrida en su Mac/iPhone); inventar la equivalencia de permisos Atlas → Pasanaku (regla 97.5.2); un servicio `extraccion` nuevo (regla 98.7).
+- Ambigüedades registradas:
+  - `H4.S1.M5`: «mapear a `auditoria`» (recomendado en el plan) sirve para `POST /extraccion/accesos` (D9: el servidor registra la lectura, el cliente ya no llama) pero **no** para una exportación genérica por pantalla: `auditoria` no puede leer los datos de otros servicios (regla 98.1). Supuesto: se adopta la recomendación para `accesos` y se registra que `exportaciones` exige que cada servicio dueño publique su exportación; confirmar con Pablo.
+  - `H4.S1.M4`: el ADR-045 §«alternativas» difiere la tabla `progreso_tutorial` a «su propio tramo». Supuesto: sigue siendo ese tramo; confirmar contenido del registro con Pablo.
+
+## H1 — Las 12 filas
+**CA:** Dado cada una de las 12 filas, cuando se abre su `PLAN.md`, entonces su estado es el real, con evidencia pegada o con el bloqueo declarado y su simulación de tres niveles.
+**DoD:** `python3 .claude/hooks/plan_status.py` por plan; gates a mano; prueba visual.
+**Estado:** TODO
+
+### H1.S1 — Versión desplegada en TEST (H1.S1.M4)
+**CA:** Se sabe en qué punto del historial está el backoffice de TEST. **DoD:** `evidencia/H1-S1-M4-version-desplegada.txt`.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Descargar el bundle servido por TEST y acotar el commit por literales de cada commit | Hay un intervalo de commits con literales presentes/ausentes | `evidencia/H1-S1-M4-version-desplegada.txt` con el recuento por literal | TODO |
+
+### H1.S2 — Exportaciones y accesos (H4.S1.M5)
+**CA:** El contrato de `Exportador` queda ejercitado en los tres niveles y la lista de rutas conocidas sin contrato dice la verdad. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Spec de `Exportador.solicitar`: aceptado, límite (tope agotado, 422) e inválido (500/red) | 3 casos verdes | `yarn workspace @aportaya/backoffice test:front -- exportador` → PASS | TODO |
+| H1.S2.M2 | Sacar de `CONOCIDAS_SIN_CONTRATO` las tres entradas que ya no aplican (`accesos`, `solicitudes-escaladas`, `socios-comerciales/{x}`) | `verificar_rutas_frontend.py` ya no las marca podridas | `python3 -I scripts/verificar_rutas_frontend.py` → sin «lista podrida» | TODO |
+
+### H1.S3 — Rastro de lectura del servidor (H7.S5.M2, D9)
+**CA:** Dado un operador que consulta el saldo o los movimientos de la billetera de otra persona, cuando la lectura se sirve, entonces queda una fila en `registro_acceso_datos` y un test lo demuestra. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | `consultarSaldo` y `listarMovimientosBilletera` registran la lectura ajena (helper `ExtractoRepositorio.registrarLecturaAjena`) | lectura ajena → 1 fila; lectura propia → 0 | `./gradlew :servicios:nucleo-financiero:test` (+ integración si hay PostgreSQL) | TODO |
+
+### H1.S4 — Tableros (tableros-por-rol H6.S1.M3, H6.S2.M3, H6.S3.M4)
+**CA:** Con Collector caído el servicio sigue respondiendo 200. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S4.M1 | Prueba real de Collector caído (servicio con OTLP a un puerto muerto) | `GET` al servicio → 200 | salida en `evidencia/H1-S4-M1-collector-caido.txt` | TODO |
+
+### H1.S5 — Roles D6 y filas que exigen a Pablo
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S5.M1 | Comprobar en `dev` el estado de H5.S1.M1 y de las filas de TEST en vivo y dejar los motivos al día en los 5 planes | cada fila con motivo, simulación y dependencia | `plan_status.py` por plan | TODO |
+
+### H1.S6 — Prueba visual
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S6.M1 | Capturas del backoffice en 3 anchos y 2 temas, miradas | capturas inspeccionadas en `evidencia/visual/` | `ls evidencia/visual` + nota de inspección | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Gradle sin caché y red por proxy | no compila nucleo-financiero | declarar `ENVIRONMENT` con la salida; doble en tres niveles |
+| Prometheus no está en la imagen de mirror | tablero de sistemas sin fuente real | doble `PrometheusDobleTest` ya existente; declarar |
