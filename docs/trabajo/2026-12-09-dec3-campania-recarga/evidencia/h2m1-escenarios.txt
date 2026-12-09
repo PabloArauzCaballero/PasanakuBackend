@@ -1,0 +1,2 @@
+BUILD SUCCESSFUL in 25s
+bo.aportaya.nucleofinanciero.CU10SimulacionEscenariosTest 10 0 0 0

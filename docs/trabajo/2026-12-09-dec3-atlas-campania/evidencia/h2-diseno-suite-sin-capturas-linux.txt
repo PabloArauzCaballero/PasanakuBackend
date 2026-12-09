@@ -1,0 +1,495 @@
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  clock 1.1.2 (1.1.3 available)
+  crypto 3.0.7 (3.0.8 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  qr 3.0.2 (4.0.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+19 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/formatear_monto_test.dart
+00:00 +0: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/movimiento_test.dart: el resorte por omisión es crítico (sin rebote) y responde en 0,35 s
+00:00 +1: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/formatear_monto_test.dart: pasa los vectores compartidos con Angular
+00:00 +2: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/formatear_monto_test.dart: pasa los vectores compartidos con Angular
+00:00 +3: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/formatear_monto_test.dart: pasa los vectores compartidos con Angular
+00:00 +4: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/interpretar_monto_test.dart: pasa los vectores compartidos con Angular, en los tres niveles
+00:00 +5: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/interpretar_monto_test.dart: el campo dice qué se va a enviar, o el error asociado
+00:00 +6: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/formatear_porcentaje_test.dart: formatearPorcentaje un decimal por omisión, como lo mostraba la tarjeta de riesgo
+00:00 +7: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/formatear_porcentaje_test.dart: formatearPorcentaje redondea al decimal pedido
+00:01 +8: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: Elevacion compone las sombras semánticas con roles de cada tema
+00:01 +9: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: CampoMonto.aCadenaDelContrato acepta lo que escribe una persona y devuelve la cadena del contrato
+00:01 +10: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: CampoMonto.aCadenaDelContrato rechaza lo que no es un importe
+00:01 +11: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: CuentaEnmascarada muestra solo los últimos cuatro
+00:01 +12: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: Fecha lleva la zona horaria de La Paz, explícita
+00:01 +13: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: Fecha.formatearDia muestra el día elegido tal cual, sin correrlo por zona
+00:01 +14: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: RelojDePlazo dice lo que falta sin recalcular el vencimiento
+00:01 +15: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: RelojDePlazo concuerda en singular: «Falta 1 día» (R3-22)
+00:01 +16: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: ListaDeMovimientos.neto suma cadenas del contrato sin pasar por double
+00:01 +17: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: CalendarioDeCuotas el total exigible no suma lo futuro ni lo pagado
+00:01 +18: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/logica_pura_test.dart: CalendarioDeCuotas la más urgente manda el color del día
+00:01 +19: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/fecha_test.dart: un día calendario se muestra tal cual, sin correrse por zona horaria
+00:01 +20: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/fecha_test.dart: un instante en UTC sí se pasa a la hora de La Paz
+00:02 +21: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/aspecto_de_etapa_test.dart: el ícono de cada etapa contrasta al menos 3:1 con su relleno
+00:02 +22: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/aspecto_de_etapa_test.dart: dos etapas vecinas nunca comparten color
+00:02 +23: /home/user/PasanakuBackend/packages/diseno_flutter/test/unidad/aspecto_de_etapa_test.dart: un orden fuera del catálogo no rompe: toma el extremo
+00:02 +24: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_accion_test.dart: la acción es verde, la urgencia naranja y lo irreversible rojo, en tema Brightness.dark
+00:03 +25: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_accion_test.dart: la acción es verde, la urgencia naranja y lo irreversible rojo, en tema Brightness.dark
+00:03 +26: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: las tarjetas usan radios y sombras por tokens en dos capas
+00:03 +27: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: las tarjetas usan radios y sombras por tokens en dos capas
+00:03 +28: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: la pestaña activa entra con fundido y rebote de 160 ms
+00:03 +29: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: los estados vacío/error entran con fundido de 220 ms
+00:04 +30: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: reintentar gira una vez en 400 ms y ejecuta su acción
+00:04 +31: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:04 +32: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:04 +33: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:04 +34: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:04 +35: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:04 +36: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:04 +37: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:04 +38: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:04 +39: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: primario, secundario y peligro llevan piel viva; ninguno brilla en reposo
+00:04 +40: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: la tilde de campo vÃ¡lido aparece escalada en 160 ms
+00:04 +41: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: fantasma y enlace no se pintan con relleno, pero se hunden
+00:04 +42: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: Boton cargando no dispara dos veces: el doble toque no duplica un efecto
+00:04 +43: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: Boton cargando no dispara dos veces: el doble toque no duplica un efecto
+00:04 +44: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: en reposo el primario no brilla: la pantalla queda quieta
+00:04 +45: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: CampoMonto entrega la cadena del contrato, nunca un double
+00:04 +46: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: CampoMonto entrega la cadena del contrato, nunca un double
+00:05 +47: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: se hunde al apretar y vuelve al soltar
+00:05 +48: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: CampoMonto: el punto del teclado no multiplica por cien (F1.S4.M1)
+00:05 +49: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: CampoMonto: el punto del teclado no multiplica por cien (F1.S4.M1)
+00:05 +50: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: reducir movimiento permite desmontar sin crear un ticker tardío
+00:05 +51: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: CampoOTP avanza solo y emite al completar los seis dígitos
+00:05 +52: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: CampoOTP avanza solo y emite al completar los seis dígitos
+00:05 +53: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: CampoOTP avanza solo y emite al completar los seis dígitos
+00:05 +54: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: CampoOTP avanza solo y emite al completar los seis dígitos
+00:05 +55: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/movimiento_test.dart: la transición de página desplaza y funde, nunca escala
+00:05 +56: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: SelectorSegmentado pinta el elegido con relleno de marca y cambia al tocar
+00:05 +57: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: SelectorSegmentado no ofrece control con una sola opción
+00:05 +58: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: GrupoRadio no ofrece control con una sola opción
+00:05 +59: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: ChipsDeFiltro no ofrece un chip con una sola opción
+00:05 +60: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: ChipsDeFiltro se acomodan en varias líneas, nunca en carrusel
+00:05 +61: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: TecladoNumerico emite dígitos, coma y borrar
+00:05 +62: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/comportamiento_test.dart: TarjetaDeSolicitud no deja rechazar en blanco
+00:06 +63: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: con pocas opciones también abre una hoja
+00:07 +64: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_confirmacion_test.dart: abre con título, detalle, agarradera y fondo atenuado
+00:07 +65: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_confirmacion_test.dart: abre con título, detalle, agarradera y fondo atenuado
+00:07 +66: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: con 13 opciones se abre una hoja con buscador
+00:07 +67: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_confirmacion_test.dart: el contenido rebota como banda elástica
+00:07 +68: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: el buscador filtra sin tildes ni mayúsculas y elegir cierra
+00:07 +69: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: el buscador filtra sin tildes ni mayúsculas y elegir cierra
+00:07 +70: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: el buscador filtra sin tildes ni mayúsculas y elegir cierra
+00:07 +71: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_confirmacion_test.dart: cargando bloquea tocar fuera y atrás aunque se haya abierto cerrable
+00:08 +72: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: sin coincidencias, la hoja lo dice en vez de quedar vacía
+00:08 +73: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: sin coincidencias, la hoja lo dice en vez de quedar vacía
+00:08 +74: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_confirmacion_test.dart: peor caso: detalle larguísimo al 200 % no desborda y se desplaza
+00:08 +75: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: placeholder por defecto, ayuda y motivo de deshabilitación
+00:08 +76: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: semántica del campo y retorno del foco al cerrar con atrás
+00:08 +77: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_seleccion_test.dart: normalizar quita tildes, eñes y mayúsculas
+00:08 +78: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:09 +79: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:09 +80: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:09 +81: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:09 +82: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:09 +83: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:09 +84: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:09 +85: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:09 +86: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:09 +87: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 0.0)
+00:09 +88: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: la franja del título sigue al tema del sistema en caliente (desplazado 300.0)
+00:10 +89: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_relleno_y_halo_test.dart: el campo tiene relleno suave, no blanco de tarjeta
+00:10 +90: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_relleno_y_halo_test.dart: el campo tiene relleno suave, no blanco de tarjeta
+00:10 +91: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_relleno_y_halo_test.dart: el campo tiene relleno suave, no blanco de tarjeta
+00:10 +92: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_relleno_y_halo_test.dart: el campo tiene relleno suave, no blanco de tarjeta
+00:10 +93: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_relleno_y_halo_test.dart: el campo tiene relleno suave, no blanco de tarjeta
+00:10 +94: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/pantalla_con_cabecera_test.dart: deslizar hacia abajo sigue refrescando dentro de la cabecera
+00:10 +95: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_relleno_y_halo_test.dart: con foco: borde de marca de 2 px y anillo de marca
+00:10 +96: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_relleno_y_halo_test.dart: con error, el anillo del foco es de error
+00:11 +97: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: son tres selects, en orden Día, Mes, Año
+00:11 +98: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: son tres selects, en orden Día, Mes, Año
+00:11 +99: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/monto_que_sube_test.dart: el conteo usa la curva de llegada compartida
+00:12 +100: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: apila a 479 dp y alinea en fila desde 480 dp
+00:12 +101: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: apila a 479 dp y alinea en fila desde 480 dp
+00:12 +102: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/monto_que_sube_test.dart: nunca se queda en cero: aunque el widget muera a mitad de la cuenta, lo último que se vio va camino al saldo y el valor de reposo es el saldo
+00:12 +103: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:12 +104: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:12 +105: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:12 +106: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:12 +107: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:12 +108: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:12 +109: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: elegir 12, abril y 1995 emite el 12 de abril de 1995
+00:13 +110: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/tarjeta_mi_turno_llego_test.dart: correcto: título, grupo y turno, y el importe con su lectura
+00:13 +111: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: el 31 de febrero no se emite y se explica
+00:13 +112: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: el 31 de febrero no se emite y se explica
+00:13 +113: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/tarjeta_mi_turno_llego_test.dart: límite: un turno menor a 1 no se muestra
+00:13 +114: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: el 29 de febrero de un año bisiesto sí existe
+00:13 +115: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: el 29 de febrero de un año bisiesto sí existe
+00:13 +116: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: el 29 de febrero de un año bisiesto sí existe
+00:14 +117: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: el 29 de febrero de un año bisiesto sí existe
+00:14 +118: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: el 29 de febrero de un año bisiesto sí existe
+00:14 +119: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: el 29 de febrero de un año bisiesto sí existe
+00:14 +120: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_fecha_test.dart: el calendario abre sin el modo de escribir la fecha
+00:14 +121: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: reserva tres filas visibles con teclado en 360 por 640
+00:14 +122: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: reserva tres filas visibles con teclado en 360 por 640
+00:15 +123: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/mostrar_hoja_de_marca_test.dart: correcto: sube con el resorte y termina exactamente en su sitio
+00:15 +124: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/mostrar_hoja_de_marca_test.dart: correcto: sube con el resorte y termina exactamente en su sitio
+00:16 +125: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/mostrar_hoja_de_marca_test.dart: correcto: sube con el resorte y termina exactamente en su sitio
+00:16 +126: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/mostrar_hoja_de_marca_test.dart: correcto: sube con el resorte y termina exactamente en su sitio
+00:16 +127: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: cada fila expone etiqueta, acción de botón y selección
+00:16 +128: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/mostrar_hoja_de_marca_test.dart: correcto: un tirón rápido hacia abajo la cierra
+00:16 +129: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: reducir movimiento vuelve instantáneos inset y estado vacío
+00:16 +130: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: reducir movimiento vuelve instantáneos inset y estado vacío
+00:16 +131: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/mostrar_hoja_de_marca_test.dart: límite: se puede agarrar a mitad de la subida y seguir al dedo
+00:16 +132: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: vacío, elección de un toque y búsqueda vacía al reabrir
+00:16 +133: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: vacío, elección de un toque y búsqueda vacía al reabrir
+00:16 +134: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: vacío, elección de un toque y búsqueda vacía al reabrir
+00:16 +135: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_test.dart: vacío, elección de un toque y búsqueda vacía al reabrir
+00:17 +136: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_movimiento_test.dart: lo que sale lleva «−» tipográfico; lo que entra, «+»
+00:17 +137: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_movimiento_test.dart: lo que sale lleva «−» tipográfico; lo que entra, «+»
+00:17 +138: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_movimiento_test.dart: lo que sale lleva «−» tipográfico; lo que entra, «+»
+00:17 +139: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_movimiento_test.dart: lo que sale lleva «−» tipográfico; lo que entra, «+»
+00:17 +140: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/refresco_de_marca_test.dart: RefrescoDeMarca (H5.S2.M6) correcto: tirar pasado el umbral llama a alRefrescar y gira
+00:18 +141: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/refresco_de_marca_test.dart: RefrescoDeMarca (H5.S2.M6) correcto: tirar pasado el umbral llama a alRefrescar y gira
+00:18 +142: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/refresco_de_marca_test.dart: RefrescoDeMarca (H5.S2.M6) correcto: tirar pasado el umbral llama a alRefrescar y gira
+00:18 +143: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/refresco_de_marca_test.dart: RefrescoDeMarca (H5.S2.M6) correcto: tirar pasado el umbral llama a alRefrescar y gira
+00:18 +144: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/refresco_de_marca_test.dart: RefrescoDeMarca (H5.S2.M6) límite: un tirón corto no dispara el refresco
+00:18 +145: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/refresco_de_marca_test.dart: RefrescoDeMarca (H5.S2.M6) límite: con reducir movimiento la marca no gira
+00:18 +146: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/refresco_de_marca_test.dart: RefrescoDeMarca (H5.S2.M6) inválido: si alRefrescar falla, la marca no queda girando
+00:18 +147: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: devuelve la cadena del contrato, nunca un double
+00:19 +148: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/selector_segmentado_texto_grande_test.dart: al 100 % van lado a lado
+00:19 +149: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/selector_segmentado_texto_grande_test.dart: al 100 % van lado a lado
+00:19 +150: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/selector_segmentado_texto_grande_test.dart: al 100 % van lado a lado
+00:19 +151: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/selector_segmentado_texto_grande_test.dart: al 100 % van lado a lado
+00:19 +152: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: a 320 px y texto al 200 % no desborda
+00:19 +153: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_monto_grande_test.dart: a 320 px y texto al 200 % no desborda
+00:19 +154: loading /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart
+00:20 +154: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart: (setUpAll)
+00:20 +154: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/como_en_un_telefono_estado_test.dart: pasar de 390 a 800 de ancho conserva el estado de la app
+00:20 +155: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart: a 360.0 px y texto 100 %: todas las etiquetas del mismo tamaño, enteras y sin desborde
+00:21 +156: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart: a 360.0 px y texto 130 %: todas las etiquetas del mismo tamaño, enteras y sin desborde
+00:21 +157: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart: a 360.0 px y texto 200 %: todas las etiquetas del mismo tamaño, enteras y sin desborde
+00:21 +158: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart: a 768.0 px y texto 100 %: todas las etiquetas del mismo tamaño, enteras y sin desborde
+00:21 +159: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_texto_grande_test.dart: a 768.0 px y texto 130 %: todas las etiquetas del mismo tamaño, enteras y sin desborde
+00:21 +160: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/item_pasanaku_test.dart: con turnos dibuja la rueda; sin turnos, el avatar de siempre
+00:21 +161: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/item_pasanaku_test.dart: con turnos dibuja la rueda; sin turnos, el avatar de siempre
+00:21 +162: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/item_pasanaku_test.dart: con turnos dibuja la rueda; sin turnos, el avatar de siempre
+00:22 +163: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/item_pasanaku_test.dart: apila los miembros y los dice con palabras
+00:22 +164: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_lista_corta_con_teclado_test.dart: una lista corta conserva tres filas sobre el teclado
+00:22 +165: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_lista_corta_con_teclado_test.dart: una lista corta conserva tres filas sobre el teclado
+00:22 +166: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_lista_corta_con_teclado_test.dart: una lista corta conserva tres filas sobre el teclado
+00:23 +167: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/hoja_de_seleccion_lista_corta_con_teclado_test.dart: una lista corta conserva tres filas sobre el teclado
+00:23 +168: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/capas_propias_heroe_y_barra_test.dart: Capas propias en héroe y barra (H5.S3.M1) correcto: la barra de pestañas se pinta en su propia capa
+00:23 +169: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/capas_propias_heroe_y_barra_test.dart: Capas propias en héroe y barra (H5.S3.M1) límite: cambiar de pestaña no agrega ni quita capas
+00:23 +170: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/capas_propias_heroe_y_barra_test.dart: Capas propias en héroe y barra (H5.S3.M1) inválido: el héroe sin cifras ni acciones sigue teniendo capa
+00:24 +171: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/exito_con_tilde_test.dart: correcto: sin onCompleto se asienta y la marca queda en pantalla
+00:24 +172: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_dato_test.dart: el valor se puede seleccionar para copiarlo
+00:24 +173: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_dato_test.dart: el valor se puede seleccionar para copiarlo
+00:24 +174: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_dato_test.dart: el valor se puede seleccionar para copiarlo
+00:24 +175: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_dato_test.dart: el valor se puede seleccionar para copiarlo
+00:24 +176: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_dato_test.dart: el valor se puede seleccionar para copiarlo
+00:25 +177: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_dato_test.dart: una huella larga no desborda a 360 dp
+00:25 +178: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/tour_en_stages_movimiento_test.dart: correcto: los puntos y la página usan el vocabulario de la casa
+00:26 +179: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_test.dart: el botón central se anuncia por lo que hace y no es un destino
+00:26 +180: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_test.dart: el botón central se anuncia por lo que hace y no es un destino
+00:26 +181: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/tour_en_stages_movimiento_test.dart: límite: «Atrás» en la primera etapa no existe y en la segunda vuelve
+00:26 +182: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_test.dart: hundido cubre icono, insignia y etiqueta sin perder semántica ni área táctil
+00:26 +183: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/tour_en_stages_movimiento_test.dart: inválido: con una sola etapa no hay «Siguiente» y completar avisa una vez
+00:27 +184: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: sin texto hay micrófono; con texto, enviar
+00:27 +185: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: sin texto hay micrófono; con texto, enviar
+00:28 +186: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: sin texto hay micrófono; con texto, enviar
+00:28 +187: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: mantener graba y soltar envía
+00:28 +188: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: deslizar a la izquierda cancela
+00:28 +189: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: sin mantener: tocar empieza, y hay cancelar y enviar con nombre
+00:28 +190: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/selector_de_reacciones_test.dart: cada reacción se anuncia por su nombre y mide 48 dp
+00:28 +191: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/selector_de_reacciones_test.dart: cada reacción se anuncia por su nombre y mide 48 dp
+00:29 +192: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/tarjeta_de_ubicacion_test.dart: dos salidas con nombre accesible y 48 dp; etiqueta y coordenadas
+00:29 +193: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/tarjeta_de_ubicacion_test.dart: dos salidas con nombre accesible y 48 dp; etiqueta y coordenadas
+00:29 +194: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: los no leídos se dicen con texto y el objetivo mide ≥ 48 dp
+00:29 +195: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: los no leídos se dicen con texto y el objetivo mide ≥ 48 dp
+00:30 +196: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: los no leídos se dicen con texto y el objetivo mide ≥ 48 dp
+00:30 +197: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: sin no leídos no hay insignia; silenciada y bloqueada se anuncian
+00:30 +198: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: más de 99 dice 99+; nombre largo no desborda a 360 dp con texto x2
+00:30 +199: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/reproductor_de_audio_test.dart: se anuncia «Reproducir audio de 0:42» y alterna
+00:31 +200: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_rtl_test.dart: correcto (LTR): la mía a la derecha, la del socio a la izquierda
+00:31 +201: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_rtl_test.dart: correcto (LTR): la mía a la derecha, la del socio a la izquierda
+00:31 +202: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_rtl_test.dart: correcto (LTR): la mía a la derecha, la del socio a la izquierda
+00:32 +203: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: el estado de envío se lee en palabras, no solo en color
+00:32 +204: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: el estado de envío se lee en palabras, no solo en color
+00:32 +205: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: el estado de envío se lee en palabras, no solo en color
+00:32 +206: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: el estado de envío se lee en palabras, no solo en color
+00:32 +207: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: borrado y retirado se dicen y no muestran contenido
+00:32 +208: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: reacciones con nombre accesible; mantener apretado abre acciones
+00:32 +209: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: no se envió → reintentar con objetivo de 48 dp
+00:32 +210: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_fallida_test.dart: correcto: motivo visible y en la etiqueta del lector
+00:32 +211: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_fallida_test.dart: correcto: motivo visible y en la etiqueta del lector
+00:33 +212: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_fallida_test.dart: límite: sin onReintentar no hay «Reintentar»
+00:33 +213: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/monto_h4_s1_m3_test.dart: Monto con decimales discretos: mismo texto, ,00 más chico y en text2
+00:33 +214: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/monto_h4_s1_m3_test.dart: Monto con decimales discretos: mismo texto, ,00 más chico y en text2
+00:33 +215: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/monto_h4_s1_m3_test.dart: Monto con decimales discretos: mismo texto, ,00 más chico y en text2
+00:33 +216: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/monto_h4_s1_m3_test.dart: Monto con decimales discretos: mismo texto, ,00 más chico y en text2
+00:33 +217: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/monto_h4_s1_m3_test.dart: por defecto Monto no cambia (Text plano)
+00:33 +218: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/monto_h4_s1_m3_test.dart: MontoQueSube con decimales discretos termina en el importe real
+00:33 +219: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/monto_h4_s1_m3_test.dart: Rodillo: la lectura es el valor final y el texto es el real
+00:34 +220: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_ejemplo_test.dart: Campo muestra el ejemplo vacío con el token del tema
+00:34 +221: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_ejemplo_test.dart: Campo muestra el ejemplo vacío con el token del tema
+00:34 +222: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_ejemplo_test.dart: Campo muestra el ejemplo vacío con el token del tema
+00:35 +223: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/avatar_sin_foto_valida_test.dart: sin foto muestra las iniciales
+00:35 +224: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/avatar_sin_foto_valida_test.dart: sin foto muestra las iniciales
+00:35 +225: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_ejemplo_test.dart: CampoMonto pasa el ejemplo al campo de importe
+00:35 +226: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/avatar_sin_foto_valida_test.dart: con una foto que no decodifica siguen las iniciales
+00:35 +227: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_ejemplo_test.dart: CampoOTP muestra la cantidad de dígitos esperada
+00:35 +228: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/campo_de_ejemplo_test.dart: selección y fecha conservan el ejemplo vacío
+00:36 +229: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: agrupa por día, el más reciente primero, con su neto
+00:36 +230: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: agrupa por día, el más reciente primero, con su neto
+00:36 +231: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: agrupa por día, el más reciente primero, con su neto
+00:36 +232: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: agrupa por día, el más reciente primero, con su neto
+00:36 +233: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: agrupa por día, el más reciente primero, con su neto
+00:36 +234: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: agrupa por día, el más reciente primero, con su neto
+00:36 +235: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estrellas_test.dart: lectura límite: sin reseñas dice que no hay, no dibuja cero estrellas
+00:36 +236: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: el encabezado del día queda fijo arriba al desplazar
+00:36 +237: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: el encabezado del día queda fijo arriba al desplazar
+00:37 +238: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estrellas_test.dart: entrada: cinco botones de 48 dp; elegir avisa el número
+00:37 +239: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: al pasar al día siguiente, su encabezado toma el lugar
+00:37 +240: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: al pasar al día siguiente, su encabezado toma el lugar
+00:37 +241: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estrellas_test.dart: entrada inválido: el error se ve debajo y es región viva
+00:37 +242: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: cada encabezado es un encabezado para el lector de pantalla
+00:37 +243: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: cada encabezado es un encabezado para el lector de pantalla
+00:37 +244: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: con texto al 200 % el encabezado crece y no desborda
+00:37 +245: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_de_movimientos_test.dart: lista vacía: no falla
+00:37 +246: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/checklist_de_activacion_test.dart: ChecklistDeActivacion (H7.S2.M1) correcto: con un paso hecho muestra 1 de 3 y los tres textos
+00:38 +247: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_error_test.dart: error del sistema · dark: título, mensaje y acción
+00:38 +248: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/checklist_de_activacion_test.dart: ChecklistDeActivacion (H7.S2.M1) correcto: tocar un paso pendiente avisa cuál
+00:38 +249: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_error_test.dart: sin conexión · dark: ícono y título propios
+00:38 +250: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/checklist_de_activacion_test.dart: ChecklistDeActivacion (H7.S2.M1) correcto: el estado se dice con palabras, no solo con color
+00:38 +251: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_error_test.dart: error del sistema · light: título, mensaje y acción
+00:38 +252: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_error_test.dart: error del sistema · light: título, mensaje y acción
+00:38 +253: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/checklist_de_activacion_test.dart: ChecklistDeActivacion (H7.S2.M1) límite: un paso hecho no responde al toque
+00:38 +254: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/checklist_de_activacion_test.dart: ChecklistDeActivacion (H7.S2.M1) límite: un paso hecho no responde al toque
+00:38 +255: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_error_test.dart: un error crudo no se muestra: va el mensaje genérico
+00:38 +256: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/checklist_de_activacion_test.dart: ChecklistDeActivacion (H7.S2.M1) límite: cada fila toca 48 dp o más, también en oscuro
+00:38 +257: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_error_test.dart: el título es un encabezado y se puede reemplazar
+00:38 +258: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_error_test.dart: el título es un encabezado y se puede reemplazar
+00:38 +259: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_error_test.dart: al 200 % no desborda
+00:39 +260: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/heroe_de_texto_test.dart: correcto: al abrir, el nombre vuela y termina como título grande
+00:40 +261: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_con_refresco_de_marca_test.dart: correcto: tirar hacia abajo dispara el refresco una vez
+00:40 +262: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_con_refresco_de_marca_test.dart: correcto: tirar hacia abajo dispara el refresco una vez
+00:40 +263: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_con_refresco_de_marca_test.dart: correcto: tirar hacia abajo dispara el refresco una vez
+00:41 +264: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_con_refresco_de_marca_test.dart: límite: con una sola fila (no llena la pantalla) igual se puede tirar
+00:41 +265: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_con_refresco_de_marca_test.dart: límite: lista vacía no falla y respeta el padding
+00:41 +266: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/lista_con_refresco_de_marca_test.dart: inválido: si el refresco falla, se cierra y el error se reporta
+00:41 +267: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/cuerpo_con_pie_test.dart: al 100 % el pie queda fijo abajo, fuera del desplazamiento
+00:41 +268: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/cuerpo_con_pie_test.dart: al 130 % exacto el pie sigue fijo (el umbral es «más de»)
+00:41 +269: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/cuerpo_con_pie_test.dart: al 200 % el pie entra al final del desplazamiento
+00:42 +270: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: marca usa un acento y trazo neutral: Brightness.dark
+00:42 +271: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: marca usa un acento y trazo neutral: Brightness.dark
+00:42 +272: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/cuerpo_con_pie_test.dart: al 200 % lo escrito arriba sigue al volver de bajar hasta el pie (95.3.3)
+00:42 +273: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: polaridad de solicitud usa iconos neutrales: Brightness.dark
+00:42 +274: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: acciones y valores no semánticos no usan verde: Brightness.dark
+00:43 +275: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: marca usa un acento y trazo neutral: Brightness.light
+00:43 +276: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: polaridad de solicitud usa iconos neutrales: Brightness.light
+00:43 +277: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/roles_de_color_no_estado_test.dart: acciones y valores no semánticos no usan verde: Brightness.light
+00:43 +278: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/intro_de_pantalla_test.dart: el título es encabezado y la explicación se lee
+00:44 +279: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/intro_de_pantalla_test.dart: el ícono es decorativo: no se anuncia
+00:44 +280: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/intro_de_pantalla_test.dart: con peligro, el círculo va en el tono de error
+00:44 +281: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_cotejo_test.dart: valores vacíos quedan pendientes, no aprobados: Brightness.dark
+00:44 +282: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_cotejo_test.dart: valores no vacíos iguales sí coinciden: Brightness.dark
+00:44 +283: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_cotejo_test.dart: valores distintos muestran discrepancia: Brightness.dark
+00:44 +284: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_cotejo_test.dart: valores vacíos quedan pendientes, no aprobados: Brightness.light
+00:44 +285: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_cotejo_test.dart: valores no vacíos iguales sí coinciden: Brightness.light
+00:44 +286: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/fila_de_cotejo_test.dart: valores distintos muestran discrepancia: Brightness.light
+00:44 +287: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_error_referencia_test.dart: correcto: mensaje, referencia y botón para reintentar
+00:45 +288: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_error_referencia_test.dart: límite: sin conexión no inventa una referencia
+00:45 +289: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_error_referencia_test.dart: límite: una referencia vacía no deja un «Referencia:» sin dato
+00:45 +290: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/celebracion_de_exito_test.dart: el confeti dura como máximo 900 ms
+00:45 +291: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_error_referencia_test.dart: inválido: un error que no es presentable no muestra su texto crudo
+00:45 +292: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/celebracion_de_exito_test.dart: el tilde se distingue del círculo (claro)
+00:46 +293: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/celebracion_de_exito_test.dart: el tilde se distingue del círculo (oscuro)
+00:46 +294: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/celebracion_de_exito_test.dart: por defecto no hay confeti (cuenta creada sigue sobria)
+00:46 +295: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/atomos_h4_s1_test.dart: ChipEstado (M5): nunca solo color cada tono lleva un ícono propio y distinto
+00:46 +296: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/atomos_h4_s1_test.dart: ChipEstado (M5): nunca solo color cada tono lleva un ícono propio y distinto
+00:46 +297: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/atomos_h4_s1_test.dart: ChipEstado (M5): nunca solo color cada tono lleva un ícono propio y distinto
+00:46 +298: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/atomos_h4_s1_test.dart: ChipEstado (M5): nunca solo color cada tono lleva un ícono propio y distinto
+00:46 +299: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/atomos_h4_s1_test.dart: ChipEstado (M5): nunca solo color cada tono lleva un ícono propio y distinto
+00:46 +300: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/atomos_h4_s1_test.dart: ChipEstado (M5): nunca solo color cada tono lleva un ícono propio y distinto
+00:46 +301: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/atomos_h4_s1_test.dart: ChipEstado (M5): nunca solo color cada tono lleva un ícono propio y distinto
+00:46 +302: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/atomos_h4_s1_test.dart: ChipEstado (M5): nunca solo color un ícono explícito manda sobre el del tono
+00:46 +303: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/atomos_h4_s1_test.dart: ChipEstado (M5): nunca solo color el lector de pantalla oye el estado con palabras
+00:46 +304: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/atomos_h4_s1_test.dart: Avatar (M4) sin estado no dibuja anillo y mide lo pedido
+00:47 +305: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/atomos_h4_s1_test.dart: Avatar (M4) con estado el avatar sigue midiendo `tamano` y dice el estado
+00:47 +306: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:47 +307: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:47 +308: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:47 +309: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:47 +310: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:47 +311: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:47 +312: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:47 +313: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:47 +314: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:47 +315: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: a mitad del cambio la cifra se desenfoca mientras se funde
+00:47 +316: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: al terminar no queda nada desenfocado
+00:47 +317: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: con movimiento reducido el cambio es inmediato, sin desenfoque
+00:47 +318: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_desenfoque_test.dart: la cifra que se va conserva su estado: no repite el rodillo
+00:48 +319: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/teclado_numerico_test.dart: cada tecla emite el háptico de selección y su valor
+00:48 +320: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/carrusel_de_categorias_test.dart: correcto: cada categoría es un botón con su nombre; elegir avisa el código
+00:49 +321: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/carrusel_de_categorias_test.dart: correcto: cada categoría es un botón con su nombre; elegir avisa el código
+00:49 +322: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/carrusel_de_categorias_test.dart: correcto: cada categoría es un botón con su nombre; elegir avisa el código
+00:49 +323: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/carrusel_de_categorias_test.dart: correcto: cada categoría es un botón con su nombre; elegir avisa el código
+00:49 +324: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/carrusel_de_categorias_test.dart: correcto: cada categoría es un botón con su nombre; elegir avisa el código
+00:49 +325: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/carrusel_de_categorias_test.dart: límite: tocar la elegida la quita (vuelve a todas)
+00:49 +326: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/carrusel_de_categorias_test.dart: límite: se desplaza en X para llegar a la última, sin moverse sola
+00:49 +327: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/carrusel_de_categorias_test.dart: inválido: sin el ícono 3D en el paquete se ve el respaldo, sin excepción
+00:49 +328: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/carrusel_de_categorias_test.dart: correcto: con el ícono 3D en el paquete se ve el 3D y no el respaldo
+00:50 +329: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_de_tramite_test.dart: las etapas se anuncian con su estado, en orden
+00:50 +330: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_de_tramite_test.dart: las etapas se anuncian con su estado, en orden
+00:50 +331: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/carrusel_de_categorias_test.dart: accesible: objetivos de 48 dp y texto con contraste en claro y oscuro
+00:50 +332: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/carrusel_de_categorias_test.dart: accesible: objetivos de 48 dp y texto con contraste en claro y oscuro
+00:50 +333: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_de_tramite_test.dart: todo hecho cuando el índice llega al final
+00:50 +334: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/carrusel_de_categorias_test.dart: movimiento reducido: el cambio de estado es instantáneo
+00:50 +335: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_de_tramite_test.dart: a 320 px y texto al 130.0 % no desborda ni parte las etapas
+00:50 +336: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/estado_de_tramite_test.dart: a 320 px y texto al 200.0 % no desborda ni parte las etapas
+00:51 +337: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/anillo_de_foco_test.dart: la opción enfocada con Tab lleva el anillo
+00:51 +338: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_entrada_test.dart: el primero arranca en el primer cuadro y el último llega después
+00:51 +339: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_entrada_test.dart: el primero arranca en el primer cuadro y el último llega después
+00:52 +340: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_entrada_test.dart: con reducir movimiento aparecen todos de una
+00:52 +341: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_entrada_test.dart: por defecto sigue sin animación y los tres se pueden tocar
+00:52 +342: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_entrada_test.dart: al 200 % se apilan y no desbordan
+00:52 +343: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/tarjeta_de_invitacion_test.dart: vistaPreviaDelEnlace correcto: dominio y ruta, sin protocolo ni parámetros
+00:52 +344: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/tarjeta_de_invitacion_test.dart: vistaPreviaDelEnlace límite: sin ruta queda solo el dominio
+00:52 +345: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/tarjeta_de_invitacion_test.dart: vistaPreviaDelEnlace inválido: lo que no es un enlace web se muestra tal cual, nunca otro
+00:52 +346: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/tarjeta_de_invitacion_test.dart: correcto: nombre, resumen, QR con el enlace completo y vista previa
+00:52 +347: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/rodillo_de_cifras_test.dart: RodilloDeCifras (H5.S2.M2) correcto: en reposo se lee el importe real
+00:52 +348: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/rodillo_de_cifras_test.dart: RodilloDeCifras (H5.S2.M2) correcto: en reposo se lee el importe real
+00:53 +349: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/rodillo_de_cifras_test.dart: RodilloDeCifras (H5.S2.M2) correcto: en reposo se lee el importe real
+00:53 +350: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/rodillo_de_cifras_test.dart: RodilloDeCifras (H5.S2.M2) correcto: en reposo se lee el importe real
+00:53 +351: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/rodillo_de_cifras_test.dart: RodilloDeCifras (H5.S2.M2) correcto: en reposo se lee el importe real
+00:53 +352: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/tarjeta_de_invitacion_test.dart: correcto: se arma en light
+00:53 +353: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/rodillo_de_cifras_test.dart: RodilloDeCifras (H5.S2.M2) correcto: al cambiar el saldo gira y termina en el nuevo
+00:53 +354: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/rodillo_de_cifras_test.dart: RodilloDeCifras (H5.S2.M2) correcto: el lector recibe el valor final, no el giro
+00:53 +355: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/rodillo_de_cifras_test.dart: RodilloDeCifras (H5.S2.M2) límite: mismo importe, ninguna casilla se mueve
+00:53 +356: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/rodillo_de_cifras_test.dart: RodilloDeCifras (H5.S2.M2) límite: solo gira la cifra que cambió (alineado a la derecha)
+00:53 +357: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/rodillo_de_cifras_test.dart: RodilloDeCifras (H5.S2.M2) límite: con reducir movimiento aparece de una vez
+00:53 +358: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/rodillo_de_cifras_test.dart: RodilloDeCifras (H5.S2.M2) inválido: un importe fuera del contrato se rechaza
+00:53 +359: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_test.dart: el saldo se anuncia solo; la custodia y lo retenido, aparte
+00:53 +360: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_test.dart: el saldo se anuncia solo; la custodia y lo retenido, aparte
+00:54 +361: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/casilla_en_tarjeta_test.dart: Casilla dentro de una Tarjeta: sin aserción de tinta tapada
+00:54 +362: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/casilla_en_tarjeta_test.dart: Casilla dentro de una Tarjeta: sin aserción de tinta tapada
+00:54 +363: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/casilla_en_tarjeta_test.dart: Casilla dentro de una Tarjeta: sin aserción de tinta tapada
+00:54 +364: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/casilla_en_tarjeta_test.dart: Casilla dentro de una Tarjeta: sin aserción de tinta tapada
+00:54 +365: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/casilla_en_tarjeta_test.dart: Casilla dentro de una Tarjeta: sin aserción de tinta tapada
+00:54 +366: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/casilla_en_tarjeta_test.dart: GrupoRadio dentro de una Tarjeta: sin aserción de tinta tapada
+00:55 +367: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_centro_test.dart: a 320.0 px: el QR en el centro y cada destino de 48 px o más
+00:55 +368: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: a 360 px y texto 100 %: rótulos enteros, separados y tocables
+00:55 +369: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: a 360 px y texto 100 %: rótulos enteros, separados y tocables
+00:55 +370: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: a 360 px y texto 100 %: rótulos enteros, separados y tocables
+00:55 +371: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: a 360 px y texto 100 %: rótulos enteros, separados y tocables
+00:56 +372: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: a 360 px y texto 130 %: rótulos enteros, separados y tocables
+00:56 +373: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: a 360 px y texto 200 %: rótulos enteros, separados y tocables
+00:56 +374: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/acciones_rapidas_texto_grande_test.dart: (tearDownAll)
+00:56 +374: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/barra_pestanas_resorte_test.dart: la píldora se desliza por posiciones intermedias y se asienta
+00:57 +375: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Campo (UX-M-06 / R3-19, R3-11) el nombre es la etiqueta, no el ejemplo, y hay un solo nodo
+00:57 +376: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Campo (UX-M-06 / R3-19, R3-11) el nombre es la etiqueta, no el ejemplo, y hay un solo nodo
+00:57 +377: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Campo (UX-M-06 / R3-19, R3-11) el nombre es la etiqueta, no el ejemplo, y hay un solo nodo
+00:57 +378: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Campo (UX-M-06 / R3-19, R3-11) etiquetaSemantica manda sobre la etiqueta visible
+00:57 +379: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Campo (UX-M-06 / R3-19, R3-11) el nombre se mantiene con el campo lleno
+00:58 +380: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: Campo (UX-M-06 / R3-19, R3-11) el error se anuncia con el campo
+00:58 +381: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: CampoDeSeleccion (R3-11) el error va en la pista del botón y la etiqueta no se repite
+00:58 +382: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: correcto: la cifra del héroe es un rodillo con el saldo real
+00:58 +383: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: correcto: la cifra del héroe es un rodillo con el saldo real
+00:58 +384: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: correcto: la cifra del héroe es un rodillo con el saldo real
+00:58 +385: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: correcto: la cifra del héroe es un rodillo con el saldo real
+00:58 +386: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: correcto: la cifra del héroe es un rodillo con el saldo real
+00:58 +387: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: correcto: la cifra del héroe es un rodillo con el saldo real
+00:58 +388: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: correcto: la cifra del héroe es un rodillo con el saldo real
+00:58 +389: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: correcto: la cifra del héroe es un rodillo con el saldo real
+00:58 +390: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: correcto: al refrescar con otro saldo termina en el nuevo
+00:58 +391: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: límite: mismo saldo al refrescar, ninguna casilla gira
+00:59 +392: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: límite: con reducir movimiento aparece de una vez
+00:59 +393: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: inválido: un importe fuera del contrato no se pinta como saldo
+00:59 +394: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · botones · light cumple las guías
+01:00 +395: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/estrellas_golden_test.dart: estrellas · claro
+01:00 +396: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/estrellas_golden_test.dart: estrellas · claro
+01:00 +397: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · campos · light cumple las guías
+01:00 +398: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · campos · light cumple las guías
+01:00 +399: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · campos · dark cumple las guías
+01:00 +400: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · selección · light cumple las guías
+01:01 +401: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Átomos · selección · dark cumple las guías
+01:01 +402: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_niveles_golden_test.dart: cada nivel pinta lo suyo
+01:01 +403: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_niveles_golden_test.dart: cada nivel pinta lo suyo
+01:01 +404: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_niveles_golden_test.dart: cada nivel pinta lo suyo
+01:01 +405: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_niveles_golden_test.dart: cada nivel pinta lo suyo
+01:01 +406: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Moléculas · dark cumple las guías
+01:01 +407: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Moléculas · dark cumple las guías
+01:01 +408: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_niveles_golden_test.dart: tarjeta niveles · claro
+01:01 +409: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Organismos · light cumple las guías
+01:01 +410: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_niveles_golden_test.dart: tarjeta niveles · oscuro
+01:01 +411: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Organismos · dark cumple las guías
+01:01 +412: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Móviles · light cumple las guías
+01:02 +413: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Móviles · dark cumple las guías
+01:02 +414: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Reputación · etapas · light cumple las guías
+01:02 +415: /home/user/PasanakuBackend/packages/diseno_flutter/test/a11y/catalogo_a11y_test.dart: Reputación · etapas · dark cumple las guías
+01:02 +416: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/ilustraciones_golden_test.dart: las cuatro ilustraciones · claro
+01:02 +417: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/chat/chat_golden_test.dart: organismos del chat · claro
+01:02 +418: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/chat/chat_golden_test.dart: organismos del chat · claro
+01:03 +419: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · botones · claro
+01:04 +420: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · botones · claro
+01:04 +421: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · botones · oscuro
+01:04 +422: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · campos · claro
+01:04 +423: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/marca_golden_test.dart: la marca, en sus dos temas
+01:05 +424: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/marca_golden_test.dart: la marca, en sus dos temas
+01:05 +425: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/marca_golden_test.dart: la marca, en sus dos temas
+01:05 +426: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · selección · oscuro
+01:05 +427: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/marca_golden_test.dart: la apertura, cuadro por cuadro
+01:05 +428: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · indicadores · claro
+01:05 +429: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · indicadores · oscuro
+01:05 +430: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Moléculas · claro
+01:06 +431: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/carrusel_de_categorias_golden_test.dart: carrusel de categorías · claro
+01:06 +432: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/carrusel_de_categorias_golden_test.dart: carrusel de categorías · claro
+01:06 +433: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/carrusel_de_categorias_golden_test.dart: carrusel de categorías · claro
+01:06 +434: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Organismos · oscuro
+01:06 +435: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Móviles · claro
+01:06 +436: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Móviles · claro
+01:06 +437: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Móviles · oscuro
+01:06 +438: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Reputación · etapas · claro
+01:07 +439: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Reputación · etapas · oscuro
+01:07 +440: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_mi_turno_llego_golden_test.dart: mi turno llegó · claro · 360 dp
+01:07 +441: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_mi_turno_llego_golden_test.dart: mi turno llegó · oscuro · 360 dp
+01:07 +442: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/atomos_h4_s1_golden_test.dart: atomos h4.s1 · claro
+01:07 +443: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/atomos_h4_s1_golden_test.dart: atomos h4.s1 · claro
+01:08 +444: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/atomos_h4_s1_golden_test.dart: atomos h4.s1 · claro
+01:08 +445: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/atomos_h4_s1_golden_test.dart: atomos h4.s1 · claro
+01:08 +446: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/atomos_h4_s1_golden_test.dart: atomos h4.s1 · claro
+01:08 +447: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/atomos_h4_s1_golden_test.dart: atomos h4.s1 · oscuro
+01:08 +448: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/superficies_golden_test.dart: hoja inferior · claro
+01:09 +449: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: tarjeta de grupo · claro
+01:09 +450: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: tarjeta de grupo · claro
+01:09 +451: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: tarjeta de grupo · claro
+01:09 +452: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: tarjeta de grupo · claro
+01:09 +453: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: tarjeta de grupo · claro
+01:09 +454: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: tarjeta de grupo · claro
+01:10 +455: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: estados · claro
+01:10 +456: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: teclado numérico · claro
+01:10 +457: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: tarjeta de grupo · oscuro
+01:10 +458: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: estados · oscuro
+01:10 +459: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: teclado numérico · oscuro
+01:10 +460: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · claro · 360 dp
+01:11 +461: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · oscuro · 360 dp
+01:11 +462: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · claro · 412 dp
+01:11 +463: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · oscuro · 412 dp
+01:11 +464: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · claro · 600 dp
+01:11 +465: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · oscuro · 600 dp
+01:11 +466: All tests passed!

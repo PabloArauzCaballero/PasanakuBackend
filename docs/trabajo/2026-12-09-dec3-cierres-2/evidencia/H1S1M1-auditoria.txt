@@ -1,0 +1,7 @@
+('rutas/cumplimiento/compartido/listado-de-bandeja.ts', 'ap-estado-vacio', 58)
+('rutas/cumplimiento/descargos/pantalla-de-descargo.ts', 'ap-estado-vacio', 40)
+('rutas/operacion/comun/listado-por-cursor-vista.ts', 'ap-estado-vacio', 46)
+('rutas/publicidad/socios/ficha-de-socio.ts', 'ap-estado-vacio', 42)
+('rutas/sistemas/bitacora/pantalla-bitacora.ts', 'ap-estado-vacio', 55)
+('rutas/tablero/catalogo/vista-columnas.ts', 'ap-estado-vacio', 34)
+6

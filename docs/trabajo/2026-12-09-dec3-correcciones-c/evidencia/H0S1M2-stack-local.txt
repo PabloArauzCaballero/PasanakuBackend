@@ -1,0 +1,69 @@
+# H0.S1.M2 — stack local completo (compose perfil todo), 2026-12-09, contenedor cloud
+$ docker compose ps -a
+NAME                         STATUS
+aportaya-aportes             Up 3 minutes (healthy)
+aportaya-auditoria           Up 3 minutes (healthy)
+aportaya-conversaciones      Up 3 minutes (healthy)
+aportaya-cumplimiento        Up 48 seconds (healthy)
+aportaya-entregas            Up 3 minutes (healthy)
+aportaya-erp                 Up 48 seconds (healthy)
+aportaya-garantia            Up 48 seconds (healthy)
+aportaya-gateway             Up 3 minutes (healthy)
+aportaya-grupos              Up 3 minutes (healthy)
+aportaya-identidad           Up 3 minutes (healthy)
+aportaya-inversiones         Up 3 minutes (healthy)
+aportaya-kafka               Up 40 minutes (healthy)
+aportaya-kyc                 Up 3 minutes (healthy)
+aportaya-minio               Up 40 minutes (healthy)
+aportaya-minio-bucket        Exited (0) 47 seconds ago
+aportaya-notificaciones      Up 3 minutes (healthy)
+aportaya-nucleo-financiero   Up 3 minutes (healthy)
+aportaya-organizador         Up 47 seconds (healthy)
+aportaya-otel-collector      Up 3 minutes
+aportaya-pgbouncer           Up 40 minutes (healthy)
+aportaya-postgres            Up 40 minutes (healthy)
+aportaya-prometheus          Up 3 minutes (healthy)
+aportaya-publicidad          Up 47 seconds (healthy)
+aportaya-redis               Up 40 minutes (healthy)
+aportaya-schema-registry     Up 40 minutes (healthy)
+aportaya-tarifas             Up 3 minutes (healthy)
+aportaya-transparencia       Up 3 minutes (healthy)
+
+$ docker exec aportaya-<servicio> wget -q -O - http://127.0.0.1:8080/actuator/health/readiness   (los servicios no publican puerto; es la sonda del healthcheck del compose)
+aportes            readiness={"status":"UP"}
+  health=
+auditoria          readiness={"status":"UP"}
+  health=
+conversaciones     readiness={"status":"UP"}
+  health=
+cumplimiento       readiness={"status":"UP"}
+  health=
+entregas           readiness={"status":"UP"}
+  health=
+erp                readiness={"status":"UP"}
+  health=
+garantia           readiness={"status":"UP"}
+  health=
+grupos             readiness={"status":"UP"}
+  health=
+identidad          readiness={"status":"UP"}
+  health=
+inversiones        readiness={"status":"UP"}
+  health=
+kyc                readiness={"status":"UP"}
+  health=
+notificaciones     readiness={"status":"UP"}
+  health=
+nucleo-financiero  readiness={"status":"UP"}
+  health=
+organizador        readiness={"status":"UP"}
+  health=
+publicidad         readiness={"status":"UP"}
+  health=
+tarifas            readiness={"status":"UP"}
+  health=
+transparencia      readiness={"status":"UP"}
+  health=
+
+$ curl -s -o /dev/null -w %{http_code} http://127.0.0.1:80/api/v1/version  (Kong, puerto 80 del host)
+{"servicio":"gateway","estado":"en linea"} http=200
