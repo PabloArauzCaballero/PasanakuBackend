@@ -26,6 +26,20 @@ Map<String, Object?> _grupo(
 };
 
 void main() {
+  // El resumen de compromisos (H6.S2.M1) suma una tarjeta arriba; la lista es perezosa, así
+  // que el teléfono de la prueba es más alto para que «Organizar un grupo nuevo» se construya.
+  setUp(() {
+    final binding = TestWidgetsFlutterBinding.ensureInitialized();
+    binding.platformDispatcher.views.first
+      ..physicalSize = const Size(800, 1800)
+      ..devicePixelRatio = 1;
+  });
+  tearDown(() {
+    TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher.views.first
+      ..resetPhysicalSize()
+      ..resetDevicePixelRatio();
+  });
+
   testWidgets('correcto: dos grupos son dos tarjetas, cada una con su nombre, '
       'su rol y su aporte', (tester) async {
     final (:dio, :adaptador) = dioSimulado();
@@ -144,7 +158,10 @@ void main() {
 
     await tester.pumpWidget(conApp(const PantallaMisGrupos(), dio: dio));
     await asentar(tester);
-    expect(pedidos, 1);
+    // El resumen de compromisos (H6.S2.M1) también lee las participaciones: la primera carga
+    // pide la ruta más de una vez; lo que importa es que el tirón vuelva a pedirla.
+    final antes = pedidos;
+    expect(antes, greaterThanOrEqualTo(1));
     expect(find.text('Grupo recién creado'), findsNothing);
 
     // Mientras tanto se creó un grupo: el servidor ya lo devuelve.
@@ -162,7 +179,7 @@ void main() {
     );
     await asentar(tester);
 
-    expect(pedidos, 2);
+    expect(pedidos, greaterThan(antes));
     expect(find.text('Grupo recién creado'), findsOneWidget);
   });
 
