@@ -17,7 +17,7 @@
 ### H1.S1 — Filas
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | H0.S1.M2: stack local sin minio de quay.io (imagen de mirror) | `docker compose ps` con los servicios sanos | `docker compose up -d` + readiness | TODO |
+| H1.S1.M1 | H0.S1.M2: stack local sin minio de quay.io (imagen de mirror) | `docker compose ps` con los servicios sanos | `docker compose up -d` + readiness | DESCARTADO: H0.S1.M2 ya está HECHO en dec3-correcciones-c (17 readiness UP); minio no se trae de quay.io ni del mirror desde este sandbox (EXTERNAL, `evidencia/h1s1m1-minio.txt`); no se cambia el compose de producción por una limitación del sandbox |
 | H1.S1.M2 | H1.S2.M3: pruebas BOLA de los huecos de `garantia`, `entregas`, `aportes` (dinero primero) | cada endpoint con `{id}` ajeno responde 403/404 | `./gradlew :servicios:garantia:webTest` + `verificar_matriz_negativa.py` baja | TODO |
 | H1.S1.M3 | H1.S2.M3: huecos de `grupos`, `kyc`, `inversiones`, `nucleo-financiero`, `cumplimiento` | ídem | webTest por servicio + verificador | TODO |
 | H1.S1.M4 | H1.S2.M3: huecos restantes y `--bajar-tope` | tope baja con cada lote | `verificar_matriz_negativa.py --bajar-tope` | TODO |

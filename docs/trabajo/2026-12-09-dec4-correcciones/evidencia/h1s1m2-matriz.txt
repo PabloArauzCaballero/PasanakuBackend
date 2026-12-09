@@ -1,0 +1,24 @@
+PASS correcto: pide y rechaza
+PASS límite: pide pero no afirma rechazo
+PASS inválido: otro verbo no cuenta
+PASS correcto: caso de uso llamado dentro del rechazo con actor ajeno
+PASS límite: la preparación con actor legítimo no cuenta
+PASS inválido: otro método del mismo caso de uso no cuenta
+aportes              con= 15 huecos=  3
+auditoria            con=  1 huecos=  8
+conversaciones       con= 12 huecos=  9
+cumplimiento         con=  8 huecos=  5
+entregas             con= 10 huecos=  1
+erp                  con=  6 huecos=  5
+garantia             con=  7 huecos=  6
+grupos               con= 16 huecos=  9
+identidad            con= 23 huecos= 13
+inversiones          con=  7 huecos=  2
+kyc                  con=  9 huecos=  1
+notificaciones       con=  1 huecos=  1
+nucleo-financiero    con= 24 huecos=  2
+organizador          con= 10 huecos=  8
+publicidad           con= 29 huecos= 21
+tarifas              con=  3 huecos=  6
+transparencia        con=  4 huecos=  8
+TOTAL con=185 huecos=108

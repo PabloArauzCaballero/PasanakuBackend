@@ -4,13 +4,13 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**176 con prueba negativa · 117 huecos** sobre 293 endpoints con identificador de recurso.
+**185 con prueba negativa · 108 huecos** sobre 293 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
 | aportes | 15 | 3 |
 | auditoria | 1 | 8 |
-| conversaciones | 5 | 16 |
+| conversaciones | 12 | 9 |
 | cumplimiento | 8 | 5 |
 | entregas | 10 | 1 |
 | erp | 6 | 5 |
@@ -22,7 +22,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | notificaciones | 1 | 1 |
 | nucleo-financiero | 24 | 2 |
 | organizador | 10 | 8 |
-| publicidad | 27 | 23 |
+| publicidad | 29 | 21 |
 | tarifas | 3 | 6 |
 | transparencia | 4 | 8 |
 
@@ -41,19 +41,12 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | auditoria | GET | `/indicadores/catalogo-de-datos/tablas/{esquema}/{tabla}` | obtenerTablaDelCatalogo |
 | auditoria | PUT | `/indicadores/catalogo-de-datos/{esquema}/{tabla}/gobierno` | guardarFichaDeGobierno |
 | auditoria | PUT | `/indicadores/catalogo-de-datos/{esquema}/{tabla}/columnas/{columna}/revision` | revisarColumna |
-| conversaciones | POST | `/conversaciones/{conversacionId}/mensajes` | enviarMensaje |
 | conversaciones | POST | `/conversaciones/{conversacionId}/adjuntos` | subirAdjunto |
-| conversaciones | PUT | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` | reaccionarAMensaje |
 | conversaciones | DELETE | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` | quitarReaccion |
-| conversaciones | POST | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/borrado` | borrarMensaje |
 | conversaciones | POST | `/conversaciones/{conversacionId}/lectura` | marcarLectura |
 | conversaciones | GET | `/conversaciones/{conversacionId}/eventos` | listarEventosDeConversacion |
 | conversaciones | PUT | `/conversaciones/{conversacionId}/carpeta` | moverConversacionACarpeta |
-| conversaciones | PUT | `/conversaciones/{conversacionId}/bloqueo` | bloquearConversacion |
 | conversaciones | DELETE | `/conversaciones/{conversacionId}/bloqueo` | desbloquearConversacion |
-| conversaciones | PUT | `/conversaciones/{conversacionId}/preferencias` | cambiarPreferenciasDeConversacion |
-| conversaciones | GET | `/conversaciones/socios/{socioId}/bandeja` | listarBandejaDelSocio |
-| conversaciones | GET | `/conversaciones/socios/{socioId}/carpetas` | listarCarpetasDelSocio |
 | conversaciones | POST | `/conversaciones/socios/{socioId}/carpetas` | crearCarpeta |
 | conversaciones | PATCH | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | editarCarpeta |
 | conversaciones | DELETE | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | borrarCarpeta |
@@ -113,8 +106,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | publicidad | GET | `/publicidad/catalogo/{publicacionId}/resenas` | listarResenasDePublicacion |
 | publicidad | GET | `/publicidad/socios/{socioId}/resenas` | listarResenasDeSocio |
 | publicidad | POST | `/publicidad/socios/{socioId}/sugerencias` | sugerirAlSocio |
-| publicidad | GET | `/publicidad/socios/{socioId}/sugerencias` | listarSugerenciasDelSocio |
-| publicidad | POST | `/publicidad/socios/{socioId}/sugerencias/leidas` | marcarSugerenciasLeidas |
 | publicidad | POST | `/publicidad/compras/{compraId}/resena` | calificarCompra |
 | publicidad | POST | `/publicidad/resenas/{resenaId}/respuesta` | responderResena |
 | publicidad | POST | `/publicidad/resenas/{resenaId}/denuncia` | denunciarResena |
@@ -147,3 +138,20 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | transparencia | POST | `/reputacion/certificados/{codigo}/revocacion` | revocarCertificado |
 | transparencia | GET | `/verificar/{codigo}` | verificarCertificado |
 | transparencia | POST | `/reputacion/riesgo/alertas/{alertaId}/cierre` | cerrarAlertaRiesgo |
+
+## Cubiertos por prueba de caso de uso encadenada
+
+Operación → método del caso de uso que llama su controlador → prueba contra la base real que lo llama con un
+actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de método: se revisa a mano al agregarlo.
+
+| Servicio | Operación | Prueba (método compartido) |
+|---|---|---|
+| conversaciones | enviarMensaje | CU152EnviarMensajeTest.java#ajena (cu152.enviarComo) |
+| conversaciones | reaccionarAMensaje | CU154ReaccionarTest.java#unicidadEnLaBase (cu154.reaccionar) |
+| conversaciones | borrarMensaje | CU157BorrarMensajeTest.java#ajenosNoBorran (cu157.borrar) |
+| conversaciones | bloquearConversacion | CU156BloqueoYPreferenciasTest.java#ajena (cu156.bloquear) |
+| conversaciones | cambiarPreferenciasDeConversacion | CU156BloqueoYPreferenciasTest.java#ajena (cu156.preferencias) |
+| conversaciones | listarBandejaDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.bandeja) |
+| conversaciones | listarCarpetasDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.carpetas) |
+| publicidad | listarSugerenciasDelSocio | CU142RechazosTest.java#noRepresentante (cu142.delSocio) |
+| publicidad | marcarSugerenciasLeidas | CU142RechazosTest.java#noRepresentante (cu142.marcarLeidas) |
