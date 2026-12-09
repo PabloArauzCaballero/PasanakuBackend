@@ -1,6 +1,6 @@
 # Reporte — Filas sueltas de planes viejos
 
-> **AVANCE: 6 / 7 — 85,7 %.** (`python3 .claude/hooks/plan_status.py --root .`; la que falta es la firma de release de Android, que solo se prueba con Flutter y el SDK.)
+> **AVANCE: 7 / 7 — 100,0 %.** (`plan_status.py`; la firma de release de Android se cerró el 2026-12-09 con `flutter build apk --release` real: ver `evidencia/gu-h-m1-*.txt`.)
 
 - Fecha: 2026-12-08 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/impl2-sueltos-20261208` (desde `origin/dev`)
 - Peldaño de evidencia alcanzado, por área: backend (kyc, bandeja, enlace, límite de grupos, barrido, identidad) `TESTED` con Postgres 16 real por Testcontainers; guion del proveedor QR `VERIFIED` contra un Postgres de Docker (no TEST); prueba visual del backoffice `VERIFIED_FUNCTIONAL_ONLY`; filas de CI y PR cerradas con la consulta a GitHub. El del trabajo es el más bajo: `TESTED`.

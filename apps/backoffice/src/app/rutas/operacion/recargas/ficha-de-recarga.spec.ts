@@ -30,6 +30,7 @@ const ASIENTO = 'cccccccc-0000-4000-8000-000000000003'
 const vista = (p: Partial<VistaDeRecargaOperada> & { estado?: string } = {}): VistaDeRecargaOperada => ({
   orden: { ...ORDEN, estado: p.estado ?? 'PENDIENTE', acreditadaEn: p.estado === 'ACREDITADA' ? '2026-12-08T12:05:00Z' : null },
   asientoContableId: p.asientoContableId ?? null,
+  ...(p.asiento ? { asiento: p.asiento } : {}),
   discrepancias: p.discrepancias ?? [],
 })
 
@@ -41,6 +42,8 @@ async function montarFicha(permisos = ['RECARGA_VER']) {
   await f.whenStable()
   return f
 }
+
+const linea = (cuenta: string, debe: string, haber: string) => ({ cuenta, debe: d(debe), haber: d(haber) })
 
 describe('FichaDeRecarga · [UI contra HTTP simulado] CU-10', () => {
   let http: HttpTestingController
@@ -73,6 +76,35 @@ describe('FichaDeRecarga · [UI contra HTTP simulado] CU-10', () => {
     expect(texto(f)).toContain('Enlazado')
     expect(texto(f)).toContain(ASIENTO)
     expect(texto(f)).not.toContain('descuadre')
+  })
+
+  it('con líneas que cuadran: las muestra con su moneda y la marca «Balanceado»', async () => {
+    const f = await montarFicha()
+    await responder(
+      f,
+      pedido(),
+      vista({ estado: 'ACREDITADA', asientoContableId: ASIENTO, asiento: { lineas: [linea('1.1.01', '495.00', '0.00'), linea('2.1.01', '0.00', '495.00')] } }),
+    )
+    expect(texto(f)).toContain('1.1.01')
+    expect(texto(f)).toContain('Balanceado')
+    expect(texto(f)).not.toContain('no cuadra')
+  })
+
+  it('inválido: líneas que NO cuadran (debe ≠ haber) avisan del descuadre, no muestran la marca', async () => {
+    const f = await montarFicha()
+    await responder(
+      f,
+      pedido(),
+      vista({ estado: 'ACREDITADA', asientoContableId: ASIENTO, asiento: { lineas: [linea('1.1.01', '495.00', '0.00'), linea('2.1.01', '0.00', '494.99')] } }),
+    )
+    expect(texto(f)).toContain('El asiento no cuadra')
+    expect(texto(f)).not.toContain('Balanceado')
+  })
+
+  it('límite: asiento enlazado pero sin líneas también es descuadre', async () => {
+    const f = await montarFicha()
+    await responder(f, pedido(), vista({ estado: 'ACREDITADA', asientoContableId: ASIENTO, asiento: { lineas: [] } }))
+    expect(texto(f)).toContain('El asiento no cuadra')
   })
 
   it('límite: acreditada SIN asiento es un descuadre y lo dice, no lo esconde', async () => {

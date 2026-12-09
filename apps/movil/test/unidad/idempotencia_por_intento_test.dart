@@ -77,7 +77,7 @@ void main() {
 
   Future<void> recargar(String monto) => c
       .read(recargarSaldoProvider.notifier)
-      .enviar(cuentaId: _cuenta, monto: monto, medio: 'QR');
+      .enviar(cuentaId: _cuenta, monto: monto);
 
   group('correcto', () {
     test(

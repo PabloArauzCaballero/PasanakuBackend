@@ -4,12 +4,14 @@ import 'package:aportaya_diseno/atomos/codigo_q_r.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/moleculas/cuenta_regresiva.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'latido_de_espera.dart';
 import 'textos.dart';
+import 'textos_de_recarga.dart';
 
 /// La tarjeta protagonista del cobro: en qué está el pago, cuánto se acredita y el QR.
 ///
@@ -22,8 +24,12 @@ class TarjetaDelQr extends StatelessWidget {
     required this.orden,
     required this.dePrueba,
     required this.fallo,
+    this.alVencer,
   });
   final SalidaRecarga orden;
+
+  /// Se llama una vez cuando la cuenta regresiva llega a cero.
+  final VoidCallback? alVencer;
   final bool dePrueba;
 
   /// El último intento de confirmar el pago falló: el estado lo dice en vez de seguir latiendo.
@@ -90,7 +96,14 @@ class TarjetaDelQr extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(height: Espacio.s2),
+            const SizedBox(height: Espacio.s3),
+            Center(
+              child: CuentaRegresiva(
+                vence: orden.expiraEn,
+                etiqueta: TextosDeRecarga.venceEn,
+                alVencer: alVencer,
+              ),
+            ),
           ],
         ),
       ),

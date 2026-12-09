@@ -126,6 +126,19 @@ Map<String, dynamic> ejemplo(
       as Map<String, dynamic>;
 }
 
+/// La orden de recarga con QR del contrato, pero que vence DENTRO de [minutos]: la fecha fija
+/// del ejemplo ya pasó y la cuenta regresiva la mostraría vencida.
+Map<String, dynamic> recargaConQrVigente({int minutos = 10}) => {
+  ...Map<String, dynamic>.from(
+    ejemplo('nucleo-financiero', 'solicitarRecarga', 'qrDePrueba')['cuerpo']
+        as Map,
+  ),
+  'expiraEn': DateTime.now()
+      .add(Duration(minutes: minutos))
+      .toUtc()
+      .toIso8601String(),
+};
+
 String raizDelRepositorio() {
   var dir = Directory.current;
   while (!File('${dir.path}/settings.gradle.kts').existsSync()) {
