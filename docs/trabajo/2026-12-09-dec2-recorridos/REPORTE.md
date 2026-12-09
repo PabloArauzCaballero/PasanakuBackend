@@ -34,6 +34,7 @@
 | Filas listadas arriba | TODO | otra sesión con el stack ya levantado (`levantar.sh` + `ensayo/`), kyc y MinIO |
 
 ## Evidencia
+> Capturas y trazas (tableros: 12 capturas + 2 trazas; portal: 7 trazas + 1 captura) se retiraron del repo por la regla 95.7/40 (no se versionan) y **no se publicaron como artifact**: el contenedor de la sesión es efímero, así que se perdieron. Las capturas se miraron en la sesión. Se regeneran con `levantar.sh` + los comandos de abajo. Quedan en el repo solo las salidas de texto.
 `evidencia/`: `H1*`, `tableros/` (trace-financiero, trace-comercial-sin-permiso, capturas, `indicador_kpi-2026-11.txt`, corridas), `portal-socios/` (7 trazas, corrida, captura del 503). Scripts de ensayo en `ensayo/` (cuentas de servicio, TOTP del socio, asignación de rol).
 
 ## No cubierto
