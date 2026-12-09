@@ -23780,7 +23780,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Backoffice cambia al administrador del grupo; el saliente conserva sus cupos y obligaciones",
-    "explicacionNegocio": "Continuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser participante activo del grupo y organizador habilitado. El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave. AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés · 14 entrante no habilitado.",
+    "explicacionNegocio": "Continuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser participante activo del grupo y con KYC suficiente (D25). El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave. AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés · 14 entrante sin KYC suficiente.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -26070,7 +26070,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Cuantos grupos organizo y en cuantos participo, contra su tope",
-    "explicacionNegocio": "Para que la app muestre los contadores y no ofrezca lo que el servidor va a rechazar. Los topes se aplican al crear (AP-CU20-06) y al entrar a un grupo (AP-CU69-15); esto solo los informa. `limiteDeOrganizar` es nulo si la persona no esta habilitada como organizadora.",
+    "explicacionNegocio": "Para que la app muestre los contadores y no ofrezca lo que el servidor va a rechazar. El tope de participar se aplica al entrar a un grupo (AP-CU69-15); esto solo lo informa. Desde 3.0.0 `limiteDeOrganizar` llega siempre nulo (ya no hay habilitacion que lo fije).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -26988,7 +26988,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Crear el grupo y disparar el congelamiento del tarifario",
-    "explicacionNegocio": "El grupo nace BORRADOR y emite `grupos.grupo_creado`; `tarifas` congela el precio al consumirlo y responde `tarifas.tarifa_congelada`, y el grupo pasa a ABIERTO_A_INSCRIPCION al consumir esa respuesta. `nucleo-financiero` abre la cuenta del grupo al consumir `grupo_creado`; la apertura de inscripciones no la espera (supuesto A1, a confirmar con producto y con ese servicio).\nQue nazca en borrador no es un rodeo: un grupo sin precio congelado no puede recibir a nadie, porque el precio es justamente lo que cada participante acepta al firmar el reglamento. Dejarlo abierto antes seria pedirle a alguien que se comprometa a un costo que todavia no existe.\nLa cuenta del grupo tiene por titular al GRUPO y nunca al organizador (R-GRP-04): si fuera del organizador, la plata del grupo estaria a nombre de una persona.",
+    "explicacionNegocio": "El grupo nace BORRADOR y emite `grupos.grupo_creado`; `tarifas` congela el precio al consumirlo y responde `tarifas.tarifa_congelada`, y el grupo pasa a ABIERTO_A_INSCRIPCION al consumir esa respuesta. `nucleo-financiero` abre la cuenta del grupo al consumir `grupo_creado`; la apertura de inscripciones no la espera (supuesto A1, a confirmar con producto y con ese servicio).\nQue nazca en borrador no es un rodeo: un grupo sin precio congelado no puede recibir a nadie, porque el precio es justamente lo que cada participante acepta al firmar el reglamento. Dejarlo abierto antes seria pedirle a alguien que se comprometa a un costo que todavia no existe.\nLa cuenta del grupo tiene por titular al GRUPO y nunca a quien lo administra (R-GRP-04): si fuera del administrador, la plata del grupo estaria a nombre de una persona.\nQuien llama es un participante con KYC aprobado (minimo BASICO): queda como administrador del grupo, sin custodia (D25, regla 91.5). Sin KYC suficiente, 422 `AP-CU20-05` y no se crea nada.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -27051,13 +27051,6 @@
           "descripcion": "Campo fechaDeInicio de la operación"
         },
         {
-          "nombre": "organizadorId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Quien lo administra, cuando lo administra alguien. Un grupo sin organizador lo lleva la plataforma, y entonces nadie cobra por administrarlo (RN-18)."
-        },
-        {
           "nombre": "etapaMinima",
           "tipo": [
             "string",
@@ -27065,7 +27058,7 @@
           ],
           "requerido": false,
           "validacion": "Patrón: ^[A-Z][A-Z_]{1,29}$",
-          "descripcion": "Codigo de la etapa minima para entrar (catalogo `GET /reputacion/etapas` de `transparencia`). Entra quien tiene un puntaje mayor o igual al `desde` de esa etapa. Omitida o nula: la etapa actual del organizador; sin organizador, sin etapa minima. No puede estar por encima de la etapa del organizador (AP-CU20-08)."
+          "descripcion": "Codigo de la etapa minima para entrar (catalogo `GET /reputacion/etapas` de `transparencia`). Entra quien tiene un puntaje mayor o igual al `desde` de esa etapa. Omitida o nula: la etapa actual del creador. No puede estar por encima de la etapa del creador (AP-CU20-08)."
         }
       ]
     },
@@ -27080,7 +27073,6 @@
       "cupos": 3,
       "diaCobro": 1,
       "fechaDeInicio": "2026-10-20",
-      "organizadorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "etapaMinima": "valor"
     },
     "payloadRespuesta": null,

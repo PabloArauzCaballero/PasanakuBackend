@@ -275,7 +275,6 @@ void main() {
     for (final ancho in ['360', '1280']) {
       testWidgets('crear grupo $ancho ${brillo.name}', (t) async {
         final (:dio, :adaptador) = dioSimulado();
-        organizadorHabilitado(adaptador);
         await montarParaCaptura(
           t,
           const PantallaCrearGrupo(),

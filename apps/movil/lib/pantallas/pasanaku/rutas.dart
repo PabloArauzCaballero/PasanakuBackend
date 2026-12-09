@@ -37,9 +37,7 @@ final List<RouteBase> rutasPasanaku = [
   GoRoute(
     path: '/pasanaku/grupos/nuevo',
     name: 'pasanaku.crearGrupo',
-    builder: (context, state) => PantallaCrearGrupo(
-      organizadorId: state.uri.queryParameters['organizador'],
-    ),
+    builder: (context, state) => const PantallaCrearGrupo(),
   ),
   GoRoute(
     path: '/pasanaku/grupos/:grupoId/pedir-cupo',

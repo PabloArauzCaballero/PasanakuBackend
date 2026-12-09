@@ -117,16 +117,16 @@ class GruposControllerWebTest {
         }
 
         @Test
-        void sinHabilitacionDelCreadorNoInvocaElAlta() throws Exception {
+        void sinKycDelCreadorNoInvocaElAlta() throws Exception {
             crear(GRUPO_NUEVO).andExpect(status().isUnprocessableEntity());
             verifyNoInteractions(cu20);
         }
 
         @Test
-        void noPermiteElegirOrganizadorAjeno() throws Exception {
-            when(afuera.organizadorHabilitadoDelUsuario(any())).thenReturn(java.util.Optional.of(UUID.randomUUID()));
+        void elContrato3NoAceptaOrganizadorId() throws Exception {
+            when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
             String pedido = GRUPO_NUEVO.replaceFirst("\\{", "{\"organizadorId\":\"" + UUID.randomUUID() + "\",");
-            crear(pedido).andExpect(status().isUnprocessableEntity());
+            crear(pedido).andExpect(status().isBadRequest());
             verifyNoInteractions(cu20);
         }
 
@@ -159,21 +159,9 @@ class GruposControllerWebTest {
         }
 
         @Test
-        @DisplayName("CU-20 · sin respuesta de organizador sobre el limite de grupos no se abre grupo")
-        void sinLimiteConocidoNoInvocaElAlta() throws Exception {
-            when(afuera.organizadorHabilitadoDelUsuario(any())).thenReturn(java.util.Optional.of(UUID.randomUUID()));
-            when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
-            crear(GRUPO_NUEVO)
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU20-02"));
-            verifyNoInteractions(cu20);
-        }
-
-        @Test
         @DisplayName("CU-20 · 202: el grupo queda PEDIDO, no armado")
         void crearGrupo() throws Exception {
             when(afuera.organizadorHabilitadoDelUsuario(any())).thenReturn(java.util.Optional.of(UUID.randomUUID()));
-            when(afuera.limiteDeGruposDelOrganizador(any())).thenReturn(java.util.OptionalInt.of(2));
             when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
             // La etapa del organizador (2026-10-30): ALTA solo trae un desbloqueo PROPUESTO, que no limita.
             when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("800.00"));

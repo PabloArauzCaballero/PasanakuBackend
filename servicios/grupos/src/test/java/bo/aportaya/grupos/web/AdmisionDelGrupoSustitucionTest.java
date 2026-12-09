@@ -17,7 +17,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.OffsetDateTime;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,8 +53,8 @@ class AdmisionDelGrupoSustitucionTest {
     }
 
     @Test
-    void entranteHabilitadoDelegaYDevuelveElRegistro() {
-        when(afuera.organizadorHabilitadoDelUsuario(NUEVO)).thenReturn(Optional.of(UUID.randomUUID()));
+    void entranteConKycSuficienteDelegaYDevuelveElRegistro() {
+        when(afuera.nivelDeKyc(NUEVO)).thenReturn("BASICO");
         var registro = new SustitucionDeAdministrador(
                 UUID.randomUUID(),
                 GRUPO,
@@ -77,18 +76,18 @@ class AdmisionDelGrupoSustitucionTest {
     }
 
     @Test
-    void entranteNoHabilitadoSeRechazaSinTocarElGrupo() {
-        when(afuera.organizadorHabilitadoDelUsuario(NUEVO)).thenReturn(Optional.empty());
+    void entranteSinKycSuficienteSeRechazaSinTocarElGrupo() {
+        when(afuera.nivelDeKyc(NUEVO)).thenReturn("NINGUNO");
 
         assertThatThrownBy(() -> adaptador.sustituir(GRUPO, CLAVE, cuerpo, backoffice))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("habilitado como organizador");
+                .hasMessageContaining("identidad verificada");
         verifyNoInteractions(sustitucion);
     }
 
     @Test
-    void siElServicioDeHabilitacionFallaNoSeSustituyeNiSeTragaElError() {
-        when(afuera.organizadorHabilitadoDelUsuario(NUEVO)).thenThrow(new IllegalStateException("sin respuesta"));
+    void siElServicioDeIdentidadFallaNoSeSustituyeNiSeTragaElError() {
+        when(afuera.nivelDeKyc(NUEVO)).thenThrow(new IllegalStateException("sin respuesta"));
 
         assertThatThrownBy(() -> adaptador.sustituir(GRUPO, CLAVE, cuerpo, backoffice))
                 .isInstanceOf(IllegalStateException.class);

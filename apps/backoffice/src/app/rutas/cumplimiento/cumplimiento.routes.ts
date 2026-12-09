@@ -156,9 +156,4 @@ export const rutasCumplimiento: Routes = [
     loadComponent: () => import('./reclamos/contenedor-de-reclamo').then((m) => m.ContenedorDeReclamo),
     title: 'Reclamo del consumidor · AportaYa',
   },
-  {
-    path: 'organizadores/:organizadorId/habilitacion',
-    loadComponent: () => import('./organizadores/pantalla-de-habilitacion').then((m) => m.PantallaDeHabilitacionOrganizador),
-    title: 'Habilitación de organizador · AportaYa',
-  },
 ]

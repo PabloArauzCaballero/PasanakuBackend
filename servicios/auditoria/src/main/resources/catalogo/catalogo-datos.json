@@ -79739,36 +79739,6 @@
    },
    "operaciones": [
     {
-     "casoDeUso": "CU-20",
-     "titulo": "Crear grupo y congelar tarifario",
-     "endpoints": [
-      {
-       "servicio": "grupos",
-       "metodo": "POST",
-       "ruta": "/grupos",
-       "operationId": "crearGrupo"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "GET",
-       "ruta": "/usuarios/{usuarioId}/kyc",
-       "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "GET",
-       "ruta": "/tarifas/vigentes/{codigo}",
-       "operationId": "consultarTarifarioVigente"
-      }
-     ]
-    },
-    {
      "casoDeUso": "CU-90",
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [

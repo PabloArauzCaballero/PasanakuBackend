@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
 
-/// DEFECTO-003: `cliente.dart`, `renovar_acceso.dart` y `habilitacion_basica.dart` crean
+/// DEFECTO-003: `cliente.dart` y `renovar_acceso.dart` crean
 /// cada uno su `Refrescador`. Si el single-flight vive en la instancia, dos refrescos a la
 /// vez gastan el mismo token de refresco dos veces y el servidor revoca la sesión por
 /// reuso. El refresco en vuelo se comparte por sesión, no por instancia.

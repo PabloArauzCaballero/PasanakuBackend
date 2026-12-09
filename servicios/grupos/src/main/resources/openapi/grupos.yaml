@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 2.3.0
+  version: 3.0.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -21,10 +21,18 @@ info:
     iniciarGrupo fija el orden y arranca (P-17.3). Lo agregado (ordenDeCobro, AP-CU137-01/02) es compatible. La app y
     el portal deben dejar de llamar esas rutas antes de desplegar (regla 96.4.3; inventario en el REPORTE de EJEC11).
 
+    3.0.0 (2026-12-09, D25, INCOMPATIBLE: reglas 96.4.1 y 98.1.3): se retira el organizador profesional. Crear un grupo
+    (CU-20) ya NO exige un organizador habilitado: lo crea un participante con KYC aprobado (minimo BASICO) y queda como su
+    administrador, sin custodia (regla 91.5). Se QUITA `organizadorId` de `EntradaGrupo` (la lista blanca lo rechaza con
+    400), y AP-CU20-02 (ORGANIZADOR_NO_HABILITADO) y AP-CU20-06 (LIMITE_DE_GRUPOS_ALCANZADO) dejan de existir; AP-CU20-02
+    sigue solo como `clave de idempotencia de otra creacion`. `limiteDeOrganizar` de consultarMisLimites llega siempre nulo.
+    Sin periodo de convivencia, igual que 2.0.0 (estamos en DEV y no hay clientes en produccion); la app y el backoffice
+    retiran sus pantallas de organizador en el mismo trabajo.
+
     2.1.0 (2026-12-07, EJEC-19d, compatible): se AGREGA consultarTitularDelParticipante, solo servicio
     (SERVICIO_GARANTIA): de que usuario es un participante, para que garantia abra el expediente automatico de CU-25.
 
-    2.3.0 (2026-12-09, D26, compatible): `traspasarCupo` suma `503` AP-CU64-07 IDENTIDAD_NO_DISPONIBLE (con
+    2.3.0 (2026-12-09, D26, compatible; previo a 3.0.0): `traspasarCupo` suma `503` AP-CU64-07 IDENTIDAD_NO_DISPONIBLE (con
     `Retry-After`): si `identidad` no contesta al verificar el KYC del entrante, el traspaso falla cerrado y se puede
     reintentar; antes salia 422 AP-CU64-03 como si el KYC no estuviera aprobado. El 422 sigue siendo solo para un KYC
     realmente insuficiente. Alta de grupo y postulacion no cambian.
@@ -234,11 +242,11 @@ paths:
       summary: Backoffice cambia al administrador del grupo; el saliente conserva sus cupos y obligaciones
       description: >-
         Continuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser
-        participante activo del grupo y organizador habilitado. El saliente sigue siendo participante con sus
+        participante activo del grupo y con KYC suficiente (D25). El saliente sigue siendo participante con sus
         cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave.
         AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente ·
         11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés ·
-        14 entrante no habilitado.
+        14 entrante sin KYC suficiente.
       parameters:
         - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -835,9 +843,9 @@ paths:
       operationId: consultarMisLimites          # CU-69
       summary: Cuantos grupos organizo y en cuantos participo, contra su tope
       description: >-
-        Para que la app muestre los contadores y no ofrezca lo que el servidor va a rechazar. Los topes se
-        aplican al crear (AP-CU20-06) y al entrar a un grupo (AP-CU69-15); esto solo los informa.
-        `limiteDeOrganizar` es nulo si la persona no esta habilitada como organizadora.
+        Para que la app muestre los contadores y no ofrezca lo que el servidor va a rechazar. El tope de participar
+        se aplica al entrar a un grupo (AP-CU69-15); esto solo lo informa. Desde 3.0.0 `limiteDeOrganizar`
+        llega siempre nulo (ya no hay habilitacion que lo fije).
       responses:
         '200':
           description: Mis contadores
@@ -1077,9 +1085,12 @@ paths:
         acepta al firmar el reglamento. Dejarlo abierto antes seria pedirle a alguien
         que se comprometa a un costo que todavia no existe.
 
-        La cuenta del grupo tiene por titular al GRUPO y nunca al organizador
-        (R-GRP-04): si fuera del organizador, la plata del grupo estaria a nombre de
+        La cuenta del grupo tiene por titular al GRUPO y nunca a quien lo administra
+        (R-GRP-04): si fuera del administrador, la plata del grupo estaria a nombre de
         una persona.
+
+        Quien llama es un participante con KYC aprobado (minimo BASICO): queda como administrador del grupo, sin
+        custodia (D25, regla 91.5). Sin KYC suficiente, 422 `AP-CU20-05` y no se crea nada.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -1095,9 +1106,9 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaGrupo' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU20-01 SIN_TARIFARIO_VIGENTE     · AP-CU20-02 ORGANIZADOR_NO_HABILITADO
+          # AP-CU20-01 SIN_TARIFARIO_VIGENTE     · AP-CU20-02 CLAVE_DE_OTRA_CREACION
           # AP-CU20-03 TARIFA_YA_CONGELADA       · AP-CU20-04 SERVICIO_NO_AUTORIZADO
-          # AP-CU20-05 KYC_INSUFICIENTE_DEL_CREADOR · AP-CU20-06 LIMITE_DE_GRUPOS_ALCANZADO
+          # AP-CU20-05 KYC_INSUFICIENTE_DEL_CREADOR (AP-CU20-06 retirado en 3.0.0)
           # AP-CU20-07 DESBLOQUEO_DE_ETAPA_EXCEDIDO (cupos o aporte por encima de lo que desbloquea la etapa del
           #            organizador; solo cuentan los desbloqueos VIGENTE · detalle.cuposMax, detalle.aporteMax, detalle.moneda)
           # AP-CU20-08 ETAPA_MINIMA_INVALIDA (no esta en el catalogo, o esta por encima de la etapa del organizador)
@@ -1269,21 +1280,13 @@ components:
         cupos:        { type: integer, minimum: 3, maximum: 40 }
         diaCobro:     { type: integer, minimum: 1, maximum: 28 }
         fechaDeInicio: { type: string, format: date }
-        organizadorId:
-          type: [string, 'null']
-          format: uuid
-          description: >-
-            Quien lo administra, cuando lo administra alguien. Un grupo sin
-            organizador lo lleva la plataforma, y entonces nadie cobra por administrarlo
-            (RN-18).
         etapaMinima:
           type: [string, 'null']
           pattern: '^[A-Z][A-Z_]{1,29}$'
           description: >-
             Codigo de la etapa minima para entrar (catalogo `GET /reputacion/etapas` de
             `transparencia`). Entra quien tiene un puntaje mayor o igual al `desde` de esa etapa.
-            Omitida o nula: la etapa actual del organizador; sin organizador, sin etapa minima.
-            No puede estar por encima de la etapa del organizador (AP-CU20-08).
+            Omitida o nula: la etapa actual del creador. No puede estar por encima de la etapa del creador (AP-CU20-08).
     SalidaGrupo:
       type: object
       additionalProperties: false

@@ -74,14 +74,8 @@ public class CreacionRepositorio {
 
     public record Alta(UUID grupoId, UUID creadorId, String huella, String fondo) {}
 
-    public UUID crear(
-            DSLContext dsl,
-            GrupoNuevo datos,
-            String codigoPublico,
-            Optional<UUID> organizador,
-            BigDecimal quorum,
-            OffsetDateTime ahora) {
-        return crear(dsl, datos, codigoPublico, organizador, quorum, BigDecimal.ZERO, ahora);
+    public UUID crear(DSLContext dsl, GrupoNuevo datos, String codigoPublico, BigDecimal quorum, OffsetDateTime ahora) {
+        return crear(dsl, datos, codigoPublico, quorum, BigDecimal.ZERO, ahora);
     }
 
     /** Con la etapa minima ya resuelta: el {@code desde} de esa etapa, o 0 si el grupo no pide ninguna. */
@@ -90,7 +84,6 @@ public class CreacionRepositorio {
             DSLContext dsl,
             GrupoNuevo datos,
             String codigoPublico,
-            Optional<UUID> organizador,
             BigDecimal quorum,
             BigDecimal reputacionMinima,
             OffsetDateTime ahora) {
@@ -113,8 +106,8 @@ public class CreacionRepositorio {
                 // ADR-059: el orden de cobro sale de la calificacion al iniciar (CU-137); el sorteo se retiro.
                 .set(GRUPO.MODALIDAD_TURNOS, "POR_REPUTACION")
                 .set(GRUPO.VISIBILIDAD, "PRIVADO")
-                .set(GRUPO.ORGANIZADOR_ID, organizador.orElse(null))
-                .set(GRUPO.ES_AUTOGESTIONADO, organizador.isEmpty())
+                // D25: sin organizador profesional; administra el creador (participante.es_organizador).
+                .set(GRUPO.ES_AUTOGESTIONADO, false)
                 .set(GRUPO.REQUIERE_KYC_MINIMO, "BASICO")
                 .set(GRUPO.REPUTACION_MINIMA, reputacionMinima)
                 .set(GRUPO.DIAS_GRACIA, (short) 3)

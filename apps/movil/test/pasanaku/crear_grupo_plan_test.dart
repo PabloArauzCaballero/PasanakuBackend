@@ -33,7 +33,6 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final (:dio, :adaptador) = dioSimulado();
-    organizadorHabilitado(adaptador);
     cuerpos = [];
     dio.interceptors.add(
       InterceptorsWrapper(

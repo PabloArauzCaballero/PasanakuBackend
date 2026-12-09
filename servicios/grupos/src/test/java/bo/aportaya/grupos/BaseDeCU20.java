@@ -64,15 +64,7 @@ abstract class BaseDeCU20 {
         fixtura = new FixturaDeGrupos(dslFixtura);
         consumidos = new Consumidos("grupos");
         creador = fixtura.usuario();
-        organizador = UUID.randomUUID();
-        dslFixtura.execute(
-                "INSERT INTO organizador.organizador (id, usuario_id, estado, nivel, limite_grupos_simultaneos, limite_monto_administrado, grupos_activos, grupos_historicos, calificacion_promedio, indice_morosidad_cartera, fecha_postulacion) VALUES (?,?,'HABILITADO','ESTANDAR',100,100000,0,0,5,0,now())",
-                organizador,
-                creador);
-        dslFixtura.execute(
-                "INSERT INTO organizador.contrato_organizador (organizador_id, version, contenido_hash, obligaciones, causales_rescision, firmado_en, vigente_desde, token_firma_id) VALUES (?,'sintetico-1',repeat('a',64),'Obligaciones de prueba','Causales de prueba',now(),current_date,?)",
-                organizador,
-                fixtura.tokenDeFirma(creador));
+        // D25: el creador es un participante cualquiera; NO hay fila en organizador.organizador a proposito.
     }
 
     /** CU-20 armado con otro tope del piloto, sobre la misma base. */
@@ -103,26 +95,12 @@ abstract class BaseDeCU20 {
     }
 
     protected EntradaCreacion entrada(UUID tarifario, boolean conLicencia, boolean conTarifario) {
-        return entrada(tarifario, conLicencia, conTarifario, 100);
-    }
-
-    protected EntradaCreacion entrada(UUID tarifario, boolean conLicencia, boolean conTarifario, int limiteDeGrupos) {
         return new EntradaCreacion(
                 datos(),
-                Optional.of(organizador),
-                true,
                 conTarifario ? Optional.of(tarifario) : Optional.empty(),
                 conLicencia,
                 UUID.randomUUID(),
-                limiteDeGrupos,
                 "Rosa Quispe");
-    }
-
-    protected int gruposVivosDelOrganizador() {
-        return dsl.fetchOne(
-                        "SELECT count(*)::int FROM grupos.grupo WHERE organizador_id = ? AND estado NOT IN ('FINALIZADO','CANCELADO','DISUELTO_ANTICIPADAMENTE')",
-                        organizador)
-                .get(0, Integer.class);
     }
 
     protected SalidaCreacion crear(UUID tarifario) {

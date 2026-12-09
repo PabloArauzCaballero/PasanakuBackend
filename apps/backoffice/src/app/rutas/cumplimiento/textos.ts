@@ -107,18 +107,4 @@ export const textosCumplimiento = {
     indisponible: 'Los reclamos se atienden desde Operación › Reclamos, con su plazo guardado y la respuesta que los cierra.',
     irAOperacion: 'Ir a la bandeja de reclamos',
   },
-  organizadores: {
-    titulo: 'Habilitación de organizador',
-    proposito: 'Ver si un organizador está habilitado para abrir grupos, y hasta dónde.',
-    cargando: 'Consultando la habilitación',
-    habilitar: 'Habilitar tras capacitación',
-    habilitado: 'Habilitado',
-    noHabilitado: 'No habilitado',
-    nivel: 'Nivel',
-    limiteDeGrupos: 'Límite de grupos',
-    limiteDeMonto: 'Límite de monto',
-    gruposActivos: 'Grupos activos',
-    quedoHabilitado: 'El organizador quedó habilitado: ya puede abrir grupos dentro de sus límites.',
-    noSeHabilito: (estado: string) => `No se habilitó: el organizador sigue en ${estado}. Le falta:`,
-  },
 } as const

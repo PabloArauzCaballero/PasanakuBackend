@@ -3,12 +3,9 @@ library;
 
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
-import 'package:aportaya_movil/pantallas/pasanaku/contrato_de_organizador.dart';
-import 'package:aportaya_movil/pantallas/pasanaku/dominio/habilitacion_basica.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../comun.dart';
 import 'ayudas_de_captura.dart';
 import 'rediseno/adaptador_por_contrato.dart';
 import 'rediseno/inventario.dart';
@@ -44,22 +41,6 @@ const _conPie = [
   'verificacion-profunda',
   'contrasena',
 ];
-
-/// Contrato de organizador SINTÉTICO (los textos no son el contrato real).
-const _contrato = ContratoDeOrganizador(
-  version: '1.0.0',
-  titulo: 'Contrato de organizador (texto de prueba)',
-  obligaciones:
-      'Convocar a los integrantes, llevar el calendario y avisar de cada '
-      'periodo. Texto sintético de prueba, largo a propósito para que el '
-      'cuerpo ocupe más de una pantalla con la letra al doble.',
-  causalesRescision:
-      'Incumplir el reglamento del grupo o dejar de participar. Texto '
-      'sintético de prueba.',
-  limiteDeGrupos: 2,
-  limiteDeMonto: '5000.00',
-  habilitado: false,
-);
 
 Finder get _cuerpoConPie => find.byType(CuerpoConPie);
 
@@ -150,40 +131,6 @@ void main() {
             await salir();
           });
         }
-      }
-    }
-  }
-
-  for (final MapEntry(key: tema, value: brillo) in temasDeCaptura.entries) {
-    for (final MapEntry(key: ancho, value: tam) in _tamanos.entries) {
-      for (final escala in [1.0, 2.0]) {
-        final caso =
-            'contrato-de-organizador $ancho $tema texto ${(escala * 100).round()} %';
-        testWidgets(caso, (t) async {
-          final (:dio, adaptador: _) = dioSimulado();
-          await montarParaCaptura(
-            t,
-            Scaffold(
-              body: ContratoDeOrganizadorVista(
-                contrato: _contrato,
-                onAceptado: () {},
-              ),
-            ),
-            dio,
-            brillo,
-            tam,
-            escalaDeTexto: escala,
-          );
-          await t.pumpAndSettle();
-          await _verificar(
-            t,
-            caso,
-            escala,
-            escala == 2.0
-                ? '$_dir/contrato-de-organizador-$ancho-$tema-200.png'
-                : null,
-          );
-        });
       }
     }
   }
