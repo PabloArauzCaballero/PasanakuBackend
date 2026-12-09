@@ -142,6 +142,14 @@ public class GestionRepositorio {
         return id;
     }
 
+    /** El grupo al que pertenece un reemplazo; vacio si no existe (quien pregunta responde igual que con uno ajeno). */
+    public java.util.Optional<UUID> grupoDelReemplazo(DSLContext dsl, UUID reemplazoId) {
+        return dsl.select(DSL.field("grupo_id", UUID.class))
+                .from(DSL.table(DSL.name("garantia", "reemplazo_participante")))
+                .where(DSL.field("id", UUID.class).eq(reemplazoId))
+                .fetchOptional(0, UUID.class);
+    }
+
     public boolean cambiarEstadoDeReemplazo(DSLContext dsl, UUID id, String desde, String hacia) {
         return dsl.update(DSL.table(DSL.name("garantia", "reemplazo_participante")))
                         .set(DSL.field("estado", String.class), hacia)

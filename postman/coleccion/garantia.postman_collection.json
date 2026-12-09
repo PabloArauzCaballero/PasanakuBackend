@@ -861,7 +861,7 @@
             }
           ]
         },
-        "description": "## Aprobar el reemplazo — lo decide el grupo\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `aprobarReemplazo` |\n| **Ruta** | `POST /api/v1/garantia/reemplazos/{reemplazoId}/aprobacion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Aprobar el reemplazo — lo decide el grupo\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `aprobarReemplazo` |\n| **Ruta** | `POST /api/v1/garantia/reemplazos/{reemplazoId}/aprobacion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -871,7 +871,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 404, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -935,7 +935,7 @@
             }
           ]
         },
-        "description": "## Ejecutar el reemplazo aprobado\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `ejecutarReemplazo` |\n| **Ruta** | `POST /api/v1/garantia/reemplazos/{reemplazoId}/ejecucion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Ejecutar el reemplazo aprobado\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `ejecutarReemplazo` |\n| **Ruta** | `POST /api/v1/garantia/reemplazos/{reemplazoId}/ejecucion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -945,7 +945,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 404, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1013,7 +1013,7 @@
             }
           ]
         },
-        "description": "## Calcular la disolucion anticipada del grupo\n\nEs el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le devolveria a quien ya cobro lo mismo que a quien nunca cobro.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `iniciarDisolucion` |\n| **Ruta** | `POST /api/v1/garantia/grupos/{grupoId}/disolucion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Calcular la disolucion anticipada del grupo\n\nEs el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le devolveria a quien ya cobro lo mismo que a quien nunca cobro.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `iniciarDisolucion` |\n| **Ruta** | `POST /api/v1/garantia/grupos/{grupoId}/disolucion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `201`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"causal\": \"ACUERDO\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"totalAportado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"totalEntregado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"masaDisponible\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"posiciones\": [\n    {\n      \"participanteId\": \"{{participanteId}}\",\n      \"aportado\": {\n        \"monto\": \"1.11\",\n        \"moneda\": \"BOB\"\n      },\n      \"recibido\": \"recibido-de-prueba\"\n    }\n  ]\n}",
@@ -1032,7 +1032,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 404, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1096,7 +1096,7 @@
             }
           ]
         },
-        "description": "## Cerrar la disolucion\n\nLa cuenta del grupo cierra EN CERO (R-GRP-13). Un grupo disuelto con saldo es plata de alguien que quedo sin dueno.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `cerrarDisolucion` |\n| **Ruta** | `POST /api/v1/garantia/disoluciones/{disolucionId}/cierre` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Cerrar la disolucion\n\nLa cuenta del grupo cierra EN CERO (R-GRP-13). Un grupo disuelto con saldo es plata de alguien que quedo sin dueno.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `cerrarDisolucion` |\n| **Ruta** | `POST /api/v1/garantia/disoluciones/{disolucionId}/cierre` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1106,7 +1106,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 404, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

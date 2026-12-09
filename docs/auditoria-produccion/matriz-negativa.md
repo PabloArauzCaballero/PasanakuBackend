@@ -4,7 +4,7 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**185 con prueba negativa · 108 huecos** sobre 293 endpoints con identificador de recurso.
+**189 con prueba negativa · 104 huecos** sobre 293 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
@@ -14,7 +14,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | cumplimiento | 8 | 5 |
 | entregas | 10 | 1 |
 | erp | 6 | 5 |
-| garantia | 7 | 6 |
+| garantia | 11 | 2 |
 | grupos | 16 | 9 |
 | identidad | 23 | 13 |
 | inversiones | 7 | 2 |
@@ -63,10 +63,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | erp | GET | `/erp/plantillas-de-asiento/{plantillaId}/validacion` | validarPlantillaDeAsiento |
 | garantia | POST | `/cobranza/restricciones/{restriccionId}/levantamiento` | levantarRestriccion |
 | garantia | POST | `/garantia/fondos/{grupoId}/devolucion` | devolverFondo |
-| garantia | POST | `/garantia/reemplazos/{reemplazoId}/aprobacion` | aprobarReemplazo |
-| garantia | POST | `/garantia/reemplazos/{reemplazoId}/ejecucion` | ejecutarReemplazo |
-| garantia | POST | `/garantia/grupos/{grupoId}/disolucion` | iniciarDisolucion |
-| garantia | POST | `/garantia/disoluciones/{disolucionId}/cierre` | cerrarDisolucion |
 | grupos | POST | `/grupos/{grupoId}/invitaciones/{invitacionId}/canje` | canjearInvitacion |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/propuestas` | proponerAdmision |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/resoluciones` | resolverAdmision |

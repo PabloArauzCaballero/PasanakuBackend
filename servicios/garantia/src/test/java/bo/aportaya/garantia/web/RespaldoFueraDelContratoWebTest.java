@@ -4,6 +4,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
@@ -33,6 +34,9 @@ class RespaldoFueraDelContratoWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private AdministradorDelGrupo administradorDelGrupo;
 
     @MockitoBean
     private CU66ReemplazarParticipante cu66;

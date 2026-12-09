@@ -90,6 +90,8 @@ export const ErroresCU66 = {
   SIN_ACUERDO_DE_EXPULSION:'AP-CU66-02',
   CANDIDATO_NO_ELEGIBLE:   'AP-CU66-03',
   MOROSO_REGULARIZADO:     'AP-CU66-04',
+  GRUPO_NO_ADMINISTRADO:   'AP-CU66-05',  // 404: el grupo del reemplazo no es de quien llama, o no existe
+  GRUPOS_NO_RESPONDE:      'AP-CU66-06',  // 503: no se pudo confirmar quien administra el grupo
 } as const
 ```
 

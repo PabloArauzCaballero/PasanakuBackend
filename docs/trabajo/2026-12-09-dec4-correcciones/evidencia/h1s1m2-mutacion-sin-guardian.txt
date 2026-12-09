@@ -1,0 +1,6 @@
+AdministracionDelGrupoWebTest > 503 reintentable si grupos no responde: no es un 404 que parezca definitivo, y el caso de uso no corre FAILED
+    java.lang.AssertionError: Status expected:<503> but was:<500>
+AdministracionDelGrupoWebTest > 404 al cerrar la disolucion de otro grupo: el mismo cuerpo que una inexistente, y el caso de uso no corre FAILED
+    java.lang.AssertionError: Status expected:<404> but was:<500>
+> Task :servicios:garantia:webTest FAILED
+BUILD FAILED in 11s

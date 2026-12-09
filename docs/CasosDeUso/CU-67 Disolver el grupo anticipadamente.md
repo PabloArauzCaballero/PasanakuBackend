@@ -99,6 +99,8 @@ export const ErroresCU67 = {
   ENTREGA_EN_CURSO:        'AP-CU67-02',
   LIQUIDACION_NO_CUADRA:   'AP-CU67-03',
   GRUPO_YA_DISUELTO:       'AP-CU67-04',
+  GRUPO_NO_ADMINISTRADO:   'AP-CU67-05',  // 404: el grupo no es de quien llama, o la disolucion no existe
+  GRUPOS_NO_RESPONDE:      'AP-CU67-06',  // 503: no se pudo confirmar quien administra el grupo
 } as const
 ```
 

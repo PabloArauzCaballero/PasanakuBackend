@@ -10,7 +10,7 @@ conversaciones       con= 12 huecos=  9
 cumplimiento         con=  8 huecos=  5
 entregas             con= 10 huecos=  1
 erp                  con=  6 huecos=  5
-garantia             con=  7 huecos=  6
+garantia             con= 11 huecos=  2
 grupos               con= 16 huecos=  9
 identidad            con= 23 huecos= 13
 inversiones          con=  7 huecos=  2
@@ -21,4 +21,4 @@ organizador          con= 10 huecos=  8
 publicidad           con= 29 huecos= 21
 tarifas              con=  3 huecos=  6
 transparencia        con=  4 huecos=  8
-TOTAL con=185 huecos=108
+TOTAL con=189 huecos=104
