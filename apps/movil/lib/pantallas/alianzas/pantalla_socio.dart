@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
 import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
@@ -37,35 +38,33 @@ class PantallaSocio extends ConsumerWidget {
         titulo: TextosDelSocio.titulo,
         cuerpo: SafeArea(
           top: false,
-          child: RefreshIndicator(
-            onRefresh: () {
+          child: ListaConRefrescoDeMarca(
+            alRefrescar: () {
               ref.invalidate(catalogoDelSocioProvider(socioId));
               return ref.refresh(perfilDeSocioProvider(socioId).future);
             },
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(Espacio.s4),
-              children: [
-                EstadoDePantalla<PerfilPublicoDeSocio?>(
-                  valor: perfil,
-                  etiquetaDeCarga: TextosDelSocio.cargando,
-                  esqueleto: const Esqueleto(filas: 4),
-                  reintentar: () =>
-                      ref.invalidate(perfilDeSocioProvider(socioId)),
-                  vacio: (p) => p == null,
-                  tituloVacio: TextosDelSocio.noEstaTitulo,
-                  mensajeVacio: TextosDelSocio.noEstaDetalle,
-                  iconoVacio: IconosDeMarca.tienda,
-                  accionVacio: Boton(
-                    key: const ValueKey('socio-volver'),
-                    texto: TextosDelSocio.volver,
-                    variante: BotonVariante.secundario,
-                    onPressed: () => context.go(rutaDeLaTienda),
-                  ),
-                  exito: (p) => _Perfil(perfil: p!),
+
+            padding: const EdgeInsets.all(Espacio.s4),
+            children: [
+              EstadoDePantalla<PerfilPublicoDeSocio?>(
+                valor: perfil,
+                etiquetaDeCarga: TextosDelSocio.cargando,
+                esqueleto: const Esqueleto(filas: 4),
+                reintentar: () =>
+                    ref.invalidate(perfilDeSocioProvider(socioId)),
+                vacio: (p) => p == null,
+                tituloVacio: TextosDelSocio.noEstaTitulo,
+                mensajeVacio: TextosDelSocio.noEstaDetalle,
+                iconoVacio: IconosDeMarca.tienda,
+                accionVacio: Boton(
+                  key: const ValueKey('socio-volver'),
+                  texto: TextosDelSocio.volver,
+                  variante: BotonVariante.secundario,
+                  onPressed: () => context.go(rutaDeLaTienda),
                 ),
-              ],
-            ),
+                exito: (p) => _Perfil(perfil: p!),
+              ),
+            ],
           ),
         ),
       ),

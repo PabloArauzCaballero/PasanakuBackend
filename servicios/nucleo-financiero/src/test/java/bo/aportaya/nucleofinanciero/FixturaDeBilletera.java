@@ -195,7 +195,7 @@ final class FixturaDeBilletera {
                 """
                 INSERT INTO catalogo.tipo_cambio
                     (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
-                VALUES (gen_random_uuid(), 'BOB', 'USD', current_date, 6.96, 'BCB', now())
+                VALUES (gen_random_uuid(), 'BOB', 'USD', current_date, 6.96, 'MANUAL', now())
                 ON CONFLICT DO NOTHING
                 """);
     }

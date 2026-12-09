@@ -65,6 +65,7 @@ normas: [UIF (alta del entrante), gobernanza del grupo]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 2a | El entrante no cumple el KYC mínimo del grupo | Rechazo: se le indica qué le falta y puede elevarlo ([[CU-02 Elevar nivel de debida diligencia]]) |
+| 2b | `identidad` no contesta al verificar el KYC del entrante (red, circuito abierto, 5xx) | **503** reintentable («No pudimos verificar tu identidad ahora, probá en unos minutos.»): el traspaso falla cerrado y no deja efecto. Distinto de 2a, que es un KYC realmente insuficiente (422) |
 | 1a | El turno del cupo ya fue cobrado | Se puede traspasar igual, pero el entrante hereda **solo las obligaciones**, no un cobro futuro; se le muestra explícitamente antes de aceptar |
 | 4a | El saliente tiene deuda y no la salda | El traspaso no procede; o la paga, o se resuelve por [[CU-66 Reemplazar a un participante moroso]] |
 | 3a | El grupo rechaza el traspaso | El cupo sigue con el saliente y su obligación de aportar continúa |
@@ -101,6 +102,7 @@ export const ErroresCU64 = {
   ENTRANTE_SIN_REPUTACION:'AP-CU64-04',
   ACUERDO_REQUERIDO:      'AP-CU64-05',
   NO_ES_TITULAR:          'AP-CU64-06',
+  IDENTIDAD_NO_DISPONIBLE:'AP-CU64-07',
 } as const
 ```
 
@@ -112,6 +114,7 @@ export const ErroresCU64 = {
 | `ENTRANTE_SIN_REPUTACION` | El entrante no alcanza la `reputacion_minima` fijada en el reglamento |
 | `ACUERDO_REQUERIDO` | El reglamento exige aprobación del grupo y no hay acuerdo aprobado |
 | `NO_ES_TITULAR` | Quien pide el traspaso no tiene el cupo |
+| `IDENTIDAD_NO_DISPONIBLE` | `identidad` no contestó al verificar el KYC del entrante (D26). Es un **503** con `Retry-After`, no un 422: no se creó nada y se puede reintentar |
 
 ## Descomposición atómica
 
@@ -167,6 +170,11 @@ Entonces se rechaza con SALIENTE_CON_DEUDA
 Dado un entrante con KYC por debajo del mínimo del grupo
 Cuando acepta la invitación
 Entonces se rechaza con ENTRANTE_SIN_KYC y se le ofrece elevar su nivel
+
+# D26 · la caída de identidad no es un KYC no aprobado
+Dado un entrante cuyo KYC no se puede verificar porque identidad no responde
+Cuando su titular pide el traspaso
+Entonces responde 503 IDENTIDAD_NO_DISPONIBLE reintentable y no se crea el traspaso
 
 # Traspaso por el titular, con la votación del grupo
 Dado un cupo con turno futuro y la votación aprobada de ese cupo

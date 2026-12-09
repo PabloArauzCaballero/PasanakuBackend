@@ -56,8 +56,9 @@ sigue ahi, intacto, pero su `recaudado` lo afirma el cliente: es el camino anter
 orden de cobro lo fijan el nivel de puntualidad y el sorteo. Las operaciones siguen en el contrato como `deprecated`
 y responden `410` (`AP-CU130-10`, `AP-CU136-09`) hasta que la app y `nucleo-financiero` las suelten (regla 98.1.3);
 `GET /entregas/mercado/ofertas/{id}` responde el `422 AP-CU130-05` del pacto y nucleo no paga. Las tablas
-`oferta_turno`, `cesion_derecho`, `subasta_cupo` y `puja_subasta` siguen hasta la contraccion: `CesionRepositorio`
-solo LEE las cesiones ya liquidadas, para que el fondeo le pague el pozo a quien compro el turno y no dos veces.
+`oferta_turno`, `cesion_derecho`, `subasta_cupo` y `puja_subasta` ya no existen (D27): el fondeo crea la entrega
+siempre a nombre del beneficiario del turno, y `sql/15_infra/contract_l2s1m2_subastas.sql` las quita de una base
+existente solo si estan vacias (aborta si tienen una fila).
 
 ## Lo que este servicio NO puede hacer
 

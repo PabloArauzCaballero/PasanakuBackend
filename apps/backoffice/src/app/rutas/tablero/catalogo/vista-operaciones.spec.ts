@@ -27,7 +27,7 @@ describe('VistaOperaciones', () => {
           {
             casoDeUso: 'CU-21',
             titulo: 'Cobrar el aporte del período',
-            endpoints: [{ servicio: 'aportes', metodo: EndpointDeLaOperacionMetodoEnum.Post, ruta: '/aportes/obligaciones/{obligacionId}/pagos', operationId: 'cobrarAporte' }],
+            endpoints: [{ servicio: 'aportes', metodo: EndpointDeLaOperacionMetodoEnum.Post, ruta: '/aportes/obligaciones/{obligacionId}/pago-con-saldo', operationId: 'pagarCuotaConSaldo' }],
           },
           { casoDeUso: 'CU-24', titulo: 'Reembolsar un pago', endpoints: [] },
         ],
@@ -38,8 +38,8 @@ describe('VistaOperaciones', () => {
     expect(casos).toEqual(['CU-21 Cobrar el aporte del período', 'CU-24 Reembolsar un pago'])
     const endpoints = lista.querySelector('ul[aria-label="Endpoints de CU-21"]')!
     expect(endpoints.textContent).toContain('POST')
-    expect(endpoints.textContent).toContain('/aportes/obligaciones/{obligacionId}/pagos')
-    expect(endpoints.textContent).toContain('cobrarAporte · aportes')
+    expect(endpoints.textContent).toContain('/aportes/obligaciones/{obligacionId}/pago-con-saldo')
+    expect(endpoints.textContent).toContain('pagarCuotaConSaldo · aportes')
     // El caso sin endpoint lo dice, no deja un hueco.
     expect(lista.textContent).toContain('Sin endpoint propio todavía')
   })
@@ -52,7 +52,7 @@ describe('VistaOperaciones', () => {
             casoDeUso: 'CU-21',
             titulo: 'Cobrar el aporte del período',
             endpoints: [
-              { servicio: 'aportes', metodo: EndpointDeLaOperacionMetodoEnum.Post, ruta: '/aportes/obligaciones/{obligacionId}/pagos', operationId: 'cobrarAporte' },
+              { servicio: 'aportes', metodo: EndpointDeLaOperacionMetodoEnum.Post, ruta: '/aportes/obligaciones/{obligacionId}/pago-con-saldo', operationId: 'pagarCuotaConSaldo' },
               { servicio: 'aportes', metodo: EndpointDeLaOperacionMetodoEnum.Get, ruta: '/no/esta/en/el/catalogo', operationId: 'operacionQueNoConoceElCatalogo' },
             ],
           },
@@ -60,10 +60,10 @@ describe('VistaOperaciones', () => {
       }),
     )
     const rutas = Array.from(el.querySelectorAll('code.ruta')).map((c) => c.textContent)
-    expect(rutas).toEqual(['/aportes/obligaciones/{obligacionId}/pagos', '/no/esta/en/el/catalogo'])
+    expect(rutas).toEqual(['/aportes/obligaciones/{obligacionId}/pago-con-saldo', '/no/esta/en/el/catalogo'])
     expect(el.querySelectorAll('code.ruta wbr').length).toBeGreaterThan(0)
     const enlaces = Array.from(el.querySelectorAll('.detalle a')).map((a) => a.textContent?.trim())
-    expect(enlaces).toEqual(['cobrarAporte'])
+    expect(enlaces).toEqual(['pagarCuotaConSaldo'])
     expect(el.querySelector('.detalle a')?.getAttribute('href')).toMatch(/^\/sistemas\/operaciones\/.+/)
     expect(el.querySelectorAll('.detalle').length).toBe(2)
   })

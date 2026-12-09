@@ -1,20 +1,20 @@
 [
   {
-    "id": "src-cobrarAporte",
+    "id": "src-cobroDeCuotaRetirado",
     "servicio": "src",
     "metodo": "POST",
     "ruta": "/aportes/obligaciones/{obligacionId}/pagos",
-    "operationId": "cobrarAporte",
+    "operationId": "cobroDeCuotaRetirado",
     "modulo": "src",
     "cu": null,
-    "proposito": "Acreditar el pago de una obligacion de aporte (se retira; usar pagarCuotaConSaldo)",
-    "explicacionNegocio": "El dinero lo mueve nucleo-financiero (invariante 12): esta operacion aplica el pago a la obligacion y pide el movimiento por evento. La clave de idempotencia se valida ANTES de escribir.\n\nF1.L1.M11: SE RETIRA (expandir y contraer, regla 98.1.3). El servidor ya no confia en lo que este cuerpo dice: solo acepta `canal` BILLETERA_MOVIL, un `monto` igual al pendiente de la obligacion (AP-CU21-02 si no), sin `recargo`, sin `proveedorId` y sin `esManual` (AP-CU21-10 LO_FIJA_EL_SERVIDOR). La referencia la fija el servidor. Se borra cuando la app pase a `pagarCuotaConSaldo`.",
+    "proposito": "RETIRADA (410) · el cobro de cuota por cuerpo; usar pagarCuotaConSaldo",
+    "explicacionNegocio": "RETIRADA en 2.0.0 (D28): responde 410 AP-CU21-11 sin efecto y sin leer el cuerpo; el mensaje pide actualizar la app. Se borra del contrato cuando la telemetria no muestre llamadas.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
     "sensible": true,
     "pideSesion": true,
-    "idempotencia": true,
+    "idempotencia": false,
     "tablasImpactadas": [
       {
         "esquema": "src",
@@ -26,120 +26,26 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "EntradaCobro",
+      "nombre": "Parametros_cobroDeCuotaRetirado",
       "campos": [
-        {
-          "nombre": "monto",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo monto de la operación"
-        },
-        {
-          "nombre": "recargo",
-          "tipo": "Dinero",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo recargo de la operación"
-        },
-        {
-          "nombre": "canal",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: BILLETERA_MOVIL, COMPENSACION_INTERNA, EFECTIVO_AL_ORGANIZADOR, FONDO_GARANTIA",
-          "descripcion": "Campo canal de la operación"
-        },
-        {
-          "nombre": "referenciaProveedor",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 100",
-          "descripcion": "Campo referenciaProveedor de la operación"
-        },
-        {
-          "nombre": "proveedorId",
-          "tipo": "string (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo proveedorId de la operación"
-        },
-        {
-          "nombre": "esManual",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo esManual de la operación"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaCobro",
-      "campos": [
-        {
-          "nombre": "pagoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo pagoId de la operación"
-        },
         {
           "nombre": "obligacionId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo obligacionId de la operación"
-        },
-        {
-          "nombre": "estadoObligacion",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, PAGADO_PARCIAL, PAGADO, EN_MORA",
-          "descripcion": "Campo estadoObligacion de la operación"
-        },
-        {
-          "nombre": "pendiente",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo pendiente de la operación"
-        },
-        {
-          "nombre": "esNuevo",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "false cuando la respuesta viene de un reintento con la misma clave"
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro obligacionId"
         }
       ]
     },
+    "dtoSalida": null,
     "payloadEjemplo": {
-      "monto": {
-        "monto": {},
-        "moneda": {}
-      },
-      "recargo": {
-        "monto": {},
-        "moneda": {}
-      },
-      "canal": "BILLETERA_MOVIL",
-      "referenciaProveedor": "Ejemplo de texto",
-      "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "esManual": true
+      "obligacionId": "ejemplo-uuid"
     },
-    "payloadRespuesta": {
-      "pagoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estadoObligacion": "PENDIENTE",
-      "pendiente": {
-        "monto": {},
-        "moneda": {}
-      },
-      "esNuevo": true
-    },
+    "payloadRespuesta": null,
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `cobrarAporte`",
+      "paso": "Paso operativo `cobroDeCuotaRetirado`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [
@@ -20685,158 +20591,6 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `resolverDescargo`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-cubrirIncumplimiento",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/incumplimientos/{expedienteId}/cobertura",
-    "operationId": "cubrirIncumplimiento",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Cubrir el incumplimiento con el fondo",
-    "explicacionNegocio": "RETIRADA en 1.1.0 (F1.L2.M02: la cobertura no se decide con mora, monto ni aprobador del pedido; la aplica el sistema con el fondo del grupo, modelo A): responde 410 AP-CU23-14 sin efecto.\nEl fondo existe para que el incumplimiento de uno no se lleve puesto al grupo entero. Pero cubrir todo siempre lo VACIA: gana el mas chico de cuatro limites —porcentaje, tope por participante, tope del periodo y saldo—. Y cubrir NO perdona: deja una deuda contra quien incumplio.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "MEDIO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaCobertura",
-      "campos": [
-        {
-          "nombre": "montoSolicitado",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo montoSolicitado de la operación"
-        },
-        {
-          "nombre": "diasMora",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Mín: 0",
-          "descripcion": "Campo diasMora de la operación"
-        },
-        {
-          "nombre": "aprobadaPor",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "obligatorio por encima del umbral de la politica. Automatizar la cobertura de montos grandes es como se vacia un fondo sin que nadie mire"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaCobertura",
-      "campos": [
-        {
-          "nombre": "coberturaId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo coberturaId de la operación"
-        },
-        {
-          "nombre": "deudaId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "cubrir NO perdona — queda la deuda contra quien incumplio"
-        },
-        {
-          "nombre": "montoCubierto",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo montoCubierto de la operación"
-        },
-        {
-          "nombre": "limiteQueMando",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PORCENTAJE_DEL_APORTE, TOPE_POR_PARTICIPANTE, TOPE_POR_PERIODO, SALDO_DEL_FONDO",
-          "descripcion": "Campo limiteQueMando de la operación"
-        },
-        {
-          "nombre": "requiereAprobacion",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo requiereAprobacion de la operación"
-        },
-        {
-          "nombre": "esNueva",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo esNueva de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "montoSolicitado": {
-        "monto": {},
-        "moneda": {}
-      },
-      "diasMora": 0,
-      "aprobadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-    },
-    "payloadRespuesta": {
-      "coberturaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "deudaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "montoCubierto": {
-        "monto": {},
-        "moneda": {}
-      },
-      "limiteQueMando": "PORCENTAJE_DEL_APORTE",
-      "requiereAprobacion": true,
-      "esNueva": true
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `cubrirIncumplimiento`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [

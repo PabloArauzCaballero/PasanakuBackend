@@ -1,9 +1,9 @@
+import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
 import 'dart:async';
 
 import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
 import 'package:aportaya_diseno/atomos/esqueleto.dart';
 import 'package:aportaya_diseno/atomos/esqueleto_brillante.dart';
-import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,10 +30,10 @@ class PantallaDeSaldo extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AutolanzadorDeGuia(
-      hijo: FondoDeMarca.raiz(
-        hijo: Scaffold(
-          backgroundColor: Colors.transparent,
-          body: SafeArea(
+      hijo: Scaffold(
+        // Halo de pantalla raíz (H3.S1.M5): a media fuerza, sin competir con el saldo.
+        body: FondoDeMarca.raiz(
+          hijo: SafeArea(
             bottom: false,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),

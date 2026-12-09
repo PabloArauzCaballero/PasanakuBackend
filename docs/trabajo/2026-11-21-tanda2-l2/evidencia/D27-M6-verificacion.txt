@@ -1,0 +1,27 @@
+# D27 · M6 verificacion en base DESDE CERO (pasanaku_cero, Postgres 16, 5433)
+== deriva modelo <-> base: tablas del modelo (aplicar.sql) que faltan en la base, y tablas de la base que el modelo no declara (sin infraestructura de mensajeria)
+modelo=379 base_distintas=434
+faltan en la base:
+en la base y no en el modelo:
+bitacora_evento_202601 bitacora_evento_202602 bitacora_evento_202603 bitacora_evento_202604 bitacora_evento_202605 bitacora_evento_202606 bitacora_evento_202607 bitacora_evento_202608 bitacora_evento_202609 bitacora_evento_202610 bitacora_evento_202611 bitacora_evento_202612 bitacora_evento_202701 bitacora_evento_202702 bitacora_evento_202703 bitacora_evento_202704 bitacora_evento_202705 bitacora_evento_202706 bitacora_evento_202707 bitacora_evento_202708 bitacora_evento_202709 bitacora_evento_202710 bitacora_evento_202711 bitacora_evento_202712 bitacora_evento_desborde borrador_onboarding estado_saga evento_consumido evento_dominio registro_acceso_datos_202601 registro_acceso_datos_202602 registro_acceso_datos_202603 registro_acceso_datos_202604 registro_acceso_datos_202605 registro_acceso_datos_202606 registro_acceso_datos_202607 registro_acceso_datos_202608 registro_acceso_datos_202609 registro_acceso_datos_202610 registro_acceso_datos_202611 registro_acceso_datos_202612 registro_acceso_datos_202701 registro_acceso_datos_202702 registro_acceso_datos_202703 registro_acceso_datos_202704 registro_acceso_datos_202705 registro_acceso_datos_202706 registro_acceso_datos_202707 registro_acceso_datos_202708 registro_acceso_datos_202709 registro_acceso_datos_202710 registro_acceso_datos_202711 registro_acceso_datos_202712 registro_acceso_datos_desborde shedlock
+== verificaciones.sql (TODAS deben dar 0 filas)
+SET
+(fin; lineas arriba = filas devueltas)
+== semillas: 1.a y 2.a corrida, filas totales de catalogos
+1.a corrida exit=0 filas=154
+2.a corrida exit=0 filas=154
+== huerfanos / nulos: FK entregas->grupos sin padre (turno_del_grupo no tiene FK) y fn_ent_usuario_beneficiario
+0
+CREATE OR REPLACE FUNCTION entregas.fn_ent_usuario_beneficiario(p_entrega_id uuid)
+ RETURNS uuid
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'entregas'
+AS $function$
+  SELECT (SELECT t.titular_usuario_id
+            FROM entregas.turno_del_grupo t
+           WHERE t.turno_id = e.turno_id
+             AND t.titular_participante_id = e.beneficiario_participante_id)
+    FROM entregas.entrega_fondo e
+   WHERE e.id = p_entrega_id;
+vieja migrada == desde cero: mismas tablas (485)

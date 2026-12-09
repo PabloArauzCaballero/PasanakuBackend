@@ -8,6 +8,7 @@ import 'ayuda_de_hoja.dart';
 import 'campo_busqueda.dart';
 import 'fila_de_seleccion.dart';
 import 'filtrar_opciones_de_hoja.dart';
+import '../moviles/mostrar_hoja_de_marca.dart';
 import 'movimiento.dart';
 
 typedef OpcionDeHoja = ({String texto, String? detalle});
@@ -19,9 +20,8 @@ Future<int?> mostrarHojaDeSeleccion(
   int? elegida,
   String? ayuda,
   TextInputType teclado = TextInputType.text,
-}) => showModalBottomSheet<int>(
-  context: context,
-  isScrollControlled: true,
+}) => mostrarHojaDeMarca<int>(
+  context,
   useSafeArea: true,
   showDragHandle: true,
   builder: (_) => _HojaDeSeleccion(

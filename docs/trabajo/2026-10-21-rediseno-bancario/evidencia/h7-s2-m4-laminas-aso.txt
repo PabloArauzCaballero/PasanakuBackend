@@ -1,0 +1,24 @@
+H7.S2.M4 · propuesta de capturas de tienda: 6 láminas (2026-12-08)
+Entorno: Linux x86_64, Flutter 3.44.8 (declaración de imagen: ver h3-s1-m5-halo-en-raiz.txt), fuentes reales de la app.
+Dónde viven: `apps/movil/test/goldens/imagenes/aso_{1_inicio,2_grupos,3_invitar,4_entrega,5_perfil,6_ayuda}.png` (1080 × 1920). NO en
+`evidencia/aso/` como pedía el DoD: `scripts/ci/sin_capturas.sh` rechaza PNG nuevos fuera de `goldens/` (decisión del repo, 2026-12-02).
+Generadas por `apps/movil/test/goldens/h7_aso_laminas_test.dart` con pantallas REALES y datos SINTÉTICOS declarados (regla 65: kyc, grupos,
+movimientos y cobro doblados; ningún nombre, cuenta ni importe es de una persona).
+
+Titulares (propuesta, solo dicen lo que la app ya dice en sus propios textos):
+ 1 «Tu plata, separada del dinero de la empresa» — «En custodia, separado del dinero de la empresa» (billetera)
+ 2 «Todos tus pasanakus en un solo lugar» — Grupos
+ 3 «Invitá con un QR o con un enlace» — pantalla de invitar con la tarjeta de H7.S2.M2
+ 4 «Cada descuento de tu entrega, a la vista» — desglose línea por línea (regla 91.3.4) con «Mi turno llegó» de H7.S2.M3
+ 5 «Tu cuenta y tu verificación, claras» — Perfil con identidad aprobada
+ 6 «Ayuda cuando la necesitás» — «Tutoriales paso a paso sobre las pantallas de verdad»
+Mirados uno por uno. Defectos hallados y corregidos al mirar: subrayado amarillo por falta de `Material` en la lámina; la lámina 4 mostraba un
+aviso de «no pudimos comprobar tu cuenta» (el doble no respondía): se compone solo con `TarjetaDeEntrega`; movimientos con signo contrario a su
+glosa (un «Aporte» como crédito); campo de correo vacío en Perfil; una bajada de la lámina 6 que prometía «preguntas de siempre» cuando la pantalla
+es de tutoriales.
+$ flutter test --update-goldens test/goldens/h7_aso_laminas_test.dart ; flutter test test/goldens/h7_aso_laminas_test.dart -> +6 (dos corridas)
+$ (movil) suites completas + goldens -> 03:57 +1838: All tests passed!  ·  flutter analyze -> No issues found!
+HALLAZGO (fuera de alcance, sin tocar): el nombre del producto no es uno solo en la app: `app_real.dart:37` y los textos de invitar dicen «Aporteo»;
+Ayuda y el resto dicen «AportaYa». Hay que decidir cuál es antes de publicar láminas o mensajes compartidos.
+No cubierto: la validez de las afirmaciones de custodia y de entrega para una tienda (la aprueba Pablo / cumplimiento); tamaños exigidos por cada tienda;
+versión en otros idiomas; ninguna lámina se subió a ninguna tienda.

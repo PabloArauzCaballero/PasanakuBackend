@@ -45,8 +45,8 @@ class CatalogoPorPartesWebTest {
                "cardinalidad":"N:1","obligatoria":true}],"entrantes":[]},
              "sistema":"Vive en el esquema `aportes`.",
              "operaciones":[{"casoDeUso":"CU-21","titulo":"Cobrar el aporte del período","endpoints":[
-               {"servicio":"aportes","metodo":"POST","ruta":"/aportes/obligaciones/{obligacionId}/pagos",
-                "operationId":"cobrarAporte"}]}]}
+               {"servicio":"aportes","metodo":"POST","ruta":"/aportes/obligaciones/{obligacionId}/pago-con-saldo",
+                "operationId":"pagarCuotaConSaldo"}]}]}
             """;
 
     @Autowired
@@ -225,7 +225,7 @@ class CatalogoPorPartesWebTest {
                 .andExpect(jsonPath("$.columnas[0].esquemaReferencia").value("aportes"))
                 .andExpect(jsonPath("$.gobierno.estadoRevision").value("DETECTADA"))
                 .andExpect(jsonPath("$.operaciones[0].casoDeUso").value("CU-21"))
-                .andExpect(jsonPath("$.operaciones[0].endpoints[0].operationId").value("cobrarAporte"));
+                .andExpect(jsonPath("$.operaciones[0].endpoints[0].operationId").value("pagarCuotaConSaldo"));
     }
 
     @Test

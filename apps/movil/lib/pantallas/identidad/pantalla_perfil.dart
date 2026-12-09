@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
 import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
@@ -5,7 +6,6 @@ import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/moleculas/seccion.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
-import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -53,10 +53,9 @@ class _PantallaDePerfilState extends ConsumerState<PantallaDePerfil> {
 
   @override
   Widget build(BuildContext context) {
-    return FondoDeMarca.raiz(
-      hijo: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
+    return Scaffold(
+      body: FondoDeMarca.raiz(
+        hijo: SafeArea(
           bottom: false,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),

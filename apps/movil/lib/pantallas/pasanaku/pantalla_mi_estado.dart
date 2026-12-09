@@ -1,8 +1,8 @@
+import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
 import 'package:aportaya_cliente_aportes/aportaya_cliente_aportes.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
-import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -55,11 +55,10 @@ class PantallaMiEstado extends ConsumerWidget {
           AsyncData(value: final l) => l.isEmpty,
           _ => false,
         };
-    return FondoDeMarca.raiz(
-      hijo: Scaffold(
-        backgroundColor: Colors.transparent,
-        // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
-        body: PantallaConCabecera(
+    return Scaffold(
+      // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
+      body: FondoDeMarca.raiz(
+        hijo: PantallaConCabecera(
           titulo: nombre == null || nombre.isEmpty
               ? TextosPasanaku.tituloMora
               : nombre,

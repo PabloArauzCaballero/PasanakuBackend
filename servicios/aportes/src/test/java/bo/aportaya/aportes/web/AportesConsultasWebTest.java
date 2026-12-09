@@ -4,7 +4,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -23,7 +22,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -35,15 +33,6 @@ class AportesConsultasWebTest {
     private static final UUID PAGO = UUID.fromString("bbbbbbbb-0000-4000-8000-000000000002");
     private static final UUID PARTICIPANTE = UUID.fromString("bbbbbbbb-0000-4000-8000-000000000003");
     private static final String CLAVE = "bbbbbbbb-0000-4000-8000-0000000000ff";
-
-    private static final String COBRO =
-            """
-            {
-              "monto": {"monto": "350.00", "moneda": "BOB"},
-              "canal": "QR_INTEROPERABLE",
-              "referenciaProveedor": "REF-000123"
-            }
-            """;
 
     @Autowired
     private MockMvc mvc;
@@ -83,14 +72,6 @@ class AportesConsultasWebTest {
 
     private static CU21CobrarAporte.SalidaCobro salida(boolean esNuevo) {
         return new CU21CobrarAporte.SalidaCobro(PAGO, OBLIGACION, "PAGADO", bob("0.00"), esNuevo);
-    }
-
-    private org.springframework.test.web.servlet.ResultActions cobrar(String cuerpo) throws Exception {
-        return mvc.perform(post("/aportes/obligaciones/{id}/pagos", OBLIGACION)
-                .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
-                .header("Idempotency-Key", CLAVE)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(cuerpo));
     }
 
     @Nested

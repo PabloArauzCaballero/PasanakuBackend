@@ -122,6 +122,7 @@ export const ErroresCU21 = {
   PERIODO_NO_CONFIRMADO: 'AP-CU21-08',
   CALENDARIO_NO_DISPONIBLE: 'AP-CU21-09',
   LO_FIJA_EL_SERVIDOR: 'AP-CU21-10',
+  OPERACION_RETIRADA: 'AP-CU21-11',
 } as const
 ```
 
@@ -136,7 +137,8 @@ export const ErroresCU21 = {
 | `NO_VERIFICABLE` | `grupos` no contesta al verificar la obligación: se deniega |
 | `PERIODO_NO_CONFIRMADO` | `grupos` no confirma el período o sus cupos al generar las obligaciones |
 | `CALENDARIO_NO_DISPONIBLE` | No hay calendario de feriados cargado para el año del vencimiento |
-| `LO_FIJA_EL_SERVIDOR` | El cobro (`cobrarAporte`, que se retira) trajo un canal que no es el saldo, un recargo, un proveedor o `esManual`: los fija el servidor (F1.L1.M11) |
+| `LO_FIJA_EL_SERVIDOR` | El cobro trajo un canal que no es el saldo, un recargo, un proveedor o `esManual`: los fija el servidor (F1.L1.M11). Ya no aplica a `cobrarAporte`, retirada (D28) |
+| `OPERACION_RETIRADA` | (410, `AP-CU21-11`) `cobrarAporte` (`POST /aportes/obligaciones/{id}/pagos`) ya no existe: la app vieja debe actualizarse y pagar con `pagarCuotaConSaldo` (D28) |
 
 ## Descomposición atómica
 

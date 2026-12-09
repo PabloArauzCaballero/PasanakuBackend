@@ -80,7 +80,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 1.6.0
+  version: 2.0.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -112,6 +112,13 @@ info:
     1.5.1 (2026-12-02) · Integracion de las dos ramas que cambiaron este contrato en paralelo: la 1.3.1 de
     `nice-mayer` (P-12, EJEC-14: `resolverDescargo` lo resuelve CUMPLIMIENTO con `INCUMPLIMIENTO_RESOLVER`,
     401/403 documentados) y la 1.4.0/1.5.0 de EJEC-7 (moneda en `RestriccionVigente`). Sin cambios propios.
+
+    2.0.0 (2026-12-09) · D27 / F1.L2.M02 (cierre): `cubrirIncumplimiento` (`POST /incumplimientos/{expedienteId}/cobertura`)
+    sale del contrato junto con `EntradaCobertura` (`aprobadaPor`, `diasMora`, `montoSolicitado`) y `SalidaCobertura`.
+    CAMBIO INCOMPATIBLE: la ruta deja de existir (404, ya no 410 `AP-CU23-14`). Ningun consumidor del monorepo la
+    llama (busqueda en apps/, packages/ y clientes/: solo el ejemplo del simulador, retirado en este cambio). La
+    cobertura la aplica el sistema con el fondo del grupo (modelo A); `AP-CU23-14` queda reservado. `ejecutarAval` y
+    `devolverFondo` siguen `deprecated` con 410 (1.1.0).
 
 servers:
   - url: /api/v1
@@ -243,39 +250,6 @@ paths:
           description: Sin sesion
         '403':
           description: Sin permiso INCUMPLIMIENTO_RESOLVER (el organizador tampoco lo tiene)
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /incumplimientos/{expedienteId}/cobertura:
-    post:
-      operationId: cubrirIncumplimiento         # CU-23
-      deprecated: true
-      summary: Cubrir el incumplimiento con el fondo
-      description: >-
-        RETIRADA en 1.1.0 (F1.L2.M02: la cobertura no se decide con mora, monto ni aprobador del pedido; la aplica el sistema con el fondo del grupo, modelo A): responde 410 AP-CU23-14 sin efecto.
-
-        El fondo existe para que el incumplimiento de uno no se lleve puesto al grupo
-        entero. Pero cubrir todo siempre lo VACIA: gana el mas chico de cuatro limites
-        —porcentaje, tope por participante, tope del periodo y saldo—. Y cubrir NO
-        perdona: deja una deuda contra quien incumplio.
-      parameters:
-        - name: expedienteId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaCobertura' }
-      responses:
-        '410':
-          $ref: '#/components/responses/Retirada'
-          # AP-CU23-14
-        '200':
-          description: Cobertura aplicada, o rechazada con el limite que mando
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaCobertura' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /incumplimientos/{expedienteId}/aval/ejecucion:
@@ -1025,36 +999,6 @@ components:
         descargoId:          { type: string, format: uuid }
         estadoDelDescargo:   { type: string, enum: [ACEPTADO, RECHAZADO] }
         estadoDelExpediente: { type: string }
-    EntradaCobertura:
-      type: object
-      additionalProperties: false
-      required: [montoSolicitado, diasMora]
-      properties:
-        montoSolicitado: { $ref: '#/components/schemas/Dinero' }
-        diasMora:        { type: integer, minimum: 0 }
-        aprobadaPor:
-          type: [string, 'null']
-          format: uuid
-          description: >-
-            obligatorio por encima del umbral de la politica. Automatizar la cobertura
-            de montos grandes es como se vacia un fondo sin que nadie mire
-    SalidaCobertura:
-      type: object
-      additionalProperties: false
-      required: [montoCubierto, limiteQueMando, requiereAprobacion, esNueva]
-      properties:
-        coberturaId: { type: [string, 'null'], format: uuid }
-        deudaId:
-          type: [string, 'null']
-          format: uuid
-          description: cubrir NO perdona — queda la deuda contra quien incumplio
-        montoCubierto: { $ref: '#/components/schemas/Dinero' }
-        limiteQueMando:
-          type: string
-          enum: [PORCENTAJE_DEL_APORTE, TOPE_POR_PARTICIPANTE, TOPE_POR_PERIODO,
-                 SALDO_DEL_FONDO, DIAS_DE_MORA_INSUFICIENTES, MAXIMO_DE_COBERTURAS]
-        requiereAprobacion: { type: boolean }
-        esNueva:            { type: boolean }
     SalidaEjecucionAval:
       type: object
       additionalProperties: false

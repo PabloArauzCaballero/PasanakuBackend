@@ -25,6 +25,11 @@ aportaya:
   # F1.L1.M05 (ANF-SEG-001): el secreto con que la pasarela firma su webhook. OBLIGATORIO y sin valor por
   # omision: si falta, o tiene menos de 32 caracteres, el servicio NO arranca (regla 90.3.4). Un secreto
   # propio de aportes, no el de notificaciones: cada proveedor firma con el suyo.
+  # D30 (Pablo, 2026-12-09): interruptor de SERVIDOR del dinero real. Fuera de local/test es OBLIGATORIO (true|false) y sin
+  # valor por omision: si falta, el servicio NO arranca (regla 90.3.4). false = beta cerrada: solo opera la pasarela
+  # simulada y todo adaptador real se niega (AP-CU99-07). despliegue/PRODUCCION-BETA.md
+  dinero-real:
+    habilitado: ${DINERO_REAL_HABILITADO:}
   aportes:
     webhook:
       secreto: ${APORTES_WEBHOOK_SECRETO}

@@ -9,26 +9,6 @@
 -- saltear si ya está— es lo que hace que un ON DELETE cambiado en el
 -- modelo quede corregido al reaplicar.
 
-ALTER TABLE entregas.cesion_derecho DROP CONSTRAINT IF EXISTS fk_cesion_derecho_oferta_turno_id;
-ALTER TABLE entregas.cesion_derecho
-  ADD CONSTRAINT fk_cesion_derecho_oferta_turno_id
-  FOREIGN KEY (oferta_turno_id) REFERENCES entregas.oferta_turno (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE entregas.cesion_derecho DROP CONSTRAINT IF EXISTS fk_cesion_derecho_participante_destino_id;
-ALTER TABLE entregas.cesion_derecho
-  ADD CONSTRAINT fk_cesion_derecho_participante_destino_id
-  FOREIGN KEY (participante_destino_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE entregas.cesion_derecho DROP CONSTRAINT IF EXISTS fk_cesion_derecho_participante_origen_id;
-ALTER TABLE entregas.cesion_derecho
-  ADD CONSTRAINT fk_cesion_derecho_participante_origen_id
-  FOREIGN KEY (participante_origen_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE entregas.cesion_derecho DROP CONSTRAINT IF EXISTS fk_cesion_derecho_turno_id;
-ALTER TABLE entregas.cesion_derecho
-  ADD CONSTRAINT fk_cesion_derecho_turno_id
-  FOREIGN KEY (turno_id) REFERENCES grupos.turno (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
 ALTER TABLE entregas.confirmacion_recepcion DROP CONSTRAINT IF EXISTS fk_confirmacion_recepcion_entrega_id;
 ALTER TABLE entregas.confirmacion_recepcion
   ADD CONSTRAINT fk_confirmacion_recepcion_entrega_id
@@ -144,26 +124,6 @@ ALTER TABLE entregas.intento_desembolso
   ADD CONSTRAINT fk_intento_desembolso_orden_desembolso_id
   FOREIGN KEY (orden_desembolso_id) REFERENCES entregas.orden_desembolso (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
-ALTER TABLE entregas.oferta_turno DROP CONSTRAINT IF EXISTS fk_oferta_turno_cupo_id;
-ALTER TABLE entregas.oferta_turno
-  ADD CONSTRAINT fk_oferta_turno_cupo_id
-  FOREIGN KEY (cupo_id) REFERENCES grupos.cupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE entregas.oferta_turno DROP CONSTRAINT IF EXISTS fk_oferta_turno_grupo_id;
-ALTER TABLE entregas.oferta_turno
-  ADD CONSTRAINT fk_oferta_turno_grupo_id
-  FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE entregas.oferta_turno DROP CONSTRAINT IF EXISTS fk_oferta_turno_participante_origen_id;
-ALTER TABLE entregas.oferta_turno
-  ADD CONSTRAINT fk_oferta_turno_participante_origen_id
-  FOREIGN KEY (participante_origen_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE entregas.oferta_turno DROP CONSTRAINT IF EXISTS fk_oferta_turno_turno_id;
-ALTER TABLE entregas.oferta_turno
-  ADD CONSTRAINT fk_oferta_turno_turno_id
-  FOREIGN KEY (turno_id) REFERENCES grupos.turno (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
 ALTER TABLE entregas.orden_desembolso DROP CONSTRAINT IF EXISTS fk_orden_desembolso_cuenta_destino_id;
 ALTER TABLE entregas.orden_desembolso
   ADD CONSTRAINT fk_orden_desembolso_cuenta_destino_id
@@ -188,26 +148,6 @@ ALTER TABLE entregas.pedido_refondeo DROP CONSTRAINT IF EXISTS fk_pedido_refonde
 ALTER TABLE entregas.pedido_refondeo
   ADD CONSTRAINT fk_pedido_refondeo_pedido_por
   FOREIGN KEY (pedido_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE entregas.puja_subasta DROP CONSTRAINT IF EXISTS fk_puja_subasta_subasta_cupo_id;
-ALTER TABLE entregas.puja_subasta
-  ADD CONSTRAINT fk_puja_subasta_subasta_cupo_id
-  FOREIGN KEY (subasta_cupo_id) REFERENCES entregas.subasta_cupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE entregas.subasta_cupo DROP CONSTRAINT IF EXISTS fk_subasta_cupo_cupo_id;
-ALTER TABLE entregas.subasta_cupo
-  ADD CONSTRAINT fk_subasta_cupo_cupo_id
-  FOREIGN KEY (cupo_id) REFERENCES grupos.cupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE entregas.subasta_cupo DROP CONSTRAINT IF EXISTS fk_subasta_cupo_grupo_id;
-ALTER TABLE entregas.subasta_cupo
-  ADD CONSTRAINT fk_subasta_cupo_grupo_id
-  FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE entregas.subasta_cupo DROP CONSTRAINT IF EXISTS fk_subasta_cupo_participante_origen_id;
-ALTER TABLE entregas.subasta_cupo
-  ADD CONSTRAINT fk_subasta_cupo_participante_origen_id
-  FOREIGN KEY (participante_origen_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE entregas.validacion_pre_entrega DROP CONSTRAINT IF EXISTS fk_validacion_pre_entrega_entrega_id;
 ALTER TABLE entregas.validacion_pre_entrega

@@ -134,7 +134,10 @@ public class CU30CotizarComision {
                 var convertido = conversion.convertir(
                         montoBase,
                         monedaDelTarifario,
-                        ahora.toLocalDate(),
+                        // La fecha de la cotizacion oficial es la de Bolivia (D29): con la fecha UTC, de 20:00 a 24:00
+                        // en
+                        // La Paz «hoy» ya seria manana y una cotizacion vigente envejeceria un dia antes de tiempo.
+                        reloj.hoy(),
                         tiposDeCambio.fuente(dsl, fuenteDelTipoDeCambio));
                 montoBase = convertido.convertido();
                 lineaDeConversion = Optional.of(new CalculoDeComision.LineaDesglose(

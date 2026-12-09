@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
 import 'package:dio/dio.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_mi_estado.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_mis_grupos.dart';
@@ -154,7 +155,11 @@ void main() {
         _grupo('2', nombre: 'Grupo recién creado'),
       ]),
     );
-    await tester.fling(find.byType(ListView), const Offset(0, 400), 1000);
+    await tester.fling(
+      find.byType(ListaConRefrescoDeMarca),
+      const Offset(0, 400),
+      1000,
+    );
     await asentar(tester);
 
     expect(pedidos, 2);
