@@ -1,0 +1,2 @@
+$ curl -sS -L https://www.bcb.gob.bo/  -> 200, 314452 bytes (2026-12-09). Recorte literal de la tarjeta «Tipo de cambio oficial» en evidencia/bcb/home-tc-oficial-recorte-20261209.html
+Formato: <time datetime="AAAA-MM-DD"> (fecha de vigencia), <span class="bcb-tco-num">12,10</span> (coma decimal), subtitulo «Bolivianos por dólar estadounidense». Sin hora en la pagina: la hora es la de la descarga.

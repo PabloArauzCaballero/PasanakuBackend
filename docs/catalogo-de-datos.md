@@ -17,7 +17,7 @@
 
 **Por qué existe.** Sin conciliación explícita, la única fuente de verdad es la pasarela, y las pasarelas se equivocan, reintentan y reversan.
 
-**Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`cobrarAporte`, `consultarEstadoDelParticipante`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
+**Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
 
 **Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `movimiento_bancario`, `pago`. La referencian `excepcion_conciliacion`. Reglas nombradas: `ck_conciliacion_moneda`.
 
@@ -177,7 +177,7 @@
 
 **Por qué existe.** Y sobre todo: **toda excepción abierta bloquea el cierre diario.** Esa es la regla que impide que los descuadres se arrastren. Sin la entidad no hay qué bloquear.
 
-**Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`cobrarAporte`, `consultarEstadoDelParticipante`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`) · CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`)
+**Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`)
 
 **Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `conciliacion`, `identidad.usuario`. Reglas nombradas: `ck_excepcion_conciliacion_moneda`.
 
@@ -205,7 +205,7 @@
 
 **Por qué existe.** Sin extracto no hay contra qué conciliar y la plataforma solo puede confiar en lo que la pasarela le informa.
 
-**Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
+**Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
 
 **Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `proveedor_pago`. La referencian `movimiento_bancario`. Reglas nombradas: `ck_extracto_bancario_moneda`.
 
@@ -340,7 +340,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Por qué existe.** Sin obligación explícita, "quién debe cuánto" sería un cálculo derivado del calendario, y no habría dónde registrar recargos, condonaciones, coberturas ni exoneraciones.
 
-**Casos de uso que la nombran.** CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`cobrarAporte`, `consultarEstadoDelParticipante`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`) · CU-25 Declarar el incumplimiento con descargo y evidencia (`declararIncumplimiento`, `presentarDescargo`, `resolverDescargo`) · CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`) · CU-31 Devengar y cobrar la comisión (`devengarComision`, `anotarCobroDeComision`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-72 Sellar el bloque de transparencia (`listarBloques`, `sellarBloque`) · CU-81 Programar recordatorios de aporte
+**Casos de uso que la nombran.** CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-29 Devolver los aportes del fondo de garantía · CU-31 Devengar y cobrar la comisión (`devengarComision`, `anotarCobroDeComision`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-72 Sellar el bloque de transparencia (`listarBloques`, `sellarBloque`) · CU-81 Programar recordatorios de aporte
 
 **Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `obligacion_aporte`, `plan_regularizacion`, `politica_mora`. La referencian `garantia.cobertura_incumplimiento`, `garantia.registro_incumplimiento`, `nucleo_financiero.transferencia_p2p`, `obligacion_aporte`, `orden_cobro`, `pago`, `tarifas.cargo_comision`. Reglas nombradas: `uq_obligacion_periodo_cupo`.
 
@@ -381,7 +381,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Por qué existe.** Sin orden de cobro no hay forma de saber a qué obligación corresponde una transferencia que llegó al banco. Ese cruce es precisamente lo que automatiza el módulo.
 
-**Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`cobrarAporte`, `consultarEstadoDelParticipante`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-81 Programar recordatorios de aporte · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
+**Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-81 Programar recordatorios de aporte · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
 
 **Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `obligacion_aporte`, `proveedor_pago`. La referencian `enlace_pago_rapido`, `intento_pago`, `notificaciones.enlace_pago_notificado`, `qr_cobro`. Reglas nombradas: `uq_orden_cobro_idem`.
 
@@ -412,7 +412,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Por qué existe.** Es el hecho económico. Sin él no hay contabilidad, ni constancia, ni conciliación, ni reputación basada en cumplimiento real.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`cobrarAporte`, `consultarEstadoDelParticipante`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-26 Ejecutar el aval y subrogar la deuda (`ejecutarAval`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
 
 **Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `intento_pago`, `obligacion_aporte`, `proveedor_pago`. La referencian `conciliacion`, `constancia_pago`, `disputa_pago`, `garantia.abono_recuperacion`, `historial_estado_pago`, `nucleo_financiero.orden_recarga`, `reembolso`, `webhook_pasarela`. Reglas nombradas: `uq_pago_idem`.
 
@@ -476,7 +476,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Por qué existe.** Sin política parametrizable, la fórmula de mora está hardcodeada y todos los grupos comparten la misma tolerancia — lo que hace imposible atender segmentos distintos.
 
-**Casos de uso que la nombran.** CU-21 Cobrar el aporte del período (`cobrarAporte`, `consultarEstadoDelParticipante`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-25 Declarar el incumplimiento con descargo y evidencia (`declararIncumplimiento`, `presentarDescargo`, `resolverDescargo`)
+**Casos de uso que la nombran.** CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`)
 
 **Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`. La referencian `grupos.configuracion_grupo`, `obligacion_aporte`.
 
@@ -507,7 +507,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Por qué existe.** Sin abstracción de proveedor, integrar un segundo banco significa reescribir el flujo de cobro.
 
-**Casos de uso que la nombran.** CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`) · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
+**Casos de uso que la nombran.** CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
 
 **Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `entregas.orden_desembolso`, `extracto_bancario`, `nucleo_financiero.orden_recarga`, `nucleo_financiero.orden_retiro`, `orden_cobro`, `pago`, `tarifas.costo_proveedor_operacion`, `webhook_pasarela`. Reglas nombradas: `uq_proveedor_pago_clave`.
 
@@ -539,7 +539,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Por qué existe.** Separado de la orden porque el payload EMV tiene su propio formato, su propio CRC validable y su propia representación gráfica, y porque un mismo cobro puede necesitar QR en un canal y enlace en otro.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`cobrarAporte`, `consultarEstadoDelParticipante`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-81 Programar recordatorios de aporte · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-81 Programar recordatorios de aporte · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
 
 **Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `orden_cobro`.
 
@@ -859,7 +859,7 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 
 **Por qué existe.** Sin registro de incidentes no se puede correlacionar un reclamo masivo de usuarios con la caída que lo causó, ni decidir con fundamento sobre las consecuencias (perdonar mora, reprogramar entregas, compensar).
 
-**Casos de uso que la nombran.** CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-72 Sellar el bloque de transparencia (`listarBloques`, `sellarBloque`) · CU-73 Verificar la cadena de transparencia (`verificarCadena`)
+**Casos de uso que la nombran.** CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-72 Sellar el bloque de transparencia (`listarBloques`, `sellarBloque`) · CU-73 Verificar la cadena de transparencia (`verificarCadena`)
 
 **Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `cumplimiento.evento_riesgo_operativo`, `cumplimiento.incidente_seguridad`, `nucleo_financiero.descuadre_custodia`.
 
@@ -1110,7 +1110,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 
 **Por qué existe.** Es la diferencia entre un sistema que entiende el contexto y uno que castiga a la gente por el calendario.
 
-**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`declararIncumplimiento`, `presentarDescargo`, `resolverDescargo`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`)
+**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`)
 
 **Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; se carga con las semillas. Depende de `grupos.grupo`. Reglas nombradas: `ck_dia_no_habil_ambito`, `uq_dia_no_habil`.
 
@@ -1154,7 +1154,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 
 `alcance_autorizado` en JSON es la parte accionable: **la aplicación consulta esta tabla antes de habilitar un servicio**, en vez de confiar en que alguien recuerde qué quedó autorizado. Lanzar una función fuera del alcance deja de ser posible por descuido.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-46 Verificar el alcance de la licencia (`verificarAlcance`) · CU-47 Evaluar el riesgo del producto antes de lanzarlo
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-46 Verificar el alcance de la licencia (`verificarAlcance`) · CU-47 Evaluar el riesgo del producto antes de lanzarlo
 
 **Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `cumplimiento` la escribe. Depende de `identidad.usuario`. La referencian `cumplimiento.entorno_prueba_regulado`.
 
@@ -1183,7 +1183,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 
 **Por qué existe.** Porque los techos cambian por norma y por decisión de riesgo, y cambiar un techo no puede requerir un despliegue. `base_normativa` guarda la referencia al artículo que obliga cada techo: cuando el supervisor pregunta "¿de dónde sacaron este límite?", la respuesta está en la fila.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarEstadoDeVerificacion`, `iniciarVerificacion`) · CU-40 Evaluar límites antes de una operación · CU-48 Calibrar reglas de cumplimiento y triar sus alertas
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-40 Evaluar límites antes de una operación (`consultarConsumoDeLimites`) · CU-48 Calibrar reglas de cumplimiento y triar sus alertas
 
 **Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `cumplimiento` la escribe. La referencian `nucleo_financiero.consumo_limite`. Reglas nombradas: `ck_limite_operativo_billetera_moneda`, `ex_limite_vigencia`.
 
@@ -1211,7 +1211,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 2. **Publicar.** `url_publicacion` y `hash_documento` guardan el documento que se puso a disposición del público. La transparencia de tarifas no es opcional para un proveedor de servicios de pago: es exigible y verificable.
 3. **Ordenar el cambio.** Un tarifario nuevo no entra de golpe: pasa por `EN_PREAVISO` durante `dias_preaviso` antes de volverse `VIGENTE`.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-05 Aceptar contrato de adhesión y tarifario · CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-34 Publicar un tarifario nuevo con preaviso (`listarTarifarios`, `publicarTarifario`, `ponerTarifarioVigente`) · CU-36 Segmentar comercialmente y aplicar precio diferenciado (`resolverPrecio`, `crearSegmento`)
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-05 Aceptar contrato de adhesión y tarifario · CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-34 Publicar un tarifario nuevo con preaviso (`listarTarifarios`, `publicarTarifario`, `ponerTarifarioVigente`) · CU-36 Segmentar comercialmente y aplicar precio diferenciado (`resolverPrecio`, `crearSegmento`)
 
 **Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Depende de `identidad.usuario`, `tarifario`. La referencian `tarifario`, `tarifas.asignacion_tarifario`, `tarifas.cambio_tarifario`, `tarifas.concepto_tarifa`, `tarifas.cotizacion_comision`, `tarifas.devengo_comision`, `tarifas.simulacion_tarifa`, `tarifas.tarifa_congelada_grupo`. Reglas nombradas: `ck_tarifario_moneda_base`, `ex_tarifario_vigente`, `ck_tarifario_publicado`.
 
@@ -1241,9 +1241,9 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 
 **Por qué existe.** Porque el registro de la operación relevante ([[registro_operacion_relevante]], M12) **copia** el `tipo_cambio_aplicado` al momento del hecho. Esta tabla es de dónde sale ese número, y `fuente` dice si vino del banco central, de un proveedor o de una carga manual.
 
-**Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`)
+**Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
-**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; se carga con las semillas.
+**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Reglas nombradas: `ck_tipo_cambio_url_del_bcb`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -1253,6 +1253,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 | `fecha` | DATE | Fecha calendario correspondiente al devengo o ejecución de la operación. | DATE, obligatoria, índice b-tree. | NINGUNA |
 | `tipo_cambio` | DECIMAL(12,6) | Atributo que representa tipo cambio en el modelo de `tipo_cambio`. | DECIMAL(12,6), obligatoria. | NINGUNA |
 | `fuente` | VARCHAR(15) | Atributo que representa fuente en el modelo de `tipo_cambio`. | VARCHAR(15), obligatoria. | NINGUNA |
+| `fuente_url` | VARCHAR(500) | Localizador uniforme de recursos (URL/URI) correspondiente a fuente. | VARCHAR(500), opcional. | NINGUNA |
 | `cargado_en` | TIMESTAMPTZ | Marca temporal o fecha de cargado en `tipo_cambio`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `umbral_operativo`
@@ -1336,7 +1337,7 @@ Dos campos merecen atención especial:
 
 **Por qué existe.** Sin bitácora, cualquier disputa se resuelve por la palabra de quien tiene acceso al sistema. Con bitácora encadenada, se resuelve con evidencia verificable.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final · CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-05 Aceptar contrato de adhesión y tarifario · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-08 Asignar y revocar roles de operador (`asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `restringirDeudor`) · CU-40 Evaluar límites antes de una operación · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-46 Verificar el alcance de la licencia (`verificarAlcance`) · CU-47 Evaluar el riesgo del producto antes de lanzarlo · CU-48 Calibrar reglas de cumplimiento y triar sus alertas · CU-53 Elevar un reclamo a segunda instancia · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-57 Operar un punto de atención y arquear el efectivo · CU-58 Definir, programar y exportar un reporte (`listarDefinicionesDeReporte`, `listarEjecucionesDeReporte`, `descargarExportacion`, `ejecutarReporte`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-76 Reseñar a un participante y moderar la reseña (`publicarResena`, `moderarResena`) · CU-91 Firmar y rescindir el contrato de organizador (`firmarContrato`, `rescindirContrato`, `firmarHabilitacionBasica`, `emitirContrato`) · CU-95 Definir una regla de automatización (`definirRegla`, `activarRegla`) · CU-96 Programar y ejecutar una tarea automatizada (`programarTarea`, `aprobarTarea`, `anotarEjecucion`) · CU-130 Gobernar la ficha de cada tabla del catálogo de datos (`obtenerResumenDelCatalogo`, `guardarFichaDeGobierno`) · CU-131 Revisar cada columna del catálogo de datos (`obtenerTablaDelCatalogo`, `revisarColumna`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final · CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-05 Aceptar contrato de adhesión y tarifario · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `restringirDeudor`) · CU-40 Evaluar límites antes de una operación (`consultarConsumoDeLimites`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-46 Verificar el alcance de la licencia (`verificarAlcance`) · CU-47 Evaluar el riesgo del producto antes de lanzarlo · CU-48 Calibrar reglas de cumplimiento y triar sus alertas · CU-53 Elevar un reclamo a segunda instancia · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-57 Operar un punto de atención y arquear el efectivo · CU-58 Definir, programar y exportar un reporte (`listarDefinicionesDeReporte`, `listarEjecucionesDeReporte`, `descargarExportacion`, `ejecutarReporte`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-76 Reseñar a un participante y moderar la reseña (`publicarResena`, `moderarResena`) · CU-91 Firmar y rescindir el contrato de organizador (`firmarContrato`, `rescindirContrato`, `firmarHabilitacionBasica`, `emitirContrato`) · CU-95 Definir una regla de automatización (`definirRegla`, `activarRegla`) · CU-96 Programar y ejecutar una tarea automatizada (`programarTarea`, `aprobarTarea`, `anotarEjecucion`) · CU-130 Gobernar la ficha de cada tabla del catálogo de datos (`obtenerResumenDelCatalogo`, `guardarFichaDeGobierno`) · CU-131 Revisar cada columna del catálogo de datos (`obtenerTablaDelCatalogo`, `revisarColumna`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`) · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso
 
 **Sistema.** Vive en el esquema `comun`: todo servicio INSERTA su rastro y ninguno lee ni edita el de otro; el SELECT es de `rol_auditor` (excepción enumerada en `COMPARTIDAS_ESCRITURA`) y del servicio `auditoria`, que es quien la consulta (excepción enumerada en `COMPARTIDAS_LECTURA`). Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `grupos.grupo`, `identidad.usuario`.
 
@@ -1378,7 +1379,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Por qué existe.** Es requisito de cualquier normativa seria de protección de datos, y es la única defensa —y la única prueba— ante un incidente de privacidad.
 
-**Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-58 Definir, programar y exportar un reporte (`listarDefinicionesDeReporte`, `listarEjecucionesDeReporte`, `descargarExportacion`, `ejecutarReporte`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-58 Definir, programar y exportar un reporte (`listarDefinicionesDeReporte`, `listarEjecucionesDeReporte`, `descargarExportacion`, `ejecutarReporte`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `comun`: todo servicio INSERTA su rastro y ninguno lee ni edita el de otro; el SELECT es de `rol_auditor` (excepción enumerada en `COMPARTIDAS_ESCRITURA`). Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`. Reglas nombradas: `ck_acceso_justificacion`.
 
@@ -1722,7 +1723,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso es lo que convierte un clic en una aceptación oponible. Sin esa fila, el consentimiento del usuario es una afirmación de la empresa.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-05 Aceptar contrato de adhesión y tarifario
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-05 Aceptar contrato de adhesión y tarifario
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `contrato_adhesion`, `identidad.dispositivo`, `identidad.token_verificacion`, `identidad.usuario`.
 
@@ -1835,7 +1836,7 @@ Lo importante es que **descartar también deja rastro**: `conclusion` es obligat
 
 `plazo_limite` en el caso obliga a que la investigación tenga fecha de vencimiento.
 
-**Casos de uso que la nombran.** CU-06 Revisión periódica de conocimiento del cliente · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `decidirCasoLft`) · CU-48 Calibrar reglas de cumplimiento y triar sus alertas
+**Casos de uso que la nombran.** CU-06 Revisión periódica de conocimiento del cliente · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-48 Calibrar reglas de cumplimiento y triar sus alertas
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `caso_investigacion_lft`, `identidad.usuario`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.transaccion_billetera`, `regla_monitoreo_lft`. La referencian `desvio_perfil`. Reglas nombradas: `ck_alerta_conclusion`.
 
@@ -1895,7 +1896,7 @@ Lo importante es que **descartar también deja rastro**: `conclusion` es obligat
 
 Eso convierte la verificación en algo con valor para el usuario: subir de nivel no es un trámite burocrático, es lo que le permite operar más. Y convierte el cumplimiento en algo automático: cambiar la calificación cambia los límites sin que nadie toque una configuración.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarEstadoDeVerificacion`, `iniciarVerificacion`) · CU-03 Declaración PEP y beneficiario final · CU-06 Revisión periódica de conocimiento del cliente
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-03 Declaración PEP y beneficiario final · CU-06 Revisión periódica de conocimiento del cliente
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `matriz_riesgo_lft`. La referencian `debida_diligencia`, `revision_periodica_kyc`. Reglas nombradas: `ex_calificacion_vigente`.
 
@@ -1950,7 +1951,7 @@ Lo importante es que **descartar también deja rastro**: `conclusion` es obligat
 
 `plazo_limite` en el caso obliga a que la investigación tenga fecha de vencimiento.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final · CU-06 Revisión periódica de conocimiento del cliente · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `decidirCasoLft`) · CU-48 Calibrar reglas de cumplimiento y triar sus alertas
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final · CU-06 Revisión periódica de conocimiento del cliente · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-48 Calibrar reglas de cumplimiento y triar sus alertas
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `reporte_operacion_sospechosa`. La referencian `alerta_monitoreo_lft`. Reglas nombradas: `ck_caso_plazo`, `ck_caso_revision`, `ck_caso_reporte`, `ix_caso_vencidos`.
 
@@ -2013,7 +2014,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Por qué existe.** Es requisito regulatorio, y sin gestión de coincidencias el requisito se cumple mal en cualquiera de las dos direcciones.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarEstadoDeVerificacion`, `iniciarVerificacion`) · CU-03 Declaración PEP y beneficiario final
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-03 Declaración PEP y beneficiario final
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `lista_restrictiva_externa`.
 
@@ -2055,7 +2056,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso es lo que convierte un clic en una aceptación oponible. Sin esa fila, el consentimiento del usuario es una afirmación de la empresa.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-05 Aceptar contrato de adhesión y tarifario
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-05 Aceptar contrato de adhesión y tarifario
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `aceptacion_contrato`.
 
@@ -2180,7 +2181,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 
 **Por qué existe.** Porque la verificación KYC es un acto técnico —validar que el documento es real y la persona es quien dice ser— y la debida diligencia es un proceso de cumplimiento con vigencia, revisión periódica, aprobación y vencimiento. Fusionarlas hace imposible representar "el KYC está bien pero la debida diligencia venció".
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarEstadoDeVerificacion`, `iniciarVerificacion`) · CU-06 Revisión periódica de conocimiento del cliente · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-06 Revisión periódica de conocimiento del cliente · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `comprobarDiligenciaReforzada`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `calificacion_riesgo_cliente`, `identidad.usuario`. Reglas nombradas: `ix_ddd_por_vencer`.
 
@@ -2211,7 +2212,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 
 **Por qué existe.** Porque son exactamente los tres papeles que se piden en una inspección, y porque cuando aparece un problema con un cliente, la primera pregunta es "¿le preguntaron?". Sin estas tablas la respuesta es "verbalmente".
 
-**Casos de uso que la nombran.** CU-02 Elevar nivel de debida diligencia (`consultarEstadoDeVerificacion`, `iniciarVerificacion`) · CU-41 Detectar umbral y registrar formulario PCC-01 · CU-57 Operar un punto de atención y arquear el efectivo
+**Casos de uso que la nombran.** CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-41 Detectar umbral y registrar formulario PCC-01 · CU-57 Operar un punto de atención y arquear el efectivo
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `nucleo_financiero.transaccion_billetera`. La referencian `registro_operacion_relevante`.
 
@@ -2292,7 +2293,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 
 **Por qué existe.** Porque la pregunta del supervisor no es "¿tienen alertas?", es "¿cómo saben que esta operación es coherente con este cliente?".
 
-**Casos de uso que la nombran.** CU-02 Elevar nivel de debida diligencia (`consultarEstadoDeVerificacion`, `iniciarVerificacion`) · CU-06 Revisión periódica de conocimiento del cliente
+**Casos de uso que la nombran.** CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-06 Revisión periódica de conocimiento del cliente
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `alerta_monitoreo_lft`, `identidad.usuario`, `perfil_transaccional`.
 
@@ -2484,7 +2485,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Por qué existe.** Porque sin base de pérdidas, la discusión sobre invertir en controles es una discusión de opiniones. Con base de pérdidas, es una discusión de números: *"la conciliación manual nos costó Bs 40.000 el año pasado"*.
 
-**Casos de uso que la nombran.** CU-14 Reversar una transacción (`reversarTransaccion`, `listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`) · CU-33 Devolver comisión y emitir nota de crédito (`devolverComision`) · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`) · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-56 Ejecutar una prueba de continuidad · CU-57 Operar un punto de atención y arquear el efectivo · CU-73 Verificar la cadena de transparencia (`verificarCadena`) · CU-93 Sancionar al organizador y resolver su apelación (`apelarSancion`, `resolverApelacion`, `sancionarOrganizador`) · CU-95 Definir una regla de automatización (`definirRegla`, `activarRegla`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-14 Reversar una transacción (`listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-33 Devolver comisión y emitir nota de crédito (`devolverComision`) · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`) · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-56 Ejecutar una prueba de continuidad · CU-57 Operar un punto de atención y arquear el efectivo · CU-73 Verificar la cadena de transparencia (`verificarCadena`) · CU-93 Sancionar al organizador y resolver su apelación (`apelarSancion`, `resolverApelacion`, `sancionarOrganizador`) · CU-95 Definir una regla de automatización (`definirRegla`, `activarRegla`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `auditoria.incidente_operativo`, `identidad.usuario`. La referencian `incidente_seguridad`, `plan_accion_riesgo`. Reglas nombradas: `ck_evento_categoria`, `ck_evento_factor`, `ck_evento_fechas`, `ck_evento_recuperacion`.
 
@@ -2517,7 +2518,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 `retencion_hasta` es también lo que hace compatible el derecho a la eliminación de datos personales con la obligación de conservación: [[proceso_anonimizacion]] (M9) consulta esta fecha antes de borrar.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarEstadoDeVerificacion`, `iniciarVerificacion`) · CU-06 Revisión periódica de conocimiento del cliente · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`)
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-06 Revisión periódica de conocimiento del cliente · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`)
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `ck_expediente_retencion_futura`.
 
@@ -2541,7 +2542,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 `factor_riesgo_evaluado` guarda el detalle: no solo "puntaje 72", sino "actividad económica: cambista → 25 puntos; zona: frontera → 20 puntos". Sin ese detalle, la calificación es un número que nadie puede defender.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarEstadoDeVerificacion`, `iniciarVerificacion`) · CU-06 Revisión periódica de conocimiento del cliente
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-06 Revisión periódica de conocimiento del cliente
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `matriz_riesgo_lft`.
 
@@ -2562,7 +2563,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Para qué sirve.** Un hallazgo sin responsable y sin plazo no se corrige. El plan de acción tiene responsable, fecha comprometida, porcentaje de avance y evidencia de cierre. Los hallazgos vencidos son visibles y **son exactamente lo primero que revisa una inspección de seguimiento**.
 
-**Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-43 Remitir los reportes mensuales a la UIF · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-47 Evaluar el riesgo del producto antes de lanzarlo · CU-49 Designar al oficial de cumplimiento y capacitar · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`) · CU-56 Ejecutar una prueba de continuidad · CU-94 Elevar una decisión al comité de gobierno
+**Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-43 Remitir los reportes mensuales a la UIF · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-47 Evaluar el riesgo del producto antes de lanzarlo · CU-49 Designar al oficial de cumplimiento y capacitar · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`) · CU-56 Ejecutar una prueba de continuidad · CU-94 Elevar una decisión al comité de gobierno
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `plan_accion_riesgo`.
 
@@ -2587,7 +2588,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 En el incidente, `plazo_reporte` se calcula al detectar y **se guarda**: tres relojes distintos corren en paralelo —contención, reporte al organismo y notificación a los titulares— y hay que poder demostrar cuál regía ese día.
 
-**Casos de uso que la nombran.** CU-09 Cambiar credenciales y solicitar la baja · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`) · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-57 Operar un punto de atención y arquear el efectivo · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
+**Casos de uso que la nombran.** CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`) · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-57 Operar un punto de atención y arquear el efectivo · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `activo_informacion`, `auditoria.incidente_operativo`, `evento_riesgo_operativo`, `identidad.usuario`. Reglas nombradas: `ck_incidente_plazo`, `ck_incidente_notificacion`.
 
@@ -2654,7 +2655,7 @@ En el incidente, `plazo_reporte` se calcula al detectar y **se guarda**: tres re
 
 **Por qué existe.** Es requisito regulatorio, y sin gestión de coincidencias el requisito se cumple mal en cualquiera de las dos direcciones.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `coincidencia_lista`.
 
@@ -2674,7 +2675,7 @@ En el incidente, `plazo_reporte` se calcula al detectar y **se guarda**: tres re
 
 `factor_riesgo_evaluado` guarda el detalle: no solo "puntaje 72", sino "actividad económica: cambista → 25 puntos; zona: frontera → 20 puntos". Sin ese detalle, la calificación es un número que nadie puede defender.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-06 Revisión periódica de conocimiento del cliente · CU-47 Evaluar el riesgo del producto antes de lanzarlo
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-06 Revisión periódica de conocimiento del cliente · CU-47 Evaluar el riesgo del producto antes de lanzarlo
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `calificacion_riesgo_cliente`, `factor_riesgo_evaluado`.
 
@@ -2754,7 +2755,7 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 
 **Por qué existe.** Porque la pregunta del supervisor no es "¿tienen alertas?", es "¿cómo saben que esta operación es coherente con este cliente?".
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-06 Revisión periódica de conocimiento del cliente · CU-36 Segmentar comercialmente y aplicar precio diferenciado (`resolverPrecio`, `crearSegmento`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `decidirCasoLft`)
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-06 Revisión periódica de conocimiento del cliente · CU-36 Segmentar comercialmente y aplicar precio diferenciado (`resolverPrecio`, `crearSegmento`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`)
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `desvio_perfil`.
 
@@ -2976,7 +2977,7 @@ Tres columnas que parecen detalle y son el núcleo del cumplimiento:
 
 `exento` + `motivo_exencion` cubren los casos que la norma excluye expresamente (operativa propia entre entidades reguladas, pagos de servicios básicos, impuestos, bonos sociales, pagos con tarjeta). Sin esas columnas, un exento se ve igual que un olvido.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-41 Detectar umbral y registrar formulario PCC-01 · CU-42 Detectar umbral y registrar ROG · CU-43 Remitir los reportes mensuales a la UIF
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-41 Detectar umbral y registrar formulario PCC-01 · CU-42 Detectar umbral y registrar ROG · CU-43 Remitir los reportes mensuales a la UIF
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `catalogo.umbral_reporte_uif`, `declaracion_origen_fondos`, `identidad.usuario`, `nucleo_financiero.transaccion_billetera`, `registro_operacion_relevante`, `reporte_regulatorio`. La referencian `registro_operacion_relevante`. Reglas nombradas: `ck_operelev_ventana`, `ck_operelev_tipo_cambio`, `ck_operelev_declaracion`, `ck_operelev_periodo`, `uq_operelev_tx_umbral`, `ix_operelev_periodo`, `ix_operelev_usuario_fecha`.
 
@@ -3050,7 +3051,7 @@ La expresión es `JSONB` declarativo y `accion_automatica` decide qué hacer: so
 
 **Por qué existe.** Porque las tipologías cambian dos o tres veces al año y porque el supervisor pregunta específicamente "¿qué tipologías tienen parametrizadas?". Un `if` en el código no es una respuesta.
 
-**Casos de uso que la nombran.** CU-03 Declaración PEP y beneficiario final · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `decidirCasoLft`) · CU-47 Evaluar el riesgo del producto antes de lanzarlo
+**Casos de uso que la nombran.** CU-03 Declaración PEP y beneficiario final · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-47 Evaluar el riesgo del producto antes de lanzarlo
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `alerta_monitoreo_lft`.
 
@@ -3083,7 +3084,7 @@ La expresión es `JSONB` declarativo y `accion_automatica` decide qué hacer: so
 
 **Por qué existe.** No reportar cuando corresponde tiene consecuencias legales directas para la plataforma y sus responsables. Y el reporte tiene que quedar registrado, con fecha y radicado, para poder probar que se cumplió.
 
-**Casos de uso que la nombran.** CU-44 De alerta de monitoreo a reporte de operación sospechosa (`listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `decidirCasoLft`)
+**Casos de uso que la nombran.** CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`)
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `alerta_cumplimiento`, `caso_investigacion_lft`.
 
@@ -3202,38 +3203,6 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 ## Esquema `entregas`
 
-### `cesion_derecho`
-
-**Qué es.** La compra de un turno ofrecido: el paso del derecho a cobrar de un participante a otro, con sus estados hasta liquidarse.
-
-**Para qué sirve.** Que el comprador no pierda su plata si la cesión falla, y que el vendedor no pierda su turno sin haber cobrado: primero se retienen los fondos, después se asigna el título y al final se liquida.
-
-**Por qué existe.** La cesión mueve dinero y cambia quién cobra. Sin un registro con estados no hay forma de saber en qué paso quedó una cesión interrumpida ni de compensarla.
-
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`)
-
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.participante`, `grupos.turno`, `oferta_turno`. Reglas nombradas: `uq_cesion_derecho_turno_viva`, `ck_cesion_derecho_partes`, `ck_cesion_derecho_retencion`, `ck_cesion_derecho_titulo`, `ck_cesion_derecho_liquidada`, `ck_cesion_derecho_fallo`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `oferta_turno_id` | UUID | Referencia por clave foránea a la entidad `oferta_turno`. | UUID, obligatoria, referencia a `oferta_turno`, índice b-tree. | NINGUNA |
-| `turno_id` | UUID | Referencia por clave foránea a la entidad `turno`. | UUID, obligatoria, referencia a `turno`, índice b-tree. | NINGUNA |
-| `participante_origen_id` | UUID | Referencia por clave foránea a la entidad `participante`. | UUID, obligatoria, referencia a `participante`. | NINGUNA |
-| `participante_destino_id` | UUID | Referencia por clave foránea a la entidad `participante`. | UUID, obligatoria, referencia a `participante`. | NINGUNA |
-| `comprador_usuario_id` | UUID | Identificador de referencia para el concepto de comprador usuario en `cesion_derecho`. | UUID, obligatoria, índice b-tree. | NINGUNA |
-| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
-| `monto_precio` | DECIMAL(14,2) | Importe monetario correspondiente a precio en `cesion_derecho`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `estado` | VARCHAR(16) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(16), obligatoria, índice b-tree. | NINGUNA |
-| `retencion_ref` | UUID | Atributo que representa retencion ref en el modelo de `cesion_derecho`. | UUID, opcional. | NINGUNA |
-| `liquidacion_ref` | UUID | Atributo que representa liquidacion ref en el modelo de `cesion_derecho`. | UUID, opcional. | NINGUNA |
-| `motivo_fallo` | VARCHAR(200) | Atributo que representa motivo fallo en el modelo de `cesion_derecho`. | VARCHAR(200), opcional. | NINGUNA |
-| `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria, restricción única. | NINGUNA |
-| `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `titulo_asignado_en` | TIMESTAMPTZ | Marca temporal o fecha de titulo asignado en `cesion_derecho`. | TIMESTAMPTZ, opcional. | NINGUNA |
-| `liquidada_en` | TIMESTAMPTZ | Marca temporal o fecha de liquidada en `cesion_derecho`. | TIMESTAMPTZ, opcional. | NINGUNA |
-| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
-
 ### `confirmacion_recepcion`
 
 **Qué es.** La confirmación del beneficiario de que efectivamente recibió su plata.
@@ -3248,7 +3217,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Por qué existe.** Sin confirmación, "entregado" significa "lo mandamos", y esa diferencia es exactamente donde se pierde la plata y la confianza.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `autorizarEntrega`, `refondearPozo`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `entrega_fondo`, `identidad.token_verificacion`.
 
@@ -3277,7 +3246,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Por qué existe.** Sin esta entidad, el destino del dinero sería un campo de texto en la entrega, editable, sin verificación y sin historial.
 
-**Casos de uso que la nombran.** CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`)
+**Casos de uso que la nombran.** CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `entrega_fondo`, `orden_desembolso`, `verificacion_cuenta_destino`. Reglas nombradas: `uq_cuenta_benef_hash`, `ck_cuenta_benef_hash_completo`, `ck_cuenta_benef_verificada`, `ck_cuenta_benef_verificada_ref`, `uq_cuenta_benef_principal`, `ck_cuenta_bancaria_sin_claro`, `ck_cuenta_bancaria_version_llave`.
 
@@ -3360,7 +3329,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Por qué existe.** Sin entrega como entidad, el desembolso sería un pago más y no habría dónde registrar el cálculo, las validaciones previas, la autorización ni la confirmación.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`) · CU-62 Permutar turnos entre participantes (`solicitarPermuta`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `autorizarEntrega`, `refondearPozo`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-62 Permutar turnos entre participantes · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_bancaria_beneficiario`, `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `grupos.turno`, `identidad.usuario`. La referencian `confirmacion_recepcion`, `deduccion_entrega`, `evidencia_step_up_entrega`, `fondeo_entrega`, `garantia.abono_recuperacion`, `garantia.registro_incumplimiento`, `historial_estado_entrega`, `incidencia_entrega`, `orden_desembolso`, `pedido_refondeo`, `validacion_pre_entrega`. Reglas nombradas: `ck_entrega_segregacion`, `uq_entrega_turno`, `uq_entrega_periodo`, `ck_entrega_neto`, `ck_entrega_neto_no_negativo`.
 
@@ -3479,7 +3448,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Por qué existe.** El pozo completo exige separar la entrega (lo que recibe la persona) del fondeo (de dónde salió). Sin esta tabla, una cobertura empresarial se confundiría con un aporte pagado y la deuda que se conserva desaparecería.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `autorizarEntrega`, `refondearPozo`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `entrega_fondo`, `grupos.turno`, `identidad.usuario`. Reglas nombradas: `ck_fondeo_entrega_cuadra`, `ck_fondeo_entrega_pendiente`, `ck_fondeo_entrega_estado`.
 
@@ -3509,7 +3478,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Por qué existe.** El campo `estado` dice dónde está; el historial dice cuánto tardó cada paso y quién lo movió. Sin él no hay métricas de tiempo de entrega ni responsables identificables.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `autorizarEntrega`, `refondearPozo`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `entrega_fondo`, `identidad.usuario`.
 
@@ -3535,7 +3504,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Por qué existe.** Sin incidencias, el problema en una entrega es una conversación de WhatsApp con soporte, sin trazabilidad, sin plazo y sin métrica.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `autorizarEntrega`, `refondearPozo`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `entrega_fondo`, `identidad.usuario`. Reglas nombradas: `ck_incidencia_entrega_autor`.
 
@@ -3567,7 +3536,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Por qué existe.** Sin intentos, un desembolso fallido es un estado sin explicación, y el soporte no puede decirle al usuario qué tiene que corregir.
 
-**Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`)
+**Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `orden_desembolso`. Reglas nombradas: `uq_intento_desembolso_numero`, `ck_intento_desembolso_fallo`.
 
@@ -3583,36 +3552,6 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `mensaje_proveedor` | VARCHAR(255) | Atributo que representa mensaje proveedor en el modelo de `intento_desembolso`. | VARCHAR(255), opcional. | NINGUNA |
 | `reintentable_en` | TIMESTAMPTZ | Marca temporal o fecha de reintentable en `intento_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
-### `oferta_turno`
-
-**Qué es.** La publicación de un participante que ofrece vender su derecho a cobrar un turno.
-
-**Para qué sirve.** Que quien necesita la plata antes (o después) pueda ceder su turno a otra persona por un precio, dentro de la plataforma y con reglas, en lugar de arreglos de palabra fuera del grupo.
-
-**Por qué existe.** El derecho a cobrar un turno vale dinero. Sin una oferta registrada no hay forma de impedir que el mismo turno se venda dos veces ni de saber qué se ofreció, a qué precio y con qué cargos.
-
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`)
-
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.turno`. La referencian `cesion_derecho`. Reglas nombradas: `uq_oferta_turno_activa`, `ck_oferta_turno_cargos`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, referencia a `grupo`, índice b-tree. | NINGUNA |
-| `turno_id` | UUID | Referencia por clave foránea a la entidad `turno`. | UUID, obligatoria, referencia a `turno`, índice b-tree. | NINGUNA |
-| `cupo_id` | UUID | Referencia por clave foránea a la entidad `cupo`. | UUID, obligatoria, referencia a `cupo`. | NINGUNA |
-| `participante_origen_id` | UUID | Referencia por clave foránea a la entidad `participante`. | UUID, obligatoria, referencia a `participante`. | NINGUNA |
-| `vendedor_usuario_id` | UUID | Identificador de referencia para el concepto de vendedor usuario en `oferta_turno`. | UUID, obligatoria, índice b-tree. | NINGUNA |
-| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
-| `monto_derecho` | DECIMAL(14,2) | Importe monetario correspondiente a derecho en `oferta_turno`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `monto_precio` | DECIMAL(14,2) | Importe monetario correspondiente a precio en `oferta_turno`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `monto_cargos` | DECIMAL(14,2) | Importe monetario correspondiente a cargos en `oferta_turno`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
-| `vigente_hasta` | TIMESTAMPTZ | Hasta cuándo rigió esta versión; vacía mientras sigue vigente. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
-| `publicada_en` | TIMESTAMPTZ | Marca temporal o fecha de publicada en `oferta_turno`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria, restricción única. | NINGUNA |
-| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
-
 ### `orden_desembolso`
 
 **Qué es.** La instrucción concreta al proveedor de pagos para transferir el neto a la cuenta del beneficiario.
@@ -3623,7 +3562,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Por qué existe.** Sin orden separada, un desembolso fallido dejaría la entrega en un estado ambiguo. Además, una entrega puede tener varias órdenes: la primera rebotó por datos bancarios, la segunda fue a la cuenta corregida.
 
-**Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`)
+**Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.proveedor_pago`, `cuenta_bancaria_beneficiario`, `entrega_fondo`. La referencian `intento_desembolso`. Reglas nombradas: `uq_orden_desembolso_clave`, `ck_orden_desembolso_monto`, `ck_orden_desembolso_acreditada`, `uq_orden_desembolso_viva_por_entrega`, `ck_orden_desembolso_anulada`.
 
@@ -3664,29 +3603,6 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `pedido_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
 | `pedido_en` | TIMESTAMPTZ | Marca temporal o fecha de pedido en `pedido_refondeo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
-### `puja_subasta`
-
-**Qué es.** Una oferta por un cupo en subasta: quién ofrece, cuánto y en qué estado está (`VIGENTE`, `SUPERADA`, `LIBERADA`, `GANADORA`, `RECHAZADA`).
-
-**Para qué sirve.** Que ofrecer sea serio y no cueste plata a quien pierde: el monto queda retenido en la billetera del postor y, si alguien lo supera, se le devuelve al instante.
-
-**Por qué existe.** Cada puja mueve saldo retenido (`retencion_ref`). Sin su registro no hay forma de liberar la retención correcta cuando la superan, ni de saber cuál ganó al cierre.
-
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `subasta_cupo`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `subasta_cupo_id` | UUID | Referencia por clave foránea a la entidad `subasta_cupo`. | UUID, obligatoria, referencia a `subasta_cupo`, índice b-tree. | NINGUNA |
-| `postor_usuario_id` | UUID | Identificador de referencia para el concepto de postor usuario en `puja_subasta`. | UUID, obligatoria, índice b-tree. | NINGUNA |
-| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
-| `monto` | DECIMAL(14,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
-| `retencion_ref` | UUID | Atributo que representa retencion ref en el modelo de `puja_subasta`. | UUID, opcional. | NINGUNA |
-| `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria, restricción única. | NINGUNA |
-| `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
-
 ### `regla_entrega`
 
 **Qué es.** El catálogo de controles previos, con su orden, si bloquean y quién puede omitirlos.
@@ -3697,7 +3613,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Por qué existe.** Con reglas hardcodeadas, cada ajuste de control es un release y no queda registro de qué reglas estaban vigentes cuando se autorizó una entrega vieja.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `autorizarEntrega`, `refondearPozo`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `validacion_pre_entrega`.
 
@@ -3726,39 +3642,6 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `lock_until` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_at` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_by` | VARCHAR(255) | — | VARCHAR(255), obligatoria. | NINGUNA |
-
-### `subasta_cupo`
-
-**Qué es.** El cupo que su titular pone en subasta: precio base, plazo de cierre y el estado de la venta, de `ABIERTA` hasta `VENDIDA`, `DESIERTA`, `CANCELADA` o `FALLIDA`.
-
-**Para qué sirve.** Que quien ya no puede seguir en el pasanaku venda su lugar sin votación del grupo: cualquiera que cumpla lo que pide el grupo ofrece, gana la oferta más alta al cierre y el turno no se mueve.
-
-**Por qué existe.** El cierre cruza tres servicios (entregas adjudica, grupos pasa el cupo, la billetera paga) y lo irreversible va al final. Sin un registro con estados no se sabe en qué paso quedó una subasta interrumpida ni a quién se adjudicó.
-
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.cupo`, `grupos.grupo`, `grupos.participante`. La referencian `puja_subasta`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, referencia a `grupo`, índice b-tree. | NINGUNA |
-| `cupo_id` | UUID | Referencia por clave foránea a la entidad `cupo`. | UUID, obligatoria, referencia a `cupo`, índice b-tree. | NINGUNA |
-| `participante_origen_id` | UUID | Referencia por clave foránea a la entidad `participante`. | UUID, obligatoria, referencia a `participante`. | NINGUNA |
-| `vendedor_usuario_id` | UUID | Identificador de referencia para el concepto de vendedor usuario en `subasta_cupo`. | UUID, obligatoria, índice b-tree. | NINGUNA |
-| `nombre_grupo` | VARCHAR(120) | Atributo que representa nombre grupo en el modelo de `subasta_cupo`. | VARCHAR(120), obligatoria. | NINGUNA |
-| `periodicidad` | VARCHAR(15) | Atributo que representa periodicidad en el modelo de `subasta_cupo`. | VARCHAR(15), obligatoria. | NINGUNA |
-| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
-| `monto_aporte` | DECIMAL(14,2) | Importe monetario correspondiente a aporte en `subasta_cupo`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `monto_base` | DECIMAL(14,2) | Importe monetario correspondiente a base en `subasta_cupo`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `monto_ganador` | DECIMAL(14,2) | Importe monetario correspondiente a ganador en `subasta_cupo`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
-| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
-| `abierta_en` | TIMESTAMPTZ | Marca temporal o fecha de abierta en `subasta_cupo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `cierra_en` | TIMESTAMPTZ | Marca temporal o fecha de cierra en `subasta_cupo`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
-| `puja_ganadora_id` | UUID | Identificador de referencia para el concepto de puja ganadora en `subasta_cupo`. | UUID, opcional. | NINGUNA |
-| `traspaso_ref` | UUID | Atributo que representa traspaso ref en el modelo de `subasta_cupo`. | UUID, opcional. | NINGUNA |
-| `liquidacion_ref` | UUID | Atributo que representa liquidacion ref en el modelo de `subasta_cupo`. | UUID, opcional. | NINGUNA |
-| `motivo_fallo` | VARCHAR(200) | Atributo que representa motivo fallo en el modelo de `subasta_cupo`. | VARCHAR(200), opcional. | NINGUNA |
-| `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria, restricción única. | NINGUNA |
-| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
 
 ### `turno_del_grupo`
 
@@ -3799,7 +3682,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** Sin persistir las validaciones, un bloqueo es un mensaje de error efímero. Con ellas, es un expediente: se sabe qué se revisó, cuándo, con qué resultado, y quién decidió saltarse qué.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `autorizarEntrega`, `refondearPozo`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `entrega_fondo`, `identidad.usuario`, `regla_entrega`.
 
@@ -3875,7 +3758,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** sin plantilla, un asiento recurrente se recaptura manualmente cada mes — fuente típica de error de tipeo en montos que después no cuadran. Sin `estado_financiero_generado`, cada vez que alguien pide "el balance de marzo" hay que recalcularlo desde cero contra la tabla completa de movimientos, lo cual es lento y — peor — puede dar un resultado distinto si se corre dos veces sobre datos que cambiaron entre medio (algo que no debería poder pasar en un período cerrado, pero la fotografía lo hace verificable).
 
-**Casos de uso que la nombran.** CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`)
+**Casos de uso que la nombran.** CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`)
 
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `linea_plantilla_asiento`.
 
@@ -3940,7 +3823,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** la regulación boliviana (y cualquier auditoría) exige poder decir con certeza "los estados financieros de enero ya no cambiaron después del 5 de febrero". Sin un período que se cierra de verdad, esa afirmación no se puede sostener.
 
-**Casos de uso que la nombran.** CU-100 Abrir y cerrar el período contable (`listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`)
+**Casos de uso que la nombran.** CU-100 Abrir y cerrar el período contable (`emitirAvisoDePagoSimulado`, `emitirAvisosSimuladosDelGrupo`, `listarPagosSimuladosDelGrupo`, `consultarMiPagoSimulado`, `simularAvisoDeMiPago`, `listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`, `consultarSaldosDelPeriodo`)
 
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `periodo_contable`. Reglas nombradas: `ck_cierre_periodo_cuadrado`.
 
@@ -4028,7 +3911,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** la regulación boliviana (y cualquier auditoría) exige poder decir con certeza "los estados financieros de enero ya no cambiaron después del 5 de febrero". Sin un período que se cierra de verdad, esa afirmación no se puede sostener.
 
-**Casos de uso que la nombran.** CU-100 Abrir y cerrar el período contable (`listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`) · CU-101 Presupuestar por centro de costo (`listarPartidasPresupuestarias`, `crearPresupuesto`, `aprobarPresupuesto`)
+**Casos de uso que la nombran.** CU-100 Abrir y cerrar el período contable (`emitirAvisoDePagoSimulado`, `emitirAvisosSimuladosDelGrupo`, `listarPagosSimuladosDelGrupo`, `consultarMiPagoSimulado`, `simularAvisoDeMiPago`, `listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`, `consultarSaldosDelPeriodo`) · CU-101 Presupuestar por centro de costo (`listarPartidasPresupuestarias`, `crearPresupuesto`, `aprobarPresupuesto`)
 
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `periodo_contable`, `presupuesto`. Reglas nombradas: `ck_ejercicio_fiscal_rango`, `ck_ejercicio_fiscal_cierre`.
 
@@ -4048,7 +3931,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** sin plantilla, un asiento recurrente se recaptura manualmente cada mes — fuente típica de error de tipeo en montos que después no cuadran. Sin `estado_financiero_generado`, cada vez que alguien pide "el balance de marzo" hay que recalcularlo desde cero contra la tabla completa de movimientos, lo cual es lento y — peor — puede dar un resultado distinto si se corre dos veces sobre datos que cambiaron entre medio (algo que no debería poder pasar en un período cerrado, pero la fotografía lo hace verificable).
 
-**Casos de uso que la nombran.** CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`)
+**Casos de uso que la nombran.** CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`)
 
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `periodo_contable`. Reglas nombradas: `uq_estado_financiero_periodo_tipo`.
 
@@ -4137,7 +4020,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** sin plantilla, un asiento recurrente se recaptura manualmente cada mes — fuente típica de error de tipeo en montos que después no cuadran. Sin `estado_financiero_generado`, cada vez que alguien pide "el balance de marzo" hay que recalcularlo desde cero contra la tabla completa de movimientos, lo cual es lento y — peor — puede dar un resultado distinto si se corre dos veces sobre datos que cambiaron entre medio (algo que no debería poder pasar en un período cerrado, pero la fotografía lo hace verificable).
 
-**Casos de uso que la nombran.** CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`)
+**Casos de uso que la nombran.** CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`)
 
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `asiento_plantilla`, `nucleo_financiero.cuenta_contable`. Reglas nombradas: `uq_linea_plantilla_orden`.
 
@@ -4225,7 +4108,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** la regulación boliviana (y cualquier auditoría) exige poder decir con certeza "los estados financieros de enero ya no cambiaron después del 5 de febrero". Sin un período que se cierra de verdad, esa afirmación no se puede sostener.
 
-**Casos de uso que la nombran.** CU-100 Abrir y cerrar el período contable (`listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`) · CU-101 Presupuestar por centro de costo (`listarPartidasPresupuestarias`, `crearPresupuesto`, `aprobarPresupuesto`) · CU-103 Registrar y pagar una factura de proveedor (`listarFacturasDeProveedor`, `registrarFacturaDeProveedor`, `pagarFacturaDeProveedor`) · CU-105 Depreciar un activo fijo (`listarActivosFijos`, `depreciarActivo`, `correrDepreciacionDelPeriodo`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`)
+**Casos de uso que la nombran.** CU-100 Abrir y cerrar el período contable (`emitirAvisoDePagoSimulado`, `emitirAvisosSimuladosDelGrupo`, `listarPagosSimuladosDelGrupo`, `consultarMiPagoSimulado`, `simularAvisoDeMiPago`, `listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`, `consultarSaldosDelPeriodo`) · CU-101 Presupuestar por centro de costo (`listarPartidasPresupuestarias`, `crearPresupuesto`, `aprobarPresupuesto`) · CU-103 Registrar y pagar una factura de proveedor (`listarFacturasDeProveedor`, `registrarFacturaDeProveedor`, `pagarFacturaDeProveedor`) · CU-105 Depreciar un activo fijo (`listarActivosFijos`, `depreciarActivo`, `correrDepreciacionDelPeriodo`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`)
 
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `ejercicio_fiscal`. La referencian `cierre_periodo_contable`, `depreciacion_activo`, `estado_financiero_generado`, `nucleo_financiero.asiento_contable`, `partida_presupuestaria`. Reglas nombradas: `uq_periodo_contable_ejercicio_mes`, `ck_periodo_contable_rango`.
 
@@ -4314,7 +4197,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** Append-only: los abonos no se editan. Si hubo un error, se registra la reversión (`revertido_en`). Es dinero: la trazabilidad no es opcional.
 
-**Casos de uso que la nombran.** CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`)
+**Casos de uso que la nombran.** CU-29 Devolver los aportes del fondo de garantía
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aportes.pago`, `deuda_participante`, `entregas.entrega_fondo`, `identidad.usuario`, `movimiento_fondo`. Reglas nombradas: `uq_abono_recuperacion_clave`.
 
@@ -4375,7 +4258,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** Sin acuerdo formal, condonar sería un ajuste manual de saldo — el hueco por donde se va la plata en sistemas mal controlados.
 
-**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`)
+**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.acuerdo`, `identidad.usuario`, `registro_incumplimiento`.
 
@@ -4428,7 +4311,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** Sin apelación, un error del sistema o del organizador es definitivo. Y los errores ocurren: expedientes abiertos por pagos mal conciliados son frecuentes al principio de la operación.
 
-**Casos de uso que la nombran.** CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `sancion`.
 
@@ -4513,7 +4396,7 @@ El registro reputacional se mantiene. Si el deudor aparece años después querie
 
 **Por qué existe.** Sin cobertura como entidad, el fondo sería un saldo que baja sin que quede constancia de por qué, para quién y quién lo autorizó.
 
-**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`) · CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`)
+**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo · CU-29 Devolver los aportes del fondo de garantía
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.obligacion_aporte`, `fondo_garantia`, `grupos.periodo`, `identidad.usuario`, `movimiento_fondo`, `nucleo_financiero.asiento_contable`, `registro_incumplimiento`. La referencian `deuda_participante`, `subrogacion`.
 
@@ -4548,7 +4431,7 @@ Sin este canal, la única forma de reclamar es por WhatsApp al soporte, sin traz
 
 **Por qué existe.** Sancionar sin oír es arbitrario. Y en un sistema que maneja plata de la gente, la arbitrariedad es el riesgo reputacional más caro que existe.
 
-**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`declararIncumplimiento`, `presentarDescargo`, `resolverDescargo`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
+**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.participante`, `identidad.usuario`, `registro_incumplimiento`.
 
@@ -4581,7 +4464,7 @@ Esa es la diferencia entre el pasanaku digital y el de cuaderno. En el tradicion
 
 **Por qué existe.** Sin deuda como entidad independiente, el incumplimiento se cierra cuando el grupo cierra, y quien abandonó no tiene ninguna consecuencia duradera.
 
-**Casos de uso que la nombran.** CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`) · CU-26 Ejecutar el aval y subrogar la deuda (`ejecutarAval`) · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `restringirDeudor`) · CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`) · CU-62 Permutar turnos entre participantes (`solicitarPermuta`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`)
+**Casos de uso que la nombran.** CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-23 Cubrir un incumplimiento con el fondo · CU-26 Ejecutar el aval y subrogar la deuda · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `restringirDeudor`) · CU-29 Devolver los aportes del fondo de garantía · CU-62 Permutar turnos entre participantes · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`)
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cobertura_incumplimiento`, `grupos.grupo`, `grupos.participante`, `identidad.usuario`, `registro_incumplimiento`. La referencian `abono_recuperacion`, `castigo_deuda`, `subrogacion`. Reglas nombradas: `ck_deuda_participante_moneda`.
 
@@ -4618,7 +4501,7 @@ Esa es la diferencia entre el pasanaku digital y el de cuaderno. En el tradicion
 
 **Por qué existe.** Sin devolución explícita, el sobrante del fondo se quedaría en la plataforma, lo que sería —correctamente— percibido como apropiación.
 
-**Casos de uso que la nombran.** CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`)
+**Casos de uso que la nombran.** CU-29 Devolver los aportes del fondo de garantía
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `fondo_garantia`, `grupos.participante`. Reglas nombradas: `ck_devolucion_no_negativa`, `ck_devolucion_hasta_lo_aportado`, `ck_devolucion_cuadra`, `ck_devolucion_retencion_motivada`, `uq_devolucion_fondo_participante`.
 
@@ -4696,7 +4579,7 @@ Unos ya cobraron su turno y todavía deben aportes; otros aportaron siete veces 
 
 **Por qué existe.** Sin estrategia parametrizada, la cobranza es improvisada, inconsistente entre casos y potencialmente abusiva.
 
-**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`)
+**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `gestion_cobranza`.
 
@@ -4769,7 +4652,7 @@ Unos ya cobraron su turno y todavía deben aportes; otros aportaron siete veces 
 
 **Por qué existe.** Es la diferencia entre un proceso defendible y uno arbitrario. Y ante un reclamo legal, es lo único que vale.
 
-**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`declararIncumplimiento`, `presentarDescargo`, `resolverDescargo`)
+**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`)
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `registro_incumplimiento`. Reglas nombradas: `ck_evidencia_con_respaldo`.
 
@@ -4804,7 +4687,7 @@ La separación `saldoDisponible` / `saldoComprometido` es contabilidad prudente:
 
 **Por qué existe.** Sin fondo, la única respuesta al impago es que el beneficiario cobre menos. Con fondo, el grupo sigue funcionando y la deuda se persigue por separado.
 
-**Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`) · CU-26 Ejecutar el aval y subrogar la deuda (`ejecutarAval`) · CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`) · CU-92 Evaluar el desempeño del organizador (`evaluarDesempeno`)
+**Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-23 Cubrir un incumplimiento con el fondo · CU-26 Ejecutar el aval y subrogar la deuda · CU-29 Devolver los aportes del fondo de garantía · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`) · CU-92 Evaluar el desempeño del organizador (`evaluarDesempeno`)
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`, `nucleo_financiero.cuenta_contable`, `politica_cobertura`. La referencian `cobertura_incumplimiento`, `devolucion_fondo`, `movimiento_fondo`.
 
@@ -4837,7 +4720,7 @@ La separación `saldoDisponible` / `saldoComprometido` es contabilidad prudente:
 
 **Por qué existe.** Sin gestión materializada, cobrar depende de que alguien se acuerde. Y la cobranza que depende de la memoria no ocurre.
 
-**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`) · CU-26 Ejecutar el aval y subrogar la deuda (`ejecutarAval`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`) · CU-81 Programar recordatorios de aporte
+**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo · CU-26 Ejecutar el aval y subrogar la deuda · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`) · CU-81 Programar recordatorios de aporte
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `estrategia_cobranza`, `identidad.usuario`, `registro_incumplimiento`. La referencian `accion_cobranza`, `promesa_pago`, `tarifas.cuenta_por_cobrar_comision`.
 
@@ -4868,7 +4751,7 @@ Esa línea de tiempo es lo que se presenta cuando alguien dice "nunca me avisaro
 
 **Por qué existe.** El campo `estado` dice dónde está; el historial dice cómo llegó y cuánto tardó cada paso. Es la base del debido proceso.
 
-**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`declararIncumplimiento`, `presentarDescargo`, `resolverDescargo`)
+**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`)
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `registro_incumplimiento`.
 
@@ -5021,7 +4904,7 @@ Eso resuelve tres problemas de golpe:
 
 **Por qué existe.** Es plata de los participantes. Si el fondo fuera solo un campo `saldo` que sube y baja, nadie podría verificar en qué se usó su aporte al fondo — y eso reproduce exactamente la opacidad que la plataforma quiere eliminar.
 
-**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`) · CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`)
+**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo · CU-29 Devolver los aportes del fondo de garantía
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `fondo_garantia`, `identidad.usuario`, `nucleo_financiero.asiento_contable`. La referencian `abono_recuperacion`, `cobertura_incumplimiento`. Reglas nombradas: `uq_movimiento_fondo_clave`.
 
@@ -5056,7 +4939,7 @@ Eso resuelve tres problemas de golpe:
 
 **Por qué existe.** Un fondo sin política es un fondo que se agota. Y configurarla por grupo permite que un pasanaku familiar sea generoso y uno con desconocidos sea estricto.
 
-**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`)
+**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`. La referencian `fondo_garantia`.
 
@@ -5085,7 +4968,7 @@ Eso resuelve tres problemas de golpe:
 
 **Por qué existe.** Sin política explícita, los plazos los decide quien sanciona — que es la definición de proceso arbitrario.
 
-**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`declararIncumplimiento`, `presentarDescargo`, `resolverDescargo`) · CU-93 Sancionar al organizador y resolver su apelación (`apelarSancion`, `resolverApelacion`, `sancionarOrganizador`)
+**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-93 Sancionar al organizador y resolver su apelación (`apelarSancion`, `resolverApelacion`, `sancionarOrganizador`)
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`. La referencian `grupos.configuracion_grupo`, `matriz_sancion`.
 
@@ -5183,7 +5066,7 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 
 **Por qué existe.** Sin expediente, la morosidad es un estado y no un proceso. No se puede gestionar, ni probar, ni apelar, ni cerrar formalmente.
 
-**Casos de uso que la nombran.** CU-21 Cobrar el aporte del período (`cobrarAporte`, `consultarEstadoDelParticipante`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`) · CU-25 Declarar el incumplimiento con descargo y evidencia (`declararIncumplimiento`, `presentarDescargo`, `resolverDescargo`) · CU-26 Ejecutar el aval y subrogar la deuda (`ejecutarAval`) · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `restringirDeudor`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
+**Casos de uso que la nombran.** CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `restringirDeudor`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aportes.obligacion_aporte`, `entregas.entrega_fondo`, `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `identidad.usuario`. La referencian `acuerdo_quita`, `cobertura_incumplimiento`, `descargo_participante`, `deuda_participante`, `evidencia_incumplimiento`, `gestion_cobranza`, `historial_estado_incumplimiento`, `lista_restriccion_interna`, `reemplazo_participante`, `sancion`. Reglas nombradas: `ck_incumplimiento_plazo_guardado`, `ck_incumplimiento_plazo_posterior`, `ck_incumplimiento_cierre_motivado`.
 
@@ -5235,7 +5118,7 @@ La máquina de estados **es el debido proceso hecho dato**:
 
 **Por qué existe.** Sin sanción como entidad con estados, la consecuencia sería inmediata y sin recurso — arbitraria por construcción.
 
-**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`declararIncumplimiento`, `presentarDescargo`, `resolverDescargo`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.acuerdo`, `grupos.participante`, `identidad.usuario`, `matriz_sancion`, `registro_incumplimiento`. La referencian `apelacion_sancion`.
 
@@ -5308,7 +5191,7 @@ La máquina de estados **es el debido proceso hecho dato**:
 
 **Por qué existe.** Sin subrogación documentada, la deuda con el fondo es una anotación interna sin sustento jurídico. Con ella, es exigible.
 
-**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`) · CU-26 Ejecutar el aval y subrogar la deuda (`ejecutarAval`) · CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
+**Casos de uso que la nombran.** CU-23 Cubrir un incumplimiento con el fondo · CU-26 Ejecutar el aval y subrogar la deuda · CU-29 Devolver los aportes del fondo de garantía · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cobertura_incumplimiento`, `deuda_participante`.
 
@@ -5333,7 +5216,7 @@ La máquina de estados **es el debido proceso hecho dato**:
 
 **Por qué existe.** Sin ella no hay debido proceso posible: no se puede sancionar a alguien por incumplir reglas que no consta que haya aceptado. Es la base de todo el módulo 8.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.token_verificacion`, `participante`, `reglamento_grupo`.
 
@@ -5359,7 +5242,7 @@ En el pasanaku presencial esto se resuelve en reunión. Digitalmente, `Acuerdo` 
 
 **Por qué existe.** Sin acuerdos, la plataforma le entrega al organizador un poder que en el pasanaku real nunca tuvo, y reproduce digitalmente el abuso que promete evitar.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-25 Declarar el incumplimiento con descargo y evidencia (`declararIncumplimiento`, `presentarDescargo`, `resolverDescargo`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-62 Permutar turnos entre participantes (`solicitarPermuta`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`)
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-62 Permutar turnos entre participantes · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`)
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`. La referencian `garantia.acuerdo_quita`, `garantia.disolucion_anticipada`, `garantia.reemplazo_participante`, `garantia.sancion`, `tarifas.tarifa_congelada_grupo`, `traspaso_cupo`, `voto_participante`. Reglas nombradas: `uq_acuerdo_abierto`.
 
@@ -5412,7 +5295,7 @@ En el pasanaku presencial esto se resuelve en reunión. Digitalmente, `Acuerdo` 
 
 **Por qué existe.** El puntaje vive en `transparencia` y se reescribe en cada recálculo: sin una copia congelada, el número que decidió el orden se perdería y el orden dejaría de poder explicarse o defenderse en una disputa.
 
-**Casos de uso que la nombran.** CU-137 Asignar el orden de cobro por calificación
+**Casos de uso que la nombran.** CU-137 Asignar el orden de cobro por calificación (`iniciarGrupo`, `verificarSorteo`)
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cupo`, `grupo`, `participante`. Reglas nombradas: `ck_calificacion_turno_orden`, `ck_calificacion_turno_historial`, `ck_calificacion_turno_puntaje`, `ck_calificacion_turno_factores`, `uq_calificacion_turno_grupo_cupo`, `uq_calificacion_turno_grupo_orden`.
 
@@ -5495,9 +5378,9 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Por qué existe.** Sin `Cupo`, el modelo no soporta manos múltiples, ni medias manos, ni reemplazos sin descuadre. Los tres casos son la norma, no la excepción.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `participante`. La referencian `aportes.obligacion_aporte`, `calificacion_turno`, `entregas.entrega_fondo`, `entregas.oferta_turno`, `entregas.subasta_cupo`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `traspaso_cupo`, `turno`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `participante`. La referencian `aportes.obligacion_aporte`, `calificacion_turno`, `entregas.entrega_fondo`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `traspaso_cupo`, `turno`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5549,7 +5432,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Por qué existe.** Sin entidad propia no se podría anular un enlace que se filtró, ni saber por qué enlace llegó cada solicitud (`solicitud_ingreso.enlace_grupo_id`), ni garantizar que el grupo tenga un solo enlace vivo.
 
-**Casos de uso que la nombran.** CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`, `consultarSupresion`)
+**Casos de uso que la nombran.** CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`)
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`. La referencian `solicitud_ingreso`.
 
@@ -5621,9 +5504,9 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Por qué existe.** Es la unidad de negocio. Sin ella no hay contexto para ninguna obligación, ningún turno ni ninguna entrega.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-137 Asignar el orden de cobro por calificación
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-137 Asignar el orden de cobro por calificación (`iniciarGrupo`, `verificarSorteo`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador.organizador`. La referencian `acuerdo`, `aportes.obligacion_aporte`, `aportes.politica_mora`, `auditoria.ejecucion_reporte`, `calificacion_turno`, `catalogo.dia_no_habil`, `comun.bitacora_evento`, `configuracion_grupo`, `cumplimiento.alerta_cumplimiento`, `cupo`, `enlace_grupo`, `entregas.entrega_fondo`, `entregas.oferta_turno`, `entregas.subasta_cupo`, `garantia.alerta_temprana`, `garantia.deuda_participante`, `garantia.disolucion_anticipada`, `garantia.fondo_garantia`, `garantia.politica_cobertura`, `garantia.politica_sancion`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.score_riesgo_incumplimiento`, `historial_estado_grupo`, `invitacion`, `notificaciones.programacion_recordatorio`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.cuenta_contable`, `nucleo_financiero.transaccion_billetera`, `nucleo_financiero.transferencia_p2p`, `organizador.tarea_automatizada`, `participante`, `periodo`, `propuesta_grupo`, `reglamento_grupo`, `solicitud_ingreso`, `sorteo_turnos`, `tarifas.asignacion_tarifario`, `tarifas.devengo_comision`, `tarifas.exencion_comision`, `tarifas.tarifa_congelada_grupo`, `transparencia.bloque_transparencia`, `transparencia.evento_reputacion`, `transparencia.metrica_grupo`, `transparencia.resena_participante`, `turno`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador.organizador`. La referencian `acuerdo`, `aportes.obligacion_aporte`, `aportes.politica_mora`, `auditoria.ejecucion_reporte`, `calificacion_turno`, `catalogo.dia_no_habil`, `comun.bitacora_evento`, `configuracion_grupo`, `cumplimiento.alerta_cumplimiento`, `cupo`, `enlace_grupo`, `entregas.entrega_fondo`, `garantia.alerta_temprana`, `garantia.deuda_participante`, `garantia.disolucion_anticipada`, `garantia.fondo_garantia`, `garantia.politica_cobertura`, `garantia.politica_sancion`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.score_riesgo_incumplimiento`, `historial_estado_grupo`, `invitacion`, `notificaciones.programacion_recordatorio`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.cuenta_contable`, `nucleo_financiero.transaccion_billetera`, `nucleo_financiero.transferencia_p2p`, `organizador.tarea_automatizada`, `participante`, `periodo`, `propuesta_grupo`, `reglamento_grupo`, `solicitud_ingreso`, `sorteo_turnos`, `tarifas.asignacion_tarifario`, `tarifas.devengo_comision`, `tarifas.exencion_comision`, `tarifas.tarifa_congelada_grupo`, `transparencia.bloque_transparencia`, `transparencia.evento_reputacion`, `transparencia.metrica_grupo`, `transparencia.resena_participante`, `turno`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5663,7 +5546,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Por qué existe.** El campo `estado` dice dónde está el grupo hoy; esta tabla dice cómo llegó ahí. Ante un reclamo colectivo, es lo primero que se mira.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-137 Asignar el orden de cobro por calificación
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-137 Asignar el orden de cobro por calificación (`iniciarGrupo`, `verificarSorteo`)
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`.
 
@@ -5687,7 +5570,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Por qué existe.** Sin invitación como entidad, no se puede medir el embudo (cuántos invitados → cuántos aceptan), ni revocar un enlace mandado por error a un número equivocado, ni saber quién invitó a quién — que es la cadena de confianza que el aval del módulo 8 necesita.
 
-**Casos de uso que la nombran.** CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`, `consultarSupresion`)
+**Casos de uso que la nombran.** CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`)
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.token_verificacion`, `identidad.usuario`. Reglas nombradas: `uq_invitacion_token`, `ck_invitacion_expira`, `ck_invitacion_respuesta`, `uq_invitacion_activa`.
 
@@ -5724,9 +5607,9 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Por qué existe.** Porque el mismo usuario está en varios grupos con estados distintos: al día en uno, en mora en otro. El estado es propiedad de la relación, no de la persona.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`, `participante`. La referencian `aceptacion_reglamento`, `aportes.obligacion_aporte`, `aportes.plan_regularizacion`, `calificacion_turno`, `cupo`, `entregas.cesion_derecho`, `entregas.entrega_fondo`, `entregas.oferta_turno`, `entregas.subasta_cupo`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.devolucion_fondo`, `garantia.liquidacion_participante`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.sancion`, `nucleo_financiero.cuenta_contable`, `participante`, `solicitud_retiro`, `tarifas.devengo_comision`, `transparencia.evento_reputacion`, `transparencia.resena_participante`, `traspaso_cupo`, `voto_participante`. Reglas nombradas: `uq_participante_vigente_grupo_usuario`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`, `participante`. La referencian `aceptacion_reglamento`, `aportes.obligacion_aporte`, `aportes.plan_regularizacion`, `calificacion_turno`, `cupo`, `entregas.entrega_fondo`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.devolucion_fondo`, `garantia.liquidacion_participante`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.sancion`, `nucleo_financiero.cuenta_contable`, `participante`, `solicitud_retiro`, `tarifas.devengo_comision`, `transparencia.evento_reputacion`, `transparencia.resena_participante`, `traspaso_cupo`, `voto_participante`. Reglas nombradas: `uq_participante_vigente_grupo_usuario`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5756,7 +5639,7 @@ Las tres fechas (`fechaLimitePago`, `fechaFinGracia`, `fechaEntregaPrevista`) ex
 
 **Por qué existe.** Sin períodos materializados, el calendario sería un cálculo en tiempo de ejecución y no se podría registrar qué pasó realmente en cada uno: cuánto entró, quién falló, si se entregó a tiempo.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-21 Cobrar el aporte del período (`cobrarAporte`, `consultarEstadoDelParticipante`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-72 Sellar el bloque de transparencia (`listarBloques`, `sellarBloque`) · CU-81 Programar recordatorios de aporte
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-29 Devolver los aportes del fondo de garantía · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-72 Sellar el bloque de transparencia (`listarBloques`, `sellarBloque`) · CU-81 Programar recordatorios de aporte
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`. La referencian `aportes.obligacion_aporte`, `entregas.entrega_fondo`, `garantia.cobertura_incumplimiento`, `garantia.registro_incumplimiento`, `transparencia.metrica_grupo`, `turno`.
 
@@ -5856,7 +5739,7 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 
 **Por qué existe.** `hashContenido` es lo que convierte el reglamento en prueba: sin él, cualquiera podría alegar que el texto se editó después de que lo firmó.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-62 Permutar turnos entre participantes (`solicitarPermuta`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`)
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-62 Permutar turnos entre participantes · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`)
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`. La referencian `aceptacion_reglamento`.
 
@@ -5896,7 +5779,7 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 
 **Por qué existe.** El sorteo publica primero el hash de la semilla y después la revela (CU-60). Si el plantel o las reglas cambiaran entre esos dos momentos, el resultado dejaría de ser verificable. La foto es lo que hace que el sorteo sea reproducible.
 
-**Casos de uso que la nombran.** CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-137 Asignar el orden de cobro por calificación
+**Casos de uso que la nombran.** CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-137 Asignar el orden de cobro por calificación (`iniciarGrupo`, `verificarSorteo`)
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: `ck_snapshot_sorteo_hash`, `ck_snapshot_sorteo_roster`.
 
@@ -5921,7 +5804,7 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 
 **Por qué existe.** Un grupo con desconocidos necesita una puerta. Sin solicitud formal, o el grupo es cerrado (y la plataforma no puede crecer más allá de las redes existentes) o es abierto sin filtro (y se llena de morosos que ya fallaron en otros grupos).
 
-**Casos de uso que la nombran.** CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`, `consultarSupresion`)
+**Casos de uso que la nombran.** CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`)
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `enlace_grupo`, `grupo`, `identidad.usuario`. Reglas nombradas: `uq_solicitud_ingreso_pendiente`, `ck_solicitud_ingreso_resuelta`.
 
@@ -5984,7 +5867,7 @@ El mecanismo:
 
 **Por qué existe.** Sin verificabilidad, el sorteo es "confiá en nosotros", que es exactamente lo que la plataforma promete reemplazar. La entidad no es un lujo criptográfico: es el argumento comercial.
 
-**Casos de uso que la nombran.** CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-137 Asignar el orden de cobro por calificación
+**Casos de uso que la nombran.** CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-137 Asignar el orden de cobro por calificación (`iniciarGrupo`, `verificarSorteo`)
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`. Reglas nombradas: `uq_sorteo_grupo`, `ck_sorteo_revelado`, `ck_sorteo_compromiso`.
 
@@ -6071,9 +5954,9 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** Es el calendario de derechos de cobro. Sin él no hay plataforma: es literalmente el producto.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-22 Liquidar y entregar el fondo (`liquidarEntrega`, `fondearPozo`, `autorizarEntrega`, `ejecutarEntrega`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-62 Permutar turnos entre participantes (`solicitarPermuta`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-137 Asignar el orden de cobro por calificación
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `autorizarEntrega`, `refondearPozo`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-62 Permutar turnos entre participantes · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-137 Asignar el orden de cobro por calificación (`iniciarGrupo`, `verificarSorteo`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cupo`, `grupo`, `periodo`. La referencian `entregas.cesion_derecho`, `entregas.entrega_fondo`, `entregas.fondeo_entrega`, `entregas.oferta_turno`. Reglas nombradas: `uq_turno_periodo`, `uq_turno_orden`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cupo`, `grupo`, `periodo`. La referencian `entregas.entrega_fondo`, `entregas.fondeo_entrega`. Reglas nombradas: `uq_turno_periodo`, `uq_turno_orden`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -6097,7 +5980,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** Sin votos individuales solo hay un contador agregado, y no se puede verificar el resultado ni detectar votos inválidos (de participantes suspendidos, por ejemplo).
 
-**Casos de uso que la nombran.** CU-62 Permutar turnos entre participantes (`solicitarPermuta`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`)
+**Casos de uso que la nombran.** CU-62 Permutar turnos entre participantes · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`)
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `acuerdo`, `participante`. Reglas nombradas: `uq_voto_acuerdo_participante`.
 
@@ -6121,7 +6004,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** El token (`token_verificacion`) solo prueba que el secreto es válido; no dice para qué. Sin el alcance, un enlace reenviado o filtrado abriría la puerta de cualquier grupo, y una segunda emisión no podría revocar la anterior de forma explícita.
 
-**Casos de uso que la nombran.** CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`, `consultarSupresion`)
+**Casos de uso que la nombran.** CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `token_verificacion`.
 
@@ -6149,7 +6032,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 - `estado`: presentada, aceptada, rechazada, o aceptada por vencimiento del plazo de la instancia.
 - `resuelta_por`: tercera persona; la base impide que sea quien propuso o decidió.
 
-**Casos de uso que la nombran.** CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `expediente_medida_cuenta`, `usuario`.
 
@@ -6176,7 +6059,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** Un campo `es_admin` en `usuario` no tiene ámbito, no tiene vigencia, no tiene autor y no se puede revocar con motivo.
 
-**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-08 Asignar y revocar roles de operador (`asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja · CU-49 Designar al oficial de cumplimiento y capacitar · CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`) · CU-91 Firmar y rescindir el contrato de organizador (`firmarContrato`, `rescindirContrato`, `firmarHabilitacionBasica`, `emitirContrato`) · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso · CU-145 Invitar y administrar a los usuarios del socio
+**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-49 Designar al oficial de cumplimiento y capacitar · CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `comprobarDiligenciaReforzada`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`) · CU-91 Firmar y rescindir el contrato de organizador (`firmarContrato`, `rescindirContrato`, `firmarHabilitacionBasica`, `emitirContrato`) · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso · CU-145 Invitar y administrar a los usuarios del socio (`consultarRepresentacion`, `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `rol`, `usuario`. Reglas nombradas: `ck_asignacion_no_autoasignada`, `ck_asignacion_ambito_completo`, `ck_asignacion_revocacion_motivada`, `uq_asignacion_vigente`, `ix_asignacion_por_vencer`.
 
@@ -6201,7 +6084,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** `liberadaPor` y `liberadaEn` responden la pregunta que siempre aparece en la auditoría: *¿quién desbloqueó esta cuenta y con qué autoridad?*
 
-**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`.
 
@@ -6250,7 +6133,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** `requiereCambio`, `expiraEn` y `estaComprometida()` permiten reaccionar cuando aparece una filtración de credenciales de terceros: forzar cambio a los usuarios afectados sin tocar a los demás.
 
-**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso
+**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`.
 
@@ -6300,7 +6183,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** Si la dirección viviera dentro de `usuario`, cinco campos más engordarían la tabla más consultada del sistema para un dato que se usa esporádicamente. Además la relación 1-a-1 opcional deja claro que un usuario puede operar sin dirección hasta cierto nivel de KYC.
 
-**Casos de uso que la nombran.** CU-02 Elevar nivel de debida diligencia (`consultarEstadoDeVerificacion`, `iniciarVerificacion`)
+**Casos de uso que la nombran.** CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`.
 
@@ -6323,7 +6206,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** Sin identidad de dispositivo, no se puede distinguir "el usuario de siempre desde su teléfono de siempre" de "alguien con la contraseña correcta desde un equipo desconocido".
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`. La referencian `cumplimiento.aceptacion_contrato`, `nucleo_financiero.transaccion_billetera`, `sesion`, `token_verificacion`.
 
@@ -6394,7 +6277,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 - `tipo`: evidencia del sistema, del operador, del afectado, o el descargo.
 - `aportada_por`: quién la incorporó.
 
-**Casos de uso que la nombran.** CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `expediente_medida_cuenta`, `usuario`.
 
@@ -6448,7 +6331,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 - `fundamento_liberacion_entrega`: por qué se liberó la entrega retenida; al menos 20 caracteres.
 - `clave_idempotencia`: el mismo pedido reenviado devuelve el mismo expediente.
 
-**Casos de uso que la nombran.** CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `politica_medida_cuenta`, `usuario`. La referencian `apelacion_medida_cuenta`, `evidencia_medida_cuenta`, `historial_estado_medida_cuenta`. Reglas nombradas: `ck_expediente_medida_no_autopropuesta`, `ck_expediente_medida_decide_otro`, `uq_expediente_medida_abierto`, `ck_expediente_medida_decision_fundada`, `ck_expediente_medida_firme_confirmada`, `ck_expediente_medida_liberacion_completa`.
 
@@ -6490,7 +6373,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** Los `codigosRespaldo` resuelven el caso real de "perdí el teléfono justo antes de mi turno". Sin ellos, la única salida es soporte manual, que es a la vez lento y un vector de ingeniería social.
 
-**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-08 Asignar y revocar roles de operador (`asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja
+**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`. Reglas nombradas: `ck_factor_mfa_version_llave`.
 
@@ -6514,7 +6397,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** Sin historial, la política de no reutilización no se puede aplicar.
 
-**Casos de uso que la nombran.** CU-09 Cambiar credenciales y solicitar la baja · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso
+**Casos de uso que la nombran.** CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`.
 
@@ -6533,7 +6416,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** El estado vigente se puede pisar; el historial no: es append-only y es la prueba de que cada paso del debido proceso ocurrió en orden.
 
-**Casos de uso que la nombran.** CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `expediente_medida_cuenta`, `usuario`.
 
@@ -6555,7 +6438,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** El `puntajeRiesgo` permite decidir de forma graduada: no bloquear al usuario que se equivocó dos veces desde su casa, pero sí exigir MFA al que acierta la contraseña desde una IP nueva en otro país.
 
-**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`.
 
@@ -6580,7 +6463,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** El contador `intentosFallidos` del token dice *cuántos*; esta tabla dice *quién, desde dónde y con qué patrón*. Solo lo segundo sirve para investigar.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`, `consultarSupresion`)
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `token_verificacion`.
 
@@ -6627,7 +6510,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** Sin permisos granulares, la única distinción posible es "admin / no admin", y toda la operación termina hecha con cuentas de administrador — que es exactamente lo que un auditor marca como hallazgo crítico.
 
-**Casos de uso que la nombran.** CU-08 Asignar y revocar roles de operador (`asignarRolesUsuarioInterno`) · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos
+**Casos de uso que la nombran.** CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `rol_permiso`. Reglas nombradas: `ck_permiso_decision_exige_mfa`.
 
@@ -6658,7 +6541,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 - `fuente`: de dónde salen los valores (decisión de negocio, norma o contrato), para que nadie los confunda con una cifra regulatoria.
 - `aprobada_por`: quién aprobó la versión.
 
-**Casos de uso que la nombran.** CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`. La referencian `expediente_medida_cuenta`.
 
@@ -6685,7 +6568,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** Convierte decisiones de seguridad en configuración auditable y versionada (`vigenteDesde`), en lugar de constantes enterradas.
 
-**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`, `consultarSupresion`) · CU-145 Invitar y administrar a los usuarios del socio
+**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`) · CU-145 Invitar y administrar a los usuarios del socio (`consultarRepresentacion`, `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `token_verificacion`.
 
@@ -6714,7 +6597,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** Además de la buena práctica, hay una razón económica y regulatoria: WhatsApp exige opt-in y penaliza a los remitentes con quejas de spam. Escribirle a quien no quiere ser escrito pone en riesgo el canal para todos los demás usuarios.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`)
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`.
 
@@ -6743,7 +6626,7 @@ En la cobranza también es determinante: la etapa temprana del módulo 8 contemp
 
 **Por qué existe.** Sin referencias, un moroso sin documento verificado es inalcanzable. Con ellas, la red social que sostiene al pasanaku real se vuelve parte del sistema.
 
-**Casos de uso que la nombran.** CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`, `consultarSupresion`)
+**Casos de uso que la nombran.** CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`.
 
@@ -6793,7 +6676,7 @@ Y a diferencia del bloqueo, la persona sí puede seguir entrando: puede ver su d
 
 **Por qué existe.** Sin ella, la consecuencia del incumplimiento se queda encerrada en el módulo 8 y no afecta el comportamiento del sistema. La reputación informa; la restricción impide.
 
-**Casos de uso que la nombran.** CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `restringirDeudor`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `restringirDeudor`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `comprobarDiligenciaReforzada`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`. Reglas nombradas: `ck_restriccion_levantamiento`, `ck_restriccion_vigencia`, `uq_restriccion_usuario_vigente`.
 
@@ -6820,7 +6703,7 @@ El rol `AUDITOR` merece mención aparte: existe para que alguien pueda **leer to
 
 **Por qué existe.** Sin roles con ámbito, el permiso "expulsar participante" o se le da a todos los organizadores en todos los grupos, o no se le da a ninguno.
 
-**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-08 Asignar y revocar roles de operador (`asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos
+**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`. La referencian `asignacion_rol`, `cuenta_servicio`, `rol_permiso`, `solicitud_cambio_rol`.
 
@@ -6843,7 +6726,7 @@ El rol `AUDITOR` merece mención aparte: existe para que alguien pueda **leer to
 
 **Para qué sirve.** Permite redefinir qué puede hacer un rol sin reasignar usuarios uno por uno. Si mañana se decide que los organizadores ya no pueden condonar mora unilateralmente, se quita el permiso de la tabla y el cambio aplica a todos los organizadores del sistema.
 
-**Casos de uso que la nombran.** CU-08 Asignar y revocar roles de operador (`asignarRolesUsuarioInterno`) · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos
+**Casos de uso que la nombran.** CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `permiso`, `rol`.
 
@@ -6861,7 +6744,7 @@ El rol `AUDITOR` merece mención aparte: existe para que alguien pueda **leer to
 
 **Por qué existe.** Sin sesiones materializadas solo hay tokens: se pueden revocar, pero no mostrar ni explicar al usuario. La revocación deja de ser una acción que el usuario puede tomar por sí mismo.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-08 Asignar y revocar roles de operador (`asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`) · CU-136 Gobernar las cuentas de servicio con credencial de un solo uso
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `dispositivo`, `usuario`. La referencian `nucleo_financiero.transaccion_billetera`.
 
@@ -6904,7 +6787,7 @@ También sirve para separar la baja de la eliminación de datos: irse de la plat
 
 **Por qué existe.** Sin esta entidad, la baja es un `UPDATE` de estado y se pierde la razón, la fecha de solicitud y el motivo del bloqueo. Ante un reclamo ("pedí darme de baja y me siguieron cobrando"), esto es la prueba.
 
-**Casos de uso que la nombran.** CU-09 Cambiar credenciales y solicitar la baja
+**Casos de uso que la nombran.** CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`.
 
@@ -6988,7 +6871,7 @@ También sirve para separar la baja de la eliminación de datos: irse de la plat
 
 `claveIdempotencia` resuelve un problema cotidiano y no de seguridad: el usuario toca dos veces "Enviar código" porque la red va lenta. Sin idempotencia se emiten dos códigos, el primero se invalida, la persona recibe el primero por SMS y escribe ese — y el sistema lo rechaza. Es una de las causas más frecuentes de abandono en el registro.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`, `consultarSupresion`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`) · CU-91 Firmar y rescindir el contrato de organizador (`firmarContrato`, `rescindirContrato`, `firmarHabilitacionBasica`, `emitirContrato`) · CU-145 Invitar y administrar a los usuarios del socio
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-91 Firmar y rescindir el contrato de organizador (`firmarContrato`, `rescindirContrato`, `firmarHabilitacionBasica`, `emitirContrato`) · CU-145 Invitar y administrar a los usuarios del socio (`consultarRepresentacion`, `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `dispositivo`, `politica_token`, `token_verificacion`, `usuario`. La referencian `alcance_invitacion`, `aportes.enlace_pago_rapido`, `cumplimiento.aceptacion_contrato`, `entregas.confirmacion_recepcion`, `grupos.aceptacion_reglamento`, `grupos.invitacion`, `intento_validacion_token`, `notificaciones.enlace_pago_notificado`, `organizador.contrato_organizador`, `solicitud_recuperacion_acceso`, `token_verificacion`. Reglas nombradas: `uq_token_verificacion_idem`, `ck_token_refresco_familia`, `uq_token_refresco_vivo`.
 
@@ -7040,7 +6923,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** Es el ancla de todo el sistema. Sin ella no hay reputación portable entre grupos, que es justamente la propuesta de valor: que tu buen historial en un pasanaku te sirva para entrar al siguiente.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-08 Asignar y revocar roles de operador (`asignarRolesUsuarioInterno`) · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-145 Invitar y administrar a los usuarios del socio
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-145 Invitar y administrar a los usuarios del socio (`consultarRepresentacion`, `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `apelacion_medida_cuenta`, `aportes.conciliacion`, `aportes.excepcion_conciliacion`, `aportes.extracto_bancario`, `aportes.historial_estado_reembolso`, `aportes.pago`, `aportes.plan_regularizacion`, `aportes.reembolso`, `asignacion_rol`, `auditoria.ejecucion_reporte`, `auditoria.proceso_anonimizacion`, `auditoria.solicitud_datos_personales`, `auditoria.ticket_soporte`, `bloqueo_cuenta`, `catalogo.licencia_regulatoria`, `catalogo.tarifario`, `comun.bitacora_evento`, `comun.registro_acceso_datos`, `consentimiento`, `conversaciones.adjunto_chat`, `conversaciones.boleto_tiempo_real`, `conversaciones.carpeta_chat`, `conversaciones.conversacion`, `conversaciones.denuncia_mensaje`, `conversaciones.mensaje_chat`, `conversaciones.mensaje_oculto`, `conversaciones.miembro_socio_chat`, `conversaciones.participante_conversacion`, `conversaciones.preferencia_chat`, `conversaciones.reaccion_chat`, `credencial_acceso`, `cuenta_servicio`, `cumplimiento.aceptacion_contrato`, `cumplimiento.acta_comite`, `cumplimiento.activo_informacion`, `cumplimiento.alerta_cumplimiento`, `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.beneficiario_final`, `cumplimiento.calificacion_riesgo_cliente`, `cumplimiento.capacitacion_cumplimiento`, `cumplimiento.caso_investigacion_lft`, `cumplimiento.coincidencia_lista`, `cumplimiento.contrato_adhesion`, `cumplimiento.contrato_tercero`, `cumplimiento.control_interno`, `cumplimiento.cribado_contraparte`, `cumplimiento.debida_diligencia`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.declaracion_pep`, `cumplimiento.designacion_regulatoria`, `cumplimiento.desvio_perfil`, `cumplimiento.documento_publicado`, `cumplimiento.envio_regulatorio`, `cumplimiento.evaluacion_riesgo_producto`, `cumplimiento.evaluacion_tercero`, `cumplimiento.evento_riesgo_operativo`, `cumplimiento.expediente_cliente`, `cumplimiento.factor_riesgo_evaluado`, `cumplimiento.hallazgo_auditoria`, `cumplimiento.incidente_seguridad`, `cumplimiento.matriz_riesgo_lft`, `cumplimiento.observacion_regulatoria`, `cumplimiento.oficial_cumplimiento`, `cumplimiento.perfil_transaccional`, `cumplimiento.plan_accion_riesgo`, `cumplimiento.plan_continuidad`, `cumplimiento.politica_interna`, `cumplimiento.prueba_continuidad`, `cumplimiento.prueba_control`, `cumplimiento.punto_reclamo`, `cumplimiento.reclamo_cliente`, `cumplimiento.registro_operacion_relevante`, `cumplimiento.regla_monitoreo_lft`, `cumplimiento.reporte_operacion_sospechosa`, `cumplimiento.reporte_regulatorio`, `cumplimiento.requerimiento_autoridad`, `cumplimiento.revision_periodica_kyc`, `direccion_usuario`, `dispositivo`, `entregas.cuenta_bancaria_beneficiario`, `entregas.entrega_fondo`, `entregas.evidencia_step_up_entrega`, `entregas.fondeo_entrega`, `entregas.historial_estado_entrega`, `entregas.incidencia_entrega`, `entregas.pedido_refondeo`, `entregas.validacion_pre_entrega`, `entregas.verificacion_cuenta_destino`, `erp.asiento_plantilla`, `erp.cierre_periodo_contable`, `erp.ejercicio_fiscal`, `erp.estado_financiero_generado`, `erp.factura_proveedor`, `erp.orden_compra`, `erp.pago_a_proveedor`, `erp.presupuesto`, `evidencia_medida_cuenta`, `evidencia_step_up_consumida`, `expediente_medida_cuenta`, `factor_mfa`, `garantia.abono_recuperacion`, `garantia.accion_cobranza`, `garantia.acuerdo_quita`, `garantia.alerta_temprana`, `garantia.apelacion_sancion`, `garantia.candidato_reemplazo`, `garantia.castigo_deuda`, `garantia.cobertura_incumplimiento`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.evidencia_incumplimiento`, `garantia.gestion_cobranza`, `garantia.historial_estado_incumplimiento`, `garantia.historial_incumplimiento_usuario`, `garantia.lista_restriccion_interna`, `garantia.movimiento_fondo`, `garantia.promesa_pago`, `garantia.registro_incumplimiento`, `garantia.sancion`, `garantia.score_riesgo_incumplimiento`, `grupos.acuerdo`, `grupos.enlace_grupo`, `grupos.historial_estado_grupo`, `grupos.invitacion`, `grupos.participante`, `grupos.postulacion_emparejamiento`, `grupos.reglamento_grupo`, `grupos.solicitud_ingreso`, `grupos.sorteo_turnos`, `historial_credencial`, `historial_estado_medida_cuenta`, `intento_autenticacion`, `notificaciones.aviso_interno`, `notificaciones.bandeja_entrada`, `notificaciones.canal_vinculado`, `notificaciones.notificacion`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.bloqueo_saldo`, `nucleo_financiero.certificado_saldo`, `nucleo_financiero.cierre_diario`, `nucleo_financiero.conciliacion_custodia`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.descuadre_custodia`, `nucleo_financiero.evaluacion_antifraude`, `nucleo_financiero.evidencia_mfa_consumida`, `nucleo_financiero.instrumento_fondeo`, `nucleo_financiero.orden_retiro`, `nucleo_financiero.politica_billetera`, `nucleo_financiero.regla_antifraude`, `nucleo_financiero.respuesta_idempotente`, `nucleo_financiero.retencion_saldo`, `nucleo_financiero.reverso_transaccion`, `nucleo_financiero.solicitud_cierre_billetera`, `nucleo_financiero.solicitud_reverso`, `nucleo_financiero.transaccion_billetera`, `organizador.apelacion_sancion_org`, `organizador.organizador`, `organizador.sancion_organizador`, `organizador.solicitud_organizador`, `perfil_financiero`, `politica_medida_cuenta`, `preferencia_notificacion`, `publicidad.campana_publicitaria`, `publicidad.clic_anuncio`, `publicidad.compra_a_aliado`, `publicidad.denuncia_resena`, `publicidad.documento_socio_comercial`, `publicidad.expediente_kyb_socio`, `publicidad.importacion_catalogo`, `publicidad.impresion_anuncio`, `publicidad.representante_socio_comercial`, `publicidad.resena_compra`, `publicidad.revision_creativa`, `publicidad.segmento_audiencia`, `publicidad.socio_comercial`, `publicidad.sugerencia_socio`, `referencia_personal`, `reputacion_usuario`, `restriccion_usuario`, `rol`, `sesion`, `solicitud_baja`, `solicitud_cambio_rol`, `solicitud_recuperacion_acceso`, `tarifas.asignacion_tarifario`, `tarifas.cambio_tarifario`, `tarifas.campana_promocional`, `tarifas.cuenta_por_cobrar_comision`, `tarifas.datos_facturacion`, `tarifas.devengo_comision`, `tarifas.devolucion_comision`, `tarifas.evento_significativo_sin`, `tarifas.exencion_comision`, `tarifas.factura_electronica`, `tarifas.liquidacion_ingresos`, `tarifas.simulacion_tarifa`, `token_verificacion`, `transparencia.certificado_reputacion`, `transparencia.evento_reputacion`, `transparencia.insignia_otorgada`, `transparencia.puntaje_reputacion`, `transparencia.resena_participante`, `transparencia.snapshot_reputacion`, `usuario_interno`.
 
@@ -7073,7 +6956,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** La segregación de responsabilidades y las directrices de control interno de ASFI e ISO/IEC 27001 exigen que los atributos laborales y las restricciones administrativas de los operadores no contaminen la entidad general de usuario ni se gestionen de manera informal.
 
-**Casos de uso que la nombran.** CU-08 Asignar y revocar roles de operador (`asignarRolesUsuarioInterno`)
+**Casos de uso que la nombran.** CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`)
 
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`.
 
@@ -7553,7 +7436,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** `hash_numero` es la pieza clave: permite detectar que la misma cédula está abriendo dos cuentas **sin necesidad de descifrar el número**. Ese es el patrón de quien quiere volver a entrar después de haber sido restringido por deuda, y es el que hace que la restricción del punto anterior no sea trivial de esquivar.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`)
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`)
 
 **Sistema.** Vive en el esquema `kyc`; la escribe y la lee solo el servicio `kyc` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `verificacion_kyc`. Reglas nombradas: `ck_documento_hash_completo`, `ck_documento_version_llave`.
 
@@ -7640,7 +7523,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** Sin historial de verificaciones no se puede reintentar sin perder el rastro del rechazo anterior, ni auditar la tasa de aprobación del proveedor, ni detectar a un revisor que aprueba todo sin mirar.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `kyc`; la escribe y la lee solo el servicio `kyc` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `documento_identidad`.
 
@@ -7673,7 +7556,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** Sin este registro, los operadores no tendrían una campana de notificaciones real que les informe de eventos urgentes con enlace directo a la pantalla de resolución.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`)
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`)
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`.
 
@@ -7699,7 +7582,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** Sin bandeja, un usuario que borró el WhatsApp no tiene cómo enterarse de nada, y la única constancia de lo comunicado está fuera de la plataforma.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `notificacion`.
 
@@ -7727,7 +7610,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** Si el destinatario fuera simplemente `usuario.telefono`, no habría dónde guardar el opt-in, la ventana de conversación ni el estado de alcanzabilidad — y el sistema seguiría escribiéndole a quien pidió que no le escriban.
 
-**Casos de uso que la nombran.** CU-09 Cambiar credenciales y solicitar la baja · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
+**Casos de uso que la nombran.** CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `envio_notificacion`, `respuesta_entrante`.
 
@@ -7778,7 +7661,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** Sin ella, los fallos permanentes son invisibles y se descubren como reclamos.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`) · CU-83 Enrutar el envío por proveedor de mensajería (`listarEnvios`) · CU-96 Programar y ejecutar una tarea automatizada (`programarTarea`, `aprobarTarea`, `anotarEjecucion`)
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-83 Enrutar el envío por proveedor de mensajería (`listarEnvios`) · CU-96 Programar y ejecutar una tarea automatizada (`programarTarea`, `aprobarTarea`, `anotarEjecucion`)
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `envio_notificacion`.
 
@@ -7799,7 +7682,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Por qué existe.** Sin esta entidad no se puede atribuir un pago al recordatorio que lo causó, y por lo tanto no se puede saber si la inversión en mensajería se justifica.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`)
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`)
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.orden_cobro`, `identidad.token_verificacion`, `notificacion`.
 
@@ -7827,7 +7710,7 @@ Eso permite responder la pregunta que decide el presupuesto de la operación: **
 
 **Por qué existe.** Sin envíos separados, no hay respaldo entre canales, ni costo por canal, ni forma de reintentar un canal sin reintentar todos.
 
-**Casos de uso que la nombran.** CU-34 Publicar un tarifario nuevo con preaviso (`listarTarifarios`, `publicarTarifario`, `ponerTarifarioVigente`) · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`, `consultarSupresion`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`) · CU-81 Programar recordatorios de aporte · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`) · CU-83 Enrutar el envío por proveedor de mensajería (`listarEnvios`)
+**Casos de uso que la nombran.** CU-34 Publicar un tarifario nuevo con preaviso (`listarTarifarios`, `publicarTarifario`, `ponerTarifarioVigente`) · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-81 Programar recordatorios de aporte · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`) · CU-83 Enrutar el envío por proveedor de mensajería (`listarEnvios`)
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `canal_vinculado`, `notificacion`, `proveedor_mensajeria`, `version_plantilla`. La referencian `cola_envio`, `cola_muerta`, `evento_entrega_mensaje`. Reglas nombradas: `uq_envio_idempotencia`.
 
@@ -7908,7 +7791,7 @@ El estado `leído` tiene un uso adicional en cobranza: **alguien que lee los rec
 
 **Por qué existe.** Los proveedores reintentan sus callbacks. `claveIdempotencia` `UNIQUE` evita aplicar dos veces el mismo evento y contar dos entregas donde hubo una.
 
-**Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`) · CU-83 Enrutar el envío por proveedor de mensajería (`listarEnvios`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-83 Enrutar el envío por proveedor de mensajería (`listarEnvios`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `envio_notificacion`. Reglas nombradas: `uq_evento_entrega_idempotencia`.
 
@@ -7937,7 +7820,7 @@ El estado `leído` tiene un uso adicional en cobranza: **alguien que lee los rec
 
 **Por qué existe.** Sin catálogo, cada módulo decide por su cuenta cómo notificar, y el usuario recibe cinco mensajes de cinco estilos distintos por cosas relacionadas. Además, ajustar la política de comunicación (por ejemplo, dejar de mandar SMS porque se disparó el costo) requeriría tocar ocho módulos.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`)
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`)
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `notificacion`, `plantilla_mensaje`, `programacion_recordatorio`.
 
@@ -7966,7 +7849,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Por qué existe.** Una tasa alta de quejas hace que el proveedor limite o suspenda la cuenta de envío. Cuando eso pasa, **ningún** usuario recibe recordatorios, y la cobranza de toda la plataforma se cae.
 
-**Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`, `consultarSupresion`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
+**Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
 
@@ -7995,7 +7878,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Por qué existe.** Sin el nivel de "hecho a comunicar" separado del envío, no se puede escalar a canal de respaldo sin duplicar la notificación, ni deduplicar, ni mostrar en la bandeja de la app.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`) · CU-81 Programar recordatorios de aporte
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-81 Programar recordatorios de aporte
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `evento_notificable`, `identidad.usuario`. La referencian `bandeja_entrada`, `enlace_pago_notificado`, `envio_notificacion`, `garantia.accion_cobranza`, `respuesta_entrante`.
 
@@ -8027,7 +7910,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Por qué existe.** Sin esta entidad, el sistema intenta enviar mensajes que el proveedor va a rechazar —y que en algunos esquemas igual se cobran— y no hay dónde ver qué plantillas están vivas.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`)
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`)
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `evento_notificable`. La referencian `version_plantilla`.
 
@@ -8163,7 +8046,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Por qué existe.** Sin versiones, cambiar un texto reescribe la historia y no se puede probar qué se comunicó.
 
-**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `listarPlantillas`, `verificarSupresion`)
+**Casos de uso que la nombran.** CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`)
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `plantilla_mensaje`. La referencian `envio_notificacion`.
 
@@ -8195,7 +8078,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Por qué existe.** Es lo que convierte un montón de filas de pagos en información financiera confiable y auditable.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-14 Reversar una transacción (`reversarTransaccion`, `listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`cobrarAporte`, `consultarEstadoDelParticipante`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo (`cubrirIncumplimiento`) · CU-24 Registrar el asiento contable de una operación · CU-26 Ejecutar el aval y subrogar la deuda (`ejecutarAval`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`) · CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`) · CU-31 Devengar y cobrar la comisión (`devengarComision`, `anotarCobroDeComision`) · CU-33 Devolver comisión y emitir nota de crédito (`devolverComision`) · CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`) · CU-100 Abrir y cerrar el período contable (`listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`) · CU-103 Registrar y pagar una factura de proveedor (`listarFacturasDeProveedor`, `registrarFacturaDeProveedor`, `pagarFacturaDeProveedor`) · CU-104 Cobrar una cuenta por cobrar (`listarCuentasPorCobrar`, `abrirCuentaPorCobrar`, `registrarCobro`) · CU-105 Depreciar un activo fijo (`listarActivosFijos`, `depreciarActivo`, `correrDepreciacionDelPeriodo`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`) · CU-148 Consultar las ventas y la billetera del socio
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-14 Reversar una transacción (`listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo · CU-24 Registrar el asiento contable de una operación · CU-26 Ejecutar el aval y subrogar la deuda · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-29 Devolver los aportes del fondo de garantía · CU-31 Devengar y cobrar la comisión (`devengarComision`, `anotarCobroDeComision`) · CU-33 Devolver comisión y emitir nota de crédito (`devolverComision`) · CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`) · CU-100 Abrir y cerrar el período contable (`emitirAvisoDePagoSimulado`, `emitirAvisosSimuladosDelGrupo`, `listarPagosSimuladosDelGrupo`, `consultarMiPagoSimulado`, `simularAvisoDeMiPago`, `listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`, `consultarSaldosDelPeriodo`) · CU-103 Registrar y pagar una factura de proveedor (`listarFacturasDeProveedor`, `registrarFacturaDeProveedor`, `pagarFacturaDeProveedor`) · CU-104 Cobrar una cuenta por cobrar (`listarCuentasPorCobrar`, `abrirCuentaPorCobrar`, `registrarCobro`) · CU-105 Depreciar un activo fijo (`listarActivosFijos`, `depreciarActivo`, `correrDepreciacionDelPeriodo`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `erp.periodo_contable`, `grupos.grupo`, `identidad.usuario`. La referencian `asiento_contable`, `erp.cobro_cuenta_por_cobrar`, `erp.depreciacion_activo`, `erp.factura_proveedor`, `erp.pago_a_proveedor`, `garantia.castigo_deuda`, `garantia.cobertura_incumplimiento`, `garantia.movimiento_fondo`, `movimiento_contable`, `tarifas.devengo_comision`, `tarifas.liquidacion_ingresos`, `transaccion_billetera`. Reglas nombradas: `ck_asiento_reversa_distinta`, `ck_asiento_reversado_enlazado`, `uq_asiento_contable_reversa_unica`.
 
@@ -8221,7 +8104,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Por qué existe.** Porque llegan oficios, y la alternativa habitual —bajar el saldo a mano o "congelar la cuenta" con una bandera— destruye la contabilidad y deja a la empresa sin defensa cuando el titular reclama. Aquí quedan el número de oficio, la autoridad, el alcance, el documento y su hash.
 
-**Casos de uso que la nombran.** CU-11 Retirar saldo (`solicitarRetiro`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-45 Atender un requerimiento de autoridad
+**Casos de uso que la nombran.** CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-45 Atender un requerimiento de autoridad
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_billetera`, `identidad.usuario`, `retencion_saldo`. La referencian `cumplimiento.requerimiento_autoridad`. Reglas nombradas: `uq_bloqueo_oficio`, `ck_bloqueo_saldo_cuatro_ojos`.
 
@@ -8331,7 +8214,7 @@ Cuando el ratio baja de 1, el sistema entra en modo restringido de forma automá
 
 **Para qué sirve.** Poder decir "te quedan Bs 1.400 de tu límite mensual de retiro" antes de que el usuario intente la operación, en vez de rechazarla al final. Y poder auditar por qué una operación fue rechazada un día concreto.
 
-**Casos de uso que la nombran.** CU-40 Evaluar límites antes de una operación
+**Casos de uso que la nombran.** CU-40 Evaluar límites antes de una operación (`consultarConsumoDeLimites`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo.limite_operativo_billetera`, `cuenta_billetera`. Reglas nombradas: `uq_consumo_ventana`.
 
@@ -8359,7 +8242,7 @@ Cuando el ratio baja de 1, el sistema entra en modo restringido de forma automá
 
 **Por qué existe.** Sin cuenta de grupo, el dinero del pasanaku vuelve a depender de que alguien lo tenga en su cuenta personal —que es exactamente el problema que el producto promete resolver. Sin cuenta de plataforma separada, los ingresos por comisión se mezclan con el dinero de los usuarios y el encaje deja de ser demostrable.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarEstadoDeVerificacion`, `iniciarVerificacion`) · CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `pagarAlTercero`, `consultarSaldo`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`) · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-148 Consultar las ventas y la billetera del socio
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `consultarSaldo`, `comprarAAliado`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-29 Devolver los aportes del fondo de garantía · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_contable`, `grupos.grupo`, `identidad.usuario`, `politica_billetera`. La referencian `bloqueo_saldo`, `certificado_saldo`, `consumo_limite`, `cumplimiento.alerta_monitoreo_lft`, `estado_cuenta_billetera`, `evaluacion_antifraude`, `movimiento_billetera`, `orden_recarga`, `orden_retiro`, `qr_transferencia`, `retencion_saldo`, `saldo_diario_billetera`, `solicitud_cierre_billetera`, `transferencia_p2p`. Reglas nombradas: `ck_cuenta_saldo_no_negativo`, `ck_cuenta_retenido_no_negativo`, `uq_cuenta_usuario_moneda`, `uq_cuenta_grupo_moneda`, `ck_cuenta_titularidad`, `uq_cuenta_custodia_inversion_moneda`, `uq_cuenta_obligacion_aliados_moneda`, `ck_cuenta_billetera_socio_coherente`, `uq_cuenta_billetera_socio_moneda`.
 
@@ -8394,7 +8277,7 @@ La cuenta corriente por participante (`participanteId`) es la que sostiene el es
 
 **Por qué existe.** Sin plan de cuentas, cada saldo se calcula con una consulta distinta escrita por una persona distinta, y ninguna coincide con las otras.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-24 Registrar el asiento contable de una operación · CU-101 Presupuestar por centro de costo (`listarPartidasPresupuestarias`, `crearPresupuesto`, `aprobarPresupuesto`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`)
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarHabilitacion`, `consultarTarifarioVigente`) · CU-24 Registrar el asiento contable de una operación · CU-101 Presupuestar por centro de costo (`listarPartidasPresupuestarias`, `crearPresupuesto`, `aprobarPresupuesto`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_contable`, `grupos.grupo`, `grupos.participante`. La referencian `catalogo.impuesto`, `cuenta_billetera`, `cuenta_contable`, `erp.categoria_activo_fijo`, `erp.linea_plantilla_asiento`, `erp.partida_presupuestaria`, `erp.tercero_comercial`, `garantia.fondo_garantia`, `movimiento_contable`, `tarifas.concepto_tarifa`. Reglas nombradas: `ck_cuenta_contable_padre_distinto`, `ck_cuenta_contable_nivel`.
 
@@ -8450,7 +8333,7 @@ La cuenta corriente por participante (`participanteId`) es la que sostiene el es
 
 **Por qué existe.** Porque "hubo una diferencia de Bs 1.240 el 12 de mayo" sin expediente es exactamente el tipo de cabo suelto que aparece en una inspección dos años después, cuando ya nadie recuerda qué pasó.
 
-**Casos de uso que la nombran.** CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`) · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`)
+**Casos de uso que la nombran.** CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-29 Devolver los aportes del fondo de garantía · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `auditoria.incidente_operativo`, `conciliacion_custodia`, `identidad.usuario`.
 
@@ -8477,7 +8360,7 @@ La cuenta corriente por participante (`participanteId`) es la que sostiene el es
 
 **Por qué existe.** No es lo mismo que un proveedor que no contesta. Un timeout deja el resultado desconocido y se vuelve a consultar; una firma que no coincide es evidencia y se conserva.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`)
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: `ck_discrepancia_moneda`.
 
@@ -8529,7 +8412,7 @@ La cuenta corriente por participante (`participanteId`) es la que sostiene el es
 
 Guardar la evaluación importa por dos razones opuestas: cuando el motor **acertó**, justifica ante el cliente por qué se le pidió MFA o se le rechazó una operación; cuando **se equivocó**, permite medir la tasa de falsos positivos y afinarlo. Sin registro, el motor antifraude es una caja negra que nadie puede mejorar ni defender.
 
-**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-11 Retirar saldo (`solicitarRetiro`) · CU-48 Calibrar reglas de cumplimiento y triar sus alertas
+**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-48 Calibrar reglas de cumplimiento y triar sus alertas
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_billetera`, `identidad.usuario`, `transaccion_billetera`.
 
@@ -8597,7 +8480,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** El JWT de evidencia es válido hasta que vence. Sin registrar su consumo, podría presentarse dos veces dentro de su vigencia.
 
-**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-149 Retirar el saldo del socio
+**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-149 Retirar el saldo del socio
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`.
 
@@ -8617,7 +8500,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Es también el punto donde se decide qué se guarda y qué no: se persiste `token_proveedor` y `hash_identificador`, **nunca el número completo de tarjeta ni de cuenta en claro**.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`) · CU-149 Retirar el saldo del socio
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-149 Retirar el saldo del socio
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `orden_recarga`, `orden_retiro`. Reglas nombradas: `ck_instrumento_fondeo_un_titular`, `ck_instrumento_sin_pan`.
 
@@ -8649,7 +8532,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Es el registro primario del que se deriva todo lo demás. Si se elimina, no hay sistema.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-14 Reversar una transacción (`reversarTransaccion`, `listarReversos`) · CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-53 Elevar un reclamo a segunda instancia · CU-139 Comprar a un aliado con saldo retenido · CU-148 Consultar las ventas y la billetera del socio
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-14 Reversar una transacción (`listarReversos`) · CU-15 Emitir extracto y certificado de saldo (`emitirExtracto`, `listarMovimientosBilletera`) · CU-53 Elevar un reclamo a segunda instancia · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_billetera`, `transaccion_billetera`. Reglas nombradas: `ix_movimiento_cuenta_fecha`.
 
@@ -8674,7 +8557,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Sin las líneas no hay doble partida, solo un total.
 
-**Casos de uso que la nombran.** CU-24 Registrar el asiento contable de una operación · CU-100 Abrir y cerrar el período contable (`listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`)
+**Casos de uso que la nombran.** CU-24 Registrar el asiento contable de una operación · CU-100 Abrir y cerrar el período contable (`emitirAvisoDePagoSimulado`, `emitirAvisosSimuladosDelGrupo`, `listarPagosSimuladosDelGrupo`, `consultarMiPagoSimulado`, `simularAvisoDeMiPago`, `listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`, `consultarSaldosDelPeriodo`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `cuenta_contable`. Reglas nombradas: `ck_movimiento_contable_un_lado`.
 
@@ -8694,7 +8577,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Para qué sirve.** Es el lado "banco" de la conciliación. Se enlaza con [[movimiento_bancario]] (M3) para reutilizar la ingesta de extractos que ya existe: no hay dos pipelines de conciliación, hay uno.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`) · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-57 Operar un punto de atención y arquear el efectivo
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-50 Conciliar la custodia y verificar el encaje (`ejecutarCierreDiario`, `listarConciliaciones`, `conciliarCustodia`) · CU-57 Operar un punto de atención y arquear el efectivo
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aportes.movimiento_bancario`, `cuenta_custodia`.
 
@@ -8761,7 +8644,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Porque esas entidades hablan de *obligaciones del grupo*; estas hablan de *saldo del titular*. Un retiro no es una entrega de fondo: es una persona sacando su propio dinero, sin relación con ningún pasanaku.
 
-**Casos de uso que la nombran.** CU-11 Retirar saldo (`solicitarRetiro`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`) · CU-42 Detectar umbral y registrar ROG · CU-57 Operar un punto de atención y arquear el efectivo · CU-149 Retirar el saldo del socio
+**Casos de uso que la nombran.** CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-42 Detectar umbral y registrar ROG · CU-57 Operar un punto de atención y arquear el efectivo · CU-149 Retirar el saldo del socio
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.proveedor_pago`, `cuenta_billetera`, `identidad.usuario`, `instrumento_fondeo`, `retencion_saldo`, `transaccion_billetera`. La referencian `solicitud_cierre_billetera`. Reglas nombradas: `uq_retiro_idem`, `ck_retiro_mfa`, `ck_retiro_doble_aprobacion`.
 
@@ -8797,7 +8680,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Porque los parámetros de riesgo cambian con la realidad del fraude, que se mueve más rápido que un ciclo de release. Y porque cuando el regulador pregunta "¿desde cuándo aplicaban ese umbral?", `vigente_desde` responde con fecha exacta.
 
-**Casos de uso que la nombran.** CU-09 Cambiar credenciales y solicitar la baja · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`)
+**Casos de uso que la nombran.** CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `cuenta_billetera`.
 
@@ -8874,7 +8757,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** La regla 91.1.4 exige idempotencia en toda operación de dinero. Sin la respuesta guardada, el reintento solo podría rechazarse, y la app no sabría si la primera vez salió bien.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`)
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `ck_respuesta_idem_hash`, `ck_respuesta_idem_expira`, `ck_respuesta_idem_http`, `ix_respuesta_idem_expiradas`.
 
@@ -8905,7 +8788,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Sin retenciones, la única forma de "apartar" plata es moverla a otra cuenta, lo que ensucia el extracto del usuario con movimientos que no entiende y rompe la trazabilidad. La retención es visible, reversible y explicable: *"Bs 500 reservados para tu aporte del 10 de marzo"*.
 
-**Casos de uso que la nombran.** CU-11 Retirar saldo (`solicitarRetiro`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `pagarAlTercero`, `consultarSaldo`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-21 Cobrar el aporte del período (`cobrarAporte`, `consultarEstadoDelParticipante`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `anotarRespuestaDesembolso`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `decidirCasoLft`) · CU-139 Comprar a un aliado con saldo retenido · CU-148 Consultar las ventas y la billetera del socio · CU-149 Retirar el saldo del socio
+**Casos de uso que la nombran.** CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `consultarSaldo`, `comprarAAliado`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-149 Retirar el saldo del socio
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_billetera`, `identidad.usuario`, `transaccion_billetera`. La referencian `bloqueo_saldo`, `orden_retiro`. Reglas nombradas: `ck_retencion_referencia_motivo`, `ck_retencion_expira`.
 
@@ -8934,7 +8817,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Sin él, en el libro solo se ve que hubo un movimiento inverso, pero no por qué. Y "por qué" es la primera pregunta de toda auditoría.
 
-**Casos de uso que la nombran.** CU-14 Reversar una transacción (`reversarTransaccion`, `listarReversos`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`)
+**Casos de uso que la nombran.** CU-14 Reversar una transacción (`listarReversos`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `transaccion_billetera`. La referencian `solicitud_reverso`. Reglas nombradas: `uq_reverso_original`, `ck_reverso_segregacion`.
 
@@ -9023,7 +8906,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Si el autorizador viaja en el cuerpo de una sola petición, cualquiera escribe el identificador de otra persona y los cuatro ojos son uno. Separar el pedido del hecho deja el reverso (`reverso_transaccion`) como registro de lo ejecutado, siempre con su autorizador, como exige `R-SEG-04`.
 
-**Casos de uso que la nombran.** CU-14 Reversar una transacción (`reversarTransaccion`, `listarReversos`)
+**Casos de uso que la nombran.** CU-14 Reversar una transacción (`listarReversos`)
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `reverso_transaccion`, `transaccion_billetera`. Reglas nombradas: `ck_solicitud_reverso_cuatro_ojos`, `ck_solicitud_reverso_resuelta`, `uq_solicitud_reverso_viva`.
 
@@ -9055,7 +8938,7 @@ Que la transacción sea una entidad separada de sus movimientos es lo que permit
 
 **Por qué existe.** Sin sobre transaccional, cada movimiento sería independiente y no habría forma de garantizar que un aporte deje la bolsa cuadrada: podría acreditarse el crédito al grupo y fallar el débito al participante.
 
-**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `pagarAlTercero`, `consultarSaldo`) · CU-14 Reversar una transacción (`reversarTransaccion`, `listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`cobrarAporte`, `consultarEstadoDelParticipante`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-26 Ejecutar el aval y subrogar la deuda (`ejecutarAval`) · CU-29 Devolver los aportes del fondo de garantía (`devolverFondo`) · CU-31 Devengar y cobrar la comisión (`devengarComision`, `anotarCobroDeComision`) · CU-33 Devolver comisión y emitir nota de crédito (`devolverComision`) · CU-41 Detectar umbral y registrar formulario PCC-01 · CU-42 Detectar umbral y registrar ROG · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`) · CU-139 Comprar a un aliado con saldo retenido · CU-148 Consultar las ventas y la billetera del socio · CU-149 Retirar el saldo del socio
+**Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `consultarSaldo`, `comprarAAliado`) · CU-14 Reversar una transacción (`listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-29 Devolver los aportes del fondo de garantía · CU-31 Devengar y cobrar la comisión (`devengarComision`, `anotarCobroDeComision`) · CU-33 Devolver comisión y emitir nota de crédito (`devolverComision`) · CU-41 Detectar umbral y registrar formulario PCC-01 · CU-42 Detectar umbral y registrar ROG · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-67 Disolver el grupo anticipadamente (`cerrarDisolucion`, `iniciarDisolucion`) · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-149 Retirar el saldo del socio
 
 **Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `grupos.grupo`, `identidad.dispositivo`, `identidad.sesion`, `identidad.usuario`. La referencian `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.registro_operacion_relevante`, `evaluacion_antifraude`, `movimiento_billetera`, `orden_recarga`, `orden_retiro`, `qr_transferencia`, `retencion_saldo`, `reverso_transaccion`, `solicitud_reverso`, `tarifas.cargo_comision`, `tarifas.costo_proveedor_operacion`, `tarifas.devolucion_comision`, `transferencia_p2p`. Reglas nombradas: `uq_tx_idem`, `uq_tx_inversion_origen`, `uq_tx_rescate_origen`, `uq_tx_compra_mercado_origen`, `uq_tx_compra_aliado_origen`, `ck_transaccion_billetera_moneda`, `uq_transaccion_billetera_asiento`, `ix_transaccion_ocurrida`.
 
@@ -9148,7 +9031,7 @@ Un contenido se vuelve obligatorio en este modelo: **que administrar no se cobra
 
 **Por qué existe.** Sin registro de capacitación no se puede exigir formación como requisito ni distinguir el error de buena fe del incumplimiento consciente.
 
-**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
+**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `comprobarDiligenciaReforzada`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
 
 **Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador`.
 
@@ -9199,7 +9082,7 @@ Un contenido se vuelve obligatorio en este modelo: **que administrar no se cobra
 
 **Por qué existe.** Sin ella, la habilitación sería un estado en la solicitud: se perdería quién aprobó, con qué requisitos cumplidos y por qué se revocó después.
 
-**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
+**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `comprobarDiligenciaReforzada`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
 
 **Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: `ck_decision_habilitacion_fase`, `ck_decision_habilitacion_resultado`, `ck_decision_habilitacion_revision`, `ck_decision_habilitacion_motivo`, `ck_decision_habilitacion_coherencia`, `uq_decision_habilitacion_resolucion`.
 
@@ -9382,7 +9265,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Qué NO lleva, y por qué importa.** No tiene `cuentaCobroId` ni `comisionAcumulada()`: **no hay nada que pagarle**, así que no hay a dónde pagarle. Si además participa en el grupo que administra, lo hace como participante normal (M2), con sus propias obligaciones (M3) y su turno (M4) — por la vía de siempre, sin trato especial.
 
-**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`) · CU-91 Firmar y rescindir el contrato de organizador (`firmarContrato`, `rescindirContrato`, `firmarHabilitacionBasica`, `emitirContrato`) · CU-92 Evaluar el desempeño del organizador (`evaluarDesempeno`) · CU-110 Dar de alta un anunciante y su cuenta publicitaria (`darDeAltaAnunciante`, `postularSocioComercial`, `verificarSocioComercial`)
+**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `comprobarDiligenciaReforzada`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`) · CU-91 Firmar y rescindir el contrato de organizador (`firmarContrato`, `rescindirContrato`, `firmarHabilitacionBasica`, `emitirContrato`) · CU-92 Evaluar el desempeño del organizador (`evaluarDesempeno`) · CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`)
 
 **Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `capacitacion_organizador`, `contrato_organizador`, `evaluacion_desempeno`, `grupos.grupo`, `sancion_organizador`. Reglas nombradas: `ck_organizador_moneda`.
 
@@ -9442,7 +9325,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Por qué existe.** Con requisitos hardcodeados, cada ajuste es un release y no queda registro de qué se le exigió a un organizador habilitado hace un año.
 
-**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
+**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `comprobarDiligenciaReforzada`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
 
 **Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
 
@@ -9512,7 +9395,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Por qué existe.** Sin solicitud formal, ser organizador sería marcar una casilla, y la plataforma estaría entregando la administración de dinero ajeno sin evaluación ni registro de quién autorizó qué.
 
-**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
+**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `comprobarDiligenciaReforzada`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
 
 **Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `diligencia_reforzada_comprobada`, `identidad.usuario`. Reglas nombradas: `uq_solicitud_organizador_pendiente`, `ck_solicitud_org_resuelta`, `ck_solicitud_org_rechazo_motivado`.
 
@@ -9563,7 +9446,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Por qué existe.** sin `anunciante`, cada tabla de campaña necesitaría dos FK opcionales (una a organizador, otra a socio comercial) repetidas en cada entidad de la cadena. Con `anunciante` como punto único, el resto del módulo es agnóstico a quién hay detrás.
 
-**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`darDeAltaAnunciante`, `postularSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`) · CU-138 Consultar el catálogo de aliados
+**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-138 Consultar el catálogo de aliados
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `socio_comercial`. La referencian `cuenta_publicitaria`, `pieza_creativa`. Reglas nombradas: `ck_anunciante_tipo_exclusivo`.
 
@@ -9583,7 +9466,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Por qué existe.** una pieza creativa puede reutilizarse en varios `anuncio` (la misma imagen en distintos conjuntos), y puede volver a revisión si el anunciante la reemplaza. Fusionarla con `anuncio` obligaría a re-moderar y a duplicar el archivo cada vez que se reutiliza.
 
-**Casos de uso que la nombran.** CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`)
+**Casos de uso que la nombran.** CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`)
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `conjunto_anuncios`, `pieza_creativa`. La referencian `impresion_anuncio`.
 
@@ -9602,7 +9485,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Para qué sirve.** separa "quién es el anunciante" de "cuánto está gastando y en qué". Un mismo anunciante puede tener varias campañas activas (una para captar postulantes a su grupo, otra para descargas de la app) y el límite de gasto se controla a nivel de cuenta, no de campaña, para que el anunciante no pueda desbordar su presupuesto abriendo campañas nuevas.
 
-**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`darDeAltaAnunciante`, `postularSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`)
+**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`)
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_publicitaria`, `identidad.usuario`. La referencian `conjunto_anuncios`. Reglas nombradas: `ck_campana_pub_consumo`, `ck_campana_pub_aprobacion`, `ck_campana_pub_vigencia`.
 
@@ -9635,7 +9518,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 - `activa`: una categoría inactiva no aparece en el carrusel ni admite publicaciones nuevas; las que ya la tienen se siguen viendo.
 - `creada_en`: cuándo se sembró.
 
-**Casos de uso que la nombran.** CU-140 Explorar la tienda por categorías, búsqueda y filtros · CU-144 Cargar el catálogo de un socio · CU-147 Gestionar los productos del socio
+**Casos de uso que la nombran.** CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-144 Cargar el catálogo de un socio · CU-147 Gestionar los productos del socio
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `publicacion_comercial`. Reglas nombradas: `ck_categoria_comercial_codigo`, `ck_categoria_comercial_icono`.
 
@@ -9680,7 +9563,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Por qué existe.** sin ella, un doble envío crearía dos retenciones (`clave_idempotencia` UNIQUE lo impide), la carrera «confirma vs. vence» no tendría un lugar donde resolverse con la precondición en el `UPDATE`, y el stock se devolvería más de una vez.
 
-**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido · CU-140 Explorar la tienda por categorías, búsqueda y filtros · CU-141 Calificar y reseñar una compra · CU-142 Sugerir al socio · CU-148 Consultar las ventas y la billetera del socio
+**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-142 Sugerir al socio · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`)
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `publicacion_comercial`, `socio_comercial`. La referencian `compra_a_aliado_operacion`, `resena_compra`, `sugerencia_socio`. Reglas nombradas: `ck_compra_a_aliado_moneda`, `ck_compra_a_aliado_retenida`, `ix_compra_a_aliado_pendientes`.
 
@@ -9710,7 +9593,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Por qué existe.** la clave de la compra identifica la compra, no las operaciones posteriores; sin esta tabla la confirmación no sería idempotente por su propia clave.
 
-**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido · CU-140 Explorar la tienda por categorías, búsqueda y filtros
+**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`)
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `compra_a_aliado`.
 
@@ -9728,7 +9611,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Por qué existe.** el inventario de una app financiera es limitado y sensible — no se puede poner un banner de un tercero en medio del flujo de pago. Tener el inventario como catálogo con `capacidad_maxima_simultanea` permite controlar cuántos anuncios compiten por el mismo espacio a la vez, y qué espacios existen es una decisión de producto, no algo que cualquier anunciante inventa.
 
-**Casos de uso que la nombran.** CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`)
+**Casos de uso que la nombran.** CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`)
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `campana_publicitaria`, `espacio_publicitario`, `segmento_audiencia`. La referencian `anuncio`.
 
@@ -9774,7 +9657,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Para qué sirve.** separa "quién es el anunciante" de "cuánto está gastando y en qué". Un mismo anunciante puede tener varias campañas activas (una para captar postulantes a su grupo, otra para descargas de la app) y el límite de gasto se controla a nivel de cuenta, no de campaña, para que el anunciante no pueda desbordar su presupuesto abriendo campañas nuevas.
 
-**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`darDeAltaAnunciante`, `postularSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
+**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-111 Crear y aprobar una campaña publicitaria (`crearCampana`, `aprobarCampana`, `rechazarCampana`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `anunciante`. La referencian `campana_publicitaria`, `factura_publicidad`. Reglas nombradas: `uq_cuenta_publicitaria_anunciante`, `ck_cuenta_publicitaria_consumo`.
 
@@ -9804,7 +9687,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 - `clave_idempotencia`: la `Idempotency-Key` de `denunciarResena`; repetirla devuelve la misma denuncia.
 - `creada_en`: cuándo se denunció.
 
-**Casos de uso que la nombran.** CU-141 Calificar y reseñar una compra
+**Casos de uso que la nombran.** CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`)
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `resena_compra`. Reglas nombradas: `uq_denuncia_resena_denunciante`.
 
@@ -10087,7 +9970,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Por qué existe.** una pieza creativa puede reutilizarse en varios `anuncio` (la misma imagen en distintos conjuntos), y puede volver a revisión si el anunciante la reemplaza. Fusionarla con `anuncio` obligaría a re-moderar y a duplicar el archivo cada vez que se reutiliza.
 
-**Casos de uso que la nombran.** CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`) · CU-138 Consultar el catálogo de aliados · CU-140 Explorar la tienda por categorías, búsqueda y filtros · CU-144 Cargar el catálogo de un socio · CU-147 Gestionar los productos del socio
+**Casos de uso que la nombran.** CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-113 Entregar un anuncio y medir su desempeño (`programarAnuncio`, `registrarConversion`, `entregarAnuncio`, `registrarClic`) · CU-138 Consultar el catálogo de aliados · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-144 Cargar el catálogo de un socio · CU-147 Gestionar los productos del socio
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `anunciante`. La referencian `anuncio`, `publicacion_comercial`, `revision_creativa`. Reglas nombradas: `ix_pieza_creativa_busqueda`.
 
@@ -10108,7 +9991,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Por qué existe.** `pieza_creativa` describe qué se muestra, no qué se vende ni a cuánto. Ponerle precio a la pieza mezclaría la moderación de un anuncio con una oferta comercial que tiene su propio ciclo (se pausa, vence o se retira sin volver a moderar). Es la primera tabla de `CommercialPublication` (M16, `docs/planes/21 …` §1.1), apoyada en M14 como pide ese plan.
 
-**Casos de uso que la nombran.** CU-138 Consultar el catálogo de aliados · CU-139 Comprar a un aliado con saldo retenido · CU-140 Explorar la tienda por categorías, búsqueda y filtros · CU-144 Cargar el catálogo de un socio · CU-147 Gestionar los productos del socio
+**Casos de uso que la nombran.** CU-138 Consultar el catálogo de aliados · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-144 Cargar el catálogo de un socio · CU-147 Gestionar los productos del socio
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `categoria_comercial`, `pieza_creativa`, `socio_comercial`. La referencian `compra_a_aliado`, `fila_importacion_catalogo`, `resena_compra`. Reglas nombradas: `ck_publicacion_comercial_vigencia`, `ck_publicacion_comercial_moneda`, `ix_publicacion_comercial_catalogo`, `ck_publicacion_comercial_stock`, `ix_publicacion_comercial_categoria_catalogo`.
 
@@ -10136,7 +10019,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Por qué existe.** el modelo no tenía cómo decir qué persona actúa por un comercio; confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro.
 
-**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido · CU-141 Calificar y reseñar una compra · CU-142 Sugerir al socio · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-145 Invitar y administrar a los usuarios del socio · CU-146 Editar el perfil del socio
+**Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-142 Sugerir al socio · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-145 Invitar y administrar a los usuarios del socio (`consultarRepresentacion`, `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`) · CU-146 Editar el perfil del socio (`verPerfilDelPortal`, `editarPerfilDelSocio`)
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `socio_comercial`. Reglas nombradas: `uq_representante_socio_usuario`.
 
@@ -10170,7 +10053,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 - `clave_idempotencia`: la clave del envío; repetirla devuelve la misma reseña.
 - `creada_en` y `actualizada_en`: cuándo se escribió y cuándo cambió su estado o su respuesta.
 
-**Casos de uso que la nombran.** CU-140 Explorar la tienda por categorías, búsqueda y filtros · CU-141 Calificar y reseñar una compra · CU-150 Ver la analítica y el sentimiento del socio
+**Casos de uso que la nombran.** CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-150 Ver la analítica y el sentimiento del socio
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `compra_a_aliado`, `identidad.usuario`, `publicacion_comercial`, `socio_comercial`. La referencian `denuncia_resena`. Reglas nombradas: `ck_resena_compra_respuesta`, `uq_resena_compra_clave_respuesta`.
 
@@ -10200,7 +10083,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Por qué existe.** una pieza creativa puede reutilizarse en varios `anuncio` (la misma imagen en distintos conjuntos), y puede volver a revisión si el anunciante la reemplaza. Fusionarla con `anuncio` obligaría a re-moderar y a duplicar el archivo cada vez que se reutiliza.
 
-**Casos de uso que la nombran.** CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`) · CU-147 Gestionar los productos del socio
+**Casos de uso que la nombran.** CU-112 Moderar una pieza creativa (`subirPiezaCreativa`, `moderarPiezaCreativa`, `confirmarImportacionDeCatalogo`) · CU-147 Gestionar los productos del socio
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `pieza_creativa`. Reglas nombradas: `ck_revision_creativa_motivo`.
 
@@ -10253,7 +10136,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Por qué existe.** sin `anunciante`, cada tabla de campaña necesitaría dos FK opcionales (una a organizador, otra a socio comercial) repetidas en cada entidad de la cadena. Con `anunciante` como punto único, el resto del módulo es agnóstico a quién hay detrás.
 
-**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`darDeAltaAnunciante`, `postularSocioComercial`, `verificarSocioComercial`) · CU-138 Consultar el catálogo de aliados · CU-140 Explorar la tienda por categorías, búsqueda y filtros · CU-142 Sugerir al socio · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-144 Cargar el catálogo de un socio · CU-146 Editar el perfil del socio · CU-147 Gestionar los productos del socio
+**Casos de uso que la nombran.** CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`) · CU-138 Consultar el catálogo de aliados · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-142 Sugerir al socio · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-144 Cargar el catálogo de un socio · CU-146 Editar el perfil del socio (`verPerfilDelPortal`, `editarPerfilDelSocio`) · CU-147 Gestionar los productos del socio
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `anunciante`, `compra_a_aliado`, `documento_socio_comercial`, `expediente_kyb_socio`, `importacion_catalogo`, `publicacion_comercial`, `representante_socio_comercial`, `resena_compra`, `sugerencia_socio`. Reglas nombradas: `ix_socio_comercial_busqueda`.
 
@@ -10478,7 +10361,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma de cobro por configuración: el devengo no cambia, cambia por dónde se cobra.
 
-**Casos de uso que la nombran.** CU-11 Retirar saldo (`solicitarRetiro`) · CU-31 Devengar y cobrar la comisión (`devengarComision`, `anotarCobroDeComision`)
+**Casos de uso que la nombran.** CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-31 Devengar y cobrar la comisión (`devengarComision`, `anotarCobroDeComision`)
 
 **Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.obligacion_aporte`, `devengo_comision`, `entregas.deduccion_entrega`, `nucleo_financiero.transaccion_billetera`. Reglas nombradas: `uq_cargo_deduccion`, `uq_cargo_comision_cobrado`.
 
@@ -10988,7 +10871,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 
 **Por qué existe.** Porque sin congelamiento, cambiar el aporte al fondo cambiaría retroactivamente las reglas de un ciclo en curso. Es append-only para el rol de la aplicación.
 
-**Casos de uso que la nombran.** CU-132 Registrar, aprobar y congelar parámetros financieros
+**Casos de uso que la nombran.** CU-132 Registrar, aprobar y congelar parámetros financieros (`resolverNombresDeUsuariosInternos`, `listarVersionesDeParametro`)
 
 **Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `parametro_financiero`, `version_parametro`. Reglas nombradas: `uq_parametro_congelado_grupo`.
 
@@ -11009,7 +10892,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 
 **Por qué existe.** Porque un parámetro escrito en un `.yml` o en el código cambia sin que nadie lo apruebe ni quede rastro (DECISIONES, tanda 6).
 
-**Casos de uso que la nombran.** CU-132 Registrar, aprobar y congelar parámetros financieros
+**Casos de uso que la nombran.** CU-132 Registrar, aprobar y congelar parámetros financieros (`resolverNombresDeUsuariosInternos`, `listarVersionesDeParametro`)
 
 **Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `parametro_congelado_grupo`, `version_parametro`.
 
@@ -11159,7 +11042,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 
 **Por qué existe.** Porque un parámetro financiero decide cuánto paga cada participante; sin versión ni aprobación, nadie podría reconstruir con qué valor se calculó un recargo o una devolución.
 
-**Casos de uso que la nombran.** CU-132 Registrar, aprobar y congelar parámetros financieros
+**Casos de uso que la nombran.** CU-132 Registrar, aprobar y congelar parámetros financieros (`resolverNombresDeUsuariosInternos`, `listarVersionesDeParametro`)
 
 **Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `parametro_financiero`. La referencian `parametro_congelado_grupo`. Reglas nombradas: `ck_version_parametro_cuatro_ojos`, `ck_version_parametro_aprobada_completa`, `ck_version_parametro_valor`.
 
@@ -11229,7 +11112,7 @@ La raíz Merkle permite algo más fino: `pruebaDeInclusion(eventoId)` le da a un
 
 **Por qué existe.** Sin sello, la transparencia es una promesa: "confiá en que no editamos nada". Con sello, es verificable por cualquiera, incluso contra la plataforma misma. **Esa diferencia es la propuesta de valor del módulo.**
 
-**Casos de uso que la nombran.** CU-60 Sortear los turnos (`consultarPrimeraCuota`, `comprometerSorteo`, `revelarSorteo`, `verificarSorteo`) · CU-72 Sellar el bloque de transparencia (`listarBloques`, `sellarBloque`) · CU-73 Verificar la cadena de transparencia (`verificarCadena`)
+**Casos de uso que la nombran.** CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-72 Sellar el bloque de transparencia (`listarBloques`, `sellarBloque`) · CU-73 Verificar la cadena de transparencia (`verificarCadena`)
 
 **Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`. La referencian `registro_sellado`. Reglas nombradas: `uq_bloque_grupo_numero`, `ck_bloque_genesis`.
 
@@ -11404,7 +11287,7 @@ Los 19 tipos cubren todo el ciclo: desde `APORTE_ANTICIPADO` (que **suma**, porq
 
 **Por qué existe.** Sin eventos, el puntaje es un número que alguien escribió y que no se puede explicar, auditar ni recalcular con un modelo nuevo.
 
-**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`declararIncumplimiento`, `presentarDescargo`, `resolverDescargo`) · CU-26 Ejecutar el aval y subrogar la deuda (`ejecutarAval`) · CU-62 Permutar turnos entre participantes (`solicitarPermuta`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-70 Registrar un evento de reputación (`registrarEventoReputacion`, `compensarEventoReputacion`) · CU-71 Recalcular el puntaje de reputación (`recalcularPuntaje`, `tomarSnapshotReputacion`) · CU-74 Otorgar y revocar una insignia (`evaluarInsignias`, `revocarInsignia`) · CU-76 Reseñar a un participante y moderar la reseña (`publicarResena`, `moderarResena`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-62 Permutar turnos entre participantes · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`) · CU-70 Registrar un evento de reputación (`registrarEventoReputacion`, `compensarEventoReputacion`) · CU-71 Recalcular el puntaje de reputación (`recalcularPuntaje`, `tomarSnapshotReputacion`) · CU-74 Otorgar y revocar una insignia (`evaluarInsignias`, `revocarInsignia`) · CU-76 Reseñar a un participante y moderar la reseña (`publicarResena`, `moderarResena`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
 **Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `evento_reputacion`, `grupos.grupo`, `grupos.participante`, `identidad.usuario`. La referencian `evento_reputacion`. Reglas nombradas: `uq_evento_reputacion_hecho`.
 
@@ -11608,7 +11491,7 @@ Esto permite que la verificación sea genuinamente pública sin convertir el lib
 
 **Por qué existe.** El bloque sella un conjunto; el registro es cada elemento del conjunto y lo que hace posible la prueba de inclusión individual.
 
-**Casos de uso que la nombran.** CU-72 Sellar el bloque de transparencia (`listarBloques`, `sellarBloque`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`)
+**Casos de uso que la nombran.** CU-72 Sellar el bloque de transparencia (`listarBloques`, `sellarBloque`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`)
 
 **Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `bloque_transparencia`.
 

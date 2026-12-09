@@ -1,0 +1,15 @@
+ASIENTO | tarifas.comision_devengada | debe=11.30 haber=11.30 lineas=3 | consumido 2 veces -> asientos=1
+ASIENTO | entrega con deuda cubierta por el fondo | debe=1000.00 haber=1000.00 lineas=3 | consumido 2 veces -> asientos=1 | reserva del fondo +100.00
+ASIENTO | entrega con deduccion | debe=1000.00 haber=1000.00 lineas=3 | consumido 2 veces -> asientos=1 | deduccion sin mapeo -> AP-CU24-02, asientos=0
+ASIENTO | evento desembolso_acreditado | debe=6000.00 haber=6000.00 | consumido 2 veces -> asientos=1
+ASIENTO | garantia.fondo_devuelto | debe=40.00 haber=40.00 lineas=2 | consumido 2 veces -> asientos=1 | reserva 0 -> -40.00 | contra-asiento -> 0.00
+REEMBOLSO | aporte 500 -> reembolso 200 | libro usuario=700.00 grupo=300.00 | contra-asiento D grupos 200 / H usuarios 200 | entregado 3 veces -> transacciones DEVOLUCION=1 | debe-haber de aporte + contra-asiento=0.00
+BUILD SUCCESSFUL in 17s
+testsuite name="bo.aportaya.nucleofinanciero.CU24ComisionEventosTest" tests="3" skipped="0" failures="0"
+testsuite name="bo.aportaya.nucleofinanciero.CU24EntregaConReposicionTest" tests="1" skipped="0" failures="0"
+testsuite name="bo.aportaya.nucleofinanciero.CU24EntregasEventosTest" tests="3" skipped="0" failures="0"
+testsuite name="bo.aportaya.nucleofinanciero.CU24FondoDevueltoEventosTest" tests="3" skipped="0" failures="0"
+testsuite name="bo.aportaya.nucleofinanciero.CUConsumoDeReembolsosTest" tests="3" skipped="0" failures="0"
+testsuite name="bo.aportaya.entregas.CU22DeduccionDeLaEntregaTest" tests="4" skipped="0" failures="0"
+testsuite name="bo.aportaya.entregas.dominio.DeduccionesDeLaEntregaTest" tests="4" skipped="0" failures="0"
+testsuite name="bo.aportaya.garantia.dominio.AsientoDeDevolucionDelFondoTest" tests="2" skipped="0" failures="0"

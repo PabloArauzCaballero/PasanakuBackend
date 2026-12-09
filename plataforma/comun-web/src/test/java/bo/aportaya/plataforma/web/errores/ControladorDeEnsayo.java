@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.idempotencia.IdempotenciaConflicto;
 import bo.aportaya.plataforma.web.idempotencia.IdempotenciaEnProceso;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -138,6 +139,12 @@ public class ControladorDeEnsayo {
     @Permiso("BILLETERA_VER")
     public Salida retirada() {
         throw new OperacionRetirada(CodigoError.de(21, 9), "Esa operacion ya no existe.");
+    }
+
+    @GetMapping("/ensayo/servicio-no-disponible")
+    @Permiso("BILLETERA_VER")
+    public Salida servicioNoDisponible() {
+        throw new ServicioNoDisponible(CodigoError.de(64, 9), "No pudimos verificar tu identidad ahora.", 60);
     }
 
     @GetMapping("/ensayo/regla-del-dominio")

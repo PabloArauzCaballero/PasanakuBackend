@@ -2,7 +2,6 @@ package bo.aportaya.garantia.web;
 
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
@@ -21,7 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * CU-23 · la cobertura ya no se pide a mano (F1.L2.M02). Mora, monto y aprobador del pedido decidian dinero sin
- * expediente firme; la ruta queda {@code deprecated}, responde 410 y no hay caso de uso detras al que llamar.
+ * expediente firme; la ruta salio del contrato (garantia 2.0.0), no existe y no hay caso de uso detras al que llamar.
  */
 @PruebaWeb(IncumplimientosController.class)
 class CU23CoberturaManualRetiradaWebTest {
@@ -46,7 +45,7 @@ class CU23CoberturaManualRetiradaWebTest {
 
     @Test
     @DisplayName(
-            "Dado un expediente de incumplimiento · Cuando alguien pide la cobertura a mano con monto, mora y aprobador · Entonces responde 410 AP-CU23-14 y no se ejecuta ningún caso de uso")
+            "Dado un expediente de incumplimiento · Cuando alguien pide la cobertura a mano con monto, mora y aprobador · Entonces la ruta ya no existe (404) y no se ejecuta ningún caso de uso")
     void criterio3() throws Exception {
         mvc.perform(
                         post("/incumplimientos/{id}/cobertura", "b2000000-0000-4000-8000-000000000001")
@@ -57,9 +56,7 @@ class CU23CoberturaManualRetiradaWebTest {
                                 {"montoSolicitado":{"monto":"500.00","moneda":"BOB"},"diasMora":10,
                                  "aprobadaPor":"b2000000-0000-4000-8000-000000000009"}
                                 """))
-                .andExpect(status().isGone())
-                .andExpect(jsonPath("$.codigo").value("AP-CU23-14"))
-                .andExpect(jsonPath("$.trazaId").exists());
+                .andExpect(status().isNotFound());
         verifyNoInteractions(cu25, cu27, cu66, reclamosEnCurso);
     }
 }

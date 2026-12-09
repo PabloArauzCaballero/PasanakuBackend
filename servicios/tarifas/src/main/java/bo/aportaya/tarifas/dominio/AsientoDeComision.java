@@ -26,10 +26,25 @@ import java.util.UUID;
  */
 public record AsientoDeComision(UUID devengoId, Dinero total, Dinero impuesto) {
 
+    /**
+     * D21 · cada cuenta lleva su codigo del plan (decision de Pablo): D 1.2.01 cuentas por cobrar de comisiones, H 4.1
+     * ingreso, H 2.2.01 impuesto por pagar. Es una constante de la DECISION, no una lectura del plan (regla 98.1): quien
+     * registra, {@code nucleo-financiero}, verifica que el codigo exista en SU plan antes de asentar.
+     */
     public enum Cuenta {
-        COMISIONES_POR_COBRAR,
-        INGRESO_COMISIONES,
-        IMPUESTO_POR_PAGAR
+        COMISIONES_POR_COBRAR("1.2.01"),
+        INGRESO_COMISIONES("4.1"),
+        IMPUESTO_POR_PAGAR("2.2.01");
+
+        private final String codigo;
+
+        Cuenta(String codigo) {
+            this.codigo = codigo;
+        }
+
+        public String codigo() {
+            return codigo;
+        }
     }
 
     public static final String ORIGEN_TIPO = "COMISION";
@@ -74,6 +89,8 @@ public record AsientoDeComision(UUID devengoId, Dinero total, Dinero impuesto) {
                         .map(p -> Map.<String, Object>of(
                                 "cuenta",
                                 p.cuenta().name(),
+                                "cuentaCodigo",
+                                p.cuenta().codigo(),
                                 "debe",
                                 p.debe().toString(),
                                 "haber",

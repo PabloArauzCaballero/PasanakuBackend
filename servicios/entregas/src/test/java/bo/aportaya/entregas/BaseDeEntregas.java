@@ -6,7 +6,6 @@ import bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso;
 import bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp;
 import bo.aportaya.entregas.aplicacion.RegistroDelFondeo;
-import bo.aportaya.entregas.infraestructura.CesionRepositorio;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
@@ -120,13 +119,7 @@ abstract class BaseDeEntregas {
         // siguen quedando FUERA de ella, como en el servicio real.
         registroDelFondeo =
                 new RegistroDelFondeo(
-                        datos,
-                        new FondeoRepositorio(),
-                        entregas,
-                        new CesionRepositorio(),
-                        outbox,
-                        Reloj.delSistema(),
-                        Duration.ofHours(24)) {
+                        datos, new FondeoRepositorio(), entregas, outbox, Reloj.delSistema(), Duration.ofHours(24)) {
                     @Override
                     public Salida registrar(
                             Entrada e,

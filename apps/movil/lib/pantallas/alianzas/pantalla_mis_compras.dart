@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/esqueleto.dart';
@@ -30,50 +31,47 @@ class PantallaMisCompras extends ConsumerWidget {
         titulo: TextosDeMisCompras.titulo,
         cuerpo: SafeArea(
           top: false,
-          child: RefreshIndicator(
-            onRefresh: () => ref.refresh(misComprasProvider.future),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(Espacio.s4),
-              children: [
-                EstadoDePantalla<EstadoDeMisCompras>(
-                  valor: compras,
-                  etiquetaDeCarga: TextosDeMisCompras.cargando,
-                  esqueleto: const Esqueleto(filas: 4, alto: Espacio.s7),
-                  reintentar: () => ref.invalidate(misComprasProvider),
-                  vacio: (d) => d.items.isEmpty,
-                  tituloVacio: TextosDeMisCompras.vacioTitulo,
-                  mensajeVacio: TextosDeMisCompras.vacioDetalle,
-                  iconoVacio: IconosDeMarca.tienda,
-                  accionVacio: Boton(
-                    key: const ValueKey('mis-compras-ir-a-la-tienda'),
-                    texto: TextosDeMisCompras.irALaTienda,
-                    variante: BotonVariante.secundario,
-                    onPressed: () => context.go(rutaDeLaTienda),
-                  ),
-                  exito: (d) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final c in d.items)
-                        FilaDeMiCompra(
-                          compra: c,
-                          alCalificar: () =>
-                              HojaDeCalificar.mostrar(context, c),
-                          alTocarSocio: () =>
-                              context.push(rutaDelSocio(c.socio.socioId)),
-                        ),
-                      if (d.proximoCursor != null)
-                        PieDelCatalogo(
-                          texto: TextosDeMisCompras.verMas,
-                          textoDeFallo: TextosDeMisCompras.verMasFallo,
-                          cargarMas: () =>
-                              ref.read(misComprasProvider.notifier).cargarMas(),
-                        ),
-                    ],
-                  ),
+          child: ListaConRefrescoDeMarca(
+            alRefrescar: () => ref.refresh(misComprasProvider.future),
+
+            padding: const EdgeInsets.all(Espacio.s4),
+            children: [
+              EstadoDePantalla<EstadoDeMisCompras>(
+                valor: compras,
+                etiquetaDeCarga: TextosDeMisCompras.cargando,
+                esqueleto: const Esqueleto(filas: 4, alto: Espacio.s7),
+                reintentar: () => ref.invalidate(misComprasProvider),
+                vacio: (d) => d.items.isEmpty,
+                tituloVacio: TextosDeMisCompras.vacioTitulo,
+                mensajeVacio: TextosDeMisCompras.vacioDetalle,
+                iconoVacio: IconosDeMarca.tienda,
+                accionVacio: Boton(
+                  key: const ValueKey('mis-compras-ir-a-la-tienda'),
+                  texto: TextosDeMisCompras.irALaTienda,
+                  variante: BotonVariante.secundario,
+                  onPressed: () => context.go(rutaDeLaTienda),
                 ),
-              ],
-            ),
+                exito: (d) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final c in d.items)
+                      FilaDeMiCompra(
+                        compra: c,
+                        alCalificar: () => HojaDeCalificar.mostrar(context, c),
+                        alTocarSocio: () =>
+                            context.push(rutaDelSocio(c.socio.socioId)),
+                      ),
+                    if (d.proximoCursor != null)
+                      PieDelCatalogo(
+                        texto: TextosDeMisCompras.verMas,
+                        textoDeFallo: TextosDeMisCompras.verMasFallo,
+                        cargarMas: () =>
+                            ref.read(misComprasProvider.notifier).cargarMas(),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

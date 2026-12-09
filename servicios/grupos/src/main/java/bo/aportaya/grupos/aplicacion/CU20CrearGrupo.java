@@ -55,6 +55,9 @@ public class CU20CrearGrupo {
      */
     private final BigDecimal quorumPorOmision;
 
+    /** Tope del piloto (D31): grupos vivos en toda la plataforma. 0 = pausa de altas. */
+    private final int maximoDeGruposDelPiloto;
+
     public CU20CrearGrupo(
             Datos datos,
             CreacionRepositorio creacion,
@@ -62,7 +65,13 @@ public class CU20CrearGrupo {
             Reloj reloj,
             Ids ids,
             @org.springframework.beans.factory.annotation.Value("${aportaya.grupos.quorum-por-omision}")
-                    BigDecimal quorumPorOmision) {
+                    BigDecimal quorumPorOmision,
+            @org.springframework.beans.factory.annotation.Value("${aportaya.piloto.max-grupos-vivos}")
+                    int maximoDeGruposDelPiloto) {
+        if (maximoDeGruposDelPiloto < 0) {
+            throw new IllegalStateException("aportaya.piloto.max-grupos-vivos no puede ser negativo");
+        }
+        this.maximoDeGruposDelPiloto = maximoDeGruposDelPiloto;
         this.datos = datos;
         this.creacion = creacion;
         this.outbox = outbox;
@@ -101,6 +110,7 @@ public class CU20CrearGrupo {
                 }
                 return new SalidaCreacion(alta.grupoId(), alta.fondo());
             }
+            LimiteDelPilotoDeGrupos.exigirCupo(dsl, maximoDeGruposDelPiloto);
             UUID grupo = creacion.crear(
                     dsl, entrada.datos(), codigoPublico(), quorumPorOmision, entrada.reputacionMinima(), ahora);
             creacion.configurar(dsl, grupo);

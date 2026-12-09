@@ -28,6 +28,10 @@ spring:
       auto-offset-reset: earliest
 
 aportaya:
+  piloto:
+    # D31 (Pablo, 2026-12-09, DECISIONES.md D31): tamaño del piloto. PROVISIONAL del piloto hasta confirmacion de
+    # Cumplimiento. Se controla en el servidor (AP-CU01-14); 0 = pausa de altas sin tocar cuentas existentes.
+    max-personas: ${PILOTO_MAX_PERSONAS:100}
   # H4.S3.M4: el expediente es de kyc. El alta le pregunta y le reenvia el documento (AMB-F11) y la confirmacion de
   # correo le pide el borrador (AMB-F5), siempre fuera de una transaccion, con tiempo maximo y circuit breaker.
   servicios:
