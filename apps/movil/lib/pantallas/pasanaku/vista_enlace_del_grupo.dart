@@ -26,6 +26,8 @@ class VistaEnlaceDelGrupo extends StatelessWidget {
     required this.alGenerarOtro,
     required this.alAnular,
     this.nombre,
+    this.resumen,
+    this.claveDeLaTarjeta,
   });
 
   final String? enlace;
@@ -40,6 +42,12 @@ class VistaEnlaceDelGrupo extends StatelessWidget {
 
   /// El nombre del grupo, si se conoce: va en la tarjeta de invitación.
   final String? nombre;
+
+  /// Aporte, cada cuánto y cupos libres, armado con lo que dice el servidor; va en la tarjeta.
+  final String? resumen;
+
+  /// Para convertir la tarjeta en la imagen que se comparte.
+  final GlobalKey? claveDeLaTarjeta;
 
   @override
   Widget build(BuildContext context) {
@@ -86,11 +94,15 @@ class VistaEnlaceDelGrupo extends StatelessWidget {
             const SizedBox(height: Espacio.s3),
             // H7.S2.M2: el QR viaja dentro de la tarjeta de invitación, con el nombre del grupo
             // y la vista previa del enlace.
-            TarjetaDeInvitacion(
-              nombre: nombre,
-              enlace: e,
-              etiquetaDelQr: TextosEnlaceDelGrupo.qrEtiqueta,
-              claveDelQr: const ValueKey('qr-enlace-del-grupo'),
+            RepaintBoundary(
+              key: claveDeLaTarjeta,
+              child: TarjetaDeInvitacion(
+                nombre: nombre,
+                resumen: resumen,
+                enlace: e,
+                etiquetaDelQr: TextosEnlaceDelGrupo.qrEtiqueta,
+                claveDelQr: const ValueKey('qr-enlace-del-grupo'),
+              ),
             ),
             const SizedBox(height: Espacio.s3),
             Boton(

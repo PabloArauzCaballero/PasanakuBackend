@@ -20,6 +20,7 @@ import 'aporte/cuota_a_pagar.dart';
 import 'aporte/dominio/motivos_del_aporte.dart';
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
 import 'aporte/dominio/saldo_para_la_cuota.dart';
+import 'aporte/seccion_de_desglose.dart';
 import 'aporte/textos_del_aporte.dart';
 import 'aporte_registrado.dart';
 import 'dominio/cu21_pagar_cuota_con_saldo.dart';
@@ -111,6 +112,7 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
                               reintentar: () =>
                                   ref.invalidate(obligacionProvider(id)),
                             ),
+                            SeccionDeDesglose(obligacionId: id),
                             const SizedBox(height: Espacio.s3),
                             Text(
                               TextosPasanaku.seCobraDelSaldo,

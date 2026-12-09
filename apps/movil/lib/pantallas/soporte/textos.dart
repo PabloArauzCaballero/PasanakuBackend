@@ -37,6 +37,8 @@ abstract final class TextosSoporte {
 
   static String avanceDe(int hechos, int total) =>
       '$hechos de $total tutoriales completados';
+  static String cantidadDeTutoriales(int n) =>
+      n == 1 ? '1 tutorial' : '$n tutoriales';
   static String minutos(int n) => '$n min';
   static String pasos(int n) => n == 1 ? '1 paso' : '$n pasos';
 }

@@ -17,6 +17,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../dominio/cu12_transferir_saldo.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
+import 'contacto_de_transferencia.dart';
+import 'hoja_de_transferencia.dart';
 import 'textos.dart';
 
 const _tipos = {
@@ -44,6 +46,26 @@ class _PantallaTransferirState extends ConsumerState<PantallaTransferir>
 
   bool get _puedeEnviar =>
       _monto != null && _destino.isNotEmpty && _concepto.isNotEmpty;
+
+  /// H6.S1.M4: el resumen se confirma en una hoja; cerrarla no envía nada.
+  Future<void> _confirmarYEnviar(TransferirSaldo notifier) async {
+    final monto = _monto!;
+    final confirmo = await confirmarTransferencia(
+      context,
+      monto: monto,
+      destino: _destino,
+      concepto: _concepto,
+      tipo: _tipo,
+    );
+    if (!confirmo || !mounted) return;
+    await notifier.enviar(
+      cuentaOrigenId: widget.cuentaOrigenId,
+      monto: monto,
+      tipoDestino: _tipo,
+      valorDestino: _destino,
+      concepto: _concepto,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +119,7 @@ class _PantallaTransferirState extends ConsumerState<PantallaTransferir>
                             const SizedBox(height: Espacio.s6),
                             CampoMontoGrande(
                               etiqueta: TextosBilletera.montoATransferir,
+                              tecladoPropio: true,
                               onChanged: (v) => setState(() => _monto = v),
                             ),
                             const SizedBox(height: Espacio.s6),
@@ -109,6 +132,11 @@ class _PantallaTransferirState extends ConsumerState<PantallaTransferir>
                                   ? TextosBilletera.grupoQueRecibe
                                   : TextosBilletera.aliasDeQuienRecibe,
                               onChanged: (v) => setState(() => _destino = v),
+                            ),
+                            const SizedBox(height: Espacio.s3),
+                            ContactoDeTransferencia(
+                              destino: _destino,
+                              tipo: _tipo,
                             ),
                             const SizedBox(height: Espacio.s3),
                             Campo(
@@ -143,13 +171,7 @@ class _PantallaTransferirState extends ConsumerState<PantallaTransferir>
                       hayConcepto: _concepto.isNotEmpty,
                     ),
                     onPressed: _puedeEnviar
-                        ? () => notifier.enviar(
-                            cuentaOrigenId: widget.cuentaOrigenId,
-                            monto: _monto!,
-                            tipoDestino: _tipo,
-                            valorDestino: _destino,
-                            concepto: _concepto,
-                          )
+                        ? () => _confirmarYEnviar(notifier)
                         : null,
                   ),
                 ),
