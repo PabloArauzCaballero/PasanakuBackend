@@ -41,7 +41,7 @@ import { TablaOperaciones } from './tabla-operaciones'
         <ap-estado-vacio
           motivo="porFiltro"
           titulo="Ninguna operación coincide con la búsqueda o filtros"
-          mensaje="Intenta ajustar el texto de búsqueda o restablecer los filtros de servicio y método."
+          explicacion="Intenta ajustar el texto de búsqueda o restablecer los filtros de servicio y método."
           (actuar)="limpiarFiltros()"
         />
       } @else {

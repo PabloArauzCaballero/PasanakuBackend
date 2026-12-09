@@ -1,0 +1,10 @@
+ejemplos: 0 creados · 0 borrados (operacion quitada del contrato) · 0 reescritos por retiro (410) · 513 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+simulado: 2585 ejemplos inyectados · 463 rutas en generado/prism/todos.yaml
+[37m      3 │ import type { SalidaPlazoHabil } from [32m'clientes/angular/grupos'[37m
+        ╵                                       [32m~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+
+
+Output location: /home/user/PasanakuBackend/apps/web/dist/web
+

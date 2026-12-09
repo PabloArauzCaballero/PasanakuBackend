@@ -1,0 +1,22 @@
+BUILD SUCCESSFUL in 52s
+bo.aportaya.nucleofinanciero.CU14CargosTest 4 0 0 0
+bo.aportaya.nucleofinanciero.CU14ContraAsientoAdopcionTest 5 0 0 0
+bo.aportaya.nucleofinanciero.CU14ContraAsientoBordesTest 3 0 0 0
+bo.aportaya.nucleofinanciero.CU14ContraAsientoDuplicadoTest 4 0 0 0
+bo.aportaya.nucleofinanciero.CU14ContraAsientoTest 4 0 0 0
+bo.aportaya.nucleofinanciero.CU14CuatroOjosTest 5 0 0 0
+bo.aportaya.nucleofinanciero.CU14RechazosTest 6 0 0 0
+bo.aportaya.nucleofinanciero.CU14ReversosTest 4 0 0 0
+bo.aportaya.nucleofinanciero.CU14Test 9 0 0 0
+bo.aportaya.nucleofinanciero.socios.CU148BilleteraDeSocioTest 10 0 0 0
+bo.aportaya.nucleofinanciero.socios.CU148CuadreDelMayorTest 1 0 0 0
+bo.aportaya.nucleofinanciero.socios.CU148MayorDelSocioRechazosTest 3 0 0 0
+bo.aportaya.nucleofinanciero.socios.CU148MayorDelSocioTest 1 0 0 0
+bo.aportaya.nucleofinanciero.socios.CU148MutantesDeLaBilleteraTest 3 0 0 0
+bo.aportaya.nucleofinanciero.socios.CU148PagoAlSocioTest 7 0 0 0
+bo.aportaya.nucleofinanciero.socios.CU148RetencionConSocioTest 4 0 0 0
+bo.aportaya.nucleofinanciero.socios.CU149CuentaDelNegocioTest 9 0 0 0
+bo.aportaya.nucleofinanciero.socios.CU149CuentaDelNegocioVerificacionTest 6 0 0 0
+bo.aportaya.nucleofinanciero.socios.CU149RetiroDelSocioTest 5 0 0 0
+bo.aportaya.nucleofinanciero.socios.CU149RetiroRechazosTest 10 0 0 0
+bo.aportaya.nucleofinanciero.socios.CU149ReversaDeRetiroPagadoTest 1 0 0 0
