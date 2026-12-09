@@ -43,7 +43,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Verificar el formato real de la página del BCB (regla 00) | Formato documentado en evidencia o BLOQUEADO con causa | `curl` a la página del BCB | TODO |
+| H3.S1.M1 | Verificar el formato real de la página del BCB (regla 00) | Formato documentado en evidencia o BLOQUEADO con causa | `curl` a la página del BCB | HECHO |
 | H3.S1.M2 | Parser + descarga con doble (HTML grabado) en tres niveles | correcto / límite / inválido pasan | `./gradlew :servicios:tarifas:test --tests '*Bcb*'` | TODO |
 | H3.S1.M3 | Tarea programada diaria + persistencia en `catalogo.tipo_cambio` + alerta | segunda corrida no duplica | `CU30TipoDeCambioTest` | TODO |
 
