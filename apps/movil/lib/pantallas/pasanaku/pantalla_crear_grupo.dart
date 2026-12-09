@@ -1,6 +1,5 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
-import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

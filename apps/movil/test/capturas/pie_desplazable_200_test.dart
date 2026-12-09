@@ -6,7 +6,6 @@ import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../comun.dart';
 import 'ayudas_de_captura.dart';
 import 'rediseno/adaptador_por_contrato.dart';
 import 'rediseno/inventario.dart';

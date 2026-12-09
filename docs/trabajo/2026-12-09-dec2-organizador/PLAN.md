@@ -32,7 +32,7 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H3.M1 | Backoffice: retirar postulaciones y habilitación | rutas y menú sin ellas | `yarn lint` rc=0 y `yarn test:front` 227 archivos/1687 tests (`evidencia/h3-backoffice-*.txt`) | HECHO |
-| H3.M2 | Móvil: retirar habilitación básica | sin pantalla | `flutter analyze` + test | TODO |
+| H3.M2 | Móvil: retirar habilitación básica | sin pantalla | `flutter analyze` 0 issues y `flutter test` 1420 tests (`evidencia/h3-movil-*.txt`) | HECHO |
 
 ## H4 — Servicio `organizador` y modelo
 | ID | Microtarea | CA | DoD | Estado |
