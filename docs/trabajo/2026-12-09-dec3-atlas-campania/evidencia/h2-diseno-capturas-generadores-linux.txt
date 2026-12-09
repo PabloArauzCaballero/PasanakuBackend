@@ -1,0 +1,86 @@
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  clock 1.1.2 (1.1.3 available)
+  crypto 3.0.7 (3.0.8 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  qr 3.0.2 (4.0.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+19 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/temas_de_superficie_test.dart
+00:00 +0: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/temas_de_superficie_test.dart: (setUpAll)
+00:00 +0: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/temas_de_superficie_test.dart: hoja · claro
+00:00 +1: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · botones · claro
+00:00 +2: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · botones · claro
+00:00 +3: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · botones · claro
+00:00 +4: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · botones · claro
+00:00 +5: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · botones · claro
+00:01 +6: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/temas_de_superficie_test.dart: snackbar · oscuro
+00:01 +7: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · botones · oscuro
+00:01 +8: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Átomos · campos · claro
+00:01 +9: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: barra de pestañas · claro-normal
+00:02 +10: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: barra de pestañas · claro-normal
+00:02 +11: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: barra de pestañas · claro-normal
+00:02 +12: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: barra de pestañas · claro-normal
+00:02 +13: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: barra de pestañas · claro-normal
+00:02 +14: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: barra de pestañas · claro-normal
+00:02 +15: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · claro
+00:03 +16: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: esqueleto brillante · claro-normal
+00:03 +17: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: esqueleto brillante · claro-normal
+00:03 +18: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: esqueleto brillante · claro-normal
+00:03 +19: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Organismos · oscuro
+00:03 +20: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: rodillo del monto · claro-normal
+00:04 +21: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: rodillo del monto · claro-normal
+00:04 +22: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Móviles · oscuro
+00:04 +23: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: acciones rápidas escalonadas · claro-normal
+00:04 +24: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: acciones rápidas escalonadas · claro-normal
+00:04 +25: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: acciones rápidas escalonadas · claro-normal
+00:04 +26: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: tarjeta héroe · brillo al tocar · claro-normal
+00:05 +27: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: celebración con confeti · claro-normal
+00:06 +28: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: transición de pantalla · claro-normal
+00:06 +29: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: hoja de confirmación · claro-normal
+00:07 +30: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: encabezados de día fijos · claro-normal
+00:08 +31: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: barra de pestañas · claro-reducido
+00:08 +32: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: esqueleto brillante · claro-reducido
+00:09 +33: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: rodillo del monto · claro-reducido
+00:09 +34: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: acciones rápidas escalonadas · claro-reducido
+00:09 +35: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: tarjeta héroe · brillo al tocar · claro-reducido
+00:10 +36: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: celebración con confeti · claro-reducido
+00:10 +37: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: transición de pantalla · claro-reducido
+00:10 +38: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: hoja de confirmación · claro-reducido
+00:11 +39: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: encabezados de día fijos · claro-reducido
+00:12 +40: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: barra de pestañas · oscuro-normal
+00:12 +41: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: esqueleto brillante · oscuro-normal
+00:13 +42: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: rodillo del monto · oscuro-normal
+00:14 +43: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: acciones rápidas escalonadas · oscuro-normal
+00:14 +44: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: tarjeta héroe · brillo al tocar · oscuro-normal
+00:14 +45: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: celebración con confeti · oscuro-normal
+00:15 +46: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: transición de pantalla · oscuro-normal
+00:15 +47: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: hoja de confirmación · oscuro-normal
+00:16 +48: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: encabezados de día fijos · oscuro-normal
+00:17 +49: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: barra de pestañas · oscuro-reducido
+00:17 +50: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: esqueleto brillante · oscuro-reducido
+00:18 +51: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: rodillo del monto · oscuro-reducido
+00:18 +52: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: acciones rápidas escalonadas · oscuro-reducido
+00:18 +53: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: tarjeta héroe · brillo al tocar · oscuro-reducido
+00:19 +54: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: celebración con confeti · oscuro-reducido
+00:19 +55: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: transición de pantalla · oscuro-reducido
+00:19 +56: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: hoja de confirmación · oscuro-reducido
+00:20 +57: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: encabezados de día fijos · oscuro-reducido
+00:20 +58: /home/user/PasanakuBackend/packages/diseno_flutter/test/capturas/video_movimiento_test.dart: (tearDownAll)
+00:20 +58: All tests passed!
