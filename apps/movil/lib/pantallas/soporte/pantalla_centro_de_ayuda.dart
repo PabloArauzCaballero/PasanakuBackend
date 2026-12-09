@@ -14,7 +14,7 @@ import '../../dominio/tutoriales/avance.dart';
 import '../../dominio/tutoriales/modelo.dart';
 import '../../proveedores/tutoriales.dart';
 import 'resumen_de_avance.dart';
-import 'selector_de_tema.dart';
+import 'temas_de_ayuda.dart';
 import 'tarjeta_de_tutorial_en_lista.dart';
 import 'textos.dart';
 import 'vista_de_tutoriales.dart';
@@ -115,8 +115,16 @@ class _PantallaCentroDeAyudaState extends ConsumerState<PantallaCentroDeAyuda> {
             ),
             const SizedBox(height: Espacio.s3),
             if (categorias.isNotEmpty) ...[
-              SelectorDeTemaDeAyuda(
-                categorias: categorias,
+              TemasDeAyuda(
+                temas: [
+                  for (final categoria in categorias)
+                    (
+                      nombre: categoria,
+                      cantidad: disponibles
+                          .where((d) => d.categoria == categoria)
+                          .length,
+                    ),
+                ],
                 valor: _categoria,
                 onChanged: (valor) => setState(() => _categoria = valor),
               ),
