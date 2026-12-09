@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:aportaya_diseno/errores.dart';
 import 'compartir_invitacion.dart';
+import 'dominio/detalle_del_grupo.dart';
 import 'dominio/enlace_del_grupo.dart';
 import 'textos_de_conversion.dart';
 import 'textos_enlace_del_grupo.dart';
@@ -41,6 +43,7 @@ class PantallaEnlaceDelGrupo extends ConsumerStatefulWidget {
 
 class _PantallaEnlaceDelGrupoState
     extends ConsumerState<PantallaEnlaceDelGrupo> {
+  final _tarjeta = GlobalKey();
   bool _trabajando = false;
   bool _yaIntentoCrear = false;
   Object? _error;
@@ -101,6 +104,21 @@ class _PantallaEnlaceDelGrupoState
     if (mounted) mostrarSnackbar(context, TextosEnlaceDelGrupo.enlaceCopiado);
   }
 
+  /// Aporte, cada cuánto y cupos libres, tal como los dice el servidor. Si el detalle todavía
+  /// no llegó o falló, la tarjeta sale sin resumen: no se inventa ni se bloquea por eso.
+  String? _resumen() {
+    final d = ref.watch(detalleDelGrupoProvider(widget.grupoId)).asData?.value;
+    if (d == null) return null;
+    String monto;
+    try {
+      monto = formatearMonto(monto: d.montoAporte, moneda: d.moneda);
+    } on FormatException {
+      monto = '${d.montoAporte} ${d.moneda}';
+    }
+    return '${TextosEnlaceDelGrupo.aporte(monto, d.periodicidad)} · '
+        '${TextosEnlaceDelGrupo.cuposLibres(d.cuposTotales - d.cuposOcupados).toLowerCase()}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final vigente = ref.watch(enlaceVigenteProvider(widget.grupoId));
@@ -139,8 +157,15 @@ class _PantallaEnlaceDelGrupoState
                   expiraEn: guardado?.expiraEn,
                   trabajando: _trabajando || esperando,
                   alCrear: _crear,
+                  resumen: _resumen(),
+                  claveDeLaTarjeta: _tarjeta,
                   alCompartirQr: (e) => _avisar(
-                    compartirQrDelGrupo(ref, e, nombre: widget.nombre),
+                    compartirTarjetaDelGrupo(
+                      ref,
+                      _tarjeta,
+                      e,
+                      nombre: widget.nombre,
+                    ),
                   ),
                   alCompartirEnlace: (e) => _avisar(
                     compartirEnlaceDelGrupo(ref, e, nombre: widget.nombre),
