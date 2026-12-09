@@ -83,7 +83,8 @@ class CU132CongelamientoTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("correcto: congela la version vigente y la consulta por grupo la devuelve")
+    @DisplayName(
+            "Dado un grupo que inicia con parámetros aprobados vigentes · Cuando se consume grupos.grupo_iniciado · Entonces se congela la versión vigente de cada parámetro y la consulta por grupo la devuelve")
     void congelaLaVigente() {
         versionAprobada("5", "2026-01-01T00:00:00Z");
         UUID grupo = escenario.grupo();
@@ -95,7 +96,7 @@ class CU132CongelamientoTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("duplicado: el mismo grupo_iniciado dos veces congela una vez (DUPLICADO, sin filas nuevas)")
+    @DisplayName("evento duplicado: el mismo grupo_iniciado dos veces congela una vez (DUPLICADO, sin filas nuevas)")
     void mismoEventoDosVeces() {
         versionAprobada("5", "2026-01-01T00:00:00Z");
         UUID grupo = escenario.grupo();
@@ -110,7 +111,8 @@ class CU132CongelamientoTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("limite: una version aprobada despues, con otro evento, no cambia lo que el grupo congelo")
+    @DisplayName(
+            "Dado un grupo que ya congeló sus parámetros al iniciar · Cuando se aprueba una versión nueva y llega otro grupo_iniciado del mismo grupo · Entonces el grupo conserva lo que congeló")
     void versionNuevaNoCambiaAlGrupo() {
         versionAprobada("5", "2026-01-01T00:00:00Z");
         UUID grupo = escenario.grupo();
@@ -124,7 +126,7 @@ class CU132CongelamientoTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("limite: un grupo que inicia despues toma la version nueva; el anterior conserva la suya")
+    @DisplayName("fuera de orden: un grupo que inicia despues toma la version nueva; el anterior conserva la suya")
     void otroGrupoTomaLaNueva() {
         versionAprobada("5", "2026-01-01T00:00:00Z");
         UUID viejo = escenario.grupo();
@@ -139,7 +141,7 @@ class CU132CongelamientoTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("invalido: una version propuesta (sin aprobar) o con vigencia futura no se congela")
+    @DisplayName("rechaza congelar una version propuesta (sin aprobar) o con vigencia futura")
     void noCongelaLoQueNoRige() {
         var propuesta = new CU132RegistroDeParametros.Propuesta(
                 Optional.empty(),

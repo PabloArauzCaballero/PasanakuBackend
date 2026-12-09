@@ -45,7 +45,7 @@ class DesembolsosControllerWebTest {
             {"entregaId":"b1000000-0000-4000-8000-000000000002",
              "proveedorId":"b1000000-0000-4000-8000-000000000003",
              "cuentaDestinoId":"b1000000-0000-4000-8000-000000000004",
-             "glosa":"Entrega del turno 3","saldoRetenido":true}
+             "glosa":"Entrega del turno 3"}
             """;
 
     @Autowired
@@ -134,27 +134,29 @@ class DesembolsosControllerWebTest {
             org.assertj.core.api.Assertions.assertThat(entrada.evidenciaMfa()).isNull();
         }
 
-        // EJEC10 · R2: el contrato 2.3.0 deja de exigir saldoRetenido y lo IGNORA (lo decide el servidor desde el
-        // fondeo). Reemplaza a «400 sin saldoRetenido», que afirmaba el contrato 2.2.0: el requisito cambio, no se
-        // debilito la prueba (la regla del servidor la prueba CU28SeparacionYRetencionTest con la base real).
+        // F1.L2.M10 (4.0.0): saldoRetenido salio del contrato. Antes (2.3.0 a 3.0.0) se aceptaba y se IGNORABA; ahora
+        // un
+        // cuerpo que lo mande es un campo no declarado (400). La retencion la decide el servidor desde el fondeo del
+        // pozo: lo prueba CU28SeparacionYRetencionTest con la base real.
         @Test
-        @DisplayName("CU-28 · R2: sin saldoRetenido el pedido llega igual (2.3.0): ya no lo decide el cliente")
-        void sinSaldoRetenidoLlegaIgual() throws Exception {
+        @DisplayName(
+                "CU-28 · 4.0.0 · CORRECTO: sin saldoRetenido el pedido llega: ya no lo decide ni lo conoce el cliente")
+        void sinSaldoRetenidoLlega() throws Exception {
             when(cu28.emitir(any(), any()))
                     .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "ENVIADA_A_PROVEEDOR", CLAVE, 1, true));
 
-            emitir(ORDEN_PEDIDA.replace(",\"saldoRetenido\":true", "")).andExpect(status().isCreated());
+            emitir(ORDEN_PEDIDA).andExpect(status().isCreated());
         }
 
         @Test
-        @DisplayName("CU-28 · R2: saldoRetenido=false del cliente no frena nada: el caso de uso ni lo recibe")
-        void saldoRetenidoDelClienteSeIgnora() throws Exception {
-            when(cu28.emitir(any(), any()))
-                    .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "ENVIADA_A_PROVEEDOR", CLAVE, 1, true));
-
-            emitir(ORDEN_PEDIDA.replace("\"saldoRetenido\":true", "\"saldoRetenido\":false"))
-                    .andExpect(status().isCreated());
-            verify(cu28).emitir(any(), any());
+        @DisplayName(
+                "CU-28 · 4.0.0 · INVALIDO: saldoRetenido (true o false) es un campo no declarado: 400 y no se emite")
+        void saldoRetenidoDelClienteSeRechaza() throws Exception {
+            emitir(ORDEN_PEDIDA.replace("\"glosa\"", "\"saldoRetenido\":true,\"glosa\""))
+                    .andExpect(status().isBadRequest());
+            emitir(ORDEN_PEDIDA.replace("\"glosa\"", "\"saldoRetenido\":false,\"glosa\""))
+                    .andExpect(status().isBadRequest());
+            verifyNoInteractions(cu28);
         }
 
         @Test
@@ -163,7 +165,7 @@ class DesembolsosControllerWebTest {
             when(cu28.emitir(any(), any()))
                     .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "ENVIADA_A_PROVEEDOR", CLAVE, 1, true));
 
-            emitir(ORDEN_PEDIDA.replace("\"saldoRetenido\":true", "\"evidenciaMfa\":\"aaa.bbb.ccc\""))
+            emitir(ORDEN_PEDIDA.replace("\"glosa\"", "\"evidenciaMfa\":\"aaa.bbb.ccc\",\"glosa\""))
                     .andExpect(status().isCreated());
 
             var capturada = ArgumentCaptor.forClass(CU28EmitirDesembolso.EntradaOrden.class);
