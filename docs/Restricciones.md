@@ -1029,6 +1029,10 @@ CREATE UNIQUE INDEX uq_historial_estado_pago_salida
   ON historial_estado_pago (pago_id, estado_anterior);
 CREATE UNIQUE INDEX uq_historial_estado_reembolso_salida
   ON historial_estado_reembolso (reembolso_id, estado_anterior);
+-- R-BIL-36 · el aviso de la pasarela se cierra una sola vez (F1.L1.M08, parte webhook): se sale de RECIBIDO por un
+-- solo estado, y dos procesamientos simultaneos del mismo aviso chocan aca, no en un if previo.
+CREATE UNIQUE INDEX uq_historial_estado_webhook_salida
+  ON historial_estado_webhook (webhook_id, estado_anterior);
 
 -- R-BIL-31 · un alta de proveedor por clave (F1.L1.M09). Parcial por las filas de antes,
 -- que no la tienen; toda alta nueva la escribe (CU-99).

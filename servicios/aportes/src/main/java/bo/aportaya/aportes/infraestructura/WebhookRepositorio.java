@@ -22,16 +22,38 @@ import org.springframework.stereotype.Component;
 @Component
 public class WebhookRepositorio {
 
+    /**
+     * El resultado del aviso, del historial (la fila del aviso no se toca, R-BIL-36); en las filas de antes, que se
+     * actualizaban en el lugar, el de la propia fila. {@code w} es el alias de {@code webhook_pasarela}.
+     */
+    public static final String ESTADO_VIGENTE =
+            """
+            COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_webhook h WHERE h.webhook_id = w.id \
+            ORDER BY h.fecha_hora DESC LIMIT 1), w.estado)""";
+
+    public static final String PAGO_VIGENTE =
+            """
+            COALESCE((SELECT h.pago_id FROM aportes.historial_estado_webhook h WHERE h.webhook_id = w.id \
+            ORDER BY h.fecha_hora DESC LIMIT 1), w.pago_id)""";
+
+    public static final String PROCESADO_EN =
+            """
+            COALESCE((SELECT h.fecha_hora FROM aportes.historial_estado_webhook h WHERE h.webhook_id = w.id \
+            ORDER BY h.fecha_hora DESC LIMIT 1), w.procesado_en)""";
+
+    public static final String INTENTOS =
+            """
+            (w.intentos_procesamiento + (SELECT count(*) FROM aportes.historial_estado_webhook h \
+            WHERE h.webhook_id = w.id))::int""";
+
     /** La MISMA identidad que ampara {@code uq_webhook_idem}: nunca la clave sola. */
     public Optional<Registro> porClaveDeEvento(DSLContext dsl, UUID proveedorId, String clave) {
-        Record fila = dsl.select(
-                        DSL.field("id", UUID.class),
-                        DSL.field("estado", String.class),
-                        DSL.field("pago_id", UUID.class))
-                .from(DSL.table(DSL.name("aportes", "webhook_pasarela")))
-                .where(DSL.field("proveedor_id", UUID.class).eq(proveedorId))
-                .and(DSL.field("clave_idempotencia").eq(clave))
-                .fetchOne();
+        Record fila = dsl.fetchOne(
+                "SELECT w.id, " + ESTADO_VIGENTE + " AS estado, " + PAGO_VIGENTE + " AS pago_id"
+                        + " FROM aportes.webhook_pasarela w"
+                        + " WHERE w.proveedor_id = ?::uuid AND w.clave_idempotencia = ?",
+                proveedorId.toString(),
+                clave);
         return Optional.ofNullable(fila)
                 .map(f -> new Registro(
                         f.get("id", UUID.class), f.get("estado", String.class), f.get("pago_id", UUID.class)));
@@ -60,19 +82,25 @@ public class WebhookRepositorio {
         return id;
     }
 
-    /** Cierra el procesamiento UNA vez: PROCESADO, DESCARTADO o FALLIDO. */
+    /**
+     * Cierra el procesamiento UNA vez: PROCESADO, DESCARTADO o FALLIDO. El resultado se AGREGA al historial y el aviso
+     * en crudo no se toca (R-BIL-36); {@code uq_historial_estado_webhook_salida} deja salir de RECIBIDO una sola vez.
+     */
     public void marcarProcesado(
             DSLContext dsl, UUID webhookId, String estado, String error, UUID pagoId, OffsetDateTime procesadoEn) {
-        dsl.update(DSL.table(DSL.name("aportes", "webhook_pasarela")))
-                .set(DSL.field("estado", String.class), estado)
-                .set(DSL.field("error_procesamiento", String.class), error)
-                .set(DSL.field("pago_id", UUID.class), pagoId)
-                .set(DSL.field("procesado_en", OffsetDateTime.class), procesadoEn)
-                .set(
-                        DSL.field("intentos_procesamiento", Short.class),
-                        DSL.field("intentos_procesamiento", Short.class).plus((short) 1))
-                .where(DSL.field("id", UUID.class).eq(webhookId))
-                .execute();
+        dsl.execute(
+                """
+                INSERT INTO aportes.historial_estado_webhook
+                    (id, webhook_id, estado_anterior, estado_nuevo, error_procesamiento, pago_id, fecha_hora)
+                VALUES (?::uuid, ?::uuid, 'RECIBIDO', ?, ?, ?::uuid, ?::timestamptz)
+                ON CONFLICT (webhook_id, estado_anterior) DO NOTHING
+                """,
+                UUID.randomUUID().toString(),
+                webhookId.toString(),
+                estado,
+                error,
+                pagoId == null ? null : pagoId.toString(),
+                procesadoEn.toString());
     }
 
     public record Registro(UUID id, String estado, UUID pagoId) {}

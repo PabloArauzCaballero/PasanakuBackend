@@ -1,0 +1,27 @@
+== aplicar.sql sobre la base ya aplicada (expandir)
+exit=0
+== segunda aplicacion
+exit=0
+== SET ROLE svc_aportes; UPDATE aportes.webhook_pasarela SET id = id
+ERROR:  permission denied for table webhook_pasarela
+== SET ROLE svc_aportes; DELETE FROM aportes.webhook_pasarela
+ERROR:  permission denied for table webhook_pasarela
+== SET ROLE svc_aportes; UPDATE aportes.historial_estado_webhook SET id = id
+ERROR:  permission denied for table historial_estado_webhook
+== SET ROLE svc_aportes; DELETE FROM aportes.historial_estado_webhook
+ERROR:  permission denied for table historial_estado_webhook
+== fila vieja (actualizada en el lugar) y fila nueva (historial): el estado vigente sale de cada una
+ERROR:  syntax error at or near "echo"
+LINE 9: echo '== segunda salida desde RECIBIDO (debe chocar con uq_h...
+        ^
+ERROR:  duplicate key value violates unique constraint "uq_historial_estado_webhook_salida"
+DETAIL:  Key (webhook_id, estado_anterior)=(00000000-0000-4000-8000-0000000000b2, RECIBIDO) already exists.
+== (repetido sin el error de tipeo) estado vigente de una fila vieja y de una nueva
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+evt-nueva -> DESCARTADO
+evt-vieja -> PROCESADO
+ROLLBACK

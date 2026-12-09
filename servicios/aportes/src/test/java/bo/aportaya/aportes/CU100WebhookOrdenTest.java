@@ -39,7 +39,7 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
 
     @AfterEach
     void limpiar() {
-        dsl.execute("DELETE FROM aportes.webhook_pasarela");
+        // El aviso es append-only (R-BIL-36): fixtura.limpiar() lo borra con la barrera de prueba abierta.
         dsl.execute("DELETE FROM aportes.orden_cobro");
         fixtura.limpiar();
     }
@@ -137,7 +137,8 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
         assertThat(a.estado()).isEqualTo(Resultado.Estado.PROCESADO);
         assertThat(b.estado()).isEqualTo(Resultado.Estado.DUPLICADO);
         assertThat(c.estado()).isEqualTo(Resultado.Estado.DESCARTADO);
-        assertThat(contar("SELECT count(*)::int FROM aportes.webhook_pasarela WHERE estado = 'PROCESADO'"))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.historial_estado_webhook WHERE estado_nuevo = 'PROCESADO'"))
                 .isEqualTo(1);
         // duplicado: un solo pago y un solo aviso, aunque el proveedor reintente
         assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ?", obligacionDeLaOrden))

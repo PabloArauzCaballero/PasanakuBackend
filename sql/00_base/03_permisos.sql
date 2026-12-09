@@ -170,6 +170,7 @@ REVOKE UPDATE, DELETE ON garantia.historial_estado_incumplimiento FROM svc_garan
 REVOKE UPDATE, DELETE ON identidad.historial_estado_medida_cuenta FROM svc_identidad;
 REVOKE UPDATE, DELETE ON aportes.historial_estado_pago FROM svc_aportes;
 REVOKE UPDATE, DELETE ON aportes.historial_estado_reembolso FROM svc_aportes;
+REVOKE UPDATE, DELETE ON aportes.historial_estado_webhook FROM svc_aportes;
 REVOKE UPDATE, DELETE ON publicidad.impresion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON auditoria.indicador_kpi FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_billetera FROM svc_nucleo_financiero;
@@ -209,6 +210,7 @@ REVOKE UPDATE, DELETE ON nucleo_financiero.transaccion_billetera FROM svc_nucleo
 REVOKE UPDATE, DELETE ON inversiones.valor_cuota FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON entregas.verificacion_cuenta_destino FROM svc_entregas;
 REVOKE UPDATE, DELETE ON inversiones.version_condiciones FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON aportes.webhook_pasarela FROM svc_aportes;
 
 -- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:
 --   el generador lo verifica. RLS sigue mandando donde la tabla la tiene.

@@ -265,6 +265,26 @@
 | `ejecutado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
 | `fecha_hora` | TIMESTAMPTZ | Marca temporal o fecha de hora en `historial_estado_reembolso`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `historial_estado_webhook`
+
+**Qué es.** Cómo terminó de procesarse cada aviso de la pasarela: de qué estado salió (`RECIBIDO`), a cuál llegó (`PROCESADO`, `DESCARTADO` o `FALLIDO`), el motivo y el pago que acreditó, si lo hubo.
+
+**Para qué sirve.** El aviso en crudo es el respaldo de una conciliación y no se edita (`R-BIL-30`, regla 91.1.3). Su resultado se agrega acá; la fila del aviso queda tal cual llegó. El estado vigente es la última fila; sin filas, `RECIBIDO`.
+
+**Por qué existe.** Un `UPDATE` sobre el aviso borra lo que la pasarela dijo y cómo lo tratamos. Desde cada estado se sale una sola vez (`uq_historial_estado_webhook_salida`).
+
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `pago`, `webhook_pasarela`. Reglas nombradas: `uq_historial_estado_webhook_salida`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `webhook_id` | UUID | Referencia por clave foránea a la entidad `webhook_pasarela`. | UUID, obligatoria, referencia a `webhook_pasarela`, índice b-tree. | NINGUNA |
+| `estado_anterior` | VARCHAR(15) | Atributo que representa estado anterior en el modelo de `historial_estado_webhook`. | VARCHAR(15), obligatoria. | NINGUNA |
+| `estado_nuevo` | VARCHAR(15) | Atributo que representa estado nuevo en el modelo de `historial_estado_webhook`. | VARCHAR(15), obligatoria. | NINGUNA |
+| `error_procesamiento` | TEXT | Atributo que representa error procesamiento en el modelo de `historial_estado_webhook`. | TEXT, opcional. | NINGUNA |
+| `pago_id` | UUID | Referencia por clave foránea a la entidad `pago`. | UUID, opcional, referencia a `pago`. | NINGUNA |
+| `fecha_hora` | TIMESTAMPTZ | Marca temporal o fecha de hora en `historial_estado_webhook`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `intento_pago`
 
 **Qué es.** Cada vez que se trata de ejecutar el cobro de una orden, con su resultado.
@@ -415,7 +435,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `intento_pago`, `obligacion_aporte`, `proveedor_pago`. La referencian `conciliacion`, `constancia_pago`, `disputa_pago`, `garantia.abono_recuperacion`, `historial_estado_pago`, `nucleo_financiero.orden_recarga`, `reembolso`, `webhook_pasarela`. Reglas nombradas: `uq_pago_idem`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `intento_pago`, `obligacion_aporte`, `proveedor_pago`. La referencian `conciliacion`, `constancia_pago`, `disputa_pago`, `garantia.abono_recuperacion`, `historial_estado_pago`, `historial_estado_webhook`, `nucleo_financiero.orden_recarga`, `reembolso`, `webhook_pasarela`. Reglas nombradas: `uq_pago_idem`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -615,7 +635,7 @@ El flujo `solicitado → aprobado → ejecutado`, con `solicitadoPor` y `aprobad
 
 **Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `pago`, `proveedor_pago`. Reglas nombradas: `uq_webhook_idem`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `pago`, `proveedor_pago`. La referencian `historial_estado_webhook`. Reglas nombradas: `uq_webhook_idem`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

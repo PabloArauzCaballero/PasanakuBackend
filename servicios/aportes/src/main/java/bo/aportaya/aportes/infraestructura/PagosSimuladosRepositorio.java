@@ -30,9 +30,9 @@ public class PagosSimuladosRepositorio {
      * ninguno, null.
      */
     static final Field<String> ESTADO_AVISO = DSL.field(
-            """
-            (SELECT w.estado FROM aportes.webhook_pasarela w WHERE w.pago_id = p.id \
-            ORDER BY (w.estado = 'PROCESADO') DESC, w.recibido_en DESC, w.id DESC LIMIT 1)""",
+            "(SELECT " + WebhookRepositorio.ESTADO_VIGENTE + " FROM aportes.webhook_pasarela w WHERE "
+                    + WebhookRepositorio.PAGO_VIGENTE + " = p.id ORDER BY (" + WebhookRepositorio.ESTADO_VIGENTE
+                    + " = 'PROCESADO') DESC, w.recibido_en DESC, w.id DESC LIMIT 1)",
             String.class);
 
     public Optional<PagoConOrden> uno(DSLContext dsl, UUID pagoId) {
