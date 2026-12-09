@@ -1,6 +1,7 @@
 @Tags(['capturas'])
 library;
 
+import 'package:aportaya_movil/pantallas/identidad/pantalla_tour.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/vista_enlace_del_grupo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,7 +46,11 @@ void main() {
       (Brightness.dark, 'oscuro'),
     ]) {
       for (final (estado, nombre, enlace) in [
-        ('con-enlace', 'Las Comadres', 'https://app.aportaya.example/unirse/ABC123'),
+        (
+          'con-enlace',
+          'Las Comadres',
+          'https://app.aportaya.example/unirse/ABC123',
+        ),
         ('sin-enlace', 'Las Comadres', null),
       ]) {
         testWidgets('invitar · $estado · $ancho · $tema', (t) async {
@@ -62,6 +67,29 @@ void main() {
             t,
             '$_salida/invitar-$estado-$ancho-$tema.png',
             'invitar $estado $ancho $tema',
+          );
+        });
+      }
+
+      for (final lamina in [1, 4]) {
+        testWidgets('tour · lámina $lamina · $ancho · $tema', (t) async {
+          await montarParaCaptura(
+            t,
+            const PantallaDeTour(),
+            dioSimulado().dio,
+            brillo,
+            tam,
+            escalaDeTexto: 1.0,
+          );
+          await asentar(t);
+          for (var i = 1; i < lamina; i += 1) {
+            await t.tap(find.text('Siguiente'));
+            await t.pumpAndSettle();
+          }
+          await fotoDeCaptura(
+            t,
+            '$_salida/tour-$lamina-$ancho-$tema.png',
+            'tour $lamina $ancho $tema',
           );
         });
       }
