@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 10 — 50,0 %** (plan propio; el cierre H1.S1.M10 queda HECHO al abrirse el PR). Filas de origen: 5 de 9 cerradas HECHO (H10.S2.M1, M3, M5, H2.S1.M1, portar-atlas H1.S1.M4); 4 siguen A MEDIAS con causa (H10.S2.M2, M4, H6.S3.M8, recorrido-real-local H2.S2.M2).
+> **AVANCE: 6 / 10 — 60,0 %** (plan propio). Filas de origen: 5 de 9 cerradas HECHO (H10.S2.M1, M3, M5, H2.S1.M1, portar-atlas H1.S1.M4); 4 siguen A MEDIAS con causa (H10.S2.M2, M4, H6.S3.M8, recorrido-real-local H2.S2.M2).
 
 # Reporte — dec3 alta-atlas: recorridos de la app contra el stack local
 

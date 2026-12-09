@@ -26,4 +26,4 @@
 | H1.S1.M7 | H10.S2.M5 cerrar sesión y entrar con otra cuenta | sin rastro de la primera | captura | HECHO |
 | H1.S1.M8 | H6.S3.M8 rendimiento gama media | captura overlay en Android gama media | — | A MEDIAS |
 | H1.S1.M9 | H1.S1.M4 portar-atlas (HECHO, h1-s1-m4.md) y H2.S2.M2 recorrido-real-local (A MEDIAS: sin avance, backoffice no servido) | capturas 3 viewports claro/oscuro y rutas | capturas | A MEDIAS |
-| H1.S1.M10 | REPORTE.md, gates, PR a dev | PR abierto | `gh api` | TODO |
+| H1.S1.M10 | REPORTE.md, gates, PR a dev | PR abierto | `gh api` | HECHO |
