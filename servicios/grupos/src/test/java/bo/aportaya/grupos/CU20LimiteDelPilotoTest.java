@@ -16,8 +16,11 @@ import org.junit.jupiter.api.Test;
 class CU20LimiteDelPilotoTest extends BaseDeCU20 {
 
     private int vivosEnLaPlataforma() {
-        return dsl.fetchOne("SELECT count(*)::int FROM grupos.grupo WHERE estado NOT IN"
-                        + " ('FINALIZADO','CANCELADO','DISUELTO_ANTICIPADAMENTE')")
+        return dsl.fetchOne(
+                        """
+                        SELECT count(*)::int FROM grupos.grupo
+                         WHERE estado NOT IN ('FINALIZADO','CANCELADO','DISUELTO_ANTICIPADAMENTE')
+                        """)
                 .get(0, Integer.class);
     }
 
