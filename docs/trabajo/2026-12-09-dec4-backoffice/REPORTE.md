@@ -13,7 +13,7 @@
 | H1.S4.M2 (= tableros H6.S1.M3) | Contra un Prometheus v3.5.0 real, ninguna etiqueta de ninguna serie lleva un UUID; `uri="/grupos/{id}"` | `./gradlew :plataforma:comun-web:integrationTest --tests '*ArranqueConPrometheusRealTest'` | PASS 1/1 |
 | H1.S2.M1/M2 | Contrato de `Exportador` en tres niveles (doble) y lista de rutas conocidas sin contrato al día | `ng test --include='src/app/nucleo/exportador.spec.ts'`; `python3 -I scripts/verificar_rutas_frontend.py` | PASS 3/3 (mutación → 3 rojos); ya no marca podridas |
 | H1.S3.M1 | `consultarSaldo` y `listarMovimientosBilletera` ajenos dejan rastro en `registro_acceso_datos` desde el servidor (D9), sin importes | `integrationTest --tests '*CU13BilleteraAjenaTest'` | PASS 7/7 (mutación → 2 rojos); regresión: test 145 · webTest 165 · testBarrido 4 · integrationTest 706, 0 fallas |
-| H1.S5.M1/M2, H1.S6.M1 | Planes al día; gates; prueba visual real | `verificar_criterios.py`, spotless, capturas | PASS · `evidencia/gates-tras-merge.txt`, `evidencia/visual/` (30 PNG) |
+| H1.S5.M1/M2, H1.S6.M1 | Planes al día; gates; prueba visual real | `verificar_criterios.py`, spotless, capturas | PASS · `evidencia/gates-tras-merge.txt`, las 30 capturas (solo locales, no versionadas, ver «Evidencia») |
 
 ## A medias
 ### tableros-por-rol H6.S3.M4 (= H1.S4.M3)
@@ -63,7 +63,9 @@ auditoria: test 66 · webTest 82 · testBarrido 2 · integrationTest 3 — 0 fal
 verificar_criterios.py -> Sin divergencias (130 CU)
 playwright vista-dec4 -> 1 passed; 30 capturas
 ```
-Detalle en `evidencia/`. Nota: la cifra de integración de `comun-web` tras el merge es la de la corrida previa (el filtro `--tests` de la última corrida se aplicó a la primera tarea).
+- Artifact de capturas: **ninguno publicado**. Las 30 capturas (5 rutas × 3 anchos × 2 temas) se generaron con `apps/backoffice/e2e-real/vista-dec4.real.ts` en una máquina efímera, quedan ignoradas por git (regla 95.7.1) y se perdieron con ella; no hay URL que enlazar. Lo que sí quedó: el spec que las regenera contra el stack local y mi inspección de 4 de ellas descrita arriba. La prueba visual por tanto queda **sin adjunto verificable por terceros**.
+
+Detalle de texto en `evidencia/`. Nota: la cifra de integración de `comun-web` tras el merge es la de la corrida previa (el filtro `--tests` de la última corrida se aplicó a la primera tarea).
 
 ## No cubierto
 - Todo contra TEST con sesión real. `GET /indicadores` y la pantalla de sistemas con Prometheus. Las 28 lecturas sin rastro. Teclado, lector de pantalla y zoom 200 % de las pantallas capturadas. El rastro de lectura no se ejerció por el gateway ni con el front. La regresión completa de `grupos`, `aportes`, etc.: no se tocaron.
