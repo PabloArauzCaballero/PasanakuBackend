@@ -1,4 +1,4 @@
-> **AVANCE: 64 / 126 — 50,8 %.** (`plan_status.py`, 2026-12-08, sesión impl4 de hitos pares sobre la rama de impl-B; lo que sube: H4.S2.M5, H4.S3.M3, H4.S3.M7 y H6.S4.M4)
+> **AVANCE: 73 / 126 — 57,9 %.** (`plan_status.py`, 2026-12-09, sesión dec2-a: H3.S1.M3/M4 y H4.S1.M3/M6, H4.S2.M3, H4.S3.M2/M5/M6/M8 cerradas con MP4/capturas)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -304,3 +304,9 @@ H8.S2.M2/M3, H8.S3.M1/M2.
 **Evidencia:** `evidencia/h4-pares-goldens-linux.txt`, `h4-pares-decimales-billetera.txt`,
 `h6-s2-m9-celebracion.txt`, `revision-sistema.md`. **No cubierto:** recorrido web/Playwright, dispositivo real,
 suite completa de la app tras el merge con `dev`.
+
+## Sesión dec2-a (2026-12-09) — videos de H3/H4 y hallazgos
+- Peldaño: `VERIFIED` solo para las piezas de la capa de diseño con cuadros inspeccionados (reloj simulado, sin dispositivo); sin regresión global.
+- Detalle, comandos y qué se ve en cada MP4: [evidencia/h3-h4-videos-y-hallazgos.txt](./evidencia/h3-h4-videos-y-hallazgos.txt).
+- Corregidos por lo visto en los cuadros: tilde invisible de `CelebracionDeExito`, brillo invisible del esqueleto en oscuro, destello de fondo en `TransicionDeEje`.
+- No cubierto: dispositivo real; desborde de 22 px del «Banner de pauta» en el catálogo (preexistente, fuera de alcance, anotado).

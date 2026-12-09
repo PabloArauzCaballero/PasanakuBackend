@@ -63,7 +63,15 @@ class AppAportaYaReal extends StatelessWidget {
                       refrescarAlCambiarDePestana(ref);
                       enrutador.go(ruta);
                     },
-                    child: CapaDeAvisoDeContrato(child: child),
+                    // Fondo del tema DETRÁS del Navigator: el fundido «a través» de
+                    // `TransicionDeEje` deja un instante sin ninguna página opaca y, sin esto,
+                    // asoma el fondo de la ventana (blanco puro en tema oscuro; H3.S1.M4).
+                    child: Builder(
+                      builder: (contexto) => ColoredBox(
+                        color: Tokens.of(contexto).bg,
+                        child: CapaDeAvisoDeContrato(child: child),
+                      ),
+                    ),
                   ),
                 ),
               ),
