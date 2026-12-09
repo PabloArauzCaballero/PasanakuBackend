@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/atomos/colores_de_turno.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import 'avatar_del_integrante.dart';
@@ -77,7 +78,7 @@ class TarjetaDeIntegrante extends StatelessWidget {
             CircleAvatar(
               radius: (Espacio.s7 - Espacio.s2) / 2,
               backgroundColor: t.border,
-              child: Icon(Icons.person_add_alt_1_outlined, color: t.text3),
+              child: Icon(IconosDeMarca.agregarPersona, color: t.text3),
             )
           else
             // R3-21: nombre, estado y turno ya van en la etiqueta de la tarjeta; sin

@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../textos.dart';
@@ -25,7 +26,7 @@ class CamposDeNombre extends StatelessWidget {
       etiqueta: etiqueta,
       controlador: controladores[indice],
       foco: focos[indice],
-      icono: Icons.person_outline_rounded,
+      icono: IconosDeMarca.persona,
       error: errores[clave],
       ejemplo: ejemplo,
       tipoDeTeclado: TextInputType.name,

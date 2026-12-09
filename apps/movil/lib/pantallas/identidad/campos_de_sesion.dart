@@ -1,6 +1,7 @@
 import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/atomos/campo_contrasena.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import 'dominio/validaciones.dart';
@@ -52,7 +53,7 @@ class CamposDeSesion extends StatelessWidget {
         Campo(
           key: const Key('campo-correo-de-ingreso'),
           etiqueta: TextosIdentidad.correo,
-          icono: Icons.mail_outline,
+          icono: IconosDeMarca.correo,
           ayuda: TextosIdentidad.sesionCorreoAyuda,
           ejemplo: TextosDelAlta.ejemploCorreo,
           controlador: identificador.correo,
@@ -62,7 +63,7 @@ class CamposDeSesion extends StatelessWidget {
       else
         Campo(
           etiqueta: TextosIdentidad.telefono,
-          icono: Icons.phone_iphone,
+          icono: IconosDeMarca.celular,
           prefijo: '+591',
           ayuda: TextosIdentidad.sesionCelularAyuda,
           ejemplo: TextosDelAlta.ejemploTelefono,

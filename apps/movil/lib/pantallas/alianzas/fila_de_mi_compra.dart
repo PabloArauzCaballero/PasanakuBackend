@@ -7,6 +7,7 @@ import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import 'dominio/mis_compras.dart';
@@ -92,7 +93,7 @@ class FilaDeMiCompra extends StatelessWidget {
               Boton(
                 key: ValueKey('compra-calificar-${c.compraId}'),
                 texto: TextosDeMisCompras.calificar,
-                icono: Icons.star_outline,
+                icono: IconosDeMarca.estrella,
                 variante: BotonVariante.primario,
                 expandido: true,
                 onPressed: alCalificar,

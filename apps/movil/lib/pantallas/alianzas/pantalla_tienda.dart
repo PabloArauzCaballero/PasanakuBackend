@@ -73,7 +73,7 @@ class _PantallaTiendaState extends ConsumerState<PantallaTienda> {
         titulo: TextosDeLaTienda.titulo,
         accion: BotonIcono(
           key: const ValueKey('tienda-mis-compras'),
-          icono: Icons.receipt_long_outlined,
+          icono: IconosDeMarca.comprobante,
           etiqueta: TextosDeMisCompras.abrir,
           onPressed: () => context.push(rutaDeMisCompras),
         ),

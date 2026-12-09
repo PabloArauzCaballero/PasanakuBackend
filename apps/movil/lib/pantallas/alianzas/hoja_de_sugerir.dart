@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/moleculas/chips_de_filtro.dart';
 import 'package:aportaya_diseno/moleculas/estrellas.dart';
 import 'package:aportaya_diseno/moviles/hoja_de_confirmacion.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -87,17 +88,17 @@ class _HojaDeSugerirState extends ConsumerState<HojaDeSugerir> {
                   (
                     clave: EntradaSugerenciaTipoEnum.PRODUCTO,
                     texto: TextosDeMisCompras.tipoProducto,
-                    icono: Icons.inventory_2_outlined,
+                    icono: IconosDeMarca.inventario,
                   ),
                   (
                     clave: EntradaSugerenciaTipoEnum.MEJORA,
                     texto: TextosDeMisCompras.tipoMejora,
-                    icono: Icons.auto_fix_high_outlined,
+                    icono: IconosDeMarca.mejorar,
                   ),
                   (
                     clave: EntradaSugerenciaTipoEnum.OTRO,
                     texto: TextosDeMisCompras.tipoOtro,
-                    icono: Icons.chat_bubble_outline,
+                    icono: IconosDeMarca.chat,
                   ),
                 ],
                 valor: _tipo,

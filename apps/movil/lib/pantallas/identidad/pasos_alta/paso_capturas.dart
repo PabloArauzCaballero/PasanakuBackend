@@ -4,6 +4,7 @@ import 'package:aportaya_diseno/atomos/barra_de_puntos.dart';
 import 'package:aportaya_diseno/atomos/movimiento.dart';
 import 'package:aportaya_diseno/atomos/numero_que_sube.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -159,7 +160,7 @@ class _PasoCapturasState extends ConsumerState<PasoCapturas> {
           const SizedBox(height: Espacio.s3),
           Boton(
             texto: 'Ver pautas para tus fotos',
-            icono: Icons.info_outline_rounded,
+            icono: IconosDeMarca.estadoInfo,
             variante: BotonVariante.fantasma,
             expandido: true,
             onPressed: _verPautas,
@@ -172,8 +173,8 @@ class _PasoCapturasState extends ConsumerState<PasoCapturas> {
                 ? TextosDeCaptura.repetirFotoDe(visible)
                 : TextosDeCaptura.tomarFoto,
             icono: visibleLista
-                ? Icons.refresh_rounded
-                : Icons.photo_camera_rounded,
+                ? IconosDeMarca.reintentar
+                : IconosDeMarca.camara,
             variante: visibleLista
                 ? BotonVariante.fantasma
                 : BotonVariante.primario,

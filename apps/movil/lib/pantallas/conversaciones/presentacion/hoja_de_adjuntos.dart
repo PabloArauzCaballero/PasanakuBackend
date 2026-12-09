@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../textos.dart';
@@ -20,17 +21,17 @@ Future<OrigenDeAdjunto?> elegirAdjunto(BuildContext context) =>
               for (final (o, icono, texto) in [
                 (
                   OrigenDeAdjunto.galeria,
-                  Icons.photo_library_outlined,
+                  IconosDeMarca.galeria,
                   TextosDelChat.galeria,
                 ),
                 (
                   OrigenDeAdjunto.camara,
-                  Icons.photo_camera_outlined,
+                  IconosDeMarca.camara,
                   TextosDelChat.camara,
                 ),
                 (
                   OrigenDeAdjunto.ubicacion,
-                  Icons.place_outlined,
+                  IconosDeMarca.ubicacion,
                   TextosDelChat.ubicacion,
                 ),
               ])

@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/referencia_de_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../textos.dart';
@@ -54,7 +55,7 @@ class BloqueClaveDeCuenta extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       BloqueDeFormulario(
-        icono: Icons.lock_outline,
+        icono: IconosDeMarca.candado,
         titulo: 'Cómo entrás',
         hijos: [
           Text(

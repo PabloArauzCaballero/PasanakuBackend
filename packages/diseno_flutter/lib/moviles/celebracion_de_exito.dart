@@ -119,12 +119,12 @@ class _CelebracionDeExitoState extends State<CelebracionDeExito>
                   height: 96,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: t.brand,
+                    color: t.verdeSolido,
                     shape: BoxShape.circle,
                   ),
                   child: CustomPaint(
                     size: const Size(48, 48),
-                    painter: _TildeDeExito(_trazo.value, t.brandTexto),
+                    painter: _TildeDeExito(_trazo.value, t.sobreVerdeSolido),
                   ),
                 ),
               ),

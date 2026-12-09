@@ -3,6 +3,7 @@ import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -127,7 +128,7 @@ class _Estado extends ConsumerState<PantallaDeUbicacion> {
                   const SizedBox(height: Espacio.s2),
                   Boton(
                     texto: TextosDelChat.miUbicacion,
-                    icono: Icons.my_location,
+                    icono: IconosDeMarca.miUbicacion,
                     cargando: _buscando,
                     onPressed: _buscando ? null : _miUbicacion,
                   ),

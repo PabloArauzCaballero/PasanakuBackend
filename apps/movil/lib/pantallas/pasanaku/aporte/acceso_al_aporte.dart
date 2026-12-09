@@ -3,6 +3,7 @@ import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/fecha.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -99,7 +100,7 @@ class _Apagado extends StatelessWidget {
         Boton(
           key: const ValueKey('reintentar-cuota'),
           texto: TextosDelAporte.reintentar,
-          icono: Icons.refresh,
+          icono: IconosDeMarca.reintentar,
           expandido: true,
           onPressed: accion,
         ),

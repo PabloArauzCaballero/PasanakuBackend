@@ -1,4 +1,4 @@
-> **AVANCE: 70 / 126 — 55,6 %.** (`plan_status.py`, 2026-12-09, tras fusionar `origin/dev` con las sesiones de hitos pares e impares; `A MEDIAS` cuenta como no hecha)
+> **AVANCE: 80 / 126 — 63,5 %.** (`plan_status.py`, 2026-12-09, tras fusionar `origin/dev`; sesión dec2-a cierra H3.S1.M4, H4.S1.M3/M6/M9, H4.S2.M3, H4.S3.M2/M4/M5/M6/M8; `A MEDIAS` cuenta como no hecha)
 
 # Reporte — Rediseño bancario de la app móvil (corte intermedio)
 
@@ -373,3 +373,10 @@ H8.S2.M2/M3, H8.S3.M1/M2.
 **Evidencia:** `evidencia/h4-pares-goldens-linux.txt`, `h4-pares-decimales-billetera.txt`,
 `h6-s2-m9-celebracion.txt`, `revision-sistema.md`. **No cubierto:** recorrido web/Playwright, dispositivo real,
 suite completa de la app tras el merge con `dev`.
+
+
+## Sesión dec2-a (2026-12-09) — videos de H3/H4, barrido de íconos y hallazgos
+- Peldaño: `TESTED` en apps/movil; `VERIFIED` solo para las piezas de diseño con cuadros inspeccionados (reloj simulado, sin dispositivo).
+- Detalle y comandos: [evidencia/h3-h4-videos-y-hallazgos.txt](./evidencia/h3-h4-videos-y-hallazgos.txt) y [evidencia/h4-s1-m9-barrido-iconos.txt](./evidencia/h4-s1-m9-barrido-iconos.txt). Los MP4 y capturas nuevas NO se versionan (gate de CI): se regeneran con `video_movimiento_test.dart` + `herramientas/cuadros_a_mp4.sh`.
+- Corregidos por lo visto en los cuadros: tilde invisible de `CelebracionDeExito`, brillo invisible del esqueleto en oscuro, destello de fondo en `TransicionDeEje`.
+- No cubierto: dispositivo real; íconos Material que aún dibujan componentes del paquete; desborde de 22 px del «Banner de pauta» (preexistente).

@@ -6,6 +6,7 @@ import 'package:aportaya_diseno/moleculas/aparicion_escalonada.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -155,7 +156,7 @@ class _PantallaDeSesionState extends ConsumerState<PantallaDeSesion>
             children: [
               Boton(
                 texto: TextosIdentidad.ingresar,
-                icono: Icons.login,
+                icono: IconosDeMarca.ingresar,
                 variante: BotonVariante.primario,
                 expandido: true,
                 cargando: estado.enviando,

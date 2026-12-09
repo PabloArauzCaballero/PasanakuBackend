@@ -8,6 +8,7 @@ import 'package:aportaya_diseno/atomos/movimiento.dart';
 import 'package:aportaya_diseno/moviles/alcance_haptica.dart';
 import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -82,7 +83,7 @@ class _PantallaDeTourState extends State<PantallaDeTour> {
                 child: Row(
                   children: [
                     BotonDeCabecera(
-                      icono: Icons.arrow_back,
+                      icono: IconosDeMarca.volver,
                       etiqueta: 'Volver',
                       onTap: _volver,
                     ),
@@ -175,7 +176,7 @@ class _PantallaDeTourState extends State<PantallaDeTour> {
                           texto: _enLaUltima
                               ? TextosIdentidad.tourEmpezar
                               : TextosIdentidad.tourSiguiente,
-                          icono: Icons.arrow_forward,
+                          icono: IconosDeMarca.siguiente,
                           variante: BotonVariante.primario,
                           expandido: true,
                           onPressed: _siguiente,

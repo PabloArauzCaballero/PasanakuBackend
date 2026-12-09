@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../dominio/capturas_del_expediente.dart';
@@ -88,7 +89,7 @@ class _VisorAmpliado extends StatelessWidget {
             child: IconButton.filledTonal(
               tooltip: 'Cerrar imagen ampliada',
               onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(IconosDeMarca.cerrar),
             ),
           ),
         ],

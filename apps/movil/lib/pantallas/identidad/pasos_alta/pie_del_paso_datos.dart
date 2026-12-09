@@ -1,6 +1,7 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 
 import '../textos.dart';
@@ -18,7 +19,7 @@ class PieDelPasoDatos extends StatelessWidget {
       children: [
         Boton(
           texto: TextosIdentidad.continuar,
-          icono: Icons.arrow_forward,
+          icono: IconosDeMarca.siguiente,
           variante: BotonVariante.primario,
           expandido: true,
           onPressed: onContinuar,

@@ -49,7 +49,7 @@ class PantallaDeConversacion extends ConsumerWidget {
               child: CabeceraDeSeccion(
                 titulo: nombre,
                 accion: BotonIcono(
-                  icono: Icons.tune,
+                  icono: IconosDeMarca.filtros,
                   etiqueta: TextosDelChat.ajustes,
                   onPressed: () => context.push(
                     '/conversaciones/${Uri.encodeComponent(conversacionId)}/ajustes',
