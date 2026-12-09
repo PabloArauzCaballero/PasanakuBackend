@@ -54,17 +54,20 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Prueba real de Collector caído (servicio con OTLP a un puerto muerto) | `GET` al servicio → 200 | salida en `evidencia/H1-S4-M1-collector-caido.txt` | TODO |
+| H1.S4.M1 | Prueba real de Collector caído (servidor HTTP real con exportadores OTLP a un puerto muerto) | `GET` → 200 en > 20 respuestas, peor demora < 450 ms | `./gradlew :plataforma:comun-web:webTest --tests '*ColectorCaidoWebTest'` | HECHO — 2/2; en el log, intentos de exportación con `Connection refused` mientras todo fue 200 (`evidencia/H1-S4-comun-web.txt`) |
+| H1.S4.M2 | (no prevista, 20.6.6) Series sin UUID contra un Prometheus real recibiendo OTLP | `uri="/grupos/{id}"` presente y ninguna etiqueta con UUID | `./gradlew :plataforma:comun-web:integrationTest --tests '*ArranqueConPrometheusRealTest'` | HECHO — 1/1, `comun-web` integrationTest 11 sin fallas |
+| H1.S4.M3 | E2E real de «Sistemas → Tráfico» contra el stack local con Prometheus real (tableros-por-rol H6.S3.M4) | la pantalla muestra lo que Prometheus responde | `ArranqueConPrometheusRealTest` de `auditoria` 3/3 | A MEDIAS — `ConsultaPrometheus` verificada contra Prometheus real (con caída incluida); sin E2E de pantalla: el periodo cerrado no tiene datos (ver tableros-por-rol H6.S3.M4) |
 
 ### H1.S5 — Roles D6 y filas que exigen a Pablo
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S5.M1 | Comprobar en `dev` el estado de H5.S1.M1 y de las filas de TEST en vivo y dejar los motivos al día en los 5 planes | cada fila con motivo, simulación y dependencia | `plan_status.py` por plan | TODO |
+| H1.S5.M2 | (no prevista) `verificar_boveda`/criterios/generadores sin diff, spotless, testBarrido sobre lo tocado | gates en verde | `python3 scripts/verificar_criterios.py` etc. | TODO |
 
 ### H1.S6 — Prueba visual
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S6.M1 | Capturas del backoffice en 3 anchos y 2 temas, miradas | capturas inspeccionadas en `evidencia/visual/` | `ls evidencia/visual` + nota de inspección | TODO |
+| H1.S6.M1 | Capturas del backoffice en 3 anchos y 2 temas, miradas | capturas inspeccionadas en `evidencia/visual/` | `ls evidencia/visual` + nota de inspección | HECHO — 30 capturas (5 rutas × 3 anchos × 2 temas) con sesión real; miradas tablero 1440 claro, tablero 390 oscuro, mensajería 390 claro, admisiones 768 oscuro |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
