@@ -18,3 +18,10 @@ La sesión de hitos pares agregó a `CelebracionDeExito` el confeti (`confeti`, 
 y no lo usaba en ninguna pantalla. `AporteRegistrado` lo enciende SOLO si el servidor confirmó el cobro (obligación PAGADO o PAGADO_PARCIAL):
 un aporte nuevo que quedó PENDIENTE se registra sin festejo (regla 91.3). `onCompleto` quedó opcional sobre la versión fusionada.
 $ (movil) flutter test test/widget/pantalla_aportar_test.dart -> +11: All tests passed!  (suma «pagado lanza confeti» y «pendiente no»)
+
+--- Corrección tras la segunda fusión con origin/dev (2026-12-09) ---
+La sesión par cableó por su cuenta la celebración del aporte en `AporteRegistrado` (diálogo con confeti, solo si el aporte es nuevo y la
+obligación queda PAGADO; prueba propia `aporte_celebracion_test.dart`). Dos celebraciones juntas serían una duplicada, así que se quitó mi
+`marca` en `AporteRegistrado` y su variante con confeti en pago parcial; queda la versión de la sesión par (más estricta: pago parcial no festeja).
+`EstadoDeTramite(marca:)` queda disponible y probada en diseno. La prueba de pantalla se adaptó: la celebración es un diálogo que se cierra sola.
+$ (movil) suites completas + goldens -> 03:33 +1841: All tests passed!

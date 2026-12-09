@@ -110,51 +110,14 @@ void main() {
       await abrir(tester, dio, haptica: haptica);
       expect(find.byType(CelebracionDeExito), findsNothing);
       await tester.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
-      await asentar(tester);
+      // La celebración es un diálogo que se cierra solo al terminar: se mira mientras corre.
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(CelebracionDeExito), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await asentar(tester);
       expect(find.text('Tu aporte quedó registrado'), findsOneWidget);
       expect(haptica.exitos, 1);
-    },
-  );
-
-  testWidgets('correcto: un pago nuevo y pagado lanza el confeti', (t) async {
-    final (:dio, :adaptador) = dioSimulado();
-    adaptador.onPost(
-      _ruta,
-      (s) => s.reply(201, {
-        ...pagoOk(),
-        'esNuevo': true,
-        'estadoObligacion': 'PAGADO',
-      }),
-    );
-    await abrir(t, dio);
-    await t.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
-    await asentar(t);
-    expect(
-      t.widget<CelebracionDeExito>(find.byType(CelebracionDeExito)).confeti,
-      isTrue,
-    );
-  });
-
-  testWidgets(
-    'límite: un pago nuevo que quedó pendiente se registra sin confeti',
-    (t) async {
-      final (:dio, :adaptador) = dioSimulado();
-      adaptador.onPost(
-        _ruta,
-        (s) => s.reply(201, {
-          ...pagoOk(),
-          'esNuevo': true,
-          'estadoObligacion': 'PENDIENTE',
-        }),
-      );
-      await abrir(t, dio);
-      await t.tap(find.widgetWithText(Boton, 'Aportar Bs 4,44'));
-      await asentar(t);
-      expect(
-        t.widget<CelebracionDeExito>(find.byType(CelebracionDeExito)).confeti,
-        isFalse,
-      );
     },
   );
 
