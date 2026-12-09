@@ -1,6 +1,6 @@
 # Reporte — Tanda 2, lote L1 (`aportes` y `nucleo-financiero`)
 
-> **AVANCE: 17 / 21 — 81,0 %.** Cierre 2026-12-09 (dec3-tanda2-2): +1 (H1.S1.M13 sellado, H1.S1.M5 contraída; nueva H1.S1.M16 TODO). Detalle en docs/trabajo/2026-12-09-dec3-tanda2-2/REPORTE.md.
+> **AVANCE: 17 / 21 — 81,0 %.** Cierre 2026-12-09 (dec3-tanda2-2): +2 (H1.S1.M5 y H1.S1.M13); nueva H1.S1.M16 TODO. Detalle en docs/trabajo/2026-12-09-dec3-tanda2-2/REPORTE.md.
 
 - Actualizado: 2026-11-23 · Plan: [PLAN.md](./PLAN.md) · `dev`: `3debc917`; promoción a `test`: #498 (`5dca19d6`).
 - PR hacia `dev`: #418, #430, #454, #456, #458, #461, #480, #483 y #488 están mergeados; #425/#447/#449/#455 fueron cerrados al consolidarse sus cambios en PRs mergeados. Sin PR abiertos de este lote. #498 promovió `dev` a `test`.
