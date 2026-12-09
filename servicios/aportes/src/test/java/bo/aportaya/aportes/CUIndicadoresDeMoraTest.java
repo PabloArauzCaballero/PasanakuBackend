@@ -80,7 +80,6 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-tarde",
                         Optional.empty(),
-                        false,
                         true),
                 contextoDe(usuario)));
 

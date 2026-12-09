@@ -47,7 +47,6 @@ class CU19Test extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref",
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
         return new Caso(usuario, obligacion.id(), cobro.pagoId(), ctx);

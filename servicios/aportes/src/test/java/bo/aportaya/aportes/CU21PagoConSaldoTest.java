@@ -100,7 +100,6 @@ class CU21PagoConSaldoTest extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-parcial-1",
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
 

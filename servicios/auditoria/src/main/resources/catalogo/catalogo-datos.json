@@ -26,7 +26,7 @@
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
    "tablas": 23,
    "tablasDeNegocio": 19,
-   "columnas": 234,
+   "columnas": 233,
    "relaciones": 38,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -3554,16 +3554,6 @@
      "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "es_manual",
-     "tipo": "BOOLEAN",
-     "nulable": false,
-     "pk": false,
-     "negocio": "distingue el pago que entró solo por webhook del que un operador cargó a mano contra un comprobante. Los segundos son intrínsecamente más riesgosos y deben poder auditarse aparte.",
-     "origenNegocio": "ficha",
-     "sistema": "BOOLEAN, obligatoria.",
-     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "clave_idempotencia",

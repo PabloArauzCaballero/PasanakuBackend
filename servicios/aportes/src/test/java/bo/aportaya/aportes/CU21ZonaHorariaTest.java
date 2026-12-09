@@ -66,7 +66,6 @@ class CU21ZonaHorariaTest extends BaseDeAportes {
                                 "BILLETERA_MOVIL",
                                 "ref-" + clave,
                                 Optional.empty(),
-                                false,
                                 true),
                         contextoDe(usuario)))
                 .estadoObligacion();

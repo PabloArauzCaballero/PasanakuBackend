@@ -114,9 +114,9 @@ class CU99RechazosTest extends BaseDeAportes {
                 INSERT INTO aportes.pago (id, obligacion_id, clave_idempotencia, monto, moneda,
                                           monto_comision_proveedor, monto_neto_acreditado, canal,
                                           proveedor_id, referencia_proveedor, estado,
-                                          fecha_hora_pago, fecha_hora_acreditacion, es_manual)
+                                          fecha_hora_pago, fecha_hora_acreditacion)
                 VALUES (gen_random_uuid(), '%s', '%s', 100.00, 'BOB', 0, 100.00, 'BILLETERA_MOVIL',
-                        '%s', 'ref-repetida', 'ACREDITADO', now(), now(), false)
+                        '%s', 'ref-repetida', 'ACREDITADO', now(), now())
                 """;
         dsl.execute(insertar.formatted(obligacion.id(), "clave-a", proveedor));
 

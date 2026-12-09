@@ -47,7 +47,6 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-evento",
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
 
@@ -103,7 +102,6 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-" + clave,
                         Optional.empty(),
-                        false,
                         true,
                         rotulo),
                 contextoDe(usuario)));

@@ -544,7 +544,6 @@
           "pagador_documento": null,
           "cuenta_origen_enmascarada": "****4001",
           "registrado_por": null,
-          "es_manual": false,
           "clave_idempotencia": "demo-pago-p1-01"
         },
         {
@@ -570,7 +569,6 @@
           "pagador_documento": null,
           "cuenta_origen_enmascarada": "****4002",
           "registrado_por": null,
-          "es_manual": false,
           "clave_idempotencia": "demo-pago-p1-02"
         },
         {
@@ -596,7 +594,6 @@
           "pagador_documento": null,
           "cuenta_origen_enmascarada": "****4003",
           "registrado_por": null,
-          "es_manual": false,
           "clave_idempotencia": "demo-pago-p1-03"
         },
         {
@@ -622,7 +619,6 @@
           "pagador_documento": null,
           "cuenta_origen_enmascarada": "****4004",
           "registrado_por": null,
-          "es_manual": false,
           "clave_idempotencia": "demo-pago-p1-04"
         },
         {
@@ -648,7 +644,6 @@
           "pagador_documento": null,
           "cuenta_origen_enmascarada": "****4005",
           "registrado_por": null,
-          "es_manual": false,
           "clave_idempotencia": "demo-pago-p1-05"
         },
         {
@@ -674,7 +669,6 @@
           "pagador_documento": null,
           "cuenta_origen_enmascarada": "****4006",
           "registrado_por": null,
-          "es_manual": false,
           "clave_idempotencia": "demo-pago-p1-06"
         }
       ]

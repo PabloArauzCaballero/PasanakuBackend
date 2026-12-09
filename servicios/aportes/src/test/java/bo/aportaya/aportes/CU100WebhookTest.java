@@ -68,7 +68,6 @@ class CU100WebhookTest extends BaseDeAportes {
                         "QR_INTEROPERABLE",
                         referencia,
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
         return salida.pagoId();

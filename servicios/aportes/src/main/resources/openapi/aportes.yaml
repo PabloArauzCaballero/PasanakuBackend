@@ -933,7 +933,7 @@ components:
           description: saldo pendiente exacto, con su moneda (columna saldo_pendiente)
         estado:
           type: string
-          enum: [ANULADO, CONDONADO, CUBIERTO_POR_GARANTIA, EN_MORA, EN_VERIFICACION, EXONERADO, PAGADO, PAGADO_PARCIAL, PENDIENTE, PROGRAMADO, REPORTADO_POR_USUARIO, REPROGRAMADO, VENCIDO]
+          enum: [ANULADO, CONDONADO, CUBIERTO_POR_GARANTIA, EN_MORA, EXONERADO, PAGADO, PAGADO_PARCIAL, PENDIENTE, PROGRAMADO, REPROGRAMADO, VENCIDO]
         vence: { type: string, format: date }
     PaginaDeObligaciones:
       type: object

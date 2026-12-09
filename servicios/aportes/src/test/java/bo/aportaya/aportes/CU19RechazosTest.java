@@ -52,7 +52,6 @@ class CU19RechazosTest extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-" + UUID.randomUUID(),
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
         return new Caso(usuario, obligacion.id(), cobro.pagoId(), ctx);
