@@ -150,12 +150,12 @@ IDENTIDAD_CONTENEDOR=aportaya-identidad SECRETOS_DIR="$TMP/secretos" CRYPTO_PYLI
 rc_cuentas=$?
 grep -E 'creadas|ERROR' "$TMP/cuentas.log"
 if [ $rc_cuentas -ne 0 ] || grep -q 'ERROR' "$TMP/cuentas.log"; then log "ERROR: el aprovisionamiento de cuentas de servicio fallo (rc=$rc_cuentas)"; exit 9; fi
-for s in grupos entregas inversiones garantia; do
+for s in grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad; do
   [ -s "$TMP/secretos/$s-cuenta-servicio-test.env" ] || { log "ERROR: falta $TMP/secretos/$s-cuenta-servicio-test.env"; exit 9; }
 done
 # servicios.yml las declara con valor literal vacio: se inyectan con un override TEMPORAL (fuera del repo, modo 600).
 OVR="$TMP/secretos/override.yml"; umask 077; echo "services:" >"$OVR"
-for s in grupos entregas inversiones garantia; do
+for s in grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad; do
   echo "  $s:" >>"$OVR"; echo "    environment:" >>"$OVR"
   sed -E 's/^([A-Z_]+)=(.*)$/      \1: "\2"/' "$TMP/secretos/$s-cuenta-servicio-test.env" | grep -E '^      [A-Z_]+:' >>"$OVR"
 done
