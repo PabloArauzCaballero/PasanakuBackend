@@ -34,7 +34,7 @@
 |---|---|---|---|---|
 | H1.S2.M1 | gu-f2 H1.S1.M1: test de cuenta de servicio vencida/revocada | test en verde | `./gradlew :servicios:identidad:test --tests *CU04CuentaDeServicioTest` | HECHO · `evidencia/gu-f2-m1-test.txt` (4 casos, 0 fallos) |
 | H1.S2.M2 | gu-f2 H1.S1.M2: bóveda sin fallas | verificador sin fallas | `verificar_boveda` | HECHO · `evidencia/gu-f2-m2-boveda.txt` |
-| H1.S2.M3 | gu-h H1.S1.M1: firma de release por variables | sin secretos falla con mensaje | revisión del gradle | A MEDIAS — Qué anda: la firma ya sale de variables y falla con mensaje (prueba aislada exit 1 y exit 0, `evidencia/gu-h-m1-firma-aislada.txt`). Qué no anda: no hubo `assembleRelease` real. Qué falta exactamente: `flutter build apk --release` sin secretos. Dónde quedó: código en `dev`; falta solo la corrida en TEST/dispositivo (Mac de Pablo) |
+| H1.S2.M3 | gu-h H1.S1.M1: firma de release por variables | sin secretos falla con mensaje | revisión del gradle | HECHO (2026-12-09) — `flutter build apk --release` reales con Flutter 3.44.8 y Android SDK 37: SIN las cuatro variables falla con el mensaje «Build de release SIN firma: faltan APORTAYA_KEYSTORE_FILE, …» (exit 1, `evidencia/gu-h-m1-assemble-sin-secretos.txt`); CON una keystore sintética desechable construye `app-release.apk` (exit 0, `evidencia/gu-h-m1-assemble-con-secretos.txt`) firmada con ese certificado y no con el de depuración (`evidencia/gu-h-m1-apksigner.txt`). Maven Central respondió 429 varias veces: se reintentó hasta pasar. Credenciales de firma reales: de Pablo, no se tocaron |
 
 ### H1.S3 — Requieren dispositivo, TEST o decisión
 **CA:** Cada una declara qué falta y de quién depende.
