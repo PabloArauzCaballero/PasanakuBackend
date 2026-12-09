@@ -1,0 +1,2 @@
+00:02 +11: All tests passed!
+Goldens apps/movil/test/goldens/goldens/h6-s4-m1-perfil-nivel-{claro,oscuro}-{360,412,600}.png mirados (360 oscuro: tarjeta de identidad con chip Aprobada, escalera 2 de 3 y siguiente nivel). Laminas ASO 5 y 6 regeneradas.

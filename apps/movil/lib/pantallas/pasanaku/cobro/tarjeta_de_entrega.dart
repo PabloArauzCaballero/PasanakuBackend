@@ -5,11 +5,11 @@ import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_pasos.dart';
 import 'package:aportaya_diseno/moleculas/desglose_de_cobro.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
-import 'package:aportaya_diseno/organismos/tarjeta_mi_turno_llego.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'dominio/mi_cobro.dart';
+import 'mi_turno_llego_compartible.dart';
 import 'textos_del_cobro.dart';
 
 /// `0`, `0.0`, `0.00`: el neto es cero. Comparación de TEXTO, sin pasar por double (91.1.1).
@@ -43,7 +43,7 @@ class TarjetaDeEntrega extends StatelessWidget {
         // H7.S2.M3: solo con la entrega ya ACREDITADA y con algo que recibir (neto > 0).
         // Antes de estar cobrada no se celebra nada (regla 91.3); con neto cero tampoco.
         if (e.etapa == EtapaDeEntrega.entregada && !esCero(e.neto.monto)) ...[
-          TarjetaMiTurnoLlego(
+          MiTurnoLlegoCompartible(
             monto: e.neto.monto,
             moneda: e.moneda,
             grupo: nombreDelGrupo,
