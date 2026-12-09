@@ -15,9 +15,9 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | H17.S9.M4: `flutter pub get` sin diff del lock | git diff vacío | `flutter pub get` + `git diff --stat packages/diseno_flutter/pubspec.lock` | TODO |
-| H1.S1.M2 | H17.S9.M5: goldens Linux pasan | 0 fallos | `yarn workspace … test:goldens` | TODO |
-| H1.S1.M3 | H17.S9.M7: prueba de billetera | 6/6 | `flutter test h17_billetera_acciones_test` | TODO |
+| H1.S1.M1 | H17.S9.M4: `flutter pub get` sin diff del lock | git diff vacío | `flutter pub get` + `git diff --stat packages/diseno_flutter/pubspec.lock` | HECHO |
+| H1.S1.M2 | H17.S9.M5: goldens Linux pasan | 0 fallos | `yarn workspace … test:goldens` | HECHO |
+| H1.S1.M3 | H17.S9.M7: prueba de billetera | 6/6 | `flutter test h17_billetera_acciones_test` | HECHO |
 
 ## H2 — Filas contra el stack local
 Una por fila de origen; se ejecutan según capacidad del entorno y se registran en cada plan de origen. **Estado:** TODO
