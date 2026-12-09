@@ -1,0 +1,33 @@
+Sesión dec3-rediseno-b (2026-12-09) · H6.S2.M6 (transparencia) y H6.S2.M8 (retiro; la permuta ya tenía pasos + hoja)
+Entorno: Flutter 3.44.8 en /opt/flutter, clientes OpenAPI regenerados (gradlew generateOpenApiClients; generar-clientes.sh), tokens regenerados.
+
+$ cd apps/movil && dart analyze --fatal-infos
+No issues found!
+
+$ flutter test test/pasanaku/transparencia_y_retiro_test.dart        (7 pruebas, 3 niveles)
+  transparencia · correcto: cadena íntegra con su conteo
+  transparencia · límite: un solo bloque sigue siendo íntegra
+  transparencia · inválido: cadena rota dice dónde falla
+  transparencia · sin bloques no es cadena rota
+  retiro · inválido: motivo corto no abre la hoja
+  retiro · correcto: la hoja confirma y recién ahí envía
+  retiro · límite: posición neutra se muestra «En cero»
+00:02 +7: All tests passed!
+
+$ flutter test test/pasanaku test/widget test/unidad test/goldens test/a11y --timeout 120s
+05:02 +1523: All tests passed!      (exit=0)
+
+$ python3 scripts/verificar_frontend.py movil     -> TODO OK
+
+Capturas «después» (generador test/capturas/rediseno/grupos_sello_y_retiro_capturas_test.dart; Linux; datos sintéticos):
+evidencia/despues-b/grupos/{transparencia-integra,transparencia-rota,retiro-resultado-deuda,retiro-hoja}__{360,412,600}__{claro,oscuro}.png (24 PNG, no versionados: sin_capturas.sh)
+y las del arnés general (despues-b/grupos/transparencia__*, retiro__*: cargando, datos, vacío, error, peor caso).
+
+Revisión mirando las capturas (hallazgos y qué se hizo):
+1. Primera pasada: la tarjeta salía en blanco. Causa: el fundido de EstadoDeTramite arranca en el primer cuadro y la captura hacía un solo pump → artefacto del generador; se agregó un segundo pump. Producto sin cambio.
+2. Retiro con resultado mostraba «Tu posición es DEUDORA…»: el valor crudo del servidor a la vista (regla 95.2.3). Corregido en textos.dart: «Tenés saldo pendiente con el grupo.», «Estás a favor…», «No debés ni te deben.».
+3. Transparencia rota: el título era la frase larga «La cadena no verifica desde el bloque señalado. Es un hallazgo, se escaló.» Ahora título corto «El registro no verifica» y la frase queda como detalle.
+   Ambigüedad registrada: la frase afirma «se escaló»; esta pantalla no sabe si se escaló algo. Texto previo, no se cambió. Confirmar con Pablo/Cumplimiento.
+4. Hoja de retiro (412 claro): título, alerta de aviso, botón rojo y «Cancelar» legibles; el fondo oscurece.
+No cubierto: 360/600 de la hoja y del estado íntegro en claro se generaron pero solo se miraron 412 claro, 360 oscuro y 600 oscuro (resto: mismos componentes).
+Pendiente de datos (regla 91.1.5 / 97.5.4): «pozo del grupo como héroe» y «libro de movimientos» no salen del contrato CU-73 (solo integra, bloquesVerificados, primerBloqueFallido, ultimoSellado). Sin endpoint del mayor para el grupo, mostrarlos sería inventar un cálculo.
