@@ -1243,7 +1243,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 
 **Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `emitirOrdenDesembolso`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
-**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; se carga con las semillas.
+**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Reglas nombradas: `ck_tipo_cambio_url_del_bcb`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -1253,6 +1253,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 | `fecha` | DATE | Fecha calendario correspondiente al devengo o ejecución de la operación. | DATE, obligatoria, índice b-tree. | NINGUNA |
 | `tipo_cambio` | DECIMAL(12,6) | Atributo que representa tipo cambio en el modelo de `tipo_cambio`. | DECIMAL(12,6), obligatoria. | NINGUNA |
 | `fuente` | VARCHAR(15) | Atributo que representa fuente en el modelo de `tipo_cambio`. | VARCHAR(15), obligatoria. | NINGUNA |
+| `fuente_url` | VARCHAR(500) | Localizador uniforme de recursos (URL/URI) correspondiente a fuente. | VARCHAR(500), opcional. | NINGUNA |
 | `cargado_en` | TIMESTAMPTZ | Marca temporal o fecha de cargado en `tipo_cambio`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `umbral_operativo`

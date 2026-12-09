@@ -107,13 +107,15 @@ CATALOGO = {
 
 # Tabla de catalogo -> esquema del servicio que la ESCRIBE en caliente (ADR-029).
 # El resto de svc solo lee. Lo no listado lo escribe unicamente rol_migracion al
-# sembrar (tipo_cambio y dia_no_habil se cargan asi).
+# sembrar (dia_no_habil se carga asi; tipo_cambio, ademas, lo escribe tarifas: D29).
 CATALOGO_ESCRITOR = {
     "umbral_reporte_uif":         "cumplimiento",
     "umbral_operativo":           "cumplimiento",
     "limite_operativo_billetera": "cumplimiento",
     "licencia_regulatoria":       "cumplimiento",
     "tarifario":                  "tarifas",
+    # D29 (Pablo, 2026-12-09): `tarifas` descarga cada dia la cotizacion oficial del BCB (con URL, fecha y hora).
+    "tipo_cambio":                "tarifas",
     "impuesto":                   "tarifas",
 }
 

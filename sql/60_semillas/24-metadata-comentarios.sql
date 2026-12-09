@@ -1124,6 +1124,7 @@ COMMENT ON COLUMN catalogo.tipo_cambio.moneda_destino IS '[NEGOCIO] Atributo que
 COMMENT ON COLUMN catalogo.tipo_cambio.fecha IS '[NEGOCIO] Fecha calendario correspondiente al devengo o ejecución de la operación. [SISTEMA] date, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN catalogo.tipo_cambio.tipo_cambio IS '[NEGOCIO] Atributo que representa tipo cambio en el modelo de `tipo_cambio`. [SISTEMA] decimal(12,6), obligatoria (NOT NULL).';
 COMMENT ON COLUMN catalogo.tipo_cambio.fuente IS '[NEGOCIO] Atributo que representa fuente en el modelo de `tipo_cambio`. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
+COMMENT ON COLUMN catalogo.tipo_cambio.fuente_url IS '[NEGOCIO] Localizador uniforme de recursos (URL/URI) correspondiente a fuente. [SISTEMA] varchar(500), opcional.';
 COMMENT ON COLUMN catalogo.tipo_cambio.cargado_en IS '[NEGOCIO] Marca temporal o fecha de cargado en `tipo_cambio`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE nucleo_financiero.cuenta_contable IS '[NEGOCIO] Cada bolsillo del sistema: la caja del grupo, la cuenta corriente de cada participante y el fondo de garantía.. Permite responder, en cualquier momento y de forma verificable: *¿cuánta plata hay en el grupo? ¿cuánto de eso le corresponde a cada uno? ¿cuánto es del fondo de garantía?*
 

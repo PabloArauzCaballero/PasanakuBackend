@@ -48,7 +48,7 @@
    "descripcion": "Catálogos compartidos: todos los servicios los consultan y solo su dueño declarado los escribe (ADR-029).",
    "tablas": 8,
    "tablasDeNegocio": 8,
-   "columnas": 80,
+   "columnas": 81,
    "relaciones": 5,
    "appendOnly": 0,
    "conDatosPersonales": 1
@@ -9610,7 +9610,9 @@
     "porQue": "Porque el registro de la operación relevante ([[registro_operacion_relevante]], M12) copia el tipo_cambio_aplicado al momento del hecho. Esta tabla es de dónde sale ese número, y fuente dice si vino del banco central, de un proveedor o de una carga manual."
    },
    "notaDeSistema": "UNIQUE (moneda_origen, moneda_destino, fecha). La función fn_fx_a_usd() del motor de umbrales toma la cotización vigente más reciente y falla si no hay ninguna: es preferible bloquear la operación a registrarla con una conversión inventada.",
-   "reglas": [],
+   "reglas": [
+    "ck_tipo_cambio_url_del_bcb"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -9673,6 +9675,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "fuente_url",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a fuente.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "cargado_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": false,
@@ -9687,7 +9699,7 @@
     "salientes": [],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; se carga con las semillas.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Reglas nombradas: ck_tipo_cambio_url_del_bcb.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
