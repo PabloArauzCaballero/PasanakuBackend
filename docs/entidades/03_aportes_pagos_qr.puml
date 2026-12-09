@@ -859,6 +859,17 @@ entity "historial_estado_pago" as histpago {
   fecha_hora : TIMESTAMPTZ
 }
 
+entity "historial_estado_webhook" as histwebh {
+  * id : UUID <<PK>>
+  --
+  # webhook_id : UUID <<FK, IDX>>
+  estado_anterior : VARCHAR(15)
+  estado_nuevo : VARCHAR(15)
+  error_procesamiento : TEXT <<NULL>>
+  # pago_id : UUID <<FK, NULL>>
+  fecha_hora : TIMESTAMPTZ
+}
+
 entity "historial_estado_reembolso" as histreemb {
   * id : UUID <<PK>>
   --
@@ -1048,6 +1059,7 @@ conc }o--o| movban : "cruza con"
 conc ||--o{ excep : "levanta"
 extracto ||--o{ movban : "contiene"
 webh }o--o| pago : "genera"
+webh ||--o{ histwebh : "transiciona"
 asiento ||--|{ movcta : "detalla"
 cta ||--o{ movcta : "afecta"
 cta |o--o{ cta : "agrupa (plan de cuentas)"

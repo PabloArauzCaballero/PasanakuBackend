@@ -1,0 +1,4 @@
+"bo.aportaya.garantia.CU67ConCifrasDeSusDuenosTest" tests="3" skipped="0" failures="0" errors="0"
+"bo.aportaya.garantia.CU67RechazosTest" tests="4" skipped="0" failures="0" errors="0"
+"bo.aportaya.garantia.CU67Test" tests="8" skipped="0" failures="0" errors="0"
+BUILD SUCCESSFUL in 1m 26s

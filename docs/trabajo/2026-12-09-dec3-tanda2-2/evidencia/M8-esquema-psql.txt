@@ -1,0 +1,14 @@
+== base ya aplicada (sin las columnas): reaplicar
+exit=0
+clic_anuncio.clave_idempotencia YES
+impresion_anuncio.clave_idempotencia YES
+uq_impresion_clave
+uq_clic_clave
+== segunda aplicacion (idempotente)
+exit=0
+== verificaciones.sql (0 filas)
+
+ id | estado | lineas | debe | haber 
+----+--------+--------+------+-------
+(0 rows)
+

@@ -903,6 +903,18 @@ CREATE UNIQUE INDEX uq_reembolso_clave
   ON reembolso (pago_id, clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
 
+-- R-PUB-15 · una impresion por clave (F1.L5.M29, regla 91.1.4). Parcial porque las filas de antes no tienen
+-- clave; el reintento con la misma clave devuelve la impresion original y no vuelve a cobrar. Un SELECT previo
+-- no alcanza: entre el SELECT y el INSERT entra el duplicado (regla 91.2.4).
+CREATE UNIQUE INDEX uq_impresion_clave
+  ON impresion_anuncio (clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+
+-- R-PUB-16 · un clic por clave (F1.L5.M29, regla 91.1.4). Mismo criterio que R-PUB-15.
+CREATE UNIQUE INDEX uq_clic_clave
+  ON clic_anuncio (clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+
 -- R-BIL-29 · moneda al lado del importe (F1.L1.M12). Se declara aca y no en el modelo
 -- porque la columna llega a las bases existentes por 15_infra/columnas_agregadas.sql,
 -- que corre DESPUES de las tablas: este bloque corre despues de los dos. NULL solo en
@@ -1017,6 +1029,10 @@ CREATE UNIQUE INDEX uq_historial_estado_pago_salida
   ON historial_estado_pago (pago_id, estado_anterior);
 CREATE UNIQUE INDEX uq_historial_estado_reembolso_salida
   ON historial_estado_reembolso (reembolso_id, estado_anterior);
+-- R-BIL-36 · el aviso de la pasarela se cierra una sola vez (F1.L1.M08, parte webhook): se sale de RECIBIDO por un
+-- solo estado, y dos procesamientos simultaneos del mismo aviso chocan aca, no en un if previo.
+CREATE UNIQUE INDEX uq_historial_estado_webhook_salida
+  ON historial_estado_webhook (webhook_id, estado_anterior);
 
 -- R-BIL-31 · un alta de proveedor por clave (F1.L1.M09). Parcial por las filas de antes,
 -- que no la tienen; toda alta nueva la escribe (CU-99).

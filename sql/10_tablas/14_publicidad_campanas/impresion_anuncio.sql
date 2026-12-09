@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS publicidad.impresion_anuncio (
   mostrada_en                        TIMESTAMPTZ NOT NULL,
   costo                              NUMERIC(10,4) NOT NULL,
   moneda                             CHAR(3) NOT NULL,
+  clave_idempotencia                 VARCHAR(100),
   CONSTRAINT pk_impresion_anuncio PRIMARY KEY (id)
 );
 
