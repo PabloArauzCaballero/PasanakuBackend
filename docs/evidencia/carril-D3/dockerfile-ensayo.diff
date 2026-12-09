@@ -1,5 +1,4 @@
-1,122c1,122
-< # syntax=docker/dockerfile:1.7
-< #
-< # Un Dockerfile y no catorce. Es la unica excepcion a "el servicio posee todos sus
-< # archivos", y esta justificada: no tiene contenido propio del servicio (ADR-025).
+73c73
+<     ./gradlew --no-daemon --no-parallel --max-workers=2 \
+---
+>     ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.parallel=false "-Dorg.gradle.jvmargs=-Xmx1g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8" --no-parallel --max-workers=2 \
