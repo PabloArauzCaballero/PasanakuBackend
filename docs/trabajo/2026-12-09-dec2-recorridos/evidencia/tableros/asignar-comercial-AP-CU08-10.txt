@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/home/user/PasanakuBackend/docs/trabajo/2026-12-09-dec2-recorridos/ensayo/asignar_rol.py", line 6, in <module>
+    import api
+ModuleNotFoundError: No module named 'api'
