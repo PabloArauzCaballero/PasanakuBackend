@@ -1,0 +1,11 @@
+comun-web test: tests=52 failures=0 errors=0
+comun-web webTest: tests=72 failures=0 errors=0
+comun-web testBarrido: tests=3 failures=0 errors=0
+ColectorCaidoWebTest: tests="2" skipped="0" failures="0" errors="0"
+intentos de exportación de métricas fallidos (Connection refused) durante la prueba: 3
+2026-12-09 21:44:33.300 [otlp-metrics-publisher] WARN  i.m.registry.otlp.OtlpMeterRegistry [app=aportaya traza=sin-traza cu= usr=] - Failed to publish metrics to OTLP receiver (context: url=http://127.0.0.1:<puerto>/v1/metrics, re
+--- tras agregar ArranqueConPrometheusRealTest (Prometheus v3.5.0 real en Testcontainers, receptor OTLP) ---
+comun-web test: tests=52 failures=0 errors=0
+comun-web webTest: tests=72 failures=0 errors=0
+comun-web integrationTest: tests=11 failures=0 errors=0
+ArranqueConPrometheusRealTest: tests="1" skipped="0" failures="0" errors="0"

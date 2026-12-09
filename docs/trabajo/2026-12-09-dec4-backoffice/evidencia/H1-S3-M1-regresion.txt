@@ -1,0 +1,4 @@
+test: tests=145 skipped=0 failures=0 errors=0
+webTest: tests=165 skipped=0 failures=0 errors=0
+testBarrido: tests=4 skipped=0 failures=0 errors=0
+integrationTest: tests=706 skipped=0 failures=0 errors=0

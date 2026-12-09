@@ -122,7 +122,7 @@ class BilleteraSaldoWebTest {
     @Test
     @DisplayName("200 con disponible y retenido separados, los dos como cadena decimal")
     void consultarSaldo() throws Exception {
-        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
+        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
                 .thenReturn(new ConsultarSaldo.Salida(
                         CUENTA,
                         bob("1234.56"),
@@ -157,22 +157,32 @@ class BilleteraSaldoWebTest {
     @Test
     @DisplayName("D2: sin BILLETERA_VER_TERCEROS en el token, el saldo se pide como NO delegado")
     void sinElPermisoDeTercerosNoEsDelegado() throws Exception {
-        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
+        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
                 .thenReturn(unSaldo());
         mvc.perform(get("/billetera/{id}/saldo", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isOk());
-        org.mockito.Mockito.verify(saldos).ejecutar(any(), any(), org.mockito.ArgumentMatchers.eq(false));
+        org.mockito.Mockito.verify(saldos)
+                .ejecutar(
+                        any(),
+                        any(),
+                        org.mockito.ArgumentMatchers.eq(false),
+                        org.mockito.ArgumentMatchers.eq("127.0.0.1"));
     }
 
     @Test
     @DisplayName("D2: con BILLETERA_VER_TERCEROS en el token (sin BILLETERA_VER) pasa la guardia y va como delegado")
     void conElPermisoDeTercerosVaComoDelegado() throws Exception {
-        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean()))
+        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
                 .thenReturn(unSaldo());
         mvc.perform(get("/billetera/{id}/saldo", CUENTA)
                         .with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "BILLETERA_VER_TERCEROS")))
                 .andExpect(status().isOk());
-        org.mockito.Mockito.verify(saldos).ejecutar(any(), any(), org.mockito.ArgumentMatchers.eq(true));
+        org.mockito.Mockito.verify(saldos)
+                .ejecutar(
+                        any(),
+                        any(),
+                        org.mockito.ArgumentMatchers.eq(true),
+                        org.mockito.ArgumentMatchers.eq("127.0.0.1"));
     }
 
     @Test

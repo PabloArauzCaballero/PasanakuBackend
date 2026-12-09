@@ -26,13 +26,10 @@ METODOS = ("get", "post", "put", "patch", "delete")
 
 # ruta usada -> por qué no tiene contrato todavía (a quién se le pide). Clave: "MÉTODO /ruta/{x}".
 CONOCIDAS_SIN_CONTRATO: dict[str, str] = {
-    "POST /extraccion/accesos": "registro de lecturas del backoffice: sin servicio `extraccion` en este repositorio",
     "POST /extraccion/exportaciones": "exportaciones: sin servicio `extraccion` en este repositorio",
-    "GET /grupos/solicitudes-escaladas": "cola de solicitudes escaladas: CU-68 no publica el listado (d15-solicitudes-escaladas.ts)",
     "GET /identidad/tutoriales/progreso": "progreso de tutoriales en servidor: sin operación en identidad.yaml (ADR-045)",
     "PUT /identidad/tutoriales/progreso/{x}": "progreso de tutoriales en servidor: sin operación en identidad.yaml (ADR-045)",
     "DELETE /identidad/tutoriales/progreso/{x}": "progreso de tutoriales en servidor: sin operación en identidad.yaml (ADR-045)",
-    "GET /publicidad/socios-comerciales/{x}": "consulta de un socio: publicidad.yaml solo publica postular y verificar",
 }
 
 PLANTILLA = re.compile(r"`\$\{(?:this\.)?(gateway|base|GW|api)\}(/[^`?\s]*)")

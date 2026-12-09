@@ -110,7 +110,8 @@ public class BilleteraController extends RutasDeRecargasDeLaBilletera {
     public ResponseEntity<SaldoBilletera> consultarSaldo(UUID cuentaId) {
         Traza.marcarCasoDeUso("CU-13", cuentaId.toString());
         var delegado = sesion.permisos().contains("BILLETERA_VER_TERCEROS"); // D2: la cuenta ajena lo exige
-        return ResponseEntity.ok(MapeoDeBilletera.saldo(saldos.ejecutar(cuentaId, sesion.actual(), delegado)));
+        return ResponseEntity.ok(
+                MapeoDeBilletera.saldo(saldos.ejecutar(cuentaId, sesion.actual(), delegado, OrigenDeLaPeticion.ip())));
     }
 
     @Override
@@ -119,7 +120,8 @@ public class BilleteraController extends RutasDeRecargasDeLaBilletera {
     public ResponseEntity<ListaMovimientosBilletera> listarMovimientosBilletera(UUID cuentaId, Integer limite) {
         Traza.marcarCasoDeUso("CU-13", cuentaId.toString());
         var delegado = sesion.permisos().contains("BILLETERA_VER_TERCEROS"); // D2
-        var salida = consultasDeMovimientos.ejecutar(cuentaId, limite, sesion.actual(), delegado);
+        var salida =
+                consultasDeMovimientos.ejecutar(cuentaId, limite, sesion.actual(), delegado, OrigenDeLaPeticion.ip());
         return ResponseEntity.ok(MapeoDeBilletera.movimientos(salida));
     }
 
