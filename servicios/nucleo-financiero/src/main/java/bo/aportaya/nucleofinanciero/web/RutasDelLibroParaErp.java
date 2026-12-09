@@ -67,16 +67,15 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
                 .map(a -> {
                     var campos = new LinkedHashMap<String, String>();
                     campos.put("numero", Long.toString(a.numero()));
-                    campos.put("origenTipo", a.origenTipo());
-                    campos.put("origenId", a.origenId().toString());
+                    campos.put("asientoId", a.id().toString());
                     campos.put("estado", a.estado());
                     a.porMoneda().forEach(p -> {
                         campos.put("debe." + p.moneda(), importe(p.debe()));
                         campos.put("haber." + p.moneda(), importe(p.haber()));
                     });
                     var hecho = new HechoDelMayor();
-                    hecho.setTipoEntidad(HechoDelMayor.TipoEntidadEnum.ASIENTO_CONTABLE);
-                    hecho.setEntidadId(a.id());
+                    hecho.setTipoEntidad(HechoDelMayor.TipoEntidadEnum.fromValue(a.origenTipo()));
+                    hecho.setEntidadId(a.origenId());
                     hecho.setOcurridoEn(a.fecha());
                     hecho.setCampos(campos);
                     return hecho;

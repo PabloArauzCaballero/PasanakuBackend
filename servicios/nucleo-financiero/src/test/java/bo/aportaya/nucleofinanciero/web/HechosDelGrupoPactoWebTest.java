@@ -33,7 +33,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /**
  * F4.L5.M52 · la mitad PRODUCTORA del pacto {@code contratos/pactos/transparencia-nucleo-financiero-hechos-del-grupo.json}:
  * el controlador REAL, con la lectura doblada para que devuelva lo del ejemplo, responde EXACTAMENTE el ejemplo del
- * pacto. La mitad consumidora es {@code HechosDelMayorPactoContratoTest} de transparencia.
+ * pacto. La mitad consumidora es {@code HechosDelMayorPorHttpTest} de transparencia.
  *
  * <p>Tres niveles: correcto (un asiento en dos monedas y la lista vacia); limite (el periodo invertido llega al caso de
  * uso y este responde 422; ver tambien la prueba de repositorio); invalido (cualquier identidad que no sea
@@ -98,11 +98,11 @@ class HechosDelGrupoPactoWebTest {
         JsonNode hecho = i.at("/respuesta/ejemplo/hechos/0");
         when(hechos.de(eq(UUID.fromString("f7200000-0000-4000-8000-000000000001")), any(), any(), any()))
                 .thenReturn(List.of(new Asiento(
-                        UUID.fromString(hecho.path("entidadId").asText()),
+                        UUID.fromString(hecho.at("/campos/asientoId").asText()),
                         101L,
                         OffsetDateTime.parse(hecho.path("ocurridoEn").asText()),
                         "PAGO",
-                        UUID.fromString("f7200000-0000-4000-8000-0000000000b1"),
+                        UUID.fromString(hecho.path("entidadId").asText()),
                         "CONFIRMADO",
                         List.of(new PorMoneda("BOB", new BigDecimal("500.00"), new BigDecimal("500.00"))))));
 

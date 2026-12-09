@@ -47897,7 +47897,7 @@
     "modulo": "src",
     "cu": "CU-72",
     "proposito": "Los asientos del mayor de un grupo en un periodo, como hechos para sellar",
-    "explicacionNegocio": "Lectura de SOLO servicio para `transparencia` (sellar el bloque CU-72), que dejaba que quien llamaba mandara los hechos en el cuerpo. Devuelve UN hecho por asiento NO borrador del grupo cuya fecha cae en `[desde, hasta)`, ordenados por numero de asiento, con el total del debe y del haber POR MONEDA (nunca se suman monedas distintas, regla 91.1.2). Los reversos son asientos propios y aparecen como tales: el mayor no se corrige, se contra-asienta (regla 91.1.3). Un periodo sin asientos devuelve la lista vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).",
+    "explicacionNegocio": "Lectura de SOLO servicio para `transparencia` (sellar el bloque CU-72), que dejaba que quien llamaba mandara los hechos en el cuerpo. Devuelve UN hecho por asiento NO borrador del grupo cuya fecha cae en `[desde, hasta)` y cuyo origen es de un tipo que el sello sabe guardar (PAGO, ENTREGA o COBERTURA: el catalogo cerrado de `registro_sellado`; el tipo del hecho es el origen del asiento y su `entidadId` el id de ese origen), ordenados por numero de asiento, con el total del debe y del haber POR MONEDA (nunca se suman monedas distintas, regla 91.1.2). Los reversos son asientos propios y aparecen como tales: el mayor no se corrige, se contra-asienta (regla 91.1.3). Un periodo sin asientos devuelve la lista vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -65737,8 +65737,8 @@
     "operationId": "sellarBloque",
     "modulo": "src",
     "cu": null,
-    "proposito": "Sellar el bloque de transparencia",
-    "explicacionNegocio": "Con excepciones de conciliacion abiertas NO se sella (R-BIL-12). Un hecho ya sellado no se reescribe: la correccion entra al bloque siguiente como movimiento compensatorio y los dos quedan visibles.",
+    "proposito": "Sellar el bloque de transparencia con los hechos que manda quien llama",
+    "explicacionNegocio": "DEPRECADA (F4.L5.M52, regla 98.1.3): quien llama manda los hechos y el sello firma lo que le digan. Usar `sellarBloqueDesdeElMayor`, donde transparencia busca los hechos en su dueno. Retiro: cuando ningun cliente la llame (hoy, ninguno del monorepo: apps/ y packages/ sin referencias) y Pablo fije la fecha. Con excepciones de conciliacion abiertas NO se sella (R-BIL-12). Un hecho ya sellado no se reescribe: la correccion entra al bloque siguiente como movimiento compensatorio y los dos quedan visibles.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -65871,6 +65871,160 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `sellarBloque`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-sellarBloqueDesdeElMayor",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/reputacion/bloques/desde-el-mayor",
+    "operationId": "sellarBloqueDesdeElMayor",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Sellar el bloque de transparencia con los hechos del mayor",
+    "explicacionNegocio": "El cuerpo solo dice QUE grupo y QUE periodo: los hechos los lee transparencia de `nucleo-financiero` (asientos del grupo en `[desde, hasta)`) y las excepciones de conciliacion abiertas de `aportes`, con su identidad de servicio. Con excepciones abiertas NO se sella (R-BIL-12) y un periodo sin asientos tampoco (AP-CU72-06). Si un dueno no responde, 503 reintentable (AP-CU72-05): la cadena no avanza y nada se sella a ciegas. Un hecho ya sellado no se reescribe (regla 91.1.3). Exige CADENA_SELLAR.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaSelladoDelMayor",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CIERRE_PERIODO, ENTREGA, HITO, DISOLUCION",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hasta de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaSellado",
+      "campos": [
+        {
+          "nombre": "bloqueId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bloqueId de la operación"
+        },
+        {
+          "nombre": "numeroBloque",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo numeroBloque de la operación"
+        },
+        {
+          "nombre": "hashAnterior",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "64 ceros en el primer bloque del grupo. Nunca nulo, porque la columna es NOT NULL."
+        },
+        {
+          "nombre": "raizMerkle",
+          "tipo": "Hash",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 64",
+          "descripcion": "SHA-256 en hexadecimal minuscula."
+        },
+        {
+          "nombre": "hashBloque",
+          "tipo": "Hash",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 64",
+          "descripcion": "SHA-256 en hexadecimal minuscula."
+        },
+        {
+          "nombre": "entidadesSelladas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo entidadesSelladas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "CIERRE_PERIODO",
+      "desde": "2026-10-20T14:30:00Z",
+      "hasta": "2026-10-20T14:30:00Z"
+    },
+    "payloadRespuesta": {
+      "bloqueId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "numeroBloque": 1,
+      "hashAnterior": "Ejemplo de texto",
+      "raizMerkle": "Ejemplo de texto",
+      "hashBloque": "Ejemplo de texto",
+      "entidadesSelladas": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `sellarBloqueDesdeElMayor`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [

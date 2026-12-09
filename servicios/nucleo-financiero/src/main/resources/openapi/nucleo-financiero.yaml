@@ -1401,8 +1401,9 @@ paths:
       summary: Los asientos del mayor de un grupo en un periodo, como hechos para sellar
       description: >-
         Lectura de SOLO servicio para `transparencia` (sellar el bloque CU-72), que dejaba que quien llamaba mandara los
-        hechos en el cuerpo. Devuelve UN hecho por asiento NO borrador del grupo cuya fecha cae en `[desde, hasta)`,
-        ordenados por numero de asiento, con el total del debe y del haber POR MONEDA (nunca se suman monedas distintas,
+        hechos en el cuerpo. Devuelve UN hecho por asiento NO borrador del grupo cuya fecha cae en `[desde, hasta)` y cuyo origen es de un tipo
+        que el sello sabe guardar (PAGO, ENTREGA o COBERTURA: el catalogo cerrado de `registro_sellado`; el tipo del
+        hecho es el origen del asiento y su `entidadId` el id de ese origen), ordenados por numero de asiento, con el total del debe y del haber POR MONEDA (nunca se suman monedas distintas,
         regla 91.1.2). Los reversos son asientos propios y aparecen como tales: el mayor no se corrige, se contra-asienta
         (regla 91.1.3). Un periodo sin asientos devuelve la lista vacia. Exige la identidad de servicio
         SERVICIO_TRANSPARENCIA (ADR-024).
@@ -2570,15 +2571,15 @@ components:
       additionalProperties: false
       required: [tipoEntidad, entidadId, ocurridoEn, campos]
       properties:
-        tipoEntidad: { type: string, enum: [ASIENTO_CONTABLE] }
-        entidadId: { type: string, format: uuid }
+        tipoEntidad: { type: string, enum: [PAGO, ENTREGA, COBERTURA] }
+        entidadId: { type: string, format: uuid, description: 'el id del origen (pago, entrega o cobertura) del asiento' }
         ocurridoEn: { type: string, format: date-time }
         campos:
           type: object
           maxProperties: 20
           additionalProperties: { type: string, maxLength: 80 }
           description: >-
-            numero, origenTipo, origenId, estado, y por cada moneda `debe.<MONEDA>` y `haber.<MONEDA>` como cadena
+            numero, asientoId, estado, y por cada moneda `debe.<MONEDA>` y `haber.<MONEDA>` como cadena
             decimal con dos decimales. El importe va siempre pegado a su moneda (regla 91.1.2).
     CuentasContables:
       type: object

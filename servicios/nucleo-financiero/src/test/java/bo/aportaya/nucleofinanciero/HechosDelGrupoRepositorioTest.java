@@ -74,6 +74,11 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
     }
 
     private UUID asiento(UUID grupo, OffsetDateTime fecha, String estado, UUID reversa, Pata... patas) {
+        return asientoDe("PAGO", grupo, fecha, estado, reversa, patas);
+    }
+
+    private UUID asientoDe(
+            String origen, UUID grupo, OffsetDateTime fecha, String estado, UUID reversa, Pata... patas) {
         UUID id = UUID.randomUUID();
         dslFixtura.transaction(config -> {
             var t = org.jooq.impl.DSL.using(config);
@@ -81,11 +86,12 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
                     """
                     INSERT INTO nucleo_financiero.asiento_contable
                         (id, numero, fecha, glosa, origen_tipo, origen_id, grupo_id, estado, asiento_reversa_id)
-                    VALUES (?, ?, ?::timestamptz, 'Asiento de prueba', 'AJUSTE', gen_random_uuid(), ?, ?, ?)
+                    VALUES (?, ?, ?::timestamptz, 'Asiento de prueba', ?, gen_random_uuid(), ?, ?, ?)
                     """,
                     id,
                     NUMERO.incrementAndGet(),
                     fecha.toString(),
+                    origen,
                     grupo,
                     estado,
                     reversa);
@@ -132,7 +138,7 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "limite: [desde, hasta) excluye el borde superior; un borrador y un asiento de otro grupo no son hechos")
+            "limite: [desde, hasta) excluye el borde superior; un borrador, un asiento de otro grupo y uno de origen no sellable (AJUSTE, COMISION) no son hechos")
     void bordesBorradorYOtroGrupo() {
         UUID grupo = grupo();
         UUID caja = contable.cuentaDeMovimiento(codigo(), "ACTIVO", "DEUDORA");
@@ -142,6 +148,9 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
         asiento(grupo, DESDE.plusDays(3), "BORRADOR", caja, pasivo, "3.00", "BOB");
         asiento(grupo(), DESDE.plusDays(3), "CONFIRMADO", caja, pasivo, "4.00", "BOB");
         UUID contra = asiento(grupo, DESDE.plusDays(40), "CONFIRMADO", caja, pasivo, "5.00", "BOB");
+        // AJUSTE y COMISION no estan en el catalogo cerrado de registro_sellado: no son hechos sellables hoy.
+        asientoDe("AJUSTE", grupo, DESDE.plusDays(6), "CONFIRMADO", null, new Pata(caja, pasivo, "6.00", "BOB"));
+        asientoDe("COMISION", grupo, DESDE.plusDays(7), "CONFIRMADO", null, new Pata(caja, pasivo, "7.00", "BOB"));
         UUID reverso = asiento(grupo, DESDE.plusDays(4), "REVERSADO", contra, new Pata(caja, pasivo, "5.00", "BOB"));
 
         var hechos = transaccion.execute(t -> consulta.de(grupo, DESDE, HASTA, transparencia()));

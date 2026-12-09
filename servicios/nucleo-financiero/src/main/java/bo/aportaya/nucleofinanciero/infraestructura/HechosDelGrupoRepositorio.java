@@ -24,6 +24,13 @@ public class HechosDelGrupoRepositorio {
 
     private static final String ESQUEMA = "nucleo_financiero";
 
+    /**
+     * Los origenes que {@code registro_sellado} sabe guardar ({@code ck_registro_sellado_tipo_entidad}: ACUERDO, COBERTURA,
+     * ENTREGA, PAGO, SANCION) y que ademas son origen de un asiento. Un asiento de otro origen (AJUSTE, COMISION, BILLETERA,
+     * ...) no es un hecho sellable hoy: entra cuando negocio decida ampliar ese catalogo, no antes (regla 97.5.2).
+     */
+    public static final List<String> ORIGENES_SELLABLES = List.of("COBERTURA", "ENTREGA", "PAGO");
+
     public List<Asiento> deLosAsientos(DSLContext dsl, UUID grupoId, OffsetDateTime desde, OffsetDateTime hasta) {
         var a = DSL.table(DSL.name(ESQUEMA, "asiento_contable")).as("a");
         var m = DSL.table(DSL.name(ESQUEMA, "movimiento_contable")).as("m");
@@ -42,6 +49,7 @@ public class HechosDelGrupoRepositorio {
                 .on(DSL.field("m.asiento_id", UUID.class).eq(DSL.field("a.id", UUID.class)))
                 .where(DSL.field("a.grupo_id", UUID.class).eq(grupoId))
                 .and(DSL.field("a.estado", String.class).ne("BORRADOR"))
+                .and(DSL.field("a.origen_tipo", String.class).in(ORIGENES_SELLABLES))
                 .and(DSL.field("a.fecha", OffsetDateTime.class).ge(desde))
                 .and(DSL.field("a.fecha", OffsetDateTime.class).lt(hasta))
                 .groupBy(

@@ -52,6 +52,12 @@ public class ReputacionController extends RutasDeEtapas {
     private final CU70RegistrarEventoReputacion cu70;
     private final CU71RecalcularPuntaje cu71;
     private final CU72SellarBloque cu72;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<
+                    bo.aportaya.transparencia.aplicacion.CU72SellarDesdeElMayor>
+            desdeElMayor;
+
     private final CU74EvaluarInsignias cu74;
     private final CU75EmitirCertificado cu75;
     private final CU76PublicarResena cu76;
@@ -138,10 +144,37 @@ public class ReputacionController extends RutasDeEtapas {
     // F1.L5.M22: sellar escribe en la cadena; ya no lo cubre el permiso de LEER la bitacora.
     @Override
     @Permiso("CADENA_SELLAR")
+    @SuppressWarnings("deprecation") // la operacion esta deprecada en el contrato (F4.L5.M52) pero sigue vigente
     public ResponseEntity<SalidaSellado> sellarBloque(UUID idempotencyKey, EntradaSellado cuerpo) {
         Traza.marcarCasoDeUso("CU-72", cuerpo.getGrupoId().toString());
 
         var salida = cu72.sellar(MapeoDeReputacion.sellado(cuerpo), sesion.actual());
+
+        var respuesta = new SalidaSellado();
+        respuesta.setBloqueId(salida.bloqueId());
+        respuesta.setNumeroBloque(salida.numeroBloque());
+        respuesta.setHashAnterior(salida.hashAnterior());
+        respuesta.setRaizMerkle(salida.raizMerkle());
+        respuesta.setHashBloque(salida.hashBloque());
+        respuesta.setEntidadesSelladas(salida.entidadesSelladas());
+        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+    }
+
+    /** F4.L5.M52: el cuerpo dice que grupo y que periodo; los hechos los busca transparencia en su dueno. */
+    @Override
+    @Permiso("CADENA_SELLAR")
+    public ResponseEntity<SalidaSellado> sellarBloqueDesdeElMayor(
+            UUID idempotencyKey, bo.aportaya.transparencia.web.generado.modelo.EntradaSelladoDelMayor cuerpo) {
+        Traza.marcarCasoDeUso("CU-72", cuerpo.getGrupoId().toString());
+
+        var salida = desdeElMayor
+                .getObject()
+                .sellar(
+                        cuerpo.getGrupoId(),
+                        cuerpo.getMotivo().getValue(),
+                        cuerpo.getDesde(),
+                        cuerpo.getHasta(),
+                        sesion.actual());
 
         var respuesta = new SalidaSellado();
         respuesta.setBloqueId(salida.bloqueId());

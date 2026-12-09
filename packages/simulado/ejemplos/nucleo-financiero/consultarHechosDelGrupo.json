@@ -12,7 +12,7 @@
         "hasta": "2026-01-15T10:30:00Z",
         "hechos": [
           {
-            "tipoEntidad": "ASIENTO_CONTABLE",
+            "tipoEntidad": "PAGO",
             "entidadId": "fad61854-a96b-4c46-83bd-1412a441249a",
             "ocurridoEn": "2026-01-15T10:30:00Z",
             "campos": {}
@@ -37,7 +37,7 @@
         "hasta": "2026-01-15T10:30:00Z",
         "hechos": [
           {
-            "tipoEntidad": "ASIENTO_CONTABLE",
+            "tipoEntidad": "PAGO",
             "entidadId": "fad61854-a96b-4c46-83bd-1412a441249a",
             "ocurridoEn": "2026-01-15T10:30:00Z",
             "campos": {}
