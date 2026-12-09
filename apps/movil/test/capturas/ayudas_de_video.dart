@@ -69,7 +69,7 @@ Future<void> grabarVideo(
   if (destino == null) return;
   await Directory(destino).create(recursive: true);
   // Ancho y alto pares (H.264 yuv420p), sin tocar la imagen: se rellena con el fondo.
-  final r = await Process.run('ffmpeg', [
+  final r = await tester.runAsync(() => Process.run('ffmpeg', [
     '-v', 'error', '-y',
     '-framerate', '$cuadrosPorSegundo',
     '-i', '${carpeta.path}/c%04d.png',
@@ -77,6 +77,6 @@ Future<void> grabarVideo(
     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20',
     '-movflags', '+faststart',
     '$destino/$nombre.mp4',
-  ]);
-  expect(r.exitCode, 0, reason: 'ffmpeg: ${r.stderr}');
+  ]));
+  expect(r!.exitCode, 0, reason: 'ffmpeg: ${r.stderr}');
 }
