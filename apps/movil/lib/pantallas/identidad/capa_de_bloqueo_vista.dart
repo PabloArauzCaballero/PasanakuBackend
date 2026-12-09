@@ -69,6 +69,8 @@ class _ContenidoDeBloqueo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = Tokens.of(context);
+    // Face ID en el iPhone; huella en Android (2026-12-09, pedido de Pablo).
+    final esIos = Theme.of(context).platform == TargetPlatform.iOS;
     return FondoDeMarca(
       hijo: Scaffold(
         backgroundColor: Colors.transparent,
@@ -110,7 +112,9 @@ class _ContenidoDeBloqueo extends StatelessWidget {
                     const SizedBox(height: Espacio.s6),
                     if (biometriaDisponible)
                       Boton(
-                        texto: 'Entrar con huella o PIN',
+                        texto: esIos
+                            ? 'Entrar con Face ID o código'
+                            : 'Entrar con huella o PIN',
                         variante: BotonVariante.primario,
                         expandido: true,
                         onPressed: onDesbloquear,
@@ -120,7 +124,7 @@ class _ContenidoDeBloqueo extends StatelessWidget {
                       Semantics(
                         liveRegion: true,
                         child: Text(
-                          'No se pudo abrir la huella o el PIN del teléfono '
+                          'No se pudo abrir ${esIos ? 'Face ID o el código' : 'la huella o el PIN'} del teléfono '
                           '($falloBiometrico). Probá de nuevo o entrá con tu '
                           'contraseña.',
                           key: const ValueKey('candado-fallo-biometrico'),

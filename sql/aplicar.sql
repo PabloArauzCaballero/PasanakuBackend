@@ -99,6 +99,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/constancia_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/reembolso.sql
 \ir 10_tablas/03_aportes_pagos_qr/historial_estado_pago.sql
+\ir 10_tablas/03_aportes_pagos_qr/historial_estado_webhook.sql
 \ir 10_tablas/03_aportes_pagos_qr/historial_estado_reembolso.sql
 \ir 10_tablas/03_aportes_pagos_qr/disputa_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/extracto_bancario.sql

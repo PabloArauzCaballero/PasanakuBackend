@@ -1,6 +1,6 @@
 # Reporte — Tanda 2, carril L4L6: identidad, cumplimiento y frontends compartidos
 
-> **AVANCE: 18 / 30 — 60,0 %.** Cierre 2026-12-08: +3 (H1.S3.M1, H1.S3.M3, H2.S1.M11). Detalle en la sección «Cierre 2026-12-08» y en la tabla del PLAN.
+> **AVANCE: 22 / 30 — 73,3 %.** Cierre 2026-12-09 (dec3-tanda2-2): +1 (H2.S1.M4). Detalle en docs/trabajo/2026-12-09-dec3-tanda2-2/REPORTE.md.
 
 - Actualizado: 2026-11-23 · Plan: [PLAN.md](./PLAN.md) · Base actual `dev`: `e798cfbf`; promovido a `test` por #498 (`5dca19d6`).
 - Ramas y PR (apilados, se mergean en orden):

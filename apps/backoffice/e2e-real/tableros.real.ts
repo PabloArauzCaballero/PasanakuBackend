@@ -117,3 +117,50 @@ test('tablero comercial · sin el permiso no se abre ni consulta indicadores (ma
   await capturar3x2(page, CAPTURAS, 'comercial-sin-permiso');
   await afirmarRed(red, INGRESO_REAL);
 });
+
+/**
+ * Mitad positiva del tablero comercial (H5.S2.M2). El ensayo local le da perfil interno al operador de tesorería y le
+ * asigna el rol COMERCIAL por la API real (`ensayo/perfil_interno.py` + `ensayo/asignar_rol.py`, base descartable):
+ * con `TABLERO_COMERCIAL_VER` la pantalla abre, pide `/indicadores` y cada cifra coincide con la tabla `indicador_kpi`.
+ */
+test('tablero comercial · con el permiso: pantalla = API = tabla', async ({ page }) => {
+  const red = vigilarRed(page);
+  await ingresar(page, operador('OP_TES'));
+  const salida = await abrir(page, '/tablero/comercial');
+  await expect(page.getByRole('heading', { level: 1, name: 'Tablero comercial' })).toBeVisible();
+  await expect(
+    page.getByRole('status', { name: /cargando|actualizando|consultando/i }),
+  ).toHaveCount(0);
+  const codigos = [
+    'USUARIOS_NUEVOS',
+    'USUARIOS_ACTIVOS',
+    'RETENCION_60D',
+    'GRUPOS_NUEVOS',
+    'GRUPOS_COMPLETOS',
+    'DIAS_LLENADO_GRUPO',
+    'VOLUMEN_COMPROMETIDO',
+  ];
+  const propios = salida.indicadores.filter((i) => codigos.includes(i.codigo));
+  expect(propios.length, 'el tablero comercial recibe indicadores reales').toBeGreaterThan(0);
+  for (const i of propios) {
+    const fila = sql(
+      `select valor from auditoria.indicador_kpi where codigo='${i.codigo}' and periodo='${salida.periodo}' and dimension='GLOBAL'`,
+    );
+    expect(fila, `${i.codigo}: existe en indicador_kpi`).not.toBe('');
+    if (!i.suprimidoPorPrivacidad)
+      expect(Number(i.valor), `${i.codigo}: API = tabla`).toBeCloseTo(Number(fila), 4);
+    else expect(i.valor ?? null, `${i.codigo}: suprimido no viaja con valor`).toBeNull();
+  }
+  // Cuadre al origen: usuarios nuevos del periodo y grupos nuevos, contados en las tablas de origen.
+  const nuevos = propios.find((i) => i.codigo === 'USUARIOS_NUEVOS');
+  if (nuevos && !nuevos.suprimidoPorPrivacidad) {
+    const origen = sql(
+      `select count(*) from identidad.usuario where fecha_registro >= '2026-11-01' and fecha_registro < '2026-12-01'`,
+    );
+    expect(Number(nuevos.valor), 'USUARIOS_NUEVOS = consulta a identidad.usuario').toBe(Number(origen));
+  }
+  const suprimidos = propios.filter((i) => i.suprimidoPorPrivacidad);
+  if (suprimidos.length) await expect(page.getByText('Oculto por privacidad').first()).toBeVisible();
+  await capturar3x2(page, CAPTURAS, 'comercial');
+  await afirmarRed(red, INGRESO_REAL);
+});

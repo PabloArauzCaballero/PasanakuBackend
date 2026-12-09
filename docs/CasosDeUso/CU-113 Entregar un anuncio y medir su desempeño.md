@@ -112,7 +112,7 @@ export const ErroresCU113 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` (impresión, clic y conversión son append-only) · `R-PUB-04`.
+`R-AUD-01` (impresión, clic y conversión son append-only) · `R-PUB-04` · `R-PUB-15` (una impresión por clave de idempotencia) · `R-PUB-16` (un clic por clave).
 
 ## Evidencia que deja
 

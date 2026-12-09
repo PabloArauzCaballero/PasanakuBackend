@@ -83,6 +83,10 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-09 · F1.L5.M29 (regla 91.1.4): la clave que hace unica cada impresion y cada clic cobrados. Un reintento
+    # con la misma clave no cobra dos veces (R-PUB-15, R-PUB-16). NULL en las filas de antes.
+    ("impresion_anuncio", "clave_idempotencia"),
+    ("clic_anuncio", "clave_idempotencia"),
     # 2026-12-09 · H3.S1.M3: a nombre de quien se acredita lo que cobra el webhook (la orden no lo cambia despues).
     # NULL en las de antes: ninguna orden se emitia todavia.
     ("orden_cobro", "usuario_pagador_id"),
