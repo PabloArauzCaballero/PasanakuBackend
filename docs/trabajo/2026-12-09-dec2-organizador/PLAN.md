@@ -18,27 +18,27 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | `MapeoDeAltaDeGrupo` y `CU20CrearGrupo` dejan de exigir organizador habilitado y límite | crear grupo sin fila en `organizador` funciona | `./gradlew :servicios:grupos:test --tests '*CU20*'` | HECHO |
-| H1.M2 | Test negativo: sin KYC → AP-CU20-05 | rechazo, sin grupo | `GruposControllerWebTest` (ya existía, 3 niveles NINGUNO/DESCONOCIDO/vacío) en la corrida de H1.M3 | HECHO |
-| H1.M3 | Suite completa de `grupos` | verde | `./gradlew :servicios:grupos:test` → `evidencia/h1-junit-grupos.txt` (145 tests, 0 fallos) | HECHO |
+| H1.S1.M1 | `MapeoDeAltaDeGrupo` y `CU20CrearGrupo` dejan de exigir organizador habilitado y límite | crear grupo sin fila en `organizador` funciona | `./gradlew :servicios:grupos:test --tests '*CU20*'` | HECHO |
+| H1.S1.M2 | Test negativo: sin KYC → AP-CU20-05 | rechazo, sin grupo | `GruposControllerWebTest` (ya existía, 3 niveles NINGUNO/DESCONOCIDO/vacío) en la corrida de H1.M3 | HECHO |
+| H1.S1.M3 | Suite completa de `grupos` | verde | `./gradlew :servicios:grupos:test` → `evidencia/h1-junit-grupos.txt` (145 tests, 0 fallos) | HECHO |
 
 ## H2 — Contrato y casos de uso
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.M1 | OpenAPI de grupos con versión nueva (AP-CU20-02/06 retirados) y CU-20 actualizado | `verificar_criterios.py` verde | `python3 scripts/verificar_criterios.py` → «Sin divergencias» | HECHO |
-| H2.M2 | Retirar CU-90/91/92 de `docs/CasosDeUso` | no quedan referencias vivas | `grep` | TODO |
+| H2.S1.M1 | OpenAPI de grupos con versión nueva (AP-CU20-02/06 retirados) y CU-20 actualizado | `verificar_criterios.py` verde | `python3 scripts/verificar_criterios.py` → «Sin divergencias» | HECHO |
+| H2.S1.M2 | Retirar CU-90/91/92 de `docs/CasosDeUso` | no quedan referencias vivas | `grep` | TODO |
 
 ## H3 — Pantallas
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.M1 | Backoffice: retirar postulaciones y habilitación | rutas y menú sin ellas | `yarn lint` rc=0 y `yarn test:front` 227 archivos/1687 tests (`evidencia/h3-backoffice-*.txt`) | HECHO |
-| H3.M2 | Móvil: retirar habilitación básica | sin pantalla | `flutter analyze` 0 issues y `flutter test` 1420 tests (`evidencia/h3-movil-*.txt`) | HECHO |
+| H3.S1.M1 | Backoffice: retirar postulaciones y habilitación | rutas y menú sin ellas | `yarn lint` rc=0 y `yarn test:front` 227 archivos/1687 tests (`evidencia/h3-backoffice-*.txt`) | HECHO |
+| H3.S1.M2 | Móvil: retirar habilitación básica | sin pantalla | `flutter analyze` 0 issues y `flutter test` 1420 tests (`evidencia/h3-movil-*.txt`) | HECHO |
 
 ## H4 — Servicio `organizador` y modelo
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.M1 | ADR: qué sobrevive del servicio `organizador` | ADR escrito | archivo | TODO |
-| H4.M2 | Contraer tablas con `CONTRAER_*` y regenerar | generadores sin diff | scripts | TODO |
+| H4.S1.M1 | ADR: qué sobrevive del servicio `organizador` | ADR escrito | `docs/Arquitectura/ADR-072 Retiro del organizador profesional.md` (estado: propuesta) | HECHO |
+| H4.S1.M2 | Contraer tablas con `CONTRAER_*` y regenerar | generadores sin diff | scripts | TODO (exige backup restaurado y decisión sobre publicidad y CU-93; no se hizo) |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
