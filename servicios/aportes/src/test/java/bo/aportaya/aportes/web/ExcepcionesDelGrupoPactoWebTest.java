@@ -141,6 +141,26 @@ class ExcepcionesDelGrupoPactoWebTest {
     }
 
     @Test
+    @DisplayName("matriz negativa · cualquier otra identidad pide el grupo por su ruta y recibe 403; sin token 401")
+    void matrizNegativaDeLaRuta() throws Exception {
+        UUID grupo = UUID.randomUUID();
+        for (String rol : new String[] {
+            "SERVICIO_ENTREGAS", "SERVICIO_GARANTIA", "SERVICIO_NUCLEO_FINANCIERO", "CONTABILIDAD", "PARTICIPANTE"
+        }) {
+            mvc.perform(get("/aportes/grupos/{grupoId}/excepciones-de-conciliacion", grupo)
+                            .param("desde", "2026-12-01T00:00:00Z")
+                            .param("hasta", "2026-12-31T00:00:00Z")
+                            .with(Sesiones.como(rol)))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/aportes/grupos/{grupoId}/excepciones-de-conciliacion", grupo)
+                        .param("desde", "2026-12-01T00:00:00Z")
+                        .param("hasta", "2026-12-31T00:00:00Z"))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(excepciones);
+    }
+
+    @Test
     @DisplayName("invalido: un grupo que no es UUID o una fecha ausente es 400 y no llega a la lectura")
     void malFormado() throws Exception {
         mvc.perform(get("/aportes/grupos/{id}/excepciones-de-conciliacion", "no-es-uuid")
