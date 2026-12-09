@@ -228,15 +228,7 @@ public class CU19ReembolsarPago {
             // El movimiento de dinero lo hace nucleo-financiero (invariante 12).
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "aportes.reembolso_ejecutado",
-                            "reembolso",
-                            reembolsoId,
-                            Map.of(
-                                    "pagoId", pago.id().toString(),
-                                    "obligacionId", obligacion.id().toString(),
-                                    "monto", reembolso.monto().toString()),
-                            correlacion));
+                    AvisoDeReembolsoEjecutado.de(dsl, reembolsoId, pago, obligacion, reembolso.monto(), correlacion));
 
             return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), estadoNuevo);
         });
