@@ -13,22 +13,22 @@
 ## H1 — Campaña (planes 2026-10-03)
 **CA:** Dado el stack local, cuando se corren los DoD de cada fila, entonces cada fila queda cerrada con evidencia.
 **DoD:** salidas en `evidencia/`, `plan_status.py` sobre ambos planes.
-**Estado:** TODO
+**Estado:** A MEDIAS (ver filas)
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | H5.S4.M5 (B16/B22, D12/D25 aplicables) | CU63/CU64 integración en verde | `./gradlew :servicios:grupos:integrationTest --tests '*CU63*' --tests '*CU64*'` | TODO |
-| H1.M2 | H5.S5.M1 (B18 permiso+endpoint existen; B19 etiqueta) | B18 test PASS; B19 captura | test grupos + captura backoffice | TODO |
-| H1.M3 | H6.S8.M1 recorrido de campaña | campania_todo.py contra stack local | salida en `evidencia/` | TODO |
-| H1.M4 | H7.S1.M3 login de cuenta aprobada | sesión abierta | curl login | TODO |
-| H1.M5 | H7.S2.M1 cola «Por decidir» con datos reales | captura con expediente | captura | TODO |
+| H1.M1 | H5.S4.M5 (B16/B22, D12/D25 aplicables) | CU63/CU64 integración en verde | `./gradlew :servicios:grupos:integrationTest --tests '*CU63*' --tests '*CU64*'` | HECHO |
+| H1.M2 | H5.S5.M1 (B18 permiso+endpoint existen; B19 etiqueta) | B18 test PASS; B19 captura | test grupos + captura backoffice | HECHO |
+| H1.M3 | H6.S8.M1 recorrido de campaña | campania_todo.py contra stack local | salida en `evidencia/` | A MEDIAS |
+| H1.M4 | H7.S1.M3 login de cuenta aprobada | sesión abierta | curl login | HECHO |
+| H1.M5 | H7.S2.M1 cola «Por decidir» con datos reales | captura con expediente | captura | HECHO |
 
 ## H2 — Recarga simulada (dinero, regla 91)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.M1 | H4.S3.M3 nueve escenarios | 9/9 o decisión registrada | `integrationTest --tests '*CU10SimulacionEscenariosTest'` | TODO |
-| H2.M2 | H4.S4.M1 newman | 0 fallos | `yarn newman run …` | TODO |
-| H2.M3 | H7.S2.M4 recorrido con capturas en stack local | saldo 0→25 una sola vez, asientos cuadrados, idempotencia, reversa | `evidencia/h7-local.md` | TODO |
+| H2.M1 | H4.S3.M3 nueve escenarios | 9/9 o decisión registrada | `integrationTest --tests '*CU10SimulacionEscenariosTest'` | A MEDIAS |
+| H2.M2 | H4.S4.M1 newman | 0 fallos | `yarn newman run …` | HECHO |
+| H2.M3 | H7.S2.M4 recorrido con capturas en stack local | saldo 0→25 una sola vez, asientos cuadrados, idempotencia, reversa | `evidencia/h7-local.md` | A MEDIAS |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
