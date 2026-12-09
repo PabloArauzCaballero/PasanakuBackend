@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 exports.abrir = async (opts={}) => {
-  const b = await chromium.launch(); const c = await b.newContext({ viewport: opts.vp||{ width: 390, height: 844 }, colorScheme: opts.tema||'light', ...(opts.ctx||{}) });
+  const b = await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}); const c = await b.newContext({ viewport: opts.vp||{ width: 390, height: 844 }, permissions:['camera'], colorScheme: opts.tema||'light', ...(opts.ctx||{}) });
   const p = await c.newPage(); const red=[]; const cons=[];
   p.on('console', m => { if (['error'].includes(m.type())) cons.push(m.text()); });
   p.on('response', r => { if (r.url().includes(':8090')) red.push(`${r.request().method()} ${new URL(r.url()).pathname} ${r.status()}`); });

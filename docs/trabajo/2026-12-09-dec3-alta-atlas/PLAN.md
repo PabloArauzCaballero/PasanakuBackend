@@ -17,13 +17,13 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Stack local arriba (levantar.sh) + `flutter build web` | los 8 servicios UP y el build sale 0 | `evidencia/stack.txt`, `evidencia/build-web.txt` | TODO |
-| H1.S1.M2 | H10.S2.M1 sin sesión → login (enlace profundo web) | URL interna sin sesión termina en ingreso | captura + trace | TODO |
-| H1.S1.M3 | H2.S1.M1 tabla pantalla·acción·texto·código·HTTP (alta, ingreso, contraseña mala) | tabla completa con HTTP real | `evidencia/h2-s1-m1-tabla.md` | TODO |
-| H1.S1.M4 | H10.S2.M2 alta completa | fases 1–4 hasta el límite de la cámara | captura por fase | TODO |
-| H1.S1.M5 | H10.S2.M3 sesión 20 min | sin expulsión, renovación vista en red | trace + log de red | TODO |
-| H1.S1.M6 | H10.S2.M4 candado | 30 s sin candado, 70 s con candado, 5 min quieta con candado | trace | TODO |
-| H1.S1.M7 | H10.S2.M5 cerrar sesión y entrar con otra cuenta | sin rastro de la primera | captura | TODO |
-| H1.S1.M8 | H6.S3.M8 rendimiento gama media | captura overlay en Android gama media | — | TODO |
-| H1.S1.M9 | H1.S1.M4 portar-atlas y H2.S2.M2 recorrido-real-local | capturas 3 viewports claro/oscuro y rutas | capturas | TODO |
+| H1.S1.M1 | Stack local arriba (levantar.sh) + `flutter build web` | los 8 servicios UP y el build sale 0 | `evidencia/stack.txt`, `evidencia/build-web.txt` | HECHO |
+| H1.S1.M2 | H10.S2.M1 sin sesión → login (enlace profundo web) | URL interna sin sesión termina en ingreso | captura + trace | HECHO |
+| H1.S1.M3 | H2.S1.M1 tabla pantalla·acción·texto·código·HTTP (alta, ingreso, contraseña mala) | tabla completa con HTTP real | `evidencia/h2-s1-m1-tabla.md` | HECHO |
+| H1.S1.M4 | H10.S2.M2 alta completa | fases 1–4 hasta el límite de la cámara | captura por fase | A MEDIAS |
+| H1.S1.M5 | H10.S2.M3 sesión 20 min | sin expulsión, renovación vista en red | trace + log de red | HECHO |
+| H1.S1.M6 | H10.S2.M4 candado | 30 s sin candado, 70 s con candado, 5 min quieta con candado | trace | A MEDIAS |
+| H1.S1.M7 | H10.S2.M5 cerrar sesión y entrar con otra cuenta | sin rastro de la primera | captura | HECHO |
+| H1.S1.M8 | H6.S3.M8 rendimiento gama media | captura overlay en Android gama media | — | A MEDIAS |
+| H1.S1.M9 | H1.S1.M4 portar-atlas (HECHO, h1-s1-m4.md) y H2.S2.M2 recorrido-real-local (A MEDIAS: sin avance, backoffice no servido) | capturas 3 viewports claro/oscuro y rutas | capturas | A MEDIAS |
 | H1.S1.M10 | REPORTE.md, gates, PR a dev | PR abierto | `gh api` | TODO |
