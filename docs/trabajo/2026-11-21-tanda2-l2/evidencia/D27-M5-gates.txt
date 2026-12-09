@@ -17,3 +17,7 @@ python3 -I scripts/verificar_narrativas.py -> exit=0 | Sin fallas.
 ./gradlew testBarrido -> BUILD SUCCESSFUL in 1m 32s
 ./gradlew generateOpenApiClients --no-parallel --no-build-cache -> BUILD SUCCESSFUL in 10s
 generadores re-corridos: sin diff nuevo (idempotentes)
+$ (tras git merge origin/dev) ./gradlew :servicios:entregas:{test,webTest,integrationTest} :servicios:garantia:{test,webTest} generateOpenApiClients --no-parallel --no-build-cache testBarrido spotlessCheck
+BUILD SUCCESSFUL in 2m 9s
+EXIT=0
+generadores Python re-corridos tras el merge: sin diff
