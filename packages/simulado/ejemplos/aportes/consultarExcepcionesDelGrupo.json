@@ -1,0 +1,44 @@
+{
+  "servicio": "aportes",
+  "operacion": "consultarExcepcionesDelGrupo",
+  "metodo": "get",
+  "ruta": "/aportes/grupos/{grupoId}/excepciones-de-conciliacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "37bc1b52-5ef5-4a1a-8949-e14896b2156c",
+        "desde": "2026-01-15T10:30:00Z",
+        "hasta": "2026-01-15T10:30:00Z",
+        "abiertas": 0
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "37bc1b52-5ef5-4a1a-8949-e14896b2156c",
+        "desde": "2026-01-15T10:30:00Z",
+        "hasta": "2026-01-15T10:30:00Z",
+        "abiertas": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "37bc1b52-5ef5-4a1a-8949-e14896b2156c",
+        "desde": "2026-01-15T10:30:00Z",
+        "hasta": "2026-01-15T10:30:00Z",
+        "abiertas": 0
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU72-07",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-consultarExcepcionesDelGrupo-rechazo"
+      }
+    }
+  }
+}

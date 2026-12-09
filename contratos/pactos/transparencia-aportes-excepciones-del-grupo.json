@@ -1,0 +1,61 @@
+{
+  "consumidor": "transparencia",
+  "productor": "aportes",
+  "version": 1,
+  "estado": "VIGENTE en dev (dec4, F4.L5.M52, R-BIL-12). Consumidor: ExcepcionesDeConciliacionPorHttp (transparencia), usado por CU72SellarDesdeElMayor. Productor: consultarExcepcionesDelGrupo en aportes.yaml (AportesController). Pruebas: ExcepcionesDeConciliacionPactoContratoTest (transparencia) y ExcepcionesDelGrupoPactoWebTest (aportes); la cuenta contra PostgreSQL real esta en CU72ExcepcionesDelGrupoTest.",
+  "descripcion": "Antes de sellar un bloque, transparencia pregunta a aportes cuantas excepciones de conciliacion siguen abiertas en los pagos acreditados del grupo con acreditacion en [desde, hasta). Solo viaja un numero. Si aportes no responde, transparencia no sella (AP-CU72-05): no sabe si hay excepciones, y un bloque con datos provisorios miente con firma.",
+  "identidades": {
+    "SERVICIO_TRANSPARENCIA": "Authorization: Bearer <credencial de servicio de transparencia, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "con-excepciones",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/grupos/f7200000-0000-4000-8000-000000000001/excepciones-de-conciliacion",
+        "consulta": { "desde": "2026-12-01T00:00:00Z", "hasta": "2026-12-31T00:00:00Z" },
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f7200000-0000-4000-8000-000000000001",
+          "desde": "2026-12-01T00:00:00Z",
+          "hasta": "2026-12-31T00:00:00Z",
+          "abiertas": 2
+        }
+      }
+    },
+    {
+      "id": "sin-excepciones",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/grupos/f7200000-0000-4000-8000-000000000002/excepciones-de-conciliacion",
+        "consulta": { "desde": "2026-12-01T00:00:00Z", "hasta": "2026-12-31T00:00:00Z" },
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f7200000-0000-4000-8000-000000000002",
+          "desde": "2026-12-01T00:00:00Z",
+          "hasta": "2026-12-31T00:00:00Z",
+          "abiertas": 0
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/grupos/f7200000-0000-4000-8000-000000000001/excepciones-de-conciliacion",
+        "consulta": { "desde": "2026-12-01T00:00:00Z", "hasta": "2026-12-31T00:00:00Z" },
+        "identidad": "SERVICIO_ENTREGAS",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": { "estado": 403 }
+    }
+  ]
+}
