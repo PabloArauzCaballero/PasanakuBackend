@@ -75,7 +75,6 @@ public class AcreditacionDeOrdenDeCobro {
                         "QR_INTEROPERABLE",
                         orden.referenciaUnica(),
                         Optional.ofNullable(orden.proveedorId()),
-                        false,
                         true),
                 ctx);
         return new Resultado(true, salida.pagoId(), null);
