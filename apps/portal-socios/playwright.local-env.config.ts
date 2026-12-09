@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test'
+import { defineConfig } from "@playwright/test";
 
 /**
  * E2E del portal del socio contra el STACK LOCAL real (H2.S4.M5 y H2.S6.M6 de la Ola 2). No es el
@@ -13,30 +13,44 @@ import { defineConfig } from '@playwright/test'
  */
 export default defineConfig({
   // Stack LOCAL con datos sintéticos de dev: trace y captura ENCENDIDOS (el código TOTP es de una semilla local descartable).
-  testDir: 'e2e-test',
+  testDir: "e2e-test",
   testMatch: /.*\.e2e\.ts/,
-  outputDir: '../../.playwright/portal-socios-local-env',
-  reporter: [['list']],
+  outputDir: "../../.playwright/portal-socios-local-env",
+  reporter: [["list"]],
   workers: 1,
   retries: 0,
   fullyParallel: false,
   timeout: 120_000,
   expect: { timeout: 15_000 },
-  use: { baseURL: 'http://127.0.0.1:4401', trace: 'on', screenshot: 'on', video: 'off', colorScheme: 'light', locale: 'es-BO', timezoneId: 'America/La_Paz' },
+  use: {
+    baseURL: "http://127.0.0.1:4401",
+    trace: "on",
+    screenshot: "on",
+    video: "off",
+    colorScheme: "light",
+    locale: "es-BO",
+    timezoneId: "America/La_Paz",
+  },
   webServer: {
-    command: 'yarn workspace @aportaya/portal-socios start --port 4401 --host 127.0.0.1 --proxy-config proxy.local-env.js',
-    url: 'http://127.0.0.1:4401/ingreso',
+    command:
+      "yarn workspace @aportaya/portal-socios start --port 4401 --host 127.0.0.1 --proxy-config proxy.local-env.js",
+    url: "http://127.0.0.1:4401/ingreso",
     reuseExistingServer: true,
     timeout: 240_000,
   },
   projects: [
     {
-      name: 'chromium',
+      name: "chromium",
       use: {
-        browserName: 'chromium',
+        browserName: "chromium",
         viewport: { width: 1280, height: 800 },
-        launchOptions: { args: ['--disable-features=LocalNetworkAccessChecks'], ...(process.env['PORTAL_CHROMIUM'] ? { executablePath: process.env['PORTAL_CHROMIUM'] } : {}) },
+        launchOptions: {
+          args: ["--disable-features=LocalNetworkAccessChecks"],
+          ...(process.env["PORTAL_CHROMIUM"]
+            ? { executablePath: process.env["PORTAL_CHROMIUM"] }
+            : {}),
+        },
       },
     },
   ],
-})
+});
