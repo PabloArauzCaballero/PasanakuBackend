@@ -62,7 +62,8 @@ class CU22DeduccionDeLaEntregaTest extends BaseDePozoCompleto {
         // El asiento que se propone explica cada linea y vuelve al fondo: D pozo = H desembolso + H reserva (x2).
         var deducciones = new EntregaRepositorio().deduccionesVigentes(dsl, salida.entregaId(), Moneda.BOB);
         var partidas = new AsientoDeEntrega(salida.entregaId(), bob("5874.50"), deducciones).partidas();
-        assertThat(partidas).extracting(AsientoDeEntrega.Partida::cuenta)
+        assertThat(partidas)
+                .extracting(AsientoDeEntrega.Partida::cuenta)
                 .containsExactly("POZO_GRUPO", "DESEMBOLSO_CONFIRMADO", "RESERVA_RESPALDO", "RESERVA_RESPALDO");
         var debe = partidas.stream().map(p -> p.debe().monto()).reduce(BigDecimal.ZERO, BigDecimal::add);
         var haber = partidas.stream().map(p -> p.haber().monto()).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -85,13 +86,14 @@ class CU22DeduccionDeLaEntregaTest extends BaseDePozoCompleto {
                 .isEqualByComparingTo("6000.00");
         assertThat(numero("SELECT monto_neto_a_entregar FROM entregas.entrega_fondo WHERE id = ?", salida.entregaId()))
                 .isEqualByComparingTo("0.00");
-        assertThat(contar("SELECT count(*)::int FROM entregas.deduccion_entrega WHERE entrega_id = ?", salida.entregaId()))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM entregas.deduccion_entrega WHERE entrega_id = ?",
+                        salida.entregaId()))
                 .isEqualTo(1);
     }
 
     @Test
-    @DisplayName(
-            "reintento: el mismo pedido de fondeo y la misma cobertura no duplican la deduccion ni la entrega")
+    @DisplayName("reintento: el mismo pedido de fondeo y la misma cobertura no duplican la deduccion ni la entrega")
     void reintento() {
         var c = caso();
         aportesConfirma(c, "6000.00");
@@ -102,7 +104,9 @@ class CU22DeduccionDeLaEntregaTest extends BaseDePozoCompleto {
         var segunda = cu().fondear(pedido(c, "fondeo-d3-" + c.e().turnoId()), c.ctx());
 
         assertThat(segunda.entregaId()).isEqualTo(primera.entregaId());
-        assertThat(contar("SELECT count(*)::int FROM entregas.deduccion_entrega WHERE entrega_id = ?", primera.entregaId()))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM entregas.deduccion_entrega WHERE entrega_id = ?",
+                        primera.entregaId()))
                 .isEqualTo(1);
         // La base lo sostiene aunque alguien lo intente por otro camino: uq_deduccion_entrega_clave.
         boolean escrita = transaccion.execute(t -> new DeduccionRepositorio()
@@ -113,8 +117,7 @@ class CU22DeduccionDeLaEntregaTest extends BaseDePozoCompleto {
     }
 
     @Test
-    @DisplayName(
-            "rechaza: sin respuesta de garantia no se fondea nada (AP-CU22-06) y no queda entrega ni deduccion")
+    @DisplayName("rechaza: sin respuesta de garantia no se fondea nada (AP-CU22-06) y no queda entrega ni deduccion")
     void garantiaCaida() {
         var c = caso();
         aportesConfirma(c, "6000.00");
@@ -122,7 +125,8 @@ class CU22DeduccionDeLaEntregaTest extends BaseDePozoCompleto {
 
         assertThatThrownBy(() -> cu().fondear(pedido(c, "fondeo-d4-" + c.e().turnoId()), c.ctx()))
                 .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class, x -> assertThat(x.codigo().valor()).isEqualTo("AP-CU22-06"));
+                        ErrorDeNegocio.class,
+                        x -> assertThat(x.codigo().valor()).isEqualTo("AP-CU22-06"));
         assertThat(entregasDelTurno(c)).isZero();
     }
 }

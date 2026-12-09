@@ -154,7 +154,8 @@ public class CU29DevolverFondo {
                                     "beneficiarios",
                                             Integer.toString(
                                                     reparto.devoluciones().size()),
-                                    // D24: el movimiento del fondo va al mayor (propuesta; la registra nucleo-financiero).
+                                    // D24: el movimiento del fondo va al mayor (propuesta; la registra
+                                    // nucleo-financiero).
                                     "asiento", new AsientoDeDevolucionDelFondo(fondo.id(), devuelto).comoCarga()),
                             UUID.fromString(ctx.traza().id())));
 

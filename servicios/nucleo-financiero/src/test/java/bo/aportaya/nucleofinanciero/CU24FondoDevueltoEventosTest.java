@@ -97,7 +97,8 @@ class CU24FondoDevueltoEventosTest extends BaseDeEventosDeAsientos {
         var e = evento(UUID.randomUUID(), "garantia.fondo_devuelto", devolucion(fondo, "40.00"));
         String guardado = MAPEO.remove("SALDO_USUARIOS.BOB");
         try {
-            assertThatThrownBy(() -> procesar(e)).satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-02"));
+            assertThatThrownBy(() -> procesar(e))
+                    .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-02"));
         } finally {
             MAPEO.put("SALDO_USUARIOS.BOB", guardado);
         }

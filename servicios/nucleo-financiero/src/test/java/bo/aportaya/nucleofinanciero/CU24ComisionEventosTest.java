@@ -140,10 +140,12 @@ class CU24ComisionEventosTest extends BaseDeEventosDeAsientos {
         // D21: un codigo que el plan no tiene rechaza el evento entero (AP-CU24-02), con su cuenta logica mapeada o no.
         UUID codigoInexistente = UUID.randomUUID();
         var carga = conCodigos(devengo("11.30", codigoInexistente, "10.00", "1.30"));
-        ((com.fasterxml.jackson.databind.node.ObjectNode) carga.path("asiento").path("partidas").get(0))
+        ((com.fasterxml.jackson.databind.node.ObjectNode)
+                        carga.path("asiento").path("partidas").get(0))
                 .put("cuentaCodigo", "9.9.99");
         var c = evento(UUID.randomUUID(), "tarifas.comision_devengada", carga);
-        assertThatThrownBy(() -> procesar(c)).satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-02"));
+        assertThatThrownBy(() -> procesar(c))
+                .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-02"));
         assertThat(asientos(codigoInexistente)).isZero();
         assertThat(marcas(c.eventoId())).isZero();
     }
@@ -152,7 +154,10 @@ class CU24ComisionEventosTest extends BaseDeEventosDeAsientos {
     private static JsonNode conCodigos(JsonNode carga) {
         for (JsonNode p : carga.path("asiento").path("partidas")) {
             ((com.fasterxml.jackson.databind.node.ObjectNode) p)
-                    .put("cuentaCodigo", MAPEO.get(p.path("cuenta").asText() + "." + p.path("moneda").asText()));
+                    .put(
+                            "cuentaCodigo",
+                            MAPEO.get(p.path("cuenta").asText() + "."
+                                    + p.path("moneda").asText()));
         }
         return carga;
     }

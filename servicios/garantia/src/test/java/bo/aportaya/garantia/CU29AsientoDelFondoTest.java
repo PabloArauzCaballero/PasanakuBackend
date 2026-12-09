@@ -1,9 +1,10 @@
-package bo.aportaya.garantia.dominio;
+package bo.aportaya.garantia;
 
 import static bo.aportaya.plataforma.dominio.Moneda.BOB;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.garantia.dominio.AsientoDeDevolucionDelFondo;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import java.math.BigDecimal;
@@ -12,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** D24 · el fondo propone su asiento de devolucion; el mayor lo registra. Importes sinteticos. */
-class AsientoDeDevolucionDelFondoTest {
+class CU29AsientoDelFondoTest {
 
     @Test
     @DisplayName(

@@ -3,8 +3,8 @@ package bo.aportaya.entregas.aplicacion;
 import bo.aportaya.entregas.dominio.DeduccionesDeLaEntrega;
 import bo.aportaya.entregas.dominio.FondeoDelPozo;
 import bo.aportaya.entregas.dominio.puertos.DeudaCubiertaPorElFondo;
-import bo.aportaya.entregas.infraestructura.DeduccionRepositorio;
 import bo.aportaya.entregas.infraestructura.CesionRepositorio;
+import bo.aportaya.entregas.infraestructura.DeduccionRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -68,6 +68,7 @@ public class RegistroDelFondeo {
         this.slaDeLaIncidencia = slaDeLaIncidencia;
     }
 
+    /** {@code deudas}: la deuda propia cubierta por el fondo (D23); vacia, el pozo sale entero. */
     public record Entrada(
             UUID grupoId,
             UUID periodoId,
@@ -77,21 +78,7 @@ public class RegistroDelFondeo {
             String metodoDesembolso,
             LocalDate fechaProgramada,
             String clave,
-            List<DeudaCubiertaPorElFondo.Linea> deudas) {
-
-        /** Sin deuda cubierta por el fondo: el pozo sale entero (la entrega no tiene deducciones). */
-        public Entrada(
-                UUID grupoId,
-                UUID periodoId,
-                UUID turnoId,
-                UUID cupoId,
-                UUID beneficiarioId,
-                String metodoDesembolso,
-                LocalDate fechaProgramada,
-                String clave) {
-            this(grupoId, periodoId, turnoId, cupoId, beneficiarioId, metodoDesembolso, fechaProgramada, clave, List.of());
-        }
-    }
+            List<DeudaCubiertaPorElFondo.Linea> deudas) {}
 
     public record Salida(
             UUID entregaId, UUID fondeoId, String estadoDelFondeo, FondeoDelPozo.Resultado cifras, boolean esNuevo) {}

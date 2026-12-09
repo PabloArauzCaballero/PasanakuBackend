@@ -21,7 +21,8 @@ public class DeudaDeGarantiaPendiente implements DeudaCubiertaPorElFondo {
 
     @Override
     public Optional<List<Linea>> delCupo(UUID cupoId) {
-        BITACORA.warn("Deuda cubierta por el fondo: garantia no expone el contrato todavia; cupo={} sin deducciones", cupoId);
+        BITACORA.warn(
+                "Deuda cubierta por el fondo: garantia no expone el contrato todavia; cupo={} sin deducciones", cupoId);
         return Optional.of(List.of());
     }
 }
