@@ -53,8 +53,7 @@ class TipoDeCambioRepositorioTest extends BaseDeTipoDeCambio {
     @DisplayName("Inválido · una cotizacion MANUAL no es la oficial: la conversion se rechaza")
     void deOtraFuente() {
         dslFixtura.execute(
-                "INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente,"
-                        + " cargado_en) VALUES (gen_random_uuid(), 'USD', 'BOB', ?, 7.000000, 'MANUAL', now())",
+                "INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en) VALUES (gen_random_uuid(), 'USD', 'BOB', ?, 7.000000, 'MANUAL', now())",
                 hoy);
 
         // El repositorio solo lee la fuente configurada (BCB): una cotizacion MANUAL es como no tener ninguna.
@@ -65,8 +64,7 @@ class TipoDeCambioRepositorioTest extends BaseDeTipoDeCambio {
     @DisplayName("Inválido · ya hay otra cotizacion distinta para esa fecha: no se pisa y se alerta")
     void noPisaUnaDistinta() {
         dslFixtura.execute(
-                "INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente,"
-                        + " cargado_en) VALUES (gen_random_uuid(), 'USD', 'BOB', ?, 7.000000, 'MANUAL', now())",
+                "INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en) VALUES (gen_random_uuid(), 'USD', 'BOB', ?, 7.000000, 'MANUAL', now())",
                 hoy);
 
         assertThatThrownBy(() -> cargaDeHoy("12,10").cargar(traza()))
@@ -76,8 +74,7 @@ class TipoDeCambioRepositorioTest extends BaseDeTipoDeCambio {
         assertThat(filas()).isEqualTo(1);
         assertThat(dslFixtura
                         .fetchOne(
-                                "SELECT tipo_cambio FROM catalogo.tipo_cambio WHERE moneda_origen='USD'"
-                                        + " AND moneda_destino='BOB' AND fecha=?",
+                                "SELECT tipo_cambio FROM catalogo.tipo_cambio WHERE moneda_origen='USD' AND moneda_destino='BOB' AND fecha=?",
                                 hoy)
                         .get(0, BigDecimal.class))
                 .isEqualByComparingTo("7.000000");

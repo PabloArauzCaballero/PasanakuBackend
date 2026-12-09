@@ -40,8 +40,7 @@ abstract class BaseDeTipoDeCambio extends BaseDeTarifas {
     @AfterEach
     void limpiarCotizaciones() {
         dslFixtura.execute(
-                "DELETE FROM catalogo.tipo_cambio WHERE moneda_origen = 'USD' AND moneda_destino = 'BOB'"
-                        + " AND fecha >= ?",
+                "DELETE FROM catalogo.tipo_cambio WHERE moneda_origen = 'USD' AND moneda_destino = 'BOB' AND fecha >= ?",
                 hoy.minusDays(30));
         fixtura.limpiar();
     }
@@ -78,8 +77,7 @@ abstract class BaseDeTipoDeCambio extends BaseDeTarifas {
 
     protected int filas() {
         return contar(
-                "SELECT count(*) FROM catalogo.tipo_cambio WHERE moneda_origen='USD' AND moneda_destino='BOB'"
-                        + " AND fecha >= ?",
+                "SELECT count(*) FROM catalogo.tipo_cambio WHERE moneda_origen='USD' AND moneda_destino='BOB' AND fecha >= ?",
                 hoy.minusDays(30));
     }
 

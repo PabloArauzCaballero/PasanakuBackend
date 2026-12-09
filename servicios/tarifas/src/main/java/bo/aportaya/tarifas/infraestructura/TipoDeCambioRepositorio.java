@@ -56,10 +56,7 @@ public class TipoDeCambioRepositorio {
      */
     public Guardado registrar(DSLContext dsl, TipoDeCambioOficial cotizacion, String url, OffsetDateTime cargadoEn) {
         int insertadas = dsl.execute(
-                "insert into catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente,"
-                        + " fuente_url, cargado_en) values (gen_random_uuid(), ?, ?, cast(? as date), cast(? as numeric), ?, ?,"
-                        + " cast(? as timestamptz))"
-                        + " on conflict (moneda_destino, fecha, moneda_origen) do nothing",
+                "insert into catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en) values (gen_random_uuid(), ?, ?, cast(? as date), cast(? as numeric), ?, ?, cast(? as timestamptz)) on conflict (moneda_destino, fecha, moneda_origen) do nothing",
                 cotizacion.origen().name(),
                 cotizacion.destino().name(),
                 cotizacion.fecha(),

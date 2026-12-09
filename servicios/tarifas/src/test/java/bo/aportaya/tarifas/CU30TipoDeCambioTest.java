@@ -30,8 +30,7 @@ class CU30TipoDeCambioTest extends BaseDeTipoDeCambio {
 
         assertThat(resultado.guardado()).isEqualTo(Guardado.NUEVA);
         var fila = dslFixtura.fetchOne(
-                "SELECT moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en"
-                        + " FROM catalogo.tipo_cambio WHERE moneda_origen='USD' AND moneda_destino='BOB' AND fecha=?",
+                "SELECT moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en FROM catalogo.tipo_cambio WHERE moneda_origen='USD' AND moneda_destino='BOB' AND fecha=?",
                 hoy);
         assertThat(fila.get("fuente", String.class)).isEqualTo("BCB");
         assertThat(fila.get("fuente_url", String.class)).isEqualTo(URL);
@@ -67,14 +66,11 @@ class CU30TipoDeCambioTest extends BaseDeTipoDeCambio {
     @DisplayName("Rechaza una cotización BCB sin URL: la base lo impide y la procedencia es obligatoria (R-TAR-21)")
     void sinUrlLaBaseRechaza() {
         assertThatThrownBy(() -> dslFixtura.execute(
-                        "INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente,"
-                                + " cargado_en) VALUES (gen_random_uuid(), 'USD', 'BOB', ?, 12.100000, 'BCB', now())",
+                        "INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en) VALUES (gen_random_uuid(), 'USD', 'BOB', ?, 12.100000, 'BCB', now())",
                         hoy))
                 .hasMessageContaining("ck_tipo_cambio_url_del_bcb");
         assertThatThrownBy(() -> dslFixtura.execute(
-                        "INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente,"
-                                + " fuente_url, cargado_en) VALUES (gen_random_uuid(), 'USD', 'BOB', ?, 12.100000,"
-                                + " 'BCB', '  ', now())",
+                        "INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en) VALUES (gen_random_uuid(), 'USD', 'BOB', ?, 12.100000, 'BCB', '  ', now())",
                         hoy))
                 .hasMessageContaining("ck_tipo_cambio_url_del_bcb");
         assertThat(filas()).isZero();

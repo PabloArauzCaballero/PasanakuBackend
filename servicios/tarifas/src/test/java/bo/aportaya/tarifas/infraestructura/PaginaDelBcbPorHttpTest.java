@@ -17,8 +17,10 @@ import org.junit.jupiter.api.Test;
  */
 class PaginaDelBcbPorHttpTest {
 
+    private static final int TOPE = 4096;
+
     private static PaginaDelBcbPorHttp contra(DependidoDeEnsayo bcb, Duration tiempoMaximo) {
-        return new PaginaDelBcbPorHttp(bcb.urlBase() + "/", tiempoMaximo);
+        return new PaginaDelBcbPorHttp(bcb.urlBase() + "/", tiempoMaximo, TOPE);
     }
 
     @Test
@@ -36,10 +38,9 @@ class PaginaDelBcbPorHttpTest {
     @Test
     @DisplayName("Límite · una pagina de justo el tope se acepta; un byte mas, no")
     void tope() {
-        String justo = "x".repeat(PaginaDelBcbPorHttp.TOPE_DE_BYTES);
+        String justo = "x".repeat(TOPE);
         try (var bcb = new DependidoDeEnsayo().responder(200, justo)) {
-            assertThat(contra(bcb, Duration.ofSeconds(5)).descargar().html())
-                    .hasSize(PaginaDelBcbPorHttp.TOPE_DE_BYTES);
+            assertThat(contra(bcb, Duration.ofSeconds(5)).descargar().html()).hasSize(TOPE);
         }
         try (var bcb = new DependidoDeEnsayo().responder(200, justo + "x")) {
             assertThatThrownBy(() -> contra(bcb, Duration.ofSeconds(5)).descargar())

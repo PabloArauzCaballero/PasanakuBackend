@@ -23,17 +23,18 @@ import org.springframework.stereotype.Component;
 @Component
 public class PaginaDelBcbPorHttp implements PaginaOficialDelBcb {
 
-    static final int TOPE_DE_BYTES = 2_000_000;
-
     private final URI url;
     private final Duration tiempoMaximo;
+    private final int topeDeBytes;
     private final HttpClient cliente;
 
     public PaginaDelBcbPorHttp(
             @Value("${aportaya.tarifas.tipo-cambio.bcb.url}") String url,
-            @Value("${aportaya.tarifas.tipo-cambio.bcb.tiempo-maximo:PT20S}") Duration tiempoMaximo) {
+            @Value("${aportaya.tarifas.tipo-cambio.bcb.tiempo-maximo}") Duration tiempoMaximo,
+            @Value("${aportaya.tarifas.tipo-cambio.bcb.tope-bytes}") int topeDeBytes) {
         this.url = URI.create(url);
         this.tiempoMaximo = tiempoMaximo;
+        this.topeDeBytes = topeDeBytes;
         this.cliente = HttpClient.newBuilder()
                 .connectTimeout(tiempoMaximo)
                 .followRedirects(HttpClient.Redirect.NORMAL)
@@ -54,8 +55,8 @@ public class PaginaDelBcbPorHttp implements PaginaOficialDelBcb {
                 if (respuesta.statusCode() != 200) {
                     throw new CotizacionOficialNoDisponible("el BCB respondio " + respuesta.statusCode());
                 }
-                byte[] bytes = cuerpo.readNBytes(TOPE_DE_BYTES + 1);
-                if (bytes.length > TOPE_DE_BYTES) {
+                byte[] bytes = cuerpo.readNBytes(topeDeBytes + 1);
+                if (bytes.length > topeDeBytes) {
                     throw new CotizacionOficialNoDisponible("la pagina del BCB excede el tamano tolerado");
                 }
                 return new Descarga(url.toString(), new String(bytes, StandardCharsets.UTF_8));

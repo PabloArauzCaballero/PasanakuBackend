@@ -72,13 +72,9 @@ public class ManejadorGlobalDeErrores {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
-    /**
-     * Un servicio del que depende la decision no contesto: 503 con su AP-CU<NN>-<nn> y {@code Retry-After}. La
-     * operacion fallo cerrada y no dejo efecto: reintentar es seguro (regla 98.2.4).
-     */
+    /** Un servicio del que depende la decision no contesto: 503 con su codigo y {@code Retry-After} (regla 98.2.4). */
     @ExceptionHandler(ServicioNoDisponible.class)
     public ResponseEntity<ErrorApi> servicioNoDisponible(ServicioNoDisponible e) {
-        BITACORA.warn("servicio no disponible {}", e.codigo());
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .header("Retry-After", String.valueOf(e.reintentarEnSegundos()))
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
