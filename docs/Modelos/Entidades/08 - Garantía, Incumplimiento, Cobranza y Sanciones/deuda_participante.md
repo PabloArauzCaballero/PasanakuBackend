@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 18
 fk_salientes: 5
-fk_entrantes: 3
+fk_entrantes: 4
 append_only: false
 ---
 
@@ -40,14 +40,6 @@ append_only: false
 | `dias_vencida` | SMALLINT | — | no | — |
 | `version` | INTEGER | — | no | — |
 
-## Reglas del catálogo
-
-> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
-
-| Regla | Tipo | Columnas |
-| --- | :-: | --- |
-| `ck_deuda_participante_moneda` | CHECK | `moneda` |
-
 ## Claves foráneas salientes
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
@@ -64,11 +56,12 @@ append_only: false
 | --- | --- | :-: | --- |
 | [[abono_recuperacion]] | `deuda_id` | 08 | [[abono_recuperacion.deuda_id → deuda_participante]] |
 | [[castigo_deuda]] | `deuda_id` | 08 | [[castigo_deuda.deuda_id → deuda_participante]] |
+| [[ejecucion_aval]] | `deuda_id` | 08 | [[ejecucion_aval.deuda_id → deuda_participante]] |
 | [[subrogacion]] | `deuda_id` | 08 | [[subrogacion.deuda_id → deuda_participante]] |
 
 ## Entidades vecinas
 
-[[abono_recuperacion]] · [[castigo_deuda]] · [[cobertura_incumplimiento]] · [[grupo]] · [[participante]] · [[registro_incumplimiento]] · [[subrogacion]] · [[usuario]]
+[[abono_recuperacion]] · [[castigo_deuda]] · [[cobertura_incumplimiento]] · [[ejecucion_aval]] · [[grupo]] · [[participante]] · [[registro_incumplimiento]] · [[subrogacion]] · [[usuario]]
 
 ## Notas del modelo
 

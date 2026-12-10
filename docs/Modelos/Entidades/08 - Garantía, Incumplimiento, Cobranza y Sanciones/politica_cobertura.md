@@ -7,7 +7,7 @@ clase: PoliticaCobertura
 modulo: "08 — Garantía, Incumplimiento, Cobranza y Sanciones"
 estereotipo: Política configurable
 clave_primaria: [id]
-columnas: 12
+columnas: 13
 fk_salientes: 1
 fk_entrantes: 1
 append_only: false
@@ -29,6 +29,7 @@ append_only: false
 | `tope_cobertura_por_participante` | DECIMAL(14,2) | — | no | — |
 | `tope_cobertura_por_periodo` | DECIMAL(14,2) | — | no | — |
 | `max_coberturas_por_participante` | SMALLINT | — | no | — |
+| `exige_aval_previo` | BOOLEAN | — | no | — |
 | `requiere_aprobacion_manual_desde` | DECIMAL(14,2) | — | no | — |
 | `plazo_recuperacion_dias` | SMALLINT | — | no | — |
 | `tasa_recargo_recuperacion` | DECIMAL(5,2) | — | no | — |

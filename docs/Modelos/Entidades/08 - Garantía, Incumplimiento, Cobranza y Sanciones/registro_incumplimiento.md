@@ -10,7 +10,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 30
 fk_salientes: 9
-fk_entrantes: 10
+fk_entrantes: 11
 append_only: true
 ---
 
@@ -85,6 +85,7 @@ append_only: true
 | [[cobertura_incumplimiento]] | `registro_id` | 08 | [[cobertura_incumplimiento.registro_id → registro_incumplimiento]] |
 | [[descargo_participante]] | `registro_id` | 08 | [[descargo_participante.registro_id → registro_incumplimiento]] |
 | [[deuda_participante]] | `registro_id` | 08 | [[deuda_participante.registro_id → registro_incumplimiento]] |
+| [[ejecucion_aval]] | `registro_id` | 08 | [[ejecucion_aval.registro_id → registro_incumplimiento]] |
 | [[evidencia_incumplimiento]] | `registro_id` | 08 | [[evidencia_incumplimiento.registro_id → registro_incumplimiento]] |
 | [[gestion_cobranza]] | `registro_id` | 08 | [[gestion_cobranza.registro_id → registro_incumplimiento]] |
 | [[historial_estado_incumplimiento]] | `registro_id` | 08 | [[historial_estado_incumplimiento.registro_id → registro_incumplimiento]] |
@@ -94,7 +95,7 @@ append_only: true
 
 ## Entidades vecinas
 
-[[acuerdo_quita]] · [[cobertura_incumplimiento]] · [[cupo]] · [[descargo_participante]] · [[deuda_participante]] · [[entrega_fondo]] · [[evidencia_incumplimiento]] · [[gestion_cobranza]] · [[grupo]] · [[historial_estado_incumplimiento]] · [[lista_restriccion_interna]] · [[obligacion_aporte]] · [[participante]] · [[periodo]] · [[reemplazo_participante]] · [[sancion]] · [[usuario]]
+[[acuerdo_quita]] · [[cobertura_incumplimiento]] · [[cupo]] · [[descargo_participante]] · [[deuda_participante]] · [[ejecucion_aval]] · [[entrega_fondo]] · [[evidencia_incumplimiento]] · [[gestion_cobranza]] · [[grupo]] · [[historial_estado_incumplimiento]] · [[lista_restriccion_interna]] · [[obligacion_aporte]] · [[participante]] · [[periodo]] · [[reemplazo_participante]] · [[sancion]] · [[usuario]]
 
 ## Notas del modelo
 

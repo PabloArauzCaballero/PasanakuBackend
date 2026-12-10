@@ -7,9 +7,9 @@ clase: Pago
 modulo: "03 — Aportes, Pagos QR y Conciliación"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 18
+columnas: 19
 fk_salientes: 4
-fk_entrantes: 9
+fk_entrantes: 11
 append_only: false
 ---
 
@@ -38,6 +38,7 @@ append_only: false
 | `pagador_documento` | VARCHAR(30) | — | sí | NULL |
 | `cuenta_origen_enmascarada` | VARCHAR(40) | — | sí | NULL |
 | `registrado_por` | UUID | FK | sí | FK, NULL |
+| `es_manual` | BOOLEAN | — | no | — |
 | `clave_idempotencia` | VARCHAR(80) | — | no | — |
 
 ## Reglas del catálogo
@@ -62,18 +63,20 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[abono_recuperacion]] | `pago_id` | ↗ 08 | [[abono_recuperacion.pago_id → pago]] |
+| [[comprobante_manual]] | `pago_id` | 03 | [[comprobante_manual.pago_id → pago]] |
 | [[conciliacion]] | `pago_id` | 03 | [[conciliacion.pago_id → pago]] |
 | [[constancia_pago]] | `pago_id` | 03 | [[constancia_pago.pago_id → pago]] |
 | [[disputa_pago]] | `pago_id` | 03 | [[disputa_pago.pago_id → pago]] |
+| [[ejecucion_aval]] | `pago_id` | ↗ 08 | [[ejecucion_aval.pago_id → pago]] |
 | [[historial_estado_pago]] | `pago_id` | 03 | [[historial_estado_pago.pago_id → pago]] |
-| [[historial_estado_webhook]] | `pago_id` | 03 | [[historial_estado_webhook.pago_id → pago]] |
 | [[orden_recarga]] | `pago_id` | ↗ 10 | [[orden_recarga.pago_id → pago]] |
+| [[recuperacion_respaldo]] | `pago_id` | ↗ 08 | [[recuperacion_respaldo.pago_id → pago]] |
 | [[reembolso]] | `pago_id` | 03 | [[reembolso.pago_id → pago]] |
 | [[webhook_pasarela]] | `pago_id` | 03 | [[webhook_pasarela.pago_id → pago]] |
 
 ## Entidades vecinas
 
-[[abono_recuperacion]] · [[conciliacion]] · [[constancia_pago]] · [[disputa_pago]] · [[historial_estado_pago]] · [[historial_estado_webhook]] · [[intento_pago]] · [[obligacion_aporte]] · [[orden_recarga]] · [[proveedor_pago]] · [[reembolso]] · [[usuario]] · [[webhook_pasarela]]
+[[abono_recuperacion]] · [[comprobante_manual]] · [[conciliacion]] · [[constancia_pago]] · [[disputa_pago]] · [[ejecucion_aval]] · [[historial_estado_pago]] · [[intento_pago]] · [[obligacion_aporte]] · [[orden_recarga]] · [[proveedor_pago]] · [[recuperacion_respaldo]] · [[reembolso]] · [[usuario]] · [[webhook_pasarela]]
 
 ## Notas del modelo
 

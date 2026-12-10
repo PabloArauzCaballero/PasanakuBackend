@@ -46,13 +46,13 @@ append_only: false
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
-| `kyc_reforzado_id` | [[diligencia_reforzada_comprobada]] | 07 | sí | [[solicitud_organizador.kyc_reforzado_id → diligencia_reforzada_comprobada]] |
+| `kyc_reforzado_id` | [[verificacion_kyc]] | ↗ 01 | sí | [[solicitud_organizador.kyc_reforzado_id → verificacion_kyc]] |
 | `revisada_por` | [[usuario]] | ↗ 01 | sí | [[solicitud_organizador.revisada_por → usuario]] |
 | `usuario_id` | [[usuario]] | ↗ 01 | no | [[solicitud_organizador.usuario_id → usuario]] |
 
 ## Entidades vecinas
 
-[[diligencia_reforzada_comprobada]] · [[usuario]]
+[[usuario]] · [[verificacion_kyc]]
 
 ## Ver también
 

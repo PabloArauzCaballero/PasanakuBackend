@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 13
 fk_salientes: 3
-fk_entrantes: 3
+fk_entrantes: 2
 append_only: false
 ---
 
@@ -60,8 +60,8 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[compra_a_aliado]] | `publicacion_comercial_id` | 14 | [[compra_a_aliado.publicacion_comercial_id → publicacion_comercial]] |
-| [[fila_importacion_catalogo]] | `publicacion_comercial_id` | 14 | [[fila_importacion_catalogo.publicacion_comercial_id → publicacion_comercial]] |
 | [[resena_compra]] | `publicacion_comercial_id` | 14 | [[resena_compra.publicacion_comercial_id → publicacion_comercial]] |
+| [[fila_importacion_catalogo]] | `publicacion_comercial_id` | 14 | [[fila_importacion_catalogo.publicacion_comercial_id → publicacion_comercial]] |
 
 ## Entidades vecinas
 

@@ -7,7 +7,7 @@ clase: OrdenCobro
 modulo: "03 — Aportes, Pagos QR y Conciliación"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 12
+columnas: 11
 fk_salientes: 2
 fk_entrantes: 4
 append_only: false
@@ -32,7 +32,6 @@ append_only: false
 | `emitida_en` | TIMESTAMPTZ | — | no | — |
 | `expira_en` | TIMESTAMPTZ | IDX | no | IDX |
 | `clave_idempotencia` | VARCHAR(80) | — | no | — |
-| `usuario_pagador_id` | UUID | — | sí | NULL |
 
 ## Reglas del catálogo
 

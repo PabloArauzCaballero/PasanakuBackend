@@ -7,7 +7,7 @@ clase: ReclamoCliente
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 26
+columnas: 25
 fk_salientes: 5
 fk_entrantes: 2
 append_only: false
@@ -31,7 +31,6 @@ append_only: false
 | `categoria` | VARCHAR(30) | IDX | no | CK, IDX |
 | `producto` | VARCHAR(30) | — | no | — |
 | `monto_reclamado` | DECIMAL(14,2) | — | sí | NULL |
-| `moneda` | CHAR(3) | — | sí | NULL |
 | `descripcion` | TEXT | — | no | — |
 | `canal_ingreso` | VARCHAR(15) | — | no | CK |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
@@ -54,7 +53,6 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_reclamo_cliente_moneda` | CHECK | `moneda` |
 | `ck_reclamo_conservacion` | CHECK | `conservar_hasta`, `fecha_ingreso` |
 | `ck_reclamo_dias` | CHECK | `dias_habiles_plazo` |
 | `ck_reclamo_plazo` | CHECK | `fecha_ingreso`, `plazo_respuesta` |

@@ -7,7 +7,7 @@ tabla: impresion_anuncio
 clase: ImpresionAnuncio
 modulo: "14 — Publicidad y Campañas"
 clave_primaria: [id]
-columnas: 7
+columnas: 6
 fk_salientes: 2
 fk_entrantes: 2
 append_only: true
@@ -27,15 +27,6 @@ append_only: true
 | `mostrada_en` | TIMESTAMPTZ | IDX | no | IDX |
 | `costo` | DECIMAL(10,4) | — | no | — |
 | `moneda` | CHAR(3) | — | no | — |
-| `clave_idempotencia` | VARCHAR(100) | UQ | sí | NULL |
-
-## Reglas del catálogo
-
-> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
-
-| Regla | Tipo | Columnas |
-| --- | :-: | --- |
-| `uq_impresion_clave` | UNIQUE | `clave_idempotencia` |
 
 ## Claves foráneas salientes
 

@@ -22,9 +22,9 @@ append_only: false
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
 | `usuario_id` | UUID | FK IDX | no | FK, IDX |
-| `monto_deseado` | DECIMAL(14,2) | — | no | CK: >= 0 |
-| `rango_monto_min` | DECIMAL(14,2) | — | no | CK: >= 0 |
-| `rango_monto_max` | DECIMAL(14,2) | — | no | CK: >= 0 |
+| `monto_deseado` | DECIMAL(14,2) | — | no | — |
+| `rango_monto_min` | DECIMAL(14,2) | — | no | — |
+| `rango_monto_max` | DECIMAL(14,2) | — | no | — |
 | `periodicidad_deseada` | VARCHAR(15) | — | no | — |
 | `fecha_inicio_deseada` | DATE | — | no | — |
 | `preferencia_turno` | VARCHAR(15) | — | no | CK |

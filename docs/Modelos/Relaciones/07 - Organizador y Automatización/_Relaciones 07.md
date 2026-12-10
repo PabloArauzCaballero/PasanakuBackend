@@ -26,7 +26,7 @@ Las **17 claves foráneas** que salen de las tablas de este módulo.
 | [[sancion_organizador.aplicada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[sancion_organizador.evaluacion_id → evaluacion_desempeno]] | [[evaluacion_desempeno]] | — | sí |
 | [[sancion_organizador.organizador_id → organizador]] | [[organizador]] | — | no |
-| [[solicitud_organizador.kyc_reforzado_id → diligencia_reforzada_comprobada]] | [[diligencia_reforzada_comprobada]] | — | sí |
+| [[solicitud_organizador.kyc_reforzado_id → verificacion_kyc]] | [[verificacion_kyc]] | ↗ 01 | sí |
 | [[solicitud_organizador.revisada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[solicitud_organizador.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[tarea_automatizada.grupo_id → grupo]] | [[grupo]] | ↗ 02 | no |
