@@ -84,53 +84,52 @@ void main() {
     for (final ancho in [360.0, 412.0, 600.0]) {
       for (final brillo in [Brightness.light, Brightness.dark]) {
         final tema = brillo == Brightness.light ? 'claro' : 'oscuro';
-        testWidgets(
-          'racha y avance · ${estado.name} · $tema · ${ancho.toInt()} dp',
-          (tester) async {
-            await _montar(
-              tester,
-              _respuesta(estado),
-              ancho: ancho,
-              brillo: brillo,
-            );
-            if (estado == _Estado.cargando) {
-              await tester.pump();
-              await tester.pump(const Duration(milliseconds: 100));
-            } else {
-              await asentar(tester);
-            }
-            expect(tester.takeException(), isNull);
-            switch (estado) {
-              case _Estado.cargando:
-                expect(
-                  find.bySemanticsLabel(TextosDeRacha.cargando),
-                  findsWidgets,
-                );
-              case _Estado.datos:
-                // Correcto: el avance se dice con palabras, no solo con la barra.
-                expect(find.text('8 de 10 pagaron'), findsOneWidget);
-                expect(
-                  find.text('Faltan 2 cuotas por confirmar.'),
-                  findsOneWidget,
-                );
-                expect(find.text('Participante 3'), findsOneWidget);
-                expect(find.text('Conseguida'), findsOneWidget);
-                expect(find.text('Todavía no'), findsOneWidget);
-              case _Estado.vacio:
-                expect(find.text(TextosDeRacha.tituloVacio), findsOneWidget);
-              case _Estado.error:
-                // Accionable: hay un reintentar y no se muestra el error crudo.
-                expect(find.textContaining('Fallo sintético'), findsNothing);
-                expect(find.textContaining('StateError'), findsNothing);
-            }
-            await expectLater(
-              find.byType(PantallaRachaYAvance),
-              matchesGoldenFile(
-                'goldens/h3-s7-m4-racha-${estado.name}-$tema-${ancho.toInt()}.png',
-              ),
-            );
-          },
-        );
+        testWidgets('racha y avance · ${estado.name} · $tema · ${ancho.toInt()} dp', (
+          tester,
+        ) async {
+          await _montar(
+            tester,
+            _respuesta(estado),
+            ancho: ancho,
+            brillo: brillo,
+          );
+          if (estado == _Estado.cargando) {
+            // Un solo cuadro, sin avanzar el reloj: el esqueleto no depende del tiempo (igual que las demás de «cargando»).
+            await tester.pump();
+          } else {
+            await asentar(tester);
+          }
+          expect(tester.takeException(), isNull);
+          switch (estado) {
+            case _Estado.cargando:
+              expect(
+                find.bySemanticsLabel(TextosDeRacha.cargando),
+                findsWidgets,
+              );
+            case _Estado.datos:
+              // Correcto: el avance se dice con palabras, no solo con la barra.
+              expect(find.text('8 de 10 pagaron'), findsOneWidget);
+              expect(
+                find.text('Faltan 2 cuotas por confirmar.'),
+                findsOneWidget,
+              );
+              expect(find.text('Participante 3'), findsOneWidget);
+              expect(find.text('Conseguida'), findsOneWidget);
+              expect(find.text('Todavía no'), findsOneWidget);
+            case _Estado.vacio:
+              expect(find.text(TextosDeRacha.tituloVacio), findsOneWidget);
+            case _Estado.error:
+              // Accionable: hay un reintentar y no se muestra el error crudo.
+              expect(find.textContaining('Fallo sintético'), findsNothing);
+              expect(find.textContaining('StateError'), findsNothing);
+          }
+          await expectLater(
+            find.byType(PantallaRachaYAvance),
+            matchesGoldenFile(
+              'goldens/h3-s7-m4-racha-${estado.name}-$tema-${ancho.toInt()}.png',
+            ),
+          );
+        });
       }
     }
   }
