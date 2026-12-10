@@ -21,7 +21,7 @@ Filas (15): `dec7-backoffice` H1.S1.M2, H1.S1.M3, H1.S2.M1, H1.S2.M2, H1.S2.M3, 
 | dec7-backoffice H2.S1.M1 | Cuatro ojos del token en la diligencia PEP: ya estaba en la base (`c13fbcb27`, contrato 2.0.0). Verificado hoy: `CU02SegundaRevisionTest` 5/5 (mismo actor → 422 `AP-CU02-05`; la base rechaza dos firmas iguales) y `CumplimientoControllerWebTest` (cuerpo con `aprobadaPor` → 400) | incluido en la corrida de `cumplimiento` de arriba | PASS · 414 integración, 0 fallas |
 | dec7-endurecimiento H1.S1.M2 | Humo del simulado en tres niveles (válido 201, límite 201/422, inválido 422/422/404) | `node packages/simulado/scripts/servidor-mock.mjs` + `curl` | PASS contra el SIMULADO · `evidencia/H1.S1.M2-humo-simulado-dec8.txt` (dec7-endurecimiento) |
 | carril-a H7.S5.M2 | Inventario D9 de 30 filas cerrado: 21 con rastro (1–6, 9–18, 20, 22, 24, 25, 27), 3 descartadas (7, 8, 23), 6 declaradas (19, 21, 26, 28, 29, 30) | las seis corridas de servicio + `testBarrido` | PASS (ver evidencia y "Decisiones") |
-| dec7-backoffice H4.S1.M1 | Gates, `origin/dev` contenido, generados sin diff, UN PR a `dev` | ver "Evidencia" | PASS — PR: ver el mensaje de cierre |
+| dec7-backoffice H4.S1.M1 | Gates, `origin/dev` contenido, generados sin diff, UN PR a `dev` | ver "Evidencia" | PASS — PR #894 a `dev` |
 
 ## A medias
 
