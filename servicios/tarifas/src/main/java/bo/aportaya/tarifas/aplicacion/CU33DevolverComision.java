@@ -39,6 +39,7 @@ public class CU33DevolverComision {
     private final Outbox outbox;
     private final Reloj reloj;
     private final EmisorDeCuf emisorDeCuf;
+    private final ReglasDeDevolucion reglas;
 
     public CU33DevolverComision(
             Datos datos,
@@ -53,6 +54,7 @@ public class CU33DevolverComision {
         this.outbox = outbox;
         this.reloj = reloj;
         this.emisorDeCuf = emisorDeCuf;
+        this.reglas = new ReglasDeDevolucion(devengos, devoluciones);
     }
 
     /** Quien arma el codigo unico del documento fiscal. Se inyecta: no es de este CU. */
@@ -80,7 +82,7 @@ public class CU33DevolverComision {
             Moneda moneda = devengo.montoTotal().moneda();
             var previa = devoluciones.porClave(dsl, devengo.id(), entrada.claveIdempotencia(), moneda);
             if (previa.isPresent()) {
-                return solicitudRepetida(dsl, previa.get(), entrada, ctx);
+                return reglas.solicitudRepetida(dsl, previa.get(), entrada, ctx);
             }
 
             // AP-CU33-02: si nunca se cobro, no hay nada que devolver. Devolver sobre un
@@ -94,9 +96,9 @@ public class CU33DevolverComision {
             // AP-CU33-01 · R-TAR-11: contra lo YA devuelto, no contra lo cobrado a secas.
             var maximo = new MaximoDevolvible(cobrado, devoluciones.devueltoDe(dsl, devengo.id(), cobrado.moneda()));
             if (!maximo.admite(entrada.monto())) {
-                throw excede(cobrado, maximo);
+                throw ReglasDeDevolucion.excede(cobrado, maximo);
             }
-            exigirFacturaEnviada(dsl, devengo.id());
+            reglas.exigirFacturaEnviada(dsl, devengo.id());
 
             var escrita = devoluciones.solicitar(
                     dsl,
@@ -115,7 +117,7 @@ public class CU33DevolverComision {
                 var ganadora = devoluciones
                         .porClave(dsl, devengo.id(), entrada.claveIdempotencia(), moneda)
                         .orElseThrow();
-                return solicitudRepetida(dsl, ganadora, entrada, ctx);
+                return reglas.solicitudRepetida(dsl, ganadora, entrada, ctx);
             }
             return new SalidaSolicitud(escrita.get(), "SOLICITADA");
         });
@@ -157,7 +159,7 @@ public class CU33DevolverComision {
             var devolucion = devoluciones.porId(dsl, devolucionId).orElseThrow();
 
             if ("EJECUTADA".equals(devolucion.estado())) {
-                return ejecutadaRepetida(dsl, devolucion);
+                return reglas.ejecutadaRepetida(dsl, devolucion);
             }
             if (!"SOLICITADA".equals(devolucion.estado())) {
                 throw new ErrorDeNegocio(
@@ -177,13 +179,13 @@ public class CU33DevolverComision {
             var maximo = new MaximoDevolvible(
                     cobrado, devoluciones.devueltoDe(dsl, devolucion.devengoId(), cobrado.moneda()));
             if (!maximo.admite(devolucion.monto())) {
-                throw excede(cobrado, maximo);
+                throw ReglasDeDevolucion.excede(cobrado, maximo);
             }
-            var factura = exigirFacturaEnviada(dsl, devolucion.devengoId());
+            var factura = reglas.exigirFacturaEnviada(dsl, devolucion.devengoId());
 
             if (!devoluciones.ejecutar(dsl, devolucion.id(), ctx.usuarioId(), ahora)) {
                 // Otra autorizacion la ejecuto entre la lectura y el UPDATE: se responde con lo que quedo.
-                return ejecutadaRepetida(
+                return reglas.ejecutadaRepetida(
                         dsl, devoluciones.porId(dsl, devolucionId).orElseThrow());
             }
 
@@ -230,76 +232,6 @@ public class CU33DevolverComision {
             return new SalidaDevolucion(
                     devolucion.id(), notaId, cuf, total, maximo.disponible().menos(devolucion.monto()));
         });
-    }
-
-    private static ErrorDeNegocio excede(Dinero cobrado, MaximoDevolvible maximo) {
-        return new ErrorDeNegocio(
-                CodigoError.de(33, 1),
-                "La devolucion excede lo cobrado: quedan " + maximo.disponible() + ".",
-                Map.of(
-                        "cobrado", cobrado.toString(),
-                        "yaDevuelto", maximo.yaDevuelto().toString()));
-    }
-
-    /**
-     * REV1-R2-01 · R-TAR-10: la plata y el papel van atados. Sin factura no hay nota que emitir, y devolver sin ella
-     * deja un ingreso declarado que ya no existe: no se devuelve (ambiguedad A5 del PLAN). Una factura emitida offline y
-     * sin enviar no admite nota de credito todavia (AP-CU33-03): primero se envia el original.
-     */
-    private DevolucionRepositorio.Factura exigirFacturaEnviada(org.jooq.DSLContext dsl, UUID devengoId) {
-        var factura = devoluciones.facturaDe(dsl, devengoId);
-        if (factura.isEmpty()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(33, 3),
-                    "Ese devengo no tiene factura: la devolucion sale con su nota de credito o no sale.",
-                    Map.of("motivo", "SIN_FACTURA"));
-        }
-        if ("EMITIDA_OFFLINE".equals(factura.get().estadoFiscal())
-                && factura.get().loteEnvioId() == null) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(33, 3),
-                    "La factura sigue offline sin enviar: primero se envia y despues se emite la nota.");
-        }
-        return factura.get();
-    }
-
-    /**
-     * El reintento de la solicitud devuelve la original. Si la clave se usa para otra cosa (otro monto, otro motivo,
-     * otra persona), no es un reintento: es un error del cliente, y no se crea otra solicitud.
-     */
-    private SalidaSolicitud solicitudRepetida(
-            org.jooq.DSLContext dsl,
-            DevolucionRepositorio.Devolucion previa,
-            EntradaSolicitud entrada,
-            ContextoSesion ctx) {
-        // R1-05: es reintento solo si es el MISMO pedido, campo por campo.
-        boolean mismoPedido = previa.monto().equals(entrada.monto())
-                && ctx.usuarioId().equals(previa.solicitadaPor())
-                && previa.motivo().equals(entrada.motivo())
-                && previa.detalle().equals(entrada.detalle())
-                && previa.forma().equals(entrada.forma())
-                && previa.reclamoId().equals(entrada.reclamoId());
-        if (!mismoPedido) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(33, 1), "La clave de idempotencia ya identifica otra devolucion de este devengo.");
-        }
-        return new SalidaSolicitud(previa.id(), previa.estado());
-    }
-
-    /** Autorizar otra vez una ya ejecutada: la misma respuesta, con su nota y lo que queda disponible HOY. */
-    private SalidaDevolucion ejecutadaRepetida(org.jooq.DSLContext dsl, DevolucionRepositorio.Devolucion previa) {
-        Dinero cobrado =
-                devengos.cobradoDe(dsl, previa.devengoId(), previa.monto().moneda());
-        Dinero disponibleAntes = cobrado.menos(devoluciones.devueltoAntesDe(dsl, previa.devengoId(), previa));
-        Dinero disponibleHoy = cobrado.menos(
-                devoluciones.devueltoDe(dsl, previa.devengoId(), previa.monto().moneda()));
-        var nota = devoluciones.notaDe(dsl, previa.id());
-        return new SalidaDevolucion(
-                previa.id(),
-                nota.map(DevolucionRepositorio.Nota::id).orElse(null),
-                nota.map(DevolucionRepositorio.Nota::cuf).orElse(null),
-                !disponibleAntes.esMayorQue(previa.monto()),
-                disponibleHoy);
     }
 
     /**
