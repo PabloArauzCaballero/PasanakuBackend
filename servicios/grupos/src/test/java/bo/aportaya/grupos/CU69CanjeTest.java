@@ -88,6 +88,40 @@ class CU69CanjeTest extends BaseDeCU68 {
     }
 
     @Test
+    @DisplayName(
+            "el recibo de otro usuario (ajeno) no canjea la invitación: no se crea solicitud ni cambia la invitación")
+    void reciboAjenoDeOtroUsuarioNoCanjea() {
+        var deOtro =
+                new ConsumoInvitacion(recibo.tokenId(), grupo, UUID.randomUUID(), recibo.clave(), OffsetDateTime.now());
+        assertThatThrownBy(
+                        () -> transaccion.execute(s -> canjes.ejecutar(invitacion, deOtro, entrada(true), contexto())))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .extracting(e -> ((ErrorDeNegocio) e).codigo().toString())
+                .isEqualTo("AP-CU69-05");
+        assertThat(dslFixtura
+                        .fetchOne("SELECT estado FROM grupos.invitacion WHERE id=?", invitacion)
+                        .get(0))
+                .isEqualTo("ENVIADA");
+        assertThat(contar("SELECT count(*)::int FROM grupos.solicitud_ingreso WHERE grupo_id=?", grupo))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("una invitación de otro grupo (ajena) no se canjea desde este grupo: AP-CU69-05")
+    void invitacionAjenaDeOtroGrupoNoCanjea() {
+        UUID otroGrupo = UUID.randomUUID();
+        var reciboDeOtroGrupo = new ConsumoInvitacion(
+                recibo.tokenId(), otroGrupo, contexto().usuarioId(), recibo.clave(), OffsetDateTime.now());
+        assertThatThrownBy(() -> transaccion.execute(
+                        s -> canjes.ejecutar(invitacion, reciboDeOtroGrupo, entrada(true), contexto())))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .extracting(e -> ((ErrorDeNegocio) e).codigo().toString())
+                .isEqualTo("AP-CU69-05");
+        assertThat(contar("SELECT count(*)::int FROM grupos.solicitud_ingreso WHERE grupo_id=?", grupo))
+                .isZero();
+    }
+
+    @Test
     void reciboDeOtroTokenNoSirve() {
         var falso = new ConsumoInvitacion(
                 UUID.randomUUID(), grupo, contexto().usuarioId(), recibo.clave(), OffsetDateTime.now());
