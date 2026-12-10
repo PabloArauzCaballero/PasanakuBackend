@@ -1,4 +1,4 @@
-> **AVANCE: 6 / 9 — 66,7 %.**
+> **AVANCE: 5 / 9 — 55,6 %.** (tras el merge del tren 3: H3.S7.M3 vuelve a A MEDIAS al retirarse el consumidor propio; ver abajo)
 
 # Reporte — dec7-corr-h3: filas abiertas de H3 del plan de correcciones
 
@@ -79,3 +79,13 @@ Deriva de esquema (regla 97.2): dos cambios, ambos desde la fuente de verdad (`d
 - Retiros: el umbral de doble aprobación dejó de ser el disparador del retiro de la PERSONA (pasó a ser el monto de alerta del monitoreo); el del SOCIO (CU-149) no se tocó.
 - Fraccionamiento: cuenta una operación por DEBAJO del umbral y ≥ `porcentaje_del_umbral` de él; hay patrón con ≥ `minimo_operaciones` de esas cuya suma alcanza el umbral. Confirmar con el Oficial de Cumplimiento.
 - Racha y avance: «quién falta» se pinta solo si el servidor lo marca visible según el reglamento aceptado.
+
+
+## Merge del tren 3 (2026-12-10)
+
+- Se hizo `git merge origin/pablo/tren3-20261210` (52 archivos en conflicto + duplicados auto-fusionados). Donde el tren trae la misma funcionalidad se quedó la del tren (retiros y monitoreo, recaudo desde el mayor, `AplicarPagoTardio`, grupo perfecto, reclamo propio, CU30/CU63, `DestinoDelCobro`).
+- Se retiró de esta rama por duplicar al tren: `ReclamoDeLaPersona`/`ReclamoPropioRepositorio`, `RepartoDelPagoTardio` + `DeudaConElFondoSinGarantia` + su cableado en `AcreditacionDeOrdenDeCobro` + `CU100PagoTardioTest` + `CUConsumoDeAportesTardioTest`, `LecturaDelRecaudoDelPeriodo`/`SaldoDelPozoDelMayor`, `ConsumidorDeFondoCerradoKafka` + `PuntualidadDelCiclo`, tres tests de monitoreo de retiros y `ReclamoPropioResilienciaTest`.
+- Se conservó de esta rama lo que el tren no tiene: pago automático (H3.S1.M4), el endpoint `saldo-del-pozo` de `nucleo-financiero` y el adaptador HTTP `SaldoDelPozoPorHttp` (ahora implementa el puerto `SaldoDelPozoEnElMayor` del tren, con su prueba), detección de fraccionamiento y el resto de las filas cerradas.
+- Consecuencias declaradas: el pago tardío del tren (`AplicarPagoTardio`) sigue SIN cableado al cobro por orden (el reparto cableado de esta rama dependía de destinos que el `ConsumoDeAportes` del tren no soporta); H3.S7.M3 queda A MEDIAS (falta un consumidor que llame a `OtorgarGrupoPerfecto.alCerrarElCiclo` con el ciclo).
+- Gates (peldaño TESTED): `./gradlew compileJava compileTestJava` OK; `integrationTest` de aportes, nucleo-financiero, transparencia, cumplimiento, tarifas, grupos y entregas: BUILD SUCCESSFUL (7m23s); `testBarrido` OK; `verificar_boveda.py` TODO OK (cifra 383 tablas actualizada en README y planes); `verificar_criterios.py` sin divergencias; `verificar_matriz_negativa.py` exit 0 (listas EXCEPCIONES sin tocar); `generar_gateway.py --verificar` exit 0.
+- No cubierto: `yarn` del backoffice (solo cambió el JSON generado de operaciones); pruebas contra el adaptador HTTP real del saldo del pozo en runtime; ningún E2E.
