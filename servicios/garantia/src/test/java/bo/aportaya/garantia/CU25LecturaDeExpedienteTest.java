@@ -14,6 +14,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -32,7 +33,8 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
     }
 
     private ConsultarExpediente lectura() {
-        return new ConsultarExpediente(new Datos(dsl), new ExpedienteRepositorio(), new LecturaDeExpedientes());
+        return new ConsultarExpediente(
+                new Datos(dsl), new ExpedienteRepositorio(), new LecturaDeExpedientes(), Reloj.delSistema());
     }
 
     private static ContextoSesion sesionDe(UUID usuario, String rol) {
@@ -83,14 +85,53 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
     }
 
     @Test
+    @DisplayName("D9 · cumplimiento lee el expediente y la cola · queda rastro a nombre del imputado, con origen y sin"
+            + " importes · y sin origen no se lee")
+    void dejaRastroDeLaLectura() {
+        Imputacion i = declarado();
+        presentar(i, "Descargo para el rastro");
+        var ctx = sesionDe(fixtura.usuario(), "BACKOFFICE");
+
+        comoServicio(() -> lectura().expediente(i.expedienteId(), ctx, "10.0.0.25"));
+        comoServicio(() -> lectura().pendientes(1, 100, ctx, "10.0.0.26"));
+
+        assertThat(((Number) dslFixtura.fetchValue(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
+                                        + " AND usuario_afectado_id = ? AND tipo_dato = 'HISTORIAL_PAGOS'",
+                                ctx.usuarioId(),
+                                i.imputado()))
+                        .intValue())
+                .isEqualTo(2);
+        String filas = (String) dslFixtura.fetchValue(
+                "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r"
+                        + " WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                ctx.usuarioId(),
+                i.imputado());
+        assertThat(filas)
+                .contains("10.0.0.25")
+                .contains("10.0.0.26")
+                .contains("CU-25")
+                .doesNotContain("500");
+
+        var otro = sesionDe(fixtura.usuario(), "BACKOFFICE");
+        assertThatThrownBy(() -> comoServicio(() -> lectura().expediente(i.expedienteId(), otro, null)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(((Number) dslFixtura.fetchValue(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
+                                otro.usuarioId()))
+                        .intValue())
+                .isZero();
+    }
+
+    @Test
     @DisplayName(
             "rls: P-12 · cumplimiento lee el expediente con su descargo y su evidencia por referencia, sin el imputado")
     void leeElExpedienteCompleto() {
         Imputacion i = declarado();
         presentar(i, "Ya pague, adjunto comprobante");
 
-        var vista =
-                comoServicio(() -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE")));
+        var vista = comoServicio(
+                () -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE"), "10.0.0.25"));
 
         assertThat(vista.expedienteId()).isEqualTo(i.expedienteId());
         assertThat(vista.tipo()).isEqualTo("APORTE_IMPAGO");
@@ -113,8 +154,8 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
                 new EntradaResolucion(i.expedienteId(), true, "El comprobante coincide"),
                 sesionDe(fixtura.usuario(), "BACKOFFICE")));
 
-        var vista =
-                comoServicio(() -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE")));
+        var vista = comoServicio(
+                () -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE"), "10.0.0.25"));
 
         assertThat(vista.estado()).isEqualTo("SUBSANADO");
         assertThat(vista.descargo().orElseThrow().estado()).isEqualTo("ACEPTADO");
@@ -127,8 +168,8 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
     void sinDescargo() {
         Imputacion i = declarado();
 
-        var vista =
-                comoServicio(() -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE")));
+        var vista = comoServicio(
+                () -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "BACKOFFICE"), "10.0.0.25"));
 
         assertThat(vista.descargo()).isEmpty();
     }
@@ -136,8 +177,8 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
     @Test
     @DisplayName("rechaza P-12 · 404 (AP-CU25-02): el id inexistente no existe")
     void inexistente() {
-        assertThatThrownBy(() -> comoServicio(
-                        () -> lectura().expediente(UUID.randomUUID(), sesionDe(fixtura.usuario(), "BACKOFFICE"))))
+        assertThatThrownBy(() -> comoServicio(() -> lectura()
+                        .expediente(UUID.randomUUID(), sesionDe(fixtura.usuario(), "BACKOFFICE"), "10.0.0.25")))
                 .isInstanceOf(ExpedienteNoEncontrado.class)
                 .hasMessageContaining("no existe");
     }
@@ -149,8 +190,8 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
         Imputacion i = declarado();
         presentar(i, "Ya pague");
 
-        assertThatThrownBy(() -> comoServicio(
-                        () -> lectura().expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "ORGANIZADOR"))))
+        assertThatThrownBy(() -> comoServicio(() -> lectura()
+                        .expediente(i.expedienteId(), sesionDe(fixtura.usuario(), "ORGANIZADOR"), "10.0.0.25")))
                 .isInstanceOf(ExpedienteNoEncontrado.class);
     }
 
@@ -168,7 +209,7 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
                 sesionDe(fixtura.usuario(), "BACKOFFICE")));
         var ctx = sesionDe(fixtura.usuario(), "BACKOFFICE");
 
-        var todos = comoServicio(() -> lectura().pendientes(1, 100, ctx));
+        var todos = comoServicio(() -> lectura().pendientes(1, 100, ctx, "10.0.0.25"));
         var ids = todos.items().stream()
                 .map(ConsultarExpediente.Pendiente::expedienteId)
                 .toList();
@@ -177,8 +218,8 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
         assertThat(ids.indexOf(a.expedienteId())).isLessThan(ids.indexOf(b.expedienteId()));
         assertThat(todos.total()).isGreaterThanOrEqualTo(2);
 
-        var primera = comoServicio(() -> lectura().pendientes(1, 1, ctx));
-        var segunda = comoServicio(() -> lectura().pendientes(2, 1, ctx));
+        var primera = comoServicio(() -> lectura().pendientes(1, 1, ctx, "10.0.0.25"));
+        var segunda = comoServicio(() -> lectura().pendientes(2, 1, ctx, "10.0.0.25"));
         assertThat(primera.items()).hasSize(1);
         assertThat(segunda.items()).hasSize(1);
         assertThat(segunda.items().get(0).expedienteId())
@@ -192,7 +233,8 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
         Imputacion i = declarado();
         presentar(i, "Ya pague");
 
-        var visto = comoServicio(() -> lectura().pendientes(1, 100, sesionDe(fixtura.usuario(), "ORGANIZADOR")));
+        var visto = comoServicio(
+                () -> lectura().pendientes(1, 100, sesionDe(fixtura.usuario(), "ORGANIZADOR"), "10.0.0.25"));
 
         assertThat(visto.items()).noneMatch(p -> p.expedienteId().equals(i.expedienteId()));
     }
