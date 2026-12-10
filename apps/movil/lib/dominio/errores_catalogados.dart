@@ -45,7 +45,8 @@ const Map<String, String> pagoDeCuotaConSaldo = {
       'El monto de la cuota cambió. Volvé a abrir la cuota para ver lo que queda pendiente.',
   'AP-CU21-03':
       'No te alcanza el saldo para esta cuota. Recargá tu billetera e intentá de nuevo.',
-  'AP-CU21-04': 'El período de esta cuota ya cerró y no admite pagos.',
+  'AP-CU21-04':
+      'El período de esta cuota ya cerró y no admite pagos. En el estado del grupo ves qué cuotas te quedan abiertas.',
   'AP-CU21-06': 'Esta cuota no es tuya.',
   'AP-CU21-07':
       'No pudimos confirmar la cuota con el grupo. Esperá un momento y probá de nuevo.',
