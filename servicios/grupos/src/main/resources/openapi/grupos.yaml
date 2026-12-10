@@ -443,7 +443,7 @@ paths:
         - name: tipo
           in: query
           required: false
-          schema: { type: string, enum: [CONDONACION, EXPULSION, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION] }
+          schema: { type: string, enum: [TRASPASO_CUPO, DISOLUCION] }
         - name: estado
           in: query
           required: false
@@ -1062,6 +1062,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaPostulacion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU68-16 INGRESO_SOLO_POR_INVITACION (H3.S4.M1): se entra con el enlace de invitacion de un miembro
           # AP-CU68-01 RESTRICCION_VIGENTE     · AP-CU68-02 KYC_INSUFICIENTE
           # AP-CU68-03 REPUTACION_INSUFICIENTE · AP-CU68-04 SIN_CUPOS_LIBRES
           # AP-CU68-05 CONCENTRACION_DE_RIESGO · AP-CU68-06 SOLICITUD_DUPLICADA
@@ -1308,7 +1309,7 @@ components:
         grupoId: { type: string, format: uuid }
         tipo:
           type: string
-          enum: [CONDONACION, EXPULSION, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION]
+          enum: [TRASPASO_CUPO, DISOLUCION]
         descripcion:          { type: string, minLength: 20, maxLength: 1000 }
         referenciaAfectadaId: { type: [string, 'null'], format: uuid }
         usuarioEntranteId:

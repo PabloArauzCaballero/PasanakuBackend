@@ -37,6 +37,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         properties = {
             "aportaya.tarifas.codigo-tarifario=TAR-2026",
             "aportaya.grupo.afinidad-neutra=0.50",
+            "aportaya.grupos.ingreso.solo-por-invitacion=false",
             "aportaya.grupo.servicio-de-licencia=http://cumplimiento:8080",
             "aportaya.grupo.tope-de-reenvios-de-invitacion=3",
             "aportaya.grupos.admision.humana-obligatoria=false",

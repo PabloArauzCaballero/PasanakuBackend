@@ -60,6 +60,7 @@ public class GruposController extends RutasAOtrosServicios {
     private final String codigoTarifario;
     private final String servicioDeLicencia;
     private final java.math.BigDecimal afinidadNeutra;
+    private final boolean soloPorInvitacion;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     public GruposController(
@@ -80,7 +81,8 @@ public class GruposController extends RutasAOtrosServicios {
             RespuestasAOtrosServicios respuestas,
             AdmisionDelGrupo admision,
             bo.aportaya.grupos.aplicacion.CanjearInvitacion canjes,
-            bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo enlace) {
+            bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo enlace,
+            @Value("${aportaya.grupos.ingreso.solo-por-invitacion:true}") boolean soloPorInvitacion) {
         super(
                 admision,
                 sesion,
@@ -98,6 +100,7 @@ public class GruposController extends RutasAOtrosServicios {
         this.cu64 = cu64;
         this.cu65 = cu65;
         this.cu68 = cu68;
+        this.soloPorInvitacion = soloPorInvitacion;
         this.consultas = consultas;
         this.afuera = afuera;
         this.sesion = sesion;
@@ -267,6 +270,12 @@ public class GruposController extends RutasAOtrosServicios {
             UUID grupoId, UUID idempotencyKey, EntradaPostulacion cuerpo) {
         var ctx = sesion.actual();
         Traza.marcarCasoDeUso("CU-68", grupoId.toString());
+        if (soloPorInvitacion) {
+            // H3.S4.M1: sin invitacion valida no se entra. El motivo dice como entrar, no solo que no se puede.
+            throw new ErrorDeNegocio(
+                    CodigoError.de(68, 16),
+                    "Al grupo se entra con el enlace de invitacion de un miembro. Pedile uno a alguien del grupo.");
+        }
 
         var entrada = MapeoDePostulacion.entrada(grupoId, cuerpo, consultas, afuera, afinidadNeutra, ctx);
         // Postular no tiene reintento que devuelva lo anterior (una segunda postulacion es AP-CU68-06): la etapa se
