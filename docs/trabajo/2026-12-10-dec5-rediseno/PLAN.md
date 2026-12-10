@@ -18,10 +18,10 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Entorno: Flutter 3.44.8 en Linux + baseline `flutter analyze` | analyze sin fallos | `flutter analyze` | HECHO |
 | H1.S1.M2 | H6.S2.M7 revelado animado del sorteo | con reducir movimiento no anima; prueba 3 niveles | `flutter test` dirigido | HECHO |
-| H1.S1.M3 | H6.S2.M8 capturas del traspaso y comparación | capturas 3 vp × 2 temas miradas (el «antes» no se puede regenerar: contratos vacíos en el árbol viejo) | script de capturas | A MEDIAS |
+| H1.S1.M3 | H6.S2.M8 capturas del traspaso y comparación | capturas 3 vp × 2 temas miradas (el «antes» no se puede regenerar: contratos vacíos en el árbol viejo) | script de capturas | HECHO (dec6 hizo la comparación lado a lado y las capturas; dec7 re-corrió `tarjeta_de_cesion_lado_a_lado_test` y `pantalla_traspaso_test` dentro de la suite completa en verde, `2026-12-10-dec7-rediseno/evidencia/movil-suite.txt`) |
 | H1.S1.M4 | H8.S1.M4 mirar los 43 goldens restantes | lista «visto» | revisión-goldens | HECHO |
 | H1.S1.M5 | H8.S2.M2 peor caso | capturas peor-caso + hallazgos | tests | HECHO |
 | H1.S1.M6 | H8.S2.M3 rúbrica final | puntaje por flujo | `revision-final.md` | HECHO |
 | H1.S1.M7 | H8.S3.M1/M2 web y backoffice | consola sin errores | log | HECHO |
-| H1.S1.M8 | H9.S1.M1 galería final | galería (no se publicó: decide Pablo qué compartir) | artifact privado | A MEDIAS |
+| H1.S1.M8 | H9.S1.M1 galería final | galería (no se publicó: decide Pablo qué compartir) | artifact privado | A MEDIAS (dec6 publicó la galería final como artifact privado; falta solo que Pablo la comparta y la abra en un teléfono) |
 | H1.S1.M9 | Cierre: merge dev, gates, UN PR a dev | gates en verde | salidas | EN CURSO |
