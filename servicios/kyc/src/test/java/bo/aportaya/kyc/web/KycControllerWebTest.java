@@ -125,7 +125,7 @@ class KycControllerWebTest {
     }
 
     @Test
-    @DisplayName("disponibilidad: libre no trae titular (el campo no viaja)")
+    @DisplayName("disponibilidad: libre trae titularId nulo")
     void disponibilidadLibreSinTitular() throws Exception {
         when(documentos.disponibilidad(eq(HASH), any(), any(), any()))
                 .thenReturn(new bo.aportaya.kyc.aplicacion.DocumentosDelAlta.Disponibilidad(true, null));
@@ -138,7 +138,7 @@ class KycControllerWebTest {
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
-        assertThat(cuerpo).isEqualTo("{\"disponible\":true}");
+        assertThat(cuerpo).isEqualTo("{\"disponible\":true,\"titularId\":null}");
     }
 
     @Test

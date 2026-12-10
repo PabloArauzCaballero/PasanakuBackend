@@ -104,6 +104,10 @@ public class UsuariosInternosController extends RutasDeAccesos {
     public ResponseEntity<UsuarioInternoDetalle> actualizarUsuarioInterno(
             UUID id, EntradaActualizarUsuarioInterno entrada) {
         ContextoSesion ctx = sesion.actual();
+        // F1.L4.M10: la ruta es del personal interno. El id de un participante responde 404, igual que uno inexistente.
+        if (!casoDeUso.esInterno(id, ctx)) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(casoDeUso.actualizar(id, entrada, ctx));
     }
 
@@ -131,6 +135,9 @@ public class UsuariosInternosController extends RutasDeAccesos {
     public ResponseEntity<UsuarioInternoDetalle> desbloquearUsuarioInterno(
             UUID id, EntradaDesbloqueoUsuarioInterno entrada) {
         ContextoSesion ctx = sesion.actual();
+        if (!casoDeUso.esInterno(id, ctx)) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(casoDeUso.desbloquear(id, entrada.getMotivo(), entrada.getEvidenciaMfa(), ctx));
     }
 

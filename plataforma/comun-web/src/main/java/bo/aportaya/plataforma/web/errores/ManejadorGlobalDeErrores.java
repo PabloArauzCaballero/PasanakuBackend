@@ -2,6 +2,7 @@ package bo.aportaya.plataforma.web.errores;
 
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.dominio.SinContextoDeSesion;
@@ -58,6 +59,17 @@ public class ManejadorGlobalDeErrores {
     public ResponseEntity<ErrorApi> reglaDeNegocio(ErrorDeNegocio e) {
         BITACORA.info("regla de negocio {}: {}", e.codigo(), e.getMessage());
         return ResponseEntity.unprocessableEntity()
+                .body(new ErrorApi(e.codigo().valor(), e.getMessage(), e.detalle(), Traza.actual()));
+    }
+
+    /**
+     * El recurso ya esta en un estado que no admite la operacion: 409 con su AP-CU<NN>-<nn> y sin efecto (F1.L4.M20).
+     * Mas especifico que {@code reglaDeNegocio}: Spring lo prioriza por tipo.
+     */
+    @ExceptionHandler(ConflictoDeEstado.class)
+    public ResponseEntity<ErrorApi> conflictoDeEstado(ConflictoDeEstado e) {
+        BITACORA.info("conflicto de estado {}: {}", e.codigo(), e.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorApi(e.codigo().valor(), e.getMessage(), e.detalle(), Traza.actual()));
     }
 

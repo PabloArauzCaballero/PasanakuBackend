@@ -54,23 +54,6 @@ public class RolesYPermisosRepositorio {
         return lista;
     }
 
-    /**
-     * De los codigos pedidos, los que existen y no se otorgan a personal interno (GU-13). Los que no existen no se
-     * informan aca: ese rechazo es {@code ROL_INEXISTENTE} y lo da quien asigna.
-     */
-    public List<String> noAsignablesAPersonalInterno(DSLContext dsl, Collection<String> codigos) {
-        return dsl
-                .select(ROL.CODIGO, ROL.AMBITO)
-                .from(ROL)
-                .where(ROL.CODIGO.in(codigos))
-                .orderBy(ROL.CODIGO.asc())
-                .fetch()
-                .stream()
-                .filter(r -> !RolesParaPersonalInterno.admite(r.value1(), r.value2()))
-                .map(r -> r.value1())
-                .toList();
-    }
-
     public List<PermisoCatalogo> listarPermisos(DSLContext dsl) {
         var filas = dsl.select(
                         PERMISO.ID,

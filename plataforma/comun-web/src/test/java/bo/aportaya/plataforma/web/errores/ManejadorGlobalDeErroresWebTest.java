@@ -190,6 +190,17 @@ class ManejadorGlobalDeErroresWebTest {
         }
 
         @Test
+        @DisplayName("409: un conflicto de estado sale con su AP-CU<NN>-<nn> y su detalle, no como 422 ni como 500")
+        void conflictoDeEstado() throws Exception {
+            mvc.perform(get("/ensayo/conflicto-de-estado").with(Sesiones.como("PARTICIPANTE", CON_PERMISO_DE_LECTURA)))
+                    .andExpect(status().isConflict())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                    .andExpect(jsonPath("$.codigo").value("AP-CU21-08"))
+                    .andExpect(jsonPath("$.detalle.estado").value("APROBADA"))
+                    .andExpect(jsonPath("$.trazaId").exists());
+        }
+
+        @Test
         @DisplayName("410: una operacion retirada sale con su codigo, no como regla de negocio ni como 500")
         void operacionRetirada() throws Exception {
             mvc.perform(get("/ensayo/retirada").with(Sesiones.como("PARTICIPANTE", CON_PERMISO_DE_LECTURA)))

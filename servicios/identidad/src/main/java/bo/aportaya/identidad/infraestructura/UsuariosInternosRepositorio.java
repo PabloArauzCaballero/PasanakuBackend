@@ -4,10 +4,8 @@ import static bo.aportaya.identidad.generado.Tables.ROL;
 import static bo.aportaya.identidad.generado.Tables.USUARIO;
 import static bo.aportaya.identidad.generado.Tables.USUARIO_INTERNO;
 
-import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
 import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
-import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoResumen;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -15,7 +13,6 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -119,10 +116,18 @@ public class UsuariosInternosRepositorio {
         }
         if (entrada.getEstado() != null) {
             String nuevoEstado = entrada.getEstado().getValue();
-            dsl.update(USUARIO)
+            // La precondicion va en la escritura (96.3.2): por esta ruta solo se alterna ACTIVO <-> SUSPENDIDO. Una
+            // baja, un bloqueo de seguridad o un pre-registro NO se reactivan con un PATCH, ni siquiera el de personal
+            // interno: la activacion de personas es del KYC, y la baja tiene su propio caso de uso.
+            int filas = dsl.update(USUARIO)
                     .set(USUARIO.ESTADO, nuevoEstado)
                     .where(USUARIO.ID.eq(uId))
+                    .and(USUARIO.ESTADO.in("ACTIVO", "SUSPENDIDO"))
                     .execute();
+            if (filas != 1) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(8, 10), "Esa cuenta no admite este cambio de estado por esta ruta.");
+            }
 
             if (!"ACTIVO".equalsIgnoreCase(nuevoEstado)) {
                 String motivo =
@@ -150,30 +155,6 @@ public class UsuariosInternosRepositorio {
                 == 1;
     }
 
-    public UsuarioInternoDetalle asignarRoles(
-            DSLContext dsl,
-            UUID usuarioId,
-            EntradaAsignarRolesUsuarioInterno entrada,
-            UUID operadorId,
-            OffsetDateTime ahora) {
-        UUID uId = resolverUsuarioId(dsl, usuarioId);
-
-        if (uId.equals(operadorId)) {
-            throw new ErrorDeNegocio(CodigoError.de(8, 4), "Nadie se amplia sus propios permisos.");
-        }
-        List<String> ajenos = rolesYPermisos.noAsignablesAPersonalInterno(dsl, entrada.getRoles());
-        if (!ajenos.isEmpty()) {
-            throw new ErrorDeNegocio(
-                    RolesParaPersonalInterno.ROL_NO_ASIGNABLE,
-                    "Esos roles no se otorgan a personal interno.",
-                    Map.of("roles", ajenos));
-        }
-
-        RotacionDeRolesInternos.rotar(accesos, dsl, uId, entrada.getRoles(), entrada.getMotivo(), operadorId, ahora);
-
-        return consultar(dsl, uId, ahora).orElseThrow();
-    }
-
     public UsuarioInternoDetalle desbloquear(
             DSLContext dsl, UUID usuarioId, String motivo, UUID operadorId, OffsetDateTime ahora) {
         UUID uId = resolverUsuarioId(dsl, usuarioId);
@@ -192,10 +173,21 @@ public class UsuariosInternosRepositorio {
         return consultar(dsl, uId, ahora).orElseThrow();
     }
 
+    /**
+     * F1.L4.M10 (IDCU-SEG-076): ¿es personal interno? Solo quien tiene fila en {@code usuario_interno} se gestiona por
+     * esta ruta; el id de cualquier otra persona (un participante, por ejemplo) NO existe aca.
+     */
+    public boolean esInterno(DSLContext dsl, UUID id) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from(USUARIO_INTERNO)
+                .where(USUARIO_INTERNO.USUARIO_ID.eq(id).or(USUARIO_INTERNO.ID.eq(id))));
+    }
+
+    /** Con JOIN obligatorio a {@code usuario_interno}: un id que no es de personal interno es «no encontrado». */
     private UUID resolverUsuarioId(DSLContext dsl, UUID id) {
         return dsl.select(USUARIO.ID)
                 .from(USUARIO)
-                .leftJoin(USUARIO_INTERNO)
+                .join(USUARIO_INTERNO)
                 .on(USUARIO_INTERNO.USUARIO_ID.eq(USUARIO.ID))
                 .where(USUARIO.ID.eq(id).or(USUARIO_INTERNO.ID.eq(id)))
                 .fetchOptional(USUARIO.ID)

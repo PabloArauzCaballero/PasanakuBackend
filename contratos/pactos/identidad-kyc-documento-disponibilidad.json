@@ -40,13 +40,13 @@
       "respuesta": {
         "estado": 200,
         "ejemplo": {
-          "disponible": true
+          "disponible": true, "titularId": null
         }
       }
     }
   ],
   "garantias": [
-    "titularId solo viaja cuando disponible es false; libre no trae el campo",
+    "titularId trae el titular solo cuando disponible es false; libre lo manda en null",
     "un kyc anterior (sin titularId) sigue siendo valido: identidad trata el titular como desconocido y no avisa a nadie",
     "kyc caido, 5xx o cuerpo ilegible: AP-CU01-13 en el alta, igual con un documento libre que con uno ocupado (no se adivina el dato)",
     "el hash viaja, nunca el numero del documento"

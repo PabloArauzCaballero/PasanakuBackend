@@ -178,6 +178,11 @@ CREATE TRIGGER tg_factura_publicidad_append_only
   BEFORE UPDATE OR DELETE ON publicidad.factura_publicidad
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_foto_expediente_append_only ON kyc.foto_expediente;
+CREATE TRIGGER tg_foto_expediente_append_only
+  BEFORE UPDATE OR DELETE ON kyc.foto_expediente
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_historial_estado_entrega_append_only ON entregas.historial_estado_entrega;
 CREATE TRIGGER tg_historial_estado_entrega_append_only
   BEFORE UPDATE OR DELETE ON entregas.historial_estado_entrega

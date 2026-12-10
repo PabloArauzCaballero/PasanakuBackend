@@ -9,6 +9,11 @@
 -- saltear si ya está— es lo que hace que un ON DELETE cambiado en el
 -- modelo quede corregido al reaplicar.
 
+ALTER TABLE kyc.foto_expediente DROP CONSTRAINT IF EXISTS fk_foto_expediente_verificacion_id;
+ALTER TABLE kyc.foto_expediente
+  ADD CONSTRAINT fk_foto_expediente_verificacion_id
+  FOREIGN KEY (verificacion_id) REFERENCES kyc.verificacion_kyc (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE kyc.verificacion_kyc DROP CONSTRAINT IF EXISTS fk_verificacion_kyc_documento_id;
 ALTER TABLE kyc.verificacion_kyc
   ADD CONSTRAINT fk_verificacion_kyc_documento_id

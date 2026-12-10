@@ -466,6 +466,9 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # F1.L4.M20 · la evidencia de un expediente (cada foto) se agrega, nunca se reemplaza: una recaptura es una fila nueva
+    # de una verificacion nueva, y la decision anterior conserva la foto sobre la que se tomo.
+    "foto_expediente",
     # H3.S7.M3 · el logro «Grupo perfecto» se otorga una vez por ciclo y no se reescribe; se corrige con otro hecho.
     "logro_de_grupo",
     # CU-134 · el expediente de una medida sobre la cuenta se prueba con filas que no se tocan.
@@ -655,6 +658,7 @@ CK_ESTRECHADOS = {
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---
 OVERRIDES = {
+    "verificacion_id": "verificacion_kyc",
     "permiso_a_id": "permiso", "permiso_b_id": "permiso",
     "webhook_id": "webhook_pasarela",
     "obligacion_id": "obligacion_aporte", "obligacion_origen_id": "obligacion_aporte",

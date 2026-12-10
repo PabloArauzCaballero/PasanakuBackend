@@ -406,6 +406,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 --    módulo 16 — KYC y expediente de identidad
 \ir 10_tablas/16_kyc/documento_identidad.sql
 \ir 10_tablas/16_kyc/verificacion_kyc.sql
+\ir 10_tablas/16_kyc/foto_expediente.sql
 --    módulo 17 — Conversaciones del marketplace
 \ir 10_tablas/17_conversaciones/conversacion.sql
 \ir 10_tablas/17_conversaciones/participante_conversacion.sql

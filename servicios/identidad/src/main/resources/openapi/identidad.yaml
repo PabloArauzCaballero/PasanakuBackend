@@ -975,6 +975,10 @@ paths:
     patch:
       operationId: actualizarUsuarioInterno
       summary: Actualizar departamento, cargo o suspender con motivo
+      description: >-
+        F1.L4.M10 (2.2.0): solo personal interno. El id de cualquier otra persona (un participante) responde 404 sin tocar
+        nada: la activacion de participantes es del KYC y no pasa por aca. `estado` solo alterna ACTIVO y SUSPENDIDO de
+        quien ya es personal interno; una baja no se reactiva con este PATCH (422 AP-CU08-10).
       parameters:
         - name: id
           in: path
@@ -991,6 +995,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/UsuarioInternoDetalle' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /usuarios-internos/{id}/roles:
@@ -1095,7 +1100,10 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403':
-          description: Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR
+          description: >-
+            Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR, o el rol esta fuera de la lista blanca de los que se
+            otorgan a personal interno (PARTICIPANTE, ORGANIZADOR, ANUNCIANTE, SERVICIO_* o de ambito GRUPO): F1.L4.M10
+            (2.2.0), antes 422 AP-CU08-08.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

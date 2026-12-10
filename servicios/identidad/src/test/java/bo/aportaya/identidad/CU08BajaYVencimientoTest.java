@@ -8,7 +8,6 @@ import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.ResultadoDeAsignacion;
 import bo.aportaya.identidad.dominio.InformeDeAccesos.Fila;
 import bo.aportaya.identidad.dominio.InformeDeAccesos.Seccion;
 import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
-import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.OffsetDateTime;
@@ -175,37 +174,6 @@ WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
             ContextoSesion otro = como(operador());
             org.assertj.core.api.Assertions.assertThatThrownBy(() -> informe.ejecutar(Seccion.VIVOS, 1, 50, otro, null))
                     .isInstanceOf(IllegalArgumentException.class);
-        });
-    }
-
-    @Test
-    @DisplayName(
-            "Dado un operador con dos roles por el reemplazo deprecado · Cuando se reemplazan conservando uno · Entonces el que sigue conserva quién y cuándo lo otorgó · Y solo se revoca el que sale")
-    void reemplazoPorDiferencia() {
-        enTransaccionQueSeDeshace(() -> {
-            UUID administrador = operador();
-            UUID operador = operador();
-            UUID sigue = rol("GU_B_LEER_A");
-            UUID sale = rol("GU_B_LEER_B");
-            ResultadoDeAsignacion queSigue = asignar(administrador, operador, sigue);
-            ResultadoDeAsignacion queSale = asignar(administrador, operador, sale);
-            UUID otro = operador();
-
-            var entrada = new EntradaAsignarRolesUsuarioInterno();
-            entrada.setRoles(List.of(codigoDe(sigue)));
-            entrada.setMotivo("Ajuste de funciones aprobado");
-            gestion.asignarRoles(operador, entrada, como(otro));
-
-            assertThat(columna(
-                            "SELECT otorgada_por FROM identidad.asignacion_rol WHERE id = ?", queSigue.asignacionId()))
-                    .isEqualTo(administrador);
-            assertThat(columna(
-                            "SELECT revocada_en FROM identidad.asignacion_rol WHERE id = ?", queSigue.asignacionId()))
-                    .isNull();
-            assertThat(columna("SELECT revocada_en FROM identidad.asignacion_rol WHERE id = ?", queSale.asignacionId()))
-                    .isNotNull();
-            assertThat(eventos("identidad.rol_revocado", queSale.asignacionId()))
-                    .isEqualTo(1);
         });
     }
 

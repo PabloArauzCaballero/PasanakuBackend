@@ -1,6 +1,7 @@
 package bo.aportaya.kyc.infraestructura;
 
 import static bo.aportaya.kyc.generado.Tables.DOCUMENTO_IDENTIDAD;
+import static bo.aportaya.kyc.generado.Tables.FOTO_EXPEDIENTE;
 import static bo.aportaya.kyc.generado.Tables.VERIFICACION_KYC;
 
 import bo.aportaya.kyc.dominio.ExpedienteDeIdentidad;
@@ -76,8 +77,16 @@ public class RevisionRepositorio {
         if (usuario == null) {
             throw new ErrorDeDominio("Ese expediente no existe");
         }
-        String clave =
-                switch (cara) {
+        // F1.L4.M20: la evidencia de ESA verificacion es su ultima fila de foto_expediente (append-only); si todavia no
+        // tiene (expedientes anteriores a la tabla), se lee el puntero de siempre.
+        String clave = dsl.select(FOTO_EXPEDIENTE.CLAVE_OBJETO)
+                .from(FOTO_EXPEDIENTE)
+                .where(FOTO_EXPEDIENTE.VERIFICACION_ID.eq(verificacionId).and(FOTO_EXPEDIENTE.CARA.eq(cara)))
+                .orderBy(FOTO_EXPEDIENTE.CAPTURADA_EN.desc(), FOTO_EXPEDIENTE.ID.desc())
+                .limit(1)
+                .fetchOne(FOTO_EXPEDIENTE.CLAVE_OBJETO);
+        if (clave == null)
+            clave = switch (cara) {
                     case "SELFIE" ->
                         dsl.select(VERIFICACION_KYC.URL_SELFIE)
                                 .from(VERIFICACION_KYC)

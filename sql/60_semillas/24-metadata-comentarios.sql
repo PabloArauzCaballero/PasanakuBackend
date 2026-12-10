@@ -5343,6 +5343,16 @@ COMMENT ON COLUMN kyc.verificacion_kyc.revisada_por IS '[NEGOCIO] Atributo que r
 COMMENT ON COLUMN kyc.verificacion_kyc.iniciada_en IS '[NEGOCIO] Marca temporal o fecha de iniciada en `verificacion_kyc`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN kyc.verificacion_kyc.resuelta_en IS '[NEGOCIO] Marca temporal o fecha de resuelta en `verificacion_kyc`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN kyc.verificacion_kyc.vigente_hasta IS '[NEGOCIO] Hasta cuándo rigió esta versión; vacía mientras sigue vigente. [SISTEMA] date, opcional.';
+COMMENT ON TABLE kyc.foto_expediente IS '[NEGOCIO] Entidad del módulo 16. Entidad de negocio foto [SISTEMA] Esquema `kyc`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `kyc`.';
+COMMENT ON COLUMN kyc.foto_expediente.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN kyc.foto_expediente.verificacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `verificacion_kyc`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `verificacion_kyc`.';
+COMMENT ON COLUMN kyc.foto_expediente.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN kyc.foto_expediente.cara IS '[NEGOCIO] Atributo que representa cara en el modelo de `foto_expediente`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN kyc.foto_expediente.clave_objeto IS '[NEGOCIO] Atributo que representa clave objeto en el modelo de `foto_expediente`. [SISTEMA] varchar(255), obligatoria (NOT NULL), sensibilidad SECRETO.';
+COMMENT ON COLUMN kyc.foto_expediente.hash_sha256 IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de sha256. [SISTEMA] char(64), obligatoria (NOT NULL), sensibilidad DERIVADO.';
+COMMENT ON COLUMN kyc.foto_expediente.tipo_contenido IS '[NEGOCIO] Atributo que representa tipo contenido en el modelo de `foto_expediente`. [SISTEMA] varchar(40), obligatoria (NOT NULL).';
+COMMENT ON COLUMN kyc.foto_expediente.tamano_bytes IS '[NEGOCIO] Atributo que representa tamano bytes en el modelo de `foto_expediente`. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON COLUMN kyc.foto_expediente.capturada_en IS '[NEGOCIO] Marca temporal o fecha de capturada en `foto_expediente`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 
 -- ===========================================================================
 -- MÓDULO 17 — CONVERSACIONES DEL MARKETPLACE
