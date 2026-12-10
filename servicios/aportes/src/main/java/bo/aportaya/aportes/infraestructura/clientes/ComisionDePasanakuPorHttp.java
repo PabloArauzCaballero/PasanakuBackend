@@ -71,8 +71,9 @@ public class ComisionDePasanakuPorHttp implements ComisionDePasanaku {
                         "monto", pedido.cuota().monto().toPlainString(),
                         "moneda", pedido.cuota().moneda().name()));
         cuerpo.put("grupoId", pedido.grupoId());
+        String idempotencia = pedido.clave();
         try {
-            return tarifas.pedir("/comisiones/cotizaciones", cuerpo, pedido.clave(), Respuesta.class)
+            return tarifas.pedir("/comisiones/cotizaciones", cuerpo, idempotencia, Respuesta.class)
                     .flatMap(r -> r.aCotizacion(pedido.cuota().moneda()));
         } catch (RuntimeException noSePudo) {
             // 5xx o cuerpo ilegible: no se sabe, y quien pregunta no emite (denegar por omision).

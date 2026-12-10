@@ -1,7 +1,7 @@
 package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.ResolucionDelAtraso;
-import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
+import bo.aportaya.garantia.infraestructura.ExpedientesDeAtrasoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -31,12 +31,12 @@ public class ConsultarAtrasosDelGrupo {
     static final String SERVICIO_TRANSPARENCIA = "SERVICIO_TRANSPARENCIA";
 
     private final Datos datos;
-    private final ExpedienteRepositorio expedientes;
+    private final ExpedientesDeAtrasoRepositorio expedientes;
     private final FirmezaDelExpediente firmeza;
     private final Reloj reloj;
 
     public ConsultarAtrasosDelGrupo(
-            Datos datos, ExpedienteRepositorio expedientes, FirmezaDelExpediente firmeza, Reloj reloj) {
+            Datos datos, ExpedientesDeAtrasoRepositorio expedientes, FirmezaDelExpediente firmeza, Reloj reloj) {
         this.datos = datos;
         this.expedientes = expedientes;
         this.firmeza = firmeza;

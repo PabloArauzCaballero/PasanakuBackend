@@ -10,6 +10,7 @@ import bo.aportaya.garantia.aplicacion.FirmezaDelExpediente;
 import bo.aportaya.garantia.dominio.ResolucionDelAtraso;
 import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
+import bo.aportaya.garantia.infraestructura.ExpedientesDeAtrasoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -40,7 +41,8 @@ class CU74AtrasosDelGrupoTest extends BaseDeGarantia {
     private static ConsultarAtrasosDelGrupo consulta(Reloj reloj) {
         var firmeza =
                 new FirmezaDelExpediente(new ExpedienteRepositorio(), new ApelacionRepositorio(), PLAZO_DE_APELACION);
-        return new ConsultarAtrasosDelGrupo(new Datos(dsl), new ExpedienteRepositorio(), firmeza, reloj);
+        return new ConsultarAtrasosDelGrupo(
+                new Datos(dsl), new ExpedientesDeAtrasoRepositorio(new ExpedienteRepositorio()), firmeza, reloj);
     }
 
     private static ContextoSesion como(String rol) {

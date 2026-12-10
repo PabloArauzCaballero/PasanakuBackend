@@ -77,10 +77,8 @@ public class CU31DevengarComision {
                     CodigoError.de(31, 5), "La comision no admite descuentos ni exenciones: es un porcentaje unico.");
         }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        // H3.S8.M3: el hecho que se devenga puede haber ocurrido antes de que este servicio se entere (el cobro del QR
-        // llega por un evento). La cotizacion tiene que haber estado vigente CUANDO la persona pago, no cuando el
-        // evento
-        // llega; y el periodo contable es el del hecho. Sin `hechoEn` rige el instante de la llamada, como siempre.
+        // H3.S8.M3: rige el instante del HECHO (el cobro llega por evento): la cotizacion y el periodo son los de
+        // entonces.
         OffsetDateTime momento =
                 entrada.hechoEn().filter(h -> !h.isAfter(ahora)).orElse(ahora);
 
@@ -114,8 +112,6 @@ public class CU31DevengarComision {
                         "El concepto " + concepto.codigo() + " no tiene cuenta de ingreso mapeada.");
             }
 
-            // D21: no hay estado EXONERADO. Un devengo nace DEVENGADO y su total es el de la cotizacion.
-            String estadoInicial = EstadoDelDevengo.DEVENGADO;
             var periodo = PeriodoContable.de(momento);
 
             UUID devengoId = devengos.registrar(
@@ -132,7 +128,7 @@ public class CU31DevengarComision {
                     entrada.descuento(),
                     cotizacion.montoImpuesto(),
                     cotizacion.montoTotal(),
-                    estadoInicial,
+                    EstadoDelDevengo.DEVENGADO,
                     periodo.valor(),
                     entrada.claveIdempotencia(),
                     momento);
@@ -152,16 +148,15 @@ public class CU31DevengarComision {
                                     "montoTotal", cotizacion.montoTotal().toString(),
                                     "moneda", cotizacion.montoTotal().moneda().name(),
                                     "periodoContable", periodo.valor(),
-                                    "estado", estadoInicial,
+                                    "estado", EstadoDelDevengo.DEVENGADO,
                                     // El mayor lo escribe nucleo-financiero (invariante 12): aca viaja la propuesta que
-                                    // cuadra (una comision en cero, como la de un concepto GRATUITO, viaja sin
-                                    // partidas).
+                                    // cuadra (una comision en cero viaja sin partidas).
                                     "asiento",
                                             new AsientoDeComision(devengoId, totalDevengado, impuestoDevengado)
                                                     .comoCarga()),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaDevengo(devengoId, null, estadoInicial, cotizacion.montoTotal(), true);
+            return new SalidaDevengo(devengoId, null, EstadoDelDevengo.DEVENGADO, cotizacion.montoTotal(), true);
         });
     }
 
@@ -272,7 +267,6 @@ public class CU31DevengarComision {
             boolean exentoTotal,
             Optional<OffsetDateTime> hechoEn) {
 
-        /** Sin instante del hecho: rige el de la llamada (la forma de siempre). */
         public EntradaDevengo(
                 String claveIdempotencia,
                 UUID cotizacionId,
