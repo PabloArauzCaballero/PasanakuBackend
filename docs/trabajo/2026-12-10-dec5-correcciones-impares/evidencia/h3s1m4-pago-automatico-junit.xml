@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="bo.aportaya.aportes.CU21PagoAutomaticoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T13:34:02.277Z" hostname="vm" time="4.344">
+<testsuite name="bo.aportaya.aportes.CU21PagoAutomaticoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T13:36:07.393Z" hostname="vm" time="4.387">
   <properties/>
-  <testcase name="rechaza · invalido · el mayor o grupos no responden (vacio o timeout) · no cobra, falla cerrado, y no frena a las demas" classname="bo.aportaya.aportes.CU21PagoAutomaticoTest" time="1.273"/>
-  <testcase name="rechaza · limite · sin preferencia, apagada, o todavia no vencida · no se cobra" classname="bo.aportaya.aportes.CU21PagoAutomaticoTest" time="0.525"/>
-  <testcase name="cuadre · correcto · vencida, preferencia encendida y saldo que alcanza · cobra la cuota completa por BILLETERA_MOVIL con la clave auto:&lt;id&gt;" classname="bo.aportaya.aportes.CU21PagoAutomaticoTest" time="0.757"/>
-  <testcase name="rechaza · limite · saldo exactamente igual a la cuota cobra; un centavo menos no cobra nada, ni parcial" classname="bo.aportaya.aportes.CU21PagoAutomaticoTest" time="0.479"/>
-  <testcase name="reintento · doble disparo · dos corridas seguidas (y otra con la cuota ya pagada) · un solo pago" classname="bo.aportaya.aportes.CU21PagoAutomaticoTest" time="0.308"/>
-  <system-out><![CDATA[13:34:03.319 [Test worker] INFO org.jooq.Constants -- 
+  <testcase name="rechaza · invalido · el mayor o grupos no responden (vacio o timeout) · no cobra, falla cerrado, y no frena a las demas" classname="bo.aportaya.aportes.CU21PagoAutomaticoTest" time="1.381"/>
+  <testcase name="rechaza · limite · sin preferencia, apagada, o todavia no vencida · no se cobra" classname="bo.aportaya.aportes.CU21PagoAutomaticoTest" time="0.514"/>
+  <testcase name="cuadre · correcto · vencida, preferencia encendida y saldo que alcanza · cobra la cuota completa por BILLETERA_MOVIL con la clave auto:&lt;id&gt;" classname="bo.aportaya.aportes.CU21PagoAutomaticoTest" time="0.739"/>
+  <testcase name="rechaza · limite · saldo exactamente igual a la cuota cobra; un centavo menos no cobra nada, ni parcial" classname="bo.aportaya.aportes.CU21PagoAutomaticoTest" time="0.462"/>
+  <testcase name="reintento · doble disparo · dos corridas seguidas (y otra con la cuota ya pagada) · un solo pago" classname="bo.aportaya.aportes.CU21PagoAutomaticoTest" time="0.365"/>
+  <system-out><![CDATA[13:36:08.353 [Test worker] INFO org.jooq.Constants -- 
                                       
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -26,17 +26,17 @@
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
                                       
-13:34:03.324 [Test worker] INFO org.jooq.Constants -- 
+13:36:08.358 [Test worker] INFO org.jooq.Constants -- 
 
-jOOQ tip of the day: You can extend jOOQ with alternative syntax using plain SQL templating: https://www.jooq.org/doc/latest/manual/sql-building/plain-sql-templating/
+jOOQ tip of the day: A ResultQuery<R> extends Iterable<R>, so you can just foreach your queries! See: https://blog.jooq.org/a-hidden-jooq-gem-foreach-loop-over-resultquery/
 
-13:34:03.654 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
-13:34:04.220 [Test worker] WARN bo.aportaya.aportes.aplicacion.PagoAutomaticoAlVencer -- pago automatico: una cuota no se cobro (IllegalStateException)
+13:36:08.772 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+13:36:09.340 [Test worker] WARN bo.aportaya.aportes.aplicacion.PagoAutomaticoAlVencer -- pago automatico: una cuota no se cobro (IllegalStateException)
 java.lang.IllegalStateException: timeout
 	at bo.aportaya.aportes.CU21PagoAutomaticoTest$Ajenos.saldoDeBilletera(CU21PagoAutomaticoTest.java:39)
 	at bo.aportaya.aportes.aplicacion.PagoAutomaticoAlVencer.correr(PagoAutomaticoAlVencer.java:75)
 	at bo.aportaya.aportes.CU21PagoAutomaticoTest.correr(CU21PagoAutomaticoTest.java:102)
-	at bo.aportaya.aportes.CU21PagoAutomaticoTest.duenoCaido(CU21PagoAutomaticoTest.java:201)
+	at bo.aportaya.aportes.CU21PagoAutomaticoTest.duenoCaido(CU21PagoAutomaticoTest.java:204)
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
 	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:775)
@@ -125,10 +125,10 @@ java.lang.IllegalStateException: timeout
 	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
-13:34:05.607 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=dd6e7dfe-1869-435f-840d-7de76a4e04ba, obligacion=3fe24813-5a08-446c-931c-f0b16b12a768, estado=PAGADO
-13:34:06.109 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=fde03d1e-c9a5-4f6b-893d-cf66238fd5cf, obligacion=62fdefc1-2095-40c4-81d6-eae671fa3f26, estado=PAGADO
-13:34:06.156 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=b2a0abc8-6d7a-4bfb-83e7-d13d64adc449, obligacion=7b0a3e14-f39a-4e61-a4a8-66c75259fa52, estado=PAGADO
-13:34:06.459 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=f51e6730-8f32-4c8a-b81e-725f8a57eceb, obligacion=07bc7d1a-c6ef-4435-b215-ea4300675c6d, estado=PAGADO
+13:36:10.769 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=3242d217-3940-4f30-b88d-9f2f888c6065, obligacion=940b2721-a53b-40e6-b3b1-2660f23b669d, estado=PAGADO
+13:36:11.196 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=b89d557a-4f5c-4672-bd35-5bdba186af52, obligacion=49321fe8-5158-42d6-acf4-ddba62604ea0, estado=PAGADO
+13:36:11.250 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=e7f17750-4ce3-4e57-95c0-b2a18ab28f07, obligacion=d714e256-2e90-49a7-850e-21adf256f2d2, estado=PAGADO
+13:36:11.569 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=a378188e-8801-4cc4-813d-f7257dd18764, obligacion=c398756f-8ded-40bc-93e3-b779fbd7a273, estado=PAGADO
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

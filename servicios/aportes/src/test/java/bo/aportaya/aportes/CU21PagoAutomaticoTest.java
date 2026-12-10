@@ -117,8 +117,11 @@ class CU21PagoAutomaticoTest extends BaseDeAportes {
         assertThat(r.cobradas()).isEqualTo(1);
         assertThat(pagos(o.id())).isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ? AND monto = 100.00"
-                                + " AND canal = 'BILLETERA_MOVIL' AND clave_idempotencia = ?",
+                        """
+                        SELECT count(*)::int FROM aportes.pago
+                         WHERE obligacion_id = ? AND monto = 100.00
+                           AND canal = 'BILLETERA_MOVIL' AND clave_idempotencia = ?
+                        """,
                         o.id(),
                         PagoAutomaticoAlVencer.claveDe(o.id())))
                 .isEqualTo(1);
