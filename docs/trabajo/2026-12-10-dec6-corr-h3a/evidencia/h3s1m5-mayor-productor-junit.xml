@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.CU132SaldoDelPozoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T01:44:16.246Z" hostname="vm" time="9.363">
+  <properties/>
+  <testcase name="correcto: un cobro por billetera (500) y otro por QR (300) dejan un pozo de 800.00 en el mayor, igual a la cuenta del plan; un grupo sin asientos tiene 0.00 y otro grupo no se mezcla" classname="bo.aportaya.nucleofinanciero.CU132SaldoDelPozoTest" time="1.286"/>
+  <testcase name="invalido: un rol que no es SERVICIO_APORTES se rechaza (AP-CU132-01); USD sin cuenta del plan, AP-CU24-02" classname="bo.aportaya.nucleofinanciero.CU132SaldoDelPozoTest" time="0.14"/>
+  <testcase name="limite: la reversa del aporte (contra-asiento) devuelve el pozo a cero" classname="bo.aportaya.nucleofinanciero.CU132SaldoDelPozoTest" time="0.408"/>
+  <system-out><![CDATA[01:44:16.298 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+01:44:16.301 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+01:44:16.320 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+01:44:16.511 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+01:44:16.837 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+01:44:16.840 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+01:44:16.858 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+01:44:16.964 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+01:44:16.971 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+01:44:17.088 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: eb4cab6985cc23610f075ddf637ec409073420d0ccc2724a29989353cdafd186
+01:44:17.314 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.349779948S
+01:44:17.318 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+01:44:17.319 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+01:44:17.319 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+01:44:17.320 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+01:44:17.597 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 93dd9b54c109b90e345b97adffed8eccd0f1b6b2b975369e73ebf647680f615d
+01:44:18.736 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.416331317S
+01:44:18.738 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32777/pasanaku?loggerLevel=OFF)
+01:44:23.376 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+01:44:23.378 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: jOOQ Queries extend Flow.Publisher, and can thus be used in reactive APIs. Blocking on JDBC by default, but if you configure an R2DBC ConnectionFactory, it's automatically non-blocking!
+
+01:44:23.598 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+01:44:23.712 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+01:44:24.808 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=34530e26-6496-454d-9eec-be42d30dcdd6, numero=1, origenTipo=PAGO, debe=500.00, haber=500.00
+01:44:24.899 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=92323d70-054c-46a7-83eb-68b0ea12afec, numero=2, origenTipo=PAGO, debe=300.00, haber=300.00
+01:44:24.980 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=a8417164-e5a8-4325-8f87-567418b50335, numero=3, origenTipo=PAGO, debe=200.00, haber=200.00
+CUADRE | saldo del pozo segun el mayor 800.00 | libro de la billetera del grupo 800.00
+01:44:25.412 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=864fbf08-b621-4083-87e0-f0480cbac533, numero=4, origenTipo=PAGO, debe=500.00, haber=500.00
+01:44:25.551 [Test worker] WARN bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable reversado: original=864fbf08-b621-4083-87e0-f0480cbac533, reversa=3ff74c36-8b44-4344-a63c-fa8089cc76f9, motivo=CU-14 ANULACION, solicitud 5bcdfec2-07f0-438c-a45d-2c2c4b92268e
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

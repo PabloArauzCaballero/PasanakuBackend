@@ -4,13 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDelPeriodo;
+import bo.aportaya.aportes.aplicacion.LecturaDelRecaudoDelPeriodo;
+import bo.aportaya.aportes.aplicacion.SaldoDelPozoDelMayor;
 import bo.aportaya.aportes.infraestructura.RecaudoRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,8 +29,14 @@ class CU132RecaudoTest extends BaseDeAportes {
     }
 
     private ConsultarRecaudoDelPeriodo consulta() {
+        return consultaCon(MayorSinTope.DOBLE);
+    }
+
+    private ConsultarRecaudoDelPeriodo consultaCon(SaldoDelPozoDelMayor mayor) {
         return new ConsultarRecaudoDelPeriodo(
-                new bo.aportaya.plataforma.datos.Datos(dsl), new RecaudoRepositorio(), Reloj.delSistema());
+                new LecturaDelRecaudoDelPeriodo(new bo.aportaya.plataforma.datos.Datos(dsl), new RecaudoRepositorio()),
+                mayor,
+                Reloj.delSistema());
     }
 
     private static Dinero bob(String monto) {
@@ -187,6 +197,46 @@ class CU132RecaudoTest extends BaseDeAportes {
         var segunda = transaccion.execute(t -> consulta().ejecutar(p.id(), p.ctx()));
 
         assertThat(segunda.recaudo()).isEqualTo(primera.recaudo());
+        assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio")).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "H3.S1.M5 · correcto y limite: con el mayor IGUAL a lo pagado (1.000) o MAYOR (excedente de otro periodo) el recaudo se informa igual")
+    void elMayorConfirma() {
+        var p = periodo(3);
+        pagar(p.obligaciones()[0], "500.00");
+        pagar(p.obligaciones()[1], "500.00");
+
+        var igual = transaccion.execute(
+                t -> consultaCon((g, m) -> Optional.of(bob("1000.00"))).ejecutar(p.id(), p.ctx()));
+        var mayorQueLoPagado = transaccion.execute(
+                t -> consultaCon((g, m) -> Optional.of(bob("4000.00"))).ejecutar(p.id(), p.ctx()));
+
+        assertThat(igual.recaudo().confirmado()).isEqualTo(bob("1000.00"));
+        assertThat(igual.recaudo().faltante()).isEqualTo(bob("500.00"));
+        assertThat(mayorQueLoPagado.recaudo()).isEqualTo(igual.recaudo());
+    }
+
+    @Test
+    @DisplayName(
+            "H3.S1.M5 · invalido: un mayor MENOR que lo pagado (pago en vuelo) o que no responde da 503 reintentable y no informa recaudo")
+    void elMayorNoConfirma() {
+        var p = periodo(3);
+        pagar(p.obligaciones()[0], "500.00");
+        pagar(p.obligaciones()[1], "500.00");
+        var atrasado = consultaCon((g, m) -> Optional.of(bob("999.99")));
+        var caido = consultaCon((g, m) -> Optional.empty());
+
+        assertThatThrownBy(() -> transaccion.execute(t -> atrasado.ejecutar(p.id(), p.ctx())))
+                .isInstanceOfSatisfying(ServicioNoDisponible.class, e -> {
+                    assertThat(e.codigo().valor()).isEqualTo("AP-CU132-03");
+                    assertThat(e.reintentarEnSegundos()).isPositive();
+                });
+        assertThatThrownBy(() -> transaccion.execute(t -> caido.ejecutar(p.id(), p.ctx())))
+                .isInstanceOfSatisfying(
+                        ServicioNoDisponible.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU132-02"));
         assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio")).isZero();
     }
 }

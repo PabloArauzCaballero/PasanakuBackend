@@ -47906,6 +47906,106 @@
     }
   },
   {
+    "id": "src-consultarSaldoDelPozo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/contabilidad/grupos/{grupoId}/saldo-del-pozo",
+    "operationId": "consultarSaldoDelPozo",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "El saldo del pozo de un grupo segun el mayor, en una moneda",
+    "explicacionNegocio": "Lectura de SOLO servicio para `aportes` (SERVICIO_APORTES, ADR-024): el «confirmado» del pozo que se le informa a `entregas` sale del MAYOR y no de `monto_pagado` (regla 91.1.5: una sola fuente de verdad para el mismo numero). El saldo es haber menos debe de la cuenta logica SALDO_GRUPOS en los asientos NO borrador del grupo (el contra-asiento de una reversa cuenta), en la moneda pedida (nunca se suman monedas distintas, regla 91.1.2). Un grupo sin asientos devuelve 0.00. Una cuenta logica sin codigo en el plan para esa moneda responde AP-CU24-02: no se inventa una cuenta.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarSaldoDelPozo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro moneda"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SaldoDelPozo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "saldo",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid",
+      "moneda": "1"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "saldo": {
+        "monto": {},
+        "moneda": {}
+      }
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarSaldoDelPozo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-consultarCuentasContables",
     "servicio": "src",
     "metodo": "GET",

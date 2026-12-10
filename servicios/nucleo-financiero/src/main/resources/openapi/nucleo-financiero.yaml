@@ -1434,6 +1434,39 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/grupos/{grupoId}/saldo-del-pozo:
+    get:
+      operationId: consultarSaldoDelPozo   # CU-132 de aportes · lectura de servicio (H3.S1.M5, regla 91.1.5)
+      summary: El saldo del pozo de un grupo segun el mayor, en una moneda
+      description: >-
+        Lectura de SOLO servicio para `aportes` (SERVICIO_APORTES, ADR-024): el «confirmado» del pozo que se le informa a
+        `entregas` sale del MAYOR y no de `monto_pagado` (regla 91.1.5: una sola fuente de verdad para el mismo numero).
+        El saldo es haber menos debe de la cuenta logica SALDO_GRUPOS en los asientos NO borrador del grupo (el contra-asiento de una reversa cuenta), en la moneda
+        pedida (nunca se suman monedas distintas, regla 91.1.2). Un grupo sin asientos devuelve 0.00. Una cuenta logica sin
+        codigo en el plan para esa moneda responde AP-CU24-02: no se inventa una cuenta.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: moneda
+          in: query
+          required: true
+          schema: { type: string, enum: [BOB, USD] }
+      responses:
+        '200':
+          description: El saldo del pozo del grupo en esa moneda
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SaldoDelPozo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_APORTES
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU132-01 SOLO_SERVICIO (defensa en profundidad) · AP-CU132-04 moneda desconocida · AP-CU24-02 sin cuenta del plan en esa moneda
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/cuentas-contables:
     get:
       operationId: consultarCuentasContables   # CU-106 de erp · lectura de servicio (H4.S5.M1, lote I)
@@ -2553,6 +2586,13 @@ components:
       properties:
         codigo: { type: string, maxLength: 20 }
         tipo: { type: string, maxLength: 15 }
+        saldo: { $ref: '#/components/schemas/Dinero' }
+    SaldoDelPozo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, saldo]
+      properties:
+        grupoId: { type: string, format: uuid }
         saldo: { $ref: '#/components/schemas/Dinero' }
     HechosDelGrupo:
       type: object

@@ -121,6 +121,14 @@
           "descripcion": "Identidad de servicio: cumplimiento consulta el consumo de límites de una billetera en nucleo-financiero (H4.S5.M2), nunca con el token de una persona"
         },
         {
+          "codigo": "SERVICIO_APORTES",
+          "nombre": "Identidad de servicio: aportes (saldo del pozo)",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Identidad de servicio: aportes consulta a nucleo-financiero el saldo del pozo de un grupo en el mayor para informar lo confirmado a entregas (H3.S1.M5, regla 91.1.5), nunca con el token de una persona"
+        },
+        {
           "codigo": "SERVICIO_ERP",
           "nombre": "Identidad de servicio: erp (lee saldos del libro)",
           "ambito": "GLOBAL",
