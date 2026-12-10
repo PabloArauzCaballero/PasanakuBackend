@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS transparencia.logro_de_grupo (
   CONSTRAINT ck_logro_de_grupo_ciclo CHECK (ciclo >= 1)
 );
 
-COMMENT ON TABLE transparencia.logro_de_grupo IS 'Módulo 06 — Transparencia y Reputación. [append-only] Que nadie tenga que "creerle" al organizador';
+COMMENT ON TABLE transparencia.logro_de_grupo IS 'Módulo 06 — Transparencia y Reputación. [append-only] El logro colectivo «Grupo perfecto» (codigo): un grupo cerró un ciclo con todas las personas puntuales en todos sus periodos. Una fila por grupo y ciclo, con una clave_idempotencia determinista (GRUPO_PERFECTO:<grupo>:<ciclo>).';
 COMMENT ON COLUMN transparencia.logro_de_grupo.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN transparencia.logro_de_grupo.grupo_id IS 'FK, IDX';
 COMMENT ON COLUMN transparencia.logro_de_grupo.ciclo IS 'CK: >= 1';

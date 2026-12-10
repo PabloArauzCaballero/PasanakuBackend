@@ -11388,6 +11388,14 @@ Separar el catálogo (`InsigniaLogro`) del otorgamiento (`InsigniaOtorgada`) per
 
 ### `logro_de_grupo`
 
+**Qué es.** El logro colectivo «Grupo perfecto» (`codigo`): un grupo cerró un ciclo con todas las personas puntuales en todos sus periodos. Una fila por grupo y ciclo, con una `clave_idempotencia` determinista (`GRUPO_PERFECTO:<grupo>:<ciclo>`).
+
+**Para qué sirve.** La insignia individual premia a una persona; este logro premia al grupo entero y es lo que habilita devolver el fondo antes y subir de nivel a todos. Como mueve plata y reputación, no puede otorgarse dos veces: el índice `UNIQUE` de la clave decide, no un `SELECT` previo, así un reintento del evento de cierre no duplica nada.
+
+La tabla es **append-only**: un logro no se edita ni se borra; si hubiera que corregirlo, se corrige con otro hecho, nunca con un `UPDATE`.
+
+**Por qué existe.** Sin registro propio, «Grupo perfecto» sería un cálculo que cada lectura repite y que puede dar distinto con el tiempo. Persistirlo lo vuelve un hecho auditable y verificable, y da un punto único desde el cual `garantia` actúa.
+
 **Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `grupos.grupo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |

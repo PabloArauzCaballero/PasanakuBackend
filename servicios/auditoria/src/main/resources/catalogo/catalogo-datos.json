@@ -95036,7 +95036,11 @@
    "nombreModulo": "Transparencia y Reputación",
    "servicio": "transparencia",
    "appendOnly": true,
-   "negocio": {},
+   "negocio": {
+    "queEs": "El logro colectivo «Grupo perfecto» (codigo): un grupo cerró un ciclo con todas las personas puntuales en todos sus periodos. Una fila por grupo y ciclo, con una clave_idempotencia determinista (GRUPO_PERFECTO:<grupo>:<ciclo>).",
+    "negocio": "La insignia individual premia a una persona; este logro premia al grupo entero y es lo que habilita devolver el fondo antes y subir de nivel a todos. Como mueve plata y reputación, no puede otorgarse dos veces: el índice UNIQUE de la clave decide, no un SELECT previo, así un reintento del evento de cierre no duplica nada.\n\nLa tabla es append-only: un logro no se edita ni se borra; si hubiera que corregirlo, se corrige con otro hecho, nunca con un UPDATE.",
+    "porQue": "Sin registro propio, «Grupo perfecto» sería un cálculo que cada lectura repite y que puede dar distinto con el tiempo. Persistirlo lo vuelve un hecho auditable y verificable, y da un punto único desde el cual garantia actúa."
+   },
    "reglas": [],
    "columnas": [
     {
