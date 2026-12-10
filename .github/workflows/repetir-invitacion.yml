@@ -1,0 +1,37 @@
+# DESECHABLE (kong H6.S1.M10): repite el e2e intermitente en el corredor de GitHub, con trace. Esta rama no se mergea.
+name: repetir invitacion e2e
+on:
+  push:
+    branches: [pablo/repetir-invitacion-ci]
+permissions:
+  contents: read
+jobs:
+  repetir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        tanda: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: corepack enable && yarn install --immutable
+      - run: ./gradlew generarClienteAngular -q
+      - run: |
+          yarn workspace @aportaya/tokens build
+          yarn workspace @aportaya/simulado build
+          yarn workspace @aportaya/web build
+          yarn workspace @aportaya/web playwright install --with-deps chromium
+      - name: 100 repeticiones con trace
+        run: yarn workspace @aportaya/web playwright test pruebas/e2e/invitacion.e2e.ts --workers=1 --repeat-each=100 --retries=0 --trace=retain-on-failure --reporter=line | tail -60
+        shell: bash -eo pipefail {0}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: invitacion-traces-${{ matrix.tanda }}
+          path: .playwright/web/**
+          include-hidden-files: true
