@@ -64,6 +64,9 @@ class CU21PactoCuotaEnMoraTest extends BaseDeMoraAlAbrir {
         assertThat(emitido.path("diasMora").asInt()).isEqualTo(2);
         assertThat(emitido.path("origenDeteccion").asText()).isEqualTo("AUTOMATICO_VENCIMIENTO");
         assertThat(emitido.path("disparador").asText()).isEqualTo("VENCIMIENTO_DE_GRACIA");
+        // H2.S1.M9 · aditivo: el ultimo dia de gracia, con el que garantia aplica la cobertura y el recargo.
+        assertThat(emitido.path("finDeGracia").asText()).isEqualTo(GRACIA_1.toString());
+        assertThat(pacto.path("camposOpcionales").has("finDeGracia")).isTrue();
         assertThat(pacto.path("topico").asText()).isEqualTo("aportaya.aportes.cuota_en_mora");
     }
 }

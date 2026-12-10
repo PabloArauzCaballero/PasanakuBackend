@@ -88,48 +88,4 @@ class CU21ZonaHorariaTest extends BaseDeAportes {
         assertThat(unSegundoAntes).isEqualTo("PAGADO_PARCIAL");
         assertThat(enLaMedianoche).isEqualTo("EN_MORA");
     }
-
-    @Test
-    @DisplayName(
-            "cuadre: el recargo de mora no sale mientras en La Paz todavia es el ultimo dia de gracia, y sale una sola vez al pasar")
-    void elRecargoEsperaALaMedianocheDeLaPaz() {
-        UUID usuario = fixtura.usuario();
-        var o = obligacionConGraciaHastaElSiete(usuario);
-        fixtura.politicaDeMora(o.grupoId(), 0, "PORCENTUAL", "0.05", "100.00");
-
-        var antes =
-                transaccion.execute(t -> conReloj(ULTIMO_DIA_A_LAS_21_EN_LA_PAZ).generarRecargos(contextoDe(usuario)));
-        var despues = transaccion.execute(t -> conReloj(MEDIANOCHE_EN_LA_PAZ).generarRecargos(contextoDe(usuario)));
-        var otraVez = transaccion.execute(t -> conReloj(MEDIANOCHE_EN_LA_PAZ).generarRecargos(contextoDe(usuario)));
-
-        assertThat(antes.generados()).isZero();
-        assertThat(despues.generados()).isEqualTo(1);
-        assertThat(otraVez.generados()).isZero();
-        assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.obligacion_aporte WHERE tipo = 'RECARGO_MORA' AND obligacion_origen_id = ?",
-                        o.id()))
-                .isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("cuadre: una obligacion parcialmente pagada que vence tambien recibe su recargo, una sola vez")
-    void elPagoParcialVencidoTambienGeneraRecargo() {
-        UUID usuario = fixtura.usuario();
-        var o = obligacionConGraciaHastaElSiete(usuario);
-        fixtura.politicaDeMora(o.grupoId(), 0, "PORCENTUAL", "0.05", "100.00");
-        // Pago parcial A TIEMPO: queda PAGADO_PARCIAL y despues se vence sin que nadie la toque.
-        assertThat(pagarParcial(conReloj(ULTIMO_DIA_A_LAS_21_EN_LA_PAZ), o.id(), usuario, "parcial"))
-                .isEqualTo("PAGADO_PARCIAL");
-
-        var generados = transaccion.execute(t -> conReloj(MEDIANOCHE_EN_LA_PAZ).generarRecargos(contextoDe(usuario)));
-        var repetido = transaccion.execute(t -> conReloj(MEDIANOCHE_EN_LA_PAZ).generarRecargos(contextoDe(usuario)));
-
-        assertThat(generados.generados()).isEqualTo(1);
-        assertThat(repetido.generados()).isZero();
-        // El recargo es sobre lo que falta (400), no sobre el esperado: 5 % de 400.
-        assertThat(contar(
-                        "SELECT monto_esperado::int FROM aportes.obligacion_aporte WHERE obligacion_origen_id = ?",
-                        o.id()))
-                .isEqualTo(20);
-    }
 }

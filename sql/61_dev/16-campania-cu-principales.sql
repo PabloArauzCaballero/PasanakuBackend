@@ -87,8 +87,8 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO obligacion_aporte (grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado, moneda, monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia, estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version, politica_mora_id) VALUES
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-01') AND numero = 3), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-01') AND numero = 2), (SELECT id FROM participante WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-01') AND usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USR000002')), 'APORTE_PERIODICO', 500.0, 'BOB', 0, 0, 0, 0, 'PENDIENTE', (current_date + interval '25 days'), (current_date + interval '28 days'), 0, 1, (SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1))
+    INSERT INTO obligacion_aporte (grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado, moneda, monto_pagado, monto_recargo, monto_condonado, estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version, politica_mora_id) VALUES
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-01'), (SELECT id FROM periodo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-01') AND numero = 3), (SELECT id FROM cupo WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-01') AND numero = 2), (SELECT id FROM participante WHERE grupo_id = (SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-01') AND usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USR000002')), 'APORTE_PERIODICO', 500.0, 'BOB', 0, 0, 0, 'PENDIENTE', (current_date + interval '25 days'), (current_date + interval '28 days'), 0, 1, (SELECT id FROM politica_mora WHERE grupo_id IS NULL LIMIT 1))
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

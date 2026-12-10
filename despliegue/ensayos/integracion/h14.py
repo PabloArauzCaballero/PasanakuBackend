@@ -1,5 +1,5 @@
 """
-H14.S1.M1 (ciclo feliz), H14.S1.M2 (mora y cobertura), H14.S1.M3 (carreras y eventos duplicados), H13.S1.M6 (reclamo != sancion
+H14.S1.M1 (ciclo feliz), H14.S1.M2 (mora y cobertura; retirado en H2.S1.M9), H14.S1.M3 (carreras y eventos duplicados), H13.S1.M6 (reclamo != sancion
 firme) y el desembolso de H8.S1.M4, todo contra el stack REAL por HTTP con tokens reales.
 
 Convenciones del informe:
@@ -17,8 +17,7 @@ from decimal import Decimal
 from typing import Any
 
 import lib
-from acciones import (D, INF, autorizar_y_ejecutar, evento_publicado, fondear_pozo, obligaciones, pagar, preparar, recorrido,
-                      reserva)
+from acciones import (D, INF, autorizar_y_ejecutar, evento_publicado, fondear_pozo, obligaciones, pagar, preparar, recorrido)
 from lib import (Cuenta, asientos_contables, clave, dinero, en_paralelo, esperar, numero, psql, saldo_contable, saldo_del_libro,
                  sembrar_usuarios, suma_global_del_libro, transacciones_descuadradas, uno)
 from mundo import (abrir_periodo, cuenta_de_servicio_de_entregas, cuenta_destino_sembrada, documento_del_titular, fondear_por_libro, grupo_de_admision,
@@ -91,7 +90,6 @@ def snapshot(g: Any, e: Any) -> dict[str, Any]:
         "entregas": psql("SELECT turno_id, estado, monto_neto_a_entregar FROM entregas.entrega_fondo WHERE grupo_id = %s ORDER BY turno_id", g.id),
         "obligaciones": psql("SELECT periodo_id, participante_id, estado FROM aportes.obligacion_aporte WHERE periodo_id = ANY(%s) ORDER BY 1,2",
                              "{" + ",".join(g.periodos) + "}"),
-        "reserva": psql("SELECT monto_reservado, monto_aplicado, monto_recuperado FROM garantia.reserva_respaldo WHERE grupo_id = %s", g.id),
         "oferta": psql("SELECT id, estado FROM entregas.oferta_turno WHERE grupo_id = %s ORDER BY id", g.id),
         "titulos": psql("SELECT oferta_turno_id, estado FROM entregas.cesion_derecho WHERE oferta_turno_id IN "
                         "(SELECT id FROM entregas.oferta_turno WHERE grupo_id = %s) ORDER BY 1", g.id),
@@ -269,82 +267,6 @@ def h14_m1() -> None:
     reportar_capacidades(reales)
 
 
-# ------------------------------------------------------------------------------------------------ H14.S1.M2
-@recorrido("H14.S1.M2")
-def h14_m2() -> None:
-    """Primer receptor que deja de aportar: la empresa cubre por turno y la obligacion de recuperar se conserva."""
-    e, g = preparar(3, abiertos=1, periodos=3, saldo="4500.00")  # fondos para los 3 aportes de cada uno
-    p1, p2, p3 = e.participantes
-    r = reserva(e, g, "6000.00")
-    INF.comprobar("H14.S1.M2-reserva", "garantia reserva 6000 del ciclo (la exposicion maxima prevista)", r.estado == 201, str(r)[:160])
-    reserva_id = r.cuerpo.get("reservaId")
-    esperar(lambda: asientos_contables("AJUSTE", reserva_id), 60, 1, "asiento AJUSTE de la reserva")  # linea base DESPUES de la reserva
-    filas: list[dict[str, Any]] = []
-    obligacion_p1: dict[int, str] = {}
-    cobrados: dict[int, str] = {}
-    antes_9102 = saldo_contable("9.1.02")
-    for k in (1, 2, 3):
-        if k > 1:
-            abrir_periodo(g, k)
-        ob = obligaciones(g, k, e)
-        obligacion_p1[k] = ob[p1.codigo]
-        for c in (p2, p3, e.comprador):  # P1 (el primer receptor) deja de aportar en TODOS los turnos
-            p = pagar(c, ob[c.codigo], "1500.00")
-            assert p.estado == 201, f"pago de {c.codigo} turno {k}: {p}"
-        rec = e.tesoreria.get(f"/aportes/periodos/{g.periodos[k - 1]}/recaudo")
-        f = fondear_pozo(e, g, k)
-        ok = f.estado == 201 and f.cuerpo.get("estado") == "FONDEADO" and f.cuerpo["cubiertoEmpresa"]["monto"] == "1500.00"
-        INF.comprobar(f"H14.S1.M2-T{k}-cobertura", f"turno {k}: falta el aporte de P1 (1500); la empresa cubre y el pozo se funda completo",
-                      ok and rec.cuerpo["faltante"]["monto"] == "1500.00", f"faltante={rec.cuerpo.get('faltante')} fondeo={str(f)[:160]}")
-        a, x = autorizar_y_ejecutar(e, f.cuerpo.get("entregaId"), "6000.00")
-        INF.comprobar(f"H14.S1.M2-T{k}-entrega", f"turno {k}: el beneficiario cobra el pozo COMPLETO (6000), no lo recaudado",
-                      x.estado == 200 and x.cuerpo.get("estado") == "ENTREGADA", f"{a.estado}/{x.estado} {str(x)[:100]}")
-        res = psql("SELECT monto_reservado, monto_aplicado, monto_recuperado FROM garantia.reserva_respaldo WHERE id = %s", reserva_id)
-        cob = uno("SELECT id FROM garantia.cobertura_respaldo WHERE turno_id = %s AND estado <> 'REVERSADA'", g.turnos[k - 1])
-        if cob:
-            cobrados[k] = cob
-            evento_publicado("garantia", "garantia.cobertura_empresarial_aplicada", cob)
-        filas.append({"turno": k, "pozo": "6000.00", "confirmado": rec.cuerpo["confirmado"]["monto"], "cubiertoEmpresa": "1500.00",
-                      "exposicion": str(D(res[0][1]) - D(res[0][2])) if res else "?", "reservado": res[0][0] if res else "?"})
-    INF.comprobar("H14.S1.M2-exposicion", "exposicion por turno: 1500, 3000, 4500 (aplicado - recuperado), con la reserva en 6000",
-                  [f["exposicion"] for f in filas] == ["1500.00", "3000.00", "4500.00"], json.dumps(filas))
-    asientos = [esperar(lambda c=c: asientos_contables("COBERTURA", c), 60, 1, "asiento COBERTURA") for c in cobrados.values()]
-    INF.comprobar("H14.S1.M2-mayor", "el mayor tiene UN asiento COBERTURA cuadrado por turno cubierto (3 x 1500)",
-                  len(asientos) == 3 and all(len(a) == 1 and a[0]["debe"] == a[0]["haber"] == D("1500.00") for a in asientos),
-                  str([[(x["debe"], x["haber"]) for x in a] for a in asientos]))
-    INF.comprobar("H14.S1.M2-caja", "la caja de respaldo (9.1.02) bajo 4500 en el mayor, igual que la exposicion",
-                  saldo_contable("9.1.02") - antes_9102 == D("-4500.00"), f"delta {saldo_contable('9.1.02') - antes_9102}")
-
-    # --- recuperacion: el primer receptor paga tarde la obligacion del turno 1 ----------------------------------------
-    tarde = pagar(p1, obligacion_p1[1], "1500.00")
-    INF.comprobar("H14.S1.M2-pago-tarde", "P1 puede pagar tarde su aporte del turno 1 (pagar nunca se restringe)", tarde.estado in (200, 201), str(tarde)[:200])
-    if tarde.estado in (200, 201):
-        pago_id = tarde.cuerpo.get("pagoId")
-        cuerpo = {"pagoId": pago_id, "obligacionId": obligacion_p1[1], "pago": dinero("1500.00")}
-        rc = e.admin.post("/garantia/respaldo/recuperaciones", cuerpo)
-        INF.comprobar("H14.S1.M2-recupera", "la recuperacion devuelve 1500 a la empresa (no al pozo) y la exposicion baja a 3000",
-                      rc.estado == 200 and rc.cuerpo.get("resultado") == "RECUPERADA" and rc.cuerpo["recuperado"]["monto"] == "1500.00"
-                      and rc.cuerpo["exposicionDespues"]["monto"] == "3000.00", str(rc)[:220])
-        otra = e.admin.post("/garantia/respaldo/recuperaciones", cuerpo)
-        INF.comprobar("H14.S1.M2-recupera-una-vez", "el mismo pago no recupera dos veces (YA_RECUPERADA, nada nuevo)",
-                      otra.estado == 200 and otra.cuerpo.get("resultado") == "YA_RECUPERADA", str(otra)[:160])
-        mov = uno("SELECT id FROM garantia.movimiento_reserva WHERE tipo = 'RECUPERACION' AND referencia_id = %s", pago_id)
-        asi = esperar(lambda: asientos_contables("COBERTURA", mov), 60, 1, "asiento de la recuperacion en el mayor")
-        INF.comprobar("H14.S1.M2-mayor-recupera", "el mayor asienta la recuperacion (1500 a la empresa) UNA vez y cuadra",
-                      len(asi) == 1 and asi[0]["debe"] == asi[0]["haber"] == D("1500.00"), str(asi))
-        ev = uno("SELECT id FROM garantia.evento_dominio WHERE tipo = 'garantia.respaldo_recuperado' AND payload->>'pagoId' = %s", pago_id)
-        if ev:
-            reentregar("garantia", ev)
-            esperar(lambda: uno("SELECT estado FROM garantia.evento_dominio WHERE id = %s AND estado = 'PUBLICADO' AND intentos >= 2", ev), 60, 1, "reentrega")
-            INF.comprobar("H14.S1.M2-recupera-evento-dup", "el evento de recuperacion entregado dos veces no asienta dos veces",
-                          len(asientos_contables("COBERTURA", mov)) == 1, "un asiento")
-    exp = psql("SELECT monto_reservado, monto_aplicado, monto_recuperado FROM garantia.reserva_respaldo WHERE id = %s", reserva_id)
-    INF.comprobar("H14.S1.M2-conserva", "la obligacion de recuperar se conserva: 4500 aplicado, 1500 recuperado, 3000 de exposicion viva",
-                  bool(exp) and tuple(D(x) for x in exp[0]) == (D("6000"), D("4500"), D("1500")), str(exp))
-    INF.comprobar("H14.S1.M2-cuadre", "el libro y el mayor quedan cuadrados", not transacciones_descuadradas(), str(transacciones_descuadradas()[:3]))
-    INF.registrar("H14.S1.M2-flujo", "flujo temporal con caja y exposicion por turno", "INFO", json.dumps(filas), filas)
-
-
 # ------------------------------------------------------------------------------------------------ H14.S1.M3
 @recorrido("H14.S1.M3")
 def h14_m3() -> None:
@@ -374,17 +296,13 @@ def h14_m3() -> None:
     # cobro de la compra de mas abajo se mezclaria con un debito que llega tarde.
     esperar(lambda: numero("SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'APORTE_A_GRUPO' AND grupo_id = %s", g.id) == 3,
             120, 2, "los 3 aportes aplicados en el libro")
-    reserva(e, g, "3000.00")
 
-    # 3 · fondeo concurrente con claves distintas: UNA entrega y UNA cobertura.
+    # 3 · fondeo concurrente con claves distintas: UNA entrega (H2.S1.M9: ya no hay cobertura empresarial ni reserva).
     fs = en_paralelo([lambda: fondear_pozo(e, g, 1, clave()) for _ in range(5)])
     n_ent = numero("SELECT count(*) FROM entregas.entrega_fondo WHERE turno_id = %s", g.turnos[0])
-    n_cob = numero("SELECT count(*) FROM garantia.cobertura_respaldo WHERE turno_id = %s AND estado <> 'REVERSADA'", g.turnos[0])
-    aplicado = numero("SELECT monto_aplicado FROM garantia.reserva_respaldo WHERE grupo_id = %s", g.id)
     entrega = next((f.cuerpo.get("entregaId") for f in fs if f.estado in (200, 201)), None)
-    INF.comprobar("H14.S1.M3-fondeo", "5 fondeos concurrentes: UNA entrega, UNA cobertura, 1500 aplicados una sola vez",
-                  n_ent == 1 and n_cob == 1 and aplicado == D("1500.00") and entrega is not None,
-                  f"entregas={n_ent} coberturas={n_cob} aplicado={aplicado} estados={sorted(f.estado for f in fs)}")
+    INF.comprobar("H14.S1.M3-fondeo", "5 fondeos concurrentes: UNA entrega",
+                  n_ent == 1 and entrega is not None, f"entregas={n_ent} estados={sorted(f.estado for f in fs)}")
 
     # 4 · autorizar y ejecutar concurrentes: la entrega se ejecuta UNA vez.
     if entrega:
@@ -415,22 +333,8 @@ def h14_m3() -> None:
     INF.comprobar("H14.S1.M3-membresia", "la membresia no se duplica por la venta (el derecho cambia de titular, no hay participante nuevo)",
                   n_part == 4, f"participantes={n_part}")
 
-    # 6 · evento duplicado: el relevo reentrega la cobertura y nucleo la asienta UNA vez.
-    cob = uno("SELECT id FROM garantia.cobertura_respaldo WHERE turno_id = %s", g.turnos[0])
-    ev = evento_id("garantia", "garantia.cobertura_empresarial_aplicada", cob) if cob else None
-    if ev:
-        evento_publicado("garantia", "garantia.cobertura_empresarial_aplicada", cob)
-        esperar(lambda: asientos_contables("COBERTURA", cob), 60, 1, "asiento COBERTURA")
-        consumidos_antes = numero("SELECT count(*) FROM nucleo_financiero.evento_consumido")
-        reentregar("garantia", ev)
-        esperar(lambda: uno("SELECT estado FROM garantia.evento_dominio WHERE id = %s AND estado = 'PUBLICADO' AND intentos >= 2", ev), 60, 1,
-                "el evento sale por segunda vez")
-        asientos = asientos_contables("COBERTURA", cob)
-        INF.comprobar("H14.S1.M3-evento-duplicado", "el MISMO evento entregado dos veces: UN asiento COBERTURA y el consumidor lo descarta",
-                      len(asientos) == 1 and asientos[0]["debe"] == asientos[0]["haber"] == D("1500.00"),
-                      f"asientos={len(asientos)} consumidos {consumidos_antes} -> {numero('SELECT count(*) FROM nucleo_financiero.evento_consumido')}")
-    else:
-        INF.registrar("H14.S1.M3-evento-duplicado", "evento duplicado", "FAIL", "no hubo evento de cobertura que reentregar")
+    # 6 · (retirado en H2.S1.M9) el evento duplicado de la cobertura empresarial: la empresa ya no cubre nada. El duplicado de la
+    #     cobertura del fondo del grupo (modelo A) lo prueba CUCoberturaYRecargoAlVencerLaGraciaTest; el recorrido vivo es TEST.
 
     # 7 · resoluciones concurrentes de una admision: UNA resolucion y UNA membresia.
     ad = admision("IMC")
@@ -596,7 +500,7 @@ def h8_m4_desembolso() -> None:
     INF.comprobar("H8.S1.M4-d-cuadre", "el libro sigue cuadrado", not transacciones_descuadradas(), str(transacciones_descuadradas()[:3]))
 
 
-RECORRIDOS_H14 = {"h14m1": h14_m1, "h14m2": h14_m2, "h14m3": h14_m3, "reclamos": h13_m6, "desembolso": h8_m4_desembolso}
+RECORRIDOS_H14 = {"h14m1": h14_m1, "h14m3": h14_m3, "reclamos": h13_m6, "desembolso": h8_m4_desembolso}
 
 
 # ------------------------------------------------------------------------------------------------ F1-F4 (cara HTTP)

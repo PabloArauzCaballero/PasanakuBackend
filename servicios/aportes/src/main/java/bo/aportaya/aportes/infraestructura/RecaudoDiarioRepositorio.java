@@ -96,7 +96,8 @@ public class RecaudoDiarioRepositorio {
     /**
      * Lo aportado por participante en un grupo (dec8, decision de Pablo 2026-12-10, D24): pagos ACREDITADOS (estado
      * vigente segun el historial, como el resto de este repositorio) de obligaciones APORTE_PERIODICO, por el canal que
-     * sea MENOS {@code FONDO_GARANTIA} (lo cubierto por el fondo no es aporte del participante). Nunca recargos
+     * sea (lo que el fondo del grupo cubre por subrogacion no es un pago: modelo A, H2.S1.M9 retiro el canal
+     * {@code FONDO_GARANTIA}). Nunca recargos
      * (RECARGO_MORA), reposiciones, aportes al fondo ni comisiones: son otros {@code tipo}. Un pago reversado deja de
      * estar ACREDITADO y no suma. Ordenado por moneda y participante: la salida es determinista.
      */
@@ -109,7 +110,6 @@ public class RecaudoDiarioRepositorio {
                   JOIN aportes.obligacion_aporte o ON o.id = p.obligacion_id
                  WHERE o.grupo_id = ?
                    AND o.tipo = 'APORTE_PERIODICO'
-                   AND p.canal <> 'FONDO_GARANTIA'
                    AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h WHERE h.pago_id = p.id
                                   ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1), p.estado) = 'ACREDITADO'
                  GROUP BY o.participante_id, p.moneda

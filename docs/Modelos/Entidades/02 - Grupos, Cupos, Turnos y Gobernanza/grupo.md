@@ -89,7 +89,6 @@ append_only: false
 | [[participante]] | `grupo_id` | 02 | [[participante.grupo_id → grupo]] |
 | [[periodo]] | `grupo_id` | 02 | [[periodo.grupo_id → grupo]] |
 | [[plan_contingencia]] | `grupo_id` | ↗ 08 | [[plan_contingencia.grupo_id → grupo]] |
-| [[politica_cobertura]] | `grupo_id` | ↗ 08 | [[politica_cobertura.grupo_id → grupo]] |
 | [[politica_mora]] | `grupo_id` | ↗ 03 | [[politica_mora.grupo_id → grupo]] |
 | [[politica_sancion]] | `grupo_id` | ↗ 08 | [[politica_sancion.grupo_id → grupo]] |
 | [[programacion_recordatorio]] | `grupo_id` | ↗ 05 | [[programacion_recordatorio.grupo_id → grupo]] |
@@ -110,7 +109,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[acuerdo]] · [[alerta_cumplimiento]] · [[alerta_temprana]] · [[asiento_contable]] · [[asignacion_tarifario]] · [[aval_participante]] · [[bitacora_evento]] · [[bloque_transparencia]] · [[cobertura_respaldo]] · [[configuracion_grupo]] · [[cuenta_billetera]] · [[cuenta_contable]] · [[cupo]] · [[deuda_participante]] · [[devengo_comision]] · [[dia_no_habil]] · [[disolucion_anticipada]] · [[ejecucion_reporte]] · [[enlace_grupo]] · [[entrega_fondo]] · [[evento_reputacion]] · [[fondo_garantia]] · [[historial_estado_grupo]] · [[invitacion]] · [[metrica_grupo]] · [[obligacion_aporte]] · [[oferta_turno]] · [[organizador]] · [[participante]] · [[periodo]] · [[plan_contingencia]] · [[politica_cobertura]] · [[politica_mora]] · [[politica_sancion]] · [[programacion_recordatorio]] · [[propuesta_grupo]] · [[reemplazo_participante]] · [[registro_incumplimiento]] · [[reglamento_grupo]] · [[resena_participante]] · [[reserva_respaldo]] · [[score_riesgo_incumplimiento]] · [[solicitud_ingreso]] · [[sorteo_turnos]] · [[tarea_automatizada]] · [[tarifa_congelada_grupo]] · [[transaccion_billetera]] · [[transferencia_p2p]] · [[turno]]
+[[acuerdo]] · [[alerta_cumplimiento]] · [[alerta_temprana]] · [[asiento_contable]] · [[asignacion_tarifario]] · [[aval_participante]] · [[bitacora_evento]] · [[bloque_transparencia]] · [[cobertura_respaldo]] · [[configuracion_grupo]] · [[cuenta_billetera]] · [[cuenta_contable]] · [[cupo]] · [[deuda_participante]] · [[devengo_comision]] · [[dia_no_habil]] · [[disolucion_anticipada]] · [[ejecucion_reporte]] · [[enlace_grupo]] · [[entrega_fondo]] · [[evento_reputacion]] · [[fondo_garantia]] · [[historial_estado_grupo]] · [[invitacion]] · [[metrica_grupo]] · [[obligacion_aporte]] · [[oferta_turno]] · [[organizador]] · [[participante]] · [[periodo]] · [[plan_contingencia]] · [[politica_mora]] · [[politica_sancion]] · [[programacion_recordatorio]] · [[propuesta_grupo]] · [[reemplazo_participante]] · [[registro_incumplimiento]] · [[reglamento_grupo]] · [[resena_participante]] · [[reserva_respaldo]] · [[score_riesgo_incumplimiento]] · [[solicitud_ingreso]] · [[sorteo_turnos]] · [[tarea_automatizada]] · [[tarifa_congelada_grupo]] · [[transaccion_billetera]] · [[transferencia_p2p]] · [[turno]]
 
 ## Ver también
 

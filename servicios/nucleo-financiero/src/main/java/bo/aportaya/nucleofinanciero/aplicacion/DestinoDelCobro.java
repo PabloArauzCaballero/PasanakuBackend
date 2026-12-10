@@ -1,53 +1,36 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
-import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.DestinoRepositorio;
-import bo.aportaya.plataforma.dominio.Moneda;
 import java.util.Optional;
-import java.util.UUID;
-import org.jooq.DSLContext;
 
 /**
- * Adónde va un aporte cobrado. El recargo por mora no es del grupo: va al fondo de garantía (tableros, D1). Repartirlo
- * en el pozo sería premiar a todos con la mora de uno. Un evento sin {@code tipo} (anterior al campo) va al grupo,
- * como siempre: así conviven el productor viejo y el nuevo durante el despliegue.
+ * Adonde va un aporte cobrado: SIEMPRE al pozo del grupo. Solo cambia el rotulo del movimiento.
+ *
+ * <p>H2.S1.M9 · el recargo por mora ya no entra a una billetera de sistema del fondo de garantia (la «cobertura del
+ * fondo» vieja): el recargo del modelo A lo calcula y lo aplica {@code garantia} a favor del perjudicado, que es el pozo
+ * del grupo (supuesto S3, a confirmar con Pablo y Cumplimiento). Un cobro de una obligacion {@code RECARGO_MORA}
+ * HISTORICA (de antes del retiro) se sigue pudiendo pagar y entra al pozo, con su propio tipo de transaccion para que el
+ * tablero de intereses por mora lo siga contando. Un evento sin {@code tipo} (anterior al campo) es un aporte, como
+ * siempre.
  */
-enum DestinoDelCobro {
-    GRUPO("SALDO_GRUPOS", "El grupo", "La billetera del grupo", "APORTE_A_GRUPO", "Aporte cobrado, pago "),
-    FONDO_GARANTIA(
-            // La misma cuenta lógica que usa garantia para sus coberturas.
-            "FONDO_DE_GARANTIA",
-            "El fondo de garantia",
-            "La billetera del fondo de garantia",
-            "RECARGO_MORA",
-            "Recargo por mora cobrado, pago ");
+record DestinoDelCobro(String tipoTransaccion, String glosa) {
 
-    /** El tipo de obligación que NO es del grupo. */
+    /** La cuenta logica del plan de cuentas donde se asienta lo que entra al pozo de los grupos. */
+    static final String CUENTA_LOGICA = "SALDO_GRUPOS";
+
+    /** Como se nombra en un rechazo. */
+    static final String BILLETERA = "La billetera del grupo";
+
+    /** El valor del campo {@code destino} de {@code aporte_aplicado}: se conserva por compatibilidad, ya solo existe uno. */
+    static final String DESTINO_DEL_EVENTO = "GRUPO";
+
+    /** El tipo de obligacion historica que NO es una cuota. */
     static final String RECARGO_MORA = "RECARGO_MORA";
 
-    final String cuentaLogica;
-    final String quien;
-    final String billetera;
-    final String tipoTransaccion;
-    final String glosa;
-
-    DestinoDelCobro(String cuentaLogica, String quien, String billetera, String tipoTransaccion, String glosa) {
-        this.cuentaLogica = cuentaLogica;
-        this.quien = quien;
-        this.billetera = billetera;
-        this.tipoTransaccion = tipoTransaccion;
-        this.glosa = glosa;
-    }
+    private static final DestinoDelCobro APORTE = new DestinoDelCobro("APORTE_A_GRUPO", "Aporte cobrado, pago ");
+    private static final DestinoDelCobro RECARGO =
+            new DestinoDelCobro("RECARGO_MORA", "Recargo por mora cobrado, pago ");
 
     static DestinoDelCobro de(Optional<String> tipoDeObligacion) {
-        return tipoDeObligacion.filter(RECARGO_MORA::equals).isPresent() ? FONDO_GARANTIA : GRUPO;
-    }
-
-    /** La billetera que recibe, en esa moneda: la del grupo, o la de sistema del fondo (una por moneda). */
-    Optional<UUID> cuenta(
-            DSLContext dsl, DestinoRepositorio destinos, CuentasDeSistemaRepositorio sistema, UUID grupoId, Moneda m) {
-        return this == FONDO_GARANTIA
-                ? sistema.fondoDeGarantia(dsl, m)
-                : destinos.cuentaDeGrupoEn(dsl, grupoId, m.name());
+        return tipoDeObligacion.filter(RECARGO_MORA::equals).isPresent() ? RECARGO : APORTE;
     }
 }

@@ -106,9 +106,9 @@ final class FixturaDeAportes {
                 """
                 INSERT INTO aportes.obligacion_aporte
                     (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado,
-                     moneda, monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia,
+                     moneda, monto_pagado, monto_recargo, monto_condonado,
                      estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
-                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', ?, ?, 0, 0, 0, 0,
+                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', ?, ?, 0, 0, 0,
                         'PENDIENTE', current_date + ?, current_date + ?, 0, 0)
                 """,
                 obligacion,
@@ -121,6 +121,28 @@ final class FixturaDeAportes {
                 diasHastaVencer,
                 diasHastaVencer);
         return new Obligacion(obligacion, grupo, participante);
+    }
+
+    /**
+     * H2.S1.M9 · una obligacion {@code RECARGO_MORA} HISTORICA (de antes del retiro del trabajo diario): el servicio ya no
+     * crea recargos, pero las que existan se siguen pudiendo pagar. Se inserta como la habria dejado el trabajo viejo.
+     */
+    UUID recargoHistorico(UUID origenId, String monto) {
+        UUID id = UUID.randomUUID();
+        dsl.execute(
+                """
+                INSERT INTO aportes.obligacion_aporte
+                    (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado,
+                     moneda, monto_pagado, monto_recargo, monto_condonado,
+                     estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version, obligacion_origen_id)
+                SELECT ?, grupo_id, periodo_id, cupo_id, participante_id, 'RECARGO_MORA', ?,
+                       moneda, 0, 0, 0, 'PENDIENTE', current_date + 1, current_date + 1, 0, 0, id
+                  FROM aportes.obligacion_aporte WHERE id = ?
+                """,
+                id,
+                new BigDecimal(monto),
+                origenId);
+        return id;
     }
 
     /** La politica de mora del grupo. Sin ella no se genera recargo, y esta bien. */

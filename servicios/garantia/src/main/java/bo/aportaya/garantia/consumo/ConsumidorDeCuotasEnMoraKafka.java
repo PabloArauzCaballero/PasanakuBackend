@@ -73,9 +73,22 @@ public class ConsumidorDeCuotasEnMoraKafka {
                     uuid(cuerpo, "cupoId"),
                     uuid(cuerpo, "participanteId"),
                     Dinero.de(monto.setScale(2).toPlainString(), Moneda.valueOf(texto(cuerpo, "moneda"))),
-                    cuerpo.path("diasMora").asInt());
+                    cuerpo.path("diasMora").asInt(),
+                    finDeGracia(cuerpo));
         } catch (JsonProcessingException | IllegalArgumentException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
+        }
+    }
+
+    /** Opcional (aportes 2.4.0): ISO yyyy-MM-dd; si viene mal formado se RECHAZA, no se adivina. */
+    private static java.time.LocalDate finDeGracia(JsonNode cuerpo) {
+        if (!cuerpo.hasNonNull("finDeGracia")) {
+            return null;
+        }
+        try {
+            return java.time.LocalDate.parse(cuerpo.get("finDeGracia").asText());
+        } catch (java.time.format.DateTimeParseException malo) {
+            throw new IllegalArgumentException("finDeGracia no es una fecha ISO yyyy-MM-dd");
         }
     }
 

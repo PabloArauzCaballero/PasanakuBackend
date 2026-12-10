@@ -76,8 +76,9 @@ public class AvisosDelCiclo {
             }
             // R12-06: «se vio el cobro de este pago», se avise o no. El aplicado decide por esto, no por el conteo.
             consumidos.registrar(dsl, cobro.pagoId(), MARCA_PAGO_VISTO);
-            // R12-04: solo el aporte al grupo tiene plantilla de «aporte registrado». Un RECARGO_MORA (va al fondo de
-            // garantia) u otro tipo NO se avisa con ese texto: se registra y no sale nada (no hay plantilla aprobada).
+            // R12-04: solo el aporte al grupo tiene plantilla de «aporte registrado». Un RECARGO_MORA (historico:
+            // desde H2.S1.M9 entra al pozo, no a un fondo) u otro tipo NO se avisa con ese texto: se registra y no sale
+            // nada (no hay plantilla aprobada).
             if (cobro.tipo() != null && !TIPO_AVISADO.equals(cobro.tipo())) {
                 BITACORA.info(
                         "pago {}: tipo de cobro {} sin aviso aprobado; no se notifica", cobro.pagoId(), cobro.tipo());

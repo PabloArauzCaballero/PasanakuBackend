@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.retiro_rechazado",
+  "description": "Carga de aportaya.nucleo_financiero.retiro_rechazado. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/ResolucionDeRetiro.java",
+  "type": "object",
+  "properties": {
+    "cuentaBilleteraId": {
+      "type": "string"
+    },
+    "motivo": {}
+  },
+  "required": [
+    "cuentaBilleteraId",
+    "motivo"
+  ],
+  "additionalProperties": false
+}

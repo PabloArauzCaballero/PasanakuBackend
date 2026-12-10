@@ -7,9 +7,9 @@ clase: ObligacionAporte
 modulo: "03 — Aportes, Pagos QR y Conciliación"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 22
+columnas: 21
 fk_salientes: 7
-fk_entrantes: 8
+fk_entrantes: 7
 append_only: false
 ---
 
@@ -35,7 +35,6 @@ append_only: false
 | `monto_pagado` | DECIMAL(14,2) | — | no | CK: >= 0 |
 | `monto_recargo` | DECIMAL(14,2) | — | no | CK: >= 0 |
 | `monto_condonado` | DECIMAL(14,2) | — | no | CK: >= 0 |
-| `monto_cubierto_garantia` | DECIMAL(14,2) | — | no | CK: >= 0 |
 | `saldo_pendiente` | DECIMAL(14,2) | — | no | GENERATED |
 | `estado` | VARCHAR(30) | IDX | no | CK, IDX |
 | `fecha_vencimiento` | DATE | IDX | no | IDX |
@@ -70,7 +69,6 @@ append_only: false
 | --- | --- | :-: | --- |
 | [[cargo_comision]] | `obligacion_id` | ↗ 11 | [[cargo_comision.obligacion_id → obligacion_aporte]] |
 | [[cobertura_incumplimiento]] | `obligacion_id` | ↗ 08 | [[cobertura_incumplimiento.obligacion_id → obligacion_aporte]] |
-| [[cobertura_respaldo_linea]] | `obligacion_id` | ↗ 08 | [[cobertura_respaldo_linea.obligacion_id → obligacion_aporte]] |
 | [[obligacion_aporte]] | `obligacion_origen_id` | 03 | [[obligacion_aporte.obligacion_origen_id → obligacion_aporte]] |
 | [[orden_cobro]] | `obligacion_id` | 03 | [[orden_cobro.obligacion_id → obligacion_aporte]] |
 | [[pago]] | `obligacion_id` | 03 | [[pago.obligacion_id → obligacion_aporte]] |
@@ -79,7 +77,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[cargo_comision]] · [[cobertura_incumplimiento]] · [[cobertura_respaldo_linea]] · [[cupo]] · [[grupo]] · [[obligacion_aporte]] · [[orden_cobro]] · [[pago]] · [[participante]] · [[periodo]] · [[plan_regularizacion]] · [[politica_mora]] · [[registro_incumplimiento]] · [[transferencia_p2p]]
+[[cargo_comision]] · [[cobertura_incumplimiento]] · [[cupo]] · [[grupo]] · [[obligacion_aporte]] · [[orden_cobro]] · [[pago]] · [[participante]] · [[periodo]] · [[plan_regularizacion]] · [[politica_mora]] · [[registro_incumplimiento]] · [[transferencia_p2p]]
 
 ## Notas del modelo
 
@@ -89,8 +87,7 @@ append_only: false
 > para tipo = 'APORTE_PERIODICO': un cupo debe
 > exactamente un aporte por periodo.
 > saldo_pendiente = monto_esperado + monto_recargo
-> - monto_pagado - monto_condonado
-> - monto_cubierto_garantia  (columna generada).
+> - monto_pagado - monto_condonado  (columna generada).
 
 ## Ver también
 

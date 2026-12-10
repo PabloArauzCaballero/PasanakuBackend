@@ -56,7 +56,7 @@ asiento inverso enlazado por `asiento_reversa_id` (R-AUD-06).
 | --- | --- |
 | `aportaya.nucleo_financiero.asiento_registrado` | Se confirmó un asiento cuadrado (CU-24) |
 | `aportaya.nucleo_financiero.asiento_reversado` | Se corrigió un asiento con su inverso (CU-24) |
-| `aportaya.nucleo_financiero.aporte_aplicado` | Un `aportes.aporte_cobrado` movió el dinero: lleva `pagoId`, `obligacionId`, `transaccionId`, `asientoId`, `monto` y `moneda` (carril I), y desde 2026-10-16 `destino` (`GRUPO` o `FONDO_GARANTIA`) |
+| `aportaya.nucleo_financiero.aporte_aplicado` | Un `aportes.aporte_cobrado` movió el dinero: lleva `pagoId`, `obligacionId`, `transaccionId`, `asientoId`, `monto` y `moneda` (carril I), y desde 2026-10-16 `destino` (siempre `GRUPO` desde H2.S1.M9: se conserva el campo por compatibilidad) |
 
 ## Eventos que consume
 
@@ -65,7 +65,7 @@ asiento inverso enlazado por `asiento_reversa_id` (R-AUD-06).
 | `aportaya.garantia.fondo_devuelto` | `garantia` | Registra en el mayor el `asiento` que propone el fondo (CU-24, D24), una sola vez por evento. Los eventos `respaldo_*` y `cobertura_empresarial_*` ya no existen: no tienen consumidor (H2.S1.M1) |
 | `aportaya.identidad.usuario_registrado` | `identidad` | Abre la billetera `USUARIO` de la persona (BOB, `SIMPLIFICADA`, con la politica vigente): una sola vez por evento y por titular (`AperturaDeBilleteras`, carril Q) |
 | `aportaya.grupos.grupo_creado` | `grupos` | Abre la billetera `GRUPO` (BOB, titular el grupo, R-GRP-04): una sola vez por evento y por grupo (`AperturaDeBilleteras`, carril Q). El diseno lo llama `grupo_activado`, que `grupos` nunca emite |
-| `aportaya.aportes.aporte_cobrado` | `aportes` | Con canal `BILLETERA_MOVIL`: debita la billetera del participante, acredita la del grupo (`APORTE_A_GRUPO`) y asienta DEBE `SALDO_USUARIOS` (2.1.01) / HABER `SALDO_GRUPOS` (2.1.02) en la MISMA transaccion (`ConsumoDeAportes`). Con `tipo = RECARGO_MORA` (2026-10-16) la contrapartida es la billetera de sistema `FONDO_GARANTIA` y la cuenta logica `FONDO_DE_GARANTIA`: el recargo no entra al pozo |
+| `aportaya.aportes.aporte_cobrado` | `aportes` | Con canal `BILLETERA_MOVIL`: debita la billetera del participante, acredita la del grupo (`APORTE_A_GRUPO`) y asienta DEBE `SALDO_USUARIOS` (2.1.01) / HABER `SALDO_GRUPOS` (2.1.02) en la MISMA transaccion (`ConsumoDeAportes`). Con `tipo = RECARGO_MORA` (obligacion HISTORICA: aportes ya no las crea, H2.S1.M9) la contrapartida es la misma billetera del grupo y `SALDO_GRUPOS`, con transaccion de tipo `RECARGO_MORA` para el tablero de intereses por mora (supuesto S3, a confirmar con Pablo) |
 
 ### Mayor del socio (MKT Ola 2 · L2)
 

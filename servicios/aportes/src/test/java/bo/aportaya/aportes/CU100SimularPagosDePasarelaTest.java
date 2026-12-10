@@ -140,9 +140,9 @@ class CU100SimularPagosDePasarelaTest extends BaseDeAportes {
         dslFixtura.execute(
                 """
                 INSERT INTO aportes.obligacion_aporte (id, grupo_id, periodo_id, cupo_id, participante_id, tipo,
-                    monto_esperado, moneda, monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia,
+                    monto_esperado, moneda, monto_pagado, monto_recargo, monto_condonado,
                     estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
-                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', ?::numeric, 'BOB', 0, 0, 0, 0, 'PENDIENTE',
+                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', ?::numeric, 'BOB', 0, 0, 0, 'PENDIENTE',
                     current_date + 10, current_date + 10, 0, 0)""",
                 obligacion,
                 p.grupoId(),

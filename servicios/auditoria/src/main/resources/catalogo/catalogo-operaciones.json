@@ -1287,7 +1287,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Una obligacion propia, con lo que falta pagar exacto",
-    "explicacionNegocio": "Lo que la app necesita para pagar sin tomar el monto de la URL (regla 91.1.5): el saldo pendiente exacto (esperado + recargo - pagado - condonado - cubierto por garantia) con su moneda, el vencimiento, el estado y el periodo. Solo contesta si la obligacion es de la persona de la sesion: la pertenencia participante -> usuario la afirma `grupos`, como en el cobro (F1.L1.M07). La de otra persona, o una que no existe, es 404 sin cuerpo: no se confirma que exista.",
+    "explicacionNegocio": "Lo que la app necesita para pagar sin tomar el monto de la URL (regla 91.1.5): el saldo pendiente exacto (esperado + recargo - pagado - condonado) con su moneda, el vencimiento, el estado y el periodo. Solo contesta si la obligacion es de la persona de la sesion: la pertenencia participante -> usuario la afirma `grupos`, como en el cobro (F1.L1.M07). La de otra persona, o una que no existe, es 404 sin cuerpo: no se confirma que exista.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -2076,10 +2076,10 @@
         },
         {
           "nombre": "cubiertoMutual",
-          "tipo": "Dinero",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cubiertoMutual de la operación"
+          "descripcion": "DEPRECADO desde 2.4.0 (H2.S1.M9): vale siempre 0.00. Se retira en 3.0.0 (fecha propuesta 2027-03-31, a confirmar con Pablo) cuando `entregas` deje de leerlo."
         },
         {
           "nombre": "faltante",
@@ -2112,10 +2112,7 @@
         "monto": {},
         "moneda": {}
       },
-      "cubiertoMutual": {
-        "monto": {},
-        "moneda": {}
-      },
+      "cubiertoMutual": "Ejemplo de texto",
       "faltante": {
         "monto": {},
         "moneda": {}
@@ -2494,7 +2491,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Lo aportado por cada participante de un grupo, sin recargos ni cobertura del fondo",
-    "explicacionNegocio": "Lo que `garantia` necesita para disolver un grupo con las cifras de su dueno (regla 98.1.1). «Aportado» = aportes COBRADOS y CONFIRMADOS: pagos ACREDITADOS (estado vigente segun el historial) de obligaciones de tipo APORTE_PERIODICO, SIN recargos de mora, SIN lo cubierto por el fondo de garantia (canal FONDO_GARANTIA) y SIN aportes al fondo ni comisiones (decision de Pablo, 2026-12-10, D24). Un bloque por moneda (regla 91.1.2): nunca se suman monedas distintas. Los importes son cadenas decimales exactas. Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Version 1.1.0 del contrato (aditiva).",
+    "explicacionNegocio": "Lo que `garantia` necesita para disolver un grupo con las cifras de su dueno (regla 98.1.1). «Aportado» = aportes COBRADOS y CONFIRMADOS: pagos ACREDITADOS (estado vigente segun el historial) de obligaciones de tipo APORTE_PERIODICO, SIN recargos de mora, SIN lo que el fondo del grupo cubre por subrogacion (no es un pago) y SIN aportes al fondo ni comisiones (decision de Pablo, 2026-12-10, D24). Un bloque por moneda (regla 91.1.2): nunca se suman monedas distintas. Los importes son cadenas decimales exactas. Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Version 1.1.0 del contrato (aditiva).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",

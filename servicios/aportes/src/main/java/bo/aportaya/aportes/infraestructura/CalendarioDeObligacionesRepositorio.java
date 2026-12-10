@@ -48,9 +48,9 @@ public class CalendarioDeObligacionesRepositorio {
                         INSERT INTO aportes.obligacion_aporte
                             (id, grupo_id, periodo_id, cupo_id, participante_id, politica_mora_id, tipo,
                              monto_esperado, moneda, monto_pagado, monto_recargo, monto_condonado,
-                             monto_cubierto_garantia, estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
+                             estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
                         VALUES (?, ?, ?, ?, ?, ?, 'APORTE_PERIODICO',
-                                ?, ?, 0, 0, 0, 0, 'PENDIENTE', ?, ?, 0, 0)
+                                ?, ?, 0, 0, 0, 'PENDIENTE', ?, ?, 0, 0)
                         ON CONFLICT DO NOTHING
                         RETURNING id
                         """,

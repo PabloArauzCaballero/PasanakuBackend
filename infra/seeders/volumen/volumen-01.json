@@ -20,7 +20,7 @@
           "apellidos": "Valentín Serrato",
           "telefono_e164": "+59179010001",
           "correo": "strujillo.v01217@volumen.pasanaku.test",
-          "fecha_nacimiento": "1980-11-25",
+          "fecha_nacimiento": "1980-12-03",
           "estado": "ACTIVO",
           "nivel_kyc": "COMPLETO",
           "idioma": "es-BO",
@@ -35,7 +35,7 @@
           "apellidos": "Villa Sotelo",
           "telefono_e164": "+59179010002",
           "correo": "luciajimenez.v01088@volumen.pasanaku.test",
-          "fecha_nacimiento": "1963-04-23",
+          "fecha_nacimiento": "1963-05-01",
           "estado": "ACTIVO",
           "nivel_kyc": "INTERMEDIO",
           "idioma": "es-BO",
@@ -50,7 +50,7 @@
           "apellidos": "Ballesteros Acosta",
           "telefono_e164": "+59179010003",
           "correo": "kmuniz.v01696@volumen.pasanaku.test",
-          "fecha_nacimiento": "1979-05-13",
+          "fecha_nacimiento": "1979-05-21",
           "estado": "ACTIVO",
           "nivel_kyc": "INTERMEDIO",
           "idioma": "es-BO",
@@ -65,7 +65,7 @@
           "apellidos": "Murillo Villarreal",
           "telefono_e164": "+59179010004",
           "correo": "hrobledo.v01370@volumen.pasanaku.test",
-          "fecha_nacimiento": "1980-04-26",
+          "fecha_nacimiento": "1980-05-04",
           "estado": "ACTIVO",
           "nivel_kyc": "BASICO",
           "idioma": "es-BO",
@@ -80,7 +80,7 @@
           "apellidos": "Montenegro Balderas",
           "telefono_e164": "+59179010005",
           "correo": "veronicaamay.v01474@volumen.pasanaku.test",
-          "fecha_nacimiento": "1982-04-16",
+          "fecha_nacimiento": "1982-04-24",
           "estado": "ACTIVO",
           "nivel_kyc": "COMPLETO",
           "idioma": "es-BO",
@@ -95,7 +95,7 @@
           "apellidos": "Saucedo Martínez",
           "telefono_e164": "+59179010006",
           "correo": "hernanhernad.v01313@volumen.pasanaku.test",
-          "fecha_nacimiento": "1995-08-14",
+          "fecha_nacimiento": "1995-08-22",
           "estado": "ACTIVO",
           "nivel_kyc": "INTERMEDIO",
           "idioma": "es-BO",
@@ -2509,7 +2509,6 @@
           "monto_pagado": 100.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-48 days"
@@ -2561,7 +2560,6 @@
           "monto_pagado": 100.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-48 days"
@@ -2613,7 +2611,6 @@
           "monto_pagado": 100.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-48 days"
@@ -2665,7 +2662,6 @@
           "monto_pagado": 100.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-48 days"
@@ -2717,7 +2713,6 @@
           "monto_pagado": 100.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-48 days"
@@ -2769,7 +2764,6 @@
           "monto_pagado": 100.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-48 days"
@@ -2828,7 +2822,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-40 days"
@@ -2883,7 +2876,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-40 days"
@@ -2938,7 +2930,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-40 days"
@@ -2993,7 +2984,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-40 days"
@@ -3048,7 +3038,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-40 days"
@@ -3103,7 +3092,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-40 days"
@@ -3125,7 +3113,7 @@
     {
       "tabla": "obligacion_aporte",
       "conflicto": [],
-      "comentario": "Período 2: cinco pagados y uno cubierto por el fondo. La obligación de USRV01004 tiene monto_recargo 10,00 (2 % de 500) y monto_cubierto_garantia 500,00; su saldo_pendiente derivado queda en 10,00 — el recargo NO lo cubre el fondo, lo debe el moroso.",
+      "comentario": "Período 2: cinco pagados y uno en mora. La obligación de USRV01004 (monto_recargo 10,00, 2 % de 500) sigue impaga: la cubre el fondo del grupo por subrogación (H3.S3.M2/M3, deuda con el fondo en `deuda_participante`) y su saldo_pendiente derivado es 510,00 — la cuota se debe aunque el fondo haya puesto la plata.",
       "filas": [
         {
           "grupo_id": {
@@ -3165,7 +3153,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-13 days"
@@ -3220,7 +3207,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-13 days"
@@ -3275,7 +3261,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-13 days"
@@ -3330,8 +3315,7 @@
           "monto_pagado": 0,
           "monto_recargo": 10.0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 500.0,
-          "estado": "CUBIERTO_POR_GARANTIA",
+          "estado": "EN_MORA",
           "fecha_vencimiento": {
             "$fecha": "-13 days"
           },
@@ -3383,7 +3367,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-13 days"
@@ -3438,7 +3421,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-13 days"
@@ -3458,28 +3440,6 @@
       ]
     },
     {
-      "tabla": "politica_cobertura",
-      "solo_si_vacia": true,
-      "conflicto": "ninguno",
-      "filas": [
-        {
-          "porcentaje_constitucion": 5.0,
-          "dias_mora_para_activar": 5,
-          "porcentaje_maximo_cobertura_por_aporte": 100.0,
-          "tope_cobertura_por_participante": 3000.0,
-          "tope_cobertura_por_periodo": 10000.0,
-          "max_coberturas_por_participante": 3,
-          "requiere_aprobacion_manual_desde": 2000.0,
-          "plazo_recuperacion_dias": 90,
-          "tasa_recargo_recuperacion": 1.5,
-          "vigente_desde": {
-            "$sql": "(now() - interval '5 days')"
-          }
-        }
-      ],
-      "comentario": "SINTETICO y SOLO DEV: valores sin procedencia que antes sembraba minimos/02 (regla 97.4.1, F3.L2.M14). Existe solo porque fondo_garantia.politica_cobertura_id es NOT NULL; se va con la contraccion de politica_cobertura (DECISION_REQUIRED de Pablo). Ningun codigo lee sus umbrales: la cobertura manual se retiro (F1.L2.M02)."
-    },
-    {
       "tabla": "fondo_garantia",
       "conflicto": [],
       "filas": [
@@ -3488,9 +3448,6 @@
           "grupo_id": {
             "$ref": "grupo",
             "codigo_publico": "GRP-V01-01"
-          },
-          "politica_cobertura_id": {
-            "$sql": "(SELECT id FROM politica_cobertura LIMIT 1)"
           },
           "cuenta_contable_id": {
             "$ref": "cuenta_contable",
@@ -9707,7 +9664,7 @@
     {
       "tabla": "cuenta_bancaria_beneficiario",
       "conflicto": [],
-      "comentario": "Cuentas de destino verificadas por microdepósito. `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.",
+      "comentario": "Cuentas de destino verificadas por microdepósito (datos de v01stración SINTÉTICOS; `verificacion_ref` es una referencia ficticia del verificador, R10-14: sin ella la base no acepta VERIFICADA). `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.",
       "filas": [
         {
           "usuario_id": {
@@ -9730,6 +9687,7 @@
           "verificada_en": {
             "$sql": "(now() - interval '5 days') - interval '40 days'"
           },
+          "verificacion_ref": "V01-SINTETICO-VERIFICADOR-01",
           "bloqueada_hasta": null,
           "version_llave": 1
         },
@@ -9754,6 +9712,7 @@
           "verificada_en": {
             "$sql": "(now() - interval '5 days') - interval '38 days'"
           },
+          "verificacion_ref": "V01-SINTETICO-VERIFICADOR-05",
           "bloqueada_hasta": null,
           "version_llave": 1
         },
@@ -9776,8 +9735,36 @@
           "estado_verificacion": "PENDIENTE",
           "metodo_verificacion": null,
           "verificada_en": null,
+          "verificacion_ref": null,
           "bloqueada_hasta": null,
           "version_llave": 1
+        }
+      ]
+    },
+    {
+      "tabla": "turno_del_grupo",
+      "conflicto": [],
+      "comentario": "Réplica en entregas del turno que publica grupos (pacto turnos-asignados v2), con el usuario del titular: sin ella la base no sabe a quién se le paga y R-DES-02 (R10-01) rechaza la orden. El titular sale del participante del grupo, el mismo dato que publicaría grupos. Datos de v01stración SINTÉTICOS.",
+      "filas": [
+        {
+          "turno_id": {
+            "$sql": "(SELECT e.turno_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V01-01' AND pe.numero = 1)"
+          },
+          "grupo_id": {
+            "$sql": "(SELECT e.grupo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V01-01' AND pe.numero = 1)"
+          },
+          "periodo_id": {
+            "$sql": "(SELECT e.periodo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V01-01' AND pe.numero = 1)"
+          },
+          "cupo_id": {
+            "$sql": "(SELECT e.cupo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V01-01' AND pe.numero = 1)"
+          },
+          "titular_participante_id": {
+            "$sql": "(SELECT e.beneficiario_participante_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V01-01' AND pe.numero = 1)"
+          },
+          "titular_usuario_id": {
+            "$sql": "(SELECT p.usuario_id FROM participante p WHERE p.id = (SELECT e.beneficiario_participante_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V01-01' AND pe.numero = 1))"
+          }
         }
       ]
     },
@@ -9968,7 +9955,7 @@
     {
       "tabla": "evaluacion_antifraude",
       "conflicto": [],
-      "comentario": "Dos evaluaciones del motor: la del retiro que quedó en revisión y la de un aporte que pasó limpio. Guardar las reglas disparadas es lo que permite explicarle a la persona por qué se le frenó la operación.",
+      "comentario": "Dos evaluaciones del motor: la del retiro autorizado en enfriamiento y la de un aporte que pasó limpio. Guardar las reglas disparadas es lo que permite explicarle a la persona por qué se le frenó la operación.",
       "filas": [
         {
           "transaccion_id": null,

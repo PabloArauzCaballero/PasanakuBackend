@@ -1,0 +1,28 @@
+$ [base con el esquema ANTERIOR + una obligacion sintetica con monto_cubierto_garantia = 100.00]
+$ psql -v contraer_h2s1m9=1 -f sql/aplicar.sql
+psql:15_infra/contract_h2s1m9_cobertura_vieja.sql:57: ERROR:  H2.S1.M9 contract: 1 obligaciones con monto_cubierto_garantia distinto de cero; no se borra nada (la decision es de Pablo, con respaldo)
+exit 3
+$ psql -f sql/aplicar.sql   (SIN la bandera: falla por la FK de la fila sintetica huerfana, ajena al cambio; el EXPAND se deshace con el rollback)
+psql:20_claves/03_aportes_pagos_qr.sql:155: ERROR:  insert or update on table "obligacion_aporte" violates foreign key constraint "fk_obligacion_aporte_cupo_id"
+exit 3
+ politica_cobertura_id nullable=NO
+
+ monto_cubierto_garantia sigue: 1
+
+--- se quita la fila sintetica (DELETE de MI fila de prueba) y se reintenta con la bandera
+SET
+DELETE 1
+psql:15_infra/contract_h2s1m9_cobertura_vieja.sql:57: NOTICE:  H2.S1.M9 contract: obligacion_aporte.monto_cubierto_garantia quitada y saldo_pendiente regenerada
+psql:15_infra/contract_h2s1m9_cobertura_vieja.sql:57: NOTICE:  H2.S1.M9 contract: fondo_garantia.politica_cobertura_id quitada
+psql:15_infra/contract_h2s1m9_cobertura_vieja.sql:57: NOTICE:  H2.S1.M9 contract: garantia.politica_cobertura eliminada
+exit 0
+--- segunda corrida con la bandera (idempotente)
+exit 0
+ politica_cobertura: NO EXISTE
+
+ monto_cubierto_garantia columnas: 0
+
+ saldo_pendiente generada: (((monto_esperado + monto_recargo) - monto_pagado) - monto_condonado)
+
+ canal CHECK pago: CHECK (((canal)::text = ANY ((ARRAY['BILLETERA_MOVIL'::character varying, 'COMPENSACION_INTERNA'::character varying, 'EFECTIVO_AL_ORGANIZADOR'::character varying, 'QR_INTEROPERABLE'::character varying, 'TARJETA'::character varying, 'TRANSFERENCIA_BANCARIA'::character varying])::text[])))
+

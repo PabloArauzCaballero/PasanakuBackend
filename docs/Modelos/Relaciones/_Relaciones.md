@@ -161,7 +161,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[movimiento_reserva]] | `responsable_id` | [[usuario]] | 08 → 01 | no | [[movimiento_reserva.responsable_id → usuario\|ver]] |
 | [[plan_contingencia]] | `acuerdo_grupo_id` | [[acuerdo]] | 08 → 02 | sí | [[plan_contingencia.acuerdo_grupo_id → acuerdo\|ver]] |
 | [[plan_contingencia]] | `grupo_id` | [[grupo]] | 08 → 02 | no | [[plan_contingencia.grupo_id → grupo\|ver]] |
-| [[politica_cobertura]] | `grupo_id` | [[grupo]] | 08 → 02 | sí | [[politica_cobertura.grupo_id → grupo\|ver]] |
 | [[politica_sancion]] | `grupo_id` | [[grupo]] | 08 → 02 | sí | [[politica_sancion.grupo_id → grupo\|ver]] |
 | [[promesa_pago]] | `registrada_por` | [[usuario]] | 08 → 01 | sí | [[promesa_pago.registrada_por → usuario\|ver]] |
 | [[recuperacion_respaldo]] | `pago_id` | [[pago]] | 08 → 03 | no | [[recuperacion_respaldo.pago_id → pago\|ver]] |
@@ -713,7 +712,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[evidencia_incumplimiento.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
 | [[fondo_garantia.cuenta_contable_id → cuenta_contable]] | [[cuenta_contable]] | ↗ | no |
 | [[fondo_garantia.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
-| [[fondo_garantia.politica_cobertura_id → politica_cobertura]] | [[politica_cobertura]] | — | no |
 | [[gestion_cobranza.estrategia_id → estrategia_cobranza]] | [[estrategia_cobranza]] | — | no |
 | [[gestion_cobranza.gestor_asignado_id → usuario]] | [[usuario]] | ↗ | sí |
 | [[gestion_cobranza.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
@@ -734,7 +732,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[movimiento_reserva.responsable_id → usuario]] | [[usuario]] | ↗ | no |
 | [[plan_contingencia.acuerdo_grupo_id → acuerdo]] | [[acuerdo]] | ↗ | sí |
 | [[plan_contingencia.grupo_id → grupo]] | [[grupo]] | ↗ | no |
-| [[politica_cobertura.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
 | [[politica_sancion.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
 | [[promesa_pago.gestion_id → gestion_cobranza]] | [[gestion_cobranza]] | — | no |
 | [[promesa_pago.registrada_por → usuario]] | [[usuario]] | ↗ | sí |

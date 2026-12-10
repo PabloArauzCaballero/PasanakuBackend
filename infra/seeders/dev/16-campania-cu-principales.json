@@ -449,7 +449,6 @@
           "monto_pagado": 0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PENDIENTE",
           "fecha_vencimiento": {
             "$fecha": "25 days"

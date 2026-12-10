@@ -30,8 +30,7 @@ public class RecaudoRepositorio {
                         DSL.field("grupo_id", UUID.class),
                         DSL.field("moneda", String.class),
                         DSL.field("monto_esperado", BigDecimal.class),
-                        DSL.field("monto_pagado", BigDecimal.class),
-                        DSL.field("monto_cubierto_garantia", BigDecimal.class))
+                        DSL.field("monto_pagado", BigDecimal.class))
                 .from(DSL.table(DSL.name("aportes", "obligacion_aporte")))
                 .where(DSL.field("periodo_id", UUID.class).eq(periodoId))
                 .and(DSL.field("tipo", String.class).eq("APORTE_PERIODICO"))
@@ -55,8 +54,7 @@ public class RecaudoRepositorio {
                     return new RecaudoDelPeriodo.Obligacion(
                             f.get("id", UUID.class),
                             Dinero.de(f.get("monto_esperado", BigDecimal.class), m),
-                            Dinero.de(f.get("monto_pagado", BigDecimal.class), m),
-                            Dinero.de(f.get("monto_cubierto_garantia", BigDecimal.class), m));
+                            Dinero.de(f.get("monto_pagado", BigDecimal.class), m));
                 })
                 .toList();
         return new Fila(grupoId, moneda, obligaciones);

@@ -1251,7 +1251,6 @@
           "monto_pagado": 100.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-43 days"
@@ -1303,7 +1302,6 @@
           "monto_pagado": 100.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-43 days"
@@ -1355,7 +1353,6 @@
           "monto_pagado": 100.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-43 days"
@@ -1407,7 +1404,6 @@
           "monto_pagado": 100.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-43 days"
@@ -1459,7 +1455,6 @@
           "monto_pagado": 100.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-43 days"
@@ -1511,7 +1506,6 @@
           "monto_pagado": 100.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-43 days"
@@ -1570,7 +1564,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-35 days"
@@ -1625,7 +1618,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-35 days"
@@ -1680,7 +1672,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-35 days"
@@ -1735,7 +1726,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-35 days"
@@ -1790,7 +1780,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-35 days"
@@ -1845,7 +1834,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-35 days"
@@ -1867,7 +1855,7 @@
     {
       "tabla": "obligacion_aporte",
       "conflicto": [],
-      "comentario": "Período 2: cinco pagados y uno cubierto por el fondo. La obligación de USR000004 tiene monto_recargo 10,00 (2 % de 500) y monto_cubierto_garantia 500,00; su saldo_pendiente derivado queda en 10,00 — el recargo NO lo cubre el fondo, lo debe el moroso.",
+      "comentario": "Período 2: cinco pagados y uno en mora. La obligación de USR000004 (monto_recargo 10,00, 2 % de 500) sigue impaga: la cubre el fondo del grupo por subrogación (H3.S3.M2/M3, deuda con el fondo en `deuda_participante`) y su saldo_pendiente derivado es 510,00 — la cuota se debe aunque el fondo haya puesto la plata.",
       "filas": [
         {
           "grupo_id": {
@@ -1907,7 +1895,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-8 days"
@@ -1962,7 +1949,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-8 days"
@@ -2017,7 +2003,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-8 days"
@@ -2072,8 +2057,7 @@
           "monto_pagado": 0,
           "monto_recargo": 10.0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 500.0,
-          "estado": "CUBIERTO_POR_GARANTIA",
+          "estado": "EN_MORA",
           "fecha_vencimiento": {
             "$fecha": "-8 days"
           },
@@ -2125,7 +2109,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-8 days"
@@ -2180,7 +2163,6 @@
           "monto_pagado": 500.0,
           "monto_recargo": 0,
           "monto_condonado": 0,
-          "monto_cubierto_garantia": 0,
           "estado": "PAGADO",
           "fecha_vencimiento": {
             "$fecha": "-8 days"

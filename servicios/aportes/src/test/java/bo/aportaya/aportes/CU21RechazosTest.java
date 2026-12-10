@@ -161,10 +161,10 @@ class CU21RechazosTest extends BaseDeAportes {
                         """
                         INSERT INTO aportes.obligacion_aporte
                             (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado, moneda,
-                             monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia,
+                             monto_pagado, monto_recargo, monto_condonado,
                              dias_mora, estado, fecha_vencimiento, fecha_fin_gracia, version)
                         VALUES (gen_random_uuid(), '%s', '%s', '%s', '%s', 'APORTE_PERIODICO', 500.00, 'BOB',
-                                0, 0, 0, 0, 0, 'PENDIENTE', current_date, current_date, 0)
+                                0, 0, 0, 0, 'PENDIENTE', current_date, current_date, 0)
                         """
                                 .formatted(
                                         fila.get(0, UUID.class),

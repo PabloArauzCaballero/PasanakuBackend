@@ -59,9 +59,9 @@ abstract class BaseDePeriodoRecaudado extends BaseDeReversaDeAporte {
                 """
                 INSERT INTO aportes.obligacion_aporte
                     (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado,
-                     moneda, monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia,
+                     moneda, monto_pagado, monto_recargo, monto_condonado,
                      estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
-                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', 500.00, 'BOB', 0, 0, 0, 0,
+                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', 500.00, 'BOB', 0, 0, 0,
                         'PENDIENTE', current_date + 10, current_date + 10, 0, 0)
                 """,
                 obligacion,
@@ -102,7 +102,7 @@ abstract class BaseDePeriodoRecaudado extends BaseDeReversaDeAporte {
     protected BigDecimal faltante(UUID periodo) {
         return (BigDecimal) dsl.fetchOne(
                         """
-                        SELECT sum(monto_esperado - least(monto_pagado, monto_esperado) - monto_cubierto_garantia)
+                        SELECT sum(monto_esperado - least(monto_pagado, monto_esperado))
                           FROM aportes.obligacion_aporte
                          WHERE periodo_id = ? AND tipo = 'APORTE_PERIODICO' AND estado <> 'ANULADO'
                         """,

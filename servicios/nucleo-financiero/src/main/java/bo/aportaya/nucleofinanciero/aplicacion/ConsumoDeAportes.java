@@ -6,7 +6,6 @@ import bo.aportaya.nucleofinanciero.dominio.Partida;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CuentasLogicas;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio.Cuenta;
-import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.DestinoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
@@ -112,7 +111,6 @@ public class ConsumoDeAportes {
     private final LibroDeBilletera libro;
     private final CU24RegistrarAsiento cu24;
     private final CuentasLogicas logicas;
-    private final CuentasDeSistemaRepositorio sistema;
     private final Outbox outbox;
     private final Reloj reloj;
     private final UUID cuentaPuenteDeCustodia;
@@ -125,7 +123,6 @@ public class ConsumoDeAportes {
             LibroDeBilletera libro,
             CU24RegistrarAsiento cu24,
             CuentasLogicas logicas,
-            CuentasDeSistemaRepositorio sistema,
             Outbox outbox,
             Reloj reloj,
             @org.springframework.beans.factory.annotation.Value("${aportaya.custodia.cuenta-puente}")
@@ -137,7 +134,6 @@ public class ConsumoDeAportes {
         this.libro = libro;
         this.cu24 = cu24;
         this.logicas = logicas;
-        this.sistema = sistema;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -178,17 +174,16 @@ public class ConsumoDeAportes {
         String deUsuarios = porQr
                 ? AvisosDeAportes.codigoDeLaCustodia(cuentas, cuentaPuenteDeCustodia, dsl, aporte)
                 : codigoDelPlan(SALDO_USUARIOS, aporte);
-        String deGrupos = codigoDelPlan(hacia.cuentaLogica, aporte);
+        String deGrupos = codigoDelPlan(DestinoDelCobro.CUENTA_LOGICA, aporte);
 
         // 2. Las dos billeteras EN ESA moneda, bloqueadas en orden de identificador (como CU-12: sin abrazo mortal).
-        // Sin la del fondo se rechaza SIN marcar, igual que sin la del grupo: el reproceso lo aplica cuando exista, y
-        // mientras tanto el recargo no cae en ninguna otra cuenta.
+        // Sin la del grupo se rechaza SIN marcar: el reproceso lo aplica cuando exista.
         UUID cuentaUsuario = porQr
                 ? cuentaPuenteDeCustodia
                 : destinos.cuentaDeUsuarioEn(dsl, aporte.usuarioId(), moneda)
                         .orElseThrow(() -> sinCuenta("El participante no tiene billetera en " + moneda + ".", aporte));
-        UUID cuentaGrupo = hacia.cuenta(dsl, destinos, sistema, aporte.grupoId(), monto.moneda())
-                .orElseThrow(() -> sinCuenta(hacia.quien + " no tiene billetera en " + moneda + ".", aporte));
+        UUID cuentaGrupo = destinos.cuentaDeGrupoEn(dsl, aporte.grupoId(), moneda)
+                .orElseThrow(() -> sinCuenta("El grupo no tiene billetera en " + moneda + ".", aporte));
         List<UUID> enOrden =
                 List.of(cuentaUsuario, cuentaGrupo).stream().sorted().toList();
         enOrden.forEach(id -> cuentas.bloquear(dsl, id));
@@ -203,7 +198,9 @@ public class ConsumoDeAportes {
         }
         if (!destino.operativa()) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(12, 3), hacia.billetera + " esta " + destino.estado() + ".", detalle(aporte));
+                    CodigoError.de(12, 3),
+                    DestinoDelCobro.BILLETERA + " esta " + destino.estado() + ".",
+                    detalle(aporte));
         }
         // El saldo sale del LIBRO, no de la cache: lo que autoriza un debito es lo que el libro dice ahora.
         if (!porQr && monto.esMayorQue(origen.disponible()) && !origen.permiteNegativo()) {
@@ -217,7 +214,7 @@ public class ConsumoDeAportes {
         // 3. El asiento PRIMERO (apunta a la transaccion que va a existir) y la transaccion con el asiento ya enlazado.
         UUID transaccionId = UUID.randomUUID();
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        String glosa = hacia.glosa + aporte.pagoId();
+        String glosa = hacia.glosa() + aporte.pagoId();
         var asiento = cu24.ejecutar(
                 dsl,
                 new EntradaAsiento(
@@ -232,7 +229,7 @@ public class ConsumoDeAportes {
         libro.registrarVinculada(
                 dsl,
                 transaccionId,
-                hacia.tipoTransaccion,
+                hacia.tipoTransaccion(),
                 ORIGEN_TRANSACCION,
                 aporte.obligacionId(),
                 "API",
@@ -257,8 +254,9 @@ public class ConsumoDeAportes {
                                 "asientoId", asiento.asientoId().toString(),
                                 "monto", monto.toString(),
                                 "moneda", moneda,
-                                // garantia lo lee para anotar el ingreso en su fondo (H1.S2.M1c). Campo sumado.
-                                "destino", hacia.name()),
+                                // Siempre GRUPO desde H2.S1.M9 (antes un recargo iba a FONDO_GARANTIA): se conserva el
+                                // campo.
+                                "destino", DestinoDelCobro.DESTINO_DEL_EVENTO),
                         aporte.correlationId()));
         return new Salida(Resultado.APLICADO, Optional.of(transaccionId), Optional.of(asiento.asientoId()));
     }

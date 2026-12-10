@@ -53,8 +53,7 @@ class GrupoPerfectoDevuelveElFondoResilienciaTest extends BaseDeGarantia {
     private Fondo fondo(String saldo, int aportantes) {
         UUID usuario = fixtura.usuario();
         var e = fixtura.escenario(usuario);
-        UUID politica = fixtura.politica(e.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(e.grupoId(), politica, saldo);
+        UUID fondo = fixtura.fondo(e.grupoId(), saldo);
         fixtura.aportarAlFondo(fondo, e.participanteId(), "100.00", saldo);
         for (int i = 1; i < aportantes; i++) {
             fixtura.aportarAlFondo(fondo, fixtura.otroParticipante(e.grupoId()), "100.00", saldo);
@@ -158,8 +157,7 @@ class GrupoPerfectoDevuelveElFondoResilienciaTest extends BaseDeGarantia {
     void conDeudaViva() {
         UUID usuario = fixtura.usuario();
         var e = fixtura.escenario(usuario);
-        UUID politica = fixtura.politica(e.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(e.grupoId(), politica, "100.00");
+        UUID fondo = fixtura.fondo(e.grupoId(), "100.00");
         fixtura.aportarAlFondo(fondo, e.participanteId(), "100.00", "100.00");
         UUID expediente = expedienteDe(e, usuario);
         fixturaDeDeudor.deuda(expediente, "50.00", Moneda.BOB, "VIGENTE");

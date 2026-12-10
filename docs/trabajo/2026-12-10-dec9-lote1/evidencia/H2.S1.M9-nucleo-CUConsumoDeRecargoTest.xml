@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:29:49.386Z" hostname="vm" time="10.243">
+  <properties/>
+  <testcase name="invalido: un recargo hacia un grupo sin billetera operativa (AP-CU12-03) no se asienta ni se marca, y el reproceso lo aplica cuando la billetera vuelve" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="1.246"/>
+  <testcase name="limite: el recargo ya no depende del fondo · sin mapeo contable del fondo y con su billetera congelada se aplica igual, al pozo" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.321"/>
+  <testcase name="compatibilidad: un evento SIN tipo (productor anterior) es un aporte al grupo, como siempre" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.265"/>
+  <testcase name="evento duplicado: el mismo recargo dos veces (mismo id de evento) mueve el dinero UNA vez" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.275"/>
+  <testcase name="cuadre: un recargo de Bs 25 cobrado baja la billetera del participante, sube la del GRUPO, NO mueve la del fondo, y el mayor asienta DEBE usuarios / HABER saldo de grupos por 25" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.382"/>
+  <testcase name="compensa: reversar (CU-14) el recargo cobrado devuelve los Bs 25 al participante y se los descuenta a la billetera del grupo, con una transaccion REVERSO; la original queda intacta" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.385"/>
+  <testcase name="reintento: el productor republica el mismo pago con OTRO id de evento · un solo asiento, misma transaccion" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.219"/>
+  <system-out><![CDATA[17:29:49.444 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+17:29:49.447 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+17:29:49.469 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+17:29:49.674 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+17:29:50.028 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+17:29:50.030 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+17:29:50.049 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+17:29:50.173 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+17:29:50.180 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+17:29:50.285 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 06fbbb531d873a6b3a0fab4c9fb6f3c70dac50629de0796bdc8dff6fdf06aa39
+17:29:50.534 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.360418118S
+17:29:50.540 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+17:29:50.540 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+17:29:50.541 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+17:29:50.542 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+17:29:50.873 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 8d5f9d27b130a0b96bdf589fbd1f6c171af7257bcb56e9f5de427c61d52569ed
+17:29:51.721 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.17934229S
+17:29:51.722 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32881/pasanaku?loggerLevel=OFF)
+17:29:56.080 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+17:29:56.082 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Want to hide some legacy columns from your queries? Use jOOQ's hidden column support: https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-database/codegen-database-hidden-columns/
+
+17:29:56.335 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+17:29:57.705 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=86b9673d-f7ed-4e1d-a921-74be36d32642, numero=1, origenTipo=PAGO, debe=25.00, haber=25.00
+17:29:58.054 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=4010da18-2688-4f28-8a55-d03d297434ce, numero=2, origenTipo=PAGO, debe=25.00, haber=25.00
+17:29:58.318 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=730fbdfe-3b96-4959-9e32-9569db621258, numero=3, origenTipo=PAGO, debe=25.00, haber=25.00
+17:29:58.576 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=5464ef0e-208c-4501-a10f-38a9c02ebd31, numero=4, origenTipo=PAGO, debe=25.00, haber=25.00
+17:29:58.891 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=fb3a5c34-2d7a-4ae2-b524-f891e6677642, numero=5, origenTipo=PAGO, debe=25.00, haber=25.00
+ASIENTO | recargo historico | DEBE SU.BOB.22c835 25.00 | HABER SG.BOB.22c835 25.00 | suma debe = suma haber = 25.00 | participante 100.00 -> 75.00 | grupo 25.00 | fondo +0
+17:29:59.217 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=b0e91650-0dd9-4ec4-b48b-d2cf20fe9fb4, numero=6, origenTipo=PAGO, debe=25.00, haber=25.00
+17:29:59.336 [Test worker] WARN bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable reversado: original=b0e91650-0dd9-4ec4-b48b-d2cf20fe9fb4, reversa=096fea0f-df2e-40f3-922e-091f4cccbffb, motivo=CU-14 ERROR_OPERATIVO, solicitud 200938a7-9036-41d3-87ff-bf31006b74b1
+17:29:59.581 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=cb0024fb-2a9f-4324-a799-b247c7a1750b, numero=8, origenTipo=PAGO, debe=25.00, haber=25.00
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

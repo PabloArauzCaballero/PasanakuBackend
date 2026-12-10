@@ -100,9 +100,9 @@ VALUES ('c0570d1a-0000-4000-8000-000000000001', current_date, 1000, 900, 0, fals
 BEGIN;
 SET LOCAL session_replication_role = replica;
 INSERT INTO aportes.obligacion_aporte (grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado, moneda, monto_pagado,
-       monto_recargo, monto_condonado, monto_cubierto_garantia, estado, fecha_vencimiento, fecha_fin_gracia, dias_mora)
+       monto_recargo, monto_condonado, estado, fecha_vencimiento, fecha_fin_gracia, dias_mora)
 VALUES (uuid_in(md5('s2:grupo')::cstring), uuid_in(md5('s2:periodo')::cstring), uuid_in(md5('s2:cupo')::cstring), uuid_in(md5('s2:part')::cstring),
-        'APORTE_PERIODICO', 100, 'BOB', 0, 0, 0, 0, 'EN_MORA', current_date - 20, current_date - 15, 15);
+        'APORTE_PERIODICO', 100, 'BOB', 0, 0, 0, 'EN_MORA', current_date - 20, current_date - 15, 15);
 COMMIT;
 -- ALR-03 cola detenida: un evento pendiente hace una hora y otro TOMADO por un relevo que murio.
 INSERT INTO nucleo_financiero.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en, estado)

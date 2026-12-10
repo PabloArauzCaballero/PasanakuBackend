@@ -151,7 +151,6 @@ package "Cobro: QR y ordenes" {
     TARJETA
     EFECTIVO_AL_ORGANIZADOR
     COMPENSACION_INTERNA
-    FONDO_GARANTIA
   }
 
   enum EstadoOrdenCobro {
@@ -708,7 +707,6 @@ entity "obligacion_aporte" as oblig {
   monto_pagado : DECIMAL(14,2) <<CK: >= 0>>
   monto_recargo : DECIMAL(14,2) <<CK: >= 0>>
   monto_condonado : DECIMAL(14,2) <<CK: >= 0>>
-  monto_cubierto_garantia : DECIMAL(14,2) <<CK: >= 0>>
   saldo_pendiente : DECIMAL(14,2) <<GENERATED>>
   estado : VARCHAR(30) <<CK, IDX>>
   fecha_vencimiento : DATE <<IDX>>
@@ -1122,8 +1120,7 @@ note bottom of oblig
   para tipo = 'APORTE_PERIODICO': un cupo debe
   exactamente un aporte por periodo.
   saldo_pendiente = monto_esperado + monto_recargo
-    - monto_pagado - monto_condonado
-    - monto_cubierto_garantia  (columna generada).
+    - monto_pagado - monto_condonado  (columna generada).
 end note
 
 note bottom of excep

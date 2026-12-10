@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.aportes.CU67AportadoDelGrupoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:19:02.239Z" hostname="vm" time="8.8">
+  <properties/>
+  <testcase name="correcto: suma los pagos acreditados de cada participante y el total del grupo, en BOB" classname="bo.aportaya.aportes.CU67AportadoDelGrupoTest" time="0.837"/>
+  <testcase name="invalido: el canal FONDO_GARANTIA ya no existe (H2.S1.M9): la base rechaza un pago por ese canal" classname="bo.aportaya.aportes.CU67AportadoDelGrupoTest" time="0.239"/>
+  <testcase name="limite: un grupo sin pagos es lista vacia (no error) y las cifras de otro grupo no se mezclan" classname="bo.aportaya.aportes.CU67AportadoDelGrupoTest" time="0.309"/>
+  <testcase name="invalido: cualquier identidad que no sea SERVICIO_GARANTIA se rechaza sin leer" classname="bo.aportaya.aportes.CU67AportadoDelGrupoTest" time="0.232"/>
+  <testcase name="limite: recargos, reposiciones, aportes al fondo, pagos no acreditados y reversados NO suman (D24)" classname="bo.aportaya.aportes.CU67AportadoDelGrupoTest" time="0.294"/>
+  <system-out><![CDATA[17:19:02.301 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+17:19:02.304 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+17:19:02.336 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+17:19:02.548 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+17:19:02.970 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+17:19:02.972 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+17:19:02.991 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+17:19:03.101 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+17:19:03.107 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+17:19:03.230 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 7dec37f1af67e85a80843a52af48f6d40235ab04656ded71a640fe053a5b4adb
+17:19:03.503 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.401622262S
+17:19:03.509 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+17:19:03.509 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+17:19:03.510 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+17:19:03.511 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+17:19:03.858 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 028c61d2b1ca95aab868905cb1709b91ddb92cc923aa365dc0ec064f69169148
+17:19:04.882 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.37118018S
+17:19:04.883 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32867/pasanaku?loggerLevel=OFF)
+17:19:09.151 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+17:19:09.153 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: 
+ 
+17:19:09.413 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -80,9 +80,9 @@ class CU132RecaudoTest extends BaseDeAportes {
                     """
                     INSERT INTO aportes.obligacion_aporte
                         (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado,
-                         moneda, monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia,
+                         moneda, monto_pagado, monto_recargo, monto_condonado,
                          estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
-                    VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', 500.00, 'BOB', 0, 0, 0, 0,
+                    VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', 500.00, 'BOB', 0, 0, 0,
                             'PENDIENTE', current_date - 5, current_date - 2, 0, 0)
                     """,
                     ids[i],
@@ -151,17 +151,16 @@ class CU132RecaudoTest extends BaseDeAportes {
 
     @Test
     @DisplayName(
-            "Dado el fondo mutual que cubrio Bs 350 de una obligacion · Cuando se consulta · Entonces se cuenta aparte")
-    void mutualAparte() {
+            "Dado un periodo con una cuota impaga · Cuando se consulta · Entonces nada se cuenta como cubierto por el fondo"
+                    + " mutual: la cuota sigue faltando entera (H2.S1.M9, el fondo cubre por subrogacion en garantia)")
+    void sinMutualAparte() {
         var p = periodo(1);
-        dslFixtura.execute(
-                "UPDATE aportes.obligacion_aporte SET monto_cubierto_garantia = 350.00 WHERE id = ?",
-                p.obligaciones()[0]);
 
         var salida = transaccion.execute(t -> consulta().ejecutar(p.id(), p.ctx()));
 
-        assertThat(salida.recaudo().cubiertoMutual()).isEqualTo(bob("350.00"));
-        assertThat(salida.recaudo().faltante()).isEqualTo(bob("150.00"));
+        assertThat(salida.recaudo().confirmado()).isEqualTo(bob("0.00"));
+        assertThat(salida.recaudo().faltante()).isEqualTo(bob("500.00"));
+        assertThat(salida.recaudo().pendientes()).hasSize(1);
     }
 
     @Test

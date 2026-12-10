@@ -33,7 +33,7 @@ Los demas casos de uso del modulo 03 siguen pendientes; ninguno esta a medias.
 | `aportes.reembolso_ejecutado` | Se aprobo y ejecuto: `nucleo-financiero` mueve el dinero |
 | `aportes.disputa_abierta` | El proveedor abrio una disputa, con su `fechaLimiteRespuesta` ya guardada |
 | `aportes.proveedor_activado` | Un proveedor de pago quedo activo y empieza a recibir trafico |
-| `aportes.recargo_generado` | El trabajo diario creo una obligacion de tipo `RECARGO_MORA` |
+| ~~`aportes.recargo_generado`~~ | RETIRADO en 2.4.0 (H2.S1.M9): el recargo por mora lo aplica `garantia` (`RecargoPorMoraAutomatico`) al recibir `aportes.cuota_en_mora` (que ahora trae `finDeGracia`) |
 | `aportes.cuota_en_mora` | **P-16** (Pablo, 2026-12-03): cada cuota `APORTE_PERIODICO` con la gracia vencida (`fecha_fin_gracia < hoy`) y todavia `PENDIENTE`/`PAGADO_PARCIAL` con saldo pasa a `EN_MORA` UNA vez (precondicion en el `UPDATE`, `FOR NO KEY UPDATE`, fila `CAMBIO_ESTADO` en `comun.bitacora_evento`) y sale este evento, uno por cuota. Tres disparadores (R19-01, R19-07): el trabajo diario `trabajos/MoraPorVencimientoDiaria` (01:15 America/La_Paz, ShedLock `aportes-mora-por-vencimiento`; `disparador=VENCIMIENTO_DE_GRACIA`) y la apertura de un periodo posterior (`grupos.periodo_abierto`, misma transaccion que las cuotas de N; `disparador=APERTURA_DE_PERIODO` + `periodoAbiertoId`); y, R19-07, todo movimiento de saldo que deja impaga una cuota con la gracia vencida — pago parcial CU-21 (`COBRO_PARCIAL`), reversa CU-14 (`REVERSA_DE_APORTE`), reembolso CU-19 (`REEMBOLSO`) y compensacion (`COMPENSACION`) —, que escriben el estado sin mora y delegan en `MoraDeCuotasVencidas.alMoverElSaldo`, el unico punto que escribe `EN_MORA`. **Un aviso por cuota en toda su vida**: marca `(claveDelAviso(obligacionId), aportes.cuota_en_mora.emitido)` en `aportes.evento_consumido`, en la misma transaccion. Campos: `obligacionId`, `grupoId`, `periodoId`, `cupoId`, `participanteId`, `montoPendiente`, `moneda`, `diasMora`, `origenDeteccion=AUTOMATICO_VENCIMIENTO`, `disparador`. Pacto: `contratos/pactos/aportes-garantia-cuota-en-mora.json`. Lo consume `garantia` para abrir el expediente de CU-25 con su plazo de descargo (R19-02). No sanciona ni toca importes (`MoraDeCuotasVencidas`) |
 | `aportes.aporte_compensado` | Carril Q: un pago que `nucleo-financiero` no pudo aplicar por falta de saldo se revirtio (`REVERSADO`) y la obligacion volvio a quedar pendiente por ese importe |
 | `aportes.aporte_revertido` | P-22 / R8-25: la reversa CU-14 de la billetera se aplico aca: el pago quedo `REVERSADO` y la cuota volvio a `PENDIENTE` (o `EN_MORA`). Lleva `pagoId`, `obligacionId`, `transaccionOriginalId`, `monto`, `moneda` y `estadoDeLaObligacion`. Sin consumidor todavia: avisar a la persona o frenar el recargo es DECISION_REQUIRED (Pablo) |
@@ -51,11 +51,9 @@ Los demas casos de uso del modulo 03 siguen pendientes; ninguno esta a medias.
 
 | Bloqueo | Cron | Que hace |
 | --- | --- | --- |
-| `aportes-recargos-mora` | diario | `CU21CobrarAporte.generarRecargos` — **uno por obligacion, no uno por corrida**: si el trabajo corre dos veces el mismo dia, el segundo no vuelve a cobrar. Sin politica de mora escrita no genera nada (denegar por omision, invariante 9) |
+| ~~`aportes-recargos-mora`~~ | — | RETIRADO en 2.4.0 (H2.S1.M9): ya no se crean obligaciones `RECARGO_MORA`; las que existan se siguen pudiendo pagar (su cobro entra al pozo del grupo) |
 
-> El disparo es `trabajos/RecargosDeMoraDiarios` (`@Scheduled` 01:30 America/La_Paz + ShedLock
-> `aportes-recargos-mora`, contexto de sistema). Se apaga con `aportaya.aportes.trabajos.habilitados=false`.
-> Probado en `CU21RecargosDiariosTest` (correcto, dos corridas el mismo dia, grupo sin politica).
+> El trabajo `RecargosDeMoraDiarios` se retiro (H2.S1.M9). Lo cubre `CU21RecargoPorMoraRetiradoTest` (ninguna corrida de mora crea una obligacion `RECARGO_MORA`).
 
 ## Recaudo del pozo (carril C, H8)
 

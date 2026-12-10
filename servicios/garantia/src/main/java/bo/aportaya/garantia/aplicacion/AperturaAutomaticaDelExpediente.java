@@ -47,7 +47,34 @@ public class AperturaAutomaticaDelExpediente {
             UUID cupoId,
             UUID participanteId,
             Dinero montoPendiente,
-            int diasMora) {}
+            int diasMora,
+            /** El ultimo dia de gracia (aditivo, aportes 2.4.0); {@code null} en un aviso anterior: se deriva de {@code diasMora}. */
+            java.time.LocalDate finDeGracia) {
+
+        /** Un aviso sin {@code finDeGracia} (el productor anterior a aportes 2.4.0). */
+        public CuotaEnMora(
+                UUID eventoId,
+                UUID correlationId,
+                UUID obligacionId,
+                UUID grupoId,
+                UUID periodoId,
+                UUID cupoId,
+                UUID participanteId,
+                Dinero montoPendiente,
+                int diasMora) {
+            this(
+                    eventoId,
+                    correlationId,
+                    obligacionId,
+                    grupoId,
+                    periodoId,
+                    cupoId,
+                    participanteId,
+                    montoPendiente,
+                    diasMora,
+                    null);
+        }
+    }
 
     private final Datos datos;
     private final CU25DeclararIncumplimiento cu25;

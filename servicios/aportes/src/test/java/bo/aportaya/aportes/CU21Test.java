@@ -5,13 +5,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.SalidaCobro;
-import bo.aportaya.aportes.dominio.RecargoDeMora;
 import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
-import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -87,30 +85,6 @@ class CU21Test extends BaseDeAportes {
                                 gen_random_uuid(), now())
                         """))
                 .isNotEmpty();
-    }
-
-    @Test
-    @DisplayName("Dado un aporte vencido con política de mora · Cuando corre el proceso diario · Entonces se crea una"
-            + " obligación de tipo RECARGO_MORA con obligacion_origen_id")
-    void criterio3() {
-        UUID usuario = fixtura.usuario();
-        var obligacion = fixtura.obligacion(usuario, "500.00", -10);
-        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "0.05", "100.00");
-        ContextoSesion ctx = contextoDe(usuario);
-
-        var salida = transaccion.execute(t -> cobroCU.generarRecargos(ctx));
-
-        assertThat(salida.generados()).isEqualTo(1);
-        assertThat(contar(
-                        """
-                        SELECT count(*)::int FROM aportes.obligacion_aporte WHERE tipo = 'RECARGO_MORA' AND obligacion_origen_id = ?
-                        """,
-                        obligacion.id()))
-                .isEqualTo(1);
-        assertThat(contar(
-                        "SELECT monto_esperado::int FROM aportes.obligacion_aporte WHERE obligacion_origen_id = ?",
-                        obligacion.id()))
-                .isEqualTo(25);
     }
 
     @Test
@@ -203,16 +177,16 @@ class CU21Test extends BaseDeAportes {
     @Test
     @DisplayName("cuadre: la suma de debitos iguala la de creditos, al centavo")
     void cuadre() {
-        // Lo pagado, lo condonado y lo cubierto por la garantia cuentan IGUAL contra
-        // el esperado: para el grupo el periodo esta cubierto, venga de donde venga.
-        var estado = new SaldoDeLaObligacion.Estado(bob("500.00"), bob("200.00"), bob("100.00"), bob("200.00"));
+        // Lo pagado y lo condonado cuentan IGUAL contra el esperado. Lo que el fondo del grupo cubre (modelo A) NO
+        // descuenta la obligacion: el moroso queda debiendo (H2.S1.M9 retiro monto_cubierto_garantia).
+        var estado = new SaldoDeLaObligacion.Estado(bob("500.00"), bob("300.00"), bob("200.00"));
 
         assertThat(estado.cubierto()).isEqualByComparingTo(bob("500.00"));
         assertThat(estado.pendiente()).isEqualByComparingTo(bob("0.00"));
         assertThat(estado.estaSaldada()).isTrue();
         // Pagar de mas no deja pendiente negativo: el excedente es una devolucion,
         // no un numero que confunda todas las sumas de arriba.
-        var conExcedente = new SaldoDeLaObligacion.Estado(bob("500.00"), bob("600.00"), bob("0.00"), bob("0.00"));
+        var conExcedente = new SaldoDeLaObligacion.Estado(bob("500.00"), bob("600.00"), bob("0.00"));
         assertThat(conExcedente.pendiente()).isEqualByComparingTo(bob("0.00"));
     }
 
@@ -244,37 +218,5 @@ class CU21Test extends BaseDeAportes {
         assertThat(contar("SELECT count(*)::int FROM aportes.pago")).isZero();
         assertThat(contar("SELECT monto_pagado::int FROM aportes.obligacion_aporte WHERE id = ?", obligacion.id()))
                 .isZero();
-    }
-
-    @Test
-    @DisplayName("rechaza generar recargo sin politica escrita: cobrar sin regla es lo que se reclama")
-    void rechazaRecargoSinPolitica() {
-        UUID usuario = fixtura.usuario();
-        var obligacion = fixtura.obligacion(usuario, "500.00", -10);
-        ContextoSesion ctx = contextoDe(usuario);
-
-        var salida = transaccion.execute(t -> cobroCU.generarRecargos(ctx));
-
-        assertThat(salida.generados()).isZero();
-        assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.obligacion_aporte WHERE obligacion_origen_id = ?",
-                        obligacion.id()))
-                .isZero();
-    }
-
-    @Test
-    @DisplayName("rechaza un recargo sin tope: una deuda que crece sola no la cobra nadie")
-    void rechazaRecargoSinTope() {
-        var politica = new RecargoDeMora.Politica(
-                3, RecargoDeMora.Tipo.PORCENTUAL_DIARIO, new BigDecimal("0.01"), bob("50.00"), 15, 30);
-
-        // Dentro de la gracia, cero: castigar a quien paga un dia tarde igual que a
-        // quien no paga no distingue nada.
-        assertThat(RecargoDeMora.calcular(bob("500.00"), 2, politica).recargo()).isEqualByComparingTo(bob("0.00"));
-        // A los 100 dias el porcentaje daria 500, pero el tope manda.
-        assertThat(RecargoDeMora.calcular(bob("500.00"), 103, politica).recargo())
-                .isEqualByComparingTo(bob("50.00"));
-        assertThat(RecargoDeMora.calcular(bob("500.00"), 103, politica).severidad())
-                .isEqualTo("INCUMPLIMIENTO");
     }
 }

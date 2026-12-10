@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.aportes.CU21RecargoPorMoraRetiradoTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:19:11.747Z" hostname="vm" time="1.182">
+  <properties/>
+  <testcase name="correcto: vence la gracia con la cuota impaga · EN_MORA, un aviso con finDeGracia y NINGUN recargo" classname="bo.aportaya.aportes.CU21RecargoPorMoraRetiradoTest" time="0.299"/>
+  <testcase name="limite: el ultimo dia de gracia todavia no es mora, ni recargo ni aviso" classname="bo.aportaya.aportes.CU21RecargoPorMoraRetiradoTest" time="0.267"/>
+  <testcase name="invalido: una obligacion RECARGO_MORA historica existe y NO se vuelve a crear ni se borra al correr la mora" classname="bo.aportaya.aportes.CU21RecargoPorMoraRetiradoTest" time="0.307"/>
+  <testcase name="limite: con politica de mora escrita y dos corridas el mismo dia sigue sin haber recargo y un solo aviso" classname="bo.aportaya.aportes.CU21RecargoPorMoraRetiradoTest" time="0.305"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

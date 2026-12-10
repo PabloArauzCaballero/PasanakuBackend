@@ -76,32 +76,17 @@ comprometer la misma plata.
 
 ---
 
-### `PoliticaCobertura` / `politica_cobertura` — Política configurable
+### `PoliticaCobertura` / `politica_cobertura` — RETIRADA (H2.S1.M9)
 
-**Qué es.** Las reglas del fondo: cuánto se aporta, cuándo se activa la cobertura,
-cuánto cubre y con qué límites.
-
-**Para qué sirve (negocio).** Cada parámetro protege contra un abuso concreto:
-
-- `porcentajeConstitucion`: cuánto de cada aporte alimenta el fondo. Sube el costo
-  del pasanaku, así que es un equilibrio entre seguridad y precio.
-- `diasMoraParaActivar`: **no se cubre al primer día de atraso.** Si se cubriera de
-  inmediato, el fondo pagaría por gente que simplemente se olvidó y va a pagar
-  mañana, y se agotaría en meses.
-- `topeCoberturaPorParticipante` y `maxCoberturasPorParticipante`: **evitan el
-  parásito**. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra
-  siempre — convirtiendo el seguro colectivo en su financiamiento personal.
-- `topeCoberturaPorPeriodo`: protege contra el colapso masivo. Si en un período
-  fallan seis de doce, el fondo no puede vaciarse cubriéndolos a todos; ahí
-  corresponde un plan de contingencia, no cobertura.
-- `exigeAvalPrevio`: solo se cubre a quien tiene quién responda.
-- `requiereAprobacionManualDesde`: montos grandes pasan por revisión humana.
-- `plazoRecuperacionDias` y `tasaRecargoRecuperacion`: **el fondo no es un regalo**.
-  Es un préstamo forzoso con plazo y con costo.
-
-**Por qué debe existir.** Un fondo sin política es un fondo que se agota. Y
-configurarla por grupo permite que un pasanaku familiar sea generoso y uno con
-desconocidos sea estricto.
+La política de cobertura del fondo mutual (tope por participante, cobertura con
+aprobación manual, plazo de recuperación) **ya no existe**: la tabla, la columna
+`fondo_garantia.politica_cobertura_id` y `obligacion_aporte.monto_cubierto_garantia`
+se retiraron. La cobertura la aplica el sistema al vencer la gracia con el fondo
+SEGREGADO del grupo (modelo A de F3): el porcentaje por nivel de puntualidad, la
+tasa y el tope del recargo salen del registro `ParametrosDelModeloA` (valores de
+Pablo), la cobertura es idempotente por obligación y deja al moroso debiéndole al
+fondo (`deuda_participante`, `subrogacion`). Sobre una base existente la tabla se
+quita con el CONTRACT de `sql/15_infra/contract_h2s1m9_cobertura_vieja.sql`.
 
 ---
 

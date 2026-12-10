@@ -85,6 +85,31 @@ class ConsumidorDeCuotasEnMoraKafkaTest {
     }
 
     @Test
+    @DisplayName(
+            "H2.S1.M9 · lee el finDeGracia opcional del pacto (aportes 2.4.0); un aviso anterior sin el se lee con null")
+    void finDeGracia() throws IOException {
+        ObjectNode con = (ObjectNode) pacto().path("ejemplo").deepCopy();
+        assertThat(ConsumidorDeCuotasEnMoraKafka.leer(registro(con.toString())).finDeGracia())
+                .isEqualTo(java.time.LocalDate.parse(con.path("finDeGracia").asText()));
+
+        ObjectNode sin = con.deepCopy();
+        sin.remove("finDeGracia");
+        assertThat(ConsumidorDeCuotasEnMoraKafka.leer(registro(sin.toString())).finDeGracia())
+                .isNull();
+    }
+
+    @Test
+    @DisplayName("H2.S1.M9 · rechaza: un finDeGracia que no es una fecha ISO no se adivina")
+    void finDeGraciaMalFormado() throws IOException {
+        ObjectNode cuerpo = (ObjectNode) pacto().path("ejemplo").deepCopy();
+        cuerpo.put("finDeGracia", "ayer");
+
+        assertThatThrownBy(() -> ConsumidorDeCuotasEnMoraKafka.leer(registro(cuerpo.toString())))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("finDeGracia");
+    }
+
+    @Test
     @DisplayName("rechaza: cero dias de mora no es mora")
     void sinDiasDeMora() throws IOException {
         ObjectNode cuerpo = (ObjectNode) pacto().path("ejemplo").deepCopy();

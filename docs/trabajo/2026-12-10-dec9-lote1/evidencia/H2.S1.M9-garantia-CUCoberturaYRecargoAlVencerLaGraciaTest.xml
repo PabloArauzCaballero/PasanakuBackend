@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.CUCoberturaYRecargoAlVencerLaGraciaTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:25:16.568Z" hostname="vm" time="1.065">
+  <properties/>
+  <testcase name="invalido · sin expediente para la obligacion no hay a que colgar la deuda: SIN_EXPEDIENTE, nada se escribe" classname="bo.aportaya.garantia.CUCoberturaYRecargoAlVencerLaGraciaTest" time="0.109"/>
+  <testcase name="limite · la gracia que vence HOY todavia no cubre ni recarga; un aviso sin finDeGracia (productor anterior) la deriva de diasMora; saldo igual a la cuota deja el fondo en cero" classname="bo.aportaya.garantia.CUCoberturaYRecargoAlVencerLaGraciaTest" time="0.173"/>
+  <testcase name="limite · reproceso del mismo aviso (y de otro con distinto id): un solo movimiento, una sola cobertura, una sola deuda y el recargo UNA vez" classname="bo.aportaya.garantia.CUCoberturaYRecargoAlVencerLaGraciaTest" time="0.165"/>
+  <testcase name="correcto · vence la gracia: el fondo cubre 500 (1000 → 500), la deuda con el fondo nace en 500.00 y el recargo (1.25 % = 6.25) se suma a ella; los dos asientos salen en eventos del outbox" classname="bo.aportaya.garantia.CUCoberturaYRecargoAlVencerLaGraciaTest" time="0.185"/>
+  <testcase name="invalido · una cuota en otra moneda que la del fondo se rechaza sin tipo de cambio (regla 91.1.2)" classname="bo.aportaya.garantia.CUCoberturaYRecargoAlVencerLaGraciaTest" time="0.128"/>
+  <testcase name="invalido · un grupo SIN fondo no cubre ni recarga ni falla: SIN_FONDO y el expediente sigue su curso" classname="bo.aportaya.garantia.CUCoberturaYRecargoAlVencerLaGraciaTest" time="0.119"/>
+  <testcase name="invalido · el fondo sin saldo suficiente NO cubre ni recarga (no se inventa una deuda): SIN_SALDO, cobertura RECHAZADA con su motivo y el fondo intacto" classname="bo.aportaya.garantia.CUCoberturaYRecargoAlVencerLaGraciaTest" time="0.182"/>
+  <system-out><![CDATA[2026-12-10 17:25:16.897 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-cuotas-en-mora-3, groupId=garantia-cuotas-en-mora] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 17:25:16.897 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-cuotas-en-mora-3, groupId=garantia-cuotas-en-mora] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 17:25:17.040 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-acuerdos-2, groupId=garantia-acuerdos] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 17:25:17.041 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-acuerdos-2, groupId=garantia-acuerdos] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 17:25:17.155 [lector-de-revocaciones] WARN  b.a.p.w.s.LectorDeRevocaciones [app=garantia traza=sin-traza cu= usr=] - lector de revocaciones: TimeoutException — se reintenta
+2026-12-10 17:25:17.330 [kafka-admin-client-thread | adminclient-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 17:25:17.479 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-grupo-perfecto-1, groupId=garantia-grupo-perfecto] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 17:25:17.480 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-grupo-perfecto-1, groupId=garantia-grupo-perfecto] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

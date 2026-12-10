@@ -92,9 +92,9 @@ class FixturaDeGarantia {
                 """
                 INSERT INTO aportes.obligacion_aporte
                     (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado,
-                     moneda, monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia,
+                     moneda, monto_pagado, monto_recargo, monto_condonado,
                      estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
-                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', 500.00, 'BOB', 0, 0, 0, 0,
+                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', 500.00, 'BOB', 0, 0, 0,
                         'EN_MORA', current_date - 30, current_date - 27, 30, 0)
                 """,
                 obligacion,
@@ -142,57 +142,24 @@ class FixturaDeGarantia {
         return id;
     }
 
-    /** La politica del fondo. Es catalogo, no constantes del codigo. */
-    UUID politica(
-            UUID grupoId,
-            String porcentajeMaximoPorAporte,
-            String topePorParticipante,
-            String topePorPeriodo,
-            int maxCoberturas,
-            String desdeAprobacionManual,
-            int diasMoraParaActivar) {
-
-        UUID id = UUID.randomUUID();
-        dsl.execute(
-                """
-                INSERT INTO garantia.politica_cobertura
-                    (id, grupo_id, porcentaje_constitucion, dias_mora_para_activar,
-                     porcentaje_maximo_cobertura_por_aporte, tope_cobertura_por_participante,
-                     tope_cobertura_por_periodo, max_coberturas_por_participante,
-                     requiere_aprobacion_manual_desde, plazo_recuperacion_dias,
-                     tasa_recargo_recuperacion, vigente_desde)
-                VALUES (?, ?, 10.00, ?, ?, ?, ?, ?, ?, 30, 2.00, now() - interval '1 day')
-                """,
-                id,
-                grupoId,
-                (short) diasMoraParaActivar,
-                new BigDecimal(porcentajeMaximoPorAporte),
-                new BigDecimal(topePorParticipante),
-                new BigDecimal(topePorPeriodo),
-                (short) maxCoberturas,
-                new BigDecimal(desdeAprobacionManual));
-        return id;
-    }
-
     /** Un fondo del grupo con saldo. Los aportes entran como movimientos. */
-    UUID fondo(UUID grupoId, UUID politicaId, String saldo) {
-        return fondo(grupoId, politicaId, saldo, Moneda.BOB);
+    UUID fondo(UUID grupoId, String saldo) {
+        return fondo(grupoId, saldo, Moneda.BOB);
     }
 
     /** Un fondo del grupo con saldo, en la moneda que pide la prueba (datos sinteticos). */
-    UUID fondo(UUID grupoId, UUID politicaId, String saldo, Moneda moneda) {
+    UUID fondo(UUID grupoId, String saldo, Moneda moneda) {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
                 INSERT INTO garantia.fondo_garantia
-                    (id, ambito, grupo_id, politica_cobertura_id, cuenta_contable_id, moneda,
+                    (id, ambito, grupo_id, cuenta_contable_id, moneda,
                      saldo_disponible, saldo_comprometido, total_aportado, total_cubierto,
                      total_recuperado, total_castigado, estado, version)
-                VALUES (?, 'POR_GRUPO', ?, ?, ?, ?, ?, 0, ?, 0, 0, 0, 'ACTIVO', 0)
+                VALUES (?, 'POR_GRUPO', ?, ?, ?, ?, 0, ?, 0, 0, 0, 'ACTIVO', 0)
                 """,
                 id,
                 grupoId,
-                politicaId,
                 cuentaContable(),
                 moneda.name(),
                 new BigDecimal(saldo),

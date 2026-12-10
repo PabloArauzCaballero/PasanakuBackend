@@ -64,7 +64,8 @@ la mora y el monto de la cuota impaga.
 
 | Tema | De quien | Efecto |
 | --- | --- | --- |
-| `aportaya.nucleo_financiero.aporte_aplicado` | `nucleo-financiero` | Solo con `destino = FONDO_GARANTIA` (hoy, el recargo por mora cobrado): suma al `saldo_disponible` del fondo del grupo y deja un `movimiento_fondo` `RECARGO_MORA` (`IngresoAlFondo`). Idempotente por `evento_consumido`. No suma a `total_aportado`: el recargo no se devuelve al cerrar el fondo. Grupo sin fondo propio: se rechaza sin marcar y el reproceso lo aplica. Se apaga con `aportaya.garantia.consumo-de-aportes-aplicados.habilitado=false` |
+| `aportaya.aportes.cuota_en_mora` | `aportes` | Abre el expediente de CU-25 (`ExpedientePorCuotaEnMora`) y, con `aportaya.modelo-a.habilitado=true`, dispara la cobertura automatica con el fondo del grupo y el recargo por mora (`CoberturaYRecargoAlVencerLaGracia`, H2.S1.M9): idempotente, una transaccion, sin humano. Trae `finDeGracia` desde aportes 2.4.0. Sin fondo propio no cubre (`SIN_FONDO`); sin saldo, tampoco (`SIN_SALDO`) |
+| ~~`aportaya.nucleo_financiero.aporte_aplicado`~~ | `nucleo-financiero` | RETIRADO en H2.S1.M9 (`IngresoAlFondo`, `ConsumidorDeAportesAplicadosKafka` y el consumidor de reversos): el recargo por mora ya no entra a un fondo mutual por este evento; lo aplica `garantia` al vencer la gracia |
 
 ## Lo que este servicio NO puede hacer
 

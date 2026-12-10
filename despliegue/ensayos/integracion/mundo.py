@@ -6,7 +6,6 @@ Lo que se siembra por SQL es SOLO lo que ningun servicio crea hoy (y cada brecha
   - la estructura del grupo (grupos expone crearGrupo, pero exige un organizador habilitado en el servicio
     `organizador`, tarifario vigente y licencia: tres servicios que este conjunto no levanta);
   - el saldo inicial de las billeteras (la recarga exige cotizacion de `tarifas`, que este conjunto no levanta);
-  - la capacidad de respaldo empresarial (dato de gobierno: tope SINTETICO, apto_produccion=false por diseno).
 Todo lo demas se ejercita por HTTP con tokens reales.
 """
 from __future__ import annotations
@@ -160,16 +159,6 @@ VALUES ({lit(tur)}, {lit(g)}, {lit(per)}, {lit(cupos[k - 1])}, {k}, 'PROGRAMADO'
 def abrir_periodo(grupo: Grupo, k: int) -> None:
     """Pasa el periodo k (1-based) a ABIERTO: lo que haria el reloj de grupos al llegar su fecha (no hay trabajo que lo haga hoy)."""
     psql("UPDATE grupos.periodo SET estado = 'ABIERTO' WHERE id = %s", grupo.periodos[k - 1])
-
-
-def capacidad_de_respaldo(responsable_usuario_id: str, tope: str = "100000.00") -> None:
-    """Tope SINTETICO de la capacidad empresarial GENERAL/BOB. Es un dato de gobierno; sin el se deniega por omision."""
-    existe = uno("SELECT id FROM garantia.capacidad_respaldo WHERE ambito = 'GENERAL' AND moneda = 'BOB'")
-    if existe:
-        psql("UPDATE garantia.capacidad_respaldo SET monto_tope = GREATEST(monto_tope, monto_comprometido + %s) WHERE id = %s", tope, existe)
-        return
-    psql("""INSERT INTO garantia.capacidad_respaldo (id, ambito, moneda, monto_tope, monto_comprometido, responsable_id, vigente_desde, version)
-            VALUES (gen_random_uuid(), 'GENERAL', 'BOB', %s, 0, %s, now(), 0)""", tope, responsable_usuario_id)
 
 
 def oferta_publicada(g: Grupo, k: int, vendedor: Cuenta, precio: str, cargos: str) -> str:

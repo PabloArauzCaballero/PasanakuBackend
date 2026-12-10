@@ -11,10 +11,8 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -43,7 +41,6 @@ public class CU21CobrarAporte {
     private final MoraDeCuotasVencidas mora;
     private final Reloj reloj;
     private final AvisoDePeriodoRecaudado periodoRecaudado;
-    private final RecargoDeLasVencidas recargos;
 
     public CU21CobrarAporte(
             Datos datos,
@@ -59,7 +56,6 @@ public class CU21CobrarAporte {
         this.outbox = outbox;
         this.reloj = reloj;
         this.periodoRecaudado = new AvisoDePeriodoRecaudado(new RecaudoRepositorio(), outbox);
-        this.recargos = new RecargoDeLasVencidas(obligaciones, outbox);
     }
 
     @Transactional
@@ -128,8 +124,7 @@ public class CU21CobrarAporte {
             var saldoDespues = new SaldoDeLaObligacion.Estado(
                     obligacion.saldo().esperado(),
                     obligacion.saldo().pagado().mas(entrada.monto()),
-                    obligacion.saldo().condonado(),
-                    obligacion.saldo().cubiertoPorGarantia());
+                    obligacion.saldo().condonado());
             String estadoSinMora = SaldoDeLaObligacion.estadoSinMora(saldoDespues);
 
             if (!obligaciones.acreditar(
@@ -187,24 +182,6 @@ public class CU21CobrarAporte {
                 });
     }
 
-    /**
-     * Trabajo diario: genera el recargo de las vencidas.
-     *
-     * <p>**Uno por obligacion, no uno por corrida.** Si el trabajo corre dos veces el
-     * mismo dia —o si se reintenta tras un fallo— la persona no puede terminar con dos
-     * recargos por el mismo atraso.
-     */
-    @Transactional
-    public SalidaRecargos generarRecargos(ContextoSesion ctx) {
-        LocalDate hoy = reloj.hoy();
-
-        return datos.conContexto(ctx, dsl -> {
-            List<UUID> generados =
-                    recargos.generar(dsl, hoy, UUID.fromString(ctx.traza().id()));
-            return new SalidaRecargos(generados.size(), generados);
-        });
-    }
-
     /** De quien es la obligacion y de que periodo: lo que `grupos` necesita para decir si se puede pagar. */
     @Transactional(readOnly = true)
     public Optional<ContextoDeObligacion> contextoDe(UUID obligacionId, ContextoSesion ctx) {
@@ -251,6 +228,4 @@ public class CU21CobrarAporte {
 
     public record SalidaCobro(
             UUID pagoId, UUID obligacionId, String estadoObligacion, Dinero pendiente, boolean esNuevo) {}
-
-    public record SalidaRecargos(int generados, List<UUID> obligacionesDeRecargo) {}
 }

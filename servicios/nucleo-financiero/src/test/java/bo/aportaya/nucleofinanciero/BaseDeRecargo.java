@@ -8,8 +8,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
 
 /**
- * Lo común de las pruebas del recargo por mora en el mayor (tableros, H1 y H8): el mapeo de {@code FONDO_DE_GARANTIA},
- * la billetera de sistema del fondo y el evento de un recargo cobrado.
+ * Lo común de las pruebas del recargo por mora HISTORICO en el mayor (H2.S1.M9): el mapeo de {@code FONDO_DE_GARANTIA}
+ * y la billetera de sistema del fondo (para probar que el recargo YA NO las toca) y el evento de un recargo cobrado.
  */
 abstract class BaseDeRecargo extends BaseDeAportes {
 

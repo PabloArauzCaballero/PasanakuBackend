@@ -115,7 +115,7 @@ Ninguna restricción propia del respaldo empresarial: se retiró del esquema con
 [[registro_incumplimiento]] · [[movimiento_fondo]] · [[deuda_participante]] · [[subrogacion]] ·
 [[asiento_contable]]
 
-Del modelo anterior, sin escritor hasta su contracción: [[cobertura_incumplimiento]] · [[politica_cobertura]] ·
+Del modelo anterior, sin escritor hasta su contracción: [[cobertura_incumplimiento]] ·
 [[gestion_cobranza]] · [[estrategia_cobranza]] · [[acuerdo_quita]] · [[capacidad_respaldo]] ·
 [[reserva_respaldo]] · [[movimiento_reserva]] · [[cobertura_respaldo]] · [[cobertura_respaldo_linea]] ·
 [[recuperacion_respaldo]] · [[plan_contingencia]]

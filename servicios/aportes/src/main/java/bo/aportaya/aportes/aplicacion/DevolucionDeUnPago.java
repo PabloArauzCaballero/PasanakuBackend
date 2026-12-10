@@ -31,8 +31,7 @@ public class DevolucionDeUnPago {
         var saldoDespues = new SaldoDeLaObligacion.Estado(
                 obligacion.saldo().esperado(),
                 obligacion.saldo().pagado().menos(monto),
-                obligacion.saldo().condonado(),
-                obligacion.saldo().cubiertoPorGarantia());
+                obligacion.saldo().condonado());
         String estadoSinMora = SaldoDeLaObligacion.estadoSinMora(saldoDespues);
         obligaciones.revertirPago(dsl, obligacion.id(), monto, estadoSinMora);
         return mora.alMoverElSaldo(dsl, obligacion.id(), estadoSinMora, disparador, correlationId);

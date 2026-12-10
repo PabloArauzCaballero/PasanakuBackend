@@ -46,7 +46,6 @@ public class ObligacionRepositorio {
                         DSL.field("monto_esperado", BigDecimal.class),
                         DSL.field("monto_pagado", BigDecimal.class),
                         DSL.field("monto_condonado", BigDecimal.class),
-                        DSL.field("monto_cubierto_garantia", BigDecimal.class),
                         DSL.field("moneda", String.class),
                         DSL.field("estado", String.class),
                         DSL.field("fecha_vencimiento", LocalDate.class),
@@ -69,8 +68,7 @@ public class ObligacionRepositorio {
                     new Estado(
                             Dinero.de(f.get("monto_esperado", BigDecimal.class), moneda),
                             Dinero.de(f.get("monto_pagado", BigDecimal.class), moneda),
-                            Dinero.de(f.get("monto_condonado", BigDecimal.class), moneda),
-                            Dinero.de(f.get("monto_cubierto_garantia", BigDecimal.class), moneda)),
+                            Dinero.de(f.get("monto_condonado", BigDecimal.class), moneda)),
                     f.get("estado", String.class),
                     f.get("fecha_vencimiento", LocalDate.class),
                     f.get("fecha_fin_gracia", LocalDate.class),
@@ -113,41 +111,6 @@ public class ObligacionRepositorio {
                 .execute();
     }
 
-    /** Crea la obligacion de recargo, encadenada a la que la origino. */
-    public UUID crearRecargo(DSLContext dsl, Obligacion origen, Dinero recargo, int diasDeMora, LocalDate vencimiento) {
-        UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("aportes", "obligacion_aporte")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("grupo_id", UUID.class), origen.grupoId())
-                .set(DSL.field("periodo_id", UUID.class), origen.periodoId())
-                .set(DSL.field("cupo_id", UUID.class), origen.cupoId())
-                .set(DSL.field("participante_id", UUID.class), origen.participanteId())
-                .set(DSL.field("obligacion_origen_id", UUID.class), origen.id())
-                .set(DSL.field("tipo", String.class), "RECARGO_MORA")
-                .set(DSL.field("monto_esperado", BigDecimal.class), recargo.monto())
-                .set(DSL.field("moneda", String.class), recargo.moneda().name())
-                .set(DSL.field("monto_pagado", BigDecimal.class), BigDecimal.ZERO)
-                .set(DSL.field("monto_recargo", BigDecimal.class), BigDecimal.ZERO)
-                .set(DSL.field("monto_condonado", BigDecimal.class), BigDecimal.ZERO)
-                .set(DSL.field("monto_cubierto_garantia", BigDecimal.class), BigDecimal.ZERO)
-                .set(DSL.field("estado", String.class), "PENDIENTE")
-                .set(DSL.field("fecha_vencimiento", LocalDate.class), vencimiento)
-                .set(DSL.field("fecha_fin_gracia", LocalDate.class), vencimiento)
-                .set(DSL.field("dias_mora", Short.class), (short) diasDeMora)
-                .set(DSL.field("version", Integer.class), 0)
-                .execute();
-        return id;
-    }
-
-    /** ¿Ya se le genero recargo a esa obligacion? Uno por origen, no uno por corrida. */
-    public boolean yaTieneRecargo(DSLContext dsl, UUID origenId) {
-        return dsl.fetchCount(
-                        DSL.table(DSL.name("aportes", "obligacion_aporte")),
-                        DSL.field("obligacion_origen_id", UUID.class).eq(origenId),
-                        DSL.field("tipo").eq("RECARGO_MORA"))
-                > 0;
-    }
-
     /** La politica de mora del grupo, o la de plataforma si el grupo no tiene. */
     public Optional<PoliticaFila> politicaDe(DSLContext dsl, Optional<UUID> grupoId) {
         var condicion = grupoId.map(g -> DSL.field("grupo_id", UUID.class)
@@ -176,21 +139,6 @@ public class ObligacionRepositorio {
                         f.get("tope_recargo", BigDecimal.class),
                         f.get("dias_para_mora_grave", Short.class),
                         f.get("dias_para_incumplimiento", Short.class)));
-    }
-
-    /** Las vencidas que todavia no tienen recargo: lo que el trabajo diario mira. */
-    public List<UUID> vencidasSinRecargo(DSLContext dsl, LocalDate hoy) {
-        return dsl.fetch(
-                        """
-                        SELECT o.id FROM aportes.obligacion_aporte o
-                         WHERE o.tipo = 'APORTE_PERIODICO'
-                           AND o.estado IN ('PENDIENTE', 'PAGADO_PARCIAL', 'EN_MORA')
-                           AND o.fecha_fin_gracia < ?
-                           AND NOT EXISTS (SELECT 1 FROM aportes.obligacion_aporte r
-                                            WHERE r.obligacion_origen_id = o.id AND r.tipo = 'RECARGO_MORA')
-                        """,
-                        hoy)
-                .map(f -> f.get(0, UUID.class));
     }
 
     /**

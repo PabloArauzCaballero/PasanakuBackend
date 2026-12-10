@@ -12,7 +12,7 @@ from typing import Callable
 
 import lib
 from lib import Cuenta, Informe, clave, dinero, esperar, psql, uno
-from mundo import Elenco, Grupo, armar_elenco, capacidad_de_respaldo, con_billeteras, sembrar_grupo
+from mundo import Elenco, Grupo, armar_elenco, con_billeteras, sembrar_grupo
 
 D = Decimal
 INF = Informe("integracion-real")
@@ -51,17 +51,12 @@ def evento_publicado(esquema: str, tipo: str, agregado_id: str, tope: float = 45
                                % esquema, tipo, agregado_id), tope, 1.0, f"evento {tipo} PUBLICADO")
 
 
-def reserva(e: Elenco, g: Grupo, monto: str, ciclo: int = 1) -> lib.Respuesta:
-    return e.admin.post("/garantia/respaldo/reservas", {"grupoId": g.id, "ciclo": ciclo, "monto": dinero(monto), "responsableId": e.admin.id})
-
-
 def preparar(participantes: int = 3, abiertos: int = 1, periodos: int = 1, saldo: str = "1500.00") -> tuple[Elenco, Grupo]:
     """`saldo`: lo que cada persona tiene en su billetera al empezar. Por omision UN aporte (1500): desde el carril I el aporte cobrado
     DEBITA la billetera (nucleo consume aportes.aporte_cobrado) y un aporte sin fondos se rechaza, como en la realidad."""
     e = armar_elenco(participantes)
     con_billeteras(e, saldo)
     g = sembrar_grupo(e, "1500.00", periodos, abiertos)
-    capacidad_de_respaldo(e.admin.id)
     return e, g
 
 

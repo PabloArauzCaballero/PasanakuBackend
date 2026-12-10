@@ -177,7 +177,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/07_organizador_automatizacion/tarea_automatizada.sql
 \ir 10_tablas/07_organizador_automatizacion/ejecucion_tarea.sql
 --    módulo 08 — Garantía, Incumplimiento, Cobranza y Sanciones
-\ir 10_tablas/08_garantia_incumplimiento/politica_cobertura.sql
 \ir 10_tablas/08_garantia_incumplimiento/fondo_garantia.sql
 \ir 10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
 \ir 10_tablas/08_garantia_incumplimiento/devolucion_fondo.sql
@@ -454,6 +453,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 
 -- 2d4') H3.S8.M3: contract — quita la tabla de exenciones de comision (aborta si tiene filas).
 \ir 15_infra/contract_h3s8m3_exencion_comision.sql
+
+-- 2d6) H2.S1.M9: expand de la cobertura vieja; su contract es destructivo y solo corre con -v contraer_h2s1m9=1.
+\ir 15_infra/contract_h2s1m9_cobertura_vieja.sql
 
 -- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).
 \ir 15_infra/contract_h5s1m3_organizador_profesional.sql

@@ -1,0 +1,15 @@
+H2.S1.M9 · resultados JUnit por servicio y tarea (./gradlew :servicios:<svc>:<tarea>, rama claude/dec9-lote1-20261210, PostgreSQL 16 real en 127.0.0.1:5433)
+aportes test: tests 114 skipped 0 failures 0 errors 0
+aportes integrationTest: tests 321 skipped 0 failures 0 errors 0
+aportes webTest: tests 144 skipped 0 failures 0 errors 0
+aportes contractTest: tests 6 skipped 0 failures 0 errors 0
+garantia test: tests 115 skipped 0 failures 0 errors 0
+garantia integrationTest: tests 194 skipped 0 failures 0 errors 0
+garantia webTest: tests 83 skipped 0 failures 0 errors 0
+garantia contractTest: tests 8 skipped 0 failures 5 errors 0
+nucleo-financiero test: tests 151 skipped 0 failures 0 errors 0
+nucleo-financiero integrationTest: tests 7 skipped 0 failures 0 errors 0
+nucleo-financiero webTest: tests 161 skipped 0 failures 0 errors 0
+nucleo-financiero contractTest: tests 12 skipped 0 failures 0 errors 0
+
+Falla ajena a este cambio: garantia contractTest RestriccionVigenteProductorContratoTest (5 de 8): 'No thread-bound request found' en OrigenDeLaPeticion.ip (web/, no tocado por este trabajo).

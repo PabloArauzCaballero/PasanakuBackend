@@ -67,7 +67,6 @@ class RecaudoWebTest {
                         new RecaudoDelPeriodo.Resultado(
                                 bob("6000.00"),
                                 bob("5000.00"),
-                                bob("0.00"),
                                 bob("1000.00"),
                                 List.of(new RecaudoDelPeriodo.Pendiente(OBLIGACION, bob("1000.00"))))));
 
@@ -77,6 +76,9 @@ class RecaudoWebTest {
                 .andExpect(jsonPath("$.grupoId").value(GRUPO.toString()))
                 .andExpect(jsonPath("$.pozo.monto").value("6000.00"))
                 .andExpect(jsonPath("$.faltante.monto").value("1000.00"))
+                // H2.S1.M9: campo deprecado que sigue en la respuesta, siempre en cero, hasta aportes 3.0.0.
+                .andExpect(jsonPath("$.cubiertoMutual.monto").value("0.00"))
+                .andExpect(jsonPath("$.cubiertoMutual.moneda").value("BOB"))
                 .andExpect(jsonPath("$.pendientes[0].obligacionId").value(OBLIGACION.toString()))
                 .andExpect(jsonPath("$.pendientes[0].monto.monto").value("1000.00"));
     }

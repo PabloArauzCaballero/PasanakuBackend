@@ -5,18 +5,18 @@ import bo.aportaya.plataforma.dominio.Dinero;
 /**
  * CU-21 y CU-19 · Cuanto falta pagar de una obligacion. Puro.
  *
- * <p>Lo pagado, lo condonado y lo cubierto por la garantia **cuentan igual** contra el
- * esperado: para el grupo el periodo esta cubierto, venga la plata de donde venga. Lo
- * que cambia es quien queda debiendo despues, y eso es otro asunto.
+ * <p>Lo pagado y lo condonado **cuentan igual** contra el esperado. Lo que el fondo del grupo pone cuando vence la
+ * gracia (modelo A, F3) NO descuenta la obligacion: el moroso queda debiendo y se lo debe al fondo (subrogacion en
+ * {@code garantia}); H2.S1.M9 retiro la columna {@code monto_cubierto_garantia} del fondo mutual viejo.
  */
 public final class SaldoDeLaObligacion {
 
     private SaldoDeLaObligacion() {}
 
-    public record Estado(Dinero esperado, Dinero pagado, Dinero condonado, Dinero cubiertoPorGarantia) {
+    public record Estado(Dinero esperado, Dinero pagado, Dinero condonado) {
 
         public Dinero cubierto() {
-            return pagado.mas(condonado).mas(cubiertoPorGarantia);
+            return pagado.mas(condonado);
         }
 
         public Dinero pendiente() {

@@ -261,6 +261,23 @@ RETIRO_H3S8M3_ESQUEMA = "tarifas"
 RETIRO_H3S8M3 = ("exencion_comision",)
 CONTRAER_H3S8M3 = True
 
+# --- H2.S1.M9 · retiro de la «cobertura del fondo» vieja (expand -> contract, 97.3.5) ---
+# El modelo A de F3 (fondo segregado, cobertura y recargo automaticos, subrogacion) reemplaza al fondo mutual de F2:
+# el .puml ya no declara `garantia.politica_cobertura`, `garantia.fondo_garantia.politica_cobertura_id` ni
+# `aportes.obligacion_aporte.monto_cubierto_garantia`, y el canal FONDO_GARANTIA sale de `pago`/`intento_pago`
+# (CK_ESTRECHADOS). Una base nueva no los crea. Sobre una base que los tiene hay DOS tiempos en el mismo archivo
+# `15_infra/contract_h2s1m9_cobertura_vieja.sql`:
+#   - EXPAND (siempre): `politica_cobertura_id` pasa a admitir nulos, para que el codigo nuevo escriba fondos sin ella.
+#   - CONTRACT (SOLO con `psql -v contraer_h2s1m9=1`, o sea con el respaldo hecho y confirmado, 97.3.6): aborta si
+#     algun importe `monto_cubierto_garantia` es distinto de cero (plata cubierta que no se puede perder en silencio);
+#     si no, quita la columna generada `saldo_pendiente`, la columna `monto_cubierto_garantia` y su CHECK, vuelve a crear
+#     `saldo_pendiente` sin ese termino, quita `politica_cobertura_id` (y con ella su FK) y hace DROP TABLE
+#     `politica_cobertura` sin CASCADE. REVERSA: restaurar desde el pg_dump previo.
+RETIRO_H2S1M9_TABLA = ("garantia", "politica_cobertura")
+RETIRO_H2S1M9_FK = ("garantia", "fondo_garantia", "politica_cobertura_id")
+RETIRO_H2S1M9_MONTO = ("aportes", "obligacion_aporte", "monto_cubierto_garantia",
+                       "ck_obligacion_aporte_monto_cubierto_garantia", "saldo_pendiente")
+
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de
 # servicio (mismo mecanismo de plantilla que APPEND_ONLY): no viven en ningun
@@ -559,8 +576,7 @@ CK_AMPLIADOS = {
     # 2026-11-21: F1.S1.M3 (ANF-DINERO-001). CHECK de importe no negativo agregado a
     # tablas que ya existen: sin esta entrada, CREATE TABLE IF NOT EXISTS no lo lleva a
     # una base ya aplicada (TEST) y la invariante 91.2.2 quedaria solo en las bases nuevas.
-    "obligacion_aporte": ["monto_pagado", "monto_recargo", "monto_condonado",
-                          "monto_cubierto_garantia"],
+    "obligacion_aporte": ["monto_pagado", "monto_recargo", "monto_condonado"],
     "orden_cobro": ["monto_exacto"],
     "pago": ["monto_comision_proveedor", "monto_neto_acreditado"],
     "reembolso": ["monto"],
@@ -614,6 +630,12 @@ CK_ESTRECHADOS = {
     # 2026-12-10: H3.S8.M3 (D21) — la comision no admite exenciones: sale el estado EXONERADO del devengo. Consulta previa:
     #   SELECT count(*) FROM tarifas.devengo_comision WHERE estado = 'EXONERADO';
     "devengo_comision": ["estado"],
+    # 2026-12-10: H2.S1.M9 — la cobertura del fondo viejo no es un canal de pago: sale FONDO_GARANTIA de `pago` e
+    # `intento_pago` (lo cubierto por el fondo no entra por una pasarela ni es un cobro). Consulta previa (tiene que dar 0):
+    #   SELECT count(*) FROM aportes.pago WHERE canal = 'FONDO_GARANTIA';
+    #   SELECT count(*) FROM aportes.intento_pago WHERE canal = 'FONDO_GARANTIA';
+    "pago": ["canal"],
+    "intento_pago": ["canal"],
 }
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---
@@ -624,7 +646,7 @@ OVERRIDES = {
     "fondo_id": "fondo_garantia", "deuda_id": "deuda_participante",
     "cobertura_id": "cobertura_incumplimiento", "aval_id": "aval_participante",
     "gestion_id": "gestion_cobranza", "estrategia_id": "estrategia_cobranza",
-    "matriz_id": "matriz_sancion", "politica_cobertura_id": "politica_cobertura",
+    "matriz_id": "matriz_sancion",
     "politica_mora_id": "politica_mora", "politica_sancion_id": "politica_sancion",
     "acuerdo_grupo_id": "acuerdo", "entrega_id": "entrega_fondo",
     "entrega_afectada_id": "entrega_fondo", "asiento_id": "asiento_contable",

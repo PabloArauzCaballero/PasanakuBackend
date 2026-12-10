@@ -164,8 +164,7 @@ public class CU14RevertirAporte {
             var saldoDespues = new SaldoDeLaObligacion.Estado(
                     o.saldo().esperado(),
                     o.saldo().pagado().menos(e.monto()),
-                    o.saldo().condonado(),
-                    o.saldo().cubiertoPorGarantia());
+                    o.saldo().condonado());
             String estadoSinMora = SaldoDeLaObligacion.estadoSinMora(saldoDespues);
             if (!reversas.revertirPagoSiSigue(dsl, o.id(), e.monto(), estadoSinMora, o.version())) {
                 // Con el candado tomado esto no ocurre en el camino normal; si ocurre, nada se escribe a medias: se

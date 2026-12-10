@@ -64,10 +64,22 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 2.3.0
+  version: 2.4.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    2.4.0 (2026-12-10) · H2.S1.M9 (retiro de la «cobertura del fondo» vieja, supuesto a confirmar con Pablo). COMPATIBLE para quien
+    consume y DEPRECADO donde cambia: (1) `RecaudoDelPeriodo.cubiertoMutual` queda `deprecated` y vale SIEMPRE `0.00` (el fondo
+    mutual de F2 ya no cubre cuotas; lo que el fondo del grupo pone al vencer la gracia es una deuda con el fondo en `garantia`,
+    modelo A de F3). Sigue en la respuesta para que `entregas` (que lo lee por el pacto `aportes-entregas-periodo-recaudado`)
+    no se rompa; se retira en 3.0.0 cuando `entregas` deje de leerlo (fecha de retiro propuesta: 2027-03-31, a confirmar con
+    Pablo). (2) El canal `FONDO_GARANTIA` ya no existe en `pago`/`intento_pago` y `monto_cubierto_garantia` ya no existe en la
+    obligacion: el saldo pendiente es esperado + recargo - pagado - condonado. (3) El trabajo diario que creaba una obligacion
+    `RECARGO_MORA` y publicaba `aportes.recargo_generado` se RETIRA: el recargo por mora lo calcula y lo aplica `garantia`
+    (`RecargoPorMoraAutomatico`) al vencer la gracia, a favor del perjudicado (el pozo del grupo), al recibir
+    `aportes.cuota_en_mora`, que desde esta version trae `finDeGracia` (campo ADITIVO). Las obligaciones `RECARGO_MORA` que ya
+    existan se siguen pudiendo pagar y su cobro entra al pozo del grupo.
 
     2.3.0 (2026-12-10) · H3.S1.M4 (pago automatico opcional de la cuota, supuesto a confirmar con Pablo). ADITIVO y COMPATIBLE:
     dos operaciones nuevas, ninguna ruta ni esquema existente cambia. `consultarMiPagoAutomatico` y `fijarMiPagoAutomatico`
@@ -422,7 +434,7 @@ paths:
       summary: Una obligacion propia, con lo que falta pagar exacto
       description: >-
         Lo que la app necesita para pagar sin tomar el monto de la URL (regla 91.1.5): el saldo pendiente
-        exacto (esperado + recargo - pagado - condonado - cubierto por garantia) con su moneda, el vencimiento,
+        exacto (esperado + recargo - pagado - condonado) con su moneda, el vencimiento,
         el estado y el periodo. Solo contesta si la obligacion es de la persona de la sesion: la pertenencia
         participante -> usuario la afirma `grupos`, como en el cobro (F1.L1.M07). La de otra persona, o una que
         no existe, es 404 sin cuerpo: no se confirma que exista.
@@ -727,7 +739,7 @@ paths:
       description: >-
         Lo que `garantia` necesita para disolver un grupo con las cifras de su dueno (regla 98.1.1). «Aportado» =
         aportes COBRADOS y CONFIRMADOS: pagos ACREDITADOS (estado vigente segun el historial) de obligaciones de tipo
-        APORTE_PERIODICO, SIN recargos de mora, SIN lo cubierto por el fondo de garantia (canal FONDO_GARANTIA) y SIN
+        APORTE_PERIODICO, SIN recargos de mora, SIN lo que el fondo del grupo cubre por subrogacion (no es un pago) y SIN
         aportes al fondo ni comisiones (decision de Pablo, 2026-12-10, D24). Un bloque por moneda (regla 91.1.2): nunca
         se suman monedas distintas. Los importes son cadenas decimales exactas. Exige la identidad de servicio
         SERVICIO_GARANTIA (ADR-024). Version 1.1.0 del contrato (aditiva).
@@ -1166,7 +1178,12 @@ components:
         corteEn:        { type: string, format: date-time }
         pozo:           { $ref: '#/components/schemas/Dinero' }
         confirmado:     { $ref: '#/components/schemas/Dinero' }
-        cubiertoMutual: { $ref: '#/components/schemas/Dinero' }
+        cubiertoMutual:
+          allOf: [ { $ref: '#/components/schemas/Dinero' } ]
+          deprecated: true
+          description: >-
+            DEPRECADO desde 2.4.0 (H2.S1.M9): vale siempre 0.00. Se retira en 3.0.0 (fecha propuesta 2027-03-31, a confirmar
+            con Pablo) cuando `entregas` deje de leerlo.
         faltante:       { $ref: '#/components/schemas/Dinero' }
         pendientes:
           type: array

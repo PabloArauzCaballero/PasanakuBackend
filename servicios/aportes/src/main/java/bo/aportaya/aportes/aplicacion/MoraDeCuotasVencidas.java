@@ -177,6 +177,9 @@ public class MoraDeCuotasVencidas {
             carga.put("montoPendiente", c.saldoPendiente().monto().toPlainString());
             carga.put("moneda", c.saldoPendiente().moneda().name());
             carga.put("diasMora", (int) ChronoUnit.DAYS.between(c.finDeGracia(), hoy));
+            // H2.S1.M9: aditivo (aportes 2.4.0). `garantia` aplica la cobertura y el recargo automaticos con esta
+            // fecha.
+            carga.put("finDeGracia", c.finDeGracia().toString());
             carga.put("origenDeteccion", ORIGEN);
             carga.put("disparador", disparador);
             if (periodoAbiertoId != null) {

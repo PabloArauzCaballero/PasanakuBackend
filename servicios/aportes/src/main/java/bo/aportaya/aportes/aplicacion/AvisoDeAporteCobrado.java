@@ -40,8 +40,8 @@ final class AvisoDeAporteCobrado {
         carga.put("moneda", entrada.monto().moneda().name());
         carga.put("canal", entrada.canal());
         carga.put("usuarioId", ctx.usuarioId().toString());
-        // Tableros (H1.S2): sin el tipo, nucleo-financiero asienta TODO cobro al pozo del grupo, y un RECARGO_MORA
-        // terminaria repartido en vez de en el fondo de garantia.
+        // El tipo rotula el movimiento: un RECARGO_MORA historico (H2.S1.M9 retiro el recargo que nacia aca) se asienta
+        // con su propio tipo de transaccion, para que el tablero de intereses por mora lo siga contando.
         carga.put("tipo", obligacion.tipo());
         // B-58 (pacto v2): lo que el aviso del cobro le muestra a la persona. Vienen de grupos (dueno del dato) en la
         // admisibilidad que se consulta antes de todo cobro; sin ellos (grupos anterior) el evento sale como en v1.

@@ -75,7 +75,6 @@ Las **117 claves foráneas** que salen de las tablas de este módulo.
 | [[evidencia_incumplimiento.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
 | [[fondo_garantia.cuenta_contable_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | no |
 | [[fondo_garantia.grupo_id → grupo]] | [[grupo]] | ↗ 02 | sí |
-| [[fondo_garantia.politica_cobertura_id → politica_cobertura]] | [[politica_cobertura]] | — | no |
 | [[gestion_cobranza.estrategia_id → estrategia_cobranza]] | [[estrategia_cobranza]] | — | no |
 | [[gestion_cobranza.gestor_asignado_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[gestion_cobranza.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
@@ -96,7 +95,6 @@ Las **117 claves foráneas** que salen de las tablas de este módulo.
 | [[movimiento_reserva.responsable_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[plan_contingencia.acuerdo_grupo_id → acuerdo]] | [[acuerdo]] | ↗ 02 | sí |
 | [[plan_contingencia.grupo_id → grupo]] | [[grupo]] | ↗ 02 | no |
-| [[politica_cobertura.grupo_id → grupo]] | [[grupo]] | ↗ 02 | sí |
 | [[politica_sancion.grupo_id → grupo]] | [[grupo]] | ↗ 02 | sí |
 | [[promesa_pago.gestion_id → gestion_cobranza]] | [[gestion_cobranza]] | — | no |
 | [[promesa_pago.registrada_por → usuario]] | [[usuario]] | ↗ 01 | sí |

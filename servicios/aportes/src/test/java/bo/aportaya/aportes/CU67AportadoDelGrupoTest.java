@@ -64,10 +64,10 @@ class CU67AportadoDelGrupoTest extends BaseDeAportes {
                 """
                 INSERT INTO aportes.obligacion_aporte
                     (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado, moneda,
-                     monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia,
+                     monto_pagado, monto_recargo, monto_condonado,
                      estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
                 SELECT ?, grupo_id, periodo_id, cupo_id, participante_id, ?, 50.00, moneda,
-                       0, 0, 0, 0, 'PENDIENTE', fecha_vencimiento, fecha_fin_gracia, 0, 0
+                       0, 0, 0, 'PENDIENTE', fecha_vencimiento, fecha_fin_gracia, 0, 0
                   FROM aportes.obligacion_aporte WHERE id = ?
                 """,
                 id,
@@ -98,7 +98,7 @@ class CU67AportadoDelGrupoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("limite: recargos, lo cubierto por el fondo, pagos no acreditados y reversados NO suman (D24)")
+    @DisplayName("limite: recargos, reposiciones, aportes al fondo, pagos no acreditados y reversados NO suman (D24)")
     void exclusiones() {
         var o = fixtura.obligacion(fixtura.usuario(), "1000.00", 5);
         pago(o.id(), "1000.00", "QR_INTEROPERABLE", "ACREDITADO");
@@ -107,8 +107,6 @@ class CU67AportadoDelGrupoTest extends BaseDeAportes {
         // reposicion de cobertura y aporte al fondo: tampoco
         pago(obligacionDeOtroTipo(o.id(), "REPOSICION_COBERTURA"), "70.00", "QR_INTEROPERABLE", "ACREDITADO");
         pago(obligacionDeOtroTipo(o.id(), "APORTE_FONDO_GARANTIA"), "30.00", "QR_INTEROPERABLE", "ACREDITADO");
-        // lo cubierto por el fondo entra por su canal y no es aporte del participante
-        pago(o.id(), "200.00", "FONDO_GARANTIA", "ACREDITADO");
         // un pago que todavia no se acredito
         pago(o.id(), "300.00", "QR_INTEROPERABLE", "EN_PROCESO");
         // un pago acreditado y despues reversado (el estado vigente sale del historial)
@@ -125,8 +123,18 @@ class CU67AportadoDelGrupoTest extends BaseDeAportes {
 
         assertThat(salida).hasSize(1);
         assertThat(salida.get(0).total())
-                .as("solo el aporte periodico acreditado, sin recargo, fondo, reversa ni pendiente")
+                .as(
+                        "solo el aporte periodico acreditado, sin recargo, reposicion, aporte al fondo, reversa ni pendiente")
                 .isEqualByComparingTo("1000.00");
+    }
+
+    @Test
+    @DisplayName("invalido: el canal FONDO_GARANTIA ya no existe (H2.S1.M9): la base rechaza un pago por ese canal")
+    void elCanalDelFondoViejoYaNoExiste() {
+        var o = fixtura.obligacion(fixtura.usuario(), "1000.00", 5);
+
+        assertThatThrownBy(() -> pago(o.id(), "200.00", "FONDO_GARANTIA", "ACREDITADO"))
+                .hasMessageContaining("ck_pago_canal");
     }
 
     @Test

@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS aportes.pago (
   CONSTRAINT ck_pago_monto CHECK (monto > 0),
   CONSTRAINT ck_pago_monto_comision_proveedor CHECK (monto_comision_proveedor >= 0),
   CONSTRAINT ck_pago_monto_neto_acreditado CHECK (monto_neto_acreditado >= 0),
-  CONSTRAINT ck_pago_canal CHECK (canal IN ('BILLETERA_MOVIL', 'COMPENSACION_INTERNA', 'EFECTIVO_AL_ORGANIZADOR', 'FONDO_GARANTIA', 'QR_INTEROPERABLE', 'TARJETA', 'TRANSFERENCIA_BANCARIA')),
+  CONSTRAINT ck_pago_canal CHECK (canal IN ('BILLETERA_MOVIL', 'COMPENSACION_INTERNA', 'EFECTIVO_AL_ORGANIZADOR', 'QR_INTEROPERABLE', 'TARJETA', 'TRANSFERENCIA_BANCARIA')),
   CONSTRAINT ck_pago_estado CHECK (estado IN ('ACREDITADO', 'ANULADO', 'EN_DISPUTA', 'EN_PROCESO', 'INICIADO', 'RECHAZADO', 'REVERSADO'))
 );
 
@@ -37,6 +37,11 @@ ALTER TABLE aportes.pago ADD CONSTRAINT ck_pago_monto_comision_proveedor CHECK (
 -- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
 ALTER TABLE aportes.pago DROP CONSTRAINT IF EXISTS ck_pago_monto_neto_acreditado;
 ALTER TABLE aportes.pago ADD CONSTRAINT ck_pago_monto_neto_acreditado CHECK (monto_neto_acreditado >= 0);
+
+-- Evolucion: CHECK ESTRECHADO (ver CK_ESTRECHADOS en modelo.py). El ADD revalida
+-- las filas existentes: falla si queda alguna con un valor retirado, sin tocar el CHECK viejo.
+ALTER TABLE aportes.pago DROP CONSTRAINT IF EXISTS ck_pago_canal,
+  ADD CONSTRAINT ck_pago_canal CHECK (canal IN ('BILLETERA_MOVIL', 'COMPENSACION_INTERNA', 'EFECTIVO_AL_ORGANIZADOR', 'QR_INTEROPERABLE', 'TARJETA', 'TRANSFERENCIA_BANCARIA'));
 
 COMMENT ON TABLE aportes.pago IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. [append-only] Plata que efectivamente se movió. El hecho económico.';
 COMMENT ON COLUMN aportes.pago.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

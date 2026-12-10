@@ -221,7 +221,7 @@ Entonces el cierre_diario no puede marcarse cuadrado
 
 Dado un aporte vencido con política de mora
 Cuando corre el proceso diario
-Entonces se crea una obligación de tipo RECARGO_MORA con obligacion_origen_id
+Entonces no se crea ninguna obligación de tipo RECARGO_MORA porque el recargo lo aplica garantía
 
 Dado un período abierto con tres cupos ocupados y un aporte de Bs 500
 Cuando se generan las obligaciones del período

@@ -17,6 +17,7 @@ import bo.aportaya.aportes.web.generado.modelo.PrimeraCuota;
 import bo.aportaya.aportes.web.generado.modelo.RecaudoDelPeriodo;
 import bo.aportaya.aportes.web.generado.modelo.RecaudoDiario;
 import bo.aportaya.aportes.web.generado.modelo.RecaudoDiarioPorMoneda;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -205,6 +206,8 @@ public class AportesController extends RutasDelPagoAutomatico {
      * regla 98.6). Paso 3 (contraer) hecho: {@code ENTREGA_EJECUTAR} ya no abre este recaudo, solo las dos
      * identidades de servicio.
      */
+    // cubiertoMutual: campo deprecado (2.4.0) que se sigue emitiendo en cero hasta aportes 3.0.0
+    @SuppressWarnings("deprecation")
     @Override
     @Permiso("SERVICIO_ENTREGAS")
     @PermisoAlternativo("SERVICIO_GARANTIA")
@@ -219,7 +222,9 @@ public class AportesController extends RutasDelPagoAutomatico {
         respuesta.setCorteEn(salida.corteEn());
         respuesta.setPozo(MapeoDeAportes.dinero(salida.recaudo().pozo()));
         respuesta.setConfirmado(MapeoDeAportes.dinero(salida.recaudo().confirmado()));
-        respuesta.setCubiertoMutual(MapeoDeAportes.dinero(salida.recaudo().cubiertoMutual()));
+        // H2.S1.M9: campo DEPRECADO (aportes 2.4.0), siempre cero; `entregas` aun lo lee por el pacto.
+        respuesta.setCubiertoMutual(
+                MapeoDeAportes.dinero(Dinero.cero(salida.recaudo().pozo().moneda())));
         respuesta.setFaltante(MapeoDeAportes.dinero(salida.recaudo().faltante()));
         respuesta.setPendientes(salida.recaudo().pendientes().stream()
                 .map(p -> {

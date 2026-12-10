@@ -5,7 +5,7 @@ Habla con el stack compose de despliegue/ensayos/arranque_completo.sh por HTTP, 
 REALES emitidos por identidad. La base se toca para DOS cosas y nada mas, y las dos quedan dichas en el informe:
 
   * precondiciones que ningun servicio sabe crear todavia (la billetera de una persona, la estructura de un grupo
-    sintetico, la capacidad de respaldo empresarial: dato de gobierno), igual que lo hacen las fixturas de las pruebas;
+    sintetico), igual que lo hacen las fixturas de las pruebas;
   * LECTURAS para conciliar contra el mayor (movimiento_billetera, movimiento_contable) y para contar filas.
 
 Nunca se escribe en el libro ni en una tabla de un servicio para provocar el resultado de lo que se prueba.

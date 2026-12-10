@@ -1,0 +1,10 @@
+60_semillas/sembrar.sql corrida 1 exit 0
+60_semillas/sembrar.sql corrida 2 exit 0
+61_dev/sembrar_dev.sql corrida 1 exit 0
+61_dev/sembrar_dev.sql corrida 2 exit 0
+62_volumen/sembrar_volumen.sql corrida 1 exit 0
+62_volumen/sembrar_volumen.sql corrida 2 exit 0
+antes de la 3a corrida: 60 cuentas_contables, 120 billeteras, 235 obligaciones, 13 fondos, 0 cuentas caja-empresa
+despues de la 3a corrida: 60 cuentas_contables, 120 billeteras, 235 obligaciones, 13 fondos, 0 cuentas caja-empresa
+huerfanos (obligaciones sin periodo): 0
+fondos sin cuenta contable: 0

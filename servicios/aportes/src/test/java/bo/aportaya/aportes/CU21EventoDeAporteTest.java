@@ -175,9 +175,7 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
     void elEventoTrae_elTipo_deUnRecargo() {
         var usuario = fixtura.usuario();
         var vencida = fixtura.obligacion(usuario, "500.00", -10);
-        fixtura.politicaDeMora(vencida.grupoId(), 0, "PORCENTUAL", "0.05", "100.00");
-        var recargos = transaccion.execute(t -> cobroCU.generarRecargos(contextoDe(usuario)));
-        UUID recargoId = recargos.obligacionesDeRecargo().get(0);
+        UUID recargoId = fixtura.recargoHistorico(vencida.id(), "25.00");
 
         pagar(recargoId, "25.00", "cob-tipo-recargo", usuario);
 
@@ -197,11 +195,7 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
         JsonNode pacto = new ObjectMapper().readTree(Files.readString(raiz.resolve(archivo), StandardCharsets.UTF_8));
         var usuario = fixtura.usuario();
         var vencida = fixtura.obligacion(usuario, "500.00", -10);
-        fixtura.politicaDeMora(vencida.grupoId(), 0, "PORCENTUAL", "0.05", "100.00");
-        UUID recargoId = transaccion
-                .execute(t -> cobroCU.generarRecargos(contextoDe(usuario)))
-                .obligacionesDeRecargo()
-                .get(0);
+        UUID recargoId = fixtura.recargoHistorico(vencida.id(), "25.00");
         pagar(
                 recargoId,
                 "25.00",

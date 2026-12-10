@@ -17,7 +17,7 @@ from decimal import Decimal
 
 import lib
 from acciones import (D, INF, autorizar_y_ejecutar, evento_publicado, fondear_pozo, obligaciones, pagar, preparar,
-                      recorrido, reserva)
+                      recorrido)
 from lib import (asientos_contables, clave, dinero, esperar, numero, psql, saldo_contable, saldo_del_libro,
                  suma_global_del_libro, transacciones_descuadradas, uno)
 from h14 import evento_id, logs_de, reentregar
@@ -38,60 +38,6 @@ def infraestructura() -> None:
 
 
 # ------------------------------------------------------------------------------------------------ H8.S1.M3
-@recorrido("H8.S1.M3")
-def h8_m3() -> dict:
-    """Aplicar cobertura empresarial: reserva financiada, cubre, mueve fondos corporativos y conserva exposicion y responsable."""
-    e, g = preparar()
-    ob = obligaciones(g, 1, e)
-    pagan = [c for c in [*e.participantes[1:], e.comprador]]  # P1 (el primer receptor) no aporta
-    for c in pagan:
-        r = pagar(c, ob[c.codigo], "1500.00")
-        INF.comprobar("H8.S1.M3-pago", f"{c.codigo} paga su aporte por HTTP (obligacion {ob[c.codigo][:8]})", r.estado == 201 and r.cuerpo.get("estadoObligacion") == "PAGADO", str(r)[:120])
-    rec = e.tesoreria.get(f"/aportes/periodos/{g.periodos[0]}/recaudo")
-    INF.comprobar("H8.S1.M3-recaudo", "aportes afirma el pozo 6000, confirmado 4500 y faltante 1500 (no lo afirma el cliente)",
-                  rec.estado == 200 and rec.cuerpo["pozo"]["monto"] == "6000.00" and rec.cuerpo["confirmado"]["monto"] == "4500.00"
-                  and rec.cuerpo["faltante"]["monto"] == "1500.00", str(rec.cuerpo)[:200])
-
-    r = reserva(e, g, "3000.00")
-    INF.comprobar("H8.S1.M3-reserva", "garantia reserva 3000 de la capacidad empresarial (201)", r.estado == 201 and r.cuerpo.get("esNueva") is True, str(r)[:200])
-    reserva_id = r.cuerpo.get("reservaId")
-    # La reserva tiene SU asiento (AJUSTE: reserva debe / caja empresa haber) y llega por el relevo: se espera ANTES de medir la
-    # linea base, o el delta de la cobertura se mezcla con el de la reserva (hallado en la primera corrida real).
-    aj = esperar(lambda: asientos_contables("AJUSTE", reserva_id), 60, 1, "asiento AJUSTE de la reserva")
-    INF.comprobar("H8.S1.M3-mayor-reserva", "el mayor asienta la reserva (3000) que cuadra, antes de cualquier cobertura",
-                  len(aj) == 1 and aj[0]["debe"] == aj[0]["haber"] == D("3000.00"), str(aj))
-    antes_reserva = saldo_contable("9.1.02")
-    antes_pozo = saldo_contable("9.1.03")
-
-    f = fondear_pozo(e, g, 1)
-    ok = f.estado == 201 and f.cuerpo.get("estado") == "FONDEADO" and f.cuerpo["cubiertoEmpresa"]["monto"] == "1500.00"
-    INF.comprobar("H8.S1.M3-cobertura", "entregas -> aportes -> garantia: el pozo queda FONDEADO y la empresa cubre 1500", ok, str(f)[:300])
-    cobertura = uno("SELECT id FROM garantia.cobertura_respaldo WHERE turno_id = %s", g.turnos[0])
-    INF.comprobar("H8.S1.M3-cobertura-fila", "hay UNA cobertura viva del turno, con responsable y solicitante", cobertura is not None and
-                  uno("SELECT responsable_id FROM garantia.cobertura_respaldo WHERE id = %s", cobertura) == e.admin.id, f"cobertura={cobertura}")
-    fila = psql("SELECT monto_reservado, monto_aplicado, monto_recuperado FROM garantia.reserva_respaldo WHERE id = %s", reserva_id)
-    INF.comprobar("H8.S1.M3-exposicion", "la reserva conserva la exposicion: reservado 3000, aplicado 1500, recuperado 0",
-                  bool(fila) and tuple(D(x) for x in fila[0]) == (D("3000"), D("1500"), D("0")), str(fila))
-
-    # El mayor: el evento viaja por el relevo y Kafka y nucleo-financiero lo asienta UNA vez.
-    evento_publicado("garantia", "garantia.cobertura_empresarial_aplicada", cobertura)
-    asientos = esperar(lambda: asientos_contables("COBERTURA", cobertura), 60, 1, "asiento COBERTURA en el mayor")
-    cuadra = len(asientos) == 1 and asientos[0]["debe"] == asientos[0]["haber"] == D("1500.00")
-    INF.comprobar("H8.S1.M3-mayor", "el mayor de nucleo tiene UN asiento COBERTURA que cuadra (debe = haber = 1500)", cuadra, str(asientos))
-    INF.comprobar("H8.S1.M3-cuentas", "cuentas logicas -> plan: POZO_GRUPO (9.1.03) +1500 al debe, FONDO_DE_GARANTIA (9.1.02) -1500",
-                  saldo_contable("9.1.03") - antes_pozo == D("1500.00") and saldo_contable("9.1.02") - antes_reserva == D("-1500.00"),
-                  f"pozo {saldo_contable('9.1.03') - antes_pozo}, reserva {saldo_contable('9.1.02') - antes_reserva}")
-
-    # Idempotencia y carrera por turno: repetir con la misma clave y con OTRA no abre otra cobertura ni otra entrega.
-    f2 = fondear_pozo(e, g, 1, clave())
-    n_cob = numero("SELECT count(*) FROM garantia.cobertura_respaldo WHERE turno_id = %s AND estado <> 'REVERSADA'", g.turnos[0])
-    n_ent = numero("SELECT count(*) FROM entregas.entrega_fondo WHERE turno_id = %s", g.turnos[0])
-    INF.comprobar("H8.S1.M3-idempotencia", "repetir el fondeo (otra clave): misma entrega, UNA cobertura y UNA entrega",
-                  f2.estado in (200, 201) and f2.cuerpo.get("entregaId") == f.cuerpo.get("entregaId") and n_cob == 1 and n_ent == 1,
-                  f"entregas={n_ent} coberturas={n_cob} -> {f2}"[:200])
-    return {"e": e, "g": g, "cobertura": cobertura, "entrega": f.cuerpo.get("entregaId"), "reserva": reserva_id, "ob": ob}
-
-
 # ------------------------------------------------------------------------------------------------ H8.S1.M4
 @recorrido("H8.S1.M4")
 def h8_m4() -> None:
@@ -192,7 +138,7 @@ def h9_m5() -> None:
                   not transacciones_descuadradas() and suma_global_del_libro() == D("0"), f"{transacciones_descuadradas()[:3]}")
 
 
-TODOS = {"h8m3": h8_m3, "h8m4": h8_m4, "h9m5": h9_m5}
+TODOS = {"h8m4": h8_m4, "h9m5": h9_m5}  # h8m3 (cobertura empresarial) se retiro en H2.S1.M9
 
 
 def main(argv: list[str]) -> int:

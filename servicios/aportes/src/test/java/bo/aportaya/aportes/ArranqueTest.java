@@ -70,10 +70,10 @@ class ArranqueTest {
     private org.springframework.context.ApplicationContext contexto;
 
     @Test
-    @DisplayName("arranque: el trabajo diario de recargos por mora existe (sin el bean, ningun atraso genera recargo)")
-    void elTrabajoDeRecargosEstaCableado() {
-        assertThat(contexto.getBeansOfType(bo.aportaya.aportes.trabajos.RecargosDeMoraDiarios.class))
-                .hasSize(1);
+    @DisplayName("arranque: NO existe ningun trabajo de recargos por mora (H2.S1.M9: el recargo es de garantia)")
+    void noHayTrabajoDeRecargos() {
+        assertThat(contexto.getBeanDefinitionNames())
+                .noneMatch(nombre -> nombre.toLowerCase().contains("recargosdemora"));
     }
 
     @Test

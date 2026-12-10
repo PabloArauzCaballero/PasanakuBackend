@@ -14,7 +14,6 @@ Las **39 tablas** de este módulo. Justificación de negocio en [[08_garantia_in
 
 | Tabla | Columnas | FK sal. | FK ent. |
 | --- | --: | --: | --: |
-| [[politica_cobertura]] | 13 | 1 | 1 |
 | [[fondo_garantia]] | 14 | 3 | 3 |
 | [[movimiento_fondo]] | 11 | 3 | 2 |
 | [[devolucion_fondo]] | 9 | 2 | 0 |

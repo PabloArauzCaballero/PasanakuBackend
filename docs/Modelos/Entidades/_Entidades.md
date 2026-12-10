@@ -200,7 +200,6 @@ Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
-| [[politica_cobertura]] | 13 | 1 | 1 | — |
 | [[fondo_garantia]] | 14 | 3 | 3 | — |
 | [[movimiento_fondo]] | 11 | 3 | 2 | append-only |
 | [[devolucion_fondo]] | 9 | 2 | 0 | — |

@@ -86,9 +86,9 @@ final class FixturaDeObligacion {
                 """
                 INSERT INTO aportes.obligacion_aporte
                     (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado,
-                     moneda, monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia,
+                     moneda, monto_pagado, monto_recargo, monto_condonado,
                      estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
-                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', 500.00, 'BOB', 0, 0, 0, 0,
+                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', 500.00, 'BOB', 0, 0, 0,
                         'PENDIENTE', current_date + 5, current_date + 8, 0, 0)
                 """,
                 obligacion,

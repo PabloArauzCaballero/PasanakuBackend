@@ -142,9 +142,9 @@ abstract class BaseDeObligacionesDelParticipante extends BaseDeAportes {
                 """
                 INSERT INTO aportes.obligacion_aporte
                     (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado,
-                     moneda, monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia,
+                     moneda, monto_pagado, monto_recargo, monto_condonado,
                      estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
-                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', 300.00, 'BOB', 0, 0, 0, 0,
+                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', 300.00, 'BOB', 0, 0, 0,
                         ?, current_date + ?, current_date + ?, 0, 0)
                 """,
                 id,

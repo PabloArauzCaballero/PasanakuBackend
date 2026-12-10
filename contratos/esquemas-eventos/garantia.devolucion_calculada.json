@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "garantia.devolucion_calculada",
+  "description": "Carga de aportaya.garantia.devolucion_calculada. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CierreDelCicloDelFondo.java",
+  "type": "object",
+  "properties": {
+    "fondoId": {
+      "type": "string"
+    },
+    "grupoId": {
+      "type": "string"
+    },
+    "idempotenciaId": {},
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {
+      "type": "string"
+    },
+    "participanteId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "fondoId",
+    "grupoId",
+    "idempotenciaId",
+    "moneda",
+    "monto",
+    "participanteId"
+  ],
+  "additionalProperties": false
+}

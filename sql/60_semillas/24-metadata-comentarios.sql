@@ -894,7 +894,6 @@ COMMENT ON COLUMN aportes.obligacion_aporte.moneda IS '[NEGOCIO] Moneda ISO-4217
 COMMENT ON COLUMN aportes.obligacion_aporte.monto_pagado IS '[NEGOCIO] lo que efectivamente entró y se concilió. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN aportes.obligacion_aporte.monto_recargo IS '[NEGOCIO] la mora acumulada. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN aportes.obligacion_aporte.monto_condonado IS '[NEGOCIO] lo que el grupo decidió perdonar (por acuerdo, M2). [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
-COMMENT ON COLUMN aportes.obligacion_aporte.monto_cubierto_garantia IS '[NEGOCIO] lo que puso el fondo para que el grupo no se detenga (M8). **Ojo: cubierto no es pagado.** El participante sigue debiendo esa plata, pero ahora se la debe al fondo, no al grupo. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN aportes.obligacion_aporte.saldo_pendiente IS '[NEGOCIO] Atributo que representa saldo pendiente en el modelo de `obligacion_aporte`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), calculada por la base de datos, sensibilidad FINANCIERO.';
 COMMENT ON COLUMN aportes.obligacion_aporte.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(30), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN aportes.obligacion_aporte.fecha_vencimiento IS '[NEGOCIO] Marca temporal o fecha de vencimiento en `obligacion_aporte`. [SISTEMA] date, obligatoria (NOT NULL), con índice B-tree.';
@@ -2084,27 +2083,6 @@ COMMENT ON COLUMN organizador.ejecucion_tarea.mensaje_error IS '[NEGOCIO] Atribu
 -- ===========================================================================
 -- MÓDULO 08 — GARANTÍA, INCUMPLIMIENTO, COBRANZA Y SANCIONES
 -- ===========================================================================
-COMMENT ON TABLE garantia.politica_cobertura IS '[NEGOCIO] Las reglas del fondo: cuánto se aporta, cuándo se activa la cobertura, cuánto cubre y con qué límites.. Cada parámetro protege contra un abuso concreto:
-
-- `porcentajeConstitucion`: cuánto de cada aporte alimenta el fondo. Sube el costo del pasanaku, así que es un equilibrio entre seguridad y precio.
-- `diasMoraParaActivar`: **no se cubre al primer día de atraso.** Si se cubriera de inmediato, el fondo pagaría por gente que simplemente se olvidó y va a pagar mañana, y se agotaría en meses.
-- `topeCoberturaPorParticipante` y `maxCoberturasPorParticipante`: **evitan el parásito**. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal.
-- `topeCoberturaPorPeriodo`: protege contra el colapso masivo. Si en un período fallan seis de doce, el fondo no puede vaciarse cubriéndolos a todos; ahí corresponde un plan de contingencia, no cobertura.
-- `exigeAvalPrevio`: solo se cubre a quien tiene quién responda.
-- `requiereAprobacionManualDesde`: montos grandes pasan por revisión humana.
-- `plazoRecuperacionDias` y `tasaRecargoRecuperacion`: **el fondo no es un regalo**. Es un préstamo forzoso con plazo y con costo. [SISTEMA] Esquema `garantia`, servicio dueño `garantia`.';
-COMMENT ON COLUMN garantia.politica_cobertura.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN garantia.politica_cobertura.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `grupo`.';
-COMMENT ON COLUMN garantia.politica_cobertura.porcentaje_constitucion IS '[NEGOCIO] cuánto de cada aporte alimenta el fondo. Sube el costo del pasanaku, así que es un equilibrio entre seguridad y precio. [SISTEMA] decimal(5,2), obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.politica_cobertura.dias_mora_para_activar IS '[NEGOCIO] **no se cubre al primer día de atraso.** Si se cubriera de inmediato, el fondo pagaría por gente que simplemente se olvidó y va a pagar mañana, y se agotaría en meses. [SISTEMA] smallint, obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.politica_cobertura.porcentaje_maximo_cobertura_por_aporte IS '[NEGOCIO] Tasa porcentual o alícuota aplicable a maximo cobertura por aporte. [SISTEMA] decimal(5,2), obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.politica_cobertura.tope_cobertura_por_participante IS '[NEGOCIO] **evitan el parásito**. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal. [SISTEMA] decimal(14,2), obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.politica_cobertura.tope_cobertura_por_periodo IS '[NEGOCIO] protege contra el colapso masivo. Si en un período fallan seis de doce, el fondo no puede vaciarse cubriéndolos a todos; ahí corresponde un plan de contingencia, no cobertura. [SISTEMA] decimal(14,2), obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.politica_cobertura.max_coberturas_por_participante IS '[NEGOCIO] **evitan el parásito**. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal. [SISTEMA] smallint, obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.politica_cobertura.requiere_aprobacion_manual_desde IS '[NEGOCIO] montos grandes pasan por revisión humana. [SISTEMA] decimal(14,2), obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.politica_cobertura.plazo_recuperacion_dias IS '[NEGOCIO] **el fondo no es un regalo**. Es un préstamo forzoso con plazo y con costo. [SISTEMA] smallint, obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.politica_cobertura.tasa_recargo_recuperacion IS '[NEGOCIO] **el fondo no es un regalo**. Es un préstamo forzoso con plazo y con costo. [SISTEMA] decimal(5,2), obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.politica_cobertura.vigente_desde IS '[NEGOCIO] Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE garantia.fondo_garantia IS '[NEGOCIO] El colchón económico que cubre los aportes impagos para que el grupo no se detenga.. **Es la innovación central del modelo digital frente al pasanaku tradicional.** En el pasanaku de siempre, si uno no pone, el que cobra recibe menos — y esa persona, que hizo todo bien, paga el error de otro. Es profundamente injusto y es lo que hace que la gente abandone.
 
 Con fondo de garantía, el sistema pone la diferencia: **el beneficiario cobra completo, y el que no pagó ahora le debe al fondo, no al grupo.** El conflicto deja de ser entre vecinos y pasa a ser entre el moroso y un mecanismo institucional. Eso solo ya cambia la dinámica social del grupo.
@@ -2119,7 +2097,6 @@ La separación `saldoDisponible` / `saldoComprometido` es contabilidad prudente:
 COMMENT ON COLUMN garantia.fondo_garantia.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN garantia.fondo_garantia.ambito IS '[NEGOCIO] Atributo que representa ambito en el modelo de `fondo_garantia`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.fondo_garantia.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `grupo`, restricción UNIQUE.';
-COMMENT ON COLUMN garantia.fondo_garantia.politica_cobertura_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `politica_cobertura`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `politica_cobertura`.';
 COMMENT ON COLUMN garantia.fondo_garantia.cuenta_contable_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `cuenta_contable`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `cuenta_contable`.';
 COMMENT ON COLUMN garantia.fondo_garantia.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.fondo_garantia.saldo_disponible IS '[NEGOCIO] Atributo que representa saldo disponible en el modelo de `fondo_garantia`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
