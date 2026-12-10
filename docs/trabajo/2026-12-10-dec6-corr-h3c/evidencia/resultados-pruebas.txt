@@ -1,0 +1,10 @@
+grupos:integrationTest  tests=386 skipped=0 failures=0 errors=0
+grupos:test  tests=148 skipped=0 failures=0 errors=0
+grupos:testBarrido  tests=2 skipped=0 failures=0 errors=0
+grupos:webTest  tests=198 skipped=0 failures=0 errors=0
+kyc:integrationTest  tests=7 (solo CUVerificacionAutomaticaTest; la suite completa de integración de kyc NO se corrió) skipped=0 failures=0 errors=0
+kyc:test  tests=25 skipped=0 failures=0 errors=0
+kyc:testBarrido  tests=2 skipped=0 failures=0 errors=0
+kyc:webTest  tests=97 skipped=0 failures=0 errors=0
+ Test Files  4 passed (4)
+      Tests  44 passed (44)

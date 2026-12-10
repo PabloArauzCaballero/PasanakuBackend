@@ -15,11 +15,17 @@ Se registran en el REPORTE con el detalle. Cada uno se implementó con la opció
 ## Filas
 | ID | Fila origen | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | H3.S4.M6 (eliminar condonación por voto y cesión) | `CONDONACION`/`EXPULSION`/`CAMBIO_*` no existen en contrato, modelo ni código | `grep` + suite `grupos` | TODO |
-| H2.M1 | H3.S4.M5 (votaciones solo reemplazo y disolución) | Solo `TRASPASO_CUPO` y `DISOLUCION` se pueden proponer; sin quórum no se aprueba | CU63 test + test de tipo retirado | TODO |
-| H3.M1 | H3.S4.M4 (retiro voluntario) | Quien no cobró recupera lo aportado al cierre; quien cobró no se retira sin resolver deuda | prueba de CU65 | TODO |
-| H4.M1 | H3.S4.M1 (ingreso solo por invitación) | Sin invitación no se entra; requisitos incompletos → 422 con motivo | pruebas web | TODO |
-| H5.M1 | H3.S4.M3 (sorteo verificable) | Cualquier participante recalcula el orden | salida del verificador | TODO |
-| H6.M1 | H3.S5.M1 (puerto VerificadorDeIdentidad) | tres niveles | prueba | TODO |
+| H1.M1 | H3.S4.M6 (eliminar condonación por voto y cesión) | `CONDONACION`/`EXPULSION`/`CAMBIO_*` no existen en contrato, modelo ni código | `grep` + suite `grupos` | HECHO |
+| H2.M1 | H3.S4.M5 (votaciones solo reemplazo y disolución) | Solo `TRASPASO_CUPO` y `DISOLUCION` se pueden proponer; sin quórum no se aprueba | CU63 test + test de tipo retirado | A MEDIAS |
+| H3.M1 | H3.S4.M4 (retiro voluntario) | Quien no cobró recupera lo aportado al cierre; quien cobró no se retira sin resolver deuda | prueba de CU65 | HECHO |
+| H4.M1 | H3.S4.M1 (ingreso solo por invitación) | Sin invitación no se entra; requisitos incompletos → 422 con motivo | pruebas web | HECHO |
+| H5.M1 | H3.S4.M3 (sorteo verificable) | Cualquier participante recalcula el orden | salida del verificador | HECHO |
+| H6.M1 | H3.S5.M1 (puerto VerificadorDeIdentidad) | tres niveles | prueba | HECHO |
 | H7.M1 | H3.S5.M2 (retiros automáticos) | normal sale solo; con alerta queda retenido | prueba | TODO |
 | H8.M1 | H3.S5.M3 (detección UIF) | caso sintético → alerta, caso, reporte | prueba | TODO |
+
+## Supuestos registrados (a confirmar con Pablo)
+1. H3.S4.M1 — la postulación directa se cierra por un interruptor del servidor (true por omisión) y el canje de invitación es la única entrada; el reglamento se exige al firmar, no en el canje.
+2. H3.S4.M4 — quien debe no se retira (422); quien no cobró en grupo en curso libera el cupo ya y cobra al cierre del ciclo; «cierre del ciclo» = grupo en estado terminal o todos sus periodos liquidados/cerrados/cancelados.
+3. H3.S4.M5/M6 — el grupo solo vota reemplazo y disolución; el participante que sale en un reemplazo vota con su peso.
+4. H3.S5.M1 — sin proveedor contratado el adaptador manda todo a la bandeja; el automático nunca rechaza.
