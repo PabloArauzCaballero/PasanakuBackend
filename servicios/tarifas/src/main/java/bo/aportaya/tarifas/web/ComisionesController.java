@@ -7,19 +7,14 @@ import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision;
-import bo.aportaya.tarifas.aplicacion.CU31DevengarComision;
 import bo.aportaya.tarifas.aplicacion.CU33DevolverComision;
 import bo.aportaya.tarifas.dominio.SegmentoAplicable;
 import bo.aportaya.tarifas.web.generado.ComisionesApi;
 import bo.aportaya.tarifas.web.generado.modelo.AceptarCotizacion200Response;
-import bo.aportaya.tarifas.web.generado.modelo.EntradaCobro;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaCotizacion;
-import bo.aportaya.tarifas.web.generado.modelo.EntradaDevengo;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaDevolucion;
 import bo.aportaya.tarifas.web.generado.modelo.LineaDesglose;
-import bo.aportaya.tarifas.web.generado.modelo.SalidaCobro;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaCotizacion;
-import bo.aportaya.tarifas.web.generado.modelo.SalidaDevengo;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaDevolucion;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaSolicitudDevolucion;
 import java.util.Optional;
@@ -39,19 +34,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class ComisionesController implements ComisionesApi {
 
     private final CU30CotizarComision cu30;
-    private final CU31DevengarComision cu31;
     private final CU33DevolverComision cu33;
     private final SesionDeLaPeticion sesion;
     private final CuatroOjos cuatroOjos;
 
     public ComisionesController(
-            CU30CotizarComision cu30,
-            CU31DevengarComision cu31,
-            CU33DevolverComision cu33,
-            SesionDeLaPeticion sesion,
-            CuatroOjos cuatroOjos) {
+            CU30CotizarComision cu30, CU33DevolverComision cu33, SesionDeLaPeticion sesion, CuatroOjos cuatroOjos) {
         this.cu30 = cu30;
-        this.cu31 = cu31;
         this.cu33 = cu33;
         this.sesion = sesion;
         this.cuatroOjos = cuatroOjos;
@@ -115,56 +104,6 @@ public class ComisionesController implements ComisionesApi {
 
         var respuesta = new AceptarCotizacion200Response();
         respuesta.setAceptada(cu30.aceptar(cotizacionId, sesion.actual()));
-        return ResponseEntity.ok(respuesta);
-    }
-
-    @Override
-    @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<SalidaDevengo> devengarComision(UUID idempotencyKey, EntradaDevengo cuerpo) {
-        Traza.marcarCasoDeUso("CU-31", cuerpo.getCotizacionId().toString());
-
-        var salida = cu31.devengar(
-                new CU31DevengarComision.EntradaDevengo(
-                        idempotencyKey.toString(),
-                        cuerpo.getCotizacionId(),
-                        cuerpo.getTarifarioId(),
-                        cuerpo.getReferenciaTipo().getValue(),
-                        cuerpo.getReferenciaId(),
-                        cuerpo.getUsuarioObligadoId(),
-                        Optional.ofNullable(cuerpo.getGrupoId()),
-                        MapeoDeTarifas.ceroSiFalta(cuerpo.getDescuento(), cuerpo.getDescuento()),
-                        Boolean.TRUE.equals(cuerpo.getExentoTotal())),
-                sesion.actual());
-
-        var respuesta = new SalidaDevengo();
-        respuesta.setDevengoId(salida.devengoId());
-        respuesta.setCargoId(salida.cargoId());
-        respuesta.setEstado(SalidaDevengo.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setMontoTotal(MapeoDeTarifas.dinero(salida.montoTotal()));
-        respuesta.setEsNuevo(salida.esNuevo());
-
-        var estado = salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(estado).body(respuesta);
-    }
-
-    @Override
-    @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<SalidaCobro> anotarCobroDeComision(UUID devengoId, EntradaCobro cuerpo) {
-        Traza.marcarCasoDeUso("CU-31", devengoId.toString());
-
-        var salida = cu31.anotarCobro(
-                new CU31DevengarComision.EntradaCobro(
-                        devengoId,
-                        cuerpo.getFormaCobro().getValue(),
-                        Boolean.TRUE.equals(cuerpo.getExitoso()),
-                        cuerpo.getError()),
-                sesion.actual());
-
-        var respuesta = new SalidaCobro();
-        respuesta.setCargoId(salida.cargoId());
-        respuesta.setEstadoDelCargo(SalidaCobro.EstadoDelCargoEnum.fromValue(salida.estadoDelCargo()));
-        respuesta.setEstadoDelDevengo(salida.estadoDelDevengo());
-        respuesta.setCuentaPorCobrarId(salida.cuentaPorCobrarId());
         return ResponseEntity.ok(respuesta);
     }
 

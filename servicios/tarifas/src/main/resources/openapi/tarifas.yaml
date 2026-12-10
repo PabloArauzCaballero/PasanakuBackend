@@ -73,11 +73,19 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 3.1.0
+  version: 4.0.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    4.0.0 (2026-12-10) · F1.L5.M14 y F1.L5.M15 (ruptura declarada, version mayor; supuesto a confirmar con Pablo: se retira de una vez,
+    sin esperar al 2027-03-01 de la 3.1.0, porque ningun cliente del repo las llama y ambas movian dinero con datos del cuerpo):
+    se RETIRAN `POST /comisiones/devengos` (`devengarComision`) y `POST /comisiones/devengos/{devengoId}/cobros`
+    (`anotarCobroDeComision`), con sus esquemas `EntradaDevengo`, `SalidaDevengo`, `EntradaCobro` y `SalidaCobro`. Ya no existe
+    una ruta de usuario para devengar (el descuento, la exencion y el obligado del cuerpo desaparecen con ella) ni para marcar un
+    cobro a mano: el devengo y su cobro nacen del consumo de `aportes.comision_de_orden_cobrada` (CU-31, `DevengarComisionDeOrdenCobrada`).
+    La llamada a esas rutas responde 404 (la ruta no existe) y ninguna comision cambia de estado.
 
     3.1.0 (2026-12-10) · H3.S8.M3 (D21, Pablo, a confirmar): se RETIRA del modelo la exencion de comision. `SalidaDevengo.estado` ya
     no enumera `EXONERADO` (un devengo nunca nacio en ese estado desde 2.1.0, que rechaza `exentoTotal` y el descuento): ESTRECHAMIENTO
@@ -191,54 +199,6 @@ paths:
                 required: [aceptada]
                 properties:
                   aceptada: { type: boolean }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /comisiones/devengos:
-    post:
-      operationId: devengarComision            # CU-31
-      summary: Reconocer el ingreso cuando ocurre el hecho generador
-      description: >-
-        Separa ganar de cobrar. El devengo es append-only: su estado corriente se
-        DERIVA de los cargos y las devoluciones, no de un UPDATE sobre la fila.
-      parameters:
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaDevengo' }
-      responses:
-        '200':
-          description: Devengo registrado, o el mismo de un reintento
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaDevengo' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /comisiones/devengos/{devengoId}/cobros:
-    post:
-      operationId: anotarCobroDeComision       # CU-31
-      summary: Registrar el resultado de un intento de cobro
-      description: >-
-        El cobro lo ejecuta quien mueve el dinero (invariante 12). Aca se anota que
-        paso: tres fallos y el devengo va a cuenta por cobrar, sin borrarse. La deuda
-        no desaparece porque el debito falle.
-      parameters:
-        - name: devengoId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaCobro' }
-      responses:
-        '200':
-          description: Resultado del intento
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaCobro' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /facturas:
@@ -739,57 +699,6 @@ components:
         esNueva:
           type: boolean
           description: false cuando la respuesta viene de un reintento con la misma clave
-    EntradaDevengo:
-      type: object
-      additionalProperties: false
-      required: [cotizacionId, tarifarioId, referenciaTipo, referenciaId, usuarioObligadoId]
-      properties:
-        cotizacionId: { type: string, format: uuid }
-        tarifarioId:  { type: string, format: uuid }
-        referenciaTipo:
-          type: string
-          enum: [CICLO, ENTREGA_FONDO, ORDEN_RETIRO, PAGO]
-        referenciaId:      { type: string, format: uuid }
-        usuarioObligadoId: { type: string, format: uuid }
-        grupoId:   { type: [string, 'null'], format: uuid }
-        descuento: { allOf: [{ $ref: '#/components/schemas/Dinero' }], description: 'RETIRADO (D21): un descuento mayor que cero se rechaza con AP-CU31-05.' }
-        exentoTotal:
-          type: boolean
-          default: false
-          description: RETIRADO (D21). true se rechaza con AP-CU31-05; ya no hay exenciones
-    SalidaDevengo:
-      type: object
-      additionalProperties: false
-      required: [devengoId, estado, montoTotal, esNuevo]
-      properties:
-        devengoId: { type: string, format: uuid }
-        cargoId:   { type: [string, 'null'], format: uuid }
-        estado:
-          type: string
-          enum: [DEVENGADO, COBRADO, COBRADO_PARCIAL, DEVUELTO, INCOBRABLE]
-        montoTotal: { $ref: '#/components/schemas/Dinero' }
-        esNuevo:    { type: boolean }
-    EntradaCobro:
-      type: object
-      additionalProperties: false
-      required: [formaCobro, exitoso]
-      properties:
-        formaCobro:
-          type: string
-          enum: [COBRO_EXTERNO, COMPENSACION, DEBITO_DE_BILLETERA, DEDUCCION_DE_ENTREGA, OBLIGACION_DE_APORTE]
-        exitoso: { type: boolean }
-        error:   { type: [string, 'null'], maxLength: 200 }
-    SalidaCobro:
-      type: object
-      additionalProperties: false
-      required: [cargoId, estadoDelCargo, estadoDelDevengo]
-      properties:
-        cargoId:        { type: string, format: uuid }
-        estadoDelCargo: { type: string, enum: [COBRADO, FALLIDO] }
-        estadoDelDevengo:
-          type: string
-          description: DERIVADO de los cargos y devoluciones; el devengo es append-only
-        cuentaPorCobrarId: { type: [string, 'null'], format: uuid }
     EntradaFactura:
       type: object
       additionalProperties: false

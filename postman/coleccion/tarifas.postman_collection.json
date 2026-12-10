@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · tarifas",
-    "description": "# AportaYa · tarifas\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**19 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · tarifas\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**17 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -119,177 +119,6 @@
           ]
         },
         "description": "## Registrar que el usuario acepto el precio que vio\n\nSin esto no hay evidencia de consentimiento. Una cotizacion vencida no se acepta: el precio que se acepta tiene que ser el que se mostro.\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `aceptarCotizacion` |\n| **Ruta** | `POST /api/v1/comisiones/cotizaciones/{cotizacionId}/aceptacion` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
-              "",
-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
-              "    pm.expect(esperadas).to.include(pm.response.code);",
-              "});",
-              "",
-              "pm.test(\"no filtra la traza al cliente\", () => {",
-              "    const cuerpo = pm.response.text();",
-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-              "});",
-              "",
-              "if (pm.response.code === 422) {",
-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
-              "    });",
-              "}",
-              "",
-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
-              "if (pm.response.code < 300) {",
-              "    const cuerpo = pm.response.json();",
-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
-              "            pm.collectionVariables.set(clave, valor);",
-              "        }",
-              "    }",
-              "}",
-              ""
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "devengarComision · Reconocer el ingreso cuando ocurre el hecho generador",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}",
-            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/comisiones/devengos",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "comisiones",
-            "devengos"
-          ],
-          "variable": []
-        },
-        "description": "## Reconocer el ingreso cuando ocurre el hecho generador\n\nSepara ganar de cobrar. El devengo es append-only: su estado corriente se DERIVA de los cargos y las devoluciones, no de un UPDATE sobre la fila.\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `devengarComision` |\n| **Ruta** | `POST /api/v1/comisiones/devengos` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"cotizacionId\": \"{{cotizacionId}}\",\n  \"tarifarioId\": \"{{tarifarioId}}\",\n  \"referenciaTipo\": \"CICLO\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"usuarioObligadoId\": \"{{usuarioObligadoId}}\",\n  \"grupoId\": \"{{grupoId}}\",\n  \"descuento\": \"descuento-de-prueba\",\n  \"exentoTotal\": true\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
-              "",
-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
-              "    pm.expect(esperadas).to.include(pm.response.code);",
-              "});",
-              "",
-              "pm.test(\"no filtra la traza al cliente\", () => {",
-              "    const cuerpo = pm.response.text();",
-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-              "});",
-              "",
-              "if (pm.response.code === 422) {",
-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
-              "    });",
-              "}",
-              "",
-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
-              "if (pm.response.code < 300) {",
-              "    const cuerpo = pm.response.json();",
-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
-              "            pm.collectionVariables.set(clave, valor);",
-              "        }",
-              "    }",
-              "}",
-              ""
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "anotarCobroDeComision · Registrar el resultado de un intento de cobro",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/comisiones/devengos/:devengoId/cobros",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "comisiones",
-            "devengos",
-            ":devengoId",
-            "cobros"
-          ],
-          "variable": [
-            {
-              "key": "devengoId",
-              "value": "{{devengoId}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            }
-          ]
-        },
-        "description": "## Registrar el resultado de un intento de cobro\n\nEl cobro lo ejecuta quien mueve el dinero (invariante 12). Aca se anota que paso: tres fallos y el devengo va a cuenta por cobrar, sin borrarse. La deuda no desaparece porque el debito falle.\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `anotarCobroDeComision` |\n| **Ruta** | `POST /api/v1/comisiones/devengos/{devengoId}/cobros` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"formaCobro\": \"COBRO_EXTERNO\",\n  \"exitoso\": true,\n  \"error\": \"error-de-prueba\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
       },
       "response": [],
       "event": [
@@ -1625,10 +1454,6 @@
     },
     {
       "key": "token",
-      "value": ""
-    },
-    {
-      "key": "usuarioObligadoId",
       "value": ""
     },
     {
