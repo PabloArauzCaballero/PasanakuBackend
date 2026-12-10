@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU22Test" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T00:11:44.767Z" hostname="vm" time="1.91">
+  <properties/>
+  <testcase name="Dado un pozo de Bs 6.000 con todos los aportes confirmados · Cuando se fondea el turno · Entonces nace una sola entrega PROGRAMADA con el pozo completo como principal y sin deducciones" classname="bo.aportaya.entregas.CU22Test" time="0.344"/>
+  <testcase name="Dado un turno ya fondeado · Cuando se repite el fondeo · Entonces devuelve la MISMA entrega y no crea otra · Y la base sigue rechazando una segunda entrega del turno (R-GRP-01)" classname="bo.aportaya.entregas.CU22Test" time="0.347"/>
+  <testcase name="Dado un pozo de Bs 6.000 con Bs 5.000 confirmados y nadie que cubra el faltante · Cuando se fondea el turno · Entonces la entrega queda BLOQUEADA con el pozo completo como principal y Bs 1.000 de deuda conservada" classname="bo.aportaya.entregas.CU22Test" time="0.346"/>
+  <testcase name="rechaza por R-GRP-01" classname="bo.aportaya.entregas.CU22Test" time="0.294"/>
+  <testcase name="rechaza por R-GRP-02" classname="bo.aportaya.entregas.CU22Test" time="0.268"/>
+  <testcase name="reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto" classname="bo.aportaya.entregas.CU22Test" time="0.305"/>
+  <system-out><![CDATA[00:11:44.768 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

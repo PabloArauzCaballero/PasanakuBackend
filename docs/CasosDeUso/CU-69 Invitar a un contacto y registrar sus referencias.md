@@ -472,6 +472,22 @@ Entonces el ingreso se rechaza (falla cerrado) y no se supone ninguna etapa
 Dado el caso invalido de un grupo que pide la etapa MEDIA con transparencia respondiendo 403 a la ruta de servicio
 Cuando quiere entrar alguien que esta en MEDIA
 Entonces el ingreso se rechaza
+
+Dado un grupo abierto a inscripción con todos sus cupos ocupados y ninguno reservado
+Cuando corre el trabajo de inicio automático
+Entonces el grupo queda CONFORMADO con su calendario y su orden de cobro, sin que nadie lo inicie
+
+Dado un grupo que el trabajo de inicio automático ya inició
+Cuando el trabajo corre otra vez
+Entonces no vuelve a iniciarlo ni duplica el renglón del historial
+
+Dado un grupo con cupos libres o con un integrante pendiente de firma
+Cuando corre el trabajo de inicio automático
+Entonces el grupo sigue abierto a inscripción
+
+Dado un grupo completo y transparencia sin responder
+Cuando corre el trabajo de inicio automático
+Entonces el grupo no cambia, queda para reintento y los demás grupos no se frenan
 ```
 
 ## Ver también
