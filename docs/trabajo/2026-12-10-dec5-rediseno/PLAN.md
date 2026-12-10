@@ -24,4 +24,4 @@
 | H1.S1.M6 | H8.S2.M3 rúbrica final | puntaje por flujo | `revision-final.md` | HECHO |
 | H1.S1.M7 | H8.S3.M1/M2 web y backoffice | consola sin errores | log | HECHO |
 | H1.S1.M8 | H9.S1.M1 galería final | galería (no se publicó: decide Pablo qué compartir) | artifact privado | A MEDIAS (dec6 publicó la galería final como artifact privado; falta solo que Pablo la comparta y la abra en un teléfono) |
-| H1.S1.M9 | Cierre: merge dev, gates, UN PR a dev | gates en verde | salidas | EN CURSO |
+| H1.S1.M9 | Cierre: merge dev, gates, UN PR a dev | gates en verde | salidas | HECHO (dec7: merge de dev, gates y PR; ver `2026-12-10-dec7-rediseno/REPORTE.md`) |

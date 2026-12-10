@@ -11,12 +11,12 @@
 
 **CA:** Dado el árbol con dec5 y las dos ramas dec6, cuando se analiza y se corre la suite de la app, entonces no hay errores y «Crear grupo» muestra los tres pasos con las dos funcionalidades.
 **DoD:** `flutter analyze`, tests dirigidos de crear grupo, suite completa de la app, capturas miradas, gates del repo.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Merge de `dec6-rediseno-h6` y `dec6-rediseno-resto` con conflictos resueltos | sin marcas de conflicto, `flutter analyze` limpio | `flutter analyze` → «No issues found» | HECHO |
 | H1.S1.M2 | «Crear grupo» unificado: probado y mirado | 23 tests dirigidos en verde; 18 capturas (3 pasos × 3 anchos × 2 temas) miradas | `flutter test` dirigido + capturas | HECHO |
 | H1.S1.M3 | Suite completa de la app en serie | verde | `evidencia/movil-suite.txt` → `+2324 ~1: All tests passed!`; diseño (unidad+widget +455, a11y +16, goldens +56) en `evidencia/diseno-suite.txt` | HECHO |
-| H1.S1.M4 | Cierre de filas: las que exigen dispositivo/persona quedan declaradas | cada fila abierta con motivo | PLAN de fondo | EN CURSO |
-| H1.S1.M5 | Gates del repo, merge `origin/dev`, UN PR a dev | gates en verde | salidas | TODO |
+| H1.S1.M4 | Cierre de filas: las que exigen dispositivo/persona quedan declaradas | cada fila abierta con motivo | PLAN de fondo | HECHO |
+| H1.S1.M5 | Gates del repo, merge `origin/dev`, UN PR a dev | gates en verde | salidas | HECHO (matriz negativa, criterios, catálogo de datos, spotlessApply, generadores sin diff y testBarrido exit 0; `evidencia/testBarrido.txt`) |
