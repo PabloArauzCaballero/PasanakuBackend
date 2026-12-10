@@ -30,6 +30,6 @@
 | H1.S1.M5 | H6.S4.M3 baja propia contra doble (3 niveles) | confirma → llama al puerto | `pantalla_baja_test` | HECHO |
 | H1.S1.M6 | H6.S2.M6 libro del grupo contra doble | héroe + libro, 3 niveles | `libro_del_grupo_test` | HECHO |
 | H1.S1.M7 | H6.S1.M3 y H6.S2.M9 cerradas contra el doble que ya existía | filas con motivo | PLAN de fondo actualizado | HECHO |
-| H1.S1.M8 | Cierre: merge dev, gates, UN PR | gates verdes | salidas en REPORTE 2026-12-10 (dec8-lote1): `./gradlew testBarrido` rc=0 con Postgres 16 en 5433 y `sql/aplicar.sql` aplicado; gates verificar_criterios, verificar_matriz_negativa, verificar_boveda, spotlessApply, catalogo_de_datos, generar_catalogo_operaciones, generar_postman y generar_gateway --verificar en rc=0, sin diff; dev y tren3 ya integrados («Already up to date»). Salidas en `../2026-12-10-dec8-lote1/evidencia/`. Falta solo el PR (lo abre esta sesión) | A MEDIAS |
+| H1.S1.M8 | Cierre: merge dev, gates, UN PR | gates verdes | salidas en REPORTE 2026-12-10 (dec8-lote1): `./gradlew testBarrido` rc=0 con Postgres 16 en 5433 y `sql/aplicar.sql` aplicado; gates verificar_criterios, verificar_matriz_negativa, verificar_boveda, spotlessApply, catalogo_de_datos, generar_catalogo_operaciones, generar_postman y generar_gateway --verificar en rc=0, sin diff; dev y tren3 ya integrados («Already up to date»). Salidas en `../2026-12-10-dec8-lote1/evidencia/`. PR #885 a `dev` abierto | HECHO |
 
 Filas que siguen abiertas (fuera de alcance, no son decisiones): H6.S2.M10, H6.S3.M5 y H6.S4.M6 exigen cámara/dispositivo/Xcode.
