@@ -254,8 +254,7 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
         assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", operador))
                 .isEqualTo(n);
         assertThat(contar(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                                + " AND usuario_afectado_id IN (?, ?)",
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id IN (?, ?)",
                         operador,
                         admin,
                         atencion))

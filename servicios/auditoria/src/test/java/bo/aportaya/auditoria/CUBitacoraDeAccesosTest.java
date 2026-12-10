@@ -115,8 +115,7 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
 
         // dos eventos del mismo actor: una sola fila (una por persona listada)
         assertThat((Long) dslFixtura.fetchValue(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                                + " AND usuario_afectado_id = ?",
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
                         OPERADOR,
                         actor))
                 .isEqualTo(1L);

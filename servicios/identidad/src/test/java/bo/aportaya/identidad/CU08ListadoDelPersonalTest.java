@@ -80,14 +80,12 @@ class CU08ListadoDelPersonalTest extends BaseDeGobiernoCU08 {
         // D9 (H7.S5.M2 fila 10): una fila de rastro por persona listada, con el rol real y sin correo ni telefono.
         UUID lector = administrador.usuarioId();
         long filas = ((Number) dsl.fetchValue(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                                + " AND justificacion LIKE 'CU-08: listado%'",
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND justificacion LIKE 'CU-08: listado%'",
                         lector))
                 .longValue();
         assertThat(filas).as("2 de la primera pagina + 1 de la segunda").isEqualTo(3);
         assertThat(String.valueOf(dsl.fetchValue(
-                        "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r"
-                                + " WHERE usuario_consultor_id = ?",
+                        "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r WHERE usuario_consultor_id = ?",
                         lector)))
                 .doesNotContain("@");
     }

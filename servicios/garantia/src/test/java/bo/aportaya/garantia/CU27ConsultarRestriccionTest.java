@@ -185,8 +185,7 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
         });
 
         assertThat(((Number) dsl.fetchValue(
-                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                                        + " AND usuario_afectado_id = ?",
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
                                 organizador,
                                 usuario))
                         .longValue())

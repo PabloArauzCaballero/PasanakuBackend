@@ -82,8 +82,7 @@ class CU68LecturaDelPostulanteTest extends BaseDeCU68 {
 
     private long rastros(UUID consultor, UUID afectado) {
         return ((Number) dslFixtura.fetchValue(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                                + " AND usuario_afectado_id = ?",
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
                         consultor,
                         afectado))
                 .longValue();

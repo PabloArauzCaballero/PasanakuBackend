@@ -119,8 +119,7 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
 
         assertThat(salida.getItems()).extracting(s -> s.getUsuarioId()).contains(titular);
         assertThat(((Number) dsl.fetchValue(
-                                "SELECT count(*) FROM comun.registro_acceso_datos"
-                                        + " WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
                                 lector,
                                 titular))
                         .longValue())

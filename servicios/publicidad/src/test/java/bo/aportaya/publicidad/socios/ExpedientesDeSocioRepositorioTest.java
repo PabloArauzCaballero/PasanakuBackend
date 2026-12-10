@@ -103,8 +103,7 @@ class ExpedientesDeSocioRepositorioTest extends BaseDeSocios {
                 "UPDATE publicidad.socio_comercial SET representante_legal_id = ? WHERE id = ?", representante, socio);
         expedientes.consultar(socio, sesionDe(lector), "10.0.0.8");
         assertThat(contar(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                                + " AND usuario_afectado_id = ?",
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
                         lector,
                         representante))
                 .isEqualTo(1);
