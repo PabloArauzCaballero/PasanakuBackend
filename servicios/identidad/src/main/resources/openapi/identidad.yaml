@@ -11,10 +11,16 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.1.0   # 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.2.0   # 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.2.0 (2026-12-10) · dec11 lote8, ADITIVO: `SalidaDesafioDeStepUp` suma `tipoDeFactor` opcional (TOTP, CORREO, SMS,
+    WHATSAPP, RESPALDO): el factor con que se va a verificar el desafio. La app lo usa para decir de donde sale el codigo
+    (la app de autenticacion o el mensaje que se envio) y para ofrecer el reenvio solo cuando hay un mensaje que reenviar.
+    Ninguna operacion existente cambia; un cliente que lo ignora sigue funcionando.
 
 
     2.0.0 (2026-12-10) · D25 (Pablo, 2026-12-09), INCOMPATIBLE: se retira `activarRolOrganizador`
@@ -2539,6 +2545,11 @@ components:
       properties:
         desafioId: { type: string, format: uuid }
         expiraEn:  { type: string, format: date-time }
+        tipoDeFactor:
+          type: string
+          enum: [TOTP, CORREO, SMS, WHATSAPP, RESPALDO]
+          description: >-
+            El factor con que se verifica este desafio (2.2.0, aditivo). TOTP se calcula en la app de autenticacion; el resto llega como mensaje.
     EntradaVerificacionDeStepUp:
       type: object
       additionalProperties: false
