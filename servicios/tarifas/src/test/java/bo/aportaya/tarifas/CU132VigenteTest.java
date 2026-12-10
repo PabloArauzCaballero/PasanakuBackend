@@ -67,7 +67,9 @@ class CU132VigenteTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("correcto · una versión aprobada y en vigor es lo que se lee, en decimal exacto")
+    @DisplayName("Dada una versión de parámetro APROBADA y en vigor"
+            + " · Cuando garantía o entregas consultan su valor vigente"
+            + " · Entonces reciben el valor exacto de esa versión y ningún otro")
     void aprobadaYVigente() {
         aprobar(proponer("1.5", OffsetDateTime.parse("2026-01-01T00:00:00Z")));
 
@@ -78,7 +80,9 @@ class CU132VigenteTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("límite · una propuesta sin aprobar y una aprobada con vigencia futura NO cuentan: sin cargar")
+    @DisplayName("Dado un parámetro con una propuesta sin aprobar y una versión aprobada con vigencia futura"
+            + " · Cuando garantía o entregas consultan su valor vigente"
+            + " · Entonces ninguna de las dos cuenta como vigente")
     void propuestaYFuturaNoCuentan() {
         proponer("9", OffsetDateTime.parse("2026-01-01T00:00:00Z"));
         aprobar(proponer("7", OffsetDateTime.now().plusYears(1)));
@@ -90,8 +94,9 @@ class CU132VigenteTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName(
-            "límite · con dos aprobadas en vigor rige la de vigencia más reciente; la anterior queda en el historial")
+    @DisplayName("Dado un parámetro con dos versiones aprobadas ya en vigor"
+            + " · Cuando garantía o entregas consultan su valor vigente"
+            + " · Entonces rige la de vigencia más reciente y la anterior queda en el historial")
     void rigeLaMasReciente() {
         aprobar(proponer("3", OffsetDateTime.parse("2026-01-01T00:00:00Z")));
         aprobar(proponer("4", OffsetDateTime.parse("2026-02-01T00:00:00Z")));
@@ -104,10 +109,16 @@ class CU132VigenteTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName(
-            "inválido · un parámetro sin ninguna versión falla nombrando el código; uno fuera del catálogo, también")
-    void sinCargarYFueraDelCatalogo() {
+    @DisplayName("Dado un parámetro sin versión aprobada en vigor"
+            + " · Cuando garantía o entregas consultan su valor vigente"
+            + " · Entonces se rechaza nombrando el código y nadie recibe un valor por defecto")
+    void sinCargar() {
         assertThatThrownBy(this::vigentes).isInstanceOf(ErrorDeNegocio.class).hasMessageContaining(codigo);
+    }
+
+    @Test
+    @DisplayName("Rechaza consultar un parámetro que no está en el catálogo cerrado")
+    void fueraDelCatalogo() {
         assertThatThrownBy(() -> transaccion.execute(
                         t -> cu132.vigentesDe("NO_EXISTE_EN_EL_CATALOGO", contextoDe(UUID.randomUUID()))))
                 .isInstanceOf(ErrorDeNegocio.class)

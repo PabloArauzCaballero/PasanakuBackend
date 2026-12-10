@@ -23,7 +23,8 @@ import org.springframework.web.client.RestClient;
 @Component
 public class EnfriamientoDeCuentasPorRegistro implements EnfriamientoDeCuentas {
 
-    private static final BigDecimal SEGUNDOS_POR_DIA = BigDecimal.valueOf(86_400);
+    private static final BigDecimal SEGUNDOS_POR_DIA =
+            BigDecimal.valueOf(Duration.ofDays(1).getSeconds());
 
     private final ClienteConCircuito cliente;
     private final CredencialDeServicio servicio;

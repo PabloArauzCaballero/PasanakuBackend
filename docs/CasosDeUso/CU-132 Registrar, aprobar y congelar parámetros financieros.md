@@ -122,6 +122,22 @@ Entonces devuelve todas las versiones en orden de vigencia descendente
 Dado un código de parámetro que no existe
 Cuando se consulta su historial
 Entonces falla con AP-CU132-01
+
+Dada una versión de parámetro APROBADA y en vigor
+Cuando garantía o entregas consultan su valor vigente
+Entonces reciben el valor exacto de esa versión y ningún otro
+
+Dado un parámetro sin versión aprobada en vigor
+Cuando garantía o entregas consultan su valor vigente
+Entonces se rechaza nombrando el código y nadie recibe un valor por defecto
+
+Dado un parámetro con una propuesta sin aprobar y una versión aprobada con vigencia futura
+Cuando garantía o entregas consultan su valor vigente
+Entonces ninguna de las dos cuenta como vigente
+
+Dado un parámetro con dos versiones aprobadas ya en vigor
+Cuando garantía o entregas consultan su valor vigente
+Entonces rige la de vigencia más reciente y la anterior queda en el historial
 ```
 
 ## Ver también
