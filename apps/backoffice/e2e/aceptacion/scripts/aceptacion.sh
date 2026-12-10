@@ -12,8 +12,14 @@ export BASE_API="${BASE_API:-http://127.0.0.1:$((BASE+1))}" BASE_BO="${BASE_BO:-
 PBO=$(echo "$BASE_BO" | sed 's/.*://'); PWEB=$(echo "$BASE_WEB" | sed 's/.*://'); PAPI=$(echo "$BASE_API" | sed 's/.*://')
 LOG="${LOG_DIR:-$RAIZ/docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-E3}"; mkdir -p "$LOG"
 
-dueno() { powershell.exe -NoProfile -Command "(Get-NetTCPConnection -LocalPort $1 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1).OwningProcess" | tr -d '\r'; }
-bajar() { local p; p=$(dueno "$1"); [ -n "$p" ] && taskkill.exe //PID "$p" //T //F >/dev/null 2>&1; true; }
+# Portable: en Windows (Git Bash) usa powershell/taskkill; en Linux/macOS usa lsof y kill. No requiere ningún guardián de RAM.
+if command -v powershell.exe >/dev/null 2>&1; then
+  dueno() { powershell.exe -NoProfile -Command "(Get-NetTCPConnection -LocalPort $1 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1).OwningProcess" | tr -d '\r'; }
+  bajar() { local p; p=$(dueno "$1"); [ -n "$p" ] && taskkill.exe //PID "$p" //T //F >/dev/null 2>&1; true; }
+else
+  dueno() { lsof -t -iTCP:"$1" -sTCP:LISTEN 2>/dev/null | head -n 1; }
+  bajar() { local p; p=$(dueno "$1"); [ -n "$p" ] && { pkill -TERM -P "$p" 2>/dev/null; kill -TERM "$p" 2>/dev/null; sleep 1; kill -KILL "$p" 2>/dev/null; }; true; }
+fi
 limpiar() { bajar "$PBO"; bajar "$PWEB"; [ "$MODO" = mock ] && bajar "$PAPI"; }
 trap limpiar EXIT INT TERM
 
