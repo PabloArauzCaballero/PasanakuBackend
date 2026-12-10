@@ -1,7 +1,6 @@
 package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.CU22EntregarPozoCompleto;
-import bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega;
 import bo.aportaya.entregas.aplicacion.ConsultarEntregas;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCobro;
 import bo.aportaya.entregas.web.generado.EntregasApi;
@@ -41,7 +40,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class EntregasController implements EntregasApi {
 
-    private final CU22LiquidarEntrega cu22;
     private final CU22EntregarPozoCompleto pozo;
     private final ConsultarEntregas consultas;
     private final ConsultarMiCobro miCobro;
@@ -52,13 +50,11 @@ public class EntregasController implements EntregasApi {
             recibidoDelGrupo;
 
     public EntregasController(
-            CU22LiquidarEntrega cu22,
             CU22EntregarPozoCompleto pozo,
             ConsultarEntregas consultas,
             ConsultarMiCobro miCobro,
             SesionDeLaPeticion sesion) {
         this.miCobro = miCobro;
-        this.cu22 = cu22;
         this.pozo = pozo;
         this.consultas = consultas;
         this.sesion = sesion;
@@ -156,24 +152,22 @@ public class EntregasController implements EntregasApi {
                 "La entrega ya no se liquida con importes del pedido: sale del fondeo del pozo.");
     }
 
+    /**
+     * H3.S2.M1 (supuesto a confirmar con Pablo): la autorizacion ya no es un acto humano. Con el pozo fondeado la
+     * entrega la autoriza el sistema ({@code EntregaAutomatica}), con las mismas barreras de dinero. Responde 410 sin
+     * efecto (contrato 4.2.0).
+     */
+    @Deprecated
     @Override
     @Permiso("ENTREGA_AUTORIZAR")
     public ResponseEntity<SalidaAutorizacion> autorizarEntrega(
             UUID entregaId,
-            // Repetido aca a proposito: Spring decide si el cuerpo es obligatorio mirando el metodo del CONTROLADOR,
-            // no la interfaz generada. Sin esto, un POST sin cuerpo ni Content-Type (clientes 2.2.0) recibe 415 y el
-            // cambio dejaria de ser compatible.
+            // Repetido a proposito: Spring decide si el cuerpo es obligatorio mirando el metodo del CONTROLADOR; sin
+            // esto un POST sin cuerpo (clientes 2.2.0) recibiria 415 en vez del 410 del retiro.
             @org.springframework.web.bind.annotation.RequestBody(required = false) EntradaAutorizacionEntrega cuerpo) {
-        Traza.marcarCasoDeUso("CU-22", entregaId.toString());
-
-        // B-20: la evidencia step-up la valida y la consume el caso de uso, en su transaccion (ExigenciaDeStepUp).
-        var salida = cu22.autorizar(entregaId, cuerpo == null ? null : cuerpo.getEvidenciaMfa(), sesion.actual());
-
-        var respuesta = new SalidaAutorizacion();
-        respuesta.setEntregaId(salida.entregaId());
-        respuesta.setEstado(SalidaAutorizacion.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setAutorizadaPor(salida.autorizadaPor());
-        return ResponseEntity.ok(respuesta);
+        throw new OperacionRetirada(
+                CodigoError.de(22, 23),
+                "La entrega ya no se autoriza a mano: la autoriza el sistema cuando el pozo esta fondeado.");
     }
 
     /**
