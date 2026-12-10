@@ -1,6 +1,8 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart'
     show PaqueteDelSorteo;
 import 'package:aportaya_diseno/atomos/rueda.dart';
+import 'package:aportaya_diseno/moleculas/riel_de_turnos.dart';
+import 'package:aportaya_diseno/organismos/panel_sorteo.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/paquete_del_sorteo.dart';
@@ -23,6 +25,7 @@ Future<void> _abrir(
   required int total,
   required int mio,
   required int actual,
+  PaqueteDelSorteo? paquete,
 }) async {
   t.view.physicalSize = const Size(412, 915);
   t.view.devicePixelRatio = 1;
@@ -30,7 +33,9 @@ Future<void> _abrir(
   await t.pumpWidget(
     ProviderScope(
       overrides: [
-        paqueteDelSorteoProvider.overrideWith((ref, id) async => _paquete()),
+        paqueteDelSorteoProvider.overrideWith(
+          (ref, id) async => paquete ?? _paquete(),
+        ),
       ],
       child: MaterialApp(
         theme: temaDesde(Tokens.claro, Brightness.light),
@@ -63,6 +68,9 @@ void main() {
   testWidgets('inválido: sin turnos no hay rueda ni se cae', (t) async {
     await _abrir(t, total: 0, mio: 0, actual: 0);
     expect(find.byType(Rueda), findsNothing);
+    // Peor caso (H8.S2.M2): sin turnos tampoco hay riel que diga «Turno 0 de 0 · te toca ahora».
+    expect(find.byType(RielDeTurnos), findsNothing);
+    expect(find.textContaining('te toca ahora'), findsNothing);
     expect(t.takeException(), isNull);
   });
 
@@ -70,5 +78,33 @@ void main() {
     await _abrir(t, total: 4, mio: 9, actual: 7);
     final r = t.widget<Rueda>(find.byType(Rueda));
     expect((r.cobrados, r.miTurno, r.turnoActual), (4, null, null));
+  });
+
+  // H6.S2.M7 · el momento del sorteo se revela solo cuando la semilla ya se reveló.
+  testWidgets('límite: sin semilla revelada el panel no se revela', (t) async {
+    await _abrir(t, total: 3, mio: 1, actual: 1);
+    await t.pump(const Duration(seconds: 2));
+    expect(t.widget<PanelSorteo>(find.byType(PanelSorteo)).revelar, isFalse);
+    expect(find.text('Semilla revelada'), findsNothing);
+  });
+
+  testWidgets('correcto: con semilla revelada el panel se revela', (t) async {
+    await _abrir(
+      t,
+      total: 3,
+      mio: 1,
+      actual: 1,
+      paquete: PaqueteDelSorteo(
+        sorteoId: 's',
+        hashComprometido: 'h',
+        metodo: 'm',
+        semillaRevelada: 'semilla-sintetica',
+        cuposEnOrdenOriginal: const [1, 2, 3],
+        ordenPublicado: const [1, 2, 3],
+      ),
+    );
+    await t.pump(const Duration(seconds: 2));
+    expect(t.widget<PanelSorteo>(find.byType(PanelSorteo)).revelar, isTrue);
+    expect(find.text('Semilla revelada'), findsOneWidget);
   });
 }
