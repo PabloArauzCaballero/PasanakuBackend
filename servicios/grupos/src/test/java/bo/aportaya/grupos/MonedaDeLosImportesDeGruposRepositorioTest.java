@@ -29,7 +29,8 @@ class MonedaDeLosImportesDeGruposRepositorioTest extends BaseDeCU60 {
         UUID grupo = fixtura.grupoConformado(4);
         UUID periodo = fixtura.periodo(grupo, 1, new BigDecimal("400.00"));
 
-        assertThat(monedaDe("periodo", periodo)).isEqualTo(dsl.fetchValue("SELECT moneda FROM grupos.grupo WHERE id = ?", grupo));
+        assertThat(monedaDe("periodo", periodo))
+                .isEqualTo(dsl.fetchValue("SELECT moneda FROM grupos.grupo WHERE id = ?", grupo));
     }
 
     @Test
@@ -70,11 +71,13 @@ class MonedaDeLosImportesDeGruposRepositorioTest extends BaseDeCU60 {
 
         assertThatThrownBy(() -> dsl.execute("UPDATE grupos.periodo SET moneda = NULL WHERE id = ?", periodo))
                 .hasMessageContaining("ck_periodo_moneda_obligatoria");
-        assertThat(dsl.fetchCount(DSL.table("grupos.periodo"), DSL.field("id").eq(periodo))).isEqualTo(1);
+        assertThat(dsl.fetchCount(DSL.table("grupos.periodo"), DSL.field("id").eq(periodo)))
+                .isEqualTo(1);
     }
 
     @Test
-    @DisplayName("correcto · solicitud de retiro y traspaso de cupo nacen con la moneda del grupo del participante / cupo")
+    @DisplayName(
+            "correcto · solicitud de retiro y traspaso de cupo nacen con la moneda del grupo del participante / cupo")
     void retiroYTraspaso() {
         UUID grupo = fixtura.grupoConformado(4);
         dsl.execute("UPDATE grupos.grupo SET moneda = 'USD' WHERE id = ?", grupo);

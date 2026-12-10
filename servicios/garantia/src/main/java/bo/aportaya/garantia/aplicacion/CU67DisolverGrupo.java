@@ -132,7 +132,18 @@ public class CU67DisolverGrupo {
                             "garantia.disolucion_cerrada",
                             "disolucion_anticipada",
                             disolucionId,
-                            Map.of("cerradaPor", ctx.usuarioId().toString(), "momento", ahora.toString()),
+                            Map.of(
+                                    "cerradaPor", ctx.usuarioId().toString(),
+                                    "momento", ahora.toString(),
+                                    "disolucionId", disolucionId.toString(),
+                                    // tanda2-l3l5 H1.S2.M14 (aditivo): el grupo disuelto, para que `transparencia`
+                                    // selle
+                                    // sin una persona (pacto garantia-transparencia-disolucion-cerrada).
+                                    "grupoId",
+                                            disoluciones
+                                                    .grupoDeLaDisolucion(dsl, disolucionId)
+                                                    .orElseThrow()
+                                                    .toString()),
                             UUID.fromString(ctx.traza().id())));
             return new SalidaCierre(disolucionId, "CERRADA", ahora);
         });

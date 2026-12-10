@@ -24,7 +24,7 @@
 | H1.M4 | l3l5 H1.S2.M7 | Sorteo con entropías reveladas (compromiso-revelación) | sorteo verificable con entropía de participantes | test del dominio | TODO |
 | H1.M5 | l3l5 H1.S2.M9 | Comisión: devolución con cuatro ojos, sin descuentos, sin marcado manual | autorizante del token, idempotente | webTest | TODO |
 | H1.M6 | l3l5 H1.S2.M11 | `Idempotency-Key` en mutaciones de servicios de apoyo | mismo key dos veces → un efecto | webTest | TODO |
-| H1.M7 | l3l5 H1.S2.M14 | Sello al ejecutarse una entrega y al disolverse | sello sin llamada manual | integrationTest | TODO |
+| H1.M7 | l3l5 H1.S2.M14 | Sello al ejecutarse una entrega y al disolverse | sello sin llamada manual | integrationTest | HECHO (evidencia/H1-M7-sello-entrega-disolucion.txt; supuesto a confirmar con Pablo: el sello por disolución se dispara con garantia.disolucion_cerrada (CU-67 cerrar), no con disolucion_calculada) |
 | H1.M8 | l3l5 H1.S2.M12 | Propiedad de la cuenta publicitaria | anunciante B sobre campaña de A → 403 | webTest | TODO |
 | H1.M9 | l3l5 H2.S1.M1 | Eliminar el organizador profesional (D25) | endpoints retirados | tests | TODO |
 | H1.M10 | l3l5 H2.S1.M2 | Eliminar aprobaciones eliminables | — | tests | TODO |

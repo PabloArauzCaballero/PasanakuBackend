@@ -203,7 +203,8 @@ class GruposPostulacionWebTest {
     }
 
     @Test
-    @DisplayName("v2 · invalido: cuerpo sin alias, alias vacio, alias de mas de 40 o campo extra -> 400 sin llegar al caso de uso")
+    @DisplayName(
+            "v2 · invalido: cuerpo sin alias, alias vacio, alias de mas de 40 o campo extra -> 400 sin llegar al caso de uso")
     void aliasPorCuerpoInvalido() throws Exception {
         for (String cuerpo : new String[] {
             "{}", "{\"alias\":\"\"}", "{\"alias\":\"" + "x".repeat(41) + "\"}", "{\"alias\":\"a\",\"otro\":1}"
@@ -218,7 +219,8 @@ class GruposPostulacionWebTest {
     }
 
     @Test
-    @DisplayName("v2 · matriz negativa: sin token 401; sin BILLETERA_OPERAR 403 (ni con BILLETERA_VER ni como servicio)")
+    @DisplayName(
+            "v2 · matriz negativa: sin token 401; sin BILLETERA_OPERAR 403 (ni con BILLETERA_VER ni como servicio)")
     void aliasPorCuerpoMatrizNegativa() throws Exception {
         String cuerpo = "{\"alias\":\"pablo.a\"}";
         mvc.perform(post("/grupos/participantes/resolver-alias")

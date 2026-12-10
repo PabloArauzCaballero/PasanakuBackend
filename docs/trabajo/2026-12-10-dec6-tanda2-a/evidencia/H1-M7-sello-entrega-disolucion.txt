@@ -1,0 +1,13 @@
+# H1.M7 sello sin una persona: motivos ENTREGA y DISOLUCION (l3l5 H1.S2.M14), 2026-12-10
+Productores (ampliacion ADITIVA, convivencia): entregas.desembolso_acreditado += grupoId, acreditadoEn (AcreditacionDePago);
+garantia.disolucion_cerrada += disolucionId, grupoId (CU67DisolverGrupo.cerrar). Pactos nuevos:
+contratos/pactos/entregas-transparencia-entrega-acreditada.json y garantia-transparencia-disolucion-cerrada.json.
+Consumidores nuevos (transparencia): ConsumidorDeEntregaAcreditadaKafka, ConsumidorDeDisolucionCerradaKafka -> CU72SellarAlRecaudarseElPeriodo.procesarEntrega/procesarDisolucion (marca por consumidor, idempotente por entregaId/disolucionId, misma transaccion que el bloque).
+$ ./gradlew :servicios:transparencia:integrationTest --tests *Sello*ResilienciaTest  -> SelloAlAcreditarseLaEntrega 3/0, SelloAlCerrarseLaDisolucion 3/0, SelloAlRecaudarseElPeriodo 3/0 (refactor a BaseDeSelloDesdeElMayor), SelloDelMayorReal 3/0, SelloDesdeElMayor 3/0
+   (correcto: sella y la ventana empieza donde termino la anterior; limite: mismo hecho con otro event_id sella UNA vez, mismo UUID como periodo y como entrega no colisiona; invalido: mayor apagado -> 503 sin bloque ni marca, el mismo evento sella al volver; sin hechos -> no marca)
+$ ./gradlew :servicios:transparencia:test --tests *PactoEntregaAcreditadaTest / *PactoDisolucionCerradaTest -> 3/0 y 3/0 (consumidor; rechaza evento sin grupoId, sin cabecera, fecha no ISO)
+$ ./gradlew :servicios:entregas:contractTest --tests *DesembolsoAcreditadoPactoContratoTest -> 2/0 (productor real: campos == pacto; pago repetido no emite 2.o evento)
+$ ./gradlew :servicios:garantia:contractTest --tests *DisolucionCerradaPactoContratoTest -> 2/0
+$ ./gradlew :servicios:entregas:integrationTest --tests *CU28* :servicios:entregas:webTest -> BUILD SUCCESSFUL; :servicios:garantia:integrationTest --tests *CU67* -> BUILD SUCCESSFUL
+$ python3 scripts/registrar_esquemas.py extraer -> esquemas entregas.desembolso_acreditado y garantia.disolucion_cerrada actualizados (solo esos dos se commitean; el resto del extraer muestra 12 esquemas de organizador/otros ya desfasados antes de esta sesion: ver REPORTE, riesgos)
+No cubierto: broker Kafka real y contenedor de listeners (los consumidores se prueban por el sobre y el caso de uso); la compatibilidad BACKWARD en el Schema Registry (campos nuevos obligatorios en el esquema JSON: a confirmar al registrar).

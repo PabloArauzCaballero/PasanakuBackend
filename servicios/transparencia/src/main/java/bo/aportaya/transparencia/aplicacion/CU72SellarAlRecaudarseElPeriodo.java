@@ -32,6 +32,14 @@ public class CU72SellarAlRecaudarseElPeriodo {
 
     static final String CONSUMIDOR = "transparencia.sello-por-periodo-recaudado";
     static final String MOTIVO = "PERIODO_RECAUDADO";
+    /** tanda2-l3l5 H1.S2.M14: la entrega acreditada sella igual que el periodo recaudado, con su propia marca. */
+    static final String CONSUMIDOR_ENTREGA = "transparencia.sello-por-entrega-acreditada";
+
+    static final String MOTIVO_ENTREGA = "ENTREGA";
+    /** H1.S2.M14: la disolucion cerrada tambien sella, con su propia marca. */
+    static final String CONSUMIDOR_DISOLUCION = "transparencia.sello-por-disolucion-cerrada";
+
+    static final String MOTIVO_DISOLUCION = "DISOLUCION";
     private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-00000000a5e7");
     private static final OffsetDateTime INICIO_DE_LOS_TIEMPOS = Instant.EPOCH.atOffset(ZoneOffset.UTC);
 
@@ -48,20 +56,46 @@ public class CU72SellarAlRecaudarseElPeriodo {
 
     @Transactional
     public Salida procesar(PeriodoRecaudado e) {
-        ContextoSesion ctx =
-                ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
-        boolean nuevo = datos.conContexto(ctx, dsl -> consumidos.registrar(dsl, e.periodoId(), CONSUMIDOR));
+        return sellarVentana(CONSUMIDOR, e.periodoId(), e.grupoId(), MOTIVO, e.ocurridoEn(), e.correlationId());
+    }
+
+    /**
+     * H1.S2.M14 · {@code entregas.desembolso_acreditado}: la entrega acreditada sella el grupo. Idempotente por ENTREGA
+     * (reenvio, u orden acreditada de nuevo con otra referencia, no abre otro bloque); misma ventana y mismas garantias
+     * transaccionales que el periodo recaudado.
+     */
+    @Transactional
+    public Salida procesarEntrega(EntregaAcreditada e) {
+        return sellarVentana(
+                CONSUMIDOR_ENTREGA, e.entregaId(), e.grupoId(), MOTIVO_ENTREGA, e.acreditadoEn(), e.correlationId());
+    }
+
+    /** H1.S2.M14 · {@code garantia.disolucion_cerrada}: el grupo disuelto se sella una sola vez por disolucion. */
+    @Transactional
+    public Salida procesarDisolucion(DisolucionCerrada e) {
+        return sellarVentana(
+                CONSUMIDOR_DISOLUCION,
+                e.disolucionId(),
+                e.grupoId(),
+                MOTIVO_DISOLUCION,
+                e.cerradaEn(),
+                e.correlationId());
+    }
+
+    private Salida sellarVentana(
+            String consumidor, UUID idDelHecho, UUID grupoId, String motivo, OffsetDateTime hasta, UUID correlationId) {
+        ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(correlationId.toString()));
+        boolean nuevo = datos.conContexto(ctx, dsl -> consumidos.registrar(dsl, idDelHecho, consumidor));
         if (!nuevo) {
             return new Salida(Resultado.DUPLICADO, null);
         }
-        OffsetDateTime desde = datos.conContexto(ctx, dsl -> cadenas.hastaDelUltimoBloque(dsl, e.grupoId()))
+        OffsetDateTime desde = datos.conContexto(ctx, dsl -> cadenas.hastaDelUltimoBloque(dsl, grupoId))
                 .orElse(INICIO_DE_LOS_TIEMPOS);
-        OffsetDateTime hasta = e.ocurridoEn();
         if (!hasta.isAfter(desde)) {
             // Ya cubierto por un bloque posterior (eventos fuera de orden): no hay ventana que sellar.
             return new Salida(Resultado.YA_CUBIERTO, null);
         }
-        var bloque = sello.sellar(e.grupoId(), MOTIVO, desde, hasta, ctx);
+        var bloque = sello.sellar(grupoId, motivo, desde, hasta, ctx);
         return new Salida(Resultado.SELLADO, bloque.bloqueId());
     }
 
@@ -73,6 +107,14 @@ public class CU72SellarAlRecaudarseElPeriodo {
             UUID grupoId,
             String motivo,
             OffsetDateTime ocurridoEn) {}
+
+    /** Lo que dice el evento {@code entregas.desembolso_acreditado}: identificadores e instante, sin importes. */
+    public record EntregaAcreditada(
+            UUID eventoId, UUID correlationId, UUID entregaId, UUID grupoId, OffsetDateTime acreditadoEn) {}
+
+    /** Lo que dice el evento {@code garantia.disolucion_cerrada}: identificadores e instante, sin importes. */
+    public record DisolucionCerrada(
+            UUID eventoId, UUID correlationId, UUID disolucionId, UUID grupoId, OffsetDateTime cerradaEn) {}
 
     public enum Resultado {
         SELLADO,
