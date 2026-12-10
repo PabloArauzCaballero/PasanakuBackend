@@ -1,0 +1,1 @@
+flutter build apk --debug --dart-define=API=http://10.0.2.2:4010/api/v1 -> exit 0 (✓ Built build/app/outputs/flutter-apk/app-debug.apk)
