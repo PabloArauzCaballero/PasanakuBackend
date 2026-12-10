@@ -583,6 +583,7 @@ COMMENT ON COLUMN grupos.traspaso_cupo.participante_origen_id IS '[NEGOCIO] Refe
 COMMENT ON COLUMN grupos.traspaso_cupo.participante_destino_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `participante`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `participante`.';
 COMMENT ON COLUMN grupos.traspaso_cupo.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.traspaso_cupo.deuda_transferida IS '[NEGOCIO] Atributo que representa deuda transferida en el modelo de `traspaso_cupo`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN grupos.traspaso_cupo.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN grupos.traspaso_cupo.derecho_cobro_transferido IS '[NEGOCIO] Atributo que representa derecho cobro transferido en el modelo de `traspaso_cupo`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.traspaso_cupo.aprobado_por_acuerdo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `acuerdo`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `acuerdo`.';
 COMMENT ON COLUMN grupos.traspaso_cupo.fecha IS '[NEGOCIO] Fecha calendario correspondiente al devengo o ejecución de la operación. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
@@ -599,6 +600,7 @@ COMMENT ON COLUMN grupos.solicitud_retiro.posicion IS '[NEGOCIO] Atributo que re
 COMMENT ON COLUMN grupos.solicitud_retiro.plan_regularizacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `plan_regularizacion`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `plan_regularizacion`.';
 COMMENT ON COLUMN grupos.solicitud_retiro.requiere_reemplazo IS '[NEGOCIO] Atributo que representa requiere reemplazo en el modelo de `solicitud_retiro`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.solicitud_retiro.liquidacion_calculada IS '[NEGOCIO] Atributo que representa liquidacion calculada en el modelo de `solicitud_retiro`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL).';
+COMMENT ON COLUMN grupos.solicitud_retiro.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON TABLE grupos.solicitud_ingreso IS '[NEGOCIO] La postulación de un usuario a un grupo abierto.. Es el filtro de entrada de los grupos públicos o por enlace. `puntajeCompatibilidad` y `evaluarAutomaticamente()` permiten que el sistema pre-evalúe: reputación suficiente, sin deuda abierta, capacidad declarada compatible con el aporte, sin restricciones vigentes (M1). El organizador —humano o digital— recibe la solicitud ya calificada en vez de tener que investigar a cada postulante. [SISTEMA] Esquema `grupos`, servicio dueño `grupos`.';
 COMMENT ON COLUMN grupos.solicitud_ingreso.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN grupos.solicitud_ingreso.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `grupo`, con índice B-tree.';
@@ -685,6 +687,7 @@ COMMENT ON COLUMN grupos.periodo.fecha_fin_gracia IS '[NEGOCIO] Marca temporal o
 COMMENT ON COLUMN grupos.periodo.fecha_entrega_prevista IS '[NEGOCIO] Marca temporal o fecha de entrega prevista en `periodo`. [SISTEMA] date, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.periodo.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN grupos.periodo.monto_objetivo IS '[NEGOCIO] Importe monetario correspondiente a objetivo en `periodo`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN grupos.periodo.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN grupos.periodo.monto_recaudado IS '[NEGOCIO] Importe monetario correspondiente a recaudado en `periodo`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN grupos.periodo.cupos_morosos IS '[NEGOCIO] Atributo que representa cupos morosos en el modelo de `periodo`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.periodo.cuotas_confirmadas IS '[NEGOCIO] Atributo que representa cuotas confirmadas en el modelo de `periodo`. [SISTEMA] smallint, opcional.';
@@ -702,6 +705,7 @@ COMMENT ON COLUMN grupos.turno.orden_asignado IS '[NEGOCIO] Atributo que represe
 COMMENT ON COLUMN grupos.turno.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.turno.criterio_asignacion IS '[NEGOCIO] Atributo que representa criterio asignacion en el modelo de `turno`. [SISTEMA] varchar(25), obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.turno.monto_estimado_cobro IS '[NEGOCIO] Importe monetario correspondiente a estimado cobro en `turno`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN grupos.turno.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN grupos.turno.confirmado_en IS '[NEGOCIO] Marca temporal o fecha de confirmado en `turno`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE grupos.sorteo_turnos IS '[NEGOCIO] El sorteo del orden de cobro, con esquema criptográfico *commit-reveal* verificable.. **Esta entidad existe por una sola razón: el orden de cobro es el punto de desconfianza número uno del pasanaku.** Todo el mundo sospecha que el organizador acomodó el sorteo para que él o su gente cobre primero. En el pasanaku presencial esto se resuelve sorteando delante de todos con papelitos en una bolsa. Digitalmente hay que reconstruir esa garantía.
 

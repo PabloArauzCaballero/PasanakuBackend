@@ -19,7 +19,7 @@
 | ID | Fila origen | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|---|
 | H1.M1 | l3l5 H1.S1.M5 | Destino por alias: `POST` con el alias en el cuerpo, homónimos → 422 `ALIAS_AMBIGUO`, GET viejo deprecado; consumidor migrado | alias repetido → 422 | `./gradlew :servicios:grupos:test --tests '*Alias*'` | HECHO (evidencia/H1-M1-alias.txt; supuesto a confirmar con Pablo: se cierra la parte de grupos con v2 POST + 422 AP-CU12-20 + v1 deprecada; el alias UNIQUE elegido por su titular NO se agrega al esquema (decisión de identidad abierta); fecha de retiro de la v1 a confirmar) |
-| H1.M2 | l3l5 H1.S1.M8 | `moneda` junto a cada importe de `grupos`; retiro de `periodo.monto_recaudado` | INSERT sin moneda rechazado | generar_ddl + deriva + psql | TODO |
+| H1.M2 | l3l5 H1.S1.M8 | `moneda` junto a cada importe de `grupos`; retiro de `periodo.monto_recaudado` | INSERT sin moneda rechazado | generar_ddl + deriva + psql | HECHO (evidencia/H1-M2-aplicar.txt; supuesto a confirmar con Pablo: moneda NULL solo en filas de antes + disparador desde grupo.moneda + CHECK NOT VALID (patrón de reembolso/devolucion_comision); la baja física de periodo.monto_recaudado se separa en H1.S1.M17 de l3l5 por ser contraer sobre TEST) |
 | H1.M3 | l3l5 H1.S2.M1 | Matriz de propiedad del recurso por endpoint | huecos de la matriz del lote bajan | verificar_matriz_negativa.py | TODO |
 | H1.M4 | l3l5 H1.S2.M7 | Sorteo con entropías reveladas (compromiso-revelación) | sorteo verificable con entropía de participantes | test del dominio | TODO |
 | H1.M5 | l3l5 H1.S2.M9 | Comisión: devolución con cuatro ojos, sin descuentos, sin marcado manual | autorizante del token, idempotente | webTest | TODO |

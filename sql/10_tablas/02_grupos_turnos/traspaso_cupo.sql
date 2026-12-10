@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS grupos.traspaso_cupo (
   participante_destino_id            UUID NOT NULL,
   motivo                             VARCHAR(30) NOT NULL,
   deuda_transferida                  NUMERIC(14,2) NOT NULL,
+  moneda                             CHAR(3),
   derecho_cobro_transferido          BOOLEAN DEFAULT FALSE NOT NULL,
   aprobado_por_acuerdo_id            UUID,
   fecha                              TIMESTAMPTZ NOT NULL,

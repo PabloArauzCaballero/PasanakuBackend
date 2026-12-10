@@ -83,6 +83,12 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-10 · tanda2-l3l5 H1.S1.M8 (regla 91.1.2): la moneda al lado de cada importe de `grupos`. NULL solo en
+    # las filas de antes; un disparador la completa desde `grupo.moneda` en toda fila nueva (docs/Restricciones.md).
+    ("periodo", "moneda"),
+    ("turno", "moneda"),
+    ("solicitud_retiro", "moneda"),
+    ("traspaso_cupo", "moneda"),
     # 2026-12-09 · F1.L5.M29 (regla 91.1.4): la clave que hace unica cada impresion y cada clic cobrados. Un reintento
     # con la misma clave no cobra dos veces (R-PUB-15, R-PUB-16). NULL en las filas de antes.
     ("impresion_anuncio", "clave_idempotencia"),
