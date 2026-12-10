@@ -88,9 +88,8 @@ class CU69CanjeTest extends BaseDeCU68 {
     }
 
     @Test
-    @DisplayName(
-            "el recibo de otro usuario (ajeno) no canjea la invitación: no se crea solicitud ni cambia la invitación")
     void reciboAjenoDeOtroUsuarioNoCanjea() {
+        // Recurso ajeno: el recibo es de otro usuario, no del que canjea.
         var deOtro =
                 new ConsumoInvitacion(recibo.tokenId(), grupo, UUID.randomUUID(), recibo.clave(), OffsetDateTime.now());
         assertThatThrownBy(
@@ -107,8 +106,8 @@ class CU69CanjeTest extends BaseDeCU68 {
     }
 
     @Test
-    @DisplayName("una invitación de otro grupo (ajena) no se canjea desde este grupo: AP-CU69-05")
     void invitacionAjenaDeOtroGrupoNoCanjea() {
+        // Recurso ajeno: la invitacion es de otro grupo, no del que se pide.
         UUID otroGrupo = UUID.randomUUID();
         var reciboDeOtroGrupo = new ConsumoInvitacion(
                 recibo.tokenId(), otroGrupo, contexto().usuarioId(), recibo.clave(), OffsetDateTime.now());

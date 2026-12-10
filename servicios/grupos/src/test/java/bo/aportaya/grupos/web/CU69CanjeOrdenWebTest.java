@@ -154,9 +154,8 @@ class CU69CanjeOrdenWebTest {
     }
 
     @Test
-    @DisplayName(
-            "una invitacion ajena (de otro grupo o de otro usuario) se rechaza con AP-CU69-05 sin consumir el enlace")
     void invitacionAjenaNoConsumeElEnlace() throws Exception {
+        // Recurso ajeno: la invitacion no es de este canje.
         doThrow(new ErrorDeNegocio(CodigoError.de(69, 5), "Esa invitacion ya no es valida."))
                 .when(canjes)
                 .comprobarAntesDeConsumir(any(), any(), any());

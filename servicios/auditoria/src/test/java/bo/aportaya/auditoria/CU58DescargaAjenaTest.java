@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -24,10 +23,9 @@ class CU58DescargaAjenaTest extends BaseDeAuditoria {
     private static final String PERMISO = "REPORTE_HISTORICO_PAGOS";
 
     @Test
-    @DisplayName("un auditor ajeno no descarga la exportación de otro: AP-CU58-05 y no se cuenta la descarga")
     void descargaAjenaRechazada() {
-        UUID definicion = reportes.definicionDeReporte(
-                "ajena " + UUID.randomUUID(), PERMISO, false, "SELECT 1 AS columna", "[]");
+        UUID definicion =
+                reportes.definicionDeReporte("ajena " + UUID.randomUUID(), PERMISO, false, "SELECT 1 AS columna", "[]");
         var salida = transaccion.execute(estado -> reportesCU.ejecutar(
                 new CU58EjecutarReporte.EntradaReporte(
                         definicion, Map.of(), Optional.of("CSV"), Optional.empty(), Set.of(PERMISO)),
@@ -36,7 +34,8 @@ class CU58DescargaAjenaTest extends BaseDeAuditoria {
         long antes = descargasDe(exportacion);
 
         UUID otroAuditor = fixtura.usuarioConId(UUID.randomUUID());
-        ContextoSesion ajeno = ContextoSesion.de(otroAuditor, "AUDITOR", new Traza(UUID.randomUUID().toString()));
+        ContextoSesion ajeno = ContextoSesion.de(
+                otroAuditor, "AUDITOR", new Traza(UUID.randomUUID().toString()));
 
         assertThatThrownBy(() -> transaccion.execute(estado -> {
                     descargasCU.ejecutar(exportacion, ajeno);
