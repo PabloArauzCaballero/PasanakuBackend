@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T01:44:28.054Z" hostname="vm" time="3.752">
+<testsuite name="bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T01:50:14.258Z" hostname="vm" time="6.461">
   <properties/>
-  <testcase name="pacto · limite: un grupo sin asientos responde 0.00 con 200, no 404" classname="bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest" time="0.419"/>
-  <testcase name="pacto · correcto: el mayor responde exactamente el ejemplo (Bs 1500.00)" classname="bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest" time="0.018"/>
-  <testcase name="pacto · invalido: sin token 401; grupoId que no es UUID 400; moneda desconocida 422 (AP-CU132-04)" classname="bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest" time="0.052"/>
-  <testcase name="pacto · invalido: otra identidad (PARTICIPANTE, SERVICIO_ERP, SERVICIO_TRANSPARENCIA) → 403 sin leer el mayor" classname="bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest" time="0.025"/>
-  <system-out><![CDATA[01:44:28.190 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest]: SaldoDelPozoPactoWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-01:44:28.424 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration bo.aportaya.nucleofinanciero.Aplicacion for test class bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest
+  <testcase name="pacto · limite: un grupo sin asientos responde 0.00 con 200, no 404" classname="bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest" time="0.428"/>
+  <testcase name="pacto · correcto: el mayor responde exactamente el ejemplo (Bs 1500.00)" classname="bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest" time="0.012"/>
+  <testcase name="pacto · invalido: sin token 401; grupoId que no es UUID 400; moneda desconocida 422 (AP-CU132-04)" classname="bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest" time="0.038"/>
+  <testcase name="pacto · invalido: otra identidad (PARTICIPANTE, SERVICIO_ERP, SERVICIO_TRANSPARENCIA) → 403 sin leer el mayor" classname="bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest" time="0.018"/>
+  <system-out><![CDATA[01:50:14.505 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest]: SaldoDelPozoPactoWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+01:50:15.030 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration bo.aportaya.nucleofinanciero.Aplicacion for test class bo.aportaya.nucleofinanciero.web.SaldoDelPozoPactoWebTest
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -17,27 +17,28 @@
 
  :: Spring Boot ::               (v3.5.16)
 
-2026-12-10 01:44:29.126 [background-preinit] INFO  o.h.validator.internal.util.Version [app=nucleo-financiero traza=sin-traza cu= usr=] - HV000001: Hibernate Validator 8.0.3.Final
-2026-12-10 01:44:29.188 [Test worker] INFO  b.a.n.web.SaldoDelPozoPactoWebTest [app=nucleo-financiero traza=sin-traza cu= usr=] - Starting SaldoDelPozoPactoWebTest using Java 21.0.13.1 with PID 7332 (started by root in /home/user/PasanakuBackend/servicios/nucleo-financiero)
-2026-12-10 01:44:29.190 [Test worker] DEBUG b.a.n.web.SaldoDelPozoPactoWebTest [app=nucleo-financiero traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
-2026-12-10 01:44:29.191 [Test worker] INFO  b.a.n.web.SaldoDelPozoPactoWebTest [app=nucleo-financiero traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
-2026-12-10 01:44:31.237 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=nucleo-financiero traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
-2026-12-10 01:44:31.242 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=nucleo-financiero traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
-2026-12-10 01:44:31.243 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=nucleo-financiero traza=sin-traza cu= usr=] - Initializing Servlet ''
-2026-12-10 01:44:31.244 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=nucleo-financiero traza=sin-traza cu= usr=] - Completed initialization in 1 ms
-2026-12-10 01:44:31.272 [Test worker] INFO  b.a.n.web.SaldoDelPozoPactoWebTest [app=nucleo-financiero traza=sin-traza cu= usr=] - Started SaldoDelPozoPactoWebTest in 2.729 seconds (process running for 5.511)
-2026-12-10 01:44:31.485 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=nucleo-financiero traza=139be1e7-303b-4db4-84a1-1bc2a5dfd44b cu= usr=] - Rutas sin sesion (0): ninguna
-2026-12-10 01:44:31.749 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=nucleo-financiero traza=a11492ee-6a13-44e1-85d1-ca93c735cdb9 cu= usr=] - entrada mal formada: MethodArgumentTypeMismatchException
-2026-12-10 01:44:31.767 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=nucleo-financiero traza=f083bc24-0e5d-4085-932c-a2db8505c0b6 cu=CU-132 usr=f1320000-0000-4000-8000-000000000001] - regla de negocio AP-CU132-04: La moneda pedida no es BOB ni USD.
-2026-12-10 01:44:31.789 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=nucleo-financiero traza=bec3cd5d-4c35-47db-804c-2cfac964f348 cu= usr=] - acceso denegado: el rol PARTICIPANTE no tiene SERVICIO_APORTES
-2026-12-10 01:44:31.794 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=nucleo-financiero traza=837850a9-eb5c-4e3e-a624-29a8f013fe06 cu= usr=] - acceso denegado: el rol SERVICIO_ERP no tiene SERVICIO_APORTES
-2026-12-10 01:44:31.799 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=nucleo-financiero traza=e4ad5142-7434-4831-a743-75fced02a270 cu= usr=] - acceso denegado: el rol SERVICIO_TRANSPARENCIA no tiene SERVICIO_APORTES
-2026-12-10 01:44:31.802 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=nucleo-financiero traza=6b7ccfed-098e-48a3-ae3c-219339c9da36 cu= usr=] - acceso denegado: el rol SERVICIO_ENTREGAS no tiene SERVICIO_APORTES
+2026-12-10 01:50:16.217 [background-preinit] INFO  o.h.validator.internal.util.Version [app=nucleo-financiero traza=sin-traza cu= usr=] - HV000001: Hibernate Validator 8.0.3.Final
+2026-12-10 01:50:16.374 [Test worker] INFO  b.a.n.web.SaldoDelPozoPactoWebTest [app=nucleo-financiero traza=sin-traza cu= usr=] - Starting SaldoDelPozoPactoWebTest using Java 21.0.13.1 with PID 10982 (started by root in /home/user/PasanakuBackend/servicios/nucleo-financiero)
+2026-12-10 01:50:16.376 [Test worker] DEBUG b.a.n.web.SaldoDelPozoPactoWebTest [app=nucleo-financiero traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 01:50:16.378 [Test worker] INFO  b.a.n.web.SaldoDelPozoPactoWebTest [app=nucleo-financiero traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 01:50:20.160 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=nucleo-financiero traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 01:50:20.166 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=nucleo-financiero traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 01:50:20.167 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=nucleo-financiero traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 01:50:20.169 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=nucleo-financiero traza=sin-traza cu= usr=] - Completed initialization in 1 ms
+2026-12-10 01:50:20.204 [Test worker] INFO  b.a.n.web.SaldoDelPozoPactoWebTest [app=nucleo-financiero traza=sin-traza cu= usr=] - Started SaldoDelPozoPactoWebTest in 5.012 seconds (process running for 10.044)
+2026-12-10 01:50:20.435 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=nucleo-financiero traza=3bf10010-c7ff-4df9-952e-188ea1d0d596 cu= usr=] - Rutas sin sesion (0): ninguna
+2026-12-10 01:50:20.676 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=nucleo-financiero traza=228a847a-66c7-4ce2-bd79-d8dda2b627a9 cu= usr=] - entrada mal formada: MethodArgumentTypeMismatchException
+2026-12-10 01:50:20.689 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=nucleo-financiero traza=6b82fe42-09a2-41a3-a5f8-4484991e69a8 cu=CU-132 usr=f1320000-0000-4000-8000-000000000001] - regla de negocio AP-CU132-04: La moneda pedida no es BOB ni USD.
+2026-12-10 01:50:20.706 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=nucleo-financiero traza=fbe17fd4-a33f-4209-8722-b88b2f725db6 cu= usr=] - acceso denegado: el rol PARTICIPANTE no tiene SERVICIO_APORTES
+2026-12-10 01:50:20.708 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=nucleo-financiero traza=c2d62e13-637c-4711-a27b-639455213216 cu= usr=] - acceso denegado: el rol SERVICIO_ERP no tiene SERVICIO_APORTES
+2026-12-10 01:50:20.711 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=nucleo-financiero traza=4982a0f1-0139-4f71-8dff-b70ef38ad633 cu= usr=] - acceso denegado: el rol SERVICIO_TRANSPARENCIA no tiene SERVICIO_APORTES
+2026-12-10 01:50:20.714 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=nucleo-financiero traza=d823366b-cda4-4a22-b17d-014f08971407 cu= usr=] - acceso denegado: el rol SERVICIO_ENTREGAS no tiene SERVICIO_APORTES
+2026-12-10 01:50:20.716 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=nucleo-financiero traza=6761484d-c5dd-4e04-be5b-081b8363c095 cu= usr=] - acceso denegado: el rol PARTICIPANTE no tiene SERVICIO_APORTES
 ]]></system-out>
-  <system-err><![CDATA[01:44:28,933 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 4
-01:44:28,934 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 6
-01:44:28,988 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
-01:44:28,989 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
-01:44:29,037 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ESTRUCTURADO] not referenced. Skipping further processing.
+  <system-err><![CDATA[01:50:15,969 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 4
+01:50:15,974 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 6
+01:50:16,037 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+01:50:16,038 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+01:50:16,098 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ESTRUCTURADO] not referenced. Skipping further processing.
 ]]></system-err>
 </testsuite>

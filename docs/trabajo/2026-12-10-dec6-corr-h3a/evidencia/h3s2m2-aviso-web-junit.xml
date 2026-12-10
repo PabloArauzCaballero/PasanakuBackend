@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.web.AvisoDeDesembolsoWebTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T01:50:18.548Z" hostname="vm" time="1.402">
+  <properties/>
+  <testcase name="invalido: firma invalida o fuera de ventana → 401 sin cuerpo; faltan cabeceras o el timestamp no es un entero → 400, sin llegar al caso de uso" classname="bo.aportaya.entregas.web.AvisoDeDesembolsoWebTest" time="0.364"/>
+  <testcase name="limite: orden inexistente o cuerpo ilegible responden 200 DESCARTADO con su motivo, no un 4xx" classname="bo.aportaya.entregas.web.AvisoDeDesembolsoWebTest" time="0.043"/>
+  <testcase name="correcto: sin sesion (ruta publica), el cuerpo llega CRUDO con su firma y timestamp; la orden queda ACREDITADA" classname="bo.aportaya.entregas.web.AvisoDeDesembolsoWebTest" time="0.147"/>
+  <system-out><![CDATA[2026-12-10 01:50:18.554 [Test worker] INFO  o.s.t.c.s.AnnotationConfigContextLoaderUtils [app=entregas traza=sin-traza cu= usr=] - Could not detect default configuration classes for test class [bo.aportaya.entregas.web.AvisoDeDesembolsoWebTest]: AvisoDeDesembolsoWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-10 01:50:18.565 [Test worker] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper [app=entregas traza=sin-traza cu= usr=] - Found @SpringBootConfiguration bo.aportaya.entregas.Aplicacion for test class bo.aportaya.entregas.web.AvisoDeDesembolsoWebTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-10 01:50:18.621 [Test worker] INFO  b.a.e.web.AvisoDeDesembolsoWebTest [app=entregas traza=sin-traza cu= usr=] - Starting AvisoDeDesembolsoWebTest using Java 21.0.13.1 with PID 10956 (started by root in /home/user/PasanakuBackend/servicios/entregas)
+2026-12-10 01:50:18.625 [Test worker] DEBUG b.a.e.web.AvisoDeDesembolsoWebTest [app=entregas traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 01:50:18.626 [Test worker] INFO  b.a.e.web.AvisoDeDesembolsoWebTest [app=entregas traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 01:50:19.357 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=entregas traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 01:50:19.362 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=entregas traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 01:50:19.362 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=entregas traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 01:50:19.363 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=entregas traza=sin-traza cu= usr=] - Completed initialization in 1 ms
+2026-12-10 01:50:19.382 [Test worker] INFO  b.a.e.web.AvisoDeDesembolsoWebTest [app=entregas traza=sin-traza cu= usr=] - Started AvisoDeDesembolsoWebTest in 0.813 seconds (process running for 9.55)
+2026-12-10 01:50:19.483 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=entregas traza=11861f25-907d-4244-8a05-edfedf78fe99 cu= usr=] - Rutas sin sesion (1): POST /desembolsos/avisos/{proveedorCodigo}
+2026-12-10 01:50:19.617 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=73c937d3-de31-4dd1-ad4b-2ccd58c1a3ce cu= usr=] - entrada mal formada: MissingRequestHeaderException
+2026-12-10 01:50:19.685 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=fcb16fd4-4716-474b-8dc0-6347d689fead cu= usr=] - entrada mal formada: MissingRequestHeaderException
+2026-12-10 01:50:19.735 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=f1a651a2-b5c2-479c-8726-ce350a607f48 cu= usr=] - entrada mal formada: ConstraintViolationException
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

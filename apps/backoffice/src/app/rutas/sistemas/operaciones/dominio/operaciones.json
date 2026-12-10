@@ -16435,6 +16435,108 @@
     }
   },
   {
+    "id": "src-recibirAvisoDeDesembolso",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/desembolsos/avisos/{proveedorCodigo}",
+    "operationId": "recibirAvisoDeDesembolso",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Recibir el aviso firmado del proveedor de desembolso (unica via a ACREDITADA)",
+    "explicacionNegocio": "Ruta PUBLICA (sin sesion de usuario): el proveedor no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, y ese `X-Timestamp` firmado tiene que caer dentro de una ventana de +-5 minutos; se verifica ANTES de leer una sola linea del cuerpo (regla 91.3.2). Firma invalida, ventana vencida, timestamp que no es un entero, o el servicio sin proveedor de desembolso habilitado: `401` generico, sin escribir nada y con un solo motivo por fuera.\nCon firma valida el aviso siempre se responde `200`: `PROCESADO` (la orden pasa a ACREDITADA o queda RETENIDA con incidencia si el monto o la moneda no coinciden; el mismo aviso repetido no acredita dos veces) o `DESCARTADO` (cuerpo ilegible u orden inexistente; sin efecto). Un 4xx haria que el proveedor reintente para siempre un aviso que no se puede aplicar. Nadie mas acredita: el endpoint de anotar la respuesta a mano responde 410.\nEl cuerpo se declara `text/plain` a proposito: la firma exige el byte exacto que mando el proveedor.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": []
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAvisoDeDesembolso",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PROCESADO, DESCARTADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "estadoDeLaOrden",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "el estado en que quedo la orden; solo con PROCESADO"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "por que se descarto; null cuando el estado es PROCESADO"
+        }
+      ]
+    },
+    "payloadEjemplo": "Ejemplo de texto",
+    "payloadRespuesta": {
+      "estado": "PROCESADO",
+      "estadoDeLaOrden": "valor",
+      "motivo": "valor"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `recibirAvisoDeDesembolso`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-anotarRespuestaDesembolso",
     "servicio": "src",
     "metodo": "POST",

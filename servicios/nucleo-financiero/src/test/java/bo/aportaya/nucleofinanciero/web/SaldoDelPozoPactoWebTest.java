@@ -124,6 +124,11 @@ class SaldoDelPozoPactoWebTest {
         for (String rol : new String[] {"PARTICIPANTE", "SERVICIO_ERP", "SERVICIO_TRANSPARENCIA", "SERVICIO_ENTREGAS"}) {
             pedir(i, rol).andExpect(status().isForbidden());
         }
+        // Recurso ajeno (BOLA): ningun rol que no sea el del servicio lee el pozo de un grupo, ni con el id de otro.
+        mvc.perform(get("/contabilidad/grupos/{grupoId}/saldo-del-pozo", UUID.randomUUID())
+                        .param("moneda", "BOB")
+                        .with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(status().isForbidden());
         verifyNoInteractions(pozo);
     }
 
