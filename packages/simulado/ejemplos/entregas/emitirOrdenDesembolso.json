@@ -7,10 +7,10 @@
     "rechazo": {
       "estado": 410,
       "cuerpo": {
-        "codigo": "AP-CU28-25",
-        "mensaje": "La operación fue rechazada por la regla AP-CU28-25.",
+        "codigo": "AP-CU22-04",
+        "mensaje": "Segregacion incumplida",
         "detalle": {},
-        "trazaId": "traza-emitirOrdenDesembolso-retirada"
+        "trazaId": "traza-emitirOrdenDesembolso-rechazo"
       }
     }
   }

@@ -7,10 +7,10 @@
     "rechazo": {
       "estado": 410,
       "cuerpo": {
-        "codigo": "AP-CU22-23",
-        "mensaje": "La operación fue rechazada por la regla AP-CU22-23.",
+        "codigo": "AP-CU22-02",
+        "mensaje": "Validacion bloqueante",
         "detalle": {},
-        "trazaId": "traza-autorizarEntrega-retirada"
+        "trazaId": "traza-autorizarEntrega-rechazo"
       }
     }
   }
