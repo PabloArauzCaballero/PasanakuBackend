@@ -460,6 +460,12 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 ### `pago_automatico`
 
+**Qué es.** La preferencia de una persona, por participación, de que su cuota se pague sola con el saldo de su billetera el día en que vence.
+
+**Para qué sirve.** Quien lo pide no vuelve a olvidarse de una cuota: el día del vencimiento, y solo mientras la cuota siga dentro de la gracia, el sistema la paga por el mismo camino del pago con saldo. Si el saldo no alcanza, no se cobra nada: el pago se rechaza por saldo, se compensa y la cuota queda pendiente. Es opt-in: nadie paga solo sin haberlo pedido.
+
+**Por qué existe.** Sin un lugar donde guardar la decisión de la persona, el trabajo diario no sabe a quién cobrarle sin que lo pida. Guardarla en el cliente no sirve: tiene que existir cuando la app está cerrada.
+
 **Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
