@@ -73,6 +73,9 @@ class AtrasosDelGrupoPactoWebTest {
     @MockitoBean
     private ConsultarAtrasosDelGrupo atrasos;
 
+    @MockitoBean
+    private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
+
     private JsonNode pacto;
 
     @BeforeEach
