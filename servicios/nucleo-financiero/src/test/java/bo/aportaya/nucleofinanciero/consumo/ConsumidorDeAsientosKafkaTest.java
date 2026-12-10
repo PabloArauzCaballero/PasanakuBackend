@@ -67,7 +67,8 @@ class ConsumidorDeAsientosKafkaTest {
                 .getMethod("alRecibir", ConsumerRecord.class)
                 .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class);
         // H1.S2.M1: la comision devengada se suma a la lista; D24: tambien los movimientos del FONDO del
-        // grupo (plata de los participantes: devolucion, cobertura, abono, recargo y cierre). Lo prohibido sigue sin estar.
+        // grupo (plata de los participantes: devolucion, cobertura, abono, recargo y cierre). Lo prohibido sigue sin
+        // estar.
         assertThat(escucha.topics())
                 .containsExactlyInAnyOrder(
                         "aportaya.entregas.desembolso_acreditado",

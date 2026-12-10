@@ -1043,6 +1043,8 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 
 **Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
 
+**Para qué sirve.** Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4).
+
 **Sistema.** Infraestructura del servicio `auditoria`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -3692,6 +3694,8 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
 
+**Para qué sirve.** Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4).
+
 **Sistema.** Infraestructura del servicio `entregas`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -4224,6 +4228,8 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 ### `respuesta_idempotente`
 
 **Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
+
+**Para qué sirve.** Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4).
 
 **Sistema.** Infraestructura del servicio `erp`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
 
@@ -5166,6 +5172,8 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 ### `respuesta_idempotente`
 
 **Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
+
+**Para qué sirve.** Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4).
 
 **Sistema.** Infraestructura del servicio `garantia`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
 
@@ -8129,6 +8137,8 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
 
+**Para qué sirve.** Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4).
+
 **Sistema.** Infraestructura del servicio `notificaciones`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -10052,6 +10062,8 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
 
+**Para qué sirve.** Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4).
+
 **Sistema.** Infraestructura del servicio `publicidad`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -10917,6 +10929,8 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 
 **Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
 
+**Para qué sirve.** Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4).
+
 **Sistema.** Infraestructura del servicio `tarifas`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -11568,6 +11582,8 @@ Es especialmente relevante para evaluar organizadores: `ORGANIZADOR_5_ESTRELLAS`
 ### `respuesta_idempotente`
 
 **Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
+
+**Para qué sirve.** Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4).
 
 **Sistema.** Infraestructura del servicio `transparencia`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
 

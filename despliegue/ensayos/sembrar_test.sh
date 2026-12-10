@@ -6,7 +6,7 @@
 # QUE HACE (y solo eso)
 #   · Aplica infra/seeders/dev/17-usuarios-e2e-sinteticos.json (el SQL de abajo lo genera scripts/generar_semillas.py;
 #     no se edita): 4 usuarios sinteticos (otorgante, A, B, OP), sus roles, el segundo factor SMS de A y B, la habilitacion de A como organizador
-#     y su contrato de organizador SINTETICO (R-ORG-02 lo exige para crear un grupo).
+#     (D25: ya no hay contrato de organizador; quien crea el grupo lo administra).
 #     Ademas, la billetera BOB de A y B, en cero y con los valores de AperturaDeBilleteras: en TEST nadie emite
 #     identidad.usuario_registrado para estas cuentas sembradas, y sin billetera no pueden recargar (AP-CU13-01).
 #   · Les pone credencial (A y B siempre; OP SOLO si viene CUENTA_OP_CLAVE, sin ella OP queda sin credencial): Argon2id de `contrasena + pimienta`, igual que Argon2Hasheador. La pimienta se lee
@@ -96,7 +96,6 @@ UNION ALL SELECT 'activos=' || count(*) FROM identidad.usuario WHERE codigo_publ
 UNION ALL SELECT 'roles_vigentes=' || count(*) FROM identidad.asignacion_rol a JOIN identidad.usuario u ON u.id = a.usuario_id WHERE u.codigo_publico LIKE 'SINT-E2E-%' AND a.revocada_en IS NULL
 UNION ALL SELECT 'factores_activos=' || count(*) FROM identidad.factor_mfa f JOIN identidad.usuario u ON u.id = f.usuario_id WHERE u.codigo_publico LIKE 'SINT-E2E-%' AND f.activo
 UNION ALL SELECT 'organizador_habilitado=' || count(*) FROM organizador.organizador o JOIN identidad.usuario u ON u.id = o.usuario_id WHERE u.codigo_publico LIKE 'SINT-E2E-%' AND o.estado = 'HABILITADO'
-UNION ALL SELECT 'contratos_vigentes=' || count(*) FROM organizador.contrato_organizador k JOIN organizador.organizador o ON o.id = k.organizador_id JOIN identidad.usuario u ON u.id = o.usuario_id WHERE u.codigo_publico LIKE 'SINT-E2E-%' AND k.firmado_en IS NOT NULL AND k.rescindido_en IS NULL
 UNION ALL SELECT 'admin_plataforma=' || count(*) FROM identidad.asignacion_rol a JOIN identidad.usuario u ON u.id = a.usuario_id JOIN identidad.rol r ON r.id = a.rol_id WHERE u.codigo_publico = 'SINT-E2E-OP' AND r.codigo = 'ADMIN_PLATAFORMA' AND a.revocada_en IS NULL
 UNION ALL SELECT 'credenciales=' || count(*) FROM identidad.credencial_acceso c JOIN identidad.usuario u ON u.id = c.usuario_id WHERE u.codigo_publico LIKE 'SINT-E2E-%';
 SQL
@@ -122,8 +121,6 @@ DELETE FROM identidad.credencial_acceso
  WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE codigo_publico IN ($LISTA_SQL));
 UPDATE organizador.organizador SET estado = 'DESHABILITADO', fecha_suspension = now()
  WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE codigo_publico IN ($LISTA_SQL)) AND estado <> 'DESHABILITADO';
-UPDATE organizador.contrato_organizador SET rescindido_en = now(), motivo_rescision = '$MOTIVO_RETIRO'
- WHERE organizador_id IN (SELECT o.id FROM organizador.organizador o JOIN identidad.usuario u ON u.id = o.usuario_id WHERE u.codigo_publico IN ($LISTA_SQL)) AND rescindido_en IS NULL;
 UPDATE identidad.usuario SET estado = 'ELIMINADO', eliminado_en = now()
  WHERE codigo_publico IN ($LISTA_SQL) AND eliminado_en IS NULL;
 COMMIT;
@@ -243,9 +240,6 @@ UPDATE identidad.factor_mfa SET activo = true
    AND NOT (tipo = 'TOTP' AND secreto_cifrado LIKE 'enc:v1:sintetico-%' AND usuario_id IN (SELECT usuario_id FROM identidad.factor_mfa WHERE tipo = 'TOTP' AND secreto_cifrado NOT LIKE 'enc:v1:sintetico-%'));
 UPDATE organizador.organizador SET estado = 'HABILITADO', fecha_suspension = NULL
  WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE codigo_publico IN ($LISTA_SQL)) AND estado = 'DESHABILITADO';
-UPDATE organizador.contrato_organizador SET rescindido_en = NULL, motivo_rescision = NULL
- WHERE motivo_rescision = '$MOTIVO_RETIRO'
-   AND organizador_id IN (SELECT o.id FROM organizador.organizador o JOIN identidad.usuario u ON u.id = o.usuario_id WHERE u.codigo_publico IN ($LISTA_SQL));
 COMMIT;
 SQL
 

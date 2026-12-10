@@ -143,6 +143,7 @@ tasks.named<Test>("test") {
         "**/AutorizacionNegativaTest.class",
         // Carril I: extiende BaseDeCU08 (contenedor); corre en `integrationTest`.
         "**/VerificarTitularidad*Test.class",
+        "**/IdempotenciaPersistida*Test.class", // contra PostgreSQL real: corre en integrationTest
     )
     systemProperty("junit.jupiter.execution.timeout.default", "5s")
     testLogging {
