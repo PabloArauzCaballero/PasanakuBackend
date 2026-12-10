@@ -11404,6 +11404,19 @@ Separar el catálogo (`InsigniaLogro`) del otorgamiento (`InsigniaOtorgada`) per
 | `revocada_en` | TIMESTAMPTZ | Marca temporal o fecha de revocada en `insignia_otorgada`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `motivo_revocacion` | VARCHAR(160) | Atributo que representa motivo revocacion en el modelo de `insignia_otorgada`. | VARCHAR(160), opcional. | NINGUNA |
 
+### `logro_de_grupo`
+
+**Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `ciclo` | SMALLINT | Atributo que representa ciclo en el modelo de `logro_de_grupo`. | SMALLINT, obligatoria. | NINGUNA |
+| `tipo` | VARCHAR(20) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(20), obligatoria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria, restricción única. | NINGUNA |
+| `otorgado_en` | TIMESTAMPTZ | Marca temporal o fecha de otorgado en `logro_de_grupo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `metrica_grupo`
 
 **Qué es.** Indicadores calculados del grupo: tasa de puntualidad, días de mora promedio, cobertura consumida, rotación.
