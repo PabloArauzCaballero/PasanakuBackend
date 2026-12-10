@@ -10068,7 +10068,7 @@
           "costo_retiro": 0.0,
           "monto_neto": 900.0,
           "moneda": "BOB",
-          "estado": "EN_REVISION",
+          "estado": "AUTORIZADA",
           "mfa_verificado": true,
           "ventana_enfriamiento_hasta": {
             "$sql": "(now() - interval '215 days') + interval '18 hours'"
