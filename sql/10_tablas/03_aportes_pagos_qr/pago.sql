@@ -21,7 +21,6 @@ CREATE TABLE IF NOT EXISTS aportes.pago (
   pagador_documento                  VARCHAR(30),
   cuenta_origen_enmascarada          VARCHAR(40),
   registrado_por                     UUID,
-  es_manual                          BOOLEAN DEFAULT FALSE NOT NULL,
   clave_idempotencia                 VARCHAR(80) NOT NULL,
   CONSTRAINT pk_pago PRIMARY KEY (id),
   CONSTRAINT ck_pago_monto CHECK (monto > 0),
@@ -57,5 +56,4 @@ COMMENT ON COLUMN aportes.pago.pagador_nombre IS 'quién pagó realmente. Muchas
 COMMENT ON COLUMN aportes.pago.pagador_documento IS 'quién pagó realmente. Muchas veces paga el esposo, la madre o el jefe por el participante. Registrarlo es necesario para cumplimiento (detectar que una sola persona está pagando por seis participantes distintos, patrón de participantes ficticios) y para resolver reclamos.';
 COMMENT ON COLUMN aportes.pago.cuenta_origen_enmascarada IS 'NULL';
 COMMENT ON COLUMN aportes.pago.registrado_por IS 'distingue el pago que entró solo por webhook del que un operador cargó a mano contra un comprobante. Los segundos son intrínsecamente más riesgosos y deben poder auditarse aparte.';
-COMMENT ON COLUMN aportes.pago.es_manual IS 'distingue el pago que entró solo por webhook del que un operador cargó a mano contra un comprobante. Los segundos son intrínsecamente más riesgosos y deben poder auditarse aparte.';
 COMMENT ON COLUMN aportes.pago.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';

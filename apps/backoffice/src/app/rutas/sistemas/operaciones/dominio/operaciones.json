@@ -2079,6 +2079,127 @@
     }
   },
   {
+    "id": "src-consultarExcepcionesDelGrupo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/aportes/grupos/{grupoId}/excepciones-de-conciliacion",
+    "operationId": "consultarExcepcionesDelGrupo",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Cuantas excepciones de conciliacion siguen abiertas en los pagos de un grupo en un periodo",
+    "explicacionNegocio": "Lo que `transparencia` necesita para decidir si puede sellar un bloque (R-BIL-12: con excepciones abiertas no se sella) sin leer este esquema (regla 98.1.1). Cuenta las excepciones NO RESUELTAS de los pagos ACREDITADOS de las obligaciones del grupo con acreditacion en `[desde, hasta)`. Solo un numero: ningun dato de personas ni de importes. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarExcepcionesDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro desde"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro hasta"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ExcepcionesDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hasta de la operación"
+        },
+        {
+          "nombre": "abiertas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo abiertas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid",
+      "desde": "1",
+      "hasta": "1"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "desde": "2026-10-20T14:30:00Z",
+      "hasta": "2026-10-20T14:30:00Z",
+      "abiertas": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarExcepcionesDelGrupo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-generarObligacionesDelPeriodo",
     "servicio": "src",
     "metodo": "POST",
@@ -21880,845 +22001,6 @@
         },
         {
           "codigo": "AP-CU-68-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-reservarRespaldo",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/garantia/respaldo/reservas",
-    "operationId": "reservarRespaldo",
-    "modulo": "respaldo",
-    "cu": null,
-    "proposito": "Reservar capacidad empresarial para un ciclo",
-    "explicacionNegocio": "RETIRADA en 1.3.0 (F2.L2.M02, ADR-055 E7: la empresa no cubre ni reserva): responde 410 AP-CU23-15 sin efecto.\nAntes de activar un grupo la empresa aparta, de una capacidad finita, lo que podria tener que poner. Dos grupos que activan a la vez compiten por la misma fila de capacidad: uno entra y el otro recibe AP-CU23-05. Sin capacidad cargada se deniega por omision. El tope es un dato de gobierno, no una constante.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "CRITICO",
-    "sensible": true,
-    "pideSesion": true,
-    "idempotencia": true,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaReservaRespaldo",
-      "campos": [
-        {
-          "nombre": "grupoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo grupoId de la operación"
-        },
-        {
-          "nombre": "ciclo",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Mín: 1",
-          "descripcion": "Campo ciclo de la operación"
-        },
-        {
-          "nombre": "monto",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo monto de la operación"
-        },
-        {
-          "nombre": "responsableId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "quien responde por la exposicion que genere esta reserva"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaReservaRespaldo",
-      "campos": [
-        {
-          "nombre": "reservaId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo reservaId de la operación"
-        },
-        {
-          "nombre": "reservado",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo reservado de la operación"
-        },
-        {
-          "nombre": "capacidadDisponible",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo capacidadDisponible de la operación"
-        },
-        {
-          "nombre": "esNueva",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo esNueva de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "ciclo": 1,
-      "monto": {
-        "monto": {},
-        "moneda": {}
-      },
-      "responsableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-    },
-    "payloadRespuesta": {
-      "reservaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "reservado": {
-        "monto": {},
-        "moneda": {}
-      },
-      "capacidadDisponible": {
-        "monto": {},
-        "moneda": {}
-      },
-      "esNueva": true
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `reservarRespaldo`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-ampliarRespaldo",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/garantia/respaldo/reservas/{reservaId}/ampliacion",
-    "operationId": "ampliarRespaldo",
-    "modulo": "respaldo",
-    "cu": null,
-    "proposito": "Ampliar la reserva de un ciclo en curso (contingencia de caja)",
-    "explicacionNegocio": "RETIRADA en 1.3.0 (F2.L2.M02, ADR-055 E7: la empresa no cubre ni reserva): responde 410 AP-CU23-15 sin efecto.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "CRITICO",
-    "sensible": true,
-    "pideSesion": true,
-    "idempotencia": true,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaAmpliacionRespaldo",
-      "campos": [
-        {
-          "nombre": "monto",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo monto de la operación"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaAmpliacionRespaldo",
-      "campos": [
-        {
-          "nombre": "reservaId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo reservaId de la operación"
-        },
-        {
-          "nombre": "reservado",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo reservado de la operación"
-        },
-        {
-          "nombre": "capacidadDisponible",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo capacidadDisponible de la operación"
-        },
-        {
-          "nombre": "esNueva",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo esNueva de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "monto": {
-        "monto": {},
-        "moneda": {}
-      }
-    },
-    "payloadRespuesta": {
-      "reservaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "reservado": {
-        "monto": {},
-        "moneda": {}
-      },
-      "capacidadDisponible": {
-        "monto": {},
-        "moneda": {}
-      },
-      "esNueva": true
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `ampliarRespaldo`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-liberarRespaldo",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/garantia/respaldo/reservas/{reservaId}/liberacion",
-    "operationId": "liberarRespaldo",
-    "modulo": "respaldo",
-    "cu": null,
-    "proposito": "Liberar lo reservado y no usado al cerrar el ciclo",
-    "explicacionNegocio": "RETIRADA en 1.3.0 (F2.L2.M02, ADR-055 E7: la empresa no cubre ni reserva): responde 410 AP-CU23-15 sin efecto.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "CRITICO",
-    "sensible": true,
-    "pideSesion": true,
-    "idempotencia": true,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "Parametros_liberarRespaldo",
-      "campos": [
-        {
-          "nombre": "reservaId",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro reservaId"
-        },
-        {
-          "nombre": "param",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: None",
-          "descripcion": "Parámetro None"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaLiberacionRespaldo",
-      "campos": [
-        {
-          "nombre": "reservaId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo reservaId de la operación"
-        },
-        {
-          "nombre": "liberado",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo liberado de la operación"
-        },
-        {
-          "nombre": "esNueva",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo esNueva de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "reservaId": "ejemplo-uuid",
-      "null": "1"
-    },
-    "payloadRespuesta": {
-      "reservaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "liberado": {
-        "monto": {},
-        "moneda": {}
-      },
-      "esNueva": true
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `liberarRespaldo`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-cubrirConRespaldo",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/garantia/respaldo/coberturas",
-    "operationId": "cubrirConRespaldo",
-    "modulo": "respaldo",
-    "cu": null,
-    "proposito": "Cubrir con la reserva el faltante de caja al corte",
-    "explicacionNegocio": "RETIRADA en 1.3.0 (F2.L2.M02, ADR-055 E7: la empresa no cubre ni reserva): responde 410 AP-CU23-15 sin efecto.\nPozo 6.000 y 5.000 confirmados dejan 1.000 de faltante. Todo o nada: si la reserva no alcanza NO se cubre una parte y la respuesta es `INSUFICIENTE` con 200 (es un resultado de negocio que el llamador tiene que poder distinguir de un error de transporte). Una cobertura viva por turno.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "CRITICO",
-    "sensible": true,
-    "pideSesion": true,
-    "idempotencia": true,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaCoberturaRespaldo",
-      "campos": [
-        {
-          "nombre": "grupoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo grupoId de la operación"
-        },
-        {
-          "nombre": "periodoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo periodoId de la operación"
-        },
-        {
-          "nombre": "turnoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo turnoId de la operación"
-        },
-        {
-          "nombre": "faltanteEsperado",
-          "tipo": "Dinero",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo faltanteEsperado de la operación"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaCoberturaRespaldo",
-      "campos": [
-        {
-          "nombre": "resultado",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: APLICADA, INSUFICIENTE, SIN_RESERVA",
-          "descripcion": "Campo resultado de la operación"
-        },
-        {
-          "nombre": "coberturaId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo coberturaId de la operación"
-        },
-        {
-          "nombre": "reservaId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo reservaId de la operación"
-        },
-        {
-          "nombre": "cubierto",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cubierto de la operación"
-        },
-        {
-          "nombre": "sinCubrir",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo sinCubrir de la operación"
-        },
-        {
-          "nombre": "disponibleDespues",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo disponibleDespues de la operación"
-        },
-        {
-          "nombre": "exposicionDespues",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo exposicionDespues de la operación"
-        },
-        {
-          "nombre": "esNueva",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo esNueva de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "faltanteEsperado": {
-        "monto": {},
-        "moneda": {}
-      }
-    },
-    "payloadRespuesta": {
-      "resultado": "APLICADA",
-      "coberturaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "reservaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "cubierto": {
-        "monto": {},
-        "moneda": {}
-      },
-      "sinCubrir": {
-        "monto": {},
-        "moneda": {}
-      },
-      "disponibleDespues": {
-        "monto": {},
-        "moneda": {}
-      },
-      "exposicionDespues": {
-        "monto": {},
-        "moneda": {}
-      },
-      "esNueva": true
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `cubrirConRespaldo`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-reversarCoberturaRespaldo",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/garantia/respaldo/coberturas/{coberturaId}/reversa",
-    "operationId": "reversarCoberturaRespaldo",
-    "modulo": "respaldo",
-    "cu": null,
-    "proposito": "Anular una cobertura con contra-asiento",
-    "explicacionNegocio": "RETIRADA en 1.3.0 (F2.L2.M02, ADR-055 E7: la empresa no cubre ni reserva): responde 410 AP-CU23-15 sin efecto.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "CRITICO",
-    "sensible": true,
-    "pideSesion": true,
-    "idempotencia": true,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "Parametros_reversarCoberturaRespaldo",
-      "campos": [
-        {
-          "nombre": "coberturaId",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro coberturaId"
-        },
-        {
-          "nombre": "param",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: None",
-          "descripcion": "Parámetro None"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaReversaRespaldo",
-      "campos": [
-        {
-          "nombre": "coberturaId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo coberturaId de la operación"
-        },
-        {
-          "nombre": "revertido",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo revertido de la operación"
-        },
-        {
-          "nombre": "esNueva",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo esNueva de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "coberturaId": "ejemplo-uuid",
-      "null": "1"
-    },
-    "payloadRespuesta": {
-      "coberturaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "revertido": {
-        "monto": {},
-        "moneda": {}
-      },
-      "esNueva": true
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `reversarCoberturaRespaldo`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-recuperarRespaldo",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/garantia/respaldo/recuperaciones",
-    "operationId": "recuperarRespaldo",
-    "modulo": "respaldo",
-    "cu": null,
-    "proposito": "Imputar un aporte tardio a lo que la empresa adelanto",
-    "explicacionNegocio": "RETIRADA en 1.3.0 (F2.L2.M02, ADR-055 E7: la empresa no cubre ni reserva): responde 410 AP-CU23-15 sin efecto.\nEl dinero vuelve a la empresa, no al pozo: el beneficiario ya cobro completo y no se le entrega dos veces. Cada pago recupera una sola vez. El excedente sobre lo adelantado no es de la empresa.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "CRITICO",
-    "sensible": true,
-    "pideSesion": true,
-    "idempotencia": true,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaRecuperacionRespaldo",
-      "campos": [
-        {
-          "nombre": "pagoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo pagoId de la operación"
-        },
-        {
-          "nombre": "obligacionId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo obligacionId de la operación"
-        },
-        {
-          "nombre": "pago",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo pago de la operación"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaRecuperacionRespaldo",
-      "campos": [
-        {
-          "nombre": "resultado",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: RECUPERADA, YA_RECUPERADA, AGOTADA, SIN_COBERTURA",
-          "descripcion": "Campo resultado de la operación"
-        },
-        {
-          "nombre": "recuperado",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo recuperado de la operación"
-        },
-        {
-          "nombre": "excedente",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo excedente de la operación"
-        },
-        {
-          "nombre": "exposicionDespues",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo exposicionDespues de la operación"
-        },
-        {
-          "nombre": "esNueva",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo esNueva de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "pagoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "pago": {
-        "monto": {},
-        "moneda": {}
-      }
-    },
-    "payloadRespuesta": {
-      "resultado": "RECUPERADA",
-      "recuperado": {
-        "monto": {},
-        "moneda": {}
-      },
-      "excedente": {
-        "monto": {},
-        "moneda": {}
-      },
-      "exposicionDespues": {
-        "monto": {},
-        "moneda": {}
-      },
-      "esNueva": true
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `recuperarRespaldo`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."
@@ -44186,6 +43468,13 @@
           "descripcion": "Campo asientoContableId de la operación"
         },
         {
+          "nombre": "asiento",
+          "tipo": "AsientoDeRecarga",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo asiento de la operación"
+        },
+        {
           "nombre": "discrepancias",
           "tipo": "array",
           "requerido": true,
@@ -44210,6 +43499,9 @@
         "acreditadaEn": {}
       },
       "asientoContableId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "asiento": {
+        "lineas": {}
+      },
       "discrepancias": [
         {}
       ]
@@ -48577,6 +47869,129 @@
         },
         {
           "codigo": "AP-CU-100-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarHechosDelGrupo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/contabilidad/grupos/{grupoId}/hechos",
+    "operationId": "consultarHechosDelGrupo",
+    "modulo": "src",
+    "cu": "CU-72",
+    "proposito": "Los asientos del mayor de un grupo en un periodo, como hechos para sellar",
+    "explicacionNegocio": "Lectura de SOLO servicio para `transparencia` (sellar el bloque CU-72), que dejaba que quien llamaba mandara los hechos en el cuerpo. Devuelve UN hecho por asiento NO borrador del grupo cuya fecha cae en `[desde, hasta)` y cuyo origen es de un tipo que el sello sabe guardar (PAGO, ENTREGA o COBERTURA: el catalogo cerrado de `registro_sellado`; el tipo del hecho es el origen del asiento y su `entidadId` el id de ese origen), ordenados por numero de asiento, con el total del debe y del haber POR MONEDA (nunca se suman monedas distintas, regla 91.1.2). Los reversos son asientos propios y aparecen como tales: el mayor no se corrige, se contra-asienta (regla 91.1.3). Un periodo sin asientos devuelve la lista vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarHechosDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro desde"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro hasta"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "HechosDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hasta de la operación"
+        },
+        {
+          "nombre": "hechos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hechos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid",
+      "desde": "1",
+      "hasta": "1"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "desde": "2026-10-20T14:30:00Z",
+      "hasta": "2026-10-20T14:30:00Z",
+      "hechos": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campañas de fidelización, referidos e incentivos comunitarios",
+      "paso": "Paso operativo `consultarHechosDelGrupo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-72-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."
@@ -64252,13 +63667,6 @@
           "descripcion": "Campo diasPreaviso de la operación"
         },
         {
-          "nombre": "aprobadoPor",
-          "tipo": "string (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "DEPRECADO (F1.L5.M28, retiro 2027-02-28). El aprobador es el actor de la sesion; si se envia y nombra a otra persona, 422 AP-CU34-06."
-        },
-        {
           "nombre": "actaComite",
           "tipo": "string",
           "requerido": true,
@@ -64368,7 +63776,6 @@
       "nombre": "Ejemplo de texto",
       "tipoCambio": "INCREMENTO",
       "diasPreaviso": 0,
-      "aprobadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "actaComite": "Ejemplo de texto",
       "urlPublicacion": "Ejemplo de texto",
       "hashDocumento": "Ejemplo de texto",
@@ -66330,8 +65737,8 @@
     "operationId": "sellarBloque",
     "modulo": "src",
     "cu": null,
-    "proposito": "Sellar el bloque de transparencia",
-    "explicacionNegocio": "Con excepciones de conciliacion abiertas NO se sella (R-BIL-12). Un hecho ya sellado no se reescribe: la correccion entra al bloque siguiente como movimiento compensatorio y los dos quedan visibles.",
+    "proposito": "Sellar el bloque de transparencia con los hechos que manda quien llama",
+    "explicacionNegocio": "DEPRECADA (F4.L5.M52, regla 98.1.3): quien llama manda los hechos y el sello firma lo que le digan. Usar `sellarBloqueDesdeElMayor`, donde transparencia busca los hechos en su dueno. Retiro: cuando ningun cliente la llame (hoy, ninguno del monorepo: apps/ y packages/ sin referencias) y Pablo fije la fecha. Con excepciones de conciliacion abiertas NO se sella (R-BIL-12). Un hecho ya sellado no se reescribe: la correccion entra al bloque siguiente como movimiento compensatorio y los dos quedan visibles.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -66464,6 +65871,160 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `sellarBloque`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-sellarBloqueDesdeElMayor",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/reputacion/bloques/desde-el-mayor",
+    "operationId": "sellarBloqueDesdeElMayor",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Sellar el bloque de transparencia con los hechos del mayor",
+    "explicacionNegocio": "El cuerpo solo dice QUE grupo y QUE periodo: los hechos los lee transparencia de `nucleo-financiero` (asientos del grupo en `[desde, hasta)`) y las excepciones de conciliacion abiertas de `aportes`, con su identidad de servicio. Con excepciones abiertas NO se sella (R-BIL-12) y un periodo sin asientos tampoco (AP-CU72-06). Si un dueno no responde, 503 reintentable (AP-CU72-05): la cadena no avanza y nada se sella a ciegas. Un hecho ya sellado no se reescribe (regla 91.1.3). Exige CADENA_SELLAR.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaSelladoDelMayor",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CIERRE_PERIODO, ENTREGA, HITO, DISOLUCION",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hasta de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaSellado",
+      "campos": [
+        {
+          "nombre": "bloqueId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bloqueId de la operación"
+        },
+        {
+          "nombre": "numeroBloque",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo numeroBloque de la operación"
+        },
+        {
+          "nombre": "hashAnterior",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "64 ceros en el primer bloque del grupo. Nunca nulo, porque la columna es NOT NULL."
+        },
+        {
+          "nombre": "raizMerkle",
+          "tipo": "Hash",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 64",
+          "descripcion": "SHA-256 en hexadecimal minuscula."
+        },
+        {
+          "nombre": "hashBloque",
+          "tipo": "Hash",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 64",
+          "descripcion": "SHA-256 en hexadecimal minuscula."
+        },
+        {
+          "nombre": "entidadesSelladas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo entidadesSelladas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "CIERRE_PERIODO",
+      "desde": "2026-10-20T14:30:00Z",
+      "hasta": "2026-10-20T14:30:00Z"
+    },
+    "payloadRespuesta": {
+      "bloqueId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "numeroBloque": 1,
+      "hashAnterior": "Ejemplo de texto",
+      "raizMerkle": "Ejemplo de texto",
+      "hashBloque": "Ejemplo de texto",
+      "entidadesSelladas": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `sellarBloqueDesdeElMayor`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [

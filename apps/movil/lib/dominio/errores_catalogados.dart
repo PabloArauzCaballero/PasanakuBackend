@@ -73,8 +73,31 @@ const Map<String, String> ordenDeCobroAlIniciar = {
       'Entró alguien al grupo mientras lo iniciabas. Revisá los integrantes y probá de nuevo.',
 };
 
+/// CU-10 · recargar por QR (`AP-CU10-01..09` del contrato `nucleo-financiero`). Ninguno muestra
+/// el texto crudo del servidor: dicen qué pasó y qué hacer. `AP-CU10-05` no va acá: el mismo código
+/// significa cosas distintas según la operación (`contexto_de_error.dart`).
+const Map<String, String> recargaPorQr = {
+  'AP-CU10-01':
+      'Este monto supera el límite de recarga de tu nivel. Probá con un monto menor o subí tu nivel de verificación.',
+  'AP-CU10-02':
+      'Con esta recarga pasarías el saldo máximo permitido. Probá con un monto menor.',
+  'AP-CU10-03':
+      'Todavía no verificamos tu medio de pago. Verificalo y probá de nuevo.',
+  'AP-CU10-04':
+      'Tu billetera no está habilitada para recargar en este momento.',
+  'AP-CU10-06':
+      'Falta ver el costo de la recarga. Tocá «Ver cuánto se acredita» y confirmá.',
+  'AP-CU10-07':
+      'El costo que viste ya no vale. Volvé a ver cuánto se acredita y confirmá.',
+  'AP-CU10-08':
+      'El costo que viste es de otro monto. Volvé a ver cuánto se acredita.',
+  'AP-CU10-09':
+      'No encontramos esa recarga. Puede que sea de otra persona o que ya no exista.',
+};
+
 /// Los catálogos por caso de uso que `errores.dart` suma a su mapa principal.
 const Map<String, String> catalogadosPorCaso = {
+  ...recargaPorQr,
   ...pagoDeCuotaConSaldo,
   ...cuentaDestino,
   ...ordenDeCobroAlIniciar,

@@ -7,29 +7,30 @@
 
 | Servicio | Endpoints | Con prueba web | Con CU | CU con prueba de integración | En algún flujo |
 |---|---:|---:|---:|---:|---:|
-| aportes | 24 | 24 | 17 | 15 | 2 |
+| aportes | 25 | 25 | 18 | 16 | 2 |
 | auditoria | 22 | 16 | 11 | 11 | 0 |
 | conversaciones | 27 | 13 | 0 | 0 | 0 |
 | cumplimiento | 33 | 26 | 16 | 15 | 0 |
 | entregas | 20 | 20 | 17 | 17 | 5 |
 | erp | 24 | 16 | 24 | 24 | 0 |
-| garantia | 21 | 14 | 13 | 12 | 1 |
+| garantia | 15 | 14 | 13 | 12 | 1 |
 | grupos | 40 | 31 | 17 | 13 | 0 |
 | identidad | 69 | 61 | 39 | 37 | 0 |
 | inversiones | 20 | 16 | 20 | 20 | 0 |
 | kyc | 15 | 14 | 9 | 8 | 0 |
 | notificaciones | 13 | 13 | 10 | 10 | 0 |
-| nucleo-financiero | 49 | 48 | 27 | 24 | 4 |
+| nucleo-financiero | 50 | 49 | 28 | 24 | 4 |
 | organizador | 26 | 20 | 20 | 18 | 0 |
 | publicidad | 68 | 43 | 30 | 27 | 0 |
 | tarifas | 18 | 15 | 14 | 14 | 0 |
-| transparencia | 24 | 15 | 18 | 15 | 0 |
-| **Total** | 513 | 405 | 302 | 280 | 12 |
+| transparencia | 25 | 16 | 19 | 16 | 0 |
+| **Total** | 510 | 408 | 305 | 282 | 12 |
 
 ## Por endpoint
 
 | Servicio | Método | Ruta | operationId | Prueba web | CU | Integración del CU | Flujos |
 |---|---|---|---|---|---|---|---|
+| aportes | GET | `/aportes/grupos/{grupoId}/excepciones-de-conciliacion` | `consultarExcepcionesDelGrupo` | sí | CU-72 | sí | — |
 | aportes | GET | `/aportes/grupos/{grupoId}/morosos` | `contarMorosos` | sí | CU-68 | **no** | — |
 | aportes | GET | `/aportes/grupos/{grupoId}/primera-cuota` | `consultarPrimeraCuota` | sí | CU-60 | **no** | — |
 | aportes | GET | `/aportes/obligaciones/{obligacionId}` | `consultarMiObligacion` | sí | — | — | — |
@@ -187,12 +188,6 @@
 | garantia | POST | `/garantia/grupos/{grupoId}/disolucion` | `iniciarDisolucion` | sí | CU-67 | sí | — |
 | garantia | POST | `/garantia/reemplazos/{reemplazoId}/aprobacion` | `aprobarReemplazo` | sí | CU-66 | sí | — |
 | garantia | POST | `/garantia/reemplazos/{reemplazoId}/ejecucion` | `ejecutarReemplazo` | sí | CU-66 | sí | — |
-| garantia | POST | `/garantia/respaldo/coberturas` | `cubrirConRespaldo` | **no** | — | — | — |
-| garantia | POST | `/garantia/respaldo/coberturas/{coberturaId}/reversa` | `reversarCoberturaRespaldo` | **no** | — | — | — |
-| garantia | POST | `/garantia/respaldo/recuperaciones` | `recuperarRespaldo` | **no** | — | — | — |
-| garantia | POST | `/garantia/respaldo/reservas` | `reservarRespaldo` | **no** | — | — | — |
-| garantia | POST | `/garantia/respaldo/reservas/{reservaId}/ampliacion` | `ampliarRespaldo` | **no** | — | — | — |
-| garantia | POST | `/garantia/respaldo/reservas/{reservaId}/liberacion` | `liberarRespaldo` | **no** | — | — | — |
 | garantia | GET | `/incumplimientos` | `listarDescargosPendientes` | **no** | CU-25 | sí | — |
 | garantia | POST | `/incumplimientos` | `declararIncumplimiento` | sí | CU-25 | sí | aporte-mora-cobertura |
 | garantia | GET | `/incumplimientos/{expedienteId}` | `consultarExpediente` | sí | CU-25 | sí | — |
@@ -402,6 +397,7 @@
 | nucleo-financiero | GET | `/contabilidad/cierres-diarios` | `listarCierresDiarios` | sí | CU-51 | sí | — |
 | nucleo-financiero | POST | `/contabilidad/cierres-diarios` | `ejecutarCierreDiario` | sí | CU-50 | sí | — |
 | nucleo-financiero | GET | `/contabilidad/cuentas-contables` | `consultarCuentasContables` | sí | CU-106 | **no** | — |
+| nucleo-financiero | GET | `/contabilidad/grupos/{grupoId}/hechos` | `consultarHechosDelGrupo` | sí | CU-72 | **no** | — |
 | nucleo-financiero | GET | `/contabilidad/periodos/{periodoId}/saldos-del-libro` | `consultarSaldosDelPeriodo` | sí | CU-100 | **no** | — |
 | nucleo-financiero | GET | `/contabilidad/reversos` | `listarReversos` | sí | CU-14 | sí | — |
 | nucleo-financiero | GET | `/custodia/conciliaciones` | `listarConciliaciones` | sí | CU-50 | sí | — |
@@ -523,6 +519,7 @@
 | transparencia | GET | `/publico/grupos/{grupoId}/verificacion` | `verificarCadena` | sí | CU-73 | sí | — |
 | transparencia | GET | `/publico/sorteos/{sorteoId}/verificacion` | `verificarSorteo` | sí | CU-137 | **no** | — |
 | transparencia | POST | `/reputacion/bloques` | `sellarBloque` | sí | CU-72 | sí | — |
+| transparencia | POST | `/reputacion/bloques/desde-el-mayor` | `sellarBloqueDesdeElMayor` | sí | CU-72 | sí | — |
 | transparencia | GET | `/reputacion/calificaciones/de-personas` | `consultarCalificacionesParaOrden` | sí | — | — | — |
 | transparencia | POST | `/reputacion/certificados` | `emitirCertificado` | sí | CU-75 | sí | — |
 | transparencia | POST | `/reputacion/certificados/{codigo}/revocacion` | `revocarCertificado` | **no** | CU-07 | **no** | — |

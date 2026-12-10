@@ -23,6 +23,7 @@ export 'package:aportaya_cliente_aportes/src/model/entrada_proveedor.dart';
 export 'package:aportaya_cliente_aportes/src/model/entrada_reembolso.dart';
 export 'package:aportaya_cliente_aportes/src/model/error.dart';
 export 'package:aportaya_cliente_aportes/src/model/estado_del_participante.dart';
+export 'package:aportaya_cliente_aportes/src/model/excepciones_del_grupo.dart';
 export 'package:aportaya_cliente_aportes/src/model/importe.dart';
 export 'package:aportaya_cliente_aportes/src/model/linea_del_calendario.dart';
 export 'package:aportaya_cliente_aportes/src/model/morosos.dart';

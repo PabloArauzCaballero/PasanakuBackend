@@ -40,7 +40,10 @@ class BarraDePuntos extends StatelessWidget {
     final estaActual = indice == actual;
     final estaCompleto = completados.contains(indice);
     final punto = AnimatedContainer(
-      duration: duracion(context, Movimiento.cambioDeEstado),
+      // H6.S3.M2: el punto actual se ensancha con resorte (el crítico de la interfaz, sin
+      // rebote), no con una curva lineal: el indicador se siente empujado, no animado.
+      duration: duracion(context, Movimiento.pagina),
+      curve: Movimiento.llegaConResorte,
       width: estaActual ? Espacio.s5 : Espacio.s2,
       height: Espacio.s2,
       decoration: BoxDecoration(

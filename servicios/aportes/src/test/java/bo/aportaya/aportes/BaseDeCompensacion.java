@@ -71,7 +71,6 @@ abstract class BaseDeCompensacion extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-" + UUID.randomUUID(),
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
     }

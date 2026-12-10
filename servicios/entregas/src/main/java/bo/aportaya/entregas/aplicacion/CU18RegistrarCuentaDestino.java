@@ -204,6 +204,8 @@ public class CU18RegistrarCuentaDestino {
 
         return datos.conContexto(ctx, dsl -> {
             var cuenta = cuentas.ver(dsl, cuentaId)
+                    .filter(c -> c.usuarioId().equals(ctx.usuarioId()))
+                    // H1.S2.M3 (BOLA): la cuenta ajena responde igual que la inexistente; no se revela de quién es.
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(18, 4), "Esa cuenta no existe."));
             if (!cuenta.estaVerificada()) {
                 return new Disponibilidad(false, Duration.ZERO, "La cuenta todavia no esta verificada");

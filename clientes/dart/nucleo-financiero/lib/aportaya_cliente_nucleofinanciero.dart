@@ -12,6 +12,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/auth/oauth.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/api/default_api.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/api/qr_api.dart';
 
+export 'package:aportaya_cliente_nucleofinanciero/src/model/asiento_de_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/billetera_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/bloqueo_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cierre_diario_en_lista.dart';
@@ -48,8 +49,11 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_transferenci
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_transferencia_destino.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_verificacion_de_cuenta_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/error.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/hecho_del_mayor.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/hechos_del_grupo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/importe.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/item_recarga.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/linea_de_asiento_de_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/lista_movimientos_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/movimiento_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/movimiento_de_socio.dart';

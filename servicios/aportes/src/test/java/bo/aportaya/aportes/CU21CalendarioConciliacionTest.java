@@ -46,7 +46,6 @@ class CU21CalendarioConciliacionTest extends BaseDeCalendario {
                         "QR_INTEROPERABLE",
                         "ref-" + clave,
                         Optional.empty(),
-                        false,
                         true),
                 contextoDe(usuario)));
     }

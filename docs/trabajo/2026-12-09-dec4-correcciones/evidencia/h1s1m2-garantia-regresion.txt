@@ -1,0 +1,8 @@
+garantia:test tests=74 fallos=0 errores=0 omitidos=0
+garantia:webTest tests=69 fallos=0 errores=0 omitidos=0
+garantia:integrationTest tests=145 fallos=0 errores=0 omitidos=0
+TEST-bo.aportaya.garantia.CUAdministradorDelGrupoTest.xml tests 5 fallos 0 0
+TEST-bo.aportaya.garantia.web.AdministracionDelGrupoWebTest.xml tests 4 fallos 0 0
+TEST-bo.aportaya.garantia.infraestructura.AdministracionPorHttpTest.xml tests 5 fallos 0 0
+BUILD SUCCESSFUL in 1m 45s
+rc=0

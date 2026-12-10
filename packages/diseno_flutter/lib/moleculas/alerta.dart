@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
 import '../atomos/tono.dart';
 import '../tokens/tokens.dart';
 
@@ -24,10 +25,10 @@ class Alerta extends StatelessWidget {
     final (fondo, frente) = tono.coloresDe(t);
     final texto = Theme.of(context).textTheme;
     final icono = switch (tono) {
-      Tono.ok => Icons.check_circle_outline,
-      Tono.aviso => Icons.warning_amber_outlined,
-      Tono.error => Icons.error_outline,
-      _ => Icons.info_outline,
+      Tono.ok => IconosDeMarca.estadoOk,
+      Tono.aviso => IconosDeMarca.estadoAviso,
+      Tono.error => IconosDeMarca.estadoError,
+      _ => IconosDeMarca.estadoInfo,
     };
     return Semantics(
       liveRegion: tono == Tono.error,
@@ -35,7 +36,8 @@ class Alerta extends StatelessWidget {
         padding: const EdgeInsets.all(Espacio.s4),
         decoration: BoxDecoration(
           color: fondo,
-          borderRadius: BorderRadius.circular(Radios.md),
+          // Radio de tarjeta (ADR-053): una alerta es una superficie, no un cartel.
+          borderRadius: BorderRadius.circular(Radios.lg),
           border: Border.all(
             color: frente.withValues(alpha: 0.3),
             width: Borde.fino,
@@ -44,7 +46,18 @@ class Alerta extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icono, color: frente),
+            // El ícono vive en un círculo tintado: se lee como un sello del tono y,
+            // junto con el título, el color nunca es lo único que dice «error» (95.4.6).
+            Container(
+              width: Espacio.s6,
+              height: Espacio.s6,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: frente.withValues(alpha: 0.14),
+              ),
+              child: Icon(icono, size: Espacio.s4 + Espacio.s1, color: frente),
+            ),
             const SizedBox(width: Espacio.s3),
             Expanded(
               child: Column(

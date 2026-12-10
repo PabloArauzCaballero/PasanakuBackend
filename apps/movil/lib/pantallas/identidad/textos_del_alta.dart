@@ -14,6 +14,16 @@ class TextosDelAlta {
 
   TextosDelAlta._();
 
+  // Una línea de contexto por paso (H6.S3.M4). Solo dice lo que el paso hace de verdad:
+  // el carnet se puede dejar para después y el monto estimado se puede dejar vacío.
+  static const introDocumento =
+      'Te pedimos el número de tu carnet y una foto de los dos lados, más una foto de tu '
+      'cara. Si no lo tenés a mano, lo podés dejar para después.';
+  static const introDatos =
+      'Escribilos como figuran en tu carnet: en el paso siguiente los revisás.';
+  static const introActividad =
+      'Contanos de dónde sale la plata y a qué te dedicás. Con una línea alcanza.';
+
   // Paso 2: la contraseña. Las reglas son las que aplica el servidor
   // (`PoliticaDeClave`), no unas inventadas acá.
   static const claveIntro =

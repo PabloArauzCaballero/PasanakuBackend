@@ -31,6 +31,9 @@ class TextosDeVerificacion {
   static const avisoSinVerificar =
       'Verificá tu identidad para mover dinero y participar en pasanakus.';
   static const requeridaTitulo = 'Verificá tu identidad';
+
+  /// El título de la cabecera de esa pantalla; el de arriba es el del contenido.
+  static const requeridaCabecera = 'Tu identidad';
   // Lo mismo que pide el paso del carnet y el de actividad, sin un tiempo que no
   // está medido (2026-10-29).
   static const requeridaDetalle =

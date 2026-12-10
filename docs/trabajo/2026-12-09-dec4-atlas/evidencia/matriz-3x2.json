@@ -1,0 +1,3215 @@
+[
+ {
+  "ruta": "/tablero",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/tablero/financiero",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/tablero/sistemas",
+  "urlFinal": "/tablero/sistemas",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero de sistemas",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero de sistemas",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero de sistemas",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero de sistemas",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero de sistemas",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero de sistemas",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/tablero/catalogo-de-datos",
+  "urlFinal": "/tablero/catalogo-de-datos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Catálogo de datos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Catálogo de datos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Catálogo de datos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Catálogo de datos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Catálogo de datos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Catálogo de datos",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/tablero/comercial",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/operacion",
+  "urlFinal": "/operacion/recargas",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Recargas de saldo",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Recargas de saldo",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Recargas de saldo",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Recargas de saldo",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Recargas de saldo",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Recargas de saldo",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/operacion/reclamos",
+  "urlFinal": "/operacion/reclamos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Reclamos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Reclamos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Reclamos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Reclamos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Reclamos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Reclamos",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/operacion/solicitudes-escaladas",
+  "urlFinal": "/operacion/solicitudes-escaladas",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Solicitudes de ingreso escaladas",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Solicitudes de ingreso escaladas",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Solicitudes de ingreso escaladas",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Solicitudes de ingreso escaladas",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Solicitudes de ingreso escaladas",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Solicitudes de ingreso escaladas",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/operacion/retiros",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/operacion/custodia",
+  "urlFinal": "/operacion/custodia",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Conciliación de custodia",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Conciliación de custodia",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Conciliación de custodia",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Conciliación de custodia",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Conciliación de custodia",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Conciliación de custodia",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/operacion/cierres-diarios",
+  "urlFinal": "/operacion/cierres-diarios",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Cierres diarios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Cierres diarios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Cierres diarios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Cierres diarios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Cierres diarios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Cierres diarios",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/operacion/reversos",
+  "urlFinal": "/operacion/reversos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Reversos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Reversos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Reversos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Reversos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Reversos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Reversos",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/operacion/desembolsos",
+  "urlFinal": "/operacion/desembolsos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Desembolsos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Desembolsos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Desembolsos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Desembolsos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Desembolsos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Desembolsos",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/operacion/estado",
+  "urlFinal": "/operacion/estado",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Arquitectura y estado del proyecto",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Arquitectura y estado del proyecto",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Arquitectura y estado del proyecto",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Arquitectura y estado del proyecto",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Arquitectura y estado del proyecto",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Arquitectura y estado del proyecto",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/cumplimiento",
+  "urlFinal": "/cumplimiento/verificaciones",
+  "cargaHttp": [
+   "GET /api/v1/identidad/verificaciones → 404"
+  ],
+  "cargaConsola": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Verificación de identidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Verificación de identidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Verificación de identidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Verificación de identidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Verificación de identidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Verificación de identidad",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/cumplimiento/verificaciones",
+  "urlFinal": "/cumplimiento/verificaciones",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Verificación de identidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Verificación de identidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Verificación de identidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Verificación de identidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Verificación de identidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Verificación de identidad",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/cumplimiento/alertas",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/cumplimiento/casos",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/cumplimiento/uif/reportes",
+  "urlFinal": "/cumplimiento/uif/reportes",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Reportes a la UIF",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Reportes a la UIF",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Reportes a la UIF",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Reportes a la UIF",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Reportes a la UIF",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Reportes a la UIF",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/cumplimiento/uif/requerimientos",
+  "urlFinal": "/cumplimiento/uif/requerimientos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Requerimientos de autoridad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Requerimientos de autoridad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Requerimientos de autoridad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Requerimientos de autoridad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Requerimientos de autoridad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Requerimientos de autoridad",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/cumplimiento/continuidad",
+  "urlFinal": "/cumplimiento/continuidad",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Pruebas de continuidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Pruebas de continuidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Pruebas de continuidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Pruebas de continuidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Pruebas de continuidad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Pruebas de continuidad",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/cumplimiento/actas",
+  "urlFinal": "/cumplimiento/actas",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Actas de comité",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Actas de comité",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Actas de comité",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Actas de comité",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Actas de comité",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Actas de comité",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/cumplimiento/riesgos/eventos",
+  "urlFinal": "/cumplimiento/riesgos/eventos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Eventos de riesgo operativo",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Eventos de riesgo operativo",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Eventos de riesgo operativo",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Eventos de riesgo operativo",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Eventos de riesgo operativo",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Eventos de riesgo operativo",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/cumplimiento/seguridad/incidentes",
+  "urlFinal": "/cumplimiento/seguridad/incidentes",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Incidentes de seguridad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Incidentes de seguridad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Incidentes de seguridad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Incidentes de seguridad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Incidentes de seguridad",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Incidentes de seguridad",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/admisiones",
+  "urlFinal": "/admisiones",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Solicitudes de ingreso a grupos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Solicitudes de ingreso a grupos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Solicitudes de ingreso a grupos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Solicitudes de ingreso a grupos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Solicitudes de ingreso a grupos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Solicitudes de ingreso a grupos",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas",
+  "urlFinal": "/sistemas/servicios",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Estado de servicios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Estado de servicios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Estado de servicios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Estado de servicios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Estado de servicios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Estado de servicios",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/servicios",
+  "urlFinal": "/sistemas/servicios",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Estado de servicios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Estado de servicios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Estado de servicios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Estado de servicios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Estado de servicios",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Estado de servicios",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/despliegues",
+  "urlFinal": "/sistemas/despliegues",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Despliegues e interruptores",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Despliegues e interruptores",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Despliegues e interruptores",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Despliegues e interruptores",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Despliegues e interruptores",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Despliegues e interruptores",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/base-de-datos",
+  "urlFinal": "/sistemas/base-de-datos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Base de datos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Base de datos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Base de datos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Base de datos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Base de datos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Base de datos",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/respaldos",
+  "urlFinal": "/sistemas/respaldos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Respaldos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Respaldos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Respaldos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Respaldos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Respaldos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Respaldos",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/proveedores",
+  "urlFinal": "/sistemas/proveedores",
+  "cargaHttp": [
+   "GET /api/v1/notificaciones/proveedores → 502",
+   "GET /api/v1/tarifas/costos-de-proveedor → 502"
+  ],
+  "cargaConsola": [
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  ],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Proveedores",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Proveedores",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Proveedores",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Proveedores",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Proveedores",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Proveedores",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/outbox",
+  "urlFinal": "/sistemas/outbox",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Outbox por servicio",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Outbox por servicio",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Outbox por servicio",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Outbox por servicio",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Outbox por servicio",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Outbox por servicio",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/webhooks",
+  "urlFinal": "/sistemas/webhooks",
+  "cargaHttp": [
+   "GET /api/v1/notificaciones/webhooks-recibidos → 502"
+  ],
+  "cargaConsola": [
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  ],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Webhooks",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Webhooks",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Webhooks",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Webhooks",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Webhooks",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Webhooks",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/accesos",
+  "urlFinal": "/sistemas/accesos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Revisión de accesos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Revisión de accesos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Revisión de accesos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Revisión de accesos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Revisión de accesos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Revisión de accesos",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/incidentes",
+  "urlFinal": "/sistemas/incidentes",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Incidentes",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Incidentes",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Incidentes",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Incidentes",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Incidentes",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Incidentes",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/usuarios-internos",
+  "urlFinal": "/sistemas/usuarios-internos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Usuarios internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Usuarios internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Usuarios internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Usuarios internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Usuarios internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Usuarios internos",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/roles-internos",
+  "urlFinal": "/sistemas/roles-internos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Roles internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Roles internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Roles internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Roles internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Roles internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Roles internos",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/permisos-internos",
+  "urlFinal": "/sistemas/permisos-internos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Permisos internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Permisos internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Permisos internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Permisos internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Permisos internos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Permisos internos",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/operaciones",
+  "urlFinal": "/sistemas/operaciones",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Operaciones del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Operaciones del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Operaciones del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Operaciones del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Operaciones del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Operaciones del sistema",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/flujos",
+  "urlFinal": "/sistemas/flujos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Mapa de flujos del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Mapa de flujos del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Mapa de flujos del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Mapa de flujos del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Mapa de flujos del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Mapa de flujos del sistema",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/bitacora",
+  "urlFinal": "/sistemas/bitacora",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Registro del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Registro del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Registro del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Registro del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Registro del sistema",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Registro del sistema",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/sistemas/catalogos-operativos",
+  "urlFinal": "/sistemas/catalogos-operativos",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Catálogos operativos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Catálogos operativos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Catálogos operativos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Catálogos operativos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Catálogos operativos",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Catálogos operativos",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/contabilidad",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/contabilidad/presupuesto",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/contabilidad/compras",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/contabilidad/cobros",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/ayuda",
+  "urlFinal": "/ayuda",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 252,
+    "encabezado": "Centro de tutoriales",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 252,
+    "encabezado": "Centro de tutoriales",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Centro de tutoriales",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Centro de tutoriales",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Centro de tutoriales",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Centro de tutoriales",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/publicidad",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/publicidad/anunciantes",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/publicidad/campanas",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/publicidad/moderacion",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/publicidad/desempeno",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/publicidad/liquidacion",
+  "urlFinal": "/tablero",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Tablero",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/configuracion",
+  "urlFinal": "/configuracion",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Configuración",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Configuración",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Configuración",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Configuración",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Configuración",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Configuración",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/configuracion/tarifario",
+  "urlFinal": "/configuracion/tarifario",
+  "cargaHttp": [
+   "GET /api/v1/tarifas/tarifarios → 502"
+  ],
+  "cargaConsola": [
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  ],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Historial del tarifario",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Historial del tarifario",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Historial del tarifario",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Historial del tarifario",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Historial del tarifario",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Historial del tarifario",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/configuracion/mensajeria",
+  "urlFinal": "/configuracion/mensajeria",
+  "cargaHttp": [
+   "GET /api/v1/notificaciones/plantillas → 502"
+  ],
+  "cargaConsola": [
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  ],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Mensajería",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Mensajería",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Mensajería",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Mensajería",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Mensajería",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Mensajería",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/configuracion/reportes",
+  "urlFinal": "/configuracion/reportes",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Reportes",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Reportes",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Reportes",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Reportes",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Reportes",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Reportes",
+    "http": [],
+    "consola": []
+   }
+  ]
+ }
+]

@@ -1,26 +1,17 @@
 package bo.aportaya.garantia.web;
 
+import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
 import bo.aportaya.garantia.dominio.CuadreDeDisolucion;
 import bo.aportaya.garantia.web.generado.GarantiaApi;
 import bo.aportaya.garantia.web.generado.modelo.AprobarReemplazo200Response;
-import bo.aportaya.garantia.web.generado.modelo.EntradaAmpliacionRespaldo;
-import bo.aportaya.garantia.web.generado.modelo.EntradaCoberturaRespaldo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDevolucionFondo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDisolucion;
-import bo.aportaya.garantia.web.generado.modelo.EntradaRecuperacionRespaldo;
-import bo.aportaya.garantia.web.generado.modelo.EntradaReservaRespaldo;
-import bo.aportaya.garantia.web.generado.modelo.SalidaAmpliacionRespaldo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaCierreDisolucion;
-import bo.aportaya.garantia.web.generado.modelo.SalidaCoberturaRespaldo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDevolucionFondo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDisolucion;
-import bo.aportaya.garantia.web.generado.modelo.SalidaLiberacionRespaldo;
-import bo.aportaya.garantia.web.generado.modelo.SalidaRecuperacionRespaldo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaReemplazo;
-import bo.aportaya.garantia.web.generado.modelo.SalidaReservaRespaldo;
-import bo.aportaya.garantia.web.generado.modelo.SalidaReversaRespaldo;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -45,11 +36,17 @@ public class GarantiaController implements GarantiaApi {
     private final CU66ReemplazarParticipante cu66;
     private final CU67DisolverGrupo cu67;
     private final SesionDeLaPeticion sesion;
+    private final AdministradorDelGrupo administrador;
 
-    public GarantiaController(CU66ReemplazarParticipante cu66, CU67DisolverGrupo cu67, SesionDeLaPeticion sesion) {
+    public GarantiaController(
+            CU66ReemplazarParticipante cu66,
+            CU67DisolverGrupo cu67,
+            SesionDeLaPeticion sesion,
+            AdministradorDelGrupo administrador) {
         this.cu66 = cu66;
         this.cu67 = cu67;
         this.sesion = sesion;
+        this.administrador = administrador;
     }
 
     /**
@@ -70,6 +67,7 @@ public class GarantiaController implements GarantiaApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<AprobarReemplazo200Response> aprobarReemplazo(UUID reemplazoId) {
         Traza.marcarCasoDeUso("CU-66", reemplazoId.toString());
+        administrador.exigirDelReemplazo(reemplazoId, sesion.actual());
 
         var respuesta = new AprobarReemplazo200Response();
         respuesta.setAprobado(cu66.aprobar(reemplazoId, sesion.actual()));
@@ -80,6 +78,7 @@ public class GarantiaController implements GarantiaApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaReemplazo> ejecutarReemplazo(UUID reemplazoId) {
         Traza.marcarCasoDeUso("CU-66", reemplazoId.toString());
+        administrador.exigirDelReemplazo(reemplazoId, sesion.actual());
         return ResponseEntity.ok(MapeoDeReemplazo.salida(cu66.ejecutar(reemplazoId, sesion.actual())));
     }
 
@@ -87,6 +86,7 @@ public class GarantiaController implements GarantiaApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaDisolucion> iniciarDisolucion(UUID grupoId, EntradaDisolucion cuerpo) {
         Traza.marcarCasoDeUso("CU-67", grupoId.toString());
+        administrador.exigirDelGrupo(grupoId, 67, sesion.actual());
 
         var salida = cu67.iniciar(
                 new CU67DisolverGrupo.EntradaDisolucion(
@@ -123,6 +123,7 @@ public class GarantiaController implements GarantiaApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaCierreDisolucion> cerrarDisolucion(UUID disolucionId) {
         Traza.marcarCasoDeUso("CU-67", disolucionId.toString());
+        administrador.exigirDeLaDisolucion(disolucionId, sesion.actual());
 
         var salida = cu67.cerrar(disolucionId, sesion.actual());
 
@@ -131,61 +132,5 @@ public class GarantiaController implements GarantiaApi {
         respuesta.setEstado(SalidaCierreDisolucion.EstadoEnum.fromValue(salida.estado()));
         respuesta.setCerradaEn(salida.cerradaEn());
         return ResponseEntity.ok(respuesta);
-    }
-
-    // --- respaldo empresarial: RETIRADO (F2.L2.M02, ADR-055 E7) --------------------------------
-    // La empresa no cubre ni reserva nada: el faltante lo cubre el fondo del grupo (F3.L2.M05). Las seis rutas de
-    // /garantia/respaldo quedan deprecated y responden 410 AP-CU23-15 sin efecto. El permiso se conserva para que
-    // la guardia siga respondiendo 401/403 antes que el 410: a quien no puede invocarla no se le cuenta que existio.
-
-    private static OperacionRetirada respaldoRetirado() {
-        return new OperacionRetirada(
-                CodigoError.de(23, 15),
-                "El respaldo empresarial se retiro: el faltante del pozo lo cubre el fondo del grupo.");
-    }
-
-    @Deprecated
-    @Override
-    @Permiso("ADMIN_PLATAFORMA")
-    public ResponseEntity<SalidaReservaRespaldo> reservarRespaldo(UUID idempotencyKey, EntradaReservaRespaldo cuerpo) {
-        throw respaldoRetirado();
-    }
-
-    @Deprecated
-    @Override
-    @Permiso("ADMIN_PLATAFORMA")
-    public ResponseEntity<SalidaAmpliacionRespaldo> ampliarRespaldo(
-            UUID reservaId, UUID idempotencyKey, EntradaAmpliacionRespaldo cuerpo) {
-        throw respaldoRetirado();
-    }
-
-    @Deprecated
-    @Override
-    @Permiso("ADMIN_PLATAFORMA")
-    public ResponseEntity<SalidaLiberacionRespaldo> liberarRespaldo(UUID reservaId, UUID idempotencyKey) {
-        throw respaldoRetirado();
-    }
-
-    @Deprecated
-    @Override
-    @Permiso("ENTREGA_EJECUTAR")
-    public ResponseEntity<SalidaCoberturaRespaldo> cubrirConRespaldo(
-            UUID idempotencyKey, EntradaCoberturaRespaldo cuerpo) {
-        throw respaldoRetirado();
-    }
-
-    @Deprecated
-    @Override
-    @Permiso("ADMIN_PLATAFORMA")
-    public ResponseEntity<SalidaReversaRespaldo> reversarCoberturaRespaldo(UUID coberturaId, UUID idempotencyKey) {
-        throw respaldoRetirado();
-    }
-
-    @Deprecated
-    @Override
-    @Permiso("ADMIN_PLATAFORMA")
-    public ResponseEntity<SalidaRecuperacionRespaldo> recuperarRespaldo(
-            UUID idempotencyKey, EntradaRecuperacionRespaldo cuerpo) {
-        throw respaldoRetirado();
     }
 }

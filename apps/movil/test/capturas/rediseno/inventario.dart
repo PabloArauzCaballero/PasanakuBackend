@@ -136,6 +136,12 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   // Billetera
   PantallaDeCaptura('billetera', 'inicio', '/billetera/inicio'),
   PantallaDeCaptura('billetera', 'recargar', '/billetera/recargar'),
+  PantallaDeCaptura(
+    'billetera',
+    'recarga-qr',
+    '/billetera/recargas/fbc1eb07-437b-4eeb-88ba-f5ec3f3d09f2',
+    patron: '/billetera/recargas/:ordenId',
+  ),
   PantallaDeCaptura('billetera', 'retirar', '/billetera/retirar'),
   PantallaDeCaptura('billetera', 'transferir', '/billetera/transferir'),
   PantallaDeCaptura('billetera', 'extracto', '/billetera/extracto'),

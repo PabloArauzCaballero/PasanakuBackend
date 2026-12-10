@@ -244,6 +244,7 @@ final class FixturaDeBilletera {
                 """
                 DELETE FROM grupos.grupo g
                  WHERE NOT EXISTS (SELECT 1 FROM nucleo_financiero.cuenta_billetera c WHERE c.grupo_id = g.id)
+                   AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable a WHERE a.grupo_id = g.id)
                 """);
         dsl.execute("DELETE FROM nucleo_financiero.orden_retiro");
         dsl.execute("DELETE FROM nucleo_financiero.instrumento_fondeo");

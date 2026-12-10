@@ -17,6 +17,7 @@ class PantallaConCabecera extends StatelessWidget {
     this.accion,
     this.alVolver,
     this.heroe,
+    this.conVolver = true,
   });
 
   final String titulo;
@@ -27,6 +28,10 @@ class PantallaConCabecera extends StatelessWidget {
   final Widget cuerpo;
   final Widget? accion;
   final VoidCallback? alVolver;
+
+  /// `false` donde volver no corresponde (una subida en curso): no hay flecha, ni
+  /// aunque haya pantalla anterior.
+  final bool conVolver;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +59,7 @@ class PantallaConCabecera extends StatelessWidget {
                 titulo: titulo,
                 accion: accion,
                 alVolver: alVolver,
+                conVolver: conVolver,
                 heroe: heroe,
                 arriba: arriba,
                 altoDelTitulo: altoDelTitulo,

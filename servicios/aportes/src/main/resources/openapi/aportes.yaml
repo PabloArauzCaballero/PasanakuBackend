@@ -60,7 +60,7 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 2.0.0
+  version: 2.1.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -565,6 +565,46 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /aportes/grupos/{grupoId}/excepciones-de-conciliacion:
+    get:
+      operationId: consultarExcepcionesDelGrupo   # CU-72 de transparencia · lectura de servicio (F4.L5.M52, R-BIL-12)
+      summary: Cuantas excepciones de conciliacion siguen abiertas en los pagos de un grupo en un periodo
+      description: >-
+        Lo que `transparencia` necesita para decidir si puede sellar un bloque (R-BIL-12: con excepciones abiertas no se
+        sella) sin leer este esquema (regla 98.1.1). Cuenta las excepciones NO RESUELTAS de los pagos ACREDITADOS de las
+        obligaciones del grupo con acreditacion en `[desde, hasta)`. Solo un numero: ningun dato de personas ni de
+        importes. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: desde
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+        - name: hasta
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: El conteo (0 si no hay excepciones abiertas)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExcepcionesDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
   /aportes/periodos/{periodoId}/obligaciones:
     post:
       operationId: generarObligacionesDelPeriodo   # CU-21 · H8.S1.M1
@@ -873,6 +913,15 @@ components:
       properties:
         obligacionId: { type: string, format: uuid }
         monto:        { $ref: '#/components/schemas/Dinero' }
+    ExcepcionesDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, desde, hasta, abiertas]
+      properties:
+        grupoId: { type: string, format: uuid }
+        desde: { type: string, format: date-time }
+        hasta: { type: string, format: date-time }
+        abiertas: { type: integer, minimum: 0, maximum: 1000000 }
     RecaudoDiario:
       type: object
       additionalProperties: false
@@ -933,7 +982,7 @@ components:
           description: saldo pendiente exacto, con su moneda (columna saldo_pendiente)
         estado:
           type: string
-          enum: [ANULADO, CONDONADO, CUBIERTO_POR_GARANTIA, EN_MORA, EN_VERIFICACION, EXONERADO, PAGADO, PAGADO_PARCIAL, PENDIENTE, PROGRAMADO, REPORTADO_POR_USUARIO, REPROGRAMADO, VENCIDO]
+          enum: [ANULADO, CONDONADO, CUBIERTO_POR_GARANTIA, EN_MORA, EXONERADO, PAGADO, PAGADO_PARCIAL, PENDIENTE, PROGRAMADO, REPROGRAMADO, VENCIDO]
         vence: { type: string, format: date }
     PaginaDeObligaciones:
       type: object

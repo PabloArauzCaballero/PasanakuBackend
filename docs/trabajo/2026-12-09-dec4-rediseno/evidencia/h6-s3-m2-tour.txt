@@ -1,0 +1,8 @@
+H6.S3.M2 — /tour (dec4, 2026-12-09). Peldaño: VERIFIED (vista, con prueba visual); sin dispositivo real.
+Cambio: BarraDePuntos (packages/diseno_flutter/lib/atomos/barra_de_puntos.dart) ensancha el punto actual con el resorte crítico de la interfaz (Movimiento.llegaConResorte, 300 ms) en vez de 150 ms lineal; con reducir movimiento es instantáneo (duracion()).
+Pruebas: test/widget/barra_de_puntos_resorte_test.dart (correcto / límite reducir movimiento / inválido índice fuera de rango) → «+3: All tests passed!». Mutante probado: con Curves.linear falla («Expected: a value greater than <0.5> Actual: <0.333>»).
+Regresión dirigida: portada_test, h10_tour_visual_test, h8_tour_oscuro_test, reducir_movimiento_test, haptica_test, paso_capturas_test → «+45: All tests passed!».
+Capturas (locales, gitignored): evidencia/capturas/tour-{1,4}-{360,412,768}-{claro,oscuro}.png. Miradas: tour-1-360-claro, tour-4-412-oscuro, tour-4-768-claro: ilustración con pedestal, título en dos líneas, texto por beneficio, indicador con el punto actual ensanchado, botón primario; sin desbordes.
+CA: «ilustraciones reestilizadas» y «texto por beneficio» ya estaban en el repo (Arte* del paquete de diseño + textos tour1..4 por beneficio); se verificaron en captura, no se rehicieron.
+Observación: puntos inactivos tenues en claro (t.border); no llevan información.
+No cubierto: la sensación del resorte en dispositivo; cuadros intermedios del movimiento (solo se mide el avance numérico).

@@ -65,14 +65,21 @@ class Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
+    // En claro, la sombra de una capa separa el panel del fondo sin línea de fábrica;
+    // en oscuro la sombra no se ve y el borde fino sí (ADR-053).
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: t.surface,
-        borderRadius: BorderRadius.circular(Radios.lg),
-        border: destacado
+        borderRadius: BorderRadius.circular(Radios.xl),
+        border: destacado || !oscuro
             ? null
             : Border.all(color: t.border, width: Borde.fino),
-        boxShadow: destacado ? Elevacion.destacada(t) : null,
+        boxShadow: destacado
+            ? Elevacion.destacada(t)
+            : oscuro
+            ? null
+            : Elevacion.fila(t),
       ),
       child: Padding(padding: relleno, child: hijo),
     );

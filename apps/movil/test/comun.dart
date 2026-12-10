@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
+import 'package:aportaya_diseno/moviles/teclado_numerico.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
@@ -126,6 +127,19 @@ Map<String, dynamic> ejemplo(
       as Map<String, dynamic>;
 }
 
+/// La orden de recarga con QR del contrato, pero que vence DENTRO de [minutos]: la fecha fija
+/// del ejemplo ya pasó y la cuenta regresiva la mostraría vencida.
+Map<String, dynamic> recargaConQrVigente({int minutos = 10}) => {
+  ...Map<String, dynamic>.from(
+    ejemplo('nucleo-financiero', 'solicitarRecarga', 'qrDePrueba')['cuerpo']
+        as Map,
+  ),
+  'expiraEn': DateTime.now()
+      .add(Duration(minutes: minutos))
+      .toUtc()
+      .toIso8601String(),
+};
+
 String raizDelRepositorio() {
   var dir = Directory.current;
   while (!File('${dir.path}/settings.gradle.kts').existsSync()) {
@@ -179,4 +193,15 @@ Future<void> asentar(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 250));
   await tester.pumpAndSettle();
+}
+
+/// H6.S1: los importes se escriben con el teclado propio (`TecladoNumerico`), no con
+/// `enterText`. Toca una tecla por carácter; el punto de miles se ignora.
+Future<void> teclearMonto(WidgetTester t, String texto) async {
+  for (final c in texto.split('').where((c) => c != '.')) {
+    await t.tap(
+      find.descendant(of: find.byType(TecladoNumerico), matching: find.text(c)),
+    );
+    await t.pump();
+  }
 }

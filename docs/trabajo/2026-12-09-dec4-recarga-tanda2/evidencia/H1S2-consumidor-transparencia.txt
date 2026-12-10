@@ -1,0 +1,15 @@
+# H1.S2 — transparencia: adaptador real (HechosDelMayorPorHttp) + ruta sellarBloqueDesdeElMayor
+$ ./gradlew :servicios:transparencia:spotlessCheck test webTest integrationTest   -> exit 0
+transparencia: 286 pruebas (test+webTest+integrationTest), 0 fallos, 0 errores (incluye ArranqueTest con la cuenta de servicio nueva)
+  HechosDelMayorPorHttpTest            5/0  (pacto: correcto, limite, invalido x12 variantes, sin credencial, lento, caida y circuito OPEN)
+  SelloDelMayorRealResilienciaTest     3/0  (caso de uso REAL + adaptador REAL + PostgreSQL real; duenos = servidores HTTP con la forma del pacto)
+  SelloDesdeElMayorWebTest             4/0  (201; cuerpo con hechos = 400; AUDITORIA_LEER/SOPORTE 403; dueño caido 503 + Retry-After)
+  SelloDesdeElMayorResilienciaTest     3/0  (el doble de dec3, sin regresion)
+$ ./gradlew testBarrido (transparencia, nucleo-financiero, aportes) 4/0 cada uno; webTest nucleo-financiero 169/0, aportes 128/0
+HALLAZGO que el doble ocultaba: ck_registro_sellado_tipo_entidad solo admite ACUERDO/COBERTURA/ENTREGA/PAGO/SANCION; el productor
+ devolvia tipoEntidad=ASIENTO_CONTABLE y el INSERT real fallaba. Corregido en el productor: hecho = asiento con origen PAGO|ENTREGA|COBERTURA,
+ tipoEntidad = origen, entidadId = id del origen (asientoId viaja en campos). Otros origenes (AJUSTE, COMISION, ...) NO se sellan: ambigüedad
+ registrada en el REPORTE (97.5.2: no se inventa el catalogo).
+Pactos: contratos/pactos/transparencia-nucleo-financiero-hechos-del-grupo.json y transparencia-aportes-excepciones-del-grupo.json.
+Generadores: postman, catalogo, clientes, simulado, generar_compose.py (+ --coolify) regenerados; verificar_criterios.py sin divergencias.
+No cubierto: los tres procesos (transparencia + nucleo-financiero + aportes) arriba a la vez; la cuenta SERVICIO_TRANSPARENCIA en TEST (aprovisionar_cuentas_servicio_test.sh la contempla, no se ejecuto).

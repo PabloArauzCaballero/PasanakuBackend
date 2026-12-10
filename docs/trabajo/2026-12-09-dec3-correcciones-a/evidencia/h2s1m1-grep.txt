@@ -1,0 +1,50 @@
+$ grep de control H2.S1.M1 sobre servicios/ y plataforma/ (sin build/)
+servicios/garantia/src/test/java/bo/aportaya/garantia/web/RespaldoFueraDelContratoWebTest.java:23: * H2.S1.M1 / H2.S1.M4 (ADR-055 E7, garantia 3.0.0): el respaldo empresa
+servicios/garantia/src/test/java/bo/aportaya/garantia/web/RespaldoFueraDelContratoWebTest.java:24: * {@code /garantia/respaldo} ya no existen: con sesion y permiso respon
+servicios/garantia/src/test/java/bo/aportaya/garantia/web/RespaldoFueraDelContratoWebTest.java:58:                                "/garantia/respaldo/reservas",
+servicios/garantia/src/test/java/bo/aportaya/garantia/web/RespaldoFueraDelContratoWebTest.java:64:                        con("/garantia/respaldo/reservas/" + ID + "/ampl
+servicios/garantia/src/test/java/bo/aportaya/garantia/web/RespaldoFueraDelContratoWebTest.java:68:                        con("/garantia/respaldo/reservas/" + ID + "/libe
+servicios/garantia/src/test/java/bo/aportaya/garantia/web/RespaldoFueraDelContratoWebTest.java:73:                                "/garantia/respaldo/coberturas",
+servicios/garantia/src/test/java/bo/aportaya/garantia/web/RespaldoFueraDelContratoWebTest.java:78:                        con("/garantia/respaldo/coberturas/" + ID + "/re
+servicios/garantia/src/test/java/bo/aportaya/garantia/web/RespaldoFueraDelContratoWebTest.java:83:                                "/garantia/respaldo/recuperaciones",
+servicios/garantia/src/main/java/bo/aportaya/garantia/web/GarantiaController.java:25: * Las paginas de {@code /garantia}: el fondo, el reemplazo y la disolucion. El respa
+servicios/garantia/src/main/resources/openapi/garantia.yaml:66:# CU-23 (respaldo empresarial) · Reservar, cubrir y recuperar con la empresa (carril C, H7/H8)
+servicios/garantia/src/main/resources/openapi/garantia.yaml:99:    1.3.0 (2026-11-21) · F2.L2.M02 (ADR-055 E7): el respaldo empresarial se retira. Las seis operaciones d
+servicios/garantia/src/main/resources/openapi/garantia.yaml:100:    `/garantia/respaldo/*` quedan `deprecated` y responden 410 AP-CU23-15 sin efecto: la empresa no reserv
+servicios/garantia/src/main/resources/openapi/garantia.yaml:123:    3.0.0 (2026-12-09) · H2.S1.M1 / H2.S1.M4 (ADR-055 E7): las seis operaciones de `/garantia/respaldo/*`
+servicios/garantia/README.md:20:| CU-23 | Cubrir un incumplimiento con el fondo | Pendiente: la cobertura manual (F1.L2.M02) y el respaldo empresarial (F2.L2.M02) se reti
+servicios/garantia/README.md:51:## Respaldo empresarial del pozo: RETIRADO (F2.L2.M02)
+servicios/garantia/README.md:54:(F3.L2.M05). Las seis rutas `/garantia/respaldo/*` quedan `deprecated` en `garantia.yaml` 1.3.0 y responden
+servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:1832:    "explicacionNegocio": "Pozo 6.000 y 5.000 confirmados dejan un faltante de 1.000. Un ap
+servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json:16504:    "explicacionNegocio": "Recibir mesa es recibir el pozo completo. El pedido trae SOLO i
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosReinicioTest.java:22:                "garantia.respaldo_reservado",
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosReinicioTest.java:52:                "garantia.respaldo_reservado",
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24SemillasTest.java:179:                        UUID.randomUUID(), "garantia.cobertura_empresaria
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:31:                "garantia.cobertura_empresarial_aplicada",
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:46:        System.out.println("ASIENTO | evento cobertura_empresarial_aplicada
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:58:                "garantia.cobertura_empresarial_aplicada",
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:62:                "garantia.cobertura_empresarial_reversada",
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:95:                "garantia.respaldo_reservado",
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:114:                "garantia.respaldo_reservado",
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:127:                "garantia.cobertura_empresarial_reversada",
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:136:                "garantia.cobertura_empresarial_aplicada",
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:148:                "garantia.cobertura_empresarial_aplicada",
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:152:                "garantia.cobertura_empresarial_reversada",
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:167:        assertThatThrownBy(() -> procesar(evento(UUID.randomUUID(), "garan
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:171:        assertThatThrownBy(() -> procesar(evento(UUID.randomUUID(), "garan
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EventosTest.java:174:        assertThatThrownBy(() -> procesar(evento(UUID.randomUUID(), "garan
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/consumo/ConsumidorDeAsientosKafkaTest.java:76:        assertThat(String.join(",", escucha.topics())
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/consumo/ConsumidorDeAsientosKafka.java:47:            // pago, asi que los eventos garantia.respald
+servicios/nucleo-financiero/README.md:65:| `aportaya.garantia.respaldo_reservado` · `respaldo_ampliado` · `respaldo_liberado` · `respaldo_recuperado` · `cobertura_emp
+servicios/nucleo-financiero/README.md:66:| `aportaya.garantia.cobertura_empresarial_reversada` | `garantia` | Reversa el asiento de la cobertura con un contra-asiento enl
+servicios/aportes/src/main/java/bo/aportaya/aportes/dominio/RecaudoDelPeriodo.java:15: * lo que se le pide al respaldo empresarial. <b>Un aporte pendiente no es caja
+servicios/aportes/src/main/java/bo/aportaya/aportes/dominio/RecaudoDelPeriodo.java:25: *       dos mecanismos distintos y el respaldo empresarial solo cubre lo que ningun
+servicios/aportes/src/main/resources/openapi/aportes.yaml:519:        La consulta que `entregas` necesita para pedir el respaldo empresarial sin leer
+servicios/entregas/src/test/java/bo/aportaya/entregas/web/FondeoDelPozoWebTest.java:91:                .andExpect(jsonPath("$.cubiertoEmpresa").doesNotExist())
+servicios/entregas/src/test/java/bo/aportaya/entregas/CU133PozoCompletoRechazosTest.java:20: * El respaldo empresarial se retiro (F2.L2.M01): no hay garantia caida ni res
+servicios/entregas/src/test/java/bo/aportaya/entregas/CU133PozoCompletoTest.java:16: * este servicio y su persistencia, no el servicio vecino. El respaldo empresarial se 
+servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU22EntregarPozoCompleto.java:28: * respaldo empresarial se retiro (F2.L2.M01) y este caso de uso ya no l
+servicios/entregas/src/main/resources/openapi/entregas.yaml:74:# CU-22 (pozo completo) · Fondear el pozo con la caja confirmada (el respaldo empresarial se retiro, F2.L2
+servicios/entregas/src/main/resources/openapi/entregas.yaml:966:        empresa no cubre nada (F2.L2.M01): la respuesta ya no lleva `cubiertoEmpresa`. Desde 2.4.0
+servicios/entregas/README.md:88:- **Circuit breaker** en `RecaudoPorHttp`, `RespaldoPorHttp` y `TitularPorHttp` (`ClienteConCircuito`, parametros sinteticos en
+--- fin (lo que sigue arriba es referencia histórica/explicativa, no símbolo, ruta ni evento vivo)

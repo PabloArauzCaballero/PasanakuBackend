@@ -9,8 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'acciones_de_grupo.dart';
 import 'aviso_de_revision_en_grupos.dart';
+import 'aporte/dominio/proxima_cuota.dart';
 import 'dominio/mis_grupos.dart';
 import 'dominio/mis_limites.dart';
+import 'resumen_de_compromisos.dart';
 import 'secciones_de_mis_grupos.dart';
 import 'textos.dart';
 
@@ -29,7 +31,10 @@ class PantallaMisGrupos extends ConsumerWidget {
           // Deslizar hacia abajo vuelve a pedir los grupos: después de crear uno o de que
           // te acepten en otro, la lista se pone al día sin salir de la pestaña.
           child: ListaConRefrescoDeMarca(
-            alRefrescar: () => ref.refresh(misGruposProvider.future),
+            alRefrescar: () {
+              ref.invalidate(misCuotasAbiertasProvider);
+              return ref.refresh(misGruposProvider.future);
+            },
 
             padding: const EdgeInsets.all(Espacio.s4),
             children: [
@@ -41,6 +46,7 @@ class PantallaMisGrupos extends ConsumerWidget {
               ),
               const SizedBox(height: Espacio.s4),
               const AvisoDeRevisionEnGrupos(),
+              const ResumenDeCompromisos(),
               MarcaDeTutorial(
                 id: 'pasanaku.mi-estado',
                 hijo: EstadoDePantalla<List<GrupoMio>>(

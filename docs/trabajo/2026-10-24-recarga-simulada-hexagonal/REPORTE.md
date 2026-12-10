@@ -1,9 +1,43 @@
 # Reporte — Recarga de saldo simulada de punta a punta, con puertos y adaptadores
 
-> **AVANCE: 21 / 55 — 38,2 %.** (`plan_status.py`, tras la sesión impl4 del 2026-12-08, con H8.S1.M4 cerrada por este reporte)
+> **AVANCE: 31 / 55 — 56,4 %.** (`plan_status.py`, tras la sesión dec3 del 2026-12-09; antes 22 / 55)
 
 - Fecha: 2026-10-24 · Plan: [PLAN.md](./PLAN.md) · Inventario: [PENDIENTES-HEREDADOS.md](./PENDIENTES-HEREDADOS.md) · Rama: `claude/plan-recarga-simulada-hexagonal` (desde `dev` 46d285dd)
 - Peldaño de evidencia alcanzado: `DISCOVERED` para el código (triage contra `origin/dev` efe586a58); H0.S1.M1 es documental y tiene su salida en `evidencia/h0-m1.txt`. Hay hallazgos citados con ruta, que vienen de cuatro agentes de planificación de solo lectura. No se escribió código ni se corrió ninguna prueba.
+
+## Sesión dec3 2026-12-09 (rama `claude/dec3-recarga-20261209`, sin decisión nueva: aplica el diseño vigente de CORR-A, D-docs 2026-12-08)
+
+Peldaño: **`TESTED`** para la app (Flutter 3.44.8 instalado en esta sesión; servidor simulado por contrato, regla 65) y para la ficha del backoffice (backend contra PostgreSQL real). Prueba visual: 24 goldens **revisados a ojo**. Nada contra un banco real ni en TEST.
+
+| ID | Qué se logró | Evidencia |
+|---|---|---|
+| H5.S1.M1 | Cliente Dart regenerado; el QR es `SalidaRecarga.cobroQr`; analyze sin hallazgos | `evidencia/h5s1m5-analyze.txt` |
+| H5.S1.M5, H5.S2.M1 | Cotiza (`cotizarOperacion`) antes de solicitar con la MISMA clave de idempotencia y cita `cotizacionId`; solo QR; `DesgloseDeCobro` | `evidencia/h5s1m5-tests.txt` (924/0) |
+| H5.S2.M2 | Molécula `CuentaRegresiva` (anuncio por minuto, movimiento reducido, aviso único al vencer) | `evidencia/h5s2m2-diseno.txt` (472/0) |
+| H5.S1.M4 | Seguimiento 2/5/10 s, corte por estado final, vencimiento y salida; reanuda al volver | `evidencia/h5s1m4-seguimiento.txt` |
+| H5.S2.M3, M4 | Pantalla `/billetera/recargas/:ordenId` con cuatro estados; acreditada relee el saldo; rechazada/vencida con «Generar otro QR»; `AP-CU10-01` con «Subir mi nivel» | `evidencia/h5s2m34-tests.txt` (967/0) |
+| H5.S3.M1 | 24 goldens (4 estados × 360/412/600 × claro/oscuro), revisadas | `evidencia/h5s3m1-goldens.txt`, `evidencia/h5s3m1-revision.md` |
+| H6.S2.M2 | Contrato 1.13.0: la ficha trae las líneas del asiento; marca «Balanceado» o aviso de descuadre | `evidencia/h6s2m2-integracion.txt`, `evidencia/h6s2m2-front.txt` |
+| impl2 H1.S2.M3 | `flutter build apk --release` real: sin secretos falla con el mensaje; con keystore sintética firma y construye | `docs/trabajo/2026-12-08-impl2-sueltos/evidencia/gu-h-m1-*.txt` |
+
+**Evidencia de dinero (regla 91.6).** Esta sesión no escribe en el mayor ni mueve fondos: agrega lectura y presentación.
+1. *Asientos:* la ficha lee `movimiento_contable` de la transacción. `CU10BandejaDeRecargasTest.ficha` acredita 140.00 y comprueba debe = haber = 140.00 con ≥ 2 líneas, contra PostgreSQL real.
+2. *Idempotencia:* la app usa la misma clave para cotizar y solicitar (`cu10_recargar_saldo_test.dart`, `pantalla_recargar_test.dart`: `clavesDeCotizar.single == claves.single`, una sola solicitud ante doble toque). La idempotencia del servidor está en reportes anteriores; no se re-ejercitó aquí.
+3. *Cuadre:* el cálculo del cuadre de la ficha se hace en centavos enteros (`cuadreDelAsiento`), con casos balanceado, 494.99 ≠ 495.00 y sin líneas (`ficha-de-recarga.spec.ts`).
+4. *Reversa:* no aplica, no se generan asientos. 5. *Redondeo:* no aplica, la app muestra importes del servidor sin recalcular.
+
+### A medias tras esta sesión
+- **H4.S3.M3** — sigue igual: EXCEDE_SALDO_MAXIMO es DECISION_REQUIRED (no existe el parámetro «saldo máximo»; regla 97.5.4). Ninguna decisión D1–D32 lo cubre. Confirmar con Pablo/Justin.
+- **H4.S4.M1** — `newman` no corrió: el stack local no arranca aquí (identidad y nucleo-financiero piden Kafka, MinIO, JWKS y llaves MFA) y el recorrido cruza 4 servicios. Falta el stack completo.
+- **H7.S2.M3** — contra el doble en los tres niveles, sí; contra stack real, no.
+- **H7.S2.M4** — recorrido desde la app en TEST: requiere dispositivo/TestFlight (de Pablo).
+
+### Otros planes pedidos (sin cambio, con el motivo)
+- `2026-12-08-mayor-otras-operaciones` H1.S2.M4: queda la billetera por participante; exige que `grupos` exponga el usuario de cada `participanteId` (cambio de contrato entre servicios, regla 98.1). No se tocó.
+- `2026-12-08-impl4-tanda2` H2.S1.M4 (cuatro ojos del token: dos operaciones, estado, CHECK, contrato nuevo y clientes) y H2.S1.M5 (la no objeción no tiene dónde guardarse: definición de negocio, DECISION_REQUIRED). No se tocaron.
+
+### No cubierto
+Lector de pantalla real y texto al 200 % en la pantalla nueva; tableta ≥ 768 dp en los goldens; `test/capturas` del paquete de diseño (piden PNG no versionados: fallaban antes); el contrato 1.13.0 no se probó contra un consumidor real (cambio aditivo).
 
 ## Sesión impl4 2026-12-08 (rama `claude/impl4-recarga-20261208`)
 

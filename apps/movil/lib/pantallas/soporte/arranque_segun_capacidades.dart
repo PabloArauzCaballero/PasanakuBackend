@@ -1,3 +1,5 @@
+import 'package:aportaya_diseno/tema.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,10 +31,14 @@ class ArranqueSegunCapacidades extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final capacidades = ref.watch(capacidadesProvider);
     if (esRelease && !capacidades.seguridadCriticaSoportada) {
-      return const MaterialApp(
+      // Sustituye a toda la app: lleva la marca (tema claro u oscuro del sistema) porque
+      // la pantalla usa los tokens (H6.S4.M6).
+      return MaterialApp(
         title: 'AportaYa',
         debugShowCheckedModeBanner: false,
-        home: PantallaBloqueoPlataforma(),
+        theme: temaDesde(Tokens.claro, Brightness.light),
+        darkTheme: temaDesde(Tokens.oscuro, Brightness.dark),
+        home: const PantallaBloqueoPlataforma(),
       );
     }
     return builder(context);

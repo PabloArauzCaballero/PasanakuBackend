@@ -103,19 +103,21 @@ class TarifarioAprobadorWebTest {
     }
 
     @Test
-    @DisplayName("Límite · el campo deprecado con el MISMO actor se acepta (clientes viejos)")
-    void elMismoActorSeAcepta() throws Exception {
+    @DisplayName("Límite · el campo retirado con el MISMO actor tampoco se acepta: 400 AP-VAL-02, no se publica nada")
+    void elMismoActorTampocoSeAcepta() throws Exception {
         publicar(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR"), cuerpo(Sesiones.USUARIO.toString()))
-                .andExpect(status().isCreated());
-        assertThat(aprobadorQueRecibeElCasoDeUso()).isEqualTo(Sesiones.USUARIO);
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("AP-VAL-02"));
+        verifyNoInteractions(cu34);
     }
 
     @Test
-    @DisplayName("Inválido · un aprobador inventado en el cuerpo es 422 AP-CU34-06 y no se publica nada")
+    @DisplayName(
+            "Inválido · un aprobador inventado en el cuerpo es 400 AP-VAL-02 (campo no declarado) y no se publica nada")
     void aprobadorInventadoSeRechaza() throws Exception {
         publicar(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR"), cuerpo(Sesiones.OTRO_USUARIO.toString()))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU34-06"));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("AP-VAL-02"));
         verifyNoInteractions(cu34);
     }
 

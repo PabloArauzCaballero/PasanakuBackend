@@ -1,5 +1,7 @@
-import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/organismos/estado_de_tramite.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Se muestra en vez de la app entera cuando, en un RELEASE de iOS, el almacén
@@ -16,32 +18,28 @@ import 'package:flutter/material.dart';
 class PantallaBloqueoPlataforma extends StatelessWidget {
   const PantallaBloqueoPlataforma({super.key});
 
+  /// Lo que se cita a soporte (H6.S4.M6): estable, sin datos del teléfono.
+  static const referencia = 'Referencia: PLATAFORMA_NO_SOPORTADA';
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(Espacio.s5),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(IconosDeMarca.candado, size: Espacio.s7),
-                const SizedBox(height: Espacio.s4),
-                Text(
-                  'AportaYa no puede abrir en este dispositivo',
-                  style: Theme.of(context).textTheme.titleLarge,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: Espacio.s2),
-                Text(
-                  'Esta versión no puede proteger tu sesión ni tu saldo en este '
-                  'teléfono todavía. Actualizá la app cuando haya una versión '
-                  'nueva, o contactá a soporte si el problema sigue.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-              ],
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: const EstadoDeTramite(
+                icono: IconosDeMarca.candado,
+                tono: Tono.aviso,
+                titulo: 'AportaYa no puede abrir en este dispositivo',
+                detalle:
+                    'Esta versión no puede proteger tu sesión ni tu saldo en este '
+                    'teléfono todavía. Actualizá la app cuando haya una versión '
+                    'nueva, o contactá a soporte si el problema sigue.',
+                caso: referencia,
+              ),
             ),
           ),
         ),

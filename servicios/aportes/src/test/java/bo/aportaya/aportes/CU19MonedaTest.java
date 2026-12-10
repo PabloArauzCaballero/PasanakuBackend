@@ -34,7 +34,6 @@ class CU19MonedaTest extends BaseDeAportes {
                                 "BILLETERA_MOVIL",
                                 "ref-" + UUID.randomUUID(),
                                 Optional.empty(),
-                                false,
                                 true),
                         contextoDe(usuario)))
                 .pagoId();

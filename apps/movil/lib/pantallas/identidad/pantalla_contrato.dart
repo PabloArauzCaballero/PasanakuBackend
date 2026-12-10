@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
@@ -98,12 +99,15 @@ class _PantallaDeContratoState extends ConsumerState<PantallaDeContrato> {
     };
     if (problema != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text(TextosIdentidad.tituloContrato)),
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(Espacio.s4),
-              child: problema,
+        body: PantallaConCabecera(
+          titulo: TextosIdentidad.tituloContrato,
+          cuerpo: SafeArea(
+            top: false,
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(Espacio.s4),
+                child: problema,
+              ),
             ),
           ),
         ),
@@ -111,37 +115,40 @@ class _PantallaDeContratoState extends ConsumerState<PantallaDeContrato> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text(TextosIdentidad.tituloContrato)),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: anchoDeLectura),
-            child: Column(
-              children: [
-                // Mientras la consulta viaja, el texto ya se puede ir leyendo: lo único
-                // que falta son los ids, y llegan antes de que nadie termine de deslizar.
-                if (vigentes.isLoading)
-                  const Padding(
-                    padding: EdgeInsets.all(Espacio.s3),
-                    child: Text(TextosDelAlta.contratosCargando),
+      body: PantallaConCabecera(
+        titulo: TextosIdentidad.tituloContrato,
+        cuerpo: SafeArea(
+          top: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: anchoDeLectura),
+              child: Column(
+                children: [
+                  // Mientras la consulta viaja, el texto ya se puede ir leyendo: lo único
+                  // que falta son los ids, y llegan antes de que nadie termine de deslizar.
+                  if (vigentes.isLoading)
+                    const Padding(
+                      padding: EdgeInsets.all(Espacio.s3),
+                      child: Text(TextosDelAlta.contratosCargando),
+                    ),
+                  BarraDeLectura(
+                    leido: _leido,
+                    completo: estado.leidoHastaElFinal,
                   ),
-                BarraDeLectura(
-                  leido: _leido,
-                  completo: estado.leidoHastaElFinal,
-                ),
-                Expanded(
-                  child: Scrollbar(
-                    controller: _scroll,
-                    thumbVisibility: true,
-                    child: SingleChildScrollView(
+                  Expanded(
+                    child: Scrollbar(
                       controller: _scroll,
-                      padding: const EdgeInsets.all(Espacio.s4),
-                      child: const CuerpoDelContrato(),
+                      thumbVisibility: true,
+                      child: SingleChildScrollView(
+                        controller: _scroll,
+                        padding: const EdgeInsets.all(Espacio.s4),
+                        child: const CuerpoDelContrato(),
+                      ),
                     ),
                   ),
-                ),
-                const PanelDeAceptacion(),
-              ],
+                  const PanelDeAceptacion(),
+                ],
+              ),
             ),
           ),
         ),

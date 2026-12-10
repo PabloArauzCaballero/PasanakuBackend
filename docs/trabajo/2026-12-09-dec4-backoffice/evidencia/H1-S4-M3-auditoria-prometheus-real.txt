@@ -1,0 +1,5 @@
+auditoria test: tests=66 failures=0 errors=0
+auditoria webTest: tests=82 failures=0 errors=0
+auditoria testBarrido: tests=2 failures=0 errors=0
+auditoria integrationTest: tests=3 failures=0 errors=0
+ArranqueConPrometheusRealTest (ConsultaPrometheus vs Prometheus v3.5.0 real): 3/3 — correcto+sin series=CERO real; NaN descartado, PromQL inválido 400 y URL en blanco → sin fuente; Prometheus apagado de verdad → sin fuente en < 3,5 s

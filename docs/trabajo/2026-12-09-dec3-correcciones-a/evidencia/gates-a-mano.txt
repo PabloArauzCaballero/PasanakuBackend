@@ -1,0 +1,19 @@
+== verificar_criterios
+  - CU-18 · entregas: prueba sin criterio en la boveda — «correcto: el titular consulta la disponibilidad y designa su cuenta principal»
+  - CU-18 · entregas: prueba sin criterio en la boveda — «inválido: otro usuario no verifica, no consulta ni designa la cuenta ajena»
+  - CU-18 · entregas: prueba sin criterio en la boveda — «límite: una cuenta que no existe responde igual que una ajena, sin revelar cuál es»
+rc=0
+== spotlessApply
+== generadores
+Sin pendientes a nivel de datos.
+435 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+Guardado mapa de esquemas: /home/user/wt-dec3a/scripts/metadata_enriquecida.json
+507 endpoints → docs/catalogo-de-flujos/matriz.md
+TOTAL con=176 huecos=117
+Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+TODO OK · 16 aviso(s)
+El inventario esta alineado: todo lo implementado tiene contrato y viceversa.
+git diff tras generadores:
+?? docs/trabajo/2026-12-09-dec3-correcciones-a/evidencia/gates-a-mano.txt
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+BUILD SUCCESSFUL in 3m 8s

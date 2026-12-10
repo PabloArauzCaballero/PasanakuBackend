@@ -46,7 +46,6 @@ class CU19IdempotenciaTest extends BaseDeAportes {
                                 "BILLETERA_MOVIL",
                                 "ref-" + UUID.randomUUID(),
                                 Optional.empty(),
-                                false,
                                 true),
                         contextoDe(usuario)))
                 .pagoId();

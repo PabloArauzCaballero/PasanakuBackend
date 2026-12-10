@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
+import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
 import 'package:aportaya_cliente_aportes/aportaya_cliente_aportes.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
@@ -6,10 +7,13 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/atomos/boton_variante.dart';
+import 'package:go_router/go_router.dart';
 import 'acciones_de_grupo.dart';
+import 'aporte/dominio/obligacion_abierta.dart';
 import 'aporte/acceso_al_aporte.dart';
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
-import 'pantalla_mis_grupos.dart';
 import 'tarjeta_de_aporte.dart';
 import 'dominio/estado_de_mora.dart';
 import 'textos.dart';
@@ -47,6 +51,13 @@ class PantallaMiEstado extends ConsumerWidget {
     final estado = ref.watch(estadoDelParticipanteProvider(participanteId));
     final restriccion = ref.watch(restriccionVigenteProvider(usuarioId));
     final nombre = nombreDelGrupo;
+    // H6.S2.M1: la cuota que vence primero, para ofrecerla en la alerta de restricción.
+    final cuotaAbierta = participanteId.isEmpty
+        ? null
+        : ref
+              .watch(obligacionesAbiertasProvider(participanteId))
+              .value
+              ?.firstOrNull;
     // R3-14: mientras «Aportar» puede ser la acción principal (cargando, con cuota o apagado
     // con motivo), «Invitar» va como secundario; solo sin cuotas vuelve a ser el primario.
     final sinCuotas =
@@ -66,8 +77,8 @@ class PantallaMiEstado extends ConsumerWidget {
             top: false,
             // Deslizar hacia abajo vuelve a pedir el estado del aporte, la restricción y la
             // cuota (R3-27: sin la cuota, «Pagar mi cuota» seguía apagado tras recargar).
-            child: RefreshIndicator(
-              onRefresh: () async {
+            child: ListaConRefrescoDeMarca(
+              alRefrescar: () async {
                 ref.invalidate(estadoDelParticipanteProvider(participanteId));
                 ref.invalidate(restriccionVigenteProvider(usuarioId));
                 _volverAPedirLaCuota(ref);
@@ -85,10 +96,12 @@ class PantallaMiEstado extends ConsumerWidget {
                         .then((_) {}, onError: (Object _) {}),
                 ]);
               },
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(Espacio.s4),
-                child: Column(
+              padding: const EdgeInsets.all(Espacio.s4),
+              // Un solo hijo: la pantalla es corta y el contenido se construye entero, como
+              // cuando era un `SingleChildScrollView` (la lectura del lector de pantalla y las
+              // pruebas ven todo sin tener que desplazarse).
+              children: [
+                Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     MarcaDeTutorial(
@@ -125,6 +138,7 @@ class PantallaMiEstado extends ConsumerWidget {
                           ref.invalidate(restriccionVigenteProvider(usuarioId)),
                       exito: (r) => AvisoDeRestriccion(
                         vigente: r.vigente,
+                        accion: _pagarParaLevantar(context, cuotaAbierta),
                         // Garantía 1.5.0: lo que la levanta viene por moneda, cada suma con la
                         // suya; nunca se suman monedas distintas (regla 91.1.2). Vacío: no hay
                         // deudas vivas, y la pantalla no inventa un monto ni una moneda.
@@ -142,7 +156,7 @@ class PantallaMiEstado extends ConsumerWidget {
                     ),
                   ],
                 ),
-              ),
+              ],
             ),
           ),
         ),
@@ -150,40 +164,21 @@ class PantallaMiEstado extends ConsumerWidget {
     );
   }
 
+  Widget? _pagarParaLevantar(BuildContext context, ObligacionAbierta? cuota) =>
+      cuota == null
+      ? null
+      : Boton(
+          key: const ValueKey('restriccion-pagar'),
+          texto: TextosPasanaku.pagarParaLevantar,
+          // Secundario: «Aportar» de arriba ya es el único naranja de la pantalla (A2).
+          variante: BotonVariante.secundario,
+          onPressed: () => context.push(
+            '/pasanaku/obligaciones/${cuota.obligacionId}/aportar',
+          ),
+        );
+
   void _volverAPedirLaCuota(WidgetRef ref) {
     if (participanteId.isEmpty) return;
     ref.invalidate(obligacionesAbiertasProvider(participanteId));
-  }
-}
-
-/// La pestaña «Grupos». Con `participante` y `usuario` en la ruta (al tocar una tarjeta o
-/// desde un aviso) abre el estado de ESE grupo; sin ellos muestra la lista de mis grupos,
-/// una tarjeta por grupo (B36: antes pedía ids vacíos y mostraba solo el primero).
-class PantallaMiEstadoDeLaSesion extends StatelessWidget {
-  const PantallaMiEstadoDeLaSesion({
-    super.key,
-    this.participanteId,
-    this.usuarioId,
-    this.grupoId,
-    this.nombreDelGrupo,
-  });
-  final String? participanteId;
-  final String? usuarioId;
-  final String? grupoId;
-  final String? nombreDelGrupo;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = participanteId;
-    final u = usuarioId;
-    if (p != null && p.isNotEmpty && u != null && u.isNotEmpty) {
-      return PantallaMiEstado(
-        participanteId: p,
-        usuarioId: u,
-        grupoId: grupoId,
-        nombreDelGrupo: nombreDelGrupo,
-      );
-    }
-    return const PantallaMisGrupos();
   }
 }

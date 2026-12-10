@@ -161,6 +161,15 @@ class CU10BandejaDeRecargasTest extends BaseDeBilletera {
 
         assertThat(vista.orden().estado()).isEqualTo("ACREDITADA");
         assertThat(vista.asientoId()).isPresent();
+        // H6.S2.M2: las lineas del asiento salen del mayor y cuadran (regla 91.2.1: debe = haber).
+        assertThat(vista.lineas()).hasSizeGreaterThanOrEqualTo(2);
+        var debe = vista.lineas().stream()
+                .map(l -> l.debe().monto())
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        var haber = vista.lineas().stream()
+                .map(l -> l.haber().monto())
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        assertThat(debe).isEqualByComparingTo(haber).isEqualByComparingTo("140.00");
         assertThat(vista.discrepancias()).extracting(d -> d.tipo()).containsExactly("MONTO_DISTINTO");
         assertThat(contar(
                         "SELECT count(*) FROM comun.registro_acceso_datos WHERE justificacion LIKE ?",
