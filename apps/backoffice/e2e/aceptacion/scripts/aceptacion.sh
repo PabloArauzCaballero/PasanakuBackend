@@ -20,7 +20,8 @@ else
   dueno() { lsof -t -iTCP:"$1" -sTCP:LISTEN 2>/dev/null | head -n 1; }
   bajar() { local p; p=$(dueno "$1"); [ -n "$p" ] && { pkill -TERM -P "$p" 2>/dev/null; kill -TERM "$p" 2>/dev/null; sleep 1; kill -KILL "$p" 2>/dev/null; }; true; }
 fi
-limpiar() { bajar "$PBO"; bajar "$PWEB"; [ "$MODO" = mock ] && bajar "$PAPI"; }
+PIDS_LANZADOS=""
+limpiar() { bajar "$PBO"; bajar "$PWEB"; [ "$MODO" = mock ] && bajar "$PAPI"; for q in $PIDS_LANZADOS; do pkill -TERM -P "$q" 2>/dev/null; kill -TERM "$q" 2>/dev/null; done; true; }
 trap limpiar EXIT INT TERM
 
 for p in "$PBO" "$PWEB"; do
@@ -33,8 +34,10 @@ espera() { # espera($1=url, $2=segundos) -> 0 si responde
 
 echo "== backoffice (ng serve) en $BASE_BO, proxy -> $BASE_API"
 ( cd "$RAIZ/apps/backoffice" && exec npx ng serve --port "$PBO" --host 127.0.0.1 --proxy-config e2e/aceptacion/proxy.aceptacion.mjs ) >"$LOG/servidor-bo-$MODO.log" 2>&1 &
+PIDS_LANZADOS="$PIDS_LANZADOS $!"
 echo "== web (ng serve) en $BASE_WEB"
 ( cd "$RAIZ/apps/web" && exec npx ng serve --port "$PWEB" --host 127.0.0.1 ) >"$LOG/servidor-web-$MODO.log" 2>&1 &
+PIDS_LANZADOS="$PIDS_LANZADOS $!"
 espera "$BASE_BO/ingreso" 420 || { echo "backoffice no arrancó"; tail -20 "$LOG/servidor-bo-$MODO.log"; exit 71; }
 espera "$BASE_WEB/" 420 || { echo "web no arrancó"; tail -20 "$LOG/servidor-web-$MODO.log"; exit 72; }
 # Calentamiento: la primera carga de Vite optimiza dependencias (se ve en el log del servidor) y no debe contarse contra ninguna prueba.
