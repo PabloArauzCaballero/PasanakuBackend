@@ -97,3 +97,42 @@ $ python3 scripts/inventario_endpoints.py --check
 endpoints relevados: 492 · hallazgos: 0
 $ python3 scripts/validar_flujos.py -> Sin fallas.
 $ python3 scripts/verificar_matriz_negativa.py --bajar-tope / --self-test / --escribir -> huecos 104 -> 98 (organizador 8 -> 2)
+--- tras integrar origin/dev ---
+scripts/generar_catalogo_operaciones.py rc=0
+scripts/generar_postman.py rc=0
+scripts/generar_gateway.py rc=0
+scripts/inyectar_metadata.py rc=0
+scripts/generar_ddl.py rc=0
+scripts/catalogo_de_datos.py --escribir rc=0
+scripts/matriz_de_pruebas.py rc=0
+scripts/generar_compose.py rc=0
+$ python3 scripts/verificar_criterios.py  rc=0 · Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_matriz_negativa.py  rc=0 · TOTAL con=185 huecos=98
+$ python3 scripts/verificar_matriz_negativa.py --self-test  rc=0 · PASS inválido: otro método del mismo caso de uso no cuenta
+$ python3 scripts/verificar_seguridad.py  rc=0 · TODO OK · 16 aviso(s)
+$ python3 scripts/verificar_contratos_limites.py  rc=0 · Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+$ python3 scripts/verificar_pruebas_web.py  rc=0 · La capa web esta cubierta segun ADR-043.
+$ python3 scripts/inventario_endpoints.py --check  rc=0 · El inventario esta alineado: todo lo implementado tiene contrato y viceversa.
+$ python3 scripts/validar_flujos.py  rc=0 · Sin fallas.
+$ ./gradlew spotlessApply testBarrido generateOpenApiClients --no-parallel
+BUILD SUCCESSFUL in 13s
+rc=0
+--- post-merge origin/dev: suites de los servicios tocados ---
+$ ./gradlew :servicios:organizador:{test,webTest,integrationTest} :servicios:identidad:{...} :servicios:grupos:{...} :servicios:publicidad:{test,webTest} :plataforma:comun-pruebas:test --continue
+BUILD SUCCESSFUL in 38s
+BUILD SUCCESSFUL in 54s
+BUILD SUCCESSFUL in 1s
+pre-merge organizador test: 15 pruebas, 0 fallos, 0 errores
+pre-merge organizador webTest: 62 pruebas, 0 fallos, 0 errores
+pre-merge organizador integrationTest: 53 pruebas, 0 fallos, 0 errores
+pre-merge identidad test: 217 pruebas, 0 fallos, 0 errores
+pre-merge identidad webTest: 204 pruebas, 0 fallos, 0 errores
+pre-merge identidad integrationTest: 352 pruebas, 0 fallos, 0 errores
+pre-merge grupos test: 146 pruebas, 0 fallos, 0 errores
+pre-merge grupos webTest: 193 pruebas, 0 fallos, 0 errores
+pre-merge grupos integrationTest: 391 pruebas, 0 fallos, 0 errores
+post-merge publicidad test: 107 pruebas, 0 fallos, 0 errores
+post-merge publicidad webTest: 130 pruebas, 0 fallos, 0 errores
+post-merge publicidad integrationTest: 219 pruebas, 0 fallos, 0 errores
+
+Nota: las suites de organizador/identidad/grupos son de ANTES del merge de origin/dev (el merge no toco esos servicios); solo publicidad se re-ejecuto despues.
