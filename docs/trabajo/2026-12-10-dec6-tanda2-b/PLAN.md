@@ -37,7 +37,7 @@
 ## H3 — Resto del anexo L4 y L6 (triage con código)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | (L4L6 H1.S3.M9) Resto del anexo L4: cada ficha localizada, cerrada con prueba o A MEDIAS con las cuatro respuestas | tabla por ficha en evidencia | evidencia/H3-L4-resto.md | HECHO · 2026-12-10: espejo de l4l6 H1.S3.M9, cerrada hoy. |
+| H3.S1.M1 | (L4L6 H1.S3.M9) Resto del anexo L4: cada ficha localizada, cerrada con prueba o A MEDIAS con las cuatro respuestas | tabla por ficha en evidencia | evidencia/H3-L4-resto.md | A MEDIAS · 2026-12-10: espejo de l4l6 H1.S3.M9, abierta por M10, M13 (alta) y M20. |
 | H3.S1.M2 | (L4L6 H1.S4.M4) Anexo L6 M05–M11 igual | tabla por ficha | evidencia/H3-L6-resto.md | HECHO (espejo de H1.S4.M4 del plan 2026-11-21-tanda2-l4l6, cerrado en dec11 lote5; evidencia en `docs/trabajo/2026-12-10-dec11-lote5/evidencia/` y REPORTE.md de esa carpeta) |
 | H3.S1.M3 | (L4L6 H2.S1.M4 / dec3) DoD de Flutter y simulado | `flutter test` y vitest de simulado | comandos | HECHO (evidencia/H3S1M3-flutter.txt; la fila de origen ya estaba HECHO por dec3/dec5) |
 
