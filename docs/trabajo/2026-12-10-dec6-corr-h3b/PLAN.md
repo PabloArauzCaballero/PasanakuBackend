@@ -27,7 +27,7 @@
 | H3.S3.M4 | Recargo por mora automático, anulable con contra-asiento, a favor del perjudicado | Nunca llega a cuentas de la empresa; reversa genera contra-asiento | `... --tests '*RecargoPorMoraTest'` y `*CURecargoPorMoraTest` | HECHO (3/3 + 3/3, `evidencia/h3s3m4-*`) |
 | H3.S3.M6 | Cierre del ciclo: devolución = aporte − parte del incobrable, desde el mayor; el fondo queda en cero | Suma devuelta + incobrable = saldo; sobrante cero | `... --tests '*CierreDelCicloTest'` y `*CUCierreDelCicloTest` | HECHO (4/4 + 3/3, `evidencia/h3s3m6-*`) |
 | H3.S3.M7 | Métrica de solvencia periódica con alerta publicada | Saldo bajo el umbral publica `fondo_en_alerta` una vez por evaluación | `... --tests '*CUSolvenciaPeriodicaTest'` | HECHO (3/3, `evidencia/h3s3m7-solvencia-periodica-junit.xml`) |
-| H3.S3.M8 | EXTERNA (Cumplimiento) — no se toca | — | — | BLOQUEADO |
+| H3.S3.M8 | Opinión de Cumplimiento sobre el fondo segregado (captación) y la cobertura con subrogación sin expediente | — | — | BLOQUEADO — DECISION_REQUIRED (decisión de negocio y regulatoria: la opinión escrita la emite Cumplimiento, no se puede simular ni inferir; regla 97.5.4). Dueño: Cumplimiento / Pablo. Las filas M1–M7 se cerraron sin depender de ella (parámetros sintéticos declarados). |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
