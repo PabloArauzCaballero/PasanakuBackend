@@ -25,7 +25,7 @@ public class LecturaDeRetiroRepositorio {
                                o.solicitada_en, o.ventana_enfriamiento_hasta,
                                i.usuario_id AS titular_id, i.tipo, i.entidad_financiera, i.enmascarado,
                                i.titular_nombre, i.titular_coincide, i.moneda AS i_moneda, i.verificado_en,
-                               i.bloqueado_hasta
+                               i.bloqueado_hasta, o.motivo_retencion
                           FROM nucleo_financiero.orden_retiro o
                           JOIN nucleo_financiero.instrumento_fondeo i ON i.id = o.instrumento_destino_id
                          WHERE o.id = ?""",
@@ -50,7 +50,8 @@ public class LecturaDeRetiroRepositorio {
                         Boolean.TRUE.equals(r.get("titular_coincide", Boolean.class)),
                         r.get("i_moneda", String.class).trim(),
                         r.get("verificado_en", OffsetDateTime.class),
-                        r.get("bloqueado_hasta", OffsetDateTime.class)));
+                        r.get("bloqueado_hasta", OffsetDateTime.class),
+                        r.get("motivo_retencion", String.class)));
     }
 
     /** Quien leyo la cuenta de destino de quien, cuando, desde donde y para que. Nunca el dato en si. */

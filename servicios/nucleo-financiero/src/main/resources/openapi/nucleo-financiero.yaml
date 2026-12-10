@@ -51,7 +51,8 @@ info:
     AP-CU11-11 (ya resuelto), AP-CU11-14 (cursor incompleto de la bandeja) y AP-CU11-17 (solo operador) dejan de emitirse y quedan reservados; AP-CU11-13 se sigue
     emitiendo, solo para `solicitarRetiro` (la clave ya identifica otro retiro). Un retiro que pasa los controles automaticos (cuenta destino verificada, enfriamiento tras el
     cambio de cuenta, limites por ventana CU-40, step-up de quien retira, bloqueos) nace AUTORIZADA y avanza sin
-    intervencion humana. Desaparecen `aportaya.retiro.doble-aprobacion-desde` y
+    intervencion humana. Conserva el monitoreo (H3.S5.M2): una alerta NO frena el retiro, deja `motivoRetencion` en la orden
+    para Cumplimiento; si el monitoreo cae, el retiro falla cerrado. Desaparecen `aportaya.retiro.doble-aprobacion-desde` y
     `aportaya.step-up.operadores.exigido-desde` de este servicio. Retiro del permiso RETIRO_APROBAR (semilla de roles)
     y de la columna `orden_retiro.requiere_doble_aprobacion`. Consumidores: backoffice (pantalla de aprobacion retirada
     en el mismo trabajo).
@@ -1874,6 +1875,7 @@ components:
         costo:             { $ref: '#/components/schemas/Dinero' }
         neto:              { $ref: '#/components/schemas/Dinero' }
         mfaVerificado:     { type: boolean, description: si quien SOLICITO presento segundo factor }
+        motivoRetencion:   { type: string, description: 'Codigo de la alerta del monitoreo (p. ej. MONTO_ALTO), si la hubo. La alerta no frena el retiro: no hay aprobacion humana (F2.L4.M01, H3.S5.M2). Ausente si salio sin alerta.' }
         solicitadaEn:      { type: string, format: date-time }
         ventanaEnfriamientoHasta: { type: string, format: date-time }
         destino:           { $ref: '#/components/schemas/DestinoDeRetiro' }

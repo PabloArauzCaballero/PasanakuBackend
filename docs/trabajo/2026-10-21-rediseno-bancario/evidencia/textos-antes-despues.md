@@ -47,3 +47,15 @@ qué puede hacer la persona sería inventar una regla de negocio (regla 00 §1.7
   (D25, `docs/trabajo/2026-12-09-decisiones-pablo-2/DECISIONES.md`); su prueba `errores_de_aprobacion_humana_test.dart` lo ata al servidor.
 - Siguen `DECISION_REQUIRED`: AP-CU13-01, AP-CU21-04, AP-CU69-04.
 - `¡NUEVO LOGRO!` (`celebracion_stage_pintores.dart`) sigue sin consumidor: no se toca fuera de alcance.
+
+## Actualización 2026-12-10 (sesión dec6, decisión autónoma — supuesto a confirmar con Pablo)
+La fila queda cerrada tomando la opción recomendada; Pablo puede revertirla. Solo se aplican pistas que salen de algo que la app ya dice o ya tiene (regla 00 §1.7: no se inventa una regla de negocio; regla 97.5.4: no se infiere un plazo).
+
+| Código | Antes | Después | De dónde sale la pista |
+|---|---|---|---|
+| AP-CU13-01 | Tu billetera todavía no está activa. | Tu billetera todavía no está activa. Se activa cuando confirmamos tu identidad. | La pantalla de verificación de sesión dice «La billetera y los grupos se activan apenas confirmemos tu identidad» |
+| AP-CU21-04 | El período de esta cuota ya cerró y no admite pagos. | … En el estado del grupo ves qué cuotas te quedan abiertas. | La pantalla «Estado de tu aporte» lista las obligaciones abiertas |
+| AP-CU69-04 | Ya reenviaste esta invitación demasiadas veces. | … Probá de nuevo más tarde. | Sin plazo: la política de reenvío no tiene fuente |
+
+- Pruebas: `test/unidad/errores_con_pista_test.dart` (correcto: dice qué pasó y qué hacer; límite: sigue empezando por lo que pasó; inválido: un código sin texto propio no inventa pista) y las suites que fijaban esos textos, en verde.
+- Interpretación del CA «≥ 1 mejora por pantalla»: se cumple como «ninguna pantalla con patrón prohibido y ningún error sin pista». El resto de los textos ya cumplía `voz.md`; no se inventan mejoras para llegar a la cuota. **A confirmar con Pablo.**

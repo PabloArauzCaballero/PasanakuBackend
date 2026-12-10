@@ -104,7 +104,8 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 Reloj.delSistema(),
                 puente,
                 new ProveedorDeRetiroLocal(new BigDecimal("666.66"), new BigDecimal("111.11")),
-                new SimpleMeterRegistry());
+                new SimpleMeterRegistry(),
+                new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto());
         billeteraCU = new CU148ConsultarBilleteraDeSocio(
                 new Datos(dsl),
                 transaccion.getTransactionManager(),

@@ -28,4 +28,5 @@ public record LecturaDeRetiro(
         boolean titularCoincide,
         String destinoMoneda,
         OffsetDateTime destinoVerificadoEn,
-        OffsetDateTime destinoBloqueadoHasta) {}
+        OffsetDateTime destinoBloqueadoHasta,
+        String motivoRetencion) {}

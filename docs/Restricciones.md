@@ -2016,7 +2016,7 @@ DECLARE
       -- nada en el backoffice. Se leen, no se escriben: asignar un rol sigue
       -- siendo cosa de CU-08, con su permiso.
       'asignacion_rol',
-      'sesion','token_verificacion','consentimiento','preferencia_notificacion',
+      'sesion','token_verificacion','consentimiento','preferencia_notificacion','progreso_tutorial',
       'referencia_personal','solicitud_baja','verificacion_kyc',
       'reputacion_usuario','cuenta_billetera','cuenta_bancaria_beneficiario',
       'instrumento_fondeo','respuesta_idempotente','reclamo_cliente',

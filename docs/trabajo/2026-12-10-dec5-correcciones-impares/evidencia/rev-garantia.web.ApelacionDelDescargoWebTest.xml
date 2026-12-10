@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.web.ApelacionDelDescargoWebTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:03:41.431Z" hostname="vm" time="5.068">
+  <properties/>
+  <testcase name="invalido · cuatro ojos: el mismo resolutor llega como 422 con su codigo AP-CU25-09" classname="bo.aportaya.garantia.web.ApelacionDelDescargoWebTest" time="0.506"/>
+  <testcase name="correcto · cumplimiento (INCUMPLIMIENTO_RESOLVER) resuelve y la decision llega al caso de uso" classname="bo.aportaya.garantia.web.ApelacionDelDescargoWebTest" time="0.121"/>
+  <testcase name="negativo · BOLA: apelar un expediente ajeno responde 404 AP-CU25-02, igual que uno inexistente (D4)" classname="bo.aportaya.garantia.web.ApelacionDelDescargoWebTest" time="0.018"/>
+  <testcase name="negativo · 401 sin token al resolver" classname="bo.aportaya.garantia.web.ApelacionDelDescargoWebTest" time="0.011"/>
+  <testcase name="negativo · 403: organizador, otro operador y participante no resuelven apelaciones" classname="bo.aportaya.garantia.web.ApelacionDelDescargoWebTest" time="0.02"/>
+  <testcase name="correcto · el participante apela: 201 y el argumento llega entero al caso de uso" classname="bo.aportaya.garantia.web.ApelacionDelDescargoWebTest" time="0.02"/>
+  <testcase name="negativo · 401 sin token y 403 sin rol de participante al apelar" classname="bo.aportaya.garantia.web.ApelacionDelDescargoWebTest" time="0.008"/>
+  <testcase name="limite · repetir la apelacion responde 200 con la misma" classname="bo.aportaya.garantia.web.ApelacionDelDescargoWebTest" time="0.009"/>
+  <system-out><![CDATA[05:03:41.557 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [bo.aportaya.garantia.web.ApelacionDelDescargoWebTest]: ApelacionDelDescargoWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+05:03:41.789 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration bo.aportaya.garantia.Aplicacion for test class bo.aportaya.garantia.web.ApelacionDelDescargoWebTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-10 05:03:42.662 [background-preinit] INFO  o.h.validator.internal.util.Version [app=garantia traza=sin-traza cu= usr=] - HV000001: Hibernate Validator 8.0.3.Final
+2026-12-10 05:03:42.768 [Test worker] INFO  b.a.g.w.ApelacionDelDescargoWebTest [app=garantia traza=sin-traza cu= usr=] - Starting ApelacionDelDescargoWebTest using Java 21.0.13.1 with PID 15220 (started by root in /home/user/work-b/servicios/garantia)
+2026-12-10 05:03:42.771 [Test worker] DEBUG b.a.g.w.ApelacionDelDescargoWebTest [app=garantia traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 05:03:42.773 [Test worker] INFO  b.a.g.w.ApelacionDelDescargoWebTest [app=garantia traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 05:03:45.697 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=garantia traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 05:03:45.705 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=garantia traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 05:03:45.706 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=garantia traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 05:03:45.708 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=garantia traza=sin-traza cu= usr=] - Completed initialization in 1 ms
+2026-12-10 05:03:45.746 [Test worker] INFO  b.a.g.w.ApelacionDelDescargoWebTest [app=garantia traza=sin-traza cu= usr=] - Started ApelacionDelDescargoWebTest in 3.825 seconds (process running for 6.732)
+2026-12-10 05:03:45.872 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=garantia traza=3e2990b8-c6a4-4321-a58d-9a013318ad56 cu= usr=] - Rutas sin sesion (0): ninguna
+2026-12-10 05:03:46.145 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=garantia traza=3e2990b8-c6a4-4321-a58d-9a013318ad56 cu=CU-25 usr=b3000000-0000-4000-8000-000000000011] - regla de negocio AP-CU25-09: La apelacion la resuelve otra persona: quien resolvio el descargo...
+2026-12-10 05:03:46.439 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=garantia traza=c509e458-604a-466f-bed2-e3f2d6d15250 cu= usr=] - acceso denegado: el rol ORGANIZADOR no tiene INCUMPLIMIENTO_RESOLVER
+2026-12-10 05:03:46.444 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=garantia traza=40f9fe88-4882-4e35-b983-8e012306d580 cu= usr=] - acceso denegado: el rol BACKOFFICE no tiene INCUMPLIMIENTO_RESOLVER
+2026-12-10 05:03:46.448 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=garantia traza=f848e622-9ace-4682-8602-f3f1236c96bf cu= usr=] - acceso denegado: el rol PARTICIPANTE no tiene INCUMPLIMIENTO_RESOLVER
+2026-12-10 05:03:46.451 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=garantia traza=66a89039-8090-4336-a274-1be3ae6217f8 cu= usr=] - acceso denegado: el rol ROL_QUE_NO_EXISTE_EN_EL_CATALOGO no tiene INCUMPLIMIENTO_RESOLVER
+2026-12-10 05:03:46.485 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=garantia traza=fd1c0406-145c-44de-90fa-3c526e53e69f cu= usr=] - acceso denegado: el rol ROL_QUE_NO_EXISTE_EN_EL_CATALOGO no tiene PARTICIPANTE
+]]></system-out>
+  <system-err><![CDATA[05:03:42,432 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 4
+05:03:42,433 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 6
+05:03:42,505 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+05:03:42,506 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+05:03:42,562 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ESTRUCTURADO] not referenced. Skipping further processing.
+]]></system-err>
+</testsuite>

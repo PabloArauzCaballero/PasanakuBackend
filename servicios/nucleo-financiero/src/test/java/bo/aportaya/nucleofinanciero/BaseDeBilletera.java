@@ -134,7 +134,8 @@ abstract class BaseDeBilletera {
                 Reloj.delSistema(),
                 puente,
                 proveedorDeRetiro,
-                metricas);
+                metricas,
+                new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto());
         reconciliacionCU =
                 new bo.aportaya.nucleofinanciero.trabajos.ReconciliacionDeRetiros(proveedorDeRetiro, retiroCU);
         transferenciaCU = new CU12TransferirSaldo(

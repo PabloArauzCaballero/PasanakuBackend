@@ -206,6 +206,9 @@ class CU36Test extends BaseDeTarifas {
         // El descuento del segmento se resta al centavo, y nunca deja la comision en
         // negativo: un beneficio mal configurado no genera un credito a favor.
         var e = escenario();
+        transaccion.execute(t -> precioCU.crear(
+                new EntradaSegmento("CUADRE-" + corto(), "Cuadre", Map.of("gruposCompletados", 3), 1), e.ctx()));
+        var elegido = transaccion.execute(t -> precioCU.resolver(Map.of("gruposCompletados", 3), e.ctx()));
 
         var salida = transaccion.execute(t -> cotizacionCU.cotizar(
                 new EntradaCotizacion(
@@ -217,7 +220,7 @@ class CU36Test extends BaseDeTarifas {
                         bob("10000.00"),
                         Optional.empty(),
                         Optional.of(bob("999.00")),
-                        Optional.empty()),
+                        Optional.of(elegido)),
                 e.ctx()));
 
         assertThat(salida.montoComision()).isEqualByComparingTo(bob("30.00"));

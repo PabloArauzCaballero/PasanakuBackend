@@ -34,10 +34,10 @@ public class OrdenRetiroRepositorio {
             Dinero neto,
             boolean mfaVerificado,
             Optional<OffsetDateTime> enfriamientoHasta,
+            Optional<String> motivoRetencion,
             String claveIdempotencia,
-            // H3.S1: el estado inicial lo decide el CU (AUTORIZADA automatica: no hay doble aprobacion, F2.L4.M01),
-            // nunca hardcodeado aca: esta clase es infraestructura, no la maquina de
-            // estados.
+            // H3.S1/S5.M2: el estado inicial lo decide el CU (AUTORIZADA: no hay doble aprobacion, F2.L4.M01; el
+            // monitoreo solo deja el motivo), nunca esta clase: es infraestructura, no la maquina de estados.
             String estadoInicial,
             Optional<UUID> cotizacionId,
             OffsetDateTime ahora) {
@@ -56,6 +56,7 @@ public class OrdenRetiroRepositorio {
                 .set(DSL.field("estado", String.class), estadoInicial)
                 .set(DSL.field("mfa_verificado", Boolean.class), mfaVerificado)
                 .set(DSL.field("ventana_enfriamiento_hasta", OffsetDateTime.class), enfriamientoHasta.orElse(null))
+                .set(DSL.field("motivo_retencion", String.class), motivoRetencion.orElse(null))
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
                 .set(DSL.field("cotizacion_id", UUID.class), cotizacionId.orElse(null))
                 .set(DSL.field("solicitada_en", OffsetDateTime.class), ahora)

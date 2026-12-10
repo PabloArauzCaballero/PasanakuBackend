@@ -631,6 +631,16 @@ entity "insignia_otorgada" as insigot {
   motivo_revocacion : VARCHAR(160) <<NULL>>
 }
 
+entity "logro_de_grupo" as logrogrp {
+  * id : UUID <<PK>>
+  --
+  # grupo_id : UUID <<FK, IDX>>
+  ciclo : SMALLINT <<CK: >= 1>>
+  codigo : VARCHAR(30)
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  otorgado_en : TIMESTAMPTZ
+}
+
 entity "etapa" as etapa {
   * id : UUID <<PK>>
   --

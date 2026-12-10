@@ -135,7 +135,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     @Permiso("INCUMPLIMIENTO_RESOLVER")
     public ResponseEntity<PaginaDeDescargosPendientes> listarDescargosPendientes(Integer pagina, Integer limite) {
         Traza.marcarCasoDeUso("CU-25", "descargos-pendientes");
-        var resultado = lectura.pendientes(pagina, limite, sesion.actual());
+        var resultado = lectura.pendientes(pagina, limite, sesion.actual(), OrigenDeLaPeticion.ip());
         var salida = new PaginaDeDescargosPendientes();
         salida.setPagina(pagina);
         salida.setLimite(limite);
@@ -158,7 +158,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     @Permiso("INCUMPLIMIENTO_RESOLVER")
     public ResponseEntity<VistaDeExpediente> consultarExpediente(UUID expedienteId) {
         Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
-        var v = lectura.expediente(expedienteId, sesion.actual());
+        var v = lectura.expediente(expedienteId, sesion.actual(), OrigenDeLaPeticion.ip());
         var salida = new VistaDeExpediente(
                 v.expedienteId(),
                 v.codigoExpediente(),

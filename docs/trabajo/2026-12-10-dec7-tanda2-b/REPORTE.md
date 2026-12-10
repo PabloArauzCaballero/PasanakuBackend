@@ -57,3 +57,28 @@ Ver `evidencia/` de esta carpeta: F1L4M13-login-sin-enumeracion.txt, F1L4M14-top
 - **A2 (a confirmar con Pablo/Cumplimiento):** M13 se cierra solo en la parte del login; la respuesta uniforme en el alta puede cambiar el contrato de la app.
 - **A3 (a confirmar con Pablo/Riesgos):** el encaje frena el alta y la autorización por moneda, no el cierre de órdenes ya en curso (el anexo y la regla 91 lo respaldan: no dejar dinero retenido).
 - **dec4 H2.S1.M1 — propuesta, no implementada:** (1) «recibido» = entrega neta (D23: deducciones solo deuda propia cubierta por el fondo); (2) «aportado» = aportes cobrados confirmados, sin recargos ni cobertura del fondo (D24: va al mayor aparte); (3) «masa» = suma desde el mayor (regla 91.1.5), no el saldo de la billetera; (4) prelación del CU-67 si Contabilidad la confirma, si no el cálculo simple aportado − recibido. Confirmar con Pablo/Contabilidad antes de escribir los tres productores (97.5.4).
+
+## Merge con el tren 3 (#881, `pablo/tren3-20261210`)
+
+Peldaño: TESTED en nucleo-financiero (integración contra PostgreSQL real); sin E2E ni prueba visual.
+
+- **F2.L4.M01 vigente**: D5 (`docs/trabajo/2026-12-08-decisiones-pablo/DECISIONES.md`) fija step-up en TODOS los retiros y no hay decisión posterior que reponga la aprobación humana. Se retira la aprobación (bandeja, `aprobarRetiro`, `EN_REVISION`, `requiere_doble_aprobacion`, `StepUpDeAprobacion`, y las pruebas y el rastro D9 de la bandeja que dependían de ello).
+- **Conservado del tren 3**: el puerto `MonitoreoDeRetiros` y `orden_retiro.motivo_retencion`. Una alerta ya NO frena el retiro (no hay quien lo libere): la orden nace AUTORIZADA con el motivo registrado, visible en `consultarRetiro` (AUDITORIA_LEER). Si el monitoreo cae, el retiro falla cerrado (nada escrito, saldo intacto). El step-up de quien retira se mantiene.
+- `MonitoreoDeRetirosPorMonto`: el umbral pasa a `aportaya.retiro.monitoreo.monto-alto-desde`; sin esa clave nunca alerta (no se inventa un monto, regla 97.5.4).
+- **Supuestos a confirmar con Pablo**: (1) que la alerta de monitoreo no bloquee; (2) que el umbral de `MONTO_ALTO` lo fije Cumplimiento. 
+- `barrido-3x2.e2e.ts` (del tren 3): se quitó `/operacion/retiros` y `RETIRO_APROBAR`. No se ejecutó.
+- PLAN dec5-atlas H1.S1.M4: se conservan los dos dobles del analizador de cuadros.
+- Generados regenerados, no editados: `generar_ddl.py` + `inyectar_metadata.py` (382 tablas, 4123 columnas), `generar_catalogo_operaciones.py`, `catalogo_de_datos.py --escribir` (438 tablas), `generar_postman.py`, `verificar_matriz_negativa.py --escribir`.
+
+### Evidencia
+```text
+psql -f sql/aplicar.sql (base 5433) corrida 1 rc=0, corrida 2 rc=0; requiere_doble_aprobacion=0 columnas, motivo_retencion=1
+./gradlew spotlessApply -> BUILD SUCCESSFUL
+:servicios:nucleo-financiero:test            32 clases, 151 tests, 0 fallos
+:servicios:nucleo-financiero:webTest         28 clases, 156 tests, 0 fallos
+:servicios:nucleo-financiero:integrationTest 135 clases, 690 tests, 0 fallos (BUILD SUCCESSFUL in 3m 18s)
+./gradlew testBarrido -> BUILD SUCCESSFUL
+verificar_boveda: TODO OK · verificar_criterios: sin divergencias · verificar_seguridad: TODO OK (0 bloquean) · verificar_matriz_negativa: rc=0
+```
+### No cubierto
+Otros servicios (solo se regeneraron sus catálogos/postman), E2E del backoffice, CI remoto.

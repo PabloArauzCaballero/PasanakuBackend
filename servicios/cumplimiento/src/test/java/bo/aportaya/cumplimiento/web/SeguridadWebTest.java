@@ -72,6 +72,10 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     @MockitoBean
     private CU52AtenderReclamo cu52;
 
+    // H3.S7.M1: el controlador de reclamos tambien recibe el ingreso propio.
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.IngresoPropioDeReclamo ingresoPropio;
+
     // Las colas del backoffice (carril A · H9) cuelgan del controlador: sin este doble no carga.
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private TableroDeCumplimientoWeb tableroDeCumplimiento;

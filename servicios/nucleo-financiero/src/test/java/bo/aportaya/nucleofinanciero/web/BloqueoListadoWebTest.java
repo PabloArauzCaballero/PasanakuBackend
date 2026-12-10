@@ -64,7 +64,7 @@ class BloqueoListadoWebTest extends BaseDeOperacionesWeb {
         "SUPERVISOR_CUMPLIMIENTO, BLOQUEO_AUTORIDAD_LEVANTAR"
     })
     void conPermiso(String rol, String permiso) throws Exception {
-        when(cu17.listar(any(), any(), any(), anyInt(), any())).thenReturn(unaFila());
+        when(cu17.listar(any(), any(), any(), anyInt(), any(), any())).thenReturn(unaFila());
 
         mvc.perform(get("/billetera/bloqueos").with(Sesiones.como(rol, permiso)))
                 .andExpect(status().isOk())
@@ -83,19 +83,26 @@ class BloqueoListadoWebTest extends BaseDeOperacionesWeb {
     @Test
     @DisplayName("limite · el filtro y el limite llegan al caso de uso; sin limite, 25")
     void filtroYLimite() throws Exception {
-        when(cu17.listar(any(), any(), any(), anyInt(), any())).thenReturn(unaFila());
+        when(cu17.listar(any(), any(), any(), anyInt(), any(), any())).thenReturn(unaFila());
 
         mvc.perform(get("/billetera/bloqueos")
                         .param("estado", "LEVANTADO")
                         .param("limite", "100")
                         .with(Sesiones.como("SUPERVISOR_CUMPLIMIENTO", "BLOQUEO_AUTORIDAD_LEVANTAR")))
                 .andExpect(status().isOk());
-        verify(cu17).listar(eq(Optional.of("LEVANTADO")), eq(Optional.empty()), eq(Optional.empty()), eq(100), any());
+        verify(cu17)
+                .listar(
+                        eq(Optional.of("LEVANTADO")),
+                        eq(Optional.empty()),
+                        eq(Optional.empty()),
+                        eq(100),
+                        any(),
+                        any());
 
         mvc.perform(get("/billetera/bloqueos")
                         .with(Sesiones.como("SUPERVISOR_CUMPLIMIENTO", "BLOQUEO_AUTORIDAD_LEVANTAR")))
                 .andExpect(status().isOk());
-        verify(cu17).listar(eq(Optional.empty()), eq(Optional.empty()), eq(Optional.empty()), eq(25), any());
+        verify(cu17).listar(eq(Optional.empty()), eq(Optional.empty()), eq(Optional.empty()), eq(25), any(), any());
     }
 
     @ParameterizedTest(name = "invalido · {0} con {1}: 403 y no se lee nada")
@@ -131,7 +138,7 @@ class BloqueoListadoWebTest extends BaseDeOperacionesWeb {
     @Test
     @DisplayName("invalido · cursor incompleto: 422 AP-CU17-06")
     void cursorIncompleto() throws Exception {
-        when(cu17.listar(any(), any(), any(), anyInt(), any()))
+        when(cu17.listar(any(), any(), any(), anyInt(), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(17, 6), "El cursor del listado va completo."));
 
         mvc.perform(get("/billetera/bloqueos")

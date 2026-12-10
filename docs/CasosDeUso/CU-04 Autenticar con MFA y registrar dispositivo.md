@@ -379,3 +379,5 @@ Entonces hay exactamente un bloqueo, 5 fallidos que cuentan y el resto ve la cue
 ## Ver también
 
 [[CU-08 Asignar y revocar roles de operador]] · [[CU-09 Cambiar credenciales y solicitar la baja]] · [[CU-11 Retirar saldo]] · [[CU-55 Gestionar un incidente de seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · [[Seguridad]] · [[Restricciones]] · [[CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos]]
+
+El avance de los tutoriales de quien ya ingresó (backoffice y app) se guarda en [[progreso_tutorial]]; no es evidencia de autenticación, es el estado de ayuda de la sesión (ADR-045, supuesto a confirmar con Pablo).

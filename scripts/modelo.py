@@ -403,6 +403,8 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # H3.S7.M3 · el logro «Grupo perfecto» se otorga una vez por ciclo y no se reescribe; se corrige con otro hecho.
+    "logro_de_grupo",
     # CU-134 · el expediente de una medida sobre la cuenta se prueba con filas que no se tocan.
     "evidencia_medida_cuenta",
     "historial_estado_medida_cuenta",

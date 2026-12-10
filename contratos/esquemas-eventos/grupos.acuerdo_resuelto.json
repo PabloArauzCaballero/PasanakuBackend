@@ -7,7 +7,8 @@
     "estado": {},
     "grupoId": {
       "type": "string"
-    }
+    },
+    "tipo": {}
   },
   "required": [
     "estado",

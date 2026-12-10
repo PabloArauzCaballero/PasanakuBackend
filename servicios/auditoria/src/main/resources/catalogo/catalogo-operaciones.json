@@ -11368,6 +11368,160 @@
     }
   },
   {
+    "id": "src-ingresarReclamoPropio",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/reclamos/propios",
+    "operationId": "ingresarReclamoPropio",
+    "modulo": "src",
+    "cu": "CU-52",
+    "proposito": "La persona reclama algo propio (un error de su calificacion, un cobro, un servicio)",
+    "explicacionNegocio": "El ingreso de CU-52 desde la app o la web: la persona que reclama es la del token, nunca una que venga en el cuerpo. El canal es APP y el punto de reclamo es el de la app. El plazo de respuesta se calcula y se guarda al ingresar (R-CON-01). Reintento seguro: el mismo reclamo abierto de la misma persona no se ingresa dos veces (200 y el mismo id). Exige PARTICIPANTE.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReclamoPropio",
+      "campos": [
+        {
+          "nombre": "categoria",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: COMISION, DATOS_PERSONALES, GRUPO, OPERACION_NO_RECONOCIDA",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "producto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo producto de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4000",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "montoReclamado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^[0-9]{1,12}(\\.[0-9]{1,2})?$",
+          "descripcion": "Importe decimal exacto, como cadena. Si viaja, viaja con `moneda`."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^[A-Z]{3}$",
+          "descripcion": "ISO-4217"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaReclamoPropio",
+      "campos": [
+        {
+          "nombre": "reclamoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reclamoId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INGRESADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "plazoRespuesta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo plazoRespuesta de la operación"
+        },
+        {
+          "nombre": "diasHabilesPlazo",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo diasHabilesPlazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "categoria": "COMISION",
+      "producto": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "montoReclamado": "Ejemplo de texto",
+      "moneda": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "estado": "INGRESADO",
+      "plazoRespuesta": "2026-10-20T14:30:00Z",
+      "diasHabilesPlazo": 1
+    },
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cierres diarios, conciliación de custodia y estados financieros",
+      "paso": "Paso operativo `ingresarReclamoPropio`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-52-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-consultarReclamo",
     "servicio": "src",
     "metodo": "GET",
@@ -34061,6 +34215,371 @@
     }
   },
   {
+    "id": "src-listarProgresoDeTutoriales",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/identidad/tutoriales/progreso",
+    "operationId": "listarProgresoDeTutoriales",
+    "modulo": "Tutoriales",
+    "cu": null,
+    "proposito": "El avance de quien tiene la sesion en sus tutoriales",
+    "explicacionNegocio": "Solo las filas propias y solo las que tienen avance: un tutorial reiniciado (`pendiente`) no aparece, igual que uno que nunca se empezo. Es una lectura de datos propios: no pide `Idempotency-Key`.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": [
+      {
+        "tutorialId": "Ejemplo de texto",
+        "version": "Ejemplo de texto",
+        "estado": "pendiente",
+        "pasoId": "Ejemplo de texto",
+        "indice": 0,
+        "iniciadoEn": "2026-10-20T14:30:00Z",
+        "terminadoEn": "2026-10-20T14:30:00Z",
+        "ultimaInteraccion": "2026-10-20T14:30:00Z",
+        "repeticiones": 0
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarProgresoDeTutoriales`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-guardarProgresoDeTutorial",
+    "servicio": "src",
+    "metodo": "PUT",
+    "ruta": "/identidad/tutoriales/progreso/{tutorialId}",
+    "operationId": "guardarProgresoDeTutorial",
+    "modulo": "Tutoriales",
+    "cu": null,
+    "proposito": "Guarda el avance propio en un tutorial (upsert; la misma fila dos veces deja lo mismo)",
+    "explicacionNegocio": "El tutorial lo fija la ruta; si el cuerpo trae otro `tutorialId` es 400. El dueño es el de la sesion. Un avance no retrocede el contador `repeticiones` ni cambia `iniciadoEn` de una fila ya existente.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ProgresoDeTutorial",
+      "campos": [
+        {
+          "nombre": "tutorialId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[a-z0-9-]+$; Máx: 64",
+          "descripcion": "Campo tutorialId de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 16",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: pendiente, en-progreso, completado, omitido",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pasoId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 64",
+          "descripcion": "Campo pasoId de la operación"
+        },
+        {
+          "nombre": "indice",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo indice de la operación"
+        },
+        {
+          "nombre": "iniciadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo iniciadoEn de la operación"
+        },
+        {
+          "nombre": "terminadoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminadoEn de la operación"
+        },
+        {
+          "nombre": "ultimaInteraccion",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimaInteraccion de la operación"
+        },
+        {
+          "nombre": "repeticiones",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo repeticiones de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ProgresoDeTutorial",
+      "campos": [
+        {
+          "nombre": "tutorialId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[a-z0-9-]+$; Máx: 64",
+          "descripcion": "Campo tutorialId de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 16",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: pendiente, en-progreso, completado, omitido",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pasoId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 64",
+          "descripcion": "Campo pasoId de la operación"
+        },
+        {
+          "nombre": "indice",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo indice de la operación"
+        },
+        {
+          "nombre": "iniciadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo iniciadoEn de la operación"
+        },
+        {
+          "nombre": "terminadoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminadoEn de la operación"
+        },
+        {
+          "nombre": "ultimaInteraccion",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimaInteraccion de la operación"
+        },
+        {
+          "nombre": "repeticiones",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo repeticiones de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "tutorialId": "Ejemplo de texto",
+      "version": "Ejemplo de texto",
+      "estado": "pendiente",
+      "pasoId": "Ejemplo de texto",
+      "indice": 0,
+      "iniciadoEn": "2026-10-20T14:30:00Z",
+      "terminadoEn": "2026-10-20T14:30:00Z",
+      "ultimaInteraccion": "2026-10-20T14:30:00Z",
+      "repeticiones": 0
+    },
+    "payloadRespuesta": {
+      "tutorialId": "Ejemplo de texto",
+      "version": "Ejemplo de texto",
+      "estado": "pendiente",
+      "pasoId": "Ejemplo de texto",
+      "indice": 0,
+      "iniciadoEn": "2026-10-20T14:30:00Z",
+      "terminadoEn": "2026-10-20T14:30:00Z",
+      "ultimaInteraccion": "2026-10-20T14:30:00Z",
+      "repeticiones": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `guardarProgresoDeTutorial`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-reiniciarProgresoDeTutorial",
+    "servicio": "src",
+    "metodo": "DELETE",
+    "ruta": "/identidad/tutoriales/progreso/{tutorialId}",
+    "operationId": "reiniciarProgresoDeTutorial",
+    "modulo": "Tutoriales",
+    "cu": null,
+    "proposito": "Reinicia el avance propio en un tutorial (empezar de cero; reiniciar lo que no esta es 204)",
+    "explicacionNegocio": "Reinicia el avance propio en un tutorial (empezar de cero; reiniciar lo que no esta es 204)",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_reiniciarProgresoDeTutorial",
+      "campos": [
+        {
+          "nombre": "tutorialId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro tutorialId"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "tutorialId": "1"
+    },
+    "payloadRespuesta": null,
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `reiniciarProgresoDeTutorial`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-listarPermisos",
     "servicio": "src",
     "metodo": "GET",
@@ -45500,6 +46019,13 @@
           "descripcion": "si quien SOLICITO presento segundo factor"
         },
         {
+          "nombre": "motivoRetencion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Codigo de la alerta del monitoreo (p. ej. MONTO_ALTO), si la hubo. La alerta no frena el retiro: no hay aprobacion humana (F2.L4.M01, H3.S5.M2). Ausente si salio sin alerta."
+        },
+        {
           "nombre": "solicitadaEn",
           "tipo": "string (date-time)",
           "requerido": true,
@@ -45543,6 +46069,7 @@
         "moneda": {}
       },
       "mfaVerificado": true,
+      "motivoRetencion": "Ejemplo de texto",
       "solicitadaEn": "2026-10-20T14:30:00Z",
       "ventanaEnfriamientoHasta": "2026-10-20T14:30:00Z",
       "destino": {

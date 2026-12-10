@@ -10,12 +10,12 @@
 | aportes | 25 | 25 | 18 | 16 | 2 |
 | auditoria | 22 | 16 | 11 | 11 | 0 |
 | conversaciones | 27 | 14 | 0 | 0 | 0 |
-| cumplimiento | 33 | 26 | 16 | 15 | 0 |
+| cumplimiento | 34 | 27 | 17 | 16 | 0 |
 | entregas | 20 | 20 | 17 | 17 | 5 |
 | erp | 24 | 16 | 24 | 24 | 0 |
 | garantia | 17 | 16 | 15 | 14 | 1 |
 | grupos | 41 | 33 | 18 | 13 | 0 |
-| identidad | 68 | 60 | 38 | 36 | 0 |
+| identidad | 71 | 63 | 38 | 36 | 0 |
 | inversiones | 20 | 16 | 20 | 20 | 0 |
 | kyc | 15 | 15 | 9 | 8 | 0 |
 | notificaciones | 13 | 13 | 10 | 10 | 0 |
@@ -24,7 +24,7 @@
 | publicidad | 68 | 43 | 30 | 27 | 0 |
 | tarifas | 18 | 16 | 14 | 14 | 0 |
 | transparencia | 25 | 21 | 18 | 15 | 0 |
-| **Total** | 495 | 408 | 295 | 272 | 12 |
+| **Total** | 499 | 412 | 296 | 273 | 12 |
 
 ## Por endpoint
 
@@ -128,6 +128,7 @@
 | cumplimiento | POST | `/cumplimiento/usuarios/{usuarioId}/pep` | `declararPep` | sí | — | — | — |
 | cumplimiento | GET | `/licencia/alcance` | `verificarAlcance` | sí | CU-46 | sí | — |
 | cumplimiento | GET | `/reclamos` | `listarBandejaDeReclamos` | sí | CU-52 | sí | — |
+| cumplimiento | POST | `/reclamos/propios` | `ingresarReclamoPropio` | sí | CU-52 | sí | — |
 | cumplimiento | GET | `/reclamos/usuarios/{usuarioId}/efecto` | `consultarEfectoDeReclamos` | sí | CU-52 | sí | — |
 | cumplimiento | GET | `/reclamos/{reclamoId}` | `consultarReclamo` | sí | CU-52 | sí | — |
 | cumplimiento | POST | `/reclamos/{reclamoId}/respuesta` | `responderReclamo` | sí | CU-52 | sí | — |
@@ -264,6 +265,9 @@
 | identidad | GET | `/identidad/participantes/{usuarioId}/medida-vigente` | `consultarMedidaVigente` | sí | CU-134 | sí | — |
 | identidad | POST | `/identidad/participantes/{usuarioId}/medidas` | `proponerMedidaDeCuenta` | sí | CU-134 | sí | — |
 | identidad | POST | `/identidad/participantes/{usuarioId}/revelaciones` | `revelarDatoDeParticipante` | sí | CU-134 | sí | — |
+| identidad | GET | `/identidad/tutoriales/progreso` | `listarProgresoDeTutoriales` | sí | — | — | — |
+| identidad | DELETE | `/identidad/tutoriales/progreso/{tutorialId}` | `reiniciarProgresoDeTutorial` | sí | — | — | — |
+| identidad | PUT | `/identidad/tutoriales/progreso/{tutorialId}` | `guardarProgresoDeTutorial` | sí | — | — | — |
 | identidad | GET | `/permisos` | `listarPermisos` | sí | — | — | — |
 | identidad | GET | `/roles` | `listarRoles` | sí | — | — | — |
 | identidad | POST | `/roles` | `crearRol` | sí | — | — | — |

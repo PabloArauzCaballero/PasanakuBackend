@@ -98,6 +98,7 @@ public class CU149RetirarSaldoDelSocio {
                 ordenes,
                 retenciones,
                 limites,
+                new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto(),
                 outbox,
                 reloj,
                 Counter.builder("withdrawal_requested_total").register(metricas),

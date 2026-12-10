@@ -46,7 +46,8 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
                 true,
                 "BOB",
                 java.time.OffsetDateTime.parse("2026-12-01T10:00:00Z"),
-                java.time.OffsetDateTime.parse("2026-12-03T10:00:00Z"));
+                java.time.OffsetDateTime.parse("2026-12-03T10:00:00Z"),
+                "MONTO_ALTO");
         return new bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.Vista(o, vigente);
     }
 
@@ -77,6 +78,7 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("AUTORIZADA"))
                 .andExpect(jsonPath("$.neto.monto").value("5995.00"))
+                .andExpect(jsonPath("$.motivoRetencion").value("MONTO_ALTO"))
                 .andExpect(jsonPath("$.destino.enmascarado").value("****1234"))
                 .andExpect(jsonPath("$.destino.titularNombre").value("Titular Sintetico"))
                 .andExpect(jsonPath("$.destino.ultimoCambioEn").exists())

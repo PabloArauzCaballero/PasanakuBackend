@@ -55,7 +55,8 @@ public class CU11RetirarSaldo {
             Reloj reloj,
             @Value("${aportaya.custodia.cuenta-puente}") UUID cuentaPuenteDeCustodia,
             ProveedorDeRetiro proveedor,
-            MeterRegistry metricas) {
+            MeterRegistry metricas,
+            bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros monitoreo) {
         this.datos = datos;
         this.ordenes = ordenes;
         this.proveedor = proveedor;
@@ -74,6 +75,7 @@ public class CU11RetirarSaldo {
                 ordenes,
                 retenciones,
                 limites,
+                monitoreo,
                 outbox,
                 reloj,
                 retirosSolicitados,
