@@ -91,8 +91,9 @@ class ComisionSinDescuentosResilienciaTest extends BaseDeTarifas {
         assertThat(dev.estado()).isEqualTo("DEVENGADO");
         assertThat(dev.montoTotal()).isEqualByComparingTo(bob("18.00"));
         // EXPANDIR (F1.L5.M14): la columna ya no se escribe; queda en su DEFAULT 0 hasta que CONTRAER_L5M14 la quite.
-        assertThat(contar("SELECT count(*)::int FROM tarifas.devengo_comision WHERE id = '" + dev.devengoId()
-                        + "' AND monto_descuento = 0"))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM tarifas.devengo_comision WHERE id = ? AND monto_descuento = 0",
+                        dev.devengoId()))
                 .isEqualTo(1);
     }
 
