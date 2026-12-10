@@ -111,7 +111,6 @@ class GruposControllerWebTest {
         @DisplayName(
                 "EJEC11 H9 · el orden no se elige: un alta con modalidadTurnos o permuta se rechaza (lista blanca)")
         void elOrdenNoSeElige(String campo) throws Exception {
-            when(afuera.organizadorHabilitadoDelUsuario(any())).thenReturn(java.util.Optional.of(UUID.randomUUID()));
             crear(GRUPO_NUEVO.replaceFirst("\\{", "{" + campo + ",")).andExpect(status().isBadRequest());
             verifyNoInteractions(cu20);
         }
@@ -134,7 +133,6 @@ class GruposControllerWebTest {
         @ValueSource(strings = {"NINGUNO", "DESCONOCIDO", ""})
         @DisplayName("CU-20 · un creador sin el KYC minimo (o con un nivel que no se entiende) no abre grupo")
         void creadorSinKycSuficiente(String nivel) throws Exception {
-            when(afuera.organizadorHabilitadoDelUsuario(any())).thenReturn(java.util.Optional.of(UUID.randomUUID()));
             when(afuera.nivelDeKyc(any())).thenReturn(nivel);
             crear(GRUPO_NUEVO)
                     .andExpect(status().isUnprocessableEntity())
@@ -145,7 +143,6 @@ class GruposControllerWebTest {
         @Test
         @DisplayName("CU-20 · sin respuesta de identidad el nivel es NINGUNO: no se abre grupo")
         void creadorSinRespuestaDeIdentidad() throws Exception {
-            when(afuera.organizadorHabilitadoDelUsuario(any())).thenReturn(java.util.Optional.of(UUID.randomUUID()));
             crear(GRUPO_NUEVO).andExpect(status().isUnprocessableEntity());
             verifyNoInteractions(cu20);
         }
@@ -161,7 +158,6 @@ class GruposControllerWebTest {
         @Test
         @DisplayName("CU-20 · 202: el grupo queda PEDIDO, no armado")
         void crearGrupo() throws Exception {
-            when(afuera.organizadorHabilitadoDelUsuario(any())).thenReturn(java.util.Optional.of(UUID.randomUUID()));
             when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
             // La etapa del organizador (2026-10-30): ALTA solo trae un desbloqueo PROPUESTO, que no limita.
             when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("800.00"));
