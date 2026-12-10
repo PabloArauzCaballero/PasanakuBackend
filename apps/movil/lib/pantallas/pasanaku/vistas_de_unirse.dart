@@ -8,6 +8,7 @@ import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../navegacion/invitacion_pendiente.dart';
 import 'textos_invitacion.dart';
 
 // Los estados de «Invitación al grupo» (verificando, falta ingresar, ingresó, falló). Salen
@@ -39,13 +40,13 @@ class VerificandoInvitacion extends StatelessWidget {
 
 /// Sin sesión: se ofrece ingresar o crear la cuenta y volver a este mismo enlace.
 class IngresoRequerido extends StatelessWidget {
-  const IngresoRequerido({super.key, required this.retorno, this.antesDeSalir});
+  const IngresoRequerido({super.key, this.antesDeSalir});
 
   /// Guarda el secreto fuera de la URL (SEG-005) antes de ir a ingresar o registrarse.
   final Future<void> Function()? antesDeSalir;
 
-  /// La ruta a la que se vuelve tras ingresar, ya codificada para la URL.
-  final String retorno;
+  /// SEG-005: la URL de ingreso lleva solo el marcador; el código queda en el almacén seguro.
+  static final retorno = Uri.encodeComponent(rutaDeInvitacionPendiente);
 
   @override
   Widget build(BuildContext context) {

@@ -132,10 +132,11 @@ class _PantallaUnirseState extends ConsumerState<PantallaUnirse> {
     }
   }
 
+  Future<void> _guardarInvitacion() =>
+      ref.read(invitacionPendienteProvider).guardar(widget.codigo);
+
   @override
   Widget build(BuildContext context) {
-    // SEG-005: la URL de ingreso lleva el marcador; el código queda en el almacén seguro.
-    final retorno = Uri.encodeComponent(rutaDeInvitacionPendiente);
     final detalle = _detalle;
     return Scaffold(
       body: SafeArea(
@@ -154,12 +155,7 @@ class _PantallaUnirseState extends ConsumerState<PantallaUnirse> {
                 cuerpo: [
                   if (_cargando) const VerificandoInvitacion(),
                   if (_necesitaIngreso)
-                    IngresoRequerido(
-                      retorno: retorno,
-                      antesDeSalir: () => ref
-                          .read(invitacionPendienteProvider)
-                          .guardar(widget.codigo),
-                    ),
+                    IngresoRequerido(antesDeSalir: _guardarInvitacion),
                   if (detalle != null) ...[
                     TarjetaDelGrupo(detalle: detalle),
                     const SizedBox(height: Espacio.s4),
