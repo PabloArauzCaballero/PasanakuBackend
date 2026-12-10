@@ -174,7 +174,7 @@ class CU80CanalPushTest extends BaseDeCanalPush {
     }
 
     @Test
-    @DisplayName("repeticion: la baja del push dos veces deja un canal dado de baja; la segunda no toca nada y no falla")
+    @DisplayName("reintento: la baja del push dos veces deja un canal dado de baja; la segunda no toca nada y no falla")
     void bajaDosVeces() {
         UUID ana = fixtura.usuario();
         alta(ana, T1, "ANDROID");

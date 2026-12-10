@@ -20,8 +20,20 @@ Servicios de L5.M09: transparencia, notificaciones, auditoria, tarifas, erp, pub
 ## Consultas por POST (no mutan; no llevan cabecera)
 `verificarSupresion`, `resolverPrecio`.
 
-## Defectos reales encontrados (la repetición hoy duplica el efecto y no hay clave que lo evite)
-1. `emitirAvisoInterno` (notificaciones): cada POST crea otro `aviso_interno`; la tabla no tiene columna de clave. Corregirlo exige columna + índice único en el modelo, regenerar DDL y jOOQ y declarar el header en el contrato (cambio compatible).
-2. `publicarTarifario` (tarifas): cada POST clona otra versión del tarifario y emite otro `tarifas.tarifario_en_preaviso`. Mismo remedio: clave persistida con índice único.
+## Defectos reales encontrados y corregidos (dec7, supuesto a confirmar con Pablo: cabecera OPCIONAL, cambio aditivo)
+1. `emitirAvisoInterno` (notificaciones 1.1.0): columna `aviso_interno.clave_idempotencia` + índice único parcial `uq_aviso_interno_clave` (R-NOT-04); `INSERT … ON CONFLICT … DO NOTHING` y, si no insertó, devuelve el aviso original.
+2. `publicarTarifario` (tarifas 2.1.0): columna `tarifario.clave_idempotencia` + índice único parcial `uq_tarifario_clave` (R-TAR-21); candado de asesoría por clave, replay de la versión ya publicada, sin otro evento.
 
-Ninguna de las dos mueve dinero por sí sola (el tarifario nuevo no rige hasta `ponerTarifarioVigente`, que sí es idempotente).
+Pruebas (Postgres real, `integrationTest`; web con mocks, `webTest`):
+```
+CU34Test            tests=10 failures=0 errors=0  (reintento: misma clave -> mismo tarifarioNuevoId/cambioId; 1 fila con la clave; 1 cambio_tarifario)
+AvisoInternoRepositorioTest tests=11 failures=0 errors=0  (misma clave -> mismo id y 1 fila; sin clave/otra clave -> 4 filas)
+CU80CanalPushTest   tests=11 failures=0 errors=0
+:servicios:notificaciones:webTest, :servicios:tarifas:webTest  BUILD SUCCESSFUL (la cabecera llega al caso de uso)
+```
+Esquema: `scripts/generar_ddl.py` (sin pendientes), `catalogo_de_datos.py --escribir`, `generar_catalogo_operaciones.py`, `generar_postman.py`; `verificar_criterios.py`: «Sin divergencias entre la boveda y el codigo».
+
+## Sin cubrir
+- Una clave por usuario no se modela: la clave es única globalmente (un UUID por petición).
+- El replay de `publicarTarifario` devuelve el estado ACTUAL de la versión (no el del momento de la primera respuesta).
+- Verificación de «segundo intento = un efecto» una por una para las 6 operaciones de transparencia no se hizo (solo el detector).

@@ -192,4 +192,36 @@ class AvisoInternoRepositorioTest extends BaseDeNotificaciones {
                 .isEqualTo(fecha);
         assertThat(consultar(operador, Set.of(), true).getTotalNoLeidos()).isZero();
     }
+
+    @Test
+    @DisplayName("dec7 M4 · la misma Idempotency-Key emite un solo aviso: el reintento devuelve el mismo id")
+    void emitirConLaMismaClave() {
+        UUID clave = UUID.randomUUID();
+        var entrada = new EntradaAvisoInterno("Una vez", "Mensaje de prueba", EntradaAvisoInterno.TipoEnum.ALERTA)
+                .usuarioId(operador);
+
+        AvisoInterno primero = transaccion.execute(s -> avisos.emitir(entrada, clave, ctx));
+        AvisoInterno segundo = transaccion.execute(s -> avisos.emitir(entrada, clave, ctx));
+
+        assertThat(segundo.getId()).isEqualTo(primero.getId());
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT count(*) FROM notificaciones.aviso_interno WHERE usuario_id = ?", operador))
+                .isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName("dec7 M4 · sin clave o con otra clave cada emision es un aviso nuevo (comportamiento de antes)")
+    void sinClaveOtraClaveEsOtroAviso() {
+        var entrada = new EntradaAvisoInterno("Otra", "Mensaje de prueba", EntradaAvisoInterno.TipoEnum.INFO)
+                .usuarioId(operador);
+
+        transaccion.execute(s -> avisos.emitir(entrada, ctx));
+        transaccion.execute(s -> avisos.emitir(entrada, ctx));
+        transaccion.execute(s -> avisos.emitir(entrada, UUID.randomUUID(), ctx));
+        transaccion.execute(s -> avisos.emitir(entrada, UUID.randomUUID(), ctx));
+
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT count(*) FROM notificaciones.aviso_interno WHERE usuario_id = ?", operador))
+                .isEqualTo(4L);
+    }
 }

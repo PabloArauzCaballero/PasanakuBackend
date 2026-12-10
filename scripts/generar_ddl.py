@@ -83,6 +83,11 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-10 · dec7 H1.S1.M4 (regla 91.1.4, supuesto a confirmar con Pablo): la clave de la peticion que emite un
+    # aviso interno y la que publica una version de tarifario. Un reintento con la misma clave devuelve la fila
+    # original y no crea otra. NULL en las filas de antes y en quien no manda la cabecera (contrato 1.1.0, aditivo).
+    ("aviso_interno", "clave_idempotencia"),
+    ("tarifario", "clave_idempotencia"),
     # 2026-12-10 · tanda2-l3l5 H1.S1.M8 (regla 91.1.2): la moneda al lado de cada importe de `grupos`. NULL solo en
     # las filas de antes; un disparador la completa desde `grupo.moneda` en toda fila nueva (docs/Restricciones.md).
     ("periodo", "moneda"),
