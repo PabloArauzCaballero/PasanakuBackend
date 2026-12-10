@@ -1,6 +1,6 @@
 # Reporte — dec6: filas abiertas de backoffice, cierres y correcciones
 
-> **AVANCE: 5 / 6 — 83,3 %.** (microtareas HECHO / total del plan `2026-12-10-dec6-backoffice`; la regresión de identidad H2.S1.M5 sigue en curso. Las filas de los 9 planes de origen que siguen A MEDIAS se listan abajo.)
+> **AVANCE: 6 / 6 — 100,0 %.** (microtareas HECHO / total del plan `2026-12-10-dec6-backoffice`. Las filas de los 9 planes de origen que siguen A MEDIAS se listan abajo.)
 
 - Fecha: 2026-12-10 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/dec6-backoffice-20261210` (desde `origin/pablo/tren-20261209` + merge de `dec5-backoffice-cierres`)
 - Peldaño de evidencia alcanzado: `TESTED` en identidad (tests dirigidos con base real y rol real) y backoffice (specs, typecheck, lint). Ninguna fila subió a `VERIFIED`: no se recorrió contra TEST ni con navegador.
@@ -9,7 +9,7 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 (origen 10-17 H5.S1.M1) | Los 7 roles nuevos de Atlas con equivalente heredan sus permisos; `MERCHANT_OPERATIONS` sin permisos | `generar_semillas.py` ×2 + `SegregacionDeFuncionesTest` | PASS 25/25 (`evidencia/h1-*.txt`) |
-| H2.S1.M1–M4 (origen 10-24 H4.S1.M4) | Progreso de tutoriales en el servidor y backoffice contra él | `integrationTest` 8/8, `webTest` 6/6, `yarn ng test` 99/99, `yarn typecheck`, `yarn lint` | PASS (`evidencia/h2-*.txt`) |
+| H2.S1.M1–M4 (origen 10-24 H4.S1.M4) | Progreso de tutoriales en el servidor y backoffice contra él | `integrationTest` 8/8, `webTest` 6/6, `yarn ng test` 99/99, `yarn typecheck`, `yarn lint` | PASS (`evidencia/h2-*.txt`); regresión de identidad: `integrationTest` 365/0 fallos, `test`, `webTest`, `testBarrido` OK |
 
 ## A medias
 (ver plan; se completa al cierre)
