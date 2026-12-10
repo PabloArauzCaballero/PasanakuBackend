@@ -7,7 +7,7 @@ import java.util.Optional;
  * De cuenta LOGICA a codigo del plan de cuentas.
  *
  * <p>Los servicios que proponen un asiento (garantia, entregas) hablan de bolsillos —CAJA_EMPRESA,
- * RESERVA_RESPALDO, POZO_GRUPO— y no conocen el plan de cuentas. Cual codigo real corresponde a cada
+ * FONDO_DE_GARANTIA, POZO_GRUPO— y no conocen el plan de cuentas. Cual codigo real corresponde a cada
  * uno lo decide contabilidad (ambiguedad A5 del carril C): este servicio NO lo inventa. Sin mapeo la
  * respuesta es vacio y quien consume rechaza, sin registrar nada.
  */

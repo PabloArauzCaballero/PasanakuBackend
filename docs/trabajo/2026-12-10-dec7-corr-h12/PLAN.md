@@ -18,7 +18,7 @@ Se heredan S1–S3 de dec6-corr-h12 y A1–A3 de dec6-corr-h3d. Nuevas se regist
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Renombrar cuenta lógica `RESERVA_RESPALDO` → `FONDO_DE_GARANTIA` en nucleo-financiero, garantia, entregas, semillas y compose | ya no existe el nombre `RESERVA_RESPALDO` fuera de la historia | `grep` vacío + suites dirigidas | TODO |
+| H1.S1.M1 | Renombrar cuenta lógica `RESERVA_RESPALDO` → `FONDO_DE_GARANTIA` en nucleo-financiero, garantia, entregas, semillas y compose | ya no existe el nombre `RESERVA_RESPALDO` fuera de la historia | `grep` vacío + suites dirigidas | HECHO · `evidencia/h1s1m1-renombre-cuenta.txt` (62 pruebas, 0 fallos; cuenta lógica `FONDO_DE_GARANTIA`, supuesto S3 a confirmar con Pablo; las cuentas 9.x sintéticas siguen: mapean también POZO_GRUPO y otras) |
 | H1.S1.M2 | Huecos de la matriz negativa (67): pruebas o reconocimiento del escáner | tope baja | `verificar_matriz_negativa.py` | TODO |
 | H1.S1.M3 | Clave del anunciante de `publicidad` por creador del grupo con KYC (S2) | sin `organizador_id` | suites `publicidad` | TODO |
 | H1.S1.M4 | `POST /reclamos/propios` (h3d H2.S1.M1) | participante ingresa reclamo, idempotente | webTest + integración | TODO |

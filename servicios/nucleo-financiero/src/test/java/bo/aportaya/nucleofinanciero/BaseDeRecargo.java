@@ -8,7 +8,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
 
 /**
- * Lo común de las pruebas del recargo por mora en el mayor (tableros, H1 y H8): el mapeo de {@code RESERVA_RESPALDO},
+ * Lo común de las pruebas del recargo por mora en el mayor (tableros, H1 y H8): el mapeo de {@code FONDO_DE_GARANTIA},
  * la billetera de sistema del fondo y el evento de un recargo cobrado.
  */
 abstract class BaseDeRecargo extends BaseDeAportes {
@@ -19,7 +19,7 @@ abstract class BaseDeRecargo extends BaseDeAportes {
     static void mapeoDelFondo() {
         reservaRespaldo = "RR.BOB." + UUID.randomUUID().toString().substring(0, 6);
         contable.cuentaDeMovimiento(reservaRespaldo, "PASIVO", "ACREEDORA", "BOB");
-        MAPEO.put("RESERVA_RESPALDO.BOB", reservaRespaldo);
+        MAPEO.put("FONDO_DE_GARANTIA.BOB", reservaRespaldo);
     }
 
     /** La billetera de sistema del fondo en BOB: la sembrada si existe, o una creada (los contenedores se comparten). */

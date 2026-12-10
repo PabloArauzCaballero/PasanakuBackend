@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Tableros · H1.S2.M1 — el recargo por mora cobrado va al FONDO DE GARANTIA, no al pozo del grupo (D1). La billetera
  * del participante baja, la de sistema {@code FONDO_GARANTIA} sube, la del grupo no se mueve, y el mayor asienta DEBE
- * usuarios / HABER {@code RESERVA_RESPALDO}.
+ * usuarios / HABER {@code FONDO_DE_GARANTIA}.
  */
 class CUConsumoDeRecargoTest extends BaseDeRecargo {
 
@@ -120,7 +120,7 @@ class CUConsumoDeRecargoTest extends BaseDeRecargo {
     void sinMapeoDelFondo() {
         var a = aporte("100.00");
         var sinReserva = new HashMap<>(MAPEO);
-        sinReserva.remove("RESERVA_RESPALDO.BOB");
+        sinReserva.remove("FONDO_DE_GARANTIA.BOB");
         var consumoSinReserva = armar(libroReal, sinReserva);
         var e = recargo(a, "25.00");
 
