@@ -75,14 +75,14 @@ public class ConsumidorDePeriodoRecaudadoKafka {
         }
     }
 
-    private static String texto(JsonNode cuerpo, String campo) {
+    static String texto(JsonNode cuerpo, String campo) {
         if (!cuerpo.hasNonNull(campo) || cuerpo.get(campo).asText().isBlank()) {
             throw new IllegalArgumentException("El evento no trae " + campo);
         }
         return cuerpo.get(campo).asText();
     }
 
-    private static String cabecera(ConsumerRecord<String, String> registro, String nombre) {
+    static String cabecera(ConsumerRecord<String, String> registro, String nombre) {
         Header h = registro.headers().lastHeader(nombre);
         if (h == null || h.value() == null) {
             throw new IllegalArgumentException("Falta la cabecera " + nombre);

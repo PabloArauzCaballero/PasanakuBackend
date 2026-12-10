@@ -5661,7 +5661,7 @@ Las tres fechas (`fechaLimitePago`, `fechaFinGracia`, `fechaEntregaPrevista`) ex
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-29 Devolver los aportes del fondo de garantía · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-72 Sellar el bloque de transparencia (`consultarExcepcionesDelGrupo`, `consultarHechosDelGrupo`, `listarBloques`, `sellarBloque`, `sellarBloqueDesdeElMayor`) · CU-81 Programar recordatorios de aporte
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`. La referencian `aportes.obligacion_aporte`, `entregas.entrega_fondo`, `garantia.cobertura_incumplimiento`, `garantia.registro_incumplimiento`, `transparencia.metrica_grupo`, `turno`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`. La referencian `aportes.obligacion_aporte`, `entregas.entrega_fondo`, `garantia.cobertura_incumplimiento`, `garantia.registro_incumplimiento`, `transparencia.metrica_grupo`, `turno`. Reglas nombradas: `ck_periodo_moneda`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5674,6 +5674,7 @@ Las tres fechas (`fechaLimitePago`, `fechaFinGracia`, `fechaEntregaPrevista`) ex
 | `fecha_entrega_prevista` | DATE | Marca temporal o fecha de entrega prevista en `periodo`. | DATE, obligatoria. | NINGUNA |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `monto_objetivo` | DECIMAL(14,2) | Importe monetario correspondiente a objetivo en `periodo`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `monto_recaudado` | DECIMAL(14,2) | Importe monetario correspondiente a recaudado en `periodo`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `cupos_morosos` | SMALLINT | Atributo que representa cupos morosos en el modelo de `periodo`. | SMALLINT, obligatoria. | NINGUNA |
 | `cuotas_confirmadas` | SMALLINT | Atributo que representa cuotas confirmadas en el modelo de `periodo`. | SMALLINT, opcional. | NINGUNA |
@@ -5858,7 +5859,7 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 
 **Casos de uso que la nombran.** CU-65 Retirarse de un grupo (`solicitarRetiro`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.plan_regularizacion`, `participante`. Reglas nombradas: `ck_retiro_deudor_con_plan`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.plan_regularizacion`, `participante`. Reglas nombradas: `ck_retiro_deudor_con_plan`, `ck_solicitud_retiro_moneda`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5871,6 +5872,7 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 | `plan_regularizacion_id` | UUID | Referencia por clave foránea a la entidad `plan_regularizacion`. | UUID, opcional, referencia a `plan_regularizacion`. | NINGUNA |
 | `requiere_reemplazo` | BOOLEAN | Atributo que representa requiere reemplazo en el modelo de `solicitud_retiro`. | BOOLEAN, obligatoria. | NINGUNA |
 | `liquidacion_calculada` | DECIMAL(14,2) | Atributo que representa liquidacion calculada en el modelo de `solicitud_retiro`. | DECIMAL(14,2), obligatoria. | NINGUNA |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 
 ### `sorteo_turnos`
 
@@ -5947,7 +5949,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Casos de uso que la nombran.** CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `acuerdo`, `cupo`, `participante`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `acuerdo`, `cupo`, `participante`. Reglas nombradas: `ck_traspaso_cupo_moneda`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5957,6 +5959,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `participante_destino_id` | UUID | Referencia por clave foránea a la entidad `participante`. | UUID, obligatoria, referencia a `participante`. | NINGUNA |
 | `motivo` | VARCHAR(30) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(30), obligatoria. | NINGUNA |
 | `deuda_transferida` | DECIMAL(14,2) | Atributo que representa deuda transferida en el modelo de `traspaso_cupo`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `derecho_cobro_transferido` | BOOLEAN | Atributo que representa derecho cobro transferido en el modelo de `traspaso_cupo`. | BOOLEAN, obligatoria. | NINGUNA |
 | `aprobado_por_acuerdo_id` | UUID | Referencia por clave foránea a la entidad `acuerdo`. | UUID, opcional, referencia a `acuerdo`. | NINGUNA |
 | `fecha` | TIMESTAMPTZ | Fecha calendario correspondiente al devengo o ejecución de la operación. | TIMESTAMPTZ, obligatoria. | NINGUNA |
@@ -5976,7 +5979,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `autorizarEntrega`, `refondearPozo`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-62 Permutar turnos entre participantes · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-137 Asignar el orden de cobro por calificación (`iniciarGrupo`, `verificarSorteo`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cupo`, `grupo`, `periodo`. La referencian `entregas.entrega_fondo`, `entregas.fondeo_entrega`. Reglas nombradas: `uq_turno_periodo`, `uq_turno_orden`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cupo`, `grupo`, `periodo`. La referencian `entregas.entrega_fondo`, `entregas.fondeo_entrega`. Reglas nombradas: `uq_turno_periodo`, `uq_turno_orden`, `ck_turno_moneda`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5988,6 +5991,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria. | NINGUNA |
 | `criterio_asignacion` | VARCHAR(25) | Atributo que representa criterio asignacion en el modelo de `turno`. | VARCHAR(25), obligatoria. | NINGUNA |
 | `monto_estimado_cobro` | DECIMAL(14,2) | Importe monetario correspondiente a estimado cobro en `turno`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `confirmado_en` | TIMESTAMPTZ | Marca temporal o fecha de confirmado en `turno`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `voto_participante`
