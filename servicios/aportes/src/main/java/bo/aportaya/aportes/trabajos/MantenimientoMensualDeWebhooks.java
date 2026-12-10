@@ -44,7 +44,7 @@ public class MantenimientoMensualDeWebhooks {
             MantenimientoDeParticionesDeWebhook mantenimiento,
             MeterRegistry metricas,
             Reloj reloj,
-            @Value("${aportaya.aportes.webhook.eliminar-particiones-sueltas:true}") boolean eliminar) {
+            @Value("${aportaya.aportes.webhook.eliminar-particiones-sueltas:false}") boolean eliminar) {
         this.mantenimiento = mantenimiento;
         this.metricas = metricas;
         this.reloj = reloj;
