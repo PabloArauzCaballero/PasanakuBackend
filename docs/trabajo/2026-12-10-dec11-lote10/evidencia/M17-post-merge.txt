@@ -1,0 +1,4 @@
+base nueva, corrida 1: exit 0
+base nueva, corrida 2: exit 0
+columna monto_recaudado: 0
+grupos integrationTest post-merge (tren9): 411 tests, 0 fallos, 0 errores · testBarrido + spotlessApply exit 0 · base nueva con aplicar.sql dos veces exit 0 y sin la columna
