@@ -172,4 +172,19 @@ class CU80CanalPushTest extends BaseDeCanalPush {
 
         assertThat(tokenQueVeElEmisor(ana)).isNull();
     }
+
+    @Test
+    @DisplayName("repeticion: la baja del push dos veces deja un canal dado de baja; la segunda no toca nada y no falla")
+    void bajaDosVeces() {
+        UUID ana = fixtura.usuario();
+        alta(ana, T1, "ANDROID");
+
+        int primera = baja(ana);
+        int segunda = baja(ana);
+
+        assertThat(primera).isEqualTo(1);
+        assertThat(segunda).isZero();
+        assertThat(filas(ana, "DADO_DE_BAJA")).isEqualTo(1);
+        assertThat(filas(ana, "ACTIVO")).isZero();
+    }
 }
