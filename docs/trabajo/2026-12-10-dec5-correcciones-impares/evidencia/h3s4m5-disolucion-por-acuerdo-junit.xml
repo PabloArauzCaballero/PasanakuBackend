@@ -1,11 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="bo.aportaya.cumplimiento.ReclamoPropioResilienciaTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T07:52:52.082Z" hostname="vm" time="0.322">
+<testsuite name="bo.aportaya.garantia.CU67DisolucionPorAcuerdoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:59:10.803Z" hostname="vm" time="10.154">
   <properties/>
-  <testcase name="correcto: el reclamo propio queda ingresado por la APP, con plazo de 5 dias habiles guardado" classname="bo.aportaya.cumplimiento.ReclamoPropioResilienciaTest" time="0.066"/>
-  <testcase name="limite: el mismo reclamo reintentado devuelve el mismo recibo y no abre otro; otra persona abre el suyo" classname="bo.aportaya.cumplimiento.ReclamoPropioResilienciaTest" time="0.129"/>
-  <testcase name="invalido: sin texto se rechaza con AP-CU52-08 y no deja fila; con el canal APP apagado, AP-CU52-01" classname="bo.aportaya.cumplimiento.ReclamoPropioResilienciaTest" time="0.124"/>
-  <system-out><![CDATA[2026-12-10 07:52:52.228 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=cumplimiento traza=sin-traza cu= usr=] - [Consumer clientId=cumplimiento-revocaciones-6804906a-9c50-438a-a7a4-91363054c987, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
-2026-12-10 07:52:52.229 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=cumplimiento traza=sin-traza cu= usr=] - [Consumer clientId=cumplimiento-revocaciones-6804906a-9c50-438a-a7a4-91363054c987, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+  <testcase name="limite: otro tipo, un acuerdo no aprobado o un evento sin tipo (anterior al contrato) no disuelven nada" classname="bo.aportaya.garantia.CU67DisolucionPorAcuerdoTest" time="0.785"/>
+  <testcase name="correcto: un acuerdo DISOLUCION aprobado calcula la disolucion con causal ACUERDO, y el duplicado no repite" classname="bo.aportaya.garantia.CU67DisolucionPorAcuerdoTest" time="0.491"/>
+  <testcase name="invalido: si un dueno de las cifras no responde, falla (el mensaje se reintenta) y no queda disolucion a medias" classname="bo.aportaya.garantia.CU67DisolucionPorAcuerdoTest" time="0.152"/>
+  <system-out><![CDATA[04:59:10.899 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+04:59:10.902 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+04:59:10.925 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+04:59:11.144 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+04:59:11.645 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+04:59:11.649 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+04:59:11.674 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+04:59:11.843 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+04:59:11.855 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+04:59:12.059 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 787bcd49deec1373696f3da671fe8bf01e87abdb0f1ef9ecb15522a08e5ad74b
+04:59:12.418 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.575548776S
+04:59:12.425 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+04:59:12.425 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+04:59:12.426 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+04:59:12.427 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+04:59:12.776 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 032c765e922a3da4cb3b358c7bb2bc1f3eab55ce8f23c24e62d5f25aa2eabf2a
+04:59:14.072 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.64534421S
+04:59:14.073 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32777/pasanaku?loggerLevel=OFF)
+04:59:19.565 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+04:59:19.567 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: jOOQ can run diagnostics on all the queries passed to it, including if you're using JDBC or R2DBC directly: https://www.jooq.org/doc/latest/manual/sql-execution/diagnostics/
+
+04:59:19.848 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
