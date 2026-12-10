@@ -67,7 +67,7 @@
 ### H1.S6 — Prueba visual
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S6.M1 | Capturas del backoffice en 3 anchos y 2 temas, miradas | capturas inspeccionadas en `evidencia/visual/` | `ls evidencia/visual` + nota de inspección | HECHO — 30 capturas (5 rutas × 3 anchos × 2 temas) con sesión real; miradas tablero 1440 claro, tablero 390 oscuro, mensajería 390 claro, admisiones 768 oscuro |
+| H1.S6.M1 | Capturas del backoffice en 3 anchos y 2 temas, miradas | capturas inspeccionadas (locales; no se versionan, regla 95.7.1) | `ls evidencia/visual` + nota de inspección | HECHO — 30 capturas (5 rutas × 3 anchos × 2 temas) con sesión real; miradas tablero 1440 claro, tablero 390 oscuro, mensajería 390 claro, admisiones 768 oscuro |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
