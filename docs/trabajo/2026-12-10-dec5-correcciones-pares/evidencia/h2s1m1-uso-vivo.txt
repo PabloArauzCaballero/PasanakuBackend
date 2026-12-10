@@ -1,0 +1,41 @@
+# H2.S1.M1 · uso vivo de lo que M3/M8/M9 retirarian (2026-12-10)
+$ grep -rn "DestinoDelCobro.FONDO_GARANTIA\|RESERVA_RESPALDO\|monto_cubierto_garantia" servicios --include=*.java --include=*.yml | grep -v /test/
+servicios/garantia/src/main/java/bo/aportaya/garantia/dominio/AsientoDeDevolucionDelFondo.java:13: * Es el INVERSO del ingreso del recargo por mora: el recargo entro {@code D SALDO_USUARIOS / H RESERV
+servicios/garantia/src/main/java/bo/aportaya/garantia/dominio/AsientoDeDevolucionDelFondo.java:14: * devolucion saca lo mismo, {@code D RESERVA_RESPALDO / H SALDO_USUARIOS}, por el total devuelto. Cue
+servicios/garantia/src/main/java/bo/aportaya/garantia/dominio/AsientoDeDevolucionDelFondo.java:22:    public static final String RESERVA = "RESERVA_RESPALDO";
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/dominio/puertos/CuentasLogicas.java:10: * RESERVA_RESPALDO, POZO_GRUPO— y no conocen el plan de cuentas. Cual codigo real corre
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/GuardiaDeCuentasLogicas.java:11: * <p>El entorno de pruebas trae un mapeo provisional de {@code RESERVA_RESPALDO}
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/DestinoDelCobro.java:19:            "RESERVA_RESPALDO",
+servicios/nucleo-financiero/src/main/resources/application.yml:150:      RESERVA_RESPALDO:
+servicios/nucleo-financiero/src/main/resources/application.yml:151:        BOB: ${CUENTA_LOGICA_RESERVA_RESPALDO_BOB:}
+servicios/nucleo-financiero/src/main/resources/application.yml:152:        USD: ${CUENTA_LOGICA_RESERVA_RESPALDO_USD:}
+servicios/nucleo-financiero/build/resources/main/application.yml:150:      RESERVA_RESPALDO:
+servicios/nucleo-financiero/build/resources/main/application.yml:151:        BOB: ${CUENTA_LOGICA_RESERVA_RESPALDO_BOB:}
+servicios/nucleo-financiero/build/resources/main/application.yml:152:        USD: ${CUENTA_LOGICA_RESERVA_RESPALDO_USD:}
+servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/ObligacionRepositorio.java:49:                        DSL.field("monto_cubierto_garantia", BigDecimal.class),
+servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/ObligacionRepositorio.java:73:                            Dinero.de(f.get("monto_cubierto_garantia", BigDecimal.class), moneda)),
+servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/ObligacionRepositorio.java:132:                .set(DSL.field("monto_cubierto_garantia", BigDecimal.class), BigDecimal.ZERO)
+servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/RecaudoRepositorio.java:34:                        DSL.field("monto_cubierto_garantia", BigDecimal.class))
+servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/RecaudoRepositorio.java:59:                            Dinero.de(f.get("monto_cubierto_garantia", BigDecimal.class), m));
+servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/CalendarioDeObligacionesRepositorio.java:51:                             monto_cubierto_garantia, estado, fecha_vencimiento, fecha_f
+servicios/aportes/build/generated/jooq/bo/aportaya/aportes/generado/tables/records/ObligacionAporteRecord.java:250:     * <code>aportes.obligacion_aporte.monto_cubierto_garantia</code>. lo que
+servicios/aportes/build/generated/jooq/bo/aportaya/aportes/generado/tables/records/ObligacionAporteRecord.java:261:     * <code>aportes.obligacion_aporte.monto_cubierto_garantia</code>. lo que
+servicios/aportes/build/generated/jooq/bo/aportaya/aportes/generado/tables/ObligacionAporte.java:157:     * <code>aportes.obligacion_aporte.monto_cubierto_garantia</code>. lo que
+servicios/aportes/build/generated/jooq/bo/aportaya/aportes/generado/tables/ObligacionAporte.java:162:    public final TableField<ObligacionAporteRecord, BigDecimal> MONTO_CUBIERTO_GARANTIA = createFie
+servicios/aportes/build/generated/jooq/bo/aportaya/aportes/generado/tables/ObligacionAporte.java:352:            Internal.createCheck(this, DSL.name("ck_obligacion_aporte_monto_cubierto_garantia"), "(
+servicios/entregas/src/main/java/bo/aportaya/entregas/dominio/AsientoDeEntrega.java:24: *   <li><b>Haber</b> {@code RESERVA_RESPALDO} por la deuda propia cubierta por el fondo (D23: vuelve al fondo) y
+servicios/entregas/src/main/java/bo/aportaya/entregas/dominio/AsientoDeEntrega.java:37:    public static final String RESERVA_DEL_FONDO = "RESERVA_RESPALDO";
+
+# H3.S3.M4 (modelo A / recargo automatico) y H3.S2.* (entrega sin pasos humanos) en el plan maestro:
+ H3.S2.M1 || TODO 
+ H3.S2.M2 || TODO 
+ H3.S2.M3 || TODO 
+ H3.S2.M4 || TODO 
+ H3.S3.M1 || TODO 
+ H3.S3.M2 || TODO 
+ H3.S3.M3 || TODO 
+ H3.S3.M4 || TODO 
+ H3.S3.M5 || HECHO 
+ H3.S3.M6 || TODO 
+ H3.S3.M7 || TODO 
+ H3.S3.M8 || BLOQUEADO 
