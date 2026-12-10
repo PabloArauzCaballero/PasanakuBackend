@@ -59,12 +59,47 @@ class CU17ListadoTest extends BaseDeBilletera {
             Optional<UUID> antesDeId,
             int limite,
             ContextoSesion ctx) {
-        return transaccion.execute(t -> bloqueoCU.listar(estado, antesDe, antesDeId, limite, ctx));
+        return transaccion.execute(t -> bloqueoCU.listar(estado, antesDe, antesDeId, limite, ctx, "10.0.0.17"));
     }
 
     private static List<UUID> ids(
             bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad.PaginaDeBloqueos pagina) {
         return pagina.items().stream().map(f -> f.bloqueoId()).toList();
+    }
+
+    @Test
+    @DisplayName("D9 · Dado un bloqueo de una persona · Cuando el oficial recorre el listado · Entonces queda una fila"
+            + " de rastro por titular listado, con origen y sin importes; sin origen no se lee")
+    void dejaRastroPorTitularListado() {
+        ContextoSesion registra = contextoDe(fixtura.usuario());
+        UUID titular = fixtura.usuario();
+        bloquear(cuentaCon(titular, "1000.00"), "777.00", registra);
+
+        listar(Optional.empty(), Optional.empty(), Optional.empty(), 50, registra);
+
+        assertThat(((Number) dsl.fetchValue(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
+                                        + " AND usuario_afectado_id = ? AND tipo_dato = 'HISTORIAL_PAGOS'",
+                                registra.usuarioId(),
+                                titular))
+                        .intValue())
+                .isEqualTo(1);
+        String fila = (String) dsl.fetchValue(
+                "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r"
+                        + " WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                registra.usuarioId(),
+                titular);
+        assertThat(fila).contains("10.0.0.17").contains("CU-17").doesNotContain("777");
+
+        ContextoSesion otro = contextoDe(fixtura.usuario());
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.execute(
+                        t -> bloqueoCU.listar(Optional.empty(), Optional.empty(), Optional.empty(), 50, otro, null)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(((Number) dsl.fetchValue(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
+                                otro.usuarioId()))
+                        .intValue())
+                .isZero();
     }
 
     @Test

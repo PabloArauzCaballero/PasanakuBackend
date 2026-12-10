@@ -8,6 +8,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo.SalidaSolicitud
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRecarga;
 import bo.aportaya.nucleofinanciero.infraestructura.BandejaDeRecargasRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -35,7 +36,11 @@ class CU10BandejaDeRecargasTest extends BaseDeBilletera {
     }
 
     private BandejaDeRecargas bandeja() {
-        return new BandejaDeRecargas(new Datos(dsl), new BandejaDeRecargasRepositorio(), Reloj.delSistema());
+        return new BandejaDeRecargas(
+                new Datos(dsl),
+                new BandejaDeRecargasRepositorio(),
+                new CuentaBilleteraRepositorio(),
+                Reloj.delSistema());
     }
 
     private <T> T comoServicio(java.util.function.Supplier<T> acto) {

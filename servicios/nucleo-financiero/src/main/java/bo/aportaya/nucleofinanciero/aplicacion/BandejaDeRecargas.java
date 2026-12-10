@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.BandejaDeRecargasRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -29,11 +30,14 @@ public class BandejaDeRecargas {
 
     private final Datos datos;
     private final BandejaDeRecargasRepositorio bandeja;
+    private final CuentaBilleteraRepositorio cuentas;
     private final Reloj reloj;
 
-    public BandejaDeRecargas(Datos datos, BandejaDeRecargasRepositorio bandeja, Reloj reloj) {
+    public BandejaDeRecargas(
+            Datos datos, BandejaDeRecargasRepositorio bandeja, CuentaBilleteraRepositorio cuentas, Reloj reloj) {
         this.datos = datos;
         this.bandeja = bandeja;
+        this.cuentas = cuentas;
         this.reloj = reloj;
     }
 
@@ -97,7 +101,7 @@ public class BandejaDeRecargas {
         var items = datos
                 .conContexto(ctx, dsl -> {
                     var leidas = bandeja.listar(dsl, estado, despuesDeFecha, despuesDeId, limite);
-                    bandeja.titularesDe(
+                    cuentas.titularesDe(
                                     dsl, leidas.stream().map(f -> f.cuentaId()).toList())
                             .forEach(titular -> RastroDeLectura.registrar(
                                     dsl,
