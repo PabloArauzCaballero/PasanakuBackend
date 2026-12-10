@@ -1118,6 +1118,22 @@ ALTER TABLE tarifario
     tstzrange(vigente_desde, vigente_hasta, '[)') WITH &&
   ) WHERE (estado = 'VIGENTE');
 
+-- R-TAR-22 · cuatro ojos en la devolucion de una comision (dec7 H1.S1.M3, P-13): quien la solicita no la autoriza, y
+-- una devolucion AUTORIZADA o EJECUTADA siempre dice quien la autorizo. Las filas de antes tienen `solicitada_por`
+-- NULL y no se tocan.
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_cuatro_ojos;
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_cuatro_ojos;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_cuatro_ojos CHECK (
+      solicitada_por IS NULL OR autorizada_por IS NULL OR autorizada_por <> solicitada_por
+  );
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_autorizante;
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_autorizante;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_autorizante CHECK (
+      estado NOT IN ('AUTORIZADA','EJECUTADA') OR autorizada_por IS NOT NULL
+  );
+
 -- R-TAR-21 · una version de tarifario por clave (dec7 H1.S1.M4, regla 91.1.4). Parcial porque las versiones de antes y
 -- quien no manda la cabecera no tienen clave.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tarifario_clave

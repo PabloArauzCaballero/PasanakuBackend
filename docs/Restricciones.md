@@ -1179,6 +1179,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-19 | Un devengo tiene a lo sumo un cargo cobrado: la misma comisión no se cobra dos veces | Integridad del dinero (regla 91.2) | [[CU-31 Devengar y cobrar la comisión]] |
 | R-TAR-20 | Un cargo se cobra en la moneda de su devengo: un cobro en otra moneda no cae en ninguna liquidación por moneda | Regla 91.1.2 y P-27 (REV-7 R7-32) | [[CU-31 Devengar y cobrar la comisión]] |
 | R-TAR-21 | Una versión de tarifario por clave de idempotencia: reintentar la publicación no clona otra versión ni emite otro evento | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
+| R-TAR-22 | Quien solicita la devolución de una comisión no la autoriza: dos personas, dos peticiones | Cuatro ojos reales (P-13) · dec7 H1.S1.M3 | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
@@ -1188,6 +1189,20 @@ ALTER TABLE tarifario
     codigo WITH =,
     tstzrange(vigente_desde, vigente_hasta, '[)') WITH &&
   ) WHERE (estado = 'VIGENTE');
+
+-- R-TAR-22 · cuatro ojos en la devolucion de una comision (dec7 H1.S1.M3, P-13): quien la solicita no la autoriza, y
+-- una devolucion AUTORIZADA o EJECUTADA siempre dice quien la autorizo. Las filas de antes tienen `solicitada_por`
+-- NULL y no se tocan.
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_cuatro_ojos;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_cuatro_ojos CHECK (
+      solicitada_por IS NULL OR autorizada_por IS NULL OR autorizada_por <> solicitada_por
+  );
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_autorizante;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_autorizante CHECK (
+      estado NOT IN ('AUTORIZADA','EJECUTADA') OR autorizada_por IS NOT NULL
+  );
 
 -- R-TAR-21 · una version de tarifario por clave (dec7 H1.S1.M4, regla 91.1.4). Parcial porque las versiones de antes y
 -- quien no manda la cabecera no tienen clave.

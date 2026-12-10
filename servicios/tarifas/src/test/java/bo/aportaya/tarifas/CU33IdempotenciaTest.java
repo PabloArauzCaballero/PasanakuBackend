@@ -7,7 +7,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.tarifas.aplicacion.CU33DevolverComision.EntradaDevolucion;
 import bo.aportaya.tarifas.aplicacion.CU33DevolverComision.SalidaDevolucion;
 import java.util.ArrayList;
 import java.util.List;
@@ -76,7 +75,7 @@ class CU33IdempotenciaTest extends BaseDeTarifas {
     }
 
     private SalidaDevolucion devolver(EntradaDevolucion e, ContextoSesion quien) {
-        return transaccion.execute(t -> devolucionCU.devolver(e, quien));
+        return transaccion.execute(t -> devolverEnDosPasos(e, quien));
     }
 
     private int filas(UUID devengo) {
@@ -187,8 +186,9 @@ class CU33IdempotenciaTest extends BaseDeTarifas {
                 .hasMessageContaining("ya identifica otra devolucion")
                 .satisfies(
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU33-01"));
-        UUID otraPersona = fixtura.usuario();
-        assertThatThrownBy(() -> devolver(entrada(devengo, "10.00", otraPersona, clave), soporte))
+        // Otra PERSONA que solicita con la misma clave tampoco es un reintento (el solicitante es el actor del token).
+        ContextoSesion otraPersona = contextoDe(fixtura.usuario());
+        assertThatThrownBy(() -> devolver(entrada(devengo, "10.00", soporte.usuarioId(), clave), otraPersona))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("ya identifica otra devolucion");
         assertThat(filas(devengo)).isEqualTo(1);
@@ -255,10 +255,10 @@ class CU33IdempotenciaTest extends BaseDeTarifas {
         UUID devengo = devengoCobrado();
         ContextoSesion soporte = contextoDe(fixtura.usuario());
 
-        assertThatThrownBy(() -> entrada(devengo, "10.00", soporte.usuarioId(), null))
+        assertThatThrownBy(() -> devolver(entrada(devengo, "10.00", soporte.usuarioId(), null), soporte))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("exige su clave");
-        assertThatThrownBy(() -> entrada(devengo, "10.00", soporte.usuarioId(), " "))
+        assertThatThrownBy(() -> devolver(entrada(devengo, "10.00", soporte.usuarioId(), " "), soporte))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(filas(devengo)).isZero();
     }

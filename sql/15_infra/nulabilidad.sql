@@ -894,9 +894,11 @@ ALTER TABLE tarifas.devengo_comision ALTER COLUMN asiento_contable_id DROP NOT N
 ALTER TABLE tarifas.devengo_comision ALTER COLUMN cotizacion_id DROP NOT NULL;
 ALTER TABLE tarifas.devengo_comision ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE tarifas.devengo_comision ALTER COLUMN participante_id DROP NOT NULL;
+ALTER TABLE tarifas.devolucion_comision ALTER COLUMN autorizada_por DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN ejecutada_en DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN reclamo_id DROP NOT NULL;
+ALTER TABLE tarifas.devolucion_comision ALTER COLUMN solicitada_por DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE tarifas.evento_significativo_sin ALTER COLUMN codigo_recepcion_evento DROP NOT NULL;
 ALTER TABLE tarifas.evento_significativo_sin ALTER COLUMN fecha_fin DROP NOT NULL;

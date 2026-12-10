@@ -3617,7 +3617,8 @@ COMMENT ON COLUMN tarifas.devolucion_comision.id IS '[NEGOCIO] Identificador est
 COMMENT ON COLUMN tarifas.devolucion_comision.devengo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `devengo_comision`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `devengo_comision`, con índice B-tree.';
 COMMENT ON COLUMN tarifas.devolucion_comision.transaccion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `transaccion_billetera`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `transaccion_billetera`.';
 COMMENT ON COLUMN tarifas.devolucion_comision.reclamo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `reclamo_cliente`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `reclamo_cliente`.';
-COMMENT ON COLUMN tarifas.devolucion_comision.autorizada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN tarifas.devolucion_comision.solicitada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN tarifas.devolucion_comision.autorizada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN tarifas.devolucion_comision.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.devolucion_comision.detalle IS '[NEGOCIO] Atributo que representa detalle en el modelo de `devolucion_comision`. [SISTEMA] varchar(300), obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.devolucion_comision.monto_devuelto IS '[NEGOCIO] Importe monetario correspondiente a devuelto en `devolucion_comision`. [SISTEMA] decimal(12,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';

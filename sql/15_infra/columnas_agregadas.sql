@@ -117,5 +117,7 @@ ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS representante_le
 COMMENT ON COLUMN publicidad.socio_comercial.representante_legal_id IS 'FK, NULL, M1';
 ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN tarifas.devolucion_comision.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS solicitada_por UUID;
+COMMENT ON COLUMN tarifas.devolucion_comision.solicitada_por IS 'FK, NULL';
 ALTER TABLE tarifas.liquidacion_ingresos ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN tarifas.liquidacion_ingresos.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';

@@ -211,8 +211,8 @@
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
    "tablas": 32,
    "tablasDeNegocio": 28,
-   "columnas": 355,
-   "relaciones": 65,
+   "columnas": 356,
+   "relaciones": 66,
    "appendOnly": 2,
    "conDatosPersonales": 4,
    "servicio": "tarifas"
@@ -59074,14 +59074,24 @@
       "obligatoria": true
      },
      {
+      "columna": "solicitada_por",
+      "tabla": "devolucion_comision",
+      "esquema": "tarifas",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_comision_solicitada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "autorizada_por",
       "tabla": "devolucion_comision",
       "esquema": "tarifas",
       "columnaDestino": "id",
       "restriccion": "fk_devolucion_comision_autorizada_por",
-      "alBorrar": "RESTRICT",
+      "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
-      "obligatoria": true
+      "obligatoria": false
      },
      {
       "columna": "usuario_id",
@@ -89582,6 +89592,8 @@
     "negocio": "La devolución tipifica el motivo —entrega anulada, error de tarifa, reclamo procedente, falla de servicio— porque cada uno alimenta un indicador distinto: los errores de tarifa son deuda técnica, las fallas de servicio son riesgo operativo, y los reclamos procedentes son el indicador que mira el defensor del consumidor financiero.\n\nLa cuenta por cobrar conecta con la gestión de cobranza (M8), reutilizando toda la maquinaria que ya existe para la mora de aportes."
    },
    "reglas": [
+    "ck_devolucion_comision_cuatro_ojos",
+    "ck_devolucion_comision_autorizante",
     "uq_devolucion_comision_clave"
    ],
    "columnas": [
@@ -89632,14 +89644,26 @@
      "esquemaReferencia": "cumplimiento"
     },
     {
-     "nombre": "autorizada_por",
+     "nombre": "solicitada_por",
      "tipo": "UUID",
-     "nulable": false,
+     "nulable": true,
      "pk": false,
      "referencia": "usuario",
      "negocio": "Referencia por clave foránea a la entidad usuario.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "autorizada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
     },
@@ -89757,14 +89781,24 @@
       "obligatoria": false
      },
      {
+      "columna": "solicitada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_comision_solicitada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "autorizada_por",
       "tabla": "usuario",
       "esquema": "identidad",
       "columnaDestino": "id",
       "restriccion": "fk_devolucion_comision_autorizada_por",
-      "alBorrar": "RESTRICT",
+      "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
-      "obligatoria": true
+      "obligatoria": false
      }
     ],
     "entrantes": [
@@ -89790,7 +89824,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cumplimiento.reclamo_cliente, devengo_comision, identidad.usuario, nucleo_financiero.transaccion_billetera. La referencian cumplimiento.reclamo_cliente, nota_credito_debito. Reglas nombradas: uq_devolucion_comision_clave.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cumplimiento.reclamo_cliente, devengo_comision, identidad.usuario, nucleo_financiero.transaccion_billetera. La referencian cumplimiento.reclamo_cliente, nota_credito_debito. Reglas nombradas: ck_devolucion_comision_cuatro_ojos, ck_devolucion_comision_autorizante, uq_devolucion_comision_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

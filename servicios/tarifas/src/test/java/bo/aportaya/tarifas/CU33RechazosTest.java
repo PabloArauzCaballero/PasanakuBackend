@@ -7,7 +7,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.tarifas.aplicacion.CU33DevolverComision.EntradaDevolucion;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -63,7 +62,7 @@ class CU33RechazosTest extends BaseDeTarifas {
         // devolvio, que es justo lo que hay que poder mostrar.
         Caso c = caso();
         ContextoSesion soporte = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> devolucionCU.devolver(
+        transaccion.execute(t -> devolverEnDosPasos(
                 new EntradaDevolucion(
                         c.devengoId(),
                         "ERROR_DE_TARIFA",
@@ -93,7 +92,7 @@ class CU33RechazosTest extends BaseDeTarifas {
         Caso c = caso();
         ContextoSesion soporte = contextoDe(fixtura.usuario());
 
-        var salida = transaccion.execute(t -> devolucionCU.devolver(
+        var salida = transaccion.execute(t -> devolverEnDosPasos(
                 new EntradaDevolucion(
                         c.devengoId(),
                         "ERROR_DE_TARIFA",
@@ -129,7 +128,7 @@ class CU33RechazosTest extends BaseDeTarifas {
         assertThat(contar("SELECT count(*)::int FROM tarifas.devolucion_comision WHERE reclamo_id = ?", reclamo))
                 .isZero();
 
-        var salida = transaccion.execute(t -> devolucionCU.devolver(
+        var salida = transaccion.execute(t -> devolverEnDosPasos(
                 new EntradaDevolucion(
                         c.devengoId(),
                         "RECLAMO_PROCEDENTE",
@@ -151,13 +150,12 @@ class CU33RechazosTest extends BaseDeTarifas {
     @Test
     @DisplayName("rechaza por R-SEG-04")
     void rechazaRSEG04() {
-        // Quien autoriza no ejecuta: la devolucion guarda quien la autorizo, y ese
-        // dato es obligatorio. Sin nombre no hay a quien preguntarle por que.
+        // Cuatro ojos (P-13): la devolucion guarda quien la solicito y quien la autorizo, son dos personas distintas y
+        // el autorizante es obligatorio una vez ejecutada. Sin nombre no hay a quien preguntarle por que.
         Caso c = caso();
         ContextoSesion soporte = contextoDe(fixtura.usuario());
-        UUID supervisor = fixtura.usuario();
 
-        var salida = transaccion.execute(t -> devolucionCU.devolver(
+        var salida = transaccion.execute(t -> devolverEnDosPasos(
                 new EntradaDevolucion(
                         c.devengoId(),
                         "ERROR_DE_TARIFA",
@@ -165,14 +163,15 @@ class CU33RechazosTest extends BaseDeTarifas {
                         bob("18.00"),
                         "ABONO_BILLETERA",
                         Optional.empty(),
-                        supervisor,
+                        soporte.usuarioId(),
                         "devol-" + UUID.randomUUID()),
                 soporte));
 
         assertThat(contar(
-                        "SELECT count(*)::int FROM tarifas.devolucion_comision WHERE id = ? AND autorizada_por = ?",
+                        "SELECT count(*)::int FROM tarifas.devolucion_comision WHERE id = ? AND solicitada_por = ?"
+                                + " AND autorizada_por IS NOT NULL AND autorizada_por <> solicitada_por",
                         salida.devolucionId(),
-                        supervisor))
+                        soporte.usuarioId()))
                 .isEqualTo(1);
         assertThat(rechazaLaBase("UPDATE tarifas.devolucion_comision SET autorizada_por = NULL WHERE id = '%s'"
                         .formatted(salida.devolucionId())))
@@ -186,7 +185,7 @@ class CU33RechazosTest extends BaseDeTarifas {
         // credito con su propio CUF.
         Caso c = caso();
         ContextoSesion soporte = contextoDe(fixtura.usuario());
-        var salida = transaccion.execute(t -> devolucionCU.devolver(
+        var salida = transaccion.execute(t -> devolverEnDosPasos(
                 new EntradaDevolucion(
                         c.devengoId(),
                         "ERROR_DE_TARIFA",
@@ -212,7 +211,7 @@ class CU33RechazosTest extends BaseDeTarifas {
         Caso c = caso();
         ContextoSesion soporte = contextoDe(fixtura.usuario());
 
-        assertThatThrownBy(() -> transaccion.execute(t -> devolucionCU.devolver(
+        assertThatThrownBy(() -> transaccion.execute(t -> devolverEnDosPasos(
                         new EntradaDevolucion(
                                 c.devengoId(),
                                 "ERROR_DE_TARIFA",
