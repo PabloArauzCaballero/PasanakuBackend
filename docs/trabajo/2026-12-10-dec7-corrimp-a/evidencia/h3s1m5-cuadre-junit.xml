@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.aportes.CU132RecaudoTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:50:34.082Z" hostname="vm" time="12.827">
+  <properties/>
+  <testcase name="Dado un pozo de Bs 6.000 (12 cupos) con 10 pagados · Cuando se consulta el recaudo · Entonces confirmado 5.000, faltante 1.000 y las dos obligaciones pendientes" classname="bo.aportaya.aportes.CU132RecaudoTest" time="1.943"/>
+  <testcase name="Dado el mismo periodo consultado dos veces sin pagos nuevos · Cuando se consulta · Entonces la respuesta es la misma (lectura pura)" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.356"/>
+  <testcase name="F3.S1.M5 correcto · el mayor tiene 1.000 y aportes cuenta 1.000 confirmados · CUADRA" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.269"/>
+  <testcase name="F3.S1.M5 invalido · el mayor no responde (vacio o excepcion/timeout) · SIN_MAYOR, nunca CUADRA" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.236"/>
+  <testcase name="Dado un periodo sin obligaciones · Cuando se consulta · Entonces se rechaza AP-CU21-05: no hay pozo que medir" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.123"/>
+  <testcase name="Dado el fondo mutual que cubrio Bs 350 de una obligacion · Cuando se consulta · Entonces se cuenta aparte" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.17"/>
+  <testcase name="F3.S1.M5 limite · saldo cero en ambos lados y diferencia de un centavo" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.293"/>
+  <testcase name="Dada una obligacion pendiente y otra en pago parcial · Cuando se consulta · Entonces ningun pendiente cuenta como caja" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.292"/>
+  <testcase name="Dada una obligacion anulada · Cuando se consulta · Entonces ni entra al pozo ni aparece como pendiente" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.281"/>
+  <system-out><![CDATA[04:50:34.180 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+04:50:34.185 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+04:50:34.216 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+04:50:35.055 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+04:50:35.066 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+04:50:35.089 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+04:50:35.210 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling docker image: testcontainers/ryuk:0.12.0. Please be patient; this may take some time but only needs to be done once.
+04:50:35.229 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:latest, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+04:50:35.679 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Starting to pull image
+04:50:35.706 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+04:50:36.147 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  2 pending,  1 downloaded,  0 extracted, (0 bytes/? MB)
+04:50:36.148 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  1 pending,  2 downloaded,  0 extracted, (0 bytes/? MB)
+04:50:36.247 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  0 extracted, (0 bytes/0 bytes)
+04:50:36.249 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  1 extracted, (1 bytes/0 bytes)
+04:50:36.297 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  2 extracted, (1 bytes/0 bytes)
+04:50:36.298 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  3 extracted, (1 bytes/0 bytes)
+04:50:36.299 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Image testcontainers/ryuk:0.12.0 pull took PT1.088546572S
+04:50:36.363 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+04:50:36.501 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: bb7a843ab334bf8d4d01a4b9ddc9f136871a9aed46c11de02a2f89a8d0bad0c7
+04:50:36.787 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.424888872S
+04:50:36.797 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+04:50:36.798 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+04:50:36.799 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+04:50:36.800 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+04:50:36.806 [Test worker] INFO tc.alpine:3.17 -- Pulling docker image: alpine:3.17. Please be patient; this may take some time but only needs to be done once.
+04:50:37.217 [docker-java-stream-1246212748] INFO tc.alpine:3.17 -- Starting to pull image
+04:50:37.219 [docker-java-stream-1246212748] INFO tc.alpine:3.17 -- Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+04:50:37.612 [docker-java-stream-1246212748] INFO tc.alpine:3.17 -- Pulling image layers:  0 pending,  1 downloaded,  0 extracted, (0 bytes/0 bytes)
+04:50:37.714 [docker-java-stream-1246212748] INFO tc.alpine:3.17 -- Pulling image layers:  0 pending,  2 downloaded,  0 extracted, (1 bytes/0 bytes)
+04:50:37.715 [docker-java-stream-1246212748] INFO tc.alpine:3.17 -- Pulling image layers:  0 pending,  2 downloaded,  1 extracted, (1 bytes/0 bytes)
+04:50:37.766 [docker-java-stream-1246212748] INFO tc.alpine:3.17 -- Pulling image layers:  0 pending,  3 downloaded,  1 extracted, (1 bytes/0 bytes)
+04:50:37.768 [Test worker] INFO tc.alpine:3.17 -- Image alpine:3.17 pull took PT0.962426427S
+04:50:38.144 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: a9074e624f237a2dbc192d9215ff79d999efa43d1d2b2fabdafb51053f79ebfb
+04:50:39.147 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT2.347136175S
+04:50:39.148 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32769/pasanaku?loggerLevel=OFF)
+04:50:42.960 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+04:50:42.962 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Just like in SQL, a Condition is just a Field<Boolean>, so you can use conditions wherever you can use fields, e.g. in SELECT, GROUP BY, ORDER BY, etc.: https://blog.jooq.org/a-condition-is-a-field/
+
+04:50:43.257 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
