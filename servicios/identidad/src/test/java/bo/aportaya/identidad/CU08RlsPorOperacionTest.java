@@ -233,23 +233,31 @@ class CU08RlsPorOperacionTest {
                         fixtura.otorgante());
             case "reputacion_usuario" ->
                 dsl.execute(
-                        "INSERT INTO identidad.reputacion_usuario (usuario_id, puntaje, indice_puntualidad, obligaciones_cumplidas,"
-                                + " obligaciones_en_mora, incumplimientos_graves, grupos_completados, version_modelo, calculado_en)"
-                                + " VALUES (?, 50, 50, 0, 0, 0, 0, 'v1', now())",
+                        """
+                        INSERT INTO identidad.reputacion_usuario
+                            (usuario_id, puntaje, indice_puntualidad, obligaciones_cumplidas, obligaciones_en_mora,
+                             incumplimientos_graves, grupos_completados, version_modelo, calculado_en)
+                        VALUES (?, 50, 50, 0, 0, 0, 0, 'v1', now())
+                        """,
                         titular);
             case "perfil_financiero" ->
                 dsl.execute(
-                        "INSERT INTO identidad.perfil_financiero (usuario_id, ocupacion, ingreso_mensual_declarado,"
-                                + " capacidad_aporte_declarada, fuente_ingresos, actualizado_en)"
-                                + " VALUES (?, 'comerciante', 1000, 100, 'negocio', now())",
+                        """
+                        INSERT INTO identidad.perfil_financiero
+                            (usuario_id, ocupacion, ingreso_mensual_declarado, capacidad_aporte_declarada,
+                             fuente_ingresos, actualizado_en)
+                        VALUES (?, 'comerciante', 1000, 100, 'negocio', now())
+                        """,
                         titular);
             case "factor_mfa" -> fixtura.factor(titular, "TOTP", true, true);
             case "token_verificacion" ->
                 fixtura.correoConfirmadoEnAlta(titular, "rls" + titular + "@example.com", "h".repeat(8));
             case "verificacion_kyc" ->
                 dsl.execute(
-                        "INSERT INTO kyc.verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en)"
-                                + " VALUES (?, 'BASICO', 'PENDIENTE', now())",
+                        """
+                        INSERT INTO kyc.verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en)
+                        VALUES (?, 'BASICO', 'PENDIENTE', now())
+                        """,
                         titular);
             default -> throw new IllegalArgumentException(tabla);
         }
