@@ -170,6 +170,12 @@ prácticos:
   quiere eliminar.
 - `permiteMontoAbierto` cubre el pago parcial: hay grupos que aceptan que alguien
   ponga la mitad ahora y la mitad después.
+- `monto_comision` es la **línea de comisión de Pasanaku dentro del mismo QR** (H3.S8.M3, D21):
+  un porcentaje único sobre la cuota, cotizado por `tarifas` (`cotizacion_comision_id` la
+  identifica) y sin descuentos ni exenciones. `monto_exacto` es lo que se paga en total; la
+  cuota que llega al pozo es `monto_exacto - monto_comision`, de modo que la comisión nunca
+  sale del pozo. Cero mientras el tarifario cobra cero. Se asienta aparte, como devengo de
+  `tarifas`, no como parte del aporte.
 
 **Por qué debe existir.** Sin orden de cobro no hay forma de saber a qué
 obligación corresponde una transferencia que llegó al banco. Ese cruce es

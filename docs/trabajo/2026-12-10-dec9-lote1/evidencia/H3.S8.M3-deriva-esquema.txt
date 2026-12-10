@@ -1,0 +1,4 @@
+tablas del modelo: 374 | tablas ausentes en la base: []
+columnas ausentes / obligatorias no mapeadas: []
+nulabilidad divergente: []
+exencion_comision en la base: []

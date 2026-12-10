@@ -441,6 +441,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-33 | Una transacción de billetera enlaza su propio asiento: dos transacciones no comparten el mismo asiento del mayor | Contabilidad · 91.1.5 (billetera y mayor 1:1, sin sobre-reversa) | [[CU-14 Reversar una transacción]] |
 | R-BIL-34 | Una cuenta de billetera de tipo SOCIO_COMERCIAL lleva su socio y solo ella lo lleva; una viva por socio y moneda | Saldo por socio desde el mayor (regla 91.1.5) · ADR-065 | [[CU-148 Consultar las ventas y la billetera del socio]] |
 | R-BIL-35 | Un instrumento de fondeo es de una persona o de un socio, nunca de los dos ni de ninguno, y la cuenta del negocio es de un solo socio | Retiro a cuenta verificada (regla 91.3.3) · ADR-065 | [[CU-149 Retirar el saldo del socio]] |
+| R-BIL-37 | La comisión de Pasanaku en una orden de cobro es una línea aparte dentro del mismo QR: nunca negativa, nunca toda la orden (la cuota al pozo, `monto_exacto - monto_comision`, queda positiva: no sale del pozo) y, si es mayor que cero, trae la cotización de `tarifas` que la fijó | RN-18 · D21 (comisión única, sin descuentos ni exenciones, nunca del pozo) · regla 91.1 | [[CU-21 Cobrar el aporte del período]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -1092,6 +1093,14 @@ CREATE UNIQUE INDEX uq_cuenta_billetera_socio_moneda
 -- (decision A2-12, a confirmar con cumplimiento): compartirla entre socios es el patron de fraude.
 ALTER TABLE nucleo_financiero.instrumento_fondeo
   ADD CONSTRAINT ck_instrumento_fondeo_un_titular CHECK (num_nonnulls(usuario_id, socio_comercial_id) = 1);
+
+-- R-BIL-37 · la comision de Pasanaku viaja como linea aparte del mismo QR (H3.S8.M3, D21) y nunca sale del pozo: la
+-- cuota que llega al pozo es monto_exacto - monto_comision, y esa resta tiene que quedar positiva. Una orden sin
+-- comision (0, todas las de antes) no cambia. La comision mayor que cero trae su cotizacion de `tarifas` (referencia
+-- logica, sin FK: es de otro servicio): sin cotizacion no hay de donde salga el importe (97.5.4).
+ALTER TABLE aportes.orden_cobro
+  ADD CONSTRAINT ck_orden_cobro_comision_aparte
+  CHECK (monto_comision = 0 OR (monto_comision < monto_exacto AND cotizacion_comision_id IS NOT NULL));
 ```
 
 ---

@@ -51,7 +51,7 @@ normas: [Contabilidad (devengado vs percibido), SIN, ASFI]
 | :-: | --- | --- |
 | 3a | Sin saldo para debitar | `cargo_comision.estado='FALLIDO'`, se reintenta según política |
 | 3b | Tres intentos fallidos | Se crea [[cuenta_por_cobrar_comision]] y entra al circuito de cobranza (M8); el devengo queda `COBRADO_PARCIAL` o `INCOBRABLE` |
-| 2a | Existe [[exencion_comision]] vigente que cubre el 100% | Se devenga en cero con `estado='EXONERADO'` y queda registrado quién lo autorizó |
+| 2a | Se pide exención total o descuento | Se rechaza con AP-CU31-05 antes de escribir: la comisión es un porcentaje único, sin exenciones (D21); no existe el estado `EXONERADO` |
 | — | Se anula la operación de origen | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | 1a | Evento duplicado | No se devenga dos veces; se responde idempotente |
 

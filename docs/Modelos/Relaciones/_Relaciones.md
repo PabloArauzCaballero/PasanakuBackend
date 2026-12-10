@@ -252,9 +252,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[devolucion_comision]] | `reclamo_id` | [[reclamo_cliente]] | 11 → 12 | sí | [[devolucion_comision.reclamo_id → reclamo_cliente\|ver]] |
 | [[devolucion_comision]] | `transaccion_id` | [[transaccion_billetera]] | 11 → 10 | sí | [[devolucion_comision.transaccion_id → transaccion_billetera\|ver]] |
 | [[evento_significativo_sin]] | `registrado_por` | [[usuario]] | 11 → 01 | sí | [[evento_significativo_sin.registrado_por → usuario\|ver]] |
-| [[exencion_comision]] | `autorizada_por` | [[usuario]] | 11 → 01 | no | [[exencion_comision.autorizada_por → usuario\|ver]] |
-| [[exencion_comision]] | `grupo_id` | [[grupo]] | 11 → 02 | sí | [[exencion_comision.grupo_id → grupo\|ver]] |
-| [[exencion_comision]] | `usuario_id` | [[usuario]] | 11 → 01 | sí | [[exencion_comision.usuario_id → usuario\|ver]] |
 | [[factura_electronica]] | `usuario_id` | [[usuario]] | 11 → 01 | no | [[factura_electronica.usuario_id → usuario\|ver]] |
 | [[impuesto]] | `cuenta_contable_id` | [[cuenta_contable]] | 11 → 03 | sí | [[impuesto.cuenta_contable_id → cuenta_contable\|ver]] |
 | [[liquidacion_ingresos]] | `asiento_contable_id` | [[asiento_contable]] | 11 → 03 | sí | [[liquidacion_ingresos.asiento_contable_id → asiento_contable\|ver]] |
@@ -917,11 +914,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[devolucion_comision.reclamo_id → reclamo_cliente]] | [[reclamo_cliente]] | ↗ | sí |
 | [[devolucion_comision.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | ↗ | sí |
 | [[evento_significativo_sin.registrado_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[exencion_comision.autorizada_por → usuario]] | [[usuario]] | ↗ | no |
-| [[exencion_comision.concepto_tarifa_id → concepto_tarifa]] | [[concepto_tarifa]] | — | sí |
-| [[exencion_comision.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
-| [[exencion_comision.segmento_id → segmento_comercial]] | [[segmento_comercial]] | — | sí |
-| [[exencion_comision.usuario_id → usuario]] | [[usuario]] | ↗ | sí |
 | [[factura_electronica.datos_facturacion_id → datos_facturacion]] | [[datos_facturacion]] | — | no |
 | [[factura_electronica.devengo_id → devengo_comision]] | [[devengo_comision]] | — | sí |
 | [[factura_electronica.evento_significativo_id → evento_significativo_sin]] | [[evento_significativo_sin]] | — | sí |

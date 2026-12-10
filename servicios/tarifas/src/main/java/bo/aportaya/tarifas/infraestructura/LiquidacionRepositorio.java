@@ -86,7 +86,7 @@ public class LiquidacionRepositorio {
                     SELECT
                       COALESCE(SUM(d.monto_total), 0)                                    AS devengado,
                       COALESCE(SUM(c.cobrado), 0)                                        AS cobrado,
-                      COALESCE(SUM(d.monto_total) FILTER (WHERE d.estado = 'EXONERADO'), 0) AS exonerado,
+                      0::numeric                                                         AS exonerado, -- D21: ya no hay exenciones
                       COALESCE(SUM(v.devuelto), 0)                                       AS devuelto,
                       COALESCE(SUM(d.monto_total) FILTER (
                           WHERE cpc.id IS NOT NULL AND COALESCE(c.cobrado, 0) = 0), 0)   AS incobrable,

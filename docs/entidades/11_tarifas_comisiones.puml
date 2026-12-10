@@ -44,7 +44,7 @@ legend top right
   HechoGenerador --> ConceptoTarifa (+ ReglaTarifa)
    --> Cotizacion --> Devengo --> Cargo --> Factura
    --> Liquidacion de ingresos
-  Ningun paso se saltea. Se puede exonerar, devolver o
+  Ningun paso se saltea. Se puede devolver o
   reversar, pero nunca borrar: el ingreso se explica
   hacia atras, operacion por operacion.
 endlegend
@@ -306,7 +306,6 @@ package "Devengo y cobro" {
     DEVENGADO
     COBRADO_PARCIAL
     COBRADO
-    EXONERADO
     DEVUELTO
     INCOBRABLE
     REVERSADO
@@ -353,7 +352,6 @@ package "Devengo y cobro" {
     - claveIdempotencia: String
     --
     + cobrar(forma): CargoComision
-    + exonerar(motivo, autorizadoPor)
     + devolver(motivo): DevolucionComision
     + reversar(motivo)
   }
@@ -373,22 +371,6 @@ package "Devengo y cobro" {
     --
     + ejecutar(): Resultado
     + reintentar()
-  }
-
-  class ExencionComision <<Pol>> {
-    - id: UUID
-    - alcance: String <<USUARIO | GRUPO | CONCEPTO | SEGMENTO>>
-    - usuarioId: UUID
-    - grupoId: UUID
-    - conceptoTarifaId: UUID
-    - motivo: String <<PROMOCION | CORTESIA | RECLAMO | CONVENIO | POLITICA_SOCIAL>>
-    - porcentajeExencion: Decimal
-    - montoTope: Decimal
-    - vigenteDesde: DateTime
-    - vigenteHasta: DateTime
-    - autorizadaPor: UUID
-    --
-    + aplicaA(devengo): Boolean
   }
 
   class CampanaPromocional {
@@ -907,24 +889,6 @@ entity "cargo_comision" as cargo {
   cobrado_en : TIMESTAMPTZ <<NULL>>
 }
 
-entity "exencion_comision" as exencion {
-  * id : UUID <<PK>>
-  --
-  # usuario_id : UUID <<FK, NULL, M1>>
-  # grupo_id : UUID <<FK, NULL, M2>>
-  # concepto_tarifa_id : UUID <<FK, NULL>>
-  # segmento_id : UUID <<FK, NULL>>
-  # autorizada_por : UUID <<FK>>
-  alcance : VARCHAR(15) <<CK, IDX>>
-  motivo : VARCHAR(25) <<CK>>
-  justificacion : VARCHAR(300)
-  porcentaje_exencion : DECIMAL(5,2) <<CK: 0-100>>
-  monto_tope : DECIMAL(12,2) <<NULL>>
-  vigente_desde : TIMESTAMPTZ
-  vigente_hasta : TIMESTAMPTZ <<NULL>>
-  activa : BOOLEAN <<IDX>>
-}
-
 entity "campana_promocional" as campana {
   * id : UUID <<PK>>
   --
@@ -1143,7 +1107,6 @@ tarif ||--o| cambiotar : "se cambia con"
 concepto ||--o{ reglatar : "escalona con"
 concepto ||--o{ cotiz : "cotiza"
 concepto ||--o{ devengo : "devenga"
-concepto ||--o{ exencion : "se exonera con"
 redondeo ||--o{ concepto : "redondea"
 segmento ||--o{ asigtar : "segmenta"
 cotiz ||--o| devengo : "se confirma como"

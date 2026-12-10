@@ -77,6 +77,12 @@ public class CU31DevengarComision {
                     CodigoError.de(31, 5), "La comision no admite descuentos ni exenciones: es un porcentaje unico.");
         }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        // H3.S8.M3: el hecho que se devenga puede haber ocurrido antes de que este servicio se entere (el cobro del QR
+        // llega por un evento). La cotizacion tiene que haber estado vigente CUANDO la persona pago, no cuando el
+        // evento
+        // llega; y el periodo contable es el del hecho. Sin `hechoEn` rige el instante de la llamada, como siempre.
+        OffsetDateTime momento =
+                entrada.hechoEn().filter(h -> !h.isAfter(ahora)).orElse(ahora);
 
         return datos.conContexto(ctx, dsl -> {
             // R-TAR-05 · invariante 7: la clave se valida antes de escribir.
@@ -91,7 +97,7 @@ public class CU31DevengarComision {
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(31, 2), "Esa cotizacion no existe."));
 
             // AP-CU31-02: no se devenga con un precio que el usuario ya no vio.
-            if (new VigenciaDeCotizacion(cotizacion.validaHasta()).vencidaEn(ahora)) {
+            if (new VigenciaDeCotizacion(cotizacion.validaHasta()).vencidaEn(momento)) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(31, 2), "La cotizacion vencio: hay que recalcular antes de devengar.");
             }
@@ -108,8 +114,9 @@ public class CU31DevengarComision {
                         "El concepto " + concepto.codigo() + " no tiene cuenta de ingreso mapeada.");
             }
 
-            String estadoInicial = entrada.exentoTotal() ? EstadoDelDevengo.EXONERADO : EstadoDelDevengo.DEVENGADO;
-            var periodo = PeriodoContable.de(ahora);
+            // D21: no hay estado EXONERADO. Un devengo nace DEVENGADO y su total es el de la cotizacion.
+            String estadoInicial = EstadoDelDevengo.DEVENGADO;
+            var periodo = PeriodoContable.de(momento);
 
             UUID devengoId = devengos.registrar(
                     dsl,
@@ -124,16 +131,14 @@ public class CU31DevengarComision {
                     cotizacion.montoComision(),
                     entrada.descuento(),
                     cotizacion.montoImpuesto(),
-                    entrada.exentoTotal() ? Dinero.cero(cotizacion.montoTotal().moneda()) : cotizacion.montoTotal(),
+                    cotizacion.montoTotal(),
                     estadoInicial,
                     periodo.valor(),
                     entrada.claveIdempotencia(),
-                    ahora);
+                    momento);
 
-            Dinero totalDevengado =
-                    entrada.exentoTotal() ? Dinero.cero(cotizacion.montoTotal().moneda()) : cotizacion.montoTotal();
-            Dinero impuestoDevengado =
-                    entrada.exentoTotal() ? Dinero.cero(totalDevengado.moneda()) : cotizacion.montoImpuesto();
+            Dinero totalDevengado = cotizacion.montoTotal();
+            Dinero impuestoDevengado = cotizacion.montoImpuesto();
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -149,7 +154,8 @@ public class CU31DevengarComision {
                                     "periodoContable", periodo.valor(),
                                     "estado", estadoInicial,
                                     // El mayor lo escribe nucleo-financiero (invariante 12): aca viaja la propuesta que
-                                    // cuadra. Un devengo exonerado viaja con partidas vacias (nada que asentar).
+                                    // cuadra (una comision en cero, como la de un concepto GRATUITO, viaja sin
+                                    // partidas).
                                     "asiento",
                                             new AsientoDeComision(devengoId, totalDevengado, impuestoDevengado)
                                                     .comoCarga()),
@@ -263,7 +269,33 @@ public class CU31DevengarComision {
             UUID usuarioObligadoId,
             Optional<UUID> grupoId,
             Dinero descuento,
-            boolean exentoTotal) {}
+            boolean exentoTotal,
+            Optional<OffsetDateTime> hechoEn) {
+
+        /** Sin instante del hecho: rige el de la llamada (la forma de siempre). */
+        public EntradaDevengo(
+                String claveIdempotencia,
+                UUID cotizacionId,
+                UUID tarifarioId,
+                String referenciaTipo,
+                UUID referenciaId,
+                UUID usuarioObligadoId,
+                Optional<UUID> grupoId,
+                Dinero descuento,
+                boolean exentoTotal) {
+            this(
+                    claveIdempotencia,
+                    cotizacionId,
+                    tarifarioId,
+                    referenciaTipo,
+                    referenciaId,
+                    usuarioObligadoId,
+                    grupoId,
+                    descuento,
+                    exentoTotal,
+                    Optional.empty());
+        }
+    }
 
     public record SalidaDevengo(UUID devengoId, UUID cargoId, String estado, Dinero montoTotal, boolean esNuevo) {}
 

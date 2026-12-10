@@ -57,13 +57,28 @@
 #   AP-CU21-11  OPERACION_RETIRADA        · (410) el cobro por cuerpo ya no existe: actualiza la app y paga con
 #                                           `pagarCuotaConSaldo` (D28; la ruta responde solo este 410)
 #   (el periodo que no esta ABIERTO responde AP-CU21-04)
+#
+# CU-21 (orden de cobro) · La comision de Pasanaku como linea aparte del mismo QR (H3.S8.M3, D21)
+#   AP-CU21-12  COMISION_NO_DISPONIBLE · tarifas no contesto, no tiene concepto, la cotizo en otra moneda, con un total que
+#                                        no cuadra o ya vencida: la orden NO se emite (ni se inventa ni se omite la comision)
 openapi: 3.1.0
 info:
   title: aportes
-  version: 2.1.0
+  version: 2.2.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    2.2.0 (2026-12-10) · H3.S8.M3 (D21, Pablo, a confirmar): la comision de Pasanaku es un porcentaje UNICO sobre la cuota, sin
+    descuentos ni exenciones, y viaja en el MISMO QR como linea aparte; nunca sale del pozo. ADITIVO y COMPATIBLE: ninguna
+    ruta ni esquema cambia de forma. (1) La orden de cobro (`aportes.orden_cobro`) suma a la cuota `monto_comision` y
+    `cotizacion_comision_id`; su `monto_exacto` es el TOTAL del QR (cuota + comision) y es lo que la pasarela confirma por
+    `recibirWebhookPasarela`: con comision cero (tarifario gratuito, todas las ordenes de antes) es la cuota, como siempre.
+    (2) A la obligacion se le acredita SOLO la cuota (`aportes.aporte_cobrado` lleva la cuota, sin comision). (3) La comision
+    sale APARTE como `aportes.comision_de_orden_cobrada` (pacto `contratos/pactos/aportes-tarifas-comision-cobrada.json`)
+    para que `tarifas` la devengue y la asiente. (4) Emitir la orden consulta a `tarifas` (`cotizarComision`, pacto
+    `contratos/pactos/aportes-tarifas-cotizar-comision.json`); si no contesta, 422 `AP-CU21-12` y no hay orden. El
+    porcentaje NO es de este servicio: lo publica `tarifas` (parametro financiero, regla 97.5.4).
 
     2.0.0 (2026-12-09, D28) es INCOMPATIBLE (reglas 96.4.1 y 98.1.3): se RETIRA el cobro de cuota
     por cuerpo (`POST /aportes/obligaciones/{obligacionId}/pagos`, CU-21; queda como `cobroDeCuotaRetirado`, 410) y su
@@ -318,6 +333,10 @@ paths:
 
         Evento repetido por `(proveedor_id, clave)` (`uq_webhook_idem`, invariante 7):
         mismo resultado, sin reprocesar ni duplicar el efecto financiero.
+
+        El monto confirmado de una ORDEN de cobro es el TOTAL del QR: la cuota mas la linea de comision de Pasanaku
+        (H3.S8.M3). Tiene que coincidir EXACTO; a la obligacion se le acredita solo la cuota y la comision sale aparte
+        (`aportes.comision_de_orden_cobrada`), una sola vez por orden.
 
         El cuerpo se declara `text/plain` a proposito, no `application/json`: la firma
         exige el byte exacto que mando la pasarela, y con `application/json` el

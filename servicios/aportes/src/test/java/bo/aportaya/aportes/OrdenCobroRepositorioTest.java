@@ -39,7 +39,12 @@ class OrdenCobroRepositorioTest extends BaseDeAportes {
     }
 
     private CU21EmitirOrdenDeCobro emisor(Instant ahora) {
-        return new CU21EmitirOrdenDeCobro(new Datos(dsl), ordenes, Reloj.fijo(ahora));
+        return new CU21EmitirOrdenDeCobro(
+                new Datos(dsl),
+                ordenes,
+                Reloj.fijo(ahora),
+                new bo.aportaya.aportes.infraestructura.ObligacionRepositorio(),
+                ComisionDoble.sinComision(ahora));
     }
 
     private ContextoSesion ctx(UUID usuario) {

@@ -13,6 +13,12 @@ ALTER TABLE aportes.excepcion_conciliacion ADD COLUMN IF NOT EXISTS moneda CHAR(
 COMMENT ON COLUMN aportes.excepcion_conciliacion.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE aportes.extracto_bancario ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN aportes.extracto_bancario.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE aportes.orden_cobro ADD COLUMN IF NOT EXISTS cotizacion_comision_id UUID;
+COMMENT ON COLUMN aportes.orden_cobro.cotizacion_comision_id IS 'NULL';
+ALTER TABLE aportes.orden_cobro ADD COLUMN IF NOT EXISTS monto_comision NUMERIC(14,2) DEFAULT 0 NOT NULL;
+ALTER TABLE aportes.orden_cobro DROP CONSTRAINT IF EXISTS ck_orden_cobro_monto_comision;
+ALTER TABLE aportes.orden_cobro ADD CONSTRAINT ck_orden_cobro_monto_comision CHECK (monto_comision >= 0);
+COMMENT ON COLUMN aportes.orden_cobro.monto_comision IS 'CK: >= 0';
 ALTER TABLE aportes.orden_cobro ADD COLUMN IF NOT EXISTS usuario_pagador_id UUID;
 COMMENT ON COLUMN aportes.orden_cobro.usuario_pagador_id IS 'NULL';
 ALTER TABLE aportes.proveedor_pago ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
