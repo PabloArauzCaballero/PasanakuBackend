@@ -2,6 +2,7 @@ package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.dominio.PlazoDelReclamo;
 import bo.aportaya.cumplimiento.infraestructura.GobiernoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.ReclamoIngresoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.ReclamoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
@@ -41,6 +42,7 @@ public class CU52AtenderReclamo {
 
     private final Datos datos;
     private final ReclamoRepositorio reclamos;
+    private final ReclamoIngresoRepositorio ingresos = new ReclamoIngresoRepositorio();
     private final GobiernoRepositorio gobierno;
     private final Outbox outbox;
     private final Reloj reloj;
@@ -75,17 +77,14 @@ public class CU52AtenderReclamo {
         return ingresar(entrada, null, ctx).salida();
     }
 
-    /**
-     * Ingreso idempotente por {@code clave} (regla 91.1.4): el mismo pedido dos veces devuelve el mismo reclamo, con
-     * {@code repetido = true}, y no emite otro evento. La misma clave con otro contenido es AP-CU52-08.
-     */
+    /** Ingreso idempotente por {@code clave} (regla 91.1.4): el reintento devuelve el mismo reclamo (AP-CU52-08 si cambia). */
     @Transactional
     public Ingreso ingresar(EntradaReclamo entrada, String clave, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
             if (clave != null) {
-                var previo = reclamos.porClave(dsl, clave);
+                var previo = ingresos.porClave(dsl, clave);
                 if (previo.isPresent()) {
                     return IngresoRepetido.de(previo.get(), entrada);
                 }
@@ -103,7 +102,7 @@ public class CU52AtenderReclamo {
             String codigo = "REC-" + ahora.getYear() + "-"
                     + UUID.randomUUID().toString().substring(0, 8);
 
-            Optional<UUID> nuevoId = reclamos.ingresar(
+            Optional<UUID> nuevoId = ingresos.ingresar(
                     dsl,
                     codigo,
                     entrada.usuarioId(),
@@ -123,7 +122,7 @@ public class CU52AtenderReclamo {
                     clave);
             if (nuevoId.isEmpty()) {
                 // Otro pedido con la misma clave gano la carrera: se lee lo que escribio.
-                return IngresoRepetido.de(reclamos.porClave(dsl, clave).orElseThrow(), entrada);
+                return IngresoRepetido.de(ingresos.porClave(dsl, clave).orElseThrow(), entrada);
             }
             UUID id = nuevoId.get();
 

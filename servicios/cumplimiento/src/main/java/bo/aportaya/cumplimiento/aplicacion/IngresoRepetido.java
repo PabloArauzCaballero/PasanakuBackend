@@ -1,6 +1,6 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
-import bo.aportaya.cumplimiento.infraestructura.ReclamoRepositorio.Previo;
+import bo.aportaya.cumplimiento.infraestructura.ReclamoIngresoRepositorio.Previo;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 

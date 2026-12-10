@@ -16,7 +16,8 @@ import org.junit.jupiter.api.Test;
 class CU147ProductosAjenosTest extends BaseDeSocios {
 
     @Test
-    @DisplayName("rechaza a un admin de OTRO socio: no lista, crea, cambia el estado ni sube imagen de productos ajenos (404)")
+    @DisplayName(
+            "rechaza a un admin de OTRO socio: no lista, crea, cambia el estado ni sube imagen de productos ajenos (404)")
     void productosDeOtroSocio() {
         UUID socio = socioActivoConProducto();
         UUID producto = productoSintetico(socio, "BORRADOR", "APROBADA");

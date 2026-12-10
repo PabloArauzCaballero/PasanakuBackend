@@ -112,7 +112,8 @@ class CU52ReclamoPropioTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("reintento: dos personas con la misma clave de cliente son dos reclamos, la clave es de quien la manda")
+    @DisplayName(
+            "reintento: dos personas con la misma clave de cliente son dos reclamos, la clave es de quien la manda")
     void claveDeCadaPersona() {
         UUID otra = fixtura.usuario();
         String claveDelCliente = UUID.randomUUID().toString();
