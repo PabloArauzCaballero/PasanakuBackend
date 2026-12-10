@@ -50,6 +50,34 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
         this.hechosDelGrupo = hechosDelGrupo;
     }
 
+    private ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.ConsultarMasaDelGrupo> masaDelGrupo;
+
+    @Autowired
+    void conMasaDelGrupo(ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.ConsultarMasaDelGrupo> masaDelGrupo) {
+        this.masaDelGrupo = masaDelGrupo;
+    }
+
+    /** CU-67 (dec8): garantia pide la masa del grupo sumada desde el mayor. Solo {@code SERVICIO_GARANTIA}. */
+    @Override
+    @Permiso("SERVICIO_GARANTIA")
+    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.MasaDelGrupo> consultarMasaDelGrupo(
+            UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-67", grupoId.toString());
+        var salida = masaDelGrupo.getObject().de(grupoId, IdentidadDeServicio.como(sesionDelLibro, "SERVICIO_GARANTIA"));
+        var respuesta = new bo.aportaya.nucleofinanciero.web.generado.modelo.MasaDelGrupo();
+        respuesta.setGrupoId(grupoId);
+        respuesta.setPorMoneda(salida.stream()
+                .map(m -> {
+                    var b = new bo.aportaya.nucleofinanciero.web.generado.modelo.MasaEnUnaMoneda();
+                    b.setMoneda(bo.aportaya.nucleofinanciero.web.generado.modelo.MasaEnUnaMoneda.MonedaEnum.fromValue(
+                            m.moneda()));
+                    b.setMasa(importe(m.masa()));
+                    return b;
+                })
+                .toList());
+        return ResponseEntity.ok(respuesta);
+    }
+
     /** F4.L5.M52: los asientos de un grupo para que transparencia los selle. Solo {@code SERVICIO_TRANSPARENCIA}. */
     @Override
     @Permiso("SERVICIO_TRANSPARENCIA")

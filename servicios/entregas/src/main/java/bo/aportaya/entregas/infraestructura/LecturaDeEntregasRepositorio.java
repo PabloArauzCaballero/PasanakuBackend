@@ -192,4 +192,27 @@ public class LecturaDeEntregasRepositorio {
                 r.get("o_creada_en", OffsetDateTime.class),
                 r.get("afectado", UUID.class));
     }
+
+    /**
+     * Lo recibido por participante en un grupo (dec8, decision de Pablo 2026-12-10, D23): la entrega NETA
+     * ({@code monto_neto_a_entregar}, ya sin deducciones) de las entregas ENTREGADAS o CONFIRMADAS. Nunca la bolsa bruta
+     * ni una entrega que no llego a manos del beneficiario. Ordenado por moneda y participante: salida determinista.
+     */
+    public List<bo.aportaya.entregas.aplicacion.ConsultarRecibidoDelGrupo.DeUnParticipante> recibidoPorParticipante(
+            DSLContext dsl, UUID grupoId) {
+        return dsl
+                .fetch(
+                        """
+                        SELECT e.beneficiario_participante_id, e.moneda, sum(e.monto_neto_a_entregar) AS recibido
+                          FROM entregas.entrega_fondo e
+                         WHERE e.grupo_id = ?
+                           AND e.estado IN ('ENTREGADA', 'CONFIRMADA')
+                         GROUP BY e.beneficiario_participante_id, e.moneda
+                         ORDER BY e.moneda, e.beneficiario_participante_id""",
+                        grupoId)
+                .map(f -> new bo.aportaya.entregas.aplicacion.ConsultarRecibidoDelGrupo.DeUnParticipante(
+                        f.get("moneda", String.class).trim(),
+                        f.get("beneficiario_participante_id", UUID.class),
+                        f.get("recibido", BigDecimal.class)));
+    }
 }

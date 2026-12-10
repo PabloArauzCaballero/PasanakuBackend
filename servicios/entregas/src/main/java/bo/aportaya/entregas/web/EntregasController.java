@@ -47,6 +47,10 @@ public class EntregasController implements EntregasApi {
     private final ConsultarMiCobro miCobro;
     private final SesionDeLaPeticion sesion;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<bo.aportaya.entregas.aplicacion.ConsultarRecibidoDelGrupo>
+            recibidoDelGrupo;
+
     public EntregasController(
             CU22LiquidarEntrega cu22,
             CU22EntregarPozoCompleto pozo,
@@ -58,6 +62,35 @@ public class EntregasController implements EntregasApi {
         this.pozo = pozo;
         this.consultas = consultas;
         this.sesion = sesion;
+    }
+
+    /** CU-67 (dec8): garantia pide lo recibido (entrega neta) por cada participante para disolver con las cifras de su dueno. */
+    @Override
+    @Permiso("SERVICIO_GARANTIA")
+    public ResponseEntity<bo.aportaya.entregas.web.generado.modelo.RecibidoDelGrupo> consultarRecibidoPorParticipante(
+            UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-67", grupoId.toString());
+        var salida = recibidoDelGrupo.getObject().de(grupoId, sesion.actual());
+        var respuesta = new bo.aportaya.entregas.web.generado.modelo.RecibidoDelGrupo();
+        respuesta.setGrupoId(grupoId);
+        respuesta.setPorMoneda(salida.stream()
+                .map(m -> {
+                    var b = new bo.aportaya.entregas.web.generado.modelo.RecibidoEnUnaMoneda();
+                    b.setMoneda(bo.aportaya.entregas.web.generado.modelo.RecibidoEnUnaMoneda.MonedaEnum.fromValue(
+                            m.moneda()));
+                    b.setTotal(m.total().toPlainString());
+                    b.setPorParticipante(m.porParticipante().stream()
+                            .map(p -> {
+                                var x = new bo.aportaya.entregas.web.generado.modelo.RecibidoDeUnParticipante();
+                                x.setParticipanteId(p.participanteId());
+                                x.setRecibido(p.recibido().toPlainString());
+                                return x;
+                            })
+                            .toList());
+                    return b;
+                })
+                .toList());
+        return ResponseEntity.ok(respuesta);
     }
 
     // EJEC10 · lecturas para decidir. Quien autoriza, quien emite y Auditoria: nadie mas (respuesta minima, 90.1.8).

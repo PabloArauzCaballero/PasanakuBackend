@@ -53,6 +53,10 @@ public class AportesController extends RutasDeObligacionesDelParticipante {
                     bo.aportaya.aportes.aplicacion.ConsultarExcepcionesDelGrupo>
             excepcionesDelGrupo;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<bo.aportaya.aportes.aplicacion.ConsultarAportadoDelGrupo>
+            aportadoDelGrupo;
+
     public AportesController(
             CU21CobrarAporte cu21,
             ConsultarEstadoDelParticipante estados,
@@ -194,6 +198,35 @@ public class AportesController extends RutasDeObligacionesDelParticipante {
         respuesta.setDesde(desde);
         respuesta.setHasta(hasta);
         respuesta.setAbiertas(abiertas);
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /** CU-67 (dec8): garantia pide lo aportado por cada participante para disolver con las cifras de su dueno. */
+    @Override
+    @Permiso("SERVICIO_GARANTIA")
+    public ResponseEntity<bo.aportaya.aportes.web.generado.modelo.AportadoDelGrupo> consultarAportadoPorParticipante(
+            UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-67", grupoId.toString());
+        var salida = aportadoDelGrupo.getObject().de(grupoId, sesion.actual());
+        var respuesta = new bo.aportaya.aportes.web.generado.modelo.AportadoDelGrupo();
+        respuesta.setGrupoId(grupoId);
+        respuesta.setPorMoneda(salida.stream()
+                .map(m -> {
+                    var b = new bo.aportaya.aportes.web.generado.modelo.AportadoEnUnaMoneda();
+                    b.setMoneda(bo.aportaya.aportes.web.generado.modelo.AportadoEnUnaMoneda.MonedaEnum.fromValue(
+                            m.moneda()));
+                    b.setTotal(m.total().toPlainString());
+                    b.setPorParticipante(m.porParticipante().stream()
+                            .map(p -> {
+                                var x = new bo.aportaya.aportes.web.generado.modelo.AportadoDeUnParticipante();
+                                x.setParticipanteId(p.participanteId());
+                                x.setAportado(p.aportado().toPlainString());
+                                return x;
+                            })
+                            .toList());
+                    return b;
+                })
+                .toList());
         return ResponseEntity.ok(respuesta);
     }
 
