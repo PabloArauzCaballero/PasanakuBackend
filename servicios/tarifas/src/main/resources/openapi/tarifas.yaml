@@ -221,10 +221,15 @@ paths:
   /comisiones/devengos/{devengoId}/cobros:
     post:
       operationId: anotarCobroDeComision       # CU-31
+      deprecated: true
       summary: Registrar el resultado de un intento de cobro
       description: >-
-        El cobro lo ejecuta quien mueve el dinero (invariante 12). Aca se anota que
-        paso: tres fallos y el devengo va a cuenta por cobrar, sin borrarse. La deuda
+        RETIRADA en 3.2.0 (F2.M8, D5: sin cobros marcados a mano): responde 410 AP-CU31-06 sin efecto.
+        Una persona que afirma «ya se cobro» no es un cobro (regla 91.3.1); el cobro de la comision lo anota el
+        sistema cuando la orden de cobro queda cobrada por el webhook firmado (`DevengarComisionDeOrdenCobrada`).
+
+        Antes: el cobro lo ejecuta quien mueve el dinero (invariante 12). Aca se anotaba que
+        paso: tres fallos y el devengo iba a cuenta por cobrar, sin borrarse. La deuda
         no desaparece porque el debito falle.
       parameters:
         - name: devengoId
@@ -237,6 +242,9 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaCobro' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU31-06
         '200':
           description: Resultado del intento
           content:
@@ -1153,6 +1161,13 @@ components:
         detalle:  { type: object }
         trazaId:  { type: string }
   responses:
+    Retirada:
+      description: >-
+        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
+        reintentar). El codigo dice cual.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:

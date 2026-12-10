@@ -3727,13 +3727,12 @@ ALTER TABLE sancion_organizador
   ADD CONSTRAINT ck_sancion_org_vigencia CHECK (
         vigente_hasta IS NULL OR vigente_hasta > vigente_desde);
 
--- R-ORG-06 · lo que mueve dinero o afecta derechos no se automatiza solo
+-- R-ORG-06 · lo que desemboca en una sancion no se automatiza solo (F2.M8: entrega, cobro, mora y liquidacion ya no se confirman a mano)
 ALTER TABLE regla_automatizacion DROP CONSTRAINT IF EXISTS ck_regla_confirmacion_humana;
 ALTER TABLE regla_automatizacion DROP CONSTRAINT IF EXISTS ck_regla_prioridad;
 ALTER TABLE regla_automatizacion
   ADD CONSTRAINT ck_regla_confirmacion_humana CHECK (
-        accion NOT IN ('PROPONER_COBRO', 'PROPONER_ENTREGA',
-                       'PROPONER_SANCION', 'PROPONER_COBERTURA')
+        accion <> 'ESCALAR_COBRANZA'
      OR requiere_confirmacion_humana),
   ADD CONSTRAINT ck_regla_prioridad CHECK (prioridad BETWEEN 1 AND 99);
 

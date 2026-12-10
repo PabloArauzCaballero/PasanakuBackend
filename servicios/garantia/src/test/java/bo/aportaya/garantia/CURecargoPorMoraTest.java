@@ -48,8 +48,7 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
     private Caso casoConDeuda(boolean cubierto) {
         UUID usuario = fixtura.usuario();
         var e = fixtura.escenario(usuario);
-        UUID politica = fixtura.politica(e.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(e.grupoId(), politica, "1000.00");
+        UUID fondo = fixtura.fondo(e.grupoId(), "1000.00");
         fixtura.aportarAlFondo(fondo, e.participanteId(), "1000.00", "1000.00");
         var registro = transaccion.execute(t -> expedienteCU.declarar(
                 new EntradaDeclaracion(

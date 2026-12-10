@@ -56,7 +56,6 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[aceptacion_reglamento]] | `participante_id` | 02 | [[aceptacion_reglamento.participante_id → participante]] |
-| [[aval_participante]] | `participante_avalado_id` | ↗ 08 | [[aval_participante.participante_avalado_id → participante]] |
 | [[cesion_derecho]] | `participante_destino_id` | ↗ 04 | [[cesion_derecho.participante_destino_id → participante]] |
 | [[cesion_derecho]] | `participante_origen_id` | ↗ 04 | [[cesion_derecho.participante_origen_id → participante]] |
 | [[cuenta_contable]] | `participante_id` | ↗ 03 | [[cuenta_contable.participante_id → participante]] |
@@ -84,7 +83,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[aceptacion_reglamento]] · [[aval_participante]] · [[cesion_derecho]] · [[cuenta_contable]] · [[cupo]] · [[descargo_participante]] · [[deuda_participante]] · [[devengo_comision]] · [[devolucion_fondo]] · [[entrega_fondo]] · [[evento_reputacion]] · [[grupo]] · [[liquidacion_participante]] · [[obligacion_aporte]] · [[oferta_turno]] · [[participante]] · [[plan_regularizacion]] · [[reemplazo_participante]] · [[registro_incumplimiento]] · [[resena_participante]] · [[sancion]] · [[solicitud_retiro]] · [[traspaso_cupo]] · [[usuario]] · [[voto_participante]]
+[[aceptacion_reglamento]] · [[cesion_derecho]] · [[cuenta_contable]] · [[cupo]] · [[descargo_participante]] · [[deuda_participante]] · [[devengo_comision]] · [[devolucion_fondo]] · [[entrega_fondo]] · [[evento_reputacion]] · [[grupo]] · [[liquidacion_participante]] · [[obligacion_aporte]] · [[oferta_turno]] · [[participante]] · [[plan_regularizacion]] · [[reemplazo_participante]] · [[registro_incumplimiento]] · [[resena_participante]] · [[sancion]] · [[solicitud_retiro]] · [[traspaso_cupo]] · [[usuario]] · [[voto_participante]]
 
 ## Notas del modelo
 

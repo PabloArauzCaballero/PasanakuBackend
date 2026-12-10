@@ -349,7 +349,7 @@ Sirve RF-03, RF-05, RF-06, RF-10, RF-13. CU 20–29, 60, 61, 68–76, 90.
   la transparencia del pasanaku.
 - **Endpoint del detalle del turno:** `GET /grupos/{codigo}/turnos/{n}`.
 
-### 5.4 · `pasanaku/organizador` — Habilitación de organizador 🔒 (RF-05 · [[CU-90 Postular a organizador y habilitarse]])
+### 5.4 · `pasanaku/organizador` — RETIRADA (D25; la pantalla ya no existe en la app) · Habilitación de organizador 🔒 (RF-05 · [[CU-90 Postular a organizador y habilitarse]])
 - **Precondición de UI:** nivel **profundo**; si no, muestra CTA a `verificacion-profunda`.
 - **Compone:** organismo `AsistenteOrganizador` (requisitos, capacitación con vigencia, firma
   del contrato). **Endpoint:** `POST /organizadores/postulaciones`.

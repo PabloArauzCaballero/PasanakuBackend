@@ -60,8 +60,7 @@ class CUCierreDelCicloTest extends BaseDeGarantia {
     private Caso caso(String cubierto) {
         UUID usuario = fixtura.usuario();
         var e = fixtura.escenario(usuario);
-        UUID politica = fixtura.politica(e.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(e.grupoId(), politica, "300.00");
+        UUID fondo = fixtura.fondo(e.grupoId(), "300.00");
         UUID b = fixtura.otroParticipante(e.grupoId());
         UUID c = fixtura.otroParticipante(e.grupoId());
         for (UUID p : List.of(e.participanteId(), b, c)) {

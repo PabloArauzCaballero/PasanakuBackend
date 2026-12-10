@@ -430,7 +430,6 @@ ALTER TABLE garantia.matriz_sancion ALTER COLUMN duracion_dias DROP NOT NULL;
 ALTER TABLE garantia.movimiento_fondo ALTER COLUMN asiento_contable_id DROP NOT NULL;
 ALTER TABLE garantia.movimiento_fondo ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE garantia.movimiento_fondo ALTER COLUMN registrado_por DROP NOT NULL;
-ALTER TABLE garantia.politica_cobertura ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE garantia.politica_sancion ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE garantia.promesa_pago ALTER COLUMN evaluada_en DROP NOT NULL;
 ALTER TABLE garantia.promesa_pago ALTER COLUMN registrada_por DROP NOT NULL;

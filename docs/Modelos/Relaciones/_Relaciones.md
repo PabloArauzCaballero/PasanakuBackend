@@ -101,12 +101,8 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[resena_participante]] | `moderada_por` | [[usuario]] | 06 → 01 | sí | [[resena_participante.moderada_por → usuario\|ver]] |
 | [[snapshot_reputacion]] | `usuario_id` | [[usuario]] | 06 → 01 | no | [[snapshot_reputacion.usuario_id → usuario\|ver]] |
 | [[apelacion_sancion_org]] | `resuelta_por` | [[usuario]] | 07 → 01 | sí | [[apelacion_sancion_org.resuelta_por → usuario\|ver]] |
-| [[contrato_organizador]] | `token_firma_id` | [[token_verificacion]] | 07 → 01 | sí | [[contrato_organizador.token_firma_id → token_verificacion\|ver]] |
 | [[organizador]] | `usuario_id` | [[usuario]] | 07 → 01 | no | [[organizador.usuario_id → usuario\|ver]] |
 | [[sancion_organizador]] | `aplicada_por` | [[usuario]] | 07 → 01 | no | [[sancion_organizador.aplicada_por → usuario\|ver]] |
-| [[solicitud_organizador]] | `kyc_reforzado_id` | [[verificacion_kyc]] | 07 → 01 | sí | [[solicitud_organizador.kyc_reforzado_id → verificacion_kyc\|ver]] |
-| [[solicitud_organizador]] | `revisada_por` | [[usuario]] | 07 → 01 | sí | [[solicitud_organizador.revisada_por → usuario\|ver]] |
-| [[solicitud_organizador]] | `usuario_id` | [[usuario]] | 07 → 01 | no | [[solicitud_organizador.usuario_id → usuario\|ver]] |
 | [[tarea_automatizada]] | `grupo_id` | [[grupo]] | 07 → 02 | no | [[tarea_automatizada.grupo_id → grupo\|ver]] |
 | [[abono_recuperacion]] | `entrega_id` | [[entrega_fondo]] | 08 → 04 | sí | [[abono_recuperacion.entrega_id → entrega_fondo\|ver]] |
 | [[abono_recuperacion]] | `pago_id` | [[pago]] | 08 → 03 | sí | [[abono_recuperacion.pago_id → pago\|ver]] |
@@ -119,24 +115,13 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[alerta_temprana]] | `usuario_id` | [[usuario]] | 08 → 01 | no | [[alerta_temprana.usuario_id → usuario\|ver]] |
 | [[apelacion_sancion]] | `apelante_id` | [[usuario]] | 08 → 01 | no | [[apelacion_sancion.apelante_id → usuario\|ver]] |
 | [[apelacion_sancion]] | `resuelta_por` | [[usuario]] | 08 → 01 | sí | [[apelacion_sancion.resuelta_por → usuario\|ver]] |
-| [[aval_participante]] | `avalista_usuario_id` | [[usuario]] | 08 → 01 | no | [[aval_participante.avalista_usuario_id → usuario\|ver]] |
-| [[aval_participante]] | `grupo_id` | [[grupo]] | 08 → 02 | no | [[aval_participante.grupo_id → grupo\|ver]] |
-| [[aval_participante]] | `participante_avalado_id` | [[participante]] | 08 → 02 | no | [[aval_participante.participante_avalado_id → participante\|ver]] |
-| [[aval_participante]] | `token_aceptacion_id` | [[token_verificacion]] | 08 → 01 | sí | [[aval_participante.token_aceptacion_id → token_verificacion\|ver]] |
 | [[candidato_reemplazo]] | `usuario_id` | [[usuario]] | 08 → 01 | no | [[candidato_reemplazo.usuario_id → usuario\|ver]] |
-| [[capacidad_respaldo]] | `responsable_id` | [[usuario]] | 08 → 01 | no | [[capacidad_respaldo.responsable_id → usuario\|ver]] |
 | [[castigo_deuda]] | `aprobado_por` | [[usuario]] | 08 → 01 | no | [[castigo_deuda.aprobado_por → usuario\|ver]] |
 | [[castigo_deuda]] | `asiento_contable_id` | [[asiento_contable]] | 08 → 03 | sí | [[castigo_deuda.asiento_contable_id → asiento_contable\|ver]] |
 | [[cobertura_incumplimiento]] | `aprobada_por` | [[usuario]] | 08 → 01 | sí | [[cobertura_incumplimiento.aprobada_por → usuario\|ver]] |
 | [[cobertura_incumplimiento]] | `asiento_contable_id` | [[asiento_contable]] | 08 → 03 | sí | [[cobertura_incumplimiento.asiento_contable_id → asiento_contable\|ver]] |
 | [[cobertura_incumplimiento]] | `obligacion_id` | [[obligacion_aporte]] | 08 → 03 | no | [[cobertura_incumplimiento.obligacion_id → obligacion_aporte\|ver]] |
 | [[cobertura_incumplimiento]] | `periodo_id` | [[periodo]] | 08 → 02 | no | [[cobertura_incumplimiento.periodo_id → periodo\|ver]] |
-| [[cobertura_respaldo]] | `grupo_id` | [[grupo]] | 08 → 02 | no | [[cobertura_respaldo.grupo_id → grupo\|ver]] |
-| [[cobertura_respaldo]] | `periodo_id` | [[periodo]] | 08 → 02 | no | [[cobertura_respaldo.periodo_id → periodo\|ver]] |
-| [[cobertura_respaldo]] | `responsable_id` | [[usuario]] | 08 → 01 | no | [[cobertura_respaldo.responsable_id → usuario\|ver]] |
-| [[cobertura_respaldo]] | `solicitada_por` | [[usuario]] | 08 → 01 | no | [[cobertura_respaldo.solicitada_por → usuario\|ver]] |
-| [[cobertura_respaldo]] | `turno_id` | [[turno]] | 08 → 02 | no | [[cobertura_respaldo.turno_id → turno\|ver]] |
-| [[cobertura_respaldo_linea]] | `obligacion_id` | [[obligacion_aporte]] | 08 → 03 | no | [[cobertura_respaldo_linea.obligacion_id → obligacion_aporte\|ver]] |
 | [[descargo_participante]] | `participante_id` | [[participante]] | 08 → 02 | no | [[descargo_participante.participante_id → participante\|ver]] |
 | [[descargo_participante]] | `resuelto_por` | [[usuario]] | 08 → 01 | sí | [[descargo_participante.resuelto_por → usuario\|ver]] |
 | [[deuda_participante]] | `grupo_id` | [[grupo]] | 08 → 02 | no | [[deuda_participante.grupo_id → grupo\|ver]] |
@@ -145,7 +130,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[devolucion_fondo]] | `participante_id` | [[participante]] | 08 → 02 | no | [[devolucion_fondo.participante_id → participante\|ver]] |
 | [[disolucion_anticipada]] | `acuerdo_grupo_id` | [[acuerdo]] | 08 → 02 | sí | [[disolucion_anticipada.acuerdo_grupo_id → acuerdo\|ver]] |
 | [[disolucion_anticipada]] | `grupo_id` | [[grupo]] | 08 → 02 | no | [[disolucion_anticipada.grupo_id → grupo\|ver]] |
-| [[ejecucion_aval]] | `pago_id` | [[pago]] | 08 → 03 | sí | [[ejecucion_aval.pago_id → pago\|ver]] |
 | [[evidencia_incumplimiento]] | `aportada_por` | [[usuario]] | 08 → 01 | sí | [[evidencia_incumplimiento.aportada_por → usuario\|ver]] |
 | [[fondo_garantia]] | `cuenta_contable_id` | [[cuenta_contable]] | 08 → 03 | no | [[fondo_garantia.cuenta_contable_id → cuenta_contable\|ver]] |
 | [[fondo_garantia]] | `grupo_id` | [[grupo]] | 08 → 02 | sí | [[fondo_garantia.grupo_id → grupo\|ver]] |
@@ -157,14 +141,8 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[lista_restriccion_interna]] | `usuario_id` | [[usuario]] | 08 → 01 | no | [[lista_restriccion_interna.usuario_id → usuario\|ver]] |
 | [[movimiento_fondo]] | `asiento_contable_id` | [[asiento_contable]] | 08 → 03 | sí | [[movimiento_fondo.asiento_contable_id → asiento_contable\|ver]] |
 | [[movimiento_fondo]] | `registrado_por` | [[usuario]] | 08 → 01 | sí | [[movimiento_fondo.registrado_por → usuario\|ver]] |
-| [[movimiento_reserva]] | `registrado_por` | [[usuario]] | 08 → 01 | no | [[movimiento_reserva.registrado_por → usuario\|ver]] |
-| [[movimiento_reserva]] | `responsable_id` | [[usuario]] | 08 → 01 | no | [[movimiento_reserva.responsable_id → usuario\|ver]] |
-| [[plan_contingencia]] | `acuerdo_grupo_id` | [[acuerdo]] | 08 → 02 | sí | [[plan_contingencia.acuerdo_grupo_id → acuerdo\|ver]] |
-| [[plan_contingencia]] | `grupo_id` | [[grupo]] | 08 → 02 | no | [[plan_contingencia.grupo_id → grupo\|ver]] |
-| [[politica_cobertura]] | `grupo_id` | [[grupo]] | 08 → 02 | sí | [[politica_cobertura.grupo_id → grupo\|ver]] |
 | [[politica_sancion]] | `grupo_id` | [[grupo]] | 08 → 02 | sí | [[politica_sancion.grupo_id → grupo\|ver]] |
 | [[promesa_pago]] | `registrada_por` | [[usuario]] | 08 → 01 | sí | [[promesa_pago.registrada_por → usuario\|ver]] |
-| [[recuperacion_respaldo]] | `pago_id` | [[pago]] | 08 → 03 | no | [[recuperacion_respaldo.pago_id → pago\|ver]] |
 | [[reemplazo_participante]] | `acuerdo_grupo_id` | [[acuerdo]] | 08 → 02 | sí | [[reemplazo_participante.acuerdo_grupo_id → acuerdo\|ver]] |
 | [[reemplazo_participante]] | `cupo_id` | [[cupo]] | 08 → 02 | no | [[reemplazo_participante.cupo_id → cupo\|ver]] |
 | [[reemplazo_participante]] | `grupo_id` | [[grupo]] | 08 → 02 | no | [[reemplazo_participante.grupo_id → grupo\|ver]] |
@@ -179,8 +157,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[registro_incumplimiento]] | `reportado_por` | [[usuario]] | 08 → 01 | sí | [[registro_incumplimiento.reportado_por → usuario\|ver]] |
 | [[registro_incumplimiento]] | `responsable_gestion` | [[usuario]] | 08 → 01 | sí | [[registro_incumplimiento.responsable_gestion → usuario\|ver]] |
 | [[registro_incumplimiento]] | `usuario_id` | [[usuario]] | 08 → 01 | no | [[registro_incumplimiento.usuario_id → usuario\|ver]] |
-| [[reserva_respaldo]] | `grupo_id` | [[grupo]] | 08 → 02 | no | [[reserva_respaldo.grupo_id → grupo\|ver]] |
-| [[reserva_respaldo]] | `responsable_id` | [[usuario]] | 08 → 01 | no | [[reserva_respaldo.responsable_id → usuario\|ver]] |
 | [[sancion]] | `acuerdo_grupo_id` | [[acuerdo]] | 08 → 02 | sí | [[sancion.acuerdo_grupo_id → acuerdo\|ver]] |
 | [[sancion]] | `aplicada_por` | [[usuario]] | 08 → 01 | sí | [[sancion.aplicada_por → usuario\|ver]] |
 | [[sancion]] | `participante_id` | [[participante]] | 08 → 02 | sí | [[sancion.participante_id → participante\|ver]] |
@@ -630,9 +606,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | --- | --- | :-: | :-: |
 | [[apelacion_sancion_org.resuelta_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[apelacion_sancion_org.sancion_organizador_id → sancion_organizador]] | [[sancion_organizador]] | — | no |
-| [[capacitacion_organizador.organizador_id → organizador]] | [[organizador]] | — | no |
-| [[contrato_organizador.organizador_id → organizador]] | [[organizador]] | — | no |
-| [[contrato_organizador.token_firma_id → token_verificacion]] | [[token_verificacion]] | ↗ | sí |
 | [[ejecucion_tarea.tarea_id → tarea_automatizada]] | [[tarea_automatizada]] | — | no |
 | [[evaluacion_desempeno.organizador_id → organizador]] | [[organizador]] | — | no |
 | [[metrica_organizador.evaluacion_id → evaluacion_desempeno]] | [[evaluacion_desempeno]] | — | no |
@@ -640,9 +613,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[sancion_organizador.aplicada_por → usuario]] | [[usuario]] | ↗ | no |
 | [[sancion_organizador.evaluacion_id → evaluacion_desempeno]] | [[evaluacion_desempeno]] | — | sí |
 | [[sancion_organizador.organizador_id → organizador]] | [[organizador]] | — | no |
-| [[solicitud_organizador.kyc_reforzado_id → verificacion_kyc]] | [[verificacion_kyc]] | ↗ | sí |
-| [[solicitud_organizador.revisada_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[solicitud_organizador.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[tarea_automatizada.grupo_id → grupo]] | [[grupo]] | ↗ | no |
 | [[tarea_automatizada.regla_id → regla_automatizacion]] | [[regla_automatizacion]] | — | no |
 
@@ -668,13 +638,8 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[apelacion_sancion.apelante_id → usuario]] | [[usuario]] | ↗ | no |
 | [[apelacion_sancion.resuelta_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[apelacion_sancion.sancion_id → sancion]] | [[sancion]] | — | no |
-| [[aval_participante.avalista_usuario_id → usuario]] | [[usuario]] | ↗ | no |
-| [[aval_participante.grupo_id → grupo]] | [[grupo]] | ↗ | no |
-| [[aval_participante.participante_avalado_id → participante]] | [[participante]] | ↗ | no |
-| [[aval_participante.token_aceptacion_id → token_verificacion]] | [[token_verificacion]] | ↗ | sí |
 | [[candidato_reemplazo.reemplazo_id → reemplazo_participante]] | [[reemplazo_participante]] | — | no |
 | [[candidato_reemplazo.usuario_id → usuario]] | [[usuario]] | ↗ | no |
-| [[capacidad_respaldo.responsable_id → usuario]] | [[usuario]] | ↗ | no |
 | [[castigo_deuda.aprobado_por → usuario]] | [[usuario]] | ↗ | no |
 | [[castigo_deuda.asiento_contable_id → asiento_contable]] | [[asiento_contable]] | ↗ | sí |
 | [[castigo_deuda.deuda_id → deuda_participante]] | [[deuda_participante]] | — | no |
@@ -685,14 +650,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[cobertura_incumplimiento.obligacion_id → obligacion_aporte]] | [[obligacion_aporte]] | ↗ | no |
 | [[cobertura_incumplimiento.periodo_id → periodo]] | [[periodo]] | ↗ | no |
 | [[cobertura_incumplimiento.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
-| [[cobertura_respaldo.grupo_id → grupo]] | [[grupo]] | ↗ | no |
-| [[cobertura_respaldo.periodo_id → periodo]] | [[periodo]] | ↗ | no |
-| [[cobertura_respaldo.reserva_respaldo_id → reserva_respaldo]] | [[reserva_respaldo]] | — | no |
-| [[cobertura_respaldo.responsable_id → usuario]] | [[usuario]] | ↗ | no |
-| [[cobertura_respaldo.solicitada_por → usuario]] | [[usuario]] | ↗ | no |
-| [[cobertura_respaldo.turno_id → turno]] | [[turno]] | ↗ | no |
-| [[cobertura_respaldo_linea.cobertura_respaldo_id → cobertura_respaldo]] | [[cobertura_respaldo]] | — | no |
-| [[cobertura_respaldo_linea.obligacion_id → obligacion_aporte]] | [[obligacion_aporte]] | ↗ | no |
 | [[descargo_participante.participante_id → participante]] | [[participante]] | ↗ | no |
 | [[descargo_participante.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
 | [[descargo_participante.resuelto_por → usuario]] | [[usuario]] | ↗ | sí |
@@ -705,15 +662,10 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[devolucion_fondo.participante_id → participante]] | [[participante]] | ↗ | no |
 | [[disolucion_anticipada.acuerdo_grupo_id → acuerdo]] | [[acuerdo]] | ↗ | sí |
 | [[disolucion_anticipada.grupo_id → grupo]] | [[grupo]] | ↗ | no |
-| [[ejecucion_aval.aval_id → aval_participante]] | [[aval_participante]] | — | no |
-| [[ejecucion_aval.deuda_id → deuda_participante]] | [[deuda_participante]] | — | no |
-| [[ejecucion_aval.pago_id → pago]] | [[pago]] | ↗ | sí |
-| [[ejecucion_aval.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
 | [[evidencia_incumplimiento.aportada_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[evidencia_incumplimiento.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
 | [[fondo_garantia.cuenta_contable_id → cuenta_contable]] | [[cuenta_contable]] | ↗ | no |
 | [[fondo_garantia.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
-| [[fondo_garantia.politica_cobertura_id → politica_cobertura]] | [[politica_cobertura]] | — | no |
 | [[gestion_cobranza.estrategia_id → estrategia_cobranza]] | [[estrategia_cobranza]] | — | no |
 | [[gestion_cobranza.gestor_asignado_id → usuario]] | [[usuario]] | ↗ | sí |
 | [[gestion_cobranza.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
@@ -729,18 +681,9 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[movimiento_fondo.asiento_contable_id → asiento_contable]] | [[asiento_contable]] | ↗ | sí |
 | [[movimiento_fondo.fondo_id → fondo_garantia]] | [[fondo_garantia]] | — | no |
 | [[movimiento_fondo.registrado_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[movimiento_reserva.registrado_por → usuario]] | [[usuario]] | ↗ | no |
-| [[movimiento_reserva.reserva_respaldo_id → reserva_respaldo]] | [[reserva_respaldo]] | — | no |
-| [[movimiento_reserva.responsable_id → usuario]] | [[usuario]] | ↗ | no |
-| [[plan_contingencia.acuerdo_grupo_id → acuerdo]] | [[acuerdo]] | ↗ | sí |
-| [[plan_contingencia.grupo_id → grupo]] | [[grupo]] | ↗ | no |
-| [[politica_cobertura.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
 | [[politica_sancion.grupo_id → grupo]] | [[grupo]] | ↗ | sí |
 | [[promesa_pago.gestion_id → gestion_cobranza]] | [[gestion_cobranza]] | — | no |
 | [[promesa_pago.registrada_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[recuperacion_respaldo.cobertura_respaldo_linea_id → cobertura_respaldo_linea]] | [[cobertura_respaldo_linea]] | — | no |
-| [[recuperacion_respaldo.movimiento_reserva_id → movimiento_reserva]] | [[movimiento_reserva]] | — | no |
-| [[recuperacion_respaldo.pago_id → pago]] | [[pago]] | ↗ | no |
 | [[reemplazo_participante.acuerdo_grupo_id → acuerdo]] | [[acuerdo]] | ↗ | sí |
 | [[reemplazo_participante.cupo_id → cupo]] | [[cupo]] | ↗ | no |
 | [[reemplazo_participante.grupo_id → grupo]] | [[grupo]] | ↗ | no |
@@ -756,9 +699,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[registro_incumplimiento.reportado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[registro_incumplimiento.responsable_gestion → usuario]] | [[usuario]] | ↗ | sí |
 | [[registro_incumplimiento.usuario_id → usuario]] | [[usuario]] | ↗ | no |
-| [[reserva_respaldo.capacidad_respaldo_id → capacidad_respaldo]] | [[capacidad_respaldo]] | — | no |
-| [[reserva_respaldo.grupo_id → grupo]] | [[grupo]] | ↗ | no |
-| [[reserva_respaldo.responsable_id → usuario]] | [[usuario]] | ↗ | no |
 | [[sancion.acuerdo_grupo_id → acuerdo]] | [[acuerdo]] | ↗ | sí |
 | [[sancion.aplicada_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[sancion.matriz_id → matriz_sancion]] | [[matriz_sancion]] | — | sí |

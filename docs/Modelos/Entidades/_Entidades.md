@@ -181,11 +181,6 @@ Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
 | [[organizador]] | 15 | 1 | 6 | — |
-| [[solicitud_organizador]] | 11 | 3 | 0 | — |
-| [[decision_habilitacion]] | 12 | 0 | 0 | — |
-| [[requisito_habilitacion]] | 8 | 0 | 0 | — |
-| [[capacitacion_organizador]] | 7 | 1 | 0 | — |
-| [[contrato_organizador]] | 12 | 2 | 0 | — |
 | [[evaluacion_desempeno]] | 13 | 1 | 2 | — |
 | [[metrica_organizador]] | 7 | 1 | 0 | — |
 | [[sancion_organizador]] | 9 | 3 | 1 | — |
@@ -200,7 +195,6 @@ Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
-| [[politica_cobertura]] | 13 | 1 | 1 | — |
 | [[fondo_garantia]] | 14 | 3 | 3 | — |
 | [[movimiento_fondo]] | 11 | 3 | 2 | append-only |
 | [[devolucion_fondo]] | 9 | 2 | 0 | — |
@@ -222,23 +216,14 @@ Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[subrogacion]] | 8 | 2 | 0 | — |
 | [[abono_recuperacion]] | 13 | 5 | 0 | append-only |
 | [[castigo_deuda]] | 9 | 3 | 0 | — |
-| [[aval_participante]] | 12 | 4 | 1 | — |
-| [[ejecucion_aval]] | 10 | 4 | 0 | — |
 | [[politica_sancion]] | 8 | 1 | 3 | — |
 | [[matriz_sancion]] | 10 | 1 | 1 | — |
 | [[sancion]] | 16 | 6 | 1 | — |
 | [[apelacion_sancion]] | 12 | 3 | 0 | — |
 | [[reemplazo_participante]] | 12 | 6 | 1 | — |
 | [[candidato_reemplazo]] | 7 | 2 | 0 | — |
-| [[plan_contingencia]] | 11 | 2 | 0 | — |
 | [[disolucion_anticipada]] | 11 | 2 | 1 | — |
 | [[liquidacion_participante]] | 8 | 2 | 0 | — |
-| [[capacidad_respaldo]] | 8 | 1 | 1 | — |
-| [[reserva_respaldo]] | 14 | 3 | 2 | — |
-| [[movimiento_reserva]] | 13 | 3 | 1 | — |
-| [[cobertura_respaldo]] | 18 | 6 | 1 | — |
-| [[cobertura_respaldo_linea]] | 5 | 2 | 1 | — |
-| [[recuperacion_respaldo]] | 7 | 3 | 0 | — |
 
 ## 09 — Auditoría, Reportes y Cumplimiento
 

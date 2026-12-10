@@ -225,4 +225,19 @@ class ComisionesControllerWebTest {
                 .andExpect(status().isUnauthorized());
         verifyNoInteractions(cu31);
     }
+
+    @Test
+    @DisplayName(
+            "CU-31 · marcar a mano el cobro de una comisión está retirado: 410 AP-CU31-06 y no se anota nada (F2.M8)")
+    void anotarCobroRetirado() throws Exception {
+        mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"formaCobro\":\"COBRO_EXTERNO\",\"exitoso\":true}"))
+                .andExpect(status().isGone());
+        mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isGone());
+        verifyNoInteractions(cu31);
+    }
 }

@@ -1,0 +1,5 @@
+$ psql -f h2s1m3-asientos-9x-test.sql   (contra la base local del ensayo; en TEST la corre el orquestador)
+ codigo | moneda | movimientos | suma_debe | suma_haber 
+--------+--------+-------------+-----------+------------
+(0 rows)
+

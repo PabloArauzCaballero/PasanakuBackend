@@ -5,12 +5,12 @@ DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO usuario (codigo_publico, nombres, apellidos, telefono_e164, correo, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES
-      ('USRV09001', 'Yeni', 'Gurule Tamayo', '+59179090001', 'olga.v09566@volumen.pasanaku.test', '1968-03-16', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', (now() - interval '245 days')),
-      ('USRV09002', 'Trinidad', 'Olivares Jaime', '+59179090002', 'florezdiana.v09079@volumen.pasanaku.test', '1982-02-26', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '245 days')),
-      ('USRV09003', 'Eloisa', 'Urías Hidalgo', '+59179090003', 'beatrizcebal.v09159@volumen.pasanaku.test', '1976-07-23', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '245 days')),
-      ('USRV09004', 'Mayte', 'Rentería Cantú', '+59179090004', 'octavio.v09613@volumen.pasanaku.test', '1983-11-12', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', (now() - interval '245 days')),
-      ('USRV09005', 'Mónica', 'Casillas Camarillo', '+59179090005', 'franciscojav.v09501@volumen.pasanaku.test', '1981-10-17', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', (now() - interval '245 days')),
-      ('USRV09006', 'María del Carmen', 'Sandoval Villa', '+59179090006', 'pjurado.v09313@volumen.pasanaku.test', '1969-09-29', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '245 days'))
+      ('USRV09001', 'Yeni', 'Gurule Tamayo', '+59179090001', 'olga.v09566@volumen.pasanaku.test', '1968-03-24', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', (now() - interval '245 days')),
+      ('USRV09002', 'Trinidad', 'Olivares Jaime', '+59179090002', 'florezdiana.v09079@volumen.pasanaku.test', '1982-03-06', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '245 days')),
+      ('USRV09003', 'Eloisa', 'Urías Hidalgo', '+59179090003', 'beatrizcebal.v09159@volumen.pasanaku.test', '1976-07-31', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '245 days')),
+      ('USRV09004', 'Mayte', 'Rentería Cantú', '+59179090004', 'octavio.v09613@volumen.pasanaku.test', '1983-11-20', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', (now() - interval '245 days')),
+      ('USRV09005', 'Mónica', 'Casillas Camarillo', '+59179090005', 'franciscojav.v09501@volumen.pasanaku.test', '1981-10-25', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', (now() - interval '245 days')),
+      ('USRV09006', 'María del Carmen', 'Sandoval Villa', '+59179090006', 'pjurado.v09313@volumen.pasanaku.test', '1969-10-07', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '245 days'))
     ON CONFLICT (codigo_publico) DO NOTHING;
   END IF;
 END $siembra$;
@@ -337,20 +337,11 @@ BEGIN
   END IF;
 END $siembra$;
 
--- SINTETICO y SOLO DEV: valores sin procedencia que antes sembraba minimos/02 (regla 97.4.1, F3.L2.M14). Existe solo porque fondo_garantia.politica_cobertura_id es NOT NULL; se va con la contraccion de politica_cobertura (DECISION_REQUIRED de Pablo). Ningun codigo lee sus umbrales: la cobertura manual se retiro (F1.L2.M02).
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM politica_cobertura) THEN
-  INSERT INTO politica_cobertura (porcentaje_constitucion, dias_mora_para_activar, porcentaje_maximo_cobertura_por_aporte, tope_cobertura_por_participante, tope_cobertura_por_periodo, max_coberturas_por_participante, requiere_aprobacion_manual_desde, plazo_recuperacion_dias, tasa_recargo_recuperacion, vigente_desde) VALUES
-    (5.0, 5, 100.0, 3000.0, 10000.0, 3, 2000.0, 90, 1.5, (now() - interval '245 days'));
-  END IF;
-END $$;
-
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO fondo_garantia (ambito, grupo_id, politica_cobertura_id, cuenta_contable_id, moneda, saldo_disponible, saldo_comprometido, total_aportado, total_cubierto, total_recuperado, estado, total_castigado, version) VALUES
-      ('POR_GRUPO', (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V09-01'), (SELECT id FROM politica_cobertura LIMIT 1), (SELECT id FROM cuenta_contable WHERE codigo = '2.1.03'), 'BOB', 0, 0, 0, 0, 0, 'ACTIVO', 0, 0)
+    INSERT INTO fondo_garantia (ambito, grupo_id, cuenta_contable_id, moneda, saldo_disponible, saldo_comprometido, total_aportado, total_cubierto, total_recuperado, estado, total_castigado, version) VALUES
+      ('POR_GRUPO', (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V09-01'), (SELECT id FROM cuenta_contable WHERE codigo = '2.1.03'), 'BOB', 0, 0, 0, 0, 0, 'ACTIVO', 0, 0)
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
@@ -1148,14 +1139,24 @@ BEGIN
   END IF;
 END $siembra$;
 
--- Cuentas de destino verificadas por microdepósito. `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.
+-- Cuentas de destino verificadas por microdepósito (datos de v09stración SINTÉTICOS; `verificacion_ref` es una referencia ficticia del verificador, R10-14: sin ella la base no acepta VERIFICADA). `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO cuenta_bancaria_beneficiario (usuario_id, tipo_cuenta, entidad_financiera, numero_cuenta_cifrado, hash_numero_cuenta, numero_enmascarado, titular_nombre, titular_documento, moneda, es_principal, estado_verificacion, metodo_verificacion, verificada_en, bloqueada_hasta, version_llave) VALUES
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV09001'), 'AHORRO', 'BANCO DEMO S.A.', 'enc:v1:v09-cuenta-01', encode(digest('cuenta-beneficiario-01', 'sha256'), 'hex'), '****4001-V09', 'María Elena Quispe Mamani', '8090001', 'BOB', TRUE, 'VERIFICADA', 'MICRODEPOSITO', (now() - interval '245 days') - interval '40 days', NULL, 1),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV09005'), 'AHORRO', 'BANCO DEMO S.A.', 'enc:v1:v09-cuenta-05', encode(digest('cuenta-beneficiario-05', 'sha256'), 'hex'), '****4005', 'Rosa Condori Apaza', '9000005', 'BOB', TRUE, 'VERIFICADA', 'MICRODEPOSITO', (now() - interval '245 days') - interval '38 days', NULL, 1),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV09002'), 'CORRIENTE', 'BANCO DEMO S.A.', 'enc:v1:v09-cuenta-02', encode(digest('cuenta-beneficiario-02', 'sha256'), 'hex'), '****4002', 'Juan Carlos Rojas Vargas', '9000002', 'BOB', TRUE, 'PENDIENTE', NULL, NULL, NULL, 1)
+    INSERT INTO cuenta_bancaria_beneficiario (usuario_id, tipo_cuenta, entidad_financiera, numero_cuenta_cifrado, hash_numero_cuenta, numero_enmascarado, titular_nombre, titular_documento, moneda, es_principal, estado_verificacion, metodo_verificacion, verificada_en, verificacion_ref, bloqueada_hasta, version_llave) VALUES
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV09001'), 'AHORRO', 'BANCO DEMO S.A.', 'enc:v1:v09-cuenta-01', encode(digest('cuenta-beneficiario-01', 'sha256'), 'hex'), '****4001-V09', 'María Elena Quispe Mamani', '8090001', 'BOB', TRUE, 'VERIFICADA', 'MICRODEPOSITO', (now() - interval '245 days') - interval '40 days', 'V09-SINTETICO-VERIFICADOR-01', NULL, 1),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV09005'), 'AHORRO', 'BANCO DEMO S.A.', 'enc:v1:v09-cuenta-05', encode(digest('cuenta-beneficiario-05', 'sha256'), 'hex'), '****4005', 'Rosa Condori Apaza', '9000005', 'BOB', TRUE, 'VERIFICADA', 'MICRODEPOSITO', (now() - interval '245 days') - interval '38 days', 'V09-SINTETICO-VERIFICADOR-05', NULL, 1),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV09002'), 'CORRIENTE', 'BANCO DEMO S.A.', 'enc:v1:v09-cuenta-02', encode(digest('cuenta-beneficiario-02', 'sha256'), 'hex'), '****4002', 'Juan Carlos Rojas Vargas', '9000002', 'BOB', TRUE, 'PENDIENTE', NULL, NULL, NULL, NULL, 1)
+    ON CONFLICT DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- Réplica en entregas del turno que publica grupos (pacto turnos-asignados v2), con el usuario del titular: sin ella la base no sabe a quién se le paga y R-DES-02 (R10-01) rechaza la orden. El titular sale del participante del grupo, el mismo dato que publicaría grupos. Datos de v09stración SINTÉTICOS.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO turno_del_grupo (turno_id, grupo_id, periodo_id, cupo_id, titular_participante_id, titular_usuario_id) VALUES
+      ((SELECT e.turno_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V09-01' AND pe.numero = 1), (SELECT e.grupo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V09-01' AND pe.numero = 1), (SELECT e.periodo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V09-01' AND pe.numero = 1), (SELECT e.cupo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V09-01' AND pe.numero = 1), (SELECT e.beneficiario_participante_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V09-01' AND pe.numero = 1), (SELECT p.usuario_id FROM participante p WHERE p.id = (SELECT e.beneficiario_participante_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V09-01' AND pe.numero = 1)))
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
@@ -1211,7 +1212,7 @@ BEGIN
   END IF;
 END $siembra$;
 
--- Dos evaluaciones del motor: la del retiro que quedó en revisión y la de un aporte que pasó limpio. Guardar las reglas disparadas es lo que permite explicarle a la persona por qué se le frenó la operación.
+-- Dos evaluaciones del motor: la del retiro autorizado en enfriamiento y la de un aporte que pasó limpio. Guardar las reglas disparadas es lo que permite explicarle a la persona por qué se le frenó la operación.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN

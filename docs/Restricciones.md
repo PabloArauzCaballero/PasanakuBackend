@@ -3684,7 +3684,7 @@ END $$;
 | R-ORG-03 | **RETIRADA (D25, H5.S1.M3):** Un contrato firmado no se modifica: se emite versión nueva | Evidencia oponible | [[CU-91 Firmar y rescindir el contrato de organizador]] |
 | R-ORG-04 | Una evaluación de desempeño por organizador y período | Trazabilidad | [[CU-92 Evaluar el desempeño del organizador]] |
 | R-ORG-05 | Una apelación por sanción, resuelta por quien no la aplicó | Debido proceso | [[CU-93 Sancionar al organizador y resolver su apelación]] |
-| R-ORG-06 | Las acciones sensibles exigen confirmación humana | Control interno | [[CU-95 Definir una regla de automatización]] |
+| R-ORG-06 | Solo escalar a cobranza (el paso hacia la sanción) exige confirmación humana; entrega, cobro, mora y liquidación corren solas con las barreras de la operación (F2.M8) | Control interno | [[CU-95 Definir una regla de automatización]] |
 | R-ORG-07 | Una tarea automatizada por clave de idempotencia | Integridad | [[CU-96 Programar y ejecutar una tarea automatizada]] |
 | R-ORG-08 | **RETIRADA (D25, H5.S1.M3):** Cada resolución de una habilitación se conserva íntegra, con motivo y revisión, y la revisión es un registro nuevo | Debido proceso · Evidencia oponible | [[CU-90 Postular a organizador y habilitarse]] |
 
@@ -3731,11 +3731,10 @@ ALTER TABLE sancion_organizador
   ADD CONSTRAINT ck_sancion_org_vigencia CHECK (
         vigente_hasta IS NULL OR vigente_hasta > vigente_desde);
 
--- R-ORG-06 · lo que mueve dinero o afecta derechos no se automatiza solo
+-- R-ORG-06 · lo que desemboca en una sancion no se automatiza solo (F2.M8: entrega, cobro, mora y liquidacion ya no se confirman a mano)
 ALTER TABLE regla_automatizacion
   ADD CONSTRAINT ck_regla_confirmacion_humana CHECK (
-        accion NOT IN ('PROPONER_COBRO', 'PROPONER_ENTREGA',
-                       'PROPONER_SANCION', 'PROPONER_COBERTURA')
+        accion <> 'ESCALAR_COBRANZA'
      OR requiere_confirmacion_humana),
   ADD CONSTRAINT ck_regla_prioridad CHECK (prioridad BETWEEN 1 AND 99);
 

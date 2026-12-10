@@ -14,7 +14,6 @@ Las **39 tablas** de este módulo. Justificación de negocio en [[08_garantia_in
 
 | Tabla | Columnas | FK sal. | FK ent. |
 | --- | --: | --: | --: |
-| [[politica_cobertura]] | 13 | 1 | 1 |
 | [[fondo_garantia]] | 14 | 3 | 3 |
 | [[movimiento_fondo]] | 11 | 3 | 2 |
 | [[devolucion_fondo]] | 9 | 2 | 0 |
@@ -36,20 +35,11 @@ Las **39 tablas** de este módulo. Justificación de negocio en [[08_garantia_in
 | [[subrogacion]] | 8 | 2 | 0 |
 | [[abono_recuperacion]] | 13 | 5 | 0 |
 | [[castigo_deuda]] | 9 | 3 | 0 |
-| [[aval_participante]] | 12 | 4 | 1 |
-| [[ejecucion_aval]] | 10 | 4 | 0 |
 | [[politica_sancion]] | 8 | 1 | 3 |
 | [[matriz_sancion]] | 10 | 1 | 1 |
 | [[sancion]] | 16 | 6 | 1 |
 | [[apelacion_sancion]] | 12 | 3 | 0 |
 | [[reemplazo_participante]] | 12 | 6 | 1 |
 | [[candidato_reemplazo]] | 7 | 2 | 0 |
-| [[plan_contingencia]] | 11 | 2 | 0 |
 | [[disolucion_anticipada]] | 11 | 2 | 1 |
 | [[liquidacion_participante]] | 8 | 2 | 0 |
-| [[capacidad_respaldo]] | 8 | 1 | 1 |
-| [[reserva_respaldo]] | 14 | 3 | 2 |
-| [[movimiento_reserva]] | 13 | 3 | 1 |
-| [[cobertura_respaldo]] | 18 | 6 | 1 |
-| [[cobertura_respaldo_linea]] | 5 | 2 | 1 |
-| [[recuperacion_respaldo]] | 7 | 3 | 0 |
