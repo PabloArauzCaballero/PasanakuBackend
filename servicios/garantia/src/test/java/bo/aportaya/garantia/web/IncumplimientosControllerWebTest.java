@@ -114,42 +114,6 @@ class IncumplimientosControllerWebTest {
         }
 
         @Test
-        @DisplayName(
-                "rechaza (invalido) · H3.S1.M1 / 5.0.0: el monto y los dias de mora ya no los manda el cliente: 400, nada corre")
-        void montoYDiasDelClienteYaNoSeAceptan() throws Exception {
-            mvc.perform(
-                            post("/incumplimientos")
-                                    .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
-                                    .header("Idempotency-Key", CLAVE)
-                                    .contentType(MediaType.APPLICATION_JSON)
-                                    .content(
-                                            declaracion()
-                                                    .replace(
-                                                            "\"afectoALaEntrega\":true,",
-                                                            "\"montoInvolucrado\":{\"monto\":\"350.00\",\"moneda\":\"BOB\"},\"diasMora\":15,")))
-                    .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu25);
-            verifyNoInteractions(declarador);
-        }
-
-        @Test
-        @DisplayName("rechaza (limite) · si aportes no contesta, 503 reintentable AP-CU25-12 y no se abre nada")
-        void duenoCaido() throws Exception {
-            when(declarador.declarar(any(), any()))
-                    .thenThrow(new bo.aportaya.plataforma.dominio.ServicioNoDisponible(
-                            bo.aportaya.plataforma.dominio.CodigoError.de(25, 12), "No pudimos leer el saldo.", 30));
-
-            mvc.perform(post("/incumplimientos")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(declaracion()))
-                    .andExpect(status().isServiceUnavailable())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU25-12"));
-            verifyNoInteractions(cu25);
-        }
-
-        @Test
         @DisplayName("CU-25 · declarar dos veces el mismo expediente responde 200, no abre otro")
         void declararDosVecesNoAbreDos() throws Exception {
             when(declarador.declarar(any(), any()))

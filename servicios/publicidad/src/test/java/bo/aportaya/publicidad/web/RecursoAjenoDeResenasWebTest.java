@@ -47,9 +47,6 @@ class RecursoAjenoDeResenasWebTest {
     private CU110AltaDeAnunciante cu110;
 
     @MockitoBean
-    private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
-
-    @MockitoBean
     private CU111CrearCampana cu111;
 
     @MockitoBean
