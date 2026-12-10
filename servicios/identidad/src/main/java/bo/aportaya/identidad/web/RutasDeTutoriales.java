@@ -6,7 +6,7 @@ import bo.aportaya.identidad.aplicacion.CU134LiberarEntrega;
 import bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo;
 import bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales;
 import bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.Avance;
-import bo.aportaya.identidad.infraestructura.ProgresoDeTutorialRepositorio.Fila;
+import bo.aportaya.identidad.dominio.ProgresoDeTutorialFila;
 import bo.aportaya.identidad.web.generado.modelo.ProgresoDeTutorial;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
@@ -64,7 +64,7 @@ abstract class RutasDeTutoriales extends RutasDeContactoEnGrupo {
             // La ruta fija el tutorial: un cuerpo que apunta a otro es un pedido mal armado, no una regla de negocio.
             throw new ConstraintViolationException("tutorialId distinto del de la ruta", Set.of());
         }
-        Fila guardada = progreso.guardar(
+        ProgresoDeTutorialFila guardada = progreso.guardar(
                 new Avance(
                         cuerpo.getTutorialId(),
                         cuerpo.getVersion(),
@@ -87,7 +87,7 @@ abstract class RutasDeTutoriales extends RutasDeContactoEnGrupo {
         return ResponseEntity.noContent().build();
     }
 
-    private static ProgresoDeTutorial salida(Fila f) {
+    private static ProgresoDeTutorial salida(ProgresoDeTutorialFila f) {
         var s = new ProgresoDeTutorial(
                 f.tutorialId(),
                 f.version(),

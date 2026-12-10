@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales;
 import bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.Avance;
-import bo.aportaya.identidad.infraestructura.ProgresoDeTutorialRepositorio.Fila;
+import bo.aportaya.identidad.dominio.ProgresoDeTutorialFila;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
@@ -62,8 +62,9 @@ class TutorialesWebTest {
         return "bienvenida";
     }
 
-    private static Fila fila() {
-        return new Fila("bienvenida", "1", "en-progreso", "paso-2", 2, T0, null, T0.plusMinutes(5), 1);
+    private static ProgresoDeTutorialFila fila() {
+        return new ProgresoDeTutorialFila(
+                "bienvenida", "1", "en-progreso", "paso-2", 2, T0, null, T0.plusMinutes(5), 1);
     }
 
     @Test

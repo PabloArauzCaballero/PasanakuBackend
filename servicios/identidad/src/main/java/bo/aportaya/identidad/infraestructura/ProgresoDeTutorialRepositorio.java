@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.infraestructura;
 
+import bo.aportaya.identidad.dominio.ProgresoDeTutorialFila;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -17,22 +18,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class ProgresoDeTutorialRepositorio {
 
-    /** Una fila tal como viaja: sin el dueño, que es el de la sesion. */
-    public record Fila(
-            String tutorialId,
-            String version,
-            String estado,
-            String pasoId,
-            int indice,
-            OffsetDateTime iniciadoEn,
-            OffsetDateTime terminadoEn,
-            OffsetDateTime ultimaInteraccion,
-            int repeticiones) {}
-
     private static final String COLUMNAS =
             "tutorial_id, version, estado, paso_id, indice, iniciado_en, terminado_en, ultima_interaccion, repeticiones";
 
-    public List<Fila> listar(DSLContext dsl, UUID usuarioId) {
+    public List<ProgresoDeTutorialFila> listar(DSLContext dsl, UUID usuarioId) {
         return dsl.fetch(
                         "SELECT " + COLUMNAS + " FROM identidad.progreso_tutorial"
                                 + " WHERE usuario_id = ? AND estado <> 'pendiente' ORDER BY tutorial_id LIMIT 200",
@@ -44,7 +33,7 @@ public class ProgresoDeTutorialRepositorio {
      * Upsert por (usuario, tutorial). Un avance nunca baja {@code repeticiones} ni mueve {@code iniciado_en} de un
      * tutorial en curso; si la fila estaba reiniciada ({@code pendiente}) arranca de nuevo con las fechas nuevas.
      */
-    public Fila guardar(DSLContext dsl, UUID usuarioId, Fila f) {
+    public ProgresoDeTutorialFila guardar(DSLContext dsl, UUID usuarioId, ProgresoDeTutorialFila f) {
         Record r = dsl.fetchOne(
                 """
                 INSERT INTO identidad.progreso_tutorial
@@ -98,8 +87,8 @@ public class ProgresoDeTutorialRepositorio {
         return t == null ? null : t.toString();
     }
 
-    private static Fila fila(Record r) {
-        return new Fila(
+    private static ProgresoDeTutorialFila fila(Record r) {
+        return new ProgresoDeTutorialFila(
                 r.get("tutorial_id", String.class),
                 r.get("version", String.class),
                 r.get("estado", String.class),

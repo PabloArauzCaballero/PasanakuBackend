@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales;
 import bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.Avance;
+import bo.aportaya.identidad.dominio.ProgresoDeTutorialFila;
 import bo.aportaya.identidad.infraestructura.ProgresoDeTutorialRepositorio;
-import bo.aportaya.identidad.infraestructura.ProgresoDeTutorialRepositorio.Fila;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
@@ -92,12 +92,12 @@ class ProgresoDeTutorialRepositorioTest {
         UUID u = fixtura.usuario(telefono());
         Avance a = avance("bienvenida", "en-progreso", 2, 1);
 
-        Fila primera = comoServicio(() -> progreso.guardar(a, ctx(u)));
-        Fila segunda = comoServicio(() -> progreso.guardar(a, ctx(u)));
+        ProgresoDeTutorialFila primera = comoServicio(() -> progreso.guardar(a, ctx(u)));
+        ProgresoDeTutorialFila segunda = comoServicio(() -> progreso.guardar(a, ctx(u)));
 
         assertThat(segunda).isEqualTo(primera);
         assertThat(filasEnTabla(u, "bienvenida")).isEqualTo(1);
-        List<Fila> listado = comoServicio(() -> progreso.listar(ctx(u)));
+        List<ProgresoDeTutorialFila> listado = comoServicio(() -> progreso.listar(ctx(u)));
         assertThat(listado).containsExactly(primera);
         assertThat(primera.estado()).isEqualTo("en-progreso");
         assertThat(primera.indice()).isEqualTo(2);
@@ -111,7 +111,7 @@ class ProgresoDeTutorialRepositorioTest {
         comoServicio(() -> progreso.guardar(avance("pagos", "en-progreso", 1, 3), ctx(u)));
         var masTarde = new Avance("pagos", "1", "en-progreso", "paso-4", 4, T1, null, T1.plusMinutes(1), 1);
 
-        Fila f = comoServicio(() -> progreso.guardar(masTarde, ctx(u)));
+        ProgresoDeTutorialFila f = comoServicio(() -> progreso.guardar(masTarde, ctx(u)));
 
         assertThat(f.repeticiones())
                 .as("repeticiones: el mayor entre lo guardado y lo nuevo")
@@ -128,7 +128,7 @@ class ProgresoDeTutorialRepositorioTest {
         var futuro = OffsetDateTime.ofInstant(AHORA.plusSeconds(86_400), ZoneOffset.UTC);
         var a = new Avance("cierre", "1", "completado", null, 5, T0, null, futuro, 0);
 
-        Fila f = comoServicio(() -> progreso.guardar(a, ctx(u)));
+        ProgresoDeTutorialFila f = comoServicio(() -> progreso.guardar(a, ctx(u)));
 
         assertThat(f.ultimaInteraccion()).isEqualTo(OffsetDateTime.ofInstant(AHORA, ZoneOffset.UTC));
         assertThat(f.terminadoEn()).isEqualTo(f.ultimaInteraccion());
@@ -154,7 +154,7 @@ class ProgresoDeTutorialRepositorioTest {
         assertThat(filasEnTabla(u, "nunca-empezado")).isZero();
 
         var de0 = new Avance("sorteo", "2", "en-progreso", "paso-0", 0, T1, null, T1, 0);
-        Fila f = comoServicio(() -> progreso.guardar(de0, ctx(u)));
+        ProgresoDeTutorialFila f = comoServicio(() -> progreso.guardar(de0, ctx(u)));
         assertThat(f.iniciadoEn()).as("empieza de cero con las fechas nuevas").isEqualTo(T1);
         assertThat(f.repeticiones()).isZero();
         assertThat(f.version()).isEqualTo("2");
@@ -189,7 +189,7 @@ class ProgresoDeTutorialRepositorioTest {
             return null;
         });
 
-        Fila deA = comoServicio(() -> progreso.listar(ctx(a))).get(0);
+        ProgresoDeTutorialFila deA = comoServicio(() -> progreso.listar(ctx(a))).get(0);
         assertThat(deA.estado()).isEqualTo("completado");
         assertThat(deA.indice()).isEqualTo(9);
         assertThat(comoServicio(() -> progreso.listar(ctx(b)))).isEmpty();

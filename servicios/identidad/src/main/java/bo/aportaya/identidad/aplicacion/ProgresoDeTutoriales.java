@@ -1,7 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ProgresoDeTutorialFila;
 import bo.aportaya.identidad.infraestructura.ProgresoDeTutorialRepositorio;
-import bo.aportaya.identidad.infraestructura.ProgresoDeTutorialRepositorio.Fila;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
@@ -52,12 +52,12 @@ public class ProgresoDeTutoriales {
             int repeticiones) {}
 
     @Transactional(readOnly = true)
-    public List<Fila> listar(ContextoSesion ctx) {
+    public List<ProgresoDeTutorialFila> listar(ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> repositorio.listar(dsl, ctx.usuarioId()));
     }
 
     @Transactional
-    public Fila guardar(Avance a, ContextoSesion ctx) {
+    public ProgresoDeTutorialFila guardar(Avance a, ContextoSesion ctx) {
         validar(a);
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         OffsetDateTime ultima = noDespuesDe(a.ultimaInteraccion(), ahora);
@@ -65,7 +65,7 @@ public class ProgresoDeTutoriales {
         OffsetDateTime terminado = FINALES.contains(a.estado())
                 ? (a.terminadoEn() == null ? ultima : noDespuesDe(a.terminadoEn(), ahora))
                 : null;
-        Fila entrada = new Fila(
+        ProgresoDeTutorialFila entrada = new ProgresoDeTutorialFila(
                 a.tutorialId(),
                 a.version(),
                 a.estado(),
