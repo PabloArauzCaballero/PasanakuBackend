@@ -1,0 +1,10 @@
+H8.S2.M2 — Peor caso (break-ui) · dec6 · 2026-12-10 · Linux · Flutter 3.44.8 · datos SINTÉTICOS (ejemplos «adverso» del contrato)
+$ bash apps/movil/scripts/test_capturas.sh  (equivalente: flutter test test/capturas/rediseno/capturas_test.dart --update-goldens --dart-define=FASE=dec6 --dart-define=ESTADOS=peorCaso -j 2)
+00:00 +342: All tests passed!   → 57 pantallas × 3 viewports (360/412/600) × 2 temas = 342 capturas; registro.tsv: 342 líneas, 0 con excepción (ningún desborde).
+Miradas (hojas de contacto, 360 claro y oscuro, las 57 pantallas en claro; 32 en oscuro: alta/billetera/grupos/perfil/sistema/tienda).
+Hallazgo 1 (corregido): grupos/sorteo-verificar — la píldora «El orden reproducido coincide con el guarda…» se cortaba con «…».
+  Causa: ChipEstado ponía overflow: ellipsis. Prueba roja primero (chip_estado_largo_test: límite, 2 fallos) → verde tras quitar el recorte (6 pruebas: correcto/límite/inválido × claro/oscuro).
+  Efecto colateral declarado: el golden «tarjeta de grupo» del peor caso ahora envuelve el estado en dos líneas (antes lo cortaba); regenerado y mirado antes/ahora (360×520 → 360×537).
+  Captura posterior mirada: la frase entra completa, en dos líneas, en claro y oscuro.
+Observaciones sin cambio (no son defectos de la pantalla): los ejemplos «adverso» del contrato son valores generados con el nombre del campo («puntaje», «Niveldeconfianza», «entidadFinanciera»); la pantalla los pinta tal cual sin romper. Las dos pantallas de conversación caen al estado de error («No pudimos cargarlo» + «Volver a intentar») con ese ejemplo: el estado de error es accionable.
+No cubierto: 25 de las 57 pantallas en oscuro se vieron solo por la hoja del claro (mismo layout); 412 y 600 no se miraron una por una (el registro no tiene excepciones); escala de texto 200 % de las pantallas completas la cubre `test/capturas/desbordes_200_test.dart`, no esta matriz.
