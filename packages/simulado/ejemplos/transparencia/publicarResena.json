@@ -7,10 +7,11 @@
     "rechazo": {
       "estado": 410,
       "cuerpo": {
+        "tipo": "about:blank",
+        "titulo": "Operación retirada",
+        "estado": 410,
         "codigo": "AP-CU76-07",
-        "mensaje": "La operación fue rechazada por la regla AP-CU76-07.",
-        "detalle": {},
-        "trazaId": "traza-publicarResena-retirada"
+        "detalle": null
       }
     }
   }
