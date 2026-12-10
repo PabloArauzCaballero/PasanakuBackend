@@ -2,6 +2,7 @@ package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.infraestructura.BandejasLftRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -91,10 +92,23 @@ public class ConsultarBandejasLft {
      * La ficha de un caso (CU-44, 2026-11-24): lo que la bandeja calla por deber de reserva, con el mismo permiso.
      * El titular ya llega enmascarado del repositorio; {@code vencido} se marca igual que en la bandeja.
      */
-    @Transactional(readOnly = true)
-    public Ficha ficha(UUID casoId, ContextoSesion ctx) {
+    @Transactional
+    public Ficha ficha(UUID casoId, ContextoSesion ctx, String ipOrigen) {
         OffsetDateTime ahora = OffsetDateTime.ofInstant(reloj.ahora(), Reloj.ZONA);
-        var f = datos.conContexto(ctx, dsl -> bandejas.ficha(dsl, casoId))
+        var f = datos.conContexto(ctx, dsl -> {
+                    var leida = bandejas.ficha(dsl, casoId);
+                    // D9 (H7.S5.M2 fila 20): la ficha lee el titular del caso (enmascarado al salir): deja rastro.
+                    leida.flatMap(x -> bandejas.titularDelCaso(dsl, casoId))
+                            .ifPresent(titular -> RastroDeLectura.registrar(
+                                    dsl,
+                                    ctx.usuarioId(),
+                                    titular,
+                                    "FICHA_PARTICIPANTE",
+                                    "CU-44: ficha del caso LFT (deber de reserva: sin contenido)",
+                                    ipOrigen,
+                                    ahora));
+                    return leida;
+                })
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(44, 6), "Ese caso no existe."));
         boolean vencido = !"CERRADO".equals(f.estado()) && f.plazoLimite().isBefore(ahora);
         return new Ficha(

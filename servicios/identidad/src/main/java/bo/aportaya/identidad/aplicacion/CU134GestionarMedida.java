@@ -11,6 +11,7 @@ import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -262,8 +263,8 @@ public class CU134GestionarMedida {
     }
 
     /** Operador con permiso de lectura, o el propio titular. */
-    @Transactional(readOnly = true)
-    public Optional<Vista> consultar(UUID expedienteId, ContextoSesion ctx) {
+    @Transactional
+    public Optional<Vista> consultar(UUID expedienteId, ContextoSesion ctx, String ipOrigen) {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(
                 ctx, dsl -> medidas.consultar(dsl, expedienteId).map(e -> {
@@ -271,6 +272,17 @@ public class CU134GestionarMedida {
                             && !PermisosEfectivos.de(accesos.asignacionesDe(dsl, ctx.usuarioId()), ahora)
                                     .contains("PARTICIPANTES_LEER")) {
                         throw new AccessDeniedException("expediente ajeno");
+                    }
+                    if (!e.usuarioId().equals(ctx.usuarioId())) {
+                        // D9 (H7.S5.M2 fila 13): leer la medida de OTRA persona deja rastro, misma transaccion.
+                        RastroDeLectura.registrar(
+                                dsl,
+                                ctx.usuarioId(),
+                                e.usuarioId(),
+                                "FICHA_PARTICIPANTE",
+                                "CU-134: consulta del expediente de medida (PARTICIPANTES_LEER)",
+                                ipOrigen,
+                                ahora);
                     }
                     return efectos.vista(dsl, expedienteId);
                 }));

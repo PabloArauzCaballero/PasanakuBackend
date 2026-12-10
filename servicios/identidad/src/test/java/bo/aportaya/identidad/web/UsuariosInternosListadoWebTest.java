@@ -57,7 +57,7 @@ class UsuariosInternosListadoWebTest {
         UsuarioInternoResumen u = new UsuarioInternoResumen();
         u.setId(PERFIL_ID);
         u.setCreadoEn(CREADO);
-        when(listado.listar(any(), any(), any(), any(), any(), any(), any())).thenReturn(List.of(u));
+        when(listado.listar(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(List.of(u));
 
         mvc.perform(get("/usuarios-internos")
                         .param("rol", "TESORERIA")
@@ -77,6 +77,7 @@ class UsuariosInternosListadoWebTest {
                         eq(20),
                         eq(OffsetDateTime.parse("2026-11-21T00:00:00Z")),
                         eq(PERFIL_ID),
+                        any(),
                         any());
     }
 

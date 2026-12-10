@@ -152,7 +152,7 @@ public class CuentaController implements CuentaApi {
     @Permiso("SEGURIDAD_ACCESO_RESTABLECER")
     public ResponseEntity<SalidaRecuperaciones> listarRecuperaciones(
             String estado, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
-        return ResponseEntity.ok(recuperaciones.listar(estado, limite, antesDe, antesDeId, sesion.actual()));
+        return ResponseEntity.ok(recuperaciones.listar(estado, limite, antesDe, antesDeId, sesion.actual(), OrigenDeLaPeticion.ip()));
     }
 
     @Override

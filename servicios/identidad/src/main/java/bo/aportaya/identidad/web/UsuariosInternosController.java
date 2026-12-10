@@ -59,7 +59,7 @@ public class UsuariosInternosController extends RutasDeAccesos {
     public ResponseEntity<List<UsuarioInternoResumen>> listarUsuariosInternos(
             String estado, String rol, String busqueda, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
         ContextoSesion ctx = sesion.actual();
-        return ResponseEntity.ok(listado.listar(estado, rol, busqueda, limite, antesDe, antesDeId, ctx));
+        return ResponseEntity.ok(listado.listar(estado, rol, busqueda, limite, antesDe, antesDeId, ctx, OrigenDeLaPeticion.ip()));
     }
 
     @Override

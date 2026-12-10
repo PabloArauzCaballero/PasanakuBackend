@@ -141,7 +141,15 @@ class CU44BandejaTest extends BaseDeCumplimiento {
                 new EntradaCaso(List.of(segunda, primera), "Fraccionamiento detectado en el periodo"),
                 analista(fixtura.usuario())));
 
-        var ficha = transaccion.execute(t -> bandejas.ficha(caso.casoId(), analista(fixtura.usuario())));
+        UUID lector = fixtura.usuario();
+        var ficha = transaccion.execute(t -> bandejas.ficha(caso.casoId(), analista(lector), "10.0.0.8"));
+        // D9 (H7.S5.M2 fila 20): leer la ficha deja UNA fila de rastro sobre el titular, sin contenido del caso.
+        assertThat(dsl.fetchCount(
+                        org.jooq.impl.DSL.table("comun.registro_acceso_datos"),
+                        org.jooq.impl.DSL.field("usuario_consultor_id")
+                                .eq(lector)
+                                .and(org.jooq.impl.DSL.field("usuario_afectado_id").eq(titular))))
+                .isEqualTo(1);
 
         assertThat(ficha.casoId()).isEqualTo(caso.casoId());
         assertThat(ficha.alertasEnlazadas()).isEqualTo(2);
@@ -158,10 +166,27 @@ class CU44BandejaTest extends BaseDeCumplimiento {
     }
 
     @Test
+    @DisplayName("D9 fila 20 invalido: sin origen de la peticion la ficha no se lee y no queda rastro")
+    void fichaSinOrigen() {
+        OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
+        UUID alerta = gobiernoFixtura.alerta(regla, titular, "ALTA", "5000.00", ahora.minusHours(1));
+        var caso = transaccion.execute(t -> casoCU.abrirCaso(
+                new EntradaCaso(List.of(alerta), "Caso para rastro sin origen"), analista(fixtura.usuario())));
+        UUID lector = fixtura.usuario();
+
+        assertThatThrownBy(() -> transaccion.execute(t -> bandejas.ficha(caso.casoId(), analista(lector), null)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(dsl.fetchCount(
+                        org.jooq.impl.DSL.table("comun.registro_acceso_datos"),
+                        org.jooq.impl.DSL.field("usuario_consultor_id").eq(lector)))
+                .isZero();
+    }
+
+    @Test
     @DisplayName("rechaza la ficha de un caso que no existe con AP-CU44-06")
     void fichaInexistente() {
         var ctx = analista(fixtura.usuario());
-        assertThatThrownBy(() -> transaccion.execute(t -> bandejas.ficha(UUID.randomUUID(), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> bandejas.ficha(UUID.randomUUID(), ctx, "10.0.0.8")))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .satisfies(
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU44-06"));
