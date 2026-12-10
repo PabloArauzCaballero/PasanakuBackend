@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS identidad.progreso_tutorial (
   CONSTRAINT ck_progreso_tutorial_repeticiones CHECK (repeticiones >= 0)
 );
 
-COMMENT ON TABLE identidad.progreso_tutorial IS 'Módulo 01 — Identidad, Usuarios y Seguridad. Saber con certeza a quién le estás confiando plata ajena';
+COMMENT ON TABLE identidad.progreso_tutorial IS 'Módulo 01 — Identidad, Usuarios y Seguridad. El avance de una persona en cada tutorial guiado: estado, paso actual, repeticiones y última interacción. Una fila por (usuario, tutorial).';
 COMMENT ON COLUMN identidad.progreso_tutorial.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN identidad.progreso_tutorial.usuario_id IS 'FK, IDX';
 COMMENT ON COLUMN identidad.progreso_tutorial.tutorial_id IS 'UQ+usuario_id';
