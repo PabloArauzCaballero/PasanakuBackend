@@ -51,11 +51,11 @@ abstract class RutasDelPagoAutomatico extends RutasDeLaPuntualidadParaTransparen
             UUID participanteId, EntradaPagoAutomatico entrada) {
         Traza.marcarCasoDeUso("CU-21", participanteId.toString());
         return respuesta(
-                participanteId,
-                pagoAutomatico.getObject().fijar(participanteId, entrada.getActivo(), sesion.actual()));
+                participanteId, pagoAutomatico.getObject().fijar(participanteId, entrada.getActivo(), sesion.actual()));
     }
 
-    private static ResponseEntity<PagoAutomaticoDelParticipante> respuesta(UUID participanteId, Optional<Boolean> activo) {
+    private static ResponseEntity<PagoAutomaticoDelParticipante> respuesta(
+            UUID participanteId, Optional<Boolean> activo) {
         return activo.map(a -> {
                     var salida = new PagoAutomaticoDelParticipante();
                     salida.setParticipanteId(participanteId);

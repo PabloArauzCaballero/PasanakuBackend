@@ -35,8 +35,7 @@ public class PagoAutomaticoRepositorio {
 
     /** La preferencia guardada; vacio si la persona nunca la toco (equivale a apagada). */
     public java.util.Optional<Boolean> activo(DSLContext dsl, UUID participanteId) {
-        return dsl
-                .fetchOptional(
+        return dsl.fetchOptional(
                         "SELECT activo FROM aportes.preferencia_pago_automatico WHERE participante_id = ?",
                         participanteId)
                 .map(f -> f.get("activo", Boolean.class));

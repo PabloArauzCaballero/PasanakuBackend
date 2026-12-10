@@ -98,6 +98,12 @@ class CU21PagoAutomaticoTest extends BaseDeAportes {
         return contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ?", obligacion);
     }
 
+    private int avisos(UUID obligacion) {
+        return contar(
+                "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
+                obligacion);
+    }
+
     private PagoAutomaticoAlVencer.Resultado correr(Ajenos ajenos) {
         return trabajo(ajenos).correr(sistema());
     }
@@ -144,6 +150,31 @@ class CU21PagoAutomaticoTest extends BaseDeAportes {
 
         assertThat(segunda.cobradas()).isZero();
         assertThat(pagos(o.id())).isEqualTo(1);
+        // El aviso que nucleo-financiero asienta (D 2.1.01 / H 2.1.02) se publico UNA sola vez, con la clave del cobro.
+        assertThat(avisos(o.id())).isEqualTo(1);
+        System.out.println("DOBLE-DISPARO | obligacion=" + o.id() + " | pagos=" + pagos(o.id())
+                + " | avisos aporte_cobrado=" + avisos(o.id()) + " | clave=" + PagoAutomaticoAlVencer.claveDe(o.id()));
+    }
+
+    @Test
+    @DisplayName("reintento · dos replicas a la vez (sin ShedLock) · un solo pago y un solo aviso")
+    void dosReplicasALaVez() throws Exception {
+        var o = fixtura.obligacion(fixtura.usuario(), "100.00", 0);
+        activar(o.participanteId(), true);
+        var ajenos = new Ajenos();
+        ajenos.saldo = Optional.of(bob("500.00"));
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            var f1 = pool.submit(() -> correr(ajenos));
+            var f2 = pool.submit(() -> correr(ajenos));
+            f1.get();
+            f2.get();
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(pagos(o.id())).isEqualTo(1);
+        assertThat(avisos(o.id())).isEqualTo(1);
     }
 
     @Test
@@ -161,6 +192,9 @@ class CU21PagoAutomaticoTest extends BaseDeAportes {
         assertThat(sin.cobradas()).isZero();
         assertThat(sin.saldoInsuficiente()).isEqualTo(2);
         assertThat(pagos(justa.id()) + pagos(corta.id())).isZero();
+        assertThat(avisos(justa.id()) + avisos(corta.id())).isZero();
+        System.out.println("SALDO-INSUFICIENTE | saldo 99.99 < cuota 100.00 | cobradas=" + sin.cobradas()
+                + " | saldoInsuficiente=" + sin.saldoInsuficiente() + " | pagos=0 | avisos=0 (no cobra parcial)");
 
         ajenos.saldo = Optional.of(bob("100.00"));
         assertThat(correr(ajenos).cobradas()).isEqualTo(2);

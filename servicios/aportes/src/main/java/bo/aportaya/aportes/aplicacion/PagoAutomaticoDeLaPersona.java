@@ -41,8 +41,8 @@ public class PagoAutomaticoDeLaPersona {
         if (!pertenencia.participanteEsDemostradamenteDelUsuario(participanteId, ctx)) {
             return Optional.empty();
         }
-        return Optional.of(pertenencia.enLectura(
-                () -> datos.conContexto(ctx, dsl -> repositorio.activo(dsl, participanteId).orElse(false))));
+        return Optional.of(pertenencia.enLectura(() -> datos.conContexto(
+                ctx, dsl -> repositorio.activo(dsl, participanteId).orElse(false))));
     }
 
     /** Guarda la preferencia (idempotente) y devuelve lo guardado; vacio, sin escribir, si la participacion es ajena. */
