@@ -154,6 +154,25 @@ class CU69CanjeOrdenWebTest {
     }
 
     @Test
+    void invitacionAjenaNoConsumeElEnlace() throws Exception {
+        // Recurso ajeno: la invitacion no es de este canje.
+        doThrow(new ErrorDeNegocio(CodigoError.de(69, 5), "Esa invitacion ya no es valida."))
+                .when(canjes)
+                .comprobarAntesDeConsumir(any(), any(), any());
+
+        mvc.perform(post("/grupos/{g}/invitaciones/{i}/canje", GRUPO, UUID.randomUUID())
+                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU69-05"));
+
+        verify(afuera, never()).consumirInvitacion(any(), any(), any(), any());
+        verify(canjes, never()).ejecutar(any(), any(), any(), any());
+    }
+
+    @Test
     @DisplayName(
             "compensa el orden irreversible: con todo en regla se comprueba, luego se consume el enlace y luego se canjea localmente")
     void ordenDelCanje() throws Exception {

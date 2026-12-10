@@ -37,7 +37,7 @@
 |---|---|---|---|---|
 | H3.S1.M1 | recarga H4.S3.M3: triage EXCEDE_SALDO_MAXIMO | fila con pregunta | `plan_status.py` | HECHO (dec8 decB 2026-12-10): decision C de Pablo aplicada; ver H4.S3.M3 del plan 2026-10-24-recarga-simulada-hexagonal (noveno escenario verde con maximo sintetico; el valor real sigue pendiente de Pablo y es obligatorio para desplegar). Historial: BLOQUEADO — DECISION_REQUIRED (saldo máximo y desenlace no definidos; 97.5.4); SIMULACION-65: aceptado|limite|invalido de los otros 8 escenarios 10/0 |… |
 | H3.S1.M2 | recarga H7.S2.M3: `humo:recorrido`/`test:e2e` contra stack local | salida pegada o BLOQUEADO con triple simulación | comando | BLOQUEADO — entorno: patrol exige Flutter y un dispositivo/emulador, el recorrido Postman exige el stack vivo; SIMULACION-65: aceptado|limite|invalido de la app contra el servidor simulado ya corridos (h5s1m5, h5s2m34) |
-| H3.S1.M3 | recarga H7.S2.M4: capturas desde la app en TEST (iPhone/TestFlight: Pablo en persona) | queda como está | — | A MEDIAS |
+| H3.S1.M3 | recarga H7.S2.M4: capturas desde la app en TEST (iPhone/TestFlight: Pablo en persona) | queda como está | — | A MEDIAS · **2026-12-10 (dec8 lote4):** capturas desde la app en TEST (iPhone/TestFlight): Pablo en persona. Sigue A MEDIAS |
 | H3.S1.M4 | cierre-tanda2 H1.S1.M2–M5: recuento con `plan_status.py` | números reales | `python3 .claude/hooks/plan_status.py --path <PLAN>` | HECHO |
 
 ## Riesgos y bloqueos previstos
