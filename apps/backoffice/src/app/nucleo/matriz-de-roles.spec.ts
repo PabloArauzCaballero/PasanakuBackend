@@ -122,20 +122,8 @@ describe('matriz de roles · qué secciones abre cada rol del catálogo', () => 
   it('billetera de un tercero: solo la ven los roles que el catálogo habilita, y quien solo atiende reclamos por otra vía no', () => {
     const quienes = [...CATALOGO.roles].filter((r) => alcanza('BILLETERA_VER_TERCEROS', tokenDe(r), true)).sort()
     expect(quienes).toEqual([
-      'ANALISTA_CUMPLIMIENTO',
-      'AUDITOR_INTERNO',
-      'AUDITOR_READONLY',
-      'COMPLIANCE_ANALYST',
-      'COMPLIANCE_MANAGER',
-      'CONTABILIDAD',
-      'FINANCE_MANAGER',
-      'OFICIAL_CUMPLIMIENTO',
-      'PUNTO_RECLAMO',
-      'RESPONSABLE_RIESGOS',
-      'RISK_MANAGER',
-      'SOPORTE',
-      'SUPPORT_AGENT',
-      'TESORERIA',
+      ...['ANALISTA_CUMPLIMIENTO', 'AUDITOR_INTERNO', 'AUDITOR_READONLY', 'COMPLIANCE_ANALYST', 'COMPLIANCE_MANAGER', 'CONTABILIDAD', 'FINANCE_MANAGER'],
+      ...['OFICIAL_CUMPLIMIENTO', 'PUNTO_RECLAMO', 'RESPONSABLE_RIESGOS', 'RISK_MANAGER', 'SOPORTE', 'SUPPORT_AGENT', 'TESORERIA'],
     ])
   })
 })
