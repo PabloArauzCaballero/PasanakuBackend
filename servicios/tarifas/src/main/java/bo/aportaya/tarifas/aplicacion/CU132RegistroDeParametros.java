@@ -35,6 +35,7 @@ public class CU132RegistroDeParametros {
     private static final CodigoError MISMA_PERSONA = CodigoError.de(132, 3);
     private static final CodigoError YA_RESUELTA = CodigoError.de(132, 4);
     private static final CodigoError REINTENTO_DISTINTO = CodigoError.de(132, 5);
+    private static final CodigoError SIN_CARGAR = CodigoError.de(132, 6);
 
     private final Datos datos;
     private final ParametroRepositorio parametros;
@@ -85,6 +86,26 @@ public class CU132RegistroDeParametros {
                     })
                     .toList();
         });
+    }
+
+    /**
+     * Lo que leen {@code garantia} y {@code entregas} (F3.S8.M2): las versiones APROBADAS y en vigor de un parametro,
+     * una por nivel. Sin ninguna NO responde vacio: falla con el codigo que falta, para que quien lo usa falle cerrado
+     * y nombre lo que hay que cargar (AP-CU132-06).
+     */
+    @Transactional(readOnly = true)
+    public List<VersionDelParametro> vigentesDe(String codigo, ContextoSesion ctx) {
+        return catalogo(ctx).stream()
+                .filter(e -> e.parametro().catalogo().codigo().equals(codigo))
+                .findFirst()
+                .map(e -> {
+                    if (e.vigentes().isEmpty()) {
+                        throw new ErrorDeNegocio(
+                                SIN_CARGAR, "El parámetro " + codigo + " no tiene una versión aprobada en vigor.");
+                    }
+                    return e.vigentes();
+                })
+                .orElseThrow(() -> new ErrorDeNegocio(INEXISTENTE, "Ese parámetro no está en el catálogo."));
     }
 
     /** Historial inmutable del parametro: incluye propuestas, aprobadas y rechazadas. */

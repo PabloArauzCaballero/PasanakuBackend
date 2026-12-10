@@ -45,6 +45,8 @@ aportaya:
     # H4.S3.M4 (AMB-F3): la titularidad del documento vive en kyc (misma ruta y mismo contrato que tenia identidad).
     kyc: ${URL_KYC:http://kyc:8080}
     aportes: ${URL_APORTES:http://aportes:8080}        # afirma cuanto del pozo es caja confirmada
+    # F3.S8.M2: el registro central de parametros financieros (GET /tarifas/parametros/{codigo}/vigente).
+    tarifas: ${URL_TARIFAS:http://tarifas:8080}
     # Sin uso desde el retiro de la cesion de turnos (D-L2-1); se quitan con la contraccion, junto al compose generado.
     grupos: ${URL_GRUPOS:http://grupos:8080}
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
@@ -72,9 +74,9 @@ aportaya:
   cuentas:
     # Diez destinos distintos para la misma persona son un patron, no una comodidad.
     maximo-por-usuario: 3
-    # Una cuenta recien verificada espera antes de poder recibir: es la ventana en la
-    # que el titular real alcanza a darse cuenta si alguien registro una que no es suya.
-    enfriamiento: PT24H
+    # El enfriamiento tras verificar una cuenta (la ventana en la que el titular real alcanza a darse cuenta si
+    # alguien registro una que no es suya) NO vive aca: es el parametro ENFRIAMIENTO_DE_CUENTA_DESTINO del registro
+    # central de tarifas (F3.S8.M2). Sin cargar, verificar y desembolsar fallan nombrandolo.
   incidencia-cuenta-destino:
     # SINTETICO (R10-18, a confirmar con operaciones): plazo para resolver una orden de desembolso RETENIDA porque su
     # cuenta destino dejo de estar apta con la orden en vuelo. Mismo valor que usa la correccion R10-14 generada.

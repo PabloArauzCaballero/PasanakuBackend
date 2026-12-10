@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.tarifas.CU132CongelamientoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:26:02.539Z" hostname="vm" time="0.769">
+  <properties/>
+  <testcase name="evento duplicado: el mismo grupo_iniciado dos veces congela una vez (DUPLICADO, sin filas nuevas)" classname="bo.aportaya.tarifas.CU132CongelamientoTest" time="0.161"/>
+  <testcase name="rechaza congelar una version propuesta (sin aprobar) o con vigencia futura" classname="bo.aportaya.tarifas.CU132CongelamientoTest" time="0.106"/>
+  <testcase name="Dado un grupo que ya congeló sus parámetros al iniciar · Cuando se aprueba una versión nueva y llega otro grupo_iniciado del mismo grupo · Entonces el grupo conserva lo que congeló" classname="bo.aportaya.tarifas.CU132CongelamientoTest" time="0.213"/>
+  <testcase name="fuera de orden: un grupo que inicia despues toma la version nueva; el anterior conserva la suya" classname="bo.aportaya.tarifas.CU132CongelamientoTest" time="0.166"/>
+  <testcase name="Dado un grupo que inicia con parámetros aprobados vigentes · Cuando se consume grupos.grupo_iniciado · Entonces se congela la versión vigente de cada parámetro y la consulta por grupo la devuelve" classname="bo.aportaya.tarifas.CU132CongelamientoTest" time="0.12"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

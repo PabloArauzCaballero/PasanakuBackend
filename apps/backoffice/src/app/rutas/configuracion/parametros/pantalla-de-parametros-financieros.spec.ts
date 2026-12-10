@@ -48,6 +48,8 @@ describe('PantallaDeParametrosFinancieros · CU-132 [UI con API simulada]', () =
   function montar(): ComponentFixture<PantallaDeParametrosFinancieros> {
     const fixture = TestBed.createComponent(PantallaDeParametrosFinancieros)
     fixture.detectChanges()
+    // La vista «qué grupos afecta» pide los grupos; su propia prueba (grupos-que-afecta.spec.ts) cubre sus estados.
+    http.expectOne(`${GW}/grupos/backoffice`).flush([])
     return fixture
   }
 

@@ -212,4 +212,88 @@ class ParametrosWebTest {
         proponer(Sesiones.como("PARTICIPANTE", "TARIFARIO_PUBLICAR"), "{}").andExpect(status().isForbidden());
         verifyNoInteractions(cu132);
     }
+
+    // ---- F3.S8.M2 · lectura entre servicios: GET /tarifas/parametros/{codigo}/vigente ----
+
+    @Test
+    @DisplayName("Correcto · SERVICIO_GARANTIA y SERVICIO_ENTREGAS leen la version vigente, valor como cadena decimal")
+    void vigenteParaLosServicios() throws Exception {
+        when(cu132.vigentesDe(eq("DIAS_DE_GRACIA"), any())).thenReturn(java.util.List.of(version("APROBADA")));
+
+        for (String servicio : new String[] {"SERVICIO_GARANTIA", "SERVICIO_ENTREGAS"}) {
+            mvc.perform(get("/tarifas/parametros/{c}/vigente", "DIAS_DE_GRACIA")
+                            .with(Sesiones.como("PARTICIPANTE", servicio)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[0].codigo").value("DIAS_DE_GRACIA"))
+                    .andExpect(jsonPath("$[0].valor").value("5.000000"))
+                    .andExpect(jsonPath("$[0].estado").value("APROBADA"));
+        }
+    }
+
+    @Test
+    @DisplayName("Inválido · sin versión vigente: 422 con el código que falta, nunca una lista vacía")
+    void vigenteSinCargar() throws Exception {
+        when(cu132.vigentesDe(eq("TASA_DE_RECARGO"), any()))
+                .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                        bo.aportaya.plataforma.dominio.CodigoError.de(132, 6),
+                        "El parámetro TASA_DE_RECARGO no tiene una versión aprobada en vigor."));
+
+        mvc.perform(get("/tarifas/parametros/{c}/vigente", "TASA_DE_RECARGO")
+                        .with(Sesiones.como("PARTICIPANTE", "SERVICIO_GARANTIA")))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest(name = "Límite · {0} con {1} no lee el parámetro vigente: 403")
+    @org.junit.jupiter.params.provider.CsvSource({
+        "PARTICIPANTE, BILLETERA_VER",
+        "ADMIN_PLATAFORMA, TARIFARIO_ADMINISTRAR",
+        "OPERADOR, ENTREGA_EJECUTAR",
+        "PARTICIPANTE, SERVICIO_GRUPOS"
+    })
+    void vigenteSoloServicios(String rol, String permiso) throws Exception {
+        mvc.perform(get("/tarifas/parametros/{c}/vigente", "DIAS_DE_GRACIA").with(Sesiones.como(rol, permiso)))
+                .andExpect(status().isForbidden());
+        verify(cu132, never()).vigentesDe(any(), any());
+    }
+
+    @Test
+    @DisplayName("Inválido · sin token: 401 y no se lee nada")
+    void vigenteSinToken() throws Exception {
+        mvc.perform(get("/tarifas/parametros/{c}/vigente", "DIAS_DE_GRACIA")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(cu132);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest(name = "Pacto de contrato (productor) · {0}")
+    @org.junit.jupiter.params.provider.CsvSource({
+        "garantia-tarifas-parametro-vigente.json, SERVICIO_GARANTIA",
+        "entregas-tarifas-parametro-vigente.json, SERVICIO_ENTREGAS"
+    })
+    void pactoConLosConsumidores(String archivo, String servicio) throws Exception {
+        java.nio.file.Path p = java.nio.file.Path.of("").toAbsolutePath();
+        while (p != null && !java.nio.file.Files.isRegularFile(p.resolve("contratos/pactos/" + archivo))) {
+            p = p.getParent();
+        }
+        org.assertj.core.api.Assertions.assertThat(p).as("existe el pacto").isNotNull();
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        var pacto = json.readTree(java.nio.file.Files.readString(p.resolve("contratos/pactos/" + archivo)));
+        when(cu132.vigentesDe(any(), any())).thenReturn(java.util.List.of(version("APROBADA")));
+        for (var interaccion : pacto.get("interacciones")) {
+            if (interaccion.get("respuesta").get("estado").asInt() != 200) {
+                continue;
+            }
+            var cuerpo = mvc.perform(
+                            get(interaccion.get("peticion").get("ruta").asText().replace("{codigo}", "DIAS_DE_GRACIA"))
+                                    .with(Sesiones.como("PARTICIPANTE", servicio)))
+                    .andExpect(status().isOk())
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString();
+            var real = json.readTree(cuerpo).get(0);
+            for (var campo : interaccion.get("respuesta").get("campos")) {
+                org.assertj.core.api.Assertions.assertThat(real.has(campo.asText()))
+                        .as("el productor responde el campo %s que el consumidor espera", campo.asText())
+                        .isTrue();
+            }
+        }
+    }
 }

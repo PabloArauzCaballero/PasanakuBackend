@@ -1,0 +1,68 @@
+{
+  "consumidor": "garantia",
+  "productor": "tarifas",
+  "version": 1,
+  "descripcion": "F3.S8.M2 (H3.S1.M2). garantia lee del registro central los parametros del modelo A en vez de un .yml: GET /tarifas/parametros/{codigo}/vigente, con la identidad de SERVICIO, devuelve las versiones APROBADAS y en vigor (una por nivel). Sin version vigente, tarifas responde 422 AP-CU132-06 y garantia FALLA CERRADO nombrando el codigo. El consumidor es el cliente REAL RegistroDeParametrosPorHttp; su prueba sirve estos ejemplos desde un servidor HTTP del JDK. El lado productor lo cubre ParametrosWebTest (HTTP, permiso y la forma de la respuesta contra estos mismos campos). Los VALORES de los ejemplos son SINTETICOS: no son una propuesta.",
+  "identidades": {
+    "SERVICIO_GARANTIA": "Authorization: Bearer <token de servicio de garantia, emitido por identidad>; sin credencial no sale la peticion"
+  },
+  "interacciones": [
+    {
+      "id": "dos-niveles",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/tarifas/parametros/APORTE_FONDO_GRUPO/vigente",
+        "identidad": "SERVICIO_GARANTIA"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "id",
+          "codigo",
+          "nivel",
+          "valor",
+          "moneda",
+          "vigenteDesde",
+          "estado"
+        ],
+        "ejemplo": [
+          {
+            "id": "c1320000-0000-4000-8000-000000000001",
+            "codigo": "APORTE_FONDO_GRUPO",
+            "nivel": "NIVEL-INICIAL",
+            "valor": "2.000000",
+            "moneda": null,
+            "vigenteDesde": "2026-12-01T00:00:00Z",
+            "estado": "APROBADA",
+            "propuestoPor": "c1320000-0000-4000-8000-00000000a001",
+            "aprobadoPor": "c1320000-0000-4000-8000-00000000b002"
+          },
+          {
+            "id": "c1320000-0000-4000-8000-000000000002",
+            "codigo": "APORTE_FONDO_GRUPO",
+            "nivel": "NIVEL-ALTO",
+            "valor": "1.500000",
+            "moneda": null,
+            "vigenteDesde": "2026-12-01T00:00:00Z",
+            "estado": "APROBADA",
+            "propuestoPor": "c1320000-0000-4000-8000-00000000a001",
+            "aprobadoPor": "c1320000-0000-4000-8000-00000000b002"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sin-cargar",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/tarifas/parametros/TASA_DE_RECARGO/vigente",
+        "identidad": "SERVICIO_GARANTIA"
+      },
+      "respuesta": {
+        "estado": 422,
+        "codigo": "AP-CU132-06",
+        "consecuencia": "garantia no calcula el recargo y la operacion falla nombrando TASA_DE_RECARGO (falla cerrado)"
+      }
+    }
+  ]
+}

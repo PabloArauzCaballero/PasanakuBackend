@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.aplicacion.AporteAlFondoDelModeloATest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:20:32.083Z" hostname="vm" time="0.178">
+  <properties/>
+  <testcase name="limite · el residuo no se pierde (333.33 al 1.50 % = 4.99 y 328.34), 0 % no asienta, 100 % lo manda todo al fondo" classname="bo.aportaya.garantia.aplicacion.AporteAlFondoDelModeloATest" time="0.141"/>
+  <testcase name="correcto · cuota 500.00 al 2.00 % del nivel inicial: 10.00 al fondo, 490.00 al pozo, asiento D caja / H fondo" classname="bo.aportaya.garantia.aplicacion.AporteAlFondoDelModeloATest" time="0.013"/>
+  <testcase name="invalido · nivel sin porcentaje, porcentaje fuera de 0..100, cuota negativa y mayor caido se rechazan" classname="bo.aportaya.garantia.aplicacion.AporteAlFondoDelModeloATest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -27,6 +27,7 @@ import {
   type VersionDeParametro,
 } from '../dominio/cu132-parametros'
 import { textosConfiguracion } from '../textos'
+import { GruposQueAfecta } from './grupos-que-afecta'
 import { crearNombresDeOperadores } from './nombres-de-operadores'
 import { BORRADOR_VACIO, TONO, validarBorrador, type Borrador, type CampoDePropuesta, type ErroresDeCampo, type Historial } from './modelo-pantalla-parametros'
 
@@ -34,7 +35,7 @@ import { BORRADOR_VACIO, TONO, validarBorrador, type Borrador, type CampoDePropu
 @Component({
   selector: 'ap-pantalla-de-parametros-financieros',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, Campo, ChipEstado, DialogoDeConfirmacion, Esqueleto, EstadoDeError, EstadoVacio, Fecha, ListaDeOpciones, NgTemplateOutlet],
+  imports: [Alerta, Boton, CabeceraDePagina, Campo, ChipEstado, DialogoDeConfirmacion, Esqueleto, EstadoDeError, EstadoVacio, Fecha, GruposQueAfecta, ListaDeOpciones, NgTemplateOutlet],
   templateUrl: './pantalla-de-parametros-financieros.html',
   styleUrl: './pantalla-de-parametros-financieros.scss',
 })

@@ -49,6 +49,7 @@ describe('PantallaDeParametrosFinancieros · nombre del operador [UI con API sim
   async function cargar(nombres: object | null = OPERADORES): Promise<ComponentFixture<PantallaDeParametrosFinancieros>> {
     const fixture = TestBed.createComponent(PantallaDeParametrosFinancieros)
     fixture.detectChanges()
+    http.expectOne(`${GW}/grupos/backoffice`).flush([]) // la vista «qué grupos afecta» tiene su propia prueba
     http.expectOne(CATALOGO).flush([PARAMETRO])
     const pedido = http.expectOne(NOMBRES)
     if (nombres === null) pedido.flush({ codigo: 'X', mensaje: 'detalle interno' }, { status: 503, statusText: 'Service Unavailable' })
@@ -80,6 +81,7 @@ describe('PantallaDeParametrosFinancieros · nombre del operador [UI con API sim
   it('correcto: resuelve los nombres con UNA llamada por carga, sin repetir ids ni mandar datos de más', async () => {
     const fixture = TestBed.createComponent(PantallaDeParametrosFinancieros)
     fixture.detectChanges()
+    http.expectOne(`${GW}/grupos/backoffice`).flush([]) // la vista «qué grupos afecta» tiene su propia prueba
     http.expectOne(CATALOGO).flush([PARAMETRO])
     const pedido = http.expectOne(NOMBRES)
     expect(pedido.request.method).toBe('POST')

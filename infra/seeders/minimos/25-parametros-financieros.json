@@ -1,5 +1,5 @@
 {
-  "descripcion": "Catálogo cerrado de parámetros financieros del modelo A + D (F3.S8.M2, CU-132). Solo códigos y unidades: SIN VALORES.",
+  "descripcion": "Catálogo cerrado de parámetros financieros del modelo A + D y del enfriamiento de cuentas (F3.S8.M2, CU-132). Solo códigos y unidades: SIN VALORES.",
   "entorno": "minimo",
   "nota": "Procedencia: catálogo interno. Códigos: ADR-056 §6 y contrato de garantia (docs/trabajo/2026-11-21-tanda2-l2/evidencia/F3.L2.M14-contrato-parametros-tarifas.md, PR #485). Unidades: DECISIONES tanda 11 (PR #489, Pablo, 2026-11-21). Los valores los cargan Pablo y Cumplimiento en el backoffice con cuatro ojos (version_parametro, R-TAR-14); nunca un seeder.",
   "bloques": [
@@ -50,6 +50,12 @@
           "codigo": "UMBRAL_DE_DISOLUCION_POR_MORA",
           "descripcion": "Umbral de disolución automática, como cantidad de cuotas impagas del grupo (A8)",
           "unidad": "CONTEO",
+          "por_nivel": false
+        },
+        {
+          "codigo": "ENFRIAMIENTO_DE_CUENTA_DESTINO",
+          "descripcion": "Enfriamiento tras verificar o cambiar la cuenta destino del beneficiario, en días (admite fracción: 0.5 = 12 h) (R-BIL-09)",
+          "unidad": "DIAS",
           "por_nivel": false
         }
       ]
