@@ -358,6 +358,22 @@ Entonces renueva y su actividad se actualiza
 Dado un participante sin actividad hace 16 min
 Cuando refresca
 Entonces renueva: el corte es solo del backoffice
+
+Dado un teléfono registrado y otro libre
+Cuando se ingresa con clave equivocada
+Entonces la respuesta es idéntica (AP-CU04-01) y se pagó una verificación Argon2 en cada caso
+
+Dado un usuario sin credencial guardada
+Cuando se ingresa
+Entonces también se paga la verificación y se rechaza igual
+
+Dada una sucesión de ingresos con clave mala
+Cuando se compara existente contra inexistente
+Entonces el tiempo medio difiere menos que el margen declarado
+
+Dadas 12 peticiones paralelas con clave errónea y tope 5
+Cuando terminan
+Entonces hay exactamente un bloqueo, 5 fallidos que cuentan y el resto ve la cuenta bloqueada
 ```
 
 ## Ver también

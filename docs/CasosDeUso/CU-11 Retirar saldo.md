@@ -267,6 +267,18 @@ Dada una orden despachada que el proveedor real rechaza
 Cuando se resuelve la orden
 Entonces el dinero vuelve a estar disponible y no queda nada retenido
 Y el libro no registra ningún débito
+
+Dado un encaje roto en BOB
+Cuando una orden BOB ya EN_PROCESO pasa a PAGADA
+Entonces la transición se acepta
+
+Dado un encaje roto en USD
+Cuando se pide un retiro en BOB
+Entonces el alta se acepta (otra moneda no afecta)
+
+Dado un encaje roto en BOB
+Cuando una orden BOB pendiente intenta pasar a AUTORIZADA
+Entonces R-BIL-11 la rechaza
 ```
 
 ## Ver también
