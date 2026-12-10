@@ -9723,12 +9723,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -11027,32 +11021,7 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-95",
@@ -18007,46 +17976,10 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -37898,14 +37831,7 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -41878,12 +41804,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -42267,12 +42187,6 @@
        "metodo": "GET",
        "ruta": "/usuarios/{usuarioId}/kyc",
        "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
       },
       {
        "servicio": "tarifas",
@@ -42964,12 +42878,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -43362,12 +43270,6 @@
        "metodo": "GET",
        "ruta": "/usuarios/{usuarioId}/kyc",
        "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
       },
       {
        "servicio": "tarifas",
@@ -44864,12 +44766,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -45107,12 +45003,6 @@
        "metodo": "GET",
        "ruta": "/usuarios/{usuarioId}/kyc",
        "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
       },
       {
        "servicio": "tarifas",
@@ -45888,12 +45778,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -46253,12 +46137,6 @@
        "metodo": "GET",
        "ruta": "/usuarios/{usuarioId}/kyc",
        "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
       },
       {
        "servicio": "tarifas",
@@ -47117,12 +46995,6 @@
        "metodo": "GET",
        "ruta": "/usuarios/{usuarioId}/kyc",
        "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
       },
       {
        "servicio": "tarifas",
@@ -48679,12 +48551,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -49652,78 +49518,17 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     },
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-136",
@@ -55043,46 +54848,10 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     },
@@ -57398,32 +57167,7 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-145",
@@ -71145,12 +70889,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -71598,12 +71336,6 @@
        "metodo": "GET",
        "ruta": "/usuarios/{usuarioId}/kyc",
        "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
       },
       {
        "servicio": "tarifas",
@@ -78369,46 +78101,10 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -78595,32 +78291,7 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-93",
@@ -78810,46 +78481,10 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -79284,14 +78919,7 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-93",
@@ -79654,14 +79282,7 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-98",
@@ -79944,90 +79565,22 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     },
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-110",
@@ -80369,46 +79922,10 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -80852,46 +80369,10 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -87197,12 +86678,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -89895,32 +89370,7 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -93167,12 +92617,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -95545,14 +94989,7 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-97",

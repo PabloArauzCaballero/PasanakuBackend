@@ -442,25 +442,18 @@ def paso1_alta_y_kyc(prep: dict) -> None:
 
 
 def paso2_organizador_y_grupo(prep: dict) -> None:
-    """P2 · la persona recien aprobada se habilita como organizadora (contrato Aprendiz) y crea el grupo (CU-20)."""
-    B.linea("\n## P2 · organizador habilitado + POST /grupos (CU-20)")
+    """P2 · la persona recien aprobada (KYC) crea el grupo y lo administra sin custodia (CU-20, D25: ya no hay habilitacion)."""
+    B.linea("\n## P2 · creador con KYC aprobado + POST /grupos (CU-20)")
     n = CTX["nuevo"]
     tok, sub = ingresar(n["tel"], prep["clave"], prep["huella"], etiqueta="sesion de la persona nueva")
-    hb = http("GET", "/organizadores/yo/habilitacion-basica", token=tok, etiqueta="CU-90 ver contrato Aprendiz")
-    ac = http("POST", "/organizadores/yo/habilitacion-basica", token=tok, idem=True,
-              cuerpo={"aceptaContrato": True, "version": hb.get("version")}, etiqueta="CU-90 aceptar contrato")
-    rol = http("POST", f"/usuarios/{n['uid']}/roles/organizador", token=tok,
-               cuerpo={"contratoId": ac.get("contratoId"), "contenidoHash": ac.get("contenidoHash")}, etiqueta="CU-90 activar rol")
-    tok, _ = ingresar(n["tel"], prep["clave"], prep["huella"], etiqueta="sesion con el rol nuevo")
     CTX["tok_org"] = tok
     inicio = (dt.date.today() + dt.timedelta(days=7)).isoformat()
     grupo = {"nombre": f"Ciclo central {secrets.token_hex(2)}", "montoAporte": {"monto": "100.00", "moneda": "BOB"},
-             "periodicidad": "SEMANAL", "cupos": 4, "diaCobro": 5, "modalidadTurnos": "SORTEO_ALEATORIO", "fechaDeInicio": inicio,
-             "organizadorId": ac.get("organizadorId")}
+             "periodicidad": "SEMANAL", "cupos": 4, "diaCobro": 5, "modalidadTurnos": "SORTEO_ALEATORIO", "fechaDeInicio": inicio}
     inv = http("POST", "/grupos", token=tok, idem=True, cuerpo={**grupo, "cupos": 2}, etiqueta="INVALIDO cupos=2 (minimo 3)")
     r = http("POST", "/grupos", token=tok, idem=True, cuerpo=grupo, etiqueta="CU-20 crear grupo")
     if r.estado not in (200, 201, 202):
-        B.veredicto("P2", "FAIL", f"crear grupo {r.estado} {r.get('codigo')} (X-Request-Id={r.traza}); habilitacion={ac.estado}, rol={rol.estado}")
+        B.veredicto("P2", "FAIL", f"crear grupo {r.estado} {r.get('codigo')} (X-Request-Id={r.traza})")
         raise Detener()
     gid = r["grupoId"]
     CTX["grupo"] = gid
@@ -469,11 +462,11 @@ def paso2_organizador_y_grupo(prep: dict) -> None:
     det = http("GET", f"/grupos/{gid}/detalle", token=tok, etiqueta="detalle del grupo")
     CTX["reglamento"] = (det.get("reglamento") or {}).get("hash")
     B.linea(f"  base: grupo.estado={estado}")
-    if estado == "ABIERTO_A_INSCRIPCION" and inv.estado == 400 and rol.estado == 200:
-        B.veredicto("P2", "PASS", f"[real; la persona viene de P1] organizador habilitado (rol {rol.get('activo')}), grupo {gid[:8]}… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> {inv.estado}")
+    if estado == "ABIERTO_A_INSCRIPCION" and inv.estado == 400:
+        B.veredicto("P2", "PASS", f"[real; la persona viene de P1] creador con KYC aprobado, grupo {gid[:8]}… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> {inv.estado}")
     else:
         B.veredicto("P2", "FAIL", f"grupo.estado={estado} (esperado ABIERTO_A_INSCRIPCION tras la saga grupo_creado->tarifas); "
-                    f"invalido={inv.estado}; rol={rol.estado}")
+                    f"invalido={inv.estado}")
         if estado != "ABIERTO_A_INSCRIPCION":
             raise Detener()
 

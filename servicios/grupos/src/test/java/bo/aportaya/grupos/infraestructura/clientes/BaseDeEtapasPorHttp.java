@@ -105,7 +105,7 @@ abstract class BaseDeEtapasPorHttp {
         fabrica.setConnectTimeout(Duration.ofMillis(300));
         fabrica.setReadTimeout(Duration.ofMillis(400));
         return new HechosPorHttp(
-                RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url, url, credencial);
+                RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url, credencial);
     }
 
     protected HechosPorHttp hechos() {

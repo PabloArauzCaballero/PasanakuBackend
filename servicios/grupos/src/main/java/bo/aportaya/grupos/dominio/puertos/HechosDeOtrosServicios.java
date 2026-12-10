@@ -22,22 +22,6 @@ import java.util.UUID;
  */
 public interface HechosDeOtrosServicios {
 
-    /** ¿El organizador puede abrir grupos hoy? Lo dice {@code organizador}. */
-    boolean organizadorHabilitado(UUID organizadorId);
-
-    /**
-     * Cuantos grupos vivos puede organizar a la vez esa habilitacion ({@code limite_grupos_simultaneos}), segun
-     * {@code organizador}. Vacio si no responde: quien llama no deja pasar.
-     */
-    default java.util.OptionalInt limiteDeGruposDelOrganizador(UUID organizadorId) {
-        return java.util.OptionalInt.empty();
-    }
-
-    /** Identidad de organizador comprobada por su servicio, nunca elegida por el cliente. */
-    default java.util.Optional<UUID> organizadorHabilitadoDelUsuario(UUID usuarioId) {
-        return java.util.Optional.empty();
-    }
-
     /**
      * Nombre completo, telefono y correo de quien hace la peticion, segun {@code identidad} (su propio perfil, con
      * su token). Los ve el organizador en la solicitud que entra por el enlace del grupo, para decidir si conoce a
