@@ -93,6 +93,31 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
     }
 
     @Test
+    @DisplayName(
+            "rechaza subir al expediente de un socio que no existe (404) y reusar la clave de OTRO socio (422 AP-CU143-02): ajeno no escribe nada")
+    void expedienteAjeno() {
+        UUID operador = usuario();
+        UUID socio = cu143.abrir(entradaSintetica(), UUID.randomUUID().toString(), sesionDe(operador))
+                .ficha()
+                .socioId();
+        UUID otroSocio = cu143.abrir(entradaSintetica(), UUID.randomUUID().toString(), sesionDe(operador))
+                .ficha()
+                .socioId();
+        assertThatThrownBy(() -> documentos.subir(
+                        UUID.randomUUID(), "NIT", pdf(), UUID.randomUUID().toString(), sesionDe(operador)))
+                .isInstanceOfSatisfying(ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
+        String clave = UUID.randomUUID().toString();
+        documentos.subir(socio, "NIT", pdf(), clave, sesionDe(operador));
+        assertThatThrownBy(() -> documentos.subir(otroSocio, "NIT", pdf(), clave, sesionDe(operador)))
+                .isInstanceOf(ErrorDeNegocio.class);
+        assertThat(contar(
+                        "SELECT count(*) FROM publicidad.documento_socio_comercial WHERE socio_comercial_id = ?",
+                        otroSocio))
+                .as("la clave del otro socio no le escribe nada al ajeno")
+                .isZero();
+    }
+
+    @Test
     @DisplayName("rechaza más de 10 MB (413) y, con el almacén caído, 503 AP-CU143-08 sin dejar fila")
     void tamanoYAlmacenCaido() {
         UUID operador = usuario();
