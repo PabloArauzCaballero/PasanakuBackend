@@ -108,8 +108,6 @@ export const ErroresCU96 = {
   CONDICION_YA_NO_VALIDA: 'AP-CU96-04',
   AGOTADOS_LOS_INTENTOS:  'AP-CU96-05',
   FUERA_DE_VENTANA:       'AP-CU96-06',
-  GRUPO_NO_ADMINISTRADO:  'AP-CU96-07',
-  GRUPOS_NO_RESPONDE:     'AP-CU96-08',
 } as const
 ```
 
@@ -121,8 +119,6 @@ export const ErroresCU96 = {
 | `CONDICION_YA_NO_VALIDA` | Al ejecutar, la condición dejó de cumplirse |
 | `AGOTADOS_LOS_INTENTOS` | Se llegó al tope de reintentos; queda `FALLIDA` y se avisa |
 | `FUERA_DE_VENTANA` | Acción no obligatoria fuera del horario permitido; se reprograma |
-| `GRUPO_NO_ADMINISTRADO` | 404: el grupo de la tarea no es de quien llama, o la tarea no existe (BOLA; no se distingue) |
-| `GRUPOS_NO_RESPONDE` | 503: `grupos` no respondió y no se pudo confirmar quién administra el grupo (falla cerrado) |
 
 ## Descomposición atómica
 

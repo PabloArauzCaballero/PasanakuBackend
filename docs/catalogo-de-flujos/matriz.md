@@ -7,24 +7,24 @@
 
 | Servicio | Endpoints | Con prueba web | Con CU | CU con prueba de integración | En algún flujo |
 |---|---:|---:|---:|---:|---:|
-| aportes | 26 | 26 | 18 | 16 | 2 |
+| aportes | 30 | 30 | 18 | 16 | 2 |
 | auditoria | 22 | 16 | 11 | 11 | 0 |
 | conversaciones | 27 | 14 | 0 | 0 | 0 |
 | cumplimiento | 35 | 28 | 17 | 16 | 0 |
-| entregas | 22 | 22 | 18 | 18 | 5 |
+| entregas | 21 | 21 | 16 | 16 | 5 |
 | erp | 24 | 16 | 24 | 24 | 0 |
-| garantia | 17 | 16 | 15 | 14 | 1 |
-| grupos | 41 | 33 | 18 | 13 | 0 |
+| garantia | 18 | 17 | 15 | 14 | 1 |
+| grupos | 43 | 35 | 18 | 13 | 0 |
 | identidad | 71 | 63 | 38 | 36 | 0 |
 | inversiones | 20 | 16 | 20 | 20 | 0 |
 | kyc | 15 | 15 | 9 | 8 | 0 |
 | notificaciones | 13 | 13 | 10 | 10 | 0 |
 | nucleo-financiero | 49 | 49 | 29 | 24 | 3 |
-| organizador | 26 | 25 | 26 | 8 | 0 |
-| publicidad | 68 | 48 | 30 | 27 | 0 |
+| organizador | 26 | 26 | 26 | 8 | 0 |
+| publicidad | 68 | 49 | 30 | 27 | 0 |
 | tarifas | 19 | 17 | 15 | 15 | 0 |
 | transparencia | 25 | 21 | 18 | 15 | 0 |
-| **Total** | 520 | 438 | 316 | 275 | 11 |
+| **Total** | 526 | 446 | 314 | 273 | 11 |
 
 ## Por endpoint
 
@@ -34,11 +34,15 @@
 | aportes | GET | `/aportes/grupos/{grupoId}/excepciones-de-conciliacion` | `consultarExcepcionesDelGrupo` | sí | CU-72 | sí | — |
 | aportes | GET | `/aportes/grupos/{grupoId}/morosos` | `contarMorosos` | sí | CU-68 | **no** | — |
 | aportes | GET | `/aportes/grupos/{grupoId}/primera-cuota` | `consultarPrimeraCuota` | sí | CU-60 | **no** | — |
+| aportes | GET | `/aportes/grupos/{grupoId}/puntualidad-por-participante` | `consultarPuntualidadDelGrupo` | sí | — | — | — |
 | aportes | GET | `/aportes/obligaciones/{obligacionId}` | `consultarMiObligacion` | sí | — | — | — |
 | aportes | POST | `/aportes/obligaciones/{obligacionId}/pago-con-saldo` | `pagarCuotaConSaldo` | sí | — | — | aporte-mora-cobertura |
 | aportes | POST | `/aportes/obligaciones/{obligacionId}/pagos` | `cobroDeCuotaRetirado` | sí | — | — | — |
+| aportes | GET | `/aportes/obligaciones/{obligacionId}/para-declaracion` | `consultarObligacionParaDeclaracion` | sí | — | — | — |
 | aportes | GET | `/aportes/participantes/{participanteId}/estado` | `consultarEstadoDelParticipante` | sí | CU-21 | sí | — |
 | aportes | GET | `/aportes/participantes/{participanteId}/obligaciones-abiertas` | `listarMisObligacionesAbiertas` | sí | — | — | — |
+| aportes | GET | `/aportes/participantes/{participanteId}/pago-automatico` | `consultarMiPagoAutomatico` | sí | — | — | — |
+| aportes | PUT | `/aportes/participantes/{participanteId}/pago-automatico` | `fijarMiPagoAutomatico` | sí | — | — | — |
 | aportes | GET | `/aportes/periodos/{periodoId}/cuotas` | `consultarCuotasDelPeriodo` | sí | CU-21 | sí | — |
 | aportes | POST | `/aportes/periodos/{periodoId}/obligaciones` | `generarObligacionesDelPeriodo` | sí | CU-21 | sí | aporte-mora-cobertura |
 | aportes | GET | `/aportes/periodos/{periodoId}/recaudo` | `consultarRecaudoDelPeriodo` | sí | CU-21 | sí | — |
@@ -148,18 +152,17 @@
 | entregas | POST | `/cuentas-bancarias/{cuentaId}/verificacion-de-prueba` | `verificarCuentaDePrueba` | sí | CU-18 | sí | — |
 | entregas | POST | `/cuentas-bancarias/{cuentaId}/verificacion-operador` | `verificarCuentaPorOperador` | sí | CU-18 | sí | — |
 | entregas | GET | `/desembolsos` | `listarDesembolsos` | sí | CU-28 | sí | — |
-| entregas | POST | `/desembolsos` | `emitirOrdenDesembolso` | sí | CU-28 | sí | entrega-del-turno |
+| entregas | POST | `/desembolsos` | `emitirOrdenDesembolso` | sí | — | — | entrega-del-turno |
 | entregas | POST | `/desembolsos/avisos/{proveedor}` | `recibirAvisoDelProveedorDeDesembolso` | sí | — | — | — |
 | entregas | GET | `/desembolsos/estado-de-las-firmas` | `consultarEstadoDeLasFirmas` | sí | CU-28 | sí | — |
 | entregas | POST | `/desembolsos/{ordenId}/anulacion` | `anularOrdenDesembolso` | sí | CU-28 | sí | — |
 | entregas | POST | `/desembolsos/{ordenId}/respuesta` | `anotarRespuestaDesembolso` | sí | — | — | entrega-del-turno |
 | entregas | GET | `/entregas` | `listarEntregas` | sí | CU-22 | sí | — |
-| entregas | POST | `/entregas` | `liquidarEntrega` | sí | — | — | — |
 | entregas | GET | `/entregas/grupos/{grupoId}/recibido-por-participante` | `consultarRecibidoPorParticipante` | sí | CU-67 | sí | — |
 | entregas | GET | `/entregas/mi-cobro` | `consultarMiCobro` | sí | CU-22 | sí | — |
 | entregas | POST | `/entregas/pozo-completo` | `fondearPozo` | sí | CU-22 | sí | entrega-del-turno |
 | entregas | GET | `/entregas/{entregaId}` | `consultarEntrega` | sí | CU-22 | sí | — |
-| entregas | POST | `/entregas/{entregaId}/autorizacion` | `autorizarEntrega` | sí | CU-22 | sí | entrega-del-turno |
+| entregas | POST | `/entregas/{entregaId}/autorizacion` | `autorizarEntrega` | sí | — | — | entrega-del-turno |
 | entregas | POST | `/entregas/{entregaId}/ejecucion` | `ejecutarEntrega` | sí | — | — | entrega-del-turno |
 | entregas | POST | `/entregas/{entregaId}/refondeo` | `refondearPozo` | sí | CU-22 | sí | — |
 | erp | GET | `/erp/activos` | `listarActivosFijos` | sí | CU-105 | sí | — |
@@ -195,6 +198,7 @@
 | garantia | POST | `/garantia/reemplazos/{reemplazoId}/ejecucion` | `ejecutarReemplazo` | sí | CU-66 | sí | — |
 | garantia | GET | `/incumplimientos` | `listarDescargosPendientes` | **no** | CU-25 | sí | — |
 | garantia | POST | `/incumplimientos` | `declararIncumplimiento` | sí | CU-25 | sí | aporte-mora-cobertura |
+| garantia | GET | `/incumplimientos/grupos/{grupoId}/atrasos` | `consultarAtrasosDelGrupo` | sí | — | — | — |
 | garantia | GET | `/incumplimientos/{expedienteId}` | `consultarExpediente` | sí | CU-25 | sí | — |
 | garantia | POST | `/incumplimientos/{expedienteId}/aval/ejecucion` | `ejecutarAval` | sí | — | — | — |
 | garantia | POST | `/incumplimientos/{expedienteId}/descargo` | `presentarDescargo` | sí | CU-25 | sí | — |
@@ -211,6 +215,7 @@
 | grupos | GET | `/grupos/backoffice/{grupoId}` | `consultarGrupoDeBackoffice` | sí | — | — | — |
 | grupos | GET | `/grupos/calendario/calcular` | `calcularPlazoHabil` | sí | CU-59 | sí | — |
 | grupos | GET | `/grupos/calendario/vencimiento` | `calcularVencimientoLocal` | sí | CU-59 | sí | — |
+| grupos | GET | `/grupos/creadores/{usuarioId}` | `consultarSiCreoUnGrupo` | sí | — | — | — |
 | grupos | POST | `/grupos/enlace-del-grupo/consultar` | `consultarEnlaceDelGrupo` | sí | — | — | — |
 | grupos | POST | `/grupos/enlace-del-grupo/solicitudes` | `solicitarIngresoPorEnlace` | sí | CU-68 | sí | — |
 | grupos | POST | `/grupos/invitaciones/enlace/aceptar` | `aceptarInvitacionPorEnlace` | **no** | — | — | — |
@@ -230,6 +235,7 @@
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/propuestas` | `proponerAdmision` | sí | — | — | — |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/resoluciones` | `resolverAdmision` | **no** | — | — | — |
 | grupos | GET | `/grupos/sorteos/{sorteoId}/paquete` | `consultarPaqueteDelSorteo` | **no** | CU-61 | **no** | — |
+| grupos | GET | `/grupos/{grupoId}/administrador/propio` | `consultarSiAdministroElGrupo` | sí | — | — | — |
 | grupos | POST | `/grupos/{grupoId}/administrador/sustitucion` | `sustituirAdministrador` | **no** | — | — | — |
 | grupos | POST | `/grupos/{grupoId}/cupos/{cupoId}/traspasos` | `traspasarCupo` | **no** | CU-64 | sí | — |
 | grupos | GET | `/grupos/{grupoId}/detalle` | `consultarDetalleDelGrupo` | sí | — | — | — |
@@ -415,7 +421,7 @@
 | organizador | POST | `/automatizacion/reglas` | `definirRegla` | sí | CU-95 | sí | — |
 | organizador | POST | `/automatizacion/reglas/{reglaId}/activacion` | `activarRegla` | sí | CU-95 | sí | — |
 | organizador | POST | `/automatizacion/tareas` | `programarTarea` | sí | CU-96 | sí | — |
-| organizador | POST | `/automatizacion/tareas/{tareaId}/aprobacion` | `aprobarTarea` | **no** | CU-96 | sí | — |
+| organizador | POST | `/automatizacion/tareas/{tareaId}/aprobacion` | `aprobarTarea` | sí | CU-96 | sí | — |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/ejecuciones` | `anotarEjecucion` | sí | CU-96 | sí | — |
 | organizador | POST | `/organizadores/contratos/{contratoId}/firma` | `firmarContrato` | sí | CU-91 | **no** | — |
 | organizador | POST | `/organizadores/contratos/{contratoId}/rescision` | `rescindirContrato` | sí | CU-91 | **no** | — |
@@ -466,7 +472,7 @@
 | publicidad | POST | `/publicidad/resenas/{resenaId}/respuesta` | `responderResena` | sí | — | — | — |
 | publicidad | POST | `/publicidad/socios-comerciales` | `postularSocioComercial` | **no** | CU-110 | sí | — |
 | publicidad | GET | `/publicidad/socios-comerciales/{socioId}` | `consultarSocioComercial` | sí | CU-110 | sí | — |
-| publicidad | POST | `/publicidad/socios-comerciales/{socioId}/verificacion` | `verificarSocioComercial` | **no** | CU-110 | sí | — |
+| publicidad | POST | `/publicidad/socios-comerciales/{socioId}/verificacion` | `verificarSocioComercial` | sí | CU-110 | sí | — |
 | publicidad | GET | `/publicidad/socios/{socioId}` | `verPerfilDeSocio` | sí | — | — | — |
 | publicidad | GET | `/publicidad/socios/{socioId}/catalogo` | `listarCatalogoDelSocio` | sí | — | — | — |
 | publicidad | GET | `/publicidad/socios/{socioId}/resenas` | `listarResenasDeSocio` | sí | — | — | — |
