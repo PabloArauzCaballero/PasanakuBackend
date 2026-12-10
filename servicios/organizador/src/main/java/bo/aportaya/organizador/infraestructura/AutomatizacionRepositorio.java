@@ -97,14 +97,6 @@ public class AutomatizacionRepositorio {
                 .fetchOptional(this::aTarea);
     }
 
-    /** El grupo de una tarea, sin candado: para saber a quien preguntarle antes de abrir la escritura. */
-    public Optional<UUID> grupoDeLaTarea(DSLContext dsl, UUID id) {
-        return dsl.select(DSL.field("grupo_id", UUID.class))
-                .from(DSL.table(DSL.name("organizador", "tarea_automatizada")))
-                .where(DSL.field("id", UUID.class).eq(id))
-                .fetchOptional(r -> r.get(DSL.field("grupo_id", UUID.class)));
-    }
-
     public UUID programar(
             DSLContext dsl,
             UUID reglaId,
