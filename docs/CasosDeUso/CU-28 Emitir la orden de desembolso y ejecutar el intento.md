@@ -415,6 +415,30 @@ Y la orden nace por el pozo
 Dada una entrega autorizada cuyo período aportes informa con sobrante
 Cuando Tesorería emite la orden
 Entonces la orden nace
+
+Dada una orden de desembolso emitida y un aviso del proveedor con firma válida y monto igual al de la orden
+Cuando el receptor de avisos lo recibe
+Entonces la orden queda ACREDITADA y se publica un solo desembolso_acreditado
+
+Dada una orden ya acreditada por un aviso firmado
+Cuando el mismo aviso llega por segunda vez
+Entonces la orden sigue ACREDITADA y no se acredita de nuevo
+
+Dado un aviso firmado con el timestamp en el borde de la ventana de cinco minutos
+Cuando el receptor lo recibe
+Entonces se acepta a ±300 segundos y se rechaza a ±301 sin efecto
+
+Dado un aviso con firma mala, secreto ajeno, cuerpo alterado o timestamp cambiado tras firmar
+Cuando el receptor lo recibe
+Entonces se rechaza como firma inválida y la orden no cambia
+
+Dado un aviso firmado con cuerpo ilegible o sobre una orden inexistente
+Cuando el receptor lo recibe
+Entonces se rechaza sin efecto
+
+Dado un aviso firmado con monto o moneda distintos de los de la orden
+Cuando el receptor lo recibe
+Entonces no se acredita lo que vino y la orden no queda ACREDITADA
 ```
 
 ## Ver también
