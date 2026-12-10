@@ -1,25 +1,20 @@
-import 'package:aportaya_diseno/atomos/boton.dart';
-import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/campo.dart';
-import 'package:aportaya_diseno/atomos/campo_monto_grande.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
-import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../dominio/cu11_cuenta_de_retiro.dart';
 import '../../dominio/cu11_retirar_saldo.dart';
 import '../../dominio/cu11_segundo_factor_de_retiro.dart';
-import '../../proveedores/sesion.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
 import 'comprobante_de_retiro.dart';
-import 'panel_del_segundo_factor.dart';
-import 'tarjeta_de_cuenta_destino.dart';
+import 'campos_del_retiro.dart';
+import 'pie_del_retiro.dart';
+import 'panel_del_retiro_conectado.dart';
 import 'textos.dart';
+import 'textos_del_retiro.dart';
 
 /// CU-11 — retirar saldo. **Hueco declarado:** CU-18 (registrar y verificar cuenta
 /// bancaria de destino) no está construido en este carril — el destino se pide como
@@ -59,20 +54,6 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
   bool get _puedeEnviar =>
       _monto != null && _destino.isNotEmpty && _cuentaUsable;
 
-  /// Lleva el panel del código a la vista. Con movimiento reducido no hay desplazamiento animado.
-  void _mostrarElPanel() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final contexto = _panel.currentContext;
-      if (!mounted || contexto == null) return;
-      final reducido = MediaQuery.of(contexto).disableAnimations;
-      Scrollable.ensureVisible(
-        contexto,
-        duration: reducido ? Duration.zero : const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-      );
-    });
-  }
-
   /// Abre el desafío ligado a lo que está en pantalla.
   Future<void> _pedirCodigo() => ref
       .read(segundoFactorDeRetiroProvider.notifier)
@@ -105,7 +86,7 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
       actual,
     ) {
       if (actual.fase != anterior?.fase || actual.falla != anterior?.falla) {
-        _mostrarElPanel();
+        llevarAlaVista(_panel, () => mounted);
       }
       // Verificado el código: se pide el retiro con la evidencia, una sola vez.
       if (actual.fase == FaseDelSegundoFactor.verificado &&
@@ -115,7 +96,6 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
         _enviarConEvidencia(actual.evidencia!);
       }
     });
-    final ahora = ref.watch(relojDeSesionProvider);
     final verificado = factor.fase == FaseDelSegundoFactor.verificado;
     // El panel del código está en pantalla mientras se abre, se escribe o se verifica, y cuando algo falló.
     final enCurso =
@@ -138,58 +118,25 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const SizedBox(height: Espacio.s5),
-                            CampoMontoGrande(
-                              etiqueta: TextosBilletera.montoARetirar,
-                              tecladoPropio: true,
-                              onChanged: (v) {
+                            CamposDelRetiro(
+                              cuenta: _cuenta,
+                              alCambiarMonto: (v) {
                                 setState(() => _monto = v);
                                 _cambioElRetiro();
                               },
+                              alCambiarDestino: (v) {
+                                setState(() => _instrumentoDestinoId = v);
+                                _cambioElRetiro();
+                              },
                             ),
-                            const SizedBox(height: Espacio.s6),
-                            if (_cuenta != null) ...[
-                              TarjetaDeCuentaDestino(
-                                cuenta: _cuenta!,
-                                ahora: ref.watch(relojDeSesionProvider)(),
-                              ),
-                              const SizedBox(height: Espacio.s3),
-                            ],
-                            if (_cuenta == null)
-                              Tarjeta(
-                                child: Campo(
-                                  etiqueta: TextosBilletera.cuentaDestino,
-                                  ayuda: TextosBilletera.ayudaCuentaDestino,
-                                  onChanged: (v) {
-                                    setState(() => _instrumentoDestinoId = v);
-                                    _cambioElRetiro();
-                                  },
-                                ),
-                              ),
                             const SizedBox(height: Espacio.s4),
                             if (enCurso) ...[
                               KeyedSubtree(
                                 key: _panel,
-                                child: PanelDelSegundoFactor(
+                                child: PanelDelRetiroConectado(
+                                  cuentaId: widget.cuentaId,
                                   estado: factor,
-                                  ahora: ahora,
-                                  alConfirmar: (codigo) => ref
-                                      .read(
-                                        segundoFactorDeRetiroProvider.notifier,
-                                      )
-                                      .verificar(
-                                        cuentaId: widget.cuentaId,
-                                        codigo: codigo,
-                                        ahora: ahora(),
-                                      ),
                                   alPedirOtroCodigo: _pedirCodigo,
-                                  alCambiarElRetiro: ref
-                                      .read(
-                                        segundoFactorDeRetiroProvider.notifier,
-                                      )
-                                      .reiniciar,
-                                  alActivarElFactor: () =>
-                                      context.push('/identidad/segundo-factor'),
                                 ),
                               ),
                               const SizedBox(height: Espacio.s4),
@@ -209,46 +156,30 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                         ),
                       ),
               ),
-              if (resultado == null && !enCurso)
-                Padding(
-                  padding: const EdgeInsets.only(
-                    top: Espacio.s3,
-                    bottom: Espacio.s4,
-                  ),
-                  child: Boton(
-                    texto: TextosBilletera.enviarConMfa,
-                    variante: BotonVariante.primario,
-                    expandido: true,
-                    cargando: estado.isLoading,
-                    motivoDeBloqueo: !_cuentaUsable
-                        ? TextosBilletera.motivoCuentaSinVerificar
-                        : TextosBilletera.motivoRetiro(
-                            hayMonto: _monto != null,
-                            hayCuenta: _destino.isNotEmpty,
-                          ),
-                    onPressed: _puedeEnviar ? _pedirCodigo : null,
-                  ),
+              if (resultado == null && !enCurso && !verificado)
+                PieDelRetiro(
+                  texto: TextosBilletera.enviarConMfa,
+                  cargando: estado.isLoading,
+                  motivoDeBloqueo: !_cuentaUsable
+                      ? TextosBilletera.motivoCuentaSinVerificar
+                      : TextosBilletera.motivoRetiro(
+                          hayMonto: _monto != null,
+                          hayCuenta: _destino.isNotEmpty,
+                        ),
+                  onPressed: _puedeEnviar ? _pedirCodigo : null,
                 ),
               // La evidencia ya se verificó pero el retiro no confirmó (timeout o 5xx): se reintenta con la
               // MISMA evidencia y la MISMA clave, sin pedir otro código.
               if (resultado == null && verificado)
-                Padding(
-                  padding: const EdgeInsets.only(
-                    top: Espacio.s3,
-                    bottom: Espacio.s4,
-                  ),
-                  child: Boton(
-                    texto: TextosBilletera.reintentarRetiro,
-                    variante: BotonVariante.primario,
-                    expandido: true,
-                    cargando: estado.isLoading,
-                    motivoDeBloqueo: estado.isLoading
-                        ? null
-                        : TextosBilletera.reintentarRetiroDetalle,
-                    onPressed: estado.hasError
-                        ? () => _enviarConEvidencia(factor.evidencia!)
-                        : null,
-                  ),
+                PieDelRetiro(
+                  texto: TextosRetiro.reintentarRetiro,
+                  cargando: estado.isLoading,
+                  motivoDeBloqueo: estado.isLoading
+                      ? null
+                      : TextosRetiro.reintentarRetiroDetalle,
+                  onPressed: estado.hasError
+                      ? () => _enviarConEvidencia(factor.evidencia!)
+                      : null,
                 ),
             ],
           ),
