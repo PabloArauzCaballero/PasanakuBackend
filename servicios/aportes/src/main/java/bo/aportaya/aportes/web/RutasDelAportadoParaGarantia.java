@@ -56,7 +56,7 @@ abstract class RutasDelAportadoParaGarantia extends RutasDeObligacionesDelPartic
         Traza.marcarCasoDeUso("CU-25", obligacionId.toString());
         return obligacionParaDeclaracion
                 .getObject()
-                .de(obligacionId, sesionDelAportado.actual())
+                .de(obligacionId, sesionDelAportado.comoServicio("SERVICIO_GARANTIA"))
                 .map(o -> new ObligacionParaDeclaracion()
                         .obligacionId(o.id())
                         .grupoId(o.grupoId())
@@ -76,7 +76,7 @@ abstract class RutasDelAportadoParaGarantia extends RutasDeObligacionesDelPartic
     @Permiso("SERVICIO_GARANTIA")
     public ResponseEntity<AportadoDelGrupo> consultarAportadoPorParticipante(UUID grupoId) {
         Traza.marcarCasoDeUso("CU-67", grupoId.toString());
-        var salida = aportadoDelGrupo.getObject().de(grupoId, sesionDelAportado.actual());
+        var salida = aportadoDelGrupo.getObject().de(grupoId, sesionDelAportado.comoServicio("SERVICIO_GARANTIA"));
         var respuesta = new AportadoDelGrupo();
         respuesta.setGrupoId(grupoId);
         respuesta.setPorMoneda(salida.stream()

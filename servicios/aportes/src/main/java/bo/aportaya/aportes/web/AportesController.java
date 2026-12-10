@@ -191,7 +191,9 @@ public class AportesController extends RutasDelPagoAutomatico {
     public ResponseEntity<bo.aportaya.aportes.web.generado.modelo.ExcepcionesDelGrupo> consultarExcepcionesDelGrupo(
             UUID grupoId, java.time.OffsetDateTime desde, java.time.OffsetDateTime hasta) {
         Traza.marcarCasoDeUso("CU-72", grupoId.toString());
-        int abiertas = excepcionesDelGrupo.getObject().abiertas(grupoId, desde, hasta, sesion.actual());
+        int abiertas = excepcionesDelGrupo
+                .getObject()
+                .abiertas(grupoId, desde, hasta, sesion.comoServicio("SERVICIO_TRANSPARENCIA"));
         var respuesta = new bo.aportaya.aportes.web.generado.modelo.ExcepcionesDelGrupo();
         respuesta.setGrupoId(grupoId);
         respuesta.setDesde(desde);

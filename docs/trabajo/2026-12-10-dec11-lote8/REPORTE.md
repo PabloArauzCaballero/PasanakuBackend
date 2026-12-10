@@ -68,3 +68,5 @@ Ninguna.
 - **Supuesto a confirmar con Pablo:** el reenvío del código = abrir otro desafío (no hay endpoint de reenvío en identidad), con 30 s de espera visibles y solo para factores por mensaje. El vencimiento mostrado es el `expiraEn` que dice el desafío (5 min).
 - **Supuesto a confirmar con Pablo:** la inscripción del segundo factor desde la app se limita a TOTP (los endpoints que existen en identidad); cambiar un factor ya inscripto se deriva a soporte (AP-CU04-09), como dice el contrato.
 - `factorMfa` sigue en el contrato de nucleo-financiero como `deprecated` hasta 2026-12-31; el simulador ya lo rechaza. Retirarlo del contrato es decisión de coordinación con quien consuma (fuera de esta tanda).
+
+> Nota (orquestador, 2026-12-10): `RetiroConStepUpLigadoDeExtremoAExtremoTest` se llama ahora `CU11RetiroConStepUpLigadoTest`, para correr en `integrationTest` (PostgreSQL real) y no en el corredor de 5 s. La evidencia conserva el nombre con el que se ejecutó.

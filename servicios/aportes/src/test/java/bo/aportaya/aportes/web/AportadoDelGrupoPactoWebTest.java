@@ -185,4 +185,16 @@ class AportadoDelGrupoPactoWebTest {
                 .andExpect(status().isUnauthorized());
         verifyNoInteractions(aportado);
     }
+
+    @Test
+    @DisplayName(
+            "el token de servicio tal como lo emite identidad (rol BACKOFFICE, servicio en permisos) llega como SERVICIO_GARANTIA")
+    void elTokenRealDelServicioLlegaConSuRol() throws Exception {
+        UUID id = UUID.randomUUID();
+        mvc.perform(get("/aportes/grupos/{grupoId}/aportado-por-participante", id)
+                .with(Sesiones.comoServicio("SERVICIO_GARANTIA")));
+        var ctx = org.mockito.ArgumentCaptor.forClass(bo.aportaya.plataforma.dominio.ContextoSesion.class);
+        org.mockito.Mockito.verify(aportado).de(eq(id), ctx.capture());
+        assertThat(ctx.getValue().rol()).isEqualTo("SERVICIO_GARANTIA");
+    }
 }

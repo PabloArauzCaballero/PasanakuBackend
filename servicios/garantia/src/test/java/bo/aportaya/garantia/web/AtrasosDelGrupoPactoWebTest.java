@@ -171,4 +171,15 @@ class AtrasosDelGrupoPactoWebTest {
         mvc.perform(get(RUTA, grupo)).andExpect(status().isUnauthorized());
         verifyNoInteractions(atrasos);
     }
+
+    @Test
+    @DisplayName(
+            "el token de servicio tal como lo emite identidad (rol BACKOFFICE, servicio en permisos) llega como SERVICIO_TRANSPARENCIA")
+    void elTokenRealDelServicioLlegaConSuRol() throws Exception {
+        UUID id = UUID.randomUUID();
+        mvc.perform(get(RUTA, id).with(Sesiones.comoServicio("SERVICIO_TRANSPARENCIA")));
+        var ctx = org.mockito.ArgumentCaptor.forClass(bo.aportaya.plataforma.dominio.ContextoSesion.class);
+        org.mockito.Mockito.verify(atrasos).de(eq(id), ctx.capture());
+        assertThat(ctx.getValue().rol()).isEqualTo("SERVICIO_TRANSPARENCIA");
+    }
 }

@@ -62,7 +62,7 @@ public class EntregasController implements EntregasApi {
     public ResponseEntity<bo.aportaya.entregas.web.generado.modelo.RecibidoDelGrupo> consultarRecibidoPorParticipante(
             UUID grupoId) {
         Traza.marcarCasoDeUso("CU-67", grupoId.toString());
-        var salida = recibidoDelGrupo.getObject().de(grupoId, sesion.actual());
+        var salida = recibidoDelGrupo.getObject().de(grupoId, sesion.comoServicio("SERVICIO_GARANTIA"));
         var respuesta = new bo.aportaya.entregas.web.generado.modelo.RecibidoDelGrupo();
         respuesta.setGrupoId(grupoId);
         respuesta.setPorMoneda(salida.stream()

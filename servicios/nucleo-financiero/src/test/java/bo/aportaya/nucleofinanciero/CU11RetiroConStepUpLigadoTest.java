@@ -30,7 +30,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
  * (CU04StepUpLigadoTest). Tres niveles: correcto (la ligadura del mismo retiro pasa), limite (la misma evidencia
  * reutilizada) e invalido (otro monto, codigo crudo).
  */
-class RetiroConStepUpLigadoDeExtremoAExtremoTest extends BaseDeBilletera {
+class CU11RetiroConStepUpLigadoTest extends BaseDeBilletera {
 
     private EmisorDeEvidenciaDePrueba emisor;
     private SegundoFactorStepUp segundoFactor;

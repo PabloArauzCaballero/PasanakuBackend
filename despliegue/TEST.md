@@ -754,3 +754,17 @@ Dos cosas que un revert **no** deshace, a saber: (1) las columnas y tablas agreg
 
 No es producción ni se le parece: una réplica por servicio, sin respaldo
 automático de la base y con el segundo factor de desarrollo encendido.
+
+## Antes de promover a `test`: variables obligatorias
+
+`nucleo-financiero` no arranca sin `SALDO_MAXIMO_BILLETERA_BOB` y `SALDO_MAXIMO_BILLETERA_USD` (falla cerrado, a propósito). El 2026-12-10
+se promovió sin cargarlas y la API de TEST quedó caída 16 minutos (19:16 a 19:32, hora de Bolivia). Valores cargados en TEST: BOB `50000.00`
+(D33, tope del nivel REFORZADA; los topes por nivel siguen aparte) y USD `0.01`, que en la práctica rechaza toda recarga en dólares (D36: la
+billetera es solo en moneda nacional).
+
+Antes de cada pase, listar las obligatorias (las que no tienen `:-`) que el pase agrega y comprobar en Coolify que tengan valor:
+
+```bash
+diff <(git show origin/test:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u) \
+     <(git show origin/<rama-del-pase>:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u)
+```
