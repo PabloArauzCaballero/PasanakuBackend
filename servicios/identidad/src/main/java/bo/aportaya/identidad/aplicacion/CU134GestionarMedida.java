@@ -262,8 +262,8 @@ public class CU134GestionarMedida {
     }
 
     /** Operador con permiso de lectura, o el propio titular. */
-    @Transactional(readOnly = true)
-    public Optional<Vista> consultar(UUID expedienteId, ContextoSesion ctx) {
+    @Transactional
+    public Optional<Vista> consultar(UUID expedienteId, ContextoSesion ctx, String ipOrigen) {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(
                 ctx, dsl -> medidas.consultar(dsl, expedienteId).map(e -> {
@@ -272,6 +272,7 @@ public class CU134GestionarMedida {
                                     .contains("PARTICIPANTES_LEER")) {
                         throw new AccessDeniedException("expediente ajeno");
                     }
+                    RastroDeMedida.siEsAjena(dsl, ctx, e.usuarioId(), ipOrigen, ahora);
                     return efectos.vista(dsl, expedienteId);
                 }));
     }

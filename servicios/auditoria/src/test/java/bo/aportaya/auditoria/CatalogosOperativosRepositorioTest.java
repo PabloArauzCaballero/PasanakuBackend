@@ -99,7 +99,7 @@ class CatalogosOperativosRepositorioTest extends BaseDeAuditoria {
                 .isEqualTo(3);
 
         PaginaDeBitacora pagina = transaccion.execute(s -> bitacora.listar(
-                "catalogo_operativo", "CAMBIO_ESTADO", OPERADOR, desde, null, 100, null, null, contexto()));
+                "catalogo_operativo", "CAMBIO_ESTADO", OPERADOR, desde, null, 100, null, null, contexto(), "10.0.0.8"));
         EventoBitacora evento = pagina.getItems().stream()
                 .filter(e -> "Fuera de uso".equals(e.getMotivo()))
                 .findFirst()
@@ -108,7 +108,8 @@ class CatalogosOperativosRepositorioTest extends BaseDeAuditoria {
         assertThat(((Map<?, ?>) evento.getValorAnterior()).get("activo")).isEqualTo(true);
         assertThat(((Map<?, ?>) evento.getValorNuevo()).get("activo")).isEqualTo(false);
 
-        Optional<EventoBitacora> porId = transaccion.execute(s -> bitacora.buscarPorId(evento.getId(), contexto()));
+        Optional<EventoBitacora> porId =
+                transaccion.execute(s -> bitacora.buscarPorId(evento.getId(), contexto(), "10.0.0.8"));
         assertThat(porId).map(EventoBitacora::getAccion).contains("CAMBIO_ESTADO");
     }
 
@@ -124,7 +125,7 @@ class CatalogosOperativosRepositorioTest extends BaseDeAuditoria {
         assertThat(sinElemento).isEmpty();
         assertThat(catalogos.listarElementos(CATALOGO, true, null)).hasSize(4);
         Optional<EventoBitacora> ninguno =
-                transaccion.execute(s -> bitacora.buscarPorId(UUID.randomUUID(), contexto()));
+                transaccion.execute(s -> bitacora.buscarPorId(UUID.randomUUID(), contexto(), "10.0.0.8"));
         assertThat(ninguno).isEmpty();
     }
 
@@ -160,8 +161,8 @@ class CatalogosOperativosRepositorioTest extends BaseDeAuditoria {
             return null;
         });
 
-        PaginaDeBitacora una =
-                transaccion.execute(s -> bitacora.listar(null, null, OPERADOR, desde, null, 0, null, null, contexto()));
+        PaginaDeBitacora una = transaccion.execute(
+                s -> bitacora.listar(null, null, OPERADOR, desde, null, 0, null, null, contexto(), "10.0.0.8"));
         assertThat(una.getItems()).hasSize(1);
         assertThat(una.getProximoAntesDe()).isNotNull();
         assertThat(una.getProximoAntesDeId()).isNotNull();
@@ -175,14 +176,24 @@ class CatalogosOperativosRepositorioTest extends BaseDeAuditoria {
                 500,
                 una.getProximoAntesDe(),
                 una.getProximoAntesDeId(),
-                contexto()));
+                contexto(),
+                "10.0.0.8"));
         assertThat(siguiente.getItems())
                 .extracting(EventoBitacora::getId)
                 .doesNotContain(una.getItems().get(0).getId());
         assertThat(siguiente.getProximoAntesDe()).isNull();
 
         PaginaDeBitacora config = transaccion.execute(s -> bitacora.listar(
-                "configuracion", "CAMBIO_CONFIGURACION", OPERADOR, desde, null, null, null, null, contexto()));
+                "configuracion",
+                "CAMBIO_CONFIGURACION",
+                OPERADOR,
+                desde,
+                null,
+                null,
+                null,
+                null,
+                contexto(),
+                "10.0.0.8"));
         assertThat(config.getItems()).isNotEmpty();
         assertThat(config.getItems().get(0).getValorAnterior()).isNull();
     }

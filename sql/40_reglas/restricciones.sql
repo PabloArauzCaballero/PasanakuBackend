@@ -2182,6 +2182,16 @@ BEGIN
     FOR INSERT TO rol_aplicacion
     WITH CHECK (usuario_consultor_id = fn_seg_usuario_actual()
             AND usuario_afectado_id = fn_seg_usuario_actual());
+  -- D9 (H7.S5.M2 filas 1, 2, 16-18, dec8 lote2; supuesto a confirmar con Pablo) · una lectura que el SERVIDOR hace para
+  -- una peticion de participante u organizador (contacto en el grupo, busqueda por telefono, restriccion de un tercero,
+  -- solicitudes del grupo) lee datos de OTRA persona con el contexto de `sistema` (Datos.comoSistema), y su rastro no
+  -- cabe en la politica de arriba (consultor y afectado distintos, sesion no privilegiada). El contexto de sistema lo
+  -- fija solo el codigo del servicio, jamas una peticion; esta politica es solo INSERT: leer el registro, y editarlo o
+  -- borrarlo, siguen reservados (la tabla ademas es append-only por permisos de rol).
+  DROP POLICY IF EXISTS pol_registro_acceso_datos_sistema ON registro_acceso_datos;
+  CREATE POLICY pol_registro_acceso_datos_sistema ON registro_acceso_datos
+    FOR INSERT TO rol_aplicacion
+    WITH CHECK (fn_seg_es_sistema());
 END $$;
 
 -- R-SEG-04 · cuatro ojos donde importa

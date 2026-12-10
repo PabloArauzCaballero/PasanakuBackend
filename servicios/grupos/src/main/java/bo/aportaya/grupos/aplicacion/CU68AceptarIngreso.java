@@ -209,34 +209,38 @@ public class CU68AceptarIngreso {
         });
     }
 
-    @Transactional(readOnly = true)
-    public List<DecisionDeIngreso> historial(UUID solicitudId, ContextoSesion ctx) {
+    /** D9 (H7.S5.M2 fila 18): leer las decisiones sobre la solicitud de otra persona deja rastro sobre ella. */
+    @Transactional
+    public List<DecisionDeIngreso> historial(UUID solicitudId, ContextoSesion ctx, String ipOrigen) {
         return datos.conContexto(ctx, dsl -> {
             var solicitud = admision.ver(dsl, solicitudId);
             boolean backoffice = "BACKOFFICE".equals(ctx.rol()) || "ADMIN_PLATAFORMA".equals(ctx.rol());
             if (!backoffice && !admision.esAdministrador(dsl, solicitud.grupoId(), ctx.usuarioId())) {
                 throw error("El expediente de decisión requiere permisos de revisión.");
             }
-            return admision.historial(dsl, solicitudId);
+            var decisiones = admision.historial(dsl, solicitudId);
+            RastroDeAdmisiones.registrar(
+                    dsl, ctx, List.of(solicitud.usuarioId()), ipOrigen, RastroDeAdmisiones.HISTORIAL);
+            return decisiones;
         });
     }
 
     /** La cola del organizador: solo PENDIENTES, la mas antigua primero. */
-    @Transactional(readOnly = true)
-    public List<Solicitud> pendientes(UUID grupoId, ContextoSesion ctx) {
-        return directo.pendientes(grupoId, ctx);
+    @Transactional
+    public List<Solicitud> pendientes(UUID grupoId, ContextoSesion ctx, String ipOrigen) {
+        return RastroDeAdmisiones.deLaCola(datos, ctx, directo.pendientes(grupoId, ctx), ipOrigen);
     }
 
     /** La bandeja general del backoffice (H4.B.M1), de todos los grupos: {@link BandejaDeAdmisiones}. */
-    @Transactional(readOnly = true)
-    public List<FilaDeBandeja> bandeja(String estado, Integer limite, ContextoSesion ctx) {
-        return bandeja.leer(estado, limite, ctx);
+    @Transactional
+    public List<FilaDeBandeja> bandeja(String estado, Integer limite, ContextoSesion ctx, String ipOrigen) {
+        return RastroDeAdmisiones.deLaBandeja(datos, ctx, bandeja.leer(estado, limite, ctx), ipOrigen);
     }
 
     /** D7: las solicitudes pendientes que escalaron al backoffice a las 48 h sin respuesta del organizador. */
-    @Transactional(readOnly = true)
-    public List<FilaDeBandeja> escaladas(Integer limite, ContextoSesion ctx) {
-        return bandeja.escaladas(limite, ctx);
+    @Transactional
+    public List<FilaDeBandeja> escaladas(Integer limite, ContextoSesion ctx, String ipOrigen) {
+        return RastroDeAdmisiones.deLasEscaladas(datos, ctx, bandeja.escaladas(limite, ctx), ipOrigen);
     }
 
     @Transactional
