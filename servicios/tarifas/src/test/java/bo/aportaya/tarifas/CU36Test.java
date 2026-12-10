@@ -76,7 +76,7 @@ class CU36Test extends BaseDeTarifas {
                         UUID.randomUUID(),
                         bob("10000.00"),
                         Optional.empty(),
-                        Optional.of(bob("10.00")),
+                        Optional.empty(),
                         Optional.of(elegido)),
                 e.ctx()));
 
@@ -89,8 +89,8 @@ class CU36Test extends BaseDeTarifas {
                         "SELECT count(*)::int FROM tarifas.cotizacion_comision WHERE id = ? AND desglose::text LIKE '%SEGMENTO%'",
                         salida.cotizacionId()))
                 .isEqualTo(1);
-        // 30,00 de base menos 10,00 del beneficio: el precio es el del segmento.
-        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("20.00"));
+        // H3.S8.M3: el segmento se registra pero no descuenta; la comision es un porcentaje unico.
+        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("30.00"));
     }
 
     @Test
@@ -201,28 +201,27 @@ class CU36Test extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("cuadre: la suma de debitos iguala la de creditos, al centavo")
+    @DisplayName("H3.S8.M3 · inválido: un descuento (o una exención) se rechaza con AP-CU30-06 y no deja cotización")
     void cuadre() {
-        // El descuento del segmento se resta al centavo, y nunca deja la comision en
-        // negativo: un beneficio mal configurado no genera un credito a favor.
         var e = escenario();
+        String clave = "cot-desc-" + UUID.randomUUID();
 
-        var salida = transaccion.execute(t -> cotizacionCU.cotizar(
-                new EntradaCotizacion(
-                        "cot-cuadre",
-                        e.codigoTarifario(),
-                        e.hecho(),
-                        "ENTREGA_FONDO",
-                        UUID.randomUUID(),
-                        bob("10000.00"),
-                        Optional.empty(),
-                        Optional.of(bob("999.00")),
-                        Optional.empty()),
-                e.ctx()));
-
-        assertThat(salida.montoComision()).isEqualByComparingTo(bob("30.00"));
-        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("0.00"));
-        assertThat(salida.montoTotal().monto().signum()).isNotNegative();
+        assertThatThrownBy(() -> transaccion.execute(t -> cotizacionCU.cotizar(
+                        new EntradaCotizacion(
+                                clave,
+                                e.codigoTarifario(),
+                                e.hecho(),
+                                "ENTREGA_FONDO",
+                                UUID.randomUUID(),
+                                bob("10000.00"),
+                                Optional.empty(),
+                                Optional.of(bob("999.00")),
+                                Optional.empty()),
+                        e.ctx())))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("no admite descuentos");
+        assertThat(contar("SELECT count(*)::int FROM tarifas.cotizacion_comision WHERE clave_idempotencia = ?", clave))
+                .isZero();
     }
 
     @Test

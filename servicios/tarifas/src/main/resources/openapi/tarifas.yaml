@@ -21,6 +21,8 @@
 #   AP-CU30-05  TIPO_DE_CAMBIO_NO_DISPONIBLE · el importe viene en otra moneda que la del tarifario y no hay
 #                                        tipo de cambio OFICIAL (BCB) valido: sin cotizacion, de otra fuente, futura
 #                                        o vencida. No se cobra con un valor inventado (D14, 2026-12-08)
+#   AP-CU30-06  COMISION_SIN_DESCUENTO · la comision es un porcentaje unico: un descuento distinto de cero se rechaza
+#                                        (H3.S8.M3, supuesto a confirmar con Pablo). 422. AP-CU31-06 igual para el devengo
 #
 # CU-31 · Devengar y cobrar la comision
 #   AP-CU31-01  DEVENGO_DUPLICADO      · ese hecho ya devengo esa comision (R-TAR-04)

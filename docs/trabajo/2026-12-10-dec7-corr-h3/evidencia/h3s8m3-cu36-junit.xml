@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.tarifas.CU36Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-10T07:27:07.817Z" hostname="vm" time="10.115">
+  <properties/>
+  <testcase name="concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto" classname="bo.aportaya.tarifas.CU36Test" time="1.053"/>
+  <testcase name="H3.S8.M3 · inválido: un descuento (o una exención) se rechaza con AP-CU30-06 y no deja cotización" classname="bo.aportaya.tarifas.CU36Test" time="0.228"/>
+  <testcase name="compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado" classname="bo.aportaya.tarifas.CU36Test" time="0.226"/>
+  <testcase name="Dado un usuario con tres grupos completados y un segmento que exige tres · Cuando cotiza una comisión · Entonces la cotizacion_comision guarda el segmento aplicado · Y el precio es el del segmento, no el base" classname="bo.aportaya.tarifas.CU36Test" time="0.358"/>
+  <testcase name="Dado un usuario que califica para dos segmentos activos · Cuando se resuelve su precio · Entonces se aplica el de mayor prioridad y solo uno queda registrado" classname="bo.aportaya.tarifas.CU36Test" time="0.186"/>
+  <testcase name="Dado un grupo creado con un segmento vigente · Cuando el usuario deja de calificar a mitad del ciclo · Entonces el grupo conserva la tarifa congelada" classname="bo.aportaya.tarifas.CU36Test" time="0.307"/>
+  <testcase name="Dado un segmento cuyo criterio referencia un dato sensible · Cuando se intenta crear · Entonces se rechaza con SEGMENTO_DISCRIMINATORIO" classname="bo.aportaya.tarifas.CU36Test" time="0.17"/>
+  <testcase name="evento duplicado y fuera de orden: un solo efecto" classname="bo.aportaya.tarifas.CU36Test" time="0.156"/>
+  <testcase name="reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto" classname="bo.aportaya.tarifas.CU36Test" time="0.213"/>
+  <system-out><![CDATA[07:27:07.897 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+07:27:07.900 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+07:27:07.924 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+07:27:08.138 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+07:27:08.561 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+07:27:08.564 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+07:27:08.587 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+07:27:08.702 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+07:27:08.709 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+07:27:08.826 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: bd6cd917068f1d9b02f3ba34faab2bd9719535e66294c862275304a4d6f9c788
+07:27:09.087 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.385031326S
+07:27:09.093 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+07:27:09.093 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+07:27:09.094 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+07:27:09.094 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+07:27:09.427 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: c6515a873bb755293bacefa1bcf63bc6bbb79a96bd36a33c496b8a8d7dfe9ea1
+07:27:10.424 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.329152856S
+07:27:10.425 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32775/pasanaku?loggerLevel=OFF)
+07:27:15.055 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+07:27:15.056 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: You don't have to register your Converters or Bindings with the code generator. You can use ad-hoc converters on any Field expression: https://www.jooq.org/doc/latest/manual/sql-execution/fetching/ad-hoc-converter/
+
+07:27:15.295 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -80,6 +80,14 @@ public class CU30CotizarComision {
     public SalidaCotizacion cotizar(EntradaCotizacion entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
+        // AP-CU30-06 · decision de producto (H3.S8.M3, a confirmar con Pablo): la comision es un porcentaje unico
+        // sobre la cuota, sin descuentos ni exenciones. Un descuento que llega de un segmento, una promocion
+        // o un llamador se rechaza antes de escribir; el segmento solo se registra como dato de la cotizacion.
+        if (entrada.descuento().map(d -> d.monto().signum() != 0).orElse(false)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(30, 6), "La comision no admite descuentos ni exenciones: es un porcentaje unico.");
+        }
+
         return datos.conContexto(ctx, dsl -> {
             // Invariante 7: la clave se valida ANTES de escribir.
             var repetida = cotizaciones.porClave(dsl, entrada.referenciaId(), entrada.claveIdempotencia());
