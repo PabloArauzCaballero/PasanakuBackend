@@ -105,6 +105,11 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     ("publicidad", "listarResenasDelPortal"): ("CU141RechazosTest.java", "listarInvisible"),
     ("publicidad", "sugerirAlSocio"): ("CU142RechazosTest.java", "socioNoActivo"),
     ("publicidad", "subirDocumentoDeSocio"): ("CU143DocumentosDelExpedienteTest.java", "expedienteAjeno"),
+    # dec9 lote1 (H1.S2.M3, BOLA): el organizador de OTRO grupo no aprueba ni anota la ejecucion de la tarea (404 igual que
+    # una inexistente, D4). La capa web fija que el guardia corre antes del caso de uso; CUAdministradorDelGrupoTest lo
+    # decide contra la base real y un doble de `grupos` en tres niveles.
+    ("organizador", "aprobarTarea"): ("AdministracionDelGrupoWebTest.java", "aprobarAjena"),
+    ("organizador", "anotarEjecucion"): ("AdministracionDelGrupoWebTest.java", "anotarAjena"),
 }
 
 EXCEPCIONES: dict[tuple[str, str], str] = {
