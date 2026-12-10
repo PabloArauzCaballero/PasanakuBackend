@@ -82,12 +82,23 @@ public class CU01RegistrarUsuario {
     private final AperturaDelAlta apertura;
     private final ExpedienteEnKyc kyc;
     private final Reloj reloj;
+    private final PisoDeRespuesta piso;
 
     @Autowired
-    public CU01RegistrarUsuario(AperturaDelAlta apertura, ExpedienteEnKyc kyc, Reloj reloj) {
+    public CU01RegistrarUsuario(
+            AperturaDelAlta apertura,
+            ExpedienteEnKyc kyc,
+            Reloj reloj,
+            @org.springframework.beans.factory.annotation.Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}")
+                    long pisoMs) {
+        this(apertura, kyc, reloj, new PisoDeRespuesta(pisoMs));
+    }
+
+    CU01RegistrarUsuario(AperturaDelAlta apertura, ExpedienteEnKyc kyc, Reloj reloj, PisoDeRespuesta piso) {
         this.apertura = apertura;
         this.kyc = kyc;
         this.reloj = reloj;
+        this.piso = piso;
     }
 
     /** Armado a mano (pruebas): las mismas piezas de siempre mas el puerto hacia kyc. */
@@ -114,12 +125,29 @@ public class CU01RegistrarUsuario {
                         verificacionesCorreo,
                         largoMinimoDeClave,
                         clavesQueNoSeRepiten,
-                        maximoDePersonasDelPiloto),
+                        maximoDePersonasDelPiloto,
+                        3),
                 kyc,
-                reloj);
+                reloj,
+                PisoDeRespuesta.NINGUNO);
     }
 
+    /**
+     * F1.L4.M13 · sin enumeracion de cuentas: un telefono, un correo o un documento que ya tienen cuenta reciben la
+     * MISMA respuesta (estado, cuerpo y margen de tiempo) que uno libre. Al dueno se le avisa por su canal verificado,
+     * con tope; a quien escribe no se le dice nada. El paso siguiente de la app (subir las fotos con el token del alta)
+     * es el que le explica, sin revelar nada, que si la cuenta ya era suya puede ingresar o recuperar su clave.
+     */
     public SalidaRegistro ejecutar(EntradaRegistro entrada, ContextoSesion ctx) {
+        long inicio = piso.iniciar();
+        try {
+            return abrirOSenuelo(entrada, ctx);
+        } finally {
+            piso.completar(inicio);
+        }
+    }
+
+    private SalidaRegistro abrirOSenuelo(EntradaRegistro entrada, ContextoSesion ctx) {
         // Sin documento la cuenta se abre igual, para conocer la app: la verificacion se
         // pide cuando la persona quiere operar con dinero (CU02IniciarVerificacion, en kyc).
         boolean conDocumento = entrada.documento() != null;
@@ -131,17 +159,27 @@ public class CU01RegistrarUsuario {
                     CodigoError.de(1, 7), "Tu documento esta vencido. Para abrir la cuenta hace falta uno vigente.");
         }
 
-        UUID incompletoExistente = apertura.antesDelDocumento(entrada, ctx);
-        if (conDocumento
-                && !kyc.documentoDisponible(
-                        entrada.documento().hashNumero(), entrada.documento().lugarExpedicion(), incompletoExistente)) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(1, 3),
-                    "Ya hay una cuenta con ese documento. Podes recuperar el acceso.",
-                    Map.of("campo", "documento"));
+        var previo = apertura.antesDelDocumento(entrada, ctx);
+        java.util.Set<UUID> duenios = new java.util.LinkedHashSet<>();
+        previo.duenioDelTelefono().ifPresent(duenios::add);
+        boolean documentoRepetido = false;
+        if (conDocumento) {
+            var documento = kyc.consultarDocumento(
+                    entrada.documento().hashNumero(),
+                    entrada.documento().lugarExpedicion(),
+                    previo.incompletoExistente());
+            if (!documento.libre()) {
+                documentoRepetido = true;
+                documento.titularId().ifPresent(duenios::add);
+            }
         }
 
-        SalidaRegistro salida = apertura.abrir(entrada, ctx);
+        var abierta = apertura.abrir(entrada, ctx, new AperturaDelAlta.Choques(duenios, documentoRepetido));
+        if (abierta.senuelo()) {
+            // Nada se escribio de esta persona: no hay documento que reenviar ni borrador que cerrar.
+            return abierta.salida();
+        }
+        SalidaRegistro salida = abierta.salida();
 
         if (conDocumento && !documentoRegistrado(salida.usuarioId(), entrada)) {
             apertura.volverAIncompleto(salida.usuarioId(), ctx);

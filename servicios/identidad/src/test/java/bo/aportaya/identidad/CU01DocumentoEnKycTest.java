@@ -45,19 +45,19 @@ class CU01DocumentoEnKycTest extends BaseDeCU01 {
 
     @Test
     @DisplayName(
-            "rechaza: un documento que ya tiene otra cuenta: el MISMO AP-CU01-03 campo documento y no se crea nada")
-    void documentoRepetidoMismoErrorQueAntes() {
+            "F1.L4.M13 · un documento que ya tiene otra cuenta recibe la respuesta de un alta libre (sin AP-CU01-03): no se crea nada ni se reenvia nada a kyc")
+    void documentoRepetidoNoSeDelata() {
         registrar("+59177130002", "1300002");
         long usuariosAntes = usuariosTotales();
         long eventosAntes = eventosDeTipo("identidad.usuario_registrado");
+        int registrosAntes = kyc.registros();
 
-        assertThatThrownBy(() -> registrar("+59177130003", "1300002"))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
-                    assertThat(e.codigo().valor()).isEqualTo("AP-CU01-03");
-                    assertThat(e.detalle()).containsEntry("campo", "documento");
-                });
+        var salida = registrar("+59177130003", "1300002");
+
+        assertThat(salida.usuarioId()).isNotNull();
         assertThat(usuariosTotales()).isEqualTo(usuariosAntes);
         assertThat(eventosDeTipo("identidad.usuario_registrado")).isEqualTo(eventosAntes);
+        assertThat(kyc.registros()).isEqualTo(registrosAntes);
     }
 
     @Test

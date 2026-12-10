@@ -62,6 +62,12 @@ public class KycPorHttp implements ExpedienteEnKyc {
 
     @Override
     public boolean documentoDisponible(String hashNumero, String lugarExpedicion, UUID exceptoUsuarioId) {
+        return consultarDocumento(hashNumero, lugarExpedicion, exceptoUsuarioId).libre();
+    }
+
+    @Override
+    public DisponibilidadDelDocumento consultarDocumento(
+            String hashNumero, String lugarExpedicion, UUID exceptoUsuarioId) {
         Map<String, Object> cuerpo = new HashMap<>();
         cuerpo.put("hashNumero", hashNumero);
         if (lugarExpedicion != null) cuerpo.put("lugarExpedicion", lugarExpedicion);
@@ -72,7 +78,9 @@ public class KycPorHttp implements ExpedienteEnKyc {
                 .body(cuerpo)
                 .retrieve()
                 .body(Disponibilidad.class));
-        return respuesta != null && Boolean.TRUE.equals(respuesta.disponible());
+        boolean libre = respuesta != null && Boolean.TRUE.equals(respuesta.disponible());
+        return new DisponibilidadDelDocumento(
+                libre, libre || respuesta == null ? Optional.empty() : Optional.ofNullable(respuesta.titularId()));
     }
 
     @Override
@@ -180,7 +188,7 @@ public class KycPorHttp implements ExpedienteEnKyc {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    private record Disponibilidad(Boolean disponible) {}
+    private record Disponibilidad(Boolean disponible, UUID titularId) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     private record Abierta(UUID verificacionId) {}

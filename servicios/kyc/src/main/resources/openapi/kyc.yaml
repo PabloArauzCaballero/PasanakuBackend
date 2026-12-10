@@ -13,7 +13,7 @@
 openapi: 3.1.0
 info:
   title: kyc
-  version: 1.0.0
+  version: 1.1.0   # 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento
   description: >-
     Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el
     borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.
@@ -693,6 +693,14 @@ components:
       required: [disponible]
       properties:
         disponible: { type: boolean }
+        titularId:
+          type: string
+          format: uuid
+          nullable: true
+          description: >-
+            Solo si `disponible` es false: quien tiene el documento, para que identidad le AVISE por su canal
+            verificado del intento de alta (F1.L4.M13). Es de uso interno (identidad de servicio): nunca se
+            devuelve a la app ni se escribe en un log. Aditivo, no rompe a los consumidores previos.
     DocumentoDelAlta:
       type: object
       additionalProperties: false

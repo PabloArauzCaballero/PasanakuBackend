@@ -107,7 +107,9 @@ class KycControllerWebTest {
     @DisplayName("disponibilidad: identidad pregunta por el hash y recibe solo si/no")
     void disponibilidad() throws Exception {
         UUID excepto = UUID.randomUUID();
-        when(documentos.disponible(eq(HASH), eq("SC"), eq(excepto), any())).thenReturn(false);
+        UUID titular = UUID.randomUUID();
+        when(documentos.disponibilidad(eq(HASH), eq("SC"), eq(excepto), any()))
+                .thenReturn(new bo.aportaya.kyc.aplicacion.DocumentosDelAlta.Disponibilidad(false, titular));
 
         String cuerpo = mvc.perform(post("/kyc/documentos/disponibilidad")
                         .with(Sesiones.como("SERVICIO_IDENTIDAD"))
@@ -118,7 +120,25 @@ class KycControllerWebTest {
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
-        assertThat(cuerpo).isEqualTo("{\"disponible\":false}");
+        // F1.L4.M13 (aditivo): quien lo tiene, solo para que identidad le avise; ningun dato mas.
+        assertThat(cuerpo).isEqualTo("{\"disponible\":false,\"titularId\":\"" + titular + "\"}");
+    }
+
+    @Test
+    @DisplayName("disponibilidad: libre no trae titular (el campo no viaja)")
+    void disponibilidadLibreSinTitular() throws Exception {
+        when(documentos.disponibilidad(eq(HASH), any(), any(), any()))
+                .thenReturn(new bo.aportaya.kyc.aplicacion.DocumentosDelAlta.Disponibilidad(true, null));
+
+        String cuerpo = mvc.perform(post("/kyc/documentos/disponibilidad")
+                        .with(Sesiones.como("SERVICIO_IDENTIDAD"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"hashNumero\":\"" + HASH + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertThat(cuerpo).isEqualTo("{\"disponible\":true}");
     }
 
     @Test

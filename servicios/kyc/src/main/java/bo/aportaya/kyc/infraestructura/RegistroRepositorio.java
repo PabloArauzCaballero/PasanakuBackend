@@ -46,6 +46,22 @@ public class RegistroRepositorio {
         return dsl.fetchExists(query);
     }
 
+    /** Quien tiene ese documento (ignorando la cuenta que se retoma), para avisarle del intento de alta ajena (F1.L4.M13). */
+    public java.util.Optional<UUID> titularDelDocumento(
+            DSLContext dsl, String hashNumero, String lugarExpedicion, UUID exceptoUsuarioId) {
+        var query = dsl.select(DOCUMENTO_IDENTIDAD.USUARIO_ID)
+                .from(DOCUMENTO_IDENTIDAD)
+                .where(DOCUMENTO_IDENTIDAD.HASH_NUMERO.eq(hashNumero))
+                .and(
+                        lugarExpedicion == null
+                                ? DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION.isNull()
+                                : DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION.eq(lugarExpedicion));
+        if (exceptoUsuarioId != null) {
+            query = query.and(DOCUMENTO_IDENTIDAD.USUARIO_ID.ne(exceptoUsuarioId));
+        }
+        return query.limit(1).fetchOptional(DOCUMENTO_IDENTIDAD.USUARIO_ID);
+    }
+
     /**
      * El duplicado se mide por numero Y lugar de expedicion: el mismo numero de CI
      * existe en dos departamentos y pertenece a dos personas distintas. Preguntar

@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.1.0   # 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.2.0   # 2.2.0 = F1.L4.M13 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -40,6 +40,14 @@ paths:
         Genera un OTP de seis digitos, guarda solamente su hash y lo envia al correo.
         La respuesta nunca incluye el codigo. Ruta publica porque ocurre antes de que
         exista la cuenta.
+
+        **Sin enumeracion de cuentas (F1.L4.M13, 2.2.0).** Un correo que ya tiene cuenta recibe EXACTAMENTE la
+        misma respuesta que uno libre: el mismo `202`, el mismo cuerpo y el mismo margen de tiempo (la respuesta
+        espera un piso configurable). La diferencia es que el codigo NO se envia a quien escribe: a la persona
+        duena del correo se le avisa por ese canal («alguien intento abrir una cuenta con tus datos; si fuiste vos,
+        ingresa o recupera tu clave»), con un tope de avisos por persona y por dia. El codigo preparado en ese caso
+        no lo conoce nadie, asi que no se puede confirmar. Ya no existe el `422 AP-CU01-03` con `detalle.campo = correo`
+        en esta ruta (2.1.0 lo devolvia; el cliente no debe depender de el).
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -55,8 +63,7 @@ paths:
               schema: { $ref: '#/components/schemas/VerificacionCorreoSolicitada' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU01-03 CUENTA_YA_EXISTE (detalle.campo = correo): ese correo ya tiene
-          # cuenta; se corta aca y no al final del alta · AP-CU01-07 envio fallido
+          # AP-CU01-07 envio fallido · AP-CU01-08 limite de codigos. (AP-CU01-03 ya no se devuelve aca: F1.L4.M13)
 
   /usuarios/verificaciones/correo/{verificacionId}/confirmacion:
     post:
@@ -91,6 +98,16 @@ paths:
         Una transaccion: usuario, KYC, debida diligencia, calificacion de riesgo,
         expediente y cuenta de billetera. Ruta publica: es el unico momento en que
         todavia no hay sesion.
+
+        **Sin enumeracion de cuentas (F1.L4.M13, 2.2.0).** Un telefono, un correo o un documento que ya tienen
+        cuenta reciben EXACTAMENTE la misma respuesta que uno libre: el mismo `202`, la misma forma de cuerpo
+        (un `usuarioId`, el `estado` que habria tenido y un `tokenDeAlta`) y el mismo margen de tiempo. No se crea ni se
+        escribe nada de quien escribe; el `usuarioId` devuelto en ese caso no corresponde a ninguna cuenta. Al DUENO del
+        dato se le avisa por su canal verificado («alguien intento abrir una cuenta con tus datos; si fuiste vos,
+        ingresa o recupera tu clave»), con un tope de avisos por persona y por dia. Las validaciones (clave, contrato,
+        licencia, tope del piloto, correo confirmado) corren igual, para que un error no delate la cuenta. El cliente NO
+        debe esperar `AP-CU01-03` de esta ruta: el paso siguiente del alta (subir las fotos con el `tokenDeAlta`) es el
+        que le dice, sin revelar nada, que si la cuenta ya era suya puede ingresar o recuperar su clave.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -120,15 +137,15 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU01-01 KYC_RECHAZADO · AP-CU01-02 COINCIDENCIA_EN_LISTA
-          # AP-CU01-03 CUENTA_YA_EXISTE (R-BIL-04) · AP-CU01-04 CONTRATO_NO_ACEPTADO
+          # AP-CU01-03 CUENTA_YA_EXISTE: ya NO lo devuelve esta operacion (F1.L4.M13, 2.2.0); queda en el catalogo
+          # solo para las demas rutas que lo usaban. · AP-CU01-04 CONTRATO_NO_ACEPTADO
           # AP-CU01-05 SERVICIO_NO_AUTORIZADO (R-LIC-01)
           # AP-CU01-14 LIMITE_DEL_PILOTO_DE_PERSONAS (D31: ya hay `detalle.maximo` personas con plaza; 422; con maximo 0 es
           #            la pausa de altas. Parametro `aportaya.piloto.max-personas`, fuente: Pablo, D31, 2026-12-09)
           # AP-CU01-06 CLAVE_RECHAZADA: corta, o derivada del telefono o del documento
           # AP-CU01-07 DOCUMENTO_VENCIDO: la fecha de vencimiento ya paso
           # AP-CU01-12 VERIFICACION_YA_INICIADA (solo en POST /usuarios/{id}/verificacion)
-          # AP-CU01-03 lleva detalle.campo = telefono | documento | correo: el dato
-          # que ya tiene cuenta, para que el cliente diga CUAL (2026-10-15).
+          # (F1.L4.M13: el detalle.campo de AP-CU01-03 ya no se emite en el alta; era el oraculo de enumeracion.)
           # Si dos altas con el mismo dato se cruzan, la segunda rebota en el indice
           # unico y sale 409 AP-BD-01 (ver skill errores-api), nunca 500.
 

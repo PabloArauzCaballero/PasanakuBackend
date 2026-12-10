@@ -286,6 +286,22 @@ public class VerificacionCorreoRepositorio {
         }
     }
 
+    /**
+     * F1.L4.M13: la MISMA comprobacion de {@link #vincularAlAlta}, sin vincular. La usa el alta que no se hace (el
+     * senuelo): si el codigo no fue confirmado, el rechazo es el mismo que el de un alta de verdad.
+     */
+    public void exigirConfirmadaSinVincular(DSLContext dsl, UUID verificacionId, String correo, OffsetDateTime ahora) {
+        boolean vigente = dsl.fetchExists(
+                dsl.select(org.jooq.impl.DSL.val(1))
+                        .from(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("identidad", "token_verificacion")))
+                        .where("id = ? AND proposito = ? AND estado = 'CONSUMIDO' AND usuario_id IS NULL AND expira_en > ?::timestamptz AND firma_hmac = ?",
+                                verificacionId, PROPOSITO, ahora, proteccion.huellaDestino(correo)));
+        if (!vigente) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(1, 11), "Confirma el codigo correcto de este correo antes de crear la cuenta.");
+        }
+    }
+
     private void intento(
             DSLContext dsl, UUID tokenId, String resultado, String ip, String agente, OffsetDateTime ahora) {
         TextoDeVerificacion.registrarIntento(dsl, ids.nuevo(), tokenId, resultado, ip, agente, ahora);

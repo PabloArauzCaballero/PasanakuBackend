@@ -26,8 +26,7 @@ class CU08ExportacionDelPersonalTest extends BaseDeGobiernoCU08 {
         var accesos = new AccesosRepositorio();
         return new ExportarUsuariosInternos(
                 new Datos(dsl),
-                new UsuariosInternosRepositorio(
-                        accesos, new Argon2Hasheador("pimienta-de-prueba"), new RolesYPermisosRepositorio(accesos)),
+                new UsuariosInternosRepositorio(accesos, new RolesYPermisosRepositorio(accesos)),
                 Reloj.delSistema());
     }
 

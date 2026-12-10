@@ -199,4 +199,25 @@ class CUDocumentosDelAltaTest {
         assertThat(disponible(documento, UUID.randomUUID())).isFalse();
         assertThat(disponible(documento, duena)).isTrue();
     }
+
+    @Test
+    @DisplayName("F1.L4.M13 · disponibilidad con titular: el ocupado dice quien lo tiene, el libre y el propio no")
+    void disponibilidadConTitular() {
+        var documento = carnet(numero());
+        UUID duena = UUID.randomUUID();
+        var libre = transaccion.execute(e -> documentos.disponibilidad(
+                documento.hashNumero(), documento.lugarExpedicion(), null, UUID.randomUUID().toString()));
+        assertThat(libre.libre()).isTrue();
+        assertThat(libre.titularId()).isNull();
+        registrar(duena, documento);
+
+        var ocupado = transaccion.execute(e -> documentos.disponibilidad(
+                documento.hashNumero(), documento.lugarExpedicion(), null, UUID.randomUUID().toString()));
+        assertThat(ocupado.libre()).isFalse();
+        assertThat(ocupado.titularId()).isEqualTo(duena);
+        var propio = transaccion.execute(e -> documentos.disponibilidad(
+                documento.hashNumero(), documento.lugarExpedicion(), duena, UUID.randomUUID().toString()));
+        assertThat(propio.libre()).isTrue();
+        assertThat(propio.titularId()).isNull();
+    }
 }

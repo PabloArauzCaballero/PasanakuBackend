@@ -151,28 +151,77 @@ class CU01VerificacionCorreoTest {
 
     @Test
     @DisplayName(
-            "Dado un correo que ya tiene cuenta · Cuando se pide el código para ese correo · Entonces se rechaza con AP-CU01-03 y campo correo · Y no se envía ningún correo · Y otro correo libre sí recibe su código")
-    void correoConCuentaSeCortaAlPedirElCodigo() {
+            "F1.L4.M13 · Dado un correo que ya tiene cuenta · Cuando se pide el código para ese correo · Entonces la respuesta es la de un correo libre (mismo estado y forma) · Y no se envía ningún correo a quien escribe · Y el dueño recibe su aviso · Y el código que se preparó no se puede confirmar")
+    void correoConCuentaRecibeLaMismaRespuestaYElDuenioElAviso() {
         String sufijo = UUID.randomUUID().toString().substring(0, 8);
         String destino = "repetido-" + sufijo + "@example.com";
         ContextoSesion contexto = contexto();
         var emitida = solicitar.ejecutar(destino, UUID.randomUUID(), "127.0.0.1", "prueba-integracion", contexto);
         confirmar.ejecutar(
                 emitida.verificacionId(), destino, codigoEntregado.get(), "127.0.0.1", "prueba-integracion", contexto);
-        registrar.ejecutar(entrada(destino, emitida.verificacionId(), sufijo), contexto);
+        var cuenta = registrar.ejecutar(entrada(destino, emitida.verificacionId(), sufijo), contexto);
         codigoEntregado.set(null);
+        long avisosAntes = avisosDe(cuenta.usuarioId());
+        // El cooldown y el tope por hora valen igual para un correo con cuenta que para uno libre: se vencen moviendo
+        // las emisiones anteriores dos dias atras.
+        envejecerEmisionesDe(cuenta.usuarioId());
 
-        assertThatThrownBy(() ->
-                        solicitar.ejecutar(destino, UUID.randomUUID(), "127.0.0.1", "prueba-integracion", contexto))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, error -> {
-                    assertThat(error.codigo().valor()).isEqualTo("AP-CU01-03");
-                    assertThat(error.detalle()).containsEntry("campo", "correo");
-                });
-        assertThat(codigoEntregado.get()).isNull();
+        var repetida = solicitar.ejecutar(destino, UUID.randomUUID(), "127.0.0.1", "prueba-integracion", contexto);
+        assertThat(codigoEntregado.get()).as("a quien escribe no se le manda el codigo").isNull();
+        assertThat(repetida.verificacionId()).isNotNull();
+        assertThat(repetida.destinoEnmascarado()).isEqualTo(emitida.destinoEnmascarado());
+        assertThat(repetida.expiraEn()).isNotNull();
+        assertThat(avisosDe(cuenta.usuarioId())).isEqualTo(avisosAntes + 1);
+        // El codigo que se preparo para el aviso no lo conoce nadie: confirmar con cualquier valor falla igual que un
+        // codigo equivocado de un correo libre.
+        assertThatThrownBy(() -> confirmar.ejecutar(
+                        repetida.verificacionId(), destino, "000000", "127.0.0.1", "prueba-integracion", contexto))
+                .isInstanceOf(ErrorDeNegocio.class);
 
         String libre = "libre-" + sufijo + "@example.com";
-        solicitar.ejecutar(libre, UUID.randomUUID(), "127.0.0.1", "prueba-integracion", contexto);
+        var delLibre = solicitar.ejecutar(libre, UUID.randomUUID(), "127.0.0.1", "prueba-integracion", contexto);
         assertThat(codigoEntregado.get()).matches("\\d{6}");
+        assertThat(delLibre.expiraEn()).isNotNull();
+        assertThat(delLibre.destinoEnmascarado()).isNotBlank();
+    }
+
+    @Test
+    @DisplayName(
+            "F1.L4.M13 · límite · Dado un dueño al que ya se le avisó el tope del día · Cuando alguien insiste · Entonces no recibe más avisos y la respuesta de quien escribe sigue igual")
+    void elAvisoAlDuenioTieneTopePorDia() {
+        String sufijo = UUID.randomUUID().toString().substring(0, 8);
+        String destino = "tope-" + sufijo + "@example.com";
+        ContextoSesion contexto = contexto();
+        var emitida = solicitar.ejecutar(destino, UUID.randomUUID(), "127.0.0.1", "prueba-integracion", contexto);
+        confirmar.ejecutar(
+                emitida.verificacionId(), destino, codigoEntregado.get(), "127.0.0.1", "prueba-integracion", contexto);
+        var cuenta = registrar.ejecutar(entrada(destino, emitida.verificacionId(), sufijo), contexto);
+        long antes = avisosDe(cuenta.usuarioId());
+        int tope = 3;
+        for (int i = 0; i < tope + 4; i++) {
+            envejecerEmisionesDe(cuenta.usuarioId());
+            dsl.execute(
+                    "UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '2 days'"
+                            + " WHERE usuario_id IS NULL AND destino_enmascarado = ?",
+                    emitida.destinoEnmascarado());
+            var r = solicitar.ejecutar(destino, UUID.randomUUID(), "127.0.0.1", "prueba-integracion", contexto);
+            assertThat(r.verificacionId()).isNotNull();
+        }
+        assertThat(avisosDe(cuenta.usuarioId()) - antes).isEqualTo(tope);
+    }
+
+    private void envejecerEmisionesDe(UUID usuarioId) {
+        dsl.execute(
+                "UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '2 days' WHERE usuario_id = ?",
+                usuarioId);
+    }
+
+    private long avisosDe(UUID usuarioId) {
+        return ((Number) dsl.fetchOne(
+                                "SELECT count(*) FROM identidad.evento_dominio WHERE agregado_id = ? AND tipo = 'identidad.aviso_de_acceso_solicitado'",
+                                usuarioId)
+                        .get(0))
+                .longValue();
     }
 
     private CU01RegistrarUsuario.EntradaRegistro entrada(String correo, UUID verificacion, String sufijo) {

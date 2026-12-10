@@ -54,14 +54,15 @@ public class KycController implements KycApi {
     @Permiso("SERVICIO_IDENTIDAD")
     public ResponseEntity<DisponibilidadDeDocumento> consultarDisponibilidadDeDocumento(ConsultaDeDocumento cuerpo) {
         Traza.marcarCasoDeUso("CU-01", "disponibilidad-documento");
-        boolean libre = documentos.disponible(
+        var disponibilidad = documentos.disponibilidad(
                 cuerpo.getHashNumero(),
                 cuerpo.getLugarExpedicion() == null
                         ? null
                         : cuerpo.getLugarExpedicion().getValue(),
                 cuerpo.getExceptoUsuarioId(),
                 Traza.actual());
-        return ResponseEntity.ok(new DisponibilidadDeDocumento(libre));
+        return ResponseEntity.ok(
+                new DisponibilidadDeDocumento(disponibilidad.libre()).titularId(disponibilidad.titularId()));
     }
 
     /** El documento del alta: 201 si abrio la verificacion, 200 si era un reintento de la misma persona. */

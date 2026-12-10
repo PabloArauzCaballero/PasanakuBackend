@@ -71,6 +71,57 @@ class CU80AvisoDeAccesoTest extends BaseDeNotificaciones {
     }
 
     @Test
+    @DisplayName("F1.L4.M13 · Dado el aviso «alguien intentó abrir una cuenta con tus datos» para su dueño con correo"
+            + " verificado · Cuando notificaciones lo consume · Entonces el dueño recibe UNA notificación sin"
+            + " variables sin resolver, y la segunda entrega del mismo evento no crea otra")
+    void avisoDeAltaAjena() {
+        enTransaccionQueSeDeshace(() -> {
+            UUID duenio = fixtura.usuario();
+            fixtura.canalVerificado(duenio, "CORREO", "du-" + duenio.toString().substring(0, 8) + "@ejemplo.test");
+            UUID eventoId = UUID.randomUUID();
+            Aviso aviso = Aviso.deV1(
+                    "1",
+                    "ALTA_CON_TUS_DATOS_INTENTADA",
+                    "CORREO",
+                    "ALTA_CON_TUS_DATOS_INTENTADA",
+                    duenio,
+                    List.of(duenio),
+                    UUID.randomUUID());
+
+            assertThat(comoServicio(() -> avisos.registrar(eventoId, aviso))).isEqualTo(Resultado.DESPACHADO);
+            assertThat(comoServicio(() -> avisos.registrar(eventoId, aviso))).isEqualTo(Resultado.DUPLICADO);
+
+            assertThat((Integer) dsl.fetchValue(
+                            """
+                            SELECT count(*)::int FROM notificaciones.notificacion n
+                            JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
+                            WHERE n.usuario_id = ? AND e.tipo = 'ALTA_CON_TUS_DATOS_INTENTADA'
+                            """,
+                            duenio))
+                    .isEqualTo(1);
+            assertThat((String) dsl.fetchValue(
+                            """
+                            SELECT b.resumen FROM notificaciones.bandeja_entrada b
+                            JOIN notificaciones.notificacion n ON n.id = b.notificacion_id
+                            JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
+                            WHERE b.usuario_id = ? AND e.tipo = 'ALTA_CON_TUS_DATOS_INTENTADA'
+                            """,
+                            duenio))
+                    .contains("intentó abrir una cuenta")
+                    .doesNotContain("{{");
+        });
+    }
+
+    @Test
+    @DisplayName("F1.L4.M13 · inválido · un tipo notificable fuera de los dos conocidos se rechaza sin consumir")
+    void tipoNotificableDesconocido() {
+        UUID duenio = UUID.randomUUID();
+        assertThatThrownBy(() -> new Aviso(
+                        "ALTA", duenio, List.of(duenio), UUID.randomUUID(), "ALTA_CON_DATOS_DE_OTRO"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     @DisplayName("Dado el mismo aviso de acceso entregado dos veces · Cuando notificaciones lo consume otra vez ·"
             + " Entonces no se crea una segunda notificación")
     void elMismoAvisoDosVeces() {
