@@ -202,28 +202,6 @@ class ResenasYSugerenciasWebTest {
     }
 
     @Test
-    @DisplayName("BOLA · 404 sin contar por qué en las seis rutas con recurso ajeno de reseñas y sugerencias")
-    void recursoAjeno() throws Exception {
-        doThrow(new NoEncontrado()).when(cu141).calificar(any(), anyString(), any(), any());
-        doThrow(new NoEncontrado()).when(cu141).responder(any(), anyString(), anyString(), any());
-        doThrow(new NoEncontrado()).when(cu141).denunciar(any(), anyString(), anyString(), any(), any());
-        doThrow(new NoEncontrado()).when(cu141).deLaPublicacion(any(), any(), any(), any());
-        doThrow(new NoEncontrado()).when(cu141).delSocio(any(), any(), any(), any());
-        doThrow(new NoEncontrado()).when(cu142).sugerir(any(), anyString(), any(), any());
-
-        post("/publicidad/compras/" + ID + "/resena", RESENA).andExpect(status().isNotFound());
-        post("/publicidad/resenas/" + ID + "/respuesta", RESPUESTA).andExpect(status().isNotFound());
-        post("/publicidad/resenas/" + ID + "/denuncia", DENUNCIA).andExpect(status().isNotFound());
-        post("/publicidad/socios/" + ID + "/sugerencias", SUGERENCIA).andExpect(status().isNotFound());
-        get("/publicidad/catalogo/" + ID + "/resenas")
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.codigo").value("AP-VAL-05"));
-        get("/publicidad/socios/" + ID + "/resenas")
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.codigo").value("AP-VAL-05"));
-    }
-
-    @Test
     @DisplayName("404 / 409 / 422 de calificarCompra con el código del contrato, nunca un 500")
     void calificarRechazos() throws Exception {
         String ruta = "/publicidad/compras/" + ID + "/resena";

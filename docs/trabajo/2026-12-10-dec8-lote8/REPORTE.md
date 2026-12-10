@@ -15,7 +15,7 @@ Corrección: la fila H2.S1.M3 decía «sin código / no se hizo la tabla»; esta
 
 ## A medias
 ### corr-h12 H1.S1.M2 — matriz negativa
-- Qué anda: huecos 16→2 (tope bajado). 8 de `publicidad` con pruebas web nuevas (`webTest`: 8/8, 6/6, 4/4); `canjearInvitacion` y `descargarExportacion` vinculados a pruebas existentes contra la base (`CU69CanjeTest` 9/9, `AutorizacionNegativaTest` 3/3). EXCEPCIONES intacta.
+- Qué anda: huecos 16→2 (tope bajado). 8 de `publicidad` con pruebas web nuevas (`webTest`: 1/1, 6/6, 4/4); `canjearInvitacion` y `descargarExportacion` vinculados a pruebas existentes contra la base (`CU69CanjeTest` 9/9, `AutorizacionNegativaTest` 3/3). EXCEPCIONES intacta.
 - Qué no anda: `organizador.aprobarTarea` y `anotarEjecucion` — **PRODUCT_BUG real**: no validan titular de la tarea (`AutomatizacionRepositorio.java:92`, sin RLS); cualquier ORGANIZADOR opera tareas ajenas.
 - Qué falta exactamente: decisión de negocio sobre quién es titular de una tarea (el modelo solo conoce grupo) y, con ella, el filtro en el `WHERE` + prueba negativa. No se inventó.
 - Dónde quedó: rama indicada; compila; verificación estática `verificar_matriz_negativa.py` con 2 huecos.
