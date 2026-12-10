@@ -1,0 +1,5 @@
+EVIDENCIA orden de cobro · cuota=500.00 -> monto_exacto(QR)=512.50 monto_comision=12.50 cuota_al_pozo=500.00 moneda=BOB
+EVIDENCIA asiento comision · cuenta=COMISIONES_POR_COBRAR codigo=1.2.01 debe=14.12 haber=0.00
+EVIDENCIA asiento comision · cuenta=IMPUESTO_POR_PAGAR codigo=2.2.01 debe=0.00 haber=1.62
+EVIDENCIA asiento comision · cuenta=INGRESO_COMISIONES codigo=4.1 debe=0.00 haber=12.50
+EVIDENCIA asiento comision · SUMA debe=14.12 haber=14.12 cotizacion.total=14.12

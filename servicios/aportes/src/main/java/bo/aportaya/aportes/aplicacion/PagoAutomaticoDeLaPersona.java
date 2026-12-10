@@ -1,0 +1,59 @@
+package bo.aportaya.aportes.aplicacion;
+
+import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * H3.S1.M4 (supuesto a confirmar con Pablo) · la persona enciende o apaga el pago automatico de la cuota de SU participacion.
+ *
+ * <p>Solo la titular (regla 90.1.3, BOLA): la pertenencia participante -> usuario la afirma {@code grupos} con
+ * {@link PertenenciaDelParticipante#participanteEsDemostradamenteDelUsuario}, fuera de cualquier transaccion
+ * (invariante 6) y fallando cerrado. Lo ajeno, lo inexistente y lo que {@code grupos} no puede afirmar sale vacio, la web lo
+ * contesta 404 sin cuerpo y NO se escribe nada. Encender no cobra nada: el cobro lo hace {@link PagoAutomaticoAlVencer}.
+ */
+@Service
+public class PagoAutomaticoDeLaPersona {
+
+    private final Datos datos;
+    private final PagoAutomaticoRepositorio repositorio;
+    private final PertenenciaDelParticipante pertenencia;
+    private final TransactionTemplate escritura;
+
+    public PagoAutomaticoDeLaPersona(
+            Datos datos,
+            PagoAutomaticoRepositorio repositorio,
+            PertenenciaDelParticipante pertenencia,
+            PlatformTransactionManager transacciones) {
+        this.datos = datos;
+        this.repositorio = repositorio;
+        this.pertenencia = pertenencia;
+        this.escritura = new TransactionTemplate(transacciones);
+    }
+
+    /** La preferencia de la participacion propia (apagada si nunca la toco); vacio si no es de la persona de la sesion. */
+    public Optional<Boolean> ver(UUID participanteId, ContextoSesion ctx) {
+        if (!pertenencia.participanteEsDemostradamenteDelUsuario(participanteId, ctx)) {
+            return Optional.empty();
+        }
+        return Optional.of(pertenencia.enLectura(
+                () -> datos.conContexto(ctx, dsl -> repositorio.activo(dsl, participanteId).orElse(false))));
+    }
+
+    /** Guarda la preferencia (idempotente) y devuelve lo guardado; vacio, sin escribir, si la participacion es ajena. */
+    public Optional<Boolean> fijar(UUID participanteId, boolean activo, ContextoSesion ctx) {
+        if (!pertenencia.participanteEsDemostradamenteDelUsuario(participanteId, ctx)) {
+            return Optional.empty();
+        }
+        escritura.executeWithoutResult(t -> datos.conContexto(ctx, dsl -> {
+            repositorio.fijar(dsl, participanteId, activo);
+            return null;
+        }));
+        return Optional.of(activo);
+    }
+}

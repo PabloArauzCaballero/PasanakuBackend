@@ -64,10 +64,18 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 2.2.0
+  version: 2.3.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    2.3.0 (2026-12-10) · H3.S1.M4 (pago automatico opcional de la cuota, supuesto a confirmar con Pablo). ADITIVO y COMPATIBLE:
+    dos operaciones nuevas, ninguna ruta ni esquema existente cambia. `consultarMiPagoAutomatico` y `fijarMiPagoAutomatico`
+    (`/aportes/participantes/{participanteId}/pago-automatico`) encienden o apagan la preferencia de la persona: solo la
+    persona titular de la participacion (404 sin cuerpo para la ajena, como `listarMisObligacionesAbiertas`). Con la
+    preferencia encendida, un trabajo diario (00:30 La Paz, ShedLock) cobra la cuota COMPLETA con el saldo de la billetera AL
+    VENCER la fecha limite, solo si el saldo la cubre, con la clave `auto:<obligacionId sin guiones>`; si no alcanza no cobra
+    parcial y la cuota sigue por el camino normal (pago manual y mora).
 
     2.2.0 (2026-12-10) · H3.S8.M3 (D21, Pablo, a confirmar): la comision de Pasanaku es un porcentaje UNICO sobre la cuota, sin
     descuentos ni exenciones, y viaja en el MISMO QR como linea aparte; nunca sale del pozo. ADITIVO y COMPATIBLE: ninguna
@@ -462,6 +470,59 @@ paths:
           description: limite fuera de 1..60, o cursor incompleto (despuesDe sin despuesDeId o al reves)
         '404':
           description: La participacion no es demostradamente de quien pregunta (ajena, inexistente o sin obligaciones de las que grupos pueda dar fe, REV1-R3-02); sin cuerpo, para no confirmar que existe
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE
+
+  /aportes/participantes/{participanteId}/pago-automatico:
+    get:
+      operationId: consultarMiPagoAutomatico       # CU-21 · H3.S1.M4
+      summary: Si el pago automatico de la cuota esta encendido en una participacion propia
+      description: >-
+        Devuelve la preferencia de la persona de la sesion para ese participante; sin fila, apagada (`activo: false`).
+        La pertenencia participante -> usuario la afirma `grupos` (como en `listarMisObligacionesAbiertas`): la
+        participacion ajena, inexistente o sin cuotas de las que `grupos` pueda dar fe es 404 sin cuerpo.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La preferencia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagoAutomaticoDelParticipante' }
+        '404':
+          description: La participacion no es demostradamente de quien pregunta; sin cuerpo, para no confirmar que existe
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE
+    put:
+      operationId: fijarMiPagoAutomatico           # CU-21 · H3.S1.M4
+      summary: Encender o apagar el pago automatico de la cuota con el saldo de la billetera
+      description: >-
+        Idempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo
+        cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la
+        cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404
+        sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPagoAutomatico' }
+      responses:
+        '200':
+          description: La preferencia que quedo guardada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagoAutomaticoDelParticipante' }
+        '400': { description: Cuerpo invalido o con campos no declarados }
+        '404':
+          description: La participacion no es demostradamente de quien pregunta; sin cuerpo, para no confirmar que existe
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU21-07 NO_VERIFICABLE
 
@@ -1132,6 +1193,21 @@ components:
           type: string
           enum: [ANULADO, CONDONADO, CUBIERTO_POR_GARANTIA, EN_MORA, EXONERADO, PAGADO, PAGADO_PARCIAL, PENDIENTE, PROGRAMADO, REPROGRAMADO, VENCIDO]
         vence: { type: string, format: date }
+    PagoAutomaticoDelParticipante:
+      description: >-
+        H3.S1.M4 · la preferencia de pago automatico de la cuota de UNA participacion propia. Respuesta minima.
+      type: object
+      additionalProperties: false
+      required: [participanteId, activo]
+      properties:
+        participanteId: { type: string, format: uuid }
+        activo:         { type: boolean }
+    EntradaPagoAutomatico:
+      type: object
+      additionalProperties: false
+      required: [activo]
+      properties:
+        activo: { type: boolean }
     PaginaDeObligaciones:
       type: object
       additionalProperties: false
