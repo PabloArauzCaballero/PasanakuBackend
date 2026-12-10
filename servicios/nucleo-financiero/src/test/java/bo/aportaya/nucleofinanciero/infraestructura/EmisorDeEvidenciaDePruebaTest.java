@@ -63,8 +63,8 @@ class EmisorDeEvidenciaDePruebaTest {
     void nivelLimiteVigente() throws ParseException {
         // El JWT guarda el exp en segundos enteros (se pierden los milisegundos): ahora+1s queda en
         // floor(ahora)+1s. Se compara contra el segundo entero previo a emitir, no contra el reloj posterior.
-        java.util.Date segundoPrevio = java.util.Date.from(
-                java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS));
+        java.util.Date segundoPrevio =
+                java.util.Date.from(java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS));
         SignedJWT jwt = SignedJWT.parse(emisor.expiraEnUnSegundo(UUID.randomUUID()));
         var claims = jwt.getJWTClaimsSet();
         assertThat(claims.getExpirationTime()).isAfter(segundoPrevio);
