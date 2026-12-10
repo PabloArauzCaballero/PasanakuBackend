@@ -115,7 +115,7 @@ class CU96RechazosTest extends BaseDeOrganizador {
     void rechazaRORG06() {
         // Una tarea que espera confirmacion NO se ejecuta. Es el agujero que la regla
         // cierra: la confirmacion tiene que ser previa al efecto, no posterior.
-        Caso c = caso("EJECUTAR_ENTREGA", true, 82);
+        Caso c = caso("ESCALAR_COBRANZA", true, 82);
         SalidaProgramacion tarea = transaccion.execute(
                 t -> tareaCU.programar(new EntradaProgramacion(c.reglaId(), c.grupoId(), cuando()), c.ctx()));
 

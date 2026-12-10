@@ -1,0 +1,4 @@
+organizador test: 20 tests, 0 fallos, 0 errores
+organizador integrationTest: 59 tests, 0 fallos, 0 errores
+tarifas test: 83 tests, 0 fallos, 0 errores
+tarifas webTest: 80 tests, 0 fallos, 0 errores
