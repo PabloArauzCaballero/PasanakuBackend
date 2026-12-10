@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ExportarUsuariosInternos {
 
     /** Tope de filas de un archivo; no es una cifra regulatoria. Mas alla se acota con los filtros. */
-    static final int TOPE_DE_FILAS = 5000;
+    static final int FILAS_MAXIMAS_DEL_ARCHIVO = 5000;
 
     private static final int POR_PAGINA = 100;
     private static final String JUSTIFICACION = "CU-08: exportacion de usuarios internos (USUARIOS_INTERNOS_EXPORTAR)";
@@ -46,7 +46,7 @@ public class ExportarUsuariosInternos {
             List<UsuarioInternoResumen> filas = new ArrayList<>();
             OffsetDateTime antesDe = null;
             UUID antesDeId = null;
-            while (filas.size() < TOPE_DE_FILAS) {
+            while (filas.size() < FILAS_MAXIMAS_DEL_ARCHIVO) {
                 var pagina = repositorio.listar(
                         dsl,
                         new FiltroDeUsuariosInternos(estado, rol, busqueda, POR_PAGINA, antesDe, antesDeId),
