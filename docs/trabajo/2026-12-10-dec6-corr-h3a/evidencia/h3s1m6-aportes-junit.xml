@@ -1,61 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="bo.aportaya.aportes.CU100PagoTardioTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T02:02:02.456Z" hostname="vm" time="11.172">
+<testsuite name="bo.aportaya.aportes.CU100PagoTardioTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T02:23:12.949Z" hostname="vm" time="1.316">
   <properties/>
-  <testcase name="limite: deuda parcial (100) y sobrepago de una cuota viva (pendiente 100): 100 al fondo, 100 a la cuota, 50 a favor; la suma es el pago" classname="bo.aportaya.aportes.CU100PagoTardioTest" time="1.605"/>
-  <testcase name="correcto: sin dato de garantia y la cuota ya cubierta, el pago tardio NO se descarta: queda a favor de la persona" classname="bo.aportaya.aportes.CU100PagoTardioTest" time="0.351"/>
-  <testcase name="limite: el mismo evento dos veces y un evento nuevo sobre la orden ya pagada aplican UNA vez el dinero" classname="bo.aportaya.aportes.CU100PagoTardioTest" time="0.419"/>
-  <testcase name="invalido: orden vencida o monto distinto no aplican nada, ni a favor ni al fondo" classname="bo.aportaya.aportes.CU100PagoTardioTest" time="0.305"/>
-  <testcase name="correcto: el fondo ya cubrio la cuota y la persona le debe 250 → el pago tardio de 250 va ENTERO al fondo" classname="bo.aportaya.aportes.CU100PagoTardioTest" time="0.364"/>
-  <system-out><![CDATA[02:02:02.514 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
-02:02:02.517 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
-02:02:02.539 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
-02:02:02.820 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
-02:02:03.182 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
-02:02:03.184 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
-02:02:03.200 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
-  Server Version: 29.9.3
-  API Version: 1.56
-  Operating System: Ubuntu 24.04.5 LTS
-  Total Memory: 16087 MB
-02:02:03.288 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
-02:02:03.294 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
-02:02:03.410 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: c4ce5fa76ad61cfc1ae00cbf00c9e2b9b3e46d3babf1df5cedd9d159cc320107
-02:02:03.696 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.408293839S
-02:02:03.703 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
-02:02:03.704 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
-02:02:03.705 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
-02:02:03.706 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
-02:02:04.056 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 0a4a6bb17534c6d23840d5f7f1f0e5cbf5ccc86985f3fae1cbd18aae7a9534d7
-02:02:05.378 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.672217229S
-02:02:05.379 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32800/pasanaku?loggerLevel=OFF)
-02:02:10.612 [Test worker] INFO org.jooq.Constants -- 
-                                      
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
-@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
-@@@@@@@@@@        @@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@        @@        @@@@@@@@@@
-@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
-@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
-@@@@@@@@@@        @@  @  @  @@@@@@@@@@
-@@@@@@@@@@        @@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
-                                      
-02:02:10.614 [Test worker] INFO org.jooq.Constants -- 
-
-jOOQ tip of the day: Want to upgrade your jOOQ experience? Check out these commercial only features of the jOOQ Professional and Enterprise Editions: https://www.jooq.org/commercial-only-features/
-
-02:02:10.904 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
-02:02:11.819 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=181f1483-e285-444c-9585-3c6adc8115da, obligacion=186f889b-15ea-4376-ab53-faf84c1e3b8c, estado=PAGADO
+  <testcase name="limite: deuda parcial (100) y sobrepago de una cuota viva (pendiente 100): 100 al fondo, 100 a la cuota, 50 a favor; la suma es el pago" classname="bo.aportaya.aportes.CU100PagoTardioTest" time="0.338"/>
+  <testcase name="correcto: sin dato de garantia y la cuota ya cubierta, el pago tardio NO se descarta: queda a favor de la persona" classname="bo.aportaya.aportes.CU100PagoTardioTest" time="0.244"/>
+  <testcase name="limite: el mismo evento dos veces y un evento nuevo sobre la orden ya pagada aplican UNA vez el dinero" classname="bo.aportaya.aportes.CU100PagoTardioTest" time="0.255"/>
+  <testcase name="invalido: orden vencida o monto distinto no aplican nada, ni a favor ni al fondo" classname="bo.aportaya.aportes.CU100PagoTardioTest" time="0.226"/>
+  <testcase name="correcto: el fondo ya cubrio la cuota y la persona le debe 250 → el pago tardio de 250 va ENTERO al fondo" classname="bo.aportaya.aportes.CU100PagoTardioTest" time="0.248"/>
+  <system-out><![CDATA[2026-12-10 02:23:13.114 [Test worker] INFO  b.a.a.aplicacion.CU21CobrarAporte [app=aportes traza=sin-traza cu= usr=] - CU-21 · Aporte cobrado registrado: pago=6ecc4262-b172-4622-8f3a-215705989db2, obligacion=1f622c33-b089-4708-9455-c4f942bf8704, estado=PAGADO
 PAGO TARDIO | pagado=250.00 deuda=100.00 pendiente=100.00 | avisos=[A_FAVOR_DEL_PARTICIPANTE=50.00, APORTE_PERIODICO=100.00, RECUPERACION_FONDO=100.00] | suma aplicada=250.00
+2026-12-10 02:23:13.205 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-reversas-2, groupId=aportes-reversas] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:23:13.205 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-reversas-2, groupId=aportes-reversas] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:23:13.215 [kafka-4] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-grupo-iniciado-4, groupId=aportes-grupo-iniciado] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:23:13.216 [kafka-4] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-grupo-iniciado-4, groupId=aportes-grupo-iniciado] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:23:13.255 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-compensacion-3, groupId=aportes-compensacion] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:23:13.255 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-compensacion-3, groupId=aportes-compensacion] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:23:13.317 [kafka-admin-client-thread | adminclient-1] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:23:13.526 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-periodo-abierto-1, groupId=aportes-periodo-abierto] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:23:13.526 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-periodo-abierto-1, groupId=aportes-periodo-abierto] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:23:13.865 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=aportes-revocaciones-0f1dc0da-c2da-4185-af3c-9172fa724eaf, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:23:13.865 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=aportes-revocaciones-0f1dc0da-c2da-4185-af3c-9172fa724eaf, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
 PAGO TARDIO | pagado=250.00 | avisos=[RECUPERACION_FONDO=250.00] | suma aplicada=250.00
+2026-12-10 02:23:14.212 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-reversas-2, groupId=aportes-reversas] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:23:14.212 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-reversas-2, groupId=aportes-reversas] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:23:14.238 [kafka-4] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-grupo-iniciado-4, groupId=aportes-grupo-iniciado] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:23:14.238 [kafka-4] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-grupo-iniciado-4, groupId=aportes-grupo-iniciado] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

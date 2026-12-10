@@ -1,62 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="bo.aportaya.aportes.PagoAutomaticoRepositorioTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T01:57:03.820Z" hostname="vm" time="10.391">
+<testsuite name="bo.aportaya.aportes.PagoAutomaticoRepositorioTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T02:24:10.890Z" hostname="vm" time="1.32">
   <properties/>
-  <testcase name="correcto: con el pago automatico activo, la cuota que vence hoy se paga sola con el saldo, una vez, y deja su aviso aporte_cobrado" classname="bo.aportaya.aportes.PagoAutomaticoRepositorioTest" time="1.522"/>
-  <testcase name="invalido: una cuota que falla no frena a las demas; participacion ajena o grupos sin responder no activan nada" classname="bo.aportaya.aportes.PagoAutomaticoRepositorioTest" time="0.577"/>
-  <testcase name="limite: no vencida (vence en 3 dias), fuera de la gracia (vencio hace 3) y sin preferencia no se pagan; vence hoy entra" classname="bo.aportaya.aportes.PagoAutomaticoRepositorioTest" time="0.445"/>
-  <testcase name="limite: dos corridas el mismo dia pagan UNA vez (clave auto:&lt;fecha&gt;); desactivar lo apaga y conserva cuando se activo" classname="bo.aportaya.aportes.PagoAutomaticoRepositorioTest" time="0.483"/>
-  <system-out><![CDATA[01:57:03.876 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
-01:57:03.878 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
-01:57:03.899 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
-01:57:04.100 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
-01:57:04.453 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
-01:57:04.455 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
-01:57:04.475 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
-  Server Version: 29.9.3
-  API Version: 1.56
-  Operating System: Ubuntu 24.04.5 LTS
-  Total Memory: 16087 MB
-01:57:04.577 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
-01:57:04.584 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
-01:57:04.709 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 7580134f79855bbbffa30312dd003b52720edc77e00bdc18d98ee698a5de72d5
-01:57:04.927 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.349503307S
-01:57:04.931 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
-01:57:04.931 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
-01:57:04.932 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
-01:57:04.932 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
-01:57:05.219 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: d5a63a548636e0599c32032fbd22e7d166c3e36a0767797e99344f12976ba585
-01:57:06.412 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.479018832S
-01:57:06.413 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32795/pasanaku?loggerLevel=OFF)
-01:57:11.209 [Test worker] INFO org.jooq.Constants -- 
-                                      
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
-@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
-@@@@@@@@@@        @@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@        @@        @@@@@@@@@@
-@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
-@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
-@@@@@@@@@@        @@  @  @  @@@@@@@@@@
-@@@@@@@@@@        @@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
-                                      
-01:57:11.211 [Test worker] INFO org.jooq.Constants -- 
-
-jOOQ tip of the day: To version control jOOQ generated code or not? There are pros and cons to both approaches: https://www.jooq.org/doc/latest/manual/code-generation/codegen-version-control/
-
-01:57:11.492 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
-01:57:12.486 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=017da5a4-b0c6-4fd4-b54a-fbec4ba890f4, obligacion=0638a5a1-d0ba-4e3b-953e-c72bc12a68a7, estado=PAGADO
-PAGO AUTOMATICO | obligacion=0638a5a1-d0ba-4e3b-953e-c72bc12a68a7 | pagos=1 | aporte_cobrado=1 | estado=PAGADO
-01:57:12.966 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=28f37f39-66b5-4dbc-b37b-58ba4f0de3f9, obligacion=2a002796-349a-4e67-bd76-472f4fe1fac5, estado=PAGADO
-01:57:12.978 [Test worker] WARN bo.aportaya.aportes.aplicacion.PagoAutomaticoAlVencer -- pago automatico: la cuota 82775ec6-646f-41a9-8c87-d7c52e809a7c no se pago hoy (IllegalStateException)
-01:57:13.891 [Test worker] INFO bo.aportaya.aportes.aplicacion.CU21CobrarAporte -- CU-21 · Aporte cobrado registrado: pago=69d50baf-1682-46aa-bf9c-cdfc451ce4e1, obligacion=111eb144-93d1-4f59-b25b-22be6b0d05a1, estado=PAGADO
+  <testcase name="correcto: con el pago automatico activo, la cuota que vence hoy se paga sola con el saldo, una vez, y deja su aviso aporte_cobrado" classname="bo.aportaya.aportes.PagoAutomaticoRepositorioTest" time="0.259"/>
+  <testcase name="invalido: una cuota que falla no frena a las demas; participacion ajena o grupos sin responder no activan nada" classname="bo.aportaya.aportes.PagoAutomaticoRepositorioTest" time="0.388"/>
+  <testcase name="limite: no vencida (vence en 3 dias), fuera de la gracia (vencio hace 3) y sin preferencia no se pagan; vence hoy entra" classname="bo.aportaya.aportes.PagoAutomaticoRepositorioTest" time="0.303"/>
+  <testcase name="limite: dos corridas el mismo dia pagan UNA vez (clave auto:&lt;fecha&gt;); desactivar lo apaga y conserva cuando se activo" classname="bo.aportaya.aportes.PagoAutomaticoRepositorioTest" time="0.368"/>
+  <system-out><![CDATA[2026-12-10 02:24:10.900 [verificador-colas-muertas] WARN  b.a.p.m.VerificadorDeColasMuertas [app=aportes traza=sin-traza cu= usr=] - no se pudo verificar las colas muertas: TimeoutException
+2026-12-10 02:24:11.004 [Test worker] INFO  b.a.a.aplicacion.CU21CobrarAporte [app=aportes traza=sin-traza cu= usr=] - CU-21 · Aporte cobrado registrado: pago=26aecc30-4313-4b16-8bf0-6e70f8dfbd3b, obligacion=83f037a8-fcd4-46ce-b1b4-b4af0c3bbd21, estado=PAGADO
+PAGO AUTOMATICO | obligacion=83f037a8-fcd4-46ce-b1b4-b4af0c3bbd21 | pagos=1 | aporte_cobrado=1 | estado=PAGADO
+2026-12-10 02:24:11.107 [kafka-4] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-grupo-iniciado-4, groupId=aportes-grupo-iniciado] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:24:11.107 [kafka-4] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-grupo-iniciado-4, groupId=aportes-grupo-iniciado] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:24:11.158 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-compensacion-3, groupId=aportes-compensacion] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:24:11.159 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-compensacion-3, groupId=aportes-compensacion] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:24:11.179 [lector-de-revocaciones] WARN  b.a.p.w.s.LectorDeRevocaciones [app=aportes traza=sin-traza cu= usr=] - lector de revocaciones: TimeoutException — se reintenta
+2026-12-10 02:24:11.289 [Test worker] WARN  b.a.a.a.PagoAutomaticoAlVencer [app=aportes traza=sin-traza cu= usr=] - pago automatico: la cuota 4b5c9dbe-80b8-4d09-b02c-7092909b0b3b no se pago hoy (IllegalStateException)
+2026-12-10 02:24:11.312 [Test worker] INFO  b.a.a.aplicacion.CU21CobrarAporte [app=aportes traza=sin-traza cu= usr=] - CU-21 · Aporte cobrado registrado: pago=16e5921d-5c86-4303-a076-1c75b61d8b27, obligacion=9dc10377-6a04-446d-879a-c261e63d421a, estado=PAGADO
+2026-12-10 02:24:11.314 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-reversas-2, groupId=aportes-reversas] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:24:11.315 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-reversas-2, groupId=aportes-reversas] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:24:11.766 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-periodo-abierto-1, groupId=aportes-periodo-abierto] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:24:11.766 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-periodo-abierto-1, groupId=aportes-periodo-abierto] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:24:11.964 [Test worker] INFO  b.a.a.aplicacion.CU21CobrarAporte [app=aportes traza=sin-traza cu= usr=] - CU-21 · Aporte cobrado registrado: pago=506bf9bb-0d11-4ee7-8bab-16dcc6653698, obligacion=0634248f-0b99-40ed-8726-a76a96b3e331, estado=PAGADO
+2026-12-10 02:24:12.108 [kafka-4] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-grupo-iniciado-4, groupId=aportes-grupo-iniciado] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:24:12.109 [kafka-4] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-grupo-iniciado-4, groupId=aportes-grupo-iniciado] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:24:12.179 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-compensacion-3, groupId=aportes-compensacion] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:24:12.179 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-compensacion-3, groupId=aportes-compensacion] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

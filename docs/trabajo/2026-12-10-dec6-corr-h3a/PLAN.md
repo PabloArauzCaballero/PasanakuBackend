@@ -18,18 +18,18 @@
 ## H1 — Cierre de filas abiertas
 **CA:** Dado el estado descrito, cuando se ejercitan los caminos, entonces cada fila cumple su CA con los tres niveles (correcto, límite, inválido) y queda declarado qué se probó contra un doble.
 **DoD:** pruebas dirigidas con salida literal en `evidencia/`, gates a mano antes del PR.
-**Estado:** EN CURSO
+**Estado:** HECHO (ver REPORTE.md: peldaño TESTED)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | H3.S1.M3: asiento del QR en `nucleo-financiero` | El cobro por QR deja un asiento Debe custodia / Haber pozo y movimiento de billetera; duplicado una vez | `integrationTest` de `ConsumoDeAportes` QR | TODO |
-| H1.M2 | H3.S1.M5: `saldoDelPozo` del mayor + puerto y doble en `aportes` | El recaudo coincide con el mayor | `integrationTest` + cuadre | TODO |
-| H1.M3 | H3.S1.M6: pago tardío | Nunca queda dinero sin aplicar | test de pago tardío | TODO |
-| H1.M4 | H3.S1.M4: pago automático opcional | Opt-in, al vencer, sin saldo negativo | test | TODO |
-| H1.M5 | H3.S2.M2: endpoint del aviso firmado | `POST /desembolsos/avisos/{proveedor}` entrega al caso de uso | webTest + OpenAPI | TODO |
-| H1.M6 | H3.S2.M1: saga automática de la entrega | Ningún endpoint mueve la entrega a mano | prueba de saga | TODO |
+| H1.M1 | H3.S1.M3: asiento del QR en `nucleo-financiero` | El cobro por QR deja un asiento Debe custodia / Haber pozo y movimiento de billetera; duplicado una vez | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CUConsumoDeAportes*'` → `evidencia/h3s1m3-qr-junit.xml` | HECHO |
+| H1.M2 | H3.S1.M5: `saldoDelPozo` del mayor + puerto, adaptador y pacto en `aportes` | El recaudo coincide con el mayor | `CU132SaldoDelPozoTest`, `SaldoDelPozoPactoWebTest`, `SaldoDelPozoPorHttpTest`, `CU132RecaudoTest` → `evidencia/h3s1m5-*` | HECHO |
+| H1.M3 | H3.S1.M6: pago tardío | Nunca queda dinero sin aplicar | `CU100PagoTardioTest`, `CUConsumoDeAportesTardioTest`, `RepartoDelPagoTardioTest` → `evidencia/h3s1m6-*` | HECHO |
+| H1.M4 | H3.S1.M4: pago automático opcional | Opt-in, al vencer, sin saldo negativo | `PagoAutomaticoRepositorioTest`, `PagoAutomaticoWebTest` → `evidencia/h3s1m4-*` | HECHO |
+| H1.M5 | H3.S2.M2: endpoint del aviso firmado | `POST /desembolsos/avisos/{proveedor}` entrega al caso de uso | `AvisoDeDesembolsoWebTest`, `AvisoDeDesembolsoSinProveedorWebTest` → `evidencia/h3s2m2-*` | HECHO |
+| H1.M6 | H3.S2.M1: saga automática de la entrega | Ningún endpoint mueve la entrega a mano | `CU133DesembolsoAutomaticoTest`, `CU133EntregaAutomaticaHastaLaOrdenTest`, webTests de los 410 → `evidencia/h3s2m1-*` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| 40+ pruebas dependen de los actos humanos de la entrega | H1.M6 grande | cerrar al final; si no cabe, A MEDIAS con el detalle |
+| 40+ pruebas dependen de los actos humanos de la entrega | H1.M6 grande | resultó acotado: 11 pruebas web se reescribieron por la retirada de los endpoints; las de caso de uso no cambian |

@@ -19,7 +19,6 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -184,7 +183,7 @@ public class ConsumoDeAportes {
                                 + aporte.monto().moneda().name() + ".",
                         aporte));
         var hecho = cobroPorQr.asentar(dsl, aporte, hacia, cuentaDestino, clave, ctx);
-        publicarAplicado(dsl, aporte, hacia, hecho.transaccionId(), hecho.asientoId());
+        outbox.emitir(dsl, AvisosDeAportes.aplicado(aporte, hacia, hecho.transaccionId(), hecho.asientoId()));
         return new Salida(Resultado.APLICADO, Optional.of(hecho.transaccionId()), Optional.of(hecho.asientoId()));
     }
 
@@ -258,55 +257,13 @@ public class ConsumoDeAportes {
                 new Vinculos(Optional.of(aporte.grupoId()), Optional.of(asiento.asientoId())),
                 ahora);
 
-        publicarAplicado(dsl, aporte, hacia, transaccionId, asiento.asientoId());
+        outbox.emitir(dsl, AvisosDeAportes.aplicado(aporte, hacia, transaccionId, asiento.asientoId()));
         return new Salida(Resultado.APLICADO, Optional.of(transaccionId), Optional.of(asiento.asientoId()));
     }
 
-    private void publicarAplicado(
-            DSLContext dsl, AporteCobrado aporte, DestinoDelCobro hacia, UUID transaccionId, UUID asientoId) {
-        String moneda = aporte.monto().moneda().name();
-        Dinero monto = aporte.monto();
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "nucleo_financiero.aporte_aplicado",
-                        "obligacion_aporte",
-                        aporte.obligacionId(),
-                        Map.of(
-                                "pagoId", aporte.pagoId().toString(),
-                                "obligacionId", aporte.obligacionId().toString(),
-                                "grupoId", aporte.grupoId().toString(),
-                                "transaccionId", transaccionId.toString(),
-                                "asientoId", asientoId.toString(),
-                                "monto", monto.toString(),
-                                "moneda", moneda,
-                                // garantia lo lee para anotar el ingreso en su fondo (H1.S2.M1c). Campo sumado.
-                                "destino", hacia.name()),
-                        aporte.correlationId()));
-    }
-
-    /**
-     * AP-CU12-01 como hecho, no como excepcion: una excepcion dejaba el aporte {@code PAGADO} en {@code aportes} sin que el
-     * dinero se hubiera movido, y el contenedor de Kafka terminaba descartando el evento tras agotar los reintentos. El
-     * evento queda marcado como consumido (el reproceso no repite el aviso) y {@code aportes} lo compensa de forma
-     * idempotente por {@code pagoId}.
-     */
+    /** AP-CU12-01 como hecho, no como excepcion: ver {@link AvisosDeAportes#noAplicado}. */
     private Salida rechazarPorSaldo(DSLContext dsl, AporteCobrado aporte) {
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "nucleo_financiero.aporte_no_aplicado",
-                        "obligacion_aporte",
-                        aporte.obligacionId(),
-                        Map.of(
-                                "pagoId", aporte.pagoId().toString(),
-                                "obligacionId", aporte.obligacionId().toString(),
-                                "grupoId", aporte.grupoId().toString(),
-                                "monto", aporte.monto().toString(),
-                                "moneda", aporte.monto().moneda().name(),
-                                "motivo", "SALDO_INSUFICIENTE",
-                                "codigo", CodigoError.de(12, 1).valor()),
-                        aporte.correlationId()));
+        outbox.emitir(dsl, AvisosDeAportes.noAplicado(aporte));
         return Salida.sinEfecto(Resultado.RECHAZADO_POR_SALDO);
     }
 
