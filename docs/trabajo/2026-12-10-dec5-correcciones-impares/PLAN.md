@@ -50,7 +50,7 @@
 | H1.S1.M31 | H3.S7.M4: (F3.S7.M4) Pantallas de nivel, racha y avance del grupo («8 de 10 pagaron») con los cuatro estados, WCAG 2.2 A | Según la fila de origen | Prueba dirigida con salida pegada | TODO · ver fila de origen |
 | H1.S1.M32 | H3.S8.M1: (F3.S8.M1) Textos nuevos de la web pública, el FAQ, el JSON-LD, el tour de la app, los errores y las plantilla | Según la fila de origen | Prueba dirigida con salida pegada | TODO · ver fila de origen |
 | H1.S1.M33 | H3.S8.M2: (F3.S8.M2) Registro central de parámetros financieros, **editable desde el backoffice**: versionado y con fech | Según la fila de origen | Prueba dirigida con salida pegada | TODO · ver fila de origen |
-| H1.S1.M34 | H3.S8.M3: (F3.S8.M5) Comisión: porcentaje único sobre la cuota, cobrado en el mismo QR como línea aparte; nunca sale del | Según la fila de origen | Prueba dirigida con salida pegada | TODO · ver fila de origen |
+| H1.S1.M34 | H3.S8.M3: (F3.S8.M5) Comisión: porcentaje único sobre la cuota, cobrado en el mismo QR como línea aparte; nunca sale del | Según la fila de origen | Prueba dirigida con salida pegada | A MEDIAS · Qué anda: CU-30 y CU-31 rechazan descuento y exención total (AP-CU30-06, AP-CU31-05) antes de escribir; CU31SinDescuentosTest 3/3, CU31Test 9/9 (asiento D por c |
 | H1.S1.M35 | H3.S8.M4: (F3.S8.M6) Los parámetros se congelan al iniciar cada grupo; un cambio rige solo para grupos nuevos y necesita | Según la fila de origen | Prueba dirigida con salida pegada | TODO · ver fila de origen |
 | H1.S1.M36 | H3.S8.M5: (F3.S8.M4) Pantalla de parámetros en el backoffice: los cuatro estados, formulario con error por campo, histor | Según la fila de origen | Prueba dirigida con salida pegada | TODO · ver fila de origen |
 
