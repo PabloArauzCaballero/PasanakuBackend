@@ -1,0 +1,12 @@
+[140/150] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[141/150] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[142/150] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[143/150] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[144/150] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[145/150] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[146/150] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[147/150] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[148/150] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[149/150] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[150/150] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+  150 passed (6.0m)
