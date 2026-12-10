@@ -25,8 +25,8 @@
 | H1.S1.M6 | H3.S1.M6: (F3.S1.M6) Pago que llega después del corte: se aplica a la deuda con el fondo (H3.S3) si la hay; si no, a la  | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
 | H1.S1.M7 | H3.S2.M1: (F3.S2.M1) Máquina de estados de la entrega sin pasos humanos: pozo completo (cobrado más cubierto por el fond | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
 | H1.S1.M8 | H3.S2.M2: (F3.S2.M2) Puerto `ProveedorDeDesembolso` + doble con firma real en tres niveles | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
-| H1.S1.M9 | H3.S2.M3: (F3.S2.M3) Desembolso solo a una cuenta verificada del beneficiario, con enfriamiento tras un cambio de cuenta | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
-| H1.S1.M10 | H3.S2.M4: (F3.S2.M4) Deducciones línea por línea; suma de deducciones ≤ bruto garantizada en la base | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
+| H1.S1.M9 | H3.S2.M3: (F3.S2.M3) Desembolso solo a una cuenta verificada del beneficiario, con enfriamiento tras un cambio de cuenta | Según la fila de origen | Prueba dirigida con salida pegada | HECHO · ver fila de origen |
+| H1.S1.M10 | H3.S2.M4: (F3.S2.M4) Deducciones línea por línea; suma de deducciones ≤ bruto garantizada en la base | Según la fila de origen | Prueba dirigida con salida pegada | HECHO · ver fila de origen |
 | H1.S1.M11 | H3.S3.M1: (F3.S3.M1) Fondo del grupo en cuenta segregada, porcentaje parametrizado por nivel de puntualidad, saldo leído | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
 | H1.S1.M12 | H3.S3.M2: (F3.S3.M2) Cobertura automática al vencer el plazo de gracia, idempotente por obligación, con límite igual al  | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
 | H1.S1.M13 | H3.S3.M3: (F3.S3.M3) Subrogación: el moroso queda debiéndole al fondo; lo que paga se imputa primero a esa deuda | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
