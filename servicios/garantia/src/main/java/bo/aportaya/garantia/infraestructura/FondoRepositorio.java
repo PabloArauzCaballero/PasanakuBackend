@@ -161,6 +161,31 @@ public class FondoRepositorio {
                 == 1;
     }
 
+    public record FondoActivo(UUID id, UUID grupoId, Moneda moneda) {}
+
+    /** F3.S3.M7 · los fondos por grupo que siguen vivos: los unicos cuya solvencia se vigila. */
+    public List<FondoActivo> activosPorGrupo(DSLContext dsl) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("grupo_id", UUID.class),
+                        DSL.field("moneda", String.class))
+                .from(DSL.table(DSL.name("garantia", "fondo_garantia")))
+                .where(DSL.field("ambito", String.class).eq("POR_GRUPO"))
+                .and(DSL.field("estado", String.class).eq("ACTIVO"))
+                .and(DSL.field("grupo_id", UUID.class).isNotNull())
+                .orderBy(DSL.field("id"))
+                .fetch(r -> new FondoActivo(r.value1(), r.value2(), Moneda.valueOf(r.value3())));
+    }
+
+    /** {@code true} si ese fondo ya tiene su aviso de alerta publicado desde el instante dado (uno por dia). */
+    public boolean avisoDeAlertaDesde(DSLContext dsl, UUID fondoId, OffsetDateTime desde) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(DSL.table(DSL.name("garantia", "evento_dominio")))
+                .where(DSL.field("tipo", String.class).eq("garantia.fondo_en_alerta"))
+                .and(DSL.field("agregado_id", UUID.class).eq(fondoId))
+                .and(DSL.field("ocurrido_en", OffsetDateTime.class).ge(desde)));
+    }
+
     public List<Aportante> aportantes(DSLContext dsl, UUID fondoId, Moneda moneda) {
         return dsl.fetch(
                         """
