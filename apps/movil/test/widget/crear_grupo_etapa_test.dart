@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
+import '../pasanaku/ayudas_crear_grupo.dart';
 
 /// Etapa mínima al crear un grupo (H1.S3.M1, 2026-10-30): por omisión la propia, sin
 /// opciones por encima, y lo elegido viaja en `crearGrupo.etapaMinima`. El servidor es
@@ -115,14 +116,16 @@ Future<List<Map<String, dynamic>>> _montar(
   );
   await asentar(tester);
   await tester.pump();
-  return cuerpos;
-}
-
-Future<void> _completarYCrear(WidgetTester tester) async {
+  // H6.S2.M3: la etapa mínima se elige en el último paso del asistente («Revisá y creá»).
   final campos = find.byType(EditableText);
   await tester.enterText(campos.at(0), 'Grupo de prueba');
   await tester.enterText(campos.at(1), '100,00');
   await tester.pump();
+  await siguientePaso(tester, veces: 2);
+  return cuerpos;
+}
+
+Future<void> _completarYCrear(WidgetTester tester) async {
   await tester.tap(find.widgetWithText(Boton, 'Crear grupo'));
   await asentar(tester);
 }
@@ -226,6 +229,31 @@ void main() {
       find.textContaining('Solo pueden entrar', skipOffstage: false),
       findsOneWidget,
       reason: 'el selector fuera de pantalla sigue montado (95.3.3)',
+    );
+
+    await _completarYCrear(tester);
+    expect(cuerpos.single['etapaMinima'], 'INICIAL');
+  });
+
+  // H6.S2.M3: ahora el selector también sale de pantalla al cambiar de paso. La elección
+  // sobrevive a ir al paso anterior y volver.
+  testWidgets('la etapa elegida sobrevive a cambiar de paso y volver', (
+    tester,
+  ) async {
+    final cuerpos = await _montar(tester);
+    await tester.tap(find.text('Etapa 2 · En marcha'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Etapa 1 · Inicial', findRichText: true));
+    await tester.pumpAndSettle();
+
+    await pasoAnterior(tester);
+    expect(find.textContaining('Solo pueden entrar'), findsNothing);
+    await siguientePaso(tester);
+    expect(
+      find.textContaining(
+        'Solo pueden entrar personas desde Etapa 1 · Inicial',
+      ),
+      findsOneWidget,
     );
 
     await _completarYCrear(tester);
