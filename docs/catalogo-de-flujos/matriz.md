@@ -15,7 +15,7 @@
 | erp | 24 | 16 | 24 | 24 | 0 |
 | garantia | 18 | 17 | 15 | 14 | 1 |
 | grupos | 43 | 35 | 18 | 13 | 0 |
-| identidad | 71 | 63 | 38 | 36 | 0 |
+| identidad | 72 | 64 | 38 | 36 | 0 |
 | inversiones | 20 | 16 | 20 | 20 | 0 |
 | kyc | 15 | 15 | 9 | 8 | 0 |
 | notificaciones | 13 | 13 | 10 | 10 | 0 |
@@ -24,7 +24,7 @@
 | publicidad | 68 | 49 | 30 | 27 | 0 |
 | tarifas | 18 | 17 | 13 | 13 | 0 |
 | transparencia | 25 | 21 | 18 | 15 | 0 |
-| **Total** | 525 | 446 | 310 | 269 | 11 |
+| **Total** | 526 | 447 | 310 | 269 | 11 |
 
 ## Por endpoint
 
@@ -300,6 +300,7 @@
 | identidad | POST | `/usuarios-internos` | `crearUsuarioInterno` | sí | — | — | — |
 | identidad | GET | `/usuarios-internos/accesos/informe` | `informeDeAccesos` | sí | — | — | — |
 | identidad | POST | `/usuarios-internos/asignaciones/{asignacionId}/revocacion` | `revocarAsignacionDeRol` | sí | — | — | — |
+| identidad | GET | `/usuarios-internos/exportacion` | `exportarUsuariosInternos` | sí | — | — | — |
 | identidad | POST | `/usuarios-internos/nombres` | `resolverNombresDeUsuariosInternos` | sí | CU-132 | **no** | — |
 | identidad | GET | `/usuarios-internos/{id}` | `consultarUsuarioInterno` | sí | — | — | — |
 | identidad | PATCH | `/usuarios-internos/{id}` | `actualizarUsuarioInterno` | sí | — | — | — |
