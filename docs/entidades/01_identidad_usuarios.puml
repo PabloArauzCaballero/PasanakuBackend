@@ -674,6 +674,24 @@ package "Gobierno del participante (CU-134)" {
   }
 }
 
+package "Ayuda de la interfaz (ADR-045)" {
+  class ProgresoTutorial {
+    - id: UUID
+    - usuarioId: UUID
+    - tutorialId: String
+    - version: String
+    - estado: String <<pendiente | en-progreso | completado | omitido>>
+    - pasoId: String
+    - indice: Integer
+    - iniciadoEn: DateTime
+    - terminadoEn: DateTime
+    - ultimaInteraccion: DateTime
+    - repeticiones: Integer
+    --
+    + reiniciar()
+  }
+}
+
 package "Reputacion (enlace al Modulo 6)" {
 
   class ReputacionUsuario {
@@ -1196,6 +1214,26 @@ entity "solicitud_baja" as baja {
 }
 
 ' ----------------------------------------------------------------------------
+'  ADR-045 (dec6, D-tutoriales): el avance de cada persona en los tutoriales guiados.
+'  Una fila por (usuario, tutorial). Reiniciar NO borra: deja la fila en `pendiente`
+'  (el rol del servicio no tiene DELETE) y el listado solo devuelve lo que no es pendiente.
+' ----------------------------------------------------------------------------
+entity "progreso_tutorial" as progtut {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  tutorial_id : VARCHAR(64) <<UQ+usuario_id>>
+  version : VARCHAR(16)
+  estado : VARCHAR(15) <<CK: pendiente|en-progreso|completado|omitido>>
+  paso_id : VARCHAR(64) <<NULL>>
+  indice : INTEGER <<CK: >= 0>>
+  iniciado_en : TIMESTAMPTZ
+  terminado_en : TIMESTAMPTZ <<NULL>>
+  ultima_interaccion : TIMESTAMPTZ
+  repeticiones : INTEGER <<CK: >= 0>>
+}
+
+' ----------------------------------------------------------------------------
 '  CU-134: gobierno del participante con debido proceso (regla 91.4).
 '  La politica guarda los plazos de plataforma aprobados por Pablo (2026-11-24);
 '  evidencia e historial son append-only: el expediente se corrige con filas nuevas.
@@ -1330,6 +1368,7 @@ usuario ||--o{ cons : "consiente"
 usuario ||--|| pref : "configura"
 usuario ||--|| reput : "acumula"
 usuario ||--o| baja : "solicita"
+usuario ||--o{ progtut : "avanza en"
 usuario ||--o| usuint : "perfil interno"
 
 usuario ||--o{ expmed : "es objeto de"

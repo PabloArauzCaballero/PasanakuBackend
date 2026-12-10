@@ -15,3 +15,15 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Reparto de los 8 roles nuevos por equivalencia declarada | 7 roles = permisos del equivalente; `MERCHANT_OPERATIONS` sin permisos (comercios fuera de alcance) | `python3 -I scripts/generar_semillas.py` ×2 + `SegregacionDeFuncionesTest` 25/25 | HECHO (`evidencia/h1-roles-permisos.txt`, `evidencia/h1-segregacion.txt`) |
+
+## H2 — Progreso de tutoriales en el servidor (10-24 H4.S1.M4, ADR-045)
+**CA:** Dado un operador o participante con sesión, cuando guarda su avance en un tutorial y vuelve a entrar desde otro navegador, entonces lo ve; nadie lee ni escribe el de otra persona; reiniciar lo deja como si nunca se hubiera empezado.
+**DoD:** esquema aplicado y deriva en cero · `ProgresoDeTutorialRepositorioTest` y `TutorialesWebTest` en verde · regresión de identidad · specs del backoffice y lint.
+**Decisión tomada (a confirmar con Pablo):** se implementa lo que ya documentaba `docs/Frontend/Motor de tutoriales.md` §11; `DELETE` reinicia (`pendiente`) y no borra porque el rol del servicio no tiene DELETE.
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Modelo `progreso_tutorial` (.puml, Restricciones.md) y DDL regenerado | tabla con UQ(usuario, tutorial), CK de estado, RLS por titular | `generar_ddl.py` + `aplicar.sql` sin error | HECHO (`evidencia/h2-aplicar.txt`) |
+| H2.S1.M2 | Contrato `identidad.yaml` 1.5.0 + caso de uso, repositorio y rutas | 3 operaciones, dueño de la sesión | `compileJava` | HECHO (`evidencia/h2-compila.txt`) |
+| H2.S1.M3 | Pruebas: integración con rol real y RLS, web con matriz negativa | 8 + 6 en verde | `integrationTest`/`webTest` dirigidos | HECHO (`evidencia/h2-integracion-identidad.txt`, `h2-web-identidad.txt`) |
+| H2.S1.M4 | Backoffice usa `AlmacenRemoto` y su spec de contrato | typecheck, 99 specs de tutoriales/ayuda y lint en verde | `yarn typecheck`, `yarn ng test`, `yarn lint` | HECHO (`evidencia/h2-front-*.txt`) |
+| H2.S1.M5 | Regresión de identidad (test, webTest, integrationTest, testBarrido) | sin fallos | `evidencia/h2-regresion-identidad.txt` | EN CURSO |

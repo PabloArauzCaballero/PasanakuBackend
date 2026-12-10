@@ -560,6 +560,8 @@ ALTER TABLE identidad.politica_medida_cuenta ALTER COLUMN plazo_resolucion_apela
 ALTER TABLE identidad.preferencia_notificacion ALTER COLUMN canal_respaldo DROP NOT NULL;
 ALTER TABLE identidad.preferencia_notificacion ALTER COLUMN hora_no_molestar_desde DROP NOT NULL;
 ALTER TABLE identidad.preferencia_notificacion ALTER COLUMN hora_no_molestar_hasta DROP NOT NULL;
+ALTER TABLE identidad.progreso_tutorial ALTER COLUMN paso_id DROP NOT NULL;
+ALTER TABLE identidad.progreso_tutorial ALTER COLUMN terminado_en DROP NOT NULL;
 ALTER TABLE identidad.referencia_personal ALTER COLUMN verificada_en DROP NOT NULL;
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN levantada_por DROP NOT NULL;
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN motivo_levantamiento DROP NOT NULL;

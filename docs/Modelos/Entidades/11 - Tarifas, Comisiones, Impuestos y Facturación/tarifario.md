@@ -43,6 +43,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `ck_tarifario_moneda_base` | CHECK | `moneda_base` |
 | `ck_tarifario_publicado` | CHECK | `estado`, `hash_documento`, `publicado_en`, `url_publicacion` |
 | `ex_tarifario_vigente` | EXCLUDE | `codigo`, `vigente_desde`, `vigente_hasta` |
 

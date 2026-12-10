@@ -6,7 +6,7 @@ tabla: retencion_saldo
 clase: RetencionSaldo
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
 clave_primaria: [id]
-columnas: 13
+columnas: 14
 fk_salientes: 3
 fk_entrantes: 2
 append_only: false

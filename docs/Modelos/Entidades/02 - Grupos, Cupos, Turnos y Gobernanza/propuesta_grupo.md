@@ -22,7 +22,7 @@ append_only: false
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
 | `criterio_id` | UUID | FK | no | FK |
-| `monto_aporte` | DECIMAL(14,2) | — | no | — |
+| `monto_aporte` | DECIMAL(14,2) | — | no | CK: >= 0 |
 | `periodicidad` | VARCHAR(15) | — | no | — |
 | `puntaje_cohesion` | DECIMAL(5,2) | — | no | — |
 | `riesgo_estimado` | DECIMAL(5,2) | — | no | — |

@@ -25,7 +25,7 @@ append_only: false
 | `participante_origen_id` | UUID | FK | no | FK |
 | `participante_destino_id` | UUID | FK | no | FK |
 | `motivo` | VARCHAR(30) | — | no | CK |
-| `deuda_transferida` | DECIMAL(14,2) | — | no | — |
+| `deuda_transferida` | DECIMAL(14,2) | — | no | CK: >= 0 |
 | `derecho_cobro_transferido` | BOOLEAN | — | no | — |
 | `aprobado_por_acuerdo_id` | UUID | FK | sí | FK, NULL |
 | `fecha` | TIMESTAMPTZ | — | no | — |

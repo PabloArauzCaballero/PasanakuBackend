@@ -37,7 +37,7 @@ Las **69 claves foráneas** que salen de las tablas de este módulo.
 | [[evaluacion_antifraude.revisada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[evaluacion_antifraude.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | — | sí |
 | [[evidencia_mfa_consumida.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
-| [[instrumento_fondeo.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[instrumento_fondeo.usuario_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[movimiento_billetera.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | — | no |
 | [[movimiento_billetera.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | — | no |
 | [[movimiento_custodia.cuenta_custodia_id → cuenta_custodia]] | [[cuenta_custodia]] | — | no |
