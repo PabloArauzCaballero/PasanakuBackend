@@ -201,7 +201,7 @@ class CU36Test extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("H3.S8.M3 · inválido: un descuento (o una exención) se rechaza con AP-CU30-06 y no deja cotización")
+    @DisplayName("rechaza un descuento o una exención con AP-CU30-06 y no deja cotización (H3.S8.M3)")
     void cuadre() {
         var e = escenario();
         String clave = "cot-desc-" + UUID.randomUUID();

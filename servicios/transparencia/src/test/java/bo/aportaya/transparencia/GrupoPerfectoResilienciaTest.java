@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  * H3.S7.M3 · «Grupo perfecto» una vez por ciclo, idempotente. La puntualidad viene de un DOBLE declarado del puerto
  * {@link PuntualidadDelCiclo} (regla 65): pendiente de verificar contra el productor real cuando exista.
  */
-class CU74GrupoPerfectoTest extends BaseDeTransparencia {
+class GrupoPerfectoResilienciaTest extends BaseDeTransparencia {
 
     private static final int MINIMO = 3;
 
@@ -60,7 +60,8 @@ class CU74GrupoPerfectoTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("correcto: el ciclo cerro sin atrasos firmes ni en proceso -> se otorga el logro y se avisa por el outbox")
+    @DisplayName(
+            "correcto: el ciclo cerro sin atrasos firmes ni en proceso -> se otorga el logro y se avisa por el outbox")
     void correcto() {
         UUID grupo = UUID.randomUUID();
         respuesta.set(Optional.of(todos(Periodo.PUNTUAL, Periodo.PUNTUAL, Periodo.PUNTUAL)));
@@ -107,7 +108,8 @@ class CU74GrupoPerfectoTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("invalido: un atraso firme -> no corresponde; uno en proceso -> pendiente y sin consumir; sin datos -> falla cerrado")
+    @DisplayName(
+            "invalido: un atraso firme -> no corresponde; uno en proceso -> pendiente y sin consumir; sin datos -> falla cerrado")
     void invalido() {
         UUID firme = UUID.randomUUID();
         respuesta.set(Optional.of(todos(Periodo.PUNTUAL, Periodo.ATRASO_FIRME, Periodo.PUNTUAL)));

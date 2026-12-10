@@ -137,7 +137,8 @@ class BilleteraFondeoWebTest extends BaseDeOperacionesWeb {
     }
 
     @Test
-    @DisplayName("retiro · sin alerta de monitoreo NO pide doble aprobación ni lleva motivo; la evidenciaMfa manda sobre factorMfa")
+    @DisplayName(
+            "retiro · sin alerta de monitoreo NO pide doble aprobación ni lleva motivo; la evidenciaMfa manda sobre factorMfa")
     void retiroChico() throws Exception {
         when(segundoFactor.verificado(any(), eq(EVIDENCIA))).thenReturn(true);
 

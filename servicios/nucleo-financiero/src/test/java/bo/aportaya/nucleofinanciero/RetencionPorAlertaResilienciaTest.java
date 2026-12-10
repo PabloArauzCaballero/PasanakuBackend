@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * H3.S5.M2 · Un retiro normal sale sin persona; uno con alerta queda retenido en revision con su motivo, y ese motivo
  * se persiste y se ve en la bandeja. Contra PostgreSQL real.
  */
-class CU11RetencionPorAlertaTest extends BaseDeBilletera {
+class RetencionPorAlertaResilienciaTest extends BaseDeBilletera {
 
     private static final String ESTANDAR = "ESTANDAR";
 
@@ -71,14 +71,16 @@ class CU11RetencionPorAlertaTest extends BaseDeBilletera {
     void sinAlerta() {
         Solicitante s = solicitante();
 
-        var salida = transaccion.execute(t -> retiroCU.solicitar(entrada(s, "ret-normal", "100.00", Optional.empty()), s.ctx()));
+        var salida = transaccion.execute(
+                t -> retiroCU.solicitar(entrada(s, "ret-normal", "100.00", Optional.empty()), s.ctx()));
 
         assertThat(salida.estado()).isEqualTo("AUTORIZADA");
         assertThat(motivoGuardado(salida.ordenRetiroId())).isNull();
     }
 
     @Test
-    @DisplayName("limite · con alerta: EN_REVISION con el motivo guardado y visible en la bandeja; el reintento no duplica")
+    @DisplayName(
+            "limite · con alerta: EN_REVISION con el motivo guardado y visible en la bandeja; el reintento no duplica")
     void conAlerta() {
         Solicitante s = solicitante();
 
@@ -92,7 +94,8 @@ class CU11RetencionPorAlertaTest extends BaseDeBilletera {
         assertThat(repetida.ordenRetiroId()).isEqualTo(primera.ordenRetiroId());
 
         var bandeja = new BandejaDeRetiros(new Datos(dsl), new BandejaDeRetirosRepositorio());
-        var aprobador = ContextoSesion.de(fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        var aprobador = ContextoSesion.de(
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
         var pagina = transaccion.execute(t -> bandeja.enRevision(Optional.empty(), Optional.empty(), 25, aprobador));
         assertThat(pagina.items())
                 .filteredOn(f -> f.ordenRetiroId().equals(primera.ordenRetiroId()))
@@ -105,8 +108,8 @@ class CU11RetencionPorAlertaTest extends BaseDeBilletera {
     void motivoInvalido() {
         Solicitante s = solicitante();
 
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.execute(t -> retiroCU.solicitar(
-                        entrada(s, "ret-mal", "100.00", Optional.of("PORQUE_SI")), s.ctx())))
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.execute(
+                        t -> retiroCU.solicitar(entrada(s, "ret-mal", "100.00", Optional.of("PORQUE_SI")), s.ctx())))
                 .isInstanceOf(RuntimeException.class);
         assertThat(dsl.fetchOne(
                                 "SELECT count(*)::int FROM nucleo_financiero.orden_retiro WHERE clave_idempotencia = 'ret-mal'")

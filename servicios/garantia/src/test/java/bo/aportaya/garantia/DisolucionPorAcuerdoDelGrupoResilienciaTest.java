@@ -58,18 +58,21 @@ class DisolucionPorAcuerdoDelGrupoResilienciaTest extends BaseDeGarantia {
                 bob("4000.00"),
                 bob("2000.00"),
                 bob("2000.00"),
-                List.of(new Posicion(p1, bob("2000.00"), bob("2000.00")), new Posicion(p2, bob("2000.00"), bob("0.00")))));
+                List.of(
+                        new Posicion(p1, bob("2000.00"), bob("2000.00")),
+                        new Posicion(p2, bob("2000.00"), bob("0.00")))));
     }
 
     @Test
-    @DisplayName("correcto · acuerdo APROBADO de disolucion: se inicia la disolucion con causal ACUERDO, con la masa del dueno")
+    @DisplayName(
+            "correcto · acuerdo APROBADO de disolucion: se inicia la disolucion con causal ACUERDO, con la masa del dueno")
     void correcto() {
         var escenario = fixtura.escenario(fixtura.usuario());
         var otro = fixtura.otroParticipante(escenario.grupoId());
         var servicio = con(cifras(escenario.participanteId(), otro));
 
-        var resultado = transaccion.execute(t ->
-                servicio.procesar(acuerdo(escenario.grupoId(), "DISOLUCION_ANTICIPADA", "APROBADO")));
+        var resultado = transaccion.execute(
+                t -> servicio.procesar(acuerdo(escenario.grupoId(), "DISOLUCION_ANTICIPADA", "APROBADO")));
 
         assertThat(resultado).isEqualTo(Resultado.INICIADA);
         assertThat(disolucionesDe(escenario.grupoId())).isEqualTo(1);
@@ -96,7 +99,8 @@ class DisolucionPorAcuerdoDelGrupoResilienciaTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("invalido · expirado, rechazado, en votacion o de otro tipo no disuelven; sin cifras de los duenos falla cerrado")
+    @DisplayName(
+            "invalido · expirado, rechazado, en votacion o de otro tipo no disuelven; sin cifras de los duenos falla cerrado")
     void invalido() {
         var escenario = fixtura.escenario(fixtura.usuario());
         var otro = fixtura.otroParticipante(escenario.grupoId());
@@ -111,8 +115,8 @@ class DisolucionPorAcuerdoDelGrupoResilienciaTest extends BaseDeGarantia {
         assertThat(disolucionesDe(escenario.grupoId())).isZero();
 
         var sinCifras = con(g -> Optional.empty());
-        assertThatThrownBy(() -> transaccion.execute(t ->
-                        sinCifras.procesar(acuerdo(escenario.grupoId(), "DISOLUCION_ANTICIPADA", "APROBADO"))))
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> sinCifras.procesar(acuerdo(escenario.grupoId(), "DISOLUCION_ANTICIPADA", "APROBADO"))))
                 .isInstanceOf(ServicioNoDisponible.class);
         assertThat(disolucionesDe(escenario.grupoId())).isZero();
     }

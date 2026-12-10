@@ -28,7 +28,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(ReclamosController.class)
 class ReclamoPropioWebTest {
 
-    private static final String CUERPO = "{\"categoria\":\"SERVICIO\",\"descripcion\":\"Mi calificacion tiene un error\"}";
+    private static final String CUERPO =
+            "{\"categoria\":\"SERVICIO\",\"descripcion\":\"Mi calificacion tiene un error\"}";
     private static final String CLAVE = "5b0d1f2e-0000-4000-8000-000000000001";
 
     @Autowired
@@ -49,7 +50,11 @@ class ReclamoPropioWebTest {
         UUID id = UUID.randomUUID();
         when(cu52.ingresarPropio(eq("SERVICIO"), any(), any()))
                 .thenReturn(new CU52AtenderReclamo.SalidaReclamo(
-                        id, "REC-2026-ab12cd34", OffsetDateTime.of(2026, 3, 20, 12, 0, 0, 0, ZoneOffset.UTC), 5, "INGRESADO"));
+                        id,
+                        "REC-2026-ab12cd34",
+                        OffsetDateTime.of(2026, 3, 20, 12, 0, 0, 0, ZoneOffset.UTC),
+                        5,
+                        "INGRESADO"));
 
         mvc.perform(post("/reclamos/propios")
                         .with(Sesiones.como("PARTICIPANTE"))
@@ -93,7 +98,8 @@ class ReclamoPropioWebTest {
                         .with(Sesiones.como("PARTICIPANTE"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"categoria\":\"SERVICIO\",\"descripcion\":\"x\",\"usuarioId\":\"" + UUID.randomUUID() + "\"}"))
+                        .content("{\"categoria\":\"SERVICIO\",\"descripcion\":\"x\",\"usuarioId\":\""
+                                + UUID.randomUUID() + "\"}"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu52);
     }

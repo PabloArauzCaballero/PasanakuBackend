@@ -23,11 +23,9 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCotizacionOperacio
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRecarga;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRetiro;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -74,7 +72,8 @@ class FondeoDeLaBilletera {
             OrdenesExistentes existentes,
             SegundoFactor segundoFactor,
             BandejaDeRetiros bandeja,
-            org.springframework.beans.factory.ObjectProvider<bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros>
+            org.springframework.beans.factory.ObjectProvider<
+                            bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros>
                     monitoreo,
             bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiro,
             jakarta.servlet.http.HttpServletRequest peticion) {

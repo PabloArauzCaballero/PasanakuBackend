@@ -32,6 +32,8 @@ public class LogroDeGrupoRepositorio {
     public int contar(DSLContext dsl, UUID grupoId, String tipo) {
         return dsl.fetchCount(
                 DSL.table(DSL.name("transparencia", "logro_de_grupo")),
-                DSL.field("grupo_id", UUID.class).eq(grupoId).and(DSL.field("tipo", String.class).eq(tipo)));
+                DSL.field("grupo_id", UUID.class)
+                        .eq(grupoId)
+                        .and(DSL.field("tipo", String.class).eq(tipo)));
     }
 }

@@ -77,7 +77,8 @@ class RetiroConMonitoreoWebTest extends BaseDeOperacionesWeb {
     }
 
     @Test
-    @DisplayName("invalido · si el monitoreo falla el retiro se RETIENE (MONITOREO_NO_DISPONIBLE): nunca se lee como sin alerta")
+    @DisplayName(
+            "invalido · si el monitoreo falla el retiro se RETIENE (MONITOREO_NO_DISPONIBLE): nunca se lee como sin alerta")
     void monitoreoCaido() throws Exception {
         when(monitoreo.evaluar(any(), any())).thenThrow(new IllegalStateException("sin servicio"));
 

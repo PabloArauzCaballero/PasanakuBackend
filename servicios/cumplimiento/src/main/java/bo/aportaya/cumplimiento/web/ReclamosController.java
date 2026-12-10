@@ -76,8 +76,7 @@ public class ReclamosController implements ReclamosApi {
     // H3.S7.M1: la persona reclama a su nombre; el usuario sale del token, el cuerpo no lleva identidad.
     @Override
     @Permiso("PARTICIPANTE")
-    public ResponseEntity<SalidaReclamoPropio> ingresarReclamoPropio(
-            UUID idempotencyKey, EntradaReclamoPropio cuerpo) {
+    public ResponseEntity<SalidaReclamoPropio> ingresarReclamoPropio(UUID idempotencyKey, EntradaReclamoPropio cuerpo) {
         Traza.marcarCasoDeUso("CU-52", "propio");
         var salida = cu52.ingresarPropio(cuerpo.getCategoria().getValue(), cuerpo.getDescripcion(), sesion.actual());
         var respuesta = new SalidaReclamoPropio();

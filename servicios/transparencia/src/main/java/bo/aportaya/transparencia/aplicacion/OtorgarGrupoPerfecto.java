@@ -78,7 +78,8 @@ public class OtorgarGrupoPerfecto {
     }
 
     public Resultado procesar(FondoCerrado e) {
-        ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
+        ContextoSesion ctx =
+                ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         // La puntualidad se pregunta FUERA de la transaccion (llamada remota).
         var periodos = puntualidad.de(e.grupoId());
         if (periodos.isEmpty()) {

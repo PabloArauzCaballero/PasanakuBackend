@@ -72,7 +72,7 @@ aportaya:
       # H3.S5.M2 · monto desde el cual el monitoreo levanta ALERTA y retiene el retiro de la PERSONA con su motivo; por
       # debajo sale solo. VALOR PROVISIONAL sin fuente de Cumplimiento (regla 97.5.4; se confirma con H3.S8.M7). Vacio
       # = sin regla de monto (no se inventa un umbral).
-      monto-de-alerta: ${RETIRO_MONITOREO_MONTO_DE_ALERTA:5000.00}
+      monto-de-alerta: 5000.00
   qr:
     # Clave con que se firman los QR internos (>= 32 bytes). Es un secreto del entorno: sin ella
     # el proceso NO levanta, y no hay valor por omision que alguien pueda adivinar.

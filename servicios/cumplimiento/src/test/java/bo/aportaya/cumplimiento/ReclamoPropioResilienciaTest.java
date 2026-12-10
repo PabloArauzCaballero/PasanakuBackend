@@ -15,12 +15,13 @@ import org.junit.jupiter.api.Test;
  * H3.S7.M1 · La persona reclama un error propio (por ejemplo, de su calificación) por su cuenta: correcto, límite
  * (el reintento no duplica; otra persona con el mismo texto sí abre el suyo) e inválido (sin texto, canal apagado).
  */
-class CU52ReclamoPropioTest extends BaseDeCumplimiento {
+class ReclamoPropioResilienciaTest extends BaseDeCumplimiento {
 
     private static final String TEXTO = "Mi calificacion no refleja el pago que hice el dia 5; pido que se revise.";
 
     private ContextoSesion de(UUID usuario) {
-        return ContextoSesion.de(usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
     @BeforeEach
@@ -57,7 +58,8 @@ class CU52ReclamoPropioTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("limite: el mismo reclamo reintentado devuelve el mismo recibo y no abre otro; otra persona abre el suyo")
+    @DisplayName(
+            "limite: el mismo reclamo reintentado devuelve el mismo recibo y no abre otro; otra persona abre el suyo")
     void idempotente() {
         UUID usuario = fixtura.usuario();
         UUID otra = fixtura.usuario();
