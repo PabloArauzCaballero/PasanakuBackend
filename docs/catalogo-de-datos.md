@@ -513,6 +513,23 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `aplica_automatico` | BOOLEAN | Atributo que representa aplica automatico en el modelo de `politica_mora`. | BOOLEAN, obligatoria. | NINGUNA |
 | `vigente_desde` | TIMESTAMPTZ | Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `preferencia_pago_automatico`
+
+**Qué es.** La elección de una persona, en un grupo, de que su cuota se pague sola con el saldo de su billetera. Una fila por participante (`UNIQUE`), con el interruptor `activo`.
+
+**Para qué sirve.** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El cobro ocurre **al vencer** la fecha límite de pago, solo si el saldo cubre la cuota **completa**; si no alcanza no se cobra nada parcial y la cuota sigue por el camino normal (pago manual y mora). Es opcional y nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo).
+
+**Por qué existe.** La preferencia es un dato de la persona que el trabajo diario necesita leer; sin tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace el mismo caso de uso del pago con saldo, con clave de idempotencia por cuota, de modo que un segundo disparo no cobra dos veces.
+
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.participante`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `participante_id` | UUID | Referencia al miembro participante en el círculo de ahorro pasanaku. | UUID, obligatoria, referencia a `participante`, restricción única. | NINGUNA |
+| `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
+| `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `proveedor_pago`
 
 **Qué es.** Cada pasarela, banco o billetera con la que la plataforma opera.
@@ -5631,7 +5648,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`, `participante`. La referencian `aceptacion_reglamento`, `aportes.obligacion_aporte`, `aportes.plan_regularizacion`, `calificacion_turno`, `cupo`, `entregas.entrega_fondo`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.devolucion_fondo`, `garantia.liquidacion_participante`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.sancion`, `nucleo_financiero.cuenta_contable`, `participante`, `solicitud_retiro`, `tarifas.devengo_comision`, `transparencia.evento_reputacion`, `transparencia.resena_participante`, `traspaso_cupo`, `voto_participante`. Reglas nombradas: `uq_participante_vigente_grupo_usuario`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo`, `identidad.usuario`, `participante`. La referencian `aceptacion_reglamento`, `aportes.obligacion_aporte`, `aportes.plan_regularizacion`, `aportes.preferencia_pago_automatico`, `calificacion_turno`, `cupo`, `entregas.entrega_fondo`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.devolucion_fondo`, `garantia.liquidacion_participante`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.sancion`, `nucleo_financiero.cuenta_contable`, `participante`, `solicitud_retiro`, `tarifas.devengo_comision`, `transparencia.evento_reputacion`, `transparencia.resena_participante`, `traspaso_cupo`, `voto_participante`. Reglas nombradas: `uq_participante_vigente_grupo_usuario`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

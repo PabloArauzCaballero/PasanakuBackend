@@ -24,10 +24,10 @@
   {
    "nombre": "aportes",
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
-   "tablas": 24,
-   "tablasDeNegocio": 20,
-   "columnas": 241,
-   "relaciones": 40,
+   "tablas": 25,
+   "tablasDeNegocio": 21,
+   "columnas": 245,
+   "relaciones": 41,
    "appendOnly": 6,
    "conDatosPersonales": 1,
    "servicio": "aportes"
@@ -4445,6 +4445,89 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "preferencia_pago_automatico",
+   "esquema": "aportes",
+   "tipo": "NEGOCIO",
+   "modulo": "03",
+   "nombreModulo": "Aportes, Pagos QR y Conciliación",
+   "servicio": "aportes",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "La elección de una persona, en un grupo, de que su cuota se pague sola con el saldo de su billetera. Una fila por participante (UNIQUE), con el interruptor activo.",
+    "negocio": "Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El cobro ocurre al vencer la fecha límite de pago, solo si el saldo cubre la cuota completa; si no alcanza no se cobra nada parcial y la cuota sigue por el camino normal (pago manual y mora). Es opcional y nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo).",
+    "porQue": "La preferencia es un dato de la persona que el trabajo diario necesita leer; sin tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace el mismo caso de uso del pago con saldo, con clave de idempotencia por cuota, de modo que un segundo disparo no cobra dos veces."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "participante_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "participante",
+     "negocio": "Referencia al miembro participante en el círculo de ahorro pasanaku.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a participante, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true,
+     "esquemaReferencia": "grupos"
+    },
+    {
+     "nombre": "activo",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Indicador booleano que determina si el registro se encuentra actualmente operativo.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC de la última modificación aplicada sobre este registro.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "participante_id",
+      "tabla": "participante",
+      "esquema": "grupos",
+      "columnaDestino": "id",
+      "restriccion": "fk_preferencia_pago_automatico_participante_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.participante.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "proveedor_pago",
@@ -45779,6 +45862,16 @@
      },
      {
       "columna": "participante_id",
+      "tabla": "preferencia_pago_automatico",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_preferencia_pago_automatico_participante_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "participante_id",
       "tabla": "plan_regularizacion",
       "esquema": "aportes",
       "columnaDestino": "id",
@@ -45919,7 +46012,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo, identidad.usuario, participante. La referencian aceptacion_reglamento, aportes.obligacion_aporte, aportes.plan_regularizacion, calificacion_turno, cupo, entregas.entrega_fondo, garantia.descargo_participante, garantia.deuda_participante, garantia.devolucion_fondo, garantia.liquidacion_participante, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.sancion, nucleo_financiero.cuenta_contable, participante, solicitud_retiro, tarifas.devengo_comision, transparencia.evento_reputacion, transparencia.resena_participante, traspaso_cupo, voto_participante. Reglas nombradas: uq_participante_vigente_grupo_usuario.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo, identidad.usuario, participante. La referencian aceptacion_reglamento, aportes.obligacion_aporte, aportes.plan_regularizacion, aportes.preferencia_pago_automatico, calificacion_turno, cupo, entregas.entrega_fondo, garantia.descargo_participante, garantia.deuda_participante, garantia.devolucion_fondo, garantia.liquidacion_participante, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.sancion, nucleo_financiero.cuenta_contable, participante, solicitud_retiro, tarifas.devengo_comision, transparencia.evento_reputacion, transparencia.resena_participante, traspaso_cupo, voto_participante. Reglas nombradas: uq_participante_vigente_grupo_usuario.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

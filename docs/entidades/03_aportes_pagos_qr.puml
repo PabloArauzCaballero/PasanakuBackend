@@ -716,6 +716,14 @@ entity "obligacion_aporte" as oblig {
   version : INTEGER
 }
 
+entity "preferencia_pago_automatico" as prefpa {
+  * id : UUID <<PK>>
+  --
+  # participante_id : UUID <<FK, UQ>>
+  activo : BOOLEAN
+  actualizado_en : TIMESTAMPTZ
+}
+
 entity "plan_regularizacion" as plan {
   * id : UUID <<PK>>
   --
