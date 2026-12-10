@@ -49,7 +49,7 @@ class CU69PausaDelPilotoTest extends BaseDeInicio {
 
     @Test
     @DisplayName(
-            "Invalido: con el piloto en pausa, iniciar un grupo completo se rechaza con AP-CU20-09, no escribe nada y al reanudar el grupo se inicia")
+            "rechaza (invalido): con el piloto en pausa, iniciar un grupo completo se rechaza con AP-CU20-09, no escribe nada y al reanudar el grupo se inicia")
     void laPausaFrenaLaActivacionYAlReanudarSeInicia() {
         UUID grupo = grupoAbierto(10, del1Al(8), Set.of());
 
@@ -73,7 +73,7 @@ class CU69PausaDelPilotoTest extends BaseDeInicio {
 
     @Test
     @DisplayName(
-            "Limite: un grupo que YA se inicio no se toca por la pausa: el reintento con la misma clave devuelve lo mismo, sin error")
+            "reintento (limite): un grupo que YA se inicio no se toca por la pausa: el reintento con la misma clave devuelve lo mismo, sin error")
     void loYaIniciadoSigueIgual() {
         UUID grupo = grupoAbierto(10, del1Al(9), Set.of());
         UUID clave = UUID.randomUUID();
@@ -92,7 +92,7 @@ class CU69PausaDelPilotoTest extends BaseDeInicio {
 
     @Test
     @DisplayName(
-            "Invalido: la pausa no se filtra a quien no organiza el grupo (sigue AP-CU69-07) ni tapa la regla del minimo de otro grupo")
+            "rechaza (invalido): la pausa no se filtra a quien no organiza el grupo (sigue AP-CU69-07) ni tapa la regla del minimo de otro grupo")
     void laAutorizacionVaPrimero() {
         UUID grupo = grupoAbierto(10, del1Al(8), Set.of());
 

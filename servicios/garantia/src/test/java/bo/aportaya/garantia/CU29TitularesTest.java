@@ -57,7 +57,8 @@ class CU29TitularesTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("correcto: el evento lleva usuario y monto por beneficiario y la suma cierra con el total devuelto")
+    @DisplayName(
+            "cuadre (correcto): el evento lleva usuario y monto por beneficiario y la suma cierra con el total devuelto")
     void correcto() throws Exception {
         Caso c = caso("100.00", "300.00", "100.00");
 
@@ -80,7 +81,8 @@ class CU29TitularesTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("limite: un fondo ya en cero no emite otro evento (no hay billetera que acreditar dos veces)")
+    @DisplayName(
+            "reintento (limite): un fondo ya en cero no emite otro evento (no hay billetera que acreditar dos veces)")
     void limiteFondoEnCero() {
         Caso c = caso("200.00", "200.00");
         transaccion.execute(
@@ -95,7 +97,8 @@ class CU29TitularesTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("invalido: si `grupos` no conoce al titular de uno, no se devuelve NADA y se puede reintentar")
+    @DisplayName(
+            "rechaza (invalido): si `grupos` no conoce al titular de uno, no se devuelve NADA y se puede reintentar")
     void invalidoSinTitular() {
         Caso c = caso("100.00", "300.00", "100.00");
         titulares.sinTitular(c.participantes().get(1));
@@ -115,7 +118,7 @@ class CU29TitularesTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("invalido: `grupos` caido (excepcion) se trata como «no se sabe»: nada se escribe")
+    @DisplayName("rechaza (invalido): `grupos` caido (excepcion) se trata como «no se sabe»: nada se escribe")
     void invalidoGruposCaido() {
         Caso c = caso("200.00", "200.00");
         titulares.caido();

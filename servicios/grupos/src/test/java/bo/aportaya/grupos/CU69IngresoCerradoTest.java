@@ -89,7 +89,6 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
                 10);
         criterioVigente();
         sembrarGrupoAbierto();
-
         var emitida = transaccion.execute(t -> invitar.invitar(
                 new CU69Invitar.EntradaInvitacion(
                         grupo,
