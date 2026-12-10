@@ -14,43 +14,45 @@
 ## H1 — Cierre de filas abiertas con decisión recomendada o doble declarado
 **CA:** Dado el backlog abierto de los seis planes, cuando se revisa fila por fila, entonces cada una queda `HECHO` con evidencia, o abierta solo por iPhone / parámetro sin fuente / acción destructiva.
 **DoD:** `python3 .claude/hooks/plan_status.py` sin errores; evidencia literal en `evidencia/`.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS
 
 ### H1.S1 — producción-beta: pausa y CU-69
 **CA:** Dado el tope del piloto en 0, cuando se intenta un alta de persona o de grupo, entonces se rechaza; cuando un grupo ya admitido se inicia (CU-69), entonces sigue funcionando.
 **DoD:** tests de grupos en verde con salida pegada.
-**Estado:** TODO
+**Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Decidir y probar que CU-69 no se frena con la pausa (supuesto a confirmar con Pablo) | tope 0 rechaza alta de grupo (AP-CU20-09) y un grupo con 8/10 cupos se inicia | `./gradlew :servicios:grupos:test --tests '*CU20LimiteDelPiloto*' --tests '*CU69IniciarGrupoTest' --rerun` → BUILD SUCCESSFUL | TODO |
+| H1.S1.M1 | Decidir y probar que CU-69 no se frena con la pausa (supuesto a confirmar con Pablo) | tope 0 rechaza alta de grupo (AP-CU20-09) y un grupo con 8/10 cupos se inicia | `./gradlew :servicios:grupos:test --tests '*CU20LimiteDelPiloto*' --tests '*CU69IniciarGrupoTest' --rerun` → BUILD SUCCESSFUL | HECHO — `H1S1M1-cu69-pausa-tests.txt`: CU20LimiteDelPilotoTest 3/3, CU69IniciarGrupoTest 6/6 |
 
 ### H1.S2 — recorridos: tablero de sistemas contra Prometheus y Collector reales
 **CA:** Dado Prometheus y el Collector reales recibiendo métricas por OTLP, cuando el backoffice consulta `/indicadores/operacion/endpoints`, entonces la lista coincide con lo emitido y con la fuente caída dice «sin fuente».
 **DoD:** salida pegada en `evidencia/`.
-**Estado:** TODO
+**Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Levantar Prometheus + Collector reales y ejercitar el endpoint de auditoría | el endpoint devuelve lo emitido; apagado Prometheus → `fuenteDisponible=false` | script + salida en `evidencia/H1S2M1-*.txt` | TODO |
+| H1.S2.M1 | Levantar Prometheus + Collector reales y ejercitar el endpoint de auditoría | el endpoint devuelve lo emitido; apagado Prometheus → `fuenteDisponible=false` | script + salida en `evidencia/H1S2M1-*.txt` | HECHO — `H1S2M1-sistemas-prometheus-real.txt`, `H1S2M1-sistemas-fuente-caida.txt` |
+| H1.S2.M2 | Corregir la consulta de auditoría (hallazgo: la métrica real es `_milliseconds`) | `ConsultasDeTraficoTest` y `PrometheusDobleTest` en verde | `./gradlew :servicios:auditoria:test` | HECHO — `H1S2M2-consultas-trafico-tests.txt` (8/8) |
+| H1.S2.M3 | Pantalla de sistemas = fuente, capturas 3×2 | spec real PASS y capturas inspeccionadas | `yarn playwright test -c playwright.real.config.ts tablero-sistemas` | HECHO — 1 passed; `evidencia/tablero-sistemas/` (6 PNG) |
 
 ### H1.S3 — campaña: guiones al contrato vigente
 **CA:** Dado el stack local, cuando corre `campania_todo.py` actualizado al contrato vigente (D25, D28), entonces no hay 5xx y los 4xx esperados están clasificados.
 **DoD:** salida pegada.
-**Estado:** TODO
+**Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Revisar H5.S6.M1 y H6.S8.M1 contra el stack local | filas con estado real | salida pegada | TODO |
+| H1.S3.M1 | Revisar H5.S6.M1 y H6.S8.M1 contra el stack local | filas con estado real | salida pegada | A MEDIAS — Qué anda: nada nuevo. Qué no anda: los guiones `h2_*`/`h3_*` son anteriores a D25/D28; reconstruir imágenes y repetir toda la campaña no se hizo. Falta: actualizar guiones al contrato vigente y repetir. Dónde quedó: sin cambios |
 
 ### H1.S4 — recarga simulada: estado honesto
 **CA:** H7.S2.M3 deja de figurar `BLOQUEADO` si lo hecho contra el doble está demostrado; H4.S3.M3 sigue abierta por la regla 97.5.4.
 **DoD:** lectura del plan + `plan_status.py`.
-**Estado:** TODO
+**Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Reclasificar H7.S2.M3 y dejar H4.S3.M3 con su motivo | estados coherentes con la evidencia | `plan_status.py` | TODO |
+| H1.S4.M1 | Reclasificar H7.S2.M3 y dejar H4.S3.M3 con su motivo | estados coherentes con la evidencia | `plan_status.py` | HECHO — H7.S2.M3 pasa de BLOQUEADO a A MEDIAS; H4.S3.M3 queda BLOQUEADO (decisión de parámetro sin fuente, 97.5.4) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
