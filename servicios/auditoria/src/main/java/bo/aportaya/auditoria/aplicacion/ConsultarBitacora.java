@@ -5,6 +5,7 @@ import bo.aportaya.auditoria.infraestructura.BitacoraRepositorio.RegistroEvento;
 import bo.aportaya.auditoria.web.generado.modelo.EventoBitacora;
 import bo.aportaya.auditoria.web.generado.modelo.PaginaDeBitacora;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.OffsetDateTime;
@@ -31,7 +32,8 @@ public class ConsultarBitacora {
         this.mapper = mapper;
     }
 
-    @Transactional(readOnly = true)
+    /** D9 (H7.S5.M2 fila 27): una fila de rastro por actor listado, misma transaccion; sin origen no se lee. */
+    @Transactional
     public PaginaDeBitacora listar(
             String entidad,
             String accion,
@@ -41,13 +43,21 @@ public class ConsultarBitacora {
             Integer limiteParam,
             OffsetDateTime antesDe,
             UUID antesDeId,
-            ContextoSesion ctx) {
+            ContextoSesion ctx,
+            String ipOrigen) {
+        exigirOrigen(ipOrigen);
         int limite = limiteParam != null ? Math.min(Math.max(limiteParam, 1), 100) : 25;
 
-        List<RegistroEvento> registros = datos.conContexto(
-                ctx,
-                dsl -> bitacoraRepositorio.listar(
-                        dsl, entidad, accion, actorUsuarioId, desde, hasta, antesDe, antesDeId, limite));
+        List<RegistroEvento> registros = datos.conContexto(ctx, dsl -> {
+            List<RegistroEvento> leidos = bitacoraRepositorio.listar(
+                    dsl, entidad, accion, actorUsuarioId, desde, hasta, antesDe, antesDeId, limite);
+            leidos.stream()
+                    .map(RegistroEvento::actorUsuarioId)
+                    .filter(java.util.Objects::nonNull)
+                    .distinct()
+                    .forEach(actor -> rastro(dsl, ctx, actor, ipOrigen));
+            return leidos;
+        });
 
         List<EventoBitacora> items =
                 registros.stream().map(this::aEventoBitacora).toList();
@@ -62,10 +72,34 @@ public class ConsultarBitacora {
         return pagina;
     }
 
-    @Transactional(readOnly = true)
-    public Optional<EventoBitacora> buscarPorId(UUID id, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> bitacoraRepositorio.buscarPorId(dsl, id))
+    @Transactional
+    public Optional<EventoBitacora> buscarPorId(UUID id, ContextoSesion ctx, String ipOrigen) {
+        exigirOrigen(ipOrigen);
+        return datos.conContexto(ctx, dsl -> {
+                    Optional<RegistroEvento> leido = bitacoraRepositorio.buscarPorId(dsl, id);
+                    leido.map(RegistroEvento::actorUsuarioId)
+                            .ifPresent(actor -> rastro(dsl, ctx, actor, ipOrigen));
+                    return leido;
+                })
                 .map(this::aEventoBitacora);
+    }
+
+    /** Sin origen de la peticion no se lee, haya o no actores en la pagina: el rastro no depende del contenido. */
+    private static void exigirOrigen(String ipOrigen) {
+        if (ipOrigen == null || ipOrigen.isBlank()) {
+            throw new IllegalArgumentException("La lectura de la bitacora exige el origen de la peticion.");
+        }
+    }
+
+    private static void rastro(org.jooq.DSLContext dsl, ContextoSesion ctx, UUID actor, String ipOrigen) {
+        RastroDeLectura.registrar(
+                dsl,
+                ctx.usuarioId(),
+                actor,
+                "FICHA_PARTICIPANTE",
+                "CU-58: consulta de la bitacora de auditoria (AUDITORIA_LEER)",
+                ipOrigen,
+                java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
     }
 
     private EventoBitacora aEventoBitacora(RegistroEvento r) {

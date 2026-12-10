@@ -84,9 +84,44 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
 
         var pagina = transaccion.execute(
                 t -> new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), new ObjectMapper())
-                        .listar("usuario_interno", "CAMBIO_PERMISOS", null, null, null, 100, null, null, contexto()));
+                        .listar(
+                                "usuario_interno",
+                                "CAMBIO_PERMISOS",
+                                null,
+                                null,
+                                null,
+                                100,
+                                null,
+                                null,
+                                contexto(),
+                                "10.0.0.8"));
 
         assertThat(pagina.getItems())
                 .anySatisfy(e -> assertThat(e.getEntidadId()).isEqualTo(usuario));
+    }
+
+    @Test
+    @DisplayName("D9 fila 27: listar la bitacora deja 1 fila de rastro por actor listado; sin origen no se lee")
+    void listarDejaRastroPorActor() {
+        UUID usuario = UUID.randomUUID();
+        UUID actor = fixtura.usuarioConId(UUID.randomUUID());
+        registrar(UUID.randomUUID(), cambio(usuario, actor));
+        registrar(UUID.randomUUID(), cambio(usuario, actor));
+        var consulta = new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), new ObjectMapper());
+
+        transaccion.execute(t -> consulta.listar(
+                "usuario_interno", "CAMBIO_PERMISOS", actor, null, null, 100, null, null, contexto(), "10.0.0.8"));
+
+        // dos eventos del mismo actor: una sola fila (una por persona listada)
+        assertThat((Long) dslFixtura.fetchValue(
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
+                                + " AND usuario_afectado_id = ?",
+                        OPERADOR,
+                        actor))
+                .isEqualTo(1L);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.execute(t -> consulta.listar(
+                        "usuario_interno", "CAMBIO_PERMISOS", actor, null, null, 100, null, null, contexto(), null)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }
