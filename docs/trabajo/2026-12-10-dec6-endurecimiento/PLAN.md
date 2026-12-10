@@ -35,7 +35,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Reproducir en local N corridas del e2e | Causa demostrada o N/N verde declarado | salida en `evidencia/` | A MEDIAS · Qué anda: revisé los fallos de CI posteriores (`gh api`): ninguno es este síntoma (run 48440565610 falla en `playwright install`, apt del runner). Qué no anda: sin trace nuevo no hay causa; las 4 sesiones previas dieron 0/360 en local. Qué falta: un trace de CI con el síntoma. Dónde quedó: sin cambios de código |
+| H2.S1.M1 | Reproducir en local N corridas del e2e | Causa demostrada o N/N verde declarado | salida en `evidencia/` | A MEDIAS · Qué anda: revisé los fallos de CI posteriores (`gh api`): ninguno es este síntoma (run 48440565610 falla en `playwright install`, apt del runner). Qué no anda: sin trace nuevo no hay causa; las 4 sesiones previas dieron 0/360 en local. Qué falta: un trace de CI con el síntoma. Dónde quedó: sin cambios de código · **2026-12-10 (dec8-lote9):** 2026-12-10: revisados los 6 fallos de CI de hoy (`gh api actions/runs/*/jobs`): ninguno es `invitacion.e2e.ts:71` (f2 test:front x4, 6i narrativas, 14 integrationTest, release-ios deep link). Sin trace con el sintoma no hay causa; sigue sin reproducirse en local |
 
 ## H3 — Filas que exigen stack completo (H3.S1.M4, H12.S1.M2/M4, H14.S1.M1/M4/M5, H16.S1.M2)
 **CA:** Dado el arnés H14 obsoleto (ADR-056), cuando se acota qué parte es ejecutable aquí, entonces cada fila queda con su veredicto y lo que falta, sin presentar un doble como real.

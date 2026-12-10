@@ -18,5 +18,5 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Flutter 3.44.8 y tokens generados | `flutter --version` = 3.44.8 | salida | HECHO |
 | H1.S1.M2 | H10.S2.M4 candado contra doble (correcto/límite web/inválido) + decisión web | 9/9 control_de_bloqueo | `evidencia/alta-dobles-flutter.txt` | HECHO (contra doble) |
-| H1.S1.M3 | H10.S2.M2 alta: pose y componentes de fase contra doble | 61/61 | `evidencia/alta-dobles-flutter.txt` | A MEDIAS |
-| H1.S1.M4 | H6.S3.M8 rendimiento / H2.S2.M2 recorrido / H3.S3.M1 kyc | — | — | A MEDIAS |
+| H1.S1.M3 | H10.S2.M2 alta: pose y componentes de fase contra doble | 61/61 | `evidencia/alta-dobles-flutter.txt` | A MEDIAS · **2026-12-10 (dec8-lote9):** con Flutter 3.44.8 instalado, tokens y clientes Dart generados (`generar-clientes.sh`), las dos suites que no cargaban pasan (`fotos_de_identidad_test`, `estructura_del_alta_test`: 10/10) y `flutter test test/identidad` da 228/228 (`dec8-lote9/evidencia/atlas-flutter-identidad.txt`); `flutter analyze`: No issues found. Sigue abierto solo por lo que exige camara/escaner/prueba de vida reales (hardware, regla 3) |
+| H1.S1.M4 | H6.S3.M8 rendimiento / H2.S2.M2 recorrido / H3.S3.M1 kyc | — | — | A MEDIAS · **2026-12-10 (dec8-lote9):** sin cambio: H6.S3.M8 (gama media), H2.S2.M2 (stack de 8 servicios + ng serve) y H3.S3.M1 (servicio kyc + almacen de objetos) siguen sin entorno aqui |
