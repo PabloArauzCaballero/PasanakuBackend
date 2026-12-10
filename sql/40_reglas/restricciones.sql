@@ -682,10 +682,19 @@ BEGIN
   IF NEW.estado IN ('BORRADOR','RECHAZADA') THEN
     RETURN NEW;
   END IF;
+  -- F1.L4.M22 (IDCU-DEFECTO-041): el encaje frena el ALTA y la transicion hacia AUTORIZADA, no
+  -- el resto de la vida de la orden: una EN_PROCESO que pasa a PAGADA o REVERSADA tiene que
+  -- poder cerrarse aun con el encaje roto (frenarla dejaria dinero retenido sin pagar ni devolver).
+  IF TG_OP = 'UPDATE' AND NOT (NEW.estado = 'AUTORIZADA' AND OLD.estado IS DISTINCT FROM 'AUTORIZADA') THEN
+    RETURN NEW;
+  END IF;
+  -- Y solo cuentan las custodias de la moneda de la orden (igual que OrdenRetiroRepositorio.encajeCumplido).
   SELECT count(*) INTO v_incumple
-    FROM (SELECT DISTINCT ON (cuenta_custodia_id) cumple_encaje
-            FROM conciliacion_custodia
-           ORDER BY cuenta_custodia_id, fecha DESC) ultima
+    FROM (SELECT DISTINCT ON (c.cuenta_custodia_id) c.cumple_encaje
+            FROM conciliacion_custodia c
+            JOIN cuenta_custodia cc ON cc.id = c.cuenta_custodia_id
+           WHERE cc.moneda = NEW.moneda
+           ORDER BY c.cuenta_custodia_id, c.fecha DESC) ultima
    WHERE NOT ultima.cumple_encaje;
   IF v_incumple > 0 THEN
     RAISE EXCEPTION
@@ -1647,6 +1656,20 @@ CREATE TRIGGER tg_ddd_pep
   BEFORE INSERT OR UPDATE ON debida_diligencia
   FOR EACH ROW EXECUTE FUNCTION fn_uif_validar_pep();
 
+-- R-UIF-10 (cuatro ojos reales, dec6): quien da la segunda revision es OTRA persona que quien
+-- aprobo primero, para cualquier diligencia (no solo la de un PEP), y una diligencia que espera la
+-- segunda revision ya tiene la primera firma y todavia no la segunda.
+ALTER TABLE debida_diligencia DROP CONSTRAINT IF EXISTS ck_ddd_cuatro_ojos;
+ALTER TABLE debida_diligencia DROP CONSTRAINT IF EXISTS ck_ddd_pendiente_2da;
+ALTER TABLE debida_diligencia
+  ADD CONSTRAINT ck_ddd_cuatro_ojos CHECK (
+      segunda_revision_por IS NULL OR segunda_revision_por <> aprobada_por
+  ),
+  ADD CONSTRAINT ck_ddd_pendiente_2da CHECK (
+      estado <> 'PENDIENTE_2DA'
+      OR (aprobada_por IS NOT NULL AND segunda_revision_por IS NULL AND completada_en IS NULL)
+  );
+
 -- R-UIF-11 · una calificación vigente por cliente
 ALTER TABLE calificacion_riesgo_cliente DROP CONSTRAINT IF EXISTS ex_calificacion_vigente;
 ALTER TABLE calificacion_riesgo_cliente
@@ -2156,22 +2179,10 @@ ALTER TABLE reporte_regulatorio
    OR (aprobado_por IS NOT NULL AND aprobado_por <> generado_por)
   );
 
--- El retiro es la salida de dinero de mayor riesgo del sistema y era la única
--- sin segregación exigible: `requiere_doble_aprobacion` existía sin ninguna
--- restricción que lo hiciera valer, y la tabla ni siquiera guardaba quién había
--- solicitado la orden, así que no había con qué comparar al aprobador.
---
--- H3.S1 (carril PR2): EN_REVISION se agrega a la lista de "todavía sin
--- aprobar" — es el estado explícito que la aplicación usa mientras espera al
--- segundo aprobador (antes de H3 esa espera se confundía con PENDIENTE, el
--- mismo estado que usa un retiro que ni siquiera necesita doble aprobación).
-ALTER TABLE orden_retiro DROP CONSTRAINT IF EXISTS ck_retiro_doble_aprobacion;
-ALTER TABLE orden_retiro
-  ADD CONSTRAINT ck_retiro_doble_aprobacion CHECK (
-      NOT requiere_doble_aprobacion
-   OR estado IN ('BORRADOR','PENDIENTE','EN_REVISION','RECHAZADA')
-   OR (aprobada_por IS NOT NULL AND aprobada_por <> solicitada_por)
-  );
+-- F2.L4.M01 (ADR-055/P-09, D5): el retiro ya no tiene doble aprobacion humana. Se retiran la columna
+-- `orden_retiro.requiere_doble_aprobacion` y `ck_retiro_doble_aprobacion` (el CONTRACT esta en
+-- `sql/15_infra/contract_f2l4m01_doble_aprobacion.sql`, encendido por CONTRAER_F2L4M01 en scripts/modelo.py).
+-- Un retiro que pasa los controles automaticos nace AUTORIZADA; el estado EN_REVISION sale del CHECK de estado.
 
 -- R-SEG-09 · el refresco se rota, y reusarlo revoca la familia entera
 --

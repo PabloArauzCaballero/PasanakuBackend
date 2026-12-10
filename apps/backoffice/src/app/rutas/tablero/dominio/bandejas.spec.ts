@@ -18,12 +18,12 @@ describe('leerBandeja · primera página con limite=1, nunca un total', () => {
   })
 
   it('correcto: una fila en la primera página → «pendientes», pidiendo solo limite=1 y sin filtros', async () => {
-    const promesa = leerBandeja(cliente, GW, bandeja('retiros'))
-    const req = http.expectOne((r) => r.url === `${GW}/billetera/retiros`)
+    const promesa = leerBandeja(cliente, GW, bandeja('reclamos'))
+    const req = http.expectOne((r) => r.url === `${GW}/reclamos`)
     expect(req.request.method).toBe('GET')
     expect(req.request.params.keys()).toEqual(['limite'])
     expect(req.request.params.get('limite')).toBe('1')
-    req.flush({ items: [{ ordenRetiroId: 'x' }], proximoFecha: '2026-10-16T10:00:00Z', proximoId: 'y' })
+    req.flush({ items: [{ reclamoId: 'x' }], proximoFecha: '2026-10-16T10:00:00Z', proximoId: 'y' })
     expect(await promesa).toEqual({ tipo: 'pendientes' })
     http.verify()
   })
@@ -64,7 +64,6 @@ describe('leerBandeja · primera página con limite=1, nunca un total', () => {
 describe('BANDEJAS · rutas y permisos del contrato', () => {
   it('cada bandeja apunta a su operación y permiso del YAML', () => {
     expect(BANDEJAS.map((b) => [b.id, b.recurso, b.permisos.join('|')])).toEqual([
-      ['retiros', '/billetera/retiros', 'RETIRO_APROBAR'],
       ['reclamos', '/reclamos', 'RECLAMO_VER'],
       ['alertas', '/cumplimiento/alertas', 'CUMPLIMIENTO_ALERTAS'],
       ['casos', '/cumplimiento/casos', 'CUMPLIMIENTO_CASOS'],

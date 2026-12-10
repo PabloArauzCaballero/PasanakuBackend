@@ -191,11 +191,13 @@ public final class SolicitudDeRetiro {
 
         Dinero neto = CostoDeOperacion.netoDeRetiro(entrada.monto(), entrada.costo());
 
-        // H3.S5.M2: el monitoreo decide. Un retiro normal sale AUTORIZADA, sin persona; uno con alerta
-        // queda EN_REVISION con su motivo a la vista, hasta que otra persona lo resuelva (H3.S2).
-        var alerta = monitoreo.evaluar(new MonitoreoDeRetiros.Retiro(
-                cuenta.id(), entrada.instrumentoDestinoId(), entrada.monto(), entrada.requiereDobleAprobacion()));
-        EstadoDeRetiro estadoInicial = alerta.isPresent() ? EstadoDeRetiro.EN_REVISION : EstadoDeRetiro.AUTORIZADA;
+        // F2.L4.M01 (ADR-055/P-09, D5): sin doble aprobacion humana. Pasadas las condiciones duras, los limites
+        // por ventana (CU-40) y el step-up, la orden nace AUTORIZADA en la MISMA transaccion de creacion — nunca
+        // PENDIENTE→PAGADA directo. H3.S5.M2 (monitoreo): una alerta NO frena el retiro (no hay quien lo libere):
+        // deja su motivo en la orden para Cumplimiento; si el monitoreo cae, el retiro falla cerrado (no sale).
+        var alerta = monitoreo.evaluar(
+                new MonitoreoDeRetiros.Retiro(cuenta.id(), entrada.instrumentoDestinoId(), entrada.monto()));
+        EstadoDeRetiro estadoInicial = EstadoDeRetiro.AUTORIZADA;
 
         // El orden importa: la retencion ANTES de la orden. Al reves, entre una y
         // otra la persona podria gastar el mismo saldo en otra operacion.
@@ -221,7 +223,6 @@ public final class SolicitudDeRetiro {
                 entrada.costo(),
                 neto,
                 entrada.mfaVerificado(),
-                alerta.isPresent(),
                 enfriamientoHasta,
                 alerta.map(MonitoreoDeRetiros.Alerta::motivo),
                 entrada.claveIdempotencia(),
@@ -242,9 +243,7 @@ public final class SolicitudDeRetiro {
                         UUID.fromString(ctx.traza().id())));
 
         retirosSolicitados.increment();
-        if (estadoInicial == EstadoDeRetiro.AUTORIZADA) {
-            retirosAutorizados.increment();
-        }
+        retirosAutorizados.increment();
 
         return new CU11RetirarSaldo.SalidaRetiro(
                 ordenId, estadoInicial.name(), entrada.costo(), neto, retencion.retencionId());

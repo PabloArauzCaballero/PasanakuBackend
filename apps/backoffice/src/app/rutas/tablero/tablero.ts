@@ -115,7 +115,6 @@ export class Tablero {
     { ruta: 'tablero/comercial', texto: 'Tablero comercial', permiso: 'TABLERO_COMERCIAL_VER', descripcion: 'Altas, activos, embudo, grupos y retención.', icono: 'tendencia' },
     { ruta: 'operacion', texto: 'Operación', permiso: 'ver:operacion', descripcion: 'Billetera, cobranza, entregas y cierre.', icono: 'actividad' },
     { ruta: 'operacion/estado', texto: 'Arquitectura y estado', permiso: 'ver:operacion', descripcion: 'Nivel de criticidad y réplicas por servicio.', icono: 'interruptor' },
-    { ruta: 'operacion/retiros', texto: 'Aprobación de retiros', permiso: 'RETIRO_APROBAR', descripcion: 'Segunda firma de un retiro: autorizar o rechazar.', icono: 'retiro' },
     { ruta: 'cumplimiento', texto: 'Cumplimiento', permiso: 'ver:cumplimiento', descripcion: 'UIF, alertas, casos y gobierno.', icono: 'escudo' },
     { ruta: 'admisiones', texto: 'Solicitudes de ingreso', permiso: 'ver:admisiones', descripcion: 'Resolver quién entra a un grupo.', icono: 'personaMas' },
     { ruta: 'grupos', texto: 'Grupos', permiso: 'ver:grupos', descripcion: 'Todos los pasanakus y quién ocupa cada cupo.', icono: 'grupo' },

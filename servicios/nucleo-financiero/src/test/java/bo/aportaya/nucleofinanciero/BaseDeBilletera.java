@@ -135,7 +135,6 @@ abstract class BaseDeBilletera {
                 puente,
                 proveedorDeRetiro,
                 metricas,
-                new StepUpYaConfirmado(),
                 new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto());
         reconciliacionCU =
                 new bo.aportaya.nucleofinanciero.trabajos.ReconciliacionDeRetiros(proveedorDeRetiro, retiroCU);

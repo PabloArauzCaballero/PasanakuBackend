@@ -123,29 +123,54 @@ public class CU02ElevarDiligencia {
                 return new SalidaDiligencia(observada, "OBSERVADA", faltantes, List.of());
             }
 
-            // AP-CU02-02 · R-UIF-10. Se comprueba aca para dar un mensaje util, y la
-            // base lo vuelve a comprobar con tg_ddd_pep: si divergieran, gana la base.
+            // AP-CU02-02 · R-UIF-10 (cuatro ojos reales, dec6). La primera firma es la del actor del token: nadie
+            // se aprueba a si mismo por el cuerpo. Un PEP no se completa aca: queda esperando a OTRA persona
+            // (confirmarSegundaRevisionDiligencia). La base lo vuelve a comprobar con tg_ddd_pep y ck_ddd_cuatro_ojos.
             boolean esPep = declaraciones.esPepVigente(dsl, entrada.usuarioId());
-            if (esPep && entrada.segundaRevisionPor().isEmpty()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(2, 2),
-                        "Un PEP necesita dos revisores distintos: falta la segunda revision independiente.");
+            if (esPep) {
+                // Un reintento, o un segundo analista que vuelve a pedir lo mismo, no cambia ni quien firmo
+                // primero ni el nivel que esa firma aprobo.
+                var esperando =
+                        diligencias.vigenteDe(dsl, entrada.usuarioId()).filter(d -> "PENDIENTE_2DA".equals(d.estado()));
+                if (esperando.isPresent()) {
+                    return new SalidaDiligencia(esperando.get().id(), "PENDIENTE_2DA", List.of(), List.of());
+                }
+                UUID pendiente = abrirOElevar(dsl, entrada.usuarioId(), destino, "EN_PROCESO", ahora);
+                diligencias.esperarSegundaRevision(dsl, pendiente, ctx.usuarioId());
+                return new SalidaDiligencia(pendiente, "PENDIENTE_2DA", List.of(), List.of());
             }
-
             UUID diligenciaId = abrirOElevar(dsl, entrada.usuarioId(), destino, "EN_PROCESO", ahora);
-            diligencias.completar(dsl, diligenciaId, entrada.aprobadaPor(), entrada.segundaRevisionPor(), ahora);
+            diligencias.completar(dsl, diligenciaId, ctx.usuarioId(), ahora);
+            return completarYPublicar(
+                    dsl, ctx, entrada.usuarioId(), diligenciaId, destino, false, ctx.usuarioId(), ahora);
+        });
+    }
 
+    /**
+     * Cierra la diligencia ya firmada: cierra la calificacion vigente, abre la nueva, y publica los topes que
+     * se desbloquean. Lo comparten la elevacion de quien no es PEP y la segunda revision de un PEP.
+     */
+    SalidaDiligencia completarYPublicar(
+            org.jooq.DSLContext dsl,
+            ContextoSesion ctx,
+            UUID usuarioId,
+            UUID diligenciaId,
+            NivelDeDiligencia destino,
+            boolean esPep,
+            UUID aprobadaPor,
+            OffsetDateTime ahora) {
+        {
             // R-UIF-11: cerrar antes de abrir, siempre en ese orden.
             NivelRiesgo riesgo = esPep ? NivelRiesgo.ALTO : NivelRiesgo.MEDIO;
-            calificaciones.cerrarVigente(dsl, entrada.usuarioId(), ahora);
+            calificaciones.cerrarVigente(dsl, usuarioId, ahora);
             calificaciones.calificar(
                     dsl,
-                    entrada.usuarioId(),
+                    usuarioId,
                     riesgo.name(),
                     destino.name(),
                     periodicidad.mesesPara(riesgo),
                     BigDecimal.ZERO,
-                    Optional.of(entrada.aprobadaPor()),
+                    Optional.of(aprobadaPor),
                     "Elevacion a " + destino,
                     ahora);
 
@@ -165,13 +190,13 @@ public class CU02ElevarDiligencia {
                             "debida_diligencia",
                             diligenciaId,
                             Map.of(
-                                    "usuarioId", entrada.usuarioId().toString(),
+                                    "usuarioId", usuarioId.toString(),
                                     "nivel", destino.name(),
                                     "nivelRiesgo", riesgo.name()),
                             UUID.fromString(ctx.traza().id())));
 
             return new SalidaDiligencia(diligenciaId, "COMPLETA", List.of(), nuevos);
-        });
+        }
     }
 
     private static final java.util.Set<String> TERMINADAS = java.util.Set.of("COMPLETA", "RECHAZADA", "VENCIDA");
@@ -192,12 +217,9 @@ public class CU02ElevarDiligencia {
     }
 
     public record EntradaDiligencia(
-            ClaveIdempotencia clave,
-            UUID usuarioId,
-            String nivelDestino,
-            List<String> tiposDeDocumento,
-            UUID aprobadaPor,
-            Optional<UUID> segundaRevisionPor) {}
+            ClaveIdempotencia clave, UUID usuarioId, String nivelDestino, List<String> tiposDeDocumento
+            // dec6: sin aprobadaPor ni segundaRevisionPor. El aprobador es el actor del token.
+            ) {}
 
     public record SalidaDiligencia(
             UUID diligenciaId, String estado, List<String> faltantes, List<TopeNuevo> limitesNuevos) {}

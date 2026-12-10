@@ -25,11 +25,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * H3.S5.M2 · El monitoreo decide si un retiro sale solo o queda retenido con su motivo.
+ * H3.S5.M2 · El monitoreo deja el motivo de su alerta en la orden; no la frena (F2.L4.M01: sin aprobacion humana).
  *
  * <p>Contra un DOBLE del puerto {@link MonitoreoDeRetiros} (la regla de Cumplimiento todavia no esta firmada,
- * regla 97.5.4): correcto (normal, sale sin persona), limite (justo en la regla, queda en revision con motivo) e
- * invalido (el monitoreo cae: el retiro no sale sin supervision). Lo verificado es el cableado contra PostgreSQL real;
+ * regla 97.5.4): correcto (normal, sale sin persona), limite (justo en la regla, sale AUTORIZADA con el motivo registrado) e
+ * invalido (el monitoreo cae: falla cerrado, el retiro no sale sin evaluar). Lo verificado es el cableado contra PostgreSQL real;
  * la regla de verdad queda pendiente de la firma de Cumplimiento.
  */
 class RetiroMonitoreoResilienciaTest extends BaseDeBilletera {
@@ -59,7 +59,6 @@ class RetiroMonitoreoResilienciaTest extends BaseDeBilletera {
                 puente,
                 proveedorDeRetiro,
                 new io.micrometer.core.instrument.simple.SimpleMeterRegistry(),
-                new StepUpYaConfirmado(),
                 monitoreo);
     }
 
@@ -84,7 +83,8 @@ class RetiroMonitoreoResilienciaTest extends BaseDeBilletera {
 
     private SalidaRetiro pedir(CU11RetirarSaldo cu, Escenario e, String monto, String clave) {
         return transaccion.execute(t -> cu.solicitar(
-                new EntradaRetiro(clave, e.cuenta(), bob(monto), bob("5.00"), e.instrumento(), true, true, false),
+                new EntradaRetiro(
+                        clave, e.cuenta(), bob(monto), bob("5.00"), e.instrumento(), true, true, Optional.empty()),
                 e.ctx()));
     }
 
@@ -102,20 +102,17 @@ class RetiroMonitoreoResilienciaTest extends BaseDeBilletera {
 
         assertThat(salida.estado()).isEqualTo("AUTORIZADA");
         assertThat(motivo(salida.ordenRetiroId())).isNull();
-        assertThat(contar(
-                        "SELECT count(*)::int FROM nucleo_financiero.orden_retiro WHERE id = ? AND NOT requiere_doble_aprobacion",
-                        salida.ordenRetiroId()))
-                .isEqualTo(1);
     }
 
     @Test
-    @DisplayName("limite: justo en la regla queda EN_REVISION con su motivo, retenido el saldo y visible al aprobador")
+    @DisplayName(
+            "limite: justo en la regla sale AUTORIZADA con su motivo registrado, saldo retenido y visible en la lectura")
     void enLaReglaQuedaRetenido() {
         Escenario e = escenario();
 
         SalidaRetiro salida = pedir(conMonitoreo(REGLA), e, "500.00", "mon-2");
 
-        assertThat(salida.estado()).isEqualTo("EN_REVISION");
+        assertThat(salida.estado()).isEqualTo("AUTORIZADA");
         assertThat(motivo(salida.ordenRetiroId())).isEqualTo("VELOCIDAD_ALTA");
         assertThat(contar(
                         "SELECT saldo_retenido::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?", e.cuenta()))
@@ -123,14 +120,13 @@ class RetiroMonitoreoResilienciaTest extends BaseDeBilletera {
         var lectura = new LecturaDeRetiroRepositorio().leer(dsl, salida.ordenRetiroId());
         assertThat(lectura).isPresent();
         assertThat(lectura.get().motivoRetencion()).isEqualTo("VELOCIDAD_ALTA");
-        assertThat(lectura.get().requiereDobleAprobacion()).isTrue();
         // Un centavo menos que la regla, sale solo.
         SalidaRetiro debajo = pedir(conMonitoreo(REGLA), e, "499.99", "mon-3");
         assertThat(debajo.estado()).isEqualTo("AUTORIZADA");
     }
 
     @Test
-    @DisplayName("invalido: si el monitoreo cae, el retiro no sale sin supervision: nada escrito y el saldo intacto")
+    @DisplayName("invalido: si el monitoreo cae, falla cerrado: nada escrito y el saldo intacto")
     void monitoreoCaidoFallaCerrado() {
         Escenario e = escenario();
         MonitoreoDeRetiros caido = retiro -> {

@@ -34,9 +34,7 @@ import org.springframework.http.MediaType;
  * declarado llegan al caso de uso, el permiso de VER no alcanza para OPERAR, y las reglas que decide la traducción (el
  * umbral de doble aprobación y la evidencia de segundo factor que manda).
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
@@ -134,21 +132,20 @@ class BilleteraFondeoWebTest extends BaseDeOperacionesWeb {
     }
 
     @Test
-    @DisplayName("retiro · por debajo del umbral NO pide doble aprobación; la evidenciaMfa manda sobre factorMfa")
+    @DisplayName("retiro · la evidenciaMfa manda sobre factorMfa")
     void retiroChico() throws Exception {
         when(segundoFactor.verificado(any(), eq(EVIDENCIA))).thenReturn(true);
 
         var entrada = retirar(retiro("100.00", ",\"evidenciaMfa\":\"" + EVIDENCIA + "\",\"factorMfa\":\"123456\""));
 
-        assertThat(entrada.getValue().requiereDobleAprobacion()).isFalse();
         assertThat(entrada.getValue().mfaVerificado()).isTrue();
     }
 
     @Test
-    @DisplayName("retiro · límite: EXACTAMENTE el umbral (5000.00) ya pide doble aprobación")
-    void retiroEnElUmbral() throws Exception {
-        assertThat(retirar(retiro("5000.00", "")).getValue().requiereDobleAprobacion())
-                .isTrue();
+    @DisplayName(
+            "retiro · F2.L4.M01: un retiro grande (50000.00) llega al caso de uso igual que uno chico, sin umbral de firmas")
+    void retiroGrandeSinUmbral() throws Exception {
+        assertThat(retirar(retiro("50000.00", "")).getValue().monto()).isEqualTo(bob("50000.00"));
     }
 
     @Test

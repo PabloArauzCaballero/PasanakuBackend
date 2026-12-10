@@ -397,6 +397,10 @@ Dado un operador con dos roles por el reemplazo deprecado
 Cuando se reemplazan conservando uno
 Entonces el que sigue conserva quién y cuándo lo otorgó
 Y solo se revoca el que sale
+
+Dada una transacción que ya tomó el candado de continuidad
+Cuando otra evalúa «no dejar sin administrador»
+Entonces espera hasta que la primera termina
 ```
 
 ## Ver también

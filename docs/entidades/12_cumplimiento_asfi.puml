@@ -111,7 +111,7 @@ package "Conocimiento del cliente (debida diligencia)" {
     - verificacionKycId: UUID <<M1>>
     - documentosRequeridos: Json
     - documentosRecibidos: Json
-    - estado: String <<PENDIENTE | EN_PROCESO | COMPLETA | OBSERVADA | RECHAZADA | VENCIDA>>
+    - estado: String <<PENDIENTE | EN_PROCESO | PENDIENTE_2DA | COMPLETA | OBSERVADA | RECHAZADA | VENCIDA>>
     - aprobadaPor: UUID
     - segundaRevisionPor: UUID
     - iniciadaEn: DateTime

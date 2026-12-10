@@ -39,7 +39,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * CU-149 · El ADMIN del socio retira saldo liberado a la cuenta verificada del negocio, con segundo factor y sin
  * comision (D15). Reusa {@link SolicitudDeRetiro} de CU-11: retencion primero, orden despues, misma idempotencia por
  * (cuenta, clave) y mismas condiciones duras. El proveedor NO se instruye aca (H8-01 / F3.S5.M2): la orden queda
- * AUTORIZADA (o EN_REVISION sobre el umbral de dos firmas) igual que el retiro de la persona.
+ * AUTORIZADA igual que el retiro de la persona (sin doble aprobacion: F2.L4.M01).
  *
  * <p>Orden de los controles: bandera (409 AP-CU149-01, sin tocar nada) → rol por publicidad (solo ADMIN, 403
  * AP-CU149-02) → segundo factor → la transaccion. Rol y segundo factor son llamadas remotas (publicidad, el consumo
@@ -62,7 +62,6 @@ public class CU149RetirarSaldoDelSocio {
     private final BilleteraDeSocioRepositorio libro;
     private final SolicitudDeRetiro solicitud;
     private final Dinero comision;
-    private final BigDecimal desdeCuandoSonDosFirmas;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     public CU149RetirarSaldoDelSocio(
@@ -80,8 +79,7 @@ public class CU149RetirarSaldoDelSocio {
             Outbox outbox,
             Reloj reloj,
             MeterRegistry metricas,
-            @Value("${aportaya.socios.retiros.comision:0.00}") BigDecimal comision,
-            @Value("${aportaya.retiro.doble-aprobacion-desde}") BigDecimal desdeCuandoSonDosFirmas) {
+            @Value("${aportaya.socios.retiros.comision:0.00}") BigDecimal comision) {
         this.datos = datos;
         this.escritura = new TransactionTemplate(transacciones);
         this.lectura = new TransactionTemplate(transacciones);
@@ -107,7 +105,6 @@ public class CU149RetirarSaldoDelSocio {
                 Counter.builder("withdrawal_approved_total").register(metricas),
                 Counter.builder("withdrawal_failed_total").register(metricas));
         this.comision = Dinero.de(comision, Moneda.BOB);
-        this.desdeCuandoSonDosFirmas = desdeCuandoSonDosFirmas;
     }
 
     public Solicitado solicitar(UUID socioId, Dinero monto, String evidenciaMfa, String clave, ContextoSesion ctx) {
@@ -116,21 +113,14 @@ public class CU149RetirarSaldoDelSocio {
         acceso.exigir(socioId, ctx, CU149CuentaDelNegocioDeSocio.SOLO_ADMIN, CodigoError.de(149, 2));
         boolean conEvidencia = evidenciaMfa != null && !evidenciaMfa.isBlank();
         boolean mfa = conEvidencia && segundoFactor.verificado(ctx.usuarioId(), evidenciaMfa);
-        boolean dosFirmas = monto.monto().compareTo(desdeCuandoSonDosFirmas) >= 0;
         // La cuenta y el destino se leen en la MISMA transaccion que escribe la orden: entre una y otra no entra otro
         // cambio de la cuenta del negocio.
-        return escritura.execute(t -> solicitarEnTransaccion(socioId, monto, clave, mfa, conEvidencia, dosFirmas, ctx));
+        return escritura.execute(t -> solicitarEnTransaccion(socioId, monto, clave, mfa, conEvidencia, ctx));
     }
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     private Solicitado solicitarEnTransaccion(
-            UUID socioId,
-            Dinero monto,
-            String clave,
-            boolean mfa,
-            boolean conEvidencia,
-            boolean dosFirmas,
-            ContextoSesion ctx) {
+            UUID socioId, Dinero monto, String clave, boolean mfa, boolean conEvidencia, ContextoSesion ctx) {
         var preparado = datos.conContexto(ctx, dsl -> {
             UUID cuenta = cuentas.deSocio(dsl, socioId, monto.moneda())
                     .orElseThrow(() -> new ErrorDeNegocio(
@@ -150,7 +140,6 @@ public class CU149RetirarSaldoDelSocio {
                             preparado.destino().id(),
                             mfa,
                             conEvidencia,
-                            dosFirmas,
                             Optional.empty()),
                     socioId,
                     new SolicitudDeRetiro.DestinoDelSocio(

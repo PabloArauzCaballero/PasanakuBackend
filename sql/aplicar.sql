@@ -455,6 +455,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 -- 2d''') L2.S1.M2: contract — quita las tablas de subastas y cesion de entregas (aborta si tienen filas).
 \ir 15_infra/contract_l2s1m2_subastas.sql
 
+-- 2d4) F2.L4.M01: contract — quita la doble aprobacion de retiros (aborta si queda una orden EN_REVISION).
+\ir 15_infra/contract_f2l4m01_doble_aprobacion.sql
+
 -- 3) Claves foráneas (después de todas las tablas)
 \ir 20_claves/01_identidad_usuarios.sql
 \ir 20_claves/02_grupos_turnos.sql

@@ -116,11 +116,18 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 1.3.0
+  version: 2.0.0
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    2.0.0 (2026-12-10) · dec6 L4 H1.S3.M2, INCOMPATIBLE: cuatro ojos reales en la diligencia (R-UIF-10). `EntradaDiligencia`
+    ya no lleva `aprobadaPor` ni `segundaRevisionPor` (el aprobador es el actor del token; quien los mande recibe 400 por
+    campo no declarado). Un PEP deja la diligencia en `PENDIENTE_2DA` y la completa OTRA persona con la operacion nueva
+    `confirmarSegundaRevisionDiligencia` (la misma persona recibe 422 `AP-CU02-05`; la base lo vuelve a comprobar con
+    `ck_ddd_cuatro_ojos`). `SalidaDiligencia.estado` suma `PENDIENTE_2DA`. Sin convivencia de la version anterior: ningun
+    cliente real enviaba esos campos (solo el simulado y el catalogo de operaciones). Supuesto a confirmar con Pablo.
 
     1.3.0 (2026-12-10) · H3.S7.M1, aditivo: `POST /reclamos/propios` (`ingresarReclamoPropio`), el ingreso HTTP del
     reclamo de quien lo hace (usuario del token; idempotente por `Idempotency-Key`; la salida trae `diasHabilesPlazo`). Ninguna operacion existente cambia.
@@ -177,8 +184,34 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaDiligencia' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU02-01 DOCUMENTACION_INSUFICIENTE - AP-CU02-02 REQUIERE_SEGUNDA_REVISION
+          # AP-CU02-01 DOCUMENTACION_INSUFICIENTE - AP-CU02-02 REQUIERE_SEGUNDA_REVISION (ya no se emite: el PEP queda en PENDIENTE_2DA)
           # AP-CU02-03 COINCIDENCIA_PENDIENTE     - AP-CU02-04 NIVEL_NO_ASCENDENTE
+
+  /cumplimiento/diligencias/{diligenciaId}/segunda-revision:
+    post:
+      operationId: confirmarSegundaRevisionDiligencia   # CU-02
+      summary: Dar la segunda revision de la diligencia de un PEP
+      description: >-
+        Cuatro ojos reales (R-UIF-10): la segunda revision la da OTRA persona que quien aprobo
+        primero, y las dos salen del token, nunca del cuerpo. No lleva cuerpo. Completa la
+        diligencia, abre la calificacion de riesgo alto y publica los topes nuevos.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: diligenciaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Diligencia completa (o la misma respuesta si el reintento ya la completo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDiligencia' }
+        '404': { description: No existe la diligencia }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU02-05 MISMA_PERSONA (quien aprobo primero no da la segunda revision)
+          # AP-CU02-06 NO_ESPERA_SEGUNDA_REVISION (la diligencia no esta en PENDIENTE_2DA)
 
   /cumplimiento/usuarios/{usuarioId}/pep:
     post:
@@ -1450,7 +1483,7 @@ components:
     EntradaDiligencia:
       type: object
       additionalProperties: false
-      required: [nivelDestino, documentos, aprobadaPor]
+      required: [nivelDestino, documentos]
       properties:
         nivelDestino: { type: string, enum: [ESTANDAR, AMPLIADA, REFORZADA] }
         documentos:
@@ -1463,15 +1496,13 @@ components:
               tipo: { type: string }
               url:  { type: string, format: uri }
               hash: { type: string, minLength: 64, maxLength: 64 }
-        aprobadaPor:        { type: string, format: uuid }
-        segundaRevisionPor: { type: string, format: uuid }
     SalidaDiligencia:
       type: object
       additionalProperties: false
       required: [diligenciaId, estado, faltantes, limitesNuevos]
       properties:
         diligenciaId: { type: string, format: uuid }
-        estado:       { type: string, enum: [EN_PROCESO, COMPLETA, OBSERVADA] }
+        estado:       { type: string, enum: [EN_PROCESO, COMPLETA, OBSERVADA, PENDIENTE_2DA] }
         faltantes:    { type: array, items: { type: string } }
         limitesNuevos:
           type: array

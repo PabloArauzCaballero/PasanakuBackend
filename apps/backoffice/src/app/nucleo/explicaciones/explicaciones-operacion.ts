@@ -15,27 +15,15 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
   vistas: {
     '/operacion': {
       sistemas:
-        'Vista de coordinación operativa que agrega el estado de las órdenes en tránsito, retiros pendientes de firma, solicitudes escaladas y alertas de custodia consumiendo endpoints del servicio de tesorería y billetera.',
+        'Vista de coordinación operativa que agrega el estado de las órdenes en tránsito, solicitudes escaladas y alertas de custodia consumiendo endpoints del servicio de tesorería y billetera.',
       negocio:
-        'Resumen de las tareas que el equipo de operaciones debe resolver hoy. Prioriza lo urgente: retiros de dinero solicitados por los usuarios, aclaraciones de pagos no reconocidos y grupos que necesitan asistencia para cerrar su ciclo con éxito.',
+        'Resumen de las tareas que el equipo de operaciones debe resolver hoy. Prioriza lo urgente: aclaraciones de pagos no reconocidos y grupos que necesitan asistencia para cerrar su ciclo con éxito.',
     },
     '/operacion/estado': {
       sistemas:
         'Visualiza el estado de la máquina de estados de los grupos de pasanaku: FORMACION -> SORTEO -> ACTIVO -> FINALIZADO (o DISUELTO). Verifica que cada transición cumpla las invariantes del contrato inteligente y que las firmas de compromiso criptográfico estén registradas.',
       negocio:
         'Muestra en qué etapa está cada grupo de pasanaku. Permite saber si un grupo ya completó sus miembros, si el sorteo de números se realizó de forma limpia y transparente, y si los turnos de entrega se están cumpliendo sin atrasos.',
-    },
-    '/operacion/retiros': {
-      sistemas:
-        'Bandeja de órdenes de retiro que superan el umbral automático de seguridad o provienen de cuentas con patrones inusuales. Requiere el permiso `RETIRO_APROBAR`. Consulta la tabla `ordenes_retiro` donde `estado = EN_REVISION`.',
-      negocio:
-        'Control de seguridad para proteger los ahorros de la gente ante posibles hackeos o fraudes. Cuando un usuario pide retirar una suma grande a su cuenta de banco, un operador humano verifica la legitimidad de la solicitud antes de que el dinero salga de la cuenta de custodia.',
-    },
-    '/operacion/retiros/[ordenId]': {
-      sistemas:
-        'Pantalla de segunda firma (segregación de funciones de 4 ojos). El operador que aprueba debe ser diferente al que originó la orden. Al confirmar, se invoca `POST /operaciones/retiros/{id}/aprobar` con token de un solo uso y clave de idempotencia, encolando el desembolso hacia la pasarela bancaria.',
-      negocio:
-        'Regla de los "cuatro ojos": ninguna persona sola puede autorizar la salida de dinero importante. Esta pantalla exige que un segundo responsable revise los datos bancarios del beneficiario y autorice formalmente la transferencia, garantizando que el dinero llegue al dueño correcto.',
     },
     '/operacion/reclamos': {
       sistemas:

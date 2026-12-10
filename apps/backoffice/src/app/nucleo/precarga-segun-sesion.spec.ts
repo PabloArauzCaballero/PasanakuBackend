@@ -22,7 +22,7 @@ describe('PrecargaSegunSesion', () => {
   }
 
   it('correcto: una ruta cuya guardia deja pasar se carga (sesión abierta + permiso de sección)', async () => {
-    sesion.abrir('t', ['RETIRO_APROBAR'], 'oficial')
+    sesion.abrir('t', ['RECARGA_VER'], 'oficial')
     const { load, valores } = correr({ path: 'operacion', canMatch: [requiereSesion(), requierePermiso('ver:operacion')], loadChildren: () => [] })
     expect(await valores).toEqual(['cargado'])
     expect(load).toHaveBeenCalledOnce()

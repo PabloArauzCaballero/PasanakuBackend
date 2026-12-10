@@ -10,7 +10,7 @@ import { SISTEMAS, servir } from './apoyo/tableros-sinteticos'
  * pantallas de abajo son las reales (la de outbox lee del mock).
  */
 const P = 'h2'
-const PERMISOS = ['TABLERO_SISTEMAS_VER', 'ACCESOS_ADMINISTRAR', 'VERIFICACION_RESOLVER', 'RETIRO_APROBAR', 'CONTABILIDAD_ERP_CERRAR']
+const PERMISOS = ['TABLERO_SISTEMAS_VER', 'ACCESOS_ADMINISTRAR', 'VERIFICACION_RESOLVER', 'RECARGA_VER', 'CONTABILIDAD_ERP_CERRAR']
 
 test('escritorio: grupos, pestañas de la sección activa, migas y título; capturas en 3 anchos × 2 temas', async ({ page }) => {
   await servir(page, '/indicadores', { cuerpo: SISTEMAS })

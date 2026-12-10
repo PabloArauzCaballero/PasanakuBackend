@@ -69,6 +69,17 @@ public class EvaluacionProductoRepositorio {
                 == 1;
     }
 
+    /**
+     * Hecho del servidor: el acta existe y la base la guardo con quorum. El quorum lo resolvio CU-94 al cerrar el
+     * acta; nadie lo declara en una peticion.
+     */
+    public boolean actaConQuorum(DSLContext dsl, String numeroDeActa) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(DSL.table(DSL.name("cumplimiento", "acta_comite")))
+                .where(DSL.field("numero", String.class).eq(numeroDeActa))
+                .and(DSL.field("cumple_quorum", Boolean.class).isTrue()));
+    }
+
     public Optional<Evaluacion> porId(DSLContext dsl, UUID id) {
         return dsl.select(
                         DSL.field("id", UUID.class),

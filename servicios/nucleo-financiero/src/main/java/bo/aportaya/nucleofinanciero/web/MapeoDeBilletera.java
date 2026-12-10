@@ -190,11 +190,9 @@ final class MapeoDeBilletera {
         salida.setCosto(dinero(bo.aportaya.plataforma.dominio.Dinero.de(o.costo(), moneda)));
         salida.setNeto(dinero(bo.aportaya.plataforma.dominio.Dinero.de(o.neto(), moneda)));
         salida.setMfaVerificado(o.mfaVerificado());
-        salida.setRequiereDobleAprobacion(o.requiereDobleAprobacion());
         salida.setMotivoRetencion(o.motivoRetencion());
         salida.setSolicitadaEn(o.solicitadaEn());
         salida.setVentanaEnfriamientoHasta(o.ventanaEnfriamientoHasta());
-        salida.setAprobadaPor(o.aprobadaPor());
         var destino = new bo.aportaya.nucleofinanciero.web.generado.modelo.DestinoDeRetiro();
         destino.setTipo(o.destinoTipo());
         destino.setEntidadFinanciera(o.destinoEntidad());
@@ -209,7 +207,6 @@ final class MapeoDeBilletera {
                         ? bo.aportaya.nucleofinanciero.web.generado.modelo.DestinoDeRetiro.EnfriamientoEnum.VIGENTE
                         : bo.aportaya.nucleofinanciero.web.generado.modelo.DestinoDeRetiro.EnfriamientoEnum.CUMPLIDO);
         salida.setDestino(destino);
-        salida.setPuedeDecidir(v.puedeDecidir());
         return salida;
     }
 }

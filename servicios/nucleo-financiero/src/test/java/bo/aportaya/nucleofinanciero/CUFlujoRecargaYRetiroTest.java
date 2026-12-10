@@ -58,8 +58,8 @@ class CUFlujoRecargaYRetiroTest extends BaseDeBilletera {
     }
 
     private Dinero retirarYPagar(Dinero monto, String clave) {
-        var solicitud = transaccion.execute(t -> retiroCU.solicitar(
-                new EntradaRetiro(clave, cuenta, monto, COSTO, instrumento, true, true, false), ctx));
+        var solicitud = transaccion.execute(
+                t -> retiroCU.solicitar(new EntradaRetiro(clave, cuenta, monto, COSTO, instrumento, true, true), ctx));
         assertThat(solicitud.estado()).isEqualTo("AUTORIZADA");
         transaccion.execute(t -> retiroCU.instruirPago(solicitud.ordenRetiroId(), ctx));
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(solicitud.ordenRetiroId(), ctx));
@@ -115,8 +115,7 @@ class CUFlujoRecargaYRetiroTest extends BaseDeBilletera {
         Dinero deMas = Dinero.de(recarga.monto().add(new BigDecimal("0.01")).toPlainString(), Moneda.BOB);
 
         assertThatThrownBy(() -> transaccion.execute(t -> retiroCU.solicitar(
-                        new EntradaRetiro("flujo-retiro-centavo", cuenta, deMas, COSTO, instrumento, true, true, false),
-                        ctx)))
+                        new EntradaRetiro("flujo-retiro-centavo", cuenta, deMas, COSTO, instrumento, true, true), ctx)))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU11-01"));

@@ -43,7 +43,7 @@ record EscenarioDeRetiro(UUID usuario, UUID cuenta, UUID instrumento, ContextoSe
     }
 
     EntradaRetiro pedido(String clave, String monto, String costo) {
-        return new EntradaRetiro(clave, cuenta, bob(monto), bob(costo), instrumento, true, false);
+        return new EntradaRetiro(clave, cuenta, bob(monto), bob(costo), instrumento, true);
     }
 
     SalidaRetiro solicitar(String clave, String monto, String costo) {
