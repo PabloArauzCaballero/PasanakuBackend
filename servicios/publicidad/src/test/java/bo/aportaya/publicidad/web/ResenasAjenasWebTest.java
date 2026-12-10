@@ -57,9 +57,6 @@ class ResenasAjenasWebTest {
     private MockMvc mvc;
 
     @MockitoBean
-    private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
-
-    @MockitoBean
     private CU110AltaDeAnunciante cu110;
 
     @MockitoBean

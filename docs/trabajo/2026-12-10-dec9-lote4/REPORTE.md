@@ -84,7 +84,7 @@ Gates corridos tras el merge con `origin/dev`: `verificar_matriz_negativa.py` (0
 ## Desvíos del plan
 
 - Sin plan propio (regla 1 de la tanda); solo se editaron filas de planes de origen.
-- Se agregó el mock de `PropiedadDeAnunciante` en `ResenasAjenasWebTest` y `RecursoAjenoDeResenasWebTest` (publicidad): estaban en rojo en `pablo/tren4-20261210` (`git show origin/pablo/tren4-20261210:…` → el controlador depende de `PropiedadDeAnunciante` y los tests no la mockean; clase `TEST_BUG`). Corrección mínima, sin debilitar aserciones.
+- Los dos webTest de reseñas de publicidad estaban en rojo en `tren4` (falta del mock de `PropiedadDeAnunciante`); `tren4` los arregló en 47ecf4466 y esta rama quedó con su versión (mi arreglo duplicado se retiró tras el merge).
 - Se agregó el vínculo declarado de tres operaciones en `scripts/verificar_matriz_negativa.py` (solo vínculos; `EXCEPCIONES` intacto).
 
 ## Riesgos residuales y deuda
