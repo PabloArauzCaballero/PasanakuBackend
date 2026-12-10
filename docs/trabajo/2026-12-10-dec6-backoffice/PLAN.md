@@ -14,4 +14,4 @@
 **DoD:** `generar_semillas.py` ×2 sin diff · test de equivalencia/SoD en verde.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Reparto de los 8 roles nuevos por equivalencia declarada | 7 roles = permisos del equivalente; `MERCHANT_OPERATIONS` sin permisos (comercios fuera de alcance) | `python3 -I scripts/generar_semillas.py` ×2 | TODO |
+| H1.S1.M1 | Reparto de los 8 roles nuevos por equivalencia declarada | 7 roles = permisos del equivalente; `MERCHANT_OPERATIONS` sin permisos (comercios fuera de alcance) | `python3 -I scripts/generar_semillas.py` ×2 + `SegregacionDeFuncionesTest` 25/25 | HECHO (`evidencia/h1-roles-permisos.txt`, `evidencia/h1-segregacion.txt`) |
