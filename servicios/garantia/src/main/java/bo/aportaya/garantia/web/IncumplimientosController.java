@@ -91,9 +91,7 @@ public class IncumplimientosController implements IncumplimientosApi {
 
         // dec9 lote5 (H3.S1.M1, garantia 5.0.0): el monto involucrado y los dias de mora los afirma aportes, no el
         // cliente.
-        var salida = declarador.declarar(
-                MapeoDeDeclaracion.de(cuerpo),
-                sesion.actual());
+        var salida = declarador.declarar(MapeoDeDeclaracion.de(cuerpo), sesion.actual());
 
         var respuesta = new SalidaDeclaracion();
         respuesta.setExpedienteId(salida.expedienteId());
