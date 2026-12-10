@@ -71,7 +71,7 @@ class CU63Test extends BaseDeCU63 {
 
     @Test
     @DisplayName(
-            "Dado un reemplazo por invitación · Cuando el participante que sale vota · Entonces su voto pondera por sus cupos (ya no existe la abstención forzada de la expulsión)")
+            "Dado un reemplazo por invitación · Cuando el participante que sale vota · Entonces su voto pondera por sus cupos")
     void criterio2() {
         UUID grupo = fixtura.grupoConformado(4);
         List<UUID> participantes = fixtura.participantesConCupo(grupo, 4);

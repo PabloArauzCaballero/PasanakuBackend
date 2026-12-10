@@ -36015,24 +36015,6 @@
      ]
     },
     {
-     "casoDeUso": "CU-63",
-     "titulo": "Proponer y votar un acuerdo",
-     "endpoints": [
-      {
-       "servicio": "grupos",
-       "metodo": "POST",
-       "ruta": "/acuerdos",
-       "operationId": "proponerAcuerdo"
-      },
-      {
-       "servicio": "grupos",
-       "metodo": "POST",
-       "ruta": "/acuerdos/{acuerdoId}/votos",
-       "operationId": "votarAcuerdo"
-      }
-     ]
-    },
-    {
      "casoDeUso": "CU-66",
      "titulo": "Reemplazar a un participante moroso",
      "endpoints": [

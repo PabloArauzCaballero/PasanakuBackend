@@ -19,7 +19,7 @@ class CU65Test extends BaseDeCU65 {
 
     @Test
     @DisplayName(
-            "H3.S4.M4 · quien no cobró y se retira de un grupo en curso: libera el cupo ya y recupera lo aportado (Bs 1.500) AL CIERRE del ciclo, una sola vez")
+            "Dado un participante que aún no cobró y aportó Bs 1.500 sin deuda · Cuando solicita el retiro · Entonces la posición es ACREEDORA por Bs 1.500 · Y el momento de liquidación es AL_CIERRE_DEL_CICLO")
     void criterio1() {
         UUID participante = participanteActivo("EN_CURSO");
 
@@ -47,7 +47,7 @@ class CU65Test extends BaseDeCU65 {
 
     @Test
     @DisplayName(
-            "H3.S4.M4 · quien ya cobró y todavía debe aportes NO se retira: 422 AP-CU65-02 con el monto, y no queda ninguna solicitud ni cambia su estado")
+            "Dado un participante que ya cobró su turno y todavía debe aportes · Cuando solicita el retiro · Entonces se rechaza con AP-CU65-02 y su estado no cambia")
     void criterio2() {
         UUID participante = participanteActivo("EN_CURSO");
 
@@ -60,7 +60,7 @@ class CU65Test extends BaseDeCU65 {
 
     @Test
     @DisplayName(
-            "H3.S4.M4 · límite: quien cobró y ya no debe nada (posición neutra) se retira al instante, sin esperar el cierre")
+            "Dado un participante que ya cobró su turno y no debe nada · Cuando solicita el retiro · Entonces se retira al instante, sin esperar el cierre")
     void quienCobroYNoDebeSeRetira() {
         UUID participante = participanteActivo("EN_CURSO");
 
