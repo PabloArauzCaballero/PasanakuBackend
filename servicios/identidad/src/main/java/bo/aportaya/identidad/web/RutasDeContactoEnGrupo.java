@@ -39,6 +39,6 @@ abstract class RutasDeContactoEnGrupo extends RutasDeParticipantes {
     @Permiso("PARTICIPANTE")
     public ResponseEntity<ContactoEnGrupo> consultarContactoEnGrupo(UUID grupoId, UUID usuarioId) {
         Traza.marcarCasoDeUso("CU-69", grupoId.toString());
-        return ResponseEntity.ok(new ContactoEnGrupo(contactos.ejecutar(grupoId, usuarioId, sesion.actual())));
+        return ResponseEntity.ok(new ContactoEnGrupo(contactos.ejecutar(grupoId, usuarioId, sesion.actual(), OrigenDeLaPeticion.ip())));
     }
 }

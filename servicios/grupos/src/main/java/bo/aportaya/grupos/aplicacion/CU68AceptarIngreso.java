@@ -3,6 +3,7 @@ package bo.aportaya.grupos.aplicacion;
 import bo.aportaya.grupos.dominio.DecisionDeIngreso;
 import bo.aportaya.grupos.infraestructura.AdmisionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -209,34 +210,69 @@ public class CU68AceptarIngreso {
         });
     }
 
-    @Transactional(readOnly = true)
-    public List<DecisionDeIngreso> historial(UUID solicitudId, ContextoSesion ctx) {
+    /** D9 (H7.S5.M2 fila 18): leer las decisiones sobre la solicitud de otra persona deja rastro sobre ella. */
+    @Transactional
+    public List<DecisionDeIngreso> historial(UUID solicitudId, ContextoSesion ctx, String ipOrigen) {
         return datos.conContexto(ctx, dsl -> {
             var solicitud = admision.ver(dsl, solicitudId);
             boolean backoffice = "BACKOFFICE".equals(ctx.rol()) || "ADMIN_PLATAFORMA".equals(ctx.rol());
             if (!backoffice && !admision.esAdministrador(dsl, solicitud.grupoId(), ctx.usuarioId())) {
                 throw error("El expediente de decisión requiere permisos de revisión.");
             }
-            return admision.historial(dsl, solicitudId);
+            var decisiones = admision.historial(dsl, solicitudId);
+            rastro(dsl, ctx, List.of(solicitud.usuarioId()), ipOrigen, "CU-68: historial de decisiones de admision");
+            return decisiones;
+        });
+    }
+
+    /**
+     * D9 (H7.S5.M2 fila 17): una fila de rastro por postulante listado. La lee quien administra el grupo o el
+     * backoffice, no el postulante: el INSERT va con el contexto de sistema, acotado a esa escritura. Sin origen no se
+     * lee.
+     */
+    private static void rastro(
+            org.jooq.DSLContext dsl, ContextoSesion ctx, List<UUID> afectados, String ipOrigen, String motivo) {
+        OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
+        Datos.comoSistema(dsl, () -> {
+            afectados.stream()
+                    .distinct()
+                    .forEach(persona -> RastroDeLectura.registrar(
+                            dsl, ctx.usuarioId(), persona, "FICHA_PARTICIPANTE", motivo, ipOrigen, ahora));
+            return null;
         });
     }
 
     /** La cola del organizador: solo PENDIENTES, la mas antigua primero. */
-    @Transactional(readOnly = true)
-    public List<Solicitud> pendientes(UUID grupoId, ContextoSesion ctx) {
-        return directo.pendientes(grupoId, ctx);
+    @Transactional
+    public List<Solicitud> pendientes(UUID grupoId, ContextoSesion ctx, String ipOrigen) {
+        var filas = directo.pendientes(grupoId, ctx);
+        datos.conContexto(ctx, dsl -> {
+            rastro(dsl, ctx, filas.stream().map(Solicitud::usuarioId).toList(), ipOrigen, "CU-68: solicitudes pendientes del grupo (GRUPO_ADMINISTRAR)");
+            return null;
+        });
+        return filas;
     }
 
     /** La bandeja general del backoffice (H4.B.M1), de todos los grupos: {@link BandejaDeAdmisiones}. */
-    @Transactional(readOnly = true)
-    public List<FilaDeBandeja> bandeja(String estado, Integer limite, ContextoSesion ctx) {
-        return bandeja.leer(estado, limite, ctx);
+    @Transactional
+    public List<FilaDeBandeja> bandeja(String estado, Integer limite, ContextoSesion ctx, String ipOrigen) {
+        var filas = bandeja.leer(estado, limite, ctx);
+        datos.conContexto(ctx, dsl -> {
+            rastro(dsl, ctx, filas.stream().map(FilaDeBandeja::usuarioId).toList(), ipOrigen, "CU-68: bandeja de admisiones (SOLICITUD_INGRESO_VER)");
+            return null;
+        });
+        return filas;
     }
 
     /** D7: las solicitudes pendientes que escalaron al backoffice a las 48 h sin respuesta del organizador. */
-    @Transactional(readOnly = true)
-    public List<FilaDeBandeja> escaladas(Integer limite, ContextoSesion ctx) {
-        return bandeja.escaladas(limite, ctx);
+    @Transactional
+    public List<FilaDeBandeja> escaladas(Integer limite, ContextoSesion ctx, String ipOrigen) {
+        var filas = bandeja.escaladas(limite, ctx);
+        datos.conContexto(ctx, dsl -> {
+            rastro(dsl, ctx, filas.stream().map(FilaDeBandeja::usuarioId).toList(), ipOrigen, "CU-68: solicitudes escaladas (SOLICITUD_INGRESO_VER)");
+            return null;
+        });
+        return filas;
     }
 
     @Transactional

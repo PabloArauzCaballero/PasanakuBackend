@@ -82,8 +82,8 @@ public class AdmisionDelGrupo {
         return salida(resolver ? admision.resolver(entrada, ctx) : admision.proponer(entrada, ctx));
     }
 
-    public List<DecisionIngreso> historial(UUID solicitud, ContextoSesion ctx) {
-        return admision.historial(solicitud, ctx).stream()
+    public List<DecisionIngreso> historial(UUID solicitud, ContextoSesion ctx, String ipOrigen) {
+        return admision.historial(solicitud, ctx, ipOrigen).stream()
                 .map(AdmisionDelGrupo::salida)
                 .toList();
     }

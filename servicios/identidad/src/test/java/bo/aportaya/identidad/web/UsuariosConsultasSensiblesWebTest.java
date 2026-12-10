@@ -142,7 +142,7 @@ class UsuariosConsultasSensiblesWebTest {
         @Test
         @DisplayName("CU-69 · buscar por telefono devuelve existe + id, y nada mas")
         void buscarPorTelefono() throws Exception {
-            when(busqueda.ejecutar(any(), any())).thenReturn(Optional.of(USUARIO));
+            when(busqueda.ejecutar(any(), any(), any())).thenReturn(Optional.of(USUARIO));
 
             String cuerpo = mvc.perform(get("/usuarios/por-telefono")
                             .param("telefono", "+59171234567")
@@ -165,7 +165,7 @@ class UsuariosConsultasSensiblesWebTest {
         @Test
         @DisplayName("CU-69 · si no existe, contesta que no y no inventa un identificador")
         void telefonoQueNoExiste() throws Exception {
-            when(busqueda.ejecutar(any(), any())).thenReturn(Optional.empty());
+            when(busqueda.ejecutar(any(), any(), any())).thenReturn(Optional.empty());
 
             mvc.perform(get("/usuarios/por-telefono")
                             .param("telefono", "+59171234567")

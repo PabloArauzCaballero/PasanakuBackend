@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.infraestructura;
 
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.util.Optional;
@@ -21,11 +22,25 @@ public class ContactoEnGrupoRepositorio {
         this.datos = datos;
     }
 
-    public Optional<String> telefono(UUID usuarioId, ContextoSesion ctx) {
+    /** D9 (H7.S5.M2 fila 1): leer el telefono de otra persona deja rastro en la misma transaccion; sin origen no se lee. */
+    public Optional<String> telefono(UUID usuarioId, ContextoSesion ctx, String ipOrigen) {
         ContextoSesion interno =
                 ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        return datos.conContexto(interno, dsl -> Optional.ofNullable(
-                        dsl.fetchOne("SELECT telefono_e164 FROM identidad.usuario WHERE id = ?", usuarioId))
-                .map(fila -> fila.get(0, String.class)));
+        return datos.conContexto(interno, dsl -> {
+            Optional<String> telefono = Optional.ofNullable(
+                            dsl.fetchOne("SELECT telefono_e164 FROM identidad.usuario WHERE id = ?", usuarioId))
+                    .map(fila -> fila.get(0, String.class));
+            if (telefono.isPresent()) {
+                RastroDeLectura.registrar(
+                        dsl,
+                        ctx.usuarioId(),
+                        usuarioId,
+                        "TELEFONO",
+                        "CU-69: contacto de un integrante del grupo (PARTICIPANTE)",
+                        ipOrigen,
+                        java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+            }
+            return telefono;
+        });
     }
 }

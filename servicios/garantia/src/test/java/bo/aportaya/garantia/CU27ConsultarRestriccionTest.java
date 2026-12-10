@@ -74,7 +74,7 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
     }
 
     private ConsultarRestriccion.Restriccion consultar(UUID usuario) {
-        return transaccion.execute(t -> consulta.ejecutar(usuario, contextoDe(usuario)));
+        return transaccion.execute(t -> consulta.ejecutar(usuario, contextoDe(usuario), "10.0.0.8"));
     }
 
     @Test
@@ -170,5 +170,36 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
         assertThat(r.moneda()).isEmpty();
         assertThat(r.porMoneda()).isEmpty();
         assertThat(r.montoQueLaLevanta()).isEqualByComparingTo(BigDecimal.ZERO);
+    }
+
+    @Test
+    @DisplayName("D9 fila 16: con el rol real, consultar a un TERCERO deja 1 fila de rastro sobre el; sin origen no se lee")
+    void consultarUnTerceroDejaRastro() {
+        UUID usuario = fixtura.usuario();
+        UUID organizador = fixtura.usuario();
+
+        transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_garantia");
+            return consulta.ejecutar(usuario, contextoDe(organizador), "10.0.0.8");
+        });
+
+        assertThat(((Number) dsl.fetchValue(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
+                                        + " AND usuario_afectado_id = ?",
+                                organizador,
+                                usuario))
+                        .longValue())
+                .isEqualTo(1);
+
+        UUID otro = fixtura.usuario();
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.execute(t -> {
+                    dsl.execute("SET LOCAL ROLE svc_garantia");
+                    return consulta.ejecutar(usuario, contextoDe(otro), null);
+                }))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(((Number) dsl.fetchValue(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", otro))
+                        .longValue())
+                .isZero();
     }
 }

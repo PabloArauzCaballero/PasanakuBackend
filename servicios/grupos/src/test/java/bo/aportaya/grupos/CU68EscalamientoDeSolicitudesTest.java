@@ -38,9 +38,9 @@ class CU68EscalamientoDeSolicitudesTest extends BaseDeCU68 {
 
     private List<CU68AceptarIngreso.FilaDeBandeja> escaladas() {
         var ctx = ContextoSesion.de(
-                UUID.randomUUID(), "SOPORTE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "SOPORTE", new Traza(UUID.randomUUID().toString()));
         return transaccion.execute(
-                e -> new CU68AceptarIngreso(new Datos(dsl), new Outbox("grupos")).escaladas(200, ctx));
+                e -> new CU68AceptarIngreso(new Datos(dsl), new Outbox("grupos")).escaladas(200, ctx, "10.0.0.8"));
     }
 
     private UUID solicitud(UUID grupo, String estado, String haceCuanto) {

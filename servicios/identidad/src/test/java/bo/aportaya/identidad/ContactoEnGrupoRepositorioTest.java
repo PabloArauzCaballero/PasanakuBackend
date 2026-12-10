@@ -72,7 +72,7 @@ class ContactoEnGrupoRepositorioTest {
 
     private static String consultar(boolean comparten, UUID quienPregunta, UUID otro) {
         var caso = new ConsultarContactoEnGrupo(new GruposDoble(comparten), repositorio);
-        return transaccion.execute(s -> caso.ejecutar(UUID.randomUUID(), otro, de(quienPregunta)));
+        return transaccion.execute(s -> caso.ejecutar(UUID.randomUUID(), otro, de(quienPregunta), "10.0.0.8"));
     }
 
     @Test
@@ -100,5 +100,37 @@ class ContactoEnGrupoRepositorioTest {
         UUID ana = fixtura.usuario(telefono());
 
         assertThatThrownBy(() -> consultar(true, ana, UUID.randomUUID())).isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test
+    @DisplayName("D9 fila 1: con el rol real del servicio, leer el contacto de otra persona deja 1 fila de rastro; sin origen no se lee")
+    void contactoDejaRastroConElRolReal() {
+        UUID beto = fixtura.usuario(telefono());
+        UUID ana = fixtura.usuario(telefono());
+        var caso = new ConsultarContactoEnGrupo(new GruposDoble(true), repositorio);
+
+        transaccion.execute(s -> {
+            dsl.execute("SET LOCAL ROLE svc_identidad");
+            return caso.ejecutar(UUID.randomUUID(), beto, de(ana), "10.0.0.8");
+        });
+
+        assertThat(((Number) dsl.fetchValue(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
+                                        + " AND usuario_afectado_id = ? AND tipo_dato = 'TELEFONO'",
+                                ana,
+                                beto))
+                        .longValue())
+                .isEqualTo(1);
+
+        UUID carla = fixtura.usuario(telefono());
+        assertThatThrownBy(() -> transaccion.execute(s -> {
+                    dsl.execute("SET LOCAL ROLE svc_identidad");
+                    return caso.ejecutar(UUID.randomUUID(), beto, de(carla), null);
+                }))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(((Number) dsl.fetchValue(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", carla))
+                        .longValue())
+                .isZero();
     }
 }

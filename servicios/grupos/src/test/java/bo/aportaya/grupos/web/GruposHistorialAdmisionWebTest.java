@@ -108,12 +108,12 @@ class GruposHistorialAdmisionWebTest {
     @DisplayName(
             "backoffice con SOLICITUD_INGRESO_VER (ADMIN_PLATAFORMA) llega al caso de uso: ya no es 403 de la guardia")
     void backofficeLlegaAlExpediente() throws Exception {
-        when(admision.historial(any(), any())).thenReturn(List.of());
+        when(admision.historial(any(), any(), any())).thenReturn(List.of());
 
         mvc.perform(get(RUTA, SOLICITUD).with(Sesiones.como("ADMIN_PLATAFORMA", "SOLICITUD_INGRESO_VER")))
                 .andExpect(status().isOk());
 
-        verify(admision).historial(any(), any());
+        verify(admision).historial(any(), any(), any());
     }
 
     @Test
@@ -121,7 +121,7 @@ class GruposHistorialAdmisionWebTest {
             "el administrador del grupo (ORGANIZADOR con GRUPO_ADMINISTRAR) y el participante siguen llegando al caso"
                     + " de uso")
     void administradorYParticipanteLlegan() throws Exception {
-        when(admision.historial(any(), any())).thenReturn(List.of());
+        when(admision.historial(any(), any(), any())).thenReturn(List.of());
 
         mvc.perform(get(RUTA, SOLICITUD).with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
                 .andExpect(status().isOk());

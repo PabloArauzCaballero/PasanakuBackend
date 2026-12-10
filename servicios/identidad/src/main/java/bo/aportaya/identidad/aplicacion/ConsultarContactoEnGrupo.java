@@ -23,10 +23,10 @@ public class ConsultarContactoEnGrupo {
         this.contactos = contactos;
     }
 
-    public String ejecutar(UUID grupoId, UUID usuarioId, ContextoSesion ctx) {
+    public String ejecutar(UUID grupoId, UUID usuarioId, ContextoSesion ctx, String ipOrigen) {
         if (!grupos.compartenGrupo(grupoId, usuarioId)) {
             throw new AccessDeniedException("no comparte el grupo");
         }
-        return contactos.telefono(usuarioId, ctx).orElseThrow(() -> new AccessDeniedException("no comparte el grupo"));
+        return contactos.telefono(usuarioId, ctx, ipOrigen).orElseThrow(() -> new AccessDeniedException("no comparte el grupo"));
     }
 }

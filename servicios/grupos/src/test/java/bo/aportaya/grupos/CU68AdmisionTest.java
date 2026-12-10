@@ -48,7 +48,7 @@ class CU68AdmisionTest extends BaseDeCU68 {
     }
 
     private java.util.List<bo.aportaya.grupos.dominio.DecisionDeIngreso> historial() {
-        return transaccion.execute(tx -> admision.historial(solicitud, backoffice));
+        return transaccion.execute(tx -> admision.historial(solicitud, backoffice, "10.0.0.8"));
     }
 
     private Entrada propuesta(String decision, int revision) {
@@ -136,7 +136,7 @@ class CU68AdmisionTest extends BaseDeCU68 {
         var ajeno = sesion(fixtura.usuario(), "ORGANIZADOR");
         assertThatThrownBy(() -> transaccion.execute(tx -> admision.proponer(propuesta("ACEPTAR", 0), ajeno)))
                 .isInstanceOf(ErrorDeNegocio.class);
-        assertThatThrownBy(() -> transaccion.execute(tx -> admision.historial(solicitud, ajeno)))
+        assertThatThrownBy(() -> transaccion.execute(tx -> admision.historial(solicitud, ajeno, "10.0.0.8")))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
 
@@ -150,9 +150,9 @@ class CU68AdmisionTest extends BaseDeCU68 {
         // Los que SI: backoffice (ADMIN_PLATAFORMA) y el administrador de ESTE grupo.
         var adminPlataforma = sesion(fixtura.usuario(), "ADMIN_PLATAFORMA");
         java.util.List<bo.aportaya.grupos.dominio.DecisionDeIngreso> delBackoffice =
-                transaccion.execute(tx -> admision.historial(solicitud, adminPlataforma));
+                transaccion.execute(tx -> admision.historial(solicitud, adminPlataforma, "10.0.0.8"));
         java.util.List<bo.aportaya.grupos.dominio.DecisionDeIngreso> delAdministrador =
-                transaccion.execute(tx -> admision.historial(solicitud, administrador));
+                transaccion.execute(tx -> admision.historial(solicitud, administrador, "10.0.0.8"));
         assertThat(delBackoffice).hasSize(1);
         assertThat(delAdministrador).hasSize(1);
 
@@ -171,7 +171,7 @@ class CU68AdmisionTest extends BaseDeCU68 {
         var tesoreria = sesion(fixtura.usuario(), "TESORERIA");
 
         for (var tercero : java.util.List.of(soporte, participanteAjeno, administradorAjeno, tesoreria)) {
-            assertThatThrownBy(() -> transaccion.execute(tx -> admision.historial(solicitud, tercero)))
+            assertThatThrownBy(() -> transaccion.execute(tx -> admision.historial(solicitud, tercero, "10.0.0.8")))
                     .as("rol %s", tercero.rol())
                     .isInstanceOf(ErrorDeNegocio.class);
         }
@@ -264,5 +264,45 @@ class CU68AdmisionTest extends BaseDeCU68 {
         assertThat(transaccion.<bo.aportaya.grupos.dominio.DecisionDeIngreso>execute(
                         tx -> admision.proponer(entrada, administrador)))
                 .isEqualTo(original);
+    }
+
+    @Test
+    @DisplayName("D9 filas 17 y 18: con el rol real, el historial y la cola de pendientes dejan 1 fila de rastro por postulante; sin origen no se lee")
+    void lecturaDelPostulanteDejaRastro() {
+        UUID postulante = (UUID) dslFixtura.fetchValue("SELECT usuario_id FROM grupos.solicitud_ingreso WHERE id = ?", solicitud);
+
+        transaccion.execute(tx -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return admision.historial(solicitud, backoffice, "10.0.0.8");
+        });
+        assertThat(rastros(backoffice.usuarioId(), postulante)).isEqualTo(1);
+
+        var pendientes = transaccion.execute(tx -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return admision.pendientes(grupoDeLaSolicitud(), administrador, "10.0.0.8");
+        });
+        assertThat(pendientes).isNotEmpty();
+        assertThat(rastros(administrador.usuarioId(), postulante)).isEqualTo(1);
+
+        var otro = sesion(fixtura.usuario(), "BACKOFFICE");
+        assertThatThrownBy(() -> transaccion.execute(tx -> {
+                    dsl.execute("SET LOCAL ROLE svc_grupos");
+                    return admision.historial(solicitud, otro, null);
+                }))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(rastros(otro.usuarioId(), postulante)).isZero();
+    }
+
+    private UUID grupoDeLaSolicitud() {
+        return (UUID) dslFixtura.fetchValue("SELECT grupo_id FROM grupos.solicitud_ingreso WHERE id = ?", solicitud);
+    }
+
+    private long rastros(UUID consultor, UUID afectado) {
+        return ((Number) dslFixtura.fetchValue(
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
+                                + " AND usuario_afectado_id = ?",
+                        consultor,
+                        afectado))
+                .longValue();
     }
 }
