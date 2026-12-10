@@ -19,10 +19,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Entorno: Docker + Gradle corren una prueba de cumplimiento | `CU02Test` verde | `./gradlew :servicios:cumplimiento:test --tests '*CU02Test'` | TODO |
-| H1.S1.M2 | (L4L6 H1.S3.M2 / impl4 H2.S1.M4) Diligencia PEP con cuatro ojos reales | mismo actor → rechazado; cuerpo con `aprobadaPor` → 400; CHECK en base | pruebas web + psql | TODO |
-| H1.S1.M3 | (L4L6 H1.S3.M8 / impl4 H2.S1.M5) Controles regulatorios sin booleanos del cuerpo | `grep comiteConQuorum\|hayNoObjecion` sin parámetros de entrada | pruebas de `cumplimiento` | TODO |
-| H1.S1.M4 | (L4L6 H2.S1.M2) Organizador profesional fuera de identidad y backoffice de cumplimiento | grep del DoD solo referencias históricas | grep + tests identidad | TODO |
+| H1.S1.M1 | Entorno: Docker + Gradle corren una prueba de cumplimiento | `CU02Test` verde | `./gradlew :servicios:cumplimiento:test --tests '*CU02Test'` | HECHO (evidencia/H1S1M1-entorno.txt) |
+| H1.S1.M2 | (L4L6 H1.S3.M2 / impl4 H2.S1.M4) Diligencia PEP con cuatro ojos reales | mismo actor → rechazado; cuerpo con `aprobadaPor` → 400; CHECK en base | pruebas web + psql | HECHO (evidencia/H1S1M2-pep-cuatro-ojos.txt) |
+| H1.S1.M3 | (L4L6 H1.S3.M8 / impl4 H2.S1.M5) Controles regulatorios sin booleanos del cuerpo | `grep comiteConQuorum\|hayNoObjecion` sin parámetros de entrada | pruebas de `cumplimiento` | HECHO (evidencia/H1S1M3-controles-regulatorios.txt) |
+| H1.S1.M4 | (L4L6 H2.S1.M2) Organizador profesional fuera de identidad y backoffice de cumplimiento | grep del DoD solo referencias históricas | grep + tests identidad | HECHO (evidencia/H1S1M4-organizador.txt) |
 
 ## H2 — Retiro de la doble aprobación de retiros (F2.L4.M01, F2.L6.M13, F2.L6.M14)
 **CA:** Dado el sistema, cuando se busca una ruta o pantalla de aprobación de retiro, no existe; el retiro avanza por controles.
@@ -30,15 +30,15 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | (L4L6 H2.S1.M1) nucleo-financiero e identidad sin aprobación de retiro | sin endpoint, permiso ni CHECK | tests nucleo-financiero + psql | TODO |
-| H2.S1.M2 | (L4L6 H2.S1.M3) Shell del backoffice sin aprobaciones eliminables | sin pantalla ni ruta | vitest/tsc backoffice | TODO |
-| H2.S1.M3 | (L4L6 H2.S1.M13) Mock, clientes y catálogo regenerados | generadores sin diff | generadores | TODO |
+| H2.S1.M1 | (L4L6 H2.S1.M1) nucleo-financiero e identidad sin aprobación de retiro | sin endpoint, permiso ni CHECK | tests nucleo-financiero + psql | HECHO (evidencia/H2-retiro-sin-doble-aprobacion.md) |
+| H2.S1.M2 | (L4L6 H2.S1.M3) Shell del backoffice sin aprobaciones eliminables | sin pantalla ni ruta | vitest/tsc backoffice | HECHO (evidencia/H2-retiro-sin-doble-aprobacion.md) |
+| H2.S1.M3 | (L4L6 H2.S1.M13) Mock, clientes y catálogo regenerados | generadores sin diff | generadores | HECHO (evidencia/H2-retiro-sin-doble-aprobacion.md) |
 
 ## H3 — Resto del anexo L4 y L6 (triage con código)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | (L4L6 H1.S3.M9) Resto del anexo L4: cada ficha localizada, cerrada con prueba o A MEDIAS con las cuatro respuestas | tabla por ficha en evidencia | evidencia/H3-L4-resto.md | TODO |
-| H3.S1.M2 | (L4L6 H1.S4.M4) Anexo L6 M05–M11 igual | tabla por ficha | evidencia/H3-L6-resto.md | TODO |
+| H3.S1.M1 | (L4L6 H1.S3.M9) Resto del anexo L4: cada ficha localizada, cerrada con prueba o A MEDIAS con las cuatro respuestas | tabla por ficha en evidencia | evidencia/H3-L4-resto.md | A MEDIAS (evidencia/H3-L4-resto.md) |
+| H3.S1.M2 | (L4L6 H1.S4.M4) Anexo L6 M05–M11 igual | tabla por ficha | evidencia/H3-L6-resto.md | A MEDIAS (evidencia/H3-L6-resto.md) |
 | H3.S1.M3 | (L4L6 H2.S1.M4 / dec3) DoD de Flutter y simulado | `flutter test` y vitest de simulado | comandos | TODO |
 
 ## H4 — Cierre
