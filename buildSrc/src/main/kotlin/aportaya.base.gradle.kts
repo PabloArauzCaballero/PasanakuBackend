@@ -252,6 +252,9 @@ corredor(
         // rol del servicio; sin este patron caia en `test` (5s por metodo) y su @BeforeAll, que arma el contenedor,
         // moria por «timeout» sin que nada estuviera mal.
         "**/VerificarTitularidad*Test.class",
+        // F1.L5.M09: IdempotenciaPersistidaTest levanta el servicio entero contra PostgreSQL real y recorre todas sus
+        // mutaciones con `Idempotency-Key`; mismo motivo que Arranque*Test (contexto + contenedor).
+        "**/IdempotenciaPersistida*Test.class",
     ),
     "120s",
 )

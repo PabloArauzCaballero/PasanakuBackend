@@ -30,6 +30,9 @@ spring:
       auto-offset-reset: earliest
 
 aportaya:
+  # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
+  idempotencia:
+    persistida: true
   esquema: notificaciones
   notificaciones:
     # B-06: consumidor de identidad.aviso_de_acceso_solicitado (ConsumidorDeAvisosDeAccesoKafka). Se apaga con false.

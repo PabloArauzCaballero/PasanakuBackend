@@ -18,6 +18,9 @@ spring:
     bootstrap-servers: ${KAFKA_URL}
 
 aportaya:
+  # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
+  idempotencia:
+    persistida: true
   esquema: erp
   servicios:
     # H4.S5.M1: el libro contable lo da su dueno por contrato (regla 98.1.1): erp no suma la base ajena.

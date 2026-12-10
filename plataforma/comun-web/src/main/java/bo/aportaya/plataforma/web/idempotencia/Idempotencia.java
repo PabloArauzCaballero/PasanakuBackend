@@ -45,6 +45,9 @@ public final class Idempotencia {
     /** Una respuesta guardada con este codigo o mas no se repite: no es un exito que replayar. */
     private static final short CODIGO_HTTP_SERVIDOR = 500;
 
+    /** Marca de «reserva soltada»: transitoria (>= 500), cabe en el CHECK de la tabla (100..599). */
+    private static final int CODIGO_LIBERADA = 599;
+
     private final String esquema;
     private final Reloj reloj;
     private final Duration vigencia;
@@ -173,6 +176,16 @@ public final class Idempotencia {
                 .set(DSL.field("cuerpo_respuesta"), DSL.val(JSONB.valueOf(cuerpoJson)))
                 .where(identidad(ctx, operacion, clave))
                 .execute();
+    }
+
+    /**
+     * Suelta la reserva de una peticion que NO termino bien (un rechazo 4xx o un fallo): la fila queda con un
+     * codigo transitorio, asi el reintento con la misma clave se ejecuta en vez de quedar atado a un error.
+     * No hay DELETE: la tabla no lo otorga al rol de servicio, y reutilizar la fila es lo que ya hace
+     * {@link #exigirNueva} con una respuesta {@code >= 500}.
+     */
+    public void liberar(DSLContext dsl, ContextoSesion ctx, String operacion, ClaveIdempotencia clave) {
+        guardarRespuesta(dsl, ctx, operacion, clave, CODIGO_LIBERADA, CUERPO_RESERVA);
     }
 
     private org.jooq.Condition identidad(ContextoSesion ctx, String operacion, ClaveIdempotencia clave) {
