@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.aportes.infraestructura.clientes.SaldoDelPozoPorHttpTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T02:22:28.825Z" hostname="vm" time="1.995">
+  <properties/>
+  <testcase name="INVALIDO · 403, 404, 500, JSON roto, otro grupo, otra moneda, saldo negativo o sin dos decimales → vacio" classname="bo.aportaya.aportes.infraestructura.clientes.SaldoDelPozoPorHttpTest" time="0.461"/>
+  <testcase name="INVALIDO · sin credencial no se llama a nadie; un dueno lento (mas que el timeout) → vacio" classname="bo.aportaya.aportes.infraestructura.clientes.SaldoDelPozoPorHttpTest" time="1.509"/>
+  <testcase name="LIMITE · un grupo sin asientos tiene pozo cero (0.00): es una respuesta valida, no «no se sabe»" classname="bo.aportaya.aportes.infraestructura.clientes.SaldoDelPozoPorHttpTest" time="0.007"/>
+  <testcase name="CORRECTO · el ejemplo del pacto da Bs 1500.00 y va la identidad de servicio, el grupo y la moneda" classname="bo.aportaya.aportes.infraestructura.clientes.SaldoDelPozoPorHttpTest" time="0.006"/>
+  <testcase name="CAIDA · con el mayor apagado → vacio y tras la ventana el circuito abre (no se golpea al caido)" classname="bo.aportaya.aportes.infraestructura.clientes.SaldoDelPozoPorHttpTest" time="0.008"/>
+  <system-out><![CDATA[02:22:30.820 [Test worker] WARN bo.aportaya.aportes.infraestructura.clientes.ClienteConCircuito -- circuito hacia nucleo-financiero-saldo-del-pozo: State transition from CLOSED to OPEN
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

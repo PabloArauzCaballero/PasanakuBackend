@@ -1,4 +1,4 @@
--- Cuentas de sistema que los servicios necesitan para operar: custodia de inversion, ingresos de la plataforma, puente de custodia, fondo de garantia, y el mapeo SINTETICO de las cuentas logicas de garantia (CAJA_EMPRESA, RESERVA_RESPALDO, POZO_GRUPO) y de entregas (DESEMBOLSO_CONFIRMADO) a cuentas del plan, por moneda.
+-- Cuentas de sistema que los servicios necesitan para operar: custodia de inversion, ingresos de la plataforma, puente de custodia, fondo de garantia, y el mapeo SINTETICO de las cuentas logicas de garantia (CAJA_EMPRESA, FONDO_DE_GARANTIA, POZO_GRUPO) y de entregas (DESEMBOLSO_CONFIRMADO) a cuentas del plan, por moneda.
 -- GENERADO desde infra/seeders/minimos/22-cuentas-de-sistema.json — no editar a mano.
 
 -- SINTETICO · apto_produccion=false. Arbol 9 (solo BOB y USD): cada cuenta es de UNA moneda (R-CTB-10). El mapeo logica->codigo vive en la configuracion de nucleo-financiero (aportaya.contabilidad.cuentas-logicas.<LOGICA>.<MONEDA>), no aca.
@@ -17,7 +17,7 @@ INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, moneda, cuenta_pa
   ('9.1.01', 'Caja de la empresa BOB (sintetica)', 'ACTIVO', 'DEUDORA', 'BOB', (SELECT id FROM cuenta_contable WHERE codigo = '9.1'), 3, TRUE, 0)
 ON CONFLICT (codigo) DO NOTHING;
 INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, moneda, cuenta_padre_id, nivel, es_cuenta_de_movimiento, saldo) VALUES
-  ('9.1.02', 'Reserva de respaldo BOB (sintetica)', 'ACTIVO', 'DEUDORA', 'BOB', (SELECT id FROM cuenta_contable WHERE codigo = '9.1'), 3, TRUE, 0)
+  ('9.1.02', 'Fondo de garantia BOB (sintetica)', 'ACTIVO', 'DEUDORA', 'BOB', (SELECT id FROM cuenta_contable WHERE codigo = '9.1'), 3, TRUE, 0)
 ON CONFLICT (codigo) DO NOTHING;
 INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, moneda, cuenta_padre_id, nivel, es_cuenta_de_movimiento, saldo) VALUES
   ('9.1.03', 'Pozo del grupo BOB (sintetica)', 'PASIVO', 'ACREEDORA', 'BOB', (SELECT id FROM cuenta_contable WHERE codigo = '9.1'), 3, TRUE, 0)
@@ -29,7 +29,7 @@ INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, moneda, cuenta_pa
   ('9.2.01', 'Caja de la empresa USD (sintetica)', 'ACTIVO', 'DEUDORA', 'USD', (SELECT id FROM cuenta_contable WHERE codigo = '9.2'), 3, TRUE, 0)
 ON CONFLICT (codigo) DO NOTHING;
 INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, moneda, cuenta_padre_id, nivel, es_cuenta_de_movimiento, saldo) VALUES
-  ('9.2.02', 'Reserva de respaldo USD (sintetica)', 'ACTIVO', 'DEUDORA', 'USD', (SELECT id FROM cuenta_contable WHERE codigo = '9.2'), 3, TRUE, 0)
+  ('9.2.02', 'Fondo de garantia USD (sintetica)', 'ACTIVO', 'DEUDORA', 'USD', (SELECT id FROM cuenta_contable WHERE codigo = '9.2'), 3, TRUE, 0)
 ON CONFLICT (codigo) DO NOTHING;
 INSERT INTO cuenta_contable (codigo, nombre, tipo, naturaleza, moneda, cuenta_padre_id, nivel, es_cuenta_de_movimiento, saldo) VALUES
   ('9.2.03', 'Pozo del grupo USD (sintetica)', 'PASIVO', 'ACREEDORA', 'USD', (SELECT id FROM cuenta_contable WHERE codigo = '9.2'), 3, TRUE, 0)

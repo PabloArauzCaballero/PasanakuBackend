@@ -93,11 +93,10 @@ DE_DESARROLLO = {
     "QR_INTERNO_CLAVE": "qr-interno-local-no-es-el-de-produccion-0001",
     # Inversiones (SINTETICO): el aliado queda DESHABILITADO. Es el unico modo que arranca en un
     # entorno productivo (GuardiaDeProduccion) y no hay aliado contratado (DR-INV-01).
-    # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (aprobar retiro, autorizar entrega,
+    # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (autorizar entrega,
     # emitir desembolso). La fecha es decision de Pablo registrada por el orquestador; despues de ella, sin
     # evidencia step-up el acto se rechaza. Igual que el default de cada application.yml.
     "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
-    "NUCLEO_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "",
@@ -114,6 +113,14 @@ DE_DESARROLLO = {
     "ENTREGAS_SERVICIO_TELEFONO": "",
     "ENTREGAS_SERVICIO_CLAVE": "",
     "ENTREGAS_SERVICIO_TOTP_SEMILLA": "",
+    # H3.S2.M1: el proveedor de pago al que la entrega automatica emite la orden de desembolso (fila de aportes.proveedor_pago).
+    # Vacio en el repo: lo pone quien opera el entorno; vacio = la orden no se emite y la entrega espera.
+    "ENTREGA_AUTOMATICA_PROVEEDOR_ID": "",
+    # H3.S1.M5: cuenta de servicio de aportes en identidad (rol SERVICIO_APORTES): con ella aportes lee el saldo del pozo del mayor.
+    # Vacias en el repo: las pone quien opera el entorno; sin ella el recaudo del periodo responde 503 (falla cerrado).
+    "APORTES_SERVICIO_TELEFONO": "",
+    "APORTES_SERVICIO_CLAVE": "",
+    "APORTES_SERVICIO_TOTP_SEMILLA": "",
     # Cuenta de servicio de grupos en identidad (rol SERVICIO_GRUPOS): con ella grupos lee la etapa de reputacion de
     # quien entra a un grupo (GET /reputacion/etapas/de-personas). Vacias en el repo: las pone quien opera el entorno;
     # sin ellas toda alta de grupo y todo ingreso fallan cerrados.
@@ -183,10 +190,10 @@ DE_DESARROLLO = {
     "SOCIOS_URL_IMAGENES": "",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "9.1.01",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "9.1.02",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "9.1.02",
     "CUENTA_LOGICA_POZO_GRUPO_BOB": "9.1.03",
     "CUENTA_LOGICA_CAJA_EMPRESA_USD": "9.2.01",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_USD": "9.2.02",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "9.2.02",
     "CUENTA_LOGICA_POZO_GRUPO_USD": "9.2.03",
     "CUENTA_LOGICA_DESEMBOLSO_BOB": "9.1.04",
     "CUENTA_LOGICA_DESEMBOLSO_USD": "9.2.04",
@@ -331,7 +338,6 @@ COMUNES_DESPLEGADO = {
     # R10-20: SIN omision (`${X}` a secas, Coolify la pide siempre): la fecha la decide Pablo (P-18) y un valor
     # inventado por el compose seria el mismo defecto que la omision del application.yml (regla 90.3.4).
     "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "${ENTREGAS_STEP_UP_EXIGIDO_DESDE}",
-    "NUCLEO_STEP_UP_EXIGIDO_DESDE": "${NUCLEO_STEP_UP_EXIGIDO_DESDE}",
 }
 
 DE_ENTORNO = {
@@ -391,6 +397,10 @@ DE_ENTORNO = {
     "ENTREGAS_SERVICIO_TELEFONO": "${ENTREGAS_SERVICIO_TELEFONO:-}",
     "ENTREGAS_SERVICIO_CLAVE": "${ENTREGAS_SERVICIO_CLAVE:-}",
     "ENTREGAS_SERVICIO_TOTP_SEMILLA": "${ENTREGAS_SERVICIO_TOTP_SEMILLA:-}",
+    "ENTREGA_AUTOMATICA_PROVEEDOR_ID": "${ENTREGA_AUTOMATICA_PROVEEDOR_ID:-}",
+    "APORTES_SERVICIO_TELEFONO": "${APORTES_SERVICIO_TELEFONO:-}",
+    "APORTES_SERVICIO_CLAVE": "${APORTES_SERVICIO_CLAVE:-}",
+    "APORTES_SERVICIO_TOTP_SEMILLA": "${APORTES_SERVICIO_TOTP_SEMILLA:-}",
     # Cuenta de servicio de grupos en identidad (rol SERVICIO_GRUPOS): con ella grupos lee la etapa de reputacion de
     # quien entra a un grupo (GET /reputacion/etapas/de-personas). Vacias en el repo: las pone quien opera el entorno;
     # sin ellas toda alta de grupo y todo ingreso fallan cerrados.
@@ -472,10 +482,10 @@ DE_ENTORNO = {
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "${CUENTA_LOGICA_CAJA_EMPRESA_BOB:-9.1.01}",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "${CUENTA_LOGICA_RESERVA_RESPALDO_BOB:-9.1.02}",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-9.1.02}",
     "CUENTA_LOGICA_POZO_GRUPO_BOB": "${CUENTA_LOGICA_POZO_GRUPO_BOB:-9.1.03}",
     "CUENTA_LOGICA_CAJA_EMPRESA_USD": "${CUENTA_LOGICA_CAJA_EMPRESA_USD:-9.2.01}",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_USD": "${CUENTA_LOGICA_RESERVA_RESPALDO_USD:-9.2.02}",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:-9.2.02}",
     "CUENTA_LOGICA_POZO_GRUPO_USD": "${CUENTA_LOGICA_POZO_GRUPO_USD:-9.2.03}",
     "CUENTA_LOGICA_DESEMBOLSO_BOB": "${CUENTA_LOGICA_DESEMBOLSO_BOB:-9.1.04}",
     "CUENTA_LOGICA_DESEMBOLSO_USD": "${CUENTA_LOGICA_DESEMBOLSO_USD:-9.2.04}",

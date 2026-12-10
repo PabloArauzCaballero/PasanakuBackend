@@ -33,6 +33,14 @@ aportaya:
   aportes:
     webhook:
       secreto: ${APORTES_WEBHOOK_SECRETO}
+    # H3.S1.M5: identidad de SERVICIO con que aportes lee el saldo del pozo del mayor (rol SERVICIO_APORTES, regla 98.6). Vacia =
+    # sin credencial: el recaudo del periodo NO se informa (503, falla cerrado). A medias (telefono sin clave) el servicio NO arranca.
+    mayor:
+      timeout: PT3S
+      cuenta-servicio:
+        telefono: ${APORTES_SERVICIO_TELEFONO:}
+        clave: ${APORTES_SERVICIO_CLAVE:}
+        factor-totp-semilla: ${APORTES_SERVICIO_TOTP_SEMILLA:}
     # Pasarela de pagos (puerto dominio.PasarelaDePagos). `simulada` = doble determinista, SOLO local/test: en cualquier otro
     # perfil el arranque FALLA (GuardiaDePasarelaSimulada, regla 90.3.4). `real` exige el adaptador de infraestructura/pasarela/real
     # (hoy no existe y el arranque lo dice). docs/operacion/pasarela-real-como-enchufar.md
@@ -56,6 +64,9 @@ aportaya:
   servicios:
     # A quien se le pregunta (invariante 11: por su contrato, nunca por su base).
     grupos: ${URL_GRUPOS:http://grupos:8080}
+    # H3.S1.M5: el saldo del pozo se lee del mayor, que es de nucleo-financiero (regla 98.1.1).
+    nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
   esquema: aportes
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit

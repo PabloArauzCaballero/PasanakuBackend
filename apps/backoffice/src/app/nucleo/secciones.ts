@@ -18,8 +18,8 @@ import { PERMISOS_QUE_ABREN_PERSONAL } from '../rutas/sistemas/personal-y-acceso
  */
 export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> = {
   // Billetera de terceros, reclamos, solicitudes escaladas, estado de la plataforma.
-  // `RECLAMO_VER`, `SOLICITUD_INGRESO_*` y `RETIRO_APROBAR` ya están sembrados y son los que piden las rutas `operacion/reclamos`,
-  // `operacion/solicitudes-escaladas` y `operacion/retiros`: sin ellos acá, quien solo los tuviera no veía la sección.
+  // `RECLAMO_VER` y `SOLICITUD_INGRESO_*` ya están sembrados y son los que piden las rutas `operacion/reclamos` y
+  // `operacion/solicitudes-escaladas`: sin ellos acá, quien solo los tuviera no veía la sección.
   'ver:operacion': [
     'RECARGA_VER',
     'BILLETERA_VER_TERCEROS',
@@ -27,7 +27,6 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'RECLAMO_VER',
     'SOLICITUD_INGRESO_VER',
     'SOLICITUD_INGRESO_RESOLVER',
-    'RETIRO_APROBAR',
     'ENTREGA_AUTORIZAR',
     'ENTREGA_EJECUTAR',
     'REVERSO_AUTORIZAR',

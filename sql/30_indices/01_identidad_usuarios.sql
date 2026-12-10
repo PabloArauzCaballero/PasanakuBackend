@@ -141,6 +141,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_reputacion_usuario_usuario_id
 CREATE INDEX IF NOT EXISTS ix_solicitud_baja_usuario_id
   ON identidad.solicitud_baja (usuario_id);
 
+CREATE INDEX IF NOT EXISTS ix_progreso_tutorial_usuario_id
+  ON identidad.progreso_tutorial (usuario_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_progreso_tutorial_usuario_id_tutorial_id
+  ON identidad.progreso_tutorial (usuario_id, tutorial_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_politica_medida_cuenta_version
   ON identidad.politica_medida_cuenta (version);
 

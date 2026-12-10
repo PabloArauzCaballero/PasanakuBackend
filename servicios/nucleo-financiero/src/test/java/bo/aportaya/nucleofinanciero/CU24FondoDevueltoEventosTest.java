@@ -27,7 +27,7 @@ class CU24FondoDevueltoEventosTest extends BaseDeEventosDeAsientos {
     }
 
     private JsonNode devolucion(UUID fondo, String total) {
-        return carga("AJUSTE", fondo, "RESERVA_RESPALDO", "SALDO_USUARIOS", total, "BOB");
+        return carga("AJUSTE", fondo, "FONDO_DE_GARANTIA", "SALDO_USUARIOS", total, "BOB");
     }
 
     private BigDecimal saldoDeLaReserva() {
@@ -36,7 +36,7 @@ class CU24FondoDevueltoEventosTest extends BaseDeEventosDeAsientos {
                 SELECT COALESCE(SUM(m.haber - m.debe), 0) FROM nucleo_financiero.movimiento_contable m
                 JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id WHERE c.codigo = ?
                 """,
-                MAPEO.get("RESERVA_RESPALDO.BOB"));
+                MAPEO.get("FONDO_DE_GARANTIA.BOB"));
         return (BigDecimal) f.get(0);
     }
 
@@ -72,7 +72,7 @@ class CU24FondoDevueltoEventosTest extends BaseDeEventosDeAsientos {
     }
 
     private JsonNode inversa(UUID fondo, String total) {
-        return carga("AJUSTE", fondo, "SALDO_USUARIOS", "RESERVA_RESPALDO", total, "BOB");
+        return carga("AJUSTE", fondo, "SALDO_USUARIOS", "FONDO_DE_GARANTIA", total, "BOB");
     }
 
     @Test

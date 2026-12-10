@@ -56,7 +56,7 @@ public class CU11RetirarSaldo {
             @Value("${aportaya.custodia.cuenta-puente}") UUID cuentaPuenteDeCustodia,
             ProveedorDeRetiro proveedor,
             MeterRegistry metricas,
-            StepUpDeAprobacion stepUp) {
+            bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros monitoreo) {
         this.datos = datos;
         this.ordenes = ordenes;
         this.proveedor = proveedor;
@@ -75,23 +75,14 @@ public class CU11RetirarSaldo {
                 ordenes,
                 retenciones,
                 limites,
+                monitoreo,
                 outbox,
                 reloj,
                 retirosSolicitados,
                 retirosAutorizados,
                 retirosRechazados);
         this.resolucion = new ResolucionDeRetiro(
-                datos,
-                cuentas,
-                ordenes,
-                retenciones,
-                libro,
-                outbox,
-                reloj,
-                cuentaPuenteDeCustodia,
-                retirosAutorizados,
-                retirosRechazados,
-                stepUp);
+                datos, cuentas, ordenes, retenciones, libro, outbox, reloj, cuentaPuenteDeCustodia, retirosRechazados);
     }
 
     @Transactional
@@ -147,48 +138,6 @@ public class CU11RetirarSaldo {
         return resolucion.rechazar(ordenId, motivo, ctx);
     }
 
-    @Transactional
-    public SalidaAprobacion aprobar(UUID ordenId, ContextoSesion ctx) {
-        ActoDeOperador.exigir(ctx); // H10: antes de la base
-        return resolucion.aprobar(ordenId, ctx);
-    }
-
-    @Transactional
-    public SalidaAprobacion rechazarRevision(UUID ordenId, ContextoSesion ctx) {
-        ActoDeOperador.exigir(ctx); // H10: antes de la base
-        return resolucion.rechazarRevision(ordenId, ctx);
-    }
-
-    /** Aprobar amparado en la clave del aprobador: el reintento devuelve el mismo recibo (H2.S3). */
-    @Transactional
-    public SalidaAprobacion aprobar(UUID ordenId, String claveIdempotencia, ContextoSesion ctx) {
-        ActoDeOperador.exigir(ctx); // H10: antes de la base
-        return resolucion.resolverConClave(ordenId, null, claveIdempotencia, null, ctx, true);
-    }
-
-    /** B-20: aprobar con la evidencia step-up del aprobador (opcional durante la convivencia). */
-    @Transactional
-    public SalidaAprobacion aprobar(UUID ordenId, String claveIdempotencia, String evidenciaMfa, ContextoSesion ctx) {
-        ActoDeOperador.exigir(ctx); // H10: antes de la base
-        return resolucion.resolverConClave(ordenId, null, claveIdempotencia, evidenciaMfa, ctx, true);
-    }
-
-    /** B-20: rechazar en revision con la evidencia step-up del aprobador; tambien es una firma. */
-    @Transactional
-    public SalidaAprobacion rechazarRevision(
-            UUID ordenId, String motivo, String claveIdempotencia, String evidenciaMfa, ContextoSesion ctx) {
-        ActoDeOperador.exigir(ctx); // H10: antes de la base
-        return resolucion.resolverConClave(ordenId, motivo, claveIdempotencia, evidenciaMfa, ctx, false);
-    }
-
-    /** Rechazar en revision amparado en la clave del aprobador; el motivo forma parte de la huella. */
-    @Transactional
-    public SalidaAprobacion rechazarRevision(
-            UUID ordenId, String motivo, String claveIdempotencia, ContextoSesion ctx) {
-        ActoDeOperador.exigir(ctx); // H10: antes de la base
-        return resolucion.resolverConClave(ordenId, motivo, claveIdempotencia, null, ctx, false);
-    }
-
     public record EntradaRetiro(
             String claveIdempotencia,
             UUID cuentaBilleteraId,
@@ -200,7 +149,6 @@ public class CU11RetirarSaldo {
             // verificacion — es lo que separa MFA_REQUERIDO (nada) de MFA_INVALIDO
             // (algo, pero no vale).
             boolean evidenciaMfaProvista,
-            boolean requiereDobleAprobacion,
             Optional<UUID> cotizacionId) {
 
         /** Con evidencia de MFA pero sin cotizacion previa aceptada. */
@@ -211,8 +159,7 @@ public class CU11RetirarSaldo {
                 Dinero costo,
                 UUID instrumentoDestinoId,
                 boolean mfaVerificado,
-                boolean evidenciaMfaProvista,
-                boolean requiereDobleAprobacion) {
+                boolean evidenciaMfaProvista) {
             this(
                     claveIdempotencia,
                     cuentaBilleteraId,
@@ -221,7 +168,6 @@ public class CU11RetirarSaldo {
                     instrumentoDestinoId,
                     mfaVerificado,
                     evidenciaMfaProvista,
-                    requiereDobleAprobacion,
                     Optional.empty());
         }
 
@@ -232,8 +178,7 @@ public class CU11RetirarSaldo {
                 Dinero monto,
                 Dinero costo,
                 UUID instrumentoDestinoId,
-                boolean mfaVerificado,
-                boolean requiereDobleAprobacion) {
+                boolean mfaVerificado) {
             this(
                     claveIdempotencia,
                     cuentaBilleteraId,
@@ -242,7 +187,6 @@ public class CU11RetirarSaldo {
                     instrumentoDestinoId,
                     mfaVerificado,
                     mfaVerificado,
-                    requiereDobleAprobacion,
                     Optional.empty());
         }
 
@@ -254,7 +198,6 @@ public class CU11RetirarSaldo {
                 Dinero costo,
                 UUID instrumentoDestinoId,
                 boolean mfaVerificado,
-                boolean requiereDobleAprobacion,
                 Optional<UUID> cotizacionId) {
             this(
                     claveIdempotencia,
@@ -264,7 +207,6 @@ public class CU11RetirarSaldo {
                     instrumentoDestinoId,
                     mfaVerificado,
                     mfaVerificado,
-                    requiereDobleAprobacion,
                     cotizacionId);
         }
     }
@@ -277,6 +219,4 @@ public class CU11RetirarSaldo {
     public record SalidaRechazo(UUID ordenRetiroId, String motivo, Dinero saldoDespues) {}
 
     public record SalidaInstruccion(UUID ordenRetiroId, String estado, String referenciaProveedor) {}
-
-    public record SalidaAprobacion(UUID ordenRetiroId, String estado, UUID aprobadaPor) {}
 }

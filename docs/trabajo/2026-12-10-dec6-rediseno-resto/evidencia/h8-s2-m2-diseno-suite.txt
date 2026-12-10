@@ -1,0 +1,6 @@
+01:47 +523 -2: /home/user/wt-dec6/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: inválido: un importe fuera del contrato no se pinta como saldo
+01:48 +524 -2: Some tests failed.
+
+Failing tests:
+  /home/user/wt-dec6/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: tarjeta de grupo · claro
+  /home/user/wt-dec6/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: tarjeta de grupo · oscuro

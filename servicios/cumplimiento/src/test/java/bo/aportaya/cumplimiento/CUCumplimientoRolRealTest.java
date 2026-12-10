@@ -263,7 +263,6 @@ class CUCumplimientoRolRealTest extends BaseDeCumplimiento {
                 dslFixtura,
                 previa,
                 fixtura.usuario(),
-                Optional.empty(),
                 OffsetDateTime.now(ZoneOffset.UTC).minusDays(29));
 
         // Antes: 500 por R-UIF-10 (se cambiaba la etiqueta de la COMPLETA) y la declaracion PEP se perdia.

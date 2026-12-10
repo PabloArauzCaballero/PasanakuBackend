@@ -236,6 +236,17 @@ persona.
 
 ---
 
+### `LogroDeGrupo` / `logro_de_grupo`
+
+**Qué es.** Un logro que gana el grupo entero, no una persona: hoy `GRUPO_PERFECTO`
+(el ciclo cerró con todos puntuales en todos sus periodos).
+
+**Para qué sirve (negocio).** Premia la conducta colectiva y habilita que el fondo se
+devuelva antes. Se otorga una sola vez por ciclo: la `claveIdempotencia` es
+determinista por grupo, ciclo y tipo y tiene índice `UNIQUE`, así que un reintento del
+evento de cierre no lo duplica. No lleva clave foránea a `grupos` (regla 98.1): el
+grupo es de otro servicio.
+
 ### `InsigniaLogro` / `insignia_logro` e `InsigniaOtorgada` / `insignia_otorgada`
 
 **Qué es.** Reconocimientos concretos: `PUNTUAL_12_MESES`, `PRIMER_GRUPO`,
@@ -257,6 +268,26 @@ borra.
 **Por qué debe existir.** Sin gamificación, el único incentivo a pagar puntual es
 evitar el castigo. Con insignias hay también un incentivo positivo, que es más
 sostenible.
+
+---
+
+### `LogroDeGrupo` / `logro_de_grupo`
+
+**Qué es.** El logro colectivo «Grupo perfecto» (`codigo`): un grupo cerró un ciclo con todas las
+personas puntuales en todos sus periodos. Una fila por grupo y ciclo, con una `clave_idempotencia`
+determinista (`GRUPO_PERFECTO:<grupo>:<ciclo>`).
+
+**Para qué sirve (negocio).** La insignia individual premia a una persona; este logro premia al
+grupo entero y es lo que habilita devolver el fondo antes y subir de nivel a todos. Como mueve plata
+y reputación, no puede otorgarse dos veces: el índice `UNIQUE` de la clave decide, no un `SELECT`
+previo, así un reintento del evento de cierre no duplica nada.
+
+La tabla es **append-only**: un logro no se edita ni se borra; si hubiera que corregirlo, se corrige
+con otro hecho, nunca con un `UPDATE`.
+
+**Por qué debe existir.** Sin registro propio, «Grupo perfecto» sería un cálculo que cada lectura
+repite y que puede dar distinto con el tiempo. Persistirlo lo vuelve un hecho auditable y
+verificable, y da un punto único desde el cual `garantia` actúa.
 
 ---
 

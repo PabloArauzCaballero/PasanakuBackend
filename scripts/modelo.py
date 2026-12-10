@@ -213,6 +213,13 @@ RETIRO_L2S1M2 = ("puja_subasta", "subasta_cupo", "cesion_derecho", "oferta_turno
 # el pg_dump previo (docs/trabajo/2026-11-21-tanda2-l2/REPORTE.md, procedimiento para TEST) y apagar la bandera.
 CONTRAER_L2S1M2 = True
 
+# --- F2.L4.M01 · retiro de la doble aprobacion humana de retiros (ADR-055/P-09, D5; expand -> contract, regla 97.3.5) ---
+# El codigo ya no lee ni escribe `orden_retiro.requiere_doble_aprobacion` y el .puml ya no la declara: una base nueva
+# no la crea. Sobre una base que la tiene, el CONTRACT quita el CHECK y la columna SOLO si no queda ninguna orden
+# EN_REVISION (esperaria una segunda firma que ya no existe). Tupla: (esquema, tabla, columna, restriccion).
+RETIRO_F2L4M01 = ("nucleo_financiero", "orden_retiro", "requiere_doble_aprobacion", "ck_retiro_doble_aprobacion")
+CONTRAER_F2L4M01 = True
+
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de
 # servicio (mismo mecanismo de plantilla que APPEND_ONLY): no viven en ningun
@@ -396,6 +403,8 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # H3.S7.M3 · el logro «Grupo perfecto» se otorga una vez por ciclo y no se reescribe; se corrige con otro hecho.
+    "logro_de_grupo",
     # CU-134 · el expediente de una medida sobre la cuenta se prueba con filas que no se tocan.
     "evidencia_medida_cuenta",
     "historial_estado_medida_cuenta",
@@ -492,6 +501,9 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-10: dec6 L4 H1.S3.M2 — la diligencia de un PEP espera su segunda revision (cuatro ojos reales,
+    # R-UIF-10): estado PENDIENTE_2DA. Sin esta entrada la base ya aplicada no lo acepta.
+    "debida_diligencia": ["estado"],
     # 2026-11-24: GU-14 (lote B, decision de Pablo) — BAJA_LABORAL, la baja del personal interno,
     # distinta de la baja voluntaria del participante. Sin esta entrada la base ya aplicada no la acepta.
     "usuario": ["estado"],
@@ -556,6 +568,9 @@ CK_ESTRECHADOS = {
     # Consulta previa (en TEST antes de promover; tiene que dar 0):
     #   SELECT count(*) FROM grupos.acuerdo WHERE tipo NOT IN ('ADMISION_REEMPLAZO','DISOLUCION_ANTICIPADA');
     "acuerdo": ["tipo"],
+    # 2026-12-10: F2.L4.M01 — el retiro no tiene doble aprobacion humana: sale EN_REVISION. Consulta previa:
+    #   SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE estado = 'EN_REVISION';
+    "orden_retiro": ["estado"],
 }
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---

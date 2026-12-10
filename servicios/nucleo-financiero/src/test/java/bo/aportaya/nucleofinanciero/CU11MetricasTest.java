@@ -66,8 +66,7 @@ class CU11MetricasTest extends BaseDeBilletera {
                         Dinero.de("5.00", Moneda.BOB),
                         e.instrumento(),
                         true,
-                        true,
-                        false),
+                        true),
                 e.ctx()));
 
         assertThat(salida.estado()).isEqualTo("AUTORIZADA");
@@ -93,7 +92,6 @@ class CU11MetricasTest extends BaseDeBilletera {
                             Dinero.de("100.00", Moneda.BOB),
                             Dinero.de("5.00", Moneda.BOB),
                             e.instrumento(),
-                            false,
                             false,
                             false),
                     e.ctx()));

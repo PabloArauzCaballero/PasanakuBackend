@@ -31,7 +31,7 @@ describe('menú del backoffice', () => {
   })
 
   it('correcto (F1): con todos los permisos y rol PLATAFORMA, Sistemas aparece y lleva a /sistemas/servicios', () => {
-    const c = sesion(['ver:sistemas', 'ver:operacion', 'RETIRO_APROBAR'], 'PLATAFORMA')
+    const c = sesion(['ver:sistemas', 'ver:operacion', 'RECARGA_VER'], 'PLATAFORMA')
     expect(textos(c)).toContain('Sistemas')
     expect(destinoDe(entrada('sistemas'), c)).toBe('/sistemas/servicios')
   })
@@ -103,7 +103,7 @@ describe('menú del backoffice', () => {
     expect(migasDe('/operacion/reclamos', 'Reclamos · AportaYa', sesion(['RECLAMO_VER']))[1]).toEqual({ texto: 'Operación', ruta: '/operacion/reclamos' })
     expect(migasDe('/operacion/estado', 'Arquitectura y estado · AportaYa')).toEqual([
       { texto: 'Inicio', ruta: '/tablero' },
-      { texto: 'Operación', ruta: '/operacion/retiros' },
+      { texto: 'Operación', ruta: '/operacion/recargas' },
       { texto: 'Arquitectura y estado' },
     ])
     expect(migasDe('/tablero/catalogo-de-datos/comun/pago', 'Ficha de tabla · AportaYa').slice(1)).toEqual([

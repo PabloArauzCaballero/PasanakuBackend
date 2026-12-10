@@ -137994,3 +137994,6 @@ Triage contra `origin/dev` (`ef4874cc8`). Las 13 microtareas abiertas son **reco
 | H8.S4.M4, H10.S3.M1 | sin cambio | ruta/contrato de «detalle de grupo» en la app |
 | H10.S1.M6, H10.S1.M7 | sin cambio | runner canónico (macOS/Flutter 3.44.8) para los 2 y 8 diffs de goldens |
 `DECISION_REQUIRED` abierta (Pablo): ¿el runner canónico de goldens es macOS/3.44.8 o Windows/3.47.5? Hoy los diffs dependen del SDK.
+
+## Cierre 2026-12-10 (dec7)
+Revalidado sobre la rama mergeada (tren2 + dec6) en Linux/Flutter 3.44.8: goldens de la app 440/440, de `diseno_flutter` 522/522, regresión móvil 1555/1555 ([trabajo](../2026-12-10-dec7-atlas-premium/REPORTE.md)). Siguen `A MEDIAS` solo H6.S2.M3, H6.S3.M8, H10.S2.M2 y H10.S2.M4: exigen dispositivo físico (cámara, rendimiento en gama media, Face ID). Supuesto a confirmar con Pablo: el runner canónico de goldens es Linux/3.44.8.

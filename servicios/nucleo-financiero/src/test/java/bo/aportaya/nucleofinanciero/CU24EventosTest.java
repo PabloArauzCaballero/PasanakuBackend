@@ -29,7 +29,7 @@ class CU24EventosTest extends BaseDeEventosDeAsientos {
         var e = evento(
                 UUID.randomUUID(),
                 "garantia.cobertura_empresarial_aplicada",
-                carga("COBERTURA", cobertura, "POZO_GRUPO", "RESERVA_RESPALDO", "1500.75", "USD"));
+                carga("COBERTURA", cobertura, "POZO_GRUPO", "FONDO_DE_GARANTIA", "1500.75", "USD"));
 
         var primera = procesar(e);
         var segunda = procesar(e);
@@ -56,11 +56,11 @@ class CU24EventosTest extends BaseDeEventosDeAsientos {
         var aplicada = procesar(evento(
                 UUID.randomUUID(),
                 "garantia.cobertura_empresarial_aplicada",
-                carga("COBERTURA", cobertura, "POZO_GRUPO", "RESERVA_RESPALDO", "800.00", "BOB")));
+                carga("COBERTURA", cobertura, "POZO_GRUPO", "FONDO_DE_GARANTIA", "800.00", "BOB")));
         var reversaEvento = evento(
                 UUID.randomUUID(),
                 "garantia.cobertura_empresarial_reversada",
-                carga("COBERTURA", cobertura, "RESERVA_RESPALDO", "POZO_GRUPO", "800.00", "BOB"));
+                carga("COBERTURA", cobertura, "FONDO_DE_GARANTIA", "POZO_GRUPO", "800.00", "BOB"));
 
         var reversa = procesar(reversaEvento);
         var otraVez = procesar(reversaEvento);
@@ -112,7 +112,7 @@ class CU24EventosTest extends BaseDeEventosDeAsientos {
         var e = evento(
                 UUID.randomUUID(),
                 "garantia.respaldo_reservado",
-                carga("AJUSTE", UUID.randomUUID(), "RESERVA_RESPALDO", "CAJA_EMPRESA", "10.00", Moneda.USD.name()));
+                carga("AJUSTE", UUID.randomUUID(), "FONDO_DE_GARANTIA", "CAJA_EMPRESA", "10.00", Moneda.USD.name()));
         assertThatThrownBy(() -> transaccion.execute(t -> sinUsd.procesar(e)))
                 .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-02"));
     }
@@ -125,7 +125,7 @@ class CU24EventosTest extends BaseDeEventosDeAsientos {
         var reversa = evento(
                 UUID.randomUUID(),
                 "garantia.cobertura_empresarial_reversada",
-                carga("COBERTURA", cobertura, "RESERVA_RESPALDO", "POZO_GRUPO", "50.00", "BOB"));
+                carga("COBERTURA", cobertura, "FONDO_DE_GARANTIA", "POZO_GRUPO", "50.00", "BOB"));
         assertThatThrownBy(() -> procesar(reversa))
                 .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-06"));
         assertThat(asientos(cobertura)).isZero();
@@ -134,7 +134,7 @@ class CU24EventosTest extends BaseDeEventosDeAsientos {
         procesar(evento(
                 UUID.randomUUID(),
                 "garantia.cobertura_empresarial_aplicada",
-                carga("COBERTURA", cobertura, "POZO_GRUPO", "RESERVA_RESPALDO", "50.00", "BOB")));
+                carga("COBERTURA", cobertura, "POZO_GRUPO", "FONDO_DE_GARANTIA", "50.00", "BOB")));
         assertThat(procesar(reversa).resultado()).isEqualTo(Resultado.REVERSADO);
         assertThat(asientos(cobertura)).isEqualTo(2);
     }
@@ -146,11 +146,11 @@ class CU24EventosTest extends BaseDeEventosDeAsientos {
         procesar(evento(
                 UUID.randomUUID(),
                 "garantia.cobertura_empresarial_aplicada",
-                carga("COBERTURA", cobertura, "POZO_GRUPO", "RESERVA_RESPALDO", "100.00", "BOB")));
+                carga("COBERTURA", cobertura, "POZO_GRUPO", "FONDO_DE_GARANTIA", "100.00", "BOB")));
         var distinta = evento(
                 UUID.randomUUID(),
                 "garantia.cobertura_empresarial_reversada",
-                carga("COBERTURA", cobertura, "RESERVA_RESPALDO", "POZO_GRUPO", "99.99", "BOB"));
+                carga("COBERTURA", cobertura, "FONDO_DE_GARANTIA", "POZO_GRUPO", "99.99", "BOB"));
         assertThatThrownBy(() -> procesar(distinta))
                 .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-05"));
         assertThat(asientos(cobertura)).isEqualTo(1);
@@ -160,17 +160,17 @@ class CU24EventosTest extends BaseDeEventosDeAsientos {
     @Test
     @DisplayName("rechaza un asiento propuesto que mezcla monedas o no se puede leer (AP-CU24-04 / AP-CU24-07)")
     void eventoIncorrecto() {
-        var mezcla = carga("AJUSTE", UUID.randomUUID(), "CAJA_EMPRESA", "RESERVA_RESPALDO", "10.00", "BOB");
+        var mezcla = carga("AJUSTE", UUID.randomUUID(), "CAJA_EMPRESA", "FONDO_DE_GARANTIA", "10.00", "BOB");
         ((com.fasterxml.jackson.databind.node.ObjectNode)
                         mezcla.get("asiento").get("partidas").get(1))
                 .put("moneda", "USD");
         assertThatThrownBy(() -> procesar(evento(UUID.randomUUID(), "garantia.respaldo_reservado", mezcla)))
                 .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-04"));
 
-        var ilegible = carga("AJUSTE", UUID.randomUUID(), "CAJA_EMPRESA", "RESERVA_RESPALDO", "10.001", "BOB");
+        var ilegible = carga("AJUSTE", UUID.randomUUID(), "CAJA_EMPRESA", "FONDO_DE_GARANTIA", "10.001", "BOB");
         assertThatThrownBy(() -> procesar(evento(UUID.randomUUID(), "garantia.respaldo_reservado", ilegible)))
                 .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-07"));
-        var origenRaro = carga("NO_EXISTE", UUID.randomUUID(), "CAJA_EMPRESA", "RESERVA_RESPALDO", "10.00", "BOB");
+        var origenRaro = carga("NO_EXISTE", UUID.randomUUID(), "CAJA_EMPRESA", "FONDO_DE_GARANTIA", "10.00", "BOB");
         assertThatThrownBy(() -> procesar(evento(UUID.randomUUID(), "garantia.respaldo_reservado", origenRaro)))
                 .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-07"));
     }

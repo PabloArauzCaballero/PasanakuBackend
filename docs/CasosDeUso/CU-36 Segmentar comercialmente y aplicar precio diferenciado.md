@@ -146,7 +146,7 @@ export const ErroresCU36 = {
 Dado un usuario con tres grupos completados y un segmento que exige tres
 Cuando cotiza una comisión
 Entonces la cotizacion_comision guarda el segmento aplicado
-Y el precio es el del segmento, no el base
+Y el precio es el base: sin descuentos (D21)
 
 Dado un usuario que califica para dos segmentos activos
 Cuando se resuelve su precio

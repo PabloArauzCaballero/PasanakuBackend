@@ -28,7 +28,6 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/destino_de_retiro.da
 export 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/discrepancia_de_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_acreditacion_rescate.dart';
-export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_aprobacion_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_bloqueo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_cierre.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_cierre_diario.dart';
@@ -64,16 +63,14 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_movimiento
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_reversos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_recargas.dart';
-export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_retiros_en_revision.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_de_socio.dart';
-export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_en_revision.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/reverso_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/saldo_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/saldo_de_cuenta_contable.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/saldo_del_pozo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/saldos_del_periodo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_acreditacion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_acreditacion_rescate.dart';
-export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_aprobacion_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_bloqueo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_cierre_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_cierre_diario.dart';

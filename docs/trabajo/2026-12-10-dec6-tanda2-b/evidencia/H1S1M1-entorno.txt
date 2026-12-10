@@ -1,0 +1,1 @@
+H1.S1.M1 CU02Test+CU02RechazosTest BUILD SUCCESSFUL (Postgres16 docker 5433, aplicar.sql x2)

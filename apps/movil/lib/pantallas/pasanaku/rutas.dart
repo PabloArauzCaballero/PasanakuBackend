@@ -14,6 +14,7 @@ import 'pantalla_turno.dart';
 import 'pantalla_unirse_a_un_grupo.dart';
 import 'pantalla_unirse_al_grupo.dart';
 import 'pantalla_mi_estado_de_la_sesion.dart';
+import '../reputacion/pantalla_racha_y_avance.dart';
 import 'pantalla_mi_puntaje.dart';
 import 'pantalla_pedir_cupo.dart';
 import 'pantalla_reclamo_pendiente.dart';

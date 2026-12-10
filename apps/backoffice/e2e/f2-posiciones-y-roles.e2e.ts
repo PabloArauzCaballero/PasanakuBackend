@@ -76,11 +76,12 @@ test.describe('[doble del contrato pedido] saldos y posiciones en el backoffice'
     sinErroresDeConsola()
   })
 
-  test('comprometido mayor que el disponible: se acota, lo gastable queda en cero y se avisa', async ({ page }) => {
+  test('comprometido mayor que el disponible: falla cerrado, sin cifra recortada (F1.L6.M06)', async ({ page }) => {
     await page.route(URL_SALDO, (r) => r.fulfill({ status: 200, json: cuerpo('100.00', '0.00', '250.00') }))
     await iniciarSesionDePrueba(page, permisosDe('SOPORTE'), 'SOPORTE')
     await verBilletera(page)
-    await expect(page.getByRole('status').filter({ hasText: 'revisar la conciliación' })).toBeVisible()
+    await expect(page.getByRole('alert').filter({ hasText: 'No mostramos este saldo' })).toBeVisible()
+    await expect(page.locator('ap-monto')).toHaveCount(0)
     await capturar(page, 'bo', 'billetera-excede', 'tablet', 'dark')
     await capturar(page, 'bo', 'billetera-excede', 'movil', 'light')
   })

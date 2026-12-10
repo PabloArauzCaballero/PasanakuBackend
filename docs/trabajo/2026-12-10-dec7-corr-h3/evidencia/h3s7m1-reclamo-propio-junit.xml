@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.cumplimiento.ReclamoPropioResilienciaTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T07:52:52.082Z" hostname="vm" time="0.322">
+  <properties/>
+  <testcase name="correcto: el reclamo propio queda ingresado por la APP, con plazo de 5 dias habiles guardado" classname="bo.aportaya.cumplimiento.ReclamoPropioResilienciaTest" time="0.066"/>
+  <testcase name="limite: el mismo reclamo reintentado devuelve el mismo recibo y no abre otro; otra persona abre el suyo" classname="bo.aportaya.cumplimiento.ReclamoPropioResilienciaTest" time="0.129"/>
+  <testcase name="invalido: sin texto se rechaza con AP-CU52-08 y no deja fila; con el canal APP apagado, AP-CU52-01" classname="bo.aportaya.cumplimiento.ReclamoPropioResilienciaTest" time="0.124"/>
+  <system-out><![CDATA[2026-12-10 07:52:52.228 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=cumplimiento traza=sin-traza cu= usr=] - [Consumer clientId=cumplimiento-revocaciones-6804906a-9c50-438a-a7a4-91363054c987, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 07:52:52.229 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=cumplimiento traza=sin-traza cu= usr=] - [Consumer clientId=cumplimiento-revocaciones-6804906a-9c50-438a-a7a4-91363054c987, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

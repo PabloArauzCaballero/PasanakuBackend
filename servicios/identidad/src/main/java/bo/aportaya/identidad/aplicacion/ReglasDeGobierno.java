@@ -75,6 +75,7 @@ public class ReglasDeGobierno {
             Collection<UUID> asignacionesQueSalen,
             Optional<UUID> usuarioQueSale,
             OffsetDateTime ahora) {
+        accesos.serializarContinuidadDeAdministracion(dsl);
         int antes = accesos.titularesVigentesDelPermiso(
                 dsl, ContinuidadDeAdministracion.PERMISO, List.of(), Optional.empty(), ahora);
         int despues = accesos.titularesVigentesDelPermiso(

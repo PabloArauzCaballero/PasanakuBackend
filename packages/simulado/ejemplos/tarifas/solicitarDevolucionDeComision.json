@@ -1,0 +1,54 @@
+{
+  "servicio": "tarifas",
+  "operacion": "solicitarDevolucionDeComision",
+  "metodo": "post",
+  "ruta": "/comisiones/{devengoId}/devoluciones",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "devolucionId": "7d6f2ce9-975e-4a4b-8a31-66a214cd7734",
+        "estado": "SOLICITADA"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "devolucionId": "7d6f2ce9-975e-4a4b-8a31-66a214cd7734",
+        "estado": "SOLICITADA"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "devolucionId": "7d6f2ce9-975e-4a4b-8a31-66a214cd7734",
+        "estado": "SOLICITADA"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "devolucionId": "7d6f2ce9-975e-4a4b-8a31-66a214cd7734",
+        "estado": "SOLICITADA"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU33-01",
+        "mensaje": "Excede lo cobrado",
+        "detalle": {},
+        "trazaId": "traza-solicitarDevolucionDeComision-rechazo"
+      }
+    }
+  }
+}

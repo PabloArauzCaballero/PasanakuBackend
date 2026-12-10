@@ -34,6 +34,14 @@ final List<RouteBase> _rutasDeOperacion = [
     builder: (context, state) =>
         PantallaTransparencia(grupoId: state.pathParameters['grupoId']!),
   ),
+  // H3.S7.M4 · racha, insignias y avance del grupo. Entra por enlace; el acceso desde «Mi estado» se agrega cuando exista
+  // el servicio que entrega los datos (hoy el puerto responde con error y se ve el estado de error).
+  GoRoute(
+    path: '/pasanaku/grupos/:grupoId/racha',
+    name: 'pasanaku.racha',
+    builder: (context, state) =>
+        PantallaRachaYAvance(grupoId: state.pathParameters['grupoId']!),
+  ),
   GoRoute(
     path: '/pasanaku/mi-estado',
     name: 'pasanaku.miEstado',

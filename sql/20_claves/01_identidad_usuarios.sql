@@ -179,6 +179,11 @@ ALTER TABLE identidad.preferencia_notificacion
   ADD CONSTRAINT fk_preferencia_notificacion_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE identidad.progreso_tutorial DROP CONSTRAINT IF EXISTS fk_progreso_tutorial_usuario_id;
+ALTER TABLE identidad.progreso_tutorial
+  ADD CONSTRAINT fk_progreso_tutorial_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE identidad.referencia_personal DROP CONSTRAINT IF EXISTS fk_referencia_personal_usuario_id;
 ALTER TABLE identidad.referencia_personal
   ADD CONSTRAINT fk_referencia_personal_usuario_id

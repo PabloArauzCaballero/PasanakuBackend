@@ -189,4 +189,58 @@ class CU132RecaudoTest extends BaseDeAportes {
         assertThat(segunda.recaudo()).isEqualTo(primera.recaudo());
         assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio")).isZero();
     }
+
+    // ---- F3.S1.M5 · el confirmado se cuadra contra el mayor (doble declarado, regla 65) ----
+
+    private bo.aportaya.aportes.aplicacion.CuadrarRecaudoConElMayor cuadre(
+            bo.aportaya.aportes.aplicacion.SaldoDelPozoEnElMayor mayor) {
+        return new bo.aportaya.aportes.aplicacion.CuadrarRecaudoConElMayor(consulta(), mayor);
+    }
+
+    @Test
+    @DisplayName("F3.S1.M5 correcto · el mayor tiene 1.000 y aportes cuenta 1.000 confirmados · CUADRA")
+    void cuadreCorrecto() {
+        var p = periodo(2);
+        pagar(p.obligaciones()[0], "500.00");
+        pagar(p.obligaciones()[1], "500.00");
+
+        var r = transaccion.execute(
+                t -> cuadre((g, m) -> java.util.Optional.of(bob("1000.00"))).ejecutar(p.id(), p.ctx()));
+
+        assertThat(r.veredicto()).isEqualTo(bo.aportaya.aportes.dominio.CuadreDelRecaudo.Veredicto.CUADRA);
+        assertThat(r.diferencia()).isEqualTo(bob("0.00"));
+    }
+
+    @Test
+    @DisplayName("F3.S1.M5 limite · saldo cero en ambos lados y diferencia de un centavo")
+    void cuadreLimite() {
+        var vacio = periodo(1);
+        var cero = transaccion.execute(
+                t -> cuadre((g, m) -> java.util.Optional.of(bob("0.00"))).ejecutar(vacio.id(), vacio.ctx()));
+        assertThat(cero.veredicto()).isEqualTo(bo.aportaya.aportes.dominio.CuadreDelRecaudo.Veredicto.CUADRA);
+
+        var p = periodo(1);
+        pagar(p.obligaciones()[0], "500.00");
+        var centavo = transaccion.execute(
+                t -> cuadre((g, m) -> java.util.Optional.of(bob("499.99"))).ejecutar(p.id(), p.ctx()));
+        assertThat(centavo.veredicto()).isEqualTo(bo.aportaya.aportes.dominio.CuadreDelRecaudo.Veredicto.DIFIERE);
+        assertThat(centavo.diferencia()).isEqualTo(bob("0.01"));
+    }
+
+    @Test
+    @DisplayName("F3.S1.M5 invalido · el mayor no responde (vacio o excepcion/timeout) · SIN_MAYOR, nunca CUADRA")
+    void cuadreSinMayor() {
+        var p = periodo(1);
+        pagar(p.obligaciones()[0], "500.00");
+
+        var vacio = transaccion.execute(
+                t -> cuadre((g, m) -> java.util.Optional.empty()).ejecutar(p.id(), p.ctx()));
+        var cae = transaccion.execute(t -> cuadre((g, m) -> {
+                    throw new IllegalStateException("500 / tiempo agotado");
+                })
+                .ejecutar(p.id(), p.ctx()));
+
+        assertThat(vacio.veredicto()).isEqualTo(bo.aportaya.aportes.dominio.CuadreDelRecaudo.Veredicto.SIN_MAYOR);
+        assertThat(cae.veredicto()).isEqualTo(bo.aportaya.aportes.dominio.CuadreDelRecaudo.Veredicto.SIN_MAYOR);
+    }
 }

@@ -62,6 +62,9 @@ aportaya:
   entrega-automatica:
     habilitada: false
     metodo-desembolso: ""
+    # H3.S2.M1: el proveedor de pago al que se emite la orden de desembolso (fila de aportes.proveedor_pago, una por entorno). Vacio =
+    # la orden no se emite y la entrega espera (la saga reintenta): no hay proveedor por omision.
+    proveedor-desembolso-id: ${ENTREGA_AUTOMATICA_PROVEEDOR_ID:}
     intervalo-del-barrido: PT1M     # cada cuanto se retoman las sagas que esperan
     espera-entre-intentos: PT5M     # cuanto se deja pasar entre dos intentos de la misma saga
     tanda: 50                       # sagas por barrido

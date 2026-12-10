@@ -11,10 +11,14 @@
 openapi: 3.1.0
 info:
   title: notificaciones
-  version: 1.0.0
+  version: 1.1.0
   description: >-
     Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    1.1.0 (2026-12-10) · dec7 H1.S1.M4 (regla 91.1.4): `emitirAvisoInterno` acepta la cabecera `Idempotency-Key` OPCIONAL.
+    Con la misma clave devuelve el aviso ya creado (201 con el mismo `id`) y no crea otro. Sin la cabecera todo sigue
+    igual: cambio compatible.
 
 servers:
   - url: /api/v1
@@ -282,6 +286,8 @@ paths:
     post:
       operationId: emitirAvisoInterno
       summary: Emite un aviso interno para operadores
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotenciaOpcional'
       description: Crea un registro de aviso dirigido a un operador o a un rol
       requestBody:
         required: true
@@ -371,6 +377,14 @@ paths:
 
 components:
   parameters:
+    ClaveIdempotenciaOpcional:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: >-
+        Opcional (cambio aditivo): con la misma clave, un reintento devuelve el recurso que ya se creo y no
+        crea otro. Sin clave la operacion se comporta como antes. La clave se valida ANTES de escribir.
+      schema: { type: string, format: uuid }
     ClaveIdempotencia:
       name: Idempotency-Key
       in: header

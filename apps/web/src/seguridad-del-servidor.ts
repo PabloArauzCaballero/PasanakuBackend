@@ -1,0 +1,43 @@
+/**
+ * F1.L6.M08 (SEG-002) · cabeceras de seguridad y reglas del proxy `/api` del SSR público.
+ *
+ * El sitio se sirve desde este Express (la imagen no tiene NGINX delante): las cabeceras tienen
+ * que salir de acá. Funciones puras y sin Angular, para poder probarlas sin levantar el SSR.
+ *
+ * SUPUESTO a confirmar con Pablo: `script-src` lleva 'unsafe-inline' porque `withEventReplay()`
+ * (app.config.ts) inyecta un script en línea; endurecerlo exige nonce por petición (`ngCspNonce`).
+ */
+export const CABECERAS_DE_SEGURIDAD: Readonly<Record<string, string>> = {
+  'Content-Security-Policy':
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'",
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'DENY',
+}
+
+/** Cuánto espera el SSR al gateway antes de cortar: un gateway colgado no cuelga el sitio. */
+export const PLAZO_DEL_GATEWAY_MS = 15_000
+
+/** Lista BLANCA de cabeceras de la petición que se reenvían al gateway. Todo lo demás se descarta. */
+export const CABECERAS_REENVIABLES: ReadonlySet<string> = new Set([
+  'accept',
+  'accept-language',
+  'authorization',
+  'content-type',
+  'cookie',
+  'idempotency-key',
+  'if-none-match',
+  'user-agent',
+  'x-request-id',
+  'traceparent',
+])
+
+export function cabecerasParaElGateway(entrantes: Record<string, string | string[] | undefined>): Headers {
+  const salida = new Headers()
+  for (const [clave, valor] of Object.entries(entrantes)) {
+    if (valor === undefined || !CABECERAS_REENVIABLES.has(clave.toLowerCase())) continue
+    salida.set(clave, Array.isArray(valor) ? valor.join(', ') : valor)
+  }
+  return salida
+}

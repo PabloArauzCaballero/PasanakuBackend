@@ -19,12 +19,12 @@ const rol = (n: number, extra: Record<string, unknown> = {}) => ({
   id: `0b10c0e0-0000-4000-8000-00000000a0${n}`, codigo: `ROL_SINTETICO_${n}`, nombre: `Rol sintético ${n}`, ambito: 'GLOBAL', departamento: 'OPERACIONES',
   descripcion: 'Rol de prueba', esSistema: n === 1, permisos: ['TABLERO_VER'], ...extra,
 })
-const ROLES = [rol(1), rol(2), rol(3, { permisos: ['TABLERO_VER', 'RETIRO_APROBAR'] })]
+const ROLES = [rol(1), rol(2), rol(3, { permisos: ['TABLERO_VER', 'REVERSO_AUTORIZAR'] })]
 const SOLICITUDES = [
-  { id: '0b10c0e0-0000-4000-8000-00000000b001', tipo: 'CREAR', codigo: 'ROL_PENDIENTE', nombre: 'Rol pendiente de aprobación', permisos: ['RETIRO_APROBAR'], motivo: 'Nuevo puesto aprobado', propuestaPor: '0b10c0e0-0000-4000-8000-000000000999', propuestaEn: '2026-11-25T10:00:00Z' },
+  { id: '0b10c0e0-0000-4000-8000-00000000b001', tipo: 'CREAR', codigo: 'ROL_PENDIENTE', nombre: 'Rol pendiente de aprobación', permisos: ['REVERSO_AUTORIZAR'], motivo: 'Nuevo puesto aprobado', propuestaPor: '0b10c0e0-0000-4000-8000-000000000999', propuestaEn: '2026-11-25T10:00:00Z' },
 ]
 const permiso = (codigo: string, riesgo: string) => ({ id: `p-${codigo}`, codigo, descripcion: 'Permiso de prueba', recurso: 'x', accion: 'y', nivelRiesgo: riesgo, exigeMotivo: false, requiereMfa: false })
-const PERMISOS_CATALOGO = [permiso('TABLERO_VER', 'BAJO'), permiso('RETIRO_APROBAR', 'ALTO'), permiso('ENTREGA_AUTORIZAR', 'CRITICO')]
+const PERMISOS_CATALOGO = [permiso('TABLERO_VER', 'BAJO'), permiso('REVERSO_AUTORIZAR', 'ALTO'), permiso('ENTREGA_AUTORIZAR', 'CRITICO')]
 const cuenta = (n: number, extra: Record<string, unknown> = {}) => ({
   id: `0b10c0e0-0000-4000-8000-00000000c0${n}`, usuarioId: `0b10c0e0-0000-4000-8000-00000000d0${n}`, rolCodigo: 'SERVICIO_ENTREGAS', nombre: `Servicio sintético ${n}`,
   estado: 'ACTIVA', venceEn: '2027-01-15T10:30:00Z', creadaEn: '2026-11-01T10:00:00Z', credencialRotadaEn: '2026-11-10T10:00:00Z', ...extra,
@@ -69,7 +69,7 @@ for (const viewport of VIEWPORTS) {
       const errores = await abrir(page, viewport, tema, '/sistemas/roles-internos')
       await page.getByRole('button', { name: 'Nuevo rol' }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
-      await expect(page.getByText(/RETIRO_APROBAR/).first()).toBeVisible()
+      await expect(page.getByText(/REVERSO_AUTORIZAR/).first()).toBeVisible()
       await captura(page, 'roles-formulario', viewport, tema)
       expect(errores).toEqual([])
     })

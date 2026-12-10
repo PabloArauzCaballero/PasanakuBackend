@@ -8,7 +8,6 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.tarifas.aplicacion.CU33DevolverComision.EntradaDevolucion;
 import bo.aportaya.tarifas.aplicacion.CU33DevolverComision.SalidaDevolucion;
 import java.util.Optional;
 import java.util.UUID;
@@ -68,7 +67,7 @@ class CU33RolRealTest extends BaseDeTarifas {
     private SalidaDevolucion devolverComoServicio(UUID devengo, ContextoSesion quien) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_tarifas");
-            return devolucionCU.devolver(
+            return devolverEnDosPasos(
                     new EntradaDevolucion(
                             devengo,
                             "RECLAMO_PROCEDENTE",

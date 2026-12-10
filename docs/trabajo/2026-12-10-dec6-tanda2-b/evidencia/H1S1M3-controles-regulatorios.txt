@@ -1,0 +1,2 @@
+./gradlew :servicios:cumplimiento:integrationTest --tests '*CU47*' :servicios:cumplimiento:webTest :servicios:cumplimiento:test → BUILD SUCCESSFUL
+$ grep -rn "comiteConQuorum\|hayNoObjecion" servicios apps packages → (sin resultados)

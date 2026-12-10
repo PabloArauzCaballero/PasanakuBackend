@@ -9,7 +9,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRetiros;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
@@ -48,9 +47,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * permiso que viene <b>en el token</b>, no en el cuerpo. Un cliente que pudiera pedir
  * «delegado: true» leeria la billetera de cualquiera.
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
@@ -108,9 +105,6 @@ class BilleteraControllerWebTest {
 
     @MockitoBean
     private SegundoFactor segundoFactor;
-
-    @MockitoBean
-    private BandejaDeRetiros bandeja;
 
     // El controlador delega recargas y retiros en FondeoDeLaBilletera: se usa el real, con sus colaboradores
     // doblados, para que "acreditar" siga probando el camino HTTP de punta a punta.

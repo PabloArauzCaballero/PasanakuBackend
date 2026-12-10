@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.tarifas.CU31Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:53:12.829Z" hostname="vm" time="2.48">
+  <properties/>
+  <testcase name="concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto" classname="bo.aportaya.tarifas.CU31Test" time="0.295"/>
+  <testcase name="cuadre: la suma de debitos iguala la de creditos, al centavo" classname="bo.aportaya.tarifas.CU31Test" time="0.308"/>
+  <testcase name="compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado" classname="bo.aportaya.tarifas.CU31Test" time="0.236"/>
+  <testcase name="Dada una entrega de fondo acreditada · Cuando se procesa el evento · Entonces existe un devengo_comision con estado DEVENGADO o COBRADO" classname="bo.aportaya.tarifas.CU31Test" time="0.244"/>
+  <testcase name="Dado el mismo evento reprocesado · Cuando se intenta devengar otra vez · Entonces la base de datos lo rechaza por unicidad (R-TAR-04)" classname="bo.aportaya.tarifas.CU31Test" time="0.324"/>
+  <testcase name="Dado un cobro fallido tres veces · Cuando se agota el reintento · Entonces existe una cuenta_por_cobrar_comision para ese devengo" classname="bo.aportaya.tarifas.CU31Test" time="0.332"/>
+  <testcase name="evento duplicado y fuera de orden: un solo efecto" classname="bo.aportaya.tarifas.CU31Test" time="0.148"/>
+  <testcase name="reintento: el devengo emite (H1.S2.M1) el asiento propuesto: D por cobrar = H ingreso + H impuesto, con moneda, y el mismo devengo reintentado no emite otro" classname="bo.aportaya.tarifas.CU31Test" time="0.292"/>
+  <testcase name="reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto" classname="bo.aportaya.tarifas.CU31Test" time="0.291"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

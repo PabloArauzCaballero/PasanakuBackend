@@ -71,7 +71,18 @@ public class CU31DevengarComision {
 
     @Transactional
     public SalidaDevengo devengar(EntradaDevengo entrada, ContextoSesion ctx) {
+        // AP-CU31-05 · D21: sin descuentos ni exenciones. Se rechaza ANTES de leer o escribir nada.
+        if (entrada.exentoTotal() || entrada.descuento().monto().signum() > 0) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(31, 5), "La comision no admite descuentos ni exenciones: es un porcentaje unico.");
+        }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+
+        // AP-CU31-06 · H3.S8.M3: sin descuentos ni exenciones. Ni el descuento ni la exencion total se aceptan.
+        if (entrada.exentoTotal() || entrada.descuento().monto().signum() != 0) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(31, 6), "La comision no admite descuentos ni exenciones: se devenga completa.");
+        }
 
         return datos.conContexto(ctx, dsl -> {
             // R-TAR-05 · invariante 7: la clave se valida antes de escribir.
