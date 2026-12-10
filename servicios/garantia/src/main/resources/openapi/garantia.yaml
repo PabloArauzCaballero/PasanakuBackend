@@ -22,6 +22,10 @@
 #   AP-CU25-04  DESCARGO_DUPLICADO    · reservado (el duplicado devuelve el que hay)
 #   AP-CU25-05  SIN_POLITICA_SANCION  · aca: quien resuelve es el imputado
 #   AP-CU25-06  REGISTRO_YA_CERRADO   · reservado
+#   AP-CU25-07  SIN_DESCARGO_RECHAZADO · apelacion: no hay descargo rechazado que apelar, o el plazo de apelacion vencio
+#   AP-CU25-08  APELA_UN_TERCERO      · apelacion: la presenta alguien distinto del imputado
+#   AP-CU25-09  MISMO_RESOLUTOR       · apelacion: la resuelve quien resolvio el descargo (cuatro ojos)
+#   AP-CU25-10  SIN_APELACION         · apelacion: no existe o ya fue resuelta
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -40,6 +44,7 @@
 #   AP-CU27-04  MISMO_OPERADOR        · reservado
 #   AP-CU27-05  NIVEL_DESPROPORCIONADO · reservado
 #   AP-CU27-06  —                     · quien aplica es el restringido (R-SEG-04)
+#   AP-CU27-08  INCUMPLIMIENTO_NO_FIRME · el expediente aun esta en descargo o apelacion: no se sanciona antes de FIRME (H3.S6.M1)
 #   AP-CU27-07  RECLAMO_EN_CURSO      · la persona tiene un reclamo que frena (o cumplimiento no contesto): H13.S1.M6
 #
 # CU-29 · Devolver los aportes del fondo
@@ -257,6 +262,70 @@ paths:
           description: Sin sesion
         '403':
           description: Sin permiso INCUMPLIMIENTO_RESOLVER (el organizador tampoco lo tiene)
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /incumplimientos/{expedienteId}/descargo/apelacion:
+    post:
+      operationId: apelarDescargo               # CU-25 (H3.S6.M2)
+      summary: Apelar el rechazo del descargo, dentro del plazo de apelacion
+      description: >-
+        Solo la presenta quien recibio la imputacion y solo contra un descargo RECHAZADO, antes de que venza el plazo
+        de apelacion (parametro `aportaya.incumplimiento.plazo-de-apelacion`). Mientras la apelacion esta abierta el
+        expediente NO esta firme y CU-27 no restringe. Repetirla devuelve la que ya existe (200).
+        Errores: AP-CU25-07 (no hay descargo rechazado que apelar, o el plazo vencio), AP-CU25-08 (la presenta un tercero).
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaApelacion' }
+      responses:
+        '200':
+          description: Ya existia una apelacion de este expediente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaApelacion' }
+        '201':
+          description: Apelacion presentada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaApelacion' }
+        '401':
+          description: Sin sesion
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /incumplimientos/{expedienteId}/descargo/apelacion/resolucion:
+    post:
+      operationId: resolverApelacion            # CU-25 (H3.S6.M2)
+      summary: Resolver la apelacion del descargo (cuatro ojos)
+      description: >-
+        La resuelve OTRA persona: ni el imputado (AP-CU25-05) ni quien resolvio el descargo (AP-CU25-09); lo exige el
+        caso de uso y, ademas, el trigger R-GAR-17 en la base. Aceptada cierra el expediente SUBSANADO; rechazada
+        lo deja firme. Exige `INCUMPLIMIENTO_RESOLVER`. AP-CU25-10: no hay apelacion que resolver o ya se resolvio.
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionApelacion' }
+      responses:
+        '200':
+          description: Apelacion resuelta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaResolucionApelacion' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin permiso INCUMPLIMIENTO_RESOLVER
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /incumplimientos/{expedienteId}/aval/ejecucion:
@@ -778,6 +847,35 @@ components:
       properties:
         descargoId:          { type: string, format: uuid }
         estadoDelDescargo:   { type: string, enum: [ACEPTADO, RECHAZADO] }
+        estadoDelExpediente: { type: string }
+    EntradaApelacion:
+      type: object
+      additionalProperties: false
+      required: [argumento]
+      properties:
+        argumento: { type: string, maxLength: 2000 }
+    SalidaApelacion:
+      type: object
+      additionalProperties: false
+      required: [apelacionId, estado, esNueva]
+      properties:
+        apelacionId: { type: string, format: uuid }
+        estado:      { type: string }
+        esNueva:     { type: boolean }
+    EntradaResolucionApelacion:
+      type: object
+      additionalProperties: false
+      required: [aceptada, resolucion]
+      properties:
+        aceptada:   { type: boolean }
+        resolucion: { type: string, maxLength: 400 }
+    SalidaResolucionApelacion:
+      type: object
+      additionalProperties: false
+      required: [apelacionId, estado, estadoDelExpediente]
+      properties:
+        apelacionId:         { type: string, format: uuid }
+        estado:              { type: string, enum: [ACEPTADA, RECHAZADA] }
         estadoDelExpediente: { type: string }
     SalidaEjecucionAval:
       type: object

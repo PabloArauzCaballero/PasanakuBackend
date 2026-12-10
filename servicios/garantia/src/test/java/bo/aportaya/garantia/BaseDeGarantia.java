@@ -1,10 +1,13 @@
 package bo.aportaya.garantia;
 
+import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU29DevolverFondo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
+import bo.aportaya.garantia.aplicacion.FirmezaDelExpediente;
+import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
 import bo.aportaya.garantia.infraestructura.DisolucionRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
@@ -18,12 +21,14 @@ import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
@@ -45,6 +50,31 @@ abstract class BaseDeGarantia {
     protected static FixturaDeDeudor fixturaDeDeudor;
     protected static Consumidos consumidos;
 
+    /** Plazo para apelar un descargo rechazado: es configuracion, como el de descargo. */
+    protected static final Duration PLAZO_DE_APELACION = Duration.ofDays(5);
+
+    /**
+     * El reloj de CU-27 y de la apelacion: el del sistema mas un desplazamiento. Por omision va despues del plazo de
+     * descargo, asi los expedientes de las pruebas «viejas» de CU-27 estan FIRMES (H3.S6.M1) sin tocar la base; las
+     * pruebas de firmeza fijan su propio desplazamiento.
+     */
+    protected static final RelojAjustable RELOJ = new RelojAjustable();
+
+    protected static final class RelojAjustable implements Reloj {
+        private volatile Duration desplazamiento = Duration.ZERO;
+
+        void desplazar(Duration d) {
+            this.desplazamiento = d;
+        }
+
+        @Override
+        public Instant ahora() {
+            return Reloj.delSistema().ahora().plus(desplazamiento);
+        }
+    }
+
+    protected static ApelacionDelDescargo apelacionCU;
+    protected static FirmezaDelExpediente firmeza;
     protected static CU25DeclararIncumplimiento expedienteCU;
     protected static CU27RestringirDeudor restriccionCU;
     protected static CU29DevolverFondo devolucionCU;
@@ -72,12 +102,20 @@ abstract class BaseDeGarantia {
 
         expedienteCU =
                 new CU25DeclararIncumplimiento(datos, expedientes, outbox, Reloj.delSistema(), PLAZO_DE_DESCARGO);
-        restriccionCU =
-                new CU27RestringirDeudor(datos, gestion, fondos, deudas, expedientes, outbox, Reloj.delSistema());
+        var apelaciones = new ApelacionRepositorio();
+        firmeza = new FirmezaDelExpediente(expedientes, apelaciones, PLAZO_DE_APELACION);
+        apelacionCU =
+                new ApelacionDelDescargo(datos, expedientes, apelaciones, firmeza, outbox, RELOJ, Duration.ofDays(5));
+        restriccionCU = new CU27RestringirDeudor(datos, gestion, fondos, deudas, expedientes, outbox, RELOJ, firmeza);
         devolucionCU = new CU29DevolverFondo(datos, fondos, outbox, Reloj.delSistema());
         reemplazoCU =
                 new CU66ReemplazarParticipante(datos, gestion, fondos, deudas, expedientes, outbox, Reloj.delSistema());
         disolucionCU = new CU67DisolverGrupo(datos, new DisolucionRepositorio(), outbox, Reloj.delSistema());
+    }
+
+    @BeforeEach
+    void relojPorOmision() {
+        RELOJ.desplazar(PLAZO_DE_DESCARGO.plusDays(1));
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

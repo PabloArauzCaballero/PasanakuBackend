@@ -1,22 +1,27 @@
 package bo.aportaya.garantia.web;
 
+import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.garantia.web.generado.IncumplimientosApi;
+import bo.aportaya.garantia.web.generado.modelo.EntradaApelacion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDeclaracion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDescargo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaReemplazo;
+import bo.aportaya.garantia.web.generado.modelo.EntradaResolucionApelacion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaResolucionDescargo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaRestriccion;
 import bo.aportaya.garantia.web.generado.modelo.PaginaDeDescargosPendientes;
 import bo.aportaya.garantia.web.generado.modelo.ResumenDeDescargoPendiente;
+import bo.aportaya.garantia.web.generado.modelo.SalidaApelacion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDeclaracion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDescargo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaEjecucionAval;
 import bo.aportaya.garantia.web.generado.modelo.SalidaReemplazo;
+import bo.aportaya.garantia.web.generado.modelo.SalidaResolucionApelacion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaResolucionDescargo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaRestriccion;
 import bo.aportaya.garantia.web.generado.modelo.VistaDeDescargo;
@@ -46,6 +51,7 @@ public class IncumplimientosController implements IncumplimientosApi {
 
     private final CU25DeclararIncumplimiento cu25;
     private final ConsultarExpediente lectura;
+    private final ApelacionDelDescargo apelacion;
     private final CU27RestringirDeudor cu27;
     private final CU66ReemplazarParticipante cu66;
     private final ReclamosEnCurso reclamos;
@@ -54,12 +60,14 @@ public class IncumplimientosController implements IncumplimientosApi {
     public IncumplimientosController(
             CU25DeclararIncumplimiento cu25,
             ConsultarExpediente lectura,
+            ApelacionDelDescargo apelacion,
             CU27RestringirDeudor cu27,
             CU66ReemplazarParticipante cu66,
             ReclamosEnCurso reclamos,
             SesionDeLaPeticion sesion) {
         this.cu25 = cu25;
         this.lectura = lectura;
+        this.apelacion = apelacion;
         this.cu27 = cu27;
         this.cu66 = cu66;
         this.reclamos = reclamos;
@@ -205,6 +213,42 @@ public class IncumplimientosController implements IncumplimientosApi {
         respuesta.setDescargoId(salida.descargoId());
         respuesta.setEstadoDelDescargo(
                 SalidaResolucionDescargo.EstadoDelDescargoEnum.fromValue(salida.estadoDelDescargo()));
+        respuesta.setEstadoDelExpediente(salida.estadoDelExpediente());
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /** H3.S6.M2 · el imputado apela el rechazo de su descargo. */
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<SalidaApelacion> apelarDescargo(UUID expedienteId, EntradaApelacion cuerpo) {
+        Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
+
+        var salida = apelacion.apelar(
+                new ApelacionDelDescargo.EntradaApelacion(expedienteId, cuerpo.getArgumento()), sesion.actual());
+
+        var respuesta = new SalidaApelacion();
+        respuesta.setApelacionId(salida.apelacionId());
+        respuesta.setEstado(salida.estado());
+        respuesta.setEsNueva(salida.esNueva());
+        return ResponseEntity.status(salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(respuesta);
+    }
+
+    /** H3.S6.M2 · la apelacion la resuelve otra persona (cuatro ojos). */
+    @Override
+    @Permiso("INCUMPLIMIENTO_RESOLVER")
+    public ResponseEntity<SalidaResolucionApelacion> resolverApelacion(
+            UUID expedienteId, EntradaResolucionApelacion cuerpo) {
+        Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
+
+        var salida = apelacion.resolver(
+                new ApelacionDelDescargo.EntradaResolucionDeApelacion(
+                        expedienteId, Boolean.TRUE.equals(cuerpo.getAceptada()), cuerpo.getResolucion()),
+                sesion.actual());
+
+        var respuesta = new SalidaResolucionApelacion();
+        respuesta.setApelacionId(salida.apelacionId());
+        respuesta.setEstado(SalidaResolucionApelacion.EstadoEnum.fromValue(salida.estado()));
         respuesta.setEstadoDelExpediente(salida.estadoDelExpediente());
         return ResponseEntity.ok(respuesta);
     }

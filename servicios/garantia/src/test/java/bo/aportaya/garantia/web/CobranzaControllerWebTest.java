@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -51,6 +52,9 @@ class CobranzaControllerWebTest {
 
     @MockitoBean
     private CU27RestringirDeudor cu27;
+
+    @MockitoBean
+    private ApelacionDelDescargo apelacionDelDescargo;
 
     @Test
     @DisplayName("CU-27 · 200 con la restricción vigente y CUÁNTO hay que pagar para levantarla")
