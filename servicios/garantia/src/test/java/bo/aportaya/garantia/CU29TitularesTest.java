@@ -48,8 +48,7 @@ class CU29TitularesTest extends BaseDeGarantia {
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> devolucionesDelEvento(UUID fondoId) throws Exception {
         String json = dsl.fetchOne(
-                        "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = 'garantia.fondo_devuelto'"
-                                + " AND agregado_id = ?",
+                        "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = 'garantia.fondo_devuelto' AND agregado_id = ?",
                         fondoId)
                 .get(0, String.class);
         Map<String, Object> carga = new ObjectMapper().readValue(json, Map.class);
