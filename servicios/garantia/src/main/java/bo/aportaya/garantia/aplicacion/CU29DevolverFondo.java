@@ -2,6 +2,7 @@ package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.AsientoDeDevolucionDelFondo;
 import bo.aportaya.garantia.dominio.DevolucionDelFondo;
+import bo.aportaya.garantia.dominio.puertos.TitularDelParticipante;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -9,10 +10,12 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -39,13 +42,19 @@ public class CU29DevolverFondo {
     private final FondoRepositorio fondos;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final TitularDelParticipante titulares;
 
-    public CU29DevolverFondo(Datos datos, FondoRepositorio fondos, Outbox outbox, Reloj reloj) {
+    public CU29DevolverFondo(
+            Datos datos, FondoRepositorio fondos, Outbox outbox, Reloj reloj, TitularDelParticipante titulares) {
         this.datos = datos;
         this.fondos = fondos;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.titulares = titulares;
     }
+
+    /** Cuanto esperar antes de reintentar cuando `grupos` no contesta quien es el titular (98.2.4). */
+    private static final int REINTENTAR_EN_SEGUNDOS = 30;
 
     @Transactional
     public SalidaDevolucion devolver(EntradaDevolucion entrada, ContextoSesion ctx) {
@@ -88,6 +97,12 @@ public class CU29DevolverFondo {
                     .map(a -> new DevolucionDelFondo.Aportante(a.participanteId(), a.aportado()))
                     .toList();
             var reparto = DevolucionDelFondo.repartir(fondo.saldoDisponible(), aportantes);
+
+            // D24 · cada beneficiario necesita su usuario para que el mayor acredite SU billetera. Se resuelve ANTES de
+            // escribir nada: si `grupos` no contesta por alguno, la devolucion entera falla cerrada y se reintenta;
+            // nunca
+            // se acredita a medias ni se completa un usuario supuesto (regla 98.1, supuesto A1 del plan dec6).
+            var usuarios = usuariosDe(reparto.devoluciones());
 
             Dinero consumidoTotal = reparto.totalAportado().menos(reparto.saldoARepartir());
             Dinero devuelto = Dinero.cero(fondo.moneda());
@@ -156,12 +171,54 @@ public class CU29DevolverFondo {
                                                     reparto.devoluciones().size()),
                                     // D24: el movimiento del fondo va al mayor (propuesta; la registra
                                     // nucleo-financiero).
-                                    "asiento", new AsientoDeDevolucionDelFondo(fondo.id(), devuelto).comoCarga()),
+                                    "asiento", new AsientoDeDevolucionDelFondo(fondo.id(), devuelto).comoCarga(),
+                                    // D24 · a quien le vuelve cuanto: el mayor acredita cada billetera una vez.
+                                    "devoluciones", cargaDeDevoluciones(reparto.devoluciones(), usuarios)),
                             UUID.fromString(ctx.traza().id())));
 
             return new SalidaDevolucion(
                     fondo.id(), reparto.totalAportado(), devuelto, consumidoTotal, reparto.devoluciones());
         });
+    }
+
+    private List<UUID> usuariosDe(List<DevolucionDelFondo.Devolucion> devoluciones) {
+        var usuarios = new ArrayList<UUID>(devoluciones.size());
+        for (var devolucion : devoluciones) {
+            UUID usuario;
+            try {
+                usuario = titulares.usuarioDe(devolucion.participanteId()).orElse(null);
+            } catch (RuntimeException caido) {
+                // Un fallo de `grupos` es «no se sabe»: se trata igual que la ausencia.
+                usuario = null;
+            }
+            if (usuario == null) {
+                throw new ServicioNoDisponible(
+                        CodigoError.de(29, 7),
+                        "No pudimos confirmar a quien le vuelve cada parte del fondo: no se devuelve nada todavia."
+                                + " Reintenta en unos segundos.",
+                        REINTENTAR_EN_SEGUNDOS);
+            }
+            usuarios.add(usuario);
+        }
+        return usuarios;
+    }
+
+    /** Cadenas decimales y ids como texto: el contrato del evento no lleva numeros (regla 91.1.1). */
+    private static List<Map<String, Object>> cargaDeDevoluciones(
+            List<DevolucionDelFondo.Devolucion> devoluciones, List<UUID> usuarios) {
+        var carga = new ArrayList<Map<String, Object>>(devoluciones.size());
+        for (int i = 0; i < devoluciones.size(); i++) {
+            var d = devoluciones.get(i);
+            if (d.aDevolver().esCero()) {
+                continue; // nada que acreditar: no hay movimiento de billetera que explicar
+            }
+            carga.add(Map.of(
+                    "participanteId", d.participanteId().toString(),
+                    "usuarioId", usuarios.get(i).toString(),
+                    "monto", d.aDevolver().monto().toPlainString(),
+                    "moneda", d.aDevolver().moneda().name()));
+        }
+        return List.copyOf(carga);
     }
 
     public record EntradaDevolucion(UUID grupoId, boolean grupoCerrado, int deudasVivas) {}

@@ -85,10 +85,10 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
                 75,
                 transaccion,
                 calificaciones,
-                new CU137AsignarOrdenPorCalificacion(new Outbox("grupos"), new SorteoRepositorio(), Ids.seguros()));
+                new CU137AsignarOrdenPorCalificacion(new Outbox("grupos"), new SorteoRepositorio(), Ids.seguros()),
+                10);
         criterioVigente();
         sembrarGrupoAbierto();
-
         var emitida = transaccion.execute(t -> invitar.invitar(
                 new CU69Invitar.EntradaInvitacion(
                         grupo,

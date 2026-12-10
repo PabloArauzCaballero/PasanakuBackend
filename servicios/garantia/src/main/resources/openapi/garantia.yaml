@@ -54,6 +54,7 @@
 #   AP-CU29-04  FONDO_YA_CERRADO      · reservado (el reparto repetido devuelve cero)
 #   AP-CU29-05  SUBROGACION_ABIERTA   · reservado
 #   AP-CU29-06  DEVOLUCION_A_PEDIDO_RETIRADA · 410: la devolucion la dispara el sistema (F1.L2.M03)
+#   AP-CU29-07  TITULAR_SIN_CONFIRMAR · 503 (ServicioNoDisponible): `grupos` no dijo de quien es un beneficiario (D24); no se devuelve nada y se reintenta
 #
 # CU-66 · Reemplazar a un participante moroso
 #   AP-CU66-01  INCUMPLIMIENTO_NO_FIRME · el expediente no existe
