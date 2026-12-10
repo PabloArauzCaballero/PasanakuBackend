@@ -10,7 +10,6 @@ import bo.aportaya.grupos.dominio.PosicionAlRetirarse.Momento;
 import bo.aportaya.grupos.dominio.PosicionAlRetirarse.Tipo;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,7 +19,7 @@ class CU65Test extends BaseDeCU65 {
 
     @Test
     @DisplayName(
-            "Dado un participante que aún no cobró y aportó Bs 1.500 sin deuda · Cuando solicita el retiro · Entonces la posición es ACREEDORA por Bs 1.500 · Y el momento de liquidación es AL_CIERRE_DEL_CICLO")
+            "H3.S4.M4 · quien no cobró y se retira de un grupo en curso: libera el cupo ya y recupera lo aportado (Bs 1.500) AL CIERRE del ciclo, una sola vez")
     void criterio1() {
         UUID participante = participanteActivo("EN_CURSO");
 
@@ -29,35 +28,62 @@ class CU65Test extends BaseDeCU65 {
         assertThat(salida.posicion().tipo()).isEqualTo(Tipo.ACREEDORA);
         assertThat(salida.posicion().monto()).isEqualTo(Dinero.de("1500.00", BOB));
         assertThat(salida.posicion().momentoDeLiquidacion()).isEqualTo(Momento.AL_CIERRE_DEL_CICLO);
+        assertThat(estadoDelParticipante(participante)).isEqualTo("RETIRADO");
+        assertThat(estadoDelCupoDe(participante)).isEqualTo("LIBRE");
+        // Mientras el ciclo sigue abierto la solicitud espera, y ninguna vuelta la salda.
+        assertThat(estadoDeLaSolicitud(salida.solicitudId())).isEqualTo("PENDIENTE");
+        liquidarAlCierre();
+        assertThat(estadoDeLaSolicitud(salida.solicitudId())).isEqualTo("PENDIENTE");
+        assertThat(eventosDeLiquidacion(salida.solicitudId())).isZero();
+
+        // Cierra el ciclo del grupo: la siguiente vuelta la salda, y la tercera (reintento) no duplica nada.
+        cerrarElCicloDelGrupoDe(participante);
+        assertThat(liquidarAlCierre()).isEqualTo(1);
+        assertThat(estadoDeLaSolicitud(salida.solicitudId())).isEqualTo("APROBADA");
+        assertThat(eventosDeLiquidacion(salida.solicitudId())).isEqualTo(1);
+        assertThat(liquidarAlCierre()).isZero();
+        assertThat(eventosDeLiquidacion(salida.solicitudId())).isEqualTo(1);
     }
 
     @Test
     @DisplayName(
-            "Dado un participante que ya cobró su turno · Cuando solicita el retiro · Entonces la posición es DEUDORA por los aportes restantes · Y sin plan de pago aceptado se rechaza")
+            "H3.S4.M4 · quien ya cobró y todavía debe aportes NO se retira: 422 AP-CU65-02 con el monto, y no queda ninguna solicitud ni cambia su estado")
     void criterio2() {
         UUID participante = participanteActivo("EN_CURSO");
 
-        SalidaRetiro salida = solicitar(participante, true, "1500.00", "0.00", "2000.00");
-
-        assertThat(salida.posicion().tipo()).isEqualTo(Tipo.DEUDORA);
-        assertThat(salida.posicion().monto()).isEqualTo(Dinero.de("2000.00", BOB));
-        assertThatThrownBy(() -> aprobar(salida, participante, Optional.empty()))
+        assertThatThrownBy(() -> solicitar(participante, true, "1500.00", "0.00", "2000.00"))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("plan de pago");
+                .hasMessageContaining("saldo pendiente");
+        assertThat(estadoDelParticipante(participante)).isEqualTo("ACTIVO");
+        assertThat(solicitudesDe(participante)).isZero();
     }
 
     @Test
     @DisplayName(
-            "Dado un grupo que todavía no arrancó · Cuando un participante se retira · Entonces el cupo queda LIBRE y se le devuelve lo aportado íntegro")
+            "H3.S4.M4 · límite: quien cobró y ya no debe nada (posición neutra) se retira al instante, sin esperar el cierre")
+    void quienCobroYNoDebeSeRetira() {
+        UUID participante = participanteActivo("EN_CURSO");
+
+        SalidaRetiro salida = solicitar(participante, true, "1500.00", "0.00", "0.00");
+
+        assertThat(salida.posicion().tipo()).isEqualTo(Tipo.NEUTRA);
+        assertThat(estadoDelParticipante(participante)).isEqualTo("RETIRADO");
+        assertThat(estadoDeLaSolicitud(salida.solicitudId())).isEqualTo("APROBADA");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un grupo que todavía no arrancó · Cuando un participante se retira · Entonces el cupo queda LIBRE y se le devuelve lo aportado íntegro, al instante")
     void criterio3() {
         UUID participante = participanteActivo("CONFORMADO");
 
         SalidaRetiro salida = solicitar(participante, false, "500.00", "0.00", "0.00");
-        aprobar(salida, participante, Optional.empty());
 
         assertThat(salida.posicion().monto()).isEqualTo(Dinero.de("500.00", BOB));
         assertThat(salida.posicion().momentoDeLiquidacion()).isEqualTo(Momento.INMEDIATO);
         assertThat(estadoDelCupoDe(participante)).isEqualTo("LIBRE");
+        assertThat(estadoDeLaSolicitud(salida.solicitudId())).isEqualTo("APROBADA");
+        assertThat(eventosDeLiquidacion(salida.solicitudId())).isEqualTo(1);
     }
 
     @Test
@@ -65,8 +91,7 @@ class CU65Test extends BaseDeCU65 {
     void rechazaRGRP11() {
         // Un participante que ya se retiro no se retira de nuevo.
         UUID participante = participanteActivo("EN_CURSO");
-        SalidaRetiro salida = solicitar(participante, false, "500.00", "0.00", "0.00");
-        aprobar(salida, participante, Optional.empty());
+        solicitar(participante, false, "500.00", "0.00", "0.00");
 
         assertThatThrownBy(() -> solicitar(participante, false, "500.00", "0.00", "0.00"))
                 .isInstanceOf(ErrorDeNegocio.class)
@@ -96,9 +121,7 @@ class CU65Test extends BaseDeCU65 {
         // La salida queda escrita: el participante no se borra, se marca RETIRADO
         // con su motivo y su fecha.
         UUID participante = participanteActivo("EN_CURSO");
-        SalidaRetiro salida = solicitar(participante, false, "500.00", "0.00", "0.00");
-
-        aprobar(salida, participante, Optional.empty());
+        solicitar(participante, false, "500.00", "0.00", "0.00");
 
         assertThat(estadoDelParticipante(participante)).isEqualTo("RETIRADO");
         assertThat(motivoDeSalida(participante)).isNotBlank();
