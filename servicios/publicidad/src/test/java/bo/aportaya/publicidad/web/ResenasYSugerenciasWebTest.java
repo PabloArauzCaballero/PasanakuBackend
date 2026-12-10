@@ -289,49 +289,4 @@ class ResenasYSugerenciasWebTest {
             esperar(ruta, SUGERENCIA, 422, "AP-CU142-0" + n);
         }
     }
-
-    @Test
-    @DisplayName("404 calificarCompra: la compra ajena responde como una inexistente y no crea nada")
-    void compraAjenaNoSeCalifica() throws Exception {
-        doThrow(new NoEncontrado()).when(cu141).calificar(any(), anyString(), any(), any());
-        post("/publicidad/compras/" + ID + "/resena", RESENA)
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.codigo").value("AP-VAL-05"));
-    }
-
-    @Test
-    @DisplayName("404 responderResena: quien no representa al socio de la reseña ajena recibe lo de una inexistente")
-    void resenaAjenaNoSeResponde() throws Exception {
-        doThrow(new NoEncontrado()).when(cu141).responder(any(), anyString(), anyString(), any());
-        post("/publicidad/resenas/" + ID + "/respuesta", RESPUESTA)
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.codigo").value("AP-VAL-05"));
-    }
-
-    @Test
-    @DisplayName("404 denunciarResena: la reseña ajena no visible responde como una inexistente")
-    void resenaAjenaNoVisibleNoSeDenuncia() throws Exception {
-        doThrow(new NoEncontrado()).when(cu141).denunciar(any(), anyString(), anyString(), any(), any());
-        post("/publicidad/resenas/" + ID + "/denuncia", DENUNCIA)
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.codigo").value("AP-VAL-05"));
-    }
-
-    @Test
-    @DisplayName("404 sugerirAlSocio: un socio ajeno no activo responde como un socio inexistente")
-    void socioAjenoNoActivoNoRecibeSugerencias() throws Exception {
-        doThrow(new NoEncontrado()).when(cu142).sugerir(any(), anyString(), any(), any());
-        post("/publicidad/socios/" + ID + "/sugerencias", SUGERENCIA)
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.codigo").value("AP-VAL-05"));
-    }
-
-    @Test
-    @DisplayName("404 listar reseñas: la publicación o el socio ajeno no visible responde como inexistente")
-    void resenasDeRecursoAjenoNoVisible() throws Exception {
-        when(cu141.deLaPublicacion(any(), any(), any(), any())).thenThrow(new NoEncontrado());
-        when(cu141.delSocio(any(), any(), any(), any())).thenThrow(new NoEncontrado());
-        get("/publicidad/catalogo/" + ID + "/resenas").andExpect(status().isNotFound());
-        get("/publicidad/socios/" + ID + "/resenas").andExpect(status().isNotFound());
-    }
 }

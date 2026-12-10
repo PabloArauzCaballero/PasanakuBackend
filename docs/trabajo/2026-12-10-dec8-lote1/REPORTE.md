@@ -10,7 +10,7 @@
 
 ## A medias
 ### H1.S2.M3 — matriz negativa por objeto ajeno
-- Qué anda: huecos 67→2 (12 al inicio de la sesión sobre tren3). Pruebas nuevas que pasan: `GruposInvitacionesWebTest` 9/9, `ReportesControllerWebTest` 7/7, `ResenasYSugerenciasWebTest` 12/12, `AnaliticaDelSocioWebTest` 4/4, `DocumentoDeSocioWebTest` 6/6; `verificar_matriz_negativa.py` rc=0 (287 con prueba, 2 huecos); tope bajado.
+- Qué anda: huecos 67→2 (12 al inicio de la sesión sobre tren3). Pruebas nuevas que pasan: `GruposInvitacionesWebTest` 9/9, `ReportesControllerWebTest` 7/7, `ResenasAjenasWebTest` 5/5 (movidas de `ResenasYSugerenciasWebTest` por el tope de 300 líneas del barrido; esa clase 7/7), `AnaliticaDelSocioWebTest` 4/4, `DocumentoDeSocioWebTest` 6/6; `verificar_matriz_negativa.py` rc=0 (287 con prueba, 2 huecos); tope bajado.
 - Qué no anda: `organizador.aprobarTarea` y `anotarEjecucion` — BOLA real: cualquier ORGANIZADOR opera sobre cualquier tarea. No corregido.
 - Qué falta exactamente: atar la tarea al grupo y preguntar a `grupos` (molde `AdministradorDelGrupo`), o retirar las rutas con el rol (D25). Supuesto a confirmar con Pablo: retirarlas.
 - Dónde quedó: rama de este lote, compila, pruebas verdes. No ejercitado: las pruebas son de capa web con casos de uso mockeados; la propiedad real ya la prueban los tests de integración existentes (p. ej. `AutorizacionNegativaTest`, `CU141RechazosTest`), que no se re-corrieron.
