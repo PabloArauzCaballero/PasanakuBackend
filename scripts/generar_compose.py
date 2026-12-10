@@ -151,12 +151,6 @@ DE_DESARROLLO = {
     "KYC_SERVICIO_TELEFONO": "",
     "KYC_SERVICIO_CLAVE": "",
     "KYC_SERVICIO_TOTP_SEMILLA": "",
-    # Cuenta de servicio de organizador en identidad (rol SERVICIO_ORGANIZADOR, R-UIF-09, H4.S3.M4): con ella organizador
-    # le pregunta a kyc por la diligencia reforzada de quien postula (CU-90). Vacias en el repo: las pone quien opera el
-    # entorno; sin cuenta, CU-90 no acepta postulaciones (AP-CU90-07, falla cerrado).
-    "ORGANIZADOR_SERVICIO_TELEFONO": "",
-    "ORGANIZADOR_SERVICIO_CLAVE": "",
-    "ORGANIZADOR_SERVICIO_TOTP_SEMILLA": "",
     # Cuenta de servicio de nucleo-financiero en identidad (rol SERVICIO_NUCLEO_FINANCIERO, MKT Ola 2 L2): con ella la billetera
     # del socio le pide a publicidad la representacion (CU-148/149). Vacias en el repo: las pone quien opera el entorno;
     # sin cuenta, la billetera del socio responde 503 (falla cerrado). A medias, nucleo-financiero NO arranca.
@@ -432,11 +426,6 @@ DE_ENTORNO = {
     "KYC_SERVICIO_TELEFONO": "${KYC_SERVICIO_TELEFONO:-}",
     "KYC_SERVICIO_CLAVE": "${KYC_SERVICIO_CLAVE:-}",
     "KYC_SERVICIO_TOTP_SEMILLA": "${KYC_SERVICIO_TOTP_SEMILLA:-}",
-    # Cuenta de servicio de organizador en identidad (rol SERVICIO_ORGANIZADOR, R-UIF-09): se carga en Coolify, mismo
-    # patron (`${X:-}`). Vacias = sin cuenta: CU-90 no acepta postulaciones (falla cerrado).
-    "ORGANIZADOR_SERVICIO_TELEFONO": "${ORGANIZADOR_SERVICIO_TELEFONO:-}",
-    "ORGANIZADOR_SERVICIO_CLAVE": "${ORGANIZADOR_SERVICIO_CLAVE:-}",
-    "ORGANIZADOR_SERVICIO_TOTP_SEMILLA": "${ORGANIZADOR_SERVICIO_TOTP_SEMILLA:-}",
     # Cuenta de servicio de nucleo-financiero en identidad (rol SERVICIO_NUCLEO_FINANCIERO, MKT Ola 2 L2): se carga en
     # Coolify, mismo patron que garantia (`${X:-}`, nunca un valor literal). Vacias = sin cuenta: la billetera del socio
     # responde 503 (falla cerrado).

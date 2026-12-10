@@ -249,6 +249,12 @@ public class CU75EmitirCertificado {
             var certificado = certificados
                     .certificadoPorCodigo(dsl, codigo)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(75, 5), "Ese certificado no esta vigente."));
+            // BOLA (H1.S2.M3): el codigo de verificacion es PUBLICO (va en la URL que el titular comparte), asi que
+            // saberlo no autoriza a revocar. Solo el titular revoca; para cualquier otro es «no esta vigente», la misma
+            // respuesta que un codigo inexistente (D4: no se revela que el certificado existe).
+            if (!certificado.usuarioId().equals(ctx.usuarioId())) {
+                throw new ErrorDeNegocio(CodigoError.de(75, 5), "Ese certificado no esta vigente.");
+            }
             if (!certificados.revocarCertificado(dsl, certificado.id(), ahora)) {
                 throw new ErrorDeNegocio(CodigoError.de(75, 5), "Ese certificado ya estaba revocado.");
             }

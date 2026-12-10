@@ -1,0 +1,5 @@
+$ ./gradlew spotlessApply                                   -> rc=0 (reformateo aplicado a los archivos tocados)
+$ ./gradlew :servicios:{grupos,transparencia,tarifas,organizador}:testBarrido
+  1a corrida: transparencia FAILED «ReputacionControllerWebTest.java 334 lineas (limite 300)»; grupos, tarifas, organizador sin fallo.
+  Causa: mis 4 tests de permisos pasaron el limite. Correccion: movidos a ReputacionPermisosWebTest (127 lineas).
+  2a corrida: ./gradlew :servicios:transparencia:webTest --tests '*Reputacion*' :servicios:transparencia:testBarrido -> BUILD SUCCESSFUL
