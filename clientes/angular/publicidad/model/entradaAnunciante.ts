@@ -12,9 +12,9 @@
 export interface EntradaAnunciante { 
     tipo: EntradaAnuncianteTipoEnum;
     /**
-     * Obligatorio si tipo es ORGANIZADOR, y prohibido si no (R-PUB-01).
+     * Obligatorio si tipo es ORGANIZADOR, y prohibido si no (R-PUB-01). Es el usuario CREADOR de un grupo (D25: quien administra un grupo es su creador), con KYC aprobado. Se comprueba contra `identidad` (KYC) y `grupos` (creo un grupo) con la identidad de servicio de publicidad; sin respuesta de alguno el alta falla cerrado.
      */
-    organizadorId?: string | null;
+    usuarioCreadorId?: string | null;
     /**
      * Obligatorio si tipo es SOCIO_COMERCIAL, y prohibido si no.
      */

@@ -48,7 +48,7 @@ class CU110Test extends BaseDePublicidad {
         assertThat(contar(
                         """
                         SELECT count(*)::int FROM publicidad.anunciante
-                         WHERE id = ? AND tipo = 'ORGANIZADOR' AND organizador_id = ?
+                         WHERE id = ? AND tipo = 'ORGANIZADOR' AND usuario_creador_id = ?
                            AND socio_comercial_id IS NULL AND estado = 'ACTIVO'
                         """,
                         salida.anuncianteId(),
@@ -90,7 +90,7 @@ class CU110Test extends BaseDePublicidad {
                         """
                         SELECT count(*)::int FROM publicidad.anunciante
                          WHERE id = ? AND tipo = 'SOCIO_COMERCIAL' AND socio_comercial_id = ?
-                           AND organizador_id IS NULL
+                           AND usuario_creador_id IS NULL
                         """,
                         salida.anuncianteId(),
                         socioId))
@@ -104,7 +104,7 @@ class CU110Test extends BaseDePublicidad {
 
     @Test
     @DisplayName(
-            "Dado un intento de alta de anunciante con organizador_id y socio_comercial_id a la vez · Cuando se procesa la solicitud · Entonces el sistema devuelve TIPO_Y_REFERENCIA_INCONSISTENTES")
+            "Dado un intento de alta de anunciante con usuario_creador_id y socio_comercial_id a la vez · Cuando se procesa la solicitud · Entonces el sistema devuelve TIPO_Y_REFERENCIA_INCONSISTENTES")
     void criterio3() {
         UUID organizadorId = fixtura.organizador("HABILITADO");
         UUID socioId = fixtura.socio("ACTIVO");
@@ -118,7 +118,7 @@ class CU110Test extends BaseDePublicidad {
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO publicidad.anunciante
-                            (tipo, organizador_id, socio_comercial_id, razon_social_facturacion, estado, creado_en)
+                            (tipo, usuario_creador_id, socio_comercial_id, razon_social_facturacion, estado, creado_en)
                         VALUES ('ORGANIZADOR', ?, ?, 'Dos duenos', 'ACTIVO', now())
                         """,
                         organizadorId,
@@ -171,7 +171,7 @@ class CU110Test extends BaseDePublicidad {
                 """
                 SELECT count(*)::int FROM publicidad.cuenta_publicitaria c
                   JOIN publicidad.anunciante a ON a.id = c.anunciante_id
-                 WHERE a.organizador_id = ?
+                 WHERE a.usuario_creador_id = ?
                 """,
                 organizadorId);
         assertThat(cuentas).isEqualTo(exitos.get());

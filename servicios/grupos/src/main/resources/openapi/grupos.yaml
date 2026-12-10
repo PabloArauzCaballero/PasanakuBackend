@@ -262,6 +262,28 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SustitucionAdministrador' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+  /grupos/creadores/{usuarioId}:
+    get:
+      operationId: consultarSiCreoUnGrupo
+      summary: Si la persona creo algun grupo (S2, dec9 lote5) · SOLO SERVICIO
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa `publicidad` para dar de alta un anunciante de tipo ORGANIZADOR: D25 elimino
+        el organizador profesional y quien administra un grupo es su creador, asi que ese anunciante se identifica por el
+        usuario creador de un grupo. Exige la identidad de servicio `SERVICIO_PUBLICIDAD` (regla 98.6). Contesta solo si
+        creo al menos un grupo, sin decir cuantos ni cuales (respuesta minima).
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La respuesta, verdadera o falsa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreadorDeGrupo' }
+        '403':
+          description: Sin la identidad de servicio de publicidad
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /grupos/{grupoId}/administrador/propio:
     get:
       operationId: consultarSiAdministroElGrupo
@@ -1908,6 +1930,13 @@ components:
       properties:
         participanteId: { type: string, format: uuid }
         usuarioId:      { type: string, format: uuid }
+    CreadorDeGrupo:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, creoUnGrupo]
+      properties:
+        usuarioId:  { type: string, format: uuid }
+        creoUnGrupo: { type: boolean }
     AdministradorDelGrupo:
       type: object
       additionalProperties: false

@@ -23962,6 +23962,95 @@
     }
   },
   {
+    "id": "src-consultarSiCreoUnGrupo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/grupos/creadores/{usuarioId}",
+    "operationId": "consultarSiCreoUnGrupo",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Si la persona creo algun grupo (S2, dec9 lote5) · SOLO SERVICIO",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `publicidad` para dar de alta un anunciante de tipo ORGANIZADOR: D25 elimino el organizador profesional y quien administra un grupo es su creador, asi que ese anunciante se identifica por el usuario creador de un grupo. Exige la identidad de servicio `SERVICIO_PUBLICIDAD` (regla 98.6). Contesta solo si creo al menos un grupo, sin decir cuantos ni cuales (respuesta minima).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarSiCreoUnGrupo",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro usuarioId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CreadorDeGrupo",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "creoUnGrupo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creoUnGrupo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "creoUnGrupo": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarSiCreoUnGrupo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-consultarSiAdministroElGrupo",
     "servicio": "src",
     "metodo": "GET",
@@ -55496,11 +55585,11 @@
           "descripcion": "Campo tipo de la operación"
         },
         {
-          "nombre": "organizadorId",
+          "nombre": "usuarioCreadorId",
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Obligatorio si tipo es ORGANIZADOR, y prohibido si no (R-PUB-01)."
+          "descripcion": "Obligatorio si tipo es ORGANIZADOR, y prohibido si no (R-PUB-01). Es el usuario CREADOR de un grupo (D25: quien administra un grupo es su creador), con KYC aprobado. Se comprueba contra `identidad` (KYC) y `grupos` (creo un grupo) con la identidad de servicio de publicidad; sin respuesta de alguno el alta falla cerrado."
         },
         {
           "nombre": "socioComercialId",
@@ -55560,7 +55649,7 @@
     },
     "payloadEjemplo": {
       "tipo": "ORGANIZADOR",
-      "organizadorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioCreadorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "socioComercialId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "razonSocialFacturacion": "Ejemplo de texto",

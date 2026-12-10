@@ -4044,9 +4044,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 ALTER TABLE anunciante
   ADD CONSTRAINT ck_anunciante_tipo_exclusivo CHECK (
         (tipo = 'ORGANIZADOR'
-           AND organizador_id IS NOT NULL AND socio_comercial_id IS NULL)
+           AND usuario_creador_id IS NOT NULL AND socio_comercial_id IS NULL)
      OR (tipo = 'SOCIO_COMERCIAL'
-           AND socio_comercial_id IS NOT NULL AND organizador_id IS NULL));
+           AND socio_comercial_id IS NOT NULL AND usuario_creador_id IS NULL));
 
 -- R-PUB-02 · una cuenta publicitaria por anunciante
 ALTER TABLE cuenta_publicitaria

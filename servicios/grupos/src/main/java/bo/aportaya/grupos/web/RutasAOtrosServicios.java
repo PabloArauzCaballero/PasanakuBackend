@@ -94,6 +94,15 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
         return respuestas.consultarActividad(usuarioId, ctx);
     }
 
+    /** S2: solo la identidad de servicio de publicidad pregunta si una persona creo un grupo (regla 98.6). */
+    @Override
+    @Permiso("SERVICIO_PUBLICIDAD")
+    public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.CreadorDeGrupo> consultarSiCreoUnGrupo(
+            UUID usuarioId) {
+        Traza.marcarCasoDeUso("CU-110", usuarioId.toString());
+        return respuestas.consultarSiCreoUnGrupo(usuarioId, sesion.actual());
+    }
+
     /** Si quien llama administra ESE grupo: lo que `organizador` pregunta antes de tocar sus tareas (BOLA). */
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
