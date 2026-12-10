@@ -107,6 +107,8 @@ export const ErroresCU91 = {
   GRUPOS_SIN_REASIGNAR:  'AP-CU91-04',
   COMISIONES_PENDIENTES: 'AP-CU91-05',
   ORGANIZADOR_NO_HABILITADO:'AP-CU91-06',
+  // D25 (2026-12-10): CU-91 salio del producto; sus operaciones responden 410.
+  OPERACION_RETIRADA:       'AP-CU91-07',
 } as const
 ```
 
@@ -118,6 +120,7 @@ export const ErroresCU91 = {
 | `GRUPOS_SIN_REASIGNAR` | La rescisión no puede completarse con grupos activos sin destino |
 | `COMISIONES_PENDIENTES` | Quedan devengos sin liquidar al organizador |
 | `ORGANIZADOR_NO_HABILITADO` | Está suspendido o su habilitación caducó |
+| `OPERACION_RETIRADA` | `AP-CU91-07` · HTTP 410 · D25: el contrato de organizador (emitir, firmar, rescindir) salio del producto; las operaciones responden 410 sin efecto (`organizador` 2.1.0) |
 
 ## Descomposición atómica
 

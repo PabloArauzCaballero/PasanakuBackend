@@ -26,7 +26,7 @@ describe('ShellFinanciero · cierre por inactividad (ADR-038 §1, P-8)', () => {
         provideZonelessChangeDetection(),
         provideRouter([
           { path: 'ingreso', component: VacioDePrueba },
-          { path: 'operacion/retiros', component: VacioDePrueba },
+          { path: 'operacion/reclamos', component: VacioDePrueba },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -64,7 +64,7 @@ describe('ShellFinanciero · cierre por inactividad (ADR-038 §1, P-8)', () => {
 
   it('a los 15 «minutos» revoca la sesión en el servidor y vuelve al ingreso con el motivo y la pantalla de origen', async () => {
     const router = TestBed.inject(Router)
-    await router.navigateByUrl('/operacion/retiros')
+    await router.navigateByUrl('/operacion/reclamos')
     const fixture = TestBed.createComponent(ShellFinanciero)
     await fixture.whenStable()
 
@@ -77,6 +77,6 @@ describe('ShellFinanciero · cierre por inactividad (ADR-038 §1, P-8)', () => {
     await fixture.whenStable()
 
     expect(TestBed.inject(Sesion).abierta()).toBe(false)
-    expect(router.url).toBe('/ingreso?motivo=inactividad&volverA=%2Foperacion%2Fretiros')
+    expect(router.url).toBe('/ingreso?motivo=inactividad&volverA=%2Foperacion%2Freclamos')
   })
 })

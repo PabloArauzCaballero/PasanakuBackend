@@ -206,7 +206,7 @@ class CU68MotorTest extends BaseDeCU68 {
         assertThat(decision.evidenciaAlgoritmo()).contains("SIN_DATOS_REPUTACION");
         // Las dos lecturas conviven en el historial: la propuesta del administrador y la resolución del backoffice.
         java.util.List<bo.aportaya.grupos.dominio.DecisionDeIngreso> historial =
-                transaccion.execute(tx -> admision.historial(salida.solicitudId(), backoffice));
+                transaccion.execute(tx -> admision.historial(salida.solicitudId(), backoffice, "10.0.0.8"));
         assertThat(historial).hasSize(2);
     }
 

@@ -58,7 +58,10 @@ final class CondicionesDeEmision {
         }
         // AP-CU22-04 · R-SEG-04 (R1, EJEC10): quien autorizo no emite. La pantalla no es barrera (regla 95.6.1):
         // se decide aca, y la base lo respalda con ck_entrega_segregacion al anotar ejecutada_por.
-        if (ctx.usuarioId().equals(entrega.autorizadaPor())) {
+        // H3.S2.M1: el actor SISTEMA no es una persona (no hay cuatro ojos que cruzar ni segundo factor que pedir); las
+        // precondiciones DE DINERO de abajo (recaudo, cuenta, medida, orden viva) valen igual para el.
+        boolean sistema = ctx.esSistema();
+        if (!sistema && ctx.usuarioId().equals(entrega.autorizadaPor())) {
             throw segregacionIncumplida();
         }
 
@@ -70,14 +73,16 @@ final class CondicionesDeEmision {
             throw new PagoSinConciliar();
         }
 
-        stepUp.exigir(
-                dsl,
-                ctx,
-                entrada.entregaId(),
-                entrega.neto(),
-                entrada.evidenciaMfa(),
-                ExigenciaDeStepUp.Acto.EMITIR_DESEMBOLSO,
-                ahora);
+        if (!sistema) {
+            stepUp.exigir(
+                    dsl,
+                    ctx,
+                    entrada.entregaId(),
+                    entrega.neto(),
+                    entrada.evidenciaMfa(),
+                    ExigenciaDeStepUp.Acto.EMITIR_DESEMBOLSO,
+                    ahora);
+        }
 
         var cuenta = cuentas.ver(dsl, entrada.cuentaDestinoId())
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(28, 2), "Esa cuenta de destino no existe."));

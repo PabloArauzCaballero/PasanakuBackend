@@ -276,6 +276,7 @@ class CU10AsientoEspejoTest extends BaseDeContraAsiento {
                 new AsientoEspejoDeRecarga(
                         espejo().cu24(), new CuentaBilleteraRepositorio(), new CuentaContableRepositorio(), l),
                 limitesCU,
+                SaldoMaximoDePrueba.GENEROSO,
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
                 java.time.Duration.ofMinutes(30),

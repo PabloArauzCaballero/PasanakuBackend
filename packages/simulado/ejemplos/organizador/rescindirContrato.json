@@ -1,0 +1,17 @@
+{
+  "servicio": "organizador",
+  "operacion": "rescindirContrato",
+  "metodo": "post",
+  "ruta": "/organizadores/contratos/{contratoId}/rescision",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU91-07",
+        "mensaje": "Operacion retirada",
+        "detalle": {},
+        "trazaId": "traza-rescindirContrato-retirada"
+      }
+    }
+  }
+}

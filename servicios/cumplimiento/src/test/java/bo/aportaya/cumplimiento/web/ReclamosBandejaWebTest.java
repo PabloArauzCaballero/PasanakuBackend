@@ -91,7 +91,7 @@ class ReclamosBandejaWebTest {
     @Test
     @DisplayName("200: con RECLAMO_VER la bandeja trae plazos, monto como cadena y cursor, sin texto ni persona")
     void bandejaConPermiso() throws Exception {
-        when(bandeja.bandeja(any(), any(), any(), eq(1), any()))
+        when(bandeja.bandeja(any(), any(), any(), eq(1), any(), any()))
                 .thenReturn(new ConsultarBandejaDeReclamos.Pagina(
                         List.of(fila()), Optional.of(PLAZO), Optional.of(RECLAMO)));
 
@@ -113,7 +113,7 @@ class ReclamosBandejaWebTest {
     @Test
     @DisplayName("200: un monto reclamado sin moneda viaja con moneda null, presente y no inventada (A-7)")
     void montoSinMonedaTraeNull() throws Exception {
-        when(bandeja.bandeja(any(), any(), any(), eq(1), any()))
+        when(bandeja.bandeja(any(), any(), any(), eq(1), any(), any()))
                 .thenReturn(new ConsultarBandejaDeReclamos.Pagina(
                         List.of(fila(Optional.empty())), Optional.empty(), Optional.empty()));
 
@@ -127,18 +127,18 @@ class ReclamosBandejaWebTest {
     @Test
     @DisplayName("200: el filtro de estados llega entero al caso de uso, y sin el va vacio (abiertos por omision)")
     void filtroDeEstados() throws Exception {
-        when(bandeja.bandeja(any(), any(), any(), any(Integer.class), any()))
+        when(bandeja.bandeja(any(), any(), any(), any(Integer.class), any(), any()))
                 .thenReturn(new ConsultarBandejaDeReclamos.Pagina(List.of(), Optional.empty(), Optional.empty()));
 
         mvc.perform(get("/reclamos").param("estados", "CERRADO,ELEVADO").with(quienVe()))
                 .andExpect(status().isOk());
-        verify(bandeja).bandeja(eq(List.of("CERRADO", "ELEVADO")), any(), any(), eq(25), any());
+        verify(bandeja).bandeja(eq(List.of("CERRADO", "ELEVADO")), any(), any(), eq(25), any(), any());
     }
 
     @Test
     @DisplayName("422: un filtro invalido sale con AP-CU52-07, nunca como 500")
     void filtroInvalido() throws Exception {
-        when(bandeja.bandeja(any(), any(), any(), any(Integer.class), any()))
+        when(bandeja.bandeja(any(), any(), any(), any(Integer.class), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(52, 7), "Filtro de bandeja invalido."));
 
         mvc.perform(get("/reclamos").param("estados", "PERDIDO").with(quienVe()))
@@ -164,7 +164,7 @@ class ReclamosBandejaWebTest {
     @Test
     @DisplayName("200: la ficha con el texto del reclamo es para quien lo atiende")
     void fichaParaQuienAtiende() throws Exception {
-        when(bandeja.ficha(eq(RECLAMO), any()))
+        when(bandeja.ficha(eq(RECLAMO), any(), any()))
                 .thenReturn(new ConsultarBandejaDeReclamos.Ficha(
                         fila(),
                         "Me cobraron una comision que no figura en el tarifario.",

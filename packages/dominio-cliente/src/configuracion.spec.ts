@@ -119,6 +119,15 @@ describe('validarConfiguracion · casos inválidos, cada uno con motivo distinto
     ).toEqual({ valida: false, motivo: 'esquema-relativo-a-protocolo' })
   })
 
+  it.each(['/\\x/api/v1', '/%5C/api/v1', '\\\\x/api/v1', '//x/api/v1', '/%5c/x/api/v1'])('relativa con host camuflado %s se rechaza', (cruda) => {
+    const r = validarConfiguracion(cruda, { modo: 'produccion', origenPropio: ORIGEN, hostsPermitidos: ['x'] })
+    expect(r.valida).toBe(false)
+  })
+
+  it('una relativa legítima sigue valiendo', () => {
+    expect(validarConfiguracion('/api/v1', { modo: 'produccion', origenPropio: ORIGEN })).toEqual({ valida: true, url: '/api/v1' })
+  })
+
   it('localhost nunca se acepta en producción', () => {
     expect(validarConfiguracion('http://localhost:4010/api/v1', { modo: 'produccion', origenPropio: ORIGEN })).toEqual({
       valida: false,

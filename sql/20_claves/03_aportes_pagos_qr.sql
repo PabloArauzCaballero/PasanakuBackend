@@ -229,6 +229,11 @@ ALTER TABLE aportes.politica_mora
   ADD CONSTRAINT fk_politica_mora_grupo_id
   FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE aportes.preferencia_pago_automatico DROP CONSTRAINT IF EXISTS fk_preferencia_pago_automatico_participante_id;
+ALTER TABLE aportes.preferencia_pago_automatico
+  ADD CONSTRAINT fk_preferencia_pago_automatico_participante_id
+  FOREIGN KEY (participante_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE aportes.qr_cobro DROP CONSTRAINT IF EXISTS fk_qr_cobro_orden_cobro_id;
 ALTER TABLE aportes.qr_cobro
   ADD CONSTRAINT fk_qr_cobro_orden_cobro_id

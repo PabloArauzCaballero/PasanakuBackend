@@ -175,6 +175,8 @@ $q$);
 -- (MKT Ola 3). Con kyc (#596) no cambia: su módulo 16 no trae tablas append-only.
 -- 63 → 61 al retirar movimiento_reserva y recuperacion_respaldo con el respaldo empresarial, H2.S1.M3 (F2.M3);
 -- 61 → 63 al sellar webhook_pasarela e historial_estado_webhook, R-BIL-36 (F1.L1.M08, parte webhook).
+-- 63 → 64 al sellar transparencia.logro_de_grupo, el logro «Grupo perfecto» una vez por ciclo, H3.S7.M3.
+-- 64 → 63 al retirar organizador.decision_habilitacion (D25, H5.S1.M3: CONTRAER_H5S1M3).
 SELECT CASE WHEN count(*) = 63
             THEN 'OK    · R-AUD-01 las 63 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 63 tablas selladas' END
@@ -804,10 +806,6 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-DES-01 uq_orden_desembolso_clave',     'uq_orden_desembolso_clave'),
       ('R-DES-01 uq_orden_desembolso_viva_por_entrega','uq_orden_desembolso_viva_por_entrega'),
       ('R-DES-02 tg_orden_desembolso_cuenta_verificada','tg_orden_desembolso_cuenta_verificada'),
-      ('R-ORG-01 uq_solicitud_organizador_pendiente','uq_solicitud_organizador_pendiente'),
-      ('R-ORG-02 ex_contrato_org_vigente',       'ex_contrato_org_vigente'),
-      ('R-ORG-02 tg_grupo_contrato_organizador', 'tg_grupo_contrato_organizador'),
-      ('R-ORG-03 tg_contrato_org_inmutable',     'tg_contrato_org_inmutable'),
       ('R-ORG-04 uq_evaluacion_org_periodo',     'uq_evaluacion_org_periodo'),
       ('R-ORG-05 uq_apelacion_por_sancion',      'uq_apelacion_por_sancion'),
       ('R-ORG-05 tg_apelacion_org_resolutor',    'tg_apelacion_org_resolutor'),

@@ -237,7 +237,12 @@ final class FixturaDeAportes {
                   DELETE FROM aportes.historial_estado_webhook; DELETE FROM aportes.webhook_pasarela;
                   DELETE FROM aportes.reembolso; DELETE FROM aportes.pago; END $$""");
         for (String tabla : new String[] {
-            "obligacion_aporte", "politica_mora", "proveedor_pago", "evento_dominio", "evento_consumido"
+            "preferencia_pago_automatico",
+            "obligacion_aporte",
+            "politica_mora",
+            "proveedor_pago",
+            "evento_dominio",
+            "evento_consumido"
         }) {
             dsl.deleteFrom(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("aportes", tabla)))
                     .execute();

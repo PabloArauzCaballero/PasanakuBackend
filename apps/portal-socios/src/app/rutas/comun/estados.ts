@@ -28,7 +28,6 @@ export const MODERACION: Readonly<Record<string, Rotulo>> = {
 
 export const ESTADO_DE_RETIRO: Readonly<Record<string, Rotulo>> = {
   PENDIENTE: { texto: 'Pendiente', tono: 'info', icono: 'reloj' },
-  EN_REVISION: { texto: 'En revisión', tono: 'info', icono: 'reloj' },
   AUTORIZADA: { texto: 'Autorizado', tono: 'info', icono: 'verificado' },
   EN_PROCESO: { texto: 'Procesando', tono: 'aviso', icono: 'recarga' },
   PAGADA: { texto: 'Pagado', tono: 'ok', icono: 'aprobar' },

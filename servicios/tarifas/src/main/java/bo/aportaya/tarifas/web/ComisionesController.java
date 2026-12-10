@@ -1,5 +1,8 @@
 package bo.aportaya.tarifas.web;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.web.seguridad.ActorAutenticado;
+import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -18,6 +21,7 @@ import bo.aportaya.tarifas.web.generado.modelo.SalidaCobro;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaCotizacion;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaDevengo;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaDevolucion;
+import bo.aportaya.tarifas.web.generado.modelo.SalidaSolicitudDevolucion;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -38,13 +42,19 @@ public class ComisionesController implements ComisionesApi {
     private final CU31DevengarComision cu31;
     private final CU33DevolverComision cu33;
     private final SesionDeLaPeticion sesion;
+    private final CuatroOjos cuatroOjos;
 
     public ComisionesController(
-            CU30CotizarComision cu30, CU31DevengarComision cu31, CU33DevolverComision cu33, SesionDeLaPeticion sesion) {
+            CU30CotizarComision cu30,
+            CU31DevengarComision cu31,
+            CU33DevolverComision cu33,
+            SesionDeLaPeticion sesion,
+            CuatroOjos cuatroOjos) {
         this.cu30 = cu30;
         this.cu31 = cu31;
         this.cu33 = cu33;
         this.sesion = sesion;
+        this.cuatroOjos = cuatroOjos;
     }
 
     @Override
@@ -160,22 +170,40 @@ public class ComisionesController implements ComisionesApi {
 
     @Override
     @Permiso("REVERSO_AUTORIZAR")
-    public ResponseEntity<SalidaDevolucion> devolverComision(
+    public ResponseEntity<SalidaSolicitudDevolucion> solicitarDevolucionDeComision(
             UUID idempotencyKey, UUID devengoId, EntradaDevolucion cuerpo) {
         Traza.marcarCasoDeUso("CU-33", devengoId.toString());
+        // El solicitante es el actor del token y exige sesion: la firma es de una persona (P-13).
+        cuatroOjos.actor();
 
-        var salida = cu33.devolver(
-                new CU33DevolverComision.EntradaDevolucion(
+        var salida = cu33.solicitar(
+                new CU33DevolverComision.EntradaSolicitud(
                         devengoId,
                         cuerpo.getMotivo().getValue(),
                         cuerpo.getDetalle(),
                         MapeoDeTarifas.dinero(cuerpo.getMonto()),
                         cuerpo.getForma().getValue(),
                         Optional.ofNullable(cuerpo.getReclamoId()),
-                        cuerpo.getAutorizadaPor(),
                         // B-02 · R-TAR-18: antes la clave llegaba y se descartaba.
                         idempotencyKey.toString()),
                 sesion.actual());
+
+        var respuesta = new SalidaSolicitudDevolucion();
+        respuesta.setDevolucionId(salida.devolucionId());
+        respuesta.setEstado(SalidaSolicitudDevolucion.EstadoEnum.fromValue(salida.estado()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+    }
+
+    @Override
+    @Permiso("REVERSO_AUTORIZAR")
+    public ResponseEntity<SalidaDevolucion> autorizarDevolucionDeComision(UUID devolucionId) {
+        Traza.marcarCasoDeUso("CU-33", devolucionId.toString());
+        var ctx = sesion.actual();
+        UUID solicitante = cu33.solicitadaPor(devolucionId, ctx);
+        // AP-CU33-04 · R-TAR-22: otra persona, con su propio token (P-13).
+        cuatroOjos.segundaFirma(ActorAutenticado.registrado(solicitante, null), CodigoError.de(33, 4));
+
+        var salida = cu33.autorizar(devolucionId, ctx);
 
         var respuesta = new SalidaDevolucion();
         respuesta.setDevolucionId(salida.devolucionId());
@@ -183,6 +211,6 @@ public class ComisionesController implements ComisionesApi {
         respuesta.setCuf(salida.cuf());
         respuesta.setDevolucionTotal(salida.devolucionTotal());
         respuesta.setDisponibleRestante(MapeoDeTarifas.dinero(salida.disponibleRestante()));
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+        return ResponseEntity.ok(respuesta);
     }
 }

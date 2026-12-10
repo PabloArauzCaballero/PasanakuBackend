@@ -197,7 +197,7 @@ ALTER TABLE tarifas.devengo_comision
 ALTER TABLE tarifas.devolucion_comision DROP CONSTRAINT IF EXISTS fk_devolucion_comision_autorizada_por;
 ALTER TABLE tarifas.devolucion_comision
   ADD CONSTRAINT fk_devolucion_comision_autorizada_por
-  FOREIGN KEY (autorizada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+  FOREIGN KEY (autorizada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE tarifas.devolucion_comision DROP CONSTRAINT IF EXISTS fk_devolucion_comision_devengo_id;
 ALTER TABLE tarifas.devolucion_comision
@@ -209,6 +209,11 @@ ALTER TABLE tarifas.devolucion_comision
   ADD CONSTRAINT fk_devolucion_comision_reclamo_id
   FOREIGN KEY (reclamo_id) REFERENCES cumplimiento.reclamo_cliente (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE tarifas.devolucion_comision DROP CONSTRAINT IF EXISTS fk_devolucion_comision_solicitada_por;
+ALTER TABLE tarifas.devolucion_comision
+  ADD CONSTRAINT fk_devolucion_comision_solicitada_por
+  FOREIGN KEY (solicitada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE tarifas.devolucion_comision DROP CONSTRAINT IF EXISTS fk_devolucion_comision_transaccion_id;
 ALTER TABLE tarifas.devolucion_comision
   ADD CONSTRAINT fk_devolucion_comision_transaccion_id
@@ -218,31 +223,6 @@ ALTER TABLE tarifas.evento_significativo_sin DROP CONSTRAINT IF EXISTS fk_evento
 ALTER TABLE tarifas.evento_significativo_sin
   ADD CONSTRAINT fk_evento_significativo_sin_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE tarifas.exencion_comision DROP CONSTRAINT IF EXISTS fk_exencion_comision_autorizada_por;
-ALTER TABLE tarifas.exencion_comision
-  ADD CONSTRAINT fk_exencion_comision_autorizada_por
-  FOREIGN KEY (autorizada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE tarifas.exencion_comision DROP CONSTRAINT IF EXISTS fk_exencion_comision_concepto_tarifa_id;
-ALTER TABLE tarifas.exencion_comision
-  ADD CONSTRAINT fk_exencion_comision_concepto_tarifa_id
-  FOREIGN KEY (concepto_tarifa_id) REFERENCES tarifas.concepto_tarifa (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE tarifas.exencion_comision DROP CONSTRAINT IF EXISTS fk_exencion_comision_grupo_id;
-ALTER TABLE tarifas.exencion_comision
-  ADD CONSTRAINT fk_exencion_comision_grupo_id
-  FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE tarifas.exencion_comision DROP CONSTRAINT IF EXISTS fk_exencion_comision_segmento_id;
-ALTER TABLE tarifas.exencion_comision
-  ADD CONSTRAINT fk_exencion_comision_segmento_id
-  FOREIGN KEY (segmento_id) REFERENCES tarifas.segmento_comercial (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE tarifas.exencion_comision DROP CONSTRAINT IF EXISTS fk_exencion_comision_usuario_id;
-ALTER TABLE tarifas.exencion_comision
-  ADD CONSTRAINT fk_exencion_comision_usuario_id
-  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE tarifas.factura_electronica DROP CONSTRAINT IF EXISTS fk_factura_electronica_datos_facturacion_id;
 ALTER TABLE tarifas.factura_electronica

@@ -39,16 +39,19 @@ const ESPERADO: Record<string, string[]> = {
   PARTICIPANTE: [],
   ORGANIZADOR: [],
   ANUNCIANTE: [],
-  // D6 (decisiones de Pablo, 2026-12-08): los 8 roles de Atlas sembrados sin permisos. Denegar por omisión: no abren NINGUNA sección
-  // hasta que se defina su reparto (ver docs/trabajo/2026-12-08-impl3-decisiones-backoffice/evidencia/d6-permisos-pendientes.md).
-  SUPER_ADMIN: [],
-  RISK_MANAGER: [],
-  COMPLIANCE_MANAGER: [],
-  COMPLIANCE_ANALYST: [],
-  FINANCE_MANAGER: [],
+  // D6 (2026-12-10, confirmado por Pablo 2026-12-10): los roles de Atlas con equivalente declarado heredan los permisos
+  // de ese equivalente (`10-roles-y-permisos.sql`): SUPER_ADMIN=ADMIN_PLATAFORMA, RISK_MANAGER=RESPONSABLE_RIESGOS,
+  // COMPLIANCE_MANAGER=OFICIAL_CUMPLIMIENTO, COMPLIANCE_ANALYST=ANALISTA_CUMPLIMIENTO, FINANCE_MANAGER=TESORERIA,
+  // AUDITOR_READONLY=AUDITOR_INTERNO, SUPPORT_AGENT=SOPORTE. MERCHANT_OPERATIONS sigue sin permisos (comercios fuera de alcance):
+  // deniega por omisión y no abre NINGUNA sección.
+  SUPER_ADMIN: ['operacion', 'cumplimiento', 'sistemas', 'configuracion'],
+  RISK_MANAGER: ['operacion', 'cumplimiento'],
+  COMPLIANCE_MANAGER: ['operacion', 'cumplimiento'],
+  COMPLIANCE_ANALYST: ['operacion', 'cumplimiento'],
+  FINANCE_MANAGER: ['operacion', 'contabilidad'],
   MERCHANT_OPERATIONS: [],
-  AUDITOR_READONLY: [],
-  SUPPORT_AGENT: [],
+  AUDITOR_READONLY: ['operacion', 'contabilidad'],
+  SUPPORT_AGENT: ['operacion', 'cumplimiento'],
   // Identidades de servicio: no son personas ni abren pantallas del backoffice.
   SERVICIO_CUMPLIMIENTO: [],
   SERVICIO_ENTREGAS: [],
@@ -118,7 +121,10 @@ describe('matriz de roles · qué secciones abre cada rol del catálogo', () => 
 
   it('billetera de un tercero: solo la ven los roles que el catálogo habilita, y quien solo atiende reclamos por otra vía no', () => {
     const quienes = [...CATALOGO.roles].filter((r) => alcanza('BILLETERA_VER_TERCEROS', tokenDe(r), true)).sort()
-    expect(quienes).toEqual(['ANALISTA_CUMPLIMIENTO', 'AUDITOR_INTERNO', 'CONTABILIDAD', 'OFICIAL_CUMPLIMIENTO', 'PUNTO_RECLAMO', 'RESPONSABLE_RIESGOS', 'SOPORTE', 'TESORERIA'])
+    expect(quienes).toEqual([
+      ...['ANALISTA_CUMPLIMIENTO', 'AUDITOR_INTERNO', 'AUDITOR_READONLY', 'COMPLIANCE_ANALYST', 'COMPLIANCE_MANAGER', 'CONTABILIDAD', 'FINANCE_MANAGER'],
+      ...['OFICIAL_CUMPLIMIENTO', 'PUNTO_RECLAMO', 'RESPONSABLE_RIESGOS', 'RISK_MANAGER', 'SOPORTE', 'SUPPORT_AGENT', 'TESORERIA'],
+    ])
   })
 })
 
@@ -169,14 +175,17 @@ describe('contrato de permisos · lo que el backoffice pide existe en el catálo
       'ADMIN_PLATAFORMA',
       'COLLECTIONS_AGENT',
       'COLLECTIONS_MANAGER',
+      'COMPLIANCE_MANAGER',
       'OFICIAL_CUMPLIMIENTO',
       'OPERATIONS_ANALYST',
       'OPERATIONS_MANAGER',
       'PUNTO_RECLAMO',
       'SOPORTE',
+      'SUPER_ADMIN',
+      'SUPPORT_AGENT',
     ])
-    expect(quienes('SOLICITUD_INGRESO_VER')).toEqual(['ADMIN_PLATAFORMA', 'OPERATIONS_ANALYST', 'OPERATIONS_MANAGER', 'SOPORTE'])
-    expect(quienes('SOLICITUD_INGRESO_RESOLVER')).toEqual(['ADMIN_PLATAFORMA', 'OPERATIONS_MANAGER'])
+    expect(quienes('SOLICITUD_INGRESO_VER')).toEqual(['ADMIN_PLATAFORMA', 'OPERATIONS_ANALYST', 'OPERATIONS_MANAGER', 'SOPORTE', 'SUPER_ADMIN', 'SUPPORT_AGENT'])
+    expect(quienes('SOLICITUD_INGRESO_RESOLVER')).toEqual(['ADMIN_PLATAFORMA', 'OPERATIONS_MANAGER', 'SUPER_ADMIN'])
   })
 
   it('cada ruta de operación que pide uno de esos permisos queda alcanzable desde la sección: quien lo tiene ve «operacion»', () => {

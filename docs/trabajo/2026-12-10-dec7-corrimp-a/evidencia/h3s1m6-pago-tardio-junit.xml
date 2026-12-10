@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.aportes.dominio.AplicacionDelPagoTardioTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:50:20.235Z" hostname="vm" time="0.125">
+  <properties/>
+  <testcase name="limite · pago menor que la deuda, igual a deuda+cuota y con sobrante: la suma siempre es el pago" classname="bo.aportaya.aportes.dominio.AplicacionDelPagoTardioTest" time="0.088"/>
+  <testcase name="invalido · garantia no responde (vacio, 500 o timeout): AP-CU21-07, no se asume «no debe»" classname="bo.aportaya.aportes.dominio.AplicacionDelPagoTardioTest" time="0.01"/>
+  <testcase name="correcto · sin deuda con el fondo todo va a la cuota pendiente" classname="bo.aportaya.aportes.dominio.AplicacionDelPagoTardioTest" time="0.004"/>
+  <testcase name="invalido · importes negativos o monedas distintas se rechazan" classname="bo.aportaya.aportes.dominio.AplicacionDelPagoTardioTest" time="0.001"/>
+  <testcase name="correcto · pago 350 con deuda 300 y cuota 500: 300 a la deuda, 50 a la cuota, suma = pago" classname="bo.aportaya.aportes.dominio.AplicacionDelPagoTardioTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -189,7 +189,7 @@ class CU112Test extends EscenarioDeCampana {
         // Paso fallido: quien subio la pieza intenta moderarla. Ni revision ni cambio
         // de estado — la transaccion es una sola.
         UUID piezaId = pieza();
-        var dueno = contextoDe(fixtura.usuarioDelOrganizador(organizadorId));
+        var dueno = contextoDe(duenoDelAnuncianteId);
 
         assertThatThrownBy(() -> transaccion.execute(
                         t -> moderacionCU.moderar(new EntradaRevision(piezaId, "APROBADA", null), dueno)))

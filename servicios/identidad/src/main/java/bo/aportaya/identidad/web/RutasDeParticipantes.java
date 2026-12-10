@@ -157,7 +157,7 @@ abstract class RutasDeParticipantes implements IdentidadApi {
     @PermitidoEnRestriccion
     public ResponseEntity<ExpedienteDeMedida> consultarExpedienteDeMedida(UUID expedienteId) {
         ContextoSesion ctx = sesion.actual();
-        return medidas.consultar(expedienteId, ctx)
+        return medidas.consultar(expedienteId, ctx, OrigenDeLaPeticion.ip())
                 .map(v -> ResponseEntity.ok(expediente(v)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS tarifas.devolucion_comision (
   devengo_id                         UUID NOT NULL,
   transaccion_id                     UUID,
   reclamo_id                         UUID,
-  autorizada_por                     UUID NOT NULL,
+  solicitada_por                     UUID,
+  autorizada_por                     UUID,
   motivo                             VARCHAR(30) NOT NULL,
   detalle                            VARCHAR(300) NOT NULL,
   monto_devuelto                     NUMERIC(12,2) DEFAULT 0 NOT NULL,
@@ -28,7 +29,7 @@ COMMENT ON COLUMN tarifas.devolucion_comision.id IS 'Identificador estable de la
 COMMENT ON COLUMN tarifas.devolucion_comision.devengo_id IS 'FK, IDX';
 COMMENT ON COLUMN tarifas.devolucion_comision.transaccion_id IS 'FK, NULL, M10';
 COMMENT ON COLUMN tarifas.devolucion_comision.reclamo_id IS 'FK, NULL, M12';
-COMMENT ON COLUMN tarifas.devolucion_comision.autorizada_por IS 'FK';
+COMMENT ON COLUMN tarifas.devolucion_comision.autorizada_por IS 'FK, NULL';
 COMMENT ON COLUMN tarifas.devolucion_comision.motivo IS 'CK';
 COMMENT ON COLUMN tarifas.devolucion_comision.monto_devuelto IS 'CK: > 0';
 COMMENT ON COLUMN tarifas.devolucion_comision.forma IS 'CK';

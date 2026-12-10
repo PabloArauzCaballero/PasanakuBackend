@@ -1,0 +1,20 @@
+$ ./gradlew :servicios:identidad:integrationTest --tests *CU134ExpedienteAjenoTest -> 2 tests, 0 fallos
+aportes              con= 19 huecos=  0
+auditoria            con=  8 huecos=  1
+conversaciones       con= 21 huecos=  0
+cumplimiento         con= 13 huecos=  0
+entregas             con= 11 huecos=  0
+erp                  con= 11 huecos=  0
+garantia             con= 15 huecos=  0
+grupos               con= 21 huecos=  4
+identidad            con= 35 huecos=  0
+inversiones          con=  9 huecos=  0
+kyc                  con= 10 huecos=  0
+notificaciones       con=  2 huecos=  0
+nucleo-financiero    con= 27 huecos=  0
+organizador          con=  5 huecos=  2
+publicidad           con= 38 huecos= 12
+tarifas              con=  9 huecos=  0
+transparencia        con= 12 huecos=  0
+TOTAL con=266 huecos=19
+Sin divergencias entre la boveda y el codigo.

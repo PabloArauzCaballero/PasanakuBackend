@@ -174,6 +174,22 @@ class GruposInvitacionesWebTest {
     }
 
     @Test
+    @DisplayName("422: la invitacion ajena (de OTRO grupo) no se canjea por la ruta de este, y el enlace NO se consume")
+    void invitacionAjenaNoSeCanjea() throws Exception {
+        when(cu69.consultar(any(), any())).thenReturn(invitacion(Sesiones.OTRO_USUARIO, UUID.randomUUID()));
+
+        mvc.perform(post("/grupos/{g}/invitaciones/{i}/canje", GRUPO, INVITACION)
+                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"" + SECRETO + "\",\"cuposSolicitados\":1}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU69-05"));
+
+        verify(afuera, never()).consumirInvitacion(any(), any(), any(), any());
+    }
+
+    @Test
     @DisplayName("401 sin sesion y 403 sin GRUPO_ADMINISTRAR: no llega al caso de uso")
     void sinSesionOSinPermiso() throws Exception {
         mvc.perform(post("/grupos/{g}/invitaciones/{i}/revocacion", GRUPO, INVITACION))

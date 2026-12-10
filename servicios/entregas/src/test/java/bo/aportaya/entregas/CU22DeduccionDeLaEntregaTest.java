@@ -64,7 +64,7 @@ class CU22DeduccionDeLaEntregaTest extends BaseDePozoCompleto {
         var partidas = new AsientoDeEntrega(salida.entregaId(), bob("5874.50"), deducciones).partidas();
         assertThat(partidas)
                 .extracting(AsientoDeEntrega.Partida::cuenta)
-                .containsExactly("POZO_GRUPO", "DESEMBOLSO_CONFIRMADO", "RESERVA_RESPALDO", "RESERVA_RESPALDO");
+                .containsExactly("POZO_GRUPO", "DESEMBOLSO_CONFIRMADO", "FONDO_DE_GARANTIA", "FONDO_DE_GARANTIA");
         var debe = partidas.stream().map(p -> p.debe().monto()).reduce(BigDecimal.ZERO, BigDecimal::add);
         var haber = partidas.stream().map(p -> p.haber().monto()).reduce(BigDecimal.ZERO, BigDecimal::add);
         assertThat(debe).isEqualByComparingTo("6000.00").isEqualByComparingTo(haber);

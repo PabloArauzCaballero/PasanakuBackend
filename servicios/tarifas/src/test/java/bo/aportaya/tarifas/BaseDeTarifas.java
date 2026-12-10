@@ -132,6 +132,25 @@ abstract class BaseDeTarifas {
         precioCU = new CU36ResolverPrecio(datos, new SegmentoRepositorio(), outbox);
     }
 
+    /**
+     * Las dos peticiones de CU-33 (cuatro ojos): {@code solicita} pide la devolucion y OTRA persona (un usuario nuevo)
+     * la autoriza. Es lo que hacia el viejo {@code devolver} en un acto, ahora con dos actores reales.
+     */
+    protected CU33DevolverComision.SalidaDevolucion devolverEnDosPasos(
+            EntradaDevolucion entrada, ContextoSesion solicita) {
+        var solicitud = devolucionCU.solicitar(
+                new CU33DevolverComision.EntradaSolicitud(
+                        entrada.devengoId(),
+                        entrada.motivo(),
+                        entrada.detalle(),
+                        entrada.monto(),
+                        entrada.forma(),
+                        entrada.reclamoId(),
+                        entrada.claveIdempotencia()),
+                solicita);
+        return devolucionCU.autorizar(solicitud.devolucionId(), contextoDe(fixtura.usuario()));
+    }
+
     protected ContextoSesion contextoDe(UUID usuarioId) {
         return ContextoSesion.de(
                 usuarioId, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));

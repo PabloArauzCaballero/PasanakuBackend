@@ -71,7 +71,16 @@ public class CU31DevengarComision {
 
     @Transactional
     public SalidaDevengo devengar(EntradaDevengo entrada, ContextoSesion ctx) {
+        // AP-CU31-05 · D21: sin descuentos ni exenciones. Se rechaza ANTES de leer o escribir nada.
+        if (entrada.exentoTotal() || entrada.descuento().monto().signum() > 0) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(31, 5), "La comision no admite descuentos ni exenciones: es un porcentaje unico.");
+        }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        // H3.S8.M3: rige el instante del HECHO (el cobro llega por evento): la cotizacion y el periodo son los de
+        // entonces.
+        OffsetDateTime momento =
+                entrada.hechoEn().filter(h -> !h.isAfter(ahora)).orElse(ahora);
 
         return datos.conContexto(ctx, dsl -> {
             // R-TAR-05 · invariante 7: la clave se valida antes de escribir.
@@ -86,7 +95,7 @@ public class CU31DevengarComision {
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(31, 2), "Esa cotizacion no existe."));
 
             // AP-CU31-02: no se devenga con un precio que el usuario ya no vio.
-            if (new VigenciaDeCotizacion(cotizacion.validaHasta()).vencidaEn(ahora)) {
+            if (new VigenciaDeCotizacion(cotizacion.validaHasta()).vencidaEn(momento)) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(31, 2), "La cotizacion vencio: hay que recalcular antes de devengar.");
             }
@@ -103,8 +112,7 @@ public class CU31DevengarComision {
                         "El concepto " + concepto.codigo() + " no tiene cuenta de ingreso mapeada.");
             }
 
-            String estadoInicial = entrada.exentoTotal() ? EstadoDelDevengo.EXONERADO : EstadoDelDevengo.DEVENGADO;
-            var periodo = PeriodoContable.de(ahora);
+            var periodo = PeriodoContable.de(momento);
 
             UUID devengoId = devengos.registrar(
                     dsl,
@@ -119,16 +127,14 @@ public class CU31DevengarComision {
                     cotizacion.montoComision(),
                     entrada.descuento(),
                     cotizacion.montoImpuesto(),
-                    entrada.exentoTotal() ? Dinero.cero(cotizacion.montoTotal().moneda()) : cotizacion.montoTotal(),
-                    estadoInicial,
+                    cotizacion.montoTotal(),
+                    EstadoDelDevengo.DEVENGADO,
                     periodo.valor(),
                     entrada.claveIdempotencia(),
-                    ahora);
+                    momento);
 
-            Dinero totalDevengado =
-                    entrada.exentoTotal() ? Dinero.cero(cotizacion.montoTotal().moneda()) : cotizacion.montoTotal();
-            Dinero impuestoDevengado =
-                    entrada.exentoTotal() ? Dinero.cero(totalDevengado.moneda()) : cotizacion.montoImpuesto();
+            Dinero totalDevengado = cotizacion.montoTotal();
+            Dinero impuestoDevengado = cotizacion.montoImpuesto();
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -142,15 +148,15 @@ public class CU31DevengarComision {
                                     "montoTotal", cotizacion.montoTotal().toString(),
                                     "moneda", cotizacion.montoTotal().moneda().name(),
                                     "periodoContable", periodo.valor(),
-                                    "estado", estadoInicial,
+                                    "estado", EstadoDelDevengo.DEVENGADO,
                                     // El mayor lo escribe nucleo-financiero (invariante 12): aca viaja la propuesta que
-                                    // cuadra. Un devengo exonerado viaja con partidas vacias (nada que asentar).
+                                    // cuadra (una comision en cero viaja sin partidas).
                                     "asiento",
                                             new AsientoDeComision(devengoId, totalDevengado, impuestoDevengado)
                                                     .comoCarga()),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaDevengo(devengoId, null, estadoInicial, cotizacion.montoTotal(), true);
+            return new SalidaDevengo(devengoId, null, EstadoDelDevengo.DEVENGADO, cotizacion.montoTotal(), true);
         });
     }
 
@@ -258,7 +264,32 @@ public class CU31DevengarComision {
             UUID usuarioObligadoId,
             Optional<UUID> grupoId,
             Dinero descuento,
-            boolean exentoTotal) {}
+            boolean exentoTotal,
+            Optional<OffsetDateTime> hechoEn) {
+
+        public EntradaDevengo(
+                String claveIdempotencia,
+                UUID cotizacionId,
+                UUID tarifarioId,
+                String referenciaTipo,
+                UUID referenciaId,
+                UUID usuarioObligadoId,
+                Optional<UUID> grupoId,
+                Dinero descuento,
+                boolean exentoTotal) {
+            this(
+                    claveIdempotencia,
+                    cotizacionId,
+                    tarifarioId,
+                    referenciaTipo,
+                    referenciaId,
+                    usuarioObligadoId,
+                    grupoId,
+                    descuento,
+                    exentoTotal,
+                    Optional.empty());
+        }
+    }
 
     public record SalidaDevengo(UUID devengoId, UUID cargoId, String estado, Dinero montoTotal, boolean esNuevo) {}
 

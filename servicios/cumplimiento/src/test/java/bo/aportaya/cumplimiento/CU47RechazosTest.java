@@ -26,6 +26,9 @@ class CU47RechazosTest extends BaseDeCumplimiento {
     @BeforeEach
     void escenario() {
         producto = "pasanaku-" + UUID.randomUUID().toString().substring(0, 8);
+        // El quorum es un hecho del servidor: el acta citada existe y se cerro con quorum (dec6).
+        gobiernoFixtura.actaNumerada("ACTA-1", true);
+        gobiernoFixtura.actaNumerada("ACTA-SIN-QUORUM", false);
         ctx = ContextoSesion.de(
                 fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
         dsl.execute("DELETE FROM catalogo.licencia_regulatoria");
@@ -52,8 +55,7 @@ class CU47RechazosTest extends BaseDeCumplimiento {
         // producto se aprobo como estaba antes, que es justo lo que un supervisor pide
         // ver cuando algo sale mal.
         var primera = transaccion.execute(t -> productoCU.evaluar(entrada(false), ctx));
-        transaccion.execute(
-                t -> productoCU.aprobar(new EntradaAprobacion(primera.evaluacionId(), true, false, "ACTA-1"), ctx));
+        transaccion.execute(t -> productoCU.aprobar(new EntradaAprobacion(primera.evaluacionId(), "ACTA-1"), ctx));
         transaccion.execute(t -> productoCU.evaluar(entrada(false), ctx));
 
         assertThat(contar(
@@ -126,9 +128,13 @@ class CU47RechazosTest extends BaseDeCumplimiento {
         // aprobacion viene de un comite con quorum, y sin el no se aprueba.
         var evaluacion = transaccion.execute(t -> productoCU.evaluar(entrada(false), ctx));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> productoCU.aprobar(
-                        new EntradaAprobacion(evaluacion.evaluacionId(), false, false, "ACTA-1"), ctx)))
-                .hasMessageContaining("comite con quorum");
+        assertThatThrownBy(() -> transaccion.execute(t ->
+                        productoCU.aprobar(new EntradaAprobacion(evaluacion.evaluacionId(), "ACTA-SIN-QUORUM"), ctx)))
+                .hasMessageContaining("con quorum");
+        // Un acta que no existe tampoco alcanza: el quorum no se afirma, se lee.
+        assertThatThrownBy(() -> transaccion.execute(t ->
+                        productoCU.aprobar(new EntradaAprobacion(evaluacion.evaluacionId(), "ACTA-INVENTADA"), ctx)))
+                .hasMessageContaining("con quorum");
         assertThat(contar(
                         "SELECT count(*)::int FROM cumplimiento.evaluacion_riesgo_producto WHERE id = ? AND estado = 'BORRADOR'",
                         evaluacion.evaluacionId()))
@@ -141,8 +147,8 @@ class CU47RechazosTest extends BaseDeCumplimiento {
         // Un producto que exige no objecion no entra en vigencia sin ella.
         var evaluacion = transaccion.execute(t -> productoCU.evaluar(entrada(true), ctx));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> productoCU.aprobar(
-                        new EntradaAprobacion(evaluacion.evaluacionId(), true, false, "ACTA-1"), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> productoCU.aprobar(new EntradaAprobacion(evaluacion.evaluacionId(), "ACTA-1"), ctx)))
                 .hasMessageContaining("no objecion");
 
         // HUECO: `ck_evaluacion_no_objecion` y `ck_evaluacion_vigente_aprobada` vigilan

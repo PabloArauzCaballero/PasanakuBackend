@@ -93,9 +93,9 @@ export const moduloSistemasExplicacion: ExplicacionDeModulo = {
     },
     '/sistemas/permisos-internos': {
       sistemas:
-        'Inventario atómico de capacidades del sistema (e.g. `RETIRO_APROBAR`, `BILLETERA_VER_TERCEROS`, `AUDITORIA_LEER`). Cada endpoint del gateway y cada acción crítica en el backend valida la presencia explícita de estos permisos en el token JWT.',
+        'Inventario atómico de capacidades del sistema (e.g. `REVERSO_AUTORIZAR`, `BILLETERA_VER_TERCEROS`, `AUDITORIA_LEER`). Cada endpoint del gateway y cada acción crítica en el backend valida la presencia explícita de estos permisos en el token JWT.',
       negocio:
-        'El catálogo de llaves del sistema. Cada permiso es como una llave específica para una puerta concreta (ver un expediente, autorizar un retiro, descargar un reporte). Permite armar roles justos y con el mínimo acceso necesario para trabajar.',
+        'El catálogo de llaves del sistema. Cada permiso es como una llave específica para una puerta concreta (ver un expediente, autorizar un reverso, descargar un reporte). Permite armar roles justos y con el mínimo acceso necesario para trabajar.',
     },
     '/sistemas/operaciones': {
       sistemas:

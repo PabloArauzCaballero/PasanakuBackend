@@ -213,6 +213,54 @@ RETIRO_L2S1M2 = ("puja_subasta", "subasta_cupo", "cesion_derecho", "oferta_turno
 # el pg_dump previo (docs/trabajo/2026-11-21-tanda2-l2/REPORTE.md, procedimiento para TEST) y apagar la bandera.
 CONTRAER_L2S1M2 = True
 
+# --- F2.L4.M01 · retiro de la doble aprobacion humana de retiros (ADR-055/P-09, D5; expand -> contract, regla 97.3.5) ---
+# El codigo ya no lee ni escribe `orden_retiro.requiere_doble_aprobacion` y el .puml ya no la declara: una base nueva
+# no la crea. Sobre una base que la tiene, el CONTRACT quita el CHECK y la columna SOLO si no queda ninguna orden
+# EN_REVISION (esperaria una segunda firma que ya no existe). Tupla: (esquema, tabla, columna, restriccion).
+RETIRO_F2L4M01 = ("nucleo_financiero", "orden_retiro", "requiere_doble_aprobacion", "ck_retiro_doble_aprobacion")
+CONTRAER_F2L4M01 = True
+
+# --- H5.S1.M3 · retiro de las tablas del organizador profesional (D25, ADR-072; expand -> contract, regla 97.3.5) ---
+# D25 (Pablo, 2026-12-09) retiro la postulacion, la habilitacion, el contrato y la capacitacion del organizador; el
+# codigo y el contrato `organizador` ya no las usan (2.0.0/2.1.0) y el .puml ya no las declara: una base nueva no las
+# crea. Pablo autorizo la contraccion el 2026-12-10; el respaldo restaurado, el conteo y la aplicacion en TEST los hace
+# el orquestador (regla 97.3.6), NO este cambio. Sobre una base que las tiene, el CONTRACT hace DROP TABLE sin CASCADE.
+# Orden de borrado: hijas antes que padres (decision_habilitacion -> solicitud_organizador -> diligencia_reforzada_comprobada).
+#
+# Quedan A PROPOSITO (todavia las usa algo que Pablo no retiro): `organizador` (la referencian CU-93 sancion_organizador,
+# `consultarEstadoDeOrganizador` y grupos.grupo.organizador_id), `evaluacion_desempeno` y `metrica_organizador`
+# (sancion_organizador.evaluacion_id), `sancion_organizador` y `apelacion_sancion_org` (CU-93, regla 91.4.3),
+# `regla_automatizacion`, `tarea_automatizada` y `ejecucion_tarea` (CU-95/96).
+RETIRO_H5S1M3_ESQUEMA = "organizador"
+RETIRO_H5S1M3 = (
+    "decision_habilitacion",
+    "solicitud_organizador",
+    "diligencia_reforzada_comprobada",
+    "requisito_habilitacion",
+    "capacitacion_organizador",
+    "contrato_organizador",
+)
+# R-ORG-02 vivia en un trigger de `grupos.grupo` que consultaba contrato_organizador: se quita antes que la tabla.
+# (esquema, tabla, trigger, funcion calificada)
+RETIRO_H5S1M3_TRIGGER = ("grupos", "grupo", "tg_grupo_contrato_organizador", "grupos.fn_org_validar_contrato_grupo()")
+# Funciones sueltas (sin esquema propio) que solo servian a esas tablas: R-ORG-03 (contrato firmado inmutable).
+RETIRO_H5S1M3_FUNCIONES = ("fn_org_contrato_inmutable",)
+# Encendida: generar_ddl.py emite 15_infra/contract_h5s1m3_organizador_profesional.sql. REVERSA: restaurar las seis tablas
+# desde el pg_dump previo (docs/trabajo/2026-12-10-dec8-decB/REPORTE.md) y apagar la bandera.
+CONTRAER_H5S1M3 = True
+
+# --- H3.S8.M3 · retiro de la exencion de comision (D21, Pablo: «sin descuentos ni exenciones»; expand -> contract, 97.3.5) ---
+# La comision de Pasanaku es un porcentaje unico sobre la cuota (RN-18, D21): CU-30 y CU-31 ya rechazan descuento y
+# exencion total antes de escribir, el codigo ya no lee ni escribe `tarifas.exencion_comision` y el .puml ya no la declara,
+# asi que una base nueva no la crea. El estado de devengo EXONERADO sale del CHECK (CK_ESTRECHADOS, `devengo_comision`).
+# Sobre una base que la tiene, el CONTRACT toma LOCK EXCLUSIVE, cuenta sus filas y ABORTA todo aplicar.sql si hay UNA
+# sola; si no, DROP TABLE sin CASCADE. Con filas (una exencion que alguien cargo a mano) la decision de borrarlas es de
+# Pablo, con respaldo restaurado (97.3.6): este cambio nunca las borra. REVERSA: restaurar desde el pg_dump previo y
+# apagar la bandera.
+RETIRO_H3S8M3_ESQUEMA = "tarifas"
+RETIRO_H3S8M3 = ("exencion_comision",)
+CONTRAER_H3S8M3 = True
+
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de
 # servicio (mismo mecanismo de plantilla que APPEND_ONLY): no viven en ningun
@@ -396,6 +444,8 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # H3.S7.M3 · el logro «Grupo perfecto» se otorga una vez por ciclo y no se reescribe; se corrige con otro hecho.
+    "logro_de_grupo",
     # CU-134 · el expediente de una medida sobre la cuenta se prueba con filas que no se tocan.
     "evidencia_medida_cuenta",
     "historial_estado_medida_cuenta",
@@ -403,7 +453,6 @@ APPEND_ONLY = {
     "parametro_congelado_grupo",
     "decision_ingreso",
     "alta_grupo",
-    "decision_habilitacion",
     "snapshot_sorteo",
     # ADR-059 · la calificación con la que se asignó el orden de cobro no se reescribe (R-GRP-21).
     "calificacion_turno",
@@ -492,6 +541,9 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-10: dec6 L4 H1.S3.M2 — la diligencia de un PEP espera su segunda revision (cuatro ojos reales,
+    # R-UIF-10): estado PENDIENTE_2DA. Sin esta entrada la base ya aplicada no lo acepta.
+    "debida_diligencia": ["estado"],
     # 2026-11-24: GU-14 (lote B, decision de Pablo) — BAJA_LABORAL, la baja del personal interno,
     # distinta de la baja voluntaria del participante. Sin esta entrada la base ya aplicada no la acepta.
     "usuario": ["estado"],
@@ -556,6 +608,12 @@ CK_ESTRECHADOS = {
     # Consulta previa (en TEST antes de promover; tiene que dar 0):
     #   SELECT count(*) FROM grupos.acuerdo WHERE tipo NOT IN ('ADMISION_REEMPLAZO','DISOLUCION_ANTICIPADA');
     "acuerdo": ["tipo"],
+    # 2026-12-10: F2.L4.M01 — el retiro no tiene doble aprobacion humana: sale EN_REVISION. Consulta previa:
+    #   SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE estado = 'EN_REVISION';
+    "orden_retiro": ["estado"],
+    # 2026-12-10: H3.S8.M3 (D21) — la comision no admite exenciones: sale el estado EXONERADO del devengo. Consulta previa:
+    #   SELECT count(*) FROM tarifas.devengo_comision WHERE estado = 'EXONERADO';
+    "devengo_comision": ["estado"],
 }
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---
@@ -658,9 +716,7 @@ POR_MODULO = {
     # F3.S8.M2 · el registro de parámetros financieros vive en tarifas (módulo 11).
     ("11", "parametro_id"): "parametro_financiero",
     ("04", "regla_id"): "regla_entrega", ("07", "regla_id"): "regla_automatizacion",
-    # R-UIF-09 (H4.S3.M4, EJEC-F10): la verificacion es de kyc (98.1.1); la FK apunta a la constancia LOCAL de que kyc
-    # la confirmo para esa persona, que organizador escribe antes de la solicitud.
-    ("07", "kyc_reforzado_id"): "diligencia_reforzada_comprobada",
+    # (H5.S1.M3: el override de `kyc_reforzado_id` -> diligencia_reforzada_comprobada se fue con la tabla.)
     # H4.S5.M6: alerta_cumplimiento se mudo del modulo 09 al 12 (esquema `cumplimiento`).
     ("12", "regla_id"): "regla_cumplimiento",
     ("05", "evento_id"): "evento_notificable",

@@ -15,6 +15,9 @@ import bo.aportaya.plataforma.dominio.Dinero;
  * que despues se puede reescribir no prueba nada. Si el estado se pudiera editar,
  * «este mes ganamos X» seria una afirmacion sin respaldo.
  *
+ * <p>No existe el estado {@code EXONERADO} (H3.S8.M3, D21): la comision no admite exenciones, asi que ningun devengo nace
+ * en cero por una exencion; el estado salio del modelo ({@code ck_devengo_comision_estado}).
+ *
  * <p><b>Hueco declarado:</b> el CU-31 dice «{@code devengo_comision.estado='COBRADO'}»
  * y el CU-33 «{@code estado='DEVUELTO'}». La DDL no lo permite. Manda la DDL; el
  * desvio esta en {@code docs/planes/informes/carril-2B.md}.
@@ -24,7 +27,6 @@ public final class EstadoDelDevengo {
     public static final String DEVENGADO = "DEVENGADO";
     public static final String COBRADO = "COBRADO";
     public static final String COBRADO_PARCIAL = "COBRADO_PARCIAL";
-    public static final String EXONERADO = "EXONERADO";
     public static final String DEVUELTO = "DEVUELTO";
     public static final String INCOBRABLE = "INCOBRABLE";
 
@@ -42,10 +44,6 @@ public final class EstadoDelDevengo {
             int intentosFallidos,
             int topeDeIntentos) {
 
-        // Lo exonerado no se cobra ni se devuelve: nacio en cero y ahi se queda.
-        if (EXONERADO.equals(estadoAlDevengar)) {
-            return EXONERADO;
-        }
         // Se mira lo devuelto ANTES que lo cobrado: para devolver hubo que cobrar, y
         // lo que interesa saber es donde termino la plata.
         if (devuelto.monto().signum() > 0 && !total.esMayorQue(devuelto)) {

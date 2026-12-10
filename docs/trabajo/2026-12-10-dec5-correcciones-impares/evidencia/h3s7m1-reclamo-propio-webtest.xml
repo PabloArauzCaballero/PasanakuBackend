@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.cumplimiento.web.ReclamoPropioWebTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:51:04.224Z" hostname="vm" time="3.92">
+  <properties/>
+  <testcase name="201 (correcto): la persona del reclamo es la del token, por el punto de la app" classname="bo.aportaya.cumplimiento.web.ReclamoPropioWebTest" time="0.385"/>
+  <testcase name="400 (invalido): la persona no se elige en el cuerpo, la categoria sale del catalogo y el monto es decimal" classname="bo.aportaya.cumplimiento.web.ReclamoPropioWebTest" time="0.065"/>
+  <testcase name="403 / 401 (autorizacion negativa): sin PARTICIPANTE o sin token no se ingresa nada" classname="bo.aportaya.cumplimiento.web.ReclamoPropioWebTest" time="0.017"/>
+  <testcase name="422 AP-CU52-08 (invalido): un monto sin moneda no llega al caso de uso (A-7)" classname="bo.aportaya.cumplimiento.web.ReclamoPropioWebTest" time="0.017"/>
+  <testcase name="201 (limite): un monto con su moneda viaja como decimal exacto, no como double" classname="bo.aportaya.cumplimiento.web.ReclamoPropioWebTest" time="0.011"/>
+  <testcase name="200 (limite): el reintento del mismo envio devuelve el mismo reclamo, no abre otro" classname="bo.aportaya.cumplimiento.web.ReclamoPropioWebTest" time="0.01"/>
+  <system-out><![CDATA[04:51:04.399 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [bo.aportaya.cumplimiento.web.ReclamoPropioWebTest]: ReclamoPropioWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+04:51:04.698 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration bo.aportaya.cumplimiento.Aplicacion for test class bo.aportaya.cumplimiento.web.ReclamoPropioWebTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-10 04:51:05.478 [background-preinit] INFO  o.h.validator.internal.util.Version [app=cumplimiento traza=sin-traza cu= usr=] - HV000001: Hibernate Validator 8.0.3.Final
+2026-12-10 04:51:05.573 [Test worker] INFO  b.a.c.web.ReclamoPropioWebTest [app=cumplimiento traza=sin-traza cu= usr=] - Starting ReclamoPropioWebTest using Java 21.0.13.1 with PID 2703 (started by root in /home/user/work-b/servicios/cumplimiento)
+2026-12-10 04:51:05.575 [Test worker] DEBUG b.a.c.web.ReclamoPropioWebTest [app=cumplimiento traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 04:51:05.577 [Test worker] INFO  b.a.c.web.ReclamoPropioWebTest [app=cumplimiento traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 04:51:07.584 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=cumplimiento traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 04:51:07.590 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=cumplimiento traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 04:51:07.590 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=cumplimiento traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 04:51:07.591 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=cumplimiento traza=sin-traza cu= usr=] - Completed initialization in 1 ms
+2026-12-10 04:51:07.617 [Test worker] INFO  b.a.c.web.ReclamoPropioWebTest [app=cumplimiento traza=sin-traza cu= usr=] - Started ReclamoPropioWebTest in 2.803 seconds (process running for 5.745)
+2026-12-10 04:51:07.711 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=cumplimiento traza=b1882db9-5b45-4bfc-aea9-8550d7c3fea9 cu= usr=] - Rutas sin sesion (0): ninguna
+2026-12-10 04:51:08.024 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=cumplimiento traza=0af1df41-e12e-4294-9f59-ea11cebd2b52 cu= usr=] - entrada mal formada: HttpMessageNotReadableException
+2026-12-10 04:51:08.037 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=cumplimiento traza=4c45e1e1-f557-4598-b0be-89bd21790d09 cu= usr=] - entrada mal formada: HttpMessageNotReadableException
+2026-12-10 04:51:08.086 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=cumplimiento traza=759d4b2c-82db-44bf-bb3a-8336866cb8d1 cu= usr=] - acceso denegado: el rol PUNTO_RECLAMO no tiene PARTICIPANTE
+2026-12-10 04:51:08.107 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=cumplimiento traza=095e07ec-95e6-4029-9ca2-2d21747c0c74 cu=CU-52 usr=ingreso-propio] - regla de negocio AP-CU52-08: Un monto reclamado necesita su moneda.
+]]></system-out>
+  <system-err><![CDATA[04:51:05,318 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 4
+04:51:05,319 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 6
+04:51:05,376 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+04:51:05,376 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+04:51:05,417 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ESTRUCTURADO] not referenced. Skipping further processing.
+]]></system-err>
+</testsuite>

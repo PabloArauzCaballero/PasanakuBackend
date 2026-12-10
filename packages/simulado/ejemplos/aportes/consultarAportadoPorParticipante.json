@@ -1,0 +1,60 @@
+{
+  "servicio": "aportes",
+  "operacion": "consultarAportadoPorParticipante",
+  "metodo": "get",
+  "ruta": "/aportes/grupos/{grupoId}/aportado-por-participante",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "dbc801ed-5fa9-4d07-8461-2cea3b712ef4",
+        "porMoneda": [
+          {
+            "moneda": "BOB",
+            "total": "4.44",
+            "porParticipante": [
+              {
+                "participanteId": "9bb8098e-1cc6-4d94-877e-e41ab87ef722",
+                "aportado": "4.44"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "dbc801ed-5fa9-4d07-8461-2cea3b712ef4",
+        "porMoneda": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "dbc801ed-5fa9-4d07-8461-2cea3b712ef4",
+        "porMoneda": [
+          {
+            "moneda": "BOB",
+            "total": "4.44",
+            "porParticipante": [
+              {
+                "participanteId": "9bb8098e-1cc6-4d94-877e-e41ab87ef722",
+                "aportado": "4.44"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU67-01",
+        "mensaje": "Sin acuerdo ni causal",
+        "detalle": {},
+        "trazaId": "traza-consultarAportadoPorParticipante-rechazo"
+      }
+    }
+  }
+}

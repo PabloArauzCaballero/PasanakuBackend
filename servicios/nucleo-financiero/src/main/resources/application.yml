@@ -26,12 +26,6 @@ spring:
       fail-on-unknown-properties: true
 
 aportaya:
-  # B-20 (EJEC10): la segunda firma de un retiro exige la evidencia step-up del aprobador. CONVIVENCIA DECLARADA en el
-  # contrato 1.6.0: hasta esta fecha una aprobacion SIN evidencia pasa con aviso en la bitacora; una evidencia presente
-  # se valida siempre. Fecha a confirmar por Pablo (DECISION_REQUIRED). Una fecha invalida no arranca (regla 90.3.4).
-  step-up:
-    operadores:
-      exigido-desde: ${NUCLEO_STEP_UP_EXIGIDO_DESDE}
   # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
   # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
   indicadores:
@@ -52,6 +46,12 @@ aportaya:
     # Lo que vive una orden de recarga antes de expirar. Corta a proposito: una orden
     # vieja acreditada tarde es plata que entra contra un precio que ya cambio.
     vigencia-de-la-orden: PT30M
+    # Saldo maximo de una billetera por moneda (decision C de Pablo, 2026-12-10): la recarga que lo excede se rechaza
+    # antes de cobrar (AP-CU10-02). El VALOR lo da Pablo y todavia no lo dio: SIN valor por omision a proposito (regla
+    # 97.5.4, 90.3.4); sin las dos variables el servicio NO arranca. Importe decimal en la moneda de la clave.
+    saldo-maximo:
+      bob: ${SALDO_MAXIMO_BILLETERA_BOB}
+      usd: ${SALDO_MAXIMO_BILLETERA_USD}
   servicios:
     # A quien se le pregunta. Un servicio no lee la base de otro (invariante 11):
     # pregunta por su contrato, y fuera de la transaccion (invariante 6).
@@ -64,10 +64,6 @@ aportaya:
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   tarifas:
     codigo-tarifario: GENERAL
-  retiro:
-    # Por encima de este monto, un retiro necesita dos firmas. Es politica de riesgo:
-    # el numero se mueve sin desplegar.
-    doble-aprobacion-desde: 5000.00
   qr:
     # Clave con que se firman los QR internos (>= 32 bytes). Es un secreto del entorno: sin ella
     # el proceso NO levanta, y no hay valor por omision que alguien pueda adivinar.
@@ -147,9 +143,9 @@ aportaya:
     # contabilidad entregue el mapeo real y alguien ponga CUENTAS_LOGICAS_APTO_PRODUCCION=true.
     cuentas-logicas:
       apto-produccion: ${CUENTAS_LOGICAS_APTO_PRODUCCION:false}
-      RESERVA_RESPALDO:
-        BOB: ${CUENTA_LOGICA_RESERVA_RESPALDO_BOB:}
-        USD: ${CUENTA_LOGICA_RESERVA_RESPALDO_USD:}
+      FONDO_DE_GARANTIA:
+        BOB: ${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:}
+        USD: ${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:}
       POZO_GRUPO:
         BOB: ${CUENTA_LOGICA_POZO_GRUPO_BOB:}
         USD: ${CUENTA_LOGICA_POZO_GRUPO_USD:}

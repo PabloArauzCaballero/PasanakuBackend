@@ -254,6 +254,17 @@ public class DeudaRepositorio {
                 .reduce(Dinero.cero(moneda), Dinero::mas);
     }
 
+    /** H3.S7.M3 · cuantas deudas vivas con el fondo tiene el grupo (lectura, sin candado): devolver con deudas vivas es repartir plata con dueno. */
+    public int contarVivasDelGrupo(DSLContext dsl, UUID grupoId) {
+        return dsl.fetchCount(
+                DSL.table(DSL.name("garantia", "deuda_participante")),
+                DSL.field("grupo_id", UUID.class)
+                        .eq(grupoId)
+                        .and(DSL.field("acreedor", String.class).eq("FONDO_GARANTIA"))
+                        .and(DSL.field("estado", String.class)
+                                .in("VIGENTE", "EN_MORA", "EN_PLAN_DE_PAGO", "JUDICIALIZADA")));
+    }
+
     /** Castigar no borra la deuda: queda con su saldo, en estado CASTIGADA. */
     public int castigarLasDelGrupo(DSLContext dsl, UUID grupoId) {
         return dsl.update(DSL.table(DSL.name("garantia", "deuda_participante")))

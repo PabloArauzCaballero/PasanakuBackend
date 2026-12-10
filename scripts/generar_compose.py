@@ -77,6 +77,11 @@ DE_DESARROLLO = {
     "APORTES_WEBHOOK_SECRETO": "secreto-local-del-webhook-de-aportes-no-es-el-real",
     "CERTIFICADOS_CLAVE_FIRMA": "clave-local-no-es-la-de-produccion",
     "CUENTA_PUENTE_CUSTODIA": "00000000-0000-0000-0000-0000000000c0",
+    # Saldo maximo de una billetera (decision C de Pablo, 2026-12-10). El VALOR lo da Pablo y todavia no lo dio: estos
+    # dos son SINTETICOS, solo para que el compose de DESARROLLO arranque; no son un parametro financiero ni se copian a
+    # TEST/produccion (alli van sin valor por omision: sin ellos nucleo-financiero NO arranca, regla 97.5.4).
+    "SALDO_MAXIMO_BILLETERA_BOB": "1000000.00",
+    "SALDO_MAXIMO_BILLETERA_USD": "150000.00",
     "BASE_URL_PUBLICA": "http://localhost",
     "SIN_NIT_EMISOR": "1234567890",
     # Vacia a proposito: el compose levanta UNA replica de identidad, y con una sola
@@ -93,11 +98,10 @@ DE_DESARROLLO = {
     "QR_INTERNO_CLAVE": "qr-interno-local-no-es-el-de-produccion-0001",
     # Inversiones (SINTETICO): el aliado queda DESHABILITADO. Es el unico modo que arranca en un
     # entorno productivo (GuardiaDeProduccion) y no hay aliado contratado (DR-INV-01).
-    # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (aprobar retiro, autorizar entrega,
+    # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (autorizar entrega,
     # emitir desembolso). La fecha es decision de Pablo registrada por el orquestador; despues de ella, sin
     # evidencia step-up el acto se rechaza. Igual que el default de cada application.yml.
     "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
-    "NUCLEO_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "",
@@ -183,10 +187,10 @@ DE_DESARROLLO = {
     "SOCIOS_URL_IMAGENES": "",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "9.1.01",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "9.1.02",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "9.1.02",
     "CUENTA_LOGICA_POZO_GRUPO_BOB": "9.1.03",
     "CUENTA_LOGICA_CAJA_EMPRESA_USD": "9.2.01",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_USD": "9.2.02",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "9.2.02",
     "CUENTA_LOGICA_POZO_GRUPO_USD": "9.2.03",
     "CUENTA_LOGICA_DESEMBOLSO_BOB": "9.1.04",
     "CUENTA_LOGICA_DESEMBOLSO_USD": "9.2.04",
@@ -279,6 +283,9 @@ DE_DESARROLLO = {
     # aportes (R-GRP-20) · abre la cuota 1 de cada cupo cuando grupos emite grupo_iniciado: ENCENDIDO.
     # Sin el, ningun grupo puede sortear (AP-CU60-11: la cuota 1 nunca llega a PAGADO).
     "GRUPO_INICIADO_CONSUMO_HABILITADO": "true",
+    "COMISION_CODIGO_TARIFARIO": "GENERAL",
+    "COMISION_DEVENGO_CONSUMO_HABILITADO": "true",
+    "GRUPO_PERFECTO_CONSUMO_HABILITADO": "true",
     # transparencia · sello automatico del periodo recaudado (F1.L5.M22): ENCENDIDO.
     "SELLO_POR_PERIODO_CONSUMO_HABILITADO": "true",
     "APERTURA_USUARIOS_HABILITADO": "true",
@@ -331,7 +338,6 @@ COMUNES_DESPLEGADO = {
     # R10-20: SIN omision (`${X}` a secas, Coolify la pide siempre): la fecha la decide Pablo (P-18) y un valor
     # inventado por el compose seria el mismo defecto que la omision del application.yml (regla 90.3.4).
     "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "${ENTREGAS_STEP_UP_EXIGIDO_DESDE}",
-    "NUCLEO_STEP_UP_EXIGIDO_DESDE": "${NUCLEO_STEP_UP_EXIGIDO_DESDE}",
 }
 
 DE_ENTORNO = {
@@ -356,6 +362,9 @@ DE_ENTORNO = {
     "APORTES_WEBHOOK_SECRETO": "${APORTES_WEBHOOK_SECRETO}",
     "CERTIFICADOS_CLAVE_FIRMA": "${CERTIFICADOS_CLAVE_FIRMA}",
     "CUENTA_PUENTE_CUSTODIA": "${CUENTA_PUENTE_CUSTODIA}",
+    # Sin valor por omision: el saldo maximo lo define Pablo (decision C, 2026-12-10) y nucleo-financiero no arranca sin el.
+    "SALDO_MAXIMO_BILLETERA_BOB": "${SALDO_MAXIMO_BILLETERA_BOB}",
+    "SALDO_MAXIMO_BILLETERA_USD": "${SALDO_MAXIMO_BILLETERA_USD}",
     "BASE_URL_PUBLICA": "${BASE_URL_PUBLICA}",
     "SIN_NIT_EMISOR": "${SIN_NIT_EMISOR}",
     "NOTIFICATION_EMAIL_PROVIDER": "${NOTIFICATION_EMAIL_PROVIDER}",
@@ -472,10 +481,10 @@ DE_ENTORNO = {
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "${CUENTA_LOGICA_CAJA_EMPRESA_BOB:-9.1.01}",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "${CUENTA_LOGICA_RESERVA_RESPALDO_BOB:-9.1.02}",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-9.1.02}",
     "CUENTA_LOGICA_POZO_GRUPO_BOB": "${CUENTA_LOGICA_POZO_GRUPO_BOB:-9.1.03}",
     "CUENTA_LOGICA_CAJA_EMPRESA_USD": "${CUENTA_LOGICA_CAJA_EMPRESA_USD:-9.2.01}",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_USD": "${CUENTA_LOGICA_RESERVA_RESPALDO_USD:-9.2.02}",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:-9.2.02}",
     "CUENTA_LOGICA_POZO_GRUPO_USD": "${CUENTA_LOGICA_POZO_GRUPO_USD:-9.2.03}",
     "CUENTA_LOGICA_DESEMBOLSO_BOB": "${CUENTA_LOGICA_DESEMBOLSO_BOB:-9.1.04}",
     "CUENTA_LOGICA_DESEMBOLSO_USD": "${CUENTA_LOGICA_DESEMBOLSO_USD:-9.2.04}",
@@ -535,6 +544,9 @@ DE_ENTORNO = {
     "APORTES_PASARELA_PROVEEDOR": "${APORTES_PASARELA_PROVEEDOR:-QR_INTEROP}",
     "GRUPO_INICIADO_CONSUMO_HABILITADO": "${GRUPO_INICIADO_CONSUMO_HABILITADO:-true}",
     "SELLO_POR_PERIODO_CONSUMO_HABILITADO": "${SELLO_POR_PERIODO_CONSUMO_HABILITADO:-true}",
+    "COMISION_CODIGO_TARIFARIO": "${COMISION_CODIGO_TARIFARIO:-GENERAL}",
+    "COMISION_DEVENGO_CONSUMO_HABILITADO": "${COMISION_DEVENGO_CONSUMO_HABILITADO:-true}",
+    "GRUPO_PERFECTO_CONSUMO_HABILITADO": "${GRUPO_PERFECTO_CONSUMO_HABILITADO:-true}",
     "APERTURA_USUARIOS_HABILITADO": "${APERTURA_USUARIOS_HABILITADO:-true}",
     "APERTURA_GRUPOS_HABILITADO": "${APERTURA_GRUPOS_HABILITADO:-true}",
     "APERTURA_ESTADO_INICIAL_USUARIO": "${APERTURA_ESTADO_INICIAL_USUARIO:-ACTIVA}",

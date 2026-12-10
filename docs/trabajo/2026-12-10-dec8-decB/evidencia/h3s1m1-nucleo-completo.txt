@@ -1,0 +1,4 @@
+$ ./gradlew :servicios:nucleo-financiero:test :webTest :integrationTest --continue
+nucleo-financiero test             tests=151 omitidos=0 fallos=0 errores=0
+nucleo-financiero webTest          tests=156 omitidos=0 fallos=0 errores=0
+nucleo-financiero integrationTest  tests=694 omitidos=0 fallos=1 errores=0

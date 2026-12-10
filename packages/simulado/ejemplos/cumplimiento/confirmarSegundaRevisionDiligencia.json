@@ -1,0 +1,89 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "confirmarSegundaRevisionDiligencia",
+  "metodo": "post",
+  "ruta": "/cumplimiento/diligencias/{diligenciaId}/segunda-revision",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "diligenciaId": "24a12445-dcaf-4639-880e-e27c0150ea7e",
+        "estado": "EN_PROCESO",
+        "faltantes": [
+          "faltantes[0]"
+        ],
+        "limitesNuevos": [
+          {
+            "concepto": "concepto",
+            "monto": "4.44",
+            "moneda": "BOB",
+            "ventana": "ventana"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "diligenciaId": "24a12445-dcaf-4639-880e-e27c0150ea7e",
+        "estado": "EN_PROCESO",
+        "faltantes": [],
+        "limitesNuevos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "diligenciaId": "24a12445-dcaf-4639-880e-e27c0150ea7e",
+        "estado": "EN_PROCESO",
+        "faltantes": [
+          "faltantes[0]"
+        ],
+        "limitesNuevos": [
+          {
+            "concepto": "concepto",
+            "monto": "4.44",
+            "moneda": "BOB",
+            "ventana": "ventana"
+          }
+        ]
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "diligenciaId": "24a12445-dcaf-4639-880e-e27c0150ea7e",
+        "estado": "EN_PROCESO",
+        "faltantes": [
+          "faltantes[0]"
+        ],
+        "limitesNuevos": [
+          {
+            "concepto": "concepto",
+            "monto": "4.44",
+            "moneda": "BOB",
+            "ventana": "ventana"
+          }
+        ]
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU02-05",
+        "mensaje": "Misma persona",
+        "detalle": {},
+        "trazaId": "traza-confirmarSegundaRevisionDiligencia-rechazo"
+      }
+    }
+  }
+}

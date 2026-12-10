@@ -25,7 +25,8 @@ import org.springframework.test.web.servlet.MockMvc;
         types = {
             bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante.class,
             bo.aportaya.identidad.aplicacion.CU134GestionarMedida.class,
-            bo.aportaya.identidad.aplicacion.CU134LiberarEntrega.class
+            bo.aportaya.identidad.aplicacion.CU134LiberarEntrega.class,
+            bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class
         })
 class ContactoEnGrupoWebTest {
 
@@ -42,7 +43,7 @@ class ContactoEnGrupoWebTest {
     @Test
     @DisplayName("contacto · 200: quien comparte el grupo ve el telefono, y nada mas de la cuenta")
     void compartenVenElTelefono() throws Exception {
-        when(contactos.ejecutar(eq(GRUPO), eq(USUARIO), any())).thenReturn("+59171234567");
+        when(contactos.ejecutar(eq(GRUPO), eq(USUARIO), any(), any())).thenReturn("+59171234567");
         mvc.perform(get(RUTA, GRUPO, USUARIO).with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.telefonoE164").value("+59171234567"))
@@ -61,7 +62,8 @@ class ContactoEnGrupoWebTest {
     @Test
     @DisplayName("contacto · 403: quien no comparte el grupo (o no se pudo comprobar) no ve nada")
     void noCompartenEs403() throws Exception {
-        when(contactos.ejecutar(eq(GRUPO), eq(USUARIO), any())).thenThrow(new AccessDeniedException("no comparte"));
+        when(contactos.ejecutar(eq(GRUPO), eq(USUARIO), any(), any()))
+                .thenThrow(new AccessDeniedException("no comparte"));
         mvc.perform(get(RUTA, GRUPO, USUARIO).with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.telefonoE164").doesNotExist());

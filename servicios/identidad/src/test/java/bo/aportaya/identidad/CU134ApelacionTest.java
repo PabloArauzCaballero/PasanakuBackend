@@ -113,7 +113,7 @@ class CU134ApelacionTest extends EscenarioDeCU134 {
         transaccion.execute(e -> medidas.vencer(sistema));
 
         var cerrada = transaccion
-                .execute(e -> medidas.consultar(id, como(participante)))
+                .execute(e -> medidas.consultar(id, como(participante), "10.0.0.8"))
                 .orElseThrow();
         assertThat(cerrada.apelacion().orElseThrow().estado()).isEqualTo("ACEPTADA_POR_VENCIMIENTO");
         assertThat(cerrada.expediente().estado()).isEqualTo("REVOCADA");

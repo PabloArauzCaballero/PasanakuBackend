@@ -1,0 +1,5 @@
+BUILD SUCCESSFUL in 1m 32s
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+garantia test tests 106 fallas 0
+garantia webTest tests 78 fallas 0
+garantia integrationTest tests 185 fallas 0

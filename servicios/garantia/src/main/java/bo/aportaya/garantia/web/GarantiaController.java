@@ -2,8 +2,8 @@ package bo.aportaya.garantia.web;
 
 import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
+import bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
-import bo.aportaya.garantia.dominio.CuadreDeDisolucion;
 import bo.aportaya.garantia.web.generado.GarantiaApi;
 import bo.aportaya.garantia.web.generado.modelo.AprobarReemplazo200Response;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDevolucionFondo;
@@ -35,16 +35,19 @@ public class GarantiaController implements GarantiaApi {
 
     private final CU66ReemplazarParticipante cu66;
     private final CU67DisolverGrupo cu67;
+    private final CU67DisolverConCifrasDeSusDuenos cu67ConCifras;
     private final SesionDeLaPeticion sesion;
     private final AdministradorDelGrupo administrador;
 
     public GarantiaController(
             CU66ReemplazarParticipante cu66,
             CU67DisolverGrupo cu67,
+            CU67DisolverConCifrasDeSusDuenos cu67ConCifras,
             SesionDeLaPeticion sesion,
             AdministradorDelGrupo administrador) {
         this.cu66 = cu66;
         this.cu67 = cu67;
+        this.cu67ConCifras = cu67ConCifras;
         this.sesion = sesion;
         this.administrador = administrador;
     }
@@ -88,21 +91,9 @@ public class GarantiaController implements GarantiaApi {
         Traza.marcarCasoDeUso("CU-67", grupoId.toString());
         administrador.exigirDelGrupo(grupoId, 67, sesion.actual());
 
-        var salida = cu67.iniciar(
-                new CU67DisolverGrupo.EntradaDisolucion(
-                        grupoId,
-                        cuerpo.getCausal().getValue(),
-                        cuerpo.getMotivo(),
-                        MapeoDeGarantia.dinero(cuerpo.getTotalAportado()),
-                        MapeoDeGarantia.dinero(cuerpo.getTotalEntregado()),
-                        MapeoDeGarantia.dinero(cuerpo.getMasaDisponible()),
-                        cuerpo.getPosiciones().stream()
-                                .map(p -> new CuadreDeDisolucion.Posicion(
-                                        p.getParticipanteId(),
-                                        MapeoDeGarantia.dinero(p.getAportado()),
-                                        MapeoDeGarantia.dinero(p.getRecibido())))
-                                .toList()),
-                sesion.actual());
+        // dec9 lote5 (H1.S1.M3, garantia 4.0.0): las cifras (aportado, recibido, masa, posiciones) las leen sus duenos
+        // —aportes, entregas y el mayor—, no las manda el cliente. Si alguno no contesta: 503 sin calcular nada.
+        var salida = cu67ConCifras.iniciar(grupoId, cuerpo.getCausal().getValue(), cuerpo.getMotivo(), sesion.actual());
 
         var respuesta = new SalidaDisolucion();
         respuesta.setDisolucionId(salida.disolucionId());

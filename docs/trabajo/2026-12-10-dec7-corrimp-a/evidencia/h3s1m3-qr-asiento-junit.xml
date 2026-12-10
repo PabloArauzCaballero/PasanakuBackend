@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.CUConsumoDeAportesPorQrTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:56:24.806Z" hostname="vm" time="9.84">
+  <properties/>
+  <testcase name="invalido · importe cero (AP-CU24-07) y moneda sin cuenta del plan (AP-CU24-02) no escriben nada" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesPorQrTest" time="0.767"/>
+  <testcase name="correcto · aporte QR de Bs 500: asiento DEBE custodia / HABER grupos por 500, el grupo sube 500, el puente baja 500 y la billetera del participante no se toca" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesPorQrTest" time="0.455"/>
+  <testcase name="limite · el mismo evento dos veces y el mismo pago con otro evento no duplican; un centavo se asienta" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesPorQrTest" time="0.238"/>
+  <system-out><![CDATA[04:56:24.861 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+04:56:24.864 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+04:56:24.887 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+04:56:25.129 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+04:56:25.548 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+04:56:25.551 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+04:56:25.577 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+04:56:25.720 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+04:56:25.729 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+04:56:25.874 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 2546620def883e2b6f52a1610d7302a10af5094af5ea3c896ce6f6be4392dd2f
+04:56:26.175 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.45557802S
+04:56:26.195 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+04:56:26.196 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+04:56:26.198 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+04:56:26.199 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+04:56:26.545 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: bb4de732abd3bcedc4bce5e22de46c1f1d4b91a452516ece8463d8115220c794
+04:56:27.760 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.560676565S
+04:56:27.761 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32775/pasanaku?loggerLevel=OFF)
+04:56:32.732 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+04:56:32.735 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: You can formally nest records directly in SQL by projecting any ROW type: https://www.jooq.org/doc/latest/manual/sql-building/column-expressions/nested-records/
+
+04:56:33.008 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+04:56:33.137 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+04:56:34.328 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=7d4e86e8-95ed-4e2b-833e-302ac5ea52fe, numero=1, origenTipo=PAGO, debe=500.00, haber=500.00
+ASIENTO | aporte QR pago=1a7e28b5-ce88-4b1e-ab99-6378e3c6314b | DEBE custodia 500.00 | HABER SG.BOB.258119 500.00 | suma debe = suma haber
+04:56:34.564 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=fe04e495-236d-42c4-a42a-e39fe8fe2b49, numero=2, origenTipo=PAGO, debe=0.01, haber=0.01
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

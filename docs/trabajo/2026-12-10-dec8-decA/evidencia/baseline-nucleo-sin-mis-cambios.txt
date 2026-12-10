@@ -1,0 +1,15 @@
+exit=1
+AutorizacionNegativaTest > RLS: el titular ve los movimientos de SU billetera y no los de otra FAILED
+AutorizacionNegativaTest > CU-15: emitirExtracto con el cuentaId de OTRO usuario y sin permiso delegado, rechazado en Java (AP-CU15-03) FAILED
+AutorizacionNegativaTest > RLS: B no ve la fila de cuenta_billetera de A, aunque svc_nucleo_financiero tenga el GRANT FAILED
+AutorizacionNegativaTest > RLS: B no ve la orden_recarga de A — acreditarRecarga no tiene a que orden aplicarse FAILED
+AutorizacionNegativaTest > RLS: B no puede liberar (cerrarRetencion) una retencion_saldo de A — el UPDATE afecta cero filas FAILED
+AutorizacionNegativaTest > RLS: el titular NO puede escribir un movimiento en su propia billetera (seria fabricarse saldo) FAILED
+CU13PactoInversionesTest > cuadre: el servidor real responde lo pactado a cada peticion del pacto y el libro queda cuadrado (custodia en cero, titular con su saldo) FAILED
+CU40Test > concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto FAILED
+CU40Test > compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado FAILED
+CU40Test > Dado un límite mensual de retiro y un consumo acumulado cercano al tope · Cuando el usuario intenta retirar un monto que lo supera · Entonces la operación se rechaza indicando el disponible restante FAILED
+CU40Test > Dado un concepto sin límite configurado para el nivel del usuario · Cuando se evalúa una operación · Entonces se rechaza por ausencia de límite (denegar por omisión) FAILED
+CU40Test > Dada una operación aplicada y luego reversada · Cuando se consulta el consumo de la ventana · Entonces el importe reversado no cuenta contra el límite FAILED
+
+[exited with code 0]

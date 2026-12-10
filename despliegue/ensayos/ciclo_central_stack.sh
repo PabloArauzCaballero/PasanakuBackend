@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Levanta el stack LOCAL REAL para el recorrido del ciclo central (EJEC5 · M-03 S2):
-# Postgres + PgBouncer + Redis + Kafka (despliegue/compose/base.yml), los 15 servicios
+# Postgres + PgBouncer + Redis + Kafka (despliegue/compose/base.yml), los 17 servicios
 # (despliegue/compose/servicios.yml, generado), el gateway y NGINX como unica entrada.
 #
 #   bash despliegue/ensayos/ciclo_central_stack.sh            # todo: genera servicios.yml, jars, imagenes, infra, esquema, semillas, servicios
@@ -24,7 +24,7 @@ RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$RAIZ" || exit 2
 BASE=despliegue/compose/base.yml
 SERV=despliegue/compose/servicios.yml
-SERVICIOS=(aportes auditoria cumplimiento entregas erp garantia grupos identidad inversiones notificaciones nucleo-financiero organizador publicidad tarifas transparencia)
+SERVICIOS=(aportes auditoria conversaciones cumplimiento entregas erp garantia grupos identidad inversiones kyc notificaciones nucleo-financiero organizador publicidad tarifas transparencia)
 INFRA=(postgres pgbouncer redis kafka)
 TMP="${TMPDIR:-/tmp}/ciclo_central"
 mkdir -p "$TMP"
@@ -96,7 +96,7 @@ log "tablas: $(docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "
 # --- 4. Jars e imagenes ----------------------------------------------------------------------------
 if [ $SIN_BUILD = 0 ]; then
   TAREAS=(); for s in "${SERVICIOS[@]}"; do TAREAS+=(":servicios:$s:bootJar"); done
-  log "gradle bootJar (15 servicios; el gateway es Kong, ADR-060, sin Gradle)"
+  log "gradle bootJar (17 servicios; el gateway es Kong, ADR-060, sin Gradle)"
   ./gradlew --no-daemon -q "${TAREAS[@]}" >"$TMP/gradle.log" 2>&1 || { tail -30 "$TMP/gradle.log"; exit 7; }
 fi
 cat >"$TMP/wget" <<'SH'
@@ -150,12 +150,12 @@ IDENTIDAD_CONTENEDOR=aportaya-identidad SECRETOS_DIR="$TMP/secretos" CRYPTO_PYLI
 rc_cuentas=$?
 grep -E 'creadas|ERROR' "$TMP/cuentas.log"
 if [ $rc_cuentas -ne 0 ] || grep -q 'ERROR' "$TMP/cuentas.log"; then log "ERROR: el aprovisionamiento de cuentas de servicio fallo (rc=$rc_cuentas)"; exit 9; fi
-for s in grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad; do
+for s in grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad transparencia; do
   [ -s "$TMP/secretos/$s-cuenta-servicio-test.env" ] || { log "ERROR: falta $TMP/secretos/$s-cuenta-servicio-test.env"; exit 9; }
 done
 # servicios.yml las declara con valor literal vacio: se inyectan con un override TEMPORAL (fuera del repo, modo 600).
 OVR="$TMP/secretos/override.yml"; umask 077; echo "services:" >"$OVR"
-for s in grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad; do
+for s in grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad transparencia; do
   echo "  $s:" >>"$OVR"; echo "    environment:" >>"$OVR"
   sed -E 's/^([A-Z_]+)=(.*)$/      \1: "\2"/' "$TMP/secretos/$s-cuenta-servicio-test.env" | grep -E '^      [A-Z_]+:' >>"$OVR"
 done
@@ -168,19 +168,23 @@ sed -i '/^  grupos:$/{n;a\      APORTAYA_GRUPOS_TRABAJOS_APERTURA_PERIODOS_CRON:
 sed -i '/^  grupos:$/{n;a\      APORTAYA_GRUPOS_TRABAJOS_RECONCILIACION_CUOTAS_CRON: "45 * * * * *"\n      APORTAYA_GRUPOS_TRABAJOS_RECONCILIACION_CUOTAS_MARGEN: "PT1M"
 }' "$OVR"
 umask 022
-log "arrancando 15 servicios + gateway (Kong)"
+log "arrancando 17 servicios + gateway (Kong)"
 docker compose -f "$BASE" -f "$SERV" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps "${SERVICIOS[@]}" gateway >"$TMP/up.log" 2>&1 || { tail -20 "$TMP/up.log"; exit 9; }
+TOTAL=$(( ${#SERVICIOS[@]} + 1 ))   # los servicios + el gateway
 for i in $(seq 1 90); do
   sanos=0; malos=""
   for s in "${SERVICIOS[@]}" gateway; do
     st=$(docker inspect -f '{{.State.Health.Status}}' "aportaya-$s" 2>/dev/null || echo ausente)
     [ "$st" = healthy ] && sanos=$((sanos+1)) || malos="$malos $s:$st"
   done
-  [ $sanos = 16 ] && break
+  [ $sanos = $TOTAL ] && break
   sleep 10
 done
-log "servicios healthy: $sanos/16${malos:+ · pendientes:$malos}"
+log "servicios healthy: $sanos/$TOTAL${malos:+ · pendientes:$malos}"
 docker ps --format '{{.Names}}\t{{.Status}}' | sort
-[ $sanos = 16 ] || exit 10
-code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/.well-known/jwks.json); log "gateway /.well-known/jwks.json -> $code"
-[ "$code" = 200 ] || { log "ERROR: el gateway no responde 200 al JWKS"; exit 11; }
+[ $sanos = $TOTAL ] || exit 10
+# El JWKS lo publica identidad; el gateway (Kong, ADR-060) NO lo expone en la entrada publica (cada servicio lo lee de
+# identidad por JWKS_URI). Se comprueba en su dueno, con el mismo shim /dev/tcp (la imagen no trae curl).
+code=$(docker exec aportaya-identidad bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080; printf "GET /.well-known/jwks.json HTTP/1.0\r\n\r\n" >&3; read -r _ c _ <&3; echo $c' 2>/dev/null)
+log "identidad /.well-known/jwks.json -> $code"
+[ "$code" = 200 ] || { log "ERROR: identidad no responde 200 al JWKS"; exit 11; }

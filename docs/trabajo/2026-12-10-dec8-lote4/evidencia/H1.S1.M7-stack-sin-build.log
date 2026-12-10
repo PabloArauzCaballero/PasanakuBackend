@@ -1,0 +1,45 @@
+compose perfil `todo`: 17 servicios -> despliegue/compose/servicios.yml
+[ciclo 13:39:57] infra: postgres pgbouncer redis kafka
+ Container aportaya-pgbouncer Healthy 
+ Container aportaya-redis Healthy 
+ Container aportaya-kafka Healthy 
+ Container aportaya-postgres Healthy 
+[ciclo 13:39:59] kafka: topicos completos
+[ciclo 13:40:00] doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-archivos
+[ciclo 13:40:03] sql vuelta 1: aplicar.sql rc=0
+[ciclo 13:40:03] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 13:40:04] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 13:40:07] sql vuelta 2: aplicar.sql rc=0
+[ciclo 13:40:08] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 13:40:08] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 13:40:08] semillas: filas antes de la vuelta 2 = 2427 · despues = 2427
+[ciclo 13:40:08] tablas: 488
+[ciclo 13:40:24] imagenes: 18
+[cuentas] creadas: 0 · completadas: 0
+[ciclo 13:40:40] arrancando 17 servicios + gateway (Kong)
+[ciclo 13:40:41] servicios healthy: 18/18
+aportaya-aportes	Up 18 minutes (healthy)
+aportaya-auditoria	Up 18 minutes (healthy)
+aportaya-conversaciones	Up 57 seconds (healthy)
+aportaya-cumplimiento	Up 18 minutes (healthy)
+aportaya-entregas	Up 18 minutes (healthy)
+aportaya-erp	Up 18 minutes (healthy)
+aportaya-garantia	Up 18 minutes (healthy)
+aportaya-gateway	Up 18 minutes (healthy)
+aportaya-grupos	Up 18 minutes (healthy)
+aportaya-identidad	Up 19 minutes (healthy)
+aportaya-inversiones	Up 18 minutes (healthy)
+aportaya-kafka	Up 24 minutes (healthy)
+aportaya-kyc	Up 58 seconds (healthy)
+aportaya-notificaciones	Up 18 minutes (healthy)
+aportaya-nucleo-financiero	Up 18 minutes (healthy)
+aportaya-organizador	Up 18 minutes (healthy)
+aportaya-pgbouncer	Up 24 minutes (healthy)
+aportaya-postgres	Up 24 minutes (healthy)
+aportaya-publicidad	Up 18 minutes (healthy)
+aportaya-redis	Up 24 minutes (healthy)
+aportaya-s3-doble	Up 41 seconds
+aportaya-tarifas	Up 18 minutes (healthy)
+aportaya-transparencia	Up 3 minutes (healthy)
+[ciclo 13:40:41] identidad /.well-known/jwks.json -> 200
+rc=0

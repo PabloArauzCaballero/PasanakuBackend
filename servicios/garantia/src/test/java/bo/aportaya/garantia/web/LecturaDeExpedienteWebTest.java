@@ -57,6 +57,9 @@ class LecturaDeExpedienteWebTest {
     private CU25DeclararIncumplimiento cu25;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
+
+    @MockitoBean
     private ApelacionDelDescargo apelacionDelDescargo;
 
     @MockitoBean
@@ -101,7 +104,7 @@ class LecturaDeExpedienteWebTest {
     @DisplayName(
             "P-12 · cumplimiento lee el expediente: estado corriente, descargo y evidencia por referencia, sin el imputado")
     void cumplimientoLeeElExpediente() throws Exception {
-        when(lectura.expediente(eq(EXPEDIENTE), any()))
+        when(lectura.expediente(eq(EXPEDIENTE), any(), any()))
                 .thenReturn(vista(
                         "NOTIFICADO",
                         Optional.of(new Descargo(DESCARGO, "PRESENTADO", "Ya pague", "[]", T, null, null)),
@@ -124,7 +127,8 @@ class LecturaDeExpedienteWebTest {
     @Test
     @DisplayName("P-12 · un expediente sin descargo responde descargo null (la pantalla no ofrece resolver)")
     void sinDescargoViajaNull() throws Exception {
-        when(lectura.expediente(eq(EXPEDIENTE), any())).thenReturn(vista("NOTIFICADO", Optional.empty(), List.of()));
+        when(lectura.expediente(eq(EXPEDIENTE), any(), any()))
+                .thenReturn(vista("NOTIFICADO", Optional.empty(), List.of()));
 
         detalleCon(Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER"), EXPEDIENTE)
                 .andExpect(status().isOk())
@@ -135,7 +139,7 @@ class LecturaDeExpedienteWebTest {
     @Test
     @DisplayName("P-12 · la cola de pendientes viaja paginada con pagina, limite y total; sin parametros: 1 y 25")
     void listaPaginada() throws Exception {
-        when(lectura.pendientes(anyInt(), anyInt(), any()))
+        when(lectura.pendientes(anyInt(), anyInt(), any(), any()))
                 .thenReturn(new ConsultarExpediente.Pagina(
                         List.of(new Pendiente(
                                 EXPEDIENTE,
@@ -154,13 +158,14 @@ class LecturaDeExpedienteWebTest {
                 .andExpect(jsonPath("$.total").value(41))
                 .andExpect(jsonPath("$.items[0].expedienteId").value(EXPEDIENTE.toString()))
                 .andExpect(jsonPath("$.items[0].estadoDelDescargo").value("PRESENTADO"));
-        verify(lectura).pendientes(eq(1), eq(25), any());
+        verify(lectura).pendientes(eq(1), eq(25), any(), any());
     }
 
     @Test
     @DisplayName("rechaza P-12 · 404: el expediente que no existe (o que la RLS no deja ver) responde igual")
     void inexistente() throws Exception {
-        when(lectura.expediente(eq(EXPEDIENTE), any())).thenThrow(new ConsultarExpediente.ExpedienteNoEncontrado());
+        when(lectura.expediente(eq(EXPEDIENTE), any(), any()))
+                .thenThrow(new ConsultarExpediente.ExpedienteNoEncontrado());
 
         detalleCon(Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER"), EXPEDIENTE)
                 .andExpect(status().isNotFound())

@@ -11,11 +11,11 @@
 # scripts/verificar_criterios.py los busca en este archivo.
 #
 # CU-110 · Dar de alta un anunciante y su cuenta publicitaria
-#   AP-CU110-01  ORGANIZADOR_NO_HABILITADO   · el organizador citado no esta HABILITADO
+#   AP-CU110-01  CREADOR_NO_HABILITADO       · la persona citada no creo un grupo o no tiene KYC aprobado (S2)
 #   AP-CU110-02  TIPO_Y_REFERENCIA_INCONSISTENTES · dos referencias, ninguna, o la que no toca
 #   AP-CU110-03  SOCIO_COMERCIAL_NO_VERIFICADO · el socio todavia no esta ACTIVO
 #   AP-CU110-04  FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias
-#   AP-CU110-05  ORGANIZADOR_NO_VERIFICABLE · organizador no respondio: no se da de alta (falla cerrado, H4.S5.M3)
+#   AP-CU110-05  CREADOR_NO_VERIFICABLE      · identidad o grupos no respondieron: no se da de alta (falla cerrado)
 #
 # CU-111 · Crear y aprobar una campana publicitaria
 #   AP-CU111-01  LIMITE_DE_GASTO_EXCEDIDO    · el presupuesto no cabe en lo que queda del mes
@@ -83,10 +83,28 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 1.5.0
+  version: 2.0.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.0.0 (2026-12-10) · S2 (dec9 lote5; supuesto a confirmar con Pablo, D25), INCOMPATIBLE (reglas 96.4.1 y 98.1.3):
+    `EntradaAnunciante.organizadorId` se RENOMBRA `usuarioCreadorId` (el anunciante tipo ORGANIZADOR se identifica por el
+    usuario creador del grupo con KYC aprobado; la columna `publicidad.anunciante.organizador_id` es ahora
+    `usuario_creador_id`). Por decision de Pablo (2026-12-02: estamos en DEV, sin consumidores que conservar) sin periodo
+    de convivencia. El alta de tipo ORGANIZADOR consulta `identidad` (nivel de KYC distinto de NINGUNO) y `grupos`
+    (`consultarSiCreoUnGrupo`): AP-CU110-01 si no es creador o no tiene KYC, AP-CU110-05 si alguno no contesta.
+
+
+    1.6.0 (2026-12-10) · D8-B (Pablo, 2026-12-10), ADITIVO: `EntradaAnunciante.usuarioId` OPCIONAL (el usuario con rol
+    ANUNCIANTE que opera ese anunciante; sin el, el anunciante solo lo opera backoffice). Un usuario anunciante opera SOLO
+    sus campanas, piezas y cuentas: `crearCampana`, `subirPiezaCreativa`, `programarAnuncio`, `registrarClic`,
+    `registrarConversion` y `consumoDelPeriodo` responden 403 sobre el recurso de otro anunciante (o inexistente: no se
+    distingue); `entregarAnuncio` (elige entre todas las campanas) queda solo para backoffice. `subirPiezaCreativa` y
+    `consumoDelPeriodo` ganan PUBLICIDAD_CAMPANA_GESTIONAR como permiso alternativo; los permisos de backoffice no
+    cambian. D25: publicidad ya no consume `consultarEstadoDeOrganizador` de `organizador` (CU-110 no valida la
+    habilitacion del organizador y CU-112 toma el duenio de la pieza de `anunciante.usuario_dueno_id`).
 
 
     1.5.0 (2026-12-05) · MARKETPLACE OLA 2 (CU-143 a CU-147 y CU-150; CU-148 lee ventas), aditivo y con prefijo propio
@@ -849,6 +867,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaCampana' }
+        '403':
+          description: >-
+            Sin permiso, o el recurso no es de este anunciante (D8-B): cerrado, no distingue «no existe» de «es de otro».
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /publicidad/campanas/{campanaId}/aprobacion:
@@ -935,6 +956,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaPieza' }
+        '403':
+          description: >-
+            Sin permiso, o el recurso no es de este anunciante (D8-B): cerrado, no distingue «no existe» de «es de otro».
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /publicidad/piezas-creativas/{piezaId}/revision:
@@ -980,6 +1004,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaAnuncio' }
+        '403':
+          description: >-
+            Sin permiso, o el recurso no es de este anunciante (D8-B): cerrado, no distingue «no existe» de «es de otro».
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /publicidad/espacios/{espacioId}/entrega:
@@ -1004,6 +1031,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaEntrega' }
+        '403':
+          description: >-
+            Sin permiso, o el recurso no es de este anunciante (D8-B): cerrado, no distingue «no existe» de «es de otro».
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /publicidad/impresiones/{impresionId}/clic:
@@ -1020,6 +1050,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaClic' }
+        '403':
+          description: >-
+            Sin permiso, o el recurso no es de este anunciante (D8-B): cerrado, no distingue «no existe» de «es de otro».
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /publicidad/conversiones:
@@ -1040,6 +1073,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaConversion' }
+        '403':
+          description: >-
+            Sin permiso, o el recurso no es de este anunciante (D8-B): cerrado, no distingue «no existe» de «es de otro».
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /publicidad/cuentas/{cuentaId}/consumo:
@@ -1058,6 +1094,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaConsumo' }
+        '403':
+          description: >-
+            Sin permiso, o el recurso no es de este anunciante (D8-B): cerrado, no distingue «no existe» de «es de otro».
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /publicidad/cuentas/{cuentaId}/liquidaciones:
@@ -2145,14 +2184,23 @@ components:
       required: [tipo, razonSocialFacturacion, moneda]
       properties:
         tipo: { type: string, enum: [ORGANIZADOR, SOCIO_COMERCIAL] }
-        organizadorId:
+        usuarioCreadorId:
           type: [string, 'null']
           format: uuid
-          description: Obligatorio si tipo es ORGANIZADOR, y prohibido si no (R-PUB-01).
+          description: >-
+            Obligatorio si tipo es ORGANIZADOR, y prohibido si no (R-PUB-01). Es el usuario CREADOR de un grupo (D25:
+            quien administra un grupo es su creador), con KYC aprobado. Se comprueba contra `identidad` (KYC) y `grupos`
+            (creo un grupo) con la identidad de servicio de publicidad; sin respuesta de alguno el alta falla cerrado.
         socioComercialId:
           type: [string, 'null']
           format: uuid
           description: Obligatorio si tipo es SOCIO_COMERCIAL, y prohibido si no.
+        usuarioId:
+          type: [string, 'null']
+          format: uuid
+          description: >-
+            D8-B. El usuario con rol ANUNCIANTE que opera SOLO las campanas y piezas de este anunciante. Opcional:
+            sin el, el anunciante no tiene duenio y solo lo opera backoffice (falla cerrado para el usuario anunciante).
         razonSocialFacturacion: { type: string, maxLength: 150 }
         limiteGastoMensual:
           oneOf:

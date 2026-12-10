@@ -81,7 +81,6 @@ package "Habilitacion del Organizador" {
     - fechaSuspension: DateTime
     - version: Integer
     --
-    + postular(): SolicitudOrganizador
     + habilitar(evaluadorId)
     + suspender(motivo, hasta)
     + deshabilitar(motivo)
@@ -90,68 +89,6 @@ package "Habilitacion del Organizador" {
     + cupoDisponible(): Integer
   }
 
-  class SolicitudOrganizador {
-    - id: UUID
-    - usuarioId: UUID
-    - motivacion: String
-    - experienciaDeclarada: String
-    - referenciasIds: List<UUID>
-    - kycReforzadoId: UUID
-    - puntajeReputacionAlSolicitar: Decimal
-    - estado: String <<PENDIENTE | EN_REVISION | APROBADA | RECHAZADA>>
-    - revisadaPor: UUID
-    - motivoRechazo: String
-    - fechaSolicitud: DateTime
-    - fechaResolucion: DateTime
-    --
-    + validarRequisitos(): List<Requisito>
-    + aprobar(revisorId): Organizador
-    + rechazar(motivo)
-  }
-
-  class RequisitoHabilitacion <<Pol>> {
-    - id: UUID
-    - codigo: String
-    - descripcion: String
-    - tipo: String <<KYC | REPUTACION | ANTIGUEDAD | CAPACITACION | GARANTIA_ECONOMICA>>
-    - valorMinimo: Decimal
-    - esObligatorio: Boolean
-    - nivelRequerido: NivelOrganizador
-    - activo: Boolean
-    --
-    + evaluar(usuario): Boolean
-  }
-
-  class CapacitacionOrganizador {
-    - id: UUID
-    - organizadorId: UUID
-    - modulo: String
-    - completadaEn: DateTime
-    - puntajeEvaluacion: Decimal
-    - aprobada: Boolean
-    - vigenteHasta: DateTime
-    --
-    + registrarAprobacion()
-  }
-
-  class ContratoOrganizador {
-    - id: UUID
-    - organizadorId: UUID
-    - version: String
-    - contenidoHash: String
-    - obligaciones: String
-    - causalesRescision: String
-    - firmadoEn: DateTime
-    - tokenFirmaId: UUID
-    - vigenteDesde: Date
-    - vigenteHasta: Date
-    - rescindidoEn: DateTime
-    - motivoRescision: String
-    --
-    + firmar(tokenId)
-    + rescindir(motivo)
-    + estaVigente(): Boolean
-  }
 }
 
 ' ============================================================
@@ -276,12 +213,8 @@ package "Organizador Digital (automatizacion, RF-20)" {
 }
 
 ' ---------- Relaciones ----------
-Organizador "1" *-- "0..1" SolicitudOrganizador
-Organizador "1" *-- "0..*" CapacitacionOrganizador
-Organizador "1" *-- "1..*" ContratoOrganizador
 Organizador "1" *-- "0..*" EvaluacionDesempeno
 Organizador "1" *-- "0..*" SancionOrganizador
-SolicitudOrganizador ..> RequisitoHabilitacion : evaluada con >
 
 EvaluacionDesempeno "1" *-- "1..*" MetricaOrganizador
 EvaluacionDesempeno ..> SancionOrganizador : puede originar >
@@ -382,87 +315,6 @@ entity "organizador" as org {
   version : INTEGER
 }
 
-entity "solicitud_organizador" as solorg {
-  * id : UUID <<PK>>
-  --
-  # usuario_id : UUID <<FK, IDX>>
-  motivacion : TEXT
-  experiencia_declarada : TEXT
-  # kyc_reforzado_id : UUID <<FK, NULL, M1>>
-  puntaje_reputacion_al_solicitar : DECIMAL(6,2)
-  estado : VARCHAR(15) <<CK>>
-  # revisada_por : UUID <<FK, NULL>>
-  motivo_rechazo : VARCHAR(300) <<NULL>>
-  fecha_solicitud : TIMESTAMPTZ
-  fecha_resolucion : TIMESTAMPTZ <<NULL>>
-}
-
-entity "diligencia_reforzada_comprobada" as dilref {
-  * id : UUID <<PK>>
-  --
-  usuario_id : UUID <<IDX>>
-  nivel : VARCHAR(15) <<NULL>>
-  comprobada_en : TIMESTAMPTZ
-}
-
-entity "decision_habilitacion" as dechab {
-  * id : UUID <<PK>>
-  --
-  solicitud_id : UUID <<IDX>>
-  clave_idempotencia : UUID <<UQ>>
-  fase : VARCHAR(15)
-  decision : VARCHAR(15)
-  actor_id : UUID
-  motivo : VARCHAR(1000)
-  revision : INTEGER <<UQ+solicitud_id>>
-  organizador_id : UUID <<NULL>>
-  evidencia_requisitos : TEXT
-  ocurrida_en : TIMESTAMPTZ
-  correlacion_id : UUID
-}
-
-entity "requisito_habilitacion" as req {
-  * id : UUID <<PK>>
-  --
-  codigo : VARCHAR(40) <<UQ>>
-  descripcion : VARCHAR(200)
-  tipo : VARCHAR(25) <<CK>>
-  valor_minimo : DECIMAL(12,2)
-  es_obligatorio : BOOLEAN
-  nivel_requerido : VARCHAR(15) <<CK>>
-  activo : BOOLEAN
-}
-
-entity "capacitacion_organizador" as capac {
-  * id : UUID <<PK>>
-  --
-  # organizador_id : UUID <<FK, IDX>>
-  modulo : VARCHAR(80)
-  completada_en : TIMESTAMPTZ
-  puntaje_evaluacion : DECIMAL(5,2)
-  aprobada : BOOLEAN
-  vigente_hasta : DATE <<NULL>>
-}
-
-entity "contrato_organizador" as contorg {
-  * id : UUID <<PK>>
-  --
-  # organizador_id : UUID <<FK, IDX>>
-  version : VARCHAR(20)
-  contenido_hash : VARCHAR(64)
-  obligaciones : TEXT
-  causales_rescision : TEXT
-  firmado_en : TIMESTAMPTZ <<NULL>>
-  # token_firma_id : UUID <<FK, NULL, M1>>
-  vigente_desde : DATE
-  vigente_hasta : DATE <<NULL>>
-  rescindido_en : TIMESTAMPTZ <<NULL>>
-  motivo_rescision : VARCHAR(300) <<NULL>>
-}
-
-
-
-
 entity "evaluacion_desempeno" as evaldes {
   * id : UUID <<PK>>
   --
@@ -555,10 +407,6 @@ entity "ejecucion_tarea" as ejec {
   mensaje_error : TEXT <<NULL>>
 }
 
-org ||--o| solorg : "postula con"
-dilref ||--o{ solorg : "respalda"
-org ||--o{ capac : "se capacita"
-org ||--o{ contorg : "firma"
 org ||--o{ evaldes : "es evaluado"
 org ||--o{ sancorg : "es sancionado"
 evaldes ||--|{ metrorg : "mide"

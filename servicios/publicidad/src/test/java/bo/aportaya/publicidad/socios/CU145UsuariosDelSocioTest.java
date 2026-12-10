@@ -200,11 +200,11 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
         assertThatThrownBy(() -> cu145.representacion(socio, atencion, sesionDe(usuario())))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
-        assertThatThrownBy(() -> cu145.listar(socio, portal(atencion), false))
+        assertThatThrownBy(() -> cu145.listar(socio, portal(atencion), false, "10.0.0.8"))
                 .as("sin vínculo, el portal es 404 (BOLA)")
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
-        assertThat(cu145.listar(socio, portal(admin), false)).hasSize(2);
+        assertThat(cu145.listar(socio, portal(admin), false, "10.0.0.8")).hasSize(2);
     }
 
     @Test
@@ -237,5 +237,39 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
                         socio,
                         usuario)
                 .get(0, UUID.class);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · D9 fila 25: el operador que lista los usuarios del socio deja 1 fila de rastro por persona; el administrador del socio no; sin origen el operador no lee")
+    void listarDejaRastroSoloDelOperador() {
+        UUID socio = socioActivoConProducto();
+        UUID admin = vinculado(socio, "ADMIN");
+        UUID atencion = vinculado(socio, "ATENCION");
+        UUID operador = usuario();
+
+        // correcto: el operador lista (operador = true) y deja una fila por persona vinculada
+        int n = cu145.listar(socio, sesionDe(operador), true, "10.0.0.8").size();
+        assertThat(n).isGreaterThanOrEqualTo(2);
+        assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", operador))
+                .isEqualTo(n);
+        assertThat(contar(
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id IN (?, ?)",
+                        operador,
+                        admin,
+                        atencion))
+                .isEqualTo(2);
+
+        // limite: el administrador del socio lista lo suyo y no escribe rastro de lectura ajena
+        cu145.listar(socio, portal(admin), false, "10.0.0.8");
+        assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", admin))
+                .isZero();
+
+        // invalido: el operador sin origen de la peticion no lee
+        UUID sinOrigen = usuario();
+        assertThatThrownBy(() -> cu145.listar(socio, sesionDe(sinOrigen), true, null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", sinOrigen))
+                .isZero();
     }
 }

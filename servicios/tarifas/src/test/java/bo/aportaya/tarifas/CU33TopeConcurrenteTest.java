@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.tarifas.aplicacion.CU33DevolverComision.EntradaDevolucion;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -114,7 +113,7 @@ class CU33TopeConcurrenteTest extends BaseDeTarifas {
         for (int i = 0; i < HILOS; i++) {
             String clave = "tope-cu-" + i + "-" + corto();
             tareas.add(() -> {
-                transaccion.execute(t -> devolucionCU.devolver(
+                transaccion.execute(t -> devolverEnDosPasos(
                         new EntradaDevolucion(
                                 devengo,
                                 "RECLAMO_PROCEDENTE",

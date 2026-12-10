@@ -154,6 +154,42 @@ class CU69CanjeOrdenWebTest {
     }
 
     @Test
+    void invitacionAjenaNoConsumeElEnlace() throws Exception {
+        // Recurso ajeno: la invitacion no es de este canje.
+        doThrow(new ErrorDeNegocio(CodigoError.de(69, 5), "Esa invitacion ya no es valida."))
+                .when(canjes)
+                .comprobarAntesDeConsumir(any(), any(), any());
+
+        mvc.perform(post("/grupos/{g}/invitaciones/{i}/canje", GRUPO, UUID.randomUUID())
+                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU69-05"));
+
+        verify(afuera, never()).consumirInvitacion(any(), any(), any(), any());
+        verify(canjes, never()).ejecutar(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza canjear la invitacion ajena: una invitacion de OTRO grupo no se canjea por la ruta de este (422 AP-CU69-05) y no se consume el enlace")
+    void invitacionAjenaDeOtroGrupoNoSeCanjea() throws Exception {
+        UUID otroGrupo = UUID.fromString("c9100000-0000-4000-8000-0000000000aa");
+        mvc.perform(post("/grupos/" + otroGrupo + "/invitaciones/" + INVITACION + "/canje")
+                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU69-05"));
+
+        verify(afuera, never()).consumirInvitacion(any(), any(), any(), any());
+        verify(canjes, never()).ejecutar(any(), any(), any(), any());
+    }
+
+    @Test
     @DisplayName(
             "compensa el orden irreversible: con todo en regla se comprueba, luego se consume el enlace y luego se canjea localmente")
     void ordenDelCanje() throws Exception {
@@ -188,5 +224,23 @@ class CU69CanjeOrdenWebTest {
         canjear().andExpect(status().isOk()).andExpect(jsonPath("$.solicitudId").value(solicitud.toString()));
 
         verify(afuera, Mockito.times(2)).consumirInvitacion(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza canjear por la ruta de OTRO grupo una invitacion ajena a ese grupo: 422 AP-CU69-05, no se consume el enlace ni se canjea nada")
+    void invitacionAjenaAlGrupoDeLaRuta() throws Exception {
+        UUID otroGrupo = UUID.fromString("c9100000-0000-4000-8000-0000000000aa");
+        mvc.perform(post("/grupos/{g}/invitaciones/{i}/canje", otroGrupo, INVITACION)
+                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU69-05"));
+
+        verify(afuera, never()).consumirInvitacion(any(), any(), any(), any());
+        verify(canjes, never()).comprobarAntesDeConsumir(any(), any(), any());
+        verify(canjes, never()).ejecutar(any(), any(), any(), any());
     }
 }

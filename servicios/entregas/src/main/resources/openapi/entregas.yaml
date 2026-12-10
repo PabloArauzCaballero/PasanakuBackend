@@ -78,7 +78,7 @@
 #   AP-CU22-07  PEDIDO_NO_COINCIDE     · el periodo no es del grupo
 #   AP-CU22-08  RESPALDO_NO_DISPONIBLE · RETIRADO (F2.L2.M01): el fondeo ya no le pregunta a garantia
 #   AP-CU22-09  FONDEO_EN_CONFLICTO    · otro pedido movio el fondeo, o el turno ya se liquido por el camino anterior
-#   AP-CU22-10  LIQUIDACION_RETIRADA   · 410: POST /entregas ya no existe; la entrega sale del fondeo (F1.L2.M09)
+#   AP-CU22-10  LIQUIDACION_RETIRADA   · reservado: POST /entregas ya no existe (5.0.0, 405); la entrega sale del fondeo (F1.L2.M09)
 #   AP-CU22-11  EJECUCION_RETIRADA     · 410: la entrega no se cierra a mano; la cierra la acreditacion (F1.L2.M08)
 #
 # Mercado del derecho a cobrar un turno y subasta de cupos: RETIRADOS DEL CONTRATO en 3.0.0 (D12, 2026-12-08).
@@ -86,11 +86,23 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 4.0.0
+  version: 5.0.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    4.2.0 (2026-12-10) · H3.S2.M1 (supuesto a confirmar con Pablo), RETIRO por convivencia agotada (regla 98.1.3, mismo
+    criterio que 2.1.0 y 2.2.0): `autorizarEntrega` y `emitirOrdenDesembolso` quedan `deprecated` y responden 410 sin
+    efecto (AP-CU22-23, AP-CU28-25). Con el pozo FONDEADO la autorizacion y la orden de desembolso las ejecuta el
+    SISTEMA, sin persona, segundo factor ni cuatro ojos, y conserva las precondiciones de dinero: el recaudo se vuelve a
+    preguntar a `aportes`, la cuenta es la VERIFICADA del beneficiario y esta fuera de su enfriamiento (regla 91.3.3),
+    una sola orden viva y clave de idempotencia `desembolso-auto-<periodoId>`. La acreditacion sigue siendo del aviso
+    FIRMADO del proveedor. Los esquemas `EntradaAutorizacionEntrega` y `EntradaOrdenDesembolso` no cambian; se
+    retiraran con los cuerpos cuando el backoffice deje de llamar las operaciones (busqueda previa: la pantalla de
+    entregas de `apps/backoffice` todavia las usa y recibira el 410; su retiro es trabajo del portal, no de este
+    contrato). `anularOrdenDesembolso` NO cambia: sigue siendo de una persona, con segundo factor y cuatro ojos
+    (una orden emitida por el sistema tiene `ejecutada_por` nulo: nadie queda impedido por los cuatro ojos).
 
     4.0.0 (2026-12-09) · F1.L2.M10, CONTRACCION INCOMPATIBLE (regla 98.1.3): `EntradaOrdenDesembolso` ya no tiene
     `saldoRetenido`. Desde 2.3.0 estaba `deprecated` y se IGNORABA (la retencion la decide el servidor desde el
@@ -129,6 +141,15 @@ info:
 
     2.1.0 (2026-11-21) · F1.L2.M05 (SEG-005): `anotarRespuestaDesembolso` queda `deprecated` y responde 410
     AP-CU28-08. Ninguna persona marca un desembolso como acreditado; lo hara el aviso firmado del proveedor.
+
+
+    5.0.0 (2026-12-10) · H3.S1.M1 (dec9 lote5; cada cifra la afirma su dueno, a confirmar con Pablo), INCOMPATIBLE (96.4.1):
+    `liquidarEntrega` (`POST /entregas`) sale del contrato con `EntradaLiquidacion`, `SalidaLiquidacion` y
+    `DeduccionEntrega`: la ruta deja de existir (405, ya no 410 `AP-CU22-10`; `GET /entregas` sigue). El `bruto`, el
+    `recaudado` y las `deducciones` ya no los afirma ningun cliente: la unica fuente de una entrega es el fondeo del pozo
+    (aportes afirma el recaudo; las deducciones salen del mayor y de garantia, D23). Fecha de retiro: esta version (la
+    deprecacion corria desde 2.2.0, 2026-11-21). Ningun consumidor del monorepo la llama (busqueda en apps/, packages/,
+    clientes/ y servicios/: solo el ejemplo del simulador, retirado en este cambio). `AP-CU22-10` queda reservado.
 
 
     2.2.0 (2026-11-21) · F1.L2.M09 y F1.L2.M08: `liquidarEntrega` (POST /entregas) y `ejecutarEntrega`
@@ -552,33 +573,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
-    post:
-      operationId: liquidarEntrega              # CU-22
-      deprecated: true
-      summary: Liquidar la entrega del turno
-      description: >-
-        RETIRADA en 2.2.0 (F1.L2.M09: la unica fuente de una entrega es el fondeo del pozo; el bruto y el recaudado no los afirma el cliente): responde 410 AP-CU22-10 sin efecto.
-
-        Una entrega por turno (R-GRP-01) y el neto NUNCA negativo: que las deducciones
-        superen la bolsa significa que el beneficiario terminaria debiendo por cobrar
-        su turno. Cada deduccion viaja con su tipo y su origen.
-      parameters:
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaLiquidacion' }
-      responses:
-        '410':
-          $ref: '#/components/responses/Retirada'
-          # AP-CU22-10
-        '201':
-          description: Entrega liquidada, en estado PROGRAMADA
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaLiquidacion' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /entregas/mi-cobro:
     get:
@@ -606,6 +600,38 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '503':
           description: AP-CU22-18 PERTENENCIA_NO_CONFIRMADA · grupos no respondio; no se muestra nada (falla cerrado)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /entregas/grupos/{grupoId}/recibido-por-participante:
+    get:
+      operationId: consultarRecibidoPorParticipante   # CU-67 de garantia · lectura de servicio (dec8, decision de Pablo 2026-12-10)
+      summary: Lo recibido por cada participante de un grupo, como entrega NETA
+      description: >-
+        Lo que `garantia` necesita para disolver un grupo con las cifras de su dueno (regla 98.1.1). «Recibido» = la
+        entrega NETA (monto neto a entregar, ya descontadas las deducciones) de las entregas efectivamente ENTREGADAS o
+        CONFIRMADAS por el beneficiario; nunca la bolsa bruta (decision de Pablo, 2026-12-10, D23). Una entrega anulada,
+        reversada, rechazada o todavia no entregada no suma. Un bloque por moneda (regla 91.1.2). Los importes son
+        cadenas decimales exactas. Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Contrato 1.0.0.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Lo recibido por cada participante; un grupo sin entregas es 200 con la lista vacia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecibidoDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_GARANTIA
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -662,8 +688,11 @@ paths:
   /entregas/{entregaId}/autorizacion:
     post:
       operationId: autorizarEntrega             # CU-22
+      deprecated: true
       summary: Autorizar la entrega
       description: >-
+        RETIRADA en 4.2.0 (H3.S2.M1: con el pozo fondeado la autoriza el sistema): responde 410 AP-CU22-23 sin efecto.
+
         Una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la
         entrega» es como se entrega mal. Exige ENTREGA_AUTORIZAR y, desde 2.3.0, la evidencia
         step-up de quien autoriza (`evidenciaMfa`, ver la convivencia en la descripcion del contrato).
@@ -678,6 +707,9 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaAutorizacionEntrega' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU22-23
         '200':
           description: Entrega autorizada
           content:
@@ -775,8 +807,11 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
     post:
       operationId: emitirOrdenDesembolso        # CU-28
+      deprecated: true
       summary: Emitir la orden de desembolso
       description: >-
+        RETIRADA en 4.2.0 (H3.S2.M1: con el pozo fondeado la emite el sistema): responde 410 AP-CU28-25 sin efecto.
+
         Una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar
         (R-DES-02). Dos ordenes de la misma entrega es pagar dos veces, y no se
         descubre hasta que alguien concilia el extracto. Quien autorizo la entrega no
@@ -791,6 +826,9 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaOrdenDesembolso' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU28-25
         '201':
           description: Orden emitida
           content:
@@ -959,6 +997,56 @@ paths:
           $ref: '#/components/responses/Retirada'
           # AP-CU28-08: retirada por F1.L2.M05 (2026-11-21), sin efecto
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /desembolsos/avisos/{proveedor}:
+    post:
+      operationId: recibirAvisoDelProveedorDeDesembolso    # CU-28 · F3.S2.M2
+      summary: Recibir el aviso firmado del proveedor de desembolso
+      description: >-
+        Ruta PUBLICA (sin sesion de usuario): el proveedor no tiene un JWT nuestro. La autenticacion es HMAC-SHA256
+        sobre `X-Timestamp + "." + cuerpo CRUDO` con `X-Firma`, dentro de una ventana de +-5 minutos, verificada ANTES
+        de leer el cuerpo (regla 91.3.2). Es la UNICA via a ACREDITADA: ninguna persona anota la respuesta del
+        proveedor. Firma invalida, timestamp fuera de ventana o proveedor sin soporte: 401 generico, sin escribir
+        nada. El mismo aviso repetido tiene un solo efecto (la orden ya acreditada no se vuelve a acreditar).
+
+        Con el proveedor deshabilitado (`aportaya.proveedor-desembolso.habilitado`=false, D30) la ruta responde 404.
+
+        El cuerpo se declara `text/plain`: la firma exige el byte exacto que mando el proveedor.
+      parameters:
+        - name: proveedor
+          in: path
+          required: true
+          schema: { type: string, maxLength: 30 }
+        - name: X-Firma
+          in: header
+          required: true
+          description: HMAC-SHA256 de `X-Timestamp + "." + cuerpo crudo`, en hexadecimal minuscula
+          schema: { type: string, minLength: 64, maxLength: 64 }
+        - name: X-Timestamp
+          in: header
+          required: true
+          description: segundos UNIX del momento en que el proveedor firmo, como cadena
+          schema: { type: string, pattern: '^\d{1,15}$' }
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema: { type: string, maxLength: 16384 }
+      responses:
+        '200':
+          description: Aviso recibido (aplicado, o repetido sin nuevo efecto)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAvisoDeDesembolso' }
+        '401':
+          description: Firma invalida, timestamp fuera de la ventana o proveedor sin soporte (un solo motivo por fuera)
+        '404':
+          description: El proveedor de desembolso esta deshabilitado en este entorno
+        '422':
+          description: Firma valida pero el cuerpo no se puede interpretar, o la orden no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAvisoDeDesembolso' }
 
   /entregas/pozo-completo:
     post:
@@ -1187,54 +1275,6 @@ components:
         motivo:
           type: string
           description: en texto; negar sin explicar convierte una medida de seguridad en una falla
-    DeduccionEntrega:
-      type: object
-      additionalProperties: false
-      required: [tipo, descripcion, monto, esObligatoria]
-      properties:
-        tipo:
-          type: string
-          enum: [AJUSTE_ACORDADO, APORTE_PROPIO_DEL_PERIODO, COMISION_PLATAFORMA,
-                 COSTO_TRANSFERENCIA, DEUDA_VENCIDA_PROPIA, RECARGO_MORA_PROPIO,
-                 REPOSICION_FONDO_GARANTIA, RETENCION_IMPUESTO]
-        descripcion: { type: string, maxLength: 200 }
-        monto:       { $ref: '#/components/schemas/Dinero' }
-        referenciaOrigenId:
-          type: [string, 'null']
-          format: uuid
-          description: la fila que justifica el descuento. Sin ella la deduccion no se puede auditar
-        esObligatoria: { type: boolean }
-    EntradaLiquidacion:
-      type: object
-      additionalProperties: false
-      required: [grupoId, periodoId, turnoId, cupoId, beneficiarioId, bruto, recaudado,
-                 deducciones, metodoDesembolso, fechaProgramada]
-      properties:
-        grupoId:        { type: string, format: uuid }
-        periodoId:      { type: string, format: uuid }
-        turnoId:        { type: string, format: uuid }
-        cupoId:         { type: string, format: uuid }
-        beneficiarioId: { type: string, format: uuid }
-        bruto:     { $ref: '#/components/schemas/Dinero' }
-        recaudado: { $ref: '#/components/schemas/Dinero' }
-        deducciones:
-          type: array
-          items: { $ref: '#/components/schemas/DeduccionEntrega' }
-        metodoDesembolso:
-          type: string
-          # Sin EFECTIVO_ORGANIZADOR desde 2.2.0: el organizador no es caja (RN-18, regla 91.5).
-          enum: [BILLETERA_MOVIL, COMPENSACION_INTERNA, QR_ENVIO, TRANSFERENCIA_BANCARIA]
-        fechaProgramada: { type: string, format: date }
-    SalidaLiquidacion:
-      type: object
-      additionalProperties: false
-      required: [entregaId, bruto, totalDeducciones, neto, estado]
-      properties:
-        entregaId:        { type: string, format: uuid }
-        bruto:            { $ref: '#/components/schemas/Dinero' }
-        totalDeducciones: { $ref: '#/components/schemas/Dinero' }
-        neto:             { $ref: '#/components/schemas/Dinero' }
-        estado:           { type: string }
     SalidaAutorizacion:
       type: object
       additionalProperties: false
@@ -1490,6 +1530,15 @@ components:
         entregaId: { type: string, format: uuid }
         estado: { type: string, enum: [CANCELADA, ANULACION_PENDIENTE] }
         esNueva: { type: boolean }
+    SalidaAvisoDeDesembolso:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado:
+          type: string
+          enum: [PROCESADO, ILEGIBLE, ORDEN_INEXISTENTE]
+        estadoDeLaOrden: { type: [string, 'null'] }
     SalidaIntentoDesembolso:
       type: object
       additionalProperties: false
@@ -1543,6 +1592,38 @@ components:
         moneda:
           type: string
           enum: [BOB, USD]
+    RecibidoDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, porMoneda]
+      properties:
+        grupoId: { type: string, format: uuid }
+        porMoneda:
+          type: array
+          maxItems: 4
+          items: { $ref: '#/components/schemas/RecibidoEnUnaMoneda' }
+    RecibidoEnUnaMoneda:
+      type: object
+      additionalProperties: false
+      required: [moneda, total, porParticipante]
+      properties:
+        moneda: { type: string, enum: [BOB, USD] }
+        total:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+        porParticipante:
+          type: array
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/RecibidoDeUnParticipante' }
+    RecibidoDeUnParticipante:
+      type: object
+      additionalProperties: false
+      required: [participanteId, recibido]
+      properties:
+        participanteId: { type: string, format: uuid }
+        recibido:
+          type: string
+          pattern: '^\d+\.\d{2}$'
     Error:
       type: object
       additionalProperties: false

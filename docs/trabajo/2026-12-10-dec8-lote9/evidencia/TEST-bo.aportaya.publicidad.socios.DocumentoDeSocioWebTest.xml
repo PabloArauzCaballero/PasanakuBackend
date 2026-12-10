@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.publicidad.socios.DocumentoDeSocioWebTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T13:12:52.836Z" hostname="vm" time="9.812">
+  <properties/>
+  <testcase name="subir el documento de un socio ajeno desde el portal de otro socio: 403 y no llega al caso de uso" classname="bo.aportaya.publicidad.socios.DocumentoDeSocioWebTest" time="0.448"/>
+  <testcase name="subir un ejecutable renombrado: 422 AP-CU143-03; más de 10 MB: 413; almacén caído: 503 AP-CU143-08" classname="bo.aportaya.publicidad.socios.DocumentoDeSocioWebTest" time="0.416"/>
+  <testcase name="subir: 201 con tipo real, tamaño y huella; sin la clave del objeto" classname="bo.aportaya.publicidad.socios.DocumentoDeSocioWebTest" time="0.059"/>
+  <testcase name="subir sin sesión 401 y desde el portal 403, sin llegar al caso de uso" classname="bo.aportaya.publicidad.socios.DocumentoDeSocioWebTest" time="0.02"/>
+  <testcase name="descargar: 200 con el tipo real y no-store; de otro socio 404; desde el portal 403" classname="bo.aportaya.publicidad.socios.DocumentoDeSocioWebTest" time="0.035"/>
+  <testcase name="descargar: el documento sale como adjunto (Content-Disposition: attachment, nombre armado por el servidor) y con X-Content-Type-Options: nosniff, para que el navegador no lo interprete (R0-641 BAJA-2)" classname="bo.aportaya.publicidad.socios.DocumentoDeSocioWebTest" time="0.013"/>
+  <system-out><![CDATA[13:12:53.139 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [bo.aportaya.publicidad.socios.DocumentoDeSocioWebTest]: DocumentoDeSocioWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+13:12:53.699 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration bo.aportaya.publicidad.Aplicacion for test class bo.aportaya.publicidad.socios.DocumentoDeSocioWebTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-10 13:12:55.851 [background-preinit] INFO  o.h.validator.internal.util.Version [app=publicidad traza=sin-traza cu= usr=] - HV000001: Hibernate Validator 8.0.3.Final
+2026-12-10 13:12:56.183 [Test worker] INFO  b.a.p.socios.DocumentoDeSocioWebTest [app=publicidad traza=sin-traza cu= usr=] - Starting DocumentoDeSocioWebTest using Java 21.0.13.1 with PID 2595 (started by root in /home/user/wt/servicios/publicidad)
+2026-12-10 13:12:56.184 [Test worker] DEBUG b.a.p.socios.DocumentoDeSocioWebTest [app=publicidad traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 13:12:56.185 [Test worker] INFO  b.a.p.socios.DocumentoDeSocioWebTest [app=publicidad traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 13:13:01.484 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=publicidad traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 13:13:01.500 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=publicidad traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 13:13:01.500 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=publicidad traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 13:13:01.501 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=publicidad traza=sin-traza cu= usr=] - Completed initialization in 1 ms
+2026-12-10 13:13:01.569 [Test worker] INFO  b.a.p.socios.DocumentoDeSocioWebTest [app=publicidad traza=sin-traza cu= usr=] - Started DocumentoDeSocioWebTest in 7.609 seconds (process running for 14.126)
+2026-12-10 13:13:01.825 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=publicidad traza=69698ad0-256d-4f80-abf6-8c7d57fb71e2 cu= usr=] - Rutas sin sesion (0): ninguna
+2026-12-10 13:13:01.848 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=publicidad traza=69698ad0-256d-4f80-abf6-8c7d57fb71e2 cu= usr=] - acceso denegado: el rol ANUNCIANTE no tiene PUBLICIDAD_ANUNCIANTES
+2026-12-10 13:13:02.421 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=publicidad traza=3ae988ee-6907-4ad6-9343-68fed2d4c854 cu=CU-143 usr=documento] - regla de negocio AP-CU143-03: Solo PDF, JPEG o PNG.
+2026-12-10 13:13:02.477 [Test worker] INFO  b.a.p.socios.web.ErroresDeSocios [app=publicidad traza=433a75b6-3e3c-4aa2-bcf6-254b141e3ef3 cu=CU-143 usr=documento] - socios: 413 AP-VAL-02
+2026-12-10 13:13:02.490 [Test worker] INFO  b.a.p.socios.web.ErroresDeSocios [app=publicidad traza=2401d03a-fe13-4a15-8554-012686dadee7 cu=CU-143 usr=documento] - socios: 503 AP-CU143-08
+2026-12-10 13:13:02.585 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=publicidad traza=c395a2d6-4734-460a-be1c-cc632c31a685 cu= usr=] - acceso denegado: el rol ANUNCIANTE no tiene PUBLICIDAD_ANUNCIANTES
+2026-12-10 13:13:02.620 [Test worker] INFO  b.a.p.socios.web.ErroresDeSocios [app=publicidad traza=450eeae1-56f3-4450-9a6f-35364e861250 cu=CU-143 usr=documento] - socios: 404 AP-VAL-05
+2026-12-10 13:13:02.627 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=publicidad traza=a60cdee7-4b20-4900-857b-62bb768f715b cu= usr=] - acceso denegado: el rol ANUNCIANTE no tiene PUBLICIDAD_ANUNCIANTES
+]]></system-out>
+  <system-err><![CDATA[13:12:55,306 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 4
+13:12:55,315 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 6
+13:12:55,518 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+13:12:55,526 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+13:12:55,678 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ESTRUCTURADO] not referenced. Skipping further processing.
+]]></system-err>
+</testsuite>

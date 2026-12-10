@@ -44,6 +44,6 @@ describe('matriz de roles · «Personal y accesos» (GU-09)', () => {
   })
 
   it('el conjunto exacto de roles que ven la sección queda fijado (si cambia el catálogo, hay que decidirlo)', () => {
-    expect([...CATALOGO.roles].filter(veLaSeccion).sort()).toEqual(['ADMIN_PLATAFORMA', 'INTERNAL_IDENTITY_ADMIN'])
+    expect([...CATALOGO.roles].filter(veLaSeccion).sort()).toEqual(['ADMIN_PLATAFORMA', 'INTERNAL_IDENTITY_ADMIN', 'SUPER_ADMIN'])
   })
 })

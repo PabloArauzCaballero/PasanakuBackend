@@ -51,7 +51,7 @@ export type PosicionesDeSaldo = {
   readonly advertencias: readonly AdvertenciaDePosicion[]
 }
 
-export type MotivoDeSaldoIncoherente = 'importe-fuera-de-contrato' | 'importe-negativo' | 'monedas-distintas'
+export type MotivoDeSaldoIncoherente = 'importe-fuera-de-contrato' | 'importe-negativo' | 'monedas-distintas' | 'comprometido-excede-disponible'
 
 /** El saldo recibido no se puede explicar: la pantalla falla cerrada en vez de mostrar una cifra dudosa. */
 export class SaldoIncoherente extends Error {
@@ -88,8 +88,12 @@ export function separarPosiciones(saldo: SaldoConPosiciones): PosicionesDeSaldo 
     return { moneda, disponible: aCadena(disponible), gastable: null, comprometidoEnPozos: null, retenido: aCadena(retenido), totalDeLaCuenta: total, separado: false, advertencias: [] }
   }
   const informado = centavos(saldo.comprometidoEnPozos, 'comprometidoEnPozos')
-  const excede = informado > disponible
-  const comprometido = excede ? disponible : informado
+  // F1.L6.M06 (DINERO-001): un comprometido mayor que el disponible es un libro incoherente.
+  // Recortarlo en silencio mostraba una cifra que el mayor no dijo (regla 91.1.5): falla cerrado.
+  if (informado > disponible) {
+    throw new SaldoIncoherente('comprometido-excede-disponible', 'lo comprometido en pozos supera el disponible: se revisa la conciliación, no se recorta')
+  }
+  const comprometido = informado
   return {
     moneda,
     disponible: aCadena(disponible),
@@ -98,7 +102,7 @@ export function separarPosiciones(saldo: SaldoConPosiciones): PosicionesDeSaldo 
     retenido: aCadena(retenido),
     totalDeLaCuenta: total,
     separado: true,
-    advertencias: excede ? ['comprometido-excede-disponible'] : [],
+    advertencias: [],
   }
 }
 

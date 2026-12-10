@@ -4,6 +4,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion
 import bo.aportaya.nucleofinanciero.infraestructura.BloqueoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -185,18 +186,42 @@ public class CU17BloquearPorAutoridad {
      * (AP-CU17-06) y se marca cada fila con {@code puedeLevantar}: falso si quien consulta la registro (R-BIL-32) o si ya
      * no esta vigente. {@link #levantar} lo vuelve a exigir: la marca solo evita ofrecer un boton muerto.
      */
-    @Transactional(readOnly = true)
+    /**
+     * D9 (H7.S5.M2 fila 9): el listado muestra bloqueos de varias personas; deja UNA fila de rastro por titular
+     * listado, en la misma transaccion (por eso ya no es de solo lectura). Sin origen no se lee.
+     */
+    @Transactional
     public PaginaDeBloqueos listar(
             Optional<String> estado,
             Optional<OffsetDateTime> antesDe,
             Optional<UUID> antesDeId,
             int limite,
-            ContextoSesion ctx) {
+            ContextoSesion ctx,
+            String ipOrigen) {
         if (antesDe.isPresent() != antesDeId.isPresent()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(17, 6), "El cursor del listado va completo: antesDe y antesDeId juntos.");
         }
-        var items = datos.conContexto(ctx, dsl -> bloqueos.listar(dsl, estado, antesDe, antesDeId, limite)).stream()
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        var items = datos
+                .conContexto(ctx, dsl -> {
+                    var leidos = bloqueos.listar(dsl, estado, antesDe, antesDeId, limite);
+                    cuentas.titularesDe(
+                                    dsl,
+                                    leidos.stream()
+                                            .map(f -> f.cuentaBilleteraId())
+                                            .toList())
+                            .forEach(titular -> RastroDeLectura.registrar(
+                                    dsl,
+                                    ctx.usuarioId(),
+                                    titular,
+                                    "HISTORIAL_PAGOS",
+                                    "CU-17: listado de bloqueos por autoridad",
+                                    ipOrigen,
+                                    ahora));
+                    return leidos;
+                })
+                .stream()
                 .map(f -> new FilaDelListado(
                         f.id(),
                         f.cuentaBilleteraId(),

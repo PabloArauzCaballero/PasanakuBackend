@@ -1,0 +1,4 @@
+F1.L4.M20 — evidencia KYC inmutable tras la decision (ExpedienteRepositorio: precondicion en el UPDATE)
+CUEvidenciaInmutableTest (PENDIENTE/EN_REVISION aceptan; APROBADA/RECHAZADA/VENCIDA rechazan las 4 caras y la foto anterior queda intacta; sin expediente conserva su mensaje) + CU02* + CUDocumentosDelAltaTest, Postgres real: BUILD SUCCESSFUL
+kill-test sin el cambio: tests de rechazo FAILED
+Desvio declarado: responde ErrorDeNegocio AP-CU01-08 (el mismo de 'expediente ya resuelto'), que el manejador global mapea a 422, no 409 como dice el CA del anexo. No cubierto: 'fotos como filas append-only / recaptura abre verificacion nueva' (rediseno de modelo) y trigger append-only con UPDATE directo.

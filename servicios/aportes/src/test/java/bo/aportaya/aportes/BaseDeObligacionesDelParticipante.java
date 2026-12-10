@@ -65,6 +65,10 @@ abstract class BaseDeObligacionesDelParticipante extends BaseDeAportes {
 
     protected GruposDoble grupos;
     protected ConsultarObligacionesDelParticipante consulta;
+    // H3.S1.M4: las mismas piezas con el rol real, para armar otros casos de uso sobre la misma pertenencia.
+    protected Datos datosDelServicio;
+    protected PertenenciaDelParticipante pertenenciaDelServicio;
+    protected DataSourceTransactionManager transaccionesDelServicio;
 
     @BeforeEach
     void armarConRolReal() {
@@ -88,6 +92,9 @@ abstract class BaseDeObligacionesDelParticipante extends BaseDeAportes {
                 new ObligacionRepositorio(),
                 new PagoRepositorio(),
                 grupos);
+        datosDelServicio = new Datos(dslDelServicio);
+        pertenenciaDelServicio = pertenencia;
+        transaccionesDelServicio = new DataSourceTransactionManager(fuente);
         consulta = new ConsultarObligacionesDelParticipante(
                 new Datos(dslDelServicio), new ObligacionRepositorio(), pertenencia);
     }

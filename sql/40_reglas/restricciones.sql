@@ -682,10 +682,19 @@ BEGIN
   IF NEW.estado IN ('BORRADOR','RECHAZADA') THEN
     RETURN NEW;
   END IF;
+  -- F1.L4.M22 (IDCU-DEFECTO-041): el encaje frena el ALTA y la transicion hacia AUTORIZADA, no
+  -- el resto de la vida de la orden: una EN_PROCESO que pasa a PAGADA o REVERSADA tiene que
+  -- poder cerrarse aun con el encaje roto (frenarla dejaria dinero retenido sin pagar ni devolver).
+  IF TG_OP = 'UPDATE' AND NOT (NEW.estado = 'AUTORIZADA' AND OLD.estado IS DISTINCT FROM 'AUTORIZADA') THEN
+    RETURN NEW;
+  END IF;
+  -- Y solo cuentan las custodias de la moneda de la orden (igual que OrdenRetiroRepositorio.encajeCumplido).
   SELECT count(*) INTO v_incumple
-    FROM (SELECT DISTINCT ON (cuenta_custodia_id) cumple_encaje
-            FROM conciliacion_custodia
-           ORDER BY cuenta_custodia_id, fecha DESC) ultima
+    FROM (SELECT DISTINCT ON (c.cuenta_custodia_id) c.cumple_encaje
+            FROM conciliacion_custodia c
+            JOIN cuenta_custodia cc ON cc.id = c.cuenta_custodia_id
+           WHERE cc.moneda = NEW.moneda
+           ORDER BY c.cuenta_custodia_id, c.fecha DESC) ultima
    WHERE NOT ultima.cumple_encaje;
   IF v_incumple > 0 THEN
     RAISE EXCEPTION
@@ -1042,6 +1051,15 @@ ALTER TABLE nucleo_financiero.instrumento_fondeo DROP CONSTRAINT IF EXISTS ck_in
 ALTER TABLE nucleo_financiero.instrumento_fondeo
   ADD CONSTRAINT ck_instrumento_fondeo_un_titular CHECK (num_nonnulls(usuario_id, socio_comercial_id) = 1);
 
+-- R-BIL-37 · la comision de Pasanaku viaja como linea aparte del mismo QR (H3.S8.M3, D21) y nunca sale del pozo: la
+-- cuota que llega al pozo es monto_exacto - monto_comision, y esa resta tiene que quedar positiva. Una orden sin
+-- comision (0, todas las de antes) no cambia. La comision mayor que cero trae su cotizacion de `tarifas` (referencia
+-- logica, sin FK: es de otro servicio): sin cotizacion no hay de donde salga el importe (97.5.4).
+ALTER TABLE aportes.orden_cobro DROP CONSTRAINT IF EXISTS ck_orden_cobro_comision_aparte;
+ALTER TABLE aportes.orden_cobro
+  ADD CONSTRAINT ck_orden_cobro_comision_aparte
+  CHECK (monto_comision = 0 OR (monto_comision < monto_exacto AND cotizacion_comision_id IS NOT NULL));
+
 
 -- ---------------------------------------------------------------------
 -- R-LIM — Límites operativos
@@ -1117,6 +1135,28 @@ ALTER TABLE tarifario
     codigo WITH =,
     tstzrange(vigente_desde, vigente_hasta, '[)') WITH &&
   ) WHERE (estado = 'VIGENTE');
+
+-- R-TAR-22 · cuatro ojos en la devolucion de una comision (dec7 H1.S1.M3, P-13): quien la solicita no la autoriza, y
+-- una devolucion AUTORIZADA o EJECUTADA siempre dice quien la autorizo. Las filas de antes tienen `solicitada_por`
+-- NULL y no se tocan.
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_cuatro_ojos;
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_cuatro_ojos;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_cuatro_ojos CHECK (
+      solicitada_por IS NULL OR autorizada_por IS NULL OR autorizada_por <> solicitada_por
+  );
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_autorizante;
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_autorizante;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_autorizante CHECK (
+      estado NOT IN ('AUTORIZADA','EJECUTADA') OR autorizada_por IS NOT NULL
+  );
+
+-- R-TAR-21 · una version de tarifario por clave (dec7 H1.S1.M4, regla 91.1.4). Parcial porque las versiones de antes y
+-- quien no manda la cabecera no tienen clave.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tarifario_clave
+  ON tarifario (clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
 
 -- R-TAR-02 · inmutabilidad del tarifario vigente y sus conceptos
 CREATE OR REPLACE FUNCTION fn_tar_tarifario_inmutable() RETURNS trigger AS $$
@@ -1647,6 +1687,20 @@ CREATE TRIGGER tg_ddd_pep
   BEFORE INSERT OR UPDATE ON debida_diligencia
   FOR EACH ROW EXECUTE FUNCTION fn_uif_validar_pep();
 
+-- R-UIF-10 (cuatro ojos reales, dec6): quien da la segunda revision es OTRA persona que quien
+-- aprobo primero, para cualquier diligencia (no solo la de un PEP), y una diligencia que espera la
+-- segunda revision ya tiene la primera firma y todavia no la segunda.
+ALTER TABLE debida_diligencia DROP CONSTRAINT IF EXISTS ck_ddd_cuatro_ojos;
+ALTER TABLE debida_diligencia DROP CONSTRAINT IF EXISTS ck_ddd_pendiente_2da;
+ALTER TABLE debida_diligencia
+  ADD CONSTRAINT ck_ddd_cuatro_ojos CHECK (
+      segunda_revision_por IS NULL OR segunda_revision_por <> aprobada_por
+  ),
+  ADD CONSTRAINT ck_ddd_pendiente_2da CHECK (
+      estado <> 'PENDIENTE_2DA'
+      OR (aprobada_por IS NOT NULL AND segunda_revision_por IS NULL AND completada_en IS NULL)
+  );
+
 -- R-UIF-11 · una calificación vigente por cliente
 ALTER TABLE calificacion_riesgo_cliente DROP CONSTRAINT IF EXISTS ex_calificacion_vigente;
 ALTER TABLE calificacion_riesgo_cliente
@@ -1936,7 +1990,7 @@ DECLARE
       -- nada en el backoffice. Se leen, no se escriben: asignar un rol sigue
       -- siendo cosa de CU-08, con su permiso.
       'asignacion_rol',
-      'sesion','token_verificacion','consentimiento','preferencia_notificacion',
+      'sesion','token_verificacion','consentimiento','preferencia_notificacion','progreso_tutorial',
       'referencia_personal','solicitud_baja','verificacion_kyc',
       'reputacion_usuario','cuenta_billetera','cuenta_bancaria_beneficiario',
       'instrumento_fondeo','respuesta_idempotente','reclamo_cliente',
@@ -2137,6 +2191,16 @@ BEGIN
     FOR INSERT TO rol_aplicacion
     WITH CHECK (usuario_consultor_id = fn_seg_usuario_actual()
             AND usuario_afectado_id = fn_seg_usuario_actual());
+  -- D9 (H7.S5.M2 filas 1, 2, 16-18, dec8 lote2; supuesto a confirmar con Pablo) · una lectura que el SERVIDOR hace para
+  -- una peticion de participante u organizador (contacto en el grupo, busqueda por telefono, restriccion de un tercero,
+  -- solicitudes del grupo) lee datos de OTRA persona con el contexto de `sistema` (Datos.comoSistema), y su rastro no
+  -- cabe en la politica de arriba (consultor y afectado distintos, sesion no privilegiada). El contexto de sistema lo
+  -- fija solo el codigo del servicio, jamas una peticion; esta politica es solo INSERT: leer el registro, y editarlo o
+  -- borrarlo, siguen reservados (la tabla ademas es append-only por permisos de rol).
+  DROP POLICY IF EXISTS pol_registro_acceso_datos_sistema ON registro_acceso_datos;
+  CREATE POLICY pol_registro_acceso_datos_sistema ON registro_acceso_datos
+    FOR INSERT TO rol_aplicacion
+    WITH CHECK (fn_seg_es_sistema());
 END $$;
 
 -- R-SEG-04 · cuatro ojos donde importa
@@ -2156,22 +2220,10 @@ ALTER TABLE reporte_regulatorio
    OR (aprobado_por IS NOT NULL AND aprobado_por <> generado_por)
   );
 
--- El retiro es la salida de dinero de mayor riesgo del sistema y era la única
--- sin segregación exigible: `requiere_doble_aprobacion` existía sin ninguna
--- restricción que lo hiciera valer, y la tabla ni siquiera guardaba quién había
--- solicitado la orden, así que no había con qué comparar al aprobador.
---
--- H3.S1 (carril PR2): EN_REVISION se agrega a la lista de "todavía sin
--- aprobar" — es el estado explícito que la aplicación usa mientras espera al
--- segundo aprobador (antes de H3 esa espera se confundía con PENDIENTE, el
--- mismo estado que usa un retiro que ni siquiera necesita doble aprobación).
-ALTER TABLE orden_retiro DROP CONSTRAINT IF EXISTS ck_retiro_doble_aprobacion;
-ALTER TABLE orden_retiro
-  ADD CONSTRAINT ck_retiro_doble_aprobacion CHECK (
-      NOT requiere_doble_aprobacion
-   OR estado IN ('BORRADOR','PENDIENTE','EN_REVISION','RECHAZADA')
-   OR (aprobada_por IS NOT NULL AND aprobada_por <> solicitada_por)
-  );
+-- F2.L4.M01 (ADR-055/P-09, D5): el retiro ya no tiene doble aprobacion humana. Se retiran la columna
+-- `orden_retiro.requiere_doble_aprobacion` y `ck_retiro_doble_aprobacion` (el CONTRACT esta en
+-- `sql/15_infra/contract_f2l4m01_doble_aprobacion.sql`, encendido por CONTRAER_F2L4M01 en scripts/modelo.py).
+-- Un retiro que pasa los controles automaticos nace AUTORIZADA; el estado EN_REVISION sale del CHECK de estado.
 
 -- R-SEG-09 · el refresco se rota, y reusarlo revoca la familia entera
 --
@@ -3099,6 +3151,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_envio_idempotencia
 CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_entrega_idempotencia
   ON evento_entrega_mensaje (envio_id, clave_idempotencia);
 
+-- R-NOT-04 · un aviso interno por clave (dec7 H1.S1.M4, regla 91.1.4). Parcial porque las filas de antes y quien no
+-- manda la cabecera no tienen clave. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_interno_clave
+  ON aviso_interno (clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+
 -- R-NOT-02 · tope diario configurable, denegando por omisión
 CREATE OR REPLACE FUNCTION fn_not_puede_enviar(
     p_destinatario UUID, p_es_obligatorio BOOLEAN) RETURNS VOID AS $$
@@ -3620,106 +3678,12 @@ END $$;
 -- R-ORG — Organizador y automatización
 -- ---------------------------------------------------------------------
 
--- R-ORG-01 · una postulación pendiente por usuario
-CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_organizador_pendiente
-  ON solicitud_organizador (usuario_id)
-  WHERE (estado = 'PENDIENTE');
-
-ALTER TABLE solicitud_organizador DROP CONSTRAINT IF EXISTS ck_solicitud_org_resuelta;
-ALTER TABLE solicitud_organizador DROP CONSTRAINT IF EXISTS ck_solicitud_org_rechazo_motivado;
-ALTER TABLE solicitud_organizador
-  ADD CONSTRAINT ck_solicitud_org_resuelta CHECK (
-        estado = 'PENDIENTE' OR fecha_resolucion IS NOT NULL),
-  ADD CONSTRAINT ck_solicitud_org_rechazo_motivado CHECK (
-        estado <> 'RECHAZADA' OR motivo_rechazo IS NOT NULL);
-
--- R-ORG-08 · resoluciones de habilitación íntegras: una por revisión, con motivo, idempotentes
-ALTER TABLE organizador.decision_habilitacion DROP CONSTRAINT IF EXISTS ck_decision_habilitacion_fase;
-ALTER TABLE organizador.decision_habilitacion DROP CONSTRAINT IF EXISTS ck_decision_habilitacion_resultado;
-ALTER TABLE organizador.decision_habilitacion DROP CONSTRAINT IF EXISTS ck_decision_habilitacion_revision;
-ALTER TABLE organizador.decision_habilitacion DROP CONSTRAINT IF EXISTS ck_decision_habilitacion_motivo;
-ALTER TABLE organizador.decision_habilitacion DROP CONSTRAINT IF EXISTS ck_decision_habilitacion_coherencia;
-ALTER TABLE organizador.decision_habilitacion DROP CONSTRAINT IF EXISTS fk_decision_habilitacion_solicitud;
-ALTER TABLE organizador.decision_habilitacion
-  ADD CONSTRAINT ck_decision_habilitacion_fase CHECK (fase IN ('RESOLUCION','REVISION')),
-  ADD CONSTRAINT ck_decision_habilitacion_resultado CHECK (decision IN ('APROBAR','RECHAZAR','CONFIRMAR','REVOCAR')),
-  ADD CONSTRAINT ck_decision_habilitacion_revision CHECK (revision > 0),
-  ADD CONSTRAINT ck_decision_habilitacion_motivo CHECK (length(btrim(motivo)) > 0),
-  ADD CONSTRAINT ck_decision_habilitacion_coherencia CHECK (
-        (fase = 'RESOLUCION' AND decision IN ('APROBAR','RECHAZAR'))
-     OR (fase = 'REVISION' AND decision IN ('CONFIRMAR','REVOCAR'))),
-  ADD CONSTRAINT fk_decision_habilitacion_solicitud FOREIGN KEY (solicitud_id)
-        REFERENCES organizador.solicitud_organizador(id);
--- la primera resolución de una solicitud es única: dos revisores no la resuelven los dos
-CREATE UNIQUE INDEX IF NOT EXISTS uq_decision_habilitacion_resolucion ON organizador.decision_habilitacion(solicitud_id)
-  WHERE fase = 'RESOLUCION';
-
--- R-ORG-02 · un contrato vigente por organizador, sin solaparse
-ALTER TABLE contrato_organizador DROP CONSTRAINT IF EXISTS ck_contrato_org_vigencia;
-ALTER TABLE contrato_organizador DROP CONSTRAINT IF EXISTS ck_contrato_org_rescision;
-ALTER TABLE contrato_organizador DROP CONSTRAINT IF EXISTS ck_contrato_org_firma;
-ALTER TABLE contrato_organizador
-  ADD CONSTRAINT ck_contrato_org_vigencia CHECK (
-        vigente_hasta IS NULL OR vigente_hasta > vigente_desde),
-  ADD CONSTRAINT ck_contrato_org_rescision CHECK (
-        rescindido_en IS NULL OR motivo_rescision IS NOT NULL),
-  ADD CONSTRAINT ck_contrato_org_firma CHECK (
-        firmado_en IS NULL OR token_firma_id IS NOT NULL);
-
-ALTER TABLE contrato_organizador DROP CONSTRAINT IF EXISTS ex_contrato_org_vigente;
-ALTER TABLE contrato_organizador
-  ADD CONSTRAINT ex_contrato_org_vigente
-  EXCLUDE USING gist (
-    organizador_id WITH =,
-    daterange(vigente_desde, vigente_hasta, '[)') WITH &&
-  ) WHERE (firmado_en IS NOT NULL AND rescindido_en IS NULL);
-
--- sin contrato firmado y vigente no se crea un grupo con organizador
--- Restricción interna entre esquemas del mismo clúster. El servicio conserva
--- cero permisos de lectura sobre organizador; el trigger solo comprueba NEW.
--- Ruta fija y nombres calificados: ningún objeto temporal sustituye el contrato.
-CREATE OR REPLACE FUNCTION grupos.fn_org_validar_contrato_grupo() RETURNS trigger AS $$
-BEGIN
-  IF NEW.organizador_id IS NULL THEN
-    RETURN NEW;   -- grupo autogestionado: no hay organizador que deba contrato
-  END IF;
-  IF NOT EXISTS (
-      SELECT 1 FROM organizador.contrato_organizador c
-       WHERE c.organizador_id = NEW.organizador_id
-         AND c.firmado_en IS NOT NULL
-         AND c.rescindido_en IS NULL
-         AND c.vigente_desde <= CURRENT_DATE
-         AND (c.vigente_hasta IS NULL OR c.vigente_hasta > CURRENT_DATE)) THEN
-    RAISE EXCEPTION 'R-ORG-02: el organizador % no tiene contrato firmado y vigente',
-                    NEW.organizador_id;
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
-REVOKE ALL ON FUNCTION grupos.fn_org_validar_contrato_grupo() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION grupos.fn_org_validar_contrato_grupo() TO svc_grupos, rol_migracion;
-
-DROP TRIGGER IF EXISTS tg_grupo_contrato_organizador ON grupo;
-CREATE TRIGGER tg_grupo_contrato_organizador
-  BEFORE INSERT ON grupo
-  FOR EACH ROW EXECUTE FUNCTION grupos.fn_org_validar_contrato_grupo();
-
--- R-ORG-03 · lo firmado no se reescribe
-CREATE OR REPLACE FUNCTION fn_org_contrato_inmutable() RETURNS trigger AS $$
-BEGIN
-  IF OLD.firmado_en IS NOT NULL AND (
-       NEW.contenido_hash IS DISTINCT FROM OLD.contenido_hash
-    OR NEW.obligaciones   IS DISTINCT FROM OLD.obligaciones
-    OR NEW.causales_rescision IS DISTINCT FROM OLD.causales_rescision
-    OR NEW.version        IS DISTINCT FROM OLD.version) THEN
-    RAISE EXCEPTION 'R-ORG-03: un contrato firmado no se modifica; emita una versión nueva';
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS tg_contrato_org_inmutable ON contrato_organizador;
-CREATE TRIGGER tg_contrato_org_inmutable
-  BEFORE UPDATE ON contrato_organizador
-  FOR EACH ROW EXECUTE FUNCTION fn_org_contrato_inmutable();
+-- R-ORG-01, R-ORG-02, R-ORG-03 y R-ORG-08 · RETIRADAS (D25, H5.S1.M3, Pablo 2026-12-09/2026-12-10): la postulacion,
+-- la habilitacion, el contrato y la capacitacion del organizador profesional ya no existen. Sus tablas
+-- (solicitud_organizador, diligencia_reforzada_comprobada, decision_habilitacion, requisito_habilitacion,
+-- capacitacion_organizador y contrato_organizador), el trigger grupos.tg_grupo_contrato_organizador y su funcion
+-- grupos.fn_org_validar_contrato_grupo() los quita el CONTRACT 15_infra/contract_h5s1m3_organizador_profesional.sql
+-- (CONTRAER_H5S1M3, scripts/modelo.py) sobre una base que los tenia.
 
 -- R-ORG-04 · una evaluación por organizador y período
 ALTER TABLE evaluacion_desempeno DROP CONSTRAINT IF EXISTS uq_evaluacion_org_periodo;
@@ -4085,9 +4049,9 @@ ALTER TABLE anunciante DROP CONSTRAINT IF EXISTS ck_anunciante_tipo_exclusivo;
 ALTER TABLE anunciante
   ADD CONSTRAINT ck_anunciante_tipo_exclusivo CHECK (
         (tipo = 'ORGANIZADOR'
-           AND organizador_id IS NOT NULL AND socio_comercial_id IS NULL)
+           AND usuario_creador_id IS NOT NULL AND socio_comercial_id IS NULL)
      OR (tipo = 'SOCIO_COMERCIAL'
-           AND socio_comercial_id IS NOT NULL AND organizador_id IS NULL));
+           AND socio_comercial_id IS NOT NULL AND usuario_creador_id IS NULL));
 
 -- R-PUB-02 · una cuenta publicitaria por anunciante
 ALTER TABLE cuenta_publicitaria DROP CONSTRAINT IF EXISTS uq_cuenta_publicitaria_anunciante;
@@ -4142,19 +4106,19 @@ ALTER TABLE revision_creativa
 CREATE OR REPLACE FUNCTION fn_pub_moderador_distinto() RETURNS trigger AS $$
 DECLARE
   v_anunciante UUID;
-  v_organizador_usuario UUID;
+  v_dueno UUID;
 BEGIN
   SELECT p.anunciante_id INTO v_anunciante
     FROM pieza_creativa p WHERE p.id = NEW.pieza_creativa_id;
 
-  -- Si el anunciante es un organizador, su usuario no puede moderar su pieza.
-  SELECT o.usuario_id INTO v_organizador_usuario
+  -- D8-B (2026-12-10): el usuario duenio del anunciante (anunciante.usuario_dueno_id, dato de este esquema) no puede
+  -- moderar su propia pieza. Ya no se llega al esquema `organizador`: se retira con D25 (CONTRAER_H5S1M3).
+  SELECT a.usuario_dueno_id INTO v_dueno
     FROM anunciante a
-    JOIN organizador o ON o.id = a.organizador_id
    WHERE a.id = v_anunciante;
 
-  IF v_organizador_usuario IS NOT NULL
-     AND v_organizador_usuario = NEW.revisada_por THEN
+  IF v_dueno IS NOT NULL
+     AND v_dueno = NEW.revisada_por THEN
     RAISE EXCEPTION
       'R-PUB-05: % es el anunciante de la pieza %; no puede moderarla',
       NEW.revisada_por, NEW.pieza_creativa_id;

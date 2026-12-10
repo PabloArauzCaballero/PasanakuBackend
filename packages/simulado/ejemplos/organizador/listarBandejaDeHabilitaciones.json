@@ -1,0 +1,17 @@
+{
+  "servicio": "organizador",
+  "operacion": "listarBandejaDeHabilitaciones",
+  "metodo": "get",
+  "ruta": "/organizadores/postulaciones/bandeja",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU90-08",
+        "mensaje": "Operacion retirada",
+        "detalle": {},
+        "trazaId": "traza-listarBandejaDeHabilitaciones-retirada"
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · garantia",
-    "description": "# AportaYa · garantia\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**17 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · garantia\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**18 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -37,7 +37,7 @@
         "description": "## Declarar un incumplimiento con su evidencia\n\nDeclarar que alguien incumplio tiene consecuencias reales: le bloquea grupos, lo pone en una lista, le genera una deuda. El expediente nace NOTIFICADO y con su plazo de descargo GUARDADO (R-GAR-01) — enterarse despues de que el plazo empezo a correr es no tener plazo. La evidencia es inmutable (R-GAR-02).\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `declararIncumplimiento` |\n| **Ruta** | `POST /api/v1/incumplimientos` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"codigoExpediente\": \"codigoExpediente-de-prueba\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"participanteId\": \"{{participanteId}}\",\n  \"grupoId\": \"{{grupoId}}\",\n  \"periodoId\": \"{{periodoId}}\",\n  \"cupoId\": \"{{cupoId}}\",\n  \"obligacionId\": \"{{obligacionId}}\",\n  \"tipo\": \"ABANDONO_DE_GRUPO\",\n  \"severidad\": \"LEVE\",\n  \"origenDeteccion\": \"ALERTA_DE_RIESGO\",\n  \"montoInvolucrado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"diasMora\": 0,\n  \"afectoALaEntrega\": true,\n  \"tipoDeEvidencia\": \"ACTA_ACUERDO\",\n  \"descripcionDeLaEvidencia\": \"descripcionDeLaEvidencia-de-prueba\",\n  \"urlDeLaEvidencia\": \"urlDeLaEvidencia-de-prueba\",\n  \"hashDeLaEvidencia\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
+          "raw": "{\n  \"codigoExpediente\": \"codigoExpediente-de-prueba\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"participanteId\": \"{{participanteId}}\",\n  \"grupoId\": \"{{grupoId}}\",\n  \"periodoId\": \"{{periodoId}}\",\n  \"cupoId\": \"{{cupoId}}\",\n  \"obligacionId\": \"{{obligacionId}}\",\n  \"tipo\": \"ABANDONO_DE_GRUPO\",\n  \"severidad\": \"LEVE\",\n  \"origenDeteccion\": \"ALERTA_DE_RIESGO\",\n  \"afectoALaEntrega\": true,\n  \"tipoDeEvidencia\": \"ACTA_ACUERDO\",\n  \"descripcionDeLaEvidencia\": \"descripcionDeLaEvidencia-de-prueba\",\n  \"urlDeLaEvidencia\": \"urlDeLaEvidencia-de-prueba\",\n  \"hashDeLaEvidencia\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -133,6 +133,80 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [200, 400, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarAtrasosDelGrupo · En que quedo cada atraso de aporte de un grupo, segun el debido proceso",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/incumplimientos/grupos/:grupoId/atrasos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "incumplimientos",
+            "grupos",
+            ":grupoId",
+            "atrasos"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## En que quedo cada atraso de aporte de un grupo, segun el debido proceso\n\nLo que `transparencia` necesita para decidir el logro «Grupo perfecto» sin leer este esquema (regla 98.1.1): por cada obligacion del grupo con expediente de atraso de aporte (APORTE_ATRASADO, APORTE_IMPAGO o APORTE_PARCIAL), su resolucion DEDUCIDA de los hechos del expediente con la misma regla de firmeza que el resto del servicio (regla 91.4, nunca un campo que alguien escribe): EN_PROCESO (plazo de descargo, descargo sin resolver, plazo de apelacion o apelacion abierta), FIRME (ya se puede sancionar), A_FAVOR_DE_LA_PERSONA (anulado por error, descargo aceptado o apelacion aceptada) o CERRADO_CON_ATRASO (cerrado por subsanacion, castigo o prescripcion: el atraso existio). Solo identificadores y una etiqueta: ningun importe ni dato de personas. Un grupo sin expedientes es 200 con la lista vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `consultarAtrasosDelGrupo` |\n| **Ruta** | `GET /api/v1/incumplimientos/grupos/{grupoId}/atrasos` |\n| **Permiso** | `SERVICIO_TRANSPARENCIA` |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1191,7 +1265,7 @@
         "description": "## Calcular la disolucion anticipada del grupo\n\nEs el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le devolveria a quien ya cobro lo mismo que a quien nunca cobro.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `iniciarDisolucion` |\n| **Ruta** | `POST /api/v1/garantia/grupos/{grupoId}/disolucion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `201`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"causal\": \"ACUERDO\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"totalAportado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"totalEntregado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"masaDisponible\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"posiciones\": [\n    {\n      \"participanteId\": \"{{participanteId}}\",\n      \"aportado\": {\n        \"monto\": \"1.11\",\n        \"moneda\": \"BOB\"\n      },\n      \"recibido\": \"recibido-de-prueba\"\n    }\n  ]\n}",
+          "raw": "{\n  \"causal\": \"ACUERDO\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"

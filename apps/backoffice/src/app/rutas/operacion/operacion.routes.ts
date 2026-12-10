@@ -76,14 +76,6 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('SOLICITUD_INGRESO_VER')],
   },
   {
-    // CU-11 · bandeja `listarRetirosEnRevision` (exige RETIRO_APROBAR, el mismo permiso que `aprobarRetiro`).
-    path: 'retiros',
-    pathMatch: 'full',
-    loadComponent: () => import('./retiros/bandeja-de-retiros').then((m) => m.BandejaDeRetiros),
-    title: 'Retiros en revisión · AportaYa',
-    canMatch: [requierePermiso('RETIRO_APROBAR')],
-  },
-  {
     // CU-10 · bandeja `listarRecargas` (exige RECARGA_VER). Solo lectura.
     path: 'recargas',
     pathMatch: 'full',
@@ -97,13 +89,6 @@ export const rutasOperacion: Routes = [
     loadComponent: () => import('./recargas/ficha-de-recarga').then((m) => m.FichaDeRecarga),
     title: 'Recarga de saldo · AportaYa',
     canMatch: [requierePermiso('RECARGA_VER')],
-  },
-  {
-    // CU-11 · segunda firma de una orden (fila de la bandeja o enlace profundo por id).
-    path: 'retiros/:ordenId',
-    loadComponent: () => import('./retiros/pantalla-de-aprobacion-de-retiro').then((m) => m.PantallaDeAprobacionDeRetiro),
-    title: 'Aprobación de retiros · AportaYa',
-    canMatch: [requierePermiso('RETIRO_APROBAR')],
   },
   {
     // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige el rol TESORERIA y la

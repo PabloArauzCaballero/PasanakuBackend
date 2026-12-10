@@ -77,7 +77,18 @@ abstract class BaseDelPactoRestriccionVigente extends BaseDeGarantia {
         when(sesion.actual()).thenReturn(contexto);
         when(sesion.permisos()).thenReturn(Set.of("PARTICIPANTE"));
         var controlador = new CobranzaController(null, consulta, sesion);
-        var respuesta = transaccion.execute(t -> controlador.consultarRestriccion(usuario));
+        // El controlador real lee el origen de la peticion (rastro D9): se le da una peticion HTTP de verdad, no un
+        // mock.
+        var peticion = new org.springframework.mock.web.MockHttpServletRequest();
+        peticion.setRemoteAddr("10.0.0.8");
+        org.springframework.web.context.request.RequestContextHolder.setRequestAttributes(
+                new org.springframework.web.context.request.ServletRequestAttributes(peticion));
+        org.springframework.http.ResponseEntity<?> respuesta;
+        try {
+            respuesta = transaccion.execute(t -> controlador.consultarRestriccion(usuario));
+        } finally {
+            org.springframework.web.context.request.RequestContextHolder.resetRequestAttributes();
+        }
         assertThat(respuesta.getStatusCode().value()).isEqualTo(200);
         return JSON.readTree(JSON.writeValueAsString(respuesta.getBody()));
     }

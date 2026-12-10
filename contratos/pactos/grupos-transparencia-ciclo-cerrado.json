@@ -1,0 +1,27 @@
+{
+  "productor": "grupos",
+  "consumidor": "transparencia",
+  "version": 1,
+  "estado": "VIGENTE desde dec9-lote1 (2026-12-10, H3.S7.M3), a confirmar con Pablo. Evento NUEVO: no hay version anterior con la que convivir.",
+  "descripcion": "Aviso de que el CICLO de un grupo termino: su ultimo periodo (numero = num_periodos) quedo CERRADO o LIQUIDADO y no hay ningun periodo vivo, asi que el grupo paso a FINALIZADO. transparencia lo usa para otorgar el logro «Grupo perfecto» una vez por ciclo (CU-74, OtorgarGrupoPerfecto.alCerrarElCiclo). Lo emite grupos por el outbox, en la MISMA transaccion que marca FINALIZADO. El evento NO lleva cifras ni personas: transparencia pide los periodos de cada participante a sus duenos (aportes y garantia). Idempotente por (grupoId, ciclo). SUPUESTO C1: el modelo no tiene numero de ciclo; un grupo corre un ciclo y `ciclo` es siempre 1.",
+  "topico": "aportaya.grupos.ciclo_cerrado",
+  "tipo": "grupos.ciclo_cerrado",
+  "agregado": "grupo",
+  "cabeceras": ["event_id", "correlation_id"],
+  "campos": {
+    "grupoId": "uuid del grupo cuyo ciclo termino (tambien la clave del mensaje)",
+    "ciclo": "numero de ciclo, entero positivo como cadena decimal (supuesto C1: siempre \"1\")",
+    "cerradoEn": "ISO-8601 con zona: el instante en que se cerro el ciclo"
+  },
+  "consumidorExige": ["grupoId", "ciclo"],
+  "ejemplo": {
+    "grupoId": "e9000000-0000-4000-8000-000000000001",
+    "ciclo": "1",
+    "cerradoEn": "2026-12-10T12:00:00Z"
+  },
+  "garantias": [
+    "grupos publica el evento en la misma transaccion que marca el grupo FINALIZADO (outbox)",
+    "puede llegar mas de una vez: transparencia otorga el logro una sola vez por (grupo, ciclo)",
+    "un ciclo no entero positivo o un grupoId que no es uuid se rechaza y no se marca consumido"
+  ]
+}

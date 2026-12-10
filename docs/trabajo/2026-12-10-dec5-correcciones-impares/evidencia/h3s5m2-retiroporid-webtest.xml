@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.web.RetiroPorIdWebTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:56:55.335Z" hostname="vm" time="1.826">
+  <properties/>
+  <testcase name="EJEC10 · RETIRO_APROBAR lee el retiro: destino enmascarado, titular, ultimo cambio y enfriamiento VIGENTE; sin documento ni numero completo" classname="bo.aportaya.nucleofinanciero.web.RetiroPorIdWebTest" time="0.087"/>
+  <testcase name="EJEC10 · AUDITORIA_LEER tambien lee (R10-11: el servicio recibe que NO puede aprobar); enfriamiento CUMPLIDO" classname="bo.aportaya.nucleofinanciero.web.RetiroPorIdWebTest" time="0.012"/>
+  <testcase name="EJEC10 · retiro inexistente: 404 AP-CU11-16 con el esquema Error" classname="bo.aportaya.nucleofinanciero.web.RetiroPorIdWebTest" time="0.018"/>
+  <testcase name="EJEC10 · retiro por id sin token: 401; participante o BILLETERA_OPERAR: 403; nada llega a la consulta" classname="bo.aportaya.nucleofinanciero.web.RetiroPorIdWebTest" time="0.025"/>
+  <system-out><![CDATA[2026-12-10 04:56:55.337 [Test worker] INFO  o.s.t.c.s.AnnotationConfigContextLoaderUtils [app=nucleo-financiero traza=sin-traza cu= usr=] - Could not detect default configuration classes for test class [bo.aportaya.nucleofinanciero.web.RetiroPorIdWebTest]: RetiroPorIdWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-10 04:56:55.381 [Test worker] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper [app=nucleo-financiero traza=sin-traza cu= usr=] - Found @SpringBootConfiguration bo.aportaya.nucleofinanciero.Aplicacion for test class bo.aportaya.nucleofinanciero.web.RetiroPorIdWebTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-10 04:56:55.423 [Test worker] INFO  b.a.n.web.RetiroPorIdWebTest [app=nucleo-financiero traza=sin-traza cu= usr=] - Starting RetiroPorIdWebTest using Java 21.0.13.1 with PID 9513 (started by root in /home/user/work-b/servicios/nucleo-financiero)
+2026-12-10 04:56:55.423 [Test worker] DEBUG b.a.n.web.RetiroPorIdWebTest [app=nucleo-financiero traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 04:56:55.424 [Test worker] INFO  b.a.n.web.RetiroPorIdWebTest [app=nucleo-financiero traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 04:56:56.985 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=nucleo-financiero traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 04:56:56.985 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=nucleo-financiero traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 04:56:56.987 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=nucleo-financiero traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 04:56:56.989 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=nucleo-financiero traza=sin-traza cu= usr=] - Completed initialization in 0 ms
+2026-12-10 04:56:57.007 [Test worker] INFO  b.a.n.web.RetiroPorIdWebTest [app=nucleo-financiero traza=sin-traza cu= usr=] - Started RetiroPorIdWebTest in 1.62 seconds (process running for 10.093)
+2026-12-10 04:56:57.022 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=nucleo-financiero traza=e871474f-79de-4085-8caa-7de2b289d2af cu= usr=] - Rutas sin sesion (0): ninguna
+2026-12-10 04:56:57.142 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=nucleo-financiero traza=d324fcc2-1fda-4167-80fe-6ca503b0bc66 cu= usr=] - acceso denegado: el rol PARTICIPANTE no tiene RETIRO_APROBAR
+2026-12-10 04:56:57.146 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=nucleo-financiero traza=2bf82678-8d82-48f6-82ff-ec90aefb9c9f cu= usr=] - acceso denegado: el rol TESORERIA no tiene RETIRO_APROBAR
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

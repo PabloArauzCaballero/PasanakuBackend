@@ -156,6 +156,12 @@ public class BandejasLftRepositorio {
         return "****" + limpio.substring(limpio.length() - 4);
     }
 
+    /** El titular del caso, solo para el rastro de lectura (D9): no sale del servicio. */
+    public Optional<UUID> titularDelCaso(DSLContext dsl, UUID casoId) {
+        return dsl.fetchOptional("SELECT usuario_id FROM cumplimiento.caso_investigacion_lft WHERE id = ?", casoId)
+                .map(f -> f.get("usuario_id", UUID.class));
+    }
+
     public record AlertaEnBandeja(
             UUID id,
             String reglaCodigo,

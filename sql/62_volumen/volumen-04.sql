@@ -166,37 +166,6 @@ BEGIN
   END IF;
 END $siembra$;
 
--- Sin capacitación vigente no hay habilitación: los dos módulos del nivel ESTANDAR (archivo mínimo 17, HAB_ESTANDAR_CAPACITACION).
-DO $siembra$
-BEGIN
-  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO capacitacion_organizador (organizador_id, modulo, completada_en, puntaje_evaluacion, aprobada, vigente_hasta) VALUES
-      ((SELECT id FROM organizador WHERE usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USRV04001')), 'Reglas del pasanaku y responsabilidades del organizador', (now() - interval '95 days') - interval '70 days', 92.0, TRUE, (current_date + interval '200 days')),
-      ((SELECT id FROM organizador WHERE usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USRV04001')), 'Manejo de mora, cobranza y trato al participante', (now() - interval '95 days') - interval '68 days', 88.0, TRUE, (current_date + interval '202 days'))
-    ON CONFLICT DO NOTHING;
-  END IF;
-END $siembra$;
-
--- Token de firma consumido. La restricción ck_contrato_org_firma exige que un contrato firmado apunte al token con el que se firmó: la firma tiene que poder probarse.
-DO $siembra$
-BEGIN
-  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO token_verificacion (usuario_id, politica_id, tipo_token, proposito, hash_token, algoritmo_hash, canal_entrega, destino_enmascarado, estado, emitido_en, expira_en, enviado_en, consumido_en, intentos_fallidos, max_intentos, reenvios, ip_origen, agente_usuario, correlation_id, clave_idempotencia, uso_unico, url_destino) VALUES
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV04001'), (SELECT id FROM politica_token WHERE proposito = 'FIRMA_REGLAMENTO' ORDER BY vigente_desde DESC LIMIT 1), 'ENLACE', 'FIRMA_REGLAMENTO', encode(digest('v04-firma-contrato-organizador', 'sha256'), 'hex'), 'SHA-256', 'CORREO', 'd***1@pasanaku.test', 'CONSUMIDO', (now() - interval '95 days') - interval '60 days', (now() - interval '95 days') - interval '57 days', (now() - interval '95 days') - interval '60 days', (now() - interval '95 days') - interval '60 days', 0, 5, 0, '190.129.0.11', 'AportaYa/1.0 (Android 14)', gen_random_uuid(), 'v04-token-firma-contrato-org-001', TRUE, 'https://pasanaku.bo/firma/contrato-organizador')
-    ON CONFLICT DO NOTHING;
-  END IF;
-END $siembra$;
-
--- R-ORG-02: sin este contrato firmado y vigente, fn_org_validar_contrato_grupo() rechaza la creación del grupo. Es la primera restricción que se topa quien intente sembrar un grupo sin habilitar al organizador.
-DO $siembra$
-BEGIN
-  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO contrato_organizador (organizador_id, version, contenido_hash, obligaciones, causales_rescision, firmado_en, token_firma_id, vigente_desde, vigente_hasta, rescindido_en, motivo_rescision) VALUES
-      ((SELECT id FROM organizador WHERE usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USRV04001')), 'v1', encode(digest('contrato-organizador-v1-v04', 'sha256'), 'hex'), 'Administrar el grupo sin custodiar dinero ni cobrar por fuera de la plataforma; convocar y registrar las decisiones del grupo; gestionar la mora dentro de la estrategia de cobranza vigente; no ocupar más de un cupo propio.', 'Cobro de dinero por fuera de la plataforma; sanción firme por incumplimiento del organizador; índice de morosidad de cartera superior al umbral por dos períodos consecutivos; inactividad mayor a 180 días.', (now() - interval '95 days') - interval '60 days', (SELECT id FROM token_verificacion WHERE clave_idempotencia = 'v04-token-firma-contrato-org-001'), (current_date + interval '-155 days'), NULL, NULL, NULL)
-    ON CONFLICT DO NOTHING;
-  END IF;
-END $siembra$;
-
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
@@ -1236,8 +1205,8 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO orden_retiro (cuenta_billetera_id, instrumento_destino_id, retencion_id, transaccion_id, aprobada_por, proveedor_id, monto_solicitado, costo_retiro, monto_neto, moneda, estado, mfa_verificado, requiere_doble_aprobacion, ventana_enfriamiento_hasta, referencia_proveedor, clave_idempotencia, solicitada_en, pagada_en, solicitada_por) VALUES
-      ((SELECT id FROM cuenta_billetera WHERE numero_cuenta = 'BOB-V040005'), (SELECT id FROM instrumento_fondeo WHERE hash_identificador = encode(digest('v04-instrumento-05', 'sha256'), 'hex')), (SELECT id FROM retencion_saldo WHERE cuenta_billetera_id = (SELECT id FROM cuenta_billetera WHERE numero_cuenta = 'BOB-V040005') AND estado = 'VIGENTE'), NULL, NULL, (SELECT id FROM proveedor_pago WHERE codigo = 'ACH_INTERBANCARIA'), 900.0, 0.0, 900.0, 'BOB', 'EN_REVISION', TRUE, FALSE, (now() - interval '95 days') + interval '18 hours', NULL, 'v04-retiro-05', (now() - interval '95 days') - interval '6 hours', NULL, (SELECT id FROM usuario WHERE codigo_publico = 'USRV04005'))
+    INSERT INTO orden_retiro (cuenta_billetera_id, instrumento_destino_id, retencion_id, transaccion_id, aprobada_por, proveedor_id, monto_solicitado, costo_retiro, monto_neto, moneda, estado, mfa_verificado, ventana_enfriamiento_hasta, referencia_proveedor, clave_idempotencia, solicitada_en, pagada_en, solicitada_por) VALUES
+      ((SELECT id FROM cuenta_billetera WHERE numero_cuenta = 'BOB-V040005'), (SELECT id FROM instrumento_fondeo WHERE hash_identificador = encode(digest('v04-instrumento-05', 'sha256'), 'hex')), (SELECT id FROM retencion_saldo WHERE cuenta_billetera_id = (SELECT id FROM cuenta_billetera WHERE numero_cuenta = 'BOB-V040005') AND estado = 'VIGENTE'), NULL, NULL, (SELECT id FROM proveedor_pago WHERE codigo = 'ACH_INTERBANCARIA'), 900.0, 0.0, 900.0, 'BOB', 'AUTORIZADA', TRUE, (now() - interval '95 days') + interval '18 hours', NULL, 'v04-retiro-05', (now() - interval '95 days') - interval '6 hours', NULL, (SELECT id FROM usuario WHERE codigo_publico = 'USRV04005'))
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

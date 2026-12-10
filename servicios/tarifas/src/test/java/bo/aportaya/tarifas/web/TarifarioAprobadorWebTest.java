@@ -71,7 +71,7 @@ class TarifarioAprobadorWebTest {
 
     @BeforeEach
     void publicacionAceptada() {
-        when(cu34.publicar(any(), any()))
+        when(cu34.publicar(any(), any(), any()))
                 .thenReturn(new CU34PublicarTarifario.SalidaPublicacion(
                         TARIFARIO, UUID.randomUUID(), 2, "EN_PREAVISO", null, true));
     }
@@ -90,7 +90,7 @@ class TarifarioAprobadorWebTest {
 
     private UUID aprobadorQueRecibeElCasoDeUso() {
         var entrada = ArgumentCaptor.forClass(CU34PublicarTarifario.EntradaPublicacion.class);
-        verify(cu34).publicar(entrada.capture(), any());
+        verify(cu34).publicar(entrada.capture(), any(), any());
         return entrada.getValue().aprobadoPor();
     }
 

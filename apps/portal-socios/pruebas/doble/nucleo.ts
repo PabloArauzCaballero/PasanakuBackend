@@ -25,7 +25,7 @@ export const movimientos = {
   llena: { items: Array.from({ length: 50 }, (_, i) => movimiento(i)), proximoCursor: 'cursor-sintetico-2' } satisfies P<PaginaDeMovimientosDeSocio>,
   segunda: { items: [movimiento(50), movimiento(51)], proximoCursor: null } satisfies P<PaginaDeMovimientosDeSocio>,
 }
-export const retiro: P<RetiroDeSocio> = { ordenRetiroId: '33330000-0000-4000-8000-000000000002', estado: 'EN_REVISION', monto: bob('500.00'), costoRetiro: bob('0.00'), montoNeto: bob('500.00'), destinoEnmascarado: 'Banco Sintético ****4321', solicitadoEn: '2026-12-05T11:05:00Z', pagadoEn: null }
+export const retiro: P<RetiroDeSocio> = { ordenRetiroId: '33330000-0000-4000-8000-000000000002', estado: 'AUTORIZADA', monto: bob('500.00'), costoRetiro: bob('0.00'), montoNeto: bob('500.00'), destinoEnmascarado: 'Banco Sintético ****4321', solicitadoEn: '2026-12-05T11:05:00Z', pagadoEn: null }
 function movimiento(i: number) {
   const n = String(i + 1).padStart(12, '0')
   return { movimientoId: `22220000-0000-4000-8000-${n}`, tipo: 'VENTA_LIBERADA' as const, importe: bob('10.00'), saldoDespues: bob(`${1000 - i * 10}.00`), compraId: null, ordenRetiroId: null, creadoEn: '2026-11-01T09:00:00Z' }

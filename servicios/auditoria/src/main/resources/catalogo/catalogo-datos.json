@@ -24,10 +24,10 @@
   {
    "nombre": "aportes",
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
-   "tablas": 24,
-   "tablasDeNegocio": 20,
-   "columnas": 241,
-   "relaciones": 40,
+   "tablas": 25,
+   "tablasDeNegocio": 21,
+   "columnas": 247,
+   "relaciones": 41,
    "appendOnly": 6,
    "conDatosPersonales": 1,
    "servicio": "aportes"
@@ -48,7 +48,7 @@
    "descripcion": "Catálogos compartidos: todos los servicios los consultan y solo su dueño declarado los escribe (ADR-029).",
    "tablas": 8,
    "tablasDeNegocio": 8,
-   "columnas": 81,
+   "columnas": 82,
    "relaciones": 5,
    "appendOnly": 0,
    "conDatosPersonales": 1
@@ -79,7 +79,7 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 54,
    "tablasDeNegocio": 51,
-   "columnas": 624,
+   "columnas": 625,
    "relaciones": 112,
    "appendOnly": 3,
    "conDatosPersonales": 12,
@@ -132,10 +132,10 @@
   {
    "nombre": "identidad",
    "descripcion": "Identidad, Usuarios y Seguridad. Saber con certeza a quién le estás confiando plata ajena.",
-   "tablas": 37,
-   "tablasDeNegocio": 34,
-   "columnas": 377,
-   "relaciones": 56,
+   "tablas": 38,
+   "tablasDeNegocio": 35,
+   "columnas": 388,
+   "relaciones": 57,
    "appendOnly": 3,
    "conDatosPersonales": 5,
    "servicio": "identidad"
@@ -167,7 +167,7 @@
    "descripcion": "Notificaciones y Comunicaciones. WhatsApp como canal real de cobro, sin spam ni doble aviso.",
    "tablas": 19,
    "tablasDeNegocio": 16,
-   "columnas": 185,
+   "columnas": 186,
    "relaciones": 22,
    "appendOnly": 0,
    "conDatosPersonales": 0,
@@ -187,11 +187,11 @@
   {
    "nombre": "organizador",
    "descripcion": "Organizador y Automatización. Administrar es un rol, no un negocio: el organizador no cobra ni custodia.",
-   "tablas": 17,
-   "tablasDeNegocio": 14,
-   "columnas": 158,
-   "relaciones": 17,
-   "appendOnly": 1,
+   "tablas": 11,
+   "tablasDeNegocio": 8,
+   "columnas": 104,
+   "relaciones": 11,
+   "appendOnly": 0,
    "conDatosPersonales": 0,
    "servicio": "organizador"
   },
@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 30,
    "tablasDeNegocio": 27,
-   "columnas": 269,
+   "columnas": 270,
    "relaciones": 54,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -209,10 +209,10 @@
   {
    "nombre": "tarifas",
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
-   "tablas": 32,
-   "tablasDeNegocio": 28,
-   "columnas": 355,
-   "relaciones": 65,
+   "tablas": 31,
+   "tablasDeNegocio": 27,
+   "columnas": 342,
+   "relaciones": 61,
    "appendOnly": 2,
    "conDatosPersonales": 4,
    "servicio": "tarifas"
@@ -220,11 +220,11 @@
   {
    "nombre": "transparencia",
    "descripcion": "Transparencia y Reputación. Que nadie tenga que \"creerle\" al organizador.",
-   "tablas": 21,
-   "tablasDeNegocio": 18,
-   "columnas": 189,
-   "relaciones": 24,
-   "appendOnly": 4,
+   "tablas": 22,
+   "tablasDeNegocio": 19,
+   "columnas": 195,
+   "relaciones": 25,
+   "appendOnly": 5,
    "conDatosPersonales": 1,
    "servicio": "transparencia"
   }
@@ -1477,12 +1477,6 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/desembolsos/estado-de-las-firmas",
        "operationId": "consultarEstadoDeLasFirmas"
@@ -1712,12 +1706,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -3231,12 +3219,13 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "La instrucción concreta de cobro para una obligación: monto exacto, proveedor, referencia única, vigencia.",
-    "negocio": "Es la traducción de \"debés Bs 500\" a \"acá está el QR para pagar esos Bs 500\". Separarla de la obligación resuelve varios problemas prácticos:\n\n- Una obligación puede tener varias órdenes: la primera expiró, se generó otra; o la primera era por el banco A y falló, se generó otra por el banco B.\n- referenciaUnica es la glosa conciliable: el texto que viaja con la transferencia y que después permite cruzarla automáticamente con el extracto bancario. Sin ella, la conciliación es manual, que es exactamente lo que RF-15 quiere eliminar.\n- permiteMontoAbierto cubre el pago parcial: hay grupos que aceptan que alguien ponga la mitad ahora y la mitad después.",
+    "negocio": "Es la traducción de \"debés Bs 500\" a \"acá está el QR para pagar esos Bs 500\". Separarla de la obligación resuelve varios problemas prácticos:\n\n- Una obligación puede tener varias órdenes: la primera expiró, se generó otra; o la primera era por el banco A y falló, se generó otra por el banco B.\n- referenciaUnica es la glosa conciliable: el texto que viaja con la transferencia y que después permite cruzarla automáticamente con el extracto bancario. Sin ella, la conciliación es manual, que es exactamente lo que RF-15 quiere eliminar.\n- permiteMontoAbierto cubre el pago parcial: hay grupos que aceptan que alguien ponga la mitad ahora y la mitad después.\n- monto_comision es la línea de comisión de Pasanaku dentro del mismo QR (H3.S8.M3, D21): un porcentaje único sobre la cuota, cotizado por tarifas (cotizacion_comision_id la identifica) y sin descuentos ni exenciones. monto_exacto es lo que se paga en total; la cuota que llega al pozo es monto_exacto - monto_comision, de modo que la comisión nunca sale del pozo. Cero mientras el tarifario cobra cero. Se asienta aparte, como devengo de tarifas, no como parte del aporte.",
     "porQue": "Sin orden de cobro no hay forma de saber a qué obligación corresponde una transferencia que llegó al banco. Ese cruce es precisamente lo que automatiza el módulo."
    },
    "notaDeSistema": "clave_idempotencia UNIQUE: dos toques en \"Generar QR\" no generan dos órdenes con dos referencias distintas (lo que después produciría un pago sin obligación identificable). expira_en indexada para la limpieza y la regeneración automática.",
    "reglas": [
-    "uq_orden_cobro_idem"
+    "uq_orden_cobro_idem",
+    "ck_orden_cobro_comision_aparte"
    ],
    "columnas": [
     {
@@ -3363,6 +3352,26 @@
      "origenNegocio": "convencion",
      "sistema": "UUID, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto_comision",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Importe monetario correspondiente a comision en orden_cobro.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "cotizacion_comision_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de cotizacion comision en orden_cobro.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -3431,10 +3440,10 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de obligacion_aporte, proveedor_pago. La referencian enlace_pago_rapido, intento_pago, notificaciones.enlace_pago_notificado, qr_cobro. Reglas nombradas: uq_orden_cobro_idem.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de obligacion_aporte, proveedor_pago. La referencian enlace_pago_rapido, intento_pago, notificaciones.enlace_pago_notificado, qr_cobro. Reglas nombradas: uq_orden_cobro_idem, ck_orden_cobro_comision_aparte.",
    "clasificacion": {
     "personales": 0,
-    "financieros": 2,
+    "financieros": 3,
     "secretos": 0,
     "derivados": 0
    },
@@ -4447,6 +4456,89 @@
    ]
   },
   {
+   "tabla": "preferencia_pago_automatico",
+   "esquema": "aportes",
+   "tipo": "NEGOCIO",
+   "modulo": "03",
+   "nombreModulo": "Aportes, Pagos QR y Conciliación",
+   "servicio": "aportes",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "La elección de una persona, en un grupo, de que su cuota se pague sola con el saldo de su billetera. Una fila por participante (UNIQUE), con el interruptor activo.",
+    "negocio": "Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El cobro ocurre al vencer la fecha límite de pago, solo si el saldo cubre la cuota completa; si no alcanza no se cobra nada parcial y la cuota sigue por el camino normal (pago manual y mora). Es opcional y nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo).",
+    "porQue": "La preferencia es un dato de la persona que el trabajo diario necesita leer; sin tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace el mismo caso de uso del pago con saldo, con clave de idempotencia por cuota, de modo que un segundo disparo no cobra dos veces."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "participante_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "participante",
+     "negocio": "Referencia al miembro participante en el círculo de ahorro pasanaku.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a participante, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true,
+     "esquemaReferencia": "grupos"
+    },
+    {
+     "nombre": "activo",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Indicador booleano que determina si el registro se encuentra actualmente operativo.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC de la última modificación aplicada sobre este registro.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "participante_id",
+      "tabla": "participante",
+      "esquema": "grupos",
+      "columnaDestino": "id",
+      "restriccion": "fk_preferencia_pago_automatico_participante_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.participante.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "proveedor_pago",
    "esquema": "aportes",
    "tipo": "NEGOCIO",
@@ -4769,12 +4861,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -9377,6 +9463,7 @@
    "reglas": [
     "ck_tarifario_moneda_base",
     "ex_tarifario_vigente",
+    "uq_tarifario_clave",
     "ck_tarifario_publicado"
    ],
    "columnas": [
@@ -9533,6 +9620,16 @@
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(80), opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -9651,7 +9748,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de identidad.usuario, tarifario. La referencian tarifario, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.concepto_tarifa, tarifas.cotizacion_comision, tarifas.devengo_comision, tarifas.simulacion_tarifa, tarifas.tarifa_congelada_grupo. Reglas nombradas: ck_tarifario_moneda_base, ex_tarifario_vigente, ck_tarifario_publicado.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de identidad.usuario, tarifario. La referencian tarifario, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.concepto_tarifa, tarifas.cotizacion_comision, tarifas.devengo_comision, tarifas.simulacion_tarifa, tarifas.tarifa_congelada_grupo. Reglas nombradas: ck_tarifario_moneda_base, ex_tarifario_vigente, uq_tarifario_clave, ck_tarifario_publicado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -9923,12 +10020,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -11051,7 +11142,26 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/firma",
+       "operationId": "firmarContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/rescision",
+       "operationId": "rescindirContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/contratos",
+       "operationId": "emitirContrato"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-95",
@@ -17605,6 +17715,8 @@
     "porQue": "Porque la verificación KYC es un acto técnico —validar que el documento es real y la persona es quien dice ser— y la debida diligencia es un proceso de cumplimiento con vigencia, revisión periódica, aprobación y vencimiento. Fusionarlas hace imposible representar \"el KYC está bien pero la debida diligencia venció\"."
    },
    "reglas": [
+    "ck_ddd_cuatro_ojos",
+    "ck_ddd_pendiente_2da",
     "ix_ddd_por_vencer"
    ],
    "columnas": [
@@ -17802,7 +17914,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de calificacion_riesgo_cliente, identidad.usuario. Reglas nombradas: ix_ddd_por_vencer.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de calificacion_riesgo_cliente, identidad.usuario. Reglas nombradas: ck_ddd_cuatro_ojos, ck_ddd_pendiente_2da, ix_ddd_por_vencer.",
    "clasificacion": {
     "personales": 2,
     "financieros": 0,
@@ -18016,6 +18128,84 @@
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones",
+       "operationId": "postularOrganizador"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/bandeja",
+       "operationId": "listarBandejaDeHabilitaciones"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/mia",
+       "operationId": "consultarMiExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
+       "operationId": "aprobarPostulacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
+       "operationId": "consultarExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
+       "operationId": "resolverHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
+       "operationId": "revisarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
+       "operationId": "consultarHabilitacionPersonal"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "consultarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "aceptarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica/firma",
+       "operationId": "firmarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "consultarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -20241,12 +20431,6 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/desembolsos/estado-de-las-firmas",
        "operationId": "consultarEstadoDeLasFirmas"
@@ -20266,8 +20450,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -20304,6 +20494,12 @@
        "metodo": "GET",
        "ruta": "/reclamos",
        "operationId": "listarBandejaDeReclamos"
+      },
+      {
+       "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
       },
       {
        "servicio": "cumplimiento",
@@ -21352,6 +21548,12 @@
       },
       {
        "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
+      },
+      {
+       "servicio": "cumplimiento",
        "metodo": "GET",
        "ruta": "/reclamos/usuarios/{usuarioId}/efecto",
        "operationId": "consultarEfectoDeReclamos"
@@ -21903,6 +22105,12 @@
        "metodo": "GET",
        "ruta": "/reclamos",
        "operationId": "listarBandejaDeReclamos"
+      },
+      {
+       "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
       },
       {
        "servicio": "cumplimiento",
@@ -24085,6 +24293,12 @@
       },
       {
        "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
+      },
+      {
+       "servicio": "cumplimiento",
        "metodo": "GET",
        "ruta": "/reclamos/usuarios/{usuarioId}/efecto",
        "operationId": "consultarEfectoDeReclamos"
@@ -24391,6 +24605,17 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
      "nombre": "conservar_hasta",
      "tipo": "DATE",
      "nulable": false,
@@ -24492,8 +24717,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -24506,6 +24737,12 @@
        "metodo": "GET",
        "ruta": "/reclamos",
        "operationId": "listarBandejaDeReclamos"
+      },
+      {
+       "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
       },
       {
        "servicio": "cumplimiento",
@@ -25939,6 +26176,12 @@
       },
       {
        "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
+      },
+      {
+       "servicio": "cumplimiento",
        "metodo": "GET",
        "ruta": "/reclamos/usuarios/{usuarioId}/efecto",
        "operationId": "consultarEfectoDeReclamos"
@@ -26627,12 +26870,6 @@
       {
        "servicio": "entregas",
        "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
        "ruta": "/entregas/{entregaId}/refondeo",
        "operationId": "refondearPozo"
       }
@@ -26948,12 +27185,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -27650,12 +27881,6 @@
       {
        "servicio": "entregas",
        "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
        "ruta": "/entregas/{entregaId}/refondeo",
        "operationId": "refondearPozo"
       }
@@ -27670,12 +27895,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -27701,6 +27920,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -27711,6 +27936,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -28408,12 +28639,6 @@
       {
        "servicio": "entregas",
        "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
        "ruta": "/entregas/{entregaId}/refondeo",
        "operationId": "refondearPozo"
       }
@@ -28575,12 +28800,6 @@
       {
        "servicio": "entregas",
        "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
        "ruta": "/entregas/{entregaId}/refondeo",
        "operationId": "refondearPozo"
       }
@@ -28595,12 +28814,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -28866,12 +29079,6 @@
       {
        "servicio": "entregas",
        "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
        "ruta": "/entregas/{entregaId}/refondeo",
        "operationId": "refondearPozo"
       }
@@ -28886,12 +29093,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -29052,12 +29253,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -29331,12 +29526,6 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/desembolsos/estado-de-las-firmas",
        "operationId": "consultarEstadoDeLasFirmas"
@@ -29604,12 +29793,6 @@
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
       },
       {
        "servicio": "entregas",
@@ -29984,12 +30167,6 @@
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
       },
       {
        "servicio": "entregas",
@@ -35525,6 +35702,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -35535,6 +35718,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -36526,6 +36715,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -36536,6 +36731,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -36877,6 +37078,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -36887,6 +37094,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -37857,6 +38070,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -37867,13 +38086,26 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     },
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/evaluaciones",
+       "operationId": "evaluarDesempeno"
+      }
+     ]
     }
    ]
   },
@@ -38133,6 +38365,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -38143,6 +38381,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     },
@@ -38704,6 +38948,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -38714,6 +38964,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -42416,6 +42672,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -42426,6 +42688,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -44595,6 +44863,16 @@
      },
      {
       "columna": "grupo_id",
+      "tabla": "logro_de_grupo",
+      "esquema": "transparencia",
+      "columnaDestino": "id",
+      "restriccion": "fk_logro_de_grupo_grupo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "grupo_id",
       "tabla": "metrica_grupo",
       "esquema": "transparencia",
       "columnaDestino": "id",
@@ -44805,16 +45083,6 @@
      },
      {
       "columna": "grupo_id",
-      "tabla": "exencion_comision",
-      "esquema": "tarifas",
-      "columnaDestino": "id",
-      "restriccion": "fk_exencion_comision_grupo_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "grupo_id",
       "tabla": "alerta_cumplimiento",
       "esquema": "cumplimiento",
       "columnaDestino": "id",
@@ -44825,7 +45093,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador. La referencian acuerdo, aportes.obligacion_aporte, aportes.politica_mora, auditoria.ejecucion_reporte, calificacion_turno, catalogo.dia_no_habil, comun.bitacora_evento, configuracion_grupo, cumplimiento.alerta_cumplimiento, cupo, enlace_grupo, entregas.entrega_fondo, garantia.alerta_temprana, garantia.deuda_participante, garantia.disolucion_anticipada, garantia.fondo_garantia, garantia.politica_cobertura, garantia.politica_sancion, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.score_riesgo_incumplimiento, historial_estado_grupo, invitacion, notificaciones.programacion_recordatorio, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_billetera, nucleo_financiero.cuenta_contable, nucleo_financiero.transaccion_billetera, nucleo_financiero.transferencia_p2p, organizador.tarea_automatizada, participante, periodo, propuesta_grupo, reglamento_grupo, solicitud_ingreso, sorteo_turnos, tarifas.asignacion_tarifario, tarifas.devengo_comision, tarifas.exencion_comision, tarifas.tarifa_congelada_grupo, transparencia.bloque_transparencia, transparencia.evento_reputacion, transparencia.metrica_grupo, transparencia.resena_participante, turno.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador. La referencian acuerdo, aportes.obligacion_aporte, aportes.politica_mora, auditoria.ejecucion_reporte, calificacion_turno, catalogo.dia_no_habil, comun.bitacora_evento, configuracion_grupo, cumplimiento.alerta_cumplimiento, cupo, enlace_grupo, entregas.entrega_fondo, garantia.alerta_temprana, garantia.deuda_participante, garantia.disolucion_anticipada, garantia.fondo_garantia, garantia.politica_cobertura, garantia.politica_sancion, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.score_riesgo_incumplimiento, historial_estado_grupo, invitacion, notificaciones.programacion_recordatorio, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_billetera, nucleo_financiero.cuenta_contable, nucleo_financiero.transaccion_billetera, nucleo_financiero.transferencia_p2p, organizador.tarea_automatizada, participante, periodo, propuesta_grupo, reglamento_grupo, solicitud_ingreso, sorteo_turnos, tarifas.asignacion_tarifario, tarifas.devengo_comision, tarifas.tarifa_congelada_grupo, transparencia.bloque_transparencia, transparencia.evento_reputacion, transparencia.logro_de_grupo, transparencia.metrica_grupo, transparencia.resena_participante, turno.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -45697,6 +45965,16 @@
      },
      {
       "columna": "participante_id",
+      "tabla": "preferencia_pago_automatico",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_preferencia_pago_automatico_participante_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "participante_id",
       "tabla": "plan_regularizacion",
       "esquema": "aportes",
       "columnaDestino": "id",
@@ -45837,7 +46115,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo, identidad.usuario, participante. La referencian aceptacion_reglamento, aportes.obligacion_aporte, aportes.plan_regularizacion, calificacion_turno, cupo, entregas.entrega_fondo, garantia.descargo_participante, garantia.deuda_participante, garantia.devolucion_fondo, garantia.liquidacion_participante, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.sancion, nucleo_financiero.cuenta_contable, participante, solicitud_retiro, tarifas.devengo_comision, transparencia.evento_reputacion, transparencia.resena_participante, traspaso_cupo, voto_participante. Reglas nombradas: uq_participante_vigente_grupo_usuario.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo, identidad.usuario, participante. La referencian aceptacion_reglamento, aportes.obligacion_aporte, aportes.plan_regularizacion, aportes.preferencia_pago_automatico, calificacion_turno, cupo, entregas.entrega_fondo, garantia.descargo_participante, garantia.deuda_participante, garantia.devolucion_fondo, garantia.liquidacion_participante, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.sancion, nucleo_financiero.cuenta_contable, participante, solicitud_retiro, tarifas.devengo_comision, transparencia.evento_reputacion, transparencia.resena_participante, traspaso_cupo, voto_participante. Reglas nombradas: uq_participante_vigente_grupo_usuario.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -47110,6 +47388,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -47120,6 +47404,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -48719,12 +49009,6 @@
       {
        "servicio": "entregas",
        "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
        "ruta": "/entregas/{entregaId}/refondeo",
        "operationId": "refondearPozo"
       }
@@ -49652,13 +49936,110 @@
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones",
+       "operationId": "postularOrganizador"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/bandeja",
+       "operationId": "listarBandejaDeHabilitaciones"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/mia",
+       "operationId": "consultarMiExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
+       "operationId": "aprobarPostulacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
+       "operationId": "consultarExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
+       "operationId": "resolverHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
+       "operationId": "revisarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
+       "operationId": "consultarHabilitacionPersonal"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "consultarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "aceptarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica/firma",
+       "operationId": "firmarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "consultarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "habilitarOrganizador"
       }
      ]
     },
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/firma",
+       "operationId": "firmarContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/rescision",
+       "operationId": "rescindirContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/contratos",
+       "operationId": "emitirContrato"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-136",
@@ -54386,6 +54767,196 @@
    ]
   },
   {
+   "tabla": "progreso_tutorial",
+   "esquema": "identidad",
+   "tipo": "NEGOCIO",
+   "modulo": "01",
+   "nombreModulo": "Identidad, Usuarios y Seguridad",
+   "servicio": "identidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El avance de una persona en cada tutorial guiado: estado, paso actual, repeticiones y última interacción. Una fila por (usuario, tutorial).",
+    "negocio": "Que quien empieza un tutorial en un navegador lo retome desde otro sin repetirlo, y que reiniciarlo lo deje como si nunca se hubiera empezado. Es estado de ayuda, no evidencia de nada regulatorio: no mueve dinero ni cambia permisos.",
+    "porQue": "Sin esta entidad el avance vive solo en el navegador y se pierde al cambiar de equipo (ADR-045; supuesto a confirmar con Pablo). Reiniciar deja la fila en pendiente y no la borra porque el rol del servicio no tiene DELETE."
+   },
+   "notaDeSistema": "Solo el titular lee y escribe su fila (RLS por titular); identidad expone tres operaciones: listar, guardar y reiniciar.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "tutorial_id",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de tutorial en progreso_tutorial.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(64), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version",
+     "tipo": "VARCHAR(16)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(16), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "paso_id",
+     "tipo": "VARCHAR(64)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de paso en progreso_tutorial.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(64), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "indice",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa indice en el modelo de progreso_tutorial.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "iniciado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de iniciado en progreso_tutorial.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "terminado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de terminado en progreso_tutorial.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultima_interaccion",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa ultima interaccion en el modelo de progreso_tutorial.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "repeticiones",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa repeticiones en el modelo de progreso_tutorial.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "usuario_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_progreso_tutorial_usuario_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de usuario.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-04",
+     "titulo": "Autenticar con MFA y registrar dispositivo",
+     "endpoints": [
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/sesion/factores/totp",
+       "operationId": "iniciarEnrolamientoTotp"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/sesion/factores/totp/{factorId}/confirmacion",
+       "operationId": "confirmarEnrolamientoTotp"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/sesiones",
+       "operationId": "autenticar"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/sesiones/desafios",
+       "operationId": "abrirDesafioDeStepUp"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/sesiones/desafios/{desafioId}/verificacion",
+       "operationId": "verificarDesafioDeStepUp"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "tabla": "referencia_personal",
    "esquema": "identidad",
    "tipo": "NEGOCIO",
@@ -54988,6 +55559,84 @@
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones",
+       "operationId": "postularOrganizador"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/bandeja",
+       "operationId": "listarBandejaDeHabilitaciones"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/mia",
+       "operationId": "consultarMiExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
+       "operationId": "aprobarPostulacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
+       "operationId": "consultarExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
+       "operationId": "resolverHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
+       "operationId": "revisarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
+       "operationId": "consultarHabilitacionPersonal"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "consultarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "aceptarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica/firma",
+       "operationId": "firmarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "consultarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "habilitarOrganizador"
       }
      ]
     },
@@ -57038,16 +57687,6 @@
      },
      {
       "columna": "token_firma_id",
-      "tabla": "contrato_organizador",
-      "esquema": "organizador",
-      "columnaDestino": "id",
-      "restriccion": "fk_contrato_organizador_token_firma_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "token_firma_id",
       "tabla": "aceptacion_contrato",
       "esquema": "cumplimiento",
       "columnaDestino": "id",
@@ -57058,7 +57697,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de dispositivo, politica_token, token_verificacion, usuario. La referencian alcance_invitacion, aportes.enlace_pago_rapido, cumplimiento.aceptacion_contrato, entregas.confirmacion_recepcion, grupos.aceptacion_reglamento, grupos.invitacion, intento_validacion_token, notificaciones.enlace_pago_notificado, organizador.contrato_organizador, solicitud_recuperacion_acceso, token_verificacion. Reglas nombradas: uq_token_verificacion_idem, ck_token_refresco_familia, uq_token_refresco_vivo.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de dispositivo, politica_token, token_verificacion, usuario. La referencian alcance_invitacion, aportes.enlace_pago_rapido, cumplimiento.aceptacion_contrato, entregas.confirmacion_recepcion, grupos.aceptacion_reglamento, grupos.invitacion, intento_validacion_token, notificaciones.enlace_pago_notificado, solicitud_recuperacion_acceso, token_verificacion. Reglas nombradas: uq_token_verificacion_idem, ck_token_refresco_familia, uq_token_refresco_vivo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -57303,7 +57942,26 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/firma",
+       "operationId": "firmarContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/rescision",
+       "operationId": "rescindirContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/contratos",
+       "operationId": "emitirContrato"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-145",
@@ -57818,6 +58476,16 @@
       "esquema": "identidad",
       "columnaDestino": "id",
       "restriccion": "fk_solicitud_baja_usuario_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "usuario_id",
+      "tabla": "progreso_tutorial",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_progreso_tutorial_usuario_id",
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
@@ -58381,26 +59049,6 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "1:1",
       "obligatoria": true
-     },
-     {
-      "columna": "usuario_id",
-      "tabla": "solicitud_organizador",
-      "esquema": "organizador",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_organizador_usuario_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "revisada_por",
-      "tabla": "solicitud_organizador",
-      "esquema": "organizador",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_organizador_revisada_por",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
      },
      {
       "columna": "aplicada_por",
@@ -59033,26 +59681,6 @@
       "obligatoria": true
      },
      {
-      "columna": "usuario_id",
-      "tabla": "exencion_comision",
-      "esquema": "tarifas",
-      "columnaDestino": "id",
-      "restriccion": "fk_exencion_comision_usuario_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "autorizada_por",
-      "tabla": "exencion_comision",
-      "esquema": "tarifas",
-      "columnaDestino": "id",
-      "restriccion": "fk_exencion_comision_autorizada_por",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
       "columna": "aprobada_por",
       "tabla": "campana_promocional",
       "esquema": "tarifas",
@@ -59063,14 +59691,24 @@
       "obligatoria": true
      },
      {
+      "columna": "solicitada_por",
+      "tabla": "devolucion_comision",
+      "esquema": "tarifas",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_comision_solicitada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "autorizada_por",
       "tabla": "devolucion_comision",
       "esquema": "tarifas",
       "columnaDestino": "id",
       "restriccion": "fk_devolucion_comision_autorizada_por",
-      "alBorrar": "RESTRICT",
+      "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
-      "obligatoria": true
+      "obligatoria": false
      },
      {
       "columna": "usuario_id",
@@ -60164,7 +60802,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, conversaciones.adjunto_chat, conversaciones.boleto_tiempo_real, conversaciones.carpeta_chat, conversaciones.conversacion, conversaciones.denuncia_mensaje, conversaciones.mensaje_chat, conversaciones.mensaje_oculto, conversaciones.miembro_socio_chat, conversaciones.participante_conversacion, conversaciones.preferencia_chat, conversaciones.reaccion_chat, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.candidato_reemplazo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.canal_vinculado, notificaciones.notificacion, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, organizador.solicitud_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sugerencia_socio, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.exencion_comision, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, conversaciones.adjunto_chat, conversaciones.boleto_tiempo_real, conversaciones.carpeta_chat, conversaciones.conversacion, conversaciones.denuncia_mensaje, conversaciones.mensaje_chat, conversaciones.mensaje_oculto, conversaciones.miembro_socio_chat, conversaciones.participante_conversacion, conversaciones.preferencia_chat, conversaciones.reaccion_chat, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.candidato_reemplazo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.canal_vinculado, notificaciones.notificacion, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, progreso_tutorial, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sugerencia_socio, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
    "clasificacion": {
     "personales": 6,
     "financieros": 0,
@@ -64583,7 +65221,9 @@
     "negocio": "Alerta a operadores sobre hechos operativos críticos: una nueva alerta de monitoreo, un caso asignado, una ficha técnica pendiente de revisión o un fallo de despliegue. Puede dirigirse a un operador específico o a todo un rol (ej. ADMIN_PLATAFORMA, OFICIAL_CUMPLIMIENTO).",
     "porQue": "Sin este registro, los operadores no tendrían una campana de notificaciones real que les informe de eventos urgentes con enlace directo a la pantalla de resolución."
    },
-   "reglas": [],
+   "reglas": [
+    "uq_aviso_interno_clave"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -64676,6 +65316,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -64693,7 +65343,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema notificaciones; la escribe y la lee solo el servicio notificaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario.",
+   "sistema": "Vive en el esquema notificaciones; la escribe y la lee solo el servicio notificaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: uq_aviso_interno_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -68962,12 +69612,6 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/desembolsos/estado-de-las-firmas",
        "operationId": "consultarEstadoDeLasFirmas"
@@ -69010,8 +69654,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -69062,6 +69712,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -69072,6 +69728,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     },
@@ -74034,12 +74696,6 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/desembolsos/estado-de-las-firmas",
        "operationId": "consultarEstadoDeLasFirmas"
@@ -74418,8 +75074,7 @@
    "notaDeSistema": "UNIQUE (clave_idempotencia) en ambas; UNIQUE (referencia_externa) para que el mismo depósito bancario no se acredite dos veces. En retiro, UNIQUE (retencion_id): una retención respalda un solo retiro.",
    "reglas": [
     "uq_retiro_idem",
-    "ck_retiro_mfa",
-    "ck_retiro_doble_aprobacion"
+    "ck_retiro_mfa"
    ],
    "columnas": [
     {
@@ -74578,16 +75233,6 @@
      "sensibilidad": "NINGUNA"
     },
     {
-     "nombre": "requiere_doble_aprobacion",
-     "tipo": "BOOLEAN",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa requiere doble aprobacion en el modelo de orden_retiro.",
-     "origenNegocio": "convencion",
-     "sistema": "BOOLEAN, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
      "nombre": "ventana_enfriamiento_hasta",
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
@@ -74595,6 +75240,16 @@
      "negocio": "Atributo que representa ventana enfriamiento hasta en el modelo de orden_retiro.",
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_retencion",
+     "tipo": "VARCHAR(40)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo retencion en el modelo de orden_retiro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -74735,7 +75390,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.proveedor_pago, cuenta_billetera, identidad.usuario, instrumento_fondeo, retencion_saldo, transaccion_billetera. La referencian solicitud_cierre_billetera. Reglas nombradas: uq_retiro_idem, ck_retiro_mfa, ck_retiro_doble_aprobacion.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.proveedor_pago, cuenta_billetera, identidad.usuario, instrumento_fondeo, retencion_saldo, transaccion_billetera. La referencian solicitud_cierre_billetera. Reglas nombradas: uq_retiro_idem, ck_retiro_mfa.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -74788,12 +75443,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -75994,12 +76643,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -77637,8 +78280,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -77661,6 +78310,12 @@
        "metodo": "GET",
        "ruta": "/reclamos",
        "operationId": "listarBandejaDeReclamos"
+      },
+      {
+       "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
       },
       {
        "servicio": "cumplimiento",
@@ -77687,6 +78342,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -77697,6 +78358,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     },
@@ -78158,591 +78825,6 @@
    ]
   },
   {
-   "tabla": "capacitacion_organizador",
-   "esquema": "organizador",
-   "tipo": "NEGOCIO",
-   "modulo": "07",
-   "nombreModulo": "Organizador y Automatización",
-   "servicio": "organizador",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "Los módulos de formación que el organizador completó, con su nota y vigencia.",
-    "negocio": "La mayoría de los problemas de un organizador no son mala fe: son desconocimiento. No sabe cómo manejar a alguien que se atrasa, no entiende qué puede y qué no puede decidir solo, no sabe cómo se calcula una liquidación. La capacitación reduce incidentes y le da a la plataforma un argumento sólido cuando tiene que sancionar: *se te capacitó en esto, aprobaste con esta nota, y aun así lo hiciste mal.*\n\nUn contenido se vuelve obligatorio en este modelo: que administrar no se cobra, y que pedir dinero por fuera de la plataforma es causal de inhabilitación.\n\nvigenteHasta obliga a recertificar cuando cambian las reglas.",
-    "porQue": "Sin registro de capacitación no se puede exigir formación como requisito ni distinguir el error de buena fe del incumplimiento consciente."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "organizador_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "organizador",
-     "negocio": "Referencia por clave foránea a la entidad organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a organizador, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "organizador"
-    },
-    {
-     "nombre": "modulo",
-     "tipo": "VARCHAR(80)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa modulo en el modelo de capacitacion_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(80), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "completada_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de completada en capacitacion_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "puntaje_evaluacion",
-     "tipo": "DECIMAL(5,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa puntaje evaluacion en el modelo de capacitacion_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(5,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "aprobada",
-     "tipo": "BOOLEAN",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa aprobada en el modelo de capacitacion_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "BOOLEAN, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "vigente_hasta",
-     "tipo": "DATE",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Hasta cuándo rigió esta versión; vacía mientras sigue vigente.",
-     "origenNegocio": "convencion",
-     "sistema": "DATE, opcional.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [
-     {
-      "columna": "organizador_id",
-      "tabla": "organizador",
-      "esquema": "organizador",
-      "columnaDestino": "id",
-      "restriccion": "fk_capacitacion_organizador_organizador_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     }
-    ],
-    "entrantes": []
-   },
-   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-90",
-     "titulo": "Postular a organizador y habilitarse",
-     "endpoints": [
-      {
-       "servicio": "kyc",
-       "metodo": "POST",
-       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
-       "operationId": "comprobarDiligenciaReforzada"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "tabla": "contrato_organizador",
-   "esquema": "organizador",
-   "tipo": "NEGOCIO",
-   "modulo": "07",
-   "nombreModulo": "Organizador y Automatización",
-   "servicio": "organizador",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "El contrato firmado entre el organizador y la plataforma, versionado y sellado con hash.",
-    "negocio": "Es el documento que hace exigibles las obligaciones del organizador y que fundamenta las causalesRescision. Cuando hay que deshabilitar a alguien, la pregunta legal es \"¿en base a qué?\", y la respuesta es este contrato, en la versión que firmó, con su hash y su token de firma.\n\nCon la comisión eliminada, este contrato carga el peso de la regla. Es donde queda escrito, firmado y fechado que el organizador (a) no custodia fondos y (b) no percibe contraprestación por administrar, ni dentro ni fuera de la plataforma. Si alguien cobra \"por debajo\" a los participantes, está violando el contrato de forma documentada, y eso es lo que sostiene la inhabilitación.",
-    "porQue": "Sin contrato firmado y versionado, la relación con el organizador es informal, y sancionarlo o darlo de baja queda sin fundamento."
-   },
-   "reglas": [
-    "ck_contrato_org_vigencia",
-    "ck_contrato_org_rescision",
-    "ck_contrato_org_firma",
-    "ex_contrato_org_vigente"
-   ],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "organizador_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "organizador",
-     "negocio": "Referencia por clave foránea a la entidad organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a organizador, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "organizador"
-    },
-    {
-     "nombre": "version",
-     "tipo": "VARCHAR(20)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(20), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "contenido_hash",
-     "tipo": "VARCHAR(64)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Resumen criptográfico SHA-256 para verificación inmutable de contenido.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(64), obligatoria, sensibilidad derivado.",
-     "sensibilidad": "DERIVADO"
-    },
-    {
-     "nombre": "obligaciones",
-     "tipo": "TEXT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa obligaciones en el modelo de contrato_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "TEXT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "causales_rescision",
-     "tipo": "TEXT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa causales rescision en el modelo de contrato_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "TEXT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "firmado_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de firmado en contrato_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "token_firma_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "token_verificacion",
-     "negocio": "Referencia por clave foránea a la entidad token_verificacion.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a token_verificacion, sensibilidad secreto.",
-     "sensibilidad": "SECRETO",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "vigente_desde",
-     "tipo": "DATE",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan.",
-     "origenNegocio": "convencion",
-     "sistema": "DATE, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "vigente_hasta",
-     "tipo": "DATE",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Hasta cuándo rigió esta versión; vacía mientras sigue vigente.",
-     "origenNegocio": "convencion",
-     "sistema": "DATE, opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "rescindido_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de rescindido en contrato_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "motivo_rescision",
-     "tipo": "VARCHAR(300)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa motivo rescision en el modelo de contrato_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(300), opcional.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [
-     {
-      "columna": "organizador_id",
-      "tabla": "organizador",
-      "esquema": "organizador",
-      "columnaDestino": "id",
-      "restriccion": "fk_contrato_organizador_organizador_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "token_firma_id",
-      "tabla": "token_verificacion",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_contrato_organizador_token_firma_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     }
-    ],
-    "entrantes": []
-   },
-   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.token_verificacion, organizador. Reglas nombradas: ck_contrato_org_vigencia, ck_contrato_org_rescision, ck_contrato_org_firma, ex_contrato_org_vigente.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 0,
-    "secretos": 1,
-    "derivados": 1
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-91",
-     "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": []
-    },
-    {
-     "casoDeUso": "CU-93",
-     "titulo": "Sancionar al organizador y resolver su apelación",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/sanciones/{sancionId}/apelacion",
-       "operationId": "apelarSancion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/sanciones/{sancionId}/resolucion",
-       "operationId": "resolverApelacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/sanciones",
-       "operationId": "sancionarOrganizador"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "tabla": "decision_habilitacion",
-   "esquema": "organizador",
-   "tipo": "NEGOCIO",
-   "modulo": "07",
-   "nombreModulo": "Organizador y Automatización",
-   "servicio": "organizador",
-   "appendOnly": true,
-   "negocio": {
-    "queEs": "Cada resolución sobre una postulación a organizador: aprobar, rechazar y, en revisión, confirmar o revocar.",
-    "negocio": "Que habilitar a alguien para administrar grupos de plata ajena sea una decisión registrada, con autor y motivo, y que una revocación posterior quede tan documentada como la aprobación.",
-    "porQue": "Sin ella, la habilitación sería un estado en la solicitud: se perdería quién aprobó, con qué requisitos cumplidos y por qué se revocó después."
-   },
-   "notaDeSistema": "Append-only. fase ∈ RESOLUCION/REVISION y decision ∈ APROBAR/RECHAZAR/CONFIRMAR/REVOCAR. revision crece por solicitud. El motivo no puede ser vacío. evidencia_requisitos conserva qué se verificó. La escritura pasa por un solo lugar (BitacoraDeHabilitacion), así ninguna resolución queda fuera del historial.\n\n*Fuente: CU-90; docs/Restricciones.md; servicios/organizador/.../BitacoraDeHabilitacion.java.*",
-   "reglas": [
-    "ck_decision_habilitacion_fase",
-    "ck_decision_habilitacion_resultado",
-    "ck_decision_habilitacion_revision",
-    "ck_decision_habilitacion_motivo",
-    "ck_decision_habilitacion_coherencia",
-    "uq_decision_habilitacion_resolucion"
-   ],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "solicitud_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Identificador de referencia para el concepto de solicitud en decision_habilitacion.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, índice b-tree.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "clave_idempotencia",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, restricción única.",
-     "sensibilidad": "NINGUNA",
-     "unica": true
-    },
-    {
-     "nombre": "fase",
-     "tipo": "VARCHAR(15)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa fase en el modelo de decision_habilitacion.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(15), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "decision",
-     "tipo": "VARCHAR(15)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa decision en el modelo de decision_habilitacion.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(15), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "actor_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Identificador de referencia para el concepto de actor en decision_habilitacion.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "motivo",
-     "tipo": "VARCHAR(1000)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(1000), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "revision",
-     "tipo": "INTEGER",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa revision en el modelo de decision_habilitacion.",
-     "origenNegocio": "convencion",
-     "sistema": "INTEGER, obligatoria, restricción única.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "organizador_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Identificador de referencia para el concepto de organizador en decision_habilitacion.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "evidencia_requisitos",
-     "tipo": "TEXT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa evidencia requisitos en el modelo de decision_habilitacion.",
-     "origenNegocio": "convencion",
-     "sistema": "TEXT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "ocurrida_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de ocurrida en decision_habilitacion.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "correlacion_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Identificador de referencia para el concepto de correlacion en decision_habilitacion.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [],
-    "entrantes": []
-   },
-   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: ck_decision_habilitacion_fase, ck_decision_habilitacion_resultado, ck_decision_habilitacion_revision, ck_decision_habilitacion_motivo, ck_decision_habilitacion_coherencia, uq_decision_habilitacion_resolucion.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-90",
-     "titulo": "Postular a organizador y habilitarse",
-     "endpoints": [
-      {
-       "servicio": "kyc",
-       "metodo": "POST",
-       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
-       "operationId": "comprobarDiligenciaReforzada"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "tabla": "diligencia_reforzada_comprobada",
-   "esquema": "organizador",
-   "tipo": "NEGOCIO",
-   "modulo": "07",
-   "nombreModulo": "Organizador y Automatización",
-   "servicio": "organizador",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "La constancia local de que kyc confirmó, para una persona, la verificación que presentó como diligencia reforzada al postular.",
-    "negocio": "R-UIF-09: sin diligencia reforzada no se administra plata ajena. Desde que el expediente vive en kyc (H4.S3.M3), organizador no puede apuntar una FK a su tabla (regla 98.1.1). Antes de aceptar la postulación le pregunta a kyc y deja acá lo que le contestaron. solicitud_organizador.kyc_reforzado_id apunta a esta tabla, así que la base sigue rechazando un identificador que nadie comprobó.",
-    "porQue": "Sin ella, cualquier UUID pasaba como diligencia reforzada una vez cortada la FK: el control quedaba solo en el código y una escritura directa lo salteaba.\n\n- id: el identificador de la verificación en kyc, referencia lógica y no FK.\n- usuarioId: la persona para la que kyc dijo que la verificación es suya.\n- nivel: el nivel que informó kyc. Queda vacío en las filas heredadas de antes del corte.\n- comprobadaEn: cuándo se comprobó, o la fecha de la solicitud en las filas heredadas."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "el identificador de la verificación en kyc, referencia lógica y no FK.",
-     "origenNegocio": "ficha",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "usuario_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "negocio": "la persona para la que kyc dijo que la verificación es suya.",
-     "origenNegocio": "ficha",
-     "sistema": "UUID, obligatoria, índice b-tree.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "nivel",
-     "tipo": "VARCHAR(15)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "el nivel que informó kyc. Queda vacío en las filas heredadas de antes del corte.",
-     "origenNegocio": "ficha",
-     "sistema": "VARCHAR(15), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "comprobada_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": false,
-     "pk": false,
-     "negocio": "cuándo se comprobó, o la fecha de la solicitud en las filas heredadas.",
-     "origenNegocio": "ficha",
-     "sistema": "TIMESTAMPTZ, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [],
-    "entrantes": [
-     {
-      "columna": "kyc_reforzado_id",
-      "tabla": "solicitud_organizador",
-      "esquema": "organizador",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_organizador_kyc_reforzado_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     }
-    ]
-   },
-   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian solicitud_organizador.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": []
-  },
-  {
    "tabla": "ejecucion_tarea",
    "esquema": "organizador",
    "tipo": "NEGOCIO",
@@ -79091,7 +79173,14 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/evaluaciones",
+       "operationId": "evaluarDesempeno"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-93",
@@ -79454,7 +79543,14 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/evaluaciones",
+       "operationId": "evaluarDesempeno"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-98",
@@ -79684,26 +79780,6 @@
      },
      {
       "columna": "organizador_id",
-      "tabla": "capacitacion_organizador",
-      "esquema": "organizador",
-      "columnaDestino": "id",
-      "restriccion": "fk_capacitacion_organizador_organizador_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "organizador_id",
-      "tabla": "contrato_organizador",
-      "esquema": "organizador",
-      "columnaDestino": "id",
-      "restriccion": "fk_contrato_organizador_organizador_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "organizador_id",
       "tabla": "evaluacion_desempeno",
       "esquema": "organizador",
       "columnaDestino": "id",
@@ -79724,7 +79800,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian capacitacion_organizador, contrato_organizador, evaluacion_desempeno, grupos.grupo, sancion_organizador. Reglas nombradas: ck_organizador_moneda.",
+   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian evaluacion_desempeno, grupos.grupo, sancion_organizador. Reglas nombradas: ck_organizador_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -79741,18 +79817,122 @@
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones",
+       "operationId": "postularOrganizador"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/bandeja",
+       "operationId": "listarBandejaDeHabilitaciones"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/mia",
+       "operationId": "consultarMiExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
+       "operationId": "aprobarPostulacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
+       "operationId": "consultarExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
+       "operationId": "resolverHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
+       "operationId": "revisarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
+       "operationId": "consultarHabilitacionPersonal"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "consultarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "aceptarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica/firma",
+       "operationId": "firmarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "consultarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "habilitarOrganizador"
       }
      ]
     },
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/firma",
+       "operationId": "firmarContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/rescision",
+       "operationId": "rescindirContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/contratos",
+       "operationId": "emitirContrato"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/evaluaciones",
+       "operationId": "evaluarDesempeno"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-110",
@@ -79975,129 +80155,6 @@
        "metodo": "POST",
        "ruta": "/automatizacion/tareas/{tareaId}/ejecuciones",
        "operationId": "anotarEjecucion"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "tabla": "requisito_habilitacion",
-   "esquema": "organizador",
-   "tipo": "NEGOCIO",
-   "modulo": "07",
-   "nombreModulo": "Organizador y Automatización",
-   "servicio": "organizador",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "El catálogo de requisitos por nivel: KYC, reputación, antigüedad, capacitación, garantía económica.",
-    "negocio": "Permite endurecer o relajar la barrera de entrada según la etapa del negocio y según lo que la experiencia enseñe. Si aparece un patrón de organizadores nuevos que fallan en el primer grupo, se sube la antigüedad mínima sin desplegar código.\n\nGARANTIA_ECONOMICA como tipo es relevante: para niveles altos se puede exigir un depósito que responda si su gestión genera pérdidas. Sin comisión que retener, es el único mecanismo económico que alinea el interés del organizador con el del grupo.",
-    "porQue": "Con requisitos hardcodeados, cada ajuste es un release y no queda registro de qué se le exigió a un organizador habilitado hace un año."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "codigo",
-     "tipo": "VARCHAR(40)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(40), obligatoria, restricción única.",
-     "sensibilidad": "NINGUNA",
-     "unica": true
-    },
-    {
-     "nombre": "descripcion",
-     "tipo": "VARCHAR(200)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Detalle descriptivo que explica el contenido, propósito o contexto de la entidad.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(200), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "tipo",
-     "tipo": "VARCHAR(25)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Subtipo o modalidad específica que determina las reglas operativas aplicables al registro.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(25), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "valor_minimo",
-     "tipo": "DECIMAL(12,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa valor minimo en el modelo de requisito_habilitacion.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(12,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "es_obligatorio",
-     "tipo": "BOOLEAN",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Indicador booleano que señala si obligatorio en requisito_habilitacion.",
-     "origenNegocio": "convencion",
-     "sistema": "BOOLEAN, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "nivel_requerido",
-     "tipo": "VARCHAR(15)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa nivel requerido en el modelo de requisito_habilitacion.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(15), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "activo",
-     "tipo": "BOOLEAN",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Indicador booleano que determina si el registro se encuentra actualmente operativo.",
-     "origenNegocio": "convencion",
-     "sistema": "BOOLEAN, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [],
-    "entrantes": []
-   },
-   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-90",
-     "titulo": "Postular a organizador y habilitarse",
-     "endpoints": [
-      {
-       "servicio": "kyc",
-       "metodo": "POST",
-       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
-       "operationId": "comprobarDiligenciaReforzada"
       }
      ]
     }
@@ -80358,199 +80415,6 @@
    "operaciones": []
   },
   {
-   "tabla": "solicitud_organizador",
-   "esquema": "organizador",
-   "tipo": "NEGOCIO",
-   "modulo": "07",
-   "nombreModulo": "Organizador y Automatización",
-   "servicio": "organizador",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "La postulación de un usuario para ser habilitado como organizador.",
-    "negocio": "Es la puerta de entrada, y tiene que ser una puerta real: quien administra plata ajena tiene que pasar un filtro, cobre o no cobre. La solicitud guarda motivación, experiencia declarada, referencias, el KYC reforzado y puntajeReputacionAlSolicitar: con qué historial se lo aceptó.\n\nSin comisión de por medio, motivacion gana peso en la evaluación: hay que entender por qué alguien quiere asumir el trabajo sin retribución. Los motivos legítimos abundan (organiza el pasanaku de su oficina, de su familia, de su gremio), pero es exactamente la pregunta que hay que hacerle a quien no tiene vínculo previo con el grupo que quiere administrar.\n\nmotivoRechazo y revisadaPor cierran el proceso: el rechazo tiene autor y fundamento, y el postulante sabe qué le faltó para volver a intentar.",
-    "porQue": "Sin solicitud formal, ser organizador sería marcar una casilla, y la plataforma estaría entregando la administración de dinero ajeno sin evaluación ni registro de quién autorizó qué."
-   },
-   "reglas": [
-    "uq_solicitud_organizador_pendiente",
-    "ck_solicitud_org_resuelta",
-    "ck_solicitud_org_rechazo_motivado"
-   ],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "usuario_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "motivacion",
-     "tipo": "TEXT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa motivacion en el modelo de solicitud_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "TEXT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "experiencia_declarada",
-     "tipo": "TEXT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa experiencia declarada en el modelo de solicitud_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "TEXT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "kyc_reforzado_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "diligencia_reforzada_comprobada",
-     "negocio": "Referencia por clave foránea a la entidad diligencia_reforzada_comprobada.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a diligencia_reforzada_comprobada.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "organizador"
-    },
-    {
-     "nombre": "puntaje_reputacion_al_solicitar",
-     "tipo": "DECIMAL(6,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa puntaje reputacion al solicitar en el modelo de solicitud_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(6,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "estado",
-     "tipo": "VARCHAR(15)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(15), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "revisada_por",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Referencia por clave foránea a la entidad usuario.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a usuario.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "motivo_rechazo",
-     "tipo": "VARCHAR(300)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa motivo rechazo en el modelo de solicitud_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(300), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "fecha_solicitud",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de solicitud en solicitud_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "fecha_resolucion",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de resolucion en solicitud_organizador.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, opcional.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [
-     {
-      "columna": "usuario_id",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_organizador_usuario_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "kyc_reforzado_id",
-      "tabla": "diligencia_reforzada_comprobada",
-      "esquema": "organizador",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_organizador_kyc_reforzado_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "revisada_por",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_organizador_revisada_por",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     }
-    ],
-    "entrantes": []
-   },
-   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de diligencia_reforzada_comprobada, identidad.usuario. Reglas nombradas: uq_solicitud_organizador_pendiente, ck_solicitud_org_resuelta, ck_solicitud_org_rechazo_motivado.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-90",
-     "titulo": "Postular a organizador y habilitarse",
-     "endpoints": [
-      {
-       "servicio": "kyc",
-       "metodo": "POST",
-       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
-       "operationId": "comprobarDiligenciaReforzada"
-      }
-     ]
-    }
-   ]
-  },
-  {
    "tabla": "tarea_automatizada",
    "esquema": "organizador",
    "tipo": "NEGOCIO",
@@ -80778,11 +80642,11 @@
      "sensibilidad": "NINGUNA"
     },
     {
-     "nombre": "organizador_id",
+     "nombre": "usuario_creador_id",
      "tipo": "UUID",
      "nulable": true,
      "pk": false,
-     "negocio": "Identificador de referencia para el concepto de organizador en anunciante.",
+     "negocio": "Identificador de referencia para el concepto de usuario creador en anunciante.",
      "origenNegocio": "convencion",
      "sistema": "UUID, opcional, índice b-tree.",
      "sensibilidad": "NINGUNA"
@@ -80798,6 +80662,16 @@
      "sistema": "UUID, opcional, referencia a socio_comercial, índice b-tree.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "usuario_dueno_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de usuario dueno en anunciante.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "razon_social_facturacion",
@@ -86492,7 +86366,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "No cobrar, con nombre y apellido.",
-    "negocio": "Toda plataforma termina regalando comisiones: por campaña, por cortesía tras un error, por convenio institucional. La diferencia entre hacerlo bien y hacerlo mal es si queda registro de quién lo autorizó, por qué motivo, con qué tope y hasta cuándo.\n\ncampana_promocional agrega presupuesto: una promoción con presupuesto_maximo se apaga sola cuando lo consume, en vez de descubrirse a fin de mes.",
+    "negocio": "Toda plataforma termina regalando comisiones: por campaña o por cortesía tras un error. La diferencia entre hacerlo bien y hacerlo mal es si queda registro de por qué motivo, con qué tope y hasta cuándo.\n\n> Retirada (D21, H3.S8.M3). La comisión de Pasanaku es un porcentaje único sobre la > cuota, sin descuentos ni exenciones: la tabla exencion_comision y el estado de devengo > EXONERADO salieron del modelo (expandir, migrar, contraer; regla 97.3.5).\n\ncampana_promocional agrega presupuesto: una promoción con presupuesto_maximo se apaga sola cuando lo consume, en vez de descubrirse a fin de mes.",
     "porQue": "Porque sin ellas la exención se implementa como un monto = 0 a mano, y entonces es imposible distinguir \"no correspondía cobrar\" de \"alguien no cobró\"."
    },
    "reglas": [],
@@ -87268,7 +87142,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "No cobrar, con nombre y apellido.",
-    "negocio": "Toda plataforma termina regalando comisiones: por campaña, por cortesía tras un error, por convenio institucional. La diferencia entre hacerlo bien y hacerlo mal es si queda registro de quién lo autorizó, por qué motivo, con qué tope y hasta cuándo.\n\ncampana_promocional agrega presupuesto: una promoción con presupuesto_maximo se apaga sola cuando lo consume, en vez de descubrirse a fin de mes.",
+    "negocio": "Toda plataforma termina regalando comisiones: por campaña o por cortesía tras un error. La diferencia entre hacerlo bien y hacerlo mal es si queda registro de por qué motivo, con qué tope y hasta cuándo.\n\n> Retirada (D21, H3.S8.M3). La comisión de Pasanaku es un porcentaje único sobre la > cuota, sin descuentos ni exenciones: la tabla exencion_comision y el estado de devengo > EXONERADO salieron del modelo (expandir, migrar, contraer; regla 97.3.5).\n\ncampana_promocional agrega presupuesto: una promoción con presupuesto_maximo se apaga sola cuando lo consume, en vez de descubrirse a fin de mes.",
     "porQue": "Porque sin ellas la exención se implementa como un monto = 0 a mano, y entonces es imposible distinguir \"no correspondía cobrar\" de \"alguien no cobró\"."
    },
    "reglas": [],
@@ -88165,20 +88039,10 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
-     },
-     {
-      "columna": "concepto_tarifa_id",
-      "tabla": "exencion_comision",
-      "esquema": "tarifas",
-      "columnaDestino": "id",
-      "restriccion": "fk_exencion_comision_concepto_tarifa_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.tarifario, catalogo_hecho_generador, nucleo_financiero.cuenta_contable, politica_redondeo. La referencian cotizacion_comision, devengo_comision, exencion_comision, regla_tarifa. Reglas nombradas: ck_concepto_metodo, ck_concepto_piso_techo, ck_concepto_precio_final.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.tarifario, catalogo_hecho_generador, nucleo_financiero.cuenta_contable, politica_redondeo. La referencian cotizacion_comision, devengo_comision, regla_tarifa. Reglas nombradas: ck_concepto_metodo, ck_concepto_piso_techo, ck_concepto_precio_final.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -89116,7 +88980,7 @@
    "appendOnly": true,
    "negocio": {
     "queEs": "El hecho económico: la plataforma ganó esta comisión, por esta operación, en esta fecha.",
-    "negocio": "Es el ingreso, separado del cobro. La distinción importa: se puede haber devengado y no cobrado (el usuario no tenía saldo), o haber devengado y devuelto (la entrega se anuló). Contablemente son situaciones distintas y el estado las distingue: DEVENGADO, COBRADO_PARCIAL, COBRADO, EXONERADO, DEVUELTO, INCOBRABLE, REVERSADO.\n\nperiodo_contable permite cerrar meses; asiento_contable_id conecta con la doble partida de M3, donde el ingreso impacta contra la cuenta configurada en el concepto.",
+    "negocio": "Es el ingreso, separado del cobro. La distinción importa: se puede haber devengado y no cobrado (el usuario no tenía saldo), o haber devengado y devuelto (la entrega se anuló). Contablemente son situaciones distintas y el estado las distingue: DEVENGADO, COBRADO_PARCIAL, COBRADO, DEVUELTO, INCOBRABLE, REVERSADO.\n\nperiodo_contable permite cerrar meses; asiento_contable_id conecta con la doble partida de M3, donde el ingreso impacta contra la cuenta configurada en el concepto.",
     "porQue": "Porque mezclar devengo y cobro produce el error clásico: reconocer como ingreso lo que nunca se cobró, o perder de vista lo cobrado que había que devolver."
    },
    "notaDeSistema": "append-only. UNIQUE (clave_idempotencia) y UNIQUE (referencia_tipo, referencia_id, concepto_tarifa_id): la misma entrega no puede devengar dos veces la misma comisión, ni siquiera si el evento se procesa dos veces.",
@@ -89522,8 +89386,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -89542,7 +89412,26 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/firma",
+       "operationId": "firmarContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/rescision",
+       "operationId": "rescindirContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/contratos",
+       "operationId": "emitirContrato"
+      }
+     ]
     }
    ]
   },
@@ -89559,6 +89448,8 @@
     "negocio": "La devolución tipifica el motivo —entrega anulada, error de tarifa, reclamo procedente, falla de servicio— porque cada uno alimenta un indicador distinto: los errores de tarifa son deuda técnica, las fallas de servicio son riesgo operativo, y los reclamos procedentes son el indicador que mira el defensor del consumidor financiero.\n\nLa cuenta por cobrar conecta con la gestión de cobranza (M8), reutilizando toda la maquinaria que ya existe para la mora de aportes."
    },
    "reglas": [
+    "ck_devolucion_comision_cuatro_ojos",
+    "ck_devolucion_comision_autorizante",
     "uq_devolucion_comision_clave"
    ],
    "columnas": [
@@ -89609,14 +89500,26 @@
      "esquemaReferencia": "cumplimiento"
     },
     {
-     "nombre": "autorizada_por",
+     "nombre": "solicitada_por",
      "tipo": "UUID",
-     "nulable": false,
+     "nulable": true,
      "pk": false,
      "referencia": "usuario",
      "negocio": "Referencia por clave foránea a la entidad usuario.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "autorizada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
     },
@@ -89734,14 +89637,24 @@
       "obligatoria": false
      },
      {
+      "columna": "solicitada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_comision_solicitada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "autorizada_por",
       "tabla": "usuario",
       "esquema": "identidad",
       "columnaDestino": "id",
       "restriccion": "fk_devolucion_comision_autorizada_por",
-      "alBorrar": "RESTRICT",
+      "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
-      "obligatoria": true
+      "obligatoria": false
      }
     ],
     "entrantes": [
@@ -89767,7 +89680,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cumplimiento.reclamo_cliente, devengo_comision, identidad.usuario, nucleo_financiero.transaccion_billetera. La referencian cumplimiento.reclamo_cliente, nota_credito_debito. Reglas nombradas: uq_devolucion_comision_clave.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cumplimiento.reclamo_cliente, devengo_comision, identidad.usuario, nucleo_financiero.transaccion_billetera. La referencian cumplimiento.reclamo_cliente, nota_credito_debito. Reglas nombradas: ck_devolucion_comision_cuatro_ojos, ck_devolucion_comision_autorizante, uq_devolucion_comision_clave.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -89782,8 +89695,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -89796,6 +89715,12 @@
        "metodo": "GET",
        "ruta": "/reclamos",
        "operationId": "listarBandejaDeReclamos"
+      },
+      {
+       "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
       },
       {
        "servicio": "cumplimiento",
@@ -90340,315 +90265,6 @@
    ]
   },
   {
-   "tabla": "exencion_comision",
-   "esquema": "tarifas",
-   "tipo": "NEGOCIO",
-   "modulo": "11",
-   "nombreModulo": "Tarifas, Comisiones, Impuestos y Facturación",
-   "servicio": "tarifas",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "No cobrar, con nombre y apellido.",
-    "negocio": "Toda plataforma termina regalando comisiones: por campaña, por cortesía tras un error, por convenio institucional. La diferencia entre hacerlo bien y hacerlo mal es si queda registro de quién lo autorizó, por qué motivo, con qué tope y hasta cuándo.\n\ncampana_promocional agrega presupuesto: una promoción con presupuesto_maximo se apaga sola cuando lo consume, en vez de descubrirse a fin de mes.",
-    "porQue": "Porque sin ellas la exención se implementa como un monto = 0 a mano, y entonces es imposible distinguir \"no correspondía cobrar\" de \"alguien no cobró\"."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "usuario_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a usuario.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "grupo_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "grupo",
-     "negocio": "Referencia al grupo de pasanaku en el que se enmarca esta operación.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a grupo.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "grupos"
-    },
-    {
-     "nombre": "concepto_tarifa_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "concepto_tarifa",
-     "negocio": "Referencia por clave foránea a la entidad concepto_tarifa.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a concepto_tarifa.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "tarifas"
-    },
-    {
-     "nombre": "segmento_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "segmento_comercial",
-     "negocio": "Referencia por clave foránea a la entidad segmento_comercial.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a segmento_comercial.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "tarifas"
-    },
-    {
-     "nombre": "autorizada_por",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Referencia por clave foránea a la entidad usuario.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "alcance",
-     "tipo": "VARCHAR(15)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa alcance en el modelo de exencion_comision.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(15), obligatoria, índice b-tree.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "motivo",
-     "tipo": "VARCHAR(25)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(25), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "justificacion",
-     "tipo": "VARCHAR(300)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa justificacion en el modelo de exencion_comision.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(300), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "porcentaje_exencion",
-     "tipo": "DECIMAL(5,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Tasa porcentual o alícuota aplicable a exencion.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(5,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "monto_tope",
-     "tipo": "DECIMAL(12,2)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Importe monetario correspondiente a tope en exencion_comision.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(12,2), opcional, sensibilidad financiero.",
-     "sensibilidad": "FINANCIERO"
-    },
-    {
-     "nombre": "vigente_desde",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "vigente_hasta",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Hasta cuándo rigió esta versión; vacía mientras sigue vigente.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "activa",
-     "tipo": "BOOLEAN",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Indicador booleano que determina si la entidad se encuentra actualmente operativa.",
-     "origenNegocio": "convencion",
-     "sistema": "BOOLEAN, obligatoria, índice b-tree.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [
-     {
-      "columna": "usuario_id",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_exencion_comision_usuario_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "grupo_id",
-      "tabla": "grupo",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_exencion_comision_grupo_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "concepto_tarifa_id",
-      "tabla": "concepto_tarifa",
-      "esquema": "tarifas",
-      "columnaDestino": "id",
-      "restriccion": "fk_exencion_comision_concepto_tarifa_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "segmento_id",
-      "tabla": "segmento_comercial",
-      "esquema": "tarifas",
-      "columnaDestino": "id",
-      "restriccion": "fk_exencion_comision_segmento_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "autorizada_por",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_exencion_comision_autorizada_por",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     }
-    ],
-    "entrantes": []
-   },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de concepto_tarifa, grupos.grupo, identidad.usuario, segmento_comercial.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 1,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-16",
-     "titulo": "Cerrar billetera y devolver saldo",
-     "endpoints": [
-      {
-       "servicio": "grupos",
-       "metodo": "GET",
-       "ruta": "/grupos/participantes/{usuarioId}/actividad",
-       "operationId": "consultarActividad"
-      },
-      {
-       "servicio": "nucleo-financiero",
-       "metodo": "POST",
-       "ruta": "/billetera/cierres",
-       "operationId": "solicitarCierreBilletera"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-30",
-     "titulo": "Cotizar la comisión antes de operar",
-     "endpoints": [
-      {
-       "servicio": "nucleo-financiero",
-       "metodo": "POST",
-       "ruta": "/billetera/cotizaciones",
-       "operationId": "cotizarOperacion"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/cotizaciones",
-       "operationId": "cotizarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/cotizaciones/{cotizacionId}/aceptacion",
-       "operationId": "aceptarCotizacion"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-31",
-     "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-36",
-     "titulo": "Segmentar comercialmente y aplicar precio diferenciado",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/tarifas/precios/resolver",
-       "operationId": "resolverPrecio"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/tarifas/segmentos",
-       "operationId": "crearSegmento"
-      }
-     ]
-    }
-   ]
-  },
-  {
    "tabla": "factura_electronica",
    "esquema": "tarifas",
    "tipo": "NEGOCIO",
@@ -91041,8 +90657,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -91642,8 +91264,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     }
@@ -92348,20 +91976,10 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
-     },
-     {
-      "columna": "segmento_id",
-      "tabla": "exencion_comision",
-      "esquema": "tarifas",
-      "columnaDestino": "id",
-      "restriccion": "fk_exencion_comision_segmento_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian asignacion_tarifario, exencion_comision.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian asignacion_tarifario.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -95009,6 +94627,109 @@
    ]
   },
   {
+   "tabla": "logro_de_grupo",
+   "esquema": "transparencia",
+   "tipo": "NEGOCIO",
+   "modulo": "06",
+   "nombreModulo": "Transparencia y Reputación",
+   "servicio": "transparencia",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "El logro colectivo «Grupo perfecto» (codigo): un grupo cerró un ciclo con todas las personas puntuales en todos sus periodos. Una fila por grupo y ciclo, con una clave_idempotencia determinista (GRUPO_PERFECTO:<grupo>:<ciclo>).",
+    "negocio": "La insignia individual premia a una persona; este logro premia al grupo entero y es lo que habilita devolver el fondo antes y subir de nivel a todos. Como mueve plata y reputación, no puede otorgarse dos veces: el índice UNIQUE de la clave decide, no un SELECT previo, así un reintento del evento de cierre no duplica nada.\n\nLa tabla es append-only: un logro no se edita ni se borra; si hubiera que corregirlo, se corrige con otro hecho, nunca con un UPDATE.",
+    "porQue": "Sin registro propio, «Grupo perfecto» sería un cálculo que cada lectura repite y que puede dar distinto con el tiempo. Persistirlo lo vuelve un hecho auditable y verificable, y da un punto único desde el cual garantia actúa."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "grupo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "grupo",
+     "negocio": "Referencia al grupo de pasanaku en el que se enmarca esta operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a grupo, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "grupos"
+    },
+    {
+     "nombre": "ciclo",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa ciclo en el modelo de logro_de_grupo.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "otorgado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de otorgado en logro_de_grupo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "grupo_id",
+      "tabla": "grupo",
+      "esquema": "grupos",
+      "columnaDestino": "id",
+      "restriccion": "fk_logro_de_grupo_grupo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de grupos.grupo.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "metrica_grupo",
    "esquema": "transparencia",
    "tipo": "NEGOCIO",
@@ -95155,7 +94876,14 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/evaluaciones",
+       "operationId": "evaluarDesempeno"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-97",

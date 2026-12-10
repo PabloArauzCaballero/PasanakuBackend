@@ -20,8 +20,6 @@ type Decision = {
 }
 type Solicitud = { id: string; grupoId: string; usuarioId: string; estado: 'PENDIENTE' | 'APROBADA' | 'RECHAZADA'; cupos: number }
 type Participante = { id: string; grupoId: string; usuarioId: string; estado: string }
-/** Orden de retiro que exige doble aprobación (CU-11): `EN_REVISION` hasta que otra persona la autoriza o la rechaza. */
-type OrdenDeRetiro = { id: string; solicitadaPor: string; estado: 'EN_REVISION' | 'AUTORIZADA' | 'RECHAZADA'; aprobadaPor?: string; motivo?: string; claveDecision?: string; desenlace?: string }
 type Salida = { estado: number; cuerpo?: unknown }
 
 const E = (estado: number, codigo: string, mensaje: string): Salida => ({ estado, cuerpo: { codigo, mensaje, trazaId: randomUUID() } })
@@ -34,7 +32,6 @@ export class DobleConEstado {
   private decisiones: Decision[] = []
   private participantes: Participante[] = []
   private respuestasPorClave = new Map<string, Salida>()
-  private ordenesDeRetiro = new Map<string, OrdenDeRetiro>()
   /** Contador de cuentas sembradas: teléfonos y factores salen de acá y no del azar, así una corrida se repite igual. */
   private secuenciaDeCuentas = 0
   private grupoOrganizador = new Map<string, string>()
@@ -53,8 +50,6 @@ export class DobleConEstado {
     operador: Cuenta
     operador2: Cuenta
     sinPermiso: Cuenta
-    tesoreria: Cuenta
-    tesoreria2: Cuenta
   } {
     const nueva = (rol: string, permisos: string[], factor: boolean): Cuenta => {
       const n = ++this.secuenciaDeCuentas
@@ -81,22 +76,12 @@ export class DobleConEstado {
       operador: nueva('ADMIN_PLATAFORMA', ['ADMIN_PLATAFORMA', 'AUDITORIA_LEER'], true),
       operador2: nueva('ADMIN_PLATAFORMA', ['ADMIN_PLATAFORMA', 'AUDITORIA_LEER'], true),
       sinPermiso: nueva('SOPORTE', ['RECLAMO_ATENDER'], true),
-      // Tesorería: el rol del catálogo que tiene RETIRO_APROBAR (sql/60_semillas/10-roles-y-permisos.sql).
-      tesoreria: nueva('TESORERIA', ['TESORERIA', 'RETIRO_APROBAR', 'BILLETERA_VER_TERCEROS'], true),
-      tesoreria2: nueva('TESORERIA', ['TESORERIA', 'RETIRO_APROBAR', 'BILLETERA_VER_TERCEROS'], true),
     }
   }
 
-  /** Una orden de retiro en revisión, pedida por `solicitadaPor` (la ve quien la pidió: no puede aprobarla). */
-  sembrarRetiro(solicitadaPor: string): { ordenId: string } {
-    const orden: OrdenDeRetiro = { id: randomUUID(), solicitadaPor, estado: 'EN_REVISION' }
-    this.ordenesDeRetiro.set(orden.id, orden)
-    return { ordenId: orden.id }
-  }
-
   /** Estado interno para que la suite compruebe «una sola membresía» sin pasar por la API. */
-  instantanea(): { participantes: Participante[]; decisiones: Decision[]; solicitudes: Solicitud[]; retiros: OrdenDeRetiro[] } {
-    return { participantes: [...this.participantes], decisiones: [...this.decisiones], solicitudes: [...this.solicitudes.values()], retiros: [...this.ordenesDeRetiro.values()] }
+  instantanea(): { participantes: Participante[]; decisiones: Decision[]; solicitudes: Solicitud[] } {
+    return { participantes: [...this.participantes], decisiones: [...this.decisiones], solicitudes: [...this.solicitudes.values()] }
   }
 
   private quien(req: IncomingMessage): Cuenta | null {
@@ -140,13 +125,18 @@ export class DobleConEstado {
       return this.decidir(c, m[1] ?? '', m[2] === 'resoluciones', cuerpo as Record<string, unknown>, claveStr)
     }
     if (metodo === 'GET' && (m = ruta.match(/^\/grupos\/solicitudes\/([^/]+)\/decisiones$/))) return this.historial(c, m[1] ?? '')
+    // Lecturas del shell del backoffice que el doble responde VACÍAS (sin avance de tutoriales propio; sin desembolsos emitidos): evitan el 404 de consola.
+    if (metodo === 'GET' && ruta === '/identidad/tutoriales/progreso') return { estado: 200, cuerpo: [] }
+    if (metodo === 'GET' && ruta === '/desembolsos') return this.esBackoffice(c) ? { estado: 200, cuerpo: [] } : E(403, 'AP-SEG-01', 'Sin permiso para los desembolsos.')
+    if (metodo === 'GET' && ruta === '/grupos/solicitudes') return this.bandeja(c, url.searchParams.get('estado'))
+    // D7: ninguna solicitud del doble lleva 48 h sin respuesta; la bandeja de escaladas está vacía (no hay reloj en el doble).
+    if (metodo === 'GET' && ruta === '/grupos/solicitudes-escaladas') return this.esBackoffice(c) ? { estado: 200, cuerpo: [] } : E(403, 'AP-SEG-01', 'Sin permiso para esta bandeja.')
     if (metodo === 'GET' && (m = ruta.match(/^\/grupos\/([^/]+)\/solicitudes$/))) {
       // CU-68 · listarSolicitudesDeIngreso: la cola del organizador, solo PENDIENTES.
       if (this.grupoOrganizador.get(m[1] ?? '') !== c.id) return REGLA(8, 'Solo el administrador del grupo ve su cola.')
       const cola = [...this.solicitudes.values()].filter((x) => x.grupoId === m![1] && x.estado === 'PENDIENTE')
       return { estado: 200, cuerpo: cola.map((x) => ({ solicitudId: x.id, usuarioId: x.usuarioId, cuposSolicitados: x.cupos, estado: x.estado, fechaSolicitud: new Date().toISOString() })) }
     }
-    if (metodo === 'POST' && (m = ruta.match(/^\/billetera\/retiros\/([^/]+)\/aprobacion$/))) return this.aprobarRetiro(c, m[1] ?? '', cuerpo as Record<string, unknown>, claveStr)
     if (metodo === 'GET' && ruta === '/grupos/participaciones') {
       return { estado: 200, cuerpo: this.participantes.filter((p) => p.usuarioId === c.id).map((p) => ({ grupoId: p.grupoId, participanteId: p.id, estado: p.estado })) }
     }
@@ -257,35 +247,29 @@ export class DobleConEstado {
     return { estado: 200, cuerpo: d }
   }
 
-  /**
-   * `aprobarRetiro` (`@Permiso("RETIRO_APROBAR")`, nucleo-financiero): solo alguien DISTINTO de quien lo pidió (AP-CU11-10); la orden tiene que
-   * estar `EN_REVISION` (409 si otra persona la resolvió primero); la misma clave con el mismo contenido repite la respuesta. Entrada ESTRICTA:
-   * un campo que el contrato no declara es 400, como en el servicio.
-   */
-  private aprobarRetiro(c: Cuenta, ordenId: string, cuerpo: Record<string, unknown>, clave: string | null): Salida {
-    if (!this.permitido(c, 'RETIRO_APROBAR')) return E(403, 'AP-AUTZ-403', 'Falta RETIRO_APROBAR.')
-    if (!clave || !/^[0-9a-f-]{36}$/.test(clave)) return E(400, 'AP-IDEM-400', 'Falta la clave de idempotencia (Idempotency-Key).')
-    const permitidos = new Set(['desenlace', 'motivo'])
-    const extra = Object.keys(cuerpo ?? {}).filter((k) => !permitidos.has(k))
-    const desenlace = cuerpo?.['desenlace']
-    if (extra.length > 0 || (desenlace !== 'AUTORIZADA' && desenlace !== 'RECHAZADA') || (cuerpo['motivo'] !== undefined && (typeof cuerpo['motivo'] !== 'string' || cuerpo['motivo'].length > 500))) {
-      return E(400, 'AP-VAL-400', `Entrada inválida${extra.length ? `: campos no declarados (${extra.join(', ')})` : ''}.`)
-    }
-    const orden = this.ordenesDeRetiro.get(ordenId)
-    if (!orden) return E(404, 'AP-CU11-404', 'Esa orden no existe.')
-    if (orden.claveDecision === clave) {
-      const igual = orden.desenlace === desenlace && (orden.motivo ?? '') === ((cuerpo['motivo'] as string | undefined) ?? '') && orden.aprobadaPor === c.id
-      return igual ? { estado: 200, cuerpo: { ordenRetiroId: orden.id, estado: orden.estado, aprobadaPor: c.id } } : E(409, 'AP-IDEM-409', 'La clave pertenece a otra decisión.')
-    }
-    if (orden.solicitadaPor === c.id) return E(422, 'AP-CU11-10', 'Quien pidió el retiro no lo aprueba.')
-    // Sección crítica: sin `await` (en el servicio real, el UPDATE condicionado por estado).
-    if (orden.estado !== 'EN_REVISION') return E(409, 'AP-CU11-409', 'La orden ya no está en revisión.')
-    orden.estado = desenlace
-    orden.aprobadaPor = c.id
-    orden.desenlace = desenlace
-    orden.claveDecision = clave
-    if (typeof cuerpo['motivo'] === 'string') orden.motivo = cuerpo['motivo']
-    return { estado: 200, cuerpo: { ordenRetiroId: orden.id, estado: orden.estado, aprobadaPor: c.id } }
+  private esBackoffice(c: Cuenta): boolean {
+    return c.rol === 'BACKOFFICE' || c.rol === 'ADMIN_PLATAFORMA'
+  }
+
+  /** `listarBandejaDeAdmisiones` (CU-68): solicitudes de TODOS los grupos, solo backoffice; `APROBADA` se muestra como `ACEPTADA`. */
+  private bandeja(c: Cuenta, estado: string | null): Salida {
+    if (!this.esBackoffice(c)) return E(403, 'AP-SEG-01', 'Sin permiso para la bandeja de admisiones.')
+    const nombre = (e: Solicitud['estado']): string => (e === 'APROBADA' ? 'ACEPTADA' : e)
+    const filas = [...this.solicitudes.values()]
+      .map((x) => ({
+        solicitudId: x.id,
+        usuarioId: x.usuarioId,
+        postulante: 'Postulante de prueba',
+        grupoId: x.grupoId,
+        grupoCodigo: `G-${x.grupoId.slice(0, 6).toUpperCase()}`,
+        cuposSolicitados: x.cupos,
+        estado: nombre(x.estado),
+        fechaSolicitud: new Date().toISOString(),
+        escaladaEn: null,
+      }))
+      .filter((x) => estado === null || x.estado === estado)
+      .reverse()
+    return { estado: 200, cuerpo: filas.slice(0, 200) }
   }
 
   /** `historial`: el administrador del grupo y backoffice. La persona que pidió entrar NO (por eso no ve su motivo). */
@@ -318,7 +302,6 @@ export function servirDoble(puerto: number): Promise<{ servidor: Server; doble: 
     let salida: Salida
     if (ruta === '/__doble/sembrar' && req.method === 'POST') salida = { estado: 200, cuerpo: doble.sembrar() }
     else if (ruta === '/__doble/instantanea') salida = { estado: 200, cuerpo: doble.instantanea() }
-    else if (ruta === '/__doble/retiro' && req.method === 'POST') salida = { estado: 200, cuerpo: doble.sembrarRetiro(String((cuerpo as { solicitadaPor?: string } | undefined)?.solicitadaPor ?? '')) }
     else if (ruta === '/__doble/ajustes' && req.method === 'POST') {
       const a = cuerpo as { demoraResolucionMs?: number; perderRespuestaDeResolucion?: boolean }
       if (a.demoraResolucionMs !== undefined) doble.demoraResolucionMs = a.demoraResolucionMs

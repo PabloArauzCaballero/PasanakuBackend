@@ -92,7 +92,7 @@ public class UsuariosController extends PerfilController {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<UsuarioEncontrado> buscarPorTelefono(String telefono) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-69", "busqueda");
-        var encontrado = busqueda.ejecutar(telefono, sesion.actual());
+        var encontrado = busqueda.ejecutar(telefono, sesion.actual(), OrigenDeLaPeticion.ip());
         var respuesta = new UsuarioEncontrado();
         respuesta.setExiste(encontrado.isPresent());
         encontrado.ifPresent(respuesta::setUsuarioId);

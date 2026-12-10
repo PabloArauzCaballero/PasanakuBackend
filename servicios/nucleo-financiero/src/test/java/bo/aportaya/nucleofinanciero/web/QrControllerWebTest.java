@@ -37,9 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * H4.S1.M5 / M6 · El contrato HTTP de los QR internos: estados, JSON y que un QR de otro sistema
  * de pagos se rechace como tal en vez de procesarse.
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @Import(QrDeLaBilletera.class)
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)

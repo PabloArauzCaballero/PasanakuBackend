@@ -116,6 +116,31 @@ class SegregacionDeFuncionesTest {
         assertThat(roles.get("MODERADOR_CONTENIDO")).contains("PUBLICIDAD_MODERAR");
     }
 
+    @ParameterizedTest(name = "D6 · {0} hereda los permisos de {1}")
+    @CsvSource({
+        "SUPER_ADMIN, ADMIN_PLATAFORMA",
+        "RISK_MANAGER, RESPONSABLE_RIESGOS",
+        "COMPLIANCE_MANAGER, OFICIAL_CUMPLIMIENTO",
+        "COMPLIANCE_ANALYST, ANALISTA_CUMPLIMIENTO",
+        "FINANCE_MANAGER, TESORERIA",
+        "AUDITOR_READONLY, AUDITOR_INTERNO",
+        "SUPPORT_AGENT, SOPORTE"
+    })
+    void losRolesNuevosDeAtlasHeredanElDeSuEquivalente(String nuevo, String equivalente) throws IOException {
+        Map<String, Set<String>> roles = permisosPorRol();
+
+        assertThat(roles.get(equivalente)).isNotEmpty();
+        assertThat(roles.get(nuevo))
+                .as("permisos de %s", nuevo)
+                .containsExactlyInAnyOrderElementsOf(roles.get(equivalente));
+    }
+
+    @Test
+    @DisplayName("D6 · MERCHANT_OPERATIONS queda sin permisos: comercios esta fuera del alcance de Pasanaku")
+    void merchantOperationsNoOtorgaNada() throws IOException {
+        assertThat(permisosPorRol().get("MERCHANT_OPERATIONS")).isEmpty();
+    }
+
     private static Set<String> permisosDelCatalogo() throws IOException {
         Set<String> codigos = new HashSet<>();
         for (JsonNode fila : bloque("permiso").get("filas")) {

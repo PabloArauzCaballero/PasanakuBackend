@@ -46,6 +46,12 @@ final class PoliticaDeAcceso {
                             "HmacSHA256",
                             "la pasarela no tiene JWT nuestro; la firma HMAC es la autenticacion")),
             Map.entry(
+                    "recibirAvisoDelProveedorDeDesembolso",
+                    new ControlCompensatorio(
+                            "servicios/entregas/src/main/java/bo/aportaya/entregas/dominio/FirmaDelAvisoDeDesembolso.java",
+                            "HmacSHA256",
+                            "el proveedor de desembolso no tiene JWT nuestro; la firma HMAC y la ventana de 5 minutos son la autenticacion")),
+            Map.entry(
                     "procesarRespuestaEntrante",
                     new ControlCompensatorio(
                             "servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/dominio/FirmaDeWebhook.java",
@@ -165,6 +171,24 @@ final class PoliticaDeAcceso {
      * analista, administrador— se autorizan por el permiso mismo y no figuran.
      */
     static final Map<String, Ambito> AMBITO = Map.ofEntries(
+            Map.entry(
+                    "consultarMiPagoAutomatico",
+                    Ambito.control(
+                            "servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/PagoAutomaticoDeLaPersona.java",
+                            "participanteEsDemostradamenteDelUsuario\\(participanteId, ctx\\)",
+                            "H3.S1.M4: solo la titular; lo ajeno sale vacio y la web responde 404 sin escribir")),
+            Map.entry(
+                    "fijarMiPagoAutomatico",
+                    Ambito.control(
+                            "servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/PagoAutomaticoDeLaPersona.java",
+                            "participanteEsDemostradamenteDelUsuario\\(participanteId, ctx\\)",
+                            "H3.S1.M4: solo la titular; lo ajeno sale vacio y la web responde 404 sin escribir")),
+            Map.entry(
+                    "consultarHabilitacionPersonal",
+                    Ambito.control(
+                            "servicios/organizador/src/main/java/bo/aportaya/organizador/web/RutasRetiradasDeOrganizador.java",
+                            "throw retirada\\(CU90_RETIRADA",
+                            "D25 (Pablo, 2026-12-10): CU-90 retirado; responde 410 a todos sin leer ni devolver datos de nadie")),
             Map.entry(
                     "declararPep",
                     Ambito.control(

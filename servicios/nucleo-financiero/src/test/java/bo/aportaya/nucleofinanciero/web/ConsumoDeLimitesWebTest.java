@@ -29,9 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * {@code cumplimiento} ({@code ConsumoDeLimitesPorHttp}) y la matriz negativa de autorizacion — un usuario final, otro
  * servicio y una sesion sin permisos reciben 403 y el caso de uso nunca se invoca; sin token, 401.
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @MockitoBean(
         types = {
@@ -55,7 +53,6 @@ import org.springframework.test.web.servlet.MockMvc;
             MovimientosDeLaBilletera.class,
             bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision.class,
             bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor.class,
-            bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRetiros.class,
             bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion.class,
             bo.aportaya.nucleofinanciero.aplicacion.CuentaPropia.class,
             bo.aportaya.nucleofinanciero.aplicacion.OrdenesExistentes.class,

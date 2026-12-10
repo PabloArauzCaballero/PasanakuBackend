@@ -1,0 +1,38 @@
+{
+  "servicio": "grupos",
+  "operacion": "consultarSiCreoUnGrupo",
+  "metodo": "get",
+  "ruta": "/grupos/creadores/{usuarioId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "bde897a0-b383-444c-8e6b-33ec716c3bec",
+        "creoUnGrupo": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "bde897a0-b383-444c-8e6b-33ec716c3bec",
+        "creoUnGrupo": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "usuarioId": "bde897a0-b383-444c-8e6b-33ec716c3bec",
+        "creoUnGrupo": true
+      }
+    },
+    "rechazo": {
+      "estado": 403,
+      "cuerpo": {
+        "codigo": "AP-CU137-01",
+        "mensaje": "Calificaciones sin respuesta",
+        "detalle": {},
+        "trazaId": "traza-consultarSiCreoUnGrupo-rechazo"
+      }
+    }
+  }
+}
