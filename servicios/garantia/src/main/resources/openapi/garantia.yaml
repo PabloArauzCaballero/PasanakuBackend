@@ -26,6 +26,8 @@
 #   AP-CU25-08  APELA_UN_TERCERO      · reservado: apelar un expediente ajeno es 404 AP-CU25-02 (D4, no revela que existe)
 #   AP-CU25-09  MISMO_RESOLUTOR       · apelacion: la resuelve quien resolvio el descargo (cuatro ojos)
 #   AP-CU25-10  SIN_APELACION         · apelacion: no existe o ya fue resuelta
+#   AP-CU25-11  OBLIGACION_AJENA      · declarar: la obligacion no existe o no es de ese participante en ese grupo (422)
+#   AP-CU25-12  DUENO_SIN_RESPUESTA   · declarar: aportes no contesto el saldo de la obligacion (503, reintentable)
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -86,7 +88,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 4.0.0
+  version: 5.0.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -125,6 +127,14 @@ info:
     llama (busqueda en apps/, packages/ y clientes/: solo el ejemplo del simulador, retirado en este cambio). La
     cobertura la aplica el sistema con el fondo del grupo (modelo A); `AP-CU23-14` queda reservado. `ejecutarAval` y
     `devolverFondo` siguen `deprecated` con 410 (1.1.0).
+
+    5.0.0 (2026-12-10) · H3.S1.M1 (dec9 lote5; decision de Pablo de que cada cifra la afirma su dueno, a confirmar con
+    Pablo), INCOMPATIBLE (96.4.1): `EntradaDeclaracion` pierde `montoInvolucrado` y `diasMora`. `garantia` los lee de
+    `aportes` (`consultarObligacionParaDeclaracion`: saldo pendiente y dias de mora de la `obligacionId`) y declara con
+    ellos. La obligacion tiene que ser del participante y del grupo que el cuerpo nombra: si no existe o no coincide,
+    422 AP-CU25-11 (la misma respuesta, no se distingue); si `aportes` no contesta, 503 AP-CU25-12 sin abrir el expediente.
+    Un cuerpo con los campos retirados es 400 (campo no declarado). Sin periodo de convivencia (DEV, decision de Pablo
+    2026-12-02); ningun cliente del monorepo la llama (apps/ y packages/ sin resultados).
 
     4.0.0 (2026-12-10) · H1.S1.M3 (dec9 lote5; D23 y D24 + decision de Pablo de CU-67 del 2026-12-10, a confirmar con
     Pablo), INCOMPATIBLE (96.4.1): `EntradaDisolucion` pierde `totalAportado`, `totalEntregado`, `masaDisponible` y
@@ -695,8 +705,7 @@ components:
       type: object
       additionalProperties: false
       required: [codigoExpediente, usuarioId, participanteId, grupoId, obligacionId, tipo,
-                 severidad, origenDeteccion, montoInvolucrado, diasMora, tipoDeEvidencia,
-                 descripcionDeLaEvidencia]
+                 severidad, origenDeteccion, tipoDeEvidencia, descripcionDeLaEvidencia]
       properties:
         codigoExpediente: { type: string, maxLength: 20 }
         usuarioId:        { type: string, format: uuid }
@@ -717,8 +726,6 @@ components:
           type: string
           enum: [ALERTA_DE_RIESGO, AUDITORIA_INTERNA, AUTOMATICO_CONCILIACION,
                  AUTOMATICO_VENCIMIENTO, REPORTE_DE_ORGANIZADOR, REPORTE_DE_PARTICIPANTE]
-        montoInvolucrado: { $ref: '#/components/schemas/DineroEntrada' }
-        diasMora:         { type: integer, minimum: 0 }
         afectoALaEntrega: { type: boolean, default: false }
         tipoDeEvidencia:
           type: string

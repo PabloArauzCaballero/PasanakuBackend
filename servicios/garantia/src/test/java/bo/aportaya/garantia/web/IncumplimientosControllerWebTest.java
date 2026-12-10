@@ -64,6 +64,9 @@ class IncumplimientosControllerWebTest {
     private CU25DeclararIncumplimiento cu25;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
+
+    @MockitoBean
     private ApelacionDelDescargo apelacionDelDescargo;
 
     @MockitoBean
@@ -89,7 +92,7 @@ class IncumplimientosControllerWebTest {
         @Test
         @DisplayName("CU-25 · la declaración dice HASTA CUÁNDO se puede descargar")
         void laDeclaracionPublicaElPlazo() throws Exception {
-            when(cu25.declarar(any(), any()))
+            when(declarador.declarar(any(), any()))
                     .thenReturn(new CU25DeclararIncumplimiento.SalidaDeclaracion(
                             EXPEDIENTE,
                             "EXP-2026-000123",
@@ -111,21 +114,45 @@ class IncumplimientosControllerWebTest {
         }
 
         @Test
-        @DisplayName("F1.L2.M04 · 400: un monto involucrado negativo no llega al caso de uso")
-        void montoNegativo() throws Exception {
+        @DisplayName(
+                "rechaza (invalido) · H3.S1.M1 / 5.0.0: el monto y los dias de mora ya no los manda el cliente: 400, nada corre")
+        void montoYDiasDelClienteYaNoSeAceptan() throws Exception {
+            mvc.perform(
+                            post("/incumplimientos")
+                                    .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                                    .header("Idempotency-Key", CLAVE)
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content(
+                                            declaracion()
+                                                    .replace(
+                                                            "\"afectoALaEntrega\":true,",
+                                                            "\"montoInvolucrado\":{\"monto\":\"350.00\",\"moneda\":\"BOB\"},\"diasMora\":15,")))
+                    .andExpect(status().isBadRequest());
+            verifyNoInteractions(cu25);
+            verifyNoInteractions(declarador);
+        }
+
+        @Test
+        @DisplayName("rechaza (limite) · si aportes no contesta, 503 reintentable AP-CU25-12 y no se abre nada")
+        void duenoCaido() throws Exception {
+            when(declarador.declarar(any(), any()))
+                    .thenThrow(new bo.aportaya.plataforma.dominio.ServicioNoDisponible(
+                            bo.aportaya.plataforma.dominio.CodigoError.de(25, 12), "No pudimos leer el saldo.", 30));
+
             mvc.perform(post("/incumplimientos")
                             .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(declaracion().replace("\"350.00\"", "\"-350.00\"")))
-                    .andExpect(status().isBadRequest());
+                            .content(declaracion()))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU25-12"));
             verifyNoInteractions(cu25);
         }
 
         @Test
         @DisplayName("CU-25 · declarar dos veces el mismo expediente responde 200, no abre otro")
         void declararDosVecesNoAbreDos() throws Exception {
-            when(cu25.declarar(any(), any()))
+            when(declarador.declarar(any(), any()))
                     .thenReturn(new CU25DeclararIncumplimiento.SalidaDeclaracion(
                             EXPEDIENTE, "EXP-2026-000123", "ABIERTO", null, false));
 
@@ -281,8 +308,7 @@ class IncumplimientosControllerWebTest {
                  "cupoId":"b2000000-0000-4000-8000-00000000000e",
                  "obligacionId":"b2000000-0000-4000-8000-00000000000f",
                  "tipo":"APORTE_IMPAGO","severidad":"GRAVE","origenDeteccion":"AUTOMATICO_VENCIMIENTO",
-                 "montoInvolucrado":{"monto":"350.00","moneda":"BOB"},
-                 "diasMora":15,"afectoALaEntrega":true,
+                 "afectoALaEntrega":true,
                  "tipoDeEvidencia":"LOG_SISTEMA",
                  "descripcionDeLaEvidencia":"obligacion vencida sin pago",
                  "urlDeLaEvidencia":"https://aportaya.bo/ev/1",

@@ -5,6 +5,7 @@ import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
+import bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.garantia.web.generado.IncumplimientosApi;
 import bo.aportaya.garantia.web.generado.modelo.EntradaApelacion;
@@ -55,6 +56,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     private final CU27RestringirDeudor cu27;
     private final CU66ReemplazarParticipante cu66;
     private final ReclamosEnCurso reclamos;
+    private final DeclararConLaObligacionDeSuDueno declarador;
     private final SesionDeLaPeticion sesion;
 
     public IncumplimientosController(
@@ -64,7 +66,8 @@ public class IncumplimientosController implements IncumplimientosApi {
             CU27RestringirDeudor cu27,
             CU66ReemplazarParticipante cu66,
             ReclamosEnCurso reclamos,
-            SesionDeLaPeticion sesion) {
+            SesionDeLaPeticion sesion,
+            DeclararConLaObligacionDeSuDueno declarador) {
         this.cu25 = cu25;
         this.lectura = lectura;
         this.apelacion = apelacion;
@@ -72,6 +75,7 @@ public class IncumplimientosController implements IncumplimientosApi {
         this.cu66 = cu66;
         this.reclamos = reclamos;
         this.sesion = sesion;
+        this.declarador = declarador;
     }
 
     @Override
@@ -79,8 +83,10 @@ public class IncumplimientosController implements IncumplimientosApi {
     public ResponseEntity<SalidaDeclaracion> declararIncumplimiento(UUID idempotencyKey, EntradaDeclaracion cuerpo) {
         Traza.marcarCasoDeUso("CU-25", cuerpo.getCodigoExpediente());
 
-        var salida = cu25.declarar(
-                new CU25DeclararIncumplimiento.EntradaDeclaracion(
+        // dec9 lote5 (H3.S1.M1, garantia 5.0.0): el monto involucrado y los dias de mora los afirma aportes, no el
+        // cliente.
+        var salida = declarador.declarar(
+                new DeclararConLaObligacionDeSuDueno.Declaracion(
                         cuerpo.getCodigoExpediente(),
                         cuerpo.getUsuarioId(),
                         cuerpo.getParticipanteId(),
@@ -91,8 +97,6 @@ public class IncumplimientosController implements IncumplimientosApi {
                         cuerpo.getTipo().getValue(),
                         cuerpo.getSeveridad().getValue(),
                         cuerpo.getOrigenDeteccion().getValue(),
-                        MapeoDeGarantia.dinero(cuerpo.getMontoInvolucrado()),
-                        cuerpo.getDiasMora(),
                         Boolean.TRUE.equals(cuerpo.getAfectoALaEntrega()),
                         cuerpo.getTipoDeEvidencia().getValue(),
                         cuerpo.getDescripcionDeLaEvidencia(),

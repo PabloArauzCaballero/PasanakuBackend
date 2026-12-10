@@ -121,4 +121,28 @@ public class RecaudoDiarioRepositorio {
                         f.get("participante_id", java.util.UUID.class),
                         f.get("aportado", BigDecimal.class)));
     }
+
+    /** La obligacion tal como la afirma aportes para declarar un incumplimiento (dec9 lote5, H3.S1.M1). */
+    public java.util.Optional<bo.aportaya.aportes.aplicacion.ConsultarObligacionParaDeclaracion.Obligacion>
+            obligacionParaDeclaracion(DSLContext dsl, java.util.UUID obligacionId) {
+        return dsl
+                .fetch(
+                        """
+                SELECT id, grupo_id, periodo_id, cupo_id, participante_id, saldo_pendiente, moneda, dias_mora, estado
+                  FROM aportes.obligacion_aporte WHERE id = ?
+                """,
+                        obligacionId)
+                .stream()
+                .findFirst()
+                .map(f -> new bo.aportaya.aportes.aplicacion.ConsultarObligacionParaDeclaracion.Obligacion(
+                        f.get("id", java.util.UUID.class),
+                        f.get("grupo_id", java.util.UUID.class),
+                        f.get("periodo_id", java.util.UUID.class),
+                        f.get("cupo_id", java.util.UUID.class),
+                        f.get("participante_id", java.util.UUID.class),
+                        f.get("saldo_pendiente", BigDecimal.class),
+                        f.get("moneda", String.class).trim(),
+                        f.get("dias_mora", Integer.class),
+                        f.get("estado", String.class)));
+    }
 }

@@ -32,6 +32,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private CU25DeclararIncumplimiento cu25DeclararIncumplimiento;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
+
+    @MockitoBean
     private ConsultarExpediente consultarExpediente;
 
     @MockitoBean
