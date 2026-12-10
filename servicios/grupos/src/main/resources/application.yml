@@ -79,6 +79,11 @@ aportaya:
       # directa del organizador) se cierran con 422 y apuntan al camino con expediente (canje / propuesta).
       # false: comportamiento de TEST sin cambios.
       humana-obligatoria: ${ADMISION_HUMANA_OBLIGATORIA:true}
+    ingreso:
+      # H3.S4.M1 (supuesto a confirmar con Pablo, 2026-12-10): al grupo se entra SOLO con el enlace de invitacion de un
+      # miembro (canje con token de proposito unico y vencimiento). true (por omision): la postulacion directa
+      # (POST /grupos/{id}/postulaciones) responde 422 AP-CU68-16 y apunta a la invitacion. false: la ruta heredada.
+      solo-por-invitacion: ${INGRESO_SOLO_POR_INVITACION:true}
     # Decision del dueño (2026-10-20): en cuantos grupos vivos se participa a la vez sin organizarlos. Los que se
     # organizan tienen su propio tope (limite_grupos_simultaneos de la habilitacion, CU-20).
     maximo-de-participaciones: ${MAXIMO_DE_PARTICIPACIONES:4}
