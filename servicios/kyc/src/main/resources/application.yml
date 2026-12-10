@@ -29,6 +29,11 @@ spring:
 
 aportaya:
   esquema: kyc
+  kyc:
+    verificador:
+      # H3.S5.M1: el proveedor automatico de identidad. `ninguno` (por omision, todavia no hay proveedor contratado):
+      # todo expediente va a la bandeja humana. Un proveedor real se agrega como otro adaptador del puerto.
+      proveedor: ${KYC_VERIFICADOR_PROVEEDOR:ninguno}
   outbox:                           # Q-02 (encargo PR3 §5): decidido, no literal en codigo
     habilitado: true
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
