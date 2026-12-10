@@ -761,10 +761,19 @@ BEGIN
   IF NEW.estado IN ('BORRADOR','RECHAZADA') THEN
     RETURN NEW;
   END IF;
+  -- F1.L4.M22 (IDCU-DEFECTO-041): el encaje frena el ALTA y la transicion hacia AUTORIZADA, no
+  -- el resto de la vida de la orden: una EN_PROCESO que pasa a PAGADA o REVERSADA tiene que
+  -- poder cerrarse aun con el encaje roto (frenarla dejaria dinero retenido sin pagar ni devolver).
+  IF TG_OP = 'UPDATE' AND NOT (NEW.estado = 'AUTORIZADA' AND OLD.estado IS DISTINCT FROM 'AUTORIZADA') THEN
+    RETURN NEW;
+  END IF;
+  -- Y solo cuentan las custodias de la moneda de la orden (igual que OrdenRetiroRepositorio.encajeCumplido).
   SELECT count(*) INTO v_incumple
-    FROM (SELECT DISTINCT ON (cuenta_custodia_id) cumple_encaje
-            FROM conciliacion_custodia
-           ORDER BY cuenta_custodia_id, fecha DESC) ultima
+    FROM (SELECT DISTINCT ON (c.cuenta_custodia_id) c.cumple_encaje
+            FROM conciliacion_custodia c
+            JOIN cuenta_custodia cc ON cc.id = c.cuenta_custodia_id
+           WHERE cc.moneda = NEW.moneda
+           ORDER BY c.cuenta_custodia_id, c.fecha DESC) ultima
    WHERE NOT ultima.cumple_encaje;
   IF v_incumple > 0 THEN
     RAISE EXCEPTION
