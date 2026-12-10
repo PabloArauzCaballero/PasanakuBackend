@@ -11,10 +11,17 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 1.4.0   # 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.0.0   # 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.0.0 (2026-12-10) · D25 (Pablo, 2026-12-09), INCOMPATIBLE: se retira `activarRolOrganizador`
+    (`POST /usuarios/{usuarioId}/roles/organizador`, CU-90 via basica) y sus esquemas `EntradaRolOrganizador` y
+    `RolOrganizadorActivado`. Firmaba el contrato de organizador en `organizador`, que ya no lo ofrece (organizador
+    2.0.0), y concedia el rol ORGANIZADOR. La ruta responde 404; nadie la llamaba (la pantalla de la app ya se habia
+    retirado). Quien crea un grupo con KYC aprobado lo administra sin ese rol (grupos 3.0.0, ADR-072).
 
 
     1.4.0 (2026-12-05) · MARKETPLACE OLA 2 (CU-145; ADR-065), aditivo: prefijo propio `/usuarios-de-socio` con
@@ -742,32 +749,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/UsuarioEncontrado' }
 
-  /usuarios/{usuarioId}/roles/organizador:
-    post:
-      operationId: activarRolOrganizador
-      summary: Firmar el contrato de organizador Aprendiz y conceder el rol ORGANIZADOR
-      description: >-
-        Solo para uno mismo. Registra la firma como token FIRMA_CONTRATO, pide a
-        organizador que firme el contrato aceptado y, si queda habilitado, concede el rol.
-        Idempotente. AP-CU90-12 si el usuario no es quien llama, AP-CU90-13 si la firma
-        no se pudo completar, AP-CU90-14 si el KYC todavia no esta aprobado.
-      parameters:
-        - name: usuarioId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaRolOrganizador' }
-      responses:
-        '200':
-          description: El rol queda activo (nuevo o ya existente)
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/RolOrganizadorActivado' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
   /usuarios/yo/perfil:
     get:
       operationId: consultarMiPerfil          # CU-07
@@ -2144,20 +2125,6 @@ components:
           description: >-
             Evidencia step-up (propósito ADMIN, un solo uso) de quien decide. Obligatoria al aprobar
             (AP-CU08-09); opcional al rechazar.
-    EntradaRolOrganizador:
-      type: object
-      additionalProperties: false
-      required: [contratoId, contenidoHash]
-      properties:
-        contratoId: { type: string, format: uuid }
-        contenidoHash: { type: string, maxLength: 64 }
-    RolOrganizadorActivado:
-      type: object
-      additionalProperties: false
-      required: [activo, esNuevo]
-      properties:
-        activo: { type: boolean }
-        esNuevo: { type: boolean }
     SolicitudVerificacionCorreo:
       type: object
       additionalProperties: false
