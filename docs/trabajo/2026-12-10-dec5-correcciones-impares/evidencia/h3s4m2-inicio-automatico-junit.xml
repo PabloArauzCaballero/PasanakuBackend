@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.grupos.CU69InicioAutomaticoTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T00:18:48.624Z" hostname="vm" time="8.557">
+  <properties/>
+  <testcase name="Dado un grupo completo y transparencia sin responder · Cuando corre el trabajo de inicio automático · Entonces el grupo no cambia, queda para reintento y los demás grupos no se frenan" classname="bo.aportaya.grupos.CU69InicioAutomaticoTest" time="0.911"/>
+  <testcase name="Dado un grupo con cupos libres o con un integrante pendiente de firma · Cuando corre el trabajo de inicio automático · Entonces el grupo sigue abierto a inscripción" classname="bo.aportaya.grupos.CU69InicioAutomaticoTest" time="0.76"/>
+  <testcase name="Dado un grupo que el trabajo de inicio automático ya inició · Cuando el trabajo corre otra vez · Entonces no vuelve a iniciarlo ni duplica el renglón del historial" classname="bo.aportaya.grupos.CU69InicioAutomaticoTest" time="0.279"/>
+  <testcase name="Dado un grupo abierto a inscripción con todos sus cupos ocupados y ninguno reservado · Cuando corre el trabajo de inicio automático · Entonces el grupo queda CONFORMADO con su calendario y su orden de cobro, sin que nadie lo inicie" classname="bo.aportaya.grupos.CU69InicioAutomaticoTest" time="0.302"/>
+  <system-out><![CDATA[00:18:48.694 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+00:18:48.697 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+00:18:48.725 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+00:18:48.966 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+00:18:49.317 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+00:18:49.319 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+00:18:49.338 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+00:18:49.343 [Test worker] WARN org.testcontainers.utility.ResourceReaper -- 
+********************************************************************************
+Ryuk has been disabled. This can cause unexpected behavior in your environment.
+********************************************************************************
+00:18:49.350 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+00:18:49.351 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+00:18:49.430 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+00:18:49.437 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: postgres:16, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+00:18:49.860 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 79dba5c77ffab8901a087202046ca39b9bc5f47a3df8f4ec7474a331ee62e17f
+00:18:50.904 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.473513189S
+00:18:50.905 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32773/pasanaku?loggerLevel=OFF)
+00:18:54.582 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+00:18:54.584 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: If you're using the code generator, you can profit from jOOQ's very useful implicit join syntax: https://blog.jooq.org/type-safe-implicit-join-through-path-navigation-in-jooq-3-11/
+
+00:18:54.884 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+00:18:55.709 [Test worker] WARN bo.aportaya.grupos.aplicacion.InicioAutomaticoDeGrupos -- F3.S4.M2 · el grupo de0f2383-1e71-40f6-9ce3-7179dd0c4255 no se inicio (ErrorDeNegocio); se reintenta en la vuelta siguiente
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
