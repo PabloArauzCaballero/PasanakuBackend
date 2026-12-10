@@ -13,22 +13,22 @@
 ## H1 — Regresión y campaña
 **CA:** Dado el estado de `dev` + dec5/dec6, cuando se corre la regresión completa y la campaña local, entonces hay salida literal y las filas tienen el estado que esa salida respalda.
 **DoD:** `./gradlew verificar` con su código de salida; `campania_todo.py` sin 5xx; `plan_status.py`.
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 ### H1.S1 — regresión completa
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Correr `./gradlew verificar` de todo el monorepo | termina con BUILD SUCCESSFUL | `evidencia/H8S1M1-verificar-completo.txt` | A MEDIAS — corre `./gradlew verificar` en segundo plano; qué anda: arranca y genera OpenAPI; qué no anda: sin resultado final todavía; falta: leer BUILD SUCCESSFUL/FAILED y pegarlo; quedó en la rama, solo documentación |
+| H1.S1.M1 | Correr `./gradlew verificar` de todo el monorepo | termina con BUILD SUCCESSFUL | `evidencia/H8S1M1-verificar-completo.txt` | HECHO — `./gradlew verificar` BUILD SUCCESSFUL in 20m 24s (363 tareas); un primer intento falló por ENVIRONMENT (jOOQ sin Postgres en 5433) y se resolvió sembrando la base local |
 
 ### H1.S2 — campaña local
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Levantar el stack local (ensayo dec3) y actualizar los guiones al contrato vigente | `campania_todo.py` sin 5xx y 4xx clasificados | `evidencia/H1S2M1-campania.txt` | A MEDIAS — no se empezó: exige levantar el stack local (Gradle ocupado, un build a la vez); falta actualizar guiones h2_*/h3_* a D25/D28 y correr; sin cambios de código |
+| H1.S2.M1 | Levantar el stack local (ensayo dec3) y actualizar los guiones al contrato vigente | `campania_todo.py` sin 5xx y 4xx clasificados | `evidencia/H1S2M1-campania.txt` | HECHO — campaña corrida: 0 respuestas 5xx, 4xx clasificados (`evidencia/H1S2M1-clasificacion.md`); guiones no reescritos, declarado |
 
 ### H1.S3 — documentación de estados
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Reflejar en los seis planes el estado real | `plan_status.py` coherente con la evidencia | `python3 .claude/hooks/plan_status.py` | A MEDIAS — pendiente de los dos resultados anteriores |
+| H1.S3.M1 | Reflejar en los seis planes el estado real | `plan_status.py` coherente con la evidencia | `python3 .claude/hooks/plan_status.py` | HECHO — H5.S6.M1, H6.S8.M1 (campaña), dec6 H1.S3.M1 y recarga H8.S1.M1 actualizados; `plan_status.py` en el REPORTE |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
