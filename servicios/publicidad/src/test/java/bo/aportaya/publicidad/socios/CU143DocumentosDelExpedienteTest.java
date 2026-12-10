@@ -105,7 +105,8 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
                 .socioId();
         assertThatThrownBy(() -> documentos.subir(
                         UUID.randomUUID(), "NIT", pdf(), UUID.randomUUID().toString(), sesionDe(operador)))
-                .isInstanceOfSatisfying(ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
+                .isInstanceOfSatisfying(
+                        ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
         String clave = UUID.randomUUID().toString();
         documentos.subir(socio, "NIT", pdf(), clave, sesionDe(operador));
         assertThatThrownBy(() -> documentos.subir(otroSocio, "NIT", pdf(), clave, sesionDe(operador)))
