@@ -56,8 +56,7 @@ class HechosRestriccionGarantiaContratoTest {
         fabrica.setConnectTimeout(Duration.ofMillis(300));
         fabrica.setReadTimeout(Duration.ofMillis(800));
         String url = "http://127.0.0.1:" + servidor.getAddress().getPort();
-        hechos =
-                new HechosPorHttp(RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url, url);
+        hechos = new HechosPorHttp(RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url);
     }
 
     @AfterEach
