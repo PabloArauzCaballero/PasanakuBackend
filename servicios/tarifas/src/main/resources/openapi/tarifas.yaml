@@ -18,7 +18,8 @@
 #   AP-CU30-03  COTIZACION_VENCIDA     · el precio que se acepta tiene que ser el visto
 #   AP-CU30-04  METODO_INCOHERENTE     · metodo de calculo sin sus valores (R-TAR-03).
 #                                        No esta en el CU: lo exige ck_concepto_metodo
-#   AP-CU30-06  DESCUENTO_NO_ADMITIDO  · D21: la comision es un porcentaje unico, sin descuentos ni exenciones
+#   AP-CU30-06  DESCUENTO_NO_ADMITIDO  · D21 (H3.S8.M3): la comision es un porcentaje unico, sin descuentos ni exenciones;
+#                                        solo pasa el que viene de un segmento resuelto por CU-36 (precio diferenciado)
 #   AP-CU30-05  TIPO_DE_CAMBIO_NO_DISPONIBLE · el importe viene en otra moneda que la del tarifario y no hay
 #                                        tipo de cambio OFICIAL (BCB) valido: sin cotizacion, de otra fuente, futura
 #                                        o vencida. No se cobra con un valor inventado (D14, 2026-12-08)
@@ -77,7 +78,7 @@ info:
 
 
     2.1.0 (2026-12-10) · D21, H3.S8.M3 (Pablo, a confirmar): «sin descuentos ni exenciones». `cotizarComision` rechaza con 422
-    `AP-CU30-06` un `descuento` mayor que cero, y `devengarComision` con 422 `AP-CU31-05` un `descuento` mayor que cero o
+    `AP-CU30-06` un `descuento` mayor que cero (salvo el de un segmento resuelto por CU-36), y `devengarComision` con 422 `AP-CU31-05` un `descuento` mayor que cero o
     `exentoTotal = true`; antes se aceptaban y rebajaban el precio. COMPATIBLE EN FORMA (los campos siguen en el esquema,
     descritos como RETIRADOS; lo que cambia es el rechazo): se quitan en la proxima version mayor, fecha de retiro 2027-03-01.
 

@@ -78,13 +78,18 @@ public class CU30CotizarComision {
 
     @Transactional
     public SalidaCotizacion cotizar(EntradaCotizacion entrada, ContextoSesion ctx) {
-        // AP-CU30-06 · D21: la comision es un porcentaje unico, sin descuentos ni exenciones. Ningun cliente rebaja el
-        // precio que paga otro: el descuento no es un dato que mande quien llama.
-        if (entrada.descuento().filter(d -> d.monto().signum() > 0).isPresent()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(30, 6), "La comision no admite descuentos: es un porcentaje unico.");
-        }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+
+        // AP-CU30-06 · D21 (H3.S8.M3): la comision es un porcentaje unico sobre la cuota, sin que mande quien llama. Un
+        // descuento que no
+        // viene de un segmento resuelto por CU-36 (precio diferenciado, criterio vigente de la boveda) es
+        // una promocion o exencion ad hoc, y se rechaza antes de tocar la base. Ambiguedad registrada: si
+        // los segmentos tambien deben irse, es decision de Pablo (reporte, dec7-corrimp-b).
+        if (entrada.segmentoAplicado().isEmpty()
+                && entrada.descuento().map(d -> d.monto().signum() > 0).orElse(false)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(30, 6), "La comision no admite descuentos, promociones ni exenciones.");
+        }
 
         return datos.conContexto(ctx, dsl -> {
             // Invariante 7: la clave se valida ANTES de escribir.

@@ -1,0 +1,6 @@
+API rechazo GET <ruta-omitida> HTTP 400 codigo=AP-CU140-03 traza=traza-sintetica
+04:34 +1552: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido: sin red → error de conexión con reintento; las categorías no tapan la tienda
+API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-INT-01 traza=traza-sintetica
+04:34 +1553: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: correcto: tarjeta con estrellas y precio; tocar el comercio abre su página
+04:34 +1554: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: 50 ítems en tres páginas por cursor opaco, sin repetir
+04:36 +1555: All tests passed!

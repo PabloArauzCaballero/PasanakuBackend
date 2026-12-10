@@ -155,7 +155,7 @@ class BilleteraBandejaWebTest {
     @Test
     @DisplayName("200: con RETIRO_APROBAR devuelve la pagina con importes como cadena, moneda y cursor")
     void devuelveLaPagina() throws Exception {
-        when(bandeja.enRevision(any(), any(), eq(1), any())).thenReturn(unaFila(true));
+        when(bandeja.enRevision(any(), any(), eq(1), any(), any())).thenReturn(unaFila(true));
 
         String cuerpo = mvc.perform(get("/billetera/retiros")
                         .param("limite", "1")
@@ -180,12 +180,12 @@ class BilleteraBandejaWebTest {
     @Test
     @DisplayName("200: sin limite usa el default del contrato (25) y la ultima pagina no trae cursor")
     void limitePorOmision() throws Exception {
-        when(bandeja.enRevision(any(), any(), eq(25), any())).thenReturn(unaFila(false));
+        when(bandeja.enRevision(any(), any(), eq(25), any(), any())).thenReturn(unaFila(false));
 
         mvc.perform(get("/billetera/retiros").with(Sesiones.como("TESORERIA", "RETIRO_APROBAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.proximoId").doesNotExist());
-        verify(bandeja).enRevision(eq(Optional.empty()), eq(Optional.empty()), eq(25), any());
+        verify(bandeja).enRevision(eq(Optional.empty()), eq(Optional.empty()), eq(25), any(), any());
     }
 
     @Test
@@ -217,7 +217,7 @@ class BilleteraBandejaWebTest {
     @Test
     @DisplayName("422: el cursor a medias sale con AP-CU11-14, nunca como 500")
     void cursorIncompleto() throws Exception {
-        when(bandeja.enRevision(any(), any(), any(Integer.class), any()))
+        when(bandeja.enRevision(any(), any(), any(Integer.class), any(), any()))
                 .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                         bo.aportaya.plataforma.dominio.CodigoError.de(11, 14), "El cursor de la bandeja va completo."));
 

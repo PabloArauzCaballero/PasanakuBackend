@@ -6,6 +6,7 @@ import bo.aportaya.nucleofinanciero.dominio.CondicionesDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.CondicionesDeRetiro.Veredicto;
 import bo.aportaya.nucleofinanciero.dominio.CostoDeOperacion;
 import bo.aportaya.nucleofinanciero.dominio.EstadoDeRetiro;
+import bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -39,6 +40,7 @@ public final class SolicitudDeRetiro {
     private final OrdenRetiroRepositorio ordenes;
     private final CU13RetenerSaldo retenciones;
     private final CU40EvaluarLimites limites;
+    private final MonitoreoDeRetiros monitoreo;
     private final Outbox outbox;
     private final Reloj reloj;
     private final Counter retirosSolicitados;
@@ -52,6 +54,7 @@ public final class SolicitudDeRetiro {
             OrdenRetiroRepositorio ordenes,
             CU13RetenerSaldo retenciones,
             CU40EvaluarLimites limites,
+            MonitoreoDeRetiros monitoreo,
             Outbox outbox,
             Reloj reloj,
             Counter retirosSolicitados,
@@ -62,6 +65,7 @@ public final class SolicitudDeRetiro {
         this.ordenes = ordenes;
         this.retenciones = retenciones;
         this.limites = limites;
+        this.monitoreo = monitoreo;
         this.outbox = outbox;
         this.reloj = reloj;
         this.retirosSolicitados = retirosSolicitados;
@@ -187,11 +191,11 @@ public final class SolicitudDeRetiro {
 
         Dinero neto = CostoDeOperacion.netoDeRetiro(entrada.monto(), entrada.costo());
 
-        // H3.S1.M2 (AMB-5, Q-02): por debajo del umbral, AUTORIZADA automatica en
-        // la MISMA transaccion de creacion — nunca PENDIENTE→PAGADA directo. Por
-        // encima, EN_REVISION hasta que un segundo aprobador (H3.S2) la mueva.
-        EstadoDeRetiro estadoInicial =
-                entrada.requiereDobleAprobacion() ? EstadoDeRetiro.EN_REVISION : EstadoDeRetiro.AUTORIZADA;
+        // H3.S5.M2: el monitoreo decide. Un retiro normal sale AUTORIZADA, sin persona; uno con alerta
+        // queda EN_REVISION con su motivo a la vista, hasta que otra persona lo resuelva (H3.S2).
+        var alerta = monitoreo.evaluar(new MonitoreoDeRetiros.Retiro(
+                cuenta.id(), entrada.instrumentoDestinoId(), entrada.monto(), entrada.requiereDobleAprobacion()));
+        EstadoDeRetiro estadoInicial = alerta.isPresent() ? EstadoDeRetiro.EN_REVISION : EstadoDeRetiro.AUTORIZADA;
 
         // El orden importa: la retencion ANTES de la orden. Al reves, entre una y
         // otra la persona podria gastar el mismo saldo en otra operacion.
@@ -217,8 +221,9 @@ public final class SolicitudDeRetiro {
                 entrada.costo(),
                 neto,
                 entrada.mfaVerificado(),
-                entrada.requiereDobleAprobacion(),
+                alerta.isPresent(),
                 enfriamientoHasta,
+                alerta.map(MonitoreoDeRetiros.Alerta::motivo),
                 entrada.claveIdempotencia(),
                 estadoInicial.name(),
                 entrada.cotizacionId(),

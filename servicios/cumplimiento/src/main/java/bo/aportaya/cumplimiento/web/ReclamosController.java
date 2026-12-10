@@ -83,6 +83,7 @@ public class ReclamosController implements ReclamosApi {
         salida.setCodigo(ingreso.salida().codigo());
         salida.setEstado(SalidaReclamoPropio.EstadoEnum.INGRESADO);
         salida.setPlazoRespuesta(ingreso.salida().plazoRespuesta());
+        salida.setDiasHabilesPlazo(ingreso.salida().diasHabilesPlazo());
         return ResponseEntity.status(ingreso.repetido() ? 200 : 201).body(salida);
     }
 

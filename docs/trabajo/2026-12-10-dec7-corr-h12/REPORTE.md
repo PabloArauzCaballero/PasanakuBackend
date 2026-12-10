@@ -78,3 +78,26 @@ Gates: `spotlessApply`, `scripts/catalogo_de_datos.py --escribir`, `generar_ddl.
 | D3 | Canal APP/WEB del reclamo propio → puntos PR-APP/PR-WEB del catálogo sembrado | Pablo / cumplimiento |
 | D4 | Excepciones de la matriz negativa para operaciones de backoffice/servicio sin titular | Pablo / seguridad |
 | D5 | Logro de grupo en tabla propia `logro_de_grupo`; parámetros por `GET /tarifas/parametros/{codigo}/vigente`; `organizadorId` reinterpretado como usuario administrador sin renombrar | Pablo |
+
+## Merge con el tren 3 (#881, `pablo/tren3-20261210`)
+Se fusionó `origin/pablo/tren3-20261210` en esta rama. Ambos lados habían implementado lo mismo por separado; se conservó la intención de los dos:
+
+| Choque | Resolución |
+|---|---|
+| `POST /reclamos/propios` (cumplimiento): dos controladores, dos esquemas `EntradaReclamoPropio`/`SalidaReclamoPropio`, dos `ReclamoPropioWebTest` | Se conserva la implementación de esta rama (idempotencia por `Idempotency-Key` con `UNIQUE(clave_idempotencia)`, regla 91.1.4; canal APP/WEB; AP-CU52-08/09). Del tren 3 se incorpora `diasHabilesPlazo` en `SalidaReclamoPropio` (aditivo, en yaml, controlador y ejemplo del simulado). Se retiran `IngresoPropioDeReclamo`, `ReclamoPropioRepositorio` y su prueba: la deduplicación por «mismo texto abierto» queda cubierta por la clave de idempotencia. **Decisión a confirmar con Pablo (D6).** |
+| Comisión sin descuentos (tarifas): ambos lados agregaron AP-CU30-06 y AP-CU31-05 | Un solo chequeo por código. Se conserva el criterio del tren 3: un descuento que viene de un segmento resuelto por CU-36 (precio diferenciado) sí pasa; sin segmento, 422. `CU36Test.cuadre` conserva la aserción del tren 3 (total 0,00, nunca negativo). Ambas pruebas (`CU30SinDescuentosTest`, `ComisionSinDescuentosResilienciaTest`) siguen en verde. **Contradice D2 de arriba: confirmar con Pablo si el segmento debe rebajar.** |
+| Archivos generados (`catalogo-operaciones.json`, `operaciones.json`, `flujos.json`, colecciones postman, matriz negativa y su tope, `catalogo-datos.json`, `catalogo-de-datos.md`, `24-metadata-comentarios.sql`, `metadata_enriquecida.json`) | No se editaron a mano: se regeneraron con `generar_catalogo_operaciones.py`, `generar_postman.py`, `catalogo_de_datos.py --escribir`, `inyectar_metadata.py` y `verificar_matriz_negativa.py --escribir`. |
+
+### Evidencia del merge (peldaño TESTED)
+```text
+python3 scripts/verificar_boveda.py      -> TODO OK (exit 0)
+python3 scripts/verificar_criterios.py   -> Sin divergencias entre la boveda y el codigo (exit 0)
+python3 scripts/verificar_seguridad.py   -> TODO OK · 16 aviso(s) (exit 0)
+python3 scripts/verificar_matriz_negativa.py -> exit 0 (271 con prueba, 16 huecos declarados en el tope)
+./gradlew spotlessApply                  -> sin salida, exit 0
+cumplimiento: test 48/0 · integrationTest 408/0 · webTest 132/0 · testBarrido 2/0   (tests/fallos)
+tarifas:      test 80/0 · integrationTest 179/0 (tras corregir CU36Test.cuadre) · webTest 71/0 · testBarrido 2/0
+auditoria:    test 69/0 · webTest 82/0 · testBarrido 2/0
+yarn workspace @aportaya/simulado build + test:front -> 6 archivos, 540 pruebas, 0 fallos
+```
+No cubierto: las suites de los demás servicios del tren 3 (se corrió su `testBarrido`), clientes Dart/TS regenerados, y CI remoto (pendiente de que corra tras el push).

@@ -4,7 +4,7 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**269 con prueba negativa · 16 huecos** sobre 285 endpoints con identificador de recurso.
+**271 con prueba negativa · 16 huecos** sobre 287 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
@@ -16,7 +16,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | erp | 11 | 0 |
 | garantia | 15 | 0 |
 | grupos | 24 | 1 |
-| identidad | 35 | 0 |
+| identidad | 37 | 0 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
 | notificaciones | 2 | 0 |
@@ -98,21 +98,21 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | aportes | cobroDeCuotaRetirado | retirada (410 incondicional, D28, AP-CU21-11): el controlador lanza sin leer la obligacion |
 | auditoria | consultarCatalogoOperativo | catalogo operativo por codigo: sin datos de personas; lo acota el permiso |
 | auditoria | listarElementosCatalogo | elementos de un catalogo operativo: sin datos de personas; lo acota el permiso |
-| auditoria | actualizarEstadoElementoCatalogo | catalogo operativo de la empresa; lo acota CATALOGO_EDITAR |
+| auditoria | actualizarEstadoElementoCatalogo | catalogo operativo: lo acota CATALOGO_EDITAR (o AUDITORIA_GESTIONAR/SISTEMAS_ADMIN); sin datos de personas |
 | auditoria | ejecutarReporte | definicion de reporte de la empresa; lo acota AUDITORIA_LEER |
 | auditoria | obtenerTablaDelCatalogo | ficha del catalogo de datos (metadatos del esquema): sin datos de personas |
-| auditoria | guardarFichaDeGobierno | ficha del catalogo de datos (metadatos del esquema); lo acota CATALOGO_DATOS_EDITAR |
-| auditoria | revisarColumna | ficha del catalogo de datos (metadatos del esquema); lo acota CATALOGO_DATOS_EDITAR |
-| cumplimiento | reportarIncidente | incidente de seguridad de la empresa; lo acota RESPONSABLE_SEGURIDAD |
-| cumplimiento | notificarTitulares | incidente de seguridad de la empresa; lo acota RESPONSABLE_SEGURIDAD |
-| cumplimiento | responderRequerimientoDeAutoridad | requerimiento de la autoridad a la empresa; lo acota OFICIAL_CUMPLIMIENTO |
+| auditoria | guardarFichaDeGobierno | ficha del catalogo de datos (metadatos del esquema): lo acota CATALOGO_DATOS_EDITAR; sin datos de personas |
+| auditoria | revisarColumna | revision de una columna del catalogo de datos: lo acota CATALOGO_DATOS_EDITAR; sin datos de personas |
+| cumplimiento | reportarIncidente | incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD; el incidente no es de una persona |
+| cumplimiento | notificarTitulares | incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD (el incidente no es de una persona) |
+| cumplimiento | responderRequerimientoDeAutoridad | requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO |
 | cumplimiento | consultarCribado | cribado de una contraparte comercial (sin nombres ni NIT); lo acota SERVICIO_PUBLICIDAD u OFICIAL_CUMPLIMIENTO |
-| cumplimiento | resolverCribado | cribado de una contraparte comercial; lo acota OFICIAL_CUMPLIMIENTO |
-| erp | aprobarPresupuesto | documento contable de la empresa; sin titular: lo acota CONTABILIDAD_ERP_PRESUPUESTO |
-| erp | aprobarOrdenDeCompra | documento contable de la empresa; sin titular: lo acota CONTABILIDAD_ERP_COMPRAS |
-| erp | registrarCobro | cuenta por cobrar de la empresa; sin titular: lo acota CONTABILIDAD_ERP_COBRAR |
-| erp | depreciarActivo | activo fijo de la empresa; sin titular: lo acota CONTABILIDAD_ERP_ACTIVOS_FIJOS |
-| erp | validarPlantillaDeAsiento | plantilla contable de la empresa; lectura acotada por CONTABILIDAD_ERP_REPORTES |
+| cumplimiento | resolverCribado | cola de cribados del oficial: lo acota OFICIAL_CUMPLIMIENTO; el oficial resuelve toda la cola por diseno (91.4) |
+| erp | aprobarPresupuesto | ERP de la empresa: lo acota CONTABILIDAD_ERP_PRESUPUESTO; el presupuesto no es de una persona |
+| erp | aprobarOrdenDeCompra | ERP de la empresa: lo acota CONTABILIDAD_ERP_COMPRAS; la orden no es de una persona |
+| erp | registrarCobro | ERP de la empresa: lo acota CONTABILIDAD_ERP_COBRAR; la cuenta por cobrar es de un tercero contable, no de un usuario |
+| erp | depreciarActivo | ERP de la empresa: lo acota CONTABILIDAD_ERP_ACTIVOS_FIJOS; el activo es de la empresa |
+| erp | validarPlantillaDeAsiento | ERP de la empresa: lo acota CONTABILIDAD_ERP_REPORTES; la plantilla no tiene titular |
 | garantia | devolverFondo | retirada (410 incondicional, AP-CU29-06): el controlador lanza antes de leer nada; la dispara el sistema |
 | grupos | resolverAdmision | decision de BACKOFFICE (ADMIN_PLATAFORMA) sobre la bandeja de todos los grupos; la regla propia (no decide la suya) la prueba CU68AceptarIngresoTest#backofficeNoDecideLaSuya |
 | grupos | sustituirAdministrador | decision de BACKOFFICE (ADMIN_PLATAFORMA) sobre cualquier grupo: es la salida cuando el administrador no responde |
@@ -123,7 +123,7 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | identidad | retirarRol | rol del catalogo interno de la empresa; lo acota ROLES_INTERNOS_GESTIONAR |
 | identidad | revocarAccesoDeSocio | llamada de SERVICIO (SERVICIO_PUBLICIDAD): ningun participante la invoca |
 | inversiones | verProductoDeInversion | catalogo de productos: el mismo para toda persona con BILLETERA_VER (CU-120) |
-| tarifas | proponerVersionDeParametro | parametro financiero de la empresa; lo acota TARIFARIO_ADMINISTRAR (y cuatro ojos en CU-132) |
+| tarifas | proponerVersionDeParametro | parametro del tarifario de la empresa: lo acota TARIFARIO_ADMINISTRAR; sin titular |
 | tarifas | consultarTarifarioVigente | tarifa vigente por codigo: dato comun de la empresa, sin titular (BILLETERA_VER) |
 | transparencia | verificarSorteo | @Publico CU-61: verificar el sorteo desde afuera es el sentido de la ruta |
 | transparencia | verificarCadena | @Publico CU-73: la cadena de transparencia se comprueba desde afuera |

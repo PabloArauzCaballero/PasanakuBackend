@@ -16,8 +16,8 @@ export type Segmento = { valor: string; texto: string }
     }
   `,
   styles: `
-    :host { display: inline-flex; padding: var(--s1); border-radius: var(--r-md); background: var(--surface-2); gap: var(--s1); max-width: 100%; }
-    button { flex: 1; min-height: var(--area-tactil); padding: 0 var(--s4); border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-2); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    :host { display: inline-flex; padding: var(--s1); border-radius: var(--r-md); background: var(--surface-2); gap: var(--s1); max-width: 100%; flex-wrap: wrap; }
+    button { flex: 1 1 auto; min-height: var(--area-tactil); padding: 0 var(--s4); border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-2); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
     button[aria-checked="true"] { background: var(--verde-solido); color: var(--sobre-verde-solido); }
     button:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
   `,

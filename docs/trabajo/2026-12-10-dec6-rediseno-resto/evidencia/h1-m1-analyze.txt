@@ -1,0 +1,4 @@
+70 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing movil...                                              
+No issues found! (ran in 12.2s)

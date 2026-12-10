@@ -191,6 +191,7 @@ final class MapeoDeBilletera {
         salida.setNeto(dinero(bo.aportaya.plataforma.dominio.Dinero.de(o.neto(), moneda)));
         salida.setMfaVerificado(o.mfaVerificado());
         salida.setRequiereDobleAprobacion(o.requiereDobleAprobacion());
+        salida.setMotivoRetencion(o.motivoRetencion());
         salida.setSolicitadaEn(o.solicitadaEn());
         salida.setVentanaEnfriamientoHasta(o.ventanaEnfriamientoHasta());
         salida.setAprobadaPor(o.aprobadaPor());

@@ -203,8 +203,13 @@ class CU36Test extends BaseDeTarifas {
     @Test
     @DisplayName("cuadre: la suma de debitos iguala la de creditos, al centavo")
     void cuadre() {
-        // Sin descuentos (D21): la comision es el porcentaje unico y el total nunca es negativo.
+        // El descuento del segmento (CU-36) se resta al centavo, y nunca deja la comision en
+        // negativo: un beneficio mal configurado no genera un credito a favor. Sin segmento, un descuento
+        // se rechaza (D21, AP-CU30-06: ver CU30SinDescuentosTest).
         var e = escenario();
+        transaccion.execute(t -> precioCU.crear(
+                new EntradaSegmento("CUADRE-" + corto(), "Cuadre", Map.of("gruposCompletados", 3), 1), e.ctx()));
+        var elegido = transaccion.execute(t -> precioCU.resolver(Map.of("gruposCompletados", 3), e.ctx()));
 
         var salida = transaccion.execute(t -> cotizacionCU.cotizar(
                 new EntradaCotizacion(
@@ -215,12 +220,12 @@ class CU36Test extends BaseDeTarifas {
                         UUID.randomUUID(),
                         bob("10000.00"),
                         Optional.empty(),
-                        Optional.empty(),
-                        Optional.empty()),
+                        Optional.of(bob("999.00")),
+                        Optional.of(elegido)),
                 e.ctx()));
 
         assertThat(salida.montoComision()).isEqualByComparingTo(bob("30.00"));
-        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("30.00"));
+        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("0.00"));
         assertThat(salida.montoTotal().monto().signum()).isNotNegative();
     }
 

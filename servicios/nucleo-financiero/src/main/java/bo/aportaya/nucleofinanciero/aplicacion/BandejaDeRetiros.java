@@ -2,11 +2,14 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.BandejaDeRetirosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,21 +28,46 @@ public class BandejaDeRetiros {
 
     private final Datos datos;
     private final BandejaDeRetirosRepositorio bandeja;
+    private final Reloj reloj;
 
-    public BandejaDeRetiros(Datos datos, BandejaDeRetirosRepositorio bandeja) {
+    public BandejaDeRetiros(Datos datos, BandejaDeRetirosRepositorio bandeja, Reloj reloj) {
         this.datos = datos;
         this.bandeja = bandeja;
+        this.reloj = reloj;
     }
 
-    @Transactional(readOnly = true)
+    /**
+     * D9 (H7.S5.M2 fila 5): la bandeja muestra retiros de varias personas, asi que deja UNA fila de rastro por
+     * persona listada, en la misma transaccion (de ahi que ya no sea de solo lectura). Sin origen no se lee.
+     */
+    @Transactional
     public Pagina enRevision(
-            Optional<OffsetDateTime> despuesDeFecha, Optional<UUID> despuesDeId, int limite, ContextoSesion ctx) {
+            Optional<OffsetDateTime> despuesDeFecha,
+            Optional<UUID> despuesDeId,
+            int limite,
+            ContextoSesion ctx,
+            String ipOrigen) {
         if (despuesDeFecha.isPresent() != despuesDeId.isPresent()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(11, 14),
                     "El cursor de la bandeja va completo: despuesDeFecha y despuesDeId juntos.");
         }
-        var filas = datos.conContexto(ctx, dsl -> bandeja.enRevision(dsl, despuesDeFecha, despuesDeId, limite));
+        var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        var filas = datos.conContexto(ctx, dsl -> {
+            var leidas = bandeja.enRevision(dsl, despuesDeFecha, despuesDeId, limite);
+            leidas.stream()
+                    .map(f -> f.solicitadaPor())
+                    .distinct()
+                    .forEach(persona -> RastroDeLectura.registrar(
+                            dsl,
+                            ctx.usuarioId(),
+                            persona,
+                            "HISTORIAL_PAGOS",
+                            "CU-11: bandeja de retiros en revision (RETIRO_APROBAR)",
+                            ipOrigen,
+                            ahora));
+            return leidas;
+        });
         var items = filas.stream()
                 .map(f -> new Fila(
                         f.id(),

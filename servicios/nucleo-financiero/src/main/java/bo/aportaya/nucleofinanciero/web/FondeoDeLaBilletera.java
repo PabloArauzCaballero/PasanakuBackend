@@ -207,8 +207,12 @@ class FondeoDeLaBilletera {
     ResponseEntity<PaginaRetirosEnRevision> listarRetirosEnRevision(
             Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId, ContextoSesion ctx) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-11", "bandeja");
-        var pagina =
-                bandeja.enRevision(Optional.ofNullable(despuesDeFecha), Optional.ofNullable(despuesDeId), limite, ctx);
+        var pagina = bandeja.enRevision(
+                Optional.ofNullable(despuesDeFecha),
+                Optional.ofNullable(despuesDeId),
+                limite,
+                ctx,
+                OrigenDeLaPeticion.ip());
 
         var respuesta = new PaginaRetirosEnRevision();
         respuesta.setItems(pagina.items().stream()

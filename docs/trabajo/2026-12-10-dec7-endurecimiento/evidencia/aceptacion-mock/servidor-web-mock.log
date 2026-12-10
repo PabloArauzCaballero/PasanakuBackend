@@ -1,0 +1,95 @@
+❯ Building...
+✔ Building...
+Browser bundles     
+Initial chunk files  | Names                    |  Raw size
+main.js              | main                     |  64.99 kB | 
+styles.css           | styles                   |  54.96 kB | 
+chunk-YNVIU4JD.js    | -                        |  41.22 kB | 
+chunk-NTPJ5WFQ.js    | -                        |  29.88 kB | 
+chunk-UCXM72RT.js    | -                        |  28.32 kB | 
+chunk-HDF7CCFV.js    | -                        |   5.13 kB | 
+chunk-FALMQCRG.js    | -                        |   1.42 kB | 
+chunk-VUJOFXKG.js    | -                        | 987 bytes | 
+
+                     | Initial total            | 226.90 kB
+
+Lazy chunk files     | Names                    |  Raw size
+chunk-7GF5Y4CT.js    | catalogo                 | 637.48 kB | 
+chunk-2O46U22K.js    | inicio                   |  71.58 kB | 
+chunk-2CCRHAHF.js    | pantalla-centro-de-ayuda |  46.58 kB | 
+chunk-FUOYZLTO.js    | -                        |  35.87 kB | 
+chunk-X5WGX2IP.js    | -                        |  30.95 kB | 
+chunk-5T2OME3J.js    | sorteo-verificacion      |  21.26 kB | 
+chunk-DBUFVAH7.js    | -                        |  18.48 kB | 
+chunk-KTGKWWSQ.js    | tarifas                  |  16.51 kB | 
+chunk-A6LKXBSD.js    | -                        |  16.23 kB | 
+chunk-NZXSPAGV.js    | grupo-transparencia      |  14.27 kB | 
+chunk-E433ECUZ.js    | invitacion               |  14.20 kB | 
+chunk-HU24HK7I.js    | plazos                   |  13.45 kB | 
+chunk-ZPHQVQH6.js    | verificar                |  12.23 kB | 
+chunk-KBFACSMB.js    | -                        |   9.18 kB | 
+chunk-CMMM7SM2.js    | -                        |   9.01 kB | 
+...and 13 more lazy chunks files. Use "--verbose" to show all the files.
+
+
+Server bundles      
+Initial chunk files  | Names                    |  Raw size
+main.server.mjs      | main.server              |  67.39 kB | 
+chunk-PZR5OUL7.mjs   | -                        |  41.20 kB | 
+chunk-MQH3VB4G.mjs   | -                        |  29.86 kB | 
+chunk-3QBWTJIZ.mjs   | -                        |  28.31 kB | 
+chunk-ZSUZQEY4.mjs   | -                        |   5.11 kB | 
+server.mjs           | server                   |   4.58 kB | 
+chunk-4CWNKOAJ.mjs   | -                        |   1.41 kB | 
+chunk-54EZUNS5.mjs   | -                        | 972 bytes | 
+polyfills.server.mjs | polyfills.server         | 268 bytes | 
+
+Lazy chunk files     | Names                    |  Raw size
+chunk-N4JSTWMC.mjs   | catalogo                 | 637.47 kB | 
+chunk-DIR7Q2JA.mjs   | inicio                   |  71.56 kB | 
+chunk-P6AVRUQS.mjs   | pantalla-centro-de-ayuda |  46.57 kB | 
+chunk-JI5N7AEL.mjs   | -                        |  35.85 kB | 
+chunk-SZJV3OHG.mjs   | -                        |  30.94 kB | 
+chunk-CSQ7SZHQ.mjs   | sorteo-verificacion      |  21.25 kB | 
+chunk-UIV4PSKG.mjs   | -                        |  18.46 kB | 
+chunk-JGIH5UT5.mjs   | tarifas                  |  16.50 kB | 
+chunk-OZAIHVN4.mjs   | -                        |  16.22 kB | 
+chunk-5EBMGBCJ.mjs   | grupo-transparencia      |  14.26 kB | 
+chunk-4LP75ORA.mjs   | invitacion               |  14.19 kB | 
+chunk-J2JRFROP.mjs   | plazos                   |  13.44 kB | 
+chunk-GTRFWNE4.mjs   | verificar                |  12.22 kB | 
+chunk-CN4ZKLK2.mjs   | -                        |   9.16 kB | 
+chunk-MI6GNBKY.mjs   | -                        |   8.99 kB | 
+...and 13 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [7.201 seconds] - 2026-12-10T05:06:14.440Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  ➜  Local:   http://127.0.0.1:5450/
+NG0751: Angular has detected that this application contains `@defer` blocks and the hot module replacement (HMR) mode is enabled. All `@defer` block dependencies will be loaded eagerly. Find more at https://v22.angular.dev/errors/NG0751
+fatal error: all goroutines are asleep - deadlock!
+
+goroutine 1 [chan receive]:
+github.com/evanw/esbuild/internal/helpers.(*ThreadSafeWaitGroup).Wait(...)
+	github.com/evanw/esbuild/internal/helpers/waitgroup.go:36
+main.runService.func2()
+	github.com/evanw/esbuild/cmd/esbuild/service.go:114 +0x53
+main.runService(0x1)
+	github.com/evanw/esbuild/cmd/esbuild/service.go:160 +0x637
+main.main()
+	github.com/evanw/esbuild/cmd/esbuild/main.go:252 +0xb16
+
+goroutine 19 [chan receive]:
+main.runService.func1()
+	github.com/evanw/esbuild/cmd/esbuild/service.go:98 +0x45
+created by main.runService in goroutine 1
+	github.com/evanw/esbuild/cmd/esbuild/service.go:97 +0x1ce
+
+goroutine 20 [chan receive]:
+main.(*serviceType).sendRequest(0x3e236fc8cff0, {0xa13ca0, 0x3e23715dd650})
+	github.com/evanw/esbuild/cmd/esbuild/service.go:192 +0x12b
+main.runService.func3()
+	github.com/evanw/esbuild/cmd/esbuild/service.go:125 +0x3e
+created by main.runService in goroutine 1
+	github.com/evanw/esbuild/cmd/esbuild/service.go:122 +0x2c7

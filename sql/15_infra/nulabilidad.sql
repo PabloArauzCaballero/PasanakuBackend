@@ -565,6 +565,8 @@ ALTER TABLE identidad.politica_medida_cuenta ALTER COLUMN plazo_resolucion_apela
 ALTER TABLE identidad.preferencia_notificacion ALTER COLUMN canal_respaldo DROP NOT NULL;
 ALTER TABLE identidad.preferencia_notificacion ALTER COLUMN hora_no_molestar_desde DROP NOT NULL;
 ALTER TABLE identidad.preferencia_notificacion ALTER COLUMN hora_no_molestar_hasta DROP NOT NULL;
+ALTER TABLE identidad.progreso_tutorial ALTER COLUMN paso_id DROP NOT NULL;
+ALTER TABLE identidad.progreso_tutorial ALTER COLUMN terminado_en DROP NOT NULL;
 ALTER TABLE identidad.referencia_personal ALTER COLUMN verificada_en DROP NOT NULL;
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN levantada_por DROP NOT NULL;
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN motivo_levantamiento DROP NOT NULL;
@@ -751,6 +753,7 @@ ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN referencia_externa DROP
 ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN cotizacion_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN motivo_retencion DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN pagada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN proveedor_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN referencia_proveedor DROP NOT NULL;

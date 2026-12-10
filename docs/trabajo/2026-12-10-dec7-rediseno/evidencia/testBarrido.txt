@@ -1,0 +1,5 @@
+$ ./gradlew testBarrido --no-parallel -q --continue  → exit 0 (Postgres local 5433 con sql/aplicar.sql para generateJooq)
+Successfully generated code to /home/user/PasanakuBackend/servicios/organizador/build/generated/openapi
+Successfully generated code to /home/user/PasanakuBackend/servicios/publicidad/build/generated/openapi
+Successfully generated code to /home/user/PasanakuBackend/servicios/tarifas/build/generated/openapi
+Successfully generated code to /home/user/PasanakuBackend/servicios/transparencia/build/generated/openapi

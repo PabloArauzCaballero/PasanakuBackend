@@ -1,0 +1,3 @@
+$ cd apps/movil && flutter test -j 1  (Flutter 3.44.8, Linux)
+09:35 +2324 ~1: All tests passed!
+(salida completa de 440 KB recortada a la línea final; 2324 pasaron, 1 omitido preexistente)

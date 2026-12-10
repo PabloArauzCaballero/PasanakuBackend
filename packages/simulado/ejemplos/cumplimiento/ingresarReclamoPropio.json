@@ -10,7 +10,8 @@
         "reclamoId": "a1d35d6a-5ab0-4ccc-8b63-a1a6fc845a36",
         "codigo": "codigo",
         "estado": "INGRESADO",
-        "plazoRespuesta": "2026-01-15T10:30:00Z"
+        "plazoRespuesta": "2026-01-15T10:30:00Z",
+        "diasHabilesPlazo": 1
       }
     },
     "vacio": {
@@ -19,7 +20,8 @@
         "reclamoId": "a1d35d6a-5ab0-4ccc-8b63-a1a6fc845a36",
         "codigo": "codigo",
         "estado": "INGRESADO",
-        "plazoRespuesta": "2026-01-15T10:30:00Z"
+        "plazoRespuesta": "2026-01-15T10:30:00Z",
+        "diasHabilesPlazo": 1
       }
     },
     "adverso": {
@@ -28,7 +30,8 @@
         "reclamoId": "a1d35d6a-5ab0-4ccc-8b63-a1a6fc845a36",
         "codigo": "codigo",
         "estado": "INGRESADO",
-        "plazoRespuesta": "2026-01-15T10:30:00Z"
+        "plazoRespuesta": "2026-01-15T10:30:00Z",
+        "diasHabilesPlazo": 1
       }
     },
     "aceptado": {
@@ -37,7 +40,8 @@
         "reclamoId": "a1d35d6a-5ab0-4ccc-8b63-a1a6fc845a36",
         "codigo": "codigo",
         "estado": "INGRESADO",
-        "plazoRespuesta": "2026-01-15T10:30:00Z"
+        "plazoRespuesta": "2026-01-15T10:30:00Z",
+        "diasHabilesPlazo": 1
       }
     },
     "intermitente": {
