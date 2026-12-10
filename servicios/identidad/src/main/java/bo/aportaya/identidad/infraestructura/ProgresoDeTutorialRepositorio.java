@@ -23,8 +23,11 @@ public class ProgresoDeTutorialRepositorio {
 
     public List<ProgresoDeTutorialFila> listar(DSLContext dsl, UUID usuarioId) {
         return dsl.fetch(
-                        "SELECT " + COLUMNAS + " FROM identidad.progreso_tutorial"
-                                + " WHERE usuario_id = ? AND estado <> 'pendiente' ORDER BY tutorial_id LIMIT 200",
+                        """
+                        SELECT %s FROM identidad.progreso_tutorial
+                         WHERE usuario_id = ? AND estado <> 'pendiente' ORDER BY tutorial_id LIMIT 200
+                        """
+                                .formatted(COLUMNAS),
                         usuarioId)
                 .map(ProgresoDeTutorialRepositorio::fila);
     }

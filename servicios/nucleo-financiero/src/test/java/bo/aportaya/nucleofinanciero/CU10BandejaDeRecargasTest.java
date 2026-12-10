@@ -142,15 +142,19 @@ class CU10BandejaDeRecargasTest extends BaseDeBilletera {
                 .listar(Optional.of("PENDIENTE"), Optional.empty(), Optional.empty(), 200, operador, "10.0.0.12"));
 
         assertThat(((Number) dslFixtura.fetchValue(
-                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                                        + " AND usuario_afectado_id = ? AND tipo_dato = 'HISTORIAL_PAGOS'",
+                                """
+SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?
+AND usuario_afectado_id = ? AND tipo_dato = 'HISTORIAL_PAGOS'
+""",
                                 operador.usuarioId(),
                                 titular))
                         .intValue())
                 .isEqualTo(1);
         String fila = (String) dslFixtura.fetchValue(
-                "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r"
-                        + " WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                """
+SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r
+WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+""",
                 operador.usuarioId(),
                 titular);
         assertThat(fila).contains("10.0.0.12").contains("CU-10").doesNotContain("91.00");

@@ -97,15 +97,19 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
         comoServicio(() -> lectura().pendientes(1, 100, ctx, "10.0.0.26"));
 
         assertThat(((Number) dslFixtura.fetchValue(
-                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                                        + " AND usuario_afectado_id = ? AND tipo_dato = 'HISTORIAL_PAGOS'",
+                                """
+SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?
+AND usuario_afectado_id = ? AND tipo_dato = 'HISTORIAL_PAGOS'
+""",
                                 ctx.usuarioId(),
                                 i.imputado()))
                         .intValue())
                 .isEqualTo(2);
         String filas = (String) dslFixtura.fetchValue(
-                "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r"
-                        + " WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                """
+SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r
+WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+""",
                 ctx.usuarioId(),
                 i.imputado());
         assertThat(filas)

@@ -163,8 +163,10 @@ class CU08BajaYVencimientoTest extends BaseDeGobiernoCU08 {
             informe.ejecutar(Seccion.VIVOS, 1, 50, lector, "10.0.0.8");
 
             String filas = (String) semilla.fetchValue(
-                    "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r"
-                            + " WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                    """
+SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r
+WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+""",
                     lector.usuarioId(),
                     listado);
             assertThat(filas).contains("10.0.0.8").contains("CU-08").contains("FICHA_PARTICIPANTE");

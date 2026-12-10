@@ -184,8 +184,10 @@ class CU11BandejaTest extends BaseDeBilletera {
 
         assertThat(rastros(aprobador.usuarioId(), s.usuario())).isEqualTo(1);
         String fila = (String) dsl.fetchValue(
-                "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r"
-                        + " WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                """
+SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r
+WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+""",
                 aprobador.usuarioId(),
                 s.usuario());
         assertThat(fila).contains("10.0.0.11").contains("CU-11").doesNotContain("6000");

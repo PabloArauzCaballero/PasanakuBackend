@@ -218,9 +218,11 @@ class ProgresoDeTutorialRepositorioTest {
                             "SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', 'PARTICIPANTE', true)",
                             b.toString());
                     return dsl.execute(
-                            "INSERT INTO identidad.progreso_tutorial (usuario_id, tutorial_id, version, estado, indice,"
-                                    + " iniciado_en, ultima_interaccion, repeticiones)"
-                                    + " VALUES (?, 'rls-ajeno', '1', 'en-progreso', 0, now(), now(), 0)",
+                            """
+INSERT INTO identidad.progreso_tutorial (usuario_id, tutorial_id, version, estado, indice,
+iniciado_en, ultima_interaccion, repeticiones)
+VALUES (?, 'rls-ajeno', '1', 'en-progreso', 0, now(), now(), 0)
+""",
                             a);
                 }))
                 .hasMessageContaining("row-level security");
