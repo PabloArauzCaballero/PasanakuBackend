@@ -44,7 +44,7 @@
 | H1.S1.M25 | H3.S5.M3: (F3.S5.M3) Detección UIF disparada de verdad (hoy los reportes salen en cero), consumidores de los eventos de  | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
 | H1.S1.M26 | H3.S6.M1: (F3.S6.M1) El sistema declara el incumplimiento al vencer el plazo de gracia y abre un expediente con plazo de | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
 | H1.S1.M27 | H3.S6.M2: (F3.S6.M2) Soporte o Riesgos resuelve el descargo; la apelación la resuelve otra persona (cuatro ojos reales,  | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
-| H1.S1.M28 | H3.S7.M1: (F3.S7.M1) La calificación se calcula solo con hechos: pagos confirmados por QR y su fecha, ciclos completos,  | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
+| H1.S1.M28 | H3.S7.M1: (F3.S7.M1) La calificación se calcula solo con hechos: pagos confirmados por QR y su fecha, ciclos completos,  | Según la fila de origen | Prueba dirigida con salida pegada | A MEDIAS · ver fila de origen |
 | H1.S1.M29 | H3.S7.M2: (F3.S7.M2) Niveles con beneficios concretos (porcentaje menor de aporte al fondo, prioridad de turno); los nom | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
 | H1.S1.M30 | H3.S7.M3: (F3.S7.M3) Rachas (recuperables por debido proceso), insignias y logro de grupo «Grupo perfecto» (el fondo se  | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
 | H1.S1.M31 | H3.S7.M4: (F3.S7.M4) Pantallas de nivel, racha y avance del grupo («8 de 10 pagaron») con los cuatro estados, WCAG 2.2 A | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
