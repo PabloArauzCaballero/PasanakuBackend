@@ -20,7 +20,15 @@ import org.junit.jupiter.api.Test;
 class MonedaDeLosImportesDeGruposRepositorioTest extends BaseDeCU60 {
 
     private String monedaDe(String tabla, UUID id) {
-        return dsl.fetchValue("SELECT moneda FROM grupos." + tabla + " WHERE id = ?", id) + "";
+        String sql =
+                switch (tabla) {
+                    case "periodo" -> "SELECT moneda FROM grupos.periodo WHERE id = ?";
+                    case "turno" -> "SELECT moneda FROM grupos.turno WHERE id = ?";
+                    case "solicitud_retiro" -> "SELECT moneda FROM grupos.solicitud_retiro WHERE id = ?";
+                    case "traspaso_cupo" -> "SELECT moneda FROM grupos.traspaso_cupo WHERE id = ?";
+                    default -> throw new IllegalArgumentException(tabla);
+                };
+        return dsl.fetchValue(sql, id) + "";
     }
 
     @Test

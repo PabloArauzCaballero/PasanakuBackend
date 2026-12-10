@@ -46,8 +46,8 @@ class SelloAlAcreditarseLaEntregaResilienciaTest extends BaseDeSelloDesdeElMayor
         assertThat(hastaDelBloque(grupo, 1).toInstant())
                 .isEqualTo(T0.plusDays(2).toInstant());
         assertThat(dsl.fetchValue(
-                        "SELECT count(*)::int FROM transparencia.evento_dominio WHERE payload->>'motivo' = 'ENTREGA'"
-                                + " AND payload->>'grupoId' = ?",
+                        "SELECT count(*)::int FROM transparencia.evento_dominio WHERE payload->>'motivo' = ? AND payload->>'grupoId' = ?",
+                        "ENTREGA",
                         grupo.toString()))
                 .as("el bloque quedo con el motivo ENTREGA")
                 .isEqualTo(1);
