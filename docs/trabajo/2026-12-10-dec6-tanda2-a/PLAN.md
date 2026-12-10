@@ -32,5 +32,5 @@
 | H1.S1.M12 | l1 H2.S1.M3 | Retirar cuentas 9.x | base nueva sin 9.x | psql | TODO · parámetro contable sin fuente (regla 97.5.4): queda abierta |
 | H1.S1.M13 | l2 H1.S2.M7 + dec3 H1.S1.M4 | Cifras de disolución/reemplazo de sus dueños | totales de sus dueños | webTest | TODO · definición contable de las cuatro cifras sin fuente: queda abierta (simulación 3/0 ya corrida en dec3) |
 | H1.S1.M14 | l2 H1.S2.M8 | Anexo L2 (token de servicio, cliente único) | — | — | TODO · depende de plataforma (token de servicio, cliente único) |
-| H1.S1.M15 | l3l5 H1.S1.M7 | Secreto de invitación fuera del path (apps/movil) | — | — | TODO · apps/movil, se prueba en iPhone: fila que exige el dispositivo |
-| H1.S1.M16 | l3l5 H3.S1.M4 | Pantalla de tarifario en el backoffice | cuatro estados | test + capturas | TODO · no abordada (pantalla Angular + prueba visual) |
+| H1.S1.M15 | l3l5 H1.S1.M7 | Secreto de invitación fuera del path (apps/movil) | — | — | HECHO · espejo de l3l5 H1.S1.M7 (código y pruebas Flutter cerrados en dec10 lote6; la mirada en iPhone queda anotada en esa fila como IPHONE) |
+| H1.S1.M16 | l3l5 H3.S1.M4 | Pantalla de tarifario en el backoffice | cuatro estados | test + capturas | HECHO · espejo de l3l5 H3.S1.M4, cerrada en dec10 lote6 (17 passed Playwright, capturas en docs/trabajo/2026-12-10-dec10-lote6/evidencia/capturas) |

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../dominio/cliente.dart';
+import '../../navegacion/invitacion_pendiente.dart';
 import '../../proveedores/idempotencia.dart';
 import '../../proveedores/sesion.dart';
 import 'dominio/cu69_unirse_por_enlace.dart';
@@ -131,9 +132,11 @@ class _PantallaUnirseState extends ConsumerState<PantallaUnirse> {
     }
   }
 
+  Future<void> _guardarInvitacion() =>
+      ref.read(invitacionPendienteProvider).guardar(widget.codigo);
+
   @override
   Widget build(BuildContext context) {
-    final retorno = Uri.encodeComponent('/pasanaku/unirse/${widget.codigo}');
     final detalle = _detalle;
     return Scaffold(
       body: SafeArea(
@@ -151,7 +154,8 @@ class _PantallaUnirseState extends ConsumerState<PantallaUnirse> {
                 relleno: const EdgeInsets.all(Espacio.s4),
                 cuerpo: [
                   if (_cargando) const VerificandoInvitacion(),
-                  if (_necesitaIngreso) IngresoRequerido(retorno: retorno),
+                  if (_necesitaIngreso)
+                    IngresoRequerido(antesDeSalir: _guardarInvitacion),
                   if (detalle != null) ...[
                     TarjetaDelGrupo(detalle: detalle),
                     const SizedBox(height: Espacio.s4),
