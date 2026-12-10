@@ -185,7 +185,7 @@ class ExpedienteDeSocioWebTest {
     @Test
     @DisplayName("ficha de un socio que no existe: 404 AP-VAL-05")
     void fichaInexistente() throws Exception {
-        when(expedientes.ver(eq(SOCIO), any())).thenThrow(ErrorDeSocio.noEncontrado());
+        when(expedientes.consultar(eq(SOCIO), any(), any())).thenThrow(ErrorDeSocio.noEncontrado());
         mvc.perform(get("/socios/expedientes/" + SOCIO).with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("AP-VAL-05"));

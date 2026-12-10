@@ -101,7 +101,7 @@ public class SociosController extends RutasDelExpedienteDeSocio {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ListaDeUsuariosDelSocio> listarUsuariosDelSocio(UUID socioId) {
         Traza.marcarCasoDeUso("CU-145", "listar");
-        return ResponseEntity.ok(MapeoDeUsuarios.lista(cu145.getObject().listar(socioId, sesion.actual(), operador())));
+        return ResponseEntity.ok(MapeoDeUsuarios.lista(cu145.getObject().listar(socioId, sesion.actual(), operador(), RutasDelExpedienteDeSocio.ipDeOrigen())));
     }
 
     @Override
