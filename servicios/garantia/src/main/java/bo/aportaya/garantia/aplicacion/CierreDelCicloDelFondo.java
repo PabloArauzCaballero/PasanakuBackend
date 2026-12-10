@@ -192,8 +192,7 @@ public class CierreDelCicloDelFondo {
                                                         d.participanteId().toString(),
                                                 "monto", d.aDevolver().toString(),
                                                 "moneda", moneda.name(),
-                                                "claveIdempotencia",
-                                                        "DEVOLUCION|" + fondoId + "|" + d.participanteId()),
+                                                "idempotenciaId", "DEVOLUCION|" + fondoId + "|" + d.participanteId()),
                                         correlationId));
                     }
                     if (!fondos.cerrar(dsl, fondoId, devuelto, incobrable, fondo.version())) {

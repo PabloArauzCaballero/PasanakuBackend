@@ -3,21 +3,12 @@ package bo.aportaya.garantia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
-import bo.aportaya.garantia.aplicacion.CoberturaAutomatica;
 import bo.aportaya.garantia.aplicacion.CoberturaAutomatica.CuotaImpaga;
 import bo.aportaya.garantia.aplicacion.CoberturaAutomatica.Resultado;
-import bo.aportaya.garantia.aplicacion.RecuperacionDeLaDeudaConElFondo;
-import bo.aportaya.garantia.infraestructura.CoberturaRepositorio;
-import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
-import bo.aportaya.garantia.infraestructura.FondoRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -34,123 +25,11 @@ import org.junit.jupiter.api.Test;
  * F3.S3.M2 + M3 · cobertura automatica con subrogacion, contra PostgreSQL real. Datos y plazos SINTETICOS.
  * Los asientos salen en el evento del outbox (garantia propone, el mayor registra: sin doble del mayor que probar aca).
  */
-class CUCoberturaAutomaticaTest extends BaseDeGarantia {
-
-    private static final int DIAS_PARA_EXIGIR = 30;
-    private static final int ANIOS_PRESCRIPCION = 5;
+class CUCoberturaAutomaticaTest extends BaseDeCobertura {
 
     @AfterEach
     void limpiar() {
         fixtura.limpiar();
-    }
-
-    private record Caso(
-            UUID usuario, UUID participante, UUID grupo, UUID periodo, UUID obligacion, UUID registro, UUID fondo) {}
-
-    private CoberturaAutomatica servicio() {
-        return new CoberturaAutomatica(
-                new Datos(dsl),
-                new FondoRepositorio(),
-                new CoberturaRepositorio(),
-                new Outbox("garantia"),
-                Reloj.delSistema(),
-                DIAS_PARA_EXIGIR,
-                ANIOS_PRESCRIPCION);
-    }
-
-    private RecuperacionDeLaDeudaConElFondo recuperacion() {
-        return new RecuperacionDeLaDeudaConElFondo(
-                new Datos(dsl),
-                new DeudaRepositorio(),
-                new FondoRepositorio(),
-                new Outbox("garantia"),
-                Reloj.delSistema());
-    }
-
-    private Caso caso(String saldoDelFondo) {
-        UUID usuario = fixtura.usuario();
-        var e = fixtura.escenario(usuario);
-        UUID politica = fixtura.politica(e.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(e.grupoId(), politica, saldoDelFondo);
-        fixtura.aportarAlFondo(fondo, e.participanteId(), saldoDelFondo, saldoDelFondo);
-        var registro = transaccion.execute(t -> expedienteCU.declarar(
-                new EntradaDeclaracion(
-                        "EXP-" + UUID.randomUUID().toString().substring(0, 8),
-                        usuario,
-                        e.participanteId(),
-                        e.grupoId(),
-                        e.periodoId(),
-                        e.cupoId(),
-                        e.obligacionId(),
-                        "APORTE_IMPAGO",
-                        "GRAVE",
-                        "AUTOMATICO_VENCIMIENTO",
-                        Dinero.de("500.00", Moneda.BOB),
-                        30,
-                        true,
-                        "LOG_SISTEMA",
-                        "Vencido y sin pago",
-                        null,
-                        null),
-                contextoDe(fixtura.usuario())));
-        return new Caso(
-                usuario,
-                e.participanteId(),
-                e.grupoId(),
-                e.periodoId(),
-                e.obligacionId(),
-                registro.expedienteId(),
-                fondo);
-    }
-
-    private CuotaImpaga cuota(Caso c, String monto, int diasDesdeElFinDeGracia) {
-        return new CuotaImpaga(
-                c.grupo(),
-                c.registro(),
-                c.obligacion(),
-                c.periodo(),
-                c.participante(),
-                c.usuario(),
-                Dinero.de(monto, Moneda.BOB),
-                Reloj.delSistema().hoy().minusDays(diasDesdeElFinDeGracia),
-                UUID.randomUUID());
-    }
-
-    private Resultado cubrir(CuotaImpaga q) {
-        return transaccion.execute(t -> servicio().cubrir(q));
-    }
-
-    private Dinero deudaViva(Caso c) {
-        return transaccion.execute(
-                t -> recuperacion().deudaConElFondo(c.participante(), Moneda.BOB, UUID.randomUUID()));
-    }
-
-    /** Un pago real de la obligacion del caso: el abono lo referencia por clave foranea. */
-    private UUID pago(Caso c, String monto) {
-        UUID id = UUID.randomUUID();
-        dsl.execute(
-                """
-                INSERT INTO aportes.pago (id, obligacion_id, clave_idempotencia, monto, moneda, canal, estado,
-                                          fecha_hora_pago, referencia_proveedor)
-                VALUES (?, ?, ?, ?, 'BOB', 'QR_INTEROPERABLE', 'ACREDITADO', now(), ?)
-                """,
-                id,
-                c.obligacion(),
-                "fixtura-" + id,
-                new BigDecimal(monto),
-                "ref-" + id);
-        return id;
-    }
-
-    private BigDecimal saldo(Caso c) {
-        return (BigDecimal) dsl.fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondo())
-                .get(0);
-    }
-
-    private int movimientos(Caso c) {
-        return contar(
-                "SELECT count(*) FROM garantia.movimiento_fondo WHERE fondo_id = ? AND tipo = 'COBERTURA_APLICADA'",
-                c.fondo());
     }
 
     @Test
@@ -317,87 +196,5 @@ class CUCoberturaAutomaticaTest extends BaseDeGarantia {
                         "SELECT count(*) FROM garantia.cobertura_incumplimiento WHERE obligacion_id = ?",
                         c.obligacion()))
                 .isZero();
-    }
-
-    @Test
-    @DisplayName(
-            "subrogacion · lo que paga el moroso se imputa primero a la deuda con el fondo; el excedente va a la cuota; el mismo pago dos veces no abona dos veces")
-    void imputacionDelPago() {
-        var c = caso("1000.00");
-        cubrir(cuota(c, "500.00", 1));
-        UUID pago = pago(c, "200.00");
-        var rec = recuperacion();
-
-        // Correcto/limite: pago 200 menor que la deuda 500 → todo a la deuda, nada a la cuota.
-        var r1 = transaccion.execute(
-                t -> rec.imputar(c.participante(), pago, Dinero.de("200.00", Moneda.BOB), UUID.randomUUID()));
-        assertThat(r1.aplicadoALaDeuda()).isEqualTo(Dinero.de("200.00", Moneda.BOB));
-        assertThat(r1.aLaCuota().esCero()).isTrue();
-        assertThat(saldo(c)).isEqualByComparingTo("700.00");
-        // Idempotencia: el mismo pago otra vez no abona nada.
-        var otra = transaccion.execute(
-                t -> rec.imputar(c.participante(), pago, Dinero.de("200.00", Moneda.BOB), UUID.randomUUID()));
-        assertThat(otra.duplicado()).isTrue();
-        assertThat(otra.aplicadoALaDeuda().esCero()).isTrue();
-        assertThat(saldo(c)).isEqualByComparingTo("700.00");
-        assertThat(contar(
-                        "SELECT count(*) FROM garantia.abono_recuperacion a JOIN garantia.deuda_participante d ON d.id = a.deuda_id WHERE d.registro_id = ?",
-                        c.registro()))
-                .isEqualTo(1);
-
-        // Limite: pago mayor que lo que queda (300): paga la deuda entera y el excedente 50 va a la cuota.
-        var r2 = transaccion.execute(t ->
-                rec.imputar(c.participante(), pago(c, "350.00"), Dinero.de("350.00", Moneda.BOB), UUID.randomUUID()));
-        assertThat(r2.aplicadoALaDeuda()).isEqualTo(Dinero.de("300.00", Moneda.BOB));
-        assertThat(r2.aLaCuota()).isEqualTo(Dinero.de("50.00", Moneda.BOB));
-        assertThat(saldo(c)).isEqualByComparingTo("1000.00");
-        assertThat(contar(
-                        "SELECT count(*) FROM garantia.deuda_participante WHERE registro_id = ? AND estado = 'PAGADA' AND saldo_actual = 0",
-                        c.registro()))
-                .isEqualTo(1);
-        assertThat(deudaViva(c).esCero()).isTrue();
-
-        // Sin deuda viva: todo el pago va a la cuota (nunca queda dinero sin aplicar).
-        var r3 = transaccion.execute(t ->
-                rec.imputar(c.participante(), pago(c, "80.00"), Dinero.de("80.00", Moneda.BOB), UUID.randomUUID()));
-        assertThat(r3.aplicadoALaDeuda().esCero()).isTrue();
-        assertThat(r3.aLaCuota()).isEqualTo(Dinero.de("80.00", Moneda.BOB));
-    }
-
-    @Test
-    @DisplayName(
-            "recargo · el fondo recupera solo el capital: pagando 500.00 + 6.25 de recargo el fondo sube 500.00, el recargo no es suyo, y repetir el pago del recargo no abona dos veces")
-    void elRecargoNoEsDelFondo() {
-        var c = caso("1000.00");
-        cubrir(cuota(c, "500.00", 1));
-        dsl.execute(
-                "UPDATE garantia.deuda_participante SET recargos_acumulados = 6.25, saldo_actual = saldo_actual + 6.25 WHERE registro_id = ?",
-                c.registro());
-        var rec = recuperacion();
-
-        var capital = transaccion.execute(t ->
-                rec.imputar(c.participante(), pago(c, "500.00"), Dinero.de("500.00", Moneda.BOB), UUID.randomUUID()));
-        assertThat(capital.aplicadoALaDeuda()).isEqualTo(Dinero.de("500.00", Moneda.BOB));
-        assertThat(saldo(c)).isEqualByComparingTo("1000.00");
-
-        UUID pagoRecargo = pago(c, "10.00");
-        var recargo = transaccion.execute(
-                t -> rec.imputar(c.participante(), pagoRecargo, Dinero.de("10.00", Moneda.BOB), UUID.randomUUID()));
-        assertThat(recargo.aplicadoALaDeuda()).isEqualTo(Dinero.de("6.25", Moneda.BOB));
-        assertThat(recargo.aLaCuota()).isEqualTo(Dinero.de("3.75", Moneda.BOB));
-        // El fondo no recibe el recargo: sigue en 1000.00.
-        assertThat(saldo(c)).isEqualByComparingTo("1000.00");
-        assertThat(contar(
-                        "SELECT count(*) FROM garantia.abono_recuperacion a JOIN garantia.deuda_participante d ON d.id = a.deuda_id WHERE d.registro_id = ? AND a.aplicado_a_recargos = 6.25 AND a.aplicado_a_capital = 0",
-                        c.registro()))
-                .isEqualTo(1);
-        // El mismo pago otra vez: duplicado, nada se abona.
-        var otra = transaccion.execute(
-                t -> rec.imputar(c.participante(), pagoRecargo, Dinero.de("10.00", Moneda.BOB), UUID.randomUUID()));
-        assertThat(otra.duplicado() || otra.aplicadoALaDeuda().esCero()).isTrue();
-        assertThat(contar(
-                        "SELECT count(*) FROM garantia.abono_recuperacion a JOIN garantia.deuda_participante d ON d.id = a.deuda_id WHERE d.registro_id = ?",
-                        c.registro()))
-                .isEqualTo(2);
     }
 }

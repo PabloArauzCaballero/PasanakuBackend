@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.CUCoberturaAutomaticaTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T02:01:35.822Z" hostname="vm" time="0.996">
+  <properties/>
+  <testcase name="concurrencia real · ocho coberturas simultaneas de la misma obligacion dejan un solo efecto y el saldo nunca queda negativo" classname="bo.aportaya.garantia.CUCoberturaAutomaticaTest" time="0.197"/>
+  <testcase name="limite · saldo igual a la cuota cubre y deja el fondo en cero; gracia que vence hoy aun no cubre; la misma obligacion dos veces deja un solo efecto" classname="bo.aportaya.garantia.CUCoberturaAutomaticaTest" time="0.213"/>
+  <testcase name="correcto · vencida la gracia, el fondo cubre la cuota: saldo 1000 → 500, cobertura APLICADA, deuda subrogada con el fondo y asientos en el evento" classname="bo.aportaya.garantia.CUCoberturaAutomaticaTest" time="0.201"/>
+  <testcase name="sin saldo · no se cubre: cobertura RECHAZADA con motivo FONDO_SIN_SALDO, el fondo y las deudas intactos; con saldo nuevo el reintento la aplica" classname="bo.aportaya.garantia.CUCoberturaAutomaticaTest" time="0.213"/>
+  <testcase name="invalido · importe cero o negativo, moneda distinta a la del fondo y grupo sin fondo se rechazan sin escribir nada" classname="bo.aportaya.garantia.CUCoberturaAutomaticaTest" time="0.168"/>
+  <system-out><![CDATA[2026-12-10 02:01:36.090 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-cuotas-en-mora-3, groupId=garantia-cuotas-en-mora] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:36.090 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-cuotas-en-mora-3, groupId=garantia-cuotas-en-mora] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:01:36.445 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-aportes-aplicados-2, groupId=garantia-aportes-aplicados] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:36.445 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-aportes-aplicados-2, groupId=garantia-aportes-aplicados] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:01:36.576 [kafka-admin-client-thread | adminclient-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:36.586 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-reversos-1, groupId=garantia-reversos] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:36.587 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-reversos-1, groupId=garantia-reversos] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

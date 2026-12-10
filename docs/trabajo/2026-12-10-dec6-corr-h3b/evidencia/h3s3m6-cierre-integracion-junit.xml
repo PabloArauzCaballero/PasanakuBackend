@@ -1,56 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="bo.aportaya.garantia.CUCierreDelCicloTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T01:46:49.915Z" hostname="vm" time="7.695">
+<testsuite name="bo.aportaya.garantia.CUCierreDelCicloTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T02:01:35.003Z" hostname="vm" time="0.818">
   <properties/>
-  <testcase name="invalido · grupo sin terminar, mayor caido, mayor que no cuadra con la caja, criterio caido: no se cierra y no se escribe nada" classname="bo.aportaya.garantia.CUCierreDelCicloTest" time="1.235"/>
-  <testcase name="limite · sin incobrable (el moroso pago todo) cada uno recupera lo que puso y el fondo queda en cero sin castigo" classname="bo.aportaya.garantia.CUCierreDelCicloTest" time="0.31"/>
-  <testcase name="correcto + residuo · tres aportes de 100.00, el fondo cubrio 100.00 y no los recupero: el incobrable 100.00 se reparte 33.34/33.33/33.33, el fondo queda en cero, cuadra y cada devolucion sale como solicitud de desembolso con clave estable" classname="bo.aportaya.garantia.CUCierreDelCicloTest" time="0.327"/>
-  <system-out><![CDATA[01:46:49.997 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
-01:46:50.000 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
-01:46:50.023 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
-01:46:50.240 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
-01:46:50.637 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
-01:46:50.640 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
-01:46:50.663 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
-  Server Version: 29.9.3
-  API Version: 1.56
-  Operating System: Ubuntu 24.04.5 LTS
-  Total Memory: 16087 MB
-01:46:50.803 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
-01:46:50.813 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
-01:46:50.960 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: dcaf81b6549e1fd9607c3c9f796608cd6af16ab89f0704b38f5e0d84e742655d
-01:46:51.220 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.416580246S
-01:46:51.225 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
-01:46:51.225 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
-01:46:51.226 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
-01:46:51.227 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
-01:46:51.534 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: cf17c1e66e24fcc5109526b62d4d2558cb69d99ec893899cedeb18079b6b9247
-01:46:52.409 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.182397641S
-01:46:52.410 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32782/pasanaku?loggerLevel=OFF)
-01:46:55.769 [Test worker] INFO org.jooq.Constants -- 
-                                      
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
-@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
-@@@@@@@@@@        @@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@        @@        @@@@@@@@@@
-@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
-@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
-@@@@@@@@@@        @@  @  @  @@@@@@@@@@
-@@@@@@@@@@        @@        @@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
-                                      
-01:46:55.770 [Test worker] INFO org.jooq.Constants -- 
-
-jOOQ tip of the day: When working with jOOQ and JPA, you can generate your jOOQ code also from your JPA entities rather than a live database: https://www.jooq.org/doc/latest/manual/code-generation/codegen-jpa/
-
-01:46:56.006 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+  <testcase name="invalido · grupo sin terminar, mayor caido, mayor que no cuadra con la caja, criterio caido: no se cierra y no se escribe nada" classname="bo.aportaya.garantia.CUCierreDelCicloTest" time="0.235"/>
+  <testcase name="limite · sin incobrable (el moroso pago todo) cada uno recupera lo que puso y el fondo queda en cero sin castigo" classname="bo.aportaya.garantia.CUCierreDelCicloTest" time="0.26"/>
+  <testcase name="correcto + residuo · tres aportes de 100.00, el fondo cubrio 100.00 y no los recupero: el incobrable 100.00 se reparte 33.34/33.33/33.33, el fondo queda en cero, cuadra y cada devolucion sale como solicitud de desembolso con clave estable" classname="bo.aportaya.garantia.CUCierreDelCicloTest" time="0.32"/>
+  <system-out><![CDATA[2026-12-10 02:01:35.084 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-cuotas-en-mora-3, groupId=garantia-cuotas-en-mora] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:35.084 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-cuotas-en-mora-3, groupId=garantia-cuotas-en-mora] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:01:35.436 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=garantia-revocaciones-c16639a7-c691-4750-9135-e8a0d263ea2f, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:35.436 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=garantia-revocaciones-c16639a7-c691-4750-9135-e8a0d263ea2f, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:01:35.440 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-aportes-aplicados-2, groupId=garantia-aportes-aplicados] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:35.440 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-aportes-aplicados-2, groupId=garantia-aportes-aplicados] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:01:35.672 [kafka-admin-client-thread | adminclient-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:35.728 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-reversos-1, groupId=garantia-reversos] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:35.729 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-reversos-1, groupId=garantia-reversos] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

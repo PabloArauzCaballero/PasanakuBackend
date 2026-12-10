@@ -58,7 +58,7 @@ public class CoberturaRepositorio {
                 .set(DSL.field("monto_cubierto", BigDecimal.class), cubierto.monto())
                 .set(
                         DSL.field("porcentaje_cobertura", BigDecimal.class),
-                        aplicada ? new BigDecimal("100") : BigDecimal.ZERO)
+                        aplicada ? BigDecimal.ONE.scaleByPowerOfTen(2) : BigDecimal.ZERO)
                 .set(DSL.field("estado", String.class), estado)
                 .set(DSL.field("requirio_aprobacion_manual", Boolean.class), false)
                 .set(DSL.field("motivo_rechazo", String.class), motivoRechazo)
@@ -75,7 +75,7 @@ public class CoberturaRepositorio {
         return dsl.update(DSL.table(DSL.name("garantia", "cobertura_incumplimiento")))
                         .set(DSL.field("estado", String.class), "APLICADA")
                         .set(DSL.field("monto_cubierto", BigDecimal.class), cubierto.monto())
-                        .set(DSL.field("porcentaje_cobertura", BigDecimal.class), new BigDecimal("100"))
+                        .set(DSL.field("porcentaje_cobertura", BigDecimal.class), BigDecimal.ONE.scaleByPowerOfTen(2))
                         .set(DSL.field("motivo_rechazo", String.class), (String) null)
                         .set(DSL.field("aplicada_en", OffsetDateTime.class), ahora)
                         .where(DSL.field("id", UUID.class).eq(coberturaId))

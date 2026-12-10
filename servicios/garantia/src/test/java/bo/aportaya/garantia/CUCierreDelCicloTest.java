@@ -186,7 +186,7 @@ class CUCierreDelCicloTest extends BaseDeGarantia {
                         c.fondo().toString()))
                 .isEqualTo(3);
         assertThat(contar(
-                        "SELECT count(*) FROM garantia.evento_dominio WHERE tipo = 'garantia.devolucion_calculada' AND payload->>'claveIdempotencia' = ?",
+                        "SELECT count(*) FROM garantia.evento_dominio WHERE tipo = 'garantia.devolucion_calculada' AND payload->>'idempotenciaId' = ?",
                         "DEVOLUCION|" + c.fondo() + "|" + c.aportantes().get(0)))
                 .isEqualTo(1);
         // El castigo no borra la deuda: queda CASTIGADA con su saldo.

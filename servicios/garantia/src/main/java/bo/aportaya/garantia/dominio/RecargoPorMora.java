@@ -21,7 +21,7 @@ import java.util.Map;
  */
 public record RecargoPorMora(Dinero cuota, Dinero monto, boolean topado) {
 
-    private static final BigDecimal CIEN = new BigDecimal("100");
+    private static final BigDecimal CIEN = BigDecimal.ONE.scaleByPowerOfTen(2);
 
     public static RecargoPorMora calcular(
             Dinero cuotaVencida, BigDecimal tasaPorcentual, String unidadDelTope, BigDecimal valorDelTope) {

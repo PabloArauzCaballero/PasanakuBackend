@@ -28,7 +28,7 @@ public record AporteAlFondo(Dinero cuota, Dinero alFondo, Dinero alPozo) {
     public static final Set<String> CUENTAS_DEL_MODELO_A =
             Set.of(CAJA_CUSTODIA, FONDO_DEL_GRUPO, POZO_DEL_GRUPO, CUENTA_POR_COBRAR_AL_MOROSO);
 
-    private static final BigDecimal CIEN = new BigDecimal("100");
+    private static final BigDecimal CIEN = BigDecimal.ONE.scaleByPowerOfTen(2);
 
     public static AporteAlFondo de(Dinero cuota, BigDecimal porcentaje) {
         if (cuota.esNegativo()) {
