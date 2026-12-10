@@ -39,7 +39,8 @@ class EntregasControllerWebTest {
     /** Toda operacion con efecto la exige: reintentar tiene que ser seguro. */
     private static final String CLAVE = "aaaaaaaa-0000-4000-8000-0000000000ff";
 
-    private static final String CUERPO_VALIDO =
+    /** El cuerpo de antes de 5.0.0: el cliente afirmaba bruto, recaudado y deducciones. */
+    private static final String CUERPO_ANTIGUO =
             """
             {
               "grupoId": "aaaaaaaa-0000-4000-8000-000000000002",
@@ -78,60 +79,31 @@ class EntregasControllerWebTest {
     }
 
     @Nested
-    @DisplayName("POST /entregas — liquidar")
+    @DisplayName("POST /entregas — liquidar (retirada en 5.0.0)")
     class Liquidar {
 
         @Test
         @DisplayName(
-                "F1.L2.M09 · 410 AP-CU22-10: la liquidacion con importes del pedido ya no existe y no llama al caso de uso")
+                "rechaza (invalido) · H3.S1.M1: la liquidacion con importes del pedido ya no existe: 405 y no llama al caso de uso")
         void liquidacionRetirada() throws Exception {
             mvc.perform(post("/entregas")
                             .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO_VALIDO))
-                    .andExpect(status().isGone())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU22-10"));
+                            .content(CUERPO_ANTIGUO))
+                    .andExpect(status().isMethodNotAllowed());
             verifyNoInteractions(cu22);
         }
 
         @Test
         @DisplayName(
-                "F1.L2.M09 · 400: EFECTIVO_ORGANIZADOR ya no es un metodo del contrato (el organizador no es caja)")
-        void efectivoAlOrganizadorNoExiste() throws Exception {
+                "rechaza (invalido) · sin sesion tampoco existe: la ruta no distingue entre quien puede y quien no")
+        void sinSesion() throws Exception {
             mvc.perform(post("/entregas")
-                            .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO_VALIDO.replace("TRANSFERENCIA_BANCARIA", "EFECTIVO_ORGANIZADOR")))
-                    .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu22);
-        }
-
-        @Test
-        @DisplayName("400: un metodo de desembolso que el contrato no enumera")
-        void enumFueraDelContrato() throws Exception {
-            mvc.perform(post("/entregas")
-                            .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO_VALIDO.replace("TRANSFERENCIA_BANCARIA", "EN_SOBRE_DE_PAPEL")))
-                    .andExpect(status().isBadRequest());
-
-            // El caso de uso ni se entera: una entrada que el contrato rechaza no
-            // llega a la regla de negocio.
-            verifyNoInteractions(cu22);
-        }
-
-        @Test
-        @DisplayName("400: una fecha que no es una fecha")
-        void fechaInvalida() throws Exception {
-            mvc.perform(post("/entregas")
-                            .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO_VALIDO.replace("2026-04-01", "31/04/2026")))
-                    .andExpect(status().isBadRequest());
+                            .content(CUERPO_ANTIGUO))
+                    .andExpect(status().is4xxClientError());
             verifyNoInteractions(cu22);
         }
     }

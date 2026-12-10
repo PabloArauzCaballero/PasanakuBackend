@@ -9,6 +9,8 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.publicidad.dominio.ReferenciaDelAnunciante;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
+import bo.aportaya.publicidad.socios.dominio.CreadoresDeGrupo;
+import bo.aportaya.publicidad.socios.dominio.KycDeIdentidad;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -45,18 +47,24 @@ public class CU110AltaDeAnunciante {
     private final Outbox outbox;
     private final Reloj reloj;
     private final TransactionTemplate transaccion;
+    private final KycDeIdentidad kyc;
+    private final CreadoresDeGrupo creadores;
 
     public CU110AltaDeAnunciante(
             Datos datos,
             AnuncianteRepositorio anunciantes,
             Outbox outbox,
             Reloj reloj,
-            PlatformTransactionManager transacciones) {
+            PlatformTransactionManager transacciones,
+            KycDeIdentidad kyc,
+            CreadoresDeGrupo creadores) {
         this.datos = datos;
         this.anunciantes = anunciantes;
         this.outbox = outbox;
         this.reloj = reloj;
         this.transaccion = new TransactionTemplate(transacciones);
+        this.kyc = kyc;
+        this.creadores = creadores;
     }
 
     /** Postula un negocio externo. Queda POSTULADO hasta que Operaciones lo verifique. */
@@ -126,7 +134,7 @@ public class CU110AltaDeAnunciante {
     public Salida darDeAlta(EntradaAnunciante entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         var referencia =
-                new ReferenciaDelAnunciante(entrada.tipo(), entrada.organizadorId(), entrada.socioComercialId());
+                new ReferenciaDelAnunciante(entrada.tipo(), entrada.usuarioCreadorId(), entrada.socioComercialId());
 
         // AP-CU110-02 · R-PUB-01. Se comprueba antes de escribir para poder decir cual
         // de las dos referencias sobra; el CHECK diria solo que la fila no vale.
@@ -137,13 +145,15 @@ public class CU110AltaDeAnunciante {
                             .formatted(entrada.tipo(), referencia.veredicto()));
         }
 
+        comprobarCreador(referencia);
+
         return transaccion.execute(estado -> datos.conContexto(ctx, dsl -> {
             comprobarSocio(dsl, referencia);
 
             UUID anuncianteId = anunciantes.altaDeAnunciante(
                     dsl,
                     entrada.tipo(),
-                    entrada.organizadorId(),
+                    entrada.usuarioCreadorId(),
                     entrada.socioComercialId(),
                     entrada.usuarioId(),
                     entrada.razonSocialFacturacion(),
@@ -164,6 +174,39 @@ public class CU110AltaDeAnunciante {
 
             return new Salida(anuncianteId, cuentaId);
         }));
+    }
+
+    /**
+     * S2 (D25): el anunciante tipo ORGANIZADOR es el usuario CREADOR de un grupo con KYC aprobado. Lo sabe
+     * {@code grupos} (creo un grupo) e {@code identidad} (nivel de KYC), y se pregunta ANTES de abrir la transaccion
+     * del alta: una llamada de red no se hace con una transaccion abierta. Falla cerrado: si alguno no contesta,
+     * AP-CU110-05, no un alta a ciegas.
+     */
+    private void comprobarCreador(ReferenciaDelAnunciante referencia) {
+        if (!ReferenciaDelAnunciante.ORGANIZADOR.equals(referencia.tipo())) {
+            return;
+        }
+        UUID creador = referencia.usuarioCreadorId();
+        var nivel = kyc.nivelDe(creador);
+        if (nivel.desenlace() == KycDeIdentidad.Desenlace.NO_DISPONIBLE) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(110, 5), "No se pudo comprobar el KYC de la persona: reintenta en un momento.");
+        }
+        if (nivel.desenlace() == KycDeIdentidad.Desenlace.INEXISTENTE || "NINGUNO".equals(nivel.nivel())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(110, 1), "La persona citada no tiene KYC aprobado: todavia no puede anunciar.");
+        }
+        switch (creadores.creoUnGrupo(creador)) {
+            case CREO -> {}
+            case NO_CREO ->
+                throw new ErrorDeNegocio(
+                        CodigoError.de(110, 1),
+                        "La persona citada no creo ningun grupo: no puede anunciar como creador.");
+            case SIN_RESPUESTA ->
+                throw new ErrorDeNegocio(
+                        CodigoError.de(110, 5),
+                        "No se pudo comprobar si la persona creo un grupo: reintenta en un momento.");
+        }
     }
 
     /**
@@ -188,7 +231,7 @@ public class CU110AltaDeAnunciante {
 
     public record EntradaAnunciante(
             String tipo,
-            UUID organizadorId,
+            UUID usuarioCreadorId,
             UUID socioComercialId,
             UUID usuarioId,
             String razonSocialFacturacion,

@@ -38,6 +38,7 @@ abstract class BaseDePublicidad {
     protected static Consumidos consumidos;
 
     static CU110AltaDeAnunciante anuncianteCU;
+    static CreadoresDeEnsayo creadores;
     static CU111CrearCampana campanaCU;
     static CU112ModerarPieza moderacionCU;
     static CU113EntregarAnuncio entregaCU;
@@ -63,8 +64,17 @@ abstract class BaseDePublicidad {
         var facturacion = new FacturacionRepositorio();
 
         // D25 (2026-12-10): publicidad ya no consulta a `organizador`; el duenio del anunciante es su `usuario_id`.
+        // S2 (dec9 lote5): `identidad` (KYC) y `grupos` (creo un grupo) son DOBLES declarados (regla 65); por omision
+        // todo usuario tiene KYC BASICO y creo un grupo. Los adaptadores reales los ejerce CreadoresDeGrupoPorHttpTest.
+        creadores = new CreadoresDeEnsayo();
         anuncianteCU = new CU110AltaDeAnunciante(
-                datos, anunciantes, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
+                datos,
+                anunciantes,
+                outbox,
+                Reloj.delSistema(),
+                transaccion.getTransactionManager(),
+                creadores,
+                creadores);
         campanaCU = new CU111CrearCampana(datos, campanas, anunciantes, outbox);
         moderacionCU = new CU112ModerarPieza(
                 datos, creativas, outbox, Reloj.delSistema(), transaccion.getTransactionManager());

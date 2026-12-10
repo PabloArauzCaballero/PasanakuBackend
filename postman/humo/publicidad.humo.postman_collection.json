@@ -5606,7 +5606,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"ORGANIZADOR\",\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\"\n}",
+              "raw": "{\n  \"tipo\": \"ORGANIZADOR\",\n  \"usuarioCreadorId\": \"{{usuarioCreadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5703,7 +5703,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"SOCIO_COMERCIAL\",\n  \"organizadorId\": \"{{id}}\",\n  \"socioComercialId\": \"{{id}}\",\n  \"usuarioId\": \"{{id}}\",\n  \"razonSocialFacturacion\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"limiteGastoMensual\": \"x\",\n  \"moneda\": \"USD\"\n}",
+              "raw": "{\n  \"tipo\": \"SOCIO_COMERCIAL\",\n  \"usuarioCreadorId\": \"{{id}}\",\n  \"socioComercialId\": \"{{id}}\",\n  \"usuarioId\": \"{{id}}\",\n  \"razonSocialFacturacion\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"limiteGastoMensual\": \"x\",\n  \"moneda\": \"USD\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5766,7 +5766,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"ORGANIZADOR\",\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\"\n}",
+              "raw": "{\n  \"tipo\": \"ORGANIZADOR\",\n  \"usuarioCreadorId\": \"{{usuarioCreadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5833,7 +5833,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"usuarioCreadorId\": \"{{usuarioCreadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -17923,10 +17923,6 @@
       "value": ""
     },
     {
-      "key": "organizadorId",
-      "value": ""
-    },
-    {
       "key": "piezaCreativaId",
       "value": ""
     },
@@ -17980,6 +17976,10 @@
     },
     {
       "key": "token",
+      "value": ""
+    },
+    {
+      "key": "usuarioCreadorId",
       "value": ""
     },
     {

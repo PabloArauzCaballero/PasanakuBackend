@@ -33,6 +33,8 @@ aportaya:
     # MKT Ola 2 L1 (CU-143): el cribado del socio lo hace cumplimiento por contrato (cribarContraparte).
     # Brecha L1-B7: compose/Coolify todavia no pasan URL_CUMPLIMIENTO; la omision apunta al nombre del servicio.
     cumplimiento: ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
+    # S2 (dec9 lote5): si una persona creo un grupo (anunciante ORGANIZADOR) lo contesta grupos por contrato.
+    grupos: ${URL_GRUPOS:http://grupos:8080}
   resiliencia:
     # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
     # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de garantia.

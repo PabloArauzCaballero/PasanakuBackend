@@ -1846,7 +1846,7 @@
         "description": "## CU-110 · Da de alta el anunciante y abre su cuenta publicitaria\n\nExige PUBLICIDAD_ANUNCIANTES. El anunciante es un organizador o un socio comercial, nunca los dos (R-PUB-01).\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `darDeAltaAnunciante` |\n| **Ruta** | `POST /api/v1/publicidad/anunciantes` |\n| **Permiso** | `PUBLICIDAD_ANUNCIANTES` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"tipo\": \"ORGANIZADOR\",\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\"\n}",
+          "raw": "{\n  \"tipo\": \"ORGANIZADOR\",\n  \"usuarioCreadorId\": \"{{usuarioCreadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -5834,10 +5834,6 @@
       "value": ""
     },
     {
-      "key": "organizadorId",
-      "value": ""
-    },
-    {
       "key": "piezaCreativaId",
       "value": ""
     },
@@ -5891,6 +5887,10 @@
     },
     {
       "key": "token",
+      "value": ""
+    },
+    {
+      "key": "usuarioCreadorId",
       "value": ""
     },
     {

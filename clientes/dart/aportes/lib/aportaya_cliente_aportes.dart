@@ -31,6 +31,7 @@ export 'package:aportaya_cliente_aportes/src/model/importe.dart';
 export 'package:aportaya_cliente_aportes/src/model/linea_del_calendario.dart';
 export 'package:aportaya_cliente_aportes/src/model/morosos.dart';
 export 'package:aportaya_cliente_aportes/src/model/obligacion_del_participante.dart';
+export 'package:aportaya_cliente_aportes/src/model/obligacion_para_declaracion.dart';
 export 'package:aportaya_cliente_aportes/src/model/obligacion_pendiente.dart';
 export 'package:aportaya_cliente_aportes/src/model/pagina_de_obligaciones.dart';
 export 'package:aportaya_cliente_aportes/src/model/pago_simulado.dart';

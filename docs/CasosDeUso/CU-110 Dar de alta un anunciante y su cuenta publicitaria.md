@@ -37,7 +37,7 @@ normas: [Política comercial interna, ASFI Consumidor Financiero]
    `POSTULADO`; Operaciones lo verifica y lo pasa a `ACTIVO`
    (`verificado_por`).
 2. Se crea el [[anunciante]] con `tipo` (`ORGANIZADOR` o `SOCIO_COMERCIAL`) y
-   exactamente una de las dos referencias (`organizador_id` o
+   exactamente una de las dos referencias (`usuario_creador_id` o
    `socio_comercial_id`), según el CHECK del modelo.
 3. **En la misma transacción** se crea su [[cuenta_publicitaria]] en estado
    `ACTIVA`, con `limite_gasto_mensual` opcional y `saldo_consumido_mes = 0`.
@@ -48,7 +48,7 @@ normas: [Política comercial interna, ASFI Consumidor Financiero]
 | :-: | --- | --- |
 | 1a | El `socio_comercial` no pasa la verificación | Queda `SUSPENDIDO`; no se puede crear un `anunciante` sobre él |
 | — | El `organizador` pierde su habilitación (módulo 07) mientras tiene campañas activas | Sus [[campana_publicitaria]] pasan a `PAUSADA`; el gasto ya devengado se sigue cobrando igual |
-| — | Se intenta crear un `anunciante` con ambas referencias (`organizador_id` y `socio_comercial_id`) a la vez | El CHECK del modelo lo rechaza |
+| — | Se intenta crear un `anunciante` con ambas referencias (`usuario_creador_id` y `socio_comercial_id`) a la vez | El CHECK del modelo lo rechaza |
 | — | Un anunciante se da de baja (`estado = 'DADO_DE_BAJA'`) | Sus campañas activas se pausan; su cuenta publicitaria pasa a `CERRADA` |
 
 ## Postcondiciones
@@ -76,7 +76,7 @@ export const SalidaCU110 = z.object({
 }).strict()
 
 export const ErroresCU110 = {
-  ORGANIZADOR_NO_HABILITADO: 'AP-CU110-01',
+  CREADOR_NO_HABILITADO:     'AP-CU110-01',
   TIPO_Y_REFERENCIA_INCONSISTENTES: 'AP-CU110-02',
   SOCIO_COMERCIAL_NO_VERIFICADO: 'AP-CU110-03',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU110-04',
@@ -85,7 +85,7 @@ export const ErroresCU110 = {
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `ORGANIZADOR_NO_HABILITADO` | El `organizador_id` referenciado no está `HABILITADO` |
+| `CREADOR_NO_HABILITADO` | La persona referenciada (`usuario_creador_id`) no creó un grupo o no tiene KYC aprobado (S2, D25) |
 | `TIPO_Y_REFERENCIA_INCONSISTENTES` | `tipo` no coincide con la referencia provista |
 | `SOCIO_COMERCIAL_NO_VERIFICADO` | Se intenta crear el `anunciante` antes de que el socio comercial esté `ACTIVO` |
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado recibió un estado que no existe o un cursor a medias |
@@ -137,7 +137,7 @@ Dado un negocio externo nuevo
 Cuando se da de alta como socio_comercial y Operaciones lo verifica
 Entonces puede crearse un anunciante tipo SOCIO_COMERCIAL sobre él
 
-Dado un intento de alta de anunciante con organizador_id y socio_comercial_id a la vez
+Dado un intento de alta de anunciante con usuario_creador_id y socio_comercial_id a la vez
 Cuando se procesa la solicitud
 Entonces el sistema devuelve TIPO_Y_REFERENCIA_INCONSISTENTES
 

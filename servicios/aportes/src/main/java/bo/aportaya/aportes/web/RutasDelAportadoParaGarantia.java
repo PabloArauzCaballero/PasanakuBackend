@@ -3,11 +3,13 @@ package bo.aportaya.aportes.web;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.ConsultarAportadoDelGrupo;
+import bo.aportaya.aportes.aplicacion.ConsultarObligacionParaDeclaracion;
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.web.generado.modelo.AportadoDeUnParticipante;
 import bo.aportaya.aportes.web.generado.modelo.AportadoDelGrupo;
 import bo.aportaya.aportes.web.generado.modelo.AportadoEnUnaMoneda;
+import bo.aportaya.aportes.web.generado.modelo.ObligacionParaDeclaracion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -26,6 +28,7 @@ abstract class RutasDelAportadoParaGarantia extends RutasDeObligacionesDelPartic
 
     private SesionDeLaPeticion sesionDelAportado;
     private ObjectProvider<ConsultarAportadoDelGrupo> aportadoDelGrupo;
+    private ObjectProvider<ConsultarObligacionParaDeclaracion> obligacionParaDeclaracion;
 
     protected RutasDelAportadoParaGarantia(
             CU21CobrarAporte cu21,
@@ -37,9 +40,35 @@ abstract class RutasDelAportadoParaGarantia extends RutasDeObligacionesDelPartic
     }
 
     @Autowired
-    void conAportadoParaGarantia(SesionDeLaPeticion sesion, ObjectProvider<ConsultarAportadoDelGrupo> aportado) {
+    void conAportadoParaGarantia(
+            SesionDeLaPeticion sesion,
+            ObjectProvider<ConsultarAportadoDelGrupo> aportado,
+            ObjectProvider<ConsultarObligacionParaDeclaracion> paraDeclaracion) {
         this.sesionDelAportado = sesion;
         this.aportadoDelGrupo = aportado;
+        this.obligacionParaDeclaracion = paraDeclaracion;
+    }
+
+    /** CU-25 (dec9 lote5): garantia pide el saldo y los dias de mora de la obligacion, en vez de que los afirme el cliente. */
+    @Override
+    @Permiso("SERVICIO_GARANTIA")
+    public ResponseEntity<ObligacionParaDeclaracion> consultarObligacionParaDeclaracion(UUID obligacionId) {
+        Traza.marcarCasoDeUso("CU-25", obligacionId.toString());
+        return obligacionParaDeclaracion
+                .getObject()
+                .de(obligacionId, sesionDelAportado.actual())
+                .map(o -> new ObligacionParaDeclaracion()
+                        .obligacionId(o.id())
+                        .grupoId(o.grupoId())
+                        .periodoId(o.periodoId())
+                        .cupoId(o.cupoId())
+                        .participanteId(o.participanteId())
+                        .saldoPendiente(o.saldoPendiente().toPlainString())
+                        .moneda(ObligacionParaDeclaracion.MonedaEnum.fromValue(o.moneda()))
+                        .diasMora(o.diasMora())
+                        .estado(o.estado()))
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /** CU-67 (dec8): garantia pide lo aportado por cada participante para disolver con las cifras de su dueno. */

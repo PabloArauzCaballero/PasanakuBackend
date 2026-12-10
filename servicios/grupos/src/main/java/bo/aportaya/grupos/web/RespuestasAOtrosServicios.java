@@ -76,6 +76,24 @@ class RespuestasAOtrosServicios {
         return ResponseEntity.ok(respuesta);
     }
 
+    /** Si la persona creo algun grupo, y nada mas (S2). */
+    ResponseEntity<bo.aportaya.grupos.web.generado.modelo.CreadorDeGrupo> consultarSiCreoUnGrupo(
+            UUID usuarioId, ContextoSesion ctx) {
+        var respuesta = new bo.aportaya.grupos.web.generado.modelo.CreadorDeGrupo();
+        respuesta.setUsuarioId(usuarioId);
+        respuesta.setCreoUnGrupo(consultas.creoUnGrupo(usuarioId, ctx));
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /** Si quien llama administra ese grupo, y nada mas (dec9 lote5). */
+    ResponseEntity<bo.aportaya.grupos.web.generado.modelo.AdministradorDelGrupo> consultarSiAdministroElGrupo(
+            UUID grupoId, ContextoSesion ctx) {
+        var respuesta = new bo.aportaya.grupos.web.generado.modelo.AdministradorDelGrupo();
+        respuesta.setGrupoId(grupoId);
+        respuesta.setAdministra(consultas.administraElGrupo(grupoId, ctx));
+        return ResponseEntity.ok(respuesta);
+    }
+
     /** El paquete del sorteo, para que se pueda rehacer desde afuera. */
     ResponseEntity<PaqueteDelSorteo> consultarPaqueteDelSorteo(UUID sorteoId, ContextoSesion ctx) {
         var paquete = consultas

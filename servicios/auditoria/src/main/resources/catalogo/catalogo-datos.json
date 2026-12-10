@@ -80780,11 +80780,11 @@
      "sensibilidad": "NINGUNA"
     },
     {
-     "nombre": "organizador_id",
+     "nombre": "usuario_creador_id",
      "tipo": "UUID",
      "nulable": true,
      "pk": false,
-     "negocio": "Identificador de referencia para el concepto de organizador en anunciante.",
+     "negocio": "Identificador de referencia para el concepto de usuario creador en anunciante.",
      "origenNegocio": "convencion",
      "sistema": "UUID, opcional, índice b-tree.",
      "sensibilidad": "NINGUNA"

@@ -78,7 +78,7 @@
 #   AP-CU22-07  PEDIDO_NO_COINCIDE     · el periodo no es del grupo
 #   AP-CU22-08  RESPALDO_NO_DISPONIBLE · RETIRADO (F2.L2.M01): el fondeo ya no le pregunta a garantia
 #   AP-CU22-09  FONDEO_EN_CONFLICTO    · otro pedido movio el fondeo, o el turno ya se liquido por el camino anterior
-#   AP-CU22-10  LIQUIDACION_RETIRADA   · 410: POST /entregas ya no existe; la entrega sale del fondeo (F1.L2.M09)
+#   AP-CU22-10  LIQUIDACION_RETIRADA   · reservado: POST /entregas ya no existe (5.0.0, 405); la entrega sale del fondeo (F1.L2.M09)
 #   AP-CU22-11  EJECUCION_RETIRADA     · 410: la entrega no se cierra a mano; la cierra la acreditacion (F1.L2.M08)
 #
 # Mercado del derecho a cobrar un turno y subasta de cupos: RETIRADOS DEL CONTRATO en 3.0.0 (D12, 2026-12-08).
@@ -86,7 +86,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 4.2.0
+  version: 5.0.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -141,6 +141,15 @@ info:
 
     2.1.0 (2026-11-21) · F1.L2.M05 (SEG-005): `anotarRespuestaDesembolso` queda `deprecated` y responde 410
     AP-CU28-08. Ninguna persona marca un desembolso como acreditado; lo hara el aviso firmado del proveedor.
+
+
+    5.0.0 (2026-12-10) · H3.S1.M1 (dec9 lote5; cada cifra la afirma su dueno, a confirmar con Pablo), INCOMPATIBLE (96.4.1):
+    `liquidarEntrega` (`POST /entregas`) sale del contrato con `EntradaLiquidacion`, `SalidaLiquidacion` y
+    `DeduccionEntrega`: la ruta deja de existir (405, ya no 410 `AP-CU22-10`; `GET /entregas` sigue). El `bruto`, el
+    `recaudado` y las `deducciones` ya no los afirma ningun cliente: la unica fuente de una entrega es el fondeo del pozo
+    (aportes afirma el recaudo; las deducciones salen del mayor y de garantia, D23). Fecha de retiro: esta version (la
+    deprecacion corria desde 2.2.0, 2026-11-21). Ningun consumidor del monorepo la llama (busqueda en apps/, packages/,
+    clientes/ y servicios/: solo el ejemplo del simulador, retirado en este cambio). `AP-CU22-10` queda reservado.
 
 
     2.2.0 (2026-11-21) · F1.L2.M09 y F1.L2.M08: `liquidarEntrega` (POST /entregas) y `ejecutarEntrega`
@@ -564,33 +573,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
-    post:
-      operationId: liquidarEntrega              # CU-22
-      deprecated: true
-      summary: Liquidar la entrega del turno
-      description: >-
-        RETIRADA en 2.2.0 (F1.L2.M09: la unica fuente de una entrega es el fondeo del pozo; el bruto y el recaudado no los afirma el cliente): responde 410 AP-CU22-10 sin efecto.
-
-        Una entrega por turno (R-GRP-01) y el neto NUNCA negativo: que las deducciones
-        superen la bolsa significa que el beneficiario terminaria debiendo por cobrar
-        su turno. Cada deduccion viaja con su tipo y su origen.
-      parameters:
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaLiquidacion' }
-      responses:
-        '410':
-          $ref: '#/components/responses/Retirada'
-          # AP-CU22-10
-        '201':
-          description: Entrega liquidada, en estado PROGRAMADA
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaLiquidacion' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /entregas/mi-cobro:
     get:
@@ -1293,54 +1275,6 @@ components:
         motivo:
           type: string
           description: en texto; negar sin explicar convierte una medida de seguridad en una falla
-    DeduccionEntrega:
-      type: object
-      additionalProperties: false
-      required: [tipo, descripcion, monto, esObligatoria]
-      properties:
-        tipo:
-          type: string
-          enum: [AJUSTE_ACORDADO, APORTE_PROPIO_DEL_PERIODO, COMISION_PLATAFORMA,
-                 COSTO_TRANSFERENCIA, DEUDA_VENCIDA_PROPIA, RECARGO_MORA_PROPIO,
-                 REPOSICION_FONDO_GARANTIA, RETENCION_IMPUESTO]
-        descripcion: { type: string, maxLength: 200 }
-        monto:       { $ref: '#/components/schemas/Dinero' }
-        referenciaOrigenId:
-          type: [string, 'null']
-          format: uuid
-          description: la fila que justifica el descuento. Sin ella la deduccion no se puede auditar
-        esObligatoria: { type: boolean }
-    EntradaLiquidacion:
-      type: object
-      additionalProperties: false
-      required: [grupoId, periodoId, turnoId, cupoId, beneficiarioId, bruto, recaudado,
-                 deducciones, metodoDesembolso, fechaProgramada]
-      properties:
-        grupoId:        { type: string, format: uuid }
-        periodoId:      { type: string, format: uuid }
-        turnoId:        { type: string, format: uuid }
-        cupoId:         { type: string, format: uuid }
-        beneficiarioId: { type: string, format: uuid }
-        bruto:     { $ref: '#/components/schemas/Dinero' }
-        recaudado: { $ref: '#/components/schemas/Dinero' }
-        deducciones:
-          type: array
-          items: { $ref: '#/components/schemas/DeduccionEntrega' }
-        metodoDesembolso:
-          type: string
-          # Sin EFECTIVO_ORGANIZADOR desde 2.2.0: el organizador no es caja (RN-18, regla 91.5).
-          enum: [BILLETERA_MOVIL, COMPENSACION_INTERNA, QR_ENVIO, TRANSFERENCIA_BANCARIA]
-        fechaProgramada: { type: string, format: date }
-    SalidaLiquidacion:
-      type: object
-      additionalProperties: false
-      required: [entregaId, bruto, totalDeducciones, neto, estado]
-      properties:
-        entregaId:        { type: string, format: uuid }
-        bruto:            { $ref: '#/components/schemas/Dinero' }
-        totalDeducciones: { $ref: '#/components/schemas/Dinero' }
-        neto:             { $ref: '#/components/schemas/Dinero' }
-        estado:           { type: string }
     SalidaAutorizacion:
       type: object
       additionalProperties: false

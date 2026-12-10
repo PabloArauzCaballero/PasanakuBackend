@@ -753,6 +753,43 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /aportes/obligaciones/{obligacionId}/para-declaracion:
+    get:
+      operationId: consultarObligacionParaDeclaracion   # CU-25 de garantia · lectura de servicio (dec9 lote5, H3.S1.M1)
+      summary: Lo que aportes afirma de una obligacion para declarar un incumplimiento (saldo y dias de mora)
+      description: >-
+        Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora
+        (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado +
+        recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` es el que aportes guarda. La moneda
+        viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una
+        obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).
+      parameters:
+        - name: obligacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La obligacion con su saldo y sus dias de mora
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObligacionParaDeclaracion' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_GARANTIA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: La obligacion no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /aportes/periodos/{periodoId}/obligaciones:
     post:
       operationId: generarObligacionesDelPeriodo   # CU-21 · H8.S1.M1
@@ -1099,6 +1136,20 @@ components:
         obligacionId: { type: string, format: uuid }
         vencimiento: { type: string, format: date }
         puntual: { type: boolean }
+    ObligacionParaDeclaracion:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, grupoId, periodoId, cupoId, participanteId, saldoPendiente, moneda, diasMora, estado]
+      properties:
+        obligacionId:   { type: string, format: uuid }
+        grupoId:        { type: string, format: uuid }
+        periodoId:      { type: string, format: uuid }
+        cupoId:         { type: string, format: uuid }
+        participanteId: { type: string, format: uuid }
+        saldoPendiente: { type: string, description: Cadena decimal exacta, nunca negativa por el CHECK del saldo }
+        moneda:         { type: string, enum: [BOB, USD] }
+        diasMora:       { type: integer, minimum: 0 }
+        estado:         { type: string }
     AportadoDelGrupo:
       type: object
       additionalProperties: false

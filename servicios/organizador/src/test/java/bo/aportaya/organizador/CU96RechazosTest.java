@@ -45,7 +45,9 @@ class CU96RechazosTest extends BaseDeOrganizador {
                         prioridad),
                 ctx));
         transaccion.execute(t -> reglaCU.activar(definida.reglaId(), ctx));
-        return new Caso(definida.reglaId(), fixtura.grupo(), ctx);
+        UUID grupo = fixtura.grupo();
+        administradores.administra(grupo, ctx.usuarioId());
+        return new Caso(definida.reglaId(), grupo, ctx);
     }
 
     private OffsetDateTime cuando() {
@@ -168,6 +170,7 @@ class CU96RechazosTest extends BaseDeOrganizador {
                         84),
                 ctx));
         UUID grupo = fixtura.grupo();
+        administradores.administra(grupo, ctx.usuarioId());
 
         assertThatThrownBy(() -> transaccion.execute(
                         t -> tareaCU.programar(new EntradaProgramacion(definida.reglaId(), grupo, cuando()), ctx)))

@@ -117,7 +117,7 @@ package "Anunciantes" {
   class Anunciante <<AR>> {
     - id: UUID
     - tipo: TipoAnunciante
-    - organizadorId: UUID
+    - usuarioCreadorId: UUID
     - socioComercialId: UUID
     - razonSocialFacturacion: String
     - estado: EstadoAnunciante
@@ -500,13 +500,13 @@ ConjuntoAnuncios --> ModeloPuja
 
 note right of Anunciante
   <b>RN-18 no se toca</b>
-  organizador_id identifica QUIEN paga cuando el
-  anunciante es un organizador promocionando su
-  propio grupo -- nunca a quien se le paga. No existe
+  usuario_creador_id identifica QUIEN paga cuando el
+  anunciante es el creador de un grupo (con KYC aprobado,
+  D25) promocionando su propio grupo -- nunca a quien se le paga. No existe
   columna de ingreso ni de reparto hacia organizador
   en todo el modulo. El gasto es del anunciante y se
   cobra igual que a un socio_comercial.
-  CHECK: exactamente uno de organizador_id /
+  CHECK: exactamente uno de usuario_creador_id /
   socio_comercial_id segun tipo.
 end note
 
@@ -583,7 +583,7 @@ entity "anunciante" as anunc {
   * id : UUID <<PK>>
   --
   tipo : VARCHAR(15) <<CK, IDX>>
-  organizador_id : UUID <<NULL, IDX, M7>>
+  usuario_creador_id : UUID <<NULL, IDX, M1>>
   # socio_comercial_id : UUID <<FK, NULL, IDX>>
   usuario_dueno_id : UUID <<NULL, IDX, M1>>
   razon_social_facturacion : VARCHAR(150)
@@ -1032,14 +1032,14 @@ end note
 
 note top of anunc
   CHECK ck_anunciante_tipo_exclusivo:
-  (tipo = 'ORGANIZADOR' AND organizador_id IS NOT NULL
+  (tipo = 'ORGANIZADOR' AND usuario_creador_id IS NOT NULL
    AND socio_comercial_id IS NULL) OR
   (tipo = 'SOCIO_COMERCIAL' AND socio_comercial_id IS NOT NULL
-   AND organizador_id IS NULL).
-  organizador_id -> organizador.id (M7): quien paga,
+   AND usuario_creador_id IS NULL).
+  usuario_creador_id -> usuario.id (M1): quien paga,
   jamas quien cobra (RN-18). REFERENCIA LOGICA, sin
-  clave foranea (H4.S5.M3, regla 98.1.1): organizador es
-  otro servicio y su estado se pregunta por contrato.
+  clave foranea (regla 98.1.1): identidad es otro servicio; que sea
+  creador de un grupo con KYC aprobado se pregunta por contrato (S2).
   usuario_dueno_id -> usuario.id (M1), D8-B (Pablo, 2026-12-10): el
   usuario con rol ANUNCIANTE que opera SOLO las campanas y
   piezas de este anunciante. REFERENCIA LOGICA, sin clave

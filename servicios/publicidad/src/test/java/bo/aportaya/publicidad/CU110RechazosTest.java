@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.aplicacion.CU110AltaDeAnunciante.EntradaAnunciante;
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -33,7 +34,7 @@ class CU110RechazosTest extends BaseDePublicidad {
                         rechazaLaBase(
                                 """
                         INSERT INTO publicidad.anunciante
-                            (tipo, organizador_id, socio_comercial_id, razon_social_facturacion, estado, creado_en)
+                            (tipo, usuario_creador_id, socio_comercial_id, razon_social_facturacion, estado, creado_en)
                         VALUES ('ORGANIZADOR', NULL, NULL, 'Sin dueno', 'ACTIVO', now())
                         """))
                 .contains("ck_anunciante_tipo_exclusivo");
@@ -42,7 +43,7 @@ class CU110RechazosTest extends BaseDePublicidad {
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO publicidad.anunciante
-                            (tipo, organizador_id, socio_comercial_id, razon_social_facturacion, estado, creado_en)
+                            (tipo, usuario_creador_id, socio_comercial_id, razon_social_facturacion, estado, creado_en)
                         VALUES ('SOCIO_COMERCIAL', ?, ?, 'Dos duenos', 'ACTIVO', now())
                         """,
                         organizadorId,
@@ -53,7 +54,7 @@ class CU110RechazosTest extends BaseDePublicidad {
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO publicidad.anunciante
-                            (tipo, organizador_id, socio_comercial_id, razon_social_facturacion, estado, creado_en)
+                            (tipo, usuario_creador_id, socio_comercial_id, razon_social_facturacion, estado, creado_en)
                         VALUES ('SOCIO_COMERCIAL', ?, NULL, 'Tipo cruzado', 'ACTIVO', now())
                         """,
                         organizadorId))
@@ -102,5 +103,64 @@ class CU110RechazosTest extends BaseDePublicidad {
                         "UPDATE publicidad.cuenta_publicitaria SET saldo_consumido_mes = -1 WHERE id = ?",
                         alta.cuentaPublicitariaId()))
                 .contains("ck_cuenta_publicitaria_consumo");
+    }
+
+    @Test
+    @DisplayName("rechaza (invalido) · un anunciante tipo ORGANIZADOR que nunca creo un grupo: AP-CU110-01")
+    void rechazaCreadorSinGrupo() {
+        UUID creador = fixtura.organizador("HABILITADO");
+        creadores.grupos(creador, bo.aportaya.publicidad.socios.dominio.CreadoresDeGrupo.Respuesta.NO_CREO);
+
+        assertThatThrownBy(() -> transaccion.execute(t -> anuncianteCU.darDeAlta(alta(creador), operaciones)))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("no creo ningun grupo");
+        assertThat(contar("SELECT count(*)::int FROM publicidad.anunciante WHERE usuario_creador_id = ?", creador))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("rechaza (invalido) · un creador sin KYC (NINGUNO) o inexistente: AP-CU110-01")
+    void rechazaCreadorSinKyc() {
+        UUID sinKyc = fixtura.organizador("HABILITADO");
+        creadores.kyc(sinKyc, bo.aportaya.publicidad.socios.dominio.KycDeIdentidad.Nivel.leido("NINGUNO"));
+        UUID inexistente = fixtura.organizador("HABILITADO");
+        creadores.kyc(inexistente, bo.aportaya.publicidad.socios.dominio.KycDeIdentidad.Nivel.inexistente());
+
+        for (UUID creador : new UUID[] {sinKyc, inexistente}) {
+            assertThatThrownBy(() -> transaccion.execute(t -> anuncianteCU.darDeAlta(alta(creador), operaciones)))
+                    .isInstanceOf(ErrorDeNegocio.class)
+                    .hasMessageContaining("KYC");
+        }
+        assertThat(contar(
+                        "SELECT count(*)::int FROM publicidad.anunciante WHERE usuario_creador_id IN (?, ?)",
+                        sinKyc,
+                        inexistente))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza (limite) · si grupos o identidad no contestan el alta falla cerrado: AP-CU110-05, sin escribir nada")
+    void rechazaSinRespuesta() {
+        UUID sinGrupos = fixtura.organizador("HABILITADO");
+        creadores.grupos(sinGrupos, bo.aportaya.publicidad.socios.dominio.CreadoresDeGrupo.Respuesta.SIN_RESPUESTA);
+        UUID sinIdentidad = fixtura.organizador("HABILITADO");
+        creadores.kyc(sinIdentidad, bo.aportaya.publicidad.socios.dominio.KycDeIdentidad.Nivel.noDisponible());
+
+        for (UUID creador : new UUID[] {sinGrupos, sinIdentidad}) {
+            assertThatThrownBy(() -> transaccion.execute(t -> anuncianteCU.darDeAlta(alta(creador), operaciones)))
+                    .isInstanceOf(ErrorDeNegocio.class)
+                    .hasMessageContaining("reintenta");
+        }
+        assertThat(contar(
+                        "SELECT count(*)::int FROM publicidad.anunciante WHERE usuario_creador_id IN (?, ?)",
+                        sinGrupos,
+                        sinIdentidad))
+                .isZero();
+    }
+
+    private static bo.aportaya.publicidad.aplicacion.CU110AltaDeAnunciante.EntradaAnunciante alta(UUID creador) {
+        return new bo.aportaya.publicidad.aplicacion.CU110AltaDeAnunciante.EntradaAnunciante(
+                "ORGANIZADOR", creador, null, null, "Creador de prueba", null, "BOB");
     }
 }

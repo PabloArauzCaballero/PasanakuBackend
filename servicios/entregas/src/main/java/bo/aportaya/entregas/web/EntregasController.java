@@ -7,13 +7,11 @@ import bo.aportaya.entregas.web.generado.EntregasApi;
 import bo.aportaya.entregas.web.generado.modelo.EjecutarEntregaRequest;
 import bo.aportaya.entregas.web.generado.modelo.EntradaAutorizacionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.EntradaFondeoDelPozo;
-import bo.aportaya.entregas.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.entregas.web.generado.modelo.MiCobro;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregas;
 import bo.aportaya.entregas.web.generado.modelo.SalidaAutorizacion;
 import bo.aportaya.entregas.web.generado.modelo.SalidaEjecucionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo;
-import bo.aportaya.entregas.web.generado.modelo.SalidaLiquidacion;
 import bo.aportaya.entregas.web.generado.modelo.VistaDeEntrega;
 import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -136,20 +134,6 @@ public class EntregasController implements EntregasApi {
                 ip(),
                 sesion.actual());
         return ResponseEntity.ok(MapeoDeEntregas.pagina(pagina));
-    }
-
-    /**
-     * F1.L2.M09 (DINERO-003): la liquidacion vieja confiaba en el bruto y el recaudado que mandaba el cliente,
-     * descartaba la clave de idempotencia y admitia pagar en efectivo al organizador (RN-18, regla 91.5). La unica
-     * fuente de una entrega es el fondeo del pozo, con importes afirmados por aportes. Responde 410 sin efecto.
-     */
-    @Deprecated
-    @Override
-    @Permiso("ENTREGA_EJECUTAR")
-    public ResponseEntity<SalidaLiquidacion> liquidarEntrega(UUID idempotencyKey, EntradaLiquidacion cuerpo) {
-        throw new OperacionRetirada(
-                CodigoError.de(22, 10),
-                "La entrega ya no se liquida con importes del pedido: sale del fondeo del pozo.");
     }
 
     /**
