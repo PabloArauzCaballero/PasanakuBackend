@@ -79,9 +79,9 @@ export function crearMesaDeEntrega(): MesaDeEntrega {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
   return {
-    fondear: (entrada) => http.post<SalidaFondeoDelPozo>(`${gateway}/entregas/pozo-completo`, entrada, { context: contextoIdempotente() }),
+    fondear: (entrada) => http.post<SalidaFondeoDelPozo>(`${gateway}/entregas/pozo-completo`, entrada, { context: contextoIdempotente(`fondeo:${entrada.turnoId}`) }),
     consultar: (entregaId) => firstValueFrom(http.get<VistaDeEntregaParaFirmar>(`${gateway}/entregas/${entregaId}`)),
     autorizar: (entregaId, evidenciaMfa) => http.post<SalidaAutorizacion>(`${gateway}/entregas/${entregaId}/autorizacion`, { evidenciaMfa }),
-    emitir: (entrada) => http.post<SalidaOrdenDesembolso>(`${gateway}/desembolsos`, entrada, { context: contextoIdempotente() }),
+    emitir: (entrada) => http.post<SalidaOrdenDesembolso>(`${gateway}/desembolsos`, entrada, { context: contextoIdempotente(`desembolso:${entrada.entregaId}`) }),
   }
 }
