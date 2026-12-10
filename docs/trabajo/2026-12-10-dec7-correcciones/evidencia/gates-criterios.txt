@@ -1,0 +1,4 @@
+casos de uso implementados y verificados: 127
+pendientes de implementar (10): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos), CU-90 (organizador) …
+Sin divergencias entre la boveda y el codigo.
+rc=0
