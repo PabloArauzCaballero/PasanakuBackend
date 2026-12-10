@@ -54,6 +54,18 @@ public class CuentasDeSistemaRepositorio {
         return unicaActiva(dsl, "FONDO_GARANTIA", moneda);
     }
 
+    /** D34 · la billetera ACTIVA del fondo de ESE grupo en esa moneda; vacia si no existe o hay mas de una. */
+    public Optional<UUID> fondoDelGrupo(DSLContext dsl, UUID grupoId, Moneda moneda) {
+        List<UUID> cuentas = Datos.comoSistema(dsl, () -> dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
+                .where(DSL.field("tipo", String.class).eq("FONDO_GRUPO"))
+                .and(DSL.field("grupo_id", UUID.class).eq(grupoId))
+                .and(DSL.field("moneda", String.class).eq(moneda.name()))
+                .and(DSL.field("estado", String.class).eq("ACTIVA"))
+                .fetch(DSL.field("id", UUID.class)));
+        return cuentas.size() == 1 ? Optional.of(cuentas.get(0)) : Optional.empty();
+    }
+
     /** La cuenta {@code USUARIO} activa de una persona en esa moneda. */
     public Optional<UUID> cuentaOperativaDe(DSLContext dsl, UUID usuarioId, Moneda moneda) {
         List<UUID> cuentas = Datos.comoSistema(dsl, () -> dsl.select(DSL.field("id", UUID.class))

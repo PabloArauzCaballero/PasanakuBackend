@@ -11,6 +11,9 @@ import java.util.Optional;
  */
 public final class PropuestaDeParametro {
 
+    private static final BigDecimal TASA_MAXIMA_DEL_RECARGO = new BigDecimal("3");
+    private static final BigDecimal CIEN = new BigDecimal("100");
+
     private PropuestaDeParametro() {}
 
     /** El parametro del catalogo: unidad vacia mientras no este decidida (DECISION_REQUIRED). */
@@ -27,6 +30,13 @@ public final class PropuestaDeParametro {
                     parametro.porNivel()
                             ? "Este parametro va por nivel de puntualidad: indica el nivel."
                             : "Este parametro no va por nivel: no indiques un nivel.");
+        }
+        // D34 (R-GRP-22): la misma cota que sostiene la base, dicha antes con un motivo que la persona entiende.
+        if ("TASA_DE_RECARGO".equals(parametro.codigo()) && valor.compareTo(TASA_MAXIMA_DEL_RECARGO) > 0) {
+            return Optional.of("La tasa del recargo por mora no puede pasar de 3 % mensual (Codigo Civil, art. 409).");
+        }
+        if ("TOPE_DEL_RECARGO".equals(parametro.codigo()) && valor.compareTo(CIEN) > 0) {
+            return Optional.of("El tope del recargo no puede pasar de la cuota: 100 % (Codigo Civil, art. 534).");
         }
         boolean esMonto = parametro.unidad().map("MONTO"::equals).orElse(false);
         if (esMonto != moneda.isPresent()) {

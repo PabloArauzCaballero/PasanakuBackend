@@ -140,7 +140,7 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "correcto · vencida la gracia el recargo (6.25 = 1.25 % de 500.00) se suma a la deuda y sale el asiento D cuenta por cobrar / H pozo, sin tocar fondo ni cuentas de la empresa")
+            "correcto · vencida la gracia el recargo (6.25 = 1.25 % de 500.00) se suma a la deuda y sale el asiento D cuenta por cobrar / H fondo del grupo (D34), sin tocar el pozo ni cuentas de la empresa")
     void correcto() {
         var c = casoConDeuda(true);
 
@@ -153,9 +153,9 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
                         c.registro())
                 .get(0);
         assertThat(payload)
-                .contains("CUENTA_POR_COBRAR_AL_MOROSO", "POZO_DEL_GRUPO")
-                .doesNotContain("FONDO_DEL_GRUPO");
-        // El fondo no recibe nada del recargo (modelo A: el perjudicado es el pozo).
+                .contains("CUENTA_POR_COBRAR_AL_MOROSO", "FONDO_DEL_GRUPO")
+                .doesNotContain("POZO_DEL_GRUPO");
+        // Aplicar el recargo solo lo DEBE (cuenta por cobrar): el fondo recibe la plata cuando se COBRA (IngresoAlFondo).
         assertThat(contar(
                         "SELECT count(*) FROM garantia.movimiento_fondo WHERE fondo_id = ? AND tipo = 'RECARGO_MORA'",
                         c.fondo()))
@@ -185,8 +185,8 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
                         "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = 'garantia.recargo_anulado' AND agregado_id = (SELECT id FROM garantia.deuda_participante WHERE registro_id = ?)",
                         c.registro())
                 .get(0);
-        // Contra-asiento: D pozo / H cuenta por cobrar, por 6.25.
-        assertThat(payload).contains("POZO_DEL_GRUPO", "CUENTA_POR_COBRAR_AL_MOROSO", "6.25");
+        // Contra-asiento: D fondo del grupo / H cuenta por cobrar, por 6.25.
+        assertThat(payload).contains("FONDO_DEL_GRUPO", "CUENTA_POR_COBRAR_AL_MOROSO", "6.25");
         // Anular otra vez no repite el contra-asiento: ya no hay recargo.
         assertThat(anular(c, descargo)).isEqualTo(Resultado.SIN_DEUDA);
         assertThat(contar(

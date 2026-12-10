@@ -139,6 +139,22 @@ public class ObligacionRepositorio {
         return id;
     }
 
+    /**
+     * D34 · ¿el fondo del grupo NO alcanzo a cubrir la cuota que origino este recargo? Si no la cubrio entera, lo que se
+     * cobra del recargo es de quien esperó (el pozo); si la cubrio, es del fondo. Vacio si la obligacion no es un recargo.
+     */
+    public Optional<Boolean> fondoNoAlcanzo(DSLContext dsl, UUID recargoId) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                        SELECT (o.monto_cubierto_garantia < o.monto_esperado) AS no_alcanzo
+                          FROM aportes.obligacion_aporte r
+                          JOIN aportes.obligacion_aporte o ON o.id = r.obligacion_origen_id
+                         WHERE r.id = ? AND r.tipo = 'RECARGO_MORA'
+                        """,
+                        recargoId))
+                .map(f -> f.get(0, Boolean.class));
+    }
+
     /** ¿Ya se le genero recargo a esa obligacion? Uno por origen, no uno por corrida. */
     public boolean yaTieneRecargo(DSLContext dsl, UUID origenId) {
         return dsl.fetchCount(

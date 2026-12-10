@@ -483,13 +483,17 @@ CREATE UNIQUE INDEX uq_cuenta_usuario_moneda
 CREATE UNIQUE INDEX uq_cuenta_grupo_moneda
   ON cuenta_billetera (grupo_id, moneda)
   WHERE tipo = 'GRUPO' AND estado <> 'CERRADA';
+-- D34 · el fondo del grupo tiene su propia billetera, una por grupo y moneda (el recargo cobrado va ahi)
+CREATE UNIQUE INDEX uq_cuenta_fondo_grupo_moneda
+  ON cuenta_billetera (grupo_id, moneda)
+  WHERE tipo = 'FONDO_GRUPO' AND estado <> 'CERRADA';
 
 -- R-BIL-05 · titularidad coherente con el tipo
 ALTER TABLE cuenta_billetera
   ADD CONSTRAINT ck_cuenta_titularidad CHECK (
       (tipo = 'USUARIO' AND usuario_id IS NOT NULL AND grupo_id IS NULL)
-   OR (tipo = 'GRUPO'   AND grupo_id  IS NOT NULL AND usuario_id IS NULL)
-   OR (tipo NOT IN ('USUARIO','GRUPO') AND usuario_id IS NULL AND grupo_id IS NULL)
+   OR (tipo IN ('GRUPO','FONDO_GRUPO') AND grupo_id IS NOT NULL AND usuario_id IS NULL)
+   OR (tipo NOT IN ('USUARIO','GRUPO','FONDO_GRUPO') AND usuario_id IS NULL AND grupo_id IS NULL)
   );
 
 -- R-BIL-06 · idempotencia extremo a extremo
@@ -1372,7 +1376,14 @@ ALTER TABLE version_parametro
 CREATE OR REPLACE FUNCTION fn_tar_version_parametro_coherente() RETURNS trigger AS $$
 DECLARE v_param RECORD;
 BEGIN
-  SELECT unidad, por_nivel INTO v_param FROM parametro_financiero WHERE id = NEW.parametro_id;
+  SELECT codigo, unidad, por_nivel INTO v_param FROM parametro_financiero WHERE id = NEW.parametro_id;
+  -- D34 (R-GRP-22): la tasa del recargo es a lo sumo 3 % mensual y su tope a lo sumo la cuota (100 %).
+  IF v_param.codigo = 'TASA_DE_RECARGO' AND NEW.valor > 3 THEN
+    RAISE EXCEPTION 'R-GRP-22: la tasa de recargo por mora no puede pasar de 3 por ciento mensual (art. 409 del Codigo Civil)';
+  END IF;
+  IF v_param.codigo = 'TOPE_DEL_RECARGO' AND NEW.valor > 100 THEN
+    RAISE EXCEPTION 'R-GRP-22: el tope del recargo no puede pasar de la cuota (art. 534 del Codigo Civil)';
+  END IF;
   IF (v_param.unidad = 'MONTO') <> (NEW.moneda IS NOT NULL) THEN
     RAISE EXCEPTION 'R-TAR-15: la moneda va si y solo si la unidad es MONTO';
   END IF;
@@ -2687,6 +2698,7 @@ ALTER TABLE evaluacion_riesgo_producto
 | R-GRP-18 | El plantel, el calendario y las reglas del sorteo se congelan al comprometerlo y no se reescriben | Transparencia · Evidencia oponible | [[CU-60 Sortear los turnos]] |
 | R-GRP-20 | El sorteo se compromete solo con el grupo `CONFORMADO` —todos los cupos ocupados, o iniciado por el organizador con al menos el 75 % (`ceil(0,75 × cupos_totales)`) y achicado a los ocupados— y con el primer aporte **acreditado** en cada cupo ocupado. Plata prometida no habilita el sorteo. *Histórica desde ADR-059 (2026-12-02): ya no hay sorteo; el orden se fija al iniciar por la calificación (R-GRP-21) y la cuota 1 nace al iniciar* | Confianza · Decisión del dueño 2026-10-30 | [[CU-60 Sortear los turnos]] · [[CU-21 Cobrar el aporte del período]] |
 | R-GRP-21 | El orden de cobro de un grupo iniciado desde 2026-12-02 sale de la calificación interna congelada al iniciar: una foto por cupo, con el puntaje usado (o sin historial) y sus factores, que no se reescribe | Transparencia · Decisión del usuario 2026-12-01/02 (ADR-059) | [[CU-137 Asignar el orden de cobro por calificación]] |
+| R-GRP-22 | El recargo por mora respeta el tope legal (D34, Código Civil arts. 409, 410, 412, 413 y 534): la política porcentual no pasa de 3 % mensual, el recargo no se capitaliza (no hay `DIARIO_COMPUESTO`) y todos los recargos de una cuota suman a lo sumo la cuota | Usura · Decisión de Pablo 2026-12-10 (D34), provisional hasta el asesor jurídico | [[CU-21 Cobrar el aporte del período]] · [[CU-132 Registro de parámetros]] |
 
 ```sql
 -- R-GRP-01 · una entrega por turno y por período
@@ -2723,6 +2735,36 @@ CREATE TRIGGER tg_deduccion_recalcula
 CREATE UNIQUE INDEX uq_obligacion_periodo_cupo
   ON obligacion_aporte (periodo_id, cupo_id)
   WHERE tipo = 'APORTE_PERIODICO' AND estado <> 'ANULADO';
+
+-- R-GRP-22 · tope legal del recargo por mora (D34): la política porcentual es a lo sumo 3 % mensual y todos los recargos
+-- de una cuota suman a lo sumo la cuota (art. 534). `DIARIO_COMPUESTO` ya no existe (art. 412): CK_ESTRECHADOS.
+ALTER TABLE politica_mora DROP CONSTRAINT IF EXISTS ck_politica_mora_tasa_legal;
+ALTER TABLE politica_mora
+  ADD CONSTRAINT ck_politica_mora_tasa_legal CHECK (
+      tipo_recargo <> 'PORCENTUAL' OR valor_recargo <= 3
+  );
+
+CREATE OR REPLACE FUNCTION fn_grp_recargo_no_supera_la_cuota() RETURNS trigger AS $$
+DECLARE v_cuota NUMERIC(14,2); v_recargos NUMERIC(14,2);
+BEGIN
+  IF NEW.tipo <> 'RECARGO_MORA' OR NEW.obligacion_origen_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT monto_esperado INTO v_cuota FROM obligacion_aporte WHERE id = NEW.obligacion_origen_id;
+  SELECT COALESCE(SUM(monto_esperado), 0) INTO v_recargos
+    FROM obligacion_aporte
+   WHERE obligacion_origen_id = NEW.obligacion_origen_id AND tipo = 'RECARGO_MORA'
+     AND estado <> 'ANULADO' AND id <> NEW.id;
+  IF v_cuota IS NOT NULL AND v_recargos + NEW.monto_esperado > v_cuota THEN
+    RAISE EXCEPTION 'R-GRP-22: los recargos de una cuota no pueden superar la cuota (art. 534 del Codigo Civil)';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_recargo_no_supera_la_cuota ON obligacion_aporte;
+CREATE TRIGGER tg_recargo_no_supera_la_cuota
+  BEFORE INSERT OR UPDATE OF monto_esperado, estado ON obligacion_aporte
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_recargo_no_supera_la_cuota();
 
 -- R-GRP-05 · un solo sorteo por grupo; el compromiso es inmutable
 ALTER TABLE sorteo_turnos
@@ -2804,7 +2846,7 @@ CREATE OR REPLACE FUNCTION fn_grp_validar_retiro_grupo() RETURNS trigger AS $$
 DECLARE v_tipo TEXT;
 BEGIN
   SELECT tipo INTO v_tipo FROM cuenta_billetera WHERE id = NEW.cuenta_billetera_id;
-  IF v_tipo = 'GRUPO' THEN
+  IF v_tipo IN ('GRUPO','FONDO_GRUPO') THEN
     RAISE EXCEPTION 'R-GRP-04: la cuenta de un grupo no admite retiros directos; use entrega_fondo';
   END IF;
   RETURN NEW;

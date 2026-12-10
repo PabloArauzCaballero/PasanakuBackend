@@ -71,4 +71,31 @@ class PropuestaDeParametroTest {
         assertThat(PropuestaDeParametro.aprobable(SIN_UNIDAD)).isFalse();
         assertThat(PropuestaDeParametro.aprobable(DIAS)).isTrue();
     }
+
+    private static final Catalogo TASA_DE_RECARGO =
+            new Catalogo("TASA_DE_RECARGO", Optional.of("PORCENTAJE"), false);
+    private static final Catalogo TOPE_DEL_RECARGO =
+            new Catalogo("TOPE_DEL_RECARGO", Optional.of("PORCENTAJE"), false);
+
+    @Test
+    @DisplayName("D34 Límite · la tasa del recargo de 3 % mensual encaja y 3,01 % no (art. 409 del Código Civil)")
+    void tasaDelRecargoHastaTresPorCiento() {
+        assertThat(PropuestaDeParametro.incoherencia(
+                        TASA_DE_RECARGO, Optional.empty(), new BigDecimal("3"), Optional.empty()))
+                .isEmpty();
+        assertThat(PropuestaDeParametro.incoherencia(
+                        TASA_DE_RECARGO, Optional.empty(), new BigDecimal("3.01"), Optional.empty()))
+                .hasValueSatisfying(m -> assertThat(m).contains("3 % mensual"));
+    }
+
+    @Test
+    @DisplayName("D34 Límite · el tope del recargo es a lo sumo la cuota: 100 % encaja y 100,01 % no (art. 534)")
+    void topeDelRecargoHastaLaCuota() {
+        assertThat(PropuestaDeParametro.incoherencia(
+                        TOPE_DEL_RECARGO, Optional.empty(), new BigDecimal("100"), Optional.empty()))
+                .isEmpty();
+        assertThat(PropuestaDeParametro.incoherencia(
+                        TOPE_DEL_RECARGO, Optional.empty(), new BigDecimal("100.01"), Optional.empty()))
+                .hasValueSatisfying(m -> assertThat(m).contains("cuota"));
+    }
 }
