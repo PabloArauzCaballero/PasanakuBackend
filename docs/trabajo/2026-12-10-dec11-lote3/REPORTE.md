@@ -32,10 +32,13 @@ ninguna.
 
 ## Evidencia
 
-Índice de `evidencia/`: `M11.txt` (seeder idempotente + pares), `M11-M08-verificacion-datos.txt` (consultas de verificación 97.7.4, políticas por operación, deriva jOOQ↔base), `pruebas-dirigidas.txt` (XML del runner por clase), `regresion-completa-full4.txt` (corrida de todos los módulos tras el merge con `dev`), `barrido-baseline-fallos.txt` / `barrido-mi-rama-fallos.txt` (modo barrido `-Paportaya.pruebas.rol=svc_identidad`, base vs. esta rama), `gates-python.txt`, `M04-playwright-visual-cuenta.txt`, `capturas/`.
+Índice de `evidencia/`: `M11.txt` (seeder idempotente + pares), `M11-M08-verificacion-datos.txt` (consultas de verificación 97.7.4, políticas por operación, deriva jOOQ↔base), `pruebas-dirigidas.txt` (XML del runner por clase), `regresion-completa-final.txt` (todos los módulos, HEAD final) y `regresion-completa-full4.txt` (corrida intermedia), `barrido-baseline-fallos.txt` / `barrido-mi-rama-fallos.txt` (modo barrido `-Paportaya.pruebas.rol=svc_identidad`, base vs. esta rama), `gates-python.txt`, `M04-playwright-visual-cuenta.txt`, `capturas/`.
 
 ```text
-$ ./gradlew test webTest integrationTest testBarrido contractTest --no-parallel --continue     (tras merge con origin/dev)
+$ ./gradlew test webTest integrationTest testBarrido contractTest --no-parallel --continue     (HEAD final, tras el 2.º merge con origin/dev)
+  BUILD SUCCESSFUL in 31m 50s — 0 líneas FAILED (evidencia/regresion-completa-final.txt)
+
+$ (corrida intermedia, tras el 1.er merge; evidencia/regresion-completa-full4.txt)
   identidad:integrationTest   400 tests, 3 fallos: BuscarPorTelefonoRepositorioTest.limite, CU01VerificacionCorreoTest x2
   cumplimiento:testBarrido    1 fallo: tamano-archivo (CUCumplimientoRolRealTest 327 líneas) -> arreglado (clase separada)
 $ ./gradlew :servicios:cumplimiento:testBarrido :servicios:cumplimiento:integrationTest --tests '*CUCumplimiento*' :servicios:identidad:testBarrido :servicios:identidad:integrationTest
