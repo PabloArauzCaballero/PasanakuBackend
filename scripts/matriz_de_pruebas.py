@@ -39,7 +39,7 @@ SALIDA = RAIZ / "docs" / "catalogo-de-flujos" / "matriz.md"
 
 
 VERBOS = ("get", "post", "put", "patch", "delete")
-RE_LLAMADA = re.compile(r"\b(get|post|put|patch|delete)\(")
+RE_LLAMADA = re.compile(r"\b(get|post|put|patch|delete|multipart)\(")
 RE_CONSTANTE = re.compile(r"\bString\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\"([^\"]*)\"\s*;")
 RE_ID = re.compile(r"^(\{[^}]*\}|[0-9a-fA-F-]{8,}|\d+)$")
 
@@ -85,7 +85,8 @@ def rutas_pedidas(texto: str) -> set[tuple[str, str]]:
                 partes.append("{}")
         ruta = "".join(partes)
         if ruta.startswith("/"):
-            salida.add((m.group(1), normalizar_ruta(ruta)))
+            # `multipart(...)` de MockMvc es un POST con archivo.
+            salida.add(("post" if m.group(1) == "multipart" else m.group(1), normalizar_ruta(ruta)))
     return salida
 
 

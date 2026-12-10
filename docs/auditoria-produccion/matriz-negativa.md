@@ -4,23 +4,23 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**189 con prueba negativa · 104 huecos** sobre 293 endpoints con identificador de recurso.
+**195 con prueba negativa · 100 huecos** sobre 295 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
-| aportes | 15 | 3 |
+| aportes | 16 | 3 |
 | auditoria | 1 | 8 |
-| conversaciones | 12 | 9 |
+| conversaciones | 13 | 8 |
 | cumplimiento | 8 | 5 |
-| entregas | 10 | 1 |
+| entregas | 11 | 0 |
 | erp | 6 | 5 |
 | garantia | 11 | 2 |
 | grupos | 16 | 9 |
 | identidad | 23 | 13 |
 | inversiones | 7 | 2 |
-| kyc | 9 | 1 |
-| notificaciones | 1 | 1 |
-| nucleo-financiero | 24 | 2 |
+| kyc | 10 | 0 |
+| notificaciones | 2 | 0 |
+| nucleo-financiero | 25 | 2 |
 | organizador | 10 | 8 |
 | publicidad | 29 | 21 |
 | tarifas | 3 | 6 |
@@ -41,7 +41,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | auditoria | GET | `/indicadores/catalogo-de-datos/tablas/{esquema}/{tabla}` | obtenerTablaDelCatalogo |
 | auditoria | PUT | `/indicadores/catalogo-de-datos/{esquema}/{tabla}/gobierno` | guardarFichaDeGobierno |
 | auditoria | PUT | `/indicadores/catalogo-de-datos/{esquema}/{tabla}/columnas/{columna}/revision` | revisarColumna |
-| conversaciones | POST | `/conversaciones/{conversacionId}/adjuntos` | subirAdjunto |
 | conversaciones | DELETE | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` | quitarReaccion |
 | conversaciones | POST | `/conversaciones/{conversacionId}/lectura` | marcarLectura |
 | conversaciones | GET | `/conversaciones/{conversacionId}/eventos` | listarEventosDeConversacion |
@@ -55,7 +54,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | cumplimiento | POST | `/uif/requerimientos/{requerimientoId}/respuesta` | responderRequerimientoDeAutoridad |
 | cumplimiento | GET | `/cribados/{cribadoId}` | consultarCribado |
 | cumplimiento | POST | `/cribados/{cribadoId}/resolucion` | resolverCribado |
-| entregas | POST | `/desembolsos/{ordenId}/respuesta` | anotarRespuestaDesembolso |
 | erp | POST | `/erp/presupuestos/{presupuestoId}/aprobacion` | aprobarPresupuesto |
 | erp | POST | `/erp/ordenes-de-compra/{ordenId}/aprobacion` | aprobarOrdenDeCompra |
 | erp | POST | `/erp/cuentas-por-cobrar/{cuentaId}/cobros` | registrarCobro |
@@ -87,8 +85,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | identidad | POST | `/usuarios-de-socio/{usuarioId}/revocacion` | revocarAccesoDeSocio |
 | inversiones | GET | `/inversiones/posiciones/{posicionId}/comprobantes` | listarComprobantesDeInversion |
 | inversiones | GET | `/inversiones/productos/{codigo}` | verProductoDeInversion |
-| kyc | POST | `/usuarios/{usuarioId}/documentos` | subirDocumento |
-| notificaciones | POST | `/notificaciones/webhooks/{proveedor}` | procesarRespuestaEntrante |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-mercado` | liberarRetencionDelMercado |
 | nucleo-financiero | GET | `/billeteras-de-socio/{socioId}/cuenta-bancaria` | consultarCuentaBancariaDeSocio |
 | organizador | GET | `/organizadores/usuarios/{usuarioId}/habilitacion` | consultarHabilitacionPersonal |
