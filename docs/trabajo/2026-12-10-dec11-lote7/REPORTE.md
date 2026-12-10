@@ -29,7 +29,7 @@
 Carpeta `docs/trabajo/2026-12-10-dec11-lote7/evidencia/`:
 - `M16-migracion-expandir.txt`: base existente con 3 avisos sintéticos: `origen=3 copiadas=3 faltan=0`, `webhook_clave=3`; segunda corrida `copiadas=0`; en base nueva no corre nada.
 - `M16-psql-permisos.txt`: como `svc_aportes`, UPDATE/DELETE del aviso y DELETE de la clave dan `permission denied`; DETACH da `must be owner`; el mismo aviso en otro mes da `aviso duplicado`; la función de mantenimiento sí corre.
-- `M16-aportes-test.txt` y `M16-pruebas-dirigidas.txt`: salida por clase (131/0 el módulo; WebhookParticionadoTest 9, WebhookPurgaTest 5).
+- `M16-aportes-test.txt` y `M16-pruebas-dirigidas.txt`: salida por clase (131/0 el módulo; WebhookParticionadoRepositorioTest 9, WebhookPurgaRepositorioTest 5).
 - Gates: `verificar_criterios.py` sin divergencias; `verificar_matriz_negativa.py` TOTAL con=310 huecos=0; `verificar_boveda.py` OK (se corrigió «375 tablas» → 376 en 7 documentos); `catalogo_de_datos.py --escribir`, `generar_catalogo_operaciones.py`, `generar_postman.py` y `generar_gateway.py --verificar` sin error.
 
 Dinero (91.6): no se contabiliza nada; el aviso no mueve fondos. Idempotencia (91.1.4): probada (dos avisos simultáneos → uno, mismo aviso otro mes → DUPLICADO, INSERT directo duplicado → `unique_violation` de la base). Sin asientos, cuadre ni reversa que aplicar.

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** F1.L1.M16 · la purga de 24 meses de `webhook_pasarela` sin DELETE, contra PostgreSQL real. Datos sinteticos. */
-class WebhookPurgaTest extends BaseDeAportes {
+class WebhookPurgaRepositorioTest extends BaseDeAportes {
 
     private final WebhookRepositorio webhooks = new WebhookRepositorio();
 

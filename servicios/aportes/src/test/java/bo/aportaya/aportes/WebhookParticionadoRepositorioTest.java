@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  * F1.L1.M16 · `webhook_pasarela` particionada por mes y su idempotencia global (`webhook_clave`), contra PostgreSQL real.
  * Datos sinteticos: ningun aviso ni proveedor es real.
  */
-class WebhookParticionadoTest extends BaseDeAportes {
+class WebhookParticionadoRepositorioTest extends BaseDeAportes {
 
     private final WebhookRepositorio webhooks = new WebhookRepositorio();
 
