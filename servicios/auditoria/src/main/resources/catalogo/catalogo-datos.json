@@ -123,7 +123,7 @@
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
    "tablas": 29,
    "tablasDeNegocio": 26,
-   "columnas": 310,
+   "columnas": 314,
    "relaciones": 49,
    "appendOnly": 5,
    "conDatosPersonales": 2,
@@ -45903,7 +45903,9 @@
     "porQue": "Sin períodos materializados, el calendario sería un cálculo en tiempo de ejecución y no se podría registrar qué pasó realmente en cada uno: cuánto entró, quién falló, si se entregó a tiempo."
    },
    "notaDeSistema": "UNIQUE (grupo_id, numero). fecha_limite_pago indexada porque el barrido diario de vencimientos (M8) la usa.",
-   "reglas": [],
+   "reglas": [
+    "ck_periodo_moneda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -45996,6 +45998,16 @@
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "monto_recaudado",
@@ -46114,7 +46126,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo. La referencian aportes.obligacion_aporte, entregas.entrega_fondo, garantia.cobertura_incumplimiento, garantia.registro_incumplimiento, transparencia.metrica_grupo, turno.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo. La referencian aportes.obligacion_aporte, entregas.entrega_fondo, garantia.cobertura_incumplimiento, garantia.registro_incumplimiento, transparencia.metrica_grupo, turno. Reglas nombradas: ck_periodo_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -47567,7 +47579,8 @@
     "porQue": "Sin ella, la salida es un cambio de estado sin cálculo, sin aprobación y sin constancia de lo acordado."
    },
    "reglas": [
-    "ck_retiro_deudor_con_plan"
+    "ck_retiro_deudor_con_plan",
+    "ck_solicitud_retiro_moneda"
    ],
    "columnas": [
     {
@@ -47664,6 +47677,16 @@
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -47691,7 +47714,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.plan_regularizacion, participante. Reglas nombradas: ck_retiro_deudor_con_plan.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.plan_regularizacion, participante. Reglas nombradas: ck_retiro_deudor_con_plan, ck_solicitud_retiro_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -48146,7 +48169,9 @@
     "porQue": "Sin esta tabla, un traspaso es un UPDATE de cupo.participante_id y se pierde toda la historia económica: quién debía qué, quién asumió qué, quién lo autorizó."
    },
    "notaDeSistema": "revertido_en permite deshacer un traspaso ejecutado por error sin borrar el registro.",
-   "reglas": [],
+   "reglas": [
+    "ck_traspaso_cupo_moneda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -48213,6 +48238,16 @@
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "derecho_cobro_transferido",
@@ -48302,7 +48337,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de acuerdo, cupo, participante.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de acuerdo, cupo, participante. Reglas nombradas: ck_traspaso_cupo_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -48370,7 +48405,8 @@
    "notaDeSistema": "UNIQUE (grupo_id, orden_asignado) y UNIQUE (grupo_id, cupo_id): un cupo cobra exactamente una vez por ciclo. Trigger de coherencia: el cupo debe pertenecer al mismo grupo que el período.",
    "reglas": [
     "uq_turno_periodo",
-    "uq_turno_orden"
+    "uq_turno_orden",
+    "ck_turno_moneda"
    ],
    "columnas": [
     {
@@ -48460,6 +48496,16 @@
      "sensibilidad": "FINANCIERO"
     },
     {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "confirmado_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
@@ -48526,7 +48572,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cupo, grupo, periodo. La referencian entregas.entrega_fondo, entregas.fondeo_entrega. Reglas nombradas: uq_turno_periodo, uq_turno_orden.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cupo, grupo, periodo. La referencian entregas.entrega_fondo, entregas.fondeo_entrega. Reglas nombradas: uq_turno_periodo, uq_turno_orden, ck_turno_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
