@@ -77,6 +77,11 @@ DE_DESARROLLO = {
     "APORTES_WEBHOOK_SECRETO": "secreto-local-del-webhook-de-aportes-no-es-el-real",
     "CERTIFICADOS_CLAVE_FIRMA": "clave-local-no-es-la-de-produccion",
     "CUENTA_PUENTE_CUSTODIA": "00000000-0000-0000-0000-0000000000c0",
+    # Saldo maximo de una billetera (decision C de Pablo, 2026-12-10). El VALOR lo da Pablo y todavia no lo dio: estos
+    # dos son SINTETICOS, solo para que el compose de DESARROLLO arranque; no son un parametro financiero ni se copian a
+    # TEST/produccion (alli van sin valor por omision: sin ellos nucleo-financiero NO arranca, regla 97.5.4).
+    "SALDO_MAXIMO_BILLETERA_BOB": "1000000.00",
+    "SALDO_MAXIMO_BILLETERA_USD": "150000.00",
     "BASE_URL_PUBLICA": "http://localhost",
     "SIN_NIT_EMISOR": "1234567890",
     # Vacia a proposito: el compose levanta UNA replica de identidad, y con una sola
@@ -354,6 +359,9 @@ DE_ENTORNO = {
     "APORTES_WEBHOOK_SECRETO": "${APORTES_WEBHOOK_SECRETO}",
     "CERTIFICADOS_CLAVE_FIRMA": "${CERTIFICADOS_CLAVE_FIRMA}",
     "CUENTA_PUENTE_CUSTODIA": "${CUENTA_PUENTE_CUSTODIA}",
+    # Sin valor por omision: el saldo maximo lo define Pablo (decision C, 2026-12-10) y nucleo-financiero no arranca sin el.
+    "SALDO_MAXIMO_BILLETERA_BOB": "${SALDO_MAXIMO_BILLETERA_BOB}",
+    "SALDO_MAXIMO_BILLETERA_USD": "${SALDO_MAXIMO_BILLETERA_USD}",
     "BASE_URL_PUBLICA": "${BASE_URL_PUBLICA}",
     "SIN_NIT_EMISOR": "${SIN_NIT_EMISOR}",
     "NOTIFICATION_EMAIL_PROVIDER": "${NOTIFICATION_EMAIL_PROVIDER}",

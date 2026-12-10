@@ -48,6 +48,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     MUDANZA_H4S3M3, MUDANZA_H4S3M3_ORIGEN, FK_CORTADAS_H4S3M3, CONTRAER_H4S3M3,
                     RETIRO_L2S1M2, RETIRO_L2S1M2_ESQUEMA, CONTRAER_L2S1M2,
                     RETIRO_F2L4M01, CONTRAER_F2L4M01,
+                    RETIRO_H5S1M3, RETIRO_H5S1M3_ESQUEMA, RETIRO_H5S1M3_TRIGGER, RETIRO_H5S1M3_FUNCIONES, CONTRAER_H5S1M3,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 
@@ -898,6 +899,7 @@ def generar():
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
     escribir_contract_f2l4m01()
+    escribir_contract_h5s1m3()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -1914,6 +1916,69 @@ def escribir_contract_l2s1m2():
     contract.write_text("\n".join(C), encoding="utf-8")
 
 
+def escribir_contract_h5s1m3():
+    """CONTRACT del organizador profesional (D25): cuenta las filas de cada tabla (queda en el log) y la borra sin CASCADE."""
+    contract = OUT / "15_infra" / "contract_h5s1m3_organizador_profesional.sql"
+    if not CONTRAER_H5S1M3:
+        if contract.exists():
+            contract.unlink()
+        return
+    esq = RETIRO_H5S1M3_ESQUEMA
+    t_esq, t_tabla, t_trigger, t_funcion = RETIRO_H5S1M3_TRIGGER
+    lista = ", ".join(f"'{t}'" for t in RETIRO_H5S1M3)
+    funciones = ", ".join(f"'{f}'" for f in RETIRO_H5S1M3_FUNCIONES)
+    C = ["-- H5.S1.M3 · CONTRACT: quita las tablas del organizador profesional de `organizador` (D25, ADR-072; Pablo, 2026-12-10).",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H5S1M3 (scripts/modelo.py).",
+         "-- DESTRUCTIVO: borra las filas de las seis tablas. NO se aplica sin el respaldo restaurado y el conteo previo",
+         "-- (regla 97.3.6): eso lo hace el orquestador, no este archivo. Antes de borrar deja en el log cuantas filas tenia",
+         "-- cada tabla (RAISE NOTICE) para que el conteo previo quede en la salida de la aplicacion.",
+         f"-- Orden: se quita el trigger {t_trigger} de {t_esq}.{t_tabla} (R-ORG-02) y su funcion, luego DROP TABLE sin CASCADE,",
+         "-- hijas antes que padres (si algo todavia depende de una tabla, falla y no se borra nada: es una sola transaccion).",
+         f"-- Toma LOCK EXCLUSIVE de las seis; si no lo obtiene en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada. En una base nueva no hay nada",
+         "-- que quitar. Se queda A PROPOSITO lo que aun usa CU-93/CU-95/CU-96 o grupos (ver CONTRAER_H5S1M3 en modelo.py).",
+         "-- REVERSA: restaurar las seis tablas desde el pg_dump previo y apagar la bandera.",
+         "",
+         "DO $h5s1m3c$",
+         "DECLARE",
+         "  t TEXT;",
+         "  n BIGINT;",
+         "  f OID;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         "    BEGIN",
+         f"      EXECUTE format('LOCK TABLE {esq}.%I IN EXCLUSIVE MODE', t);",
+         "    EXCEPTION WHEN lock_not_available THEN",
+         f"      RAISE EXCEPTION 'H5.S1.M3 contract %: sin lock sobre {esq}.% en %; no se borra nada', t, t, current_setting('lock_timeout');",
+         "    END;",
+         "  END LOOP;",
+         f"  IF to_regclass('{t_esq}.{t_tabla}') IS NOT NULL THEN",
+         f"    EXECUTE 'DROP TRIGGER IF EXISTS {t_trigger} ON {t_esq}.{t_tabla}';",
+         "  END IF;",
+         f"  EXECUTE 'DROP FUNCTION IF EXISTS {t_funcion}';",
+         f"  FOR f IN SELECT p.oid FROM pg_proc p WHERE p.proname = ANY (ARRAY[{funciones}]) LOOP",
+         "    EXECUTE format('DROP FUNCTION %s', f::regprocedure);",
+         "  END LOOP;",
+         "  -- Una pasada para contar (queda en el log) y otra, hijas antes que padres, para borrar.",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         f"    EXECUTE format('SELECT count(*) FROM {esq}.%I', t) INTO n;",
+         "    RAISE NOTICE 'H5.S1.M3 contract %: % filas (se borran)', t, n;",
+         "  END LOOP;",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         f"    EXECUTE format('DROP TABLE {esq}.%I', t);",
+         f"    RAISE NOTICE 'H5.S1.M3 contract %: {esq}.% eliminada', t, t;",
+         "  END LOOP;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $h5s1m3c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
 def escribir_contract_f2l4m01():
     """CONTRACT de la doble aprobacion de retiros (F2.L4.M01): quita el CHECK y la columna; aborta si queda una orden EN_REVISION."""
     contract = OUT / "15_infra" / "contract_f2l4m01_doble_aprobacion.sql"
@@ -2138,6 +2203,9 @@ def escribir_orquestador(mods):
     if CONTRAER_F2L4M01:
         L += ["", "-- 2d4) F2.L4.M01: contract — quita la doble aprobacion de retiros (aborta si queda una orden EN_REVISION).",
               "\\ir 15_infra/contract_f2l4m01_doble_aprobacion.sql"]
+    if CONTRAER_H5S1M3:
+        L += ["", "-- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).",
+              "\\ir 15_infra/contract_h5s1m3_organizador_profesional.sql"]
     L += ["", "-- 3) Claves foráneas (después de todas las tablas)"]
     for k in sorted(mods):
         L.append(f"\\ir 20_claves/{k}_{MODULOS[k][1].split('_', 1)[1]}.sql")

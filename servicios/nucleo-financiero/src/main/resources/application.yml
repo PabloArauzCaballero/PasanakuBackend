@@ -46,6 +46,12 @@ aportaya:
     # Lo que vive una orden de recarga antes de expirar. Corta a proposito: una orden
     # vieja acreditada tarde es plata que entra contra un precio que ya cambio.
     vigencia-de-la-orden: PT30M
+    # Saldo maximo de una billetera por moneda (decision C de Pablo, 2026-12-10): la recarga que lo excede se rechaza
+    # antes de cobrar (AP-CU10-02). El VALOR lo da Pablo y todavia no lo dio: SIN valor por omision a proposito (regla
+    # 97.5.4, 90.3.4); sin las dos variables el servicio NO arranca. Importe decimal en la moneda de la clave.
+    saldo-maximo:
+      bob: ${SALDO_MAXIMO_BILLETERA_BOB}
+      usd: ${SALDO_MAXIMO_BILLETERA_USD}
   servicios:
     # A quien se le pregunta. Un servicio no lee la base de otro (invariante 11):
     # pregunta por su contrato, y fuera de la transaccion (invariante 6).

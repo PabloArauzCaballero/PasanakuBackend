@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU10ConsultarRecargasPendientes;
@@ -35,8 +36,8 @@ import org.junit.jupiter.api.Test;
  * puerto {@code ProveedorDeRecargas}, no el banco real (regla 65).
  *
  * <p>Correcto: PAGADO. Limite: PAGADO_DOS_VECES, PAGADO_AL_LIMITE, SIN_RESPUESTA. Invalido: MONTO_DISTINTO,
- * PAGADO_VENCIDO, EXCEDE_SALDO_MAXIMO (hoy es el limite de recarga del periodo, ver su prueba), RECHAZADO,
- * ERROR_BANCO.
+ * PAGADO_VENCIDO, EXCEDE_SALDO_MAXIMO (decision C de Pablo, 2026-12-10: se rechaza antes de cobrar, AP-CU10-02),
+ * RECHAZADO, ERROR_BANCO. El limite de recarga DEL PERIODO es otro tope y tiene su propia prueba.
  */
 class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
@@ -247,12 +248,74 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
         var corrida = replica().consultar(sistema, 10);
 
-        // Nada se mueve y el trabajo no se cae. OJO (U3, A MEDIAS en el plan): hoy esta orden queda PENDIENTE sin
-        // discrepancia; falta decidir con negocio que es «saldo maximo» (no hay parametro) y registrar el problema.
+        // Nada se mueve y el trabajo no se cae. OJO (U3): este es el limite de recarga DEL PERIODO, no el saldo maximo
+        // (ese se rechaza antes de cobrar: excedeElSaldoMaximo); hoy esta orden queda PENDIENTE sin discrepancia y
+        // registrarla sigue sin decidirse con negocio.
         assertThat(corrida.acreditadas()).isZero();
         assertThat(saldo()).isEqualTo(800);
         assertThat(creditos()).isEqualTo(1);
         assertThat(estado(segunda)).isEqualTo("PENDIENTE");
+    }
+
+    /**
+     * Noveno escenario, EXCEDE_SALDO_MAXIMO (decision C de Pablo, 2026-12-10): la recarga que dejaria el saldo por encima
+     * del maximo se RECHAZA antes de cobrar, sin acreditacion parcial. El maximo de la prueba es SINTETICO (600.00 BOB):
+     * el valor real lo da Pablo y todavia no lo dio (regla 97.5.4).
+     */
+    private RecargasConProveedor flujoConSaldoMaximo(String bob) {
+        return FlujosDePrueba.recargas(
+                banco,
+                new bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion(
+                        new FlujosDePrueba.TarifaGratuita(), Reloj.delSistema(), false),
+                recargaConSaldoMaximo(
+                        new bo.aportaya.nucleofinanciero.aplicacion.SaldoMaximoDeBilletera(bob, "150000.00")));
+    }
+
+    private void pedirConSaldoMaximo(RecargasConProveedor otroFlujo, String clave, String monto) {
+        otroFlujo.solicitar(
+                new SolicitudDeRecarga(
+                        clave, cuenta, Dinero.de(monto, Moneda.BOB), Dinero.cero(Moneda.BOB), "QR", Optional.empty()),
+                titular);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una recarga que dejaría el saldo por encima del máximo · Cuando se solicita · Entonces se rechaza AP-CU10-02 ANTES de cobrar: sin orden, sin pedirle nada al banco y sin acreditación parcial")
+    void excedeElSaldoMaximo() {
+        var tope = flujoConSaldoMaximo("600.00");
+        // Correcto: 250 + 0 de saldo cabe bajo 600; el banco cobra y se acredita.
+        UUID primera = pedir("esc-max-1", "250.00");
+        banco.pagado(primera, "250.00");
+        replica().consultar(sistema, 10);
+        assertThat(saldo()).isEqualTo(250);
+        int cobrosAntes = banco.cobrosSolicitados();
+        int ordenesAntes = contar(
+                "SELECT count(*)::int FROM nucleo_financiero.orden_recarga WHERE cuenta_billetera_id = ?", cuenta);
+
+        // Invalido: 250 + 400 = 650 > 600. El rechazo sale ANTES de crear la orden y de hablar con el banco.
+        assertThatThrownBy(() -> pedirConSaldoMaximo(tope, "esc-max-2", "400.00"))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU10-02"));
+        assertThat(banco.cobrosSolicitados()).isEqualTo(cobrosAntes);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM nucleo_financiero.orden_recarga WHERE cuenta_billetera_id = ?",
+                        cuenta))
+                .isEqualTo(ordenesAntes);
+        // Sin acreditacion parcial: ni "hasta el tope" (350) ni nada; el saldo sigue en 250 y hay un solo credito.
+        assertThat(saldo()).isEqualTo(250);
+        assertThat(creditos()).isEqualTo(1);
+
+        // Limite: justo en el maximo (250 + 350 = 600) NO lo excede.
+        assertThatCode(() -> pedirConSaldoMaximo(tope, "esc-max-3", "350.00")).doesNotThrowAnyException();
+        // Limite: con esa orden pendiente y vigente, un centavo mas ya excede (lo prometido cuenta; sin esto, dos
+        // recargas pedidas a la vez pasarian las dos y la segunda excederia al acreditarse).
+        assertThatThrownBy(() -> pedirConSaldoMaximo(tope, "esc-max-4", "0.01"))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU10-02"));
+        // Limite: reintentar la MISMA solicitud ya aceptada devuelve la misma orden y no vuelve a evaluar el tope.
+        assertThatCode(() -> pedirConSaldoMaximo(tope, "esc-max-3", "350.00")).doesNotThrowAnyException();
     }
 
     @Test

@@ -297,7 +297,9 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaRecarga' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU10-01 LIMITE_EXCEDIDO           · AP-CU10-02 SALDO_MAXIMO_ALCANZADO
+          # AP-CU10-01 LIMITE_EXCEDIDO           · AP-CU10-02 SALDO_MAXIMO_ALCANZADO (decision C de Pablo, 2026-12-10: la
+          #   recarga que dejaria el saldo por encima del maximo se rechaza ANTES de cobrar; sin orden, sin QR, sin
+          #   acreditacion parcial; cuentan lo retenido y lo que prometen otras ordenes pendientes y vigentes)
           # AP-CU10-03 INSTRUMENTO_NO_VERIFICADO · AP-CU10-04 CUENTA_NO_OPERATIVA
           # AP-CU10-05 ORDEN_EXPIRADA
           # AP-CU10-06 COTIZACION_REQUERIDA · AP-CU10-07 COTIZACION_VENCIDA

@@ -10,7 +10,7 @@
 - Ambigüedades (supuestos «a confirmar con Pablo»; se elige la opción recomendada):
   - A1 PEP cuatro ojos: la primera firma es el actor del token; la segunda es una operación aparte de OTRA persona (estado `PENDIENTE_SEGUNDA_REVISION`). Se retiran `aprobadaPor`/`segundaRevisionPor` del cuerpo: cumplimiento 2.0.0 (ningún cliente real los envía; solo el simulado y el catálogo).
   - A2 No objeción (CU-47): no se acepta del cuerpo; se deriva de hechos del servidor guardados (quórum del acta); sin registro de no objeción el control falla cerrado.
-  - A3 Retiro sin doble aprobación humana (ADR-055, P-09, D5): el retiro avanza por controles; step-up ligado ya existe.
+  - A3 Retiro sin doble aprobación humana (ADR-055, P-09, D5; F2.L4.M01): el retiro avanza por controles; step-up ligado ya existe. **Confirmado por Pablo 2026-12-10.**
 - Orden: menor a mayor riesgo; un Gradle a la vez; commit+push tras cada microtarea.
 
 ## H1 — L4: identidad y cumplimiento

@@ -116,6 +116,20 @@ public class OrdenRecargaRepositorio {
      * (R-BIL-06). Buscar solo por clave devolveria la orden de otra persona que usara el
      * mismo valor, o reventaria con dos filas.
      */
+    /**
+     * Lo que las ordenes PENDIENTES y todavia vigentes de la cuenta van a acreditar si se pagan: una orden vencida por
+     * el reloj ya no se puede acreditar (la confirmacion exige liquidarse antes de {@code expira_en}).
+     */
+    public java.math.BigDecimal pendienteDeAcreditar(DSLContext dsl, UUID cuentaId, OffsetDateTime ahora) {
+        return dsl.select(DSL.coalesce(
+                        DSL.sum(DSL.field("monto_acreditado", java.math.BigDecimal.class)), java.math.BigDecimal.ZERO))
+                .from(DSL.table(DSL.name("nucleo_financiero", "orden_recarga")))
+                .where(DSL.field("cuenta_billetera_id", UUID.class).eq(cuentaId))
+                .and(DSL.field("estado").eq("PENDIENTE"))
+                .and(DSL.field("expira_en", OffsetDateTime.class).gt(ahora))
+                .fetchOne(0, java.math.BigDecimal.class);
+    }
+
     public Optional<UUID> porClaveIdempotencia(DSLContext dsl, UUID cuentaId, String clave) {
         return Optional.ofNullable(dsl.select(DSL.field("id", UUID.class))
                 .from(DSL.table(DSL.name("nucleo_financiero", "orden_recarga")))

@@ -3660,102 +3660,22 @@ END $$;
 
 | Código | Regla | Obliga | Se verifica en |
 | --- | --- | --- | --- |
-| R-ORG-01 | Una solicitud de organizador pendiente por usuario | Gobernanza | [[CU-90 Postular a organizador y habilitarse]] |
-| R-ORG-02 | Un solo contrato de organizador vigente, y sin él no se crean grupos | ASFI Consumidor Financiero | [[CU-91 Firmar y rescindir el contrato de organizador]] |
-| R-ORG-03 | Un contrato firmado no se modifica: se emite versión nueva | Evidencia oponible | [[CU-91 Firmar y rescindir el contrato de organizador]] |
+| R-ORG-01 | **RETIRADA (D25, H5.S1.M3):** Una solicitud de organizador pendiente por usuario | Gobernanza | [[CU-90 Postular a organizador y habilitarse]] |
+| R-ORG-02 | **RETIRADA (D25, H5.S1.M3):** Un solo contrato de organizador vigente, y sin él no se crean grupos | ASFI Consumidor Financiero | [[CU-91 Firmar y rescindir el contrato de organizador]] |
+| R-ORG-03 | **RETIRADA (D25, H5.S1.M3):** Un contrato firmado no se modifica: se emite versión nueva | Evidencia oponible | [[CU-91 Firmar y rescindir el contrato de organizador]] |
 | R-ORG-04 | Una evaluación de desempeño por organizador y período | Trazabilidad | [[CU-92 Evaluar el desempeño del organizador]] |
 | R-ORG-05 | Una apelación por sanción, resuelta por quien no la aplicó | Debido proceso | [[CU-93 Sancionar al organizador y resolver su apelación]] |
 | R-ORG-06 | Las acciones sensibles exigen confirmación humana | Control interno | [[CU-95 Definir una regla de automatización]] |
 | R-ORG-07 | Una tarea automatizada por clave de idempotencia | Integridad | [[CU-96 Programar y ejecutar una tarea automatizada]] |
-| R-ORG-08 | Cada resolución de una habilitación se conserva íntegra, con motivo y revisión, y la revisión es un registro nuevo | Debido proceso · Evidencia oponible | [[CU-90 Postular a organizador y habilitarse]] |
+| R-ORG-08 | **RETIRADA (D25, H5.S1.M3):** Cada resolución de una habilitación se conserva íntegra, con motivo y revisión, y la revisión es un registro nuevo | Debido proceso · Evidencia oponible | [[CU-90 Postular a organizador y habilitarse]] |
 
 ```sql
--- R-ORG-01 · una postulación pendiente por usuario
-CREATE UNIQUE INDEX uq_solicitud_organizador_pendiente
-  ON solicitud_organizador (usuario_id)
-  WHERE (estado = 'PENDIENTE');
-
-ALTER TABLE solicitud_organizador
-  ADD CONSTRAINT ck_solicitud_org_resuelta CHECK (
-        estado = 'PENDIENTE' OR fecha_resolucion IS NOT NULL),
-  ADD CONSTRAINT ck_solicitud_org_rechazo_motivado CHECK (
-        estado <> 'RECHAZADA' OR motivo_rechazo IS NOT NULL);
-
--- R-ORG-08 · resoluciones de habilitación íntegras: una por revisión, con motivo, idempotentes
-ALTER TABLE organizador.decision_habilitacion
-  ADD CONSTRAINT ck_decision_habilitacion_fase CHECK (fase IN ('RESOLUCION','REVISION')),
-  ADD CONSTRAINT ck_decision_habilitacion_resultado CHECK (decision IN ('APROBAR','RECHAZAR','CONFIRMAR','REVOCAR')),
-  ADD CONSTRAINT ck_decision_habilitacion_revision CHECK (revision > 0),
-  ADD CONSTRAINT ck_decision_habilitacion_motivo CHECK (length(btrim(motivo)) > 0),
-  ADD CONSTRAINT ck_decision_habilitacion_coherencia CHECK (
-        (fase = 'RESOLUCION' AND decision IN ('APROBAR','RECHAZAR'))
-     OR (fase = 'REVISION' AND decision IN ('CONFIRMAR','REVOCAR'))),
-  ADD CONSTRAINT fk_decision_habilitacion_solicitud FOREIGN KEY (solicitud_id)
-        REFERENCES organizador.solicitud_organizador(id);
--- la primera resolución de una solicitud es única: dos revisores no la resuelven los dos
-CREATE UNIQUE INDEX uq_decision_habilitacion_resolucion ON organizador.decision_habilitacion(solicitud_id)
-  WHERE fase = 'RESOLUCION';
-
--- R-ORG-02 · un contrato vigente por organizador, sin solaparse
-ALTER TABLE contrato_organizador
-  ADD CONSTRAINT ck_contrato_org_vigencia CHECK (
-        vigente_hasta IS NULL OR vigente_hasta > vigente_desde),
-  ADD CONSTRAINT ck_contrato_org_rescision CHECK (
-        rescindido_en IS NULL OR motivo_rescision IS NOT NULL),
-  ADD CONSTRAINT ck_contrato_org_firma CHECK (
-        firmado_en IS NULL OR token_firma_id IS NOT NULL);
-
-ALTER TABLE contrato_organizador
-  ADD CONSTRAINT ex_contrato_org_vigente
-  EXCLUDE USING gist (
-    organizador_id WITH =,
-    daterange(vigente_desde, vigente_hasta, '[)') WITH &&
-  ) WHERE (firmado_en IS NOT NULL AND rescindido_en IS NULL);
-
--- sin contrato firmado y vigente no se crea un grupo con organizador
--- Restricción interna entre esquemas del mismo clúster. El servicio conserva
--- cero permisos de lectura sobre organizador; el trigger solo comprueba NEW.
--- Ruta fija y nombres calificados: ningún objeto temporal sustituye el contrato.
-CREATE OR REPLACE FUNCTION grupos.fn_org_validar_contrato_grupo() RETURNS trigger AS $$
-BEGIN
-  IF NEW.organizador_id IS NULL THEN
-    RETURN NEW;   -- grupo autogestionado: no hay organizador que deba contrato
-  END IF;
-  IF NOT EXISTS (
-      SELECT 1 FROM organizador.contrato_organizador c
-       WHERE c.organizador_id = NEW.organizador_id
-         AND c.firmado_en IS NOT NULL
-         AND c.rescindido_en IS NULL
-         AND c.vigente_desde <= CURRENT_DATE
-         AND (c.vigente_hasta IS NULL OR c.vigente_hasta > CURRENT_DATE)) THEN
-    RAISE EXCEPTION 'R-ORG-02: el organizador % no tiene contrato firmado y vigente',
-                    NEW.organizador_id;
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
-REVOKE ALL ON FUNCTION grupos.fn_org_validar_contrato_grupo() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION grupos.fn_org_validar_contrato_grupo() TO svc_grupos, rol_migracion;
-
-CREATE TRIGGER tg_grupo_contrato_organizador
-  BEFORE INSERT ON grupo
-  FOR EACH ROW EXECUTE FUNCTION grupos.fn_org_validar_contrato_grupo();
-
--- R-ORG-03 · lo firmado no se reescribe
-CREATE OR REPLACE FUNCTION fn_org_contrato_inmutable() RETURNS trigger AS $$
-BEGIN
-  IF OLD.firmado_en IS NOT NULL AND (
-       NEW.contenido_hash IS DISTINCT FROM OLD.contenido_hash
-    OR NEW.obligaciones   IS DISTINCT FROM OLD.obligaciones
-    OR NEW.causales_rescision IS DISTINCT FROM OLD.causales_rescision
-    OR NEW.version        IS DISTINCT FROM OLD.version) THEN
-    RAISE EXCEPTION 'R-ORG-03: un contrato firmado no se modifica; emita una versión nueva';
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql;
-
-CREATE TRIGGER tg_contrato_org_inmutable
-  BEFORE UPDATE ON contrato_organizador
-  FOR EACH ROW EXECUTE FUNCTION fn_org_contrato_inmutable();
+-- R-ORG-01, R-ORG-02, R-ORG-03 y R-ORG-08 · RETIRADAS (D25, H5.S1.M3, Pablo 2026-12-09/2026-12-10): la postulacion,
+-- la habilitacion, el contrato y la capacitacion del organizador profesional ya no existen. Sus tablas
+-- (solicitud_organizador, diligencia_reforzada_comprobada, decision_habilitacion, requisito_habilitacion,
+-- capacitacion_organizador y contrato_organizador), el trigger grupos.tg_grupo_contrato_organizador y su funcion
+-- grupos.fn_org_validar_contrato_grupo() los quita el CONTRACT 15_infra/contract_h5s1m3_organizador_profesional.sql
+-- (CONTRAER_H5S1M3, scripts/modelo.py) sobre una base que los tenia.
 
 -- R-ORG-04 · una evaluación por organizador y período
 ALTER TABLE evaluacion_desempeno
