@@ -30,6 +30,7 @@ export 'package:aportaya_cliente_transparencia/src/model/entrada_resena.dart';
 export 'package:aportaya_cliente_transparencia/src/model/entrada_revocacion_certificado.dart';
 export 'package:aportaya_cliente_transparencia/src/model/entrada_revocacion_insignia.dart';
 export 'package:aportaya_cliente_transparencia/src/model/entrada_sellado.dart';
+export 'package:aportaya_cliente_transparencia/src/model/entrada_sellado_del_mayor.dart';
 export 'package:aportaya_cliente_transparencia/src/model/entrada_snapshot.dart';
 export 'package:aportaya_cliente_transparencia/src/model/etapa_de_persona.dart';
 export 'package:aportaya_cliente_transparencia/src/model/etapa_del_catalogo.dart';

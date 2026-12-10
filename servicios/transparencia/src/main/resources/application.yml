@@ -30,6 +30,27 @@ aportaya:
     grupos: ${URL_GRUPOS:http://grupos:8080}
     # F1.L5.M21: si la identidad del titular esta verificada se le pregunta a identidad, no al cuerpo.
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
+    # F4.L5.M52: los hechos de dinero del sello salen del mayor y de aportes, no del cuerpo de quien llama (regla 98.1.1).
+    nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    aportes: ${URL_APORTES:http://aportes:8080}
+  resiliencia:
+    # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
+    # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de erp y garantia.
+    circuito:
+      ventana: 10                   # llamadas que se miran, y minimo para juzgar
+      umbral-de-fallos: 50          # % de fallos (red, timeout, 5xx, cuerpo ilegible) que lo abre
+      espera-abierto: PT30S         # cuanto se deja de llamar antes de probar
+      llamadas-de-prueba: 3         # llamadas de prueba en semiabierto
+  transparencia:
+    mayor:
+      timeout: PT3S
+      # Identidad de SERVICIO con que transparencia lee el mayor y aportes (rol SERVICIO_TRANSPARENCIA, regla 98.6). Vacia
+      # = sin credencial: CU-72 no sella desde el mayor (falla cerrado). A medias el servicio NO arranca. El vacio es la
+      # ausencia de credencial, no un secreto por omision (regla 90.3.4).
+      cuenta-servicio:
+        telefono: ${TRANSPARENCIA_SERVICIO_TELEFONO:}
+        clave: ${TRANSPARENCIA_SERVICIO_CLAVE}
+        factor-totp-semilla: ${TRANSPARENCIA_SERVICIO_TOTP_SEMILLA:}
   insignias:
     desempeno-minimo-de-organizador: 80
   resenas:

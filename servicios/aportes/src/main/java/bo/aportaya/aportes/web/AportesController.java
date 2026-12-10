@@ -48,6 +48,11 @@ public class AportesController extends RutasDeObligacionesDelParticipante {
     private org.springframework.beans.factory.ObjectProvider<bo.aportaya.aportes.aplicacion.ConsultarCuotasDelPeriodo>
             cuotasDelPeriodo;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<
+                    bo.aportaya.aportes.aplicacion.ConsultarExcepcionesDelGrupo>
+            excepcionesDelGrupo;
+
     public AportesController(
             CU21CobrarAporte cu21,
             ConsultarEstadoDelParticipante estados,
@@ -174,6 +179,21 @@ public class AportesController extends RutasDeObligacionesDelParticipante {
                     return r;
                 })
                 .toList());
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /** F4.L5.M52 (CU-72): transparencia pregunta si el grupo tiene excepciones de conciliacion abiertas antes de sellar. */
+    @Override
+    @Permiso("SERVICIO_TRANSPARENCIA")
+    public ResponseEntity<bo.aportaya.aportes.web.generado.modelo.ExcepcionesDelGrupo> consultarExcepcionesDelGrupo(
+            UUID grupoId, java.time.OffsetDateTime desde, java.time.OffsetDateTime hasta) {
+        Traza.marcarCasoDeUso("CU-72", grupoId.toString());
+        int abiertas = excepcionesDelGrupo.getObject().abiertas(grupoId, desde, hasta, sesion.actual());
+        var respuesta = new bo.aportaya.aportes.web.generado.modelo.ExcepcionesDelGrupo();
+        respuesta.setGrupoId(grupoId);
+        respuesta.setDesde(desde);
+        respuesta.setHasta(hasta);
+        respuesta.setAbiertas(abiertas);
         return ResponseEntity.ok(respuesta);
     }
 
