@@ -15,16 +15,16 @@
 | erp | 24 | 16 | 24 | 24 | 0 |
 | garantia | 15 | 14 | 13 | 12 | 1 |
 | grupos | 40 | 31 | 17 | 13 | 0 |
-| identidad | 69 | 61 | 39 | 37 | 0 |
+| identidad | 68 | 60 | 38 | 36 | 0 |
 | inversiones | 20 | 16 | 20 | 20 | 0 |
 | kyc | 15 | 14 | 9 | 8 | 0 |
 | notificaciones | 13 | 13 | 10 | 10 | 0 |
 | nucleo-financiero | 50 | 49 | 28 | 24 | 4 |
-| organizador | 26 | 20 | 20 | 18 | 0 |
+| organizador | 9 | 8 | 9 | 8 | 0 |
 | publicidad | 68 | 43 | 30 | 27 | 0 |
 | tarifas | 18 | 15 | 14 | 14 | 0 |
 | transparencia | 25 | 16 | 19 | 16 | 0 |
-| **Total** | 510 | 408 | 305 | 282 | 12 |
+| **Total** | 492 | 395 | 293 | 271 | 12 |
 
 ## Por endpoint
 
@@ -304,7 +304,6 @@
 | identidad | PUT | `/usuarios/yo/foto-de-perfil` | `cambiarMiFotoDePerfil` | **no** | CU-07 | sí | — |
 | identidad | GET | `/usuarios/yo/perfil` | `consultarMiPerfil` | **no** | CU-07 | sí | — |
 | identidad | GET | `/usuarios/{usuarioId}/kyc` | `consultarNivelKyc` | sí | CU-20 | **no** | — |
-| identidad | POST | `/usuarios/{usuarioId}/roles/organizador` | `activarRolOrganizador` | sí | CU-90 | sí | — |
 | inversiones | GET | `/inversiones/corridas` | `listarCorridasDeInversiones` | sí | CU-123 | sí | — |
 | inversiones | POST | `/inversiones/devengos` | `correrDevengoDeDpf` | sí | CU-123 | sí | — |
 | inversiones | POST | `/inversiones/instrucciones/reintento` | `reintentarInstruccionesAlLibro` | sí | CU-122 | sí | — |
@@ -408,26 +407,9 @@
 | organizador | POST | `/automatizacion/tareas` | `programarTarea` | sí | CU-96 | sí | — |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/aprobacion` | `aprobarTarea` | **no** | CU-96 | sí | — |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/ejecuciones` | `anotarEjecucion` | sí | CU-96 | sí | — |
-| organizador | POST | `/organizadores/contratos/{contratoId}/firma` | `firmarContrato` | sí | CU-91 | sí | — |
-| organizador | POST | `/organizadores/contratos/{contratoId}/rescision` | `rescindirContrato` | **no** | CU-91 | sí | — |
-| organizador | POST | `/organizadores/postulaciones` | `postularOrganizador` | sí | CU-90 | sí | — |
-| organizador | GET | `/organizadores/postulaciones/bandeja` | `listarBandejaDeHabilitaciones` | sí | — | — | — |
-| organizador | GET | `/organizadores/postulaciones/mia` | `consultarMiExpedienteDeHabilitacion` | sí | — | — | — |
-| organizador | POST | `/organizadores/postulaciones/{solicitudId}/aprobacion` | `aprobarPostulacion` | sí | CU-90 | sí | — |
-| organizador | GET | `/organizadores/postulaciones/{solicitudId}/expediente` | `consultarExpedienteDeHabilitacion` | sí | — | — | — |
-| organizador | POST | `/organizadores/postulaciones/{solicitudId}/resolucion` | `resolverHabilitacion` | sí | — | — | — |
-| organizador | POST | `/organizadores/postulaciones/{solicitudId}/revision` | `revisarHabilitacion` | **no** | — | — | — |
 | organizador | POST | `/organizadores/sanciones/{sancionId}/apelacion` | `apelarSancion` | sí | CU-93 | sí | — |
 | organizador | POST | `/organizadores/sanciones/{sancionId}/resolucion` | `resolverApelacion` | sí | CU-93 | sí | — |
-| organizador | GET | `/organizadores/usuarios/{usuarioId}/habilitacion` | `consultarHabilitacionPersonal` | **no** | — | — | — |
-| organizador | GET | `/organizadores/yo/habilitacion-basica` | `consultarHabilitacionBasica` | sí | CU-90 | sí | — |
-| organizador | POST | `/organizadores/yo/habilitacion-basica` | `aceptarHabilitacionBasica` | sí | CU-90 | sí | — |
-| organizador | POST | `/organizadores/yo/habilitacion-basica/firma` | `firmarHabilitacionBasica` | sí | CU-91 | sí | — |
-| organizador | POST | `/organizadores/{organizadorId}/contratos` | `emitirContrato` | **no** | CU-91 | sí | — |
 | organizador | GET | `/organizadores/{organizadorId}/estado` | `consultarEstadoDeOrganizador` | sí | CU-110 | **no** | — |
-| organizador | POST | `/organizadores/{organizadorId}/evaluaciones` | `evaluarDesempeno` | sí | CU-92 | sí | — |
-| organizador | GET | `/organizadores/{organizadorId}/habilitacion` | `consultarHabilitacion` | sí | CU-20 | **no** | — |
-| organizador | POST | `/organizadores/{organizadorId}/habilitacion` | `habilitarOrganizador` | **no** | CU-90 | sí | — |
 | organizador | POST | `/organizadores/{organizadorId}/sanciones` | `sancionarOrganizador` | sí | CU-93 | sí | — |
 | publicidad | GET | `/publicidad/anunciantes` | `listarAnunciantes` | sí | — | — | — |
 | publicidad | POST | `/publicidad/anunciantes` | `darDeAltaAnunciante` | **no** | CU-110 | sí | — |

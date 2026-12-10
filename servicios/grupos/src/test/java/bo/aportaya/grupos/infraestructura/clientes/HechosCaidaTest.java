@@ -49,16 +49,13 @@ class HechosCaidaTest {
                 url,
                 url,
                 url,
-                url,
                 new ConfiguracionDeCircuito(ventana, 50, Duration.ofMillis(ESPERA_MS), 3),
                 bo.aportaya.plataforma.web.clientes.CredencialDeServicio.ninguna(),
                 60); // aportaya.grupos.transparencia.maximo-por-consulta
     }
 
-    /** Una vuelta por las nueve preguntas que se resuelven con «lo que no deja pasar» cuando el dependido no contesta. */
+    /** Una vuelta por las preguntas que se resuelven con «lo que no deja pasar» cuando el dependido no contesta. */
     private static void preguntarATodos(HechosDeOtrosServicios hechos) {
-        hechos.organizadorHabilitado(USUARIO);
-        hechos.organizadorHabilitadoDelUsuario(USUARIO);
         hechos.tarifarioVigente("GENERAL");
         hechos.licenciaHabilita("GRUPO_PASANAKU");
         hechos.estadoDePagos(USUARIO);
@@ -99,8 +96,6 @@ class HechosCaidaTest {
             }
             todos.levantar();
 
-            assertThat(hechos.organizadorHabilitado(USUARIO)).isFalse();
-            assertThat(hechos.organizadorHabilitadoDelUsuario(USUARIO)).isEmpty();
             assertThat(hechos.tarifarioVigente("GENERAL")).isEmpty();
             assertThat(hechos.licenciaHabilita("GRUPO_PASANAKU")).isFalse();
             assertThat(hechos.estadoDePagos(USUARIO).alDia()).isFalse();
@@ -141,9 +136,10 @@ class HechosCaidaTest {
     }
 
     @Test
-    @DisplayName("el circuito de un dependido no arrastra a los otros: organizador abierto, tarifas sigue respondiendo")
+    @DisplayName(
+            "el circuito de un dependido no arrastra a los otros: cumplimiento abierto, tarifas sigue respondiendo")
     void cadaDependidoTieneSuCircuito() {
-        try (var organizador = new DependidoDeEnsayo().responder(200, "{}");
+        try (var cumplimiento = new DependidoDeEnsayo().responder(200, "{}");
                 var tarifas = new DependidoDeEnsayo()
                         .responder(200, "{\"vigente\":true,\"tarifarioId\":\"" + TOKEN + "\"}")) {
             var fabrica = new SimpleClientHttpRequestFactory();
@@ -151,9 +147,8 @@ class HechosCaidaTest {
             fabrica.setReadTimeout(300);
             var hechos = new HechosPorHttp(
                     RestClient.builder().requestFactory(fabrica),
-                    organizador.urlBase(),
                     tarifas.urlBase(),
-                    tarifas.urlBase(),
+                    cumplimiento.urlBase(),
                     tarifas.urlBase(),
                     tarifas.urlBase(),
                     tarifas.urlBase(),
@@ -162,14 +157,14 @@ class HechosCaidaTest {
                     new ConfiguracionDeCircuito(VENTANA, 50, Duration.ofMillis(ESPERA_MS), 3),
                     bo.aportaya.plataforma.web.clientes.CredencialDeServicio.ninguna(),
                     60); // aportaya.grupos.transparencia.maximo-por-consulta
-            organizador.caer();
+            cumplimiento.caer();
             for (int i = 0; i < VENTANA; i++) {
-                hechos.organizadorHabilitado(USUARIO);
+                hechos.licenciaHabilita("GRUPO_PASANAKU");
             }
-            organizador.levantar();
+            cumplimiento.levantar();
 
-            assertThat(hechos.organizadorHabilitado(USUARIO)).isFalse();
-            assertThat(organizador.peticionesRecibidas()).isZero();
+            assertThat(hechos.licenciaHabilita("GRUPO_PASANAKU")).isFalse();
+            assertThat(cumplimiento.peticionesRecibidas()).isZero();
             assertThat(hechos.tarifarioVigente("GENERAL")).contains(TOKEN);
         }
     }
