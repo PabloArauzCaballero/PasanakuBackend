@@ -1,6 +1,7 @@
 package bo.aportaya.tarifas.web;
 
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.ActorAutenticado;
 import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -147,25 +148,21 @@ public class ComisionesController implements ComisionesApi {
         return ResponseEntity.status(estado).body(respuesta);
     }
 
+    /**
+     * F2.M8 (D5, supuesto a confirmar con Pablo): el cobro de la comision ya no lo marca una persona. Lo anota el
+     * sistema cuando la orden de cobro queda cobrada por el webhook firmado ({@code DevengarComisionDeOrdenCobrada}).
+     * Responde 410 sin efecto (contrato 3.2.0).
+     */
+    @Deprecated
     @Override
     @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<SalidaCobro> anotarCobroDeComision(UUID devengoId, EntradaCobro cuerpo) {
-        Traza.marcarCasoDeUso("CU-31", devengoId.toString());
-
-        var salida = cu31.anotarCobro(
-                new CU31DevengarComision.EntradaCobro(
-                        devengoId,
-                        cuerpo.getFormaCobro().getValue(),
-                        Boolean.TRUE.equals(cuerpo.getExitoso()),
-                        cuerpo.getError()),
-                sesion.actual());
-
-        var respuesta = new SalidaCobro();
-        respuesta.setCargoId(salida.cargoId());
-        respuesta.setEstadoDelCargo(SalidaCobro.EstadoDelCargoEnum.fromValue(salida.estadoDelCargo()));
-        respuesta.setEstadoDelDevengo(salida.estadoDelDevengo());
-        respuesta.setCuentaPorCobrarId(salida.cuentaPorCobrarId());
-        return ResponseEntity.ok(respuesta);
+    public ResponseEntity<SalidaCobro> anotarCobroDeComision(
+            UUID devengoId,
+            // Repetido a proposito: Spring decide si el cuerpo es obligatorio mirando el metodo del CONTROLADOR.
+            @org.springframework.web.bind.annotation.RequestBody(required = false) EntradaCobro cuerpo) {
+        throw new OperacionRetirada(
+                CodigoError.de(31, 6),
+                "El cobro de la comision ya no se marca a mano: lo anota el sistema al cobrarse.");
     }
 
     @Override

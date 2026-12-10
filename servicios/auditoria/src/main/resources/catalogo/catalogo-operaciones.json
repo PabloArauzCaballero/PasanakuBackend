@@ -63416,7 +63416,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Registrar el resultado de un intento de cobro",
-    "explicacionNegocio": "El cobro lo ejecuta quien mueve el dinero (invariante 12). Aca se anota que paso: tres fallos y el devengo va a cuenta por cobrar, sin borrarse. La deuda no desaparece porque el debito falle.",
+    "explicacionNegocio": "RETIRADA en 3.2.0 (F2.M8, D5: sin cobros marcados a mano): responde 410 AP-CU31-06 sin efecto. Una persona que afirma «ya se cobro» no es un cobro (regla 91.3.1); el cobro de la comision lo anota el sistema cuando la orden de cobro queda cobrada por el webhook firmado (`DevengarComisionDeOrdenCobrada`).\nAntes: el cobro lo ejecuta quien mueve el dinero (invariante 12). Aca se anotaba que paso: tres fallos y el devengo iba a cuenta por cobrar, sin borrarse. La deuda no desaparece porque el debito falle.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
