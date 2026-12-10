@@ -428,8 +428,136 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_intento_pago_idem
   ON intento_pago (orden_cobro_id, clave_idempotencia);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_idem
   ON pago (obligacion_id, clave_idempotencia);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_webhook_idem
-  ON webhook_pasarela (proveedor_id, clave_idempotencia);
+-- F1.L1.M16 · la idempotencia del aviso de la pasarela es GLOBAL (proveedor + clave), no por mes. `webhook_pasarela`
+-- esta particionada por `recibido_en` y un UNIQUE de una tabla particionada tiene que incluir la columna de particion:
+-- el mismo aviso reenviado en otro mes entraria. La unicidad la ampara `webhook_clave` (PK proveedor + clave, sin
+-- particionar; Opcion A de M08-propuesta-particion-webhook.md). Este trigger la reserva en la MISMA sentencia del
+-- INSERT del aviso, cualquiera sea el camino que inserte: entre un SELECT previo y el INSERT entra el duplicado (91.2.4).
+-- Si el codigo ya la reservo con el mismo id (WebhookRepositorio.registrar), el conflicto es el propio aviso y pasa;
+-- si la tiene OTRO aviso, es duplicado: unique_violation sobre pk_webhook_clave.
+CREATE OR REPLACE FUNCTION aportes.fn_webhook_reservar_clave() RETURNS trigger AS $$
+DECLARE v_dueno UUID;
+BEGIN
+  INSERT INTO aportes.webhook_clave (proveedor_id, clave_idempotencia, webhook_id, recibido_en)
+  VALUES (NEW.proveedor_id, NEW.clave_idempotencia, NEW.id, NEW.recibido_en)
+  ON CONFLICT (proveedor_id, clave_idempotencia) DO NOTHING;
+  IF NOT FOUND THEN
+    SELECT c.webhook_id INTO v_dueno FROM aportes.webhook_clave c
+     WHERE c.proveedor_id = NEW.proveedor_id AND c.clave_idempotencia = NEW.clave_idempotencia;
+    IF v_dueno IS DISTINCT FROM NEW.id THEN
+      RAISE EXCEPTION 'aviso duplicado: la clave de idempotencia ya pertenece a otro aviso'
+        USING ERRCODE = 'unique_violation', CONSTRAINT = 'pk_webhook_clave';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_webhook_pasarela_reservar_clave ON aportes.webhook_pasarela;
+DROP TRIGGER IF EXISTS tg_webhook_pasarela_reservar_clave ON aportes.webhook_pasarela;
+CREATE TRIGGER tg_webhook_pasarela_reservar_clave
+  BEFORE INSERT ON aportes.webhook_pasarela
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_webhook_reservar_clave();
+
+-- F1.L1.M16 · `historial_estado_webhook.webhook_id` ya no es FK: apuntaba a `webhook_pasarela(id)` y una PK compuesta
+-- (id, recibido_en) la rompe (supuesto D-M16 a confirmar con Pablo: se quita la FK, no se compone con recibido_en,
+-- porque el UNIQUE `uq_historial_estado_webhook_salida (webhook_id, estado_anterior)` tiene que seguir siendo de UNA
+-- sola salida por aviso y no puede incluir una columna de fecha). La integridad queda en la base, no en la app:
+-- no se registra el cierre de un aviso que no existe. Sin DELETE sobre el aviso no hay huerfanos nuevos; lo que la
+-- purga de 24 meses suelta es la particion del aviso y el historial (append-only, sin payload) queda como constancia.
+CREATE OR REPLACE FUNCTION aportes.fn_historial_webhook_aviso_existe() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM aportes.webhook_pasarela w WHERE w.id = NEW.webhook_id) THEN
+    RAISE EXCEPTION 'historial_estado_webhook: el aviso no existe'
+      USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'fk_historial_estado_webhook_webhook_id';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_historial_estado_webhook_aviso_existe ON aportes.historial_estado_webhook;
+DROP TRIGGER IF EXISTS tg_historial_estado_webhook_aviso_existe ON aportes.historial_estado_webhook;
+CREATE TRIGGER tg_historial_estado_webhook_aviso_existe
+  BEFORE INSERT ON aportes.historial_estado_webhook
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_historial_webhook_aviso_existe();
+
+-- F1.L1.M16 · mantenimiento mensual de las particiones de `webhook_pasarela` (P-15: 24 meses). Lo llama el trabajo
+-- mensual de `aportes` (MantenimientoDeParticionesWebhook, con ShedLock). SECURITY DEFINER porque DETACH/DROP de una
+-- particion exige ser dueno de la tabla y `svc_aportes` no lo es (solo EXECUTE). La purga NUNCA hace DELETE sobre el
+-- aviso: suelta la particion vencida (DETACH) y, si p_eliminar, la descarta (DROP). `webhook_clave` (un indice, no un
+-- hecho de dinero) si pierde las claves del rango soltado, para que no crezca para siempre.
+--   · crea las particiones del mes de p_hoy y de los p_meses_adelante siguientes (UTC);
+--   · suelta las particiones mensuales cuyo limite superior es <= p_hoy - p_meses_retencion;
+--   · nunca toca la de desborde (DEFAULT): lo que cayo ahi (mas viejo que la primera particion) no se purga solo;
+--   · con lock_timeout de 5 s: si no obtiene el lock, la deja para la proxima corrida y avisa.
+CREATE OR REPLACE FUNCTION aportes.fn_webhook_mantener_particiones(
+  p_hoy DATE DEFAULT current_date,
+  p_meses_retencion INT DEFAULT 24,
+  p_meses_adelante INT DEFAULT 3,
+  p_eliminar BOOLEAN DEFAULT TRUE)
+RETURNS TABLE (creadas INT, sueltas INT, eliminadas INT, claves_purgadas BIGINT, pendientes INT)
+AS $$
+DECLARE
+  v_mes DATE;
+  v_desde TIMESTAMPTZ;
+  v_hasta TIMESTAMPTZ;
+  v_corte TIMESTAMPTZ := (p_hoy - make_interval(months => p_meses_retencion))::timestamp AT TIME ZONE 'UTC';
+  v_part RECORD;
+  v_n BIGINT;
+BEGIN
+  IF p_meses_retencion < 1 OR p_meses_adelante < 0 THEN
+    RAISE EXCEPTION 'parametros fuera de rango' USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  creadas := 0; sueltas := 0; eliminadas := 0; claves_purgadas := 0; pendientes := 0;
+  PERFORM set_config('lock_timeout', '5s', true);
+
+  FOR i IN 0..p_meses_adelante LOOP
+    v_mes := (date_trunc('month', p_hoy) + make_interval(months => i))::date;
+    v_desde := v_mes::timestamp AT TIME ZONE 'UTC';
+    v_hasta := (v_mes + interval '1 month')::timestamp AT TIME ZONE 'UTC';
+    IF to_regclass(format('aportes.%I', 'webhook_pasarela_' || to_char(v_mes, 'YYYYMM'))) IS NULL THEN
+      BEGIN
+        EXECUTE format('CREATE TABLE aportes.%I PARTITION OF aportes.webhook_pasarela FOR VALUES FROM (%L) TO (%L)',
+                       'webhook_pasarela_' || to_char(v_mes, 'YYYYMM'), v_desde, v_hasta);
+        creadas := creadas + 1;
+      EXCEPTION
+        WHEN invalid_object_definition OR check_violation OR lock_not_available THEN
+          -- Solapa con otra particion, o hay avisos del mes en el desborde, o no hubo lock: el aviso NO se pierde
+          -- (queda en el desborde) y la proxima corrida lo reintenta.
+          RAISE WARNING 'webhook_pasarela: no se pudo crear la particion %: %', to_char(v_mes, 'YYYYMM'), SQLSTATE;
+          pendientes := pendientes + 1;
+      END;
+    END IF;
+  END LOOP;
+
+  FOR v_part IN
+    SELECT c.relname AS nombre,
+           (regexp_match(pg_get_expr(c.relpartbound, c.oid), 'FROM \(''([^'']+)''\)'))[1]::timestamptz AS desde,
+           (regexp_match(pg_get_expr(c.relpartbound, c.oid), 'TO \(''([^'']+)''\)'))[1]::timestamptz AS hasta
+      FROM pg_inherits i
+      JOIN pg_class c ON c.oid = i.inhrelid
+     WHERE i.inhparent = 'aportes.webhook_pasarela'::regclass
+       AND pg_get_expr(c.relpartbound, c.oid) <> 'DEFAULT'
+     ORDER BY 2 LOOP
+    CONTINUE WHEN v_part.hasta > v_corte;
+    BEGIN
+      EXECUTE format('ALTER TABLE aportes.webhook_pasarela DETACH PARTITION aportes.%I', v_part.nombre);
+      sueltas := sueltas + 1;
+      DELETE FROM aportes.webhook_clave k WHERE k.recibido_en >= v_part.desde AND k.recibido_en < v_part.hasta;
+      GET DIAGNOSTICS v_n = ROW_COUNT;
+      claves_purgadas := claves_purgadas + v_n;
+      IF p_eliminar THEN
+        EXECUTE format('DROP TABLE aportes.%I', v_part.nombre);
+        eliminadas := eliminadas + 1;
+      END IF;
+    EXCEPTION WHEN lock_not_available THEN
+      RAISE WARNING 'webhook_pasarela: sin lock para soltar la particion %; queda para la proxima corrida', v_part.nombre;
+      pendientes := pendientes + 1;
+    END;
+  END LOOP;
+  RETURN NEXT;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+REVOKE ALL ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) TO svc_aportes;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_idem
   ON cotizacion_comision (referencia_id, clave_idempotencia);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_token_verificacion_idem ON token_verificacion (

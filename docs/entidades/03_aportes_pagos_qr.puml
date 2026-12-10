@@ -871,7 +871,7 @@ entity "historial_estado_pago" as histpago {
 entity "historial_estado_webhook" as histwebh {
   * id : UUID <<PK>>
   --
-  # webhook_id : UUID <<FK, IDX>>
+  webhook_id : UUID <<IDX>>
   estado_anterior : VARCHAR(15)
   estado_nuevo : VARCHAR(15)
   error_procesamiento : TEXT <<NULL>>
@@ -975,6 +975,14 @@ entity "webhook_pasarela" as webh {
   clave_idempotencia : VARCHAR(120)
   error_procesamiento : TEXT <<NULL>>
   # pago_id : UUID <<FK, NULL>>
+}
+
+entity "webhook_clave" as webclave {
+  * proveedor_id : UUID <<PK>>
+  * clave_idempotencia : VARCHAR(120) <<PK>>
+  --
+  webhook_id : UUID <<IDX>>
+  recibido_en : TIMESTAMPTZ <<IDX>>
 }
 
 entity "tipo_cambio" as tcambio {

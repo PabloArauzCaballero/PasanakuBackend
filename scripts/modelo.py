@@ -213,6 +213,14 @@ RETIRO_L2S1M2 = ("puja_subasta", "subasta_cupo", "cesion_derecho", "oferta_turno
 # el pg_dump previo (docs/trabajo/2026-11-21-tanda2-l2/REPORTE.md, procedimiento para TEST) y apagar la bandera.
 CONTRAER_L2S1M2 = True
 
+# --- F1.L1.M16 · `webhook_pasarela` pasa a particionada (expand -> migrate -> contract, regla 97.3.5) ---
+# EXPAND+MIGRATE: sql/10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql renombra la tabla vieja a
+# `webhook_pasarela_previa` (en la transaccion unica de aplicar.sql, con lock_timeout), crea la particionada, copia y
+# verifica conteos. La vieja NO se borra: queda sellada (su trigger append-only y sus permisos viajan con ella).
+# CONTRACT: el DROP de `webhook_pasarela_previa` lo enciende esta bandera, SOLO tras el conteo y un respaldo restaurado
+# en TEST. REVERSA: apagar la bandera; mientras exista la previa, renombrar de vuelta (ver el REPORTE de dec11-lote7).
+CONTRAER_WEBHOOK_M16 = False
+
 # --- F2.L4.M01 · retiro de la doble aprobacion humana de retiros (ADR-055/P-09, D5; expand -> contract, regla 97.3.5) ---
 # El codigo ya no lee ni escribe `orden_retiro.requiere_doble_aprobacion` y el .puml ya no la declara: una base nueva
 # no la crea. Sobre una base que la tiene, el CONTRACT quita el CHECK y la columna SOLO si no queda ninguna orden
@@ -547,6 +555,12 @@ APPEND_ONLY = {
 PARTICIONADAS = {
     "bitacora_evento": "fecha_hora",
     "registro_acceso_datos": "fecha_hora",
+    # 2026-12-10: F1.L1.M16 (Opcion A de M08-propuesta-particion-webhook.md). Retencion de 24 meses (P-15) sin DELETE.
+    # La idempotencia GLOBAL del aviso (proveedor + clave) ya no la ampara un UNIQUE de la tabla (tendria que incluir
+    # recibido_en y el mismo aviso reenviado en otro mes entraria) sino `webhook_clave`, sin particionar. La unica FK
+    # que apuntaba a `webhook_pasarela(id)` (historial_estado_webhook.webhook_id) pasa a referencia logica con trigger
+    # (supuesto a confirmar con Pablo, D-M16).
+    "webhook_pasarela": "recibido_en",
 }
 
 # CHECK de enumerado que se AMPLIO despues de que existieran bases. El CREATE TABLE
