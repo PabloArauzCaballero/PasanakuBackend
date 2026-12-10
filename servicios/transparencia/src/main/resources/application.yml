@@ -38,6 +38,8 @@ aportaya:
     # F4.L5.M52: los hechos de dinero del sello salen del mayor y de aportes, no del cuerpo de quien llama (regla 98.1.1).
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     aportes: ${URL_APORTES:http://aportes:8080}
+    # H3.S7.M3: «Grupo perfecto» pide la puntualidad de las cuotas a aportes y los atrasos con su expediente a garantia.
+    garantia: ${URL_GARANTIA:http://garantia:8080}
   resiliencia:
     # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
     # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de erp y garantia.
