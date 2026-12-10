@@ -55,7 +55,7 @@ Verificación de deriva (97.2): la columna `orden_retiro.motivo_retencion` y la 
 ## No cubierto
 - Ningún consumidor Kafka se ejercitó contra un broker real (`ConsumidorDeAcuerdosKafka` sin prueba propia; el contrato `grupos.acuerdo_resuelto` lleva `tipo` y se probó la carga emitida y la lectura de la aplicación).
 - No se apagó ningún contenedor para probar la caída de un dueño (solo dobles que lanzan o devuelven vacío).
-- `gradlew spotlessApply` aplicado; no se corrió la suite completa de integración de cada servicio, solo las clases tocadas y la regresión de CU11 y CU63/CU64 y CU52.
+- `gradlew spotlessApply` aplicado. Suite de integración completa de tarifas, cumplimiento, garantia, grupos, transparencia y nucleo-financiero en verde (`BUILD SUCCESSFUL`, tras detectar en CI que mi regla rompía `CU36Test`).
 - Las capturas visuales no aplican: no se tocó interfaz.
 
 ## Desvíos del plan
@@ -71,4 +71,4 @@ Verificación de deriva (97.2): la columna `orden_retiro.motivo_retencion` y la 
 2. **H3.S5.M2**: el umbral de monto pasa a ser una regla del monitoreo (no el disparador directo); ADR-049 se considera reemplazada por ADR-055. Confirmar con Pablo y Cumplimiento.
 3. **H3.S4.M5**: causal `ACUERDO` y motivo fijo de texto para la disolución por voto.
 4. **H3.S7.M3**: mínimo de 3 participantes para que haya «grupo» (por el `CHECK` de cupos 3–40).
-5. **H3.S8.M3**: descuentos y exenciones se rechazan en el servicio, sin tocar el modelo todavía.
+5. **H3.S8.M3**: descuentos y exenciones ad hoc se rechazan en el servicio, sin tocar el modelo todavía. **Ambigüedad:** CU-36 (precio diferenciado por segmento, criterio vigente de la bóveda) también rebaja la comisión; se dejó vigente y solo se rechaza el descuento que no viene de un segmento. Si los segmentos también deben desaparecer («sin descuentos»), lo decide Pablo y exige cambiar CU-36 y su bóveda.

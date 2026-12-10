@@ -100,7 +100,8 @@ class ComisionSinDescuentosResilienciaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("limite: un descuento de un centavo ya se rechaza en la cotizacion, y no deja cotizacion escrita")
+    @DisplayName(
+            "limite: un descuento ad hoc de un centavo (sin segmento) ya se rechaza en la cotizacion, y no deja cotizacion escrita")
     void descuentoMinimoSeRechazaAlCotizar() {
         Caso c = caso();
         int antes = contar("SELECT count(*)::int FROM tarifas.cotizacion_comision");
