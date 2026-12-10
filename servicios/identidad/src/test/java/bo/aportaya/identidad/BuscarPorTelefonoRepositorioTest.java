@@ -59,16 +59,20 @@ class BuscarPorTelefonoRepositorioTest {
     /** Rastro sobre una PERSONA: la lectura de su fila. La fila de BUSQUEDA (afectado = el propio actor) cuenta intentos. */
     private static long rastro(UUID consultor) {
         return ((Number) dsl.fetchValue(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? "
-                                + "AND usuario_afectado_id <> usuario_consultor_id",
+                        """
+                        SELECT count(*) FROM comun.registro_acceso_datos
+                        WHERE usuario_consultor_id = ? AND usuario_afectado_id <> usuario_consultor_id
+                        """,
                         consultor))
                 .longValue();
     }
 
     private static long busquedas(UUID actor) {
         return ((Number) dsl.fetchValue(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? "
-                                + "AND operacion = 'BUSQUEDA'",
+                        """
+                        SELECT count(*) FROM comun.registro_acceso_datos
+                        WHERE usuario_consultor_id = ? AND operacion = 'BUSQUEDA'
+                        """,
                         actor))
                 .longValue();
     }
