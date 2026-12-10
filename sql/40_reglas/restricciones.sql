@@ -4181,19 +4181,19 @@ ALTER TABLE revision_creativa
 CREATE OR REPLACE FUNCTION fn_pub_moderador_distinto() RETURNS trigger AS $$
 DECLARE
   v_anunciante UUID;
-  v_organizador_usuario UUID;
+  v_dueno UUID;
 BEGIN
   SELECT p.anunciante_id INTO v_anunciante
     FROM pieza_creativa p WHERE p.id = NEW.pieza_creativa_id;
 
-  -- Si el anunciante es un organizador, su usuario no puede moderar su pieza.
-  SELECT o.usuario_id INTO v_organizador_usuario
+  -- D8-B (2026-12-10): el usuario duenio del anunciante (anunciante.usuario_dueno_id, dato de este esquema) no puede
+  -- moderar su propia pieza. Ya no se llega al esquema `organizador`: se retira con D25 (CONTRAER_H5S1M3).
+  SELECT a.usuario_dueno_id INTO v_dueno
     FROM anunciante a
-    JOIN organizador o ON o.id = a.organizador_id
    WHERE a.id = v_anunciante;
 
-  IF v_organizador_usuario IS NOT NULL
-     AND v_organizador_usuario = NEW.revisada_por THEN
+  IF v_dueno IS NOT NULL
+     AND v_dueno = NEW.revisada_por THEN
     RAISE EXCEPTION
       'R-PUB-05: % es el anunciante de la pieza %; no puede moderarla',
       NEW.revisada_por, NEW.pieza_creativa_id;

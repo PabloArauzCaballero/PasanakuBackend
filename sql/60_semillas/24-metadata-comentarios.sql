@@ -4787,6 +4787,7 @@ COMMENT ON COLUMN publicidad.anunciante.id IS '[NEGOCIO] Identificador estable d
 COMMENT ON COLUMN publicidad.anunciante.tipo IS '[NEGOCIO] Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN publicidad.anunciante.organizador_id IS '[NEGOCIO] Identificador de referencia para el concepto de organizador en `anunciante`. [SISTEMA] uuid, opcional, con índice B-tree.';
 COMMENT ON COLUMN publicidad.anunciante.socio_comercial_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `socio_comercial`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.anunciante.usuario_dueno_id IS '[NEGOCIO] Identificador de referencia para el concepto de usuario dueno en `anunciante`. [SISTEMA] uuid, opcional, con índice B-tree.';
 COMMENT ON COLUMN publicidad.anunciante.razon_social_facturacion IS '[NEGOCIO] Atributo que representa razon social facturacion en el modelo de `anunciante`. [SISTEMA] varchar(150), obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.anunciante.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN publicidad.anunciante.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';

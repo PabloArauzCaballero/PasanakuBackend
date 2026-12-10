@@ -26,8 +26,6 @@ spring:
 aportaya:
   esquema: publicidad
   servicios:
-    # H4.S5.M3: el estado del organizador lo da su dueno por contrato (regla 98.1.1).
-    organizador: ${URL_ORGANIZADOR:http://organizador:8080}
     # CORR-C H5: la compra a un aliado retiene y paga por el contrato de la billetera (regla 98.1.1).
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     # Donde publicidad entra con su cuenta de servicio (ADR-024, unico emisor).
@@ -48,11 +46,12 @@ aportaya:
       # CU-139: cuantos dias queda retenido el saldo de una compra hasta que el aliado confirme la entrega.
       # Fuente: decision de Pablo del 2026-12-04 (CORR-C H5). Politica de producto, no constante del codigo.
       dias-de-retencion: 7
-    organizadores:
+    # Credencial de SERVICIO de publicidad (rol SERVICIO_PUBLICIDAD, regla 98.6), la que usa hacia la billetera. D25
+    # (2026-12-10): ya no pregunta por organizadores; la propiedad `organizadores` se renombro a `servicio`.
+    # Vacia = sin credencial: la compra a un aliado falla cerrado. A medias el servicio NO arranca. El vacio es la
+    # ausencia de credencial, no un secreto por omision (regla 90.3.4).
+    servicio:
       timeout: PT3S
-      # Identidad de SERVICIO con que publicidad pregunta por un organizador (rol SERVICIO_PUBLICIDAD, regla 98.6).
-      # Vacia = sin credencial: no se da de alta a un organizador ni se modera su pieza (falla cerrado). A medias el
-      # servicio NO arranca. El vacio es la ausencia de credencial, no un secreto por omision (regla 90.3.4).
       cuenta-servicio:
         telefono: ${PUBLICIDAD_SERVICIO_TELEFONO:}
         clave: ${PUBLICIDAD_SERVICIO_CLAVE}

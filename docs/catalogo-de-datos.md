@@ -9509,6 +9509,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 | `tipo` | VARCHAR(15) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `organizador_id` | UUID | Identificador de referencia para el concepto de organizador en `anunciante`. | UUID, opcional, índice b-tree. | NINGUNA |
 | `socio_comercial_id` | UUID | Referencia por clave foránea a la entidad `socio_comercial`. | UUID, opcional, referencia a `socio_comercial`, índice b-tree. | NINGUNA |
+| `usuario_dueno_id` | UUID | Identificador de referencia para el concepto de usuario dueno en `anunciante`. | UUID, opcional, índice b-tree. | NINGUNA |
 | `razon_social_facturacion` | VARCHAR(150) | Atributo que representa razon social facturacion en el modelo de `anunciante`. | VARCHAR(150), obligatoria. | NINGUNA |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |

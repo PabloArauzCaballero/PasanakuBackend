@@ -5606,7 +5606,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"ORGANIZADOR\",\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\"\n}",
+              "raw": "{\n  \"tipo\": \"ORGANIZADOR\",\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5703,7 +5703,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"SOCIO_COMERCIAL\",\n  \"organizadorId\": \"{{id}}\",\n  \"socioComercialId\": \"{{id}}\",\n  \"razonSocialFacturacion\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"limiteGastoMensual\": \"x\",\n  \"moneda\": \"USD\"\n}",
+              "raw": "{\n  \"tipo\": \"SOCIO_COMERCIAL\",\n  \"organizadorId\": \"{{id}}\",\n  \"socioComercialId\": \"{{id}}\",\n  \"usuarioId\": \"{{id}}\",\n  \"razonSocialFacturacion\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"limiteGastoMensual\": \"x\",\n  \"moneda\": \"USD\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5766,7 +5766,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"ORGANIZADOR\",\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\"\n}",
+              "raw": "{\n  \"tipo\": \"ORGANIZADOR\",\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5833,7 +5833,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6276,7 +6276,7 @@
                   "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
                   "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
                   "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
-                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 404, 409, 422]);",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 403, 404, 409, 422]);",
                   "});",
                   "",
                   "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
@@ -7380,7 +7380,7 @@
                   "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
                   "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
                   "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
-                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 404, 409, 422]);",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 403, 404, 409, 422]);",
                   "});",
                   "",
                   "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
@@ -8010,7 +8010,7 @@
                   "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
                   "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
                   "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
-                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 404, 409, 422]);",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 403, 404, 409, 422]);",
                   "});",
                   "",
                   "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
@@ -8325,7 +8325,7 @@
                   "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
                   "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
                   "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
-                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 404, 409, 422]);",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 403, 404, 409, 422]);",
                   "});",
                   "",
                   "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
@@ -8630,7 +8630,7 @@
                   "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
                   "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
                   "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
-                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 404, 409, 422]);",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 403, 404, 409, 422]);",
                   "});",
                   "",
                   "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
@@ -8858,7 +8858,7 @@
                   "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
                   "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
                   "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
-                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 404, 409, 422]);",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([201, 400, 403, 404, 409, 422]);",
                   "});",
                   "",
                   "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",
@@ -9137,7 +9137,7 @@
                   "// CASO LIMITE — el borde exacto, que es donde vive el defecto.",
                   "// Importes en el umbral de doble aprobacion, cadenas en su largo maximo, numeros en su minimo.",
                   "pm.test(\"el borde no revienta: contesta con un codigo declarado\", () => {",
-                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 404, 409, 422]);",
+                  "    pm.expect(pm.response.code, pm.response.text().slice(0, 300)).to.be.oneOf([200, 400, 403, 404, 409, 422]);",
                   "});",
                   "",
                   "pm.test(\"si rechaza el borde, lo hace con un codigo de negocio y no con un 500\", () => {",

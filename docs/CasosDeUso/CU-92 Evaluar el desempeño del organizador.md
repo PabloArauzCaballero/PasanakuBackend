@@ -101,6 +101,8 @@ export const ErroresCU92 = {
   SIN_ACTIVIDAD:         'AP-CU92-03',
   SIN_METAS_VIGENTES:    'AP-CU92-04',
   PLAZO_OBSERVACION_VENCIDO:'AP-CU92-05',
+  // D25 (2026-12-10): CU-92 salio del producto; su operacion responde 410.
+  OPERACION_RETIRADA:       'AP-CU92-06',
 } as const
 ```
 
@@ -111,6 +113,7 @@ export const ErroresCU92 = {
 | `SIN_ACTIVIDAD` | No administró ningún grupo en el período |
 | `SIN_METAS_VIGENTES` | No hay metas definidas para el período: **no se inventan al cerrar** |
 | `PLAZO_OBSERVACION_VENCIDO` | La observación llegó después de que la evaluación quedó firme |
+| `OPERACION_RETIRADA` | `AP-CU92-06` · HTTP 410 · D25: la evaluacion de desempeno del organizador salio del producto; `evaluarDesempeno` responde 410 sin efecto (`organizador` 2.1.0) |
 
 ## Descomposición atómica
 

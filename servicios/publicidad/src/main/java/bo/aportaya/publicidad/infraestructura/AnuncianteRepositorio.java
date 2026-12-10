@@ -69,6 +69,7 @@ public class AnuncianteRepositorio {
             String tipo,
             UUID organizadorId,
             UUID socioComercialId,
+            UUID usuarioId,
             String razonSocialFacturacion,
             OffsetDateTime ahora) {
 
@@ -78,6 +79,7 @@ public class AnuncianteRepositorio {
                 .set(DSL.field("tipo", String.class), tipo)
                 .set(DSL.field("organizador_id", UUID.class), organizadorId)
                 .set(DSL.field("socio_comercial_id", UUID.class), socioComercialId)
+                .set(DSL.field("usuario_dueno_id", UUID.class), usuarioId)
                 .set(DSL.field("razon_social_facturacion", String.class), razonSocialFacturacion)
                 .set(DSL.field("estado", String.class), "ACTIVO")
                 .set(DSL.field("creado_en", OffsetDateTime.class), ahora)

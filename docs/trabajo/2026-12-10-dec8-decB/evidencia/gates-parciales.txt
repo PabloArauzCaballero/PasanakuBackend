@@ -1,0 +1,12 @@
+## python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 127
+pendientes de implementar (10): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos), CU-90 (organizador) …
+Sin divergencias entre la boveda y el codigo.
+## python3 scripts/verificar_matriz_negativa.py
+tarifas              con= 10 huecos=  0
+transparencia        con= 12 huecos=  0
+TOTAL con=287 huecos=13
+## python3 scripts/verificar_boveda.py
+          cifras vigentes: 137 casos de uso · 382 tablas · 356 entidades · 223 restricciones · 66 ADR
+
+TODO OK

@@ -7,7 +7,6 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.publicidad.dominio.Organizadores;
 import bo.aportaya.publicidad.dominio.ReferenciaDelAnunciante;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import java.math.BigDecimal;
@@ -29,6 +28,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  * {@code ck_anunciante_tipo_exclusivo}; aca se comprueba antes para poder explicarla,
  * porque un CHECK violado le llega al anunciante como un error sin nombre.
  *
+ * <p>D25 (Pablo, 2026-12-10): publicidad ya NO le pregunta a {@code organizador} si el organizador esta habilitado —la
+ * habilitacion profesional se retiro— y un anunciante se vincula a un usuario con rol ANUNCIANTE ({@code usuarioId} (columna {@code usuario_dueno_id}),
+ * decision B): ese usuario opera SOLO sus campanas y piezas ({@link PropiedadDeAnunciante}). Sin {@code usuarioId} (columna {@code usuario_dueno_id}) el
+ * anunciante no tiene duenio y solo lo opera backoffice.
+ *
  * <p>El alta del anunciante y la apertura de su cuenta van en la misma transaccion: un
  * anunciante sin cuenta no puede financiar nada, y quedaria como una fila que solo
  * sirve para confundir a quien la encuentre.
@@ -38,7 +42,6 @@ public class CU110AltaDeAnunciante {
 
     private final Datos datos;
     private final AnuncianteRepositorio anunciantes;
-    private final Organizadores organizadores;
     private final Outbox outbox;
     private final Reloj reloj;
     private final TransactionTemplate transaccion;
@@ -46,13 +49,11 @@ public class CU110AltaDeAnunciante {
     public CU110AltaDeAnunciante(
             Datos datos,
             AnuncianteRepositorio anunciantes,
-            Organizadores organizadores,
             Outbox outbox,
             Reloj reloj,
             PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.anunciantes = anunciantes;
-        this.organizadores = organizadores;
         this.outbox = outbox;
         this.reloj = reloj;
         this.transaccion = new TransactionTemplate(transacciones);
@@ -136,12 +137,6 @@ public class CU110AltaDeAnunciante {
                             .formatted(entrada.tipo(), referencia.veredicto()));
         }
 
-        // El organizador es de otro servicio: se le pregunta ANTES y FUERA de la transaccion (regla 98.1.1,
-        // invariante 6, H4.S5.M3).
-        if (!ReferenciaDelAnunciante.SOCIO_COMERCIAL.equals(referencia.tipo())) {
-            comprobarOrganizador(referencia.organizadorId());
-        }
-
         return transaccion.execute(estado -> datos.conContexto(ctx, dsl -> {
             comprobarSocio(dsl, referencia);
 
@@ -150,6 +145,7 @@ public class CU110AltaDeAnunciante {
                     entrada.tipo(),
                     entrada.organizadorId(),
                     entrada.socioComercialId(),
+                    entrada.usuarioId(),
                     entrada.razonSocialFacturacion(),
                     ahora);
             UUID cuentaId =
@@ -188,37 +184,13 @@ public class CU110AltaDeAnunciante {
         }
     }
 
-    /**
-     * Que el organizador exista y este HABILITADO, segun su dueno ({@link Organizadores}, H4.S5.M3).
-     *
-     * <p>Si {@code organizador} no responde, el alta NO se hace (AP-CU110-05): «no se pudo saber» nunca se lee como
-     * «esta habilitado» (falla cerrado).
-     */
-    private void comprobarOrganizador(UUID organizadorId) {
-        var respuesta = organizadores.consultar(organizadorId);
-        if (respuesta.estado() == Organizadores.Estado.NO_DISPONIBLE) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(110, 5),
-                    "No se pudo confirmar con organizador que el organizador este habilitado: no se da de alta hasta"
-                            + " poder verificarlo.");
-        }
-        String estado = respuesta.estado() == Organizadores.Estado.INEXISTENTE
-                ? null
-                : respuesta.organizador().estado();
-        // AP-CU110-01: un organizador suspendido no compra visibilidad.
-        if (!"HABILITADO".equals(estado)) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(110, 1),
-                    "El organizador esta " + (estado == null ? "inexistente" : estado) + ": no puede anunciar.");
-        }
-    }
-
     public record EntradaSocio(String razonSocial, String numeroDocumento, String rubro, String emailContacto) {}
 
     public record EntradaAnunciante(
             String tipo,
             UUID organizadorId,
             UUID socioComercialId,
+            UUID usuarioId,
             String razonSocialFacturacion,
             BigDecimal limiteGastoMensual,
             String moneda) {}

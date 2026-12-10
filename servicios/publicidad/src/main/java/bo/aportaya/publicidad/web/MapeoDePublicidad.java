@@ -57,6 +57,7 @@ final class MapeoDePublicidad {
                 cuerpo.getTipo().getValue(),
                 cuerpo.getOrganizadorId(),
                 cuerpo.getSocioComercialId(),
+                cuerpo.getUsuarioId(),
                 cuerpo.getRazonSocialFacturacion(),
                 cuerpo.getLimiteGastoMensual() == null ? null : new BigDecimal(cuerpo.getLimiteGastoMensual()),
                 cuerpo.getMoneda().getValue());

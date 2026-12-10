@@ -27,6 +27,9 @@ CREATE INDEX IF NOT EXISTS ix_anunciante_organizador_id
 CREATE INDEX IF NOT EXISTS ix_anunciante_socio_comercial_id
   ON publicidad.anunciante (socio_comercial_id);
 
+CREATE INDEX IF NOT EXISTS ix_anunciante_usuario_dueno_id
+  ON publicidad.anunciante (usuario_dueno_id);
+
 CREATE INDEX IF NOT EXISTS ix_anunciante_estado
   ON publicidad.anunciante (estado);
 

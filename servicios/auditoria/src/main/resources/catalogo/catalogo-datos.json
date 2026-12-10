@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 30,
    "tablasDeNegocio": 27,
-   "columnas": 269,
+   "columnas": 270,
    "relaciones": 54,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -81119,6 +81119,16 @@
      "sistema": "UUID, opcional, referencia a socio_comercial, índice b-tree.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "usuario_dueno_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de usuario dueno en anunciante.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "razon_social_facturacion",

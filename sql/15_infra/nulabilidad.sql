@@ -818,6 +818,7 @@ ALTER TABLE organizador.solicitud_organizador ALTER COLUMN motivo_rechazo DROP N
 ALTER TABLE organizador.solicitud_organizador ALTER COLUMN revisada_por DROP NOT NULL;
 ALTER TABLE publicidad.anunciante ALTER COLUMN organizador_id DROP NOT NULL;
 ALTER TABLE publicidad.anunciante ALTER COLUMN socio_comercial_id DROP NOT NULL;
+ALTER TABLE publicidad.anunciante ALTER COLUMN usuario_dueno_id DROP NOT NULL;
 ALTER TABLE publicidad.anuncio ALTER COLUMN finalizado_en DROP NOT NULL;
 ALTER TABLE publicidad.anuncio ALTER COLUMN iniciado_en DROP NOT NULL;
 ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN aprobada_por DROP NOT NULL;

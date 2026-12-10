@@ -84,17 +84,17 @@ public class CreativaRepositorio {
     }
 
     /**
-     * El organizador detras de la pieza, cuando su anunciante es un organizador; vacio para un socio comercial o una
-     * pieza inexistente. Solo del esquema propio: QUIEN es el usuario de ese organizador lo dice {@code organizador}
-     * por contrato ({@code Organizadores}, H4.S5.M3, regla 98.1.1).
+     * El usuario duenio del anunciante de la pieza (D8-B: {@code anunciante.usuario_dueno_id}); vacio si el anunciante no
+     * tiene duenio asignado o la pieza no existe. Es dato propio de este esquema: no se le pregunta a nadie
+     * (regla 98.1.1).
      */
-    public Optional<UUID> organizadorDeLaPieza(DSLContext dsl, UUID piezaId) {
-        return dsl.select(DSL.field("a.organizador_id", UUID.class))
+    public Optional<UUID> duenoDeLaPieza(DSLContext dsl, UUID piezaId) {
+        return dsl.select(DSL.field("a.usuario_dueno_id", UUID.class))
                 .from(DSL.table(DSL.name(ESQUEMA, "pieza_creativa")).as("p"))
                 .join(DSL.table(DSL.name(ESQUEMA, "anunciante")).as("a"))
                 .on(DSL.field("a.id", UUID.class).eq(DSL.field("p.anunciante_id", UUID.class)))
                 .where(DSL.field("p.id", UUID.class).eq(piezaId))
-                .fetchOptional(f -> f.get("a.organizador_id", UUID.class));
+                .fetchOptional(f -> f.get("a.usuario_dueno_id", UUID.class));
     }
 
     public record Pieza(UUID id, UUID anuncianteId, String titulo, String estadoModeracion) {}

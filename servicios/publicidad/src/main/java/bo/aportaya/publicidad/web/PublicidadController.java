@@ -1,6 +1,7 @@
 package bo.aportaya.publicidad.web;
 
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.aplicacion.CU110AltaDeAnunciante;
@@ -10,6 +11,7 @@ import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
 import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
 import bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad;
+import bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante;
 import bo.aportaya.publicidad.web.generado.PublicidadApi;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaAnunciante;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaAnuncio;
@@ -60,6 +62,7 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
     private final CU113EntregarAnuncio cu113;
     private final CU114LiquidarPublicidad cu114;
     private final SesionDeLaPeticion sesion;
+    private final PropiedadDeAnunciante propiedad;
     private final ListadosDePublicidadWeb listados;
     private final CatalogoDeAliadosWeb catalogo;
 
@@ -71,6 +74,7 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
             CU114LiquidarPublicidad cu114,
             ConsultarListadosDePublicidad listados,
             CU138ConsultarCatalogoDeAliados catalogo,
+            PropiedadDeAnunciante propiedad,
             SesionDeLaPeticion sesion) {
         this.cu110 = cu110;
         this.cu111 = cu111;
@@ -78,6 +82,7 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
         this.cu113 = cu113;
         this.cu114 = cu114;
         this.sesion = sesion;
+        this.propiedad = propiedad;
         this.listados = new ListadosDePublicidadWeb(listados);
         this.catalogo = new CatalogoDeAliadosWeb(catalogo);
     }
@@ -158,6 +163,7 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
     @Permiso("PUBLICIDAD_CAMPANA_GESTIONAR")
     public ResponseEntity<SalidaCampana> crearCampana(UUID idempotencyKey, EntradaCampana cuerpo) {
         Traza.marcarCasoDeUso("CU-111", cuerpo.getNombre());
+        propiedad.exigirCuenta(cuerpo.getCuentaPublicitariaId(), sesion.actual(), sesion.permisos());
 
         var salida = cu111.crear(MapeoDePublicidad.campana(cuerpo), sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDePublicidad.campana(salida));
@@ -183,8 +189,10 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
+    @PermisoAlternativo("PUBLICIDAD_CAMPANA_GESTIONAR")
     public ResponseEntity<SalidaPieza> subirPiezaCreativa(UUID idempotencyKey, EntradaPieza cuerpo) {
         Traza.marcarCasoDeUso("CU-112", cuerpo.getTitulo());
+        propiedad.exigirAnunciante(cuerpo.getAnuncianteId(), sesion.actual(), sesion.permisos());
 
         UUID id = cu112.subir(MapeoDePublicidad.pieza(cuerpo), sesion.actual());
 
@@ -217,6 +225,8 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
     @Permiso("PUBLICIDAD_CAMPANA_GESTIONAR")
     public ResponseEntity<SalidaAnuncio> programarAnuncio(UUID idempotencyKey, EntradaAnuncio cuerpo) {
         Traza.marcarCasoDeUso("CU-113", cuerpo.getConjuntoAnunciosId().toString());
+        propiedad.exigirConjunto(cuerpo.getConjuntoAnunciosId(), sesion.actual(), sesion.permisos());
+        propiedad.exigirPieza(cuerpo.getPiezaCreativaId(), sesion.actual(), sesion.permisos());
 
         UUID id = cu113.programar(cuerpo.getConjuntoAnunciosId(), cuerpo.getPiezaCreativaId(), sesion.actual());
 
@@ -230,6 +240,8 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
     @Permiso("PUBLICIDAD_CAMPANA_GESTIONAR")
     public ResponseEntity<SalidaEntrega> entregarAnuncio(UUID espacioId, UUID idempotencyKey, EntradaEntrega cuerpo) {
         Traza.marcarCasoDeUso("CU-113", espacioId.toString());
+        // Elige entre TODAS las campanas y cobra a la ganadora: no es de ningun anunciante, solo de backoffice.
+        propiedad.exigirBackoffice(sesion.permisos());
 
         var salida = cu113.entregar(MapeoDePublicidad.entrada(espacioId, cuerpo, idempotencyKey), sesion.actual());
 
@@ -247,6 +259,7 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
     @Permiso("PUBLICIDAD_CAMPANA_GESTIONAR")
     public ResponseEntity<SalidaClic> registrarClic(UUID impresionId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-113", impresionId.toString());
+        propiedad.exigirImpresion(impresionId, sesion.actual(), sesion.permisos());
 
         var salida = cu113.registrarClic(impresionId, MapeoDePublicidad.clave(idempotencyKey), sesion.actual());
 
@@ -260,6 +273,12 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
     @Permiso("PUBLICIDAD_CAMPANA_GESTIONAR")
     public ResponseEntity<SalidaConversion> registrarConversion(UUID idempotencyKey, EntradaConversion cuerpo) {
         Traza.marcarCasoDeUso("CU-113", cuerpo.getTipo().getValue());
+        if (cuerpo.getClicId() != null) {
+            propiedad.exigirClic(cuerpo.getClicId(), sesion.actual(), sesion.permisos());
+        }
+        if (cuerpo.getImpresionId() != null) {
+            propiedad.exigirImpresion(cuerpo.getImpresionId(), sesion.actual(), sesion.permisos());
+        }
 
         UUID id = cu113.registrarConversion(
                 cuerpo.getClicId(),
@@ -277,8 +296,10 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
+    @PermisoAlternativo("PUBLICIDAD_CAMPANA_GESTIONAR")
     public ResponseEntity<SalidaConsumo> consumoDelPeriodo(UUID cuentaId, String periodo) {
         Traza.marcarCasoDeUso("CU-114", periodo);
+        propiedad.exigirCuenta(cuentaId, sesion.actual(), sesion.permisos());
 
         var total = cu114.consumoDelPeriodo(cuentaId, periodo, sesion.actual());
         return ResponseEntity.ok(MapeoDePublicidad.consumo(cuentaId, periodo, total));

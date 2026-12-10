@@ -4,7 +4,7 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**277 con prueba negativa · 12 huecos** sobre 289 endpoints con identificador de recurso.
+**287 con prueba negativa · 13 huecos** sobre 300 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
@@ -21,8 +21,8 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | kyc | 10 | 0 |
 | notificaciones | 2 | 0 |
 | nucleo-financiero | 26 | 0 |
-| organizador | 5 | 2 |
-| publicidad | 42 | 8 |
+| organizador | 16 | 2 |
+| publicidad | 41 | 9 |
 | tarifas | 10 | 0 |
 | transparencia | 12 | 0 |
 
@@ -40,6 +40,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | publicidad | POST | `/publicidad/compras/{compraId}/resena` | calificarCompra |
 | publicidad | POST | `/publicidad/resenas/{resenaId}/respuesta` | responderResena |
 | publicidad | POST | `/publicidad/resenas/{resenaId}/denuncia` | denunciarResena |
+| publicidad | POST | `/publicidad/socios-comerciales/{socioId}/verificacion` | verificarSocioComercial |
 | publicidad | POST | `/socios/expedientes/{socioId}/documentos` | subirDocumentoDeSocio |
 | publicidad | GET | `/socios/{socioId}/resenas` | listarResenasDelPortal |
 

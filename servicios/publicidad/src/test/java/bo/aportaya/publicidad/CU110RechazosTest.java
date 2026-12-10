@@ -61,7 +61,8 @@ class CU110RechazosTest extends BaseDePublicidad {
 
         // Y el caso de uso lo dice antes de escribir, con el nombre del problema.
         assertThatThrownBy(() -> transaccion.execute(t -> anuncianteCU.darDeAlta(
-                        new EntradaAnunciante("SOCIO_COMERCIAL", organizadorId, null, "Tipo cruzado", null, "BOB"),
+                        new EntradaAnunciante(
+                                "SOCIO_COMERCIAL", organizadorId, null, null, "Tipo cruzado", null, "BOB"),
                         operaciones)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("REFERENCIA_AJENA_AL_TIPO"));
     }
@@ -72,7 +73,13 @@ class CU110RechazosTest extends BaseDePublicidad {
         UUID organizadorId = fixtura.organizador("HABILITADO");
         var alta = transaccion.execute(t -> anuncianteCU.darDeAlta(
                 new EntradaAnunciante(
-                        "ORGANIZADOR", organizadorId, null, "Pasanaku del barrio", new BigDecimal("400.00"), "BOB"),
+                        "ORGANIZADOR",
+                        organizadorId,
+                        null,
+                        null,
+                        "Pasanaku del barrio",
+                        new BigDecimal("400.00"),
+                        "BOB"),
                 operaciones));
 
         // Una cuenta por anunciante: con dos, el limite mensual se duplica sin que

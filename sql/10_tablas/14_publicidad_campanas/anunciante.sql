@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS publicidad.anunciante (
   tipo                               VARCHAR(15) NOT NULL,
   organizador_id                     UUID,
   socio_comercial_id                 UUID,
+  usuario_dueno_id                   UUID,
   razon_social_facturacion           VARCHAR(150) NOT NULL,
   estado                             VARCHAR(15) NOT NULL,
   creado_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
@@ -20,4 +21,5 @@ COMMENT ON COLUMN publicidad.anunciante.id IS 'Identificador estable de la fila 
 COMMENT ON COLUMN publicidad.anunciante.tipo IS 'CK, IDX';
 COMMENT ON COLUMN publicidad.anunciante.organizador_id IS 'NULL, IDX, M7';
 COMMENT ON COLUMN publicidad.anunciante.socio_comercial_id IS 'FK, NULL, IDX';
+COMMENT ON COLUMN publicidad.anunciante.usuario_dueno_id IS 'NULL, IDX, M1';
 COMMENT ON COLUMN publicidad.anunciante.estado IS 'CK, IDX';
