@@ -1,6 +1,8 @@
 package bo.aportaya.garantia.infraestructura;
 
 import bo.aportaya.garantia.dominio.puertos.RegistroDeParametros;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.math.BigDecimal;
 import java.util.List;

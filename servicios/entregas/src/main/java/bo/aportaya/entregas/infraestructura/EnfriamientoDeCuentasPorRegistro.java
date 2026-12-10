@@ -1,6 +1,8 @@
 package bo.aportaya.entregas.infraestructura;
 
 import bo.aportaya.entregas.dominio.puertos.EnfriamientoDeCuentas;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.math.BigDecimal;
 import java.math.RoundingMode;

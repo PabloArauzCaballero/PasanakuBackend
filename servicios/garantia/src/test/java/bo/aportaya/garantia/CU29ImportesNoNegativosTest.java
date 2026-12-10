@@ -25,8 +25,7 @@ class CU29ImportesNoNegativosTest extends BaseDeGarantia {
 
     private UUID fondo(UUID usuario) {
         var escenario = fixtura.escenario(usuario);
-        UUID politica = fixtura.politica(escenario.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        return fixtura.fondo(escenario.grupoId(), politica, "100.00");
+        return fixtura.fondo(escenario.grupoId(), "100.00");
     }
 
     @Test
