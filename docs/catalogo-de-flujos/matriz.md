@@ -10,8 +10,8 @@
 | aportes | 25 | 25 | 18 | 16 | 2 |
 | auditoria | 22 | 16 | 11 | 11 | 0 |
 | conversaciones | 27 | 14 | 0 | 0 | 0 |
-| cumplimiento | 34 | 27 | 17 | 16 | 0 |
-| entregas | 20 | 20 | 17 | 17 | 5 |
+| cumplimiento | 35 | 28 | 17 | 16 | 0 |
+| entregas | 21 | 21 | 17 | 17 | 5 |
 | erp | 24 | 16 | 24 | 24 | 0 |
 | garantia | 17 | 16 | 15 | 14 | 1 |
 | grupos | 41 | 33 | 18 | 13 | 0 |
@@ -19,12 +19,12 @@
 | inversiones | 20 | 16 | 20 | 20 | 0 |
 | kyc | 15 | 15 | 9 | 8 | 0 |
 | notificaciones | 13 | 13 | 10 | 10 | 0 |
-| nucleo-financiero | 50 | 50 | 28 | 24 | 4 |
+| nucleo-financiero | 48 | 48 | 28 | 24 | 3 |
 | organizador | 9 | 8 | 9 | 8 | 0 |
-| publicidad | 68 | 43 | 30 | 27 | 0 |
-| tarifas | 18 | 16 | 14 | 14 | 0 |
+| publicidad | 68 | 44 | 30 | 27 | 0 |
+| tarifas | 19 | 17 | 15 | 15 | 0 |
 | transparencia | 25 | 21 | 18 | 15 | 0 |
-| **Total** | 499 | 412 | 296 | 273 | 12 |
+| **Total** | 500 | 414 | 297 | 274 | 11 |
 
 ## Por endpoint
 
@@ -118,6 +118,7 @@
 | cumplimiento | POST | `/cumplimiento/continuidad/pruebas` | `registrarPruebaDeContinuidad` | **no** | — | — | — |
 | cumplimiento | GET | `/cumplimiento/contratos/vigentes` | `listarContratosVigentes` | **no** | CU-01 | **no** | — |
 | cumplimiento | POST | `/cumplimiento/contratos/{contratoId}/aceptaciones` | `aceptarContrato` | sí | — | — | — |
+| cumplimiento | POST | `/cumplimiento/diligencias/{diligenciaId}/segunda-revision` | `confirmarSegundaRevisionDiligencia` | sí | — | — | — |
 | cumplimiento | GET | `/cumplimiento/riesgos/eventos` | `listarEventosDeRiesgo` | sí | — | — | — |
 | cumplimiento | POST | `/cumplimiento/riesgos/eventos` | `registrarRiesgoOperativo` | sí | CU-54 | sí | — |
 | cumplimiento | GET | `/cumplimiento/seguridad/incidentes` | `listarIncidentesDeSeguridad` | sí | — | — | — |
@@ -147,6 +148,7 @@
 | entregas | POST | `/cuentas-bancarias/{cuentaId}/verificacion-operador` | `verificarCuentaPorOperador` | sí | CU-18 | sí | — |
 | entregas | GET | `/desembolsos` | `listarDesembolsos` | sí | CU-28 | sí | — |
 | entregas | POST | `/desembolsos` | `emitirOrdenDesembolso` | sí | CU-28 | sí | entrega-del-turno |
+| entregas | POST | `/desembolsos/avisos/{proveedor}` | `recibirAvisoDelProveedorDeDesembolso` | sí | — | — | — |
 | entregas | GET | `/desembolsos/estado-de-las-firmas` | `consultarEstadoDeLasFirmas` | sí | CU-28 | sí | — |
 | entregas | POST | `/desembolsos/{ordenId}/anulacion` | `anularOrdenDesembolso` | sí | CU-28 | sí | — |
 | entregas | POST | `/desembolsos/{ordenId}/respuesta` | `anotarRespuestaDesembolso` | sí | — | — | entrega-del-turno |
@@ -382,10 +384,8 @@
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-mercado` | `liberarRetencionDelMercado` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/pago-a-aliado` | `pagarAlAliado` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/pago-a-tercero` | `pagarAlTercero` | sí | — | — | — |
-| nucleo-financiero | GET | `/billetera/retiros` | `listarRetirosEnRevision` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/retiros` | `solicitarRetiro` | sí | CU-11 | sí | recarga-y-retiro |
 | nucleo-financiero | GET | `/billetera/retiros/{ordenId}` | `consultarRetiro` | sí | — | — | — |
-| nucleo-financiero | POST | `/billetera/retiros/{ordenId}/aprobacion` | `aprobarRetiro` | sí | — | — | recarga-y-retiro |
 | nucleo-financiero | POST | `/billetera/reversos` | `solicitarReverso` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/reversos/{solicitudId}/autorizacion` | `autorizarReverso` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/transferencias` | `transferirSaldo` | sí | CU-12 | sí | — |
@@ -424,7 +424,7 @@
 | publicidad | GET | `/publicidad/campanas` | `listarCampanas` | sí | — | — | — |
 | publicidad | POST | `/publicidad/campanas` | `crearCampana` | **no** | CU-111 | sí | — |
 | publicidad | POST | `/publicidad/campanas/{campanaId}/aprobacion` | `aprobarCampana` | sí | CU-111 | sí | — |
-| publicidad | POST | `/publicidad/campanas/{campanaId}/rechazo` | `rechazarCampana` | **no** | CU-111 | sí | — |
+| publicidad | POST | `/publicidad/campanas/{campanaId}/rechazo` | `rechazarCampana` | sí | CU-111 | sí | — |
 | publicidad | GET | `/publicidad/catalogo` | `listarCatalogoDeAliados` | sí | CU-140 | sí | — |
 | publicidad | GET | `/publicidad/catalogo/{publicacionId}` | `verPublicacionDeAliado` | sí | — | — | — |
 | publicidad | GET | `/publicidad/catalogo/{publicacionId}/resenas` | `listarResenasDePublicacion` | **no** | — | — | — |
@@ -490,7 +490,8 @@
 | tarifas | POST | `/comisiones/cotizaciones/{cotizacionId}/aceptacion` | `aceptarCotizacion` | sí | CU-30 | sí | — |
 | tarifas | POST | `/comisiones/devengos` | `devengarComision` | **no** | CU-31 | sí | — |
 | tarifas | POST | `/comisiones/devengos/{devengoId}/cobros` | `anotarCobroDeComision` | sí | CU-31 | sí | — |
-| tarifas | POST | `/comisiones/{devengoId}/devoluciones` | `devolverComision` | sí | CU-33 | sí | — |
+| tarifas | POST | `/comisiones/devoluciones/{devolucionId}/autorizacion` | `autorizarDevolucionDeComision` | sí | CU-33 | sí | — |
+| tarifas | POST | `/comisiones/{devengoId}/devoluciones` | `solicitarDevolucionDeComision` | sí | CU-33 | sí | — |
 | tarifas | POST | `/facturas` | `emitirFactura` | sí | CU-32 | sí | — |
 | tarifas | GET | `/tarifas/costos-de-proveedor` | `listarCostosDeProveedor` | sí | — | — | — |
 | tarifas | POST | `/tarifas/liquidaciones/{periodo}/cierre` | `cerrarLiquidacion` | sí | CU-35 | sí | — |

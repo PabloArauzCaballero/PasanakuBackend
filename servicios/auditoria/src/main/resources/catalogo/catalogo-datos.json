@@ -20279,8 +20279,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -24540,8 +24546,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -69302,8 +69314,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -77928,8 +77946,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -89819,8 +89843,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -90103,8 +90133,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -91368,8 +91404,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     },
@@ -91969,8 +92011,14 @@
       {
        "servicio": "tarifas",
        "metodo": "POST",
+       "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+       "operationId": "autorizarDevolucionDeComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
        "ruta": "/comisiones/{devengoId}/devoluciones",
-       "operationId": "devolverComision"
+       "operationId": "solicitarDevolucionDeComision"
       }
      ]
     }
