@@ -4,7 +4,7 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**235 con prueba negativa · 50 huecos** sobre 285 endpoints con identificador de recurso.
+**238 con prueba negativa · 47 huecos** sobre 285 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
@@ -15,7 +15,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | entregas | 11 | 0 |
 | erp | 6 | 5 |
 | garantia | 15 | 0 |
-| grupos | 18 | 7 |
+| grupos | 21 | 4 |
 | identidad | 22 | 13 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
@@ -46,12 +46,9 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | erp | POST | `/erp/activos/{activoId}/depreciaciones` | depreciarActivo |
 | erp | GET | `/erp/plantillas-de-asiento/{plantillaId}/validacion` | validarPlantillaDeAsiento |
 | grupos | POST | `/grupos/{grupoId}/invitaciones/{invitacionId}/canje` | canjearInvitacion |
-| grupos | POST | `/grupos/solicitudes/{solicitudId}/propuestas` | proponerAdmision |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/resoluciones` | resolverAdmision |
 | grupos | POST | `/grupos/{grupoId}/administrador/sustitucion` | sustituirAdministrador |
-| grupos | POST | `/acuerdos/{acuerdoId}/votos` | votarAcuerdo |
 | grupos | POST | `/grupos/{grupoId}/invitaciones` | invitarAlGrupo |
-| grupos | GET | `/grupos/{grupoId}/solicitudes` | listarSolicitudesDeIngreso |
 | identidad | PATCH | `/usuarios-internos/{id}` | actualizarUsuarioInterno |
 | identidad | POST | `/usuarios-internos/{id}/desbloquear` | desbloquearUsuarioInterno |
 | identidad | PATCH | `/roles/{rolId}` | editarRol |
@@ -105,6 +102,9 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | conversaciones | crearCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.crear) |
 | conversaciones | editarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.editar) |
 | conversaciones | borrarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.borrar) |
+| grupos | proponerAdmision | CU68AceptarIngresoTest.java#ajenoNoDecide (declarado) |
+| grupos | votarAcuerdo | AcuerdosControllerWebTest.java#quienNoParticipaNoVota (declarado) |
+| grupos | listarSolicitudesDeIngreso | CU68AceptarIngresoTest.java#cola (declarado) |
 | inversiones | listarComprobantesDeInversion | CU123Test.java#posicionAjena (declarado) |
 | nucleo-financiero | consultarCuentaBancariaDeSocio | CU149CuentaDelNegocioTest.java#cuentaDeSocioAjeno (declarado) |
 | publicidad | listarSugerenciasDelSocio | CU142RechazosTest.java#noRepresentante (cu142.delSocio) |

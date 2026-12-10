@@ -84,6 +84,11 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     # real contra la base lo prueban CU153LecturaTest / CU153ReanudacionTest (ConversacionNoVisible con un actor ajeno).
     ("conversaciones", "marcarLectura"): ("TiempoRealWebTest.java", "lecturaDeAjena"),
     ("conversaciones", "listarEventosDeConversacion"): ("TiempoRealWebTest.java", "eventosDeAjena"),
+    # grupos: el organizador de OTRO grupo no decide ni ve la cola (CU68, contra la base real); quien no participa del
+    # grupo del acuerdo no vota (422 «No participas de ese grupo», el controlador no llega al caso de uso).
+    ("grupos", "listarSolicitudesDeIngreso"): ("CU68AceptarIngresoTest.java", "cola"),
+    ("grupos", "proponerAdmision"): ("CU68AceptarIngresoTest.java", "ajenoNoDecide"),
+    ("grupos", "votarAcuerdo"): ("AcuerdosControllerWebTest.java", "quienNoParticipaNoVota"),
     ("publicidad", "cargarImportacionDeCatalogo"): ("ImportacionDeCatalogoWebTest.java", "cargarRechazos"),
     ("publicidad", "descargarDocumentoDeSocio"): ("DocumentoDeSocioWebTest.java", "descargar"),
 }
