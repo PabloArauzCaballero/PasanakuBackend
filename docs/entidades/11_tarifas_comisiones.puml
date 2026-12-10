@@ -690,6 +690,7 @@ entity "tarifario" as tarif {
   # tarifario_anterior_id : UUID <<FK, NULL>>
   # aprobado_por : UUID <<FK, NULL>>
   acta_aprobacion : VARCHAR(80) <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "politica_redondeo" as redondeo {
@@ -954,7 +955,8 @@ entity "devolucion_comision" as devol {
   # devengo_id : UUID <<FK, IDX>>
   # transaccion_id : UUID <<FK, NULL, M10>>
   # reclamo_id : UUID <<FK, NULL, M12>>
-  # autorizada_por : UUID <<FK>>
+  # solicitada_por : UUID <<FK, NULL>>
+  # autorizada_por : UUID <<FK, NULL>>
   motivo : VARCHAR(30) <<CK>>
   detalle : VARCHAR(300)
   monto_devuelto : DECIMAL(12,2) <<CK: > 0>>

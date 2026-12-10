@@ -155,18 +155,20 @@ public class CU47EvaluarRiesgoDeProducto {
                     .porId(dsl, entrada.evaluacionId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(47, 5), "Esa evaluacion no existe."));
 
-            // AP-CU47-06: quien aprueba tiene que venir de una sesion con quorum. El
-            // quorum lo verifica CU-94 y llega resuelto.
-            if (!entrada.comiteConQuorum()) {
-                throw new ErrorDeNegocio(CodigoError.de(47, 6), "Quien aprueba no integra un comite con quorum.");
+            // AP-CU47-06: el quorum es un HECHO del servidor (dec6, F1.L4.M26): el acta citada existe y CU-94 la
+            // guardo con cumple_quorum. Antes llegaba como booleano de la entrada: quien llamaba lo afirmaba.
+            if (!evaluaciones.actaConQuorum(dsl, entrada.numeroDeActa())) {
+                throw new ErrorDeNegocio(CodigoError.de(47, 6), "El acta citada no existe o no se cerro con quorum.");
             }
-            // AP-CU47-04 · R-LIC-04. HUECO H-6: ck_evaluacion_no_objecion vigila el
-            // estado 'VIGENTE', que ck_evaluacion_riesgo_producto_estado no admite, asi
-            // que la base nunca lo verifica. Lo exige este caso de uso.
-            if (evaluacion.requiereNoObjecion() && !entrada.hayNoObjecion()) {
+            // AP-CU47-04 · R-LIC-04. HUECO H-6: ck_evaluacion_no_objecion vigila el estado 'VIGENTE', que
+            // ck_evaluacion_riesgo_producto_estado no admite. La no objecion del supervisor todavia no tiene dónde
+            // guardarse (definicion de negocio pendiente: quien la registra), asi que mientras no exista el registro
+            // el control FALLA CERRADO: un producto que la exige no se aprueba, y nadie puede afirmarla por el
+            // cuerpo. Supuesto a confirmar con Pablo / Cumplimiento.
+            if (evaluacion.requiereNoObjecion()) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(47, 4),
-                        "El producto exige no objecion del supervisor y todavia no la tiene (R-LIC-04).");
+                        "El producto exige no objecion del supervisor y todavia no hay registro de ella (R-LIC-04).");
             }
             // El aprobador es la sesion, nunca un id de la entrada: declararlo seria poder firmar por otro.
             if (!evaluaciones.aprobar(dsl, entrada.evaluacionId(), ctx.usuarioId(), ahora.toLocalDate())) {
@@ -199,8 +201,7 @@ public class CU47EvaluarRiesgoDeProducto {
             String controlesJson,
             boolean requiereNoObjecion) {}
 
-    public record EntradaAprobacion(
-            UUID evaluacionId, boolean comiteConQuorum, boolean hayNoObjecion, String numeroDeActa) {}
+    public record EntradaAprobacion(UUID evaluacionId, String numeroDeActa) {}
 
     public record SalidaEvaluacion(
             UUID evaluacionId,

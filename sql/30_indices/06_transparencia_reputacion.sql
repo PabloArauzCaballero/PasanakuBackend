@@ -67,6 +67,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_insignia_logro_codigo
 CREATE INDEX IF NOT EXISTS ix_insignia_otorgada_usuario_id
   ON transparencia.insignia_otorgada (usuario_id);
 
+CREATE INDEX IF NOT EXISTS ix_logro_de_grupo_grupo_id
+  ON transparencia.logro_de_grupo (grupo_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_logro_de_grupo_clave_idempotencia
+  ON transparencia.logro_de_grupo (clave_idempotencia);
+
 CREATE INDEX IF NOT EXISTS ix_etapa_modelo_id
   ON transparencia.etapa (modelo_id);
 

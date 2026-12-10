@@ -21,7 +21,7 @@ import java.util.UUID;
  * <ul>
  *   <li><b>Debe</b> {@code POZO_GRUPO}: la bolsa que sale = neto + deducciones.
  *   <li><b>Haber</b> {@code DESEMBOLSO_CONFIRMADO}: el neto que el proveedor confirmo.
- *   <li><b>Haber</b> {@code RESERVA_RESPALDO} por la deuda propia cubierta por el fondo (D23: vuelve al fondo) y
+ *   <li><b>Haber</b> {@code FONDO_DE_GARANTIA} por la deuda propia cubierta por el fondo (D23: vuelve al fondo) y
  *       {@code DEDUCCION_<TIPO>} por cualquier otro tipo: una linea por deduccion aplicada (la suma de deducciones nunca supera la
  *       bolsa: lo garantiza la base, {@code ck_entrega_neto_no_negativo}). Sin deducciones, sale el principal COMPLETO
  *       (A6) y el asiento queda como siempre.
@@ -34,7 +34,7 @@ public record AsientoDeEntrega(UUID entregaId, Dinero monto, List<Deduccion> ded
     public static final String PREFIJO_DEDUCCION = "DEDUCCION_";
 
     /** D23: la deuda propia cubierta por el fondo VUELVE al fondo: su linea acredita la reserva, no una cuenta de deduccion. */
-    public static final String RESERVA_DEL_FONDO = "RESERVA_RESPALDO";
+    public static final String RESERVA_DEL_FONDO = "FONDO_DE_GARANTIA";
 
     public static final String TIPO_REPOSICION_AL_FONDO = "REPOSICION_FONDO_GARANTIA";
 

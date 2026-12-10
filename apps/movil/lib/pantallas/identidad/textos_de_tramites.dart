@@ -20,6 +20,25 @@ abstract final class TextosDeTramites {
   static const bajaCondicion =
       'Si tenés saldo o cupos activos, primero hay que resolverlos.';
   static const bajaBoton = 'Dar de baja mi cuenta';
+  static const bajaEnviando = 'Enviando tu pedido…';
+  static const bajaListaTitulo = 'Recibimos tu pedido de baja';
+  static const bajaListaDetalle =
+      'Tu cuenta queda inhabilitada. Si cambiás de idea, escribinos a soporte.';
+  static const bajaSaldoTitulo = 'Todavía tenés saldo en tu billetera';
+  static const bajaSaldoDetalle =
+      'Retirá o transferí el saldo y volvé a pedir la baja.';
+  static const bajaCuposTitulo = 'Todavía tenés cupos activos';
+  static const bajaCuposDetalle =
+      'Terminá tus grupos o traspasá tus cupos y volvé a pedir la baja.';
+  static const bajaNoDisponibleTitulo =
+      'La baja todavía no se puede pedir desde la app';
+  static const bajaNoDisponibleDetalle =
+      'Escribinos desde Ayuda y lo resolvemos con vos. No se cambió nada en tu cuenta.';
+  static const bajaFalloTitulo = 'No pudimos enviar tu pedido';
+  static const bajaFalloDetalle =
+      'No se cambió nada en tu cuenta. Revisá tu conexión y probá de nuevo.';
+  static const bajaReintentar = 'Probar de nuevo';
+  static const bajaVolver = 'Volver al perfil';
 
   static const dispositivosTitulo = '¿Este teléfono es solo tuyo?';
   static const dispositivosExplicacion =

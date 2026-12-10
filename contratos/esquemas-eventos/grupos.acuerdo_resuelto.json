@@ -7,11 +7,13 @@
     "estado": {},
     "grupoId": {
       "type": "string"
-    }
+    },
+    "tipo": {}
   },
   "required": [
     "estado",
-    "grupoId"
+    "grupoId",
+    "tipo"
   ],
   "additionalProperties": false
 }

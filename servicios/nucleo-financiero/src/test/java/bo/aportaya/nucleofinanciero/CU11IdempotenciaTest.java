@@ -71,8 +71,7 @@ class CU11IdempotenciaTest extends BaseDeBilletera {
                 EscenarioDeRetiro.bob("300.00"),
                 EscenarioDeRetiro.bob("5.00"),
                 UUID.randomUUID(),
-                true,
-                false);
+                true);
         assertThatThrownBy(() -> transaccion.execute(t -> retiroCU.solicitar(otroDestino, e.ctx())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("idempotencia");

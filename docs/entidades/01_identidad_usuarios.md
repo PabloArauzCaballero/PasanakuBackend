@@ -174,6 +174,24 @@ pierde la razón, la fecha de solicitud y el motivo del bloqueo. Ante un reclamo
 
 ---
 
+### `ProgresoDeTutorial` / `progreso_tutorial`
+
+**Qué es.** El avance de una persona en cada tutorial guiado: estado, paso actual, repeticiones y
+última interacción. Una fila por (usuario, tutorial).
+
+**Para qué sirve (negocio).** Que quien empieza un tutorial en un navegador lo retome desde otro sin
+repetirlo, y que reiniciarlo lo deje como si nunca se hubiera empezado. Es estado de ayuda, no
+evidencia de nada regulatorio: no mueve dinero ni cambia permisos.
+
+**Por qué debe existir.** Sin esta entidad el avance vive solo en el navegador y se pierde al cambiar
+de equipo (ADR-045; supuesto a confirmar con Pablo). Reiniciar deja la fila en `pendiente` y no la
+borra porque el rol del servicio no tiene `DELETE`.
+
+**A nivel de sistema.** Solo el titular lee y escribe su fila (RLS por titular); `identidad` expone
+tres operaciones: listar, guardar y reiniciar.
+
+---
+
 ## Paquete: Tokens de Verificación y Credenciales
 
 > **Por qué los tokens son un agregado propio y no tres campos en `usuario`.**

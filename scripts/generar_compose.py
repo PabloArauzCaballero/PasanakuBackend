@@ -93,11 +93,10 @@ DE_DESARROLLO = {
     "QR_INTERNO_CLAVE": "qr-interno-local-no-es-el-de-produccion-0001",
     # Inversiones (SINTETICO): el aliado queda DESHABILITADO. Es el unico modo que arranca en un
     # entorno productivo (GuardiaDeProduccion) y no hay aliado contratado (DR-INV-01).
-    # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (aprobar retiro, autorizar entrega,
+    # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (autorizar entrega,
     # emitir desembolso). La fecha es decision de Pablo registrada por el orquestador; despues de ella, sin
     # evidencia step-up el acto se rechaza. Igual que el default de cada application.yml.
     "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
-    "NUCLEO_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "",
@@ -183,10 +182,10 @@ DE_DESARROLLO = {
     "SOCIOS_URL_IMAGENES": "",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "9.1.01",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "9.1.02",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "9.1.02",
     "CUENTA_LOGICA_POZO_GRUPO_BOB": "9.1.03",
     "CUENTA_LOGICA_CAJA_EMPRESA_USD": "9.2.01",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_USD": "9.2.02",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "9.2.02",
     "CUENTA_LOGICA_POZO_GRUPO_USD": "9.2.03",
     "CUENTA_LOGICA_DESEMBOLSO_BOB": "9.1.04",
     "CUENTA_LOGICA_DESEMBOLSO_USD": "9.2.04",
@@ -331,7 +330,6 @@ COMUNES_DESPLEGADO = {
     # R10-20: SIN omision (`${X}` a secas, Coolify la pide siempre): la fecha la decide Pablo (P-18) y un valor
     # inventado por el compose seria el mismo defecto que la omision del application.yml (regla 90.3.4).
     "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "${ENTREGAS_STEP_UP_EXIGIDO_DESDE}",
-    "NUCLEO_STEP_UP_EXIGIDO_DESDE": "${NUCLEO_STEP_UP_EXIGIDO_DESDE}",
 }
 
 DE_ENTORNO = {
@@ -472,10 +470,10 @@ DE_ENTORNO = {
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "${CUENTA_LOGICA_CAJA_EMPRESA_BOB:-9.1.01}",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "${CUENTA_LOGICA_RESERVA_RESPALDO_BOB:-9.1.02}",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-9.1.02}",
     "CUENTA_LOGICA_POZO_GRUPO_BOB": "${CUENTA_LOGICA_POZO_GRUPO_BOB:-9.1.03}",
     "CUENTA_LOGICA_CAJA_EMPRESA_USD": "${CUENTA_LOGICA_CAJA_EMPRESA_USD:-9.2.01}",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_USD": "${CUENTA_LOGICA_RESERVA_RESPALDO_USD:-9.2.02}",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:-9.2.02}",
     "CUENTA_LOGICA_POZO_GRUPO_USD": "${CUENTA_LOGICA_POZO_GRUPO_USD:-9.2.03}",
     "CUENTA_LOGICA_DESEMBOLSO_BOB": "${CUENTA_LOGICA_DESEMBOLSO_BOB:-9.1.04}",
     "CUENTA_LOGICA_DESEMBOLSO_USD": "${CUENTA_LOGICA_DESEMBOLSO_USD:-9.2.04}",

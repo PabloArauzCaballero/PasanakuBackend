@@ -1,0 +1,4 @@
+BUILD SUCCESSFUL in 19s
+tests="12" skipped="0" failures="0" errors="0"
+ck_ddd_cuatro_ojos
+ck_ddd_pendiente_2da

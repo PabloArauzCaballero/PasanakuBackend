@@ -98,7 +98,7 @@ class CU03EsperaDelCandadoRolRealTest extends EscenarioDeConcurrenciaPep {
                 "MEDIO",
                 "ESTANDAR",
                 () -> comoServicio(() -> diligenciaCU.ejecutar(
-                        elevacion(persona.usuarioId(), "AMPLIADA", PAPELES_AMPLIADA, false), analista())));
+                        elevacion(persona.usuarioId(), "AMPLIADA", PAPELES_AMPLIADA), analista())));
 
         assertThat(falla).isNull();
         assertThat(vigente(persona.usuarioId())).isEqualTo("MEDIO/AMPLIADA");

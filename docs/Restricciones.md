@@ -761,10 +761,19 @@ BEGIN
   IF NEW.estado IN ('BORRADOR','RECHAZADA') THEN
     RETURN NEW;
   END IF;
+  -- F1.L4.M22 (IDCU-DEFECTO-041): el encaje frena el ALTA y la transicion hacia AUTORIZADA, no
+  -- el resto de la vida de la orden: una EN_PROCESO que pasa a PAGADA o REVERSADA tiene que
+  -- poder cerrarse aun con el encaje roto (frenarla dejaria dinero retenido sin pagar ni devolver).
+  IF TG_OP = 'UPDATE' AND NOT (NEW.estado = 'AUTORIZADA' AND OLD.estado IS DISTINCT FROM 'AUTORIZADA') THEN
+    RETURN NEW;
+  END IF;
+  -- Y solo cuentan las custodias de la moneda de la orden (igual que OrdenRetiroRepositorio.encajeCumplido).
   SELECT count(*) INTO v_incumple
-    FROM (SELECT DISTINCT ON (cuenta_custodia_id) cumple_encaje
-            FROM conciliacion_custodia
-           ORDER BY cuenta_custodia_id, fecha DESC) ultima
+    FROM (SELECT DISTINCT ON (c.cuenta_custodia_id) c.cumple_encaje
+            FROM conciliacion_custodia c
+            JOIN cuenta_custodia cc ON cc.id = c.cuenta_custodia_id
+           WHERE cc.moneda = NEW.moneda
+           ORDER BY c.cuenta_custodia_id, c.fecha DESC) ultima
    WHERE NOT ultima.cumple_encaje;
   IF v_incumple > 0 THEN
     RAISE EXCEPTION
@@ -1178,6 +1187,8 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-18 | Una devolución de comisión por devengo y clave de idempotencia: reintentar la devolución no devuelve dos veces | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-19 | Un devengo tiene a lo sumo un cargo cobrado: la misma comisión no se cobra dos veces | Integridad del dinero (regla 91.2) | [[CU-31 Devengar y cobrar la comisión]] |
 | R-TAR-20 | Un cargo se cobra en la moneda de su devengo: un cobro en otra moneda no cae en ninguna liquidación por moneda | Regla 91.1.2 y P-27 (REV-7 R7-32) | [[CU-31 Devengar y cobrar la comisión]] |
+| R-TAR-21 | Una versión de tarifario por clave de idempotencia: reintentar la publicación no clona otra versión ni emite otro evento | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
+| R-TAR-22 | Quien solicita la devolución de una comisión no la autoriza: dos personas, dos peticiones | Cuatro ojos reales (P-13) · dec7 H1.S1.M3 | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
@@ -1187,6 +1198,26 @@ ALTER TABLE tarifario
     codigo WITH =,
     tstzrange(vigente_desde, vigente_hasta, '[)') WITH &&
   ) WHERE (estado = 'VIGENTE');
+
+-- R-TAR-22 · cuatro ojos en la devolucion de una comision (dec7 H1.S1.M3, P-13): quien la solicita no la autoriza, y
+-- una devolucion AUTORIZADA o EJECUTADA siempre dice quien la autorizo. Las filas de antes tienen `solicitada_por`
+-- NULL y no se tocan.
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_cuatro_ojos;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_cuatro_ojos CHECK (
+      solicitada_por IS NULL OR autorizada_por IS NULL OR autorizada_por <> solicitada_por
+  );
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_autorizante;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_autorizante CHECK (
+      estado NOT IN ('AUTORIZADA','EJECUTADA') OR autorizada_por IS NOT NULL
+  );
+
+-- R-TAR-21 · una version de tarifario por clave (dec7 H1.S1.M4, regla 91.1.4). Parcial porque las versiones de antes y
+-- quien no manda la cabecera no tienen clave.
+CREATE UNIQUE INDEX uq_tarifario_clave
+  ON tarifario (clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
 
 -- R-TAR-02 · inmutabilidad del tarifario vigente y sus conceptos
 CREATE OR REPLACE FUNCTION fn_tar_tarifario_inmutable() RETURNS trigger AS $$
@@ -1698,6 +1729,18 @@ CREATE TRIGGER tg_ddd_pep
   BEFORE INSERT OR UPDATE ON debida_diligencia
   FOR EACH ROW EXECUTE FUNCTION fn_uif_validar_pep();
 
+-- R-UIF-10 (cuatro ojos reales, dec6): quien da la segunda revision es OTRA persona que quien
+-- aprobo primero, para cualquier diligencia (no solo la de un PEP), y una diligencia que espera la
+-- segunda revision ya tiene la primera firma y todavia no la segunda.
+ALTER TABLE debida_diligencia
+  ADD CONSTRAINT ck_ddd_cuatro_ojos CHECK (
+      segunda_revision_por IS NULL OR segunda_revision_por <> aprobada_por
+  ),
+  ADD CONSTRAINT ck_ddd_pendiente_2da CHECK (
+      estado <> 'PENDIENTE_2DA'
+      OR (aprobada_por IS NOT NULL AND segunda_revision_por IS NULL AND completada_en IS NULL)
+  );
+
 -- R-UIF-11 · una calificación vigente por cliente
 ALTER TABLE calificacion_riesgo_cliente
   ADD CONSTRAINT ex_calificacion_vigente
@@ -1995,7 +2038,7 @@ DECLARE
       -- nada en el backoffice. Se leen, no se escriben: asignar un rol sigue
       -- siendo cosa de CU-08, con su permiso.
       'asignacion_rol',
-      'sesion','token_verificacion','consentimiento','preferencia_notificacion',
+      'sesion','token_verificacion','consentimiento','preferencia_notificacion','progreso_tutorial',
       'referencia_personal','solicitud_baja','verificacion_kyc',
       'reputacion_usuario','cuenta_billetera','cuenta_bancaria_beneficiario',
       'instrumento_fondeo','respuesta_idempotente','reclamo_cliente',
@@ -2208,21 +2251,10 @@ ALTER TABLE reporte_regulatorio
    OR (aprobado_por IS NOT NULL AND aprobado_por <> generado_por)
   );
 
--- El retiro es la salida de dinero de mayor riesgo del sistema y era la única
--- sin segregación exigible: `requiere_doble_aprobacion` existía sin ninguna
--- restricción que lo hiciera valer, y la tabla ni siquiera guardaba quién había
--- solicitado la orden, así que no había con qué comparar al aprobador.
---
--- H3.S1 (carril PR2): EN_REVISION se agrega a la lista de "todavía sin
--- aprobar" — es el estado explícito que la aplicación usa mientras espera al
--- segundo aprobador (antes de H3 esa espera se confundía con PENDIENTE, el
--- mismo estado que usa un retiro que ni siquiera necesita doble aprobación).
-ALTER TABLE orden_retiro
-  ADD CONSTRAINT ck_retiro_doble_aprobacion CHECK (
-      NOT requiere_doble_aprobacion
-   OR estado IN ('BORRADOR','PENDIENTE','EN_REVISION','RECHAZADA')
-   OR (aprobada_por IS NOT NULL AND aprobada_por <> solicitada_por)
-  );
+-- F2.L4.M01 (ADR-055/P-09, D5): el retiro ya no tiene doble aprobacion humana. Se retiran la columna
+-- `orden_retiro.requiere_doble_aprobacion` y `ck_retiro_doble_aprobacion` (el CONTRACT esta en
+-- `sql/15_infra/contract_f2l4m01_doble_aprobacion.sql`, encendido por CONTRAER_F2L4M01 en scripts/modelo.py).
+-- Un retiro que pasa los controles automaticos nace AUTORIZADA; el estado EN_REVISION sale del CHECK de estado.
 
 -- R-SEG-09 · el refresco se rota, y reusarlo revoca la familia entera
 --
@@ -3099,6 +3131,7 @@ ALTER TABLE etapa
 | R-NOT-01 | Un envío por evento, destinatario y canal | Evitar el doble aviso | [[CU-80 Despachar una notificación]] |
 | R-NOT-02 | Tope de mensajes por destinatario y día | Buenas prácticas · protección del canal | [[CU-81 Programar recordatorios de aporte]] |
 | R-NOT-03 | Una supresión vigente corta los envíos comerciales | Consumidor financiero | [[CU-82 Procesar una respuesta entrante]] |
+| R-NOT-04 | Un aviso interno por clave de idempotencia: reintentar la emisión no crea otro aviso | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-80 Despachar una notificación]] |
 
 ```sql
 -- R-NOT-01 · idempotencia del envío, amparada en la notificación (R-BIL-06)
@@ -3106,6 +3139,12 @@ CREATE UNIQUE INDEX uq_envio_idempotencia
   ON envio_notificacion (notificacion_id, clave_idempotencia);
 CREATE UNIQUE INDEX uq_evento_entrega_idempotencia
   ON evento_entrega_mensaje (envio_id, clave_idempotencia);
+
+-- R-NOT-04 · un aviso interno por clave (dec7 H1.S1.M4, regla 91.1.4). Parcial porque las filas de antes y quien no
+-- manda la cabecera no tienen clave. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado.
+CREATE UNIQUE INDEX uq_aviso_interno_clave
+  ON aviso_interno (clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
 
 -- R-NOT-02 · tope diario configurable, denegando por omisión
 CREATE OR REPLACE FUNCTION fn_not_puede_enviar(

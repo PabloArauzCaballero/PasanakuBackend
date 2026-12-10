@@ -29,9 +29,7 @@ import org.springframework.http.ResponseEntity;
  * Tableros · H8.S3.M4 — retener, cerrar una retención, transferir, cerrar la billetera y listar movimientos: el
  * desenlace de la retención lo dice el llamador, y lo que el contrato no declara es 400 sin llegar al caso de uso.
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)

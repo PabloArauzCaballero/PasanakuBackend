@@ -26,16 +26,20 @@ export function claveDeIdempotencia(): string {
 }
 
 /**
- * Cuánto se recuerda una clave sin respuesta definitiva. Pasado ese tiempo, repetir el mismo contenido se toma como una
- * operación nueva a propósito (dos cobros iguales, dos días distintos): la persona ya tuvo tiempo de verificar.
- * Es una decisión de este cliente, no un contrato del servidor: el servidor decide por su cuenta cuánto conserva la clave.
+ * F1.L6.M11 · la clave NO vence por reloj: un intento sin respuesta definitiva (5xx, timeout, corte) conserva su clave todo el
+ * tiempo que viva la sesión, porque el servidor decide cuánto la conserva y repetir con otra clave es duplicar. Solo se olvida
+ * ante una respuesta definitiva (2xx o 4xx) o al cerrar la sesión (otro operador no hereda claves ajenas).
  */
-export const VIGENCIA_DE_CLAVE_MS = 15 * 60_000
 
-type Intento = { clave: string; desde: number }
+/** Exclusión explícita: la escritura NO lleva clave (p. ej. un endpoint que el contrato no declara idempotente). */
+export const SIN_CLAVE_DE_IDEMPOTENCIA = new HttpContextToken<boolean>(() => false)
+
+const ESCRITURAS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+
+type Intento = { clave: string }
 const intentos = new Map<string, Intento>()
 
-/** Para pruebas: olvida todo lo recordado. */
+/** Olvida todo lo recordado: al cerrar la sesión y en las pruebas. */
 export function olvidarIntentos(): void {
   intentos.clear()
 }
@@ -56,12 +60,14 @@ function esDefinitiva(estado: number): boolean {
 }
 
 export const idempotenciaInterceptor: HttpInterceptorFn = (req, next) => {
-  if (req.context.get(CLAVE_POR_CONTENIDO)) {
+  const explicita = req.context.get(CLAVE_IDEMPOTENCIA)
+  // Por omisión TODA escritura de un operador autenticado lleva clave (salvo exclusión explícita o clave ya fijada por el formulario).
+  const porOmision = ESCRITURAS.has(req.method) && req.headers.has('Authorization') && !req.context.get(SIN_CLAVE_DE_IDEMPOTENCIA) && !explicita
+  if (req.context.get(CLAVE_POR_CONTENIDO) || porOmision) {
     const huella = `${req.method} ${req.urlWithParams} ${canonico(req.body)}`
-    const ahora = Date.now()
     let intento = intentos.get(huella)
-    if (!intento || ahora - intento.desde > VIGENCIA_DE_CLAVE_MS) {
-      intento = { clave: claveDeIdempotencia(), desde: ahora }
+    if (!intento) {
+      intento = { clave: claveDeIdempotencia() }
       intentos.set(huella, intento)
     }
     return next(req.clone({ setHeaders: { 'Idempotency-Key': intento.clave } })).pipe(
@@ -77,6 +83,5 @@ export const idempotenciaInterceptor: HttpInterceptorFn = (req, next) => {
       }),
     )
   }
-  const clave = req.context.get(CLAVE_IDEMPOTENCIA)
-  return next(clave ? req.clone({ setHeaders: { 'Idempotency-Key': clave } }) : req)
+  return next(explicita ? req.clone({ setHeaders: { 'Idempotency-Key': explicita } }) : req)
 }

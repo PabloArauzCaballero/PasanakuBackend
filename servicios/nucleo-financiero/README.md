@@ -65,7 +65,7 @@ asiento inverso enlazado por `asiento_reversa_id` (R-AUD-06).
 | `aportaya.garantia.fondo_devuelto` | `garantia` | Registra en el mayor el `asiento` que propone el fondo (CU-24, D24), una sola vez por evento. Los eventos `respaldo_*` y `cobertura_empresarial_*` ya no existen: no tienen consumidor (H2.S1.M1) |
 | `aportaya.identidad.usuario_registrado` | `identidad` | Abre la billetera `USUARIO` de la persona (BOB, `SIMPLIFICADA`, con la politica vigente): una sola vez por evento y por titular (`AperturaDeBilleteras`, carril Q) |
 | `aportaya.grupos.grupo_creado` | `grupos` | Abre la billetera `GRUPO` (BOB, titular el grupo, R-GRP-04): una sola vez por evento y por grupo (`AperturaDeBilleteras`, carril Q). El diseno lo llama `grupo_activado`, que `grupos` nunca emite |
-| `aportaya.aportes.aporte_cobrado` | `aportes` | Con canal `BILLETERA_MOVIL`: debita la billetera del participante, acredita la del grupo (`APORTE_A_GRUPO`) y asienta DEBE `SALDO_USUARIOS` (2.1.01) / HABER `SALDO_GRUPOS` (2.1.02) en la MISMA transaccion (`ConsumoDeAportes`). Con `tipo = RECARGO_MORA` (2026-10-16) la contrapartida es la billetera de sistema `FONDO_GARANTIA` y la cuenta logica `RESERVA_RESPALDO`: el recargo no entra al pozo |
+| `aportaya.aportes.aporte_cobrado` | `aportes` | Con canal `BILLETERA_MOVIL`: debita la billetera del participante, acredita la del grupo (`APORTE_A_GRUPO`) y asienta DEBE `SALDO_USUARIOS` (2.1.01) / HABER `SALDO_GRUPOS` (2.1.02) en la MISMA transaccion (`ConsumoDeAportes`). Con `tipo = RECARGO_MORA` (2026-10-16) la contrapartida es la billetera de sistema `FONDO_GARANTIA` y la cuenta logica `FONDO_DE_GARANTIA`: el recargo no entra al pozo |
 
 ### Mayor del socio (MKT Ola 2 · L2)
 
@@ -124,7 +124,7 @@ de mensajes muertos con alerta (decision de Operaciones).
 
 El consumidor (`consumo/ConsumidorDeAsientosKafka`) esta **apagado por omision**
 (`CONSUMO_DE_ASIENTOS_HABILITADO=false`; el compose desplegado de TEST lo enciende): las cuentas son LOGICAS
-(`CAJA_EMPRESA`, `RESERVA_RESPALDO`, `POZO_GRUPO`) y el codigo del plan de cuentas de cada una, por moneda, lo
+(`CAJA_EMPRESA`, `FONDO_DE_GARANTIA`, `POZO_GRUPO`) y el codigo del plan de cuentas de cada una, por moneda, lo
 define contabilidad (`CUENTA_LOGICA_<LOGICA>_<BOB|USD>` → `aportaya.contabilidad.cuentas-logicas.<LOGICA>.<MONEDA>`).
 Sin mapeo cada evento se rechaza sin asentar nada. **TEST usa un mapeo SINTETICO** (arbol 9 de
 `infra/seeders/minimos/22-cuentas-de-sistema.json`, `apto_produccion=false`): con el perfil `production` y el consumo

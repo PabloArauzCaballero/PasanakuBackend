@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.CU27FirmezaTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:03:37.412Z" hostname="vm" time="1.451">
+  <properties/>
+  <testcase name="Dada una apelación aceptada por otra persona · Cuando se intenta restringir · Entonces el expediente queda subsanado y no se restringe nunca" classname="bo.aportaya.garantia.CU27FirmezaTest" time="0.247"/>
+  <testcase name="Dada una apelación rechazada por otra persona · Cuando se restringe al deudor · Entonces la restricción se crea y la sanción queda firme con su fecha" classname="bo.aportaya.garantia.CU27FirmezaTest" time="0.336"/>
+  <testcase name="Dado un incumplimiento sin descargo · Cuando el reloj pasa del plazo de descargo vigente al plazo vencido · Entonces no se restringe antes de vencer y sí después" classname="bo.aportaya.garantia.CU27FirmezaTest" time="0.251"/>
+  <testcase name="Dado un descargo rechazado y apelado · Cuando pasan todos los plazos con la apelación abierta · Entonces no se restringe a nadie" classname="bo.aportaya.garantia.CU27FirmezaTest" time="0.207"/>
+  <testcase name="Dado un descargo presentado y sin resolver · Cuando pasa el plazo de descargo · Entonces no se restringe a nadie" classname="bo.aportaya.garantia.CU27FirmezaTest" time="0.142"/>
+  <testcase name="Dado un descargo rechazado · Cuando el reloj pasa del plazo de apelación vigente al plazo vencido · Entonces no se restringe antes de vencer y sí después" classname="bo.aportaya.garantia.CU27FirmezaTest" time="0.266"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

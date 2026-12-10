@@ -1,0 +1,16 @@
+$ grep -rniE "subasta|cesion de (turno|derecho)|permuta|condonaci" servicios/grupos/src/main --include=*.java
+servicios/grupos/src/main/java/bo/aportaya/grupos/dominio/OrdenPorCalificacion.java:93:     * @param sorteo la permutacion de los cupos que dio el sorteo verificable ({@link DesempateSorteado#cuposEnOrden()})
+servicios/grupos/src/main/java/bo/aportaya/grupos/dominio/DesempateSorteado.java:18: * tiene historial (regla 90.2.8), y la restriccion de una permutacion uniforme a un subconjunto es una permutacion
+servicios/grupos/src/main/java/bo/aportaya/grupos/dominio/DesempateSorteado.java:19: * uniforme de ese subconjunto. {@link OrdenPorCalificacion} usa la posicion en esta permutacion solo para desempatar a
+servicios/grupos/src/main/java/bo/aportaya/grupos/dominio/DesempateSorteado.java:25: * @param cuposEnOrden la permutacion de los cupos que salio
+servicios/grupos/src/main/java/bo/aportaya/grupos/dominio/DesempateSorteado.java:54:     * Lo que hace quien verifica desde afuera: el compromiso cierra con la semilla revelada y la permutacion publicada
+servicios/grupos/src/main/java/bo/aportaya/grupos/dominio/TipoDeAcuerdo.java:12: * y la disolucion anticipada. Se retiraron la condonacion de mora por voto, la expulsion y los cambios de fecha,
+servicios/grupos/src/main/java/bo/aportaya/grupos/dominio/TipoDeAcuerdo.java:16: * <p>{@code PERMUTA_TURNOS} y {@code REPETIR_SORTEO} se retiraron (R11H9-05, 2026-12-02): en el
+servicios/grupos/src/main/java/bo/aportaya/grupos/dominio/TipoDeAcuerdo.java:18: * permuta ni un sorteo repetido. Votarlos era aprobar algo que no pasa.
+servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/TraspasoRepositorio.java:175:     * El titular del cupo cambia por una cesion de derecho del mercado; NADA mas: el turno no se mueve, y los estados de
+servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/SorteoRepositorio.java:70:    /** Igual que {@link #revelar(DSLContext, UUID, String, String, OffsetDateTime)}, con la permutacion de cupos. */
+servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU137AsignarOrdenPorCalificacion.java:136:     * semilla publica con la permutacion. Compromiso y revelado van en la misma transaccion porque el orden se fija en
+(solo menciones en comentarios que declaran el retiro; TipoDeAcuerdo no tiene esos tipos)
+
+$ grep frases prohibidas (H3.S8.M1)
+(sin resultados: 1)

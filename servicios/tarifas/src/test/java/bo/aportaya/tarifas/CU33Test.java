@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.tarifas.aplicacion.CU33DevolverComision.EntradaDevolucion;
 import bo.aportaya.tarifas.aplicacion.CU33DevolverComision.SalidaDevolucion;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,7 +21,7 @@ class CU33Test extends EscenarioDeDevolucion {
         Caso c = caso(true);
         ContextoSesion soporte = contextoDe(fixtura.usuario());
 
-        SalidaDevolucion salida = transaccion.execute(t -> devolucionCU.devolver(
+        SalidaDevolucion salida = transaccion.execute(t -> devolverEnDosPasos(
                 new EntradaDevolucion(
                         c.devengoId(),
                         "RECLAMO_PROCEDENTE",
@@ -56,7 +55,7 @@ class CU33Test extends EscenarioDeDevolucion {
         Caso c = caso(true);
         ContextoSesion soporte = contextoDe(fixtura.usuario());
 
-        assertThatThrownBy(() -> transaccion.execute(t -> devolucionCU.devolver(
+        assertThatThrownBy(() -> transaccion.execute(t -> devolverEnDosPasos(
                         new EntradaDevolucion(
                                 c.devengoId(),
                                 "ERROR_DE_TARIFA",
@@ -84,7 +83,7 @@ class CU33Test extends EscenarioDeDevolucion {
         ContextoSesion soporte = contextoDe(fixtura.usuario());
         UUID reclamo = facturacion.reclamo(c.usuario());
 
-        SalidaDevolucion salida = transaccion.execute(t -> devolucionCU.devolver(
+        SalidaDevolucion salida = transaccion.execute(t -> devolverEnDosPasos(
                 new EntradaDevolucion(
                         c.devengoId(),
                         "RECLAMO_PROCEDENTE",
@@ -123,10 +122,10 @@ class CU33Test extends EscenarioDeDevolucion {
                 soporte.usuarioId(),
                 "devol-" + UUID.randomUUID());
 
-        var primera = transaccion.execute(t -> devolucionCU.devolver(entrada, soporte));
+        var primera = transaccion.execute(t -> devolverEnDosPasos(entrada, soporte));
 
         // B-02 · R-TAR-18: la MISMA clave es la misma devolucion — mismo id, misma nota, ningun efecto nuevo.
-        var segunda = transaccion.execute(t -> devolucionCU.devolver(entrada, soporte));
+        var segunda = transaccion.execute(t -> devolverEnDosPasos(entrada, soporte));
         assertThat(segunda.devolucionId()).isEqualTo(primera.devolucionId());
         assertThat(segunda.notaCreditoId()).isEqualTo(primera.notaCreditoId());
         assertThat(segunda.devolucionTotal()).isEqualTo(primera.devolucionTotal());
@@ -141,7 +140,7 @@ class CU33Test extends EscenarioDeDevolucion {
                 entrada.reclamoId(),
                 entrada.autorizadaPor(),
                 "devol-" + UUID.randomUUID());
-        assertThatThrownBy(() -> transaccion.execute(t -> devolucionCU.devolver(otraClave, soporte)))
+        assertThatThrownBy(() -> transaccion.execute(t -> devolverEnDosPasos(otraClave, soporte)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("excede lo cobrado");
         assertThat(contar("SELECT count(*)::int FROM tarifas.devolucion_comision WHERE devengo_id = ?", c.devengoId()))
@@ -156,7 +155,7 @@ class CU33Test extends EscenarioDeDevolucion {
         Caso c = caso(true);
         ContextoSesion soporte = contextoDe(fixtura.usuario());
 
-        transaccion.execute(t -> devolucionCU.devolver(
+        transaccion.execute(t -> devolverEnDosPasos(
                 new EntradaDevolucion(
                         c.devengoId(),
                         "ERROR_DE_TARIFA",
@@ -168,7 +167,7 @@ class CU33Test extends EscenarioDeDevolucion {
                         "devol-" + UUID.randomUUID()),
                 soporte));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> devolucionCU.devolver(
+        assertThatThrownBy(() -> transaccion.execute(t -> devolverEnDosPasos(
                         new EntradaDevolucion(
                                 c.devengoId(),
                                 "ERROR_DE_TARIFA",

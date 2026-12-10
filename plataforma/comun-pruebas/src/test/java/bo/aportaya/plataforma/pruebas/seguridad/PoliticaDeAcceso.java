@@ -46,6 +46,12 @@ final class PoliticaDeAcceso {
                             "HmacSHA256",
                             "la pasarela no tiene JWT nuestro; la firma HMAC es la autenticacion")),
             Map.entry(
+                    "recibirAvisoDelProveedorDeDesembolso",
+                    new ControlCompensatorio(
+                            "servicios/entregas/src/main/java/bo/aportaya/entregas/dominio/FirmaDelAvisoDeDesembolso.java",
+                            "HmacSHA256",
+                            "el proveedor de desembolso no tiene JWT nuestro; la firma HMAC y la ventana de 5 minutos son la autenticacion")),
+            Map.entry(
                     "procesarRespuestaEntrante",
                     new ControlCompensatorio(
                             "servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/dominio/FirmaDeWebhook.java",

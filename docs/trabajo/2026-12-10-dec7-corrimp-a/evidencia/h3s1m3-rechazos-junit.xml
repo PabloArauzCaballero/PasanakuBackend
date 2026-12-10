@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.CUConsumoDeAportesRechazosTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:56:36.715Z" hostname="vm" time="2.127">
+  <properties/>
+  <testcase name="rechaza saldo insuficiente: el libro decide, no la cache; es un rechazo DEFINITIVO (AP-CU12-01): nada se mueve, el evento se marca consumido y se publica aporte_no_aplicado (la compensacion esta en CUAporteNoAplicadoTest)" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesRechazosTest" time="0.196"/>
+  <testcase name="rechaza cuenta no operativa: una billetera BLOQUEADA o CONGELADA (del participante o del grupo) es AP-CU12-03 y no se mueve" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesRechazosTest" time="0.253"/>
+  <testcase name="rechaza moneda distinta: billetera del participante en USD y del grupo solo en BOB no se mezcla (AP-CU12-02)" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesRechazosTest" time="0.223"/>
+  <testcase name="rechaza moneda distinta: con billeteras en USD pero SIN cuenta del plan en USD no se asienta ni se mueve (AP-CU24-02) y el libro tampoco" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesRechazosTest" time="0.191"/>
+  <testcase name="rechaza una caida a mitad: si el libro falla DESPUES de asentar en el mayor, todo se revierte (sin asiento huerfano, sin marca) y el reproceso aplica el aporte una sola vez" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesRechazosTest" time="0.294"/>
+  <testcase name="moneda distinta: con billeteras y plan en USD el aporte se mueve en USD y la billetera en BOB queda intacta" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesRechazosTest" time="0.265"/>
+  <testcase name="rechaza un importe que no es positivo (AP-CU24-07) y un canal que no sale de una billetera no mueve nada (se marca consumido)" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesRechazosTest" time="0.195"/>
+  <testcase name="rechaza moneda distinta: un aporte en USD sin billetera en USD (solo hay BOB) es AP-CU12-02 y no convierte ni mueve nada" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesRechazosTest" time="0.19"/>
+  <testcase name="rechaza cuenta inexistente: el participante sin billetera, y el grupo sin billetera, son AP-CU12-02 sin efectos" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesRechazosTest" time="0.233"/>
+  <system-out><![CDATA[04:56:36.768 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+04:56:37.813 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=c8131931-0ee1-4c4e-9d77-64f0521db478, numero=6, origenTipo=PAGO, debe=500.00, haber=500.00
+04:56:37.912 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=3188b72b-5bff-4531-8500-33676a2837bd, numero=7, origenTipo=PAGO, debe=500.00, haber=500.00
+04:56:38.146 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=8aff04f0-e68c-47b2-bc1e-7e3547c828d2, numero=8, origenTipo=PAGO, debe=100.00, haber=100.00
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

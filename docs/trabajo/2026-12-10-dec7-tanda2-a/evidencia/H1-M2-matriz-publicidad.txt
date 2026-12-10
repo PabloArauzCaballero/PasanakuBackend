@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:publicidad:webTest --tests '*PublicidadControllerWebTest'
+BUILD SUCCESSFUL
+PublicidadControllerWebTest$SeparacionDePermisos tests=7 skipped=0 failures=0 errors=0   (4 nuevos: rechazarCampana, entregarAnuncio, registrarClic, consumoDelPeriodo -> 403 con rol sin permiso, verifyNoInteractions del caso de uso)
+$ python3 scripts/verificar_matriz_negativa.py
+publicidad           con= 33 huecos= 17   (antes: con=29 huecos=21)
+TOTAL con=222 huecos=63
+tope de publicidad bajado 21 -> 17 con --bajar-tope

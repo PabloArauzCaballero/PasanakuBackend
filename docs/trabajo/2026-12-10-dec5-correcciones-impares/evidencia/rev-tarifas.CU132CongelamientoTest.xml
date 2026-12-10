@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.tarifas.CU132CongelamientoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:03:59.812Z" hostname="vm" time="9.497">
+  <properties/>
+  <testcase name="evento duplicado: el mismo grupo_iniciado dos veces congela una vez (DUPLICADO, sin filas nuevas)" classname="bo.aportaya.tarifas.CU132CongelamientoTest" time="0.996"/>
+  <testcase name="rechaza congelar una version propuesta (sin aprobar) o con vigencia futura" classname="bo.aportaya.tarifas.CU132CongelamientoTest" time="0.139"/>
+  <testcase name="Dado un grupo que ya congeló sus parámetros al iniciar · Cuando se aprueba una versión nueva y llega otro grupo_iniciado del mismo grupo · Entonces el grupo conserva lo que congeló" classname="bo.aportaya.tarifas.CU132CongelamientoTest" time="0.205"/>
+  <testcase name="fuera de orden: un grupo que inicia despues toma la version nueva; el anterior conserva la suya" classname="bo.aportaya.tarifas.CU132CongelamientoTest" time="0.207"/>
+  <testcase name="Dado un grupo que inicia con parámetros aprobados vigentes · Cuando se consume grupos.grupo_iniciado · Entonces se congela la versión vigente de cada parámetro y la consulta por grupo la devuelve" classname="bo.aportaya.tarifas.CU132CongelamientoTest" time="0.149"/>
+  <system-out><![CDATA[05:04:00.011 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+05:04:00.017 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+05:04:00.054 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+05:04:00.396 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+05:04:01.138 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+05:04:01.146 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+05:04:01.191 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+05:04:01.315 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+05:04:01.323 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+05:04:01.466 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: cfcab2c1dc34641eb50aa319ca02456983c864750d03cdd1221b7786b49fa49b
+05:04:01.776 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.461056924S
+05:04:01.784 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+05:04:01.785 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+05:04:01.786 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+05:04:01.786 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+05:04:02.201 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 8e441c37ff189fcd70b37410dba720aa4246264d8dff3f24e1e4136b49e776e2
+05:04:03.345 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.558194337S
+05:04:03.346 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32785/pasanaku?loggerLevel=OFF)
+05:04:07.751 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+05:04:07.757 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Should you use jOOQ's DAOs? They're convenient, but don't overuse them. SQL is often more powerful: https://blog.jooq.org/to-dao-or-not-to-dao/
+
+05:04:07.986 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
