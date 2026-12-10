@@ -147,9 +147,9 @@ VALUES ({lit(cu)}, {lit(g)}, {i}, {lit(p)}, 'OCUPADO', 1.0, now());""")
         estado = "ABIERTO" if k <= abiertos else "PROGRAMADO"
         # El primer periodo vence hoy: la fecha de liquidacion de aportes corre al siguiente dia habil (CU-59).
         sql_.append(f"""
-INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
+INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
 VALUES ({lit(per)}, {lit(g)}, {k}, current_date - 30 + {(k - 1) * 30}, current_date + {(k - 1) * 30}, current_date + 3 + {(k - 1) * 30},
-        current_date + 5 + {(k - 1) * 30}, {lit(estado)}, {lit(monto_pozo)}, 0, 0);
+        current_date + 5 + {(k - 1) * 30}, {lit(estado)}, {lit(monto_pozo)}, 0);
 INSERT INTO grupos.turno (id, grupo_id, periodo_id, cupo_id, orden_asignado, estado, criterio_asignacion, monto_estimado_cobro)
 VALUES ({lit(tur)}, {lit(g)}, {lit(per)}, {lit(cupos[k - 1])}, {k}, 'PROGRAMADO', 'SORTEO', {lit(monto_pozo)});""")
     psql("BEGIN;\n" + "\n".join(sql_) + "\nCOMMIT;")

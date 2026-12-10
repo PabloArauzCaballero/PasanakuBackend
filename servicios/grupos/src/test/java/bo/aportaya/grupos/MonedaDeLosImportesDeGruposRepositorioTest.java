@@ -53,8 +53,8 @@ class MonedaDeLosImportesDeGruposRepositorioTest extends BaseDeCU60 {
         dsl.execute(
                 """
                 INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                   fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos, moneda)
-                VALUES (?, ?, 2, CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, 'ABIERTO', 1, 0, 0, 'BOB')
+                   fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos, moneda)
+                VALUES (?, ?, 2, CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, 'ABIERTO', 1, 0, 'BOB')
                 """,
                 explicito,
                 grupo);

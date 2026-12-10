@@ -5734,7 +5734,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Qué es.** Un ciclo de aporte del grupo: del 1 al N, con sus fechas de vencimiento y gracia, y cuánto se recaudó.
 
-**Para qué sirve.** Es la unidad de tiempo del pasanaku y el punto de control financiero. `montoObjetivo` vs `montoRecaudado` responde la pregunta que más importa cada mes: **¿está completa la bolsa para poder entregarla?** `brechaFinanciamiento()` es la cifra que dispara todo el módulo 8 — si faltan Bs 500, o alguien los pone, o el fondo de garantía los cubre, o el beneficiario cobra menos.
+**Para qué sirve.** Es la unidad de tiempo del pasanaku y el punto de control financiero. `montoObjetivo` frente a lo recaudado (que sale del mayor) responde la pregunta que más importa cada mes: **¿está completa la bolsa para poder entregarla?** `brechaFinanciamiento()` es la cifra que dispara todo el módulo 8 — si faltan Bs 500, o alguien los pone, o el fondo de garantía los cubre, o el beneficiario cobra menos.
 
 Las tres fechas (`fechaLimitePago`, `fechaFinGracia`, `fechaEntregaPrevista`) existen porque son tres momentos distintos con consecuencias distintas: pasada la primera se es impuntual, pasada la segunda se entra en mora formal y se activa la cobranza, y en la tercera hay que entregar sí o sí.
 
@@ -5758,7 +5758,6 @@ Las tres fechas (`fechaLimitePago`, `fechaFinGracia`, `fechaEntregaPrevista`) ex
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `monto_objetivo` | DECIMAL(14,2) | Importe monetario correspondiente a objetivo en `periodo`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
-| `monto_recaudado` | DECIMAL(14,2) | Importe monetario correspondiente a recaudado en `periodo`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `cupos_morosos` | SMALLINT | Atributo que representa cupos morosos en el modelo de `periodo`. | SMALLINT, obligatoria. | NINGUNA |
 | `cuotas_confirmadas` | SMALLINT | Atributo que representa cuotas confirmadas en el modelo de `periodo`. | SMALLINT, opcional. | NINGUNA |
 | `cuotas_confirmadas_en` | TIMESTAMPTZ | Marca temporal o fecha de cuotas confirmadas en `periodo`. | TIMESTAMPTZ, opcional. | NINGUNA |

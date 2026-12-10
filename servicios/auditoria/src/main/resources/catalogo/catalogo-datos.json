@@ -123,7 +123,7 @@
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
    "tablas": 29,
    "tablasDeNegocio": 26,
-   "columnas": 314,
+   "columnas": 313,
    "relaciones": 49,
    "appendOnly": 5,
    "conDatosPersonales": 2,
@@ -46276,7 +46276,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "Un ciclo de aporte del grupo: del 1 al N, con sus fechas de vencimiento y gracia, y cuánto se recaudó.",
-    "negocio": "Es la unidad de tiempo del pasanaku y el punto de control financiero. montoObjetivo vs montoRecaudado responde la pregunta que más importa cada mes: ¿está completa la bolsa para poder entregarla? brechaFinanciamiento() es la cifra que dispara todo el módulo 8 — si faltan Bs 500, o alguien los pone, o el fondo de garantía los cubre, o el beneficiario cobra menos.\n\nLas tres fechas (fechaLimitePago, fechaFinGracia, fechaEntregaPrevista) existen porque son tres momentos distintos con consecuencias distintas: pasada la primera se es impuntual, pasada la segunda se entra en mora formal y se activa la cobranza, y en la tercera hay que entregar sí o sí.\n\ncuposMorosos es un contador denormalizado a propósito: el panel de transparencia (M6) y las alertas de riesgo lo consultan constantemente.",
+    "negocio": "Es la unidad de tiempo del pasanaku y el punto de control financiero. montoObjetivo frente a lo recaudado (que sale del mayor) responde la pregunta que más importa cada mes: ¿está completa la bolsa para poder entregarla? brechaFinanciamiento() es la cifra que dispara todo el módulo 8 — si faltan Bs 500, o alguien los pone, o el fondo de garantía los cubre, o el beneficiario cobra menos.\n\nLas tres fechas (fechaLimitePago, fechaFinGracia, fechaEntregaPrevista) existen porque son tres momentos distintos con consecuencias distintas: pasada la primera se es impuntual, pasada la segunda se entra en mora formal y se activa la cobranza, y en la tercera hay que entregar sí o sí.\n\ncuposMorosos es un contador denormalizado a propósito: el panel de transparencia (M6) y las alertas de riesgo lo consultan constantemente.",
     "porQue": "Sin períodos materializados, el calendario sería un cálculo en tiempo de ejecución y no se podría registrar qué pasó realmente en cada uno: cuánto entró, quién falló, si se entregó a tiempo."
    },
    "notaDeSistema": "UNIQUE (grupo_id, numero). fecha_limite_pago indexada porque el barrido diario de vencimientos (M8) la usa.",
@@ -46385,16 +46385,6 @@
      "origenNegocio": "convencion",
      "sistema": "CHAR(3), opcional.",
      "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "monto_recaudado",
-     "tipo": "DECIMAL(14,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Importe monetario correspondiente a recaudado en periodo.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
-     "sensibilidad": "FINANCIERO"
     },
     {
      "nombre": "cupos_morosos",
@@ -46506,7 +46496,7 @@
    "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo. La referencian aportes.obligacion_aporte, entregas.entrega_fondo, garantia.cobertura_incumplimiento, garantia.registro_incumplimiento, transparencia.metrica_grupo, turno. Reglas nombradas: ck_periodo_moneda.",
    "clasificacion": {
     "personales": 0,
-    "financieros": 2,
+    "financieros": 1,
     "secretos": 0,
     "derivados": 0
    },

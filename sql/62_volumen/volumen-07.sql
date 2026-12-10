@@ -252,13 +252,13 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO periodo (grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos) VALUES
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V07-01'), 1, (current_date + interval '-230 days'), (current_date + interval '-220 days'), (current_date + interval '-217 days'), (current_date + interval '-215 days'), 'LIQUIDADO', 3000, 3000, 0),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V07-01'), 2, (current_date + interval '-200 days'), (current_date + interval '-193 days'), (current_date + interval '-190 days'), (current_date + interval '-183 days'), 'ABIERTO', 3000, 3000, 1),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V07-01'), 3, (current_date + interval '-170 days'), (current_date + interval '-160 days'), (current_date + interval '-157 days'), (current_date + interval '-155 days'), 'PROGRAMADO', 3000, 0, 0),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V07-01'), 4, (current_date + interval '-140 days'), (current_date + interval '-130 days'), (current_date + interval '-127 days'), (current_date + interval '-125 days'), 'PROGRAMADO', 3000, 0, 0),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V07-01'), 5, (current_date + interval '-110 days'), (current_date + interval '-100 days'), (current_date + interval '-97 days'), (current_date + interval '-95 days'), 'PROGRAMADO', 3000, 0, 0),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V07-01'), 6, (current_date + interval '-80 days'), (current_date + interval '-70 days'), (current_date + interval '-67 days'), (current_date + interval '-65 days'), 'PROGRAMADO', 3000, 0, 0)
+    INSERT INTO periodo (grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos) VALUES
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V07-01'), 1, (current_date + interval '-230 days'), (current_date + interval '-220 days'), (current_date + interval '-217 days'), (current_date + interval '-215 days'), 'LIQUIDADO', 3000, 0),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V07-01'), 2, (current_date + interval '-200 days'), (current_date + interval '-193 days'), (current_date + interval '-190 days'), (current_date + interval '-183 days'), 'ABIERTO', 3000, 1),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V07-01'), 3, (current_date + interval '-170 days'), (current_date + interval '-160 days'), (current_date + interval '-157 days'), (current_date + interval '-155 days'), 'PROGRAMADO', 3000, 0),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V07-01'), 4, (current_date + interval '-140 days'), (current_date + interval '-130 days'), (current_date + interval '-127 days'), (current_date + interval '-125 days'), 'PROGRAMADO', 3000, 0),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V07-01'), 5, (current_date + interval '-110 days'), (current_date + interval '-100 days'), (current_date + interval '-97 days'), (current_date + interval '-95 days'), 'PROGRAMADO', 3000, 0),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V07-01'), 6, (current_date + interval '-80 days'), (current_date + interval '-70 days'), (current_date + interval '-67 days'), (current_date + interval '-65 days'), 'PROGRAMADO', 3000, 0)
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

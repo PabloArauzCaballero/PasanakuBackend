@@ -710,7 +710,7 @@ COMMENT ON COLUMN grupos.invitacion.envios_realizados IS '[NEGOCIO] Atributo que
 COMMENT ON COLUMN grupos.invitacion.fecha_envio IS '[NEGOCIO] Marca temporal o fecha de envio en `invitacion`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.invitacion.fecha_expiracion IS '[NEGOCIO] Marca temporal o fecha de expiracion en `invitacion`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.invitacion.fecha_respuesta IS '[NEGOCIO] Marca temporal o fecha de respuesta en `invitacion`. [SISTEMA] timestamptz, opcional.';
-COMMENT ON TABLE grupos.periodo IS '[NEGOCIO] Un ciclo de aporte del grupo: del 1 al N, con sus fechas de vencimiento y gracia, y cuánto se recaudó.. Es la unidad de tiempo del pasanaku y el punto de control financiero. `montoObjetivo` vs `montoRecaudado` responde la pregunta que más importa cada mes: **¿está completa la bolsa para poder entregarla?** `brechaFinanciamiento()` es la cifra que dispara todo el módulo 8 — si faltan Bs 500, o alguien los pone, o el fondo de garantía los cubre, o el beneficiario cobra menos.
+COMMENT ON TABLE grupos.periodo IS '[NEGOCIO] Un ciclo de aporte del grupo: del 1 al N, con sus fechas de vencimiento y gracia, y cuánto se recaudó.. Es la unidad de tiempo del pasanaku y el punto de control financiero. `montoObjetivo` frente a lo recaudado (que sale del mayor) responde la pregunta que más importa cada mes: **¿está completa la bolsa para poder entregarla?** `brechaFinanciamiento()` es la cifra que dispara todo el módulo 8 — si faltan Bs 500, o alguien los pone, o el fondo de garantía los cubre, o el beneficiario cobra menos.
 
 Las tres fechas (`fechaLimitePago`, `fechaFinGracia`, `fechaEntregaPrevista`) existen porque son tres momentos distintos con consecuencias distintas: pasada la primera se es impuntual, pasada la segunda se entra en mora formal y se activa la cobranza, y en la tercera hay que entregar sí o sí.
 
@@ -725,7 +725,6 @@ COMMENT ON COLUMN grupos.periodo.fecha_entrega_prevista IS '[NEGOCIO] Marca temp
 COMMENT ON COLUMN grupos.periodo.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN grupos.periodo.monto_objetivo IS '[NEGOCIO] Importe monetario correspondiente a objetivo en `periodo`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN grupos.periodo.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
-COMMENT ON COLUMN grupos.periodo.monto_recaudado IS '[NEGOCIO] Importe monetario correspondiente a recaudado en `periodo`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN grupos.periodo.cupos_morosos IS '[NEGOCIO] Atributo que representa cupos morosos en el modelo de `periodo`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.periodo.cuotas_confirmadas IS '[NEGOCIO] Atributo que representa cuotas confirmadas en el modelo de `periodo`. [SISTEMA] smallint, opcional.';
 COMMENT ON COLUMN grupos.periodo.cuotas_confirmadas_en IS '[NEGOCIO] Marca temporal o fecha de cuotas confirmadas en `periodo`. [SISTEMA] timestamptz, opcional.';
