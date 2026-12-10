@@ -1,0 +1,130 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/user/PasanakuBackend/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "pruebas/e2e/aceptacion/playwright.aceptacion.config.ts"
+    ],
+    "configFile": "/home/user/PasanakuBackend/apps/web/pruebas/e2e/aceptacion/playwright.aceptacion.config.ts",
+    "rootDir": "/home/user/PasanakuBackend/apps/web/pruebas/e2e/aceptacion",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/user/PasanakuBackend/docs/trabajo/2026-12-10-dec7-endurecimiento/evidencia/aceptacion-mock/trazas/web-mock",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/user/PasanakuBackend/apps/web/pruebas/e2e/aceptacion",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.aceptacion\\.e2e\\.ts/"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/home/user/PasanakuBackend/docs/trabajo/2026-12-10-dec7-endurecimiento/evidencia/aceptacion-mock/resultado-web-mock.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "a-invitacion.aceptacion.e2e.ts",
+      "file": "a-invitacion.aceptacion.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "A · página de invitación (apps/web)",
+          "file": "a-invitacion.aceptacion.e2e.ts",
+          "line": 13,
+          "column": 6,
+          "specs": [
+            {
+              "title": "estados: lista, código inválido, sin código y secreto en la consulta; el secreto no queda en ningún lado",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7782,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T05:12:29.879Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1aad64f610b26bf78ae7-ba42ac266eed448b5ddb",
+              "file": "a-invitacion.aceptacion.e2e.ts",
+              "line": 14,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T05:12:29.508Z",
+    "duration": 8290.559000000001,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

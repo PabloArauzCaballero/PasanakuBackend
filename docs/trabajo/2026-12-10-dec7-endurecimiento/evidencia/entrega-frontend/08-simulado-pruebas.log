@@ -1,0 +1,10 @@
+AVISO: sin guardián de RAM (/nonexistent); corriendo directo
+
+ RUN  v4.1.11 /home/user/PasanakuBackend/packages/simulado
+
+
+ Test Files  6 passed (6)
+      Tests  536 passed (536)
+   Start at  04:57:55
+   Duration  4.40s (transform 151ms, setup 0ms, import 440ms, tests 4.63s, environment 1ms)
+
