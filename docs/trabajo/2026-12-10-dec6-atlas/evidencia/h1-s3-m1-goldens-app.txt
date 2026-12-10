@@ -1,0 +1,1 @@
+  /home/user/PasanakuBackend/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · claro · 600 dp · texto 130 %
