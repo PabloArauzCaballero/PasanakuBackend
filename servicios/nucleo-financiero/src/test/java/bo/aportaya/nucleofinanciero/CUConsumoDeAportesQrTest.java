@@ -70,8 +70,10 @@ class CUConsumoDeAportesQrTest extends BaseDeAportes {
                 salida.asientoId().orElseThrow());
         assertThat((BigDecimal) sumas.get(0)).isEqualByComparingTo((BigDecimal) sumas.get(1));
         assertThat(contar(
-                        "SELECT count(*) FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.aporte_aplicado'"
-                                + " AND agregado_id = ?",
+                        """
+                        SELECT count(*) FROM nucleo_financiero.evento_dominio
+                         WHERE tipo = 'nucleo_financiero.aporte_aplicado' AND agregado_id = ?
+                        """,
                         a.obligacion()))
                 .isEqualTo(1);
         System.out.println("ASIENTO | cobro QR pago=" + e.pagoId() + " | DEBE " + codigoDeLaCustodia()

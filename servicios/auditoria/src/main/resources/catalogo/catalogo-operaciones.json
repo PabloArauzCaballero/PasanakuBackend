@@ -1279,6 +1279,193 @@
     }
   },
   {
+    "id": "src-consultarMiPagoAutomatico",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/aportes/participantes/{participanteId}/pago-automatico",
+    "operationId": "consultarMiPagoAutomatico",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Si tengo el pago automatico de la cuota activado en esa participacion",
+    "explicacionNegocio": "Solo de la persona de la sesion (BOLA): la participacion de otra persona, o inexistente, es 404 sin cuerpo para no confirmar que existe. Sin preferencia guardada responde `activo=false`.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarMiPagoAutomatico",
+      "campos": [
+        {
+          "nombre": "participanteId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro participanteId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PagoAutomatico",
+      "campos": [
+        {
+          "nombre": "participanteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo participanteId de la operación"
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "participanteId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "activo": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarMiPagoAutomatico`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-configurarMiPagoAutomatico",
+    "servicio": "src",
+    "metodo": "PUT",
+    "ruta": "/aportes/participantes/{participanteId}/pago-automatico",
+    "operationId": "configurarMiPagoAutomatico",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Activar o desactivar el pago automatico de la cuota",
+    "explicacionNegocio": "Opt-in de la persona: nadie paga solo sin haberlo pedido. Con el pago automatico activo, el dia en que vence la cuota (y solo mientras siga dentro de la gracia) el sistema la paga con el saldo de la billetera, por el mismo camino del pago con saldo. Si el saldo no alcanza NO se cobra: el pago se rechaza por saldo y la cuota queda pendiente. Solo para una participacion propia (404 sin cuerpo si no lo es). Es idempotente: repetir el mismo valor deja el mismo estado. El servidor fija quien es la persona; el cuerpo solo lleva `activo`.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPagoAutomatico",
+      "campos": [
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PagoAutomatico",
+      "campos": [
+        {
+          "nombre": "participanteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo participanteId de la operación"
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "activo": true
+    },
+    "payloadRespuesta": {
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "activo": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `configurarMiPagoAutomatico`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-consultarMiObligacion",
     "servicio": "src",
     "metodo": "GET",

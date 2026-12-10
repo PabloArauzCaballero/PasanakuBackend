@@ -92,6 +92,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/plan_regularizacion.sql
 \ir 10_tablas/03_aportes_pagos_qr/proveedor_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/orden_cobro.sql
+\ir 10_tablas/03_aportes_pagos_qr/pago_automatico.sql
 \ir 10_tablas/03_aportes_pagos_qr/qr_cobro.sql
 \ir 10_tablas/03_aportes_pagos_qr/enlace_pago_rapido.sql
 \ir 10_tablas/03_aportes_pagos_qr/intento_pago.sql

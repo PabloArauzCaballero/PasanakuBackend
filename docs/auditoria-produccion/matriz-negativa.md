@@ -4,11 +4,11 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**209 con prueba negativa · 76 huecos** sobre 285 endpoints con identificador de recurso.
+**211 con prueba negativa · 76 huecos** sobre 287 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
-| aportes | 19 | 0 |
+| aportes | 21 | 0 |
 | auditoria | 4 | 5 |
 | conversaciones | 13 | 8 |
 | cumplimiento | 8 | 5 |
