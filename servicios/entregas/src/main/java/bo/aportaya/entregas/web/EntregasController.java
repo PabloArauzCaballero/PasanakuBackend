@@ -13,7 +13,6 @@ import bo.aportaya.entregas.web.generado.modelo.SalidaAutorizacion;
 import bo.aportaya.entregas.web.generado.modelo.SalidaEjecucionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo;
 import bo.aportaya.entregas.web.generado.modelo.VistaDeEntrega;
-import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -24,7 +23,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -176,8 +174,7 @@ public class EntregasController implements EntregasApi {
     @Permiso("ENTREGA_EJECUTAR")
     public ResponseEntity<SalidaFondeoDelPozo> fondearPozo(UUID idempotencyKey, EntradaFondeoDelPozo cuerpo) {
         throw new OperacionRetirada(
-                CodigoError.de(22, 24),
-                "El pozo ya no se fondea a mano: lo mide el sistema cuando se cobra el turno.");
+                CodigoError.de(22, 24), "El pozo ya no se fondea a mano: lo mide el sistema cuando se cobra el turno.");
     }
 
     /** D35: el refondeo tambien lo hace el barrido de la saga cuando llega un aviso nuevo. 410 sin efecto (5.1.0). */

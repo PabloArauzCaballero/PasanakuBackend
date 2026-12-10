@@ -155,7 +155,8 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
         assertThat(payload)
                 .contains("CUENTA_POR_COBRAR_AL_MOROSO", "FONDO_DEL_GRUPO")
                 .doesNotContain("POZO_DEL_GRUPO");
-        // Aplicar el recargo solo lo DEBE (cuenta por cobrar): el fondo recibe la plata cuando se COBRA (IngresoAlFondo).
+        // Aplicar el recargo solo lo DEBE (cuenta por cobrar): el fondo recibe la plata cuando se COBRA
+        // (IngresoAlFondo).
         assertThat(contar(
                         "SELECT count(*) FROM garantia.movimiento_fondo WHERE fondo_id = ? AND tipo = 'RECARGO_MORA'",
                         c.fondo()))

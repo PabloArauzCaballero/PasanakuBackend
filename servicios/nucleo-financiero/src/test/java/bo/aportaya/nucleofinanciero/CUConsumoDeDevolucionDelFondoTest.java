@@ -60,8 +60,7 @@ class CUConsumoDeDevolucionDelFondoTest extends BaseDeRecargo {
     }
 
     private DevolucionDelFondoEvento evento(UUID fondoId, UUID eventoId, List<Beneficiario> b) {
-        return new DevolucionDelFondoEvento(
-                eventoId, UUID.randomUUID(), fondoId, grupoDelFondo, b);
+        return new DevolucionDelFondoEvento(eventoId, UUID.randomUUID(), fondoId, grupoDelFondo, b);
     }
 
     private Beneficiario de(UUID usuario, String monto) {

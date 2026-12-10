@@ -189,18 +189,35 @@ class CU24SemillasTest extends BaseDeCU24 {
                 System.out.println("ASIENTO | mapeo sintetico " + moneda + " | debe=" + sumas.get(0) + " haber="
                         + sumas.get(1) + " moneda=" + sumas.get(2));
             }
-            // USD: el plan minimo no tiene cuentas en dolares, asi que no hay mapeo y el evento se RECHAZA (no se inventa una cuenta).
+            // USD: el plan minimo no tiene cuentas en dolares, asi que no hay mapeo y el evento se RECHAZA (no se
+            // inventa una cuenta).
             var jsonUsd = new ObjectMapper().createObjectNode();
             var asientoUsd = jsonUsd.putObject("asiento")
                     .put("origenTipo", "COBERTURA")
                     .put("origenId", UUID.randomUUID().toString());
             var partidasUsd = asientoUsd.putArray("partidas");
-            partidasUsd.addObject().put("cuenta", "POZO_GRUPO").put("debe", "250.00").put("haber", "0.00").put("moneda", "USD");
-            partidasUsd.addObject().put("cuenta", "FONDO_DE_GARANTIA").put("debe", "0.00").put("haber", "250.00").put("moneda", "USD");
-            org.assertj.core.api.Assertions.assertThatThrownBy(() -> consumo.procesar(new ConsumoDeAsientos.EventoRecibido(
-                            UUID.randomUUID(), "garantia.cobertura_empresarial_aplicada", UUID.randomUUID(), jsonUsd)))
+            partidasUsd
+                    .addObject()
+                    .put("cuenta", "POZO_GRUPO")
+                    .put("debe", "250.00")
+                    .put("haber", "0.00")
+                    .put("moneda", "USD");
+            partidasUsd
+                    .addObject()
+                    .put("cuenta", "FONDO_DE_GARANTIA")
+                    .put("debe", "0.00")
+                    .put("haber", "250.00")
+                    .put("moneda", "USD");
+            org.assertj.core.api.Assertions.assertThatThrownBy(
+                            () -> consumo.procesar(new ConsumoDeAsientos.EventoRecibido(
+                                    UUID.randomUUID(),
+                                    "garantia.cobertura_empresarial_aplicada",
+                                    UUID.randomUUID(),
+                                    jsonUsd)))
                     .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class)
-                    .satisfies(ex -> assertThat(((bo.aportaya.plataforma.dominio.ErrorDeNegocio) ex).codigo().valor())
+                    .satisfies(ex -> assertThat(((bo.aportaya.plataforma.dominio.ErrorDeNegocio) ex)
+                                    .codigo()
+                                    .valor())
                             .isEqualTo("AP-CU24-02"));
             t.setRollbackOnly();
         });
@@ -213,7 +230,8 @@ class CU24SemillasTest extends BaseDeCU24 {
         Map<String, String> mapeo = new HashMap<>();
         var m = MAPEO_DEL_COMPOSE.matcher(desplegado);
         while (m.find()) {
-            // Las cuentas logicas del fondo, el pozo y el desembolso. SALDO_USUARIOS/SALDO_GRUPOS (2.1.01/2.1.02) las prueba
+            // Las cuentas logicas del fondo, el pozo y el desembolso. SALDO_USUARIOS/SALDO_GRUPOS (2.1.01/2.1.02) las
+            // prueba
             // CUConsumoDeAportesTest.
             if (List.of("FONDO_DE_GARANTIA", "POZO_GRUPO", "DESEMBOLSO").contains(m.group(1))) {
                 mapeo.put(m.group(1) + "." + m.group(2), m.group(3));

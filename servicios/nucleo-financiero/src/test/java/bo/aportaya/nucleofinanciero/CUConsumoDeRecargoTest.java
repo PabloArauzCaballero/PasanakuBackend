@@ -133,8 +133,9 @@ class CUConsumoDeRecargoTest extends BaseDeRecargo {
     }
 
     @Test
-    @DisplayName("rechaza un recargo con la billetera del fondo congelada (AP-CU12-03): el recargo no cae en el pozo, no se"
-            + " marca, y el reproceso lo aplica cuando el fondo vuelve a estar activo")
+    @DisplayName(
+            "rechaza un recargo con la billetera del fondo congelada (AP-CU12-03): el recargo no cae en el pozo, no se"
+                    + " marca, y el reproceso lo aplica cuando el fondo vuelve a estar activo")
     void sinBilleteraDelFondo() {
         var a = aporte("100.00");
         UUID fondo = fondoDe(a.grupo());
@@ -238,8 +239,9 @@ class CUConsumoDeRecargoTest extends BaseDeRecargo {
     }
 
     @Test
-    @DisplayName("D34 · el fondo no alcanzo a cubrir la cuota: el recargo va a quien espero (la billetera del grupo), con el"
-            + " mismo asiento SALDO_GRUPOS y nunca a una cuenta de sistema")
+    @DisplayName(
+            "D34 · el fondo no alcanzo a cubrir la cuota: el recargo va a quien espero (la billetera del grupo), con el"
+                    + " mismo asiento SALDO_GRUPOS y nunca a una cuenta de sistema")
     void siElFondoNoAlcanzoVaAQuienEspero() {
         var a = aporte("100.00");
 
@@ -267,8 +269,9 @@ class CUConsumoDeRecargoTest extends BaseDeRecargo {
     }
 
     @Test
-    @DisplayName("D34 · evidencia 91.6 (cuadre): el asiento del recargo suma debe = haber y el mayor de la reserva del fondo"
-            + " sube exactamente lo cobrado; redondeo: el recargo llega ya al centavo, no se parte")
+    @DisplayName(
+            "D34 · evidencia 91.6 (cuadre): el asiento del recargo suma debe = haber y el mayor de la reserva del fondo"
+                    + " sube exactamente lo cobrado; redondeo: el recargo llega ya al centavo, no se parte")
     void cuadreDelAsiento() {
         var a = aporte("100.00");
         BigDecimal reservaAntes = saldoDelMayor(reservaRespaldo);

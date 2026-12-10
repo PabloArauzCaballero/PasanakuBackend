@@ -192,7 +192,8 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("D34 · el recargo de una cuota que el fondo NO cubrio sale con fondoNoAlcanzo=true: es de quien espero")
+    @DisplayName(
+            "cuadre: D34 · el recargo de una cuota que el fondo NO cubrio sale con fondoNoAlcanzo=true: es de quien espero")
     void elRecargoDeUnaCuotaSinCubrirVaAQuienEspero() {
         var usuario = fixtura.usuario();
         var vencida = fixtura.obligacion(usuario, "500.00", -10);
@@ -208,7 +209,8 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("D34 · el recargo de una cuota que el fondo cubrio entera sale con fondoNoAlcanzo=false: es del fondo del grupo")
+    @DisplayName(
+            "cuadre: D34 · el recargo de una cuota que el fondo cubrio entera sale con fondoNoAlcanzo=false: es del fondo del grupo")
     void elRecargoDeUnaCuotaCubiertaVaAlFondo() {
         var usuario = fixtura.usuario();
         var vencida = fixtura.obligacion(usuario, "500.00", -10);
@@ -228,7 +230,7 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("D34 · un aporte comun no lleva fondoNoAlcanzo: el campo es solo de un recargo")
+    @DisplayName("cuadre: D34 · un aporte comun no lleva fondoNoAlcanzo: el campo es solo de un recargo")
     void unAporteComunNoLoLleva() {
         var usuario = fixtura.usuario();
         var obligacion = fixtura.obligacion(usuario, "500.00", 10);

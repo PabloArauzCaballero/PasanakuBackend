@@ -95,13 +95,21 @@ public class AchInterbancariaSimulada {
         var ordenes = transaccion.execute(t -> datos.conContexto(
                 ctx,
                 dsl -> desembolsos.esperandoAviso(
-                        dsl, proveedorId, ahora.atOffset(java.time.ZoneOffset.UTC).minus(demora), 50)));
+                        dsl,
+                        proveedorId,
+                        ahora.atOffset(java.time.ZoneOffset.UTC).minus(demora),
+                        50)));
         int contestadas = 0;
         for (var esperando : ordenes) {
             var orden = esperando.orden();
-            // La demora larga: el banco tarda cuatro veces lo normal. Antes de eso la orden simplemente sigue esperando.
+            // La demora larga: el banco tarda cuatro veces lo normal. Antes de eso la orden simplemente sigue
+            // esperando.
             if (orden.monto().monto().compareTo(IMPORTE_QUE_DEMORA) == 0
-                    && esperando.creadaEn().toInstant().plus(demora.multipliedBy(4)).isAfter(ahora)) {
+                    && esperando
+                            .creadaEn()
+                            .toInstant()
+                            .plus(demora.multipliedBy(4))
+                            .isAfter(ahora)) {
                 continue;
             }
             contestadas += contestarUna(orden, ahora) ? 1 : 0;

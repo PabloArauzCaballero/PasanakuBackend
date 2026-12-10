@@ -192,7 +192,9 @@ class EntregasControllerWebTest {
         void refondearRetirado() throws Exception {
             mvc.perform(post("/entregas/{id}/refondeo", ENTREGA)
                             .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
-                            .header("Idempotency-Key", java.util.UUID.randomUUID().toString()))
+                            .header(
+                                    "Idempotency-Key",
+                                    java.util.UUID.randomUUID().toString()))
                     .andExpect(status().isGone())
                     .andExpect(jsonPath("$.codigo").value("AP-CU22-25"));
             verifyNoInteractions(cu22);
@@ -203,7 +205,9 @@ class EntregasControllerWebTest {
         void sinPermisoEs403() throws Exception {
             mvc.perform(post("/entregas/{id}/refondeo", ENTREGA)
                             .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER"))
-                            .header("Idempotency-Key", java.util.UUID.randomUUID().toString()))
+                            .header(
+                                    "Idempotency-Key",
+                                    java.util.UUID.randomUUID().toString()))
                     .andExpect(status().isForbidden());
             verifyNoInteractions(cu22);
         }

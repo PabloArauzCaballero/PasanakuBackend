@@ -74,8 +74,7 @@ class CU28AchInterbancariaSimuladaTest extends EscenarioDeDesembolso {
                 .execute(t -> desembolsoCU.emitir(orden(c, "ach-" + UUID.randomUUID()), tesoreria))
                 .ordenId();
         if (!"6000.00".equals(importe)) {
-            dslFixtura.execute(
-                    "UPDATE entregas.orden_desembolso SET monto = ?::numeric WHERE id = ?", importe, orden);
+            dslFixtura.execute("UPDATE entregas.orden_desembolso SET monto = ?::numeric WHERE id = ?", importe, orden);
         }
         // La orden nace «hace un rato»: la demora normal del banco ya paso.
         dslFixtura.execute(
@@ -96,19 +95,19 @@ class CU28AchInterbancariaSimuladaTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("D35 · ACH_INTERBANCARIA es un metodo de desembolso valido y la base lo admite")
+    @DisplayName("cuadre: D35 · ACH_INTERBANCARIA es un metodo de desembolso valido y la base lo admite")
     void elMetodoExiste() {
         assertThat(MetodoDeDesembolso.METODOS).contains("ACH_INTERBANCARIA");
         Caso c = caso(true, true);
-        assertThat(contar(
-                        "SELECT count(*)::int FROM pg_constraint WHERE conname = 'ck_entrega_fondo_metodo_desembolso'"
-                                + " AND pg_get_constraintdef(oid) LIKE '%ACH_INTERBANCARIA%'"))
+        assertThat(contar("SELECT count(*)::int FROM pg_constraint WHERE conname = 'ck_entrega_fondo_metodo_desembolso'"
+                        + " AND pg_get_constraintdef(oid) LIKE '%ACH_INTERBANCARIA%'"))
                 .isEqualTo(1);
         assertThat(c.entregaId()).isNotNull();
     }
 
     @Test
-    @DisplayName("D35 correcto · un importe comun lo acredita el banco simulado por el aviso firmado, y una segunda corrida no repite")
+    @DisplayName(
+            "cuadre: D35 correcto · un importe comun lo acredita el banco simulado por el aviso firmado, y una segunda corrida no repite")
     void acreditado() {
         UUID orden = ordenPorImporte("6000.00");
 
@@ -121,7 +120,8 @@ class CU28AchInterbancariaSimuladaTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("D35 limite · 111.11: el banco demora cuatro veces lo normal; antes sigue viva y sin efecto, despues se acredita")
+    @DisplayName(
+            "cuadre: D35 limite · 111.11: el banco demora cuatro veces lo normal; antes sigue viva y sin efecto, despues se acredita")
     void demora() {
         UUID orden = ordenPorImporte("111.11");
 
@@ -138,7 +138,7 @@ class CU28AchInterbancariaSimuladaTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("D35 limite · 222.22: el banco manda el MISMO aviso dos veces y el efecto ocurre una sola vez")
+    @DisplayName("cuadre: D35 limite · 222.22: el banco manda el MISMO aviso dos veces y el efecto ocurre una sola vez")
     void duplicado() {
         UUID orden = ordenPorImporte("222.22");
 
@@ -149,7 +149,8 @@ class CU28AchInterbancariaSimuladaTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("D35 invalido · 666.66: el banco rechaza con un codigo definitivo; la orden queda RECHAZADA y no se acredita")
+    @DisplayName(
+            "rechaza: D35 invalido · 666.66: el banco rechaza con un codigo definitivo; la orden queda RECHAZADA y no se acredita")
     void rechazado() {
         UUID orden = ordenPorImporte("666.66");
 
@@ -160,7 +161,7 @@ class CU28AchInterbancariaSimuladaTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("D35 invalido · una orden de otro proveedor no la toca el simulador")
+    @DisplayName("rechaza: D35 invalido · una orden de otro proveedor no la toca el simulador")
     void otroProveedor() {
         UUID orden = ordenPorImporte("6000.00");
         armarElBancoDe(UUID.randomUUID());

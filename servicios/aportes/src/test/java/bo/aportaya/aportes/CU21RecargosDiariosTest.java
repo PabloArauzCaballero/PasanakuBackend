@@ -65,7 +65,7 @@ class CU21RecargosDiariosTest extends BaseDeAportes {
 
     @Test
     @DisplayName(
-            "D34 (c) · una cuota que el fondo YA cubrio no recibe el recargo de aportes: ese recargo lo carga garantia a la deuda con el fondo, asi que NUNCA son dos")
+            "cuadre: D34 (c) · una cuota que el fondo YA cubrio no recibe el recargo de aportes: ese recargo lo carga garantia a la deuda con el fondo, asi que NUNCA son dos")
     void unaCuotaCubiertaPorElFondoNoRecibeElRecargoDeAportes() {
         var obligacion = fixtura.obligacion(fixtura.usuario(), "500.00", -10);
         fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
@@ -80,7 +80,8 @@ class CU21RecargosDiariosTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("D34 · la base rechaza que los recargos de una cuota sumen mas que la cuota (R-GRP-22, art. 534)")
+    @DisplayName(
+            "rechaza: D34 · la base rechaza que los recargos de una cuota sumen mas que la cuota (R-GRP-22, art. 534)")
     void laBaseNoDejaQueElRecargoSuperLaCuota() {
         var obligacion = fixtura.obligacion(fixtura.usuario(), "500.00", -10);
         fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");

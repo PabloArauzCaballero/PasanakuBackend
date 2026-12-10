@@ -18,8 +18,7 @@ class GuardiaDelDesembolsoSimuladoTest {
     @Test
     @DisplayName("invalido: en produccion con la entrega automatica encendida el proceso no levanta")
     void produccionConLaSagaEncendida() {
-        runner.withPropertyValues(
-                        "spring.profiles.active=production", "aportaya.entrega-automatica.habilitada=true")
+        runner.withPropertyValues("spring.profiles.active=production", "aportaya.entrega-automatica.habilitada=true")
                 .run(ctx -> assertThat(ctx.getStartupFailure())
                         .hasRootCauseInstanceOf(IllegalStateException.class)
                         .hasStackTraceContaining("no existe un proveedor"));

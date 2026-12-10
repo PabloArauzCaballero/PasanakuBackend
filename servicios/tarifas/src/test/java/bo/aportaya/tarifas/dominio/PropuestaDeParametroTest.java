@@ -72,10 +72,8 @@ class PropuestaDeParametroTest {
         assertThat(PropuestaDeParametro.aprobable(DIAS)).isTrue();
     }
 
-    private static final Catalogo TASA_DE_RECARGO =
-            new Catalogo("TASA_DE_RECARGO", Optional.of("PORCENTAJE"), false);
-    private static final Catalogo TOPE_DEL_RECARGO =
-            new Catalogo("TOPE_DEL_RECARGO", Optional.of("PORCENTAJE"), false);
+    private static final Catalogo TASA_DE_RECARGO = new Catalogo("TASA_DE_RECARGO", Optional.of("PORCENTAJE"), false);
+    private static final Catalogo TOPE_DEL_RECARGO = new Catalogo("TOPE_DEL_RECARGO", Optional.of("PORCENTAJE"), false);
 
     @Test
     @DisplayName("D34 Límite · la tasa del recargo de 3 % mensual encaja y 3,01 % no (art. 409 del Código Civil)")

@@ -272,7 +272,8 @@ public class ConsumoDeAportes {
      * D34 · la billetera del fondo del grupo ({@code FONDO_GRUPO}). Nace ACTIVA y sin politica (como la del grupo: no tiene
      * retiros directos, R-GRP-04); el numero es determinista por grupo y moneda, asi que un reintento propone el mismo.
      */
-    private void abrirElFondoSiFalta(DSLContext dsl, UUID grupoId, bo.aportaya.plataforma.dominio.Moneda moneda, UUID correlationId) {
+    private void abrirElFondoSiFalta(
+            DSLContext dsl, UUID grupoId, bo.aportaya.plataforma.dominio.Moneda moneda, UUID correlationId) {
         if (destinos.cuentaDelFondoDelGrupoEn(dsl, grupoId, moneda.name()).isPresent()) {
             return;
         }
@@ -299,12 +300,18 @@ public class ConsumoDeAportes {
                             "cuenta_billetera",
                             id,
                             Map.of(
-                                    "cuentaId", id.toString(),
-                                    "tipo", "FONDO_GRUPO",
-                                    "titularId", grupoId.toString(),
-                                    "moneda", moneda.name(),
-                                    "estado", "ACTIVA",
-                                    "nivelDebidaDiligencia", "ESTANDAR"),
+                                    "cuentaId",
+                                    id.toString(),
+                                    "tipo",
+                                    "FONDO_GRUPO",
+                                    "titularId",
+                                    grupoId.toString(),
+                                    "moneda",
+                                    moneda.name(),
+                                    "estado",
+                                    "ACTIVA",
+                                    "nivelDebidaDiligencia",
+                                    "ESTANDAR"),
                             correlationId));
         }
     }
