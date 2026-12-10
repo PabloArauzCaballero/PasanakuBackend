@@ -268,6 +268,7 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   ),
   PantallaDeCaptura('perfil', 'contrasena', '/identidad/contrasena'),
   PantallaDeCaptura('perfil', 'baja', '/identidad/baja'),
+  PantallaDeCaptura('perfil', 'segundo-factor', '/identidad/segundo-factor'),
   // Notificaciones y ayuda
   PantallaDeCaptura('sistema', 'notificaciones', '/notificaciones/bandeja'),
   PantallaDeCaptura('sistema', 'ayuda', '/soporte/ayuda'),

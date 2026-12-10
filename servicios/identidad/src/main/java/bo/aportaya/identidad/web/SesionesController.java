@@ -165,8 +165,9 @@ public class SesionesController implements SesionesApi {
         salida.setDesafioId(d.id());
         salida.setExpiraEn(d.expiraEn().atOffset(java.time.ZoneOffset.UTC));
         if (d.tipoDeFactor() != null) {
-            salida.setTipoDeFactor(bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp.TipoDeFactorEnum
-                    .fromValue(d.tipoDeFactor()));
+            salida.setTipoDeFactor(
+                    bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp.TipoDeFactorEnum.fromValue(
+                            d.tipoDeFactor()));
         }
         return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
                 .body(salida);

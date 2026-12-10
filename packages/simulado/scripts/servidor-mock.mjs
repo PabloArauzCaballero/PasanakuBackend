@@ -1,3 +1,4 @@
+/* global Response */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 

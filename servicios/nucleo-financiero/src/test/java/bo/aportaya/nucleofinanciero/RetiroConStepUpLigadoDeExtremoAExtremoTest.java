@@ -59,8 +59,8 @@ class RetiroConStepUpLigadoDeExtremoAExtremoTest extends BaseDeBilletera {
 
     /** Lo mismo que hace el controlador: verifica la evidencia contra ESTE retiro y luego lo solicita. */
     private Object retirar(String evidencia, String monto, String clave) {
-        boolean verificado = transaccion.execute(
-                t -> segundoFactor.verificadoPara(e.usuario(), evidencia, ligadura(monto, clave)));
+        boolean verificado =
+                transaccion.execute(t -> segundoFactor.verificadoPara(e.usuario(), evidencia, ligadura(monto, clave)));
         var entrada = new EntradaRetiro(
                 clave,
                 e.cuenta(),
@@ -81,7 +81,8 @@ class RetiroConStepUpLigadoDeExtremoAExtremoTest extends BaseDeBilletera {
     @DisplayName("correcto: la evidencia firmada para ESTE retiro (cuenta, destino, 100.00 BOB, clave) lo deja pasar")
     void conLaLigaduraCorrecta() {
         String clave = "dec11-" + UUID.randomUUID();
-        String evidencia = emisor.ligada(e.usuario(), UUID.randomUUID(), ligadura("100.00", clave).huella());
+        String evidencia = emisor.ligada(
+                e.usuario(), UUID.randomUUID(), ligadura("100.00", clave).huella());
 
         assertThat(retirar(evidencia, "100.00", clave)).isNotNull();
         assertThat(ordenes()).isEqualTo(1);
@@ -91,7 +92,8 @@ class RetiroConStepUpLigadoDeExtremoAExtremoTest extends BaseDeBilletera {
     @DisplayName("invalido: la evidencia de 100.00 BOB usada para 900.00 BOB se rechaza y no se crea la orden")
     void conOtroMonto() {
         String clave = "dec11-" + UUID.randomUUID();
-        String evidencia = emisor.ligada(e.usuario(), UUID.randomUUID(), ligadura("100.00", clave).huella());
+        String evidencia = emisor.ligada(
+                e.usuario(), UUID.randomUUID(), ligadura("100.00", clave).huella());
 
         assertThatThrownBy(() -> retirar(evidencia, "900.00", clave)).isInstanceOf(ErrorDeNegocio.class);
         assertThat(ordenes()).isZero();
@@ -111,7 +113,8 @@ class RetiroConStepUpLigadoDeExtremoAExtremoTest extends BaseDeBilletera {
     @DisplayName("limite: la misma evidencia reutilizada con otra clave no sirve (una evidencia, un retiro)")
     void evidenciaReutilizada() {
         String clave = "dec11-" + UUID.randomUUID();
-        String evidencia = emisor.ligada(e.usuario(), UUID.randomUUID(), ligadura("100.00", clave).huella());
+        String evidencia = emisor.ligada(
+                e.usuario(), UUID.randomUUID(), ligadura("100.00", clave).huella());
         retirar(evidencia, "100.00", clave);
 
         assertThatThrownBy(() -> retirar(evidencia, "100.00", clave + "-2")).isInstanceOf(ErrorDeNegocio.class);
