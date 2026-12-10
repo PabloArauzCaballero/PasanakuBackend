@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/03-aportes-pagos-qr-y-conciliacion
 modulo: "03 — Aportes, Pagos QR y Conciliación"
-relaciones_fk: 51
+relaciones_fk: 50
 ---
 
 # 03 — Aportes, Pagos QR y Conciliación · relaciones
 
-Las **51 claves foráneas** que salen de las tablas de este módulo.
+Las **50 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -19,9 +19,6 @@ Las **51 claves foráneas** que salen de las tablas de este módulo.
 | [[asiento_contable.periodo_contable_id → periodo_contable]] | [[periodo_contable]] | ↗ 13 | sí |
 | [[asiento_contable.registrado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[cierre_diario.cerrado_por → usuario]] | [[usuario]] | ↗ 01 | no |
-| [[comprobante_manual.pago_id → pago]] | [[pago]] | — | no |
-| [[comprobante_manual.revisado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
-| [[comprobante_manual.segunda_revision_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[conciliacion.conciliado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[conciliacion.movimiento_bancario_id → movimiento_bancario]] | [[movimiento_bancario]] | — | sí |
 | [[conciliacion.pago_id → pago]] | [[pago]] | — | no |
@@ -39,6 +36,8 @@ Las **51 claves foráneas** que salen de las tablas de este módulo.
 | [[historial_estado_pago.pago_id → pago]] | [[pago]] | — | no |
 | [[historial_estado_reembolso.ejecutado_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[historial_estado_reembolso.reembolso_id → reembolso]] | [[reembolso]] | — | no |
+| [[historial_estado_webhook.pago_id → pago]] | [[pago]] | — | sí |
+| [[historial_estado_webhook.webhook_id → None]] | [[None]] | — | no |
 | [[intento_pago.orden_cobro_id → orden_cobro]] | [[orden_cobro]] | — | no |
 | [[movimiento_bancario.extracto_id → extracto_bancario]] | [[extracto_bancario]] | — | no |
 | [[movimiento_contable.asiento_id → asiento_contable]] | [[asiento_contable]] | — | no |

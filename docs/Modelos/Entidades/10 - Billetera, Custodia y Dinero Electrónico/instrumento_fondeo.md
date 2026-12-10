@@ -6,7 +6,7 @@ tabla: instrumento_fondeo
 clase: InstrumentoFondeo
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
 clave_primaria: [id]
-columnas: 16
+columnas: 17
 fk_salientes: 1
 fk_entrantes: 2
 append_only: false
@@ -51,7 +51,7 @@ append_only: false
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
-| `usuario_id` | [[usuario]] | ↗ 01 | no | [[instrumento_fondeo.usuario_id → usuario]] |
+| `usuario_id` | [[usuario]] | ↗ 01 | sí | [[instrumento_fondeo.usuario_id → usuario]] |
 
 ## Referenciada por
 

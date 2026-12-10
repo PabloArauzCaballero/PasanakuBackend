@@ -7,7 +7,7 @@ clase: OrdenRetiro
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 21
+columnas: 22
 fk_salientes: 7
 fk_entrantes: 1
 append_only: false
@@ -36,6 +36,7 @@ append_only: false
 | `estado` | VARCHAR(20) | IDX | no | CK, IDX |
 | `mfa_verificado` | BOOLEAN | — | no | — |
 | `requiere_doble_aprobacion` | BOOLEAN | — | no | — |
+| `motivo_retencion` | VARCHAR(30) | — | sí | CK, NULL |
 | `ventana_enfriamiento_hasta` | TIMESTAMPTZ | — | sí | NULL |
 | `cotizacion_id` | UUID | — | sí | NULL, polimorfica |
 | `referencia_proveedor` | VARCHAR(80) | UQ | sí | UQ, NULL |

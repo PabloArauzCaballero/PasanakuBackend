@@ -7,7 +7,7 @@ clase: Organizador
 modulo: "07 — Organizador y Automatización"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 15
+columnas: 16
 fk_salientes: 1
 fk_entrantes: 5
 append_only: false
@@ -30,12 +30,21 @@ append_only: false
 | `grupos_activos` | SMALLINT | — | no | — |
 | `grupos_historicos` | SMALLINT | — | no | — |
 | `monto_administrado_actual` | DECIMAL(16,2) | — | no | — |
+| `moneda` | CHAR(3) | — | sí | NULL |
 | `calificacion_promedio` | DECIMAL(3,2) | — | no | — |
 | `indice_morosidad_cartera` | DECIMAL(5,2) | — | no | — |
 | `fecha_postulacion` | TIMESTAMPTZ | — | no | — |
 | `fecha_habilitacion` | TIMESTAMPTZ | — | sí | NULL |
 | `fecha_suspension` | TIMESTAMPTZ | — | sí | NULL |
 | `version` | INTEGER | — | no | — |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_organizador_moneda` | CHECK | `moneda` |
 
 ## Claves foráneas salientes
 
