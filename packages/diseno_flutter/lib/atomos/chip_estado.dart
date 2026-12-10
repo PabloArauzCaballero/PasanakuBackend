@@ -48,7 +48,7 @@ class ChipEstado extends StatelessWidget {
             Flexible(
               child: Text(
                 texto,
-                overflow: TextOverflow.ellipsis,
+                // Un estado cortado con «…» pierde lo que dice: envuelve en varias líneas.
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: frente,
                   fontWeight: FontWeight.w600,
