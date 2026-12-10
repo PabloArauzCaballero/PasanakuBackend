@@ -159,6 +159,18 @@ public class BandejaDeRecargasRepositorio {
             OffsetDateTime expiraEn,
             Optional<OffsetDateTime> acreditadaEn) {}
 
+    /** Los titulares (personas) de las cuentas listadas, sin repetir: a quien se le deja el rastro de la bandeja. */
+    public List<UUID> titularesDe(DSLContext dsl, java.util.Collection<UUID> cuentas) {
+        if (cuentas.isEmpty()) {
+            return List.of();
+        }
+        return dsl.selectDistinct(DSL.field(DSL.name("usuario_id"), UUID.class))
+                .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
+                .where(DSL.field(DSL.name("id"), UUID.class).in(cuentas))
+                .and(DSL.field(DSL.name("usuario_id"), UUID.class).isNotNull())
+                .fetch(0, UUID.class);
+    }
+
     public record Ficha(Fila fila, Optional<UUID> asientoId, UUID titularId) {}
 
     public record Discrepancia(String tipo, OffsetDateTime detectadaEn) {}
