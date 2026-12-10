@@ -286,49 +286,5 @@ class ReputacionControllerWebTest {
                     .andExpect(status().isForbidden());
             verifyNoInteractions(cu97);
         }
-
-        @Test
-        @DisplayName("CU-70 · compensar un evento de reputación es de SOPORTE: un participante recibe 403")
-        void compensarEsDeSoporte() throws Exception {
-            mvc.perform(post("/reputacion/eventos/{id}/compensacion", USUARIO)
-                            .with(Sesiones.como("PARTICIPANTE"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{}"))
-                    .andExpect(status().isForbidden());
-            verifyNoInteractions(cu70);
-        }
-
-        @Test
-        @DisplayName("CU-74 · revocar la insignia de otra persona es de SOPORTE: un participante recibe 403")
-        void revocarInsigniaEsDeSoporte() throws Exception {
-            mvc.perform(post("/reputacion/insignias/{id}/revocacion", USUARIO)
-                            .with(Sesiones.como("PARTICIPANTE"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{}"))
-                    .andExpect(status().isForbidden());
-            verifyNoInteractions(cu74);
-        }
-
-        @Test
-        @DisplayName("CU-75 · sin sesión con permisos no se revoca el certificado de nadie: 403")
-        void revocarCertificadoSinPermiso() throws Exception {
-            mvc.perform(post("/reputacion/certificados/{codigo}/revocacion", "AY-AAAA-BBBB-CCCC-DDDD")
-                            .with(Sesiones.sinPermisos())
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"motivo\":\"x\"}"))
-                    .andExpect(status().isForbidden());
-            verifyNoInteractions(cu75);
-        }
-
-        @Test
-        @DisplayName("CU-97 · cerrar una alerta de riesgo es de cumplimiento, no de soporte: 403")
-        void cerrarAlertaEsDeCumplimiento() throws Exception {
-            mvc.perform(post("/reputacion/riesgo/alertas/{id}/cierre", USUARIO)
-                            .with(Sesiones.como("SOPORTE"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{}"))
-                    .andExpect(status().isForbidden());
-            verifyNoInteractions(cu97);
-        }
     }
 }

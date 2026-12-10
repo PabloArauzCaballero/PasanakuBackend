@@ -243,7 +243,8 @@ class ComisionesControllerWebTest {
     }
 
     @Test
-    @DisplayName("CU-31 · anotar el cobro de una comisión exige BILLETERA_OPERAR: otro permiso recibe 403 y no se cobra")
+    @DisplayName(
+            "CU-31 · anotar el cobro de una comisión exige BILLETERA_OPERAR: otro permiso recibe 403 y no se cobra")
     void anotarCobroSinPermiso() throws Exception {
         mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
                         .with(Sesiones.como("PARTICIPANTE", "REVERSO_AUTORIZAR"))

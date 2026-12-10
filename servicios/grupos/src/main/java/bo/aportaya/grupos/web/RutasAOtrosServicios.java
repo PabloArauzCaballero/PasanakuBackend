@@ -73,7 +73,8 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
     public ResponseEntity<ActividadEnGrupos> consultarActividad(UUID usuarioId) {
         Traza.marcarCasoDeUso("CU-16", usuarioId.toString());
         var ctx = sesion.actual();
-        // BOLA (H1.S2.M3): «participa de un grupo activo» es un dato de la persona. El cierre de billetera (CU-16) siempre
+        // BOLA (H1.S2.M3): «participa de un grupo activo» es un dato de la persona. El cierre de billetera (CU-16)
+        // siempre
         // pregunta por su propio titular; preguntar por otra persona exige el permiso de terceros (D2), y sin el no se
         // contesta (403): si no, cualquier participante sondeaba la actividad de cualquiera.
         if (!usuarioId.equals(ctx.usuarioId()) && !sesion.permisos().contains("BILLETERA_VER_TERCEROS")) {

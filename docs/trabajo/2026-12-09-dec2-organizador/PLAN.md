@@ -26,7 +26,7 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | OpenAPI de grupos con versión nueva (AP-CU20-02/06 retirados) y CU-20 actualizado | `verificar_criterios.py` verde | `python3 scripts/verificar_criterios.py` → «Sin divergencias» | HECHO |
-| H2.S1.M2 | Retirar CU-90/91/92 de `docs/CasosDeUso` | no quedan referencias vivas | `grep` | TODO — triage 2026-12-09 (dec3, D25): no se retiran solo los documentos mientras `servicios/organizador` conserve los casos de uso, controladores, tablas y semillas de CU-90/91/92 (dejar la documentación sin código —o el código sin documentación— abre la divergencia que `verificar_criterios.py` y la matriz de pruebas existen para impedir). Orden correcto: H4.S1.M2 (contracción con backup restaurado y la decisión sobre publicidad y CU-93, que D25 no nombra) → retirar los casos de uso del servicio con contrato `organizador` v2 → recién entonces los `CU-90/91/92`. Es trabajo de ejecución grande, no una decisión: queda para su propia sesión con el backup de TEST. |
+| H2.S1.M2 | Retirar CU-90/91/92 de `docs/CasosDeUso` | no quedan referencias vivas | `grep` 2026-12-10 (dec6-corr-h12): CU-90/91/92 movidos a `docs/CasosDeUso/retirados/` (con aviso D25) y fuera del índice; `organizador` 2.0.0 ya no los expone (dec5-correcciones-pares), `verificar_criterios.py` «Sin divergencias». Quedan referencias en narrativa (`docs/entidades/07_organizador_automatizacion.md`, `Flujo funcional`, planes históricos) y la marca `CU-90` del cliente `kyc`; CU-93 se conserva (supuesto S1 del plan dec6). Pasa a A MEDIAS por esas referencias. | A MEDIAS |
 
 ## H3 — Pantallas
 | ID | Microtarea | CA | DoD | Estado |
@@ -38,7 +38,7 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | ADR: qué sobrevive del servicio `organizador` | ADR escrito | `docs/Arquitectura/ADR-072 Retiro del organizador profesional.md` (estado: propuesta) | HECHO |
-| H4.S1.M2 | Contraer tablas con `CONTRAER_*` y regenerar | generadores sin diff | scripts | TODO (exige backup restaurado y decisión sobre publicidad y CU-93; no se hizo) |
+| H4.S1.M2 | Contraer tablas con `CONTRAER_*` y regenerar | generadores sin diff | scripts 2026-12-10 (dec6-corr-h12): decisión sobre CU-93 tomada (se conserva) y `publicidad` decidida (S2, sin implementar); sigue TODO porque `CONTRAER_*` aplicado es una acción destructiva que exige respaldo restaurado (97.3.6) y la firma de Pablo. | TODO (exige backup restaurado y decisión sobre publicidad y CU-93; no se hizo) |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
