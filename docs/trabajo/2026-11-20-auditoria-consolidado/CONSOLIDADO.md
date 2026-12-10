@@ -88,26 +88,26 @@ L1 HUECO-006 se descartó como S1 durante la revisión de la propia sesión: que
 Los informes suman unas **79 filas**: L1 14, L2 18, L3 6, L4 17, L5 12 y L6 8. Varias se repiten entre lotes.
 Agrupadas por punto de control real:
 
-| Punto de control | Filas de origen | Clasificación que dieron las sesiones |
-|---|---|---|
-| Declarar el pago o subir un comprobante; marcar como cobrado a mano | L1 AP-01, AP-06, AP-10 · L5 AP-01..04 · L2 AP-03, AP-05 | ELIMINABLE (reemplazar por QR + webhook) |
-| Generar las cuotas del periodo a mano | L1 AP-02 | ELIMINABLE (automatizar) |
-| Admisión humana a un grupo (el organizador propone y backoffice resuelve) | L3 APR-01 · L6 AP-04..06 · L4 APR-17 | ELIMINABLE; `application.yml:74` la marca «DECISION PENDIENTE (negocio y cumplimiento)» |
-| Inicio del grupo y sorteo disparados a mano | L3 APR-02 | ELIMINABLE (ADR-054 D3); hoy **no hay** trabajo programado que los reemplace |
-| Habilitación del organizador profesional / postulaciones | L3 APR-03 · L4 APR-16 · L6 AP-07, AP-08 | DECISIÓN REQUERIDA (A-1) |
-| Autorizar la entrega (R-SEG-04) y ejecutarla a mano | L2 AP-01, AP-02, AP-04 | AP-01: DECISIÓN REQUERIDA · ejecución: ELIMINABLE |
-| Verificar la cuenta destino | L2 AP-06 | DECISIÓN REQUERIDA (A-1) |
-| KYC con revisión humana (la app consulta cada 30 s) | L4 APR-01, APR-12 · L6 AP-01, AP-02 | DECISIÓN REQUERIDA (A-1) |
-| Doble aprobación de retiros a partir de 5000.00 (ADR-049) | L1 AP-08 · L4 APR-07 · L6 AP-03 · L2 AP-17 | DECISIÓN REQUERIDA (A-1). `docs/Cumplimiento.md:170-176` dice que la norma pide niveles de autorización aprobados por el Directorio, no aprobación operación por operación |
-| Quién instruye el pago de un retiro autorizado | L1 AP-14 · L4 FLUJO-FALTANTE-036 | DECISIÓN REQUERIDA; hoy **ningún retiro sale** |
-| Reembolsos, reversos y cierre de billetera con segunda persona | L1 AP-03, AP-09, AP-12 | DECISIÓN REQUERIDA |
-| Bloqueo judicial y requerimientos de la autoridad | L1 AP-11 · L4 APR-11 | CONSERVAR POR NORMA o DECISIÓN REQUERIDA (Cumplimiento) |
-| Diligencia PEP, caso LFT y reporte UIF (analista ≠ revisor) | L4 APR-08..10 | CONSERVAR POR NORMA (`docs/Cumplimiento.md` §2) |
-| Confirmación humana de acciones sensibles (R-ORG-06) | L2 AP-15 · L3 APR-04 | Sanción: CONSERVAR (91.4) · entrega, cobro y cobertura: ELIMINABLE |
-| Descargo, declaración de incumplimiento, aval y restricción | L2 AP-08..11 | Debido proceso: CONSERVAR (91.4); falta decidir quién resuelve sin organizador |
-| Reemplazo de participante, disolución y devolución del fondo | L2 AP-12, AP-13 | DECISIÓN REQUERIDA (ADR-054) |
-| Retiro voluntario de un participante del grupo (`PENDIENTE`, nadie lo aprueba) | L3 APR-06 | ELIMINABLE o DECISIÓN REQUERIDA (A-4) |
-| Gobierno interno (tarifario por comité, ERP, publicidad, reseñas, roles internos) | L5 AP-05..10 · L4 APR-04, APR-14 | CONSERVAR (fuera del circuito); el tarifario es DECISIÓN REQUERIDA |
+| Punto de control | Filas de origen | Clasificación que dieron las sesiones |  Estado dec10 |
+|---|---|---|---|
+| Declarar el pago o subir un comprobante; marcar como cobrado a mano | L1 AP-01, AP-06, AP-10 · L5 AP-01..04 · L2 AP-03, AP-05 | ELIMINABLE (reemplazar por QR + webhook) | RESUELTA: el pago lo confirma el webhook firmado (91.3.1) y `comprobante_manual` ya no está en el modelo |
+| Generar las cuotas del periodo a mano | L1 AP-02 | ELIMINABLE (automatizar) | RESUELTA: la apertura de periodos y obligaciones es un trabajo diario (`AperturaDePeriodosDiaria`) |
+| Admisión humana a un grupo (el organizador propone y backoffice resuelve) | L3 APR-01 · L6 AP-04..06 · L4 APR-17 | ELIMINABLE; `application.yml:74` la marca «DECISION PENDIENTE (negocio y cumplimiento)» | CONSERVADA (D7, supuesto a confirmar con Pablo): sin respuesta a las 48 h escala al backoffice; `CU68EscalamientoDeSolicitudesTest` 4/4 |
+| Inicio del grupo y sorteo disparados a mano | L3 APR-02 | ELIMINABLE (ADR-054 D3); hoy **no hay** trabajo programado que los reemplace | RESUELTA: inicio automático con los cupos completos (`CU69InicioAutomaticoTest` 4/4); el parcial al 75 % es del creador (D25); el sorteo ya no existe (ADR-059) |
+| Habilitación del organizador profesional / postulaciones | L3 APR-03 · L4 APR-16 · L6 AP-07, AP-08 | DECISIÓN REQUERIDA (A-1) | RETIRADA (D25): CU-90/91/92 a `retirados/`, `CONTRAER_H5S1M3` |
+| Autorizar la entrega (R-SEG-04) y ejecutarla a mano | L2 AP-01, AP-02, AP-04 | AP-01: DECISIÓN REQUERIDA · ejecución: ELIMINABLE | RETIRADA para el actor humano: autorizar y emitir responden 410; lo hace el sistema con las barreras de dinero (H3.S2.M1); ejecutar responde 410 |
+| Verificar la cuenta destino | L2 AP-06 | DECISIÓN REQUERIDA (A-1) | NO ES DE ESTE LOTE (decisión A-1 sin tomar); el desembolso automático exige cuenta VERIFICADA y fuera de enfriamiento (91.3.3, `DesembolsoAutomatico`) |
+| KYC con revisión humana (la app consulta cada 30 s) | L4 APR-01, APR-12 · L6 AP-01, AP-02 | DECISIÓN REQUERIDA (A-1) | NO ES DE ESTE LOTE (decisión A-1 sin tomar con Cumplimiento): se conserva hasta que se decida |
+| Doble aprobación de retiros a partir de 5000.00 (ADR-049) | L1 AP-08 · L4 APR-07 · L6 AP-03 · L2 AP-17 | DECISIÓN REQUERIDA (A-1). `docs/Cumplimiento.md:170-176` dice que la norma pide niveles de autorización aprobados por el Directorio, no aprobación operación por operación | RETIRADA: `CONTRAER_F2L4M01` (columna y CHECK quitados) |
+| Quién instruye el pago de un retiro autorizado | L1 AP-14 · L4 FLUJO-FALTANTE-036 | DECISIÓN REQUERIDA; hoy **ningún retiro sale** | RESUELTA: lo instruye el sistema por la orden de desembolso (H3.S2.M1) |
+| Reembolsos, reversos y cierre de billetera con segunda persona | L1 AP-03, AP-09, AP-12 | DECISIÓN REQUERIDA | CONSERVADA de forma real (F1.S2.M1) |
+| Bloqueo judicial y requerimientos de la autoridad | L1 AP-11 · L4 APR-11 | CONSERVAR POR NORMA o DECISIÓN REQUERIDA (Cumplimiento) | CONSERVADA por norma |
+| Diligencia PEP, caso LFT y reporte UIF (analista ≠ revisor) | L4 APR-08..10 | CONSERVAR POR NORMA (`docs/Cumplimiento.md` §2) | CONSERVADA por norma |
+| Confirmación humana de acciones sensibles (R-ORG-06) | L2 AP-15 · L3 APR-04 | Sanción: CONSERVAR (91.4) · entrega, cobro y cobertura: ELIMINABLE | RESUELTA (supuesto a confirmar con Pablo): solo escalar a cobranza exige confirmación; entrega, cobro, mora y liquidación corren solas; CHECK efectivo y prueba de rechazo |
+| Descargo, declaración de incumplimiento, aval y restricción | L2 AP-08..11 | Debido proceso: CONSERVAR (91.4); falta decidir quién resuelve sin organizador | CONSERVADA (91.4): el creador con KYC administra (D25); aval retirado (D13) |
+| Reemplazo de participante, disolución y devolución del fondo | L2 AP-12, AP-13 | DECISIÓN REQUERIDA (ADR-054) | RESUELTA: sustitución automática y disolución por acuerdo (CU-66/CU-67) |
+| Retiro voluntario de un participante del grupo (`PENDIENTE`, nadie lo aprueba) | L3 APR-06 | ELIMINABLE o DECISIÓN REQUERIDA (A-4) | RESUELTA: se liquida solo al cierre (H3.S4.M4); nadie lo aprueba |
+| Gobierno interno (tarifario por comité, ERP, publicidad, reseñas, roles internos) | L5 AP-05..10 · L4 APR-04, APR-14 | CONSERVAR (fuera del circuito); el tarifario es DECISIÓN REQUERIDA | CONSERVADA (fuera del circuito) |
 
 ## 6. Inventario unificado de respaldo y cobertura
 

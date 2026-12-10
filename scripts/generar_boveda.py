@@ -72,7 +72,7 @@ OVERRIDES = {
     "obligacion_id": "obligacion_aporte", "obligacion_origen_id": "obligacion_aporte",
     "registro_id": "registro_incumplimiento", "registro_origen_id": "registro_incumplimiento",
     "fondo_id": "fondo_garantia", "deuda_id": "deuda_participante",
-    "cobertura_id": "cobertura_incumplimiento", "aval_id": "aval_participante",
+    "cobertura_id": "cobertura_incumplimiento",
     "gestion_id": "gestion_cobranza", "estrategia_id": "estrategia_cobranza",
     "matriz_id": "matriz_sancion",
     "politica_mora_id": "politica_mora", "politica_sancion_id": "politica_sancion",
