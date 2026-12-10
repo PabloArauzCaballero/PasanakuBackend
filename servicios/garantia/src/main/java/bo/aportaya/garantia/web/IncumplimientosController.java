@@ -1,6 +1,7 @@
 package bo.aportaya.garantia.web;
 
 import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
+import bo.aportaya.garantia.aplicacion.CU25DeclararConLosHechosDeSuDueno;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
@@ -35,6 +36,7 @@ import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -51,6 +53,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     private final ReclamosEnCurso reclamos;
     private final SesionDeLaPeticion sesion;
     private final ObjectProvider<ConsultarAtrasosDelGrupo> atrasos;
+    private ObjectProvider<CU25DeclararConLosHechosDeSuDueno> declaracion;
 
     public IncumplimientosController(
             CU25DeclararIncumplimiento cu25,
@@ -71,6 +74,12 @@ public class IncumplimientosController implements IncumplimientosApi {
         this.atrasos = atrasos;
     }
 
+    /** H1.S2.M2: declarar lee el saldo y los dias de mora de aportes. Por setter: el constructor no cambia. */
+    @Autowired
+    void conDeclaracionDeSuDueno(ObjectProvider<CU25DeclararConLosHechosDeSuDueno> declaracion) {
+        this.declaracion = declaracion;
+    }
+
     @Override
     @Permiso("SERVICIO_TRANSPARENCIA")
     public ResponseEntity<AtrasosDelGrupo> consultarAtrasosDelGrupo(UUID grupoId) {
@@ -82,26 +91,26 @@ public class IncumplimientosController implements IncumplimientosApi {
     public ResponseEntity<SalidaDeclaracion> declararIncumplimiento(UUID idempotencyKey, EntradaDeclaracion cuerpo) {
         Traza.marcarCasoDeUso("CU-25", cuerpo.getCodigoExpediente());
 
-        var salida = cu25.declarar(
-                new CU25DeclararIncumplimiento.EntradaDeclaracion(
-                        cuerpo.getCodigoExpediente(),
-                        cuerpo.getUsuarioId(),
-                        cuerpo.getParticipanteId(),
-                        cuerpo.getGrupoId(),
-                        cuerpo.getPeriodoId(),
-                        cuerpo.getCupoId(),
-                        cuerpo.getObligacionId(),
-                        cuerpo.getTipo().getValue(),
-                        cuerpo.getSeveridad().getValue(),
-                        cuerpo.getOrigenDeteccion().getValue(),
-                        MapeoDeGarantia.dinero(cuerpo.getMontoInvolucrado()),
-                        cuerpo.getDiasMora(),
-                        Boolean.TRUE.equals(cuerpo.getAfectoALaEntrega()),
-                        cuerpo.getTipoDeEvidencia().getValue(),
-                        cuerpo.getDescripcionDeLaEvidencia(),
-                        cuerpo.getUrlDeLaEvidencia(),
-                        cuerpo.getHashDeLaEvidencia()),
-                sesion.actual());
+        var salida = declaracion
+                .getObject()
+                .declarar(
+                        new CU25DeclararConLosHechosDeSuDueno.Pedido(
+                                cuerpo.getCodigoExpediente(),
+                                cuerpo.getUsuarioId(),
+                                cuerpo.getParticipanteId(),
+                                cuerpo.getGrupoId(),
+                                cuerpo.getPeriodoId(),
+                                cuerpo.getCupoId(),
+                                cuerpo.getObligacionId(),
+                                cuerpo.getTipo().getValue(),
+                                cuerpo.getSeveridad().getValue(),
+                                cuerpo.getOrigenDeteccion().getValue(),
+                                Boolean.TRUE.equals(cuerpo.getAfectoALaEntrega()),
+                                cuerpo.getTipoDeEvidencia().getValue(),
+                                cuerpo.getDescripcionDeLaEvidencia(),
+                                cuerpo.getUrlDeLaEvidencia(),
+                                cuerpo.getHashDeLaEvidencia()),
+                        sesion.actual());
 
         var respuesta = new SalidaDeclaracion();
         respuesta.setExpedienteId(salida.expedienteId());

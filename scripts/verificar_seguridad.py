@@ -13,7 +13,7 @@ documento. Acá se comprueba lo que se puede comprobar hoy, y lo que todavía no
 —pruebas de intrusión, gestión de llaves, DLP— está declarado como brecha en
 docs/Seguridad.md §7 en vez de figurar como control cumplido.
 
-Seis bloques:
+Ocho bloques (el 8, H1.S2.M3: la matriz negativa por objeto):
 
   1 · EL ESTÁNDAR ES COHERENTE   toda fila de control declara cómo se verifica, y
                                  toda restricción que cita existe de verdad
@@ -516,6 +516,22 @@ def bloque_7():
         print(f"  ({revisados} archivos revisados; {len(bloquean)} bloquean, {len(pendientes)} son aviso)")
 
 
+def bloque_8():
+    """H1.S2.M3: la matriz negativa por objeto (BOLA) es parte de este gate, no un verificador aparte que se olvida."""
+    print("\n=== 8 · MATRIZ NEGATIVA POR OBJETO (BOLA) ===")
+    import subprocess
+
+    guion = RAIZ / "scripts" / "verificar_matriz_negativa.py"
+    if not guion.is_file():
+        falla("falta scripts/verificar_matriz_negativa.py")
+        return
+    for argumentos, que in (([str(guion), "--self-test"], "autoprueba de tres niveles"), ([str(guion)], "sin huecos y bajo el tope")):
+        r = subprocess.run([sys.executable, *argumentos], capture_output=True, text=True, cwd=RAIZ)
+        ultima = (r.stdout.strip().splitlines() or [""])[-1]
+        check(r.returncode == 0, f"matriz negativa · {que}: {ultima}",
+              f"matriz negativa · {que}: {ultima or r.stderr.strip()[:200]}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--estricto", action="store_true",
@@ -530,6 +546,7 @@ def main():
     bloque_5()
     bloque_6()
     bloque_7()
+    bloque_8()
 
     print()
     if errores:

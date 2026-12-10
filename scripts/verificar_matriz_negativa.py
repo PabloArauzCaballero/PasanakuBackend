@@ -105,6 +105,10 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     ("publicidad", "listarResenasDelPortal"): ("CU141RechazosTest.java", "listarInvisible"),
     ("publicidad", "sugerirAlSocio"): ("CU142RechazosTest.java", "socioNoActivo"),
     ("publicidad", "subirDocumentoDeSocio"): ("CU143DocumentosDelExpedienteTest.java", "expedienteAjeno"),
+    ("publicidad", "verificarSocioComercial"): ("VerificarSocioComercialWebTest.java", "verificarAjeno"),
+    # dec9 lote1 (H1.S2.M2): la lectura de servicio de aportes (saldo y dias de mora de una obligacion) solo la pide la
+    # identidad SERVICIO_GARANTIA: otra identidad de servicio o una persona recibe 403 sin leer nada, sin token 401.
+    ("aportes", "consultarHechosDeLaObligacion"): ("HechosDeLaObligacionPactoWebTest.java", "otrasIdentidades"),
     # dec9 lote1 (H1.S2.M3, BOLA): el organizador de OTRO grupo no aprueba ni anota la ejecucion de la tarea (404 igual que
     # una inexistente, D4). La capa web fija que el guardia corre antes del caso de uso; CUAdministradorDelGrupoTest lo
     # decide contra la base real y un doble de `grupos` en tres niveles.

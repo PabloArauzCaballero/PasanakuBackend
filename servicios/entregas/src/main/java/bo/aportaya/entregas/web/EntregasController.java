@@ -6,7 +6,6 @@ import bo.aportaya.entregas.web.generado.EntregasApi;
 import bo.aportaya.entregas.web.generado.modelo.EjecutarEntregaRequest;
 import bo.aportaya.entregas.web.generado.modelo.EntradaAutorizacionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.EntradaFondeoDelPozo;
-import bo.aportaya.entregas.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.entregas.web.generado.modelo.MiCobro;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregas;
 import bo.aportaya.entregas.web.generado.modelo.SalidaAutorizacion;
@@ -134,7 +133,7 @@ public class EntregasController implements EntregasApi {
     @Deprecated
     @Override
     @Permiso("ENTREGA_EJECUTAR")
-    public ResponseEntity<SalidaLiquidacion> liquidarEntrega(UUID idempotencyKey, EntradaLiquidacion cuerpo) {
+    public ResponseEntity<SalidaLiquidacion> liquidarEntrega(UUID idempotencyKey) {
         throw new OperacionRetirada(
                 CodigoError.de(22, 10),
                 "La entrega ya no se liquida con importes del pedido: sale del fondeo del pozo.");

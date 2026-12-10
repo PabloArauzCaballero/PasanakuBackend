@@ -2,8 +2,8 @@ package bo.aportaya.garantia.web;
 
 import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
+import bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
-import bo.aportaya.garantia.dominio.CuadreDeDisolucion;
 import bo.aportaya.garantia.web.generado.GarantiaApi;
 import bo.aportaya.garantia.web.generado.modelo.AprobarReemplazo200Response;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDevolucionFondo;
@@ -18,6 +18,8 @@ import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,6 +39,7 @@ public class GarantiaController implements GarantiaApi {
     private final CU67DisolverGrupo cu67;
     private final SesionDeLaPeticion sesion;
     private final AdministradorDelGrupo administrador;
+    private ObjectProvider<CU67DisolverConCifrasDeSusDuenos> disolucion;
 
     public GarantiaController(
             CU66ReemplazarParticipante cu66,
@@ -47,6 +50,12 @@ public class GarantiaController implements GarantiaApi {
         this.cu67 = cu67;
         this.sesion = sesion;
         this.administrador = administrador;
+    }
+
+    /** H1.S2.M2: disolver lee las cifras de sus duenos (aportes, entregas, mayor). Por setter: el constructor no cambia. */
+    @Autowired
+    void conCifrasDeSusDuenos(ObjectProvider<CU67DisolverConCifrasDeSusDuenos> disolucion) {
+        this.disolucion = disolucion;
     }
 
     /**
@@ -88,21 +97,9 @@ public class GarantiaController implements GarantiaApi {
         Traza.marcarCasoDeUso("CU-67", grupoId.toString());
         administrador.exigirDelGrupo(grupoId, 67, sesion.actual());
 
-        var salida = cu67.iniciar(
-                new CU67DisolverGrupo.EntradaDisolucion(
-                        grupoId,
-                        cuerpo.getCausal().getValue(),
-                        cuerpo.getMotivo(),
-                        MapeoDeGarantia.dinero(cuerpo.getTotalAportado()),
-                        MapeoDeGarantia.dinero(cuerpo.getTotalEntregado()),
-                        MapeoDeGarantia.dinero(cuerpo.getMasaDisponible()),
-                        cuerpo.getPosiciones().stream()
-                                .map(p -> new CuadreDeDisolucion.Posicion(
-                                        p.getParticipanteId(),
-                                        MapeoDeGarantia.dinero(p.getAportado()),
-                                        MapeoDeGarantia.dinero(p.getRecibido())))
-                                .toList()),
-                sesion.actual());
+        var salida = disolucion
+                .getObject()
+                .iniciar(grupoId, cuerpo.getCausal().getValue(), cuerpo.getMotivo(), sesion.actual());
 
         var respuesta = new SalidaDisolucion();
         respuesta.setDisolucionId(salida.disolucionId());

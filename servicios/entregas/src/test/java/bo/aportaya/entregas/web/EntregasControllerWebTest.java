@@ -97,42 +97,37 @@ class EntregasControllerWebTest {
 
         @Test
         @DisplayName(
-                "F1.L2.M09 · 400: EFECTIVO_ORGANIZADOR ya no es un metodo del contrato (el organizador no es caja)")
-        void efectivoAlOrganizadorNoExiste() throws Exception {
-            mvc.perform(post("/entregas")
-                            .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO_VALIDO.replace("TRANSFERENCIA_BANCARIA", "EFECTIVO_ORGANIZADOR")))
-                    .andExpect(status().isBadRequest());
+                "H1.S2.M2 · 410 sin leer el cuerpo: aunque traiga bruto, recaudado y deducciones, EFECTIVO_ORGANIZADOR, un metodo"
+                        + " inventado o una fecha rota, el servidor no acepta importes del pedido (5.0.0) ni llama al caso de uso")
+        void elCuerpoYaNoSeLee() throws Exception {
+            for (String cuerpo : new String[] {
+                CUERPO_VALIDO,
+                CUERPO_VALIDO.replace("TRANSFERENCIA_BANCARIA", "EFECTIVO_ORGANIZADOR"),
+                CUERPO_VALIDO.replace("TRANSFERENCIA_BANCARIA", "EN_SOBRE_DE_PAPEL"),
+                CUERPO_VALIDO.replace("2026-04-01", "31/04/2026"),
+                "no es json",
+                ""
+            }) {
+                mvc.perform(post("/entregas")
+                                .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
+                                .header("Idempotency-Key", CLAVE)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(cuerpo))
+                        .andExpect(status().isGone())
+                        .andExpect(jsonPath("$.codigo").value("AP-CU22-10"));
+            }
             verifyNoInteractions(cu22);
         }
 
         @Test
-        @DisplayName("400: un metodo de desembolso que el contrato no enumera")
-        void enumFueraDelContrato() throws Exception {
-            mvc.perform(post("/entregas")
-                            .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO_VALIDO.replace("TRANSFERENCIA_BANCARIA", "EN_SOBRE_DE_PAPEL")))
-                    .andExpect(status().isBadRequest());
-
-            // El caso de uso ni se entera: una entrada que el contrato rechaza no
-            // llega a la regla de negocio.
-            verifyNoInteractions(cu22);
-        }
-
-        @Test
-        @DisplayName("400: una fecha que no es una fecha")
-        void fechaInvalida() throws Exception {
-            mvc.perform(post("/entregas")
-                            .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO_VALIDO.replace("2026-04-01", "31/04/2026")))
-                    .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu22);
+        @DisplayName(
+                "H1.S2.M2 · el contrato ya no declara el cuerpo de la liquidacion: sin ESQUEMA de importes del cliente")
+        void elContratoNoDeclaraLosImportesDelCliente() throws Exception {
+            var yaml =
+                    java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/openapi/entregas.yaml"));
+            org.assertj.core.api.Assertions.assertThat(yaml)
+                    .doesNotContain("EntradaLiquidacion:")
+                    .doesNotContain("DeduccionEntrega:");
         }
     }
 

@@ -86,10 +86,20 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 4.4.0
+  version: 5.0.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.0.0 (2026-12-10) · H1.S2.M2 (los datos de negocio se leen de su dueno, no del cliente; supuesto a confirmar con Pablo).
+    INCOMPATIBLE en la FORMA y sin efecto en el comportamiento (reglas 96.4.1 y 98.1.3): `liquidarEntrega` (POST /entregas,
+    410 AP-CU22-10 desde 2.2.0, nunca funciona) pierde su cuerpo y el esquema `EntradaLiquidacion` se retira del contrato.
+    Eran los ultimos campos de negocio que afirmaba el cliente: `bruto`, `recaudado` y `deducciones`. El bruto y el recaudado
+    salen del fondeo del pozo y de `aportes` (`consultarRecaudoDelPeriodo`, `RecaudoPorHttp`: lectura con timeout y circuit
+    breaker, pacto `aportes-entregas-periodo-recaudado`, doble en tres niveles) y las deducciones son lineas que el servidor
+    calcula (H3.S2.M1, `EntregaAutomatica`); ninguna se acepta del pedido. La ruta sigue respondiendo 410 sin leer el cuerpo:
+    un cliente viejo que aun mande uno recibe 410, no 400. Se borra la ruta cuando la telemetria no muestre llamadas.
 
 
     4.4.0 (2026-12-10) · H2.S1.M9 (retiro de la «cobertura del fondo» vieja, supuesto a confirmar con Pablo). COMPATIBLE y
@@ -591,11 +601,6 @@ paths:
         su turno. Cada deduccion viaja con su tipo y su origen.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaLiquidacion' }
       responses:
         '410':
           $ref: '#/components/responses/Retirada'
@@ -1325,44 +1330,6 @@ components:
         motivo:
           type: string
           description: en texto; negar sin explicar convierte una medida de seguridad en una falla
-    DeduccionEntrega:
-      type: object
-      additionalProperties: false
-      required: [tipo, descripcion, monto, esObligatoria]
-      properties:
-        tipo:
-          type: string
-          enum: [AJUSTE_ACORDADO, APORTE_PROPIO_DEL_PERIODO, COMISION_PLATAFORMA,
-                 COSTO_TRANSFERENCIA, DEUDA_VENCIDA_PROPIA, RECARGO_MORA_PROPIO,
-                 REPOSICION_FONDO_GARANTIA, RETENCION_IMPUESTO]
-        descripcion: { type: string, maxLength: 200 }
-        monto:       { $ref: '#/components/schemas/Dinero' }
-        referenciaOrigenId:
-          type: [string, 'null']
-          format: uuid
-          description: la fila que justifica el descuento. Sin ella la deduccion no se puede auditar
-        esObligatoria: { type: boolean }
-    EntradaLiquidacion:
-      type: object
-      additionalProperties: false
-      required: [grupoId, periodoId, turnoId, cupoId, beneficiarioId, bruto, recaudado,
-                 deducciones, metodoDesembolso, fechaProgramada]
-      properties:
-        grupoId:        { type: string, format: uuid }
-        periodoId:      { type: string, format: uuid }
-        turnoId:        { type: string, format: uuid }
-        cupoId:         { type: string, format: uuid }
-        beneficiarioId: { type: string, format: uuid }
-        bruto:     { $ref: '#/components/schemas/Dinero' }
-        recaudado: { $ref: '#/components/schemas/Dinero' }
-        deducciones:
-          type: array
-          items: { $ref: '#/components/schemas/DeduccionEntrega' }
-        metodoDesembolso:
-          type: string
-          # Sin EFECTIVO_ORGANIZADOR desde 2.2.0: el organizador no es caja (RN-18, regla 91.5).
-          enum: [BILLETERA_MOVIL, COMPENSACION_INTERNA, QR_ENVIO, TRANSFERENCIA_BANCARIA]
-        fechaProgramada: { type: string, format: date }
     SalidaLiquidacion:
       type: object
       additionalProperties: false

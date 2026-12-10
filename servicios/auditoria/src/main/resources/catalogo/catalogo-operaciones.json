@@ -2574,6 +2574,154 @@
     }
   },
   {
+    "id": "src-consultarHechosDeLaObligacion",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/aportes/obligaciones/{obligacionId}/hechos",
+    "operationId": "consultarHechosDeLaObligacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "El saldo pendiente y los dias de mora de una obligacion, calculados por su dueno",
+    "explicacionNegocio": "Lo que `garantia` necesita para declarar un incumplimiento sin que quien lo pide afirme el monto ni los dias de mora (regla 98.1.1, 91.1.5): el saldo pendiente exacto (esperado + recargo - pagado - condonado, nunca negativo) con su moneda, y los DIAS DE MORA = dias entre el fin de la gracia y hoy (reloj del servidor), 0 si la gracia no vencio o la obligacion esta saldada. Con el grupo, el periodo, el cupo y el participante de la obligacion para que quien declara compruebe que lo que dice coincide. Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion que no existe es 404 sin cuerpo.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarHechosDeLaObligacion",
+      "campos": [
+        {
+          "nombre": "obligacionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro obligacionId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "HechosDeLaObligacion",
+      "campos": [
+        {
+          "nombre": "obligacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo obligacionId de la operación"
+        },
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "periodoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoId de la operación"
+        },
+        {
+          "nombre": "cupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cupoId de la operación"
+        },
+        {
+          "nombre": "participanteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo participanteId de la operación"
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "saldoPendiente",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldoPendiente de la operación"
+        },
+        {
+          "nombre": "diasMora",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "dias desde el fin de la gracia hasta hoy; 0 si no esta vencida o esta saldada"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "obligacionId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tipo": "Ejemplo de texto",
+      "estado": "Ejemplo de texto",
+      "saldoPendiente": {
+        "monto": {},
+        "moneda": {}
+      },
+      "diasMora": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarHechosDeLaObligacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-generarObligacionesDelPeriodo",
     "servicio": "src",
     "metodo": "POST",
@@ -15797,77 +15945,14 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "EntradaLiquidacion",
+      "nombre": "Parametros_liquidarEntrega",
       "campos": [
         {
-          "nombre": "grupoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo grupoId de la operación"
-        },
-        {
-          "nombre": "periodoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo periodoId de la operación"
-        },
-        {
-          "nombre": "turnoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo turnoId de la operación"
-        },
-        {
-          "nombre": "cupoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cupoId de la operación"
-        },
-        {
-          "nombre": "beneficiarioId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo beneficiarioId de la operación"
-        },
-        {
-          "nombre": "bruto",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo bruto de la operación"
-        },
-        {
-          "nombre": "recaudado",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo recaudado de la operación"
-        },
-        {
-          "nombre": "deducciones",
-          "tipo": "array",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo deducciones de la operación"
-        },
-        {
-          "nombre": "metodoDesembolso",
+          "nombre": "param",
           "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: BILLETERA_MOVIL, COMPENSACION_INTERNA, QR_ENVIO, TRANSFERENCIA_BANCARIA",
-          "descripcion": "Campo metodoDesembolso de la operación"
-        },
-        {
-          "nombre": "fechaProgramada",
-          "tipo": "string (date)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo fechaProgramada de la operación"
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
         }
       ]
     },
@@ -15912,24 +15997,7 @@
       ]
     },
     "payloadEjemplo": {
-      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "cupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "beneficiarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "bruto": {
-        "monto": {},
-        "moneda": {}
-      },
-      "recaudado": {
-        "monto": {},
-        "moneda": {}
-      },
-      "deducciones": [
-        {}
-      ],
-      "metodoDesembolso": "BILLETERA_MOVIL",
-      "fechaProgramada": "2026-10-20"
+      "null": "1"
     },
     "payloadRespuesta": {
       "entregaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -20794,7 +20862,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Declarar un incumplimiento con su evidencia",
-    "explicacionNegocio": "Declarar que alguien incumplio tiene consecuencias reales: le bloquea grupos, lo pone en una lista, le genera una deuda. El expediente nace NOTIFICADO y con su plazo de descargo GUARDADO (R-GAR-01) — enterarse despues de que el plazo empezo a correr es no tener plazo. La evidencia es inmutable (R-GAR-02).",
+    "explicacionNegocio": "Declarar que alguien incumplio tiene consecuencias reales: le bloquea grupos, lo pone en una lista, le genera una deuda. El expediente nace NOTIFICADO y con su plazo de descargo GUARDADO (R-GAR-01) — enterarse despues de que el plazo empezo a correr es no tener plazo. La evidencia es inmutable (R-GAR-02). El monto involucrado y los dias de mora NO los afirma quien declara: los lee el servidor de `aportes` (5.0.0).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -20883,20 +20951,6 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: ALERTA_DE_RIESGO, AUDITORIA_INTERNA, AUTOMATICO_CONCILIACION, AUTOMATICO_VENCIMIENTO",
           "descripcion": "Campo origenDeteccion de la operación"
-        },
-        {
-          "nombre": "montoInvolucrado",
-          "tipo": "DineroEntrada",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Un importe que MANDA el cliente: nunca negativo (F1.L2.M04, regla 91.2.2). El signo lo da la operacion, no el numero. `Dinero` admite signo porque tambien describe saldos que se devuelven."
-        },
-        {
-          "nombre": "diasMora",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Mín: 0",
-          "descripcion": "Campo diasMora de la operación"
         },
         {
           "nombre": "afectoALaEntrega",
@@ -20992,11 +21046,6 @@
       "tipo": "ABANDONO_DE_GRUPO",
       "severidad": "LEVE",
       "origenDeteccion": "ALERTA_DE_RIESGO",
-      "montoInvolucrado": {
-        "monto": {},
-        "moneda": {}
-      },
-      "diasMora": 0,
       "afectoALaEntrega": true,
       "tipoDeEvidencia": "ACTA_ACUERDO",
       "descripcionDeLaEvidencia": "Ejemplo de texto",
@@ -22644,35 +22693,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 400",
-          "descripcion": "obligatorio. Un grupo se disuelve por algo, y ese algo tiene que quedar dicho para los que pierden con la decision"
-        },
-        {
-          "nombre": "totalAportado",
-          "tipo": "DineroEntrada",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Un importe que MANDA el cliente: nunca negativo (F1.L2.M04, regla 91.2.2). El signo lo da la operacion, no el numero. `Dinero` admite signo porque tambien describe saldos que se devuelven."
-        },
-        {
-          "nombre": "totalEntregado",
-          "tipo": "DineroEntrada",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Un importe que MANDA el cliente: nunca negativo (F1.L2.M04, regla 91.2.2). El signo lo da la operacion, no el numero. `Dinero` admite signo porque tambien describe saldos que se devuelven."
-        },
-        {
-          "nombre": "masaDisponible",
-          "tipo": "DineroEntrada",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Un importe que MANDA el cliente: nunca negativo (F1.L2.M04, regla 91.2.2). El signo lo da la operacion, no el numero. `Dinero` admite signo porque tambien describe saldos que se devuelven."
-        },
-        {
-          "nombre": "posiciones",
-          "tipo": "array",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo posiciones de la operación"
+          "descripcion": "obligatorio. Un grupo se disuelve por algo, y ese algo tiene que quedar dicho para los que pierden con la decision. Las cifras (lo aportado, lo recibido, la masa y la posicion de cada participante) NO las manda quien disuelve: las lee `garantia` de aportes, entregas y el mayor (5.0.0)."
         }
       ]
     },
@@ -22732,22 +22753,7 @@
     },
     "payloadEjemplo": {
       "causal": "ACUERDO",
-      "motivo": "Ejemplo de texto",
-      "totalAportado": {
-        "monto": {},
-        "moneda": {}
-      },
-      "totalEntregado": {
-        "monto": {},
-        "moneda": {}
-      },
-      "masaDisponible": {
-        "monto": {},
-        "moneda": {}
-      },
-      "posiciones": [
-        {}
-      ]
+      "motivo": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "disolucionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",

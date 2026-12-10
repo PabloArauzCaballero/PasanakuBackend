@@ -26,6 +26,8 @@
 #   AP-CU25-08  APELA_UN_TERCERO      · reservado: apelar un expediente ajeno es 404 AP-CU25-02 (D4, no revela que existe)
 #   AP-CU25-09  MISMO_RESOLUTOR       · apelacion: la resuelve quien resolvio el descargo (cuatro ojos)
 #   AP-CU25-10  SIN_APELACION         · apelacion: no existe o ya fue resuelta
+#   AP-CU25-20  HECHOS_NO_DISPONIBLES · 503 al declarar: `aportes` no respondio con el saldo y los dias de mora de la obligacion (falla cerrado)
+#   AP-CU25-22  OBLIGACION_NO_COINCIDE · 422 al declarar: la obligacion no existe, o el grupo, periodo, cupo o participante del cuerpo no son los suyos
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -67,6 +69,7 @@
 #   AP-CU67-02  ENTREGA_EN_CURSO      · aca: no hay participantes que liquidar
 #   AP-CU67-03  LIQUIDACION_NO_CUADRA · la masa no alcanza para lo que hay que devolver
 #   AP-CU67-04  GRUPO_YA_DISUELTO     · la disolucion no estaba lista para cerrarse
+#   AP-CU67-05  CIFRAS_NO_DISPONIBLES · 503 al disolver: alguno de los duenos (aportes, entregas, nucleo-financiero) no respondio (falla cerrado)
 #
 #
 # CU-23 (respaldo empresarial) · Reservar, cubrir y recuperar con la empresa (carril C, H7/H8)
@@ -86,10 +89,22 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 4.0.0
+  version: 5.0.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.0.0 (2026-12-10) · H1.S2.M2 (los datos de negocio se leen de su dueno, no del cliente; supuesto a confirmar con
+    Pablo). INCOMPATIBLE (reglas 96.4.1 y 98.1.3), con la convivencia que cabe porque el servicio que mas los consume es el
+    backoffice, que ya no los mandaba: (1) `EntradaDeclaracion` pierde `montoInvolucrado` y `diasMora`: el saldo pendiente y
+    los dias de mora los lee `garantia` de `aportes` (`GET /aportes/obligaciones/{id}/hechos`, pacto
+    `garantia-aportes-hechos-de-la-obligacion`) y comprueba que el grupo, el periodo, el cupo y el participante del cuerpo
+    sean los de la obligacion (422 AP-CU25-22); sin respuesta de `aportes` no se declara nada (503 AP-CU25-20, reintentable).
+    (2) `EntradaDisolucion` pierde `totalAportado`, `totalEntregado`, `masaDisponible` y `posiciones`: las lee `garantia` de
+    sus tres duenos (`aportes`, `entregas` y `nucleo-financiero`, pactos `garantia-*-del-grupo`); sin respuesta de alguno no se
+    calcula ni se guarda nada (503 AP-CU67-05). Un cliente viejo que siga mandando esos campos recibe 400 (`additionalProperties:
+    false`): se corrige quitandolos. Clientes Angular y Dart regenerados; el backoffice no los mandaba.
 
 
     1.1.0 (2026-11-21) · `cubrirIncumplimiento` (F1.L2.M02), `ejecutarAval` (F2.L2.M04, P-03) y
@@ -152,6 +167,7 @@ paths:
         pone en una lista, le genera una deuda. El expediente nace NOTIFICADO y con su
         plazo de descargo GUARDADO (R-GAR-01) — enterarse despues de que el plazo
         empezo a correr es no tener plazo. La evidencia es inmutable (R-GAR-02).
+        El monto involucrado y los dias de mora NO los afirma quien declara: los lee el servidor de `aportes` (5.0.0).
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -166,6 +182,13 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDeclaracion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '503':
+          description: >-
+            `aportes` no respondio con el saldo pendiente y los dias de mora de la obligacion (AP-CU25-20). Falla cerrado: no
+            se abre ningun expediente; es reintentable (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
     get:
       operationId: listarDescargosPendientes    # CU-25 (P-12)
       summary: Los expedientes con un descargo presentado que todavia nadie resolvio
@@ -590,8 +613,9 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '503':
           description: >-
-            `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU67-06). Falla cerrado, nada
-            cambio; es reintentable (cabecera Retry-After).
+            `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU67-06), o alguno de los duenos de las
+            cifras (`aportes`, `entregas`, `nucleo-financiero`) no respondio (AP-CU67-05). Falla cerrado, nada cambio; es
+            reintentable (cabecera Retry-After).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -697,8 +721,7 @@ components:
       type: object
       additionalProperties: false
       required: [codigoExpediente, usuarioId, participanteId, grupoId, obligacionId, tipo,
-                 severidad, origenDeteccion, montoInvolucrado, diasMora, tipoDeEvidencia,
-                 descripcionDeLaEvidencia]
+                 severidad, origenDeteccion, tipoDeEvidencia, descripcionDeLaEvidencia]
       properties:
         codigoExpediente: { type: string, maxLength: 20 }
         usuarioId:        { type: string, format: uuid }
@@ -719,8 +742,6 @@ components:
           type: string
           enum: [ALERTA_DE_RIESGO, AUDITORIA_INTERNA, AUTOMATICO_CONCILIACION,
                  AUTOMATICO_VENCIMIENTO, REPORTE_DE_ORGANIZADOR, REPORTE_DE_PARTICIPANTE]
-        montoInvolucrado: { $ref: '#/components/schemas/DineroEntrada' }
-        diasMora:         { type: integer, minimum: 0 }
         afectoALaEntrega: { type: boolean, default: false }
         tipoDeEvidencia:
           type: string
@@ -997,16 +1018,6 @@ components:
         deudaAsumidaPorElEntrante:  { $ref: '#/components/schemas/Dinero' }
         deudaRetenidaPorElSaliente: { $ref: '#/components/schemas/Dinero' }
         esNuevo: { type: boolean }
-    PosicionDeParticipante:
-      type: object
-      additionalProperties: false
-      required: [participanteId, aportado, recibido]
-      properties:
-        participanteId: { type: string, format: uuid }
-        aportado:       { $ref: '#/components/schemas/DineroEntrada' }
-        recibido:
-          allOf: [{ $ref: '#/components/schemas/DineroEntrada' }]
-          description: lo que ya cobro de su turno. Sin esto, disolver premia al que llego primero
     LiquidacionDeParticipante:
       type: object
       additionalProperties: false
@@ -1020,7 +1031,7 @@ components:
     EntradaDisolucion:
       type: object
       additionalProperties: false
-      required: [causal, motivo, totalAportado, totalEntregado, masaDisponible, posiciones]
+      required: [causal, motivo]
       properties:
         causal: { type: string, enum: [ACUERDO, CAUSA_GRAVE, MORA_GENERALIZADA, SIN_REEMPLAZO] }
         motivo:
@@ -1029,14 +1040,8 @@ components:
           maxLength: 400
           description: >-
             obligatorio. Un grupo se disuelve por algo, y ese algo tiene que quedar dicho
-            para los que pierden con la decision
-        totalAportado:  { $ref: '#/components/schemas/DineroEntrada' }
-        totalEntregado: { $ref: '#/components/schemas/DineroEntrada' }
-        masaDisponible: { $ref: '#/components/schemas/DineroEntrada' }
-        posiciones:
-          type: array
-          minItems: 1
-          items: { $ref: '#/components/schemas/PosicionDeParticipante' }
+            para los que pierden con la decision. Las cifras (lo aportado, lo recibido, la masa y la posicion de cada
+            participante) NO las manda quien disuelve: las lee `garantia` de aportes, entregas y el mayor (5.0.0).
     SalidaDisolucion:
       type: object
       additionalProperties: false

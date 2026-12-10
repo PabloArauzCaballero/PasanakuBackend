@@ -2043,10 +2043,6 @@
             "method": "POST",
             "header": [
               {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}",
                 "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
@@ -2065,15 +2061,6 @@
                 "entregas"
               ],
               "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"periodoId\": \"{{periodoId}}\",\n  \"turnoId\": \"{{turnoId}}\",\n  \"cupoId\": \"{{cupoId}}\",\n  \"beneficiarioId\": \"{{beneficiarioId}}\",\n  \"bruto\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"recaudado\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"deducciones\": [\n    {\n      \"tipo\": \"AJUSTE_ACORDADO\",\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"monto\": {\n        \"monto\": \"100.00\",\n        \"moneda\": \"BOB\"\n      },\n      \"referenciaOrigenId\": \"{{referenciaOrigenId}}\",\n      \"esObligatoria\": true\n    }\n  ],\n  \"metodoDesembolso\": \"BILLETERA_MOVIL\",\n  \"fechaProgramada\": \"{{fecha_hoy}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": [],
@@ -2139,10 +2126,6 @@
             "method": "POST",
             "header": [
               {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}",
                 "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
@@ -2161,15 +2144,6 @@
                 "entregas"
               ],
               "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"grupoId\": \"{{id}}\",\n  \"periodoId\": \"{{id}}\",\n  \"turnoId\": \"{{id}}\",\n  \"cupoId\": \"{{id}}\",\n  \"beneficiarioId\": \"{{id}}\",\n  \"bruto\": {\n    \"monto\": \"5000.00\",\n    \"moneda\": \"USD\"\n  },\n  \"recaudado\": {\n    \"monto\": \"5000.00\",\n    \"moneda\": \"USD\"\n  },\n  \"deducciones\": [\n    {\n      \"tipo\": \"RETENCION_IMPUESTO\",\n      \"descripcion\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n      \"monto\": {\n        \"monto\": \"5000.00\",\n        \"moneda\": \"USD\"\n      },\n      \"referenciaOrigenId\": \"{{id}}\",\n      \"esObligatoria\": false\n    }\n  ],\n  \"metodoDesembolso\": \"TRANSFERENCIA_BANCARIA\",\n  \"fechaProgramada\": \"{{fecha_hoy}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": [],
@@ -2205,10 +2179,6 @@
             "method": "POST",
             "header": [
               {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}",
                 "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
@@ -2223,15 +2193,6 @@
                 "entregas"
               ],
               "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"periodoId\": \"{{periodoId}}\",\n  \"turnoId\": \"{{turnoId}}\",\n  \"cupoId\": \"{{cupoId}}\",\n  \"beneficiarioId\": \"{{beneficiarioId}}\",\n  \"bruto\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"recaudado\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"deducciones\": [\n    {\n      \"tipo\": \"AJUSTE_ACORDADO\",\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"monto\": {\n        \"monto\": \"100.00\",\n        \"moneda\": \"BOB\"\n      },\n      \"referenciaOrigenId\": \"{{referenciaOrigenId}}\",\n      \"esObligatoria\": true\n    }\n  ],\n  \"metodoDesembolso\": \"BILLETERA_MOVIL\",\n  \"fechaProgramada\": \"{{fecha_hoy}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": [],
@@ -2254,71 +2215,6 @@
                   "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
                   "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
                   "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
-                  "});",
-                  ""
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "4 · error · cuerpo invalido",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Idempotency-Key",
-                "value": "{{$guid}}",
-                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}{{prefijo_api}}/entregas",
-              "host": [
-                "{{base_url}}{{prefijo_api}}"
-              ],
-              "path": [
-                "entregas"
-              ],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"periodoId\": \"{{periodoId}}\",\n  \"turnoId\": \"{{turnoId}}\",\n  \"cupoId\": \"{{cupoId}}\",\n  \"beneficiarioId\": \"{{beneficiarioId}}\",\n  \"bruto\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"recaudado\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"deducciones\": [\n    {\n      \"tipo\": \"AJUSTE_ACORDADO\",\n      \"descripcion\": \"descripcion-de-prueba\",\n      \"monto\": {\n        \"monto\": \"100.00\",\n        \"moneda\": \"BOB\"\n      },\n      \"referenciaOrigenId\": \"{{referenciaOrigenId}}\",\n      \"esObligatoria\": true\n    }\n  ],\n  \"metodoDesembolso\": \"BILLETERA_MOVIL\",\n  \"fechaProgramada\": \"{{fecha_hoy}}\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// CASO DE ERROR — cuerpo invalido: falta un campo obligatorio y sobra uno que el",
-                  "// esquema prohibe (`additionalProperties: false`).",
-                  "pm.test(\"rechaza el cuerpo invalido\", () => {",
-                  "    pm.expect(pm.response.code, \"acepto un cuerpo que no valida contra su esquema\")",
-                  "        .to.be.oneOf([400, 422]);",
-                  "});",
-                  "",
-                  "pm.test(\"dice que esta mal sin exponer como esta hecho por dentro\", () => {",
-                  "    const cuerpo = pm.response.text();",
-                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-                  "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-                  "    pm.expect(cuerpo).to.not.include(\"org.jooq\");",
                   "});",
                   ""
                 ]
@@ -5630,10 +5526,6 @@
     },
     {
       "key": "proveedorId",
-      "value": ""
-    },
-    {
-      "key": "referenciaOrigenId",
       "value": ""
     },
     {

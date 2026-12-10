@@ -36,8 +36,9 @@ class CU21RecargoPorMoraRetiradoTest extends BaseDeMoraAlAbrir {
 
         assertThat(recargos()).isZero();
         assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.cuota_en_mora'"
-                                + " AND agregado_id = ? AND payload->>'finDeGracia' = ?",
+                        """
+                        SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.cuota_en_mora'
+                           AND agregado_id = ? AND payload->>'finDeGracia' = ?""",
                         cuota,
                         GRACIA_1.toString()))
                 .isEqualTo(1);

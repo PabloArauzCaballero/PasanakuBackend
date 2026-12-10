@@ -1,0 +1,78 @@
+{
+  "consumidor": "garantia",
+  "productor": "aportes",
+  "version": 1,
+  "estado": "VIGENTE en dev (H1.S2.M2, 2026-12-10, supuesto a confirmar con Pablo). Version 1 (aditiva: ruta nueva, aportes 2.5.0; no cambia ningun contrato existente). Consumidor: HechosDeLaObligacionPorHttp (garantia). Productor: consultarHechosDeLaObligacion en aportes.yaml. Pruebas: HechosDeLaObligacionPorHttpTest (garantia) y HechosDeLaObligacionPactoWebTest (aportes); el calculo contra PostgreSQL real esta en CU25HechosDeLaObligacionTest.",
+  "descripcion": "Para declarar un incumplimiento (CU-25) por la ruta manual, garantia pregunta a aportes el saldo pendiente exacto y los dias de mora de la obligacion; ya no los afirma quien declara. Dias de mora = dias desde el fin de la gracia hasta hoy (reloj de aportes), 0 si no vencio o esta saldada. Importe como cadena decimal con su moneda (regla 91.1.2). Si aportes no responde o responde mal, garantia no declara (AP-CU25-20, 503): un dueno que no contesta nunca se lee como cero.",
+  "identidades": {
+    "SERVICIO_GARANTIA": "Authorization: Bearer <credencial de servicio de garantia, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "vencida",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/obligaciones/f2500000-0000-4000-8000-000000000001/hechos",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "obligacionId": "f2500000-0000-4000-8000-000000000001",
+          "grupoId": "f2500000-0000-4000-8000-000000000002",
+          "periodoId": "f2500000-0000-4000-8000-000000000003",
+          "cupoId": "f2500000-0000-4000-8000-000000000004",
+          "participanteId": "f2500000-0000-4000-8000-000000000005",
+          "tipo": "APORTE_PERIODICO",
+          "estado": "EN_MORA",
+          "saldoPendiente": { "monto": "500.00", "moneda": "BOB" },
+          "diasMora": 7
+        }
+      }
+    },
+    {
+      "id": "saldada",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/obligaciones/f2500000-0000-4000-8000-000000000011/hechos",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "obligacionId": "f2500000-0000-4000-8000-000000000011",
+          "grupoId": "f2500000-0000-4000-8000-000000000002",
+          "periodoId": "f2500000-0000-4000-8000-000000000003",
+          "cupoId": "f2500000-0000-4000-8000-000000000004",
+          "participanteId": "f2500000-0000-4000-8000-000000000005",
+          "tipo": "APORTE_PERIODICO",
+          "estado": "PAGADO",
+          "saldoPendiente": { "monto": "0.00", "moneda": "BOB" },
+          "diasMora": 0
+        }
+      }
+    },
+    {
+      "id": "no-existe",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/obligaciones/f2500000-0000-4000-8000-0000000000ff/hechos",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": { "estado": 404 }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/obligaciones/f2500000-0000-4000-8000-000000000001/hechos",
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": { "estado": 403 }
+    }
+  ]
+}

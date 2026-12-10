@@ -72,7 +72,8 @@ class CUCoberturaYRecargoAlVencerLaGraciaTest extends BaseDeCobertura {
 
     private BigDecimal deuda(Caso c, String columna) {
         return (BigDecimal) dsl.fetchOne(
-                        "SELECT " + columna + " FROM garantia.deuda_participante WHERE registro_id = ?", c.registro())
+                        "SELECT %s FROM garantia.deuda_participante WHERE registro_id = ?".formatted(columna),
+                        c.registro())
                 .get(0);
     }
 
@@ -90,8 +91,11 @@ class CUCoberturaYRecargoAlVencerLaGraciaTest extends BaseDeCobertura {
         assertThat(movimientos(c)).isEqualTo(1);
         assertThat(deuda(c, "saldo_actual")).isEqualByComparingTo("506.25");
         assertThat(deuda(c, "recargos_acumulados")).isEqualByComparingTo("6.25");
-        assertThat(contar("SELECT count(*) FROM garantia.evento_dominio WHERE tipo = 'garantia.recargo_aplicado'"
-                        + " AND payload->>'monto' = '6.25' AND payload->>'moneda' = 'BOB'"))
+        assertThat(
+                        contar(
+                                """
+                        SELECT count(*) FROM garantia.evento_dominio WHERE tipo = 'garantia.recargo_aplicado'
+                           AND payload->>'monto' = '6.25' AND payload->>'moneda' = 'BOB'"""))
                 .isEqualTo(1);
         // Asientos propuestos (garantia propone, el mayor registra): se imprimen para la evidencia de la regla 91.6.
         for (String tipo : new String[] {"garantia.cobertura_aplicada", "garantia.recargo_aplicado"}) {

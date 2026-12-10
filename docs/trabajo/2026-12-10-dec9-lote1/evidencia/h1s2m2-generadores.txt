@@ -1,0 +1,14 @@
+Total operaciones relevadas: 523
+Generado: /home/user/wt/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/wt/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/wt/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+postman/coleccion/  17 colecciones · 523 operaciones
+postman/humo/       17 colecciones · 1569–2092 pruebas
+postman/entornos/   4 entornos
+postman/recorrido   5 pasos encadenados, de punta a punta
+
+AVISO · operaciones sin @Permiso hallado en el codigo:
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite, sesionarComite
+  transparencia: sellarBloque
+431 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json

@@ -89,3 +89,31 @@ Comandos de cierre corridos (salida 0): `./gradlew spotlessApply`, `./gradlew co
 - `GRUPO_ADMINISTRAR` global abre a todo participante con KYC la búsqueda por teléfono (rastro de lectura D9); alternativa: rol con ámbito GRUPO al crear el grupo.
 - CU-93 se conserva; `organizador` no se retira (98.7); `anunciante.organizador_id` no se renombra.
 - Fallos ajenos reproducidos con mis cambios en stash: `verificar_seguridad.py` (1, SQL concatenado en tests de otras filas) y `garantia:contractTest` (5, `RestriccionVigenteProductorContratoTest`, "No thread-bound request").
+
+---
+
+## Pasada dec9-lote1 (tercera vuelta): H1.S2.M2, H1.S2.M3 y el BOLA de `organizador`
+
+> **AVANCE de esta pasada: 2 filas pasan a HECHO (H1.S2.M2 y H1.S2.M3); plan `2026-11-21-plan-correcciones`: 57 / 71 — 80,3 %** (`python3 .claude/hooks/plan_status.py`). Peldaño de evidencia (regla 30): **TESTED** en ambas; ninguna llega a `VERIFIED` (no se ejercitó con servicios vivos ni con un dueño apagado a propósito, regla 98.8).
+
+### Completado (código, pruebas dirigidas y gates en verde; salidas en `evidencia/h1s2m2-*.txt` y `evidencia/h1s2m3-*.txt`)
+| ID | Qué se logró | Verificación | Resultado |
+|---|---|---|---|
+| H1.S2.M2 | El cliente ya no afirma datos de negocio: `garantia` 5.0.0 (declarar sin `montoInvolucrado`/`diasMora`, que lee de `aportes` 2.5.0 `consultarHechosDeLaObligacion`; disolver sin `totalAportado`/`totalEntregado`/`masaDisponible`/`posiciones`, que lee de sus tres dueños) y `entregas` 5.0.0 (la ruta retirada `liquidarEntrega` pierde `bruto`/`recaudado`/`deducciones`) | `:servicios:{aportes,garantia,entregas}:{test,webTest,integrationTest}`, `testBarrido`, `verificar_criterios.py` | PASS: aportes `CU25HechosDeLaObligacionTest` 6/6 (PostgreSQL real) y `HechosDeLaObligacionPactoWebTest` 5/5; garantia `HechosDeLaObligacionPorHttpTest` 4/4, `DeclaracionConHechosDeSuDuenoResilienciaTest` 5/5 (PostgreSQL real), `DeclaracionConHechosDeSuDuenoWebTest` 2/2, `GarantiaControllerWebTest` (disolución); suites completas en verde |
+| H1.S2.M3 | Matriz negativa en 0 huecos de 306 y `verificar_seguridad.py` ampliado (bloque 8) | `python3 scripts/verificar_matriz_negativa.py`, `python3 scripts/verificar_seguridad.py`, `:servicios:publicidad:webTest --tests '*VerificarSocioComercialWebTest'` | PASS: `TOTAL con=306 huecos=0`; `TODO OK · 16 aviso(s)`; 2/2 |
+
+BOLA de `organizador` (`CU96EjecutarTarea.aprobar`/`anotarEjecucion`, regla 90.1.3): ya estaba hecho en la rama (puerto `AdministradoresDeGrupo` con pacto, timeout, circuit breaker y doble en tres niveles; `CUAdministradorDelGrupoTest` y `AdministracionDelGrupoWebTest` con organizador de otro grupo = 404). Esta pasada lo verificó presente en la matriz (`aprobarTarea`, `anotarEjecucion` vinculados, 0 huecos) y no lo modificó.
+
+Regla 91.6 (importe en la declaración): el monto sale del saldo pendiente de aportes (cadena decimal, escala 2, no negativo, con su moneda); la operación no mueve fondos ni crea asientos (solo abre el expediente), por lo que no hay contra-asiento ni redondeo; idempotencia: un expediente por obligación (`DeclaracionConHechosDeSuDuenoResilienciaTest.limite`: dos declaraciones, una fila).
+
+### Decisiones y ambigüedades (supuestos a confirmar con Pablo)
+- Los hechos de la obligación se leen con una ruta nueva de servicio de `aportes` (`SERVICIO_GARANTIA`), no con `RecaudoPorHttp` (no trae días de mora ni la obligación fuera de un periodo): decisión de diseño de esta pasada.
+- Versiones mayores `garantia` 5.0.0 y `entregas` 5.0.0 (96.4): el backoffice y la app no mandaban esos campos; un cliente viejo que los mande recibe 400 en `garantia` y 410 en `entregas`. Fecha de retiro de la ruta `liquidarEntrega`: la fija la telemetría (a confirmar).
+- En `entregas` se reemplazaron tres pruebas que verificaban 400 sobre el cuerpo de una ruta que ya responde siempre 410 (EFECTIVO_ORGANIZADOR, método inventado, fecha rota) por una que afirma 410 sin leer el cuerpo con esos mismos cuerpos; no se debilitó el requisito (el organizador no es caja sigue sin camino).
+- Se corrigieron tres concatenaciones de SQL en pruebas de otra fila (M9) que hacían fallar `verificar_seguridad.py`; es un cambio mínimo declarado fuera de las dos filas.
+
+### No cubierto
+- Ningún recorrido con `aportes`, `garantia` y `entregas` vivos, ni con `aportes` apagado a propósito (TEST en la fila H1.S2.M2).
+- La matriz negativa es estática: no ejecuta las pruebas que vincula ni recorre un servidor con dos sesiones (TEST en la fila H1.S2.M3).
+- `garantia:contractTest` y el backoffice/`flutter analyze` no se corrieron (el contrato de `garantia` perdió campos de entrada que el backoffice no usaba; en `apps/` los usos de `diasMora`/`montoInvolucrado` son lecturas de la respuesta del expediente y ninguna pantalla llama a `declararIncumplimiento` ni a `iniciarDisolucion`).
+

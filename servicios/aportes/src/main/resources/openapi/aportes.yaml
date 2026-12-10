@@ -64,7 +64,7 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 2.4.0
+  version: 2.5.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -80,6 +80,13 @@ info:
     (`RecargoPorMoraAutomatico`) al vencer la gracia, a favor del perjudicado (el pozo del grupo), al recibir
     `aportes.cuota_en_mora`, que desde esta version trae `finDeGracia` (campo ADITIVO). Las obligaciones `RECARGO_MORA` que ya
     existan se siguen pudiendo pagar y su cobro entra al pozo del grupo.
+
+    2.5.0 (2026-12-10) · H1.S2.M2 (los datos de negocio se leen de su dueno, no del cliente; supuesto a confirmar con Pablo).
+    ADITIVO y COMPATIBLE: una ruta nueva de servicio, `consultarHechosDeLaObligacion`
+    (`GET /aportes/obligaciones/{obligacionId}/hechos`), con la identidad `SERVICIO_GARANTIA`: el saldo pendiente exacto y los
+    dias de mora de una obligacion, calculados aqui (reloj del servidor; dias desde el fin de la gracia, 0 si no esta vencida o
+    esta saldada). `garantia` deja de recibir esos dos datos del cliente al declarar un incumplimiento. Pacto
+    `contratos/pactos/garantia-aportes-hechos-de-la-obligacion.json`.
 
     2.3.0 (2026-12-10) · H3.S1.M4 (pago automatico opcional de la cuota, supuesto a confirmar con Pablo). ADITIVO y COMPATIBLE:
     dos operaciones nuevas, ninguna ruta ni esquema existente cambia. `consultarMiPagoAutomatico` y `fijarMiPagoAutomatico`
@@ -765,6 +772,41 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /aportes/obligaciones/{obligacionId}/hechos:
+    get:
+      operationId: consultarHechosDeLaObligacion   # H1.S2.M2 · lectura de servicio (2.5.0, supuesto a confirmar con Pablo)
+      summary: El saldo pendiente y los dias de mora de una obligacion, calculados por su dueno
+      description: >-
+        Lo que `garantia` necesita para declarar un incumplimiento sin que quien lo pide afirme el monto ni los dias de mora
+        (regla 98.1.1, 91.1.5): el saldo pendiente exacto (esperado + recargo - pagado - condonado, nunca negativo) con su
+        moneda, y los DIAS DE MORA = dias entre el fin de la gracia y hoy (reloj del servidor), 0 si la gracia no vencio o la
+        obligacion esta saldada. Con el grupo, el periodo, el cupo y el participante de la obligacion para que quien declara
+        compruebe que lo que dice coincide. Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion que no
+        existe es 404 sin cuerpo.
+      parameters:
+        - name: obligacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Los hechos de la obligacion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HechosDeLaObligacion' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_GARANTIA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: La obligacion no existe; sin cuerpo
+
   /aportes/periodos/{periodoId}/obligaciones:
     post:
       operationId: generarObligacionesDelPeriodo   # CU-21 · H8.S1.M1
@@ -1143,6 +1185,23 @@ components:
         aportado:
           type: string
           pattern: '^\d+\.\d{2}$'
+    HechosDeLaObligacion:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, grupoId, periodoId, cupoId, participanteId, tipo, estado, saldoPendiente, diasMora]
+      properties:
+        obligacionId:   { type: string, format: uuid }
+        grupoId:        { type: string, format: uuid }
+        periodoId:      { type: string, format: uuid }
+        cupoId:         { type: string, format: uuid }
+        participanteId: { type: string, format: uuid }
+        tipo:           { type: string }
+        estado:         { type: string }
+        saldoPendiente: { $ref: '#/components/schemas/Dinero' }
+        diasMora:
+          type: integer
+          minimum: 0
+          description: dias desde el fin de la gracia hasta hoy; 0 si no esta vencida o esta saldada
     RecaudoDiario:
       type: object
       additionalProperties: false

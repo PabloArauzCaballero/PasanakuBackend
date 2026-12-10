@@ -79588,12 +79588,6 @@
      "titulo": "Dar de alta un anunciante y su cuenta publicitaria",
      "endpoints": [
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/estado",
-       "operationId": "consultarEstadoDeOrganizador"
-      },
-      {
        "servicio": "publicidad",
        "metodo": "POST",
        "ruta": "/publicidad/anunciantes",
@@ -80402,12 +80396,6 @@
      "titulo": "Dar de alta un anunciante y su cuenta publicitaria",
      "endpoints": [
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/estado",
-       "operationId": "consultarEstadoDeOrganizador"
-      },
-      {
        "servicio": "publicidad",
        "metodo": "POST",
        "ruta": "/publicidad/anunciantes",
@@ -80873,12 +80861,6 @@
      "casoDeUso": "CU-110",
      "titulo": "Dar de alta un anunciante y su cuenta publicitaria",
      "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/estado",
-       "operationId": "consultarEstadoDeOrganizador"
-      },
       {
        "servicio": "publicidad",
        "metodo": "POST",
@@ -82214,12 +82196,6 @@
      "casoDeUso": "CU-110",
      "titulo": "Dar de alta un anunciante y su cuenta publicitaria",
      "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/estado",
-       "operationId": "consultarEstadoDeOrganizador"
-      },
       {
        "servicio": "publicidad",
        "metodo": "POST",
@@ -85634,12 +85610,6 @@
      "casoDeUso": "CU-110",
      "titulo": "Dar de alta un anunciante y su cuenta publicitaria",
      "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/estado",
-       "operationId": "consultarEstadoDeOrganizador"
-      },
       {
        "servicio": "publicidad",
        "metodo": "POST",

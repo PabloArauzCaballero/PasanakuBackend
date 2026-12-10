@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo.NoEsDelGrupo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
+import bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -41,13 +42,7 @@ class AdministracionDelGrupoWebTest {
 
     private static final String DISOLVER =
             """
-            {"causal":"MORA_GENERALIZADA","motivo":"seis de diez cupos en mora por tres periodos",
-             "totalAportado":{"monto":"12000.00","moneda":"BOB"},
-             "totalEntregado":{"monto":"9000.00","moneda":"BOB"},
-             "masaDisponible":{"monto":"3000.00","moneda":"BOB"},
-             "posiciones":[{"participanteId":"b4000000-0000-4000-8000-000000000005",
-                            "aportado":{"monto":"1200.00","moneda":"BOB"},
-                            "recibido":{"monto":"0.00","moneda":"BOB"}}]}""";
+            {"causal":"MORA_GENERALIZADA","motivo":"seis de diez cupos en mora por tres periodos"}""";
 
     @Autowired
     private MockMvc mvc;
@@ -60,6 +55,9 @@ class AdministracionDelGrupoWebTest {
 
     @MockitoBean
     private CU67DisolverGrupo cu67;
+
+    @MockitoBean
+    private CU67DisolverConCifrasDeSusDuenos disolver;
 
     @MockitoBean
     private ReclamosEnCurso reclamosEnCurso;
@@ -79,6 +77,7 @@ class AdministracionDelGrupoWebTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("AP-CU67-05"));
         verifyNoInteractions(cu67);
+        verifyNoInteractions(disolver);
     }
 
     @Test

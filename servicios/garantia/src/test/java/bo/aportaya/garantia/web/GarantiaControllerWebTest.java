@@ -2,6 +2,7 @@ package bo.aportaya.garantia.web;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
+import bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.garantia.dominio.CuadreDeDisolucion;
@@ -62,6 +64,9 @@ class GarantiaControllerWebTest {
     @MockitoBean
     private CU67DisolverGrupo cu67;
 
+    @MockitoBean
+    private CU67DisolverConCifrasDeSusDuenos disolver;
+
     private static Dinero bob(String monto) {
         return Dinero.de(monto, Moneda.BOB);
     }
@@ -99,19 +104,13 @@ class GarantiaControllerWebTest {
 
         private static final String CUERPO =
                 """
-                {"causal":"MORA_GENERALIZADA","motivo":"seis de diez cupos en mora por tres periodos",
-                 "totalAportado":{"monto":"12000.00","moneda":"BOB"},
-                 "totalEntregado":{"monto":"9000.00","moneda":"BOB"},
-                 "masaDisponible":{"monto":"3000.00","moneda":"BOB"},
-                 "posiciones":[{"participanteId":"b3000000-0000-4000-8000-000000000005",
-                                "aportado":{"monto":"1200.00","moneda":"BOB"},
-                                "recibido":{"monto":"0.00","moneda":"BOB"}}]}
+                {"causal":"MORA_GENERALIZADA","motivo":"seis de diez cupos en mora por tres periodos"}
                 """;
 
         @Test
         @DisplayName("CU-67 · 201 con la masa repartida y la liquidación de cada participante")
         void disolucionCuadrada() throws Exception {
-            when(cu67.iniciar(any(), any()))
+            when(disolver.iniciar(any(), any(), any(), any()))
                     .thenReturn(new CU67DisolverGrupo.SalidaDisolucion(
                             DISOLUCION,
                             "INICIADA",
@@ -134,12 +133,21 @@ class GarantiaControllerWebTest {
                     .andExpect(jsonPath("$.totalACobrar.monto").value("1000.00"))
                     .andExpect(jsonPath("$.liquidaciones[0].aDevolver.monto").value("1200.00"))
                     .andExpect(jsonPath("$.esNueva").value(true));
+            // H1.S2.M2: al caso de uso solo llegan el grupo de la RUTA, la causal y el motivo; las cifras las leen sus
+            // duenos.
+            verify(disolver)
+                    .iniciar(
+                            org.mockito.ArgumentMatchers.eq(GRUPO),
+                            org.mockito.ArgumentMatchers.eq("MORA_GENERALIZADA"),
+                            org.mockito.ArgumentMatchers.eq("seis de diez cupos en mora por tres periodos"),
+                            any());
+            verifyNoInteractions(cu67);
         }
 
         @Test
         @DisplayName("CU-67 · iniciar dos veces la misma disolución responde 200, no abre otra")
         void disolucionRepetida() throws Exception {
-            when(cu67.iniciar(any(), any()))
+            when(disolver.iniciar(any(), any(), any(), any()))
                     .thenReturn(new CU67DisolverGrupo.SalidaDisolucion(
                             DISOLUCION, "INICIADA", bob("0.00"), bob("0.00"), bob("0.00"), List.of(), false));
 
@@ -152,14 +160,23 @@ class GarantiaControllerWebTest {
         }
 
         @Test
-        @DisplayName("F1.L2.M04 · 400: un importe negativo en la disolucion no llega al caso de uso")
-        void importeNegativo() throws Exception {
-            mvc.perform(post("/garantia/grupos/{id}/disolucion", GRUPO)
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO.replace("\"monto\":\"3000.00\"", "\"monto\":\"-3000.00\"")))
-                    .andExpect(status().isBadRequest());
+        @DisplayName(
+                "H1.S2.M2 · 400: un cuerpo que todavia trae las cifras (retiradas en 5.0.0) no llega al caso de uso")
+        void lasCifrasYaNoSeMandan() throws Exception {
+            for (String campo : new String[] {
+                "\"totalAportado\":{\"monto\":\"12000.00\",\"moneda\":\"BOB\"}",
+                "\"totalEntregado\":{\"monto\":\"9000.00\",\"moneda\":\"BOB\"}",
+                "\"masaDisponible\":{\"monto\":\"3000.00\",\"moneda\":\"BOB\"}",
+                "\"posiciones\":[]"
+            }) {
+                mvc.perform(post("/garantia/grupos/{id}/disolucion", GRUPO)
+                                .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(CUERPO.replace("}\n", "," + campo + "}\n")))
+                        .andExpect(status().isBadRequest());
+            }
             verifyNoInteractions(cu67);
+            verifyNoInteractions(disolver);
         }
 
         @Test

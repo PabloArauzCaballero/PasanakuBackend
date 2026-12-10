@@ -1,0 +1,68 @@
+{
+  "servicio": "aportes",
+  "operacion": "consultarHechosDeLaObligacion",
+  "metodo": "get",
+  "ruta": "/aportes/obligaciones/{obligacionId}/hechos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "obligacionId": "da9e42f7-57d0-4537-8d4e-47c0326e482e",
+        "grupoId": "fa4b6907-debe-4957-84f5-1050d909e25e",
+        "periodoId": "d3a4db84-fb6a-4a16-88ce-0192cf0fb59a",
+        "cupoId": "2620365d-59e3-4eb9-8fc3-88e48003f516",
+        "participanteId": "30abecc4-7ff0-4064-8f5b-fca0b09bfd28",
+        "tipo": "tipo",
+        "estado": "estado",
+        "saldoPendiente": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "diasMora": 0
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "obligacionId": "da9e42f7-57d0-4537-8d4e-47c0326e482e",
+        "grupoId": "fa4b6907-debe-4957-84f5-1050d909e25e",
+        "periodoId": "d3a4db84-fb6a-4a16-88ce-0192cf0fb59a",
+        "cupoId": "2620365d-59e3-4eb9-8fc3-88e48003f516",
+        "participanteId": "30abecc4-7ff0-4064-8f5b-fca0b09bfd28",
+        "tipo": "tipo",
+        "estado": "estado",
+        "saldoPendiente": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "diasMora": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "obligacionId": "da9e42f7-57d0-4537-8d4e-47c0326e482e",
+        "grupoId": "fa4b6907-debe-4957-84f5-1050d909e25e",
+        "periodoId": "d3a4db84-fb6a-4a16-88ce-0192cf0fb59a",
+        "cupoId": "2620365d-59e3-4eb9-8fc3-88e48003f516",
+        "participanteId": "30abecc4-7ff0-4064-8f5b-fca0b09bfd28",
+        "tipo": "tipo",
+        "estado": "estado",
+        "saldoPendiente": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "diasMora": 0
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU21-01",
+        "mensaje": "Obligacion no vigente",
+        "detalle": {},
+        "trazaId": "traza-consultarHechosDeLaObligacion-rechazo"
+      }
+    }
+  }
+}
