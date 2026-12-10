@@ -32,7 +32,7 @@ $ ./gradlew :servicios:transparencia:test :servicios:transparencia:webTest :serv
 $ ./gradlew :servicios:nucleo-financiero:testBarrido :servicios:nucleo-financiero:spotlessCheck -> BUILD SUCCESSFUL
 $ python3 scripts/verificar_criterios.py -> Sin divergencias entre la boveda y el codigo.
 $ python3 scripts/verificar_matriz_negativa.py -> exit 0 (informe: TOTAL con=191 huecos=104)
-$ catalogo_de_datos.py --escribir · generar_catalogo_operaciones/postman/compose -> git status limpio
+$ catalogo_de_datos.py --escribir · generar_catalogo_operaciones/postman -> sin diff; generar_compose (+--coolify) -> tras agregar SELLO_POR_PERIODO_CONSUMO_HABILITADO, test_generar_compose 9/0 (la primera version fallaba: lo habia silenciado)
 ```
 Base de pruebas: PostgreSQL 16 en Docker (imagen de mirror.gcr.io), esquema aplicado con `sql/aplicar.sql` (exit 0). Verificación de deriva (97.2): no aplica, no cambió el esquema ni las entidades.
 
