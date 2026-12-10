@@ -1,0 +1,11 @@
+tráfico emitido a identidad (estados): [200, 200, 200, 200, 200, 200, 200, 422, 422, 422]
+esperando exportación OTLP (paso 10 s) y scrape de Prometheus (5 s)…
+GET /indicadores/operacion/endpoints → 200 fuenteDisponible= True
+   ('auditoria', 'GET', '/indicadores/operacion/endpoints', 24, 0, 0, '25.50')
+   ('identidad', 'GET', '/.well-known/jwks.json', 2, 0, 0, '5.45')
+
+Prometheus directo (increase 24h, sin actuator):
+   ('auditoria', 'GET', '/indicadores/operacion/endpoints', 23.759953071715017)
+   ('identidad', 'GET', '/.well-known/jwks.json', 2.0629333333333335)
+   ('identidad', 'POST', '/sesiones', 0.0)
+p95 por ruta (ms) directo: [('auditoria', 'GET', '/indicadores/operacion/endpoints', 25.494726603280753), ('identidad', 'GET', '/.well-known/jwks.json', 5.4525949), ('identidad', 'POST', '/sesiones', nan)]

@@ -4451,7 +4451,7 @@ Sin este canal, la única forma de reclamar es por WhatsApp al soporte, sin traz
 
 **Por qué existe.** Sancionar sin oír es arbitrario. Y en un sistema que maneja plata de la gente, la arbitrariedad es el riesgo reputacional más caro que existe.
 
-**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
+**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.participante`, `identidad.usuario`, `registro_incumplimiento`.
 
@@ -5252,13 +5252,13 @@ La máquina de estados **es el debido proceso hecho dato**:
 
 ### `acuerdo`
 
-**Qué es.** Una decisión colectiva sometida a votación: expulsar a alguien, cambiar la fecha de cobro, condonar una mora, disolver el grupo.
+**Qué es.** Una decisión colectiva sometida a votación. El grupo vota solo dos cosas: el reemplazo de un participante por una persona invitada (el entrante toma el cupo con su turno y sus obligaciones) y la disolución anticipada del grupo.
 
 **Para qué sirve.** **Esta es la entidad que define quién manda en un pasanaku digital, y la respuesta es: el grupo, no el organizador.**
 
-Las ocho decisiones tipificadas en `TipoAcuerdo` tienen algo en común: todas afectan el dinero o los derechos de terceros. Expulsar a un moroso libera su cupo pero deja un hueco en la bolsa. Condonar una mora significa que los demás absorben esa pérdida. Cambiar el monto altera el compromiso que cada uno asumió. Ninguna de esas puede ser decisión unilateral de una persona, por más organizadora que sea.
+Las dos decisiones tipificadas en `TipoAcuerdo` tienen algo en común: afectan el dinero o los derechos de terceros. Reemplazar a un participante cambia quién debe las cuotas que faltan; disolver el grupo obliga a liquidar desde el mayor. Ninguna puede ser decisión unilateral de una persona, por más organizadora que sea. La condonación de una mora por voto, la expulsión y los cambios de fecha, monto o reglamento se retiraron (2026-12-10): la mora se resuelve por expediente con descargo y apelación, y las reglas aceptadas no cambian a mitad del ciclo.
 
-En el pasanaku presencial esto se resuelve en reunión. Digitalmente, `Acuerdo` es la reunión: se propone, se abre la votación, se cuenta con quórum, y **queda registrado como prueba ante disputas**. Cuando el expulsado reclame, la respuesta es: se votó, hubo quórum de 8 sobre 12, y estos son los votos.
+En el pasanaku presencial esto se resuelve en reunión. Digitalmente, `Acuerdo` es la reunión: se propone, se abre la votación, se cuenta con quórum, y **queda registrado como prueba ante disputas**. Cuando alguien reclame, la respuesta es: se votó, hubo quórum de 8 sobre 12, y estos son los votos. Nunca se aprueba por silencio: sin quórum alcanzado al vencer el plazo, el acuerdo expira.
 
 **Por qué existe.** Sin acuerdos, la plataforma le entrega al organizador un poder que en el pasanaku real nunca tuvo, y reproduce digitalmente el abuso que promete evitar.
 
