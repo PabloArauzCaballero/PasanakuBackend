@@ -1,4 +1,4 @@
-> **AVANCE: 1 / 13 — 7,7 %.** (filas de mi lista cerradas HECHO sobre el total de la lista; la fila H1.S1.M3 de dec7-corr-h12.)
+> **AVANCE: 1 / 10 — 10,0 %.** (filas de mi lista cerradas HECHO sobre el total de la lista; la fila H1.S1.M3 de dec7-corr-h12.)
 
 # Reporte — dec9 lote7 (segunda vuelta)
 
@@ -38,7 +38,7 @@ Gates globales del PR (testBarrido, verificar_*, generadores) no se corrieron: n
 Esta sesión NO implementó las filas grandes: la instrucción pedía implementarlas, pero M3 es una migración con datos vivos en TEST con una decisión de diseño nueva, y el resto exige Flutter, navegador o servicios que no existen en este contenedor. Se anotó el motivo concreto en cada fila.
 
 ## Riesgos residuales
-Las 12 filas siguen abiertas; ninguna recibió un doble porque no hay un contrato nombrable que cierre su DoD.
+Las 9 filas restantes siguen abiertas; ninguna recibió un doble porque no hay un contrato nombrable que cierre su DoD.
 
 ## Decisiones y ambigüedades
 - Supuesto a confirmar con Pablo: D25/D8-B reemplaza el diseño S2 «creador del grupo con KYC».
