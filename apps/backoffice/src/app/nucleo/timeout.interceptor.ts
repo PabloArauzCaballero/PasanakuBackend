@@ -19,7 +19,7 @@ export const timeoutInterceptor: HttpInterceptorFn = (req, next) => {
     timeout(escritura ? PLAZO_DE_ESCRITURA_MS : PLAZO_DE_LECTURA_MS),
     catchError((error: unknown) => {
       if (!(error instanceof TimeoutError)) return throwError(() => error)
-      const traducido: ErrorTraducido = { mensaje: mensajeDeTiempoAgotado(escritura), estado: 0, sinConexion: false, tiempoAgotado: true }
+      const traducido: ErrorTraducido = { mensaje: mensajeDeTiempoAgotado(escritura, req.headers.has('Idempotency-Key')), estado: 0, sinConexion: false, tiempoAgotado: true }
       return throwError(() => traducido)
     }),
   )

@@ -54,6 +54,9 @@ class LftBandejaWebTest {
     private CU02ElevarDiligencia cu02;
 
     @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU02ConfirmarSegundaRevision cu02Segunda;
+
+    @MockitoBean
     private CU03DeclararPep cu03;
 
     @MockitoBean

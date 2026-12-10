@@ -9,7 +9,6 @@ import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep.EntradaDeclaracion;
 import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,9 +68,7 @@ class CU02MonedaTest extends BaseDeCumplimiento {
                         ClaveIdempotencia.deHecho("diligencia", UUID.randomUUID()),
                         ctx.usuarioId(),
                         "ESTANDAR",
-                        List.of("CEDULA", "DOMICILIO"),
-                        fixtura.usuario(),
-                        Optional.empty()),
+                        List.of("CEDULA", "DOMICILIO")),
                 ctx));
 
         assertThat(salida.limitesNuevos())

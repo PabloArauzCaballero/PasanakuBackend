@@ -115,9 +115,13 @@ export function mensajeDe(codigo: string | undefined, estado: number): string {
   }
 }
 
-/** Vencido el plazo de espera: para una escritura NO se sabe si llegó, y el texto lo dice. */
-export function mensajeDeTiempoAgotado(escritura: boolean): string {
-  return escritura
+/**
+ * Vencido el plazo de espera: para una escritura NO se sabe si llegó, y el texto lo dice.
+ * «Si la repetís, no se duplica» solo se afirma si la petición llevó clave de idempotencia (F1.L6.M11).
+ */
+export function mensajeDeTiempoAgotado(escritura: boolean, conClave = false): string {
+  if (!escritura) return 'La respuesta tardó demasiado. Probá de nuevo en un momento.'
+  return conClave
     ? 'La respuesta tardó demasiado y no sabemos si la operación quedó registrada. Antes de repetirla, revisá su estado: si la repetís igual, no se duplica.'
-    : 'La respuesta tardó demasiado. Probá de nuevo en un momento.'
+    : 'La respuesta tardó demasiado y no sabemos si la operación quedó registrada. Antes de repetirla, revisá su estado: repetirla podría duplicarla.'
 }

@@ -9733,20 +9733,6 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo documentos de la operación"
-        },
-        {
-          "nombre": "aprobadaPor",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo aprobadaPor de la operación"
-        },
-        {
-          "nombre": "segundaRevisionPor",
-          "tipo": "string (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo segundaRevisionPor de la operación"
         }
       ]
     },
@@ -9764,7 +9750,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: EN_PROCESO, COMPLETA, OBSERVADA",
+          "validacion": "@NotNull / Requerido; Valores: EN_PROCESO, COMPLETA, OBSERVADA, PENDIENTE_2DA",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -9791,9 +9777,7 @@
           "url": {},
           "hash": {}
         }
-      ],
-      "aprobadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "segundaRevisionPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
     },
     "payloadRespuesta": {
       "diligenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -9814,6 +9798,137 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `elevarDiligencia`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-confirmarSegundaRevisionDiligencia",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/cumplimiento/diligencias/{diligenciaId}/segunda-revision",
+    "operationId": "confirmarSegundaRevisionDiligencia",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Dar la segunda revision de la diligencia de un PEP",
+    "explicacionNegocio": "Cuatro ojos reales (R-UIF-10): la segunda revision la da OTRA persona que quien aprobo primero, y las dos salen del token, nunca del cuerpo. No lleva cuerpo. Completa la diligencia, abre la calificacion de riesgo alto y publica los topes nuevos.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_confirmarSegundaRevisionDiligencia",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "diligenciaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro diligenciaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaDiligencia",
+      "campos": [
+        {
+          "nombre": "diligenciaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo diligenciaId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: EN_PROCESO, COMPLETA, OBSERVADA, PENDIENTE_2DA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "faltantes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo faltantes de la operación"
+        },
+        {
+          "nombre": "limitesNuevos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo limitesNuevos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "diligenciaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "diligenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "EN_PROCESO",
+      "faltantes": [
+        "Ejemplo de texto"
+      ],
+      "limitesNuevos": [
+        {
+          "concepto": {},
+          "monto": {},
+          "moneda": {},
+          "ventana": {}
+        }
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `confirmarSegundaRevisionDiligencia`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [

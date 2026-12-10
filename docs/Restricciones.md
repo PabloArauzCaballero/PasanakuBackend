@@ -1698,6 +1698,18 @@ CREATE TRIGGER tg_ddd_pep
   BEFORE INSERT OR UPDATE ON debida_diligencia
   FOR EACH ROW EXECUTE FUNCTION fn_uif_validar_pep();
 
+-- R-UIF-10 (cuatro ojos reales, dec6): quien da la segunda revision es OTRA persona que quien
+-- aprobo primero, para cualquier diligencia (no solo la de un PEP), y una diligencia que espera la
+-- segunda revision ya tiene la primera firma y todavia no la segunda.
+ALTER TABLE debida_diligencia
+  ADD CONSTRAINT ck_ddd_cuatro_ojos CHECK (
+      segunda_revision_por IS NULL OR segunda_revision_por <> aprobada_por
+  ),
+  ADD CONSTRAINT ck_ddd_pendiente_2da CHECK (
+      estado <> 'PENDIENTE_2DA'
+      OR (aprobada_por IS NOT NULL AND segunda_revision_por IS NULL AND completada_en IS NULL)
+  );
+
 -- R-UIF-11 · una calificación vigente por cliente
 ALTER TABLE calificacion_riesgo_cliente
   ADD CONSTRAINT ex_calificacion_vigente
