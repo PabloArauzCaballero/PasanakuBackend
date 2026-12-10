@@ -73,15 +73,20 @@ class CU04RolDeSesionPorAmbitoTest {
         String codigo = "RS" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999);
         UUID rol = UUID.randomUUID();
         dsl.execute(
-                "INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema, departamento)"
-                        + " VALUES (?, ?, ?, 'GLOBAL', false, ?)",
+                """
+                INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema, departamento)
+                VALUES (?, ?, ?, 'GLOBAL', false, ?)
+                """,
                 rol,
                 codigo,
                 codigo,
                 departamento);
         dsl.execute(
-                "INSERT INTO identidad.asignacion_rol (id, usuario_id, rol_id, ambito, otorgada_por, otorgada_en,"
-                        + " vigente_hasta) VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', ?, now(), ?::timestamptz)",
+                """
+                INSERT INTO identidad.asignacion_rol
+                    (id, usuario_id, rol_id, ambito, otorgada_por, otorgada_en, vigente_hasta)
+                VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', ?, now(), ?::timestamptz)
+                """,
                 operador,
                 rol,
                 fixtura.otorgante(),

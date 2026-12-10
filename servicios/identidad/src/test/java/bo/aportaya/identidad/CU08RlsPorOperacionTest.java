@@ -64,14 +64,18 @@ class CU08RlsPorOperacionTest {
     /** Lo que el servicio ejecuta como sesion de PARTICIPANTE: devuelve filas leidas y filas tocadas por la escritura. */
     private record Resultado(int leidas, int escritas) {}
 
-    private Resultado comoParticipante(String rolDeBase, UUID titular, String lectura, String escritura) {
+    private Resultado comoParticipante(
+            String rolDeBase, UUID titular, String lectura, String escritura, Object... otros) {
         return transaccion.execute(estado -> {
             dsl.execute("SET LOCAL ROLE " + rolDeBase);
             dsl.fetch(
                     "SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', 'PARTICIPANTE', true)",
                     titular.toString());
             int leidas = dsl.fetchValue(lectura, titular) instanceof Number n ? n.intValue() : -1;
-            int escritas = dsl.execute(escritura, titular);
+            Object[] params = new Object[1 + otros.length];
+            params[0] = titular;
+            System.arraycopy(otros, 0, params, 1, otros.length);
+            int escritas = dsl.execute(escritura, params);
             return new Resultado(leidas, escritas);
         });
     }
@@ -104,12 +108,15 @@ class CU08RlsPorOperacionTest {
         UUID titular = fixtura.usuario(telefono());
         sembrarFila("verificacion_kyc", titular);
 
-        assertThatThrownBy(() -> comoParticipante(
-                        "svc_kyc",
-                        titular,
-                        "SELECT 1",
-                        "INSERT INTO kyc.verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en)"
-                                + " VALUES (?, 'BASICO', 'APROBADA', now())"))
+        assertThatThrownBy(
+                        () -> comoParticipante(
+                                "svc_kyc",
+                                titular,
+                                "SELECT 1",
+                                """
+                        INSERT INTO kyc.verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en)
+                        VALUES (?, 'BASICO', 'APROBADA', now())
+                        """))
                 .hasMessageContaining("row-level security");
     }
 
@@ -124,8 +131,12 @@ class CU08RlsPorOperacionTest {
                         "svc_identidad",
                         titular,
                         "SELECT 1",
-                        "INSERT INTO identidad.asignacion_rol (usuario_id, rol_id, ambito, otorgada_por, otorgada_en)"
-                                + " VALUES (?, '" + rol + "', 'GLOBAL', '" + otorgante + "', now())"))
+                        """
+                        INSERT INTO identidad.asignacion_rol (usuario_id, rol_id, ambito, otorgada_por, otorgada_en)
+                        VALUES (?, ?, 'GLOBAL', ?, now())
+                        """,
+                        rol,
+                        otorgante))
                 .hasMessageContaining("row-level security");
     }
 
@@ -188,8 +199,11 @@ class CU08RlsPorOperacionTest {
                 "usuario");
         for (String tabla : tablas) {
             List<String> politicas = dsl.fetch(
-                            "SELECT polname || ':' || polcmd::text FROM pg_policy WHERE polrelid IN"
-                                    + " (SELECT oid FROM pg_class WHERE relname = ?) AND polname LIKE 'pol_%_titular%'",
+                            """
+                            SELECT polname || ':' || polcmd::text FROM pg_policy
+                             WHERE polrelid IN (SELECT oid FROM pg_class WHERE relname = ?)
+                               AND polname LIKE 'pol_%_titular%'
+                            """,
                             tabla)
                     .getValues(0, String.class);
             assertThat(politicas)
@@ -197,8 +211,10 @@ class CU08RlsPorOperacionTest {
                     .contains("pol_" + tabla + "_titular_sel:r", "pol_" + tabla + "_titular_upd:w")
                     .doesNotContain("pol_" + tabla + "_titular:*");
             String condicionDeEscritura = dsl.fetchValue(
-                            "SELECT pg_get_expr(polqual, polrelid) FROM pg_policy WHERE polname = ? AND polrelid IN"
-                                    + " (SELECT oid FROM pg_class WHERE relname = ?)",
+                            """
+                            SELECT pg_get_expr(polqual, polrelid) FROM pg_policy
+                             WHERE polname = ? AND polrelid IN (SELECT oid FROM pg_class WHERE relname = ?)
+                            """,
                             "pol_" + tabla + "_titular_upd",
                             tabla)
                     .toString();

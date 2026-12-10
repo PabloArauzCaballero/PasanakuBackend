@@ -65,9 +65,11 @@ class CUCumplimientoAceptacionRolRealTest extends BaseDeCumplimiento {
                             "SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', 'PARTICIPANTE', true)",
                             ctx.usuarioId().toString());
                     return dsl.execute(
-                            "INSERT INTO cumplimiento.aceptacion_contrato (contrato_adhesion_id, usuario_id,"
-                                    + " version_aceptada, hash_evidencia, aceptado_en)"
-                                    + " VALUES (?, ?, 3, repeat('a', 64), now())",
+                            """
+                            INSERT INTO cumplimiento.aceptacion_contrato
+                                (contrato_adhesion_id, usuario_id, version_aceptada, hash_evidencia, aceptado_en)
+                            VALUES (?, ?, 3, repeat('a', 64), now())
+                            """,
                             contrato,
                             ctx.usuarioId());
                 }))
