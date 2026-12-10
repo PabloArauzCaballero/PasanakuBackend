@@ -55,6 +55,14 @@ public class CU04Autenticar {
     private final Outbox outbox;
     private final Reloj reloj;
 
+    /**
+     * IDCU-SEG-091 (F1.L4.M13): hash de una credencial que nadie conoce, calculado con los
+     * mismos parametros que los reales. Se verifica contra el cuando el usuario no existe,
+     * para que existir o no cueste el mismo Argon2 y el tiempo no delate la cuenta.
+     * Perezoso: se calcula la primera vez que hace falta y no en el arranque.
+     */
+    private volatile String hashSenuelo;
+
     public CU04Autenticar(
             Datos datos,
             UsuarioRepositorio usuarios,
@@ -97,6 +105,8 @@ public class CU04Autenticar {
         if (usuarioId.isEmpty()) {
             // El mismo mensaje que para una credencial mala: decir «ese numero (o ese
             // correo) no existe» convierte el ingreso en un buscador de usuarios registrados.
+            // Tampoco por el tiempo: se paga el mismo Argon2 que con un usuario real.
+            hasheador.coincide(entrada.credencial(), hashSenuelo());
             return cerrar(dsl, intentoId, "CREDENCIAL_INVALIDA", credencialInvalida());
         }
         UUID usuario = usuarioId.get();
@@ -225,9 +235,22 @@ public class CU04Autenticar {
     }
 
     private boolean credencialCorrecta(DSLContext dsl, UUID usuario, EntradaAutenticacion entrada) {
-        return usuarios.hashDeCredencial(dsl, usuario)
-                .map(hash -> hasheador.coincide(entrada.credencial(), hash))
-                .orElse(false);
+        Optional<String> hash = usuarios.hashDeCredencial(dsl, usuario);
+        if (hash.isEmpty()) {
+            // Sin credencial guardada tambien se paga el Argon2 (mismo motivo que el usuario inexistente).
+            hasheador.coincide(entrada.credencial(), hashSenuelo());
+            return false;
+        }
+        return hasheador.coincide(entrada.credencial(), hash.get());
+    }
+
+    private String hashSenuelo() {
+        String actual = hashSenuelo;
+        if (actual == null) {
+            actual = hasheador.hashear(UUID.randomUUID().toString().toCharArray());
+            hashSenuelo = actual;
+        }
+        return actual;
     }
 
     private ResultadoDeAutenticacion credencialInvalida() {
