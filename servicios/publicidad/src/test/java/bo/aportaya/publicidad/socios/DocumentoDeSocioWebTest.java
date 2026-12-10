@@ -106,6 +106,18 @@ class DocumentoDeSocioWebTest {
     }
 
     @Test
+    @DisplayName("subir el documento de un socio ajeno desde el portal de otro socio: 403 y no llega al caso de uso")
+    void subirDocumentoDeSocioAjenoDesdeElPortal() throws Exception {
+        mvc.perform(multipart("/socios/expedientes/" + SOCIO + "/documentos")
+                        .file(archivo())
+                        .param("tipo", "NIT")
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(documentos);
+    }
+
+    @Test
     @DisplayName("subir un ejecutable renombrado: 422 AP-CU143-03; más de 10 MB: 413; almacén caído: 503 AP-CU143-08")
     void subirRechazos() throws Exception {
         when(documentos.subir(eq(SOCIO), eq("NIT"), any(), anyString(), any()))

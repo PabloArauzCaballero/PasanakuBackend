@@ -66,8 +66,14 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | grupos | listarSolicitudesDeIngreso | CU68AceptarIngresoTest.java#cola (declarado) |
 | inversiones | listarComprobantesDeInversion | CU123Test.java#posicionAjena (declarado) |
 | nucleo-financiero | consultarCuentaBancariaDeSocio | CU149CuentaDelNegocioTest.java#cuentaDeSocioAjeno (declarado) |
+| publicidad | listarResenasDePublicacion | CU141CU142ActorAjenoTest.java#listarResenasDeUnSocioOPublicacionNoVisibleComoAjeno (cu141.deLaPublicacion) |
+| publicidad | listarResenasDeSocio | CU141CU142ActorAjenoTest.java#listarResenasDeUnSocioOPublicacionNoVisibleComoAjeno (cu141.delSocio) |
+| publicidad | sugerirAlSocio | CU141CU142ActorAjenoTest.java#sugerirAlSocioNoActivoComoAjeno (cu142.sugerir) |
 | publicidad | listarSugerenciasDelSocio | CU142RechazosTest.java#noRepresentante (cu142.delSocio) |
 | publicidad | marcarSugerenciasLeidas | CU142RechazosTest.java#noRepresentante (cu142.marcarLeidas) |
+| publicidad | calificarCompra | CU141CU142ActorAjenoTest.java#calificarCompraDeUnAjeno (cu141.calificar) |
+| publicidad | responderResena | CU141CU142ActorAjenoTest.java#responderResenaComoAjeno (cu141.responder) |
+| publicidad | denunciarResena | CU141CU142ActorAjenoTest.java#denunciarResenaNoVisibleComoAjeno (cu141.denunciar) |
 | publicidad | descargarDocumentoDeSocio | DocumentoDeSocioWebTest.java#descargar (declarado) |
 | publicidad | cargarImportacionDeCatalogo | ImportacionDeCatalogoWebTest.java#cargarRechazos (declarado) |
 | publicidad | verImportacionDeCatalogo | CU144ImportacionAjenaTest.java#importacionesDeOtroSocio (cu144.ver) |
@@ -77,6 +83,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | publicidad | crearProductoDelSocio | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.crear) |
 | publicidad | subirImagenDeProducto | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.imagen) |
 | publicidad | cambiarEstadoDeProducto | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.cambiarEstado) |
+| publicidad | listarResenasDelPortal | CU150AnaliticaDelSocioTest.java#resenasDeUnSocioAjeno (cu150.resenas) |
 
 ## Excepciones declaradas
 
