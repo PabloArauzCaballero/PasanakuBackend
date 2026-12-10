@@ -2397,6 +2397,10 @@ components:
         # comprometidoEnPozos: la parte del disponible afectada a aportes y pozos (deuda vigente
         # mas lo por aportar, segun aportes). AUSENTE cuando aportes no informa: el consumidor falla cerrado.
         comprometidoEnPozos: { $ref: '#/components/schemas/Dinero' }
+        # gastable (F1.L6.M06, DINERO-001): disponible menos comprometidoEnPozos, calculado AQUI desde el
+        # libro; el cliente lo muestra tal cual y no resta. AUSENTE cuando no hay comprometido que restar o
+        # cuando el libro es incoherente (comprometido mayor que el disponible): el cliente falla cerrado.
+        gastable: { $ref: '#/components/schemas/Dinero' }
     ListaMovimientosBilletera:
       type: object
       additionalProperties: false

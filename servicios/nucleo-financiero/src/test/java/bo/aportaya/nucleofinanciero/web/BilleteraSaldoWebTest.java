@@ -133,6 +133,27 @@ class BilleteraSaldoWebTest {
     }
 
     @Test
+    @DisplayName(
+            "F1.L6.M06: el contrato trae gastable (840.00) junto al comprometido; ausente cuando el libro es incoherente")
+    void gastableEnElContrato() throws Exception {
+        var corte = OffsetDateTime.of(2026, 3, 15, 14, 30, 0, 0, ZoneOffset.UTC);
+        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
+                .thenReturn(new ConsultarSaldo.Salida(
+                        CUENTA, bob("1000.00"), bob("0.00"), corte, UUID.randomUUID(), bob("160.00"), bob("840.00")))
+                .thenReturn(new ConsultarSaldo.Salida(
+                        CUENTA, bob("100.00"), bob("0.00"), corte, UUID.randomUUID(), bob("100.01"), null));
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gastable.monto").value("840.00"))
+                .andExpect(jsonPath("$.gastable.moneda").value("BOB"))
+                .andExpect(jsonPath("$.comprometidoEnPozos.monto").value("160.00"));
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gastable").doesNotExist())
+                .andExpect(jsonPath("$.comprometidoEnPozos.monto").value("100.01"));
+    }
+
+    @Test
     @DisplayName("400: un identificador de cuenta que no es un identificador")
     void cuentaQueNoEsUuid() throws Exception {
         mvc.perform(get("/billetera/{id}/saldo", "la-cuenta-de-al-lado")
