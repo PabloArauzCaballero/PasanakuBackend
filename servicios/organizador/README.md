@@ -17,14 +17,19 @@ Modulo 07 de la boveda — Organizador y Automatización.
 
 | CU | Nombre | Estado |
 | --- | --- | --- |
-| CU-90 | Postular a organizador y habilitarse | Implementado |
-| CU-91 | Firmar y rescindir el contrato de organizador | Implementado |
-| CU-92 | Evaluar el desempeno del organizador | Implementado |
+| CU-90 | Postular a organizador y habilitarse | **Retirado** (D25, contrato 2.0.0) |
+| CU-91 | Firmar y rescindir el contrato de organizador | **Retirado** (D25, contrato 2.0.0) |
+| CU-92 | Evaluar el desempeno del organizador | **Retirado** (D25, contrato 2.0.0) |
 | CU-93 | Sancionar al organizador y resolver su apelacion | Implementado |
 | CU-95 | Definir una regla de automatizacion | Implementado |
 | CU-96 | Programar y ejecutar una tarea automatizada | Implementado |
 
 CU-94 pertenece a `cumplimiento`, no a este servicio.
+
+D25 (2026-12-09) retiro la postulacion, la habilitacion, el contrato y la evaluacion: el creador del grupo con KYC
+aprobado lo administra sin custodia (ver `docs/Arquitectura/ADR-072 Retiro del organizador profesional.md`). Las
+tablas y el rol `ORGANIZADOR` siguen hasta la tanda `CONTRAER_*` con respaldo verificado (regla 97.3.6); CU-93 sigue
+porque la regla 91.4.3 exige que la ruta de apelacion exista.
 
 ## Lo que hay que saber antes de tocar esto
 

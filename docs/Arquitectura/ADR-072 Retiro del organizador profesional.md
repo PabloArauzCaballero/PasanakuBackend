@@ -30,9 +30,11 @@ D25 retira al organizador profesional, pero el servicio `organizador` aloja adem
    - `consultarEstadoDeOrganizador`, que `publicidad` usa en CU-110/CU-112 (un anunciante cuelga de `organizador_id`).
    - CU-93 (sanción al organizador y su apelación): D25 no la nombra. Sancionar a quien administra un grupo pasa por
      el debido proceso general (regla 91.4); si CU-93 sobrevive o se absorbe ahí es decisión de Pablo.
-3. **Lo que sí se retira** (hecho en backoffice y app; el backend sigue pendiente): postulación, habilitación básica y
-   profesional, contrato, evaluación de desempeño y CU-90/91/92: endpoints de `organizador.yaml`, sus casos de uso,
-   tablas y semillas.
+3. **Lo que sí se retira**: postulación, habilitación básica y profesional, contrato, evaluación de desempeño y
+   CU-90/91/92. Backoffice y app, hechos (2026-12-09). **Contrato y código, hechos el 2026-12-10**: `organizador` 2.0.0
+   (17 operaciones fuera del contrato, casos de uso, repositorios y configuración huérfanos), `identidad` 2.0.0
+   (`activarRolOrganizador`, que firmaba el contrato retirado) y el cliente muerto de `grupos`. Siguen las tablas y
+   semillas (`CONTRAER_*` con respaldo, punto de abajo) y el rol `ORGANIZADOR`.
 4. Un servicio que queda con automatización y poco más es candidato a **módulo de otro servicio** (regla 98.7: «si la
    razón es para que no crezca el otro, es un módulo»). Decidirlo cuando se resuelva el punto 2 de publicidad.
 
@@ -51,7 +53,7 @@ hizo. Se hace en una tanda propia con `CONTRAER_*` y verificación de deriva.
 
 - Sin tope de grupos simultáneos por creador: el límite salía de la habilitación y no hay fuente para uno nuevo
   (regla 97.5.4). **A confirmar con Pablo.**
-- `grupos` conserva un cliente HTTP muerto hacia `organizador` (`HechosPorHttp`); se retira con el servicio.
+- El cliente HTTP muerto de `grupos` hacia `organizador` (`HechosPorHttp`) se retiró el 2026-12-10.
 - `consultarMisLimites.limiteDeOrganizar` llega siempre nulo (campo conservado por compatibilidad dentro de 3.0.0).
 - El rol `ORGANIZADOR` y las semillas `17-organizador-y-emparejamiento.sql` siguen vigentes hasta la tanda del punto 3.
 

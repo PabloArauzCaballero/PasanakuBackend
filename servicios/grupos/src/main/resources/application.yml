@@ -46,7 +46,6 @@ aportaya:
     # A quien se le pregunta. Un pasanaku se decide con datos de media plataforma y
     # ninguno vive aca: se preguntan por contrato (invariante 11) y fuera de la
     # transaccion (invariante 6).
-    organizador:    ${URL_ORGANIZADOR:http://organizador:8080}
     tarifas:        ${URL_TARIFAS:http://tarifas:8080}
     cumplimiento:   ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
     aportes:        ${URL_APORTES:http://aportes:8080}
