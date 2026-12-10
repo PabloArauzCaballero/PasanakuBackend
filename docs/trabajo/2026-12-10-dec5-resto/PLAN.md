@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Huecos de entregas, kyc, notificaciones | huecos 0 en esos 3 | `verificar_matriz_negativa.py` + test del servicio | HECHO · 104→100 huecos; 3 pruebas verdes (`evidencia/H1S1M1-matriz.txt`) |
 | H1.S1.M2 | Huecos de inversiones y catalogos/rutas publicas (excepciones declaradas con motivo) | huecos de esos baja, sin falsos positivos | idem | HECHO · 100→89 (inversiones 0); `evidencia/H1S1M2-matriz.txt`. garantia/nucleo-financiero/aportes siguen: su BOLA vive en casos de uso con base real, no se cierra con un mock |
-| H1.S1.M3 | Triage del resto de filas con evidencia | cada fila con estado honesto | REPORTE | TODO |
+| H1.S1.M3 | Triage del resto de filas con evidencia | cada fila con estado honesto | REPORTE | HECHO · ver REPORTE.md (sección A medias y Pendiente) |
 
 ### Microtarea agregada en el camino (regla 20.6.6)
 | ID | Microtarea | CA (binario) | DoD | Estado |
