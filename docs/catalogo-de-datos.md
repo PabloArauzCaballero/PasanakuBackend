@@ -3279,7 +3279,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Por qué existe.** Sin confirmación, "entregado" significa "lo mandamos", y esa diferencia es exactamente donde se pierde la plata y la confianza.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `refondearPozo`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `consultarEntrega`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `entrega_fondo`, `identidad.token_verificacion`.
 
@@ -3391,7 +3391,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Por qué existe.** Sin entrega como entidad, el desembolso sería un pago más y no habría dónde registrar el cálculo, las validaciones previas, la autorización ni la confirmación.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `refondearPozo`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-62 Permutar turnos entre participantes · CU-67 Disolver el grupo anticipadamente (`consultarRecibidoPorParticipante`, `cerrarDisolucion`, `iniciarDisolucion`, `consultarMasaDelGrupo`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `consultarEntrega`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-62 Permutar turnos entre participantes · CU-67 Disolver el grupo anticipadamente (`consultarRecibidoPorParticipante`, `cerrarDisolucion`, `iniciarDisolucion`, `consultarMasaDelGrupo`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_bancaria_beneficiario`, `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `grupos.turno`, `identidad.usuario`. La referencian `confirmacion_recepcion`, `deduccion_entrega`, `evidencia_step_up_entrega`, `fondeo_entrega`, `garantia.abono_recuperacion`, `garantia.registro_incumplimiento`, `historial_estado_entrega`, `incidencia_entrega`, `orden_desembolso`, `pedido_refondeo`, `validacion_pre_entrega`. Reglas nombradas: `ck_entrega_segregacion`, `uq_entrega_turno`, `uq_entrega_periodo`, `ck_entrega_neto`, `ck_entrega_neto_no_negativo`.
 
@@ -3510,7 +3510,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Por qué existe.** El pozo completo exige separar la entrega (lo que recibe la persona) del fondeo (de dónde salió). Sin esta tabla, una cobertura empresarial se confundiría con un aporte pagado y la deuda que se conserva desaparecería.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `refondearPozo`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `consultarEntrega`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `entrega_fondo`, `grupos.turno`, `identidad.usuario`. Reglas nombradas: `ck_fondeo_entrega_cuadra`, `ck_fondeo_entrega_pendiente`, `ck_fondeo_entrega_estado`.
 
@@ -3540,7 +3540,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Por qué existe.** El campo `estado` dice dónde está; el historial dice cuánto tardó cada paso y quién lo movió. Sin él no hay métricas de tiempo de entrega ni responsables identificables.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `refondearPozo`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `consultarEntrega`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `entrega_fondo`, `identidad.usuario`.
 
@@ -3566,7 +3566,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Por qué existe.** Sin incidencias, el problema en una entrega es una conversación de WhatsApp con soporte, sin trazabilidad, sin plazo y sin métrica.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `refondearPozo`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `consultarEntrega`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `entrega_fondo`, `identidad.usuario`. Reglas nombradas: `ck_incidencia_entrega_autor`.
 
@@ -3675,7 +3675,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Por qué existe.** Con reglas hardcodeadas, cada ajuste de control es un release y no queda registro de qué reglas estaban vigentes cuando se autorizó una entrega vieja.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `refondearPozo`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `consultarEntrega`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `validacion_pre_entrega`.
 
@@ -3764,7 +3764,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Por qué existe.** Sin persistir las validaciones, un bloqueo es un mensaje de error efímero. Con ellas, es un expediente: se sabe qué se revisó, cuándo, con qué resultado, y quién decidió saltarse qué.
 
-**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `refondearPozo`)
+**Casos de uso que la nombran.** CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `consultarEntrega`)
 
 **Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `entrega_fondo`, `identidad.usuario`, `regla_entrega`.
 
@@ -6043,7 +6043,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Por qué existe.** Es el calendario de derechos de cobro. Sin él no hay plataforma: es literalmente el producto.
 
-**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `fondearPozo`, `consultarEntrega`, `refondearPozo`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-62 Permutar turnos entre participantes · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-137 Asignar el orden de cobro por calificación (`iniciarGrupo`, `verificarSorteo`)
+**Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-22 Liquidar y entregar el fondo (`listarEntregas`, `consultarMiCobro`, `consultarEntrega`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-61 Verificar públicamente el sorteo (`consultarPaqueteDelSorteo`) · CU-62 Permutar turnos entre participantes · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-137 Asignar el orden de cobro por calificación (`iniciarGrupo`, `verificarSorteo`)
 
 **Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cupo`, `grupo`, `periodo`. La referencian `entregas.entrega_fondo`, `entregas.fondeo_entrega`. Reglas nombradas: `uq_turno_periodo`, `uq_turno_orden`, `ck_turno_moneda`.
 

@@ -26836,21 +26836,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     }
@@ -27834,21 +27822,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     },
@@ -28592,21 +28568,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     }
@@ -28753,21 +28717,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     },
@@ -29032,21 +28984,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     },
@@ -29750,21 +29690,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     }
@@ -30228,21 +30156,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     }
@@ -49051,21 +48967,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     },

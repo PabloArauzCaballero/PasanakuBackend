@@ -11,7 +11,7 @@
 | auditoria | 22 | 16 | 11 | 11 | 0 |
 | conversaciones | 27 | 14 | 0 | 0 | 0 |
 | cumplimiento | 35 | 28 | 17 | 16 | 0 |
-| entregas | 21 | 21 | 16 | 16 | 5 |
+| entregas | 21 | 21 | 14 | 14 | 5 |
 | erp | 24 | 16 | 24 | 24 | 0 |
 | garantia | 18 | 17 | 15 | 14 | 1 |
 | grupos | 43 | 35 | 18 | 13 | 0 |
@@ -24,7 +24,7 @@
 | publicidad | 68 | 49 | 30 | 27 | 0 |
 | tarifas | 18 | 17 | 13 | 13 | 0 |
 | transparencia | 25 | 21 | 18 | 15 | 0 |
-| **Total** | 525 | 446 | 312 | 271 | 11 |
+| **Total** | 525 | 446 | 310 | 269 | 11 |
 
 ## Por endpoint
 
@@ -160,11 +160,11 @@
 | entregas | GET | `/entregas` | `listarEntregas` | sí | CU-22 | sí | — |
 | entregas | GET | `/entregas/grupos/{grupoId}/recibido-por-participante` | `consultarRecibidoPorParticipante` | sí | CU-67 | sí | — |
 | entregas | GET | `/entregas/mi-cobro` | `consultarMiCobro` | sí | CU-22 | sí | — |
-| entregas | POST | `/entregas/pozo-completo` | `fondearPozo` | sí | CU-22 | sí | entrega-del-turno |
+| entregas | POST | `/entregas/pozo-completo` | `fondearPozo` | sí | — | — | entrega-del-turno |
 | entregas | GET | `/entregas/{entregaId}` | `consultarEntrega` | sí | CU-22 | sí | — |
 | entregas | POST | `/entregas/{entregaId}/autorizacion` | `autorizarEntrega` | sí | — | — | entrega-del-turno |
 | entregas | POST | `/entregas/{entregaId}/ejecucion` | `ejecutarEntrega` | sí | — | — | entrega-del-turno |
-| entregas | POST | `/entregas/{entregaId}/refondeo` | `refondearPozo` | sí | CU-22 | sí | — |
+| entregas | POST | `/entregas/{entregaId}/refondeo` | `refondearPozo` | sí | — | — | — |
 | erp | GET | `/erp/activos` | `listarActivosFijos` | sí | CU-105 | sí | — |
 | erp | POST | `/erp/activos/{activoId}/depreciaciones` | `depreciarActivo` | **no** | CU-105 | sí | — |
 | erp | GET | `/erp/cuentas-por-cobrar` | `listarCuentasPorCobrar` | sí | CU-104 | sí | — |
