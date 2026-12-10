@@ -73,7 +73,8 @@ class CU28AvisoFirmadoDelProveedorTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dada una orden de desembolso emitida y un aviso del proveedor con firma válida y monto igual al de la orden · Cuando el receptor de avisos lo recibe · Entonces la orden queda ACREDITADA y se publica un solo desembolso_acreditado")
+    @DisplayName(
+            "Dada una orden de desembolso emitida y un aviso del proveedor con firma válida y monto igual al de la orden · Cuando el receptor de avisos lo recibe · Entonces la orden queda ACREDITADA y se publica un solo desembolso_acreditado")
     void correcto() {
         UUID orden = ordenEmitida();
         var salida = enviar(firmado(ts(0), cuerpo(orden, "ev1", true, "6000.00", "BOB")));
@@ -84,7 +85,8 @@ class CU28AvisoFirmadoDelProveedorTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dada una orden ya acreditada por un aviso firmado · Cuando el mismo aviso llega por segunda vez · Entonces la orden sigue ACREDITADA y no se acredita de nuevo")
+    @DisplayName(
+            "Dada una orden ya acreditada por un aviso firmado · Cuando el mismo aviso llega por segunda vez · Entonces la orden sigue ACREDITADA y no se acredita de nuevo")
     void mismoAvisoDosVeces() {
         UUID orden = ordenEmitida();
         var aviso = firmado(ts(0), cuerpo(orden, "ev2", true, "6000.00", "BOB"));
@@ -97,7 +99,8 @@ class CU28AvisoFirmadoDelProveedorTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dado un aviso firmado con el timestamp en el borde de la ventana de cinco minutos · Cuando el receptor lo recibe · Entonces se acepta a ±300 segundos y se rechaza a ±301 sin efecto")
+    @DisplayName(
+            "Dado un aviso firmado con el timestamp en el borde de la ventana de cinco minutos · Cuando el receptor lo recibe · Entonces se acepta a ±300 segundos y se rechaza a ±301 sin efecto")
     void bordeDeLaVentana() {
         UUID dentro = ordenEmitida();
         assertThat(enviar(firmado(ts(-300), cuerpo(dentro, "ev3", true, "6000.00", "BOB")))
@@ -117,7 +120,8 @@ class CU28AvisoFirmadoDelProveedorTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dado un aviso con firma mala, secreto ajeno, cuerpo alterado o timestamp cambiado tras firmar · Cuando el receptor lo recibe · Entonces se rechaza como firma inválida y la orden no cambia")
+    @DisplayName(
+            "Dado un aviso con firma mala, secreto ajeno, cuerpo alterado o timestamp cambiado tras firmar · Cuando el receptor lo recibe · Entonces se rechaza como firma inválida y la orden no cambia")
     void firmaInvalida() {
         UUID orden = ordenEmitida();
         String cuerpo = cuerpo(orden, "ev5", true, "6000.00", "BOB");
@@ -142,7 +146,8 @@ class CU28AvisoFirmadoDelProveedorTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dado un aviso firmado con cuerpo ilegible o sobre una orden inexistente · Cuando el receptor lo recibe · Entonces se rechaza sin efecto")
+    @DisplayName(
+            "Dado un aviso firmado con cuerpo ilegible o sobre una orden inexistente · Cuando el receptor lo recibe · Entonces se rechaza sin efecto")
     void ilegibleYSinOrden() {
         assertThat(enviar(firmado(ts(0), "esto no es json")).resultado()).isEqualTo(Resultado.ILEGIBLE);
         assertThat(enviar(firmado(ts(0), "{\"eventoId\":\"x\"}")).resultado()).isEqualTo(Resultado.ILEGIBLE);
@@ -152,7 +157,8 @@ class CU28AvisoFirmadoDelProveedorTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dado un aviso firmado con monto o moneda distintos de los de la orden · Cuando el receptor lo recibe · Entonces no se acredita lo que vino y la orden no queda ACREDITADA")
+    @DisplayName(
+            "Dado un aviso firmado con monto o moneda distintos de los de la orden · Cuando el receptor lo recibe · Entonces no se acredita lo que vino y la orden no queda ACREDITADA")
     void montoOMonedaDistintos() {
         UUID distinto = ordenEmitida();
         enviar(firmado(ts(0), cuerpo(distinto, "ev7", true, "5999.99", "BOB")));
