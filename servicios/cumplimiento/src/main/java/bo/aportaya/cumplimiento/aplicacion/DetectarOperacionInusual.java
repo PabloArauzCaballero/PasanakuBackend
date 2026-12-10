@@ -78,9 +78,10 @@ public class DetectarOperacionInusual {
     }
 
     public Salida procesar(OperacionObservada op) {
-        ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(op.correlationId().toString()));
-        List<ReglaActiva> reglas =
-                transaccion.execute(t -> datos.conContexto(ctx, dsl -> monitoreo.reglasActivasDeTipo(dsl, TIPO_ACUMULADO)));
+        ContextoSesion ctx =
+                ContextoSesion.deSistema(PROCESO, new Traza(op.correlationId().toString()));
+        List<ReglaActiva> reglas = transaccion.execute(
+                t -> datos.conContexto(ctx, dsl -> monitoreo.reglasActivasDeTipo(dsl, TIPO_ACUMULADO)));
 
         // El historial se pregunta FUERA de la transaccion (llamada remota): una regla a la vez, segun su ventana.
         record Hallado(ReglaActiva regla, FraccionamientoDeOperaciones.Hallazgo hallazgo, int dias) {}
@@ -130,7 +131,8 @@ public class DetectarOperacionInusual {
                 if (monitoreo.existeAlerta(dsl, h.regla().id(), op.operacionId())) {
                     continue;
                 }
-                String detalle = "{\"patron\":\"fraccionamiento\",\"regla\":\"" + h.regla().codigo()
+                String detalle = "{\"patron\":\"fraccionamiento\",\"regla\":\""
+                        + h.regla().codigo()
                         + "\",\"operacionId\":\"" + op.operacionId() + "\",\"operaciones\":"
                         + h.hallazgo().operaciones() + ",\"ventanaDias\":" + h.dias() + "}";
                 alertas.add(monitoreo.levantarAlerta(
@@ -143,7 +145,8 @@ public class DetectarOperacionInusual {
                         h.regla().severidad(),
                         ahora));
             }
-            return new Salida(alertas.isEmpty() ? Resultado.SIN_ALERTA : Resultado.ALERTAS_LEVANTADAS, List.copyOf(alertas));
+            return new Salida(
+                    alertas.isEmpty() ? Resultado.SIN_ALERTA : Resultado.ALERTAS_LEVANTADAS, List.copyOf(alertas));
         }));
     }
 

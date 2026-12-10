@@ -32,7 +32,7 @@ import org.springframework.beans.factory.support.StaticListableBeanFactory;
  * de operaciones es un DOBLE declarado de {@link HistorialDeOperaciones} (regla 65): nucleo-financiero todavia no lo
  * expone. La regla y sus umbrales son datos SINTETICOS de la prueba, no parametros regulatorios (regla 97.5.4).
  */
-class CU48DeteccionDeFraccionamientoTest extends BaseDeCumplimiento {
+class DeteccionDeFraccionamientoResilienciaTest extends BaseDeCumplimiento {
 
     private static final String CONCLUSION =
             "Tres operaciones justo debajo del umbral en dos dias, sin giro que las explique: se reporta.";
@@ -66,7 +66,8 @@ class CU48DeteccionDeFraccionamientoTest extends BaseDeCumplimiento {
     }
 
     private static ContextoSesion contexto(UUID usuario) {
-        return ContextoSesion.de(usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
     private DetectarOperacionInusual detector(HistorialDeOperaciones doble) {
@@ -100,10 +101,11 @@ class CU48DeteccionDeFraccionamientoTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("correcto · tres operaciones justo debajo del umbral que lo suman: alerta ABIERTA, y de ahi caso y reporte")
+    @DisplayName(
+            "correcto · tres operaciones justo debajo del umbral que lo suman: alerta ABIERTA, y de ahi caso y reporte")
     void correcto() {
-        var detector = detector((u, desde, hasta, sin) ->
-                Optional.of(List.of(new BigDecimal("950.00"), new BigDecimal("930.00"))));
+        var detector = detector(
+                (u, desde, hasta, sin) -> Optional.of(List.of(new BigDecimal("950.00"), new BigDecimal("930.00"))));
 
         var salida = detector.procesar(operacion("960.00"));
 
@@ -126,8 +128,8 @@ class CU48DeteccionDeFraccionamientoTest extends BaseDeCumplimiento {
         // De la alerta al caso y al reporte, por el camino que ya existe (CU-44).
         UUID analista = fixtura.usuario();
         UUID revisor = fixtura.usuario();
-        var caso = transaccion.execute(t -> casoCU.abrirCaso(
-                new EntradaCaso(List.of(alertaId), "Fraccionamiento detectado"), contexto(analista)));
+        var caso = transaccion.execute(t ->
+                casoCU.abrirCaso(new EntradaCaso(List.of(alertaId), "Fraccionamiento detectado"), contexto(analista)));
         UUID ros = gobiernoFixtura.reporteSospechoso(titular);
         var decision = new CU44DecidirComoRevisor(
                 new Datos(dsl),
@@ -137,7 +139,8 @@ class CU48DeteccionDeFraccionamientoTest extends BaseDeCumplimiento {
                 Reloj.delSistema());
         transaccion.execute(t -> decision.decidir(
                 new CU44DecidirComoRevisor.Entrada(caso.casoId(), "REPORTAR", CONCLUSION, ros),
-                ContextoSesion.de(revisor, "BACKOFFICE", new Traza(UUID.randomUUID().toString()))));
+                ContextoSesion.de(
+                        revisor, "BACKOFFICE", new Traza(UUID.randomUUID().toString()))));
         assertThat(contar(
                         "SELECT count(*)::int FROM cumplimiento.caso_investigacion_lft WHERE id = ? AND decision = 'REPORTAR' AND reporte_operacion_sospechosa_id = ?",
                         caso.casoId(),
@@ -146,9 +149,11 @@ class CU48DeteccionDeFraccionamientoTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("limite · el mismo evento dos veces no duplica; justo en el umbral no cuenta como «debajo»; dos operaciones no alcanzan el minimo")
+    @DisplayName(
+            "limite · el mismo evento dos veces no duplica; justo en el umbral no cuenta como «debajo»; dos operaciones no alcanzan el minimo")
     void limite() {
-        var detector = detector((u, d, h, s) -> Optional.of(List.of(new BigDecimal("950.00"), new BigDecimal("930.00"))));
+        var detector =
+                detector((u, d, h, s) -> Optional.of(List.of(new BigDecimal("950.00"), new BigDecimal("930.00"))));
         var evento = operacion("960.00");
 
         var primera = detector.procesar(evento);
@@ -175,7 +180,8 @@ class CU48DeteccionDeFraccionamientoTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("invalido · sin patron no hay alerta; sin historial (caido o sin adaptador) no se decide ni se consume el evento")
+    @DisplayName(
+            "invalido · sin patron no hay alerta; sin historial (caido o sin adaptador) no se decide ni se consume el evento")
     void invalido() {
         var sinPatron = detector((u, d, h, s) -> Optional.of(List.of(new BigDecimal("10.00"))));
         assertThat(sinPatron.procesar(operacion("20.00")).resultado()).isEqualTo(Resultado.SIN_ALERTA);
