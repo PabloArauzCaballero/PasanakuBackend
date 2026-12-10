@@ -1,6 +1,9 @@
 # entregas — perfil local (el que corre TEST, despliegue/TEST.md) — CORR-A H2
 # Unicamente lo que varia por entorno. El resto esta en application.yml (comun).
 aportaya:
+  proveedor-desembolso:
+    # Sin valor por omision (90.3.4); el compose local y el de TEST lo pasan (vacio = el aviso firmado no arranca: fail closed).
+    secreto: ${ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO}
   cuentas:
     verificacion:
       # prueba = VerificadorDeCuentaLocal: «Validar mi cuenta» desde la app la decide un DOBLE (no hay verificador real

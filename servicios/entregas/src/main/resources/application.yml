@@ -109,7 +109,7 @@ aportaya:
   # D35: el aviso FIRMADO del proveedor (CU-28) y el banco ACH simulado que lo manda en dev/TEST. Apagados por omision.
   proveedor-desembolso:
     habilitado: ${ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:false}
-    secreto: ${ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO:}
+    # El secreto de firma NO tiene valor por omision (90.3.4): se declara solo en application-local.yml, donde el compose lo pasa.
     ach-simulado:
       habilitado: ${ENTREGAS_ACH_SIMULADO_HABILITADO:false}
       demora: PT30S        # cuanto tarda el banco simulado en contestar; la demora larga (111.11) es cuatro veces esto
