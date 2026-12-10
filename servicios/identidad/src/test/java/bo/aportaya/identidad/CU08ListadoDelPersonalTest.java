@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.aplicacion.ListarUsuariosInternos;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
-import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
 import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoResumen;
@@ -55,8 +54,7 @@ class CU08ListadoDelPersonalTest extends BaseDeGobiernoCU08 {
         var accesos = new AccesosRepositorio();
         var listar = new ListarUsuariosInternos(
                 new Datos(dsl),
-                new UsuariosInternosRepositorio(
-                        accesos, new Argon2Hasheador("pimienta-de-prueba"), new RolesYPermisosRepositorio(accesos)),
+                new UsuariosInternosRepositorio(accesos, new RolesYPermisosRepositorio(accesos)),
                 Reloj.delSistema());
         String codigo = "GU_B07_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
         UUID rol = fixtura.rolGlobal(codigo);
@@ -96,9 +94,7 @@ class CU08ListadoDelPersonalTest extends BaseDeGobiernoCU08 {
         var listar = new ListarUsuariosInternos(
                 new Datos(dsl),
                 new UsuariosInternosRepositorio(
-                        new AccesosRepositorio(),
-                        new Argon2Hasheador("pimienta-de-prueba"),
-                        new RolesYPermisosRepositorio(new AccesosRepositorio())),
+                        new AccesosRepositorio(), new RolesYPermisosRepositorio(new AccesosRepositorio())),
                 Reloj.delSistema());
         String codigo = "GU_B07_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
         fixtura.asignarRol(operador(), fixtura.rolGlobal(codigo));

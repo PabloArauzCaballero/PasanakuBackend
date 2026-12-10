@@ -71,7 +71,7 @@ public class EnrolarTotp {
 
     @Transactional
     public Inicio iniciar(ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> {
+        return datos.conContexto(ctx.comoSistema(), dsl -> {
             if (factores.tieneTotpConfirmado(dsl, ctx.usuarioId())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(4, 9), "Ya tenes un segundo factor activo. Para cambiarlo, pedilo a soporte.");
@@ -88,7 +88,7 @@ public class EnrolarTotp {
     @Transactional
     public Confirmacion confirmar(UUID factorId, String codigo, ContextoSesion ctx) {
         Instant ahora = reloj.ahora();
-        return datos.conContexto(ctx, dsl -> {
+        return datos.conContexto(ctx.comoSistema(), dsl -> {
             var pendiente = factores.pendiente(dsl, ctx.usuarioId(), factorId)
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(4, 8), "Ese enrolamiento no existe, no es tuyo o ya se confirmo."));

@@ -702,6 +702,20 @@ aplica a todos los organizadores del sistema.
 
 ---
 
+### `par_incompatible` (catálogo)
+
+**Qué es.** El catálogo de pares de permisos que una misma persona no puede reunir:
+quien autoriza una entrega no la ejecuta, quien registra un bloqueo por autoridad no lo
+levanta, quien da de alta anunciantes no aprueba campañas.
+
+**Para qué sirve (negocio).** La segregación de funciones (R-SEG-04) deja de estar
+escrita en el código y pasa a ser un dato que Cumplimiento puede auditar: cada fila apunta
+a dos permisos reales (clave foránea a `permiso`), así que un código mal escrito no entra.
+Cada par se guarda una sola vez, en orden canónico (R-SEG-19). Al asignar un rol o editar
+los permisos de uno, el sistema lee esta tabla y rechaza la combinación que reúna un par.
+
+---
+
 ### `Consentimiento` / `consentimiento`
 
 **Qué es.** El registro de que el usuario aceptó un documento: términos,

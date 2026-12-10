@@ -44,6 +44,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/solicitud_cambio_rol.sql
 \ir 10_tablas/01_identidad_usuarios/cuenta_servicio.sql
 \ir 10_tablas/01_identidad_usuarios/permiso.sql
+\ir 10_tablas/01_identidad_usuarios/par_incompatible.sql
 \ir 10_tablas/01_identidad_usuarios/usuario_interno.sql
 \ir 10_tablas/01_identidad_usuarios/rol_permiso.sql
 \ir 10_tablas/01_identidad_usuarios/asignacion_rol.sql

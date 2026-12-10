@@ -161,11 +161,13 @@ final class GruposReal {
                 "{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}".getBytes(StandardCharsets.UTF_8));
         String lista = String.join(
                 ",", java.util.Arrays.stream(permisos).map(p -> "\"" + p + "\"").toList());
-        String cuerpo = B64.encodeToString(("{\"sub\":\"" + UUID.randomUUID() + "\",\"rol\":\"" + rol
-                        + "\",\"permisos\":[" + lista + "],\"dispositivo\":\"dispositivo-de-prueba\",\"iat\":"
-                        + Instant.now().getEpochSecond() + ",\"exp\":"
-                        + Instant.now().plusSeconds(600).getEpochSecond() + "}")
-                .getBytes(StandardCharsets.UTF_8));
+        String cuerpo = B64.encodeToString(
+                ("{\"iss\":\"aportaya-identidad\",\"aud\":[\"aportaya-grupos\"],\"sub\":\"" + UUID.randomUUID()
+                                + "\",\"rol\":\"" + rol
+                                + "\",\"permisos\":[" + lista + "],\"dispositivo\":\"dispositivo-de-prueba\",\"iat\":"
+                                + Instant.now().getEpochSecond() + ",\"exp\":"
+                                + Instant.now().plusSeconds(600).getEpochSecond() + "}")
+                        .getBytes(StandardCharsets.UTF_8));
         var firma = Signature.getInstance("SHA256withRSA");
         firma.initSign(firmante.getPrivate());
         firma.update((cabecera + "." + cuerpo).getBytes(StandardCharsets.US_ASCII));

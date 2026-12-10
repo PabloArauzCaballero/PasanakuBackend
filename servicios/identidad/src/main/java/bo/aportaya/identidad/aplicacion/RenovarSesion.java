@@ -3,6 +3,8 @@ package bo.aportaya.identidad.aplicacion;
 import static bo.aportaya.identidad.generado.Tables.SESION;
 
 import bo.aportaya.identidad.dominio.PuedeAutenticarse;
+import bo.aportaya.identidad.infraestructura.HuellaDeRefresco;
+import bo.aportaya.identidad.infraestructura.SecretoDeInvitacion;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -59,10 +61,11 @@ public class RenovarSesion {
     private final Reloj reloj;
     private final Ids ids;
     private final Duration inactividadDelOperador;
+    private final HuellaDeRefresco huellas;
     private final SecureRandom azar = new SecureRandom();
 
-    public RenovarSesion(Datos datos, UsuarioRepositorio usuarios, Reloj reloj, Ids ids) {
-        this(datos, usuarios, reloj, ids, Duration.ofMinutes(15));
+    public RenovarSesion(Datos datos, UsuarioRepositorio usuarios, Reloj reloj, Ids ids, SecretoDeInvitacion pepper) {
+        this(datos, usuarios, reloj, ids, pepper, Duration.ofMinutes(15));
     }
 
     /** ADR-038 §1 y P-8: el cliente refresca como «latido»; un operador sin refrescar en el plazo se revoca. */
@@ -72,7 +75,9 @@ public class RenovarSesion {
             UsuarioRepositorio usuarios,
             Reloj reloj,
             Ids ids,
+            SecretoDeInvitacion pepper,
             @Value("${aportaya.sesion.inactividad-operador:PT15M}") Duration inactividadDelOperador) {
+        this.huellas = new HuellaDeRefresco(pepper);
         this.datos = datos;
         this.usuarios = usuarios;
         this.reloj = reloj;
@@ -117,10 +122,14 @@ public class RenovarSesion {
                       FROM identidad.token_verificacion t
                       JOIN identidad.sesion s ON s.refresco_familia_id = t.familia_id
                      WHERE t.tipo_token = 'REFRESCO'
-                       AND t.hash_token = ?
+                       AND t.hash_token IN (?, ?)
                        FOR UPDATE OF t, s
                     """,
-                    sha256(enClaro));
+                    huellas.hmac(enClaro),
+                    // Expandir antes de contraer (97.3.5): los refrescos emitidos con SHA-256 sin pepper antes de
+                    // F1.L4.M15
+                    // siguen valiendo hasta que se consumen; el siguiente de la familia ya sale con HMAC.
+                    HuellaDeRefresco.sha256(enClaro));
             if (fila == null) {
                 return Renovacion.rechazada();
             }
@@ -226,7 +235,7 @@ public class RenovarSesion {
                      intentos_fallidos, max_intentos, reenvios, uso_unico, clicks, familia_id,
                      rotado_de_id, ip_origen, agente_usuario, correlation_id, clave_idempotencia)
                 SELECT ?, ?, ?, s.dispositivo_id, 'REFRESCO', ?, ?,
-                       'SHA-256', 'COOKIE_HTTPONLY', 'navegador', 'EMITIDO', ?::timestamptz, ?::timestamptz,
+                       'HMAC-SHA256', 'COOKIE_HTTPONLY', 'navegador', 'EMITIDO', ?::timestamptz, ?::timestamptz,
                        0, 1, 0, true, 0, ?, ?, ?::inet, ?, ?, ?
                   FROM identidad.sesion s
                  WHERE s.id = ?
@@ -235,7 +244,7 @@ public class RenovarSesion {
                 usuarioId,
                 politica.get("id", UUID.class),
                 PROPOSITO,
-                sha256(enClaro),
+                huellas.hmac(enClaro),
                 ahora,
                 expira,
                 familia,
@@ -246,22 +255,6 @@ public class RenovarSesion {
                 id.toString(),
                 sesionId);
         return new Emitido(enClaro, expira);
-    }
-
-    /**
-     * El SHA-256 en hexadecimal, calculado aca y no con {@code digest()} de pgcrypto: la
-     * extension vive en {@code public}, que no esta en el {@code search_path} del rol del
-     * servicio ({@code svc_identidad}), y en runtime la funcion no existe para el. Mismo
-     * formato que {@code encode(digest(x, 'sha256'), 'hex')}.
-     */
-    static String sha256(String enClaro) {
-        try {
-            byte[] h = java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(enClaro.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(h);
-        } catch (java.security.NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 es obligatorio en toda JVM", e);
-        }
     }
 
     private static ContextoSesion contexto(String trazaId) {

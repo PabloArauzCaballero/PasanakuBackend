@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
-import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
 import bo.aportaya.identidad.infraestructura.FiltroDeUsuariosInternos;
 import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
@@ -52,8 +51,7 @@ class UsuariosInternosLecturaRepositorioTest {
         tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
         fixtura = new FixturaDeIdentidad(dsl);
         var accesos = new AccesosRepositorio();
-        repositorio = new UsuariosInternosRepositorio(
-                accesos, new Argon2Hasheador("pimienta-de-prueba"), new RolesYPermisosRepositorio(accesos));
+        repositorio = new UsuariosInternosRepositorio(accesos, new RolesYPermisosRepositorio(accesos));
     }
 
     @Test
