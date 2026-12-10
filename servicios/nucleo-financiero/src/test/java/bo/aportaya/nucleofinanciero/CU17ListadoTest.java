@@ -68,8 +68,9 @@ class CU17ListadoTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("D9 · Dado un bloqueo de una persona · Cuando el oficial recorre el listado · Entonces queda una fila"
-            + " de rastro por titular listado, con origen y sin importes; sin origen no se lee")
+    @DisplayName(
+            "rls: D9 · Dado un bloqueo de una persona · Cuando el oficial recorre el listado · Entonces queda una fila"
+                    + " de rastro por titular listado, con origen y sin importes; sin origen no se lee")
     void dejaRastroPorTitularListado() {
         ContextoSesion registra = contextoDe(fixtura.usuario());
         UUID titular = fixtura.usuario();

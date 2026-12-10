@@ -85,8 +85,9 @@ class CU25LecturaDeExpedienteTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("D9 · cumplimiento lee el expediente y la cola · queda rastro a nombre del imputado, con origen y sin"
-            + " importes · y sin origen no se lee")
+    @DisplayName(
+            "rls: D9 · cumplimiento lee el expediente y la cola · queda rastro a nombre del imputado, con origen y sin"
+                    + " importes · y sin origen no se lee")
     void dejaRastroDeLaLectura() {
         Imputacion i = declarado();
         presentar(i, "Descargo para el rastro");

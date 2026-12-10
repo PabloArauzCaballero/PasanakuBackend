@@ -171,8 +171,9 @@ class CU11BandejaTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("D9 · Dadas dos ordenes de la misma persona en la bandeja · Cuando el aprobador la recorre · Entonces"
-            + " queda UNA fila de rastro por persona listada, con origen y sin importes")
+    @DisplayName(
+            "rls: D9 · Dadas dos ordenes de la misma persona en la bandeja · Cuando el aprobador la recorre · Entonces"
+                    + " queda UNA fila de rastro por persona listada, con origen y sin importes")
     void dejaUnaFilaDeRastroPorPersonaListada() {
         Solicitante s = solicitante();
         pedirGrande(s, "rastro-0");
@@ -191,7 +192,8 @@ class CU11BandejaTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("D9 · Dada una bandeja vacia · Cuando se recorre · Entonces no se escribe rastro (no se leyo a nadie)")
+    @DisplayName(
+            "rls: D9 · Dada una bandeja vacia · Cuando se recorre · Entonces no se escribe rastro (no se leyo a nadie)")
     void sinResultadosNoHayRastro() {
         ContextoSesion aprobador = operador(fixtura.usuario());
         pagina(aprobador, Optional.empty(), Optional.empty(), 10);
@@ -203,8 +205,9 @@ class CU11BandejaTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("D9 · Dada una peticion sin origen · Cuando se lee la bandeja · Entonces la lectura falla cerrada y"
-            + " no deja rastro")
+    @DisplayName(
+            "rls: D9 · Dada una peticion sin origen · Cuando se lee la bandeja · Entonces la lectura falla cerrada y"
+                    + " no deja rastro")
     void sinOrigenNoSeLee() {
         Solicitante s = solicitante();
         pedirGrande(s, "rastro-sin-origen");

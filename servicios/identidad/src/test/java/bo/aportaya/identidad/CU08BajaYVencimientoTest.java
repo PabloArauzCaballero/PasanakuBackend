@@ -152,7 +152,7 @@ class CU08BajaYVencimientoTest extends BaseDeGobiernoCU08 {
 
     @Test
     @DisplayName(
-            "D9 · Dado un operador con una asignacion vigente · Cuando otro operador abre el informe · Entonces queda una fila de rastro por persona listada, con origen y sin correo ni telefono · Y sin origen no se lee")
+            "rls: D9 · Dado un operador con una asignacion vigente · Cuando otro operador abre el informe · Entonces queda una fila de rastro por persona listada, con origen y sin correo ni telefono · Y sin origen no se lee")
     void informeDejaRastroPorPersonaListada() {
         enTransaccionQueSeDeshace(() -> {
             UUID listado = operador();

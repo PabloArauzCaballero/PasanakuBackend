@@ -128,7 +128,7 @@ class CU10BandejaDeRecargasTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "D9 · Dada una recarga de una persona · Cuando operacion recorre la bandeja · Entonces queda UNA fila de"
+            "rls: D9 · Dada una recarga de una persona · Cuando operacion recorre la bandeja · Entonces queda UNA fila de"
                     + " rastro por titular listado, con origen y sin importes; sin origen no se lee y no queda rastro")
     void dejaRastroPorTitularListado() {
         UUID cuenta = billetera();

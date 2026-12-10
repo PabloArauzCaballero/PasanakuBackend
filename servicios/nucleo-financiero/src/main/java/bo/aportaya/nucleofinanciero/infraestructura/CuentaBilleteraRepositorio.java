@@ -30,6 +30,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class CuentaBilleteraRepositorio {
 
+    /** D9: los titulares (personas) de las cuentas dadas, sin repetir: a quien se le deja el rastro de un listado. */
+    public java.util.List<UUID> titularesDe(DSLContext dsl, java.util.Collection<UUID> ids) {
+        var usuario = DSL.field("usuario_id", UUID.class);
+        return dsl.selectDistinct(usuario)
+                .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
+                .where(DSL.field("id", UUID.class).in(ids), usuario.isNotNull())
+                .fetch(0, UUID.class);
+    }
+
     /**
      * La cuenta, **bloqueada** para la operacion.
      *
@@ -37,18 +46,6 @@ public class CuentaBilleteraRepositorio {
      * billetera tienen que serializarse, o las dos leen el mismo saldo y las dos
      * pasan.
      */
-    /** Los titulares (personas) de las cuentas dadas, sin repetir: a quien se le deja el rastro de un listado (D9). */
-    public java.util.List<UUID> titularesDe(DSLContext dsl, java.util.Collection<UUID> cuentasIds) {
-        if (cuentasIds.isEmpty()) {
-            return java.util.List.of();
-        }
-        return dsl.selectDistinct(DSL.field("usuario_id", UUID.class))
-                .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
-                .where(DSL.field("id", UUID.class).in(cuentasIds))
-                .and(DSL.field("usuario_id", UUID.class).isNotNull())
-                .fetch(0, UUID.class);
-    }
-
     public Optional<Cuenta> bloquear(DSLContext dsl, UUID cuentaId) {
         Record fila = dsl.select(
                         DSL.field("id", UUID.class),
