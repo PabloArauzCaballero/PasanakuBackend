@@ -3134,6 +3134,7 @@ COMMENT ON COLUMN nucleo_financiero.orden_retiro.estado IS '[NEGOCIO] Estado ope
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.mfa_verificado IS '[NEGOCIO] Atributo que representa mfa verificado en el modelo de `orden_retiro`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.requiere_doble_aprobacion IS '[NEGOCIO] Atributo que representa requiere doble aprobacion en el modelo de `orden_retiro`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.ventana_enfriamiento_hasta IS '[NEGOCIO] Atributo que representa ventana enfriamiento hasta en el modelo de `orden_retiro`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.motivo_retencion IS '[NEGOCIO] Atributo que representa motivo retencion en el modelo de `orden_retiro`. [SISTEMA] varchar(40), opcional.';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.cotizacion_id IS '[NEGOCIO] Identificador de referencia para el concepto de cotizacion en `orden_retiro`. [SISTEMA] uuid, opcional.';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.referencia_proveedor IS '[NEGOCIO] Atributo que representa referencia proveedor en el modelo de `orden_retiro`. [SISTEMA] varchar(80), opcional, restricción UNIQUE.';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), obligatoria (NOT NULL).';

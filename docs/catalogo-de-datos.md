@@ -8690,6 +8690,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `mfa_verificado` | BOOLEAN | Atributo que representa mfa verificado en el modelo de `orden_retiro`. | BOOLEAN, obligatoria. | NINGUNA |
 | `requiere_doble_aprobacion` | BOOLEAN | Atributo que representa requiere doble aprobacion en el modelo de `orden_retiro`. | BOOLEAN, obligatoria. | NINGUNA |
 | `ventana_enfriamiento_hasta` | TIMESTAMPTZ | Atributo que representa ventana enfriamiento hasta en el modelo de `orden_retiro`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_retencion` | VARCHAR(40) | Atributo que representa motivo retencion en el modelo de `orden_retiro`. | VARCHAR(40), opcional. | NINGUNA |
 | `cotizacion_id` | UUID | Identificador de referencia para el concepto de cotizacion en `orden_retiro`. | UUID, opcional. | NINGUNA |
 | `referencia_proveedor` | VARCHAR(80) | Atributo que representa referencia proveedor en el modelo de `orden_retiro`. | VARCHAR(80), opcional, restricción única. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |

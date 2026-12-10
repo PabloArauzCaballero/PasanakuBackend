@@ -44,6 +44,37 @@ public class CU11RetirarSaldo {
     // H4.S2.M6 · metricas de negocio, no tecnicas: cuantos retiros se piden, se autorizan (automatico o por
     // aprobacion) y se rechazan (en cualquiera de sus motivos). `withdrawal_*_total`.
 
+    /** Con el monitoreo por monto, el que rige hasta que Cumplimiento firme sus reglas (H3.S5.M2). */
+    public CU11RetirarSaldo(
+            Datos datos,
+            CuentaBilleteraRepositorio cuentas,
+            OrdenRetiroRepositorio ordenes,
+            CU13RetenerSaldo retenciones,
+            CU40EvaluarLimites limites,
+            LibroDeBilletera libro,
+            Outbox outbox,
+            Reloj reloj,
+            UUID cuentaPuenteDeCustodia,
+            ProveedorDeRetiro proveedor,
+            MeterRegistry metricas,
+            StepUpDeAprobacion stepUp) {
+        this(
+                datos,
+                cuentas,
+                ordenes,
+                retenciones,
+                limites,
+                libro,
+                outbox,
+                reloj,
+                cuentaPuenteDeCustodia,
+                proveedor,
+                metricas,
+                stepUp,
+                new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public CU11RetirarSaldo(
             Datos datos,
             CuentaBilleteraRepositorio cuentas,
@@ -56,7 +87,8 @@ public class CU11RetirarSaldo {
             @Value("${aportaya.custodia.cuenta-puente}") UUID cuentaPuenteDeCustodia,
             ProveedorDeRetiro proveedor,
             MeterRegistry metricas,
-            StepUpDeAprobacion stepUp) {
+            StepUpDeAprobacion stepUp,
+            bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros monitoreo) {
         this.datos = datos;
         this.ordenes = ordenes;
         this.proveedor = proveedor;
@@ -75,6 +107,7 @@ public class CU11RetirarSaldo {
                 ordenes,
                 retenciones,
                 limites,
+                monitoreo,
                 outbox,
                 reloj,
                 retirosSolicitados,

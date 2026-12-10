@@ -35,6 +35,7 @@ public class OrdenRetiroRepositorio {
             boolean mfaVerificado,
             boolean requiereDobleAprobacion,
             Optional<OffsetDateTime> enfriamientoHasta,
+            Optional<String> motivoRetencion,
             String claveIdempotencia,
             // H3.S1: el estado inicial lo decide el CU (PENDIENTE si nadie mas la
             // toca todavia — hoy no pasa, pero la firma no lo prohibe — AUTORIZADA
@@ -60,6 +61,7 @@ public class OrdenRetiroRepositorio {
                 .set(DSL.field("mfa_verificado", Boolean.class), mfaVerificado)
                 .set(DSL.field("requiere_doble_aprobacion", Boolean.class), requiereDobleAprobacion)
                 .set(DSL.field("ventana_enfriamiento_hasta", OffsetDateTime.class), enfriamientoHasta.orElse(null))
+                .set(DSL.field("motivo_retencion", String.class), motivoRetencion.orElse(null))
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
                 .set(DSL.field("cotizacion_id", UUID.class), cotizacionId.orElse(null))
                 .set(DSL.field("solicitada_en", OffsetDateTime.class), ahora)

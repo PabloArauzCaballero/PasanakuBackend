@@ -824,6 +824,7 @@ entity "orden_retiro" as oretiro {
   mfa_verificado : BOOLEAN
   requiere_doble_aprobacion : BOOLEAN
   ventana_enfriamiento_hasta : TIMESTAMPTZ <<NULL>>
+  motivo_retencion : VARCHAR(40) <<NULL>>
   cotizacion_id : UUID <<NULL, polimorfica>>
   referencia_proveedor : VARCHAR(80) <<UQ, NULL>>
   clave_idempotencia : VARCHAR(100)

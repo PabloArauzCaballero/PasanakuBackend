@@ -1957,6 +1957,7 @@ components:
         neto:              { $ref: '#/components/schemas/Dinero' }
         mfaVerificado:     { type: boolean, description: si quien SOLICITO presento segundo factor }
         requiereDobleAprobacion: { type: boolean }
+        motivoRetencion:   { type: string, description: 'Por que quedo en revision: el codigo de la alerta del monitoreo (p. ej. MONTO_ALTO). Ausente si salio sin alerta (H3.S5.M2).' }
         solicitadaEn:      { type: string, format: date-time }
         ventanaEnfriamientoHasta: { type: string, format: date-time }
         aprobadaPor:       { type: string, format: uuid }
