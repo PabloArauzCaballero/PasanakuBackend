@@ -1,11 +1,10 @@
 package bo.aportaya.garantia.infraestructura;
 
-import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
-import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
 import bo.aportaya.garantia.dominio.puertos.RecaudoDelPeriodo;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;

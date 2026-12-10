@@ -39,6 +39,9 @@ class DeclaracionConCifrasDelDuenoWebTest {
     private CU25DeclararIncumplimiento cu25;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.AdministradorDelGrupo administradorDelGrupo;
+
+    @MockitoBean
     private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
 
     @MockitoBean
@@ -66,7 +69,7 @@ class DeclaracionConCifrasDelDuenoWebTest {
         void montoYDiasDelClienteYaNoSeAceptan() throws Exception {
             mvc.perform(
                             post("/incumplimientos")
-                                    .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                                    .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                                     .header("Idempotency-Key", CLAVE)
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
@@ -87,7 +90,7 @@ class DeclaracionConCifrasDelDuenoWebTest {
                             bo.aportaya.plataforma.dominio.CodigoError.de(25, 12), "No pudimos leer el saldo.", 30));
 
             mvc.perform(post("/incumplimientos")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(declaracion()))

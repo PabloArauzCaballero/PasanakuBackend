@@ -64,6 +64,9 @@ class IncumplimientosControllerWebTest {
     private CU25DeclararIncumplimiento cu25;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.AdministradorDelGrupo administradorDelGrupo;
+
+    @MockitoBean
     private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
 
     @MockitoBean
@@ -101,7 +104,7 @@ class IncumplimientosControllerWebTest {
                             true));
 
             mvc.perform(post("/incumplimientos")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(declaracion()))
@@ -121,7 +124,7 @@ class IncumplimientosControllerWebTest {
                             EXPEDIENTE, "EXP-2026-000123", "ABIERTO", null, false));
 
             mvc.perform(post("/incumplimientos")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(declaracion()))
@@ -229,7 +232,7 @@ class IncumplimientosControllerWebTest {
             reclamoQueFrena(27);
 
             mvc.perform(post("/incumplimientos/{id}/restriccion", EXPEDIENTE)
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"nivel\":\"LIMITADO\",\"motivo\":\"Deuda sin regularizar\"}"))
                     .andExpect(status().isUnprocessableEntity())
@@ -279,5 +282,36 @@ class IncumplimientosControllerWebTest {
                  "hashDeLaEvidencia":"%s"}
                 """
                 .formatted("ab".repeat(32));
+    }
+
+    @Test
+    @DisplayName(
+            "F1.L2.M01 · declarar, restringir y proponer reemplazo: ni el organizador ni otro servicio ni sin token; solo el sistema")
+    void operacionesDeGrupoSoloElSistema() throws Exception {
+        var ajenas = new org.springframework.test.web.servlet.request.RequestPostProcessor[] {
+            Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"),
+            Sesiones.como("SERVICIO_TRANSPARENCIA", "SERVICIO_TRANSPARENCIA"),
+            Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")
+        };
+        for (var sesionAjena : ajenas) {
+            mvc.perform(post("/incumplimientos")
+                            .with(sesionAjena)
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(declaracion()))
+                    .andExpect(status().isForbidden());
+            mvc.perform(post("/incumplimientos/{id}/restriccion", EXPEDIENTE)
+                            .with(sesionAjena)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"nivel\":\"NIVEL_1\",\"motivo\":\"mora firme\"}"))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(post("/incumplimientos")
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(declaracion()))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(declarador);
+        verifyNoInteractions(cu27);
     }
 }

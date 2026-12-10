@@ -1,0 +1,19 @@
+> Task :servicios:entregas:compileTestJava UP-TO-DATE
+> Task :servicios:entregas:testClasses UP-TO-DATE
+
+> Task :servicios:entregas:integrationTest
+
+2026-12-10 17:39:59.645 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-2b7aa69a-dc5d-439c-b250-2bda8c9802a4, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 17:39:59.645 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=entregas traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-10 17:39:59.645 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-2b7aa69a-dc5d-439c-b250-2bda8c9802a4, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 17:39:59.650 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=entregas traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-10 17:39:59.661 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=entregas traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown initiated...
+2026-12-10 17:39:59.665 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=entregas traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown completed.
+
+BUILD SUCCESSFUL in 1m 42s
+33 actionable tasks: 1 executed, 32 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+
+real	1m42.675s
+user	0m1.570s
+sys	0m0.208s

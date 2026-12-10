@@ -1,13 +1,12 @@
 package bo.aportaya.garantia.infraestructura;
 
-import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
 import static io.github.resilience4j.circuitbreaker.CircuitBreaker.State.CLOSED;
 import static io.github.resilience4j.circuitbreaker.CircuitBreaker.State.OPEN;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
 import bo.aportaya.plataforma.pruebas.Espera;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;

@@ -1,9 +1,8 @@
 package bo.aportaya.garantia.infraestructura;
 
+import bo.aportaya.garantia.dominio.puertos.EfectoDeReclamos;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
-import bo.aportaya.garantia.dominio.puertos.EfectoDeReclamos;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;

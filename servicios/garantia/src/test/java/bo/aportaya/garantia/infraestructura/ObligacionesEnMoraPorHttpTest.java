@@ -1,10 +1,9 @@
 package bo.aportaya.garantia.infraestructura;
 
-import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora.Resultado;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

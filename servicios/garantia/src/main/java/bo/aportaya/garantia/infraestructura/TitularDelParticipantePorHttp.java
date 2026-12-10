@@ -1,9 +1,8 @@
 package bo.aportaya.garantia.infraestructura;
 
+import bo.aportaya.garantia.dominio.puertos.TitularDelParticipante;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
-import bo.aportaya.garantia.dominio.puertos.TitularDelParticipante;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.util.Optional;
 import java.util.UUID;
