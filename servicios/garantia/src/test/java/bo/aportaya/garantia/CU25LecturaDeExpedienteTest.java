@@ -116,7 +116,8 @@ WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
                 .contains("10.0.0.25")
                 .contains("10.0.0.26")
                 .contains("CU-25")
-                .doesNotContain("500");
+                // Sin importes: la cifra suelta 500 (o 500.00), no la subcadena, que aparece por azar en los UUID.
+                .doesNotContainPattern("(?<![0-9A-Za-z.-])500(\\.00)?(?![0-9A-Za-z.-])");
 
         var otro = sesionDe(fixtura.usuario(), "BACKOFFICE");
         assertThatThrownBy(() -> comoServicio(() -> lectura().expediente(i.expedienteId(), otro, null)))
