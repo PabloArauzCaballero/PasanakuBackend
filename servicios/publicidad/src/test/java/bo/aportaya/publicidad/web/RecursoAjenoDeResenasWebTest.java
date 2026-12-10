@@ -73,6 +73,9 @@ class RecursoAjenoDeResenasWebTest {
     @MockitoBean
     private CU142SugerirAlSocio cu142;
 
+    @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
+
     private static final String RESENA = "{\"estrellasProducto\":5,\"estrellasSocio\":4,\"texto\":\"Rico\"}";
 
     @Test
