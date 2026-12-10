@@ -136,17 +136,43 @@ class CU08BajaYVencimientoTest extends BaseDeGobiernoCU08 {
             UUID sinTotp = operador();
             UUID deSinTotp = asignacionConVigencia(
                     sinTotp, rol("GU_B_LEER_B"), OffsetDateTime.now().plusDays(30));
-            ContextoSesion lector = como(UUID.randomUUID());
+            ContextoSesion lector = como(operador());
 
-            Pagina vencen = informe.ejecutar(Seccion.POR_VENCER, 1, 50, lector);
-            Pagina sinFactor = informe.ejecutar(Seccion.SIN_TOTP, 1, 50, lector);
-            Pagina vivos = informe.ejecutar(Seccion.VIVOS, 1, 1, lector);
+            Pagina vencen = informe.ejecutar(Seccion.POR_VENCER, 1, 50, lector, "10.0.0.8");
+            Pagina sinFactor = informe.ejecutar(Seccion.SIN_TOTP, 1, 50, lector, "10.0.0.8");
+            Pagina vivos = informe.ejecutar(Seccion.VIVOS, 1, 1, lector, "10.0.0.8");
 
             assertThat(ids(vencen.filas())).containsExactly(porVencer);
             assertThat(ids(sinFactor.filas())).containsExactly(deSinTotp);
             assertThat(vivos.total()).isEqualTo(2);
             assertThat(vivos.totalPaginas()).isEqualTo(2);
             assertThat(vivos.filas()).hasSize(1);
+        });
+    }
+
+    @Test
+    @DisplayName(
+            "D9 · Dado un operador con una asignacion vigente · Cuando otro operador abre el informe · Entonces queda una fila de rastro por persona listada, con origen y sin correo ni telefono · Y sin origen no se lee")
+    void informeDejaRastroPorPersonaListada() {
+        enTransaccionQueSeDeshace(() -> {
+            UUID listado = operador();
+            asignacionConVigencia(
+                    listado, rol("GU_B_LEER_A"), OffsetDateTime.now().plusDays(30));
+            ContextoSesion lector = como(operador());
+
+            informe.ejecutar(Seccion.VIVOS, 1, 50, lector, "10.0.0.8");
+
+            String filas = (String) semilla.fetchValue(
+                    "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r"
+                            + " WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                    lector.usuarioId(),
+                    listado);
+            assertThat(filas).contains("10.0.0.8").contains("CU-08").contains("FICHA_PARTICIPANTE");
+            assertThat(filas).doesNotContain("@");
+
+            ContextoSesion otro = como(operador());
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> informe.ejecutar(Seccion.VIVOS, 1, 50, otro, null))
+                    .isInstanceOf(IllegalArgumentException.class);
         });
     }
 

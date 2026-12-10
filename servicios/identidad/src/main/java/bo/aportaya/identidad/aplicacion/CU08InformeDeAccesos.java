@@ -4,6 +4,7 @@ import bo.aportaya.identidad.dominio.InformeDeAccesos.Fila;
 import bo.aportaya.identidad.dominio.InformeDeAccesos.Seccion;
 import bo.aportaya.identidad.infraestructura.InformeDeAccesosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.Duration;
@@ -47,13 +48,28 @@ public class CU08InformeDeAccesos {
             int total,
             int totalPaginas) {}
 
-    @Transactional(readOnly = true)
-    public Pagina ejecutar(Seccion seccion, int pagina, int limite, ContextoSesion ctx) {
+    /**
+     * D9 (H7.S5.M2 fila 12): el informe lista a varias personas (operadores); deja UNA fila de rastro por persona
+     * listada, en la misma transaccion (por eso ya no es de solo lectura). Sin origen no se lee.
+     */
+    @Transactional
+    public Pagina ejecutar(Seccion seccion, int pagina, int limite, ContextoSesion ctx, String ipOrigen) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         OffsetDateTime hasta = ahora.plus(horizonte);
         return datos.conContexto(ctx, dsl -> {
             int total = informe.contar(dsl, seccion, ahora, hasta);
             List<Fila> filas = informe.pagina(dsl, seccion, ahora, hasta, (pagina - 1) * limite, limite);
+            filas.stream()
+                    .map(f -> f.usuarioId())
+                    .distinct()
+                    .forEach(persona -> RastroDeLectura.registrar(
+                            dsl,
+                            ctx.usuarioId(),
+                            persona,
+                            "FICHA_PARTICIPANTE",
+                            "CU-08: informe de accesos de operadores (ACCESOS_ADMINISTRAR)",
+                            ipOrigen,
+                            ahora));
             int totalPaginas = total == 0 ? 0 : (total + limite - 1) / limite;
             return new Pagina(seccion, ahora, filas, pagina, limite, total, totalPaginas);
         });
