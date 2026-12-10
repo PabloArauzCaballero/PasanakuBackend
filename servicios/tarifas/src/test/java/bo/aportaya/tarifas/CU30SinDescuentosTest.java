@@ -29,7 +29,7 @@ class CU30SinDescuentosTest extends BaseDeTarifas {
 
     @Test
     @DisplayName(
-            "limite (F1.L5.M14): la cotizacion ya no tiene descuento; un tarifario inexistente falla por AP-CU30-02")
+            "rechaza · limite (F1.L5.M14): la cotizacion ya no tiene descuento; un tarifario inexistente falla por AP-CU30-02")
     void cotizacionSinDescuentoFallaPorSuPropiaRazon() {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
 

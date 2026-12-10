@@ -74,7 +74,7 @@ class CU24MovimientosDelFondoEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "cobertura_aplicada · correcto: D FONDO/H POZO y D CXC/H FONDO en UN asiento de origen COBERTURA; dos entregas del evento, un asiento; cuadra y el fondo neto queda en cero")
+            "cuadre · cobertura_aplicada · correcto: D FONDO/H POZO y D CXC/H FONDO en UN asiento de origen COBERTURA; dos entregas del evento, un asiento; cuadra y el fondo neto queda en cero")
     void coberturaAplicada() {
         UUID cobertura = UUID.randomUUID();
         var evento = evento(
@@ -109,7 +109,7 @@ class CU24MovimientosDelFondoEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "cobertura_aplicada · limite: un centavo se asienta entero (sin redondeo: el importe llega exacto); importe cero no deja asiento")
+            "cuadre · cobertura_aplicada · limite: un centavo se asienta entero (sin redondeo: el importe llega exacto); importe cero no deja asiento")
     void coberturaLimite() {
         UUID centavo = UUID.randomUUID();
         var uno = procesar(evento(
@@ -132,7 +132,7 @@ class CU24MovimientosDelFondoEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "cobertura_aplicada · invalido: una cuenta logica sin codigo del plan rechaza el evento entero (AP-CU24-02), no asienta y no marca el evento")
+            "rechaza · cobertura_aplicada · invalido: una cuenta logica sin codigo del plan rechaza el evento entero (AP-CU24-02), no asienta y no marca el evento")
     void coberturaSinMapeo() {
         UUID cobertura = UUID.randomUUID();
         UUID eventoId = UUID.randomUUID();
@@ -148,7 +148,7 @@ class CU24MovimientosDelFondoEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "deuda_abonada · correcto: el moroso paga con su pago y D CAJA_CUSTODIA/H CXC se asienta una sola vez (origen COBRO_CXC); la cuenta por cobrar baja")
+            "cuadre · deuda_abonada · correcto: el moroso paga con su pago y D CAJA_CUSTODIA/H CXC se asienta una sola vez (origen COBRO_CXC); la cuenta por cobrar baja")
     void deudaAbonada() {
         UUID pago = UUID.randomUUID();
         BigDecimal cxcAntes = saldoDeudor("CUENTA_POR_COBRAR_AL_MOROSO");
@@ -170,7 +170,7 @@ class CU24MovimientosDelFondoEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "deuda_abonada · invalido: un importe con signo o con tres decimales no se asienta (AP-CU24-07) y el pago queda sin asiento")
+            "rechaza · deuda_abonada · invalido: un importe con signo o con tres decimales no se asienta (AP-CU24-07) y el pago queda sin asiento")
     void deudaAbonadaInvalida() {
         UUID pago = UUID.randomUUID();
         var e = evento(UUID.randomUUID(), "garantia.deuda_abonada", asiento("COBRO_CXC", pago, "-5.00", new String[] {
@@ -182,7 +182,7 @@ class CU24MovimientosDelFondoEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "recargo_aplicado y recargo_anulado · correcto: el recargo entra D CXC/H POZO; el descargo prospera y el contra-asiento lo deja en cero (el original no se toca)")
+            "cuadre · recargo_aplicado y recargo_anulado · correcto: el recargo entra D CXC/H POZO; el descargo prospera y el contra-asiento lo deja en cero (el original no se toca)")
     void recargoYSuAnulacion() {
         UUID deuda = UUID.randomUUID();
         BigDecimal cxcAntes = saldoDeudor("CUENTA_POR_COBRAR_AL_MOROSO");
@@ -218,7 +218,7 @@ class CU24MovimientosDelFondoEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "recargo_anulado · invalido: anular un recargo cuyo asiento original no llego se rechaza para reintentarse (AP-CU24-06), sin asiento ni marca")
+            "rechaza · recargo_anulado · invalido: anular un recargo cuyo asiento original no llego se rechaza para reintentarse (AP-CU24-06), sin asiento ni marca")
     void anulacionSinOriginal() {
         UUID deuda = UUID.randomUUID();
         UUID eventoId = UUID.randomUUID();
@@ -233,7 +233,7 @@ class CU24MovimientosDelFondoEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "recargo_anulado · limite: las partidas que no son el espejo exacto del original se rechazan (AP-CU24-05) y el original queda intacto")
+            "rechaza · recargo_anulado · limite: las partidas que no son el espejo exacto del original se rechazan (AP-CU24-05) y el original queda intacto")
     void anulacionQueNoEsElInverso() {
         UUID deuda = UUID.randomUUID();
         procesar(evento(UUID.randomUUID(), "garantia.recargo_aplicado", asiento("AJUSTE", deuda, "12.00", new String[] {
@@ -250,7 +250,7 @@ class CU24MovimientosDelFondoEventosTest extends BaseDeEventosDeAsientos {
 
     @Test
     @DisplayName(
-            "fondo_cerrado · correcto: el castigo del incobrable asienta D FONDO/H CXC una vez; sin incobrable no hay asiento")
+            "cuadre · fondo_cerrado · correcto: el castigo del incobrable asienta D FONDO/H CXC una vez; sin incobrable no hay asiento")
     void castigoAlCierre() {
         UUID fondo = UUID.randomUUID();
         BigDecimal cxcAntes = saldoDeudor("CUENTA_POR_COBRAR_AL_MOROSO");
