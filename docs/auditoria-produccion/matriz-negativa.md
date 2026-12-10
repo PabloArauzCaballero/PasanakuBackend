@@ -4,15 +4,15 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**287 con prueba negativa · 2 huecos** sobre 289 endpoints con identificador de recurso.
+**300 con prueba negativa · 3 huecos** sobre 303 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
-| aportes | 19 | 0 |
+| aportes | 20 | 0 |
 | auditoria | 9 | 0 |
 | conversaciones | 21 | 0 |
 | cumplimiento | 14 | 0 |
-| entregas | 12 | 0 |
+| entregas | 13 | 0 |
 | erp | 11 | 0 |
 | garantia | 15 | 0 |
 | grupos | 25 | 0 |
@@ -20,9 +20,9 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
 | notificaciones | 2 | 0 |
-| nucleo-financiero | 26 | 0 |
-| organizador | 5 | 2 |
-| publicidad | 50 | 0 |
+| nucleo-financiero | 27 | 0 |
+| organizador | 16 | 2 |
+| publicidad | 49 | 1 |
 | tarifas | 10 | 0 |
 | transparencia | 12 | 0 |
 
@@ -32,6 +32,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 |---|---|---|---|
 | organizador | POST | `/automatizacion/tareas/{tareaId}/aprobacion` | aprobarTarea |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/ejecuciones` | anotarEjecucion |
+| publicidad | POST | `/publicidad/socios-comerciales/{socioId}/verificacion` | verificarSocioComercial |
 
 ## Cubiertos por prueba de caso de uso encadenada
 
@@ -59,21 +60,22 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | conversaciones | editarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.editar) |
 | conversaciones | borrarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.borrar) |
 | entregas | recibirAvisoDelProveedorDeDesembolso | AvisoDelProveedorWebTest.java#firmaInvalida (declarado) |
-| grupos | canjearInvitacion | CU69CanjeTest.java#rechazaAntesDeConsumirPorCadaCondicionLocal (declarado) |
+| grupos | canjearInvitacion | CU69CanjeTest.java#canjeAjenoNoSeApropiaLaInvitacion (declarado) |
 | grupos | proponerAdmision | CU68AceptarIngresoTest.java#ajenoNoDecide (declarado) |
 | grupos | votarAcuerdo | AcuerdosControllerWebTest.java#quienNoParticipaNoVota (declarado) |
 | grupos | invitarAlGrupo | CU69InvitarAjenoTest.java#emisorAjenoNoInvita (declarado) |
 | grupos | listarSolicitudesDeIngreso | CU68AceptarIngresoTest.java#cola (declarado) |
 | inversiones | listarComprobantesDeInversion | CU123Test.java#posicionAjena (declarado) |
 | nucleo-financiero | consultarCuentaBancariaDeSocio | CU149CuentaDelNegocioTest.java#cuentaDeSocioAjeno (declarado) |
-| publicidad | listarResenasDePublicacion | CU141CU142ActorAjenoTest.java#listarResenasDeUnSocioOPublicacionNoVisibleComoAjeno (cu141.deLaPublicacion) |
-| publicidad | listarResenasDeSocio | CU141CU142ActorAjenoTest.java#listarResenasDeUnSocioOPublicacionNoVisibleComoAjeno (cu141.delSocio) |
-| publicidad | sugerirAlSocio | CU141CU142ActorAjenoTest.java#sugerirAlSocioNoActivoComoAjeno (cu142.sugerir) |
+| publicidad | listarResenasDePublicacion | CU141RechazosTest.java#listarInvisible (declarado) |
+| publicidad | listarResenasDeSocio | CU141RechazosTest.java#listarInvisible (declarado) |
+| publicidad | sugerirAlSocio | CU142RechazosTest.java#socioNoActivo (declarado) |
 | publicidad | listarSugerenciasDelSocio | CU142RechazosTest.java#noRepresentante (cu142.delSocio) |
 | publicidad | marcarSugerenciasLeidas | CU142RechazosTest.java#noRepresentante (cu142.marcarLeidas) |
-| publicidad | calificarCompra | CU141CU142ActorAjenoTest.java#calificarCompraDeUnAjeno (cu141.calificar) |
-| publicidad | responderResena | CU141CU142ActorAjenoTest.java#responderResenaComoAjeno (cu141.responder) |
-| publicidad | denunciarResena | CU141CU142ActorAjenoTest.java#denunciarResenaNoVisibleComoAjeno (cu141.denunciar) |
+| publicidad | calificarCompra | CU141RechazosTest.java#compraAjena (declarado) |
+| publicidad | responderResena | CU141RechazosTest.java#responderSinRepresentar (declarado) |
+| publicidad | denunciarResena | CU141RechazosTest.java#denunciarInvisible (declarado) |
+| publicidad | subirDocumentoDeSocio | CU143DocumentosDelExpedienteTest.java#expedienteAjeno (declarado) |
 | publicidad | descargarDocumentoDeSocio | DocumentoDeSocioWebTest.java#descargar (declarado) |
 | publicidad | cargarImportacionDeCatalogo | ImportacionDeCatalogoWebTest.java#cargarRechazos (declarado) |
 | publicidad | verImportacionDeCatalogo | CU144ImportacionAjenaTest.java#importacionesDeOtroSocio (cu144.ver) |
@@ -83,7 +85,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | publicidad | crearProductoDelSocio | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.crear) |
 | publicidad | subirImagenDeProducto | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.imagen) |
 | publicidad | cambiarEstadoDeProducto | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.cambiarEstado) |
-| publicidad | listarResenasDelPortal | CU150AnaliticaDelSocioTest.java#resenasDeUnSocioAjeno (cu150.resenas) |
+| publicidad | listarResenasDelPortal | CU141RechazosTest.java#listarInvisible (declarado) |
 
 ## Excepciones declaradas
 

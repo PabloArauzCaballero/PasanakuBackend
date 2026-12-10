@@ -11145,7 +11145,26 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/firma",
+       "operationId": "firmarContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/rescision",
+       "operationId": "rescindirContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/contratos",
+       "operationId": "emitirContrato"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-95",
@@ -18112,6 +18131,84 @@
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones",
+       "operationId": "postularOrganizador"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/bandeja",
+       "operationId": "listarBandejaDeHabilitaciones"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/mia",
+       "operationId": "consultarMiExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
+       "operationId": "aprobarPostulacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
+       "operationId": "consultarExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
+       "operationId": "resolverHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
+       "operationId": "revisarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
+       "operationId": "consultarHabilitacionPersonal"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "consultarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "aceptarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica/firma",
+       "operationId": "firmarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "consultarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -27856,6 +27953,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -27866,6 +27969,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -35680,6 +35789,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -35690,6 +35805,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -36681,6 +36802,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -36691,6 +36818,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -37032,6 +37165,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -37042,6 +37181,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -38012,6 +38157,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -38022,13 +38173,26 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     },
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/evaluaciones",
+       "operationId": "evaluarDesempeno"
+      }
+     ]
     }
    ]
   },
@@ -38288,6 +38452,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -38298,6 +38468,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     },
@@ -38859,6 +39035,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -38869,6 +39051,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -42571,6 +42759,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -42581,6 +42775,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -47285,6 +47485,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -47295,6 +47501,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     }
@@ -49827,13 +50039,110 @@
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones",
+       "operationId": "postularOrganizador"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/bandeja",
+       "operationId": "listarBandejaDeHabilitaciones"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/mia",
+       "operationId": "consultarMiExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
+       "operationId": "aprobarPostulacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
+       "operationId": "consultarExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
+       "operationId": "resolverHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
+       "operationId": "revisarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
+       "operationId": "consultarHabilitacionPersonal"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "consultarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "aceptarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica/firma",
+       "operationId": "firmarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "consultarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "habilitarOrganizador"
       }
      ]
     },
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/firma",
+       "operationId": "firmarContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/rescision",
+       "operationId": "rescindirContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/contratos",
+       "operationId": "emitirContrato"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-136",
@@ -55353,6 +55662,84 @@
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones",
+       "operationId": "postularOrganizador"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/bandeja",
+       "operationId": "listarBandejaDeHabilitaciones"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/mia",
+       "operationId": "consultarMiExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
+       "operationId": "aprobarPostulacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
+       "operationId": "consultarExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
+       "operationId": "resolverHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
+       "operationId": "revisarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
+       "operationId": "consultarHabilitacionPersonal"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "consultarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "aceptarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica/firma",
+       "operationId": "firmarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "consultarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "habilitarOrganizador"
       }
      ]
     },
@@ -57658,7 +58045,26 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/firma",
+       "operationId": "firmarContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/rescision",
+       "operationId": "rescindirContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/contratos",
+       "operationId": "emitirContrato"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-145",
@@ -69435,6 +69841,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -69445,6 +69857,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     },
@@ -78071,6 +78489,12 @@
      "titulo": "Disolver el grupo anticipadamente",
      "endpoints": [
       {
+       "servicio": "entregas",
+       "metodo": "GET",
+       "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+       "operationId": "consultarRecibidoPorParticipante"
+      },
+      {
        "servicio": "garantia",
        "metodo": "POST",
        "ruta": "/garantia/disoluciones/{disolucionId}/cierre",
@@ -78081,6 +78505,12 @@
        "metodo": "POST",
        "ruta": "/garantia/grupos/{grupoId}/disolucion",
        "operationId": "iniciarDisolucion"
+      },
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "GET",
+       "ruta": "/contabilidad/grupos/{grupoId}/masa",
+       "operationId": "consultarMasaDelGrupo"
       }
      ]
     },
@@ -78890,7 +79320,14 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/evaluaciones",
+       "operationId": "evaluarDesempeno"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-93",
@@ -79253,7 +79690,14 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/evaluaciones",
+       "operationId": "evaluarDesempeno"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-98",
@@ -79520,18 +79964,122 @@
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones",
+       "operationId": "postularOrganizador"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/bandeja",
+       "operationId": "listarBandejaDeHabilitaciones"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/mia",
+       "operationId": "consultarMiExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
+       "operationId": "aprobarPostulacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
+       "operationId": "consultarExpedienteDeHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
+       "operationId": "resolverHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
+       "operationId": "revisarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
+       "operationId": "consultarHabilitacionPersonal"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "consultarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica",
+       "operationId": "aceptarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/yo/habilitacion-basica/firma",
+       "operationId": "firmarHabilitacionBasica"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "GET",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "consultarHabilitacion"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/habilitacion",
+       "operationId": "habilitarOrganizador"
       }
      ]
     },
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/firma",
+       "operationId": "firmarContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/rescision",
+       "operationId": "rescindirContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/contratos",
+       "operationId": "emitirContrato"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/evaluaciones",
+       "operationId": "evaluarDesempeno"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-110",
@@ -89021,7 +89569,26 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/firma",
+       "operationId": "firmarContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/contratos/{contratoId}/rescision",
+       "operationId": "rescindirContrato"
+      },
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/contratos",
+       "operationId": "emitirContrato"
+      }
+     ]
     }
    ]
   },
@@ -94785,7 +95352,14 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": []
+     "endpoints": [
+      {
+       "servicio": "organizador",
+       "metodo": "POST",
+       "ruta": "/organizadores/{organizadorId}/evaluaciones",
+       "operationId": "evaluarDesempeno"
+      }
+     ]
     },
     {
      "casoDeUso": "CU-97",
