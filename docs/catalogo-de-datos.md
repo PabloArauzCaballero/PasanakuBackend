@@ -6642,6 +6642,14 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 ### `progreso_tutorial`
 
+**Qué es.** El avance de una persona en cada tutorial guiado: estado, paso actual, repeticiones y última interacción. Una fila por (usuario, tutorial).
+
+**Para qué sirve.** Que quien empieza un tutorial en un navegador lo retome desde otro sin repetirlo, y que reiniciarlo lo deje como si nunca se hubiera empezado. Es estado de ayuda, no evidencia de nada regulatorio: no mueve dinero ni cambia permisos.
+
+**Por qué existe.** Sin esta entidad el avance vive solo en el navegador y se pierde al cambiar de equipo (ADR-045; supuesto a confirmar con Pablo). Reiniciar deja la fila en `pendiente` y no la borra porque el rol del servicio no tiene `DELETE`.
+
+**Casos de uso que la nombran.** CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`)
+
 **Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
