@@ -1,0 +1,134 @@
+package bo.aportaya.transparencia;
+
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
+import bo.aportaya.transparencia.aplicacion.CU72SellarAlRecaudarseElPeriodo;
+import bo.aportaya.transparencia.aplicacion.CU72SellarDesdeElMayor;
+import bo.aportaya.transparencia.dominio.puertos.HechosDelMayor;
+import bo.aportaya.transparencia.infraestructura.CadenaRepositorio;
+import bo.aportaya.transparencia.infraestructura.clientes.ConfiguracionDeCircuito;
+import bo.aportaya.transparencia.infraestructura.clientes.HechosDelMayorPorHttp;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.beans.factory.support.StaticListableBeanFactory;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
+
+/**
+ * Lo comun de las pruebas del sello SIN una persona (F1.L5.M22): el caso de uso REAL, el adaptador HTTP REAL y
+ * PostgreSQL real, contra servidores HTTP de verdad que emiten la forma de los pactos del mayor y de aportes. Lo usan la
+ * prueba del periodo recaudado (H1.S2.M13) y la de la entrega acreditada (H1.S2.M14).
+ */
+abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
+
+    protected static final OffsetDateTime T0 =
+            OffsetDateTime.now(ZoneOffset.UTC).withNano(0).minusDays(10);
+
+    protected HttpServer mayor;
+    protected HttpServer aportes;
+    protected final AtomicInteger asientos = new AtomicInteger(2);
+
+    @AfterEach
+    void apagar() {
+        if (mayor != null) {
+            mayor.stop(0);
+        }
+        if (aportes != null) {
+            aportes.stop(0);
+        }
+    }
+
+    protected static String param(String consulta, String nombre) {
+        for (String par : URLDecoder.decode(consulta, StandardCharsets.UTF_8).split("&")) {
+            if (par.startsWith(nombre + "=")) {
+                return par.substring(nombre.length() + 1);
+            }
+        }
+        throw new IllegalStateException("falta " + nombre);
+    }
+
+    protected static HttpServer servir(String prefijo, java.util.function.BiFunction<String, String, String> cuerpo)
+            throws IOException {
+        var servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        servidor.createContext(prefijo, intercambio -> {
+            String grupo = intercambio.getRequestURI().getPath().split("/")[3];
+            byte[] bytes = cuerpo.apply(grupo, intercambio.getRequestURI().getRawQuery())
+                    .getBytes(StandardCharsets.UTF_8);
+            intercambio.getResponseHeaders().add("Content-Type", "application/json");
+            intercambio.sendResponseHeaders(200, bytes.length);
+            intercambio.getResponseBody().write(bytes);
+            intercambio.close();
+        });
+        servidor.start();
+        return servidor;
+    }
+
+    protected CU72SellarAlRecaudarseElPeriodo conDuenos() throws IOException {
+        mayor = servir("/contabilidad/grupos/", (grupo, consulta) -> {
+            var hechos = new StringBuilder();
+            for (int i = 0; i < asientos.get(); i++) {
+                if (i > 0) {
+                    hechos.append(',');
+                }
+                hechos.append(
+                        """
+                        {"tipoEntidad":"PAGO","entidadId":"%s","ocurridoEn":"%s",
+                         "campos":{"numero":"%d","asientoId":"%s","estado":"CONFIRMADO",
+                                   "debe.BOB":"500.00","haber.BOB":"500.00"}}"""
+                                .formatted(UUID.randomUUID(), T0.plusHours(i + 1), i + 1, UUID.randomUUID()));
+            }
+            return "{\"grupoId\":\"%s\",\"desde\":\"%s\",\"hasta\":\"%s\",\"hechos\":[%s]}"
+                    .formatted(grupo, param(consulta, "desde"), param(consulta, "hasta"), hechos);
+        });
+        aportes = servir(
+                "/aportes/grupos/",
+                (grupo, consulta) -> "{\"grupoId\":\"%s\",\"desde\":\"%s\",\"hasta\":\"%s\",\"abiertas\":0}"
+                        .formatted(grupo, param(consulta, "desde"), param(consulta, "hasta")));
+        var fabrica = new SimpleClientHttpRequestFactory();
+        fabrica.setConnectTimeout(500);
+        fabrica.setReadTimeout(1500);
+        var adaptador = new HechosDelMayorPorHttp(
+                RestClient.builder().requestFactory(fabrica),
+                "http://127.0.0.1:" + mayor.getAddress().getPort(),
+                "http://127.0.0.1:" + aportes.getAddress().getPort(),
+                ConfiguracionDeCircuito.porOmision(),
+                CredencialDeServicio.fija("token-de-servicio-transparencia"));
+        var beans = new StaticListableBeanFactory();
+        beans.addBean("mayor", adaptador);
+        var desdeElMayor = new CU72SellarDesdeElMayor(bloqueCU, beans.getBeanProvider(HechosDelMayor.class));
+        return new CU72SellarAlRecaudarseElPeriodo(new Datos(dsl), new CadenaRepositorio(), desdeElMayor);
+    }
+
+    protected int bloquesDe(UUID grupo) {
+        return contar("SELECT count(*)::int FROM transparencia.bloque_transparencia WHERE grupo_id = ?", grupo);
+    }
+
+    protected int marcasDe(UUID periodo) {
+        return contar("SELECT count(*)::int FROM transparencia.evento_consumido WHERE id_evento = ?", periodo);
+    }
+
+    protected OffsetDateTime desdeDelBloque(UUID grupo, int posicion) {
+        return dsl.fetch(
+                        "SELECT periodo_cubierto_desde FROM transparencia.bloque_transparencia WHERE grupo_id = ? ORDER BY numero_bloque",
+                        grupo)
+                .get(posicion)
+                .get(0, OffsetDateTime.class);
+    }
+
+    protected OffsetDateTime hastaDelBloque(UUID grupo, int posicion) {
+        return dsl.fetch(
+                        "SELECT periodo_cubierto_hasta FROM transparencia.bloque_transparencia WHERE grupo_id = ? ORDER BY numero_bloque",
+                        grupo)
+                .get(posicion)
+                .get(0, OffsetDateTime.class);
+    }
+}

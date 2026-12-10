@@ -60,11 +60,22 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
         this.respuestas = respuestas;
     }
 
+    /** v1, DEPRECADA en el contrato (H1.S1.M5): convive hasta el retiro; la v2 es {@link #resolverAliasPorCuerpo}. */
     @Override
+    @SuppressWarnings("deprecation")
     @Permiso("BILLETERA_OPERAR")
     public ResponseEntity<AliasResuelto> resolverAlias(String alias) {
-        Traza.marcarCasoDeUso("CU-12", alias);
+        // OBSERV-001: la traza lleva el usuario que pregunta, no el nombre de quien se busca.
+        Traza.marcarCasoDeUso("CU-12", sesion.actual().usuarioId().toString());
         return respuestas.resolverAlias(alias, sesion.actual());
+    }
+
+    @Override
+    @Permiso("BILLETERA_OPERAR")
+    public ResponseEntity<AliasResuelto> resolverAliasPorCuerpo(
+            bo.aportaya.grupos.web.generado.modelo.EntradaResolverAlias entrada) {
+        Traza.marcarCasoDeUso("CU-12", sesion.actual().usuarioId().toString());
+        return respuestas.resolverAliasPorCuerpo(entrada.getAlias(), sesion.actual());
     }
 
     @Override
