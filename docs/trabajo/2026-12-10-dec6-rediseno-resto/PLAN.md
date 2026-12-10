@@ -20,6 +20,6 @@
 | H1.S1.M4 | H8.S3.M1/M2 web y backoffice | consola sin errores | 6 recorridos `exit=0` + 19 e2e passed | HECHO |
 | H1.S1.M5 | H8.S2.M3 rúbrica final | puntaje por eje | `revision-final.md` | HECHO |
 | H1.S1.M6 | H7.S1.M1 microcopy (decisión autónoma, supuesto a confirmar con Pablo) | 3 errores con pista | `errores_con_pista_test` | HECHO |
-| H1.S1.M7 | H5.S3.M1 perfil (doble declarado, real = iPhone) | doble en verde | suite de la app | A MEDIAS (exige dispositivo) |
-| H1.S1.M8 | H9.S1.M1 galería final | galería publicada | artifact privado | A MEDIAS (falta abrirla en un teléfono real) |
+| H1.S1.M7 | H5.S3.M1 perfil (doble declarado, real = iPhone) | doble en verde | suite de la app | A MEDIAS (exige dispositivo) · **dec8 lote6 (2026-12-10):** re-evaluada, sin cambio de estado: exige iPhone (perfil); no hay doble válido (regla 65: no se presenta cifra ni captura de sustituto). Queda A MEDIAS con las cuatro respuestas ya escritas arriba. |
+| H1.S1.M8 | H9.S1.M1 galería final | galería publicada | artifact privado | A MEDIAS (falta abrirla en un teléfono real) · **dec8 lote6 (2026-12-10):** re-evaluada, sin cambio de estado: exige abrir la galería en un teléfono real; no hay doble válido (regla 65: no se presenta cifra ni captura de sustituto). Queda A MEDIAS con las cuatro respuestas ya escritas arriba. |
 | H1.S1.M9 | Cierre: merge dev, gates, UN PR a dev | gates en verde | `evidencia/gates-antes-del-pr.txt` | HECHO (merge de origin/dev sin conflictos, gates a mano en verde, PR a dev abierto) |
