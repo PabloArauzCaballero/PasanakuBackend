@@ -47,6 +47,7 @@
 Gates corridos: `testBarrido` BUILD SUCCESSFUL · `scripts/verificar_criterios.py` «Sin divergencias entre la boveda y el codigo» · `scripts/verificar_matriz_negativa.py` TOTAL con=220 huecos=67 sin empeorar · `spotlessApply` sin diff · generadores (postman, metadata, DDL, semillas, catálogo de datos, catálogo de operaciones) sin diff en una segunda corrida.
 
 ## No cubierto
+- Regresión: nucleo-financiero `test`, `webTest`, `integrationTest` (4m29s) y identidad/garantía `test`+`integrationTest` en BUILD SUCCESSFUL (`evidencia/h4-*.txt`).
 - Nada se corrió contra TEST ni con navegador; sin capturas por viewport y tema (95.7).
 - Las pruebas de `CU11`, `CU10`, `CU17`, `CU25` y `CU08` corren con el rol dueño de la base del contenedor; la RLS con rol de servicio solo se demostró en `RastroDeLecturaRepositorioTest` (rol `svc_garantia`).
 - Las modificaciones a las firmas (`ipOrigen`) de casos de uso no tienen prueba de contrato entre servicios: todas las llamadas son internas al servicio.
