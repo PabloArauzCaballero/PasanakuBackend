@@ -37,8 +37,8 @@
 ## H3 — Resto del anexo L4 y L6 (triage con código)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | (L4L6 H1.S3.M9) Resto del anexo L4: cada ficha localizada, cerrada con prueba o A MEDIAS con las cuatro respuestas | tabla por ficha en evidencia | evidencia/H3-L4-resto.md | A MEDIAS (evidencia/H3-L4-resto.md) |
-| H3.S1.M2 | (L4L6 H1.S4.M4) Anexo L6 M05–M11 igual | tabla por ficha | evidencia/H3-L6-resto.md | A MEDIAS (evidencia/H3-L6-resto.md) |
+| H3.S1.M1 | (L4L6 H1.S3.M9) Resto del anexo L4: cada ficha localizada, cerrada con prueba o A MEDIAS con las cuatro respuestas | tabla por ficha en evidencia | evidencia/H3-L4-resto.md | A MEDIAS (evidencia/H3-L4-resto.md) · **2026-12-10 (dec8-lote8):** sin cambio: las fichas restantes (M04, M08–M09, M11, M13–M17, M19–M23) son cambios de RLS, tokens y contratos entre servicios con dinero (91/98), cada una con su propia evidencia; no se tocaron en este lote. La tabla `evidencia/H3-L4-resto.md` sigue vigente. |
+| H3.S1.M2 | (L4L6 H1.S4.M4) Anexo L6 M05–M11 igual | tabla por ficha | evidencia/H3-L6-resto.md | A MEDIAS (evidencia/H3-L6-resto.md) · **2026-12-10 (dec8-lote8):** sin cambio: igual que H3.S1.M1; `evidencia/H3-L6-resto.md` sigue vigente. |
 | H3.S1.M3 | (L4L6 H2.S1.M4 / dec3) DoD de Flutter y simulado | `flutter test` y vitest de simulado | comandos | HECHO (evidencia/H3S1M3-flutter.txt; la fila de origen ya estaba HECHO por dec3/dec5) |
 
 ## H4 — Cierre
