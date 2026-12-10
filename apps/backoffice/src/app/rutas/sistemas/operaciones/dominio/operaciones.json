@@ -22402,34 +22402,6 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 400",
           "descripcion": "obligatorio. Un grupo se disuelve por algo, y ese algo tiene que quedar dicho para los que pierden con la decision"
-        },
-        {
-          "nombre": "totalAportado",
-          "tipo": "DineroEntrada",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Un importe que MANDA el cliente: nunca negativo (F1.L2.M04, regla 91.2.2). El signo lo da la operacion, no el numero. `Dinero` admite signo porque tambien describe saldos que se devuelven."
-        },
-        {
-          "nombre": "totalEntregado",
-          "tipo": "DineroEntrada",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Un importe que MANDA el cliente: nunca negativo (F1.L2.M04, regla 91.2.2). El signo lo da la operacion, no el numero. `Dinero` admite signo porque tambien describe saldos que se devuelven."
-        },
-        {
-          "nombre": "masaDisponible",
-          "tipo": "DineroEntrada",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Un importe que MANDA el cliente: nunca negativo (F1.L2.M04, regla 91.2.2). El signo lo da la operacion, no el numero. `Dinero` admite signo porque tambien describe saldos que se devuelven."
-        },
-        {
-          "nombre": "posiciones",
-          "tipo": "array",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo posiciones de la operación"
         }
       ]
     },
@@ -22489,22 +22461,7 @@
     },
     "payloadEjemplo": {
       "causal": "ACUERDO",
-      "motivo": "Ejemplo de texto",
-      "totalAportado": {
-        "monto": {},
-        "moneda": {}
-      },
-      "totalEntregado": {
-        "monto": {},
-        "moneda": {}
-      },
-      "masaDisponible": {
-        "monto": {},
-        "moneda": {}
-      },
-      "posiciones": [
-        {}
-      ]
+      "motivo": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "disolucionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",

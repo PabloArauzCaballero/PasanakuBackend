@@ -53,5 +53,8 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private CU67DisolverGrupo cu67DisolverGrupo;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos cu67ConCifras;
+
+    @MockitoBean
     private ConsultarRestriccion consultarRestriccion;
 }

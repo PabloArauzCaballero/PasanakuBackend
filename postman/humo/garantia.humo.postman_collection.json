@@ -3911,7 +3911,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"causal\": \"ACUERDO\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"totalAportado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"totalEntregado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"masaDisponible\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"posiciones\": [\n    {\n      \"participanteId\": \"{{participanteId}}\",\n      \"aportado\": {\n        \"monto\": \"1.11\",\n        \"moneda\": \"BOB\"\n      },\n      \"recibido\": \"recibido-de-prueba\"\n    }\n  ]\n}",
+              "raw": "{\n  \"causal\": \"ACUERDO\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4011,7 +4011,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"causal\": \"SIN_REEMPLAZO\",\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"totalAportado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"USD\"\n  },\n  \"totalEntregado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"USD\"\n  },\n  \"masaDisponible\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"USD\"\n  },\n  \"posiciones\": [\n    {\n      \"participanteId\": \"{{id}}\",\n      \"aportado\": {\n        \"monto\": \"1.11\",\n        \"moneda\": \"USD\"\n      },\n      \"recibido\": \"x\"\n    }\n  ]\n}",
+              "raw": "{\n  \"causal\": \"SIN_REEMPLAZO\",\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4077,7 +4077,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"causal\": \"ACUERDO\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"totalAportado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"totalEntregado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"masaDisponible\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"posiciones\": [\n    {\n      \"participanteId\": \"{{participanteId}}\",\n      \"aportado\": {\n        \"monto\": \"1.11\",\n        \"moneda\": \"BOB\"\n      },\n      \"recibido\": \"recibido-de-prueba\"\n    }\n  ]\n}",
+              "raw": "{\n  \"causal\": \"ACUERDO\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4147,7 +4147,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"totalAportado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"totalEntregado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"masaDisponible\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"posiciones\": [\n    {\n      \"participanteId\": \"{{participanteId}}\",\n      \"aportado\": {\n        \"monto\": \"1.11\",\n        \"moneda\": \"BOB\"\n      },\n      \"recibido\": \"recibido-de-prueba\"\n    }\n  ],\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

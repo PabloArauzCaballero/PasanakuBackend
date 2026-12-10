@@ -1191,7 +1191,7 @@
         "description": "## Calcular la disolucion anticipada del grupo\n\nEs el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le devolveria a quien ya cobro lo mismo que a quien nunca cobro.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `iniciarDisolucion` |\n| **Ruta** | `POST /api/v1/garantia/grupos/{grupoId}/disolucion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `201`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"causal\": \"ACUERDO\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"totalAportado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"totalEntregado\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"masaDisponible\": {\n    \"monto\": \"1.11\",\n    \"moneda\": \"BOB\"\n  },\n  \"posiciones\": [\n    {\n      \"participanteId\": \"{{participanteId}}\",\n      \"aportado\": {\n        \"monto\": \"1.11\",\n        \"moneda\": \"BOB\"\n      },\n      \"recibido\": \"recibido-de-prueba\"\n    }\n  ]\n}",
+          "raw": "{\n  \"causal\": \"ACUERDO\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"
