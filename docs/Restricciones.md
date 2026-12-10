@@ -2220,21 +2220,10 @@ ALTER TABLE reporte_regulatorio
    OR (aprobado_por IS NOT NULL AND aprobado_por <> generado_por)
   );
 
--- El retiro es la salida de dinero de mayor riesgo del sistema y era la única
--- sin segregación exigible: `requiere_doble_aprobacion` existía sin ninguna
--- restricción que lo hiciera valer, y la tabla ni siquiera guardaba quién había
--- solicitado la orden, así que no había con qué comparar al aprobador.
---
--- H3.S1 (carril PR2): EN_REVISION se agrega a la lista de "todavía sin
--- aprobar" — es el estado explícito que la aplicación usa mientras espera al
--- segundo aprobador (antes de H3 esa espera se confundía con PENDIENTE, el
--- mismo estado que usa un retiro que ni siquiera necesita doble aprobación).
-ALTER TABLE orden_retiro
-  ADD CONSTRAINT ck_retiro_doble_aprobacion CHECK (
-      NOT requiere_doble_aprobacion
-   OR estado IN ('BORRADOR','PENDIENTE','EN_REVISION','RECHAZADA')
-   OR (aprobada_por IS NOT NULL AND aprobada_por <> solicitada_por)
-  );
+-- F2.L4.M01 (ADR-055/P-09, D5): el retiro ya no tiene doble aprobacion humana. Se retiran la columna
+-- `orden_retiro.requiere_doble_aprobacion` y `ck_retiro_doble_aprobacion` (el CONTRACT esta en
+-- `sql/15_infra/contract_f2l4m01_doble_aprobacion.sql`, encendido por CONTRAER_F2L4M01 en scripts/modelo.py).
+-- Un retiro que pasa los controles automaticos nace AUTORIZADA; el estado EN_REVISION sale del CHECK de estado.
 
 -- R-SEG-09 · el refresco se rota, y reusarlo revoca la familia entera
 --

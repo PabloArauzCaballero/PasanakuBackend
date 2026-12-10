@@ -17,7 +17,6 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.orden_retiro (
   moneda                             CHAR(3) NOT NULL,
   estado                             VARCHAR(20) NOT NULL,
   mfa_verificado                     BOOLEAN DEFAULT FALSE NOT NULL,
-  requiere_doble_aprobacion          BOOLEAN DEFAULT FALSE NOT NULL,
   ventana_enfriamiento_hasta         TIMESTAMPTZ,
   cotizacion_id                      UUID,
   referencia_proveedor               VARCHAR(80),
@@ -26,8 +25,13 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.orden_retiro (
   pagada_en                          TIMESTAMPTZ,
   CONSTRAINT pk_orden_retiro PRIMARY KEY (id),
   CONSTRAINT ck_orden_retiro_monto_solicitado CHECK (monto_solicitado > 0),
-  CONSTRAINT ck_orden_retiro_estado CHECK (estado IN ('AUTORIZADA', 'BORRADOR', 'EN_PROCESO', 'EN_REVISION', 'PAGADA', 'PENDIENTE', 'RECHAZADA', 'REVERSADA'))
+  CONSTRAINT ck_orden_retiro_estado CHECK (estado IN ('AUTORIZADA', 'BORRADOR', 'EN_PROCESO', 'PAGADA', 'PENDIENTE', 'RECHAZADA', 'REVERSADA'))
 );
+
+-- Evolucion: CHECK ESTRECHADO (ver CK_ESTRECHADOS en modelo.py). El ADD revalida
+-- las filas existentes: falla si queda alguna con un valor retirado, sin tocar el CHECK viejo.
+ALTER TABLE nucleo_financiero.orden_retiro DROP CONSTRAINT IF EXISTS ck_orden_retiro_estado,
+  ADD CONSTRAINT ck_orden_retiro_estado CHECK (estado IN ('AUTORIZADA', 'BORRADOR', 'EN_PROCESO', 'PAGADA', 'PENDIENTE', 'RECHAZADA', 'REVERSADA'));
 
 COMMENT ON TABLE nucleo_financiero.orden_retiro IS 'Módulo 10 — Billetera, Custodia y Dinero Electrónico. El *cash-in* y el *cash-out*: los dos puntos donde el dinero cruza la frontera entre el mundo bancario y el saldo de la app.';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

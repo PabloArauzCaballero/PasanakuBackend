@@ -104,8 +104,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 Reloj.delSistema(),
                 puente,
                 new ProveedorDeRetiroLocal(new BigDecimal("666.66"), new BigDecimal("111.11")),
-                new SimpleMeterRegistry(),
-                null);
+                new SimpleMeterRegistry());
         billeteraCU = new CU148ConsultarBilleteraDeSocio(
                 new Datos(dsl),
                 transaccion.getTransactionManager(),
@@ -206,8 +205,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
                 new SimpleMeterRegistry(),
-                new BigDecimal("0.00"),
-                new BigDecimal("5000.00"));
+                new BigDecimal("0.00"));
     }
 
     /** Cuenta del negocio registrada por un operador y verificada por otro (cuatro ojos), enfriamiento cumplido. */

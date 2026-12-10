@@ -285,7 +285,6 @@
           "moneda": "BOB",
           "estado": "EN_REVISION",
           "mfa_verificado": true,
-          "requiere_doble_aprobacion": false,
           "ventana_enfriamiento_hasta": {
             "$sql": "now() + interval '18 hours'"
           },

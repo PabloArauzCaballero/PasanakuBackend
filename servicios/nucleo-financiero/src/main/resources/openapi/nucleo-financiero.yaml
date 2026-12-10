@@ -25,8 +25,7 @@
 #
 # CU-11 · el despacho al proveedor y la confirmacion del pago NO tienen ruta HTTP (los
 # corre el flujo de retiros y la reconciliacion). Sus codigos viven aca por la misma razon:
-#   AP-CU11-08  ORDEN_NO_INSTRUIBLE  · la orden no esta AUTORIZADA (falta la segunda aprobacion
-#                                      o otra instruccion la adelanto)
+#   AP-CU11-08  ORDEN_NO_INSTRUIBLE  · la orden no esta AUTORIZADA (otra instruccion la adelanto)
 #   AP-CU11-09  PAGO_NO_CONFIRMABLE  · la orden no esta EN_PROCESO, o el proveedor respondio
 #                                      algo que no coincide con la orden
 #   AP-CU11-15  PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO · no hay proveedor de desembolso
@@ -34,14 +33,28 @@
 #   AP-CU10-09  RECARGA_NO_ENCONTRADA · 404 de verRecarga: la orden no existe o no es de quien pregunta (1.11.0)
 #   AP-CU10-10  CURSOR_INCOMPLETO    · listarRecargas: despuesDeFecha y despuesDeId van juntos o ninguno (1.12.0)
 #   AP-CU11-16  RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)
-#   AP-CU11-17  SOLO_OPERADOR        · aprobar o rechazar desde una sesion que no es de operador (403, 1.7.0, H10)
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 1.14.0
+  version: 2.0.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.0.0 (2026-12-10) · F2.L4.M01 (ADR-055/P-09, D5; supuesto a confirmar con Pablo): SE RETIRA LA DOBLE APROBACION HUMANA DE
+    RETIROS. CAMBIO INCOMPATIBLE (regla 98.1.3), por eso major. Se QUITAN `listarRetirosEnRevision`
+    (`GET /billetera/retiros`), `aprobarRetiro` (`POST /billetera/retiros/{ordenId}/aprobacion`) y los esquemas
+    `EntradaAprobacionRetiro`, `SalidaAprobacionRetiro`, `PaginaRetirosEnRevision` y `RetiroEnRevision`; `VistaDeRetiro`
+    pierde `requiereDobleAprobacion`, `aprobadaPor` y `puedeDecidir`; el estado `EN_REVISION` sale de los enumerados de
+    `SalidaRetiro` y `RetiroDeSocio`; `consultarRetiro` exige solo AUDITORIA_LEER. Los codigos AP-CU11-10 (autoaprobacion),
+    AP-CU11-11 (ya resuelto), AP-CU11-14 (cursor incompleto de la bandeja) y AP-CU11-17 (solo operador) dejan de emitirse y quedan reservados; AP-CU11-13 se sigue
+    emitiendo, solo para `solicitarRetiro` (la clave ya identifica otro retiro). Un retiro que pasa los controles automaticos (cuenta destino verificada, enfriamiento tras el
+    cambio de cuenta, limites por ventana CU-40, step-up de quien retira, bloqueos) nace AUTORIZADA y avanza sin
+    intervencion humana. Desaparecen `aportaya.retiro.doble-aprobacion-desde` y
+    `aportaya.step-up.operadores.exigido-desde` de este servicio. Retiro del permiso RETIRO_APROBAR (semilla de roles)
+    y de la columna `orden_retiro.requiere_doble_aprobacion`. Consumidores: backoffice (pantalla de aprobacion retirada
+    en el mismo trabajo).
 
 
     1.13.0 (2026-12-09) · FICHA DE RECARGA CON EL ASIENTO (CU-10, H6.S2.M2), aditivo: `VistaDeRecargaOperada` suma
@@ -716,34 +729,6 @@ paths:
   # ADR-039 retiro el efectivo del alcance el 20-08-2026.
 
   /billetera/retiros:
-    get:
-      operationId: listarRetirosEnRevision     # CU-11 (ADR-049, backoffice carril A · H2)
-      summary: Bandeja de retiros que esperan la segunda aprobacion, del mas antiguo al mas nuevo
-      description: >-
-        Solo quien puede decidir ve la cola: exige RETIRO_APROBAR, el mismo permiso que
-        aprobarRetiro. Paginada por cursor (solicitadaEn, id) — el desempate por id hace
-        estable el orden aunque dos ordenes compartan el instante. Cada fila trae lo
-        necesario para decidir y nada mas: ni la cuenta de destino ni el nombre de la
-        persona viajan aca (respuesta minima); se ven en la ficha de la orden.
-        La fila de quien consulta aparece con puedeDecidir=false: la segregacion
-        (R-SEG-04) la vuelve a exigir aprobarRetiro, esto solo evita ofrecer un boton muerto.
-      parameters:
-        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
-        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
-        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
-      responses:
-        '200':
-          description: Pagina de la bandeja (vacia si no hay nada en revision)
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/PaginaRetirosEnRevision' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU11-14 CURSOR_INCOMPLETO · despuesDeFecha y despuesDeId van juntos o ninguno
-        '403':
-          description: Sin el permiso RETIRO_APROBAR, o AP-CU11-17 SOLO_OPERADOR (la sesion no es de operador, H10)
-        '401':
-          $ref: '#/components/responses/NoAutenticado'
     post:
       operationId: solicitarRetiro             # CU-11
       summary: Solicitar un retiro hacia una cuenta de destino
@@ -778,15 +763,13 @@ paths:
   /billetera/retiros/{ordenId}:
     get:
       operationId: consultarRetiro              # CU-11 (EJEC10, lectura)
-      summary: Una orden de retiro, con lo necesario para dar la segunda firma
+      summary: Una orden de retiro, de solo lectura para Auditoria
       description: >-
-        Lo que la bandeja no trae: el destino ENMASCARADO (nunca el numero), el nombre del titular
-        y si coincide con quien retira, cuando se verifico la cuenta de destino por ultima vez
-        (el ultimo cambio de cuenta) y si su ventana de enfriamiento sigue corriendo (regla
-        91.3.3: cambio de cuenta + retiro inmediato es el fraude mas barato). Exige RETIRO_APROBAR
-        o AUDITORIA_LEER. Cada lectura queda en `comun.registro_acceso_datos` (regla 90.2.7).
-        `puedeDecidir` es false para quien solicito la orden o si ya no esta EN_REVISION: es una
-        ayuda, aprobarRetiro lo vuelve a decidir.
+        2.0.0 · F2.L4.M01: ya no hay segunda firma; esta lectura queda para Auditoria. El destino ENMASCARADO (nunca el
+        numero), el nombre del titular y si coincide con quien retira, cuando se verifico la cuenta de destino por
+        ultima vez (el ultimo cambio de cuenta) y si su ventana de enfriamiento sigue corriendo (regla 91.3.3: cambio
+        de cuenta + retiro inmediato es el fraude mas barato). Exige AUDITORIA_LEER. Cada lectura queda en
+        `comun.registro_acceso_datos` (regla 90.2.7).
       parameters:
         - name: ordenId
           in: path
@@ -804,54 +787,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
-          description: Sin RETIRO_APROBAR ni AUDITORIA_LEER
-        '401':
-          $ref: '#/components/responses/NoAutenticado'
-
-  /billetera/retiros/{ordenId}/aprobacion:
-    post:
-      operationId: aprobarRetiro                # CU-11 (H3.S2, ADR-049)
-      summary: Aprueba o rechaza un retiro que necesita doble aprobacion
-      description: >-
-        Solo alguien con RETIRO_APROBAR, DISTINTO de quien solicito el retiro
-        (R-SEG-04): la segregacion la exige la aplicacion Y la base
-        (ck_retiro_doble_aprobacion), dos capas independientes. Dos aprobadores
-        simultaneos producen una sola transicion: el segundo recibe 409, nunca
-        un doble efecto.
-      parameters:
-        - name: ordenId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaAprobacionRetiro' }
-      responses:
-        '200':
-          description: Orden autorizada o rechazada
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaAprobacionRetiro' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU11-10 RETIRO_AUTOAPROBACION_PROHIBIDA
-          # AP-CU11-11 RETIRO_YA_RESUELTO · la orden ya no esta EN_REVISION (hoy sale 422, no el 409 de abajo:
-          #            la convencion errores-api reserva 409 para lo que rechaza la base — ambiguedad A-5)
-          # AP-CU11-13 la Idempotency-Key ya identifica otra decision u otra orden
-          # Misma Idempotency-Key + misma decision: 200 con el recibo original, sin otra transicion.
-          # AP-CU11-02 MFA_REQUERIDO sin evidenciaMfa (fin de la convivencia, 1.6.0)
-          # AP-CU11-07 MFA_INVALIDO evidenciaMfa ajena, vencida, ya usada, o de otro acto, orden o monto (1.6.0; 1.7.0)
-        '404':
-          description: Esa orden no existe
-        '409':
-          description: >-
-            La orden ya no esta en revision — otro aprobador la resolvio primero, o
-            no requiere doble aprobacion.
-        '403':
-          description: Sin el permiso RETIRO_APROBAR
+          description: Sin AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1920,33 +1856,15 @@ components:
       required: [ordenRetiroId, estado, costoRetiro, montoNeto, retencionId]
       properties:
         ordenRetiroId: { type: string, format: uuid }
-        estado:        { type: string, enum: [PENDIENTE, EN_REVISION, AUTORIZADA, PAGADA, RECHAZADA] }
+        estado:        { type: string, enum: [PENDIENTE, AUTORIZADA, PAGADA, RECHAZADA] }
         costoRetiro:   { $ref: '#/components/schemas/Dinero' }
         montoNeto:     { $ref: '#/components/schemas/Dinero' }
         retencionId:   { type: string, format: uuid }
-    EntradaAprobacionRetiro:
-      type: object
-      additionalProperties: false
-      required: [desenlace]
-      properties:
-        desenlace:
-          type: string
-          enum: [AUTORIZADA, RECHAZADA]
-          description: >-
-            AUTORIZADA mueve la orden hacia el proveedor; RECHAZADA libera la
-            retencion sin pagar. Son los dos unicos finales de una revision.
-        motivo: { type: string, maxLength: 500 }
-        evidenciaMfa:
-          type: string
-          maxLength: 4096
-          description: >-
-            JWT de step-up del aprobador (identidad, proposito ADMIN), de un solo uso. Opcional
-            durante la convivencia; obligatorio desde `aportaya.step-up.operadores.exigido-desde` (1.6.0).
     VistaDeRetiro:
       type: object
       additionalProperties: false
       required: [ordenRetiroId, estado, cuentaBilleteraId, solicitadaPor, solicitado, costo, neto, mfaVerificado,
-                 requiereDobleAprobacion, solicitadaEn, destino, puedeDecidir]
+                 solicitadaEn, destino]
       properties:
         ordenRetiroId:     { type: string, format: uuid }
         estado:            { type: string }
@@ -1956,12 +1874,9 @@ components:
         costo:             { $ref: '#/components/schemas/Dinero' }
         neto:              { $ref: '#/components/schemas/Dinero' }
         mfaVerificado:     { type: boolean, description: si quien SOLICITO presento segundo factor }
-        requiereDobleAprobacion: { type: boolean }
         solicitadaEn:      { type: string, format: date-time }
         ventanaEnfriamientoHasta: { type: string, format: date-time }
-        aprobadaPor:       { type: string, format: uuid }
         destino:           { $ref: '#/components/schemas/DestinoDeRetiro' }
-        puedeDecidir:      { type: boolean }
     DestinoDeRetiro:
       type: object
       additionalProperties: false
@@ -1979,14 +1894,6 @@ components:
           type: string
           enum: [VIGENTE, CUMPLIDO]
           description: VIGENTE mientras bloqueadoHasta este en el futuro
-    SalidaAprobacionRetiro:
-      type: object
-      additionalProperties: false
-      required: [ordenRetiroId, estado, aprobadaPor]
-      properties:
-        ordenRetiroId: { type: string, format: uuid }
-        estado:        { type: string, enum: [AUTORIZADA, RECHAZADA] }
-        aprobadaPor:   { type: string, format: uuid }
     PaginaDeConciliaciones:
       type: object
       additionalProperties: false
@@ -2111,16 +2018,6 @@ components:
         estado: { type: string, enum: [SOLICITADO, AUTORIZADO, EJECUTADO, RECHAZADO] }
         solicitadaEn: { type: string, format: date-time }
         ejecutadaEn: { type: [string, 'null'], format: date-time }
-    PaginaRetirosEnRevision:
-      type: object
-      additionalProperties: false
-      required: [items]
-      properties:
-        items:
-          type: array
-          items: { $ref: '#/components/schemas/RetiroEnRevision' }
-        proximoFecha: { type: [string, 'null'], format: date-time }
-        proximoId:    { type: [string, 'null'], format: uuid }
     PaginaDeBloqueos:
       type: object
       additionalProperties: false
@@ -2151,23 +2048,6 @@ components:
         puedeLevantar:
           type: boolean
           description: false cuando quien consulta registro el bloqueo (R-BIL-32) o el bloqueo ya no esta vigente
-    RetiroEnRevision:
-      type: object
-      additionalProperties: false
-      required: [ordenRetiroId, cuentaBilleteraId, solicitadaPor, solicitado, costo, neto, mfaVerificado, solicitadaEn, puedeDecidir]
-      properties:
-        ordenRetiroId:     { type: string, format: uuid }
-        cuentaBilleteraId: { type: string, format: uuid }
-        solicitadaPor:     { type: string, format: uuid }
-        solicitado:        { $ref: '#/components/schemas/Dinero' }
-        costo:             { $ref: '#/components/schemas/Dinero' }
-        neto:              { $ref: '#/components/schemas/Dinero' }
-        mfaVerificado:     { type: boolean }
-        solicitadaEn:      { type: string, format: date-time }
-        ventanaEnfriamientoHasta: { type: [string, 'null'], format: date-time }
-        puedeDecidir:
-          type: boolean
-          description: false cuando quien consulta es quien solicito (R-SEG-04)
     EntradaRecarga:
       type: object
       additionalProperties: false
@@ -2681,7 +2561,7 @@ components:
       required: [ordenRetiroId, estado, monto, costoRetiro, montoNeto, solicitadoEn]
       properties:
         ordenRetiroId: { type: string, format: uuid }
-        estado: { type: string, enum: [PENDIENTE, EN_REVISION, AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA] }
+        estado: { type: string, enum: [PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA] }
         monto: { $ref: '#/components/schemas/Dinero' }
         costoRetiro: { $ref: '#/components/schemas/Dinero' }
         montoNeto: { $ref: '#/components/schemas/Dinero' }

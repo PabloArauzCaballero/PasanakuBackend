@@ -213,6 +213,13 @@ RETIRO_L2S1M2 = ("puja_subasta", "subasta_cupo", "cesion_derecho", "oferta_turno
 # el pg_dump previo (docs/trabajo/2026-11-21-tanda2-l2/REPORTE.md, procedimiento para TEST) y apagar la bandera.
 CONTRAER_L2S1M2 = True
 
+# --- F2.L4.M01 · retiro de la doble aprobacion humana de retiros (ADR-055/P-09, D5; expand -> contract, regla 97.3.5) ---
+# El codigo ya no lee ni escribe `orden_retiro.requiere_doble_aprobacion` y el .puml ya no la declara: una base nueva
+# no la crea. Sobre una base que la tiene, el CONTRACT quita el CHECK y la columna SOLO si no queda ninguna orden
+# EN_REVISION (esperaria una segunda firma que ya no existe). Tupla: (esquema, tabla, columna, restriccion).
+RETIRO_F2L4M01 = ("nucleo_financiero", "orden_retiro", "requiere_doble_aprobacion", "ck_retiro_doble_aprobacion")
+CONTRAER_F2L4M01 = True
+
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de
 # servicio (mismo mecanismo de plantilla que APPEND_ONLY): no viven en ningun
@@ -554,6 +561,9 @@ CK_ESTRECHADOS = {
     # sale SOLICITADA. Consulta previa:
     #   SELECT count(*) FROM garantia.cobertura_incumplimiento WHERE estado = 'SOLICITADA';
     "cobertura_incumplimiento": ["estado"],
+    # 2026-12-10: F2.L4.M01 — el retiro no tiene doble aprobacion humana: sale EN_REVISION. Consulta previa:
+    #   SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE estado = 'EN_REVISION';
+    "orden_retiro": ["estado"],
 }
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---

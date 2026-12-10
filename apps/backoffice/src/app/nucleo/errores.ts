@@ -45,11 +45,9 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU90-07': 'Faltan datos de la decisión. Elegí el resultado y escribí el motivo.',
   'AP-CU90-08': 'La postulación cambió mientras la mirabas. Actualizá el expediente y revisá la última decisión antes de repetir.',
   'AP-CU69-05': 'Esa invitación ya no es válida.',
-  'AP-CU11-10': 'No podés resolver un retiro que pediste vos. Lo tiene que resolver otra persona con permiso.',
   'AP-CU14-02': 'Quien autoriza un reverso no puede ejecutarlo. Es otra persona.',
   'AP-CU52-03': 'Un reclamo favorable no se cierra sin registrar la reparación.',
   // Carril B · bandejas y acciones de los contratos de carril A (textos propuestos por cada lote; el código sale del YAML).
-  'AP-CU11-11': 'Esta orden ya no está en revisión: otra persona la resolvió primero. No se hizo nada de más.',
   'AP-CU11-14': 'No pudimos seguir la bandeja desde donde estaba. Volvé a la primera página.',
   'AP-CU52-05': 'Ese reclamo no existe. Actualizá la bandeja.',
   'AP-CU52-06': 'Este reclamo ya tiene otra respuesta registrada. Actualizá la bandeja.',

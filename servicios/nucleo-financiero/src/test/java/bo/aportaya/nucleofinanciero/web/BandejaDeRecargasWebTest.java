@@ -26,9 +26,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** H4.S2.M1 · la bandeja y la ficha de recargas por HTTP: matriz de autorizacion negativa, 200 y rechazos del contrato. */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
@@ -57,7 +55,7 @@ class BandejaDeRecargasWebTest extends BaseDeOperacionesWeb {
             mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
             mvc.perform(get(ruta).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                     .andExpect(status().isForbidden());
-            mvc.perform(get(ruta).with(Sesiones.como("TESORERIA", "RETIRO_APROBAR")))
+            mvc.perform(get(ruta).with(Sesiones.como("TESORERIA", "ENTREGA_EJECUTAR")))
                     .andExpect(status().isForbidden());
         }
         verifyNoInteractions(bandejaDeRecargasMock);

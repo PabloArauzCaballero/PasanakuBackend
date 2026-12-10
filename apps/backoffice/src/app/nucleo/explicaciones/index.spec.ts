@@ -3,8 +3,8 @@ import { coincidePrefijo, resolverExplicacion } from './index'
 
 describe('Explicaciones de vistas y módulos', () => {
   it('coincidePrefijo reconoce rutas fijas y con parámetros dinámicos', () => {
-    expect(coincidePrefijo('/operacion/retiros', '/operacion/retiros')).toBe(true)
-    expect(coincidePrefijo('/operacion/retiros/ord-999', '/operacion/retiros/[ordenId]')).toBe(true)
+    expect(coincidePrefijo('/operacion/reclamos', '/operacion/reclamos')).toBe(true)
+    expect(coincidePrefijo('/operacion/billetera/cta-999', '/operacion/billetera/[cuentaId]')).toBe(true)
     expect(coincidePrefijo('/tablero/catalogo-de-datos/usuarios', '/tablero/catalogo-de-datos/[tabla]')).toBe(true)
     expect(coincidePrefijo('/tablero/catalogo-de-datos/usuarios/ficha', '/tablero/catalogo-de-datos/[tabla]/ficha')).toBe(true)
     expect(coincidePrefijo('/cumplimiento/casos/caso-abc', '/cumplimiento/casos/[casoId]')).toBe(true)
@@ -28,12 +28,16 @@ describe('Explicaciones de vistas y módulos', () => {
     expect(res?.vista?.sistemas).toContain('CU-50')
   })
 
-  it('resolverExplicacion encuentra rutas dinámicas como retiros por ID', () => {
-    const res = resolverExplicacion('/operacion/retiros/ret-12345')
+  it('resolverExplicacion encuentra rutas dinámicas como la billetera de una cuenta', () => {
+    const res = resolverExplicacion('/operacion/billetera/cta-12345')
     expect(res).not.toBeNull()
     expect(res?.modulo.modulo).toBe('Operación')
-    expect(res?.vista?.negocio).toContain('cuatro ojos')
-    expect(res?.vista?.sistemas).toContain('segunda firma')
+    expect(res?.vista?.sistemas).toContain('BILLETERA_VER_TERCEROS')
+  })
+
+  it('F2.L4.M01: no hay explicación de una pantalla de aprobación de retiros', () => {
+    const texto = JSON.stringify(resolverExplicacion('/operacion/retiros/ret-12345')?.vista ?? {})
+    expect(texto).not.toMatch(/segunda firma|cuatro ojos|RETIRO_/)
   })
 
   it('resolverExplicacion resuelve vistas de cumplimiento normativo (KYC y reportes UIF)', () => {

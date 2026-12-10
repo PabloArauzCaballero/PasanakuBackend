@@ -9,22 +9,22 @@
 |---|---:|---:|---:|---:|---:|
 | aportes | 25 | 25 | 18 | 16 | 2 |
 | auditoria | 22 | 16 | 11 | 11 | 0 |
-| conversaciones | 27 | 13 | 0 | 0 | 0 |
-| cumplimiento | 33 | 26 | 16 | 15 | 0 |
+| conversaciones | 27 | 14 | 0 | 0 | 0 |
+| cumplimiento | 34 | 26 | 16 | 15 | 0 |
 | entregas | 20 | 20 | 17 | 17 | 5 |
 | erp | 24 | 16 | 24 | 24 | 0 |
 | garantia | 15 | 14 | 13 | 12 | 1 |
 | grupos | 40 | 31 | 17 | 13 | 0 |
 | identidad | 68 | 60 | 38 | 36 | 0 |
 | inversiones | 20 | 16 | 20 | 20 | 0 |
-| kyc | 15 | 14 | 9 | 8 | 0 |
+| kyc | 15 | 15 | 9 | 8 | 0 |
 | notificaciones | 13 | 13 | 10 | 10 | 0 |
-| nucleo-financiero | 50 | 49 | 28 | 24 | 4 |
+| nucleo-financiero | 48 | 48 | 28 | 24 | 3 |
 | organizador | 9 | 8 | 9 | 8 | 0 |
 | publicidad | 68 | 43 | 30 | 27 | 0 |
 | tarifas | 18 | 15 | 14 | 14 | 0 |
 | transparencia | 25 | 16 | 19 | 16 | 0 |
-| **Total** | 492 | 395 | 293 | 271 | 12 |
+| **Total** | 491 | 396 | 293 | 271 | 11 |
 
 ## Por endpoint
 
@@ -90,7 +90,7 @@
 | conversaciones | PATCH | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | `editarCarpeta` | **no** | — | — | — |
 | conversaciones | POST | `/conversaciones/tiempo-real/boletos` | `emitirBoletoDeTiempoReal` | sí | — | — | — |
 | conversaciones | GET | `/conversaciones/{conversacionId}` | `verConversacion` | sí | — | — | — |
-| conversaciones | POST | `/conversaciones/{conversacionId}/adjuntos` | `subirAdjunto` | **no** | — | — | — |
+| conversaciones | POST | `/conversaciones/{conversacionId}/adjuntos` | `subirAdjunto` | sí | — | — | — |
 | conversaciones | GET | `/conversaciones/{conversacionId}/adjuntos/{adjuntoId}` | `verAdjunto` | sí | — | — | — |
 | conversaciones | DELETE | `/conversaciones/{conversacionId}/bloqueo` | `desbloquearConversacion` | **no** | — | — | — |
 | conversaciones | PUT | `/conversaciones/{conversacionId}/bloqueo` | `bloquearConversacion` | **no** | — | — | — |
@@ -118,6 +118,7 @@
 | cumplimiento | POST | `/cumplimiento/continuidad/pruebas` | `registrarPruebaDeContinuidad` | **no** | — | — | — |
 | cumplimiento | GET | `/cumplimiento/contratos/vigentes` | `listarContratosVigentes` | **no** | CU-01 | **no** | — |
 | cumplimiento | POST | `/cumplimiento/contratos/{contratoId}/aceptaciones` | `aceptarContrato` | sí | — | — | — |
+| cumplimiento | POST | `/cumplimiento/diligencias/{diligenciaId}/segunda-revision` | `confirmarSegundaRevisionDiligencia` | **no** | — | — | — |
 | cumplimiento | GET | `/cumplimiento/riesgos/eventos` | `listarEventosDeRiesgo` | sí | — | — | — |
 | cumplimiento | POST | `/cumplimiento/riesgos/eventos` | `registrarRiesgoOperativo` | sí | CU-54 | sí | — |
 | cumplimiento | GET | `/cumplimiento/seguridad/incidentes` | `listarIncidentesDeSeguridad` | sí | — | — | — |
@@ -335,7 +336,7 @@
 | kyc | POST | `/kyc/documentos/disponibilidad` | `consultarDisponibilidadDeDocumento` | sí | CU-01 | sí | — |
 | kyc | PUT | `/usuarios/verificaciones/correo/{verificacionId}/borrador` | `guardarBorradorOnboarding` | sí | CU-01 | sí | — |
 | kyc | PUT | `/usuarios/{usuarioId}/documento/fecha-expiracion` | `actualizarFechaExpiracionDocumento` | sí | — | — | — |
-| kyc | POST | `/usuarios/{usuarioId}/documentos` | `subirDocumento` | **no** | — | — | — |
+| kyc | POST | `/usuarios/{usuarioId}/documentos` | `subirDocumento` | sí | — | — | — |
 | kyc | POST | `/usuarios/{usuarioId}/titularidad/verificacion` | `verificarTitularidad` | sí | CU-01 | sí | — |
 | kyc | GET | `/usuarios/{usuarioId}/verificacion` | `consultarEstadoDeVerificacion` | sí | CU-02 | sí | — |
 | kyc | POST | `/usuarios/{usuarioId}/verificacion` | `iniciarVerificacion` | sí | CU-02 | sí | — |
@@ -372,13 +373,11 @@
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/cierre` | `cerrarRetencion` | sí | CU-13 | sí | — |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/ejecucion-pendiente` | `marcarEjecucionPendiente` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-compra` | `liberarRetencionDeCompra` | sí | — | — | — |
-| nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-mercado` | `liberarRetencionDelMercado` | **no** | — | — | — |
+| nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-mercado` | `liberarRetencionDelMercado` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/pago-a-aliado` | `pagarAlAliado` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/pago-a-tercero` | `pagarAlTercero` | sí | — | — | — |
-| nucleo-financiero | GET | `/billetera/retiros` | `listarRetirosEnRevision` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/retiros` | `solicitarRetiro` | sí | CU-11 | sí | recarga-y-retiro |
 | nucleo-financiero | GET | `/billetera/retiros/{ordenId}` | `consultarRetiro` | sí | — | — | — |
-| nucleo-financiero | POST | `/billetera/retiros/{ordenId}/aprobacion` | `aprobarRetiro` | sí | — | — | recarga-y-retiro |
 | nucleo-financiero | POST | `/billetera/reversos` | `solicitarReverso` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/reversos/{solicitudId}/autorizacion` | `autorizarReverso` | sí | — | — | — |
 | nucleo-financiero | POST | `/billetera/transferencias` | `transferirSaldo` | sí | CU-12 | sí | — |

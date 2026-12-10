@@ -21,8 +21,8 @@ public class LecturaDeRetiroRepositorio {
         return dsl.fetchOptional(
                         """
                         SELECT o.id, o.estado, o.cuenta_billetera_id, o.solicitada_por, o.monto_solicitado,
-                               o.costo_retiro, o.monto_neto, o.moneda, o.mfa_verificado, o.requiere_doble_aprobacion,
-                               o.solicitada_en, o.ventana_enfriamiento_hasta, o.aprobada_por,
+                               o.costo_retiro, o.monto_neto, o.moneda, o.mfa_verificado,
+                               o.solicitada_en, o.ventana_enfriamiento_hasta,
                                i.usuario_id AS titular_id, i.tipo, i.entidad_financiera, i.enmascarado,
                                i.titular_nombre, i.titular_coincide, i.moneda AS i_moneda, i.verificado_en,
                                i.bloqueado_hasta
@@ -40,10 +40,8 @@ public class LecturaDeRetiroRepositorio {
                         r.get("monto_neto", BigDecimal.class),
                         r.get("moneda", String.class).trim(),
                         Boolean.TRUE.equals(r.get("mfa_verificado", Boolean.class)),
-                        Boolean.TRUE.equals(r.get("requiere_doble_aprobacion", Boolean.class)),
                         r.get("solicitada_en", OffsetDateTime.class),
                         r.get("ventana_enfriamiento_hasta", OffsetDateTime.class),
-                        r.get("aprobada_por", UUID.class),
                         r.get("titular_id", UUID.class),
                         r.get("tipo", String.class),
                         r.get("entidad_financiera", String.class),

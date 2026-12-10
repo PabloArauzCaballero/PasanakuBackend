@@ -730,15 +730,6 @@
           "exige_motivo": false
         },
         {
-          "codigo": "RETIRO_APROBAR",
-          "descripcion": "Aprobar o rechazar un retiro que necesita doble aprobación (H3, ADR-049)",
-          "recurso": "orden_retiro",
-          "accion": "APROBAR",
-          "requiere_mfa": true,
-          "nivel_riesgo": "CRITICO",
-          "exige_motivo": true
-        },
-        {
           "codigo": "REVERSO_AUTORIZAR",
           "descripcion": "Autorizar el reverso de una transacción",
           "recurso": "transaccion_billetera",
@@ -1478,16 +1469,6 @@
           },
           "permiso_id": {
             "$ref": "permiso",
-            "codigo": "RETIRO_APROBAR"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "TESORERIA"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
             "codigo": "ENTREGA_EJECUTAR"
           }
         },
@@ -2089,16 +2070,6 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "SOLICITUD_INGRESO_RESOLVER"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "OPERATIONS_MANAGER"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "RETIRO_APROBAR"
           }
         },
         {

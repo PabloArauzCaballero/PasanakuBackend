@@ -40,12 +40,12 @@ class CU135CuatroOjosTest extends BaseDeGobiernoCU08 {
                     + " · Entonces el rol existe recien al aprobar y el evento nombra a quien propuso")
     void cuatroOjosCreaElRolAlAprobar() {
         enTransaccionQueSeDeshace(() -> {
-            fixtura.permisoDelCatalogo("RETIRO_APROBAR", "orden_retiro", "APROBAR");
+            fixtura.permisoDelCatalogo("REVERSO_AUTORIZAR", "transaccion_billetera", "REVERSAR");
             UUID proponente = operador();
             UUID aprobador = operador();
             String codigo = codigoNuevo();
 
-            Resultado pendiente = casoDeUso.crear(pedido(codigo, Set.of("RETIRO_APROBAR")), como(proponente));
+            Resultado pendiente = casoDeUso.crear(pedido(codigo, Set.of("REVERSO_AUTORIZAR")), como(proponente));
 
             assertThat(pendiente.estado()).isEqualTo("PENDIENTE_DE_APROBACION");
             assertThat(pendiente.rolId()).isNull();
@@ -76,9 +76,9 @@ class CU135CuatroOjosTest extends BaseDeGobiernoCU08 {
                     + " con APROBADOR_ES_EL_PROPONENTE y sigue pendiente")
     void rechazaQueElProponenteResuelva() {
         enTransaccionQueSeDeshace(() -> {
-            fixtura.permisoDelCatalogo("RETIRO_APROBAR", "orden_retiro", "APROBAR");
+            fixtura.permisoDelCatalogo("REVERSO_AUTORIZAR", "transaccion_billetera", "REVERSAR");
             UUID proponente = operador();
-            Resultado pendiente = casoDeUso.crear(pedido(codigoNuevo(), Set.of("RETIRO_APROBAR")), como(proponente));
+            Resultado pendiente = casoDeUso.crear(pedido(codigoNuevo(), Set.of("REVERSO_AUTORIZAR")), como(proponente));
 
             assertThatThrownBy(() ->
                             casoDeUso.aprobar(pendiente.solicitudId(), "Me lo apruebo", EVIDENCIA, como(proponente)))

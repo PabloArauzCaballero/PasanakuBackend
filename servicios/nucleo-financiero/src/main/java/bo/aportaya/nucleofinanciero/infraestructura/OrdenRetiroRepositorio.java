@@ -33,12 +33,9 @@ public class OrdenRetiroRepositorio {
             Dinero costo,
             Dinero neto,
             boolean mfaVerificado,
-            boolean requiereDobleAprobacion,
             Optional<OffsetDateTime> enfriamientoHasta,
             String claveIdempotencia,
-            // H3.S1: el estado inicial lo decide el CU (PENDIENTE si nadie mas la
-            // toca todavia — hoy no pasa, pero la firma no lo prohibe — AUTORIZADA
-            // automatica bajo el umbral, EN_REVISION si necesita doble aprobacion),
+            // H3.S1: el estado inicial lo decide el CU (AUTORIZADA automatica: no hay doble aprobacion, F2.L4.M01),
             // nunca hardcodeado aca: esta clase es infraestructura, no la maquina de
             // estados.
             String estadoInicial,
@@ -58,7 +55,6 @@ public class OrdenRetiroRepositorio {
                 .set(DSL.field("moneda", String.class), solicitado.moneda().name())
                 .set(DSL.field("estado", String.class), estadoInicial)
                 .set(DSL.field("mfa_verificado", Boolean.class), mfaVerificado)
-                .set(DSL.field("requiere_doble_aprobacion", Boolean.class), requiereDobleAprobacion)
                 .set(DSL.field("ventana_enfriamiento_hasta", OffsetDateTime.class), enfriamientoHasta.orElse(null))
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
                 .set(DSL.field("cotizacion_id", UUID.class), cotizacionId.orElse(null))
@@ -80,8 +76,6 @@ public class OrdenRetiroRepositorio {
                         DSL.field("solicitada_por", UUID.class),
                         DSL.field("referencia_proveedor", String.class),
                         DSL.field("instrumento_destino_id", UUID.class),
-                        DSL.field("aprobada_por", UUID.class),
-                        DSL.field("requiere_doble_aprobacion", Boolean.class),
                         DSL.field("ventana_enfriamiento_hasta", OffsetDateTime.class),
                         DSL.field("transaccion_id", UUID.class),
                         DSL.field("cotizacion_id", UUID.class))
@@ -108,8 +102,6 @@ public class OrdenRetiroRepositorio {
                         DSL.field("solicitada_por", UUID.class),
                         DSL.field("referencia_proveedor", String.class),
                         DSL.field("instrumento_destino_id", UUID.class),
-                        DSL.field("aprobada_por", UUID.class),
-                        DSL.field("requiere_doble_aprobacion", Boolean.class),
                         DSL.field("ventana_enfriamiento_hasta", OffsetDateTime.class),
                         DSL.field("transaccion_id", UUID.class),
                         DSL.field("cotizacion_id", UUID.class))
@@ -131,8 +123,6 @@ public class OrdenRetiroRepositorio {
                 f.get("solicitada_por", UUID.class),
                 Optional.ofNullable(f.get("referencia_proveedor", String.class)),
                 f.get("instrumento_destino_id", UUID.class),
-                Optional.ofNullable(f.get("aprobada_por", UUID.class)),
-                f.get("requiere_doble_aprobacion", Boolean.class),
                 Optional.ofNullable(f.get("ventana_enfriamiento_hasta", OffsetDateTime.class)),
                 Optional.ofNullable(f.get("transaccion_id", UUID.class)),
                 Optional.ofNullable(f.get("cotizacion_id", UUID.class)));
@@ -288,8 +278,6 @@ public class OrdenRetiroRepositorio {
             UUID solicitadaPor,
             Optional<String> referenciaProveedor,
             UUID instrumentoDestinoId,
-            Optional<UUID> aprobadaPor,
-            boolean requiereDobleAprobacion,
             Optional<OffsetDateTime> enfriamientoHasta,
             Optional<UUID> transaccionId,
             Optional<UUID> cotizacionId) {}

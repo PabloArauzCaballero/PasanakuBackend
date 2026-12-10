@@ -41,8 +41,7 @@ class CU11ProveedorTest extends BaseDeBilletera {
                         Dinero.de("5.00", Moneda.BOB),
                         instrumento,
                         true,
-                        true,
-                        false),
+                        true),
                 ctx));
         assertThat(solicitud.estado()).isEqualTo("AUTORIZADA");
 

@@ -44923,121 +44923,6 @@
     }
   },
   {
-    "id": "src-listarRetirosEnRevision",
-    "servicio": "src",
-    "metodo": "GET",
-    "ruta": "/billetera/retiros",
-    "operationId": "listarRetirosEnRevision",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Bandeja de retiros que esperan la segunda aprobacion, del mas antiguo al mas nuevo",
-    "explicacionNegocio": "Solo quien puede decidir ve la cola: exige RETIRO_APROBAR, el mismo permiso que aprobarRetiro. Paginada por cursor (solicitadaEn, id) — el desempate por id hace estable el orden aunque dos ordenes compartan el instante. Cada fila trae lo necesario para decidir y nada mas: ni la cuenta de destino ni el nombre de la persona viajan aca (respuesta minima); se ven en la ficha de la orden. La fila de quien consulta aparece con puedeDecidir=false: la segregacion (R-SEG-04) la vuelve a exigir aprobarRetiro, esto solo evita ofrecer un boton muerto.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "ALTO",
-    "sensible": true,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [],
-    "dtoEntrada": {
-      "nombre": "Parametros_listarRetirosEnRevision",
-      "campos": [
-        {
-          "nombre": "limite",
-          "tipo": "integer",
-          "requerido": false,
-          "validacion": "Ubicación: query",
-          "descripcion": "Parámetro limite"
-        },
-        {
-          "nombre": "despuesDeFecha",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: query",
-          "descripcion": "Parámetro despuesDeFecha"
-        },
-        {
-          "nombre": "despuesDeId",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: query",
-          "descripcion": "Parámetro despuesDeId"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "PaginaRetirosEnRevision",
-      "campos": [
-        {
-          "nombre": "items",
-          "tipo": "array",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo items de la operación"
-        },
-        {
-          "nombre": "proximoFecha",
-          "tipo": "['string', 'null'] (date-time)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo proximoFecha de la operación"
-        },
-        {
-          "nombre": "proximoId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo proximoId de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "limite": "1",
-      "despuesDeFecha": "1",
-      "despuesDeId": "ejemplo-uuid"
-    },
-    "payloadRespuesta": {
-      "items": [
-        {}
-      ],
-      "proximoFecha": "2026-10-20T14:30:00Z",
-      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `listarRetirosEnRevision`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 200,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
     "id": "src-solicitarRetiro",
     "servicio": "src",
     "metodo": "POST",
@@ -45124,7 +45009,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, EN_REVISION, AUTORIZADA, PAGADA",
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, AUTORIZADA, PAGADA, RECHAZADA",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -45216,8 +45101,8 @@
     "operationId": "consultarRetiro",
     "modulo": "src",
     "cu": null,
-    "proposito": "Una orden de retiro, con lo necesario para dar la segunda firma",
-    "explicacionNegocio": "Lo que la bandeja no trae: el destino ENMASCARADO (nunca el numero), el nombre del titular y si coincide con quien retira, cuando se verifico la cuenta de destino por ultima vez (el ultimo cambio de cuenta) y si su ventana de enfriamiento sigue corriendo (regla 91.3.3: cambio de cuenta + retiro inmediato es el fraude mas barato). Exige RETIRO_APROBAR o AUDITORIA_LEER. Cada lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). `puedeDecidir` es false para quien solicito la orden o si ya no esta EN_REVISION: es una ayuda, aprobarRetiro lo vuelve a decidir.",
+    "proposito": "Una orden de retiro, de solo lectura para Auditoria",
+    "explicacionNegocio": "2.0.0 · F2.L4.M01: ya no hay segunda firma; esta lectura queda para Auditoria. El destino ENMASCARADO (nunca el numero), el nombre del titular y si coincide con quien retira, cuando se verifico la cuenta de destino por ultima vez (el ultimo cambio de cuenta) y si su ventana de enfriamiento sigue corriendo (regla 91.3.3: cambio de cuenta + retiro inmediato es el fraude mas barato). Exige AUDITORIA_LEER. Cada lectura queda en `comun.registro_acceso_datos` (regla 90.2.7).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -45297,13 +45182,6 @@
           "descripcion": "si quien SOLICITO presento segundo factor"
         },
         {
-          "nombre": "requiereDobleAprobacion",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo requiereDobleAprobacion de la operación"
-        },
-        {
           "nombre": "solicitadaEn",
           "tipo": "string (date-time)",
           "requerido": true,
@@ -45318,25 +45196,11 @@
           "descripcion": "Campo ventanaEnfriamientoHasta de la operación"
         },
         {
-          "nombre": "aprobadaPor",
-          "tipo": "string (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo aprobadaPor de la operación"
-        },
-        {
           "nombre": "destino",
           "tipo": "DestinoDeRetiro",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo destino de la operación"
-        },
-        {
-          "nombre": "puedeDecidir",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo puedeDecidir de la operación"
         }
       ]
     },
@@ -45361,10 +45225,8 @@
         "moneda": {}
       },
       "mfaVerificado": true,
-      "requiereDobleAprobacion": true,
       "solicitadaEn": "2026-10-20T14:30:00Z",
       "ventanaEnfriamientoHasta": "2026-10-20T14:30:00Z",
-      "aprobadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "destino": {
         "tipo": {},
         "entidadFinanciera": {},
@@ -45375,8 +45237,7 @@
         "ultimoCambioEn": {},
         "bloqueadoHasta": {},
         "enfriamiento": {}
-      },
-      "puedeDecidir": true
+      }
     },
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
@@ -45388,128 +45249,6 @@
         {
           "codigo": "EXITO",
           "http": 200,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-aprobarRetiro",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/billetera/retiros/{ordenId}/aprobacion",
-    "operationId": "aprobarRetiro",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Aprueba o rechaza un retiro que necesita doble aprobacion",
-    "explicacionNegocio": "Solo alguien con RETIRO_APROBAR, DISTINTO de quien solicito el retiro (R-SEG-04): la segregacion la exige la aplicacion Y la base (ck_retiro_doble_aprobacion), dos capas independientes. Dos aprobadores simultaneos producen una sola transicion: el segundo recibe 409, nunca un doble efecto.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "CRITICO",
-    "sensible": true,
-    "pideSesion": true,
-    "idempotencia": true,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaAprobacionRetiro",
-      "campos": [
-        {
-          "nombre": "desenlace",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: AUTORIZADA, RECHAZADA",
-          "descripcion": "AUTORIZADA mueve la orden hacia el proveedor; RECHAZADA libera la retencion sin pagar. Son los dos unicos finales de una revision."
-        },
-        {
-          "nombre": "motivo",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 500",
-          "descripcion": "Campo motivo de la operación"
-        },
-        {
-          "nombre": "evidenciaMfa",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 4096",
-          "descripcion": "JWT de step-up del aprobador (identidad, proposito ADMIN), de un solo uso. Opcional durante la convivencia; obligatorio desde `aportaya.step-up.operadores.exigido-desde` (1.6.0)."
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaAprobacionRetiro",
-      "campos": [
-        {
-          "nombre": "ordenRetiroId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo ordenRetiroId de la operación"
-        },
-        {
-          "nombre": "estado",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: AUTORIZADA, RECHAZADA",
-          "descripcion": "Campo estado de la operación"
-        },
-        {
-          "nombre": "aprobadaPor",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo aprobadaPor de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "desenlace": "AUTORIZADA",
-      "motivo": "Ejemplo de texto",
-      "evidenciaMfa": "Ejemplo de texto"
-    },
-    "payloadRespuesta": {
-      "ordenRetiroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estado": "AUTORIZADA",
-      "aprobadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `aprobarRetiro`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
           "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },
@@ -48917,7 +48656,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, EN_REVISION, AUTORIZADA, EN_PROCESO",
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA",
           "descripcion": "Campo estado de la operación"
         },
         {
