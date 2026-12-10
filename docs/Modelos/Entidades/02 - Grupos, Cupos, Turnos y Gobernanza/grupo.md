@@ -64,10 +64,8 @@ append_only: false
 | [[alerta_temprana]] | `grupo_id` | ↗ 08 | [[alerta_temprana.grupo_id → grupo]] |
 | [[asiento_contable]] | `grupo_id` | ↗ 03 | [[asiento_contable.grupo_id → grupo]] |
 | [[asignacion_tarifario]] | `grupo_id` | ↗ 11 | [[asignacion_tarifario.grupo_id → grupo]] |
-| [[aval_participante]] | `grupo_id` | ↗ 08 | [[aval_participante.grupo_id → grupo]] |
 | [[bitacora_evento]] | `grupo_id` | ↗ 09 | [[bitacora_evento.grupo_id → grupo]] |
 | [[bloque_transparencia]] | `grupo_id` | ↗ 06 | [[bloque_transparencia.grupo_id → grupo]] |
-| [[cobertura_respaldo]] | `grupo_id` | ↗ 08 | [[cobertura_respaldo.grupo_id → grupo]] |
 | [[configuracion_grupo]] | `grupo_id` | 02 | [[configuracion_grupo.grupo_id → grupo]] |
 | [[cuenta_billetera]] | `grupo_id` | ↗ 10 | [[cuenta_billetera.grupo_id → grupo]] |
 | [[cuenta_contable]] | `grupo_id` | ↗ 03 | [[cuenta_contable.grupo_id → grupo]] |
@@ -88,8 +86,6 @@ append_only: false
 | [[oferta_turno]] | `grupo_id` | ↗ 04 | [[oferta_turno.grupo_id → grupo]] |
 | [[participante]] | `grupo_id` | 02 | [[participante.grupo_id → grupo]] |
 | [[periodo]] | `grupo_id` | 02 | [[periodo.grupo_id → grupo]] |
-| [[plan_contingencia]] | `grupo_id` | ↗ 08 | [[plan_contingencia.grupo_id → grupo]] |
-| [[politica_cobertura]] | `grupo_id` | ↗ 08 | [[politica_cobertura.grupo_id → grupo]] |
 | [[politica_mora]] | `grupo_id` | ↗ 03 | [[politica_mora.grupo_id → grupo]] |
 | [[politica_sancion]] | `grupo_id` | ↗ 08 | [[politica_sancion.grupo_id → grupo]] |
 | [[programacion_recordatorio]] | `grupo_id` | ↗ 05 | [[programacion_recordatorio.grupo_id → grupo]] |
@@ -98,7 +94,6 @@ append_only: false
 | [[registro_incumplimiento]] | `grupo_id` | ↗ 08 | [[registro_incumplimiento.grupo_id → grupo]] |
 | [[reglamento_grupo]] | `grupo_id` | 02 | [[reglamento_grupo.grupo_id → grupo]] |
 | [[resena_participante]] | `grupo_id` | ↗ 06 | [[resena_participante.grupo_id → grupo]] |
-| [[reserva_respaldo]] | `grupo_id` | ↗ 08 | [[reserva_respaldo.grupo_id → grupo]] |
 | [[score_riesgo_incumplimiento]] | `grupo_id` | ↗ 08 | [[score_riesgo_incumplimiento.grupo_id → grupo]] |
 | [[solicitud_ingreso]] | `grupo_id` | 02 | [[solicitud_ingreso.grupo_id → grupo]] |
 | [[sorteo_turnos]] | `grupo_id` | 02 | [[sorteo_turnos.grupo_id → grupo]] |
@@ -110,7 +105,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[acuerdo]] · [[alerta_cumplimiento]] · [[alerta_temprana]] · [[asiento_contable]] · [[asignacion_tarifario]] · [[aval_participante]] · [[bitacora_evento]] · [[bloque_transparencia]] · [[cobertura_respaldo]] · [[configuracion_grupo]] · [[cuenta_billetera]] · [[cuenta_contable]] · [[cupo]] · [[deuda_participante]] · [[devengo_comision]] · [[dia_no_habil]] · [[disolucion_anticipada]] · [[ejecucion_reporte]] · [[enlace_grupo]] · [[entrega_fondo]] · [[evento_reputacion]] · [[fondo_garantia]] · [[historial_estado_grupo]] · [[invitacion]] · [[metrica_grupo]] · [[obligacion_aporte]] · [[oferta_turno]] · [[organizador]] · [[participante]] · [[periodo]] · [[plan_contingencia]] · [[politica_cobertura]] · [[politica_mora]] · [[politica_sancion]] · [[programacion_recordatorio]] · [[propuesta_grupo]] · [[reemplazo_participante]] · [[registro_incumplimiento]] · [[reglamento_grupo]] · [[resena_participante]] · [[reserva_respaldo]] · [[score_riesgo_incumplimiento]] · [[solicitud_ingreso]] · [[sorteo_turnos]] · [[tarea_automatizada]] · [[tarifa_congelada_grupo]] · [[transaccion_billetera]] · [[transferencia_p2p]] · [[turno]]
+[[acuerdo]] · [[alerta_cumplimiento]] · [[alerta_temprana]] · [[asiento_contable]] · [[asignacion_tarifario]] · [[bitacora_evento]] · [[bloque_transparencia]] · [[configuracion_grupo]] · [[cuenta_billetera]] · [[cuenta_contable]] · [[cupo]] · [[deuda_participante]] · [[devengo_comision]] · [[dia_no_habil]] · [[disolucion_anticipada]] · [[ejecucion_reporte]] · [[enlace_grupo]] · [[entrega_fondo]] · [[evento_reputacion]] · [[fondo_garantia]] · [[historial_estado_grupo]] · [[invitacion]] · [[metrica_grupo]] · [[obligacion_aporte]] · [[oferta_turno]] · [[organizador]] · [[participante]] · [[periodo]] · [[politica_mora]] · [[politica_sancion]] · [[programacion_recordatorio]] · [[propuesta_grupo]] · [[reemplazo_participante]] · [[registro_incumplimiento]] · [[reglamento_grupo]] · [[resena_participante]] · [[score_riesgo_incumplimiento]] · [[solicitud_ingreso]] · [[sorteo_turnos]] · [[tarea_automatizada]] · [[tarifa_congelada_grupo]] · [[transaccion_billetera]] · [[transferencia_p2p]] · [[turno]]
 
 ## Ver también
 

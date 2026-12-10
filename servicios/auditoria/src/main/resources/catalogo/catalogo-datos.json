@@ -110,10 +110,10 @@
   {
    "nombre": "garantia",
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
-   "tablas": 34,
-   "tablasDeNegocio": 30,
-   "columnas": 383,
-   "relaciones": 89,
+   "tablas": 33,
+   "tablasDeNegocio": 29,
+   "columnas": 370,
+   "relaciones": 87,
    "appendOnly": 4,
    "conDatosPersonales": 1,
    "servicio": "garantia"
@@ -37724,18 +37724,6 @@
      "esquemaReferencia": "grupos"
     },
     {
-     "nombre": "politica_cobertura_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "politica_cobertura",
-     "negocio": "Referencia por clave foránea a la entidad politica_cobertura.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a politica_cobertura.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "garantia"
-    },
-    {
      "nombre": "cuenta_contable_id",
      "tipo": "UUID",
      "nulable": false,
@@ -37851,16 +37839,6 @@
       "obligatoria": false
      },
      {
-      "columna": "politica_cobertura_id",
-      "tabla": "politica_cobertura",
-      "esquema": "garantia",
-      "columnaDestino": "id",
-      "restriccion": "fk_fondo_garantia_politica_cobertura_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
       "columna": "cuenta_contable_id",
       "tabla": "cuenta_contable",
       "esquema": "nucleo_financiero",
@@ -37904,7 +37882,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo, nucleo_financiero.cuenta_contable, politica_cobertura. La referencian cobertura_incumplimiento, devolucion_fondo, movimiento_fondo.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo, nucleo_financiero.cuenta_contable. La referencian cobertura_incumplimiento, devolucion_fondo, movimiento_fondo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -39448,185 +39426,6 @@
     {
      "casoDeUso": "CU-29",
      "titulo": "Devolver los aportes del fondo de garantía",
-     "endpoints": []
-    }
-   ]
-  },
-  {
-   "tabla": "politica_cobertura",
-   "esquema": "garantia",
-   "tipo": "NEGOCIO",
-   "modulo": "08",
-   "nombreModulo": "Garantía, Incumplimiento, Cobranza y Sanciones",
-   "servicio": "garantia",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "Las reglas del fondo: cuánto se aporta, cuándo se activa la cobertura, cuánto cubre y con qué límites.",
-    "negocio": "Cada parámetro protege contra un abuso concreto:\n\n- porcentajeConstitucion: cuánto de cada aporte alimenta el fondo. Sube el costo del pasanaku, así que es un equilibrio entre seguridad y precio.\n- diasMoraParaActivar: no se cubre al primer día de atraso. Si se cubriera de inmediato, el fondo pagaría por gente que simplemente se olvidó y va a pagar mañana, y se agotaría en meses.\n- topeCoberturaPorParticipante y maxCoberturasPorParticipante: evitan el parásito. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal.\n- topeCoberturaPorPeriodo: protege contra el colapso masivo. Si en un período fallan seis de doce, el fondo no puede vaciarse cubriéndolos a todos; ahí corresponde un plan de contingencia, no cobertura.\n- exigeAvalPrevio: solo se cubre a quien tiene quién responda.\n- requiereAprobacionManualDesde: montos grandes pasan por revisión humana.\n- plazoRecuperacionDias y tasaRecargoRecuperacion: el fondo no es un regalo. Es un préstamo forzoso con plazo y con costo.",
-    "porQue": "Un fondo sin política es un fondo que se agota. Y configurarla por grupo permite que un pasanaku familiar sea generoso y uno con desconocidos sea estricto."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "grupo_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "grupo",
-     "negocio": "Referencia al grupo de pasanaku en el que se enmarca esta operación.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a grupo.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "grupos"
-    },
-    {
-     "nombre": "porcentaje_constitucion",
-     "tipo": "DECIMAL(5,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "cuánto de cada aporte alimenta el fondo. Sube el costo del pasanaku, así que es un equilibrio entre seguridad y precio.",
-     "origenNegocio": "ficha",
-     "sistema": "DECIMAL(5,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "dias_mora_para_activar",
-     "tipo": "SMALLINT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "no se cubre al primer día de atraso. Si se cubriera de inmediato, el fondo pagaría por gente que simplemente se olvidó y va a pagar mañana, y se agotaría en meses.",
-     "origenNegocio": "ficha",
-     "sistema": "SMALLINT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "porcentaje_maximo_cobertura_por_aporte",
-     "tipo": "DECIMAL(5,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Tasa porcentual o alícuota aplicable a maximo cobertura por aporte.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(5,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "tope_cobertura_por_participante",
-     "tipo": "DECIMAL(14,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "evitan el parásito. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal.",
-     "origenNegocio": "ficha",
-     "sistema": "DECIMAL(14,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "tope_cobertura_por_periodo",
-     "tipo": "DECIMAL(14,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "protege contra el colapso masivo. Si en un período fallan seis de doce, el fondo no puede vaciarse cubriéndolos a todos; ahí corresponde un plan de contingencia, no cobertura.",
-     "origenNegocio": "ficha",
-     "sistema": "DECIMAL(14,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "max_coberturas_por_participante",
-     "tipo": "SMALLINT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "evitan el parásito. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal.",
-     "origenNegocio": "ficha",
-     "sistema": "SMALLINT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "requiere_aprobacion_manual_desde",
-     "tipo": "DECIMAL(14,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "montos grandes pasan por revisión humana.",
-     "origenNegocio": "ficha",
-     "sistema": "DECIMAL(14,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "plazo_recuperacion_dias",
-     "tipo": "SMALLINT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "el fondo no es un regalo. Es un préstamo forzoso con plazo y con costo.",
-     "origenNegocio": "ficha",
-     "sistema": "SMALLINT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "tasa_recargo_recuperacion",
-     "tipo": "DECIMAL(5,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "el fondo no es un regalo. Es un préstamo forzoso con plazo y con costo.",
-     "origenNegocio": "ficha",
-     "sistema": "DECIMAL(5,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "vigente_desde",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [
-     {
-      "columna": "grupo_id",
-      "tabla": "grupo",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_politica_cobertura_grupo_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     }
-    ],
-    "entrantes": [
-     {
-      "columna": "politica_cobertura_id",
-      "tabla": "fondo_garantia",
-      "esquema": "garantia",
-      "columnaDestino": "id",
-      "restriccion": "fk_fondo_garantia_politica_cobertura_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     }
-    ]
-   },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo. La referencian fondo_garantia.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-23",
-     "titulo": "Cubrir un incumplimiento con el fondo",
      "endpoints": []
     }
    ]
@@ -44787,16 +44586,6 @@
      },
      {
       "columna": "grupo_id",
-      "tabla": "politica_cobertura",
-      "esquema": "garantia",
-      "columnaDestino": "id",
-      "restriccion": "fk_politica_cobertura_grupo_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "grupo_id",
       "tabla": "fondo_garantia",
       "esquema": "garantia",
       "columnaDestino": "id",
@@ -44967,7 +44756,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador. La referencian acuerdo, aportes.obligacion_aporte, aportes.politica_mora, auditoria.ejecucion_reporte, calificacion_turno, catalogo.dia_no_habil, comun.bitacora_evento, configuracion_grupo, cumplimiento.alerta_cumplimiento, cupo, enlace_grupo, entregas.entrega_fondo, garantia.alerta_temprana, garantia.deuda_participante, garantia.disolucion_anticipada, garantia.fondo_garantia, garantia.politica_cobertura, garantia.politica_sancion, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.score_riesgo_incumplimiento, historial_estado_grupo, invitacion, notificaciones.programacion_recordatorio, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_billetera, nucleo_financiero.cuenta_contable, nucleo_financiero.transaccion_billetera, nucleo_financiero.transferencia_p2p, organizador.tarea_automatizada, participante, periodo, propuesta_grupo, reglamento_grupo, solicitud_ingreso, sorteo_turnos, tarifas.asignacion_tarifario, tarifas.devengo_comision, tarifas.tarifa_congelada_grupo, transparencia.bloque_transparencia, transparencia.evento_reputacion, transparencia.logro_de_grupo, transparencia.metrica_grupo, transparencia.resena_participante, turno.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador. La referencian acuerdo, aportes.obligacion_aporte, aportes.politica_mora, auditoria.ejecucion_reporte, calificacion_turno, catalogo.dia_no_habil, comun.bitacora_evento, configuracion_grupo, cumplimiento.alerta_cumplimiento, cupo, enlace_grupo, entregas.entrega_fondo, garantia.alerta_temprana, garantia.deuda_participante, garantia.disolucion_anticipada, garantia.fondo_garantia, garantia.politica_sancion, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.score_riesgo_incumplimiento, historial_estado_grupo, invitacion, notificaciones.programacion_recordatorio, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_billetera, nucleo_financiero.cuenta_contable, nucleo_financiero.transaccion_billetera, nucleo_financiero.transferencia_p2p, organizador.tarea_automatizada, participante, periodo, propuesta_grupo, reglamento_grupo, solicitud_ingreso, sorteo_turnos, tarifas.asignacion_tarifario, tarifas.devengo_comision, tarifas.tarifa_congelada_grupo, transparencia.bloque_transparencia, transparencia.evento_reputacion, transparencia.logro_de_grupo, transparencia.metrica_grupo, transparencia.resena_participante, turno.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

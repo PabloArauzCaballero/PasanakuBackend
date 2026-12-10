@@ -624,7 +624,7 @@ OVERRIDES = {
     "fondo_id": "fondo_garantia", "deuda_id": "deuda_participante",
     "cobertura_id": "cobertura_incumplimiento", "aval_id": "aval_participante",
     "gestion_id": "gestion_cobranza", "estrategia_id": "estrategia_cobranza",
-    "matriz_id": "matriz_sancion", "politica_cobertura_id": "politica_cobertura",
+    "matriz_id": "matriz_sancion",
     "politica_mora_id": "politica_mora", "politica_sancion_id": "politica_sancion",
     "acuerdo_grupo_id": "acuerdo", "entrega_id": "entrega_fondo",
     "entrega_afectada_id": "entrega_fondo", "asiento_id": "asiento_contable",
@@ -870,8 +870,8 @@ def a_camel(snake):
     partes = snake.split("_")
     return partes[0] + "".join(p.capitalize() for p in partes[1:])
 
-# --- F2.M3 / F2.M5 · retiro del respaldo empresarial y del aval entre participantes (D5/F2, D13; Pablo, 2026-12-08) ---
-# Las nueve tablas y las cinco columnas ya no estan en el modelo ni en el DDL base (docs/trabajo/2026-11-21-plan-correcciones,
+# --- F2.M3 / F2.M5 / F2.M9 · retiro del respaldo empresarial, del aval y de la politica de cobertura vieja (D5/F2, D13; Pablo, 2026-12-08) ---
+# Las diez tablas y las seis columnas ya no estan en el modelo ni en el DDL base (docs/trabajo/2026-11-21-plan-correcciones,
 # H2.S1.M3 y H2.S1.M5): una base nueva no las crea. Sobre una base que las TIENE (TEST/produccion) el CONTRACT hace
 # DROP COLUMN y DROP TABLE sin CASCADE, hijas antes que padres, en UNA transaccion: si algo todavia depende de una tabla,
 # falla y no se borra nada. DESTRUCTIVO: antes deja en el log cuantas filas tenia cada tabla (RAISE NOTICE). NO se aplica
@@ -888,6 +888,7 @@ RETIRO_F2M3_TABLAS = (
     ("garantia", "plan_contingencia"),
     ("garantia", "ejecucion_aval"),
     ("garantia", "aval_participante"),
+    ("garantia", "politica_cobertura"),
 )
 RETIRO_F2M3_COLUMNAS = (
     ("entregas", "fondeo_entrega", "monto_cubierto_empresa"),
@@ -895,5 +896,6 @@ RETIRO_F2M3_COLUMNAS = (
     ("grupos", "configuracion_grupo", "requiere_avalista"),
     ("garantia", "politica_cobertura", "exige_aval_previo"),
     ("identidad", "referencia_personal", "acepta_ser_avalista"),
+    ("garantia", "fondo_garantia", "politica_cobertura_id"),
 )
 CONTRAER_F2M3 = True

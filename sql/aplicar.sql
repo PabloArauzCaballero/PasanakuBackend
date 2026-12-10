@@ -177,7 +177,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/07_organizador_automatizacion/tarea_automatizada.sql
 \ir 10_tablas/07_organizador_automatizacion/ejecucion_tarea.sql
 --    módulo 08 — Garantía, Incumplimiento, Cobranza y Sanciones
-\ir 10_tablas/08_garantia_incumplimiento/politica_cobertura.sql
 \ir 10_tablas/08_garantia_incumplimiento/fondo_garantia.sql
 \ir 10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
 \ir 10_tablas/08_garantia_incumplimiento/devolucion_fondo.sql
