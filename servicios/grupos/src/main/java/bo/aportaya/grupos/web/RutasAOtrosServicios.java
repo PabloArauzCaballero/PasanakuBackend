@@ -94,6 +94,15 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
         return respuestas.consultarActividad(usuarioId, ctx);
     }
 
+    /** Si quien llama administra ESE grupo: lo que `organizador` pregunta antes de tocar sus tareas (BOLA). */
+    @Override
+    @Permiso("GRUPO_ADMINISTRAR")
+    public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.AdministradorDelGrupo> consultarSiAdministroElGrupo(
+            UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-96", grupoId.toString());
+        return respuestas.consultarSiAdministroElGrupo(grupoId, sesion.actual());
+    }
+
     /** EJEC-19d: de que usuario es un participante; solo la identidad de servicio de garantia (regla 98.6). */
     @Override
     @Permiso("SERVICIO_GARANTIA")

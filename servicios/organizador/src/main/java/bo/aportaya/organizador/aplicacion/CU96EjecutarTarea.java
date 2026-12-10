@@ -1,6 +1,7 @@
 package bo.aportaya.organizador.aplicacion;
 
 import bo.aportaya.organizador.dominio.AccionSensible;
+import bo.aportaya.organizador.dominio.AdministradoresDeGrupo;
 import bo.aportaya.organizador.dominio.ClaveDeTarea;
 import bo.aportaya.organizador.infraestructura.AutomatizacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -8,6 +9,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
@@ -16,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +41,7 @@ public class CU96EjecutarTarea {
     private final AutomatizacionRepositorio automatizaciones;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final AdministradoresDeGrupo administradores;
     private final int intentosMaximos;
 
     public CU96EjecutarTarea(
@@ -45,16 +49,19 @@ public class CU96EjecutarTarea {
             AutomatizacionRepositorio automatizaciones,
             Outbox outbox,
             Reloj reloj,
+            AdministradoresDeGrupo administradores,
             @Value("${aportaya.automatizacion.intentos-maximos}") int intentosMaximos) {
         this.datos = datos;
         this.automatizaciones = automatizaciones;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.administradores = administradores;
         this.intentosMaximos = intentosMaximos;
     }
 
     @Transactional
     public SalidaProgramacion programar(EntradaProgramacion entrada, ContextoSesion ctx) {
+        exigirAdministrador(entrada.grupoId(), ctx);
         return datos.conContexto(ctx, dsl -> {
             var regla = automatizaciones
                     .verRegla(dsl, entrada.reglaId())
@@ -112,6 +119,7 @@ public class CU96EjecutarTarea {
             var tarea = automatizaciones
                     .bloquear(dsl, tareaId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(96, 1), "Esa tarea no existe."));
+            exigirAdministrador(tarea.grupoId(), ctx);
 
             if (!automatizaciones.cambiarEstadoDeTarea(
                     dsl, tareaId, List.of("REQUIERE_APROBACION"), "PROGRAMADA", tarea.intentos())) {
@@ -146,6 +154,7 @@ public class CU96EjecutarTarea {
             var tarea = automatizaciones
                     .bloquear(dsl, entrada.tareaId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(96, 1), "Esa tarea no existe."));
+            exigirAdministrador(tarea.grupoId(), ctx);
 
             // AP-CU96-04: una tarea que espera aprobacion NO se ejecuta. Es el agujero
             // que R-ORG-06 cierra: la confirmacion tiene que ser previa al efecto.
@@ -212,4 +221,19 @@ public class CU96EjecutarTarea {
             String mensajeError) {}
 
     public record SalidaEjecucion(UUID ejecucionId, String estadoDeLaTarea, int intentos, boolean esNueva) {}
+
+    /**
+     * BOLA (regla 90.1.3): la tarea es del grupo, y solo quien administra ESE grupo la programa, la aprueba o anota
+     * su ejecucion. Se pregunta a {@code grupos}, dueno del dato; falla cerrado (503 si no contesta, 403 si no es
+     * su administrador).
+     */
+    private void exigirAdministrador(UUID grupoId, ContextoSesion ctx) {
+        switch (administradores.consultar(grupoId, ctx.usuarioId())) {
+            case ADMINISTRA -> {}
+            case NO_ADMINISTRA -> throw new AccessDeniedException("Solo el administrador del grupo maneja sus tareas");
+            case SIN_RESPUESTA ->
+                throw new ServicioNoDisponible(
+                        CodigoError.de(96, 6), "No se pudo comprobar quien administra el grupo.", 5);
+        }
+    }
 }

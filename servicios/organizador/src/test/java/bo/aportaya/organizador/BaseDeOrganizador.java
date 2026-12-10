@@ -39,6 +39,7 @@ abstract class BaseDeOrganizador {
     protected static CU93SancionarOrganizador sancionCU;
     protected static CU95DefinirAutomatizacion reglaCU;
     protected static CU96EjecutarTarea tareaCU;
+    protected static AdministradoresDeEnsayo administradores;
 
     @BeforeAll
     static void armar() {
@@ -60,7 +61,9 @@ abstract class BaseDeOrganizador {
         sancionCU = new CU93SancionarOrganizador(
                 datos, desempenos, organizadores, outbox, Reloj.delSistema(), PLAZO_PARA_APELAR);
         reglaCU = new CU95DefinirAutomatizacion(datos, automatizaciones, outbox);
-        tareaCU = new CU96EjecutarTarea(datos, automatizaciones, outbox, Reloj.delSistema(), INTENTOS_MAXIMOS_DE_TAREA);
+        administradores = new AdministradoresDeEnsayo();
+        tareaCU = new CU96EjecutarTarea(
+                datos, automatizaciones, outbox, Reloj.delSistema(), administradores, INTENTOS_MAXIMOS_DE_TAREA);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

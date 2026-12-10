@@ -262,6 +262,29 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SustitucionAdministrador' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+  /grupos/{grupoId}/administrador/propio:
+    get:
+      operationId: consultarSiAdministroElGrupo
+      summary: Si quien pregunta es hoy el administrador vigente de ese grupo (R-ORG, dec9 lote5)
+      description: >-
+        La pregunta `organizador` antes de programar, aprobar o anotar la ejecucion de una tarea automatizada de ESE
+        grupo: que alguien tenga el permiso de administrar no lo hace administrador de ESTE grupo (BOLA). Contesta
+        solo por quien llama (el token viaja en la llamada): no se puede preguntar por otra persona. `administra` es
+        verdadero si es participante activo con la marca de administrador; el backoffice NO cuenta como administrador.
+        Un grupo que no existe o del que no se es administrador contesta `administra: false`, sin distinguirlos.
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La respuesta, verdadera o falsa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdministradorDelGrupo' }
+        '403':
+          description: Sin el permiso `GRUPO_ADMINISTRAR`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /grupos/solicitudes/{solicitudId}/decisiones:
     get:
       operationId: historialAdmision
@@ -1885,6 +1908,13 @@ components:
       properties:
         participanteId: { type: string, format: uuid }
         usuarioId:      { type: string, format: uuid }
+    AdministradorDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, administra]
+      properties:
+        grupoId:   { type: string, format: uuid }
+        administra: { type: boolean }
     ActividadEnGrupos:
       type: object
       additionalProperties: false

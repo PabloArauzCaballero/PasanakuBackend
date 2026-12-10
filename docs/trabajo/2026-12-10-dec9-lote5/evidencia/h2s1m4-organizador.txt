@@ -1,0 +1,5 @@
+<testsuite name="bo.aportaya.organizador.CU96RechazosTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.organizador.CU96TareaAjenaTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.organizador.CU96Test" tests="9" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.organizador.infraestructura.AdministradoresDeGrupoPorHttpTest" tests="3" skipped="0" failures="0" errors="0"
+grupos AdministradorDelGrupoWebTest 7/7 (webTest, BUILD SUCCESSFUL)

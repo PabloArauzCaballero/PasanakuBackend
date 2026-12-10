@@ -230,6 +230,12 @@ public class Consultas {
         return datos.conContexto(ctx, dsl -> consultas.montoEstimado(dsl, grupoId));
     }
 
+    /** Si quien llama es el administrador vigente de ese grupo; el backoffice NO cuenta (a diferencia de {@link #puedeAdministrar}). */
+    @Transactional(readOnly = true)
+    public boolean administraElGrupo(UUID grupoId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> consultas.esAdministradorDelGrupo(dsl, grupoId, ctx.usuarioId()));
+    }
+
     @Transactional(readOnly = true)
     /** Si quien llama administra ese grupo (es su administrador activo) o es backoffice. */
     public boolean puedeAdministrar(UUID grupoId, ContextoSesion ctx) {
