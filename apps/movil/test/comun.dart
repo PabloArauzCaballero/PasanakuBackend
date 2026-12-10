@@ -161,6 +161,8 @@ Widget conApp(
   Haptica? haptica,
   // Las pruebas representan la build de TEST, que enciende PAGOS_DE_PRUEBA.
   bool pagosDePrueba = true,
+  // Los goldens de evidencia no llevan la cinta roja «DEBUG» de la esquina.
+  bool sinCintaDeDepuracion = false,
   List<Override> extra = const [],
 }) => ProviderScope(
   // Igual que en main.dart: sin reintentos automáticos.
@@ -173,6 +175,7 @@ Widget conApp(
     ...extra,
   ],
   child: MaterialApp(
+    debugShowCheckedModeBanner: !sinCintaDeDepuracion,
     theme: temaDesde(Tokens.claro, Brightness.light),
     darkTheme: temaDesde(Tokens.oscuro, Brightness.dark),
     themeMode: brillo == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
