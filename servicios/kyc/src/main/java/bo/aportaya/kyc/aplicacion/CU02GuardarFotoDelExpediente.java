@@ -35,11 +35,16 @@ public class CU02GuardarFotoDelExpediente {
     public static final UUID PROCESO_EXPEDIENTE = UUID.fromString("00000000-0000-4000-8000-000000000002");
 
     private final AlmacenDeArchivos almacen;
-    private final AnotarFotoEnExpediente anotar;
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(CU02GuardarFotoDelExpediente.class);
 
-    public CU02GuardarFotoDelExpediente(AlmacenDeArchivos almacen, AnotarFotoEnExpediente anotar) {
+    private final AnotarFotoEnExpediente anotar;
+    private final VerificacionAutomatica automatica;
+
+    public CU02GuardarFotoDelExpediente(
+            AlmacenDeArchivos almacen, AnotarFotoEnExpediente anotar, VerificacionAutomatica automatica) {
         this.almacen = almacen;
         this.anotar = anotar;
+        this.automatica = automatica;
     }
 
     public ArchivoGuardado ejecutar(
@@ -49,6 +54,15 @@ public class CU02GuardarFotoDelExpediente {
                 AmbitoArchivo.IDENTIDAD,
                 DestinoDeObjeto.deExpediente(usuarioId, cara.etiqueta()));
         anotar.ejecutar(usuarioId, cara, guardado, trazaId);
+        // H3.S5.M1: con la ultima foto, el verificador automatico puede aprobar lo claro. Es mejor esfuerzo: la foto ya
+        // quedo guardada y un fallo aqui deja el expediente en la bandeja, que es donde estaba.
+        try {
+            automatica.alCompletarse(usuarioId, trazaId);
+        } catch (RuntimeException fallo) {
+            LOG.warn(
+                    "H3.S5.M1 · la verificacion automatica no corrio ({})",
+                    fallo.getClass().getSimpleName());
+        }
         return guardado;
     }
 

@@ -13,7 +13,6 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +43,19 @@ public class CU65Retirarse {
         this.reloj = reloj;
     }
 
+    /**
+     * H3.S4.M4 · el retiro voluntario se resuelve solo, sin persona y sin quedar en {@code PENDIENTE} para siempre.
+     *
+     * <ul>
+     *   <li><b>Quien debe</b> (ya cobro y le faltan aportes, o aporto menos de lo que debe) no se retira: se rechaza
+     *       con el monto y el camino (saldar o traspasar el cupo). Dejarlo irse seria que el grupo le cubra lo que
+     *       falta.
+     *   <li><b>Sin nada que liquidar a futuro</b> (el grupo no arranco, o la posicion es neutra): sale al instante y se
+     *       le devuelve lo aportado.
+     *   <li><b>Quien no cobro</b> en un grupo en curso: deja el cupo libre ya (para el reemplazo) y recupera lo aportado
+     *       —cuotas y fondo— AL CIERRE DEL CICLO, cuando {@link #liquidarAlCierre} lo salda.
+     * </ul>
+     */
     @Transactional
     public SalidaRetiro solicitar(EntradaRetiro entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
@@ -63,6 +75,16 @@ public class CU65Retirarse {
                     entrada.deudaVigente(),
                     entrada.aportesRestantesDelCiclo());
 
+            if (posicion.exigePlanDePago()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(65, 2),
+                        "Todavia tenes un saldo pendiente: salda lo que debes o traspasa tu cupo antes de retirarte.",
+                        Map.of(
+                                "monto", posicion.monto().monto().toPlainString(),
+                                "moneda", posicion.monto().moneda().name()));
+            }
+
+            boolean inmediato = posicion.momentoDeLiquidacion() == PosicionAlRetirarse.Momento.INMEDIATO;
             UUID solicitud = retiros.solicitar(
                     dsl,
                     entrada.participanteId(),
@@ -71,47 +93,80 @@ public class CU65Retirarse {
                     posicion.tipo() == PosicionAlRetirarse.Tipo.ACREEDORA && arranco,
                     posicion.monto().monto(),
                     ahora);
-
-            return new SalidaRetiro(solicitud, posicion);
-        });
-    }
-
-    /** Aprobar, retirar y liberar el cupo van juntos: a medias queda un cupo fantasma. */
-    @Transactional
-    public void aprobar(
-            UUID solicitudId,
-            UUID participanteId,
-            PosicionAlRetirarse posicion,
-            Optional<UUID> planDePago,
-            String motivo,
-            ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
-        datos.conContexto(ctx, dsl -> {
-            // Sin plan de pago, un retiro deudor no se aprueba: dejarlo irse seria
-            // dejar que el resto del grupo le cubra lo que falta.
-            if (posicion.exigePlanDePago() && planDePago.isEmpty()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(65, 2), "Para retirarte con saldo pendiente hace falta un plan de pago.");
-            }
-
-            retiros.aprobar(dsl, solicitudId, planDePago);
-            retiros.retirar(dsl, participanteId, motivo, ahora);
-
+            retiros.retirar(dsl, entrada.participanteId(), entrada.motivo(), ahora);
+            UUID traza = UUID.fromString(ctx.traza().id());
             outbox.emitir(
                     dsl,
                     new EventoDominio(
                             "grupos.participante_retirado",
                             "participante",
-                            participanteId,
+                            entrada.participanteId(),
                             Map.of(
                                     "solicitudId",
-                                    solicitudId.toString(),
+                                    solicitud.toString(),
                                     "posicion",
                                     posicion.tipo().name()),
-                            UUID.fromString(ctx.traza().id())));
-            return null;
+                            traza));
+            if (inmediato) {
+                retiros.marcarLiquidada(dsl, solicitud);
+                emitirLiquidacion(dsl, solicitud, entrada.participanteId(), posicion, traza);
+            }
+            return new SalidaRetiro(solicitud, posicion);
         });
+    }
+
+    /**
+     * Al cerrarse el ciclo del grupo, salda los retiros que quedaron esperando: cada uno pasa a {@code APROBADA} y
+     * emite {@code grupos.retiro_liquidado}. La precondicion va en la escritura (solo si sigue {@code PENDIENTE}), asi
+     * que un reintento, otra replica o dos vueltas seguidas no liquidan dos veces (regla 96.3.2).
+     *
+     * @return cuantos retiros se saldaron
+     */
+    @Transactional
+    public int liquidarAlCierre(int limite, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> {
+            int saldados = 0;
+            for (var pendiente : retiros.pendientesDeGruposCerrados(dsl, limite)) {
+                if (!retiros.marcarLiquidada(dsl, pendiente.solicitudId())) {
+                    continue; // otro la saldo entre la lectura y la escritura
+                }
+                outbox.emitir(
+                        dsl,
+                        new EventoDominio(
+                                "grupos.retiro_liquidado",
+                                "solicitud_retiro",
+                                pendiente.solicitudId(),
+                                Map.of(
+                                        "grupoId", pendiente.grupoId().toString(),
+                                        "participanteId",
+                                                pendiente.participanteId().toString(),
+                                        "posicion", "ACREEDORA",
+                                        "monto", pendiente.monto().toPlainString(),
+                                        "moneda", pendiente.moneda(),
+                                        "momento", PosicionAlRetirarse.Momento.AL_CIERRE_DEL_CICLO.name()),
+                                UUID.fromString(ctx.traza().id())));
+                saldados++;
+            }
+            return saldados;
+        });
+    }
+
+    private void emitirLiquidacion(
+            org.jooq.DSLContext dsl, UUID solicitud, UUID participanteId, PosicionAlRetirarse posicion, UUID traza) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "grupos.retiro_liquidado",
+                        "solicitud_retiro",
+                        solicitud,
+                        Map.of(
+                                "grupoId", retiros.grupoDe(dsl, participanteId).toString(),
+                                "participanteId", participanteId.toString(),
+                                "posicion", posicion.tipo().name(),
+                                "monto", posicion.monto().monto().toPlainString(),
+                                "moneda", posicion.monto().moneda().name(),
+                                "momento", posicion.momentoDeLiquidacion().name()),
+                        traza));
     }
 
     public record EntradaRetiro(

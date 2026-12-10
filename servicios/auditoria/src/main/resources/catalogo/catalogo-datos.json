@@ -36015,24 +36015,6 @@
      ]
     },
     {
-     "casoDeUso": "CU-63",
-     "titulo": "Proponer y votar un acuerdo",
-     "endpoints": [
-      {
-       "servicio": "grupos",
-       "metodo": "POST",
-       "ruta": "/acuerdos",
-       "operationId": "proponerAcuerdo"
-      },
-      {
-       "servicio": "grupos",
-       "metodo": "POST",
-       "ruta": "/acuerdos/{acuerdoId}/votos",
-       "operationId": "votarAcuerdo"
-      }
-     ]
-    },
-    {
      "casoDeUso": "CU-66",
      "titulo": "Reemplazar a un participante moroso",
      "endpoints": [
@@ -41894,11 +41876,11 @@
    "servicio": "grupos",
    "appendOnly": false,
    "negocio": {
-    "queEs": "Una decisión colectiva sometida a votación: expulsar a alguien, cambiar la fecha de cobro, condonar una mora, disolver el grupo.",
-    "negocio": "Esta es la entidad que define quién manda en un pasanaku digital, y la respuesta es: el grupo, no el organizador.\n\nLas ocho decisiones tipificadas en TipoAcuerdo tienen algo en común: todas afectan el dinero o los derechos de terceros. Expulsar a un moroso libera su cupo pero deja un hueco en la bolsa. Condonar una mora significa que los demás absorben esa pérdida. Cambiar el monto altera el compromiso que cada uno asumió. Ninguna de esas puede ser decisión unilateral de una persona, por más organizadora que sea.\n\nEn el pasanaku presencial esto se resuelve en reunión. Digitalmente, Acuerdo es la reunión: se propone, se abre la votación, se cuenta con quórum, y queda registrado como prueba ante disputas. Cuando el expulsado reclame, la respuesta es: se votó, hubo quórum de 8 sobre 12, y estos son los votos.",
+    "queEs": "Una decisión colectiva sometida a votación. El grupo vota solo dos cosas: el reemplazo de un participante por una persona invitada (el entrante toma el cupo con su turno y sus obligaciones) y la disolución anticipada del grupo.",
+    "negocio": "Esta es la entidad que define quién manda en un pasanaku digital, y la respuesta es: el grupo, no el organizador.\n\nLas dos decisiones tipificadas en TipoAcuerdo tienen algo en común: afectan el dinero o los derechos de terceros. Reemplazar a un participante cambia quién debe las cuotas que faltan; disolver el grupo obliga a liquidar desde el mayor. Ninguna puede ser decisión unilateral de una persona, por más organizadora que sea. La condonación de una mora por voto, la expulsión y los cambios de fecha, monto o reglamento se retiraron (2026-12-10): la mora se resuelve por expediente con descargo y apelación, y las reglas aceptadas no cambian a mitad del ciclo.\n\nEn el pasanaku presencial esto se resuelve en reunión. Digitalmente, Acuerdo es la reunión: se propone, se abre la votación, se cuenta con quórum, y queda registrado como prueba ante disputas. Cuando alguien reclame, la respuesta es: se votó, hubo quórum de 8 sobre 12, y estos son los votos. Nunca se aprueba por silencio: sin quórum alcanzado al vencer el plazo, el acuerdo expira.",
     "porQue": "Sin acuerdos, la plataforma le entrega al organizador un poder que en el pasanaku real nunca tuvo, y reproduce digitalmente el abuso que promete evitar."
    },
-   "notaDeSistema": "referencia_afectada_id es polimórfica según tipo: participante.id, turno.id o registro_incumplimiento.id (M8). Muchas entidades de otros módulos exigen un acuerdo_id para poder ejecutarse.",
+   "notaDeSistema": "referencia_afectada_id es polimórfica según tipo: participante.id (el que sale en un reemplazo) o grupo.id (disolución). Muchas entidades de otros módulos exigen un acuerdo_id para poder ejecutarse.",
    "reglas": [
     "uq_acuerdo_abierto"
    ],
@@ -48680,7 +48662,7 @@
     "negocio": "El campo peso es la sutileza importante: vale según cuántos cupos tenés. Quien puso dos manos arriesga el doble y por eso pesa el doble. Es la regla que la gente aplica intuitivamente en los pasanakus reales, y que un voto por cabeza contradiría.\n\ncomentario permite que quede constancia del argumento, no solo del sentido del voto. En una disputa posterior, eso importa.",
     "porQue": "Sin votos individuales solo hay un contador agregado, y no se puede verificar el resultado ni detectar votos inválidos (de participantes suspendidos, por ejemplo)."
    },
-   "notaDeSistema": "esValido() chequea que el participante estuviera activo al momento de votar: un expulsado no vota su propia expulsión.",
+   "notaDeSistema": "esValido() chequea que el participante estuviera activo al momento de votar.",
    "reglas": [
     "uq_voto_acuerdo_participante"
    ],
