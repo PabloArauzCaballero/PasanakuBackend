@@ -20,3 +20,16 @@ Método: lectura del anexo (`docs/trabajo/2026-11-21-plan-correcciones/anexos/AN
 | M22 encaje | regla R-BIL-11b en `restricciones.sql:668` | A MEDIAS | restringir a INSERT/AUTORIZADA y por moneda |
 | M23 asiento de costo del retiro | `costo_retiro` en `OrdenRetiroRepositorio` | A MEDIAS | asiento de tres patas con moneda e idempotencia (regla 91.6: asientos, cuadre, reversa pegados) |
 | M24 append-only | `consentimiento` (`revocado_en`) y `envio_regulatorio` (`estado`, `reintentos`) SE ACTUALIZAN por diseño: no pueden ser append-only sin rediseño | ver estado final abajo | |
+
+
+## Re-triage dec9-lote6 (2026-12-10) — la tabla de arriba estaba desactualizada
+
+Se buscó cada ficha en el código de `origin/pablo/tren4-20261210` y se **corrieron** las pruebas que ya existían (salida literal: `../../2026-12-10-dec9-lote6/evidencia/H3-L4-verificacion.txt`, contra PostgreSQL real por Testcontainers).
+
+| Ficha | Estado dec9 | Evidencia | Qué queda |
+|---|---|---|---|
+| M13 sin enumeración | A MEDIAS (login HECHO) | `CU04SinEnumeracionTest` 3/3: misma respuesta AP-CU04-01 para teléfono registrado y libre, se paga Argon2 en ambos casos y el tiempo existente/inexistente difiere menos que el margen declarado (`CU04Autenticar.hashSenuelo`) | Alta (`CU01RegistrarUsuario`, AP-CU01-03 con el `campo` que ya existe) y verificación de correo siguen diciendo qué existe: respuesta uniforme + aviso al dueño cambia el contrato público y la experiencia de registro → decisión de producto; supuesto a confirmar con Pablo: se mantiene el mensaje actual en el alta |
+| M14 sin carreras | HECHO (tope y último administrador) | `CU04ConcurrenciaTest` 1/1 (N+1 ingresos paralelos con clave mala → bloqueo tras EXACTAMENTE el tope; `AccesoRepositorio.serializarPorUsuario`, advisory lock) y `CU08ContinuidadConcurrenteTest` 1/1 (`ReglasDeGobierno.noDejaSinAdministrador`, la segunda comprobación espera); índice `uq_usuario_codigo_publico` UNIQUE | No cubierto: reintento acotado y largo del código público (la unicidad la garantiza el índice) |
+| M20 evidencia KYC inmutable | HECHO | `CUEvidenciaInmutableTest` 6/6 (`ExpedienteRepositorio.sinDecisionTomada`: la precondición va en el UPDATE; AP-CU01-08 «la evidencia no se reemplaza» en APROBADA/RECHAZADA/VENCIDA) | No cubierto: trigger append-only sobre fotos probado con UPDATE directo (las fotos son columnas de la verificación, no filas propias) |
+| M22 encaje por moneda y transición | HECHO | `CU11EncajePorMonedaYTransicionTest` 3/3 | — |
+| M04, M08, M09, M10, M11, M15, M16, M17, M19, M21, M23, M24 | A MEDIAS (sin cambio) | sin prueba existente que las cubra | cada una cruza RLS, tokens o contratos entre servicios con dinero (regla 91/98): requieren contrato versionado + pacto + prueba de caída (98.8) y no se improvisan; las cuatro respuestas de cada una siguen en la tabla de arriba |
