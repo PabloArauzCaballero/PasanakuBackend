@@ -104,9 +104,22 @@ const Map<String, String> catalogadosPorCaso = {
   ...ordenDeCobroAlIniciar,
 };
 
-/// Lo que `errores.dart` busca después de su propio catálogo: las fallas de la base y los
-/// rechazos de la tienda de aliados (CU-139).
+/// Rechazos de negocio que dicen qué pasó **y qué puede hacer la persona** (H7.S1.M1). La
+/// pista sale de algo que la app ya dice: la billetera se activa al confirmar la identidad
+/// (pantalla de verificación), y un reenvío agotado se vuelve a intentar más tarde.
+/// `AP-CU13-01`: con TEST real, la cuenta que la app consulta no existe (422) y se leía como
+/// falla del servidor.
+const Map<String, String> rechazosConPista = {
+  'AP-CU13-01':
+      'Tu billetera todavía no está activa. Se activa cuando confirmamos tu identidad.',
+  'AP-CU69-04':
+      'Ya reenviaste esta invitación demasiadas veces. Probá de nuevo más tarde.',
+};
+
+/// Lo que `errores.dart` busca después de su propio catálogo: las fallas de la base, los
+/// rechazos con pista y los rechazos de la tienda de aliados (CU-139).
 const Map<String, String> catalogoAparte = {
   ...fallasDeLaBase,
+  ...rechazosConPista,
   ...erroresDeLaTienda,
 };
