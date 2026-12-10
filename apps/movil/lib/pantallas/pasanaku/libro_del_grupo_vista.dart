@@ -52,10 +52,14 @@ class _Libro extends StatelessWidget {
                 style: Tipo.cuerpoChico.copyWith(color: t.text2),
               ),
               const SizedBox(height: Espacio.s2),
-              Monto(
-                monto: libro.pozo,
-                moneda: libro.moneda,
-                estilo: Tipo.cifraGrande.copyWith(color: t.text),
+              // Una cifra no se parte: con texto muy grande se achica entera (scaleDown).
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Monto(
+                  monto: libro.pozo,
+                  moneda: libro.moneda,
+                  estilo: Tipo.cifraGrande.copyWith(color: t.text),
+                ),
               ),
               const SizedBox(height: Espacio.s2),
               Text(
