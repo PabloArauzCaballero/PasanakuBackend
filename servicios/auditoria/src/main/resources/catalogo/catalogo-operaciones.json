@@ -16606,6 +16606,97 @@
     }
   },
   {
+    "id": "src-recibirAvisoDelProveedorDeDesembolso",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/desembolsos/avisos/{proveedor}",
+    "operationId": "recibirAvisoDelProveedorDeDesembolso",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Recibir el aviso firmado del proveedor de desembolso",
+    "explicacionNegocio": "Ruta PUBLICA (sin sesion de usuario): el proveedor no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, dentro de una ventana de +-5 minutos, verificada ANTES de leer el cuerpo (regla 91.3.2). Es la UNICA via a ACREDITADA: ninguna persona anota la respuesta del proveedor. Firma invalida, timestamp fuera de ventana o proveedor sin soporte: 401 generico, sin escribir nada. El mismo aviso repetido tiene un solo efecto (la orden ya acreditada no se vuelve a acreditar).\nCon el proveedor deshabilitado (`aportaya.proveedor-desembolso.habilitado`=false, D30) la ruta responde 404.\nEl cuerpo se declara `text/plain`: la firma exige el byte exacto que mando el proveedor.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": []
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAvisoDeDesembolso",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PROCESADO, ILEGIBLE, ORDEN_INEXISTENTE",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "estadoDeLaOrden",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo estadoDeLaOrden de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": "Ejemplo de texto",
+    "payloadRespuesta": {
+      "resultado": "PROCESADO",
+      "estadoDeLaOrden": "valor"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `recibirAvisoDelProveedorDeDesembolso`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-fondearPozo",
     "servicio": "src",
     "metodo": "POST",

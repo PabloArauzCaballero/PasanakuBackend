@@ -2,6 +2,7 @@ package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.CU28AnularOrden;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso;
+import bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor;
 import bo.aportaya.entregas.aplicacion.ConsultarDesembolsos;
 import bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta;
 import bo.aportaya.entregas.web.generado.DesembolsosApi;
@@ -11,12 +12,14 @@ import bo.aportaya.entregas.web.generado.modelo.EntradaOrdenDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.EntradaRespuestaDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeDesembolsos;
 import bo.aportaya.entregas.web.generado.modelo.SalidaAnulacionDesembolso;
+import bo.aportaya.entregas.web.generado.modelo.SalidaAvisoDeDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.SalidaIntentoDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.SalidaOrdenDesembolso;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.OffsetDateTime;
@@ -42,6 +45,8 @@ public class DesembolsosController implements DesembolsosApi {
     private final MedidaDeCuenta medidaDeCuenta;
     private final bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas;
     private final CU28AnularOrden anulacion;
+    // F3.S2.M2 · existe solo con `aportaya.proveedor-desembolso.habilitado`=true (D30); sin el, la ruta responde 404.
+    private org.springframework.beans.factory.ObjectProvider<CU28RecibirAvisoDelProveedor> avisos;
 
     public DesembolsosController(
             CU28EmitirDesembolso cu28,
@@ -56,6 +61,37 @@ public class DesembolsosController implements DesembolsosApi {
         this.sesion = sesion;
         this.medidaDeCuenta = medidaDeCuenta;
         this.firmas = firmas;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void conAvisos(org.springframework.beans.factory.ObjectProvider<CU28RecibirAvisoDelProveedor> avisos) {
+        this.avisos = avisos;
+    }
+
+    /**
+     * F3.S2.M2 · el aviso firmado del proveedor. Publico a proposito: se autentica con HMAC + ventana, verificados por
+     * el caso de uso antes de leer el cuerpo. Firma invalida o fuera de ventana: 401 sin escribir nada.
+     */
+    @Override
+    @Publico(
+            "CU-28: el proveedor de desembolso no tiene JWT nuestro; se autentica con HMAC-SHA256 + ventana de +-5 min")
+    public ResponseEntity<SalidaAvisoDeDesembolso> recibirAvisoDelProveedorDeDesembolso(
+            String proveedor, String xFirma, String xTimestamp, String body) {
+        var caso = avisos == null ? null : avisos.getIfAvailable();
+        if (caso == null) {
+            return ResponseEntity.notFound().build();
+        }
+        var salida = caso.recibir(new CU28RecibirAvisoDelProveedor.Entrada(xTimestamp, body, xFirma));
+        if (salida.resultado() == CU28RecibirAvisoDelProveedor.Resultado.FIRMA_INVALIDA) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        var respuesta = new SalidaAvisoDeDesembolso();
+        respuesta.setResultado(SalidaAvisoDeDesembolso.ResultadoEnum.fromValue(
+                salida.resultado().name()));
+        respuesta.setEstadoDeLaOrden(salida.estadoDeLaOrden());
+        return salida.resultado() == CU28RecibirAvisoDelProveedor.Resultado.PROCESADO
+                ? ResponseEntity.ok(respuesta)
+                : ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(respuesta);
     }
 
     // R10-16 · el estado honesto de las firmas para el portal: cifras y fechas, sin datos de personas.
