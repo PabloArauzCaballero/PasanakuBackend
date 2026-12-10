@@ -71,6 +71,7 @@ testBarrido.txt                         ./gradlew testBarrido: exit=0
 ## Riesgos residuales y deuda
 - El `ADD CONSTRAINT ck_regla_confirmacion_humana` pasa a ser efectivo (antes nombraba acciones que no existen): fallaría si TEST tuviera una regla `ESCALAR_COBRANZA` sin confirmación; la app ya lo impedía.
 - Dos caminos de recargo conviven (`DestinoDelCobro` en `nucleo-financiero` y `RecargoPorMora` en `garantia`); no se unifican aquí.
+- `CU25LecturaDeExpedienteTest` (garantia, no tocado) afirma `doesNotContain("500")` sobre JSON con UUID y marcas de tiempo aleatorias: falló una vez en CI del PR #907 (run 48611682662) y pasó 202/202 en local; es una aserción propensa a azar, anotada sin tocar.
 - La saga de entrega automática sigue apagada por omisión hasta elegir proveedor.
 
 ## Decisiones y ambigüedades
