@@ -23,6 +23,9 @@ class RachaYGrupoPerfectoTest {
 
     private static final UUID A = UUID.fromString("d1000000-0000-4000-8000-00000000000a");
     private static final UUID B = UUID.fromString("d1000000-0000-4000-8000-00000000000b");
+    /** Dato sintetico del test: el minimo real es un parametro. */
+    private static final int MINIMO = 2;
+
     private static final UUID GRUPO = UUID.fromString("d1000000-0000-4000-8000-0000000000ff");
 
     @Test
@@ -72,9 +75,10 @@ class RachaYGrupoPerfectoTest {
     @DisplayName(
             "correcto · todos puntuales en un ciclo cerrado: se otorga Grupo perfecto (tambien con un atraso recuperado)")
     void otorga() {
-        assertThat(GrupoPerfecto.evaluar(true, grupo(List.of(PUNTUAL, PUNTUAL), List.of(PUNTUAL, PUNTUAL))))
+        assertThat(GrupoPerfecto.evaluar(true, grupo(List.of(PUNTUAL, PUNTUAL), List.of(PUNTUAL, PUNTUAL)), MINIMO))
                 .isEqualTo(Veredicto.OTORGAR);
-        assertThat(GrupoPerfecto.evaluar(true, grupo(List.of(PUNTUAL, ATRASO_RECUPERADO), List.of(PUNTUAL, PUNTUAL))))
+        assertThat(GrupoPerfecto.evaluar(
+                        true, grupo(List.of(PUNTUAL, ATRASO_RECUPERADO), List.of(PUNTUAL, PUNTUAL)), MINIMO))
                 .isEqualTo(Veredicto.OTORGAR);
     }
 
@@ -91,21 +95,22 @@ class RachaYGrupoPerfectoTest {
     @Test
     @DisplayName("limite · un grupo de una sola persona o con alguien sin periodos no es «perfecto»")
     void bordes() {
-        assertThat(GrupoPerfecto.evaluar(true, Map.of(A, List.of(PUNTUAL)))).isEqualTo(Veredicto.NO_CORRESPONDE);
-        assertThat(GrupoPerfecto.evaluar(true, grupo(List.of(PUNTUAL), List.of())))
+        assertThat(GrupoPerfecto.evaluar(true, Map.of(A, List.of(PUNTUAL)), MINIMO))
                 .isEqualTo(Veredicto.NO_CORRESPONDE);
-        assertThat(GrupoPerfecto.evaluar(true, Map.of())).isEqualTo(Veredicto.NO_CORRESPONDE);
+        assertThat(GrupoPerfecto.evaluar(true, grupo(List.of(PUNTUAL), List.of()), MINIMO))
+                .isEqualTo(Veredicto.NO_CORRESPONDE);
+        assertThat(GrupoPerfecto.evaluar(true, Map.of(), MINIMO)).isEqualTo(Veredicto.NO_CORRESPONDE);
     }
 
     @Test
     @DisplayName(
             "invalido · ciclo abierto o con un atraso firme no se otorga; con un expediente en proceso queda pendiente")
     void noCorresponde() {
-        assertThat(GrupoPerfecto.evaluar(false, grupo(List.of(PUNTUAL), List.of(PUNTUAL))))
+        assertThat(GrupoPerfecto.evaluar(false, grupo(List.of(PUNTUAL), List.of(PUNTUAL)), MINIMO))
                 .isEqualTo(Veredicto.NO_CORRESPONDE);
-        assertThat(GrupoPerfecto.evaluar(true, grupo(List.of(PUNTUAL), List.of(ATRASO_FIRME))))
+        assertThat(GrupoPerfecto.evaluar(true, grupo(List.of(PUNTUAL), List.of(ATRASO_FIRME)), MINIMO))
                 .isEqualTo(Veredicto.NO_CORRESPONDE);
-        assertThat(GrupoPerfecto.evaluar(true, grupo(List.of(PUNTUAL), List.of(ATRASO_EN_PROCESO))))
+        assertThat(GrupoPerfecto.evaluar(true, grupo(List.of(PUNTUAL), List.of(ATRASO_EN_PROCESO)), MINIMO))
                 .isEqualTo(Veredicto.PENDIENTE_DE_EXPEDIENTES);
     }
 }

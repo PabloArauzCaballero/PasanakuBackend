@@ -20735,6 +20735,226 @@
     }
   },
   {
+    "id": "src-apelarDescargo",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+    "operationId": "apelarDescargo",
+    "modulo": "src",
+    "cu": "CU-27",
+    "proposito": "Apelar el rechazo del descargo, dentro del plazo de apelacion",
+    "explicacionNegocio": "Solo la presenta quien recibio la imputacion y solo contra un descargo RECHAZADO, antes de que venza el plazo de apelacion (parametro `aportaya.incumplimiento.plazo-de-apelacion`). Mientras la apelacion esta abierta el expediente NO esta firme y CU-27 no restringe. Repetirla devuelve la que ya existe (200). Errores: AP-CU25-07 (no hay descargo rechazado que apelar, o el plazo vencio); un expediente ajeno o inexistente es 404 AP-CU25-02.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaApelacion",
+      "campos": [
+        {
+          "nombre": "argumento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 2000",
+          "descripcion": "Campo argumento de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaApelacion",
+      "campos": [
+        {
+          "nombre": "apelacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo apelacionId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "esNueva",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo esNueva de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "argumento": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "apelacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "Ejemplo de texto",
+      "esNueva": true
+    },
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Conformación del pozo, adjudicación del turno y entrega de fondos",
+      "paso": "Paso operativo `apelarDescargo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-27-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-resolverApelacion",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+    "operationId": "resolverApelacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Resolver la apelacion del descargo (cuatro ojos)",
+    "explicacionNegocio": "La resuelve OTRA persona: ni el imputado (AP-CU25-05) ni quien resolvio el descargo (AP-CU25-09); lo exige el caso de uso y, ademas, el trigger R-GAR-17 en la base. Aceptada cierra el expediente SUBSANADO; rechazada lo deja firme. Exige `INCUMPLIMIENTO_RESOLVER`. AP-CU25-10: no hay apelacion que resolver o ya se resolvio.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucionApelacion",
+      "campos": [
+        {
+          "nombre": "aceptada",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo aceptada de la operación"
+        },
+        {
+          "nombre": "resolucion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 400",
+          "descripcion": "Campo resolucion de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaResolucionApelacion",
+      "campos": [
+        {
+          "nombre": "apelacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo apelacionId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACEPTADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "estadoDelExpediente",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo estadoDelExpediente de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "aceptada": true,
+      "resolucion": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "apelacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "ACEPTADA",
+      "estadoDelExpediente": "Ejemplo de texto"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `resolverApelacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-ejecutarAval",
     "servicio": "src",
     "metodo": "POST",
@@ -66888,7 +67108,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Resenar a un participante",
-    "explicacionNegocio": "Solo resena quien convivio y una vez por autor, evaluado, grupo y dimension (R-REP-06). Se resena al cerrar el ciclo, no durante: resenar a quien todavia te debe plata convierte la resena en una herramienta de presion.",
+    "explicacionNegocio": "RETIRADA (H3.S7.M1): la calificacion se calcula solo con hechos (pagos confirmados, ciclos completos, expedientes firmes); no hay calificaciones entre personas. Responde 410 AP-CU76-07 sin efecto. Las resenas ya guardadas no se borran ni alimentan ningun factor del puntaje.\nAntes: solo resena quien convivio y una vez por autor, evaluado, grupo y dimension (R-REP-06). Se resena al cerrar el ciclo, no durante: resenar a quien todavia te debe plata convierte la resena en una herramienta de presion.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

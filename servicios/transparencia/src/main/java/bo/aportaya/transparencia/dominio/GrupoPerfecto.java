@@ -24,19 +24,19 @@ public final class GrupoPerfecto {
 
     private GrupoPerfecto() {}
 
-    /** Minimo de personas para que un grupo pueda ser «perfecto»: con una sola no hay grupo. */
-    public static final int MINIMO_DE_PARTICIPANTES = 2;
-
     public static String claveDeIdempotencia(UUID grupoId, int ciclo) {
         return "GRUPO_PERFECTO:" + grupoId + ":" + ciclo;
     }
 
     /**
      * @param periodosPorPersona los periodos del ciclo de cada participante; el ciclo debe estar cerrado
+     * @param minimoDeParticipantes cuantas personas hacen falta para que haya «grupo»: llega como dato (parametro),
+     *     no como constante (invariante 10)
      */
-    public static Veredicto evaluar(boolean cicloCerrado, Map<UUID, List<Periodo>> periodosPorPersona) {
+    public static Veredicto evaluar(
+            boolean cicloCerrado, Map<UUID, List<Periodo>> periodosPorPersona, int minimoDeParticipantes) {
         if (!cicloCerrado
-                || periodosPorPersona.size() < MINIMO_DE_PARTICIPANTES
+                || periodosPorPersona.size() < minimoDeParticipantes
                 || periodosPorPersona.values().stream().anyMatch(List::isEmpty)) {
             return Veredicto.NO_CORRESPONDE;
         }

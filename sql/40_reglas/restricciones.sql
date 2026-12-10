@@ -3306,6 +3306,7 @@ BEGIN
 END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 DROP TRIGGER IF EXISTS tg_apelacion_sancion_cuatro_ojos ON apelacion_sancion;
+DROP TRIGGER IF EXISTS tg_apelacion_sancion_cuatro_ojos ON apelacion_sancion;
 CREATE TRIGGER tg_apelacion_sancion_cuatro_ojos
   BEFORE INSERT OR UPDATE ON apelacion_sancion
   FOR EACH ROW EXECUTE FUNCTION fn_gar_apelacion_cuatro_ojos();
