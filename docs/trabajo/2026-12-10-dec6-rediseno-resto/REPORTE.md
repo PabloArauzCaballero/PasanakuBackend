@@ -3,7 +3,7 @@
 # Reporte — dec6 rediseño bancario, filas abiertas de H5, H7, H8 y H9
 
 - Fecha: 2026-12-10 · Plan: [PLAN.md](./PLAN.md) · Plan de fondo: [2026-10-21-rediseno-bancario/PLAN.md](../2026-10-21-rediseno-bancario/PLAN.md) · Rama: `claude/dec6-rediseno-resto-20261210` (desde `origin/pablo/tren-20261209` + merge de `dec5-rediseno` + merge de `origin/dev`)
-- Peldaño de evidencia, por área: **app móvil y diseño: `VERIFIED_FUNCTIONAL_ONLY`→ con prueba visual real (capturas miradas) en Linux; no hay dispositivo.** Web y backoffice: `VERIFIED` contra el simulado (doble declarado). Microcopy: `TESTED`. Galería: `WRITTEN`/publicada, sin abrirla en un teléfono. El peldaño del trabajo es el más bajo de las áreas en alcance: **`TESTED` con prueba visual** (no se declara «cerrado»: quedan 2 filas por dispositivo).
+- Peldaño de evidencia, por área: app móvil y diseño `TESTED` + prueba visual real en Linux (capturas miradas), sin dispositivo; web y backoffice `VERIFIED` contra el simulado (doble declarado); microcopy `TESTED`; galería publicada pero sin abrirla en un teléfono. El peldaño del trabajo es el más bajo de las áreas en alcance: **`TESTED` con prueba visual**. No se declara «cerrado»: quedan 2 filas por dispositivo.
 - Entorno: Flutter 3.44.8 / Dart 3.12.2 clonado desde la tag; `yarn` 4.18 por corepack; Docker con `sudo dockerd` y `postgres:16` de `mirror.gcr.io/library` solo para `generateJooq`.
 
 ## Completado
