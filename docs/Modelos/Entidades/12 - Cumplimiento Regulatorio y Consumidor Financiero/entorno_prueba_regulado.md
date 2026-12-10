@@ -6,7 +6,7 @@ tabla: entorno_prueba_regulado
 clase: EntornoPruebaRegulado
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 clave_primaria: [id]
-columnas: 12
+columnas: 11
 fk_salientes: 1
 fk_entrantes: 0
 append_only: false
@@ -26,7 +26,6 @@ append_only: false
 | `alcance` | JSONB | — | no | — |
 | `limite_usuarios` | INTEGER | — | sí | NULL |
 | `limite_monto_operacion` | DECIMAL(16,2) | — | sí | NULL |
-| `moneda` | CHAR(3) | — | sí | NULL |
 | `garantia_constituida` | DECIMAL(16,2) | — | sí | NULL |
 | `fecha_inicio` | DATE | — | no | — |
 | `fecha_fin` | DATE | — | no | — |
@@ -39,7 +38,6 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_entorno_prueba_regulado_moneda` | CHECK | `moneda` |
 | `ck_sandbox_limites` | CHECK | `estado`, `fecha_fin`, `fecha_inicio`, `limite_monto_operacion`, `limite_usuarios` |
 
 ## Claves foráneas salientes

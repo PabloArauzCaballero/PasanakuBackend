@@ -6,7 +6,7 @@ tabla: representante_socio_comercial
 clase: RepresentanteSocioComercial
 modulo: "14 — Publicidad y Campañas"
 clave_primaria: [id]
-columnas: 7
+columnas: 6
 fk_salientes: 3
 fk_entrantes: 0
 append_only: false
@@ -55,9 +55,6 @@ append_only: false
 > confirma: el control a nivel de objeto (BOLA) compara el
 > socio de la compra con el del representante ACTIVO.
 > UNIQUE (socio_comercial_id, usuario_id) (R-PUB-08).
-> MKT Ola 2 (CU-145, D14): rol del usuario en el
-> portal del socio (ADMIN | VENTAS | ATENCION). NULL
-> = representante anterior a la Ola 2, sin portal.
 
 ## Ver también
 

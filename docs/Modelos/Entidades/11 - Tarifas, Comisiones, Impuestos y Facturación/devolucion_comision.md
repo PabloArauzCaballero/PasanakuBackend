@@ -6,7 +6,7 @@ tabla: devolucion_comision
 clase: DevolucionComision
 modulo: "11 — Tarifas, Comisiones, Impuestos y Facturación"
 clave_primaria: [id]
-columnas: 13
+columnas: 12
 fk_salientes: 4
 fk_entrantes: 2
 append_only: false
@@ -32,15 +32,6 @@ append_only: false
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `solicitada_en` | TIMESTAMPTZ | — | no | — |
 | `ejecutada_en` | TIMESTAMPTZ | — | sí | NULL |
-| `clave_idempotencia` | VARCHAR(100) | — | sí | NULL |
-
-## Reglas del catálogo
-
-> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
-
-| Regla | Tipo | Columnas |
-| --- | :-: | --- |
-| `uq_devolucion_comision_clave` | UNIQUE | `devengo_id`, `clave_idempotencia` |
 
 ## Claves foráneas salientes
 

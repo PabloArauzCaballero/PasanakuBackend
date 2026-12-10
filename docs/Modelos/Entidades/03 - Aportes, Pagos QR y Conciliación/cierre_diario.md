@@ -6,7 +6,7 @@ tabla: cierre_diario
 clase: CierreDiario
 modulo: "03 — Aportes, Pagos QR y Conciliación"
 clave_primaria: [id]
-columnas: 11
+columnas: 10
 fk_salientes: 1
 fk_entrantes: 1
 append_only: false
@@ -25,20 +25,11 @@ append_only: false
 | `total_recaudado` | DECIMAL(16,2) | — | no | — |
 | `total_conciliado` | DECIMAL(16,2) | — | no | — |
 | `total_excepciones` | DECIMAL(16,2) | — | no | — |
-| `moneda` | CHAR(3) | — | sí | NULL |
 | `cantidad_pagos` | INTEGER | — | no | — |
 | `cuadrado` | BOOLEAN | — | no | — |
 | `cerrado_por` | UUID | FK | no | FK |
 | `cerrado_en` | TIMESTAMPTZ | — | no | — |
 | `reabierto_en` | TIMESTAMPTZ | — | sí | NULL |
-
-## Reglas del catálogo
-
-> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
-
-| Regla | Tipo | Columnas |
-| --- | :-: | --- |
-| `ck_cierre_diario_moneda` | CHECK | `moneda` |
 
 ## Claves foráneas salientes
 

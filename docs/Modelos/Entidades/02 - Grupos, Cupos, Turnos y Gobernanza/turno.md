@@ -6,9 +6,9 @@ tabla: turno
 clase: Turno
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 clave_primaria: [id]
-columnas: 10
+columnas: 9
 fk_salientes: 3
-fk_entrantes: 2
+fk_entrantes: 5
 append_only: false
 ---
 
@@ -27,8 +27,7 @@ append_only: false
 | `orden_asignado` | SMALLINT | — | no | — |
 | `estado` | VARCHAR(15) | — | no | CK |
 | `criterio_asignacion` | VARCHAR(25) | — | no | — |
-| `monto_estimado_cobro` | DECIMAL(14,2) | — | no | CK: >= 0 |
-| `moneda` | CHAR(3) | — | sí | NULL |
+| `monto_estimado_cobro` | DECIMAL(14,2) | — | no | — |
 | `confirmado_en` | TIMESTAMPTZ | — | sí | NULL |
 
 ## Reglas del catálogo
@@ -37,7 +36,6 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_turno_moneda` | CHECK | `moneda` |
 | `uq_turno_orden` | UNIQUE | `grupo_id`, `orden_asignado` |
 | `uq_turno_periodo` | UNIQUE | `periodo_id` |
 
@@ -53,12 +51,15 @@ append_only: false
 
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
+| [[cesion_derecho]] | `turno_id` | ↗ 04 | [[cesion_derecho.turno_id → turno]] |
+| [[cobertura_respaldo]] | `turno_id` | ↗ 08 | [[cobertura_respaldo.turno_id → turno]] |
 | [[entrega_fondo]] | `turno_id` | ↗ 04 | [[entrega_fondo.turno_id → turno]] |
 | [[fondeo_entrega]] | `turno_id` | ↗ 04 | [[fondeo_entrega.turno_id → turno]] |
+| [[oferta_turno]] | `turno_id` | ↗ 04 | [[oferta_turno.turno_id → turno]] |
 
 ## Entidades vecinas
 
-[[cupo]] · [[entrega_fondo]] · [[fondeo_entrega]] · [[grupo]] · [[periodo]]
+[[cesion_derecho]] · [[cobertura_respaldo]] · [[cupo]] · [[entrega_fondo]] · [[fondeo_entrega]] · [[grupo]] · [[oferta_turno]] · [[periodo]]
 
 ## Notas del modelo
 

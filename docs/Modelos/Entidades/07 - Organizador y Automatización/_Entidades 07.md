@@ -3,20 +3,19 @@ tags:
   - moc
   - modulo/07-organizador-y-automatizacion
 modulo: "07 — Organizador y Automatización"
-entidades: 14
+entidades: 13
 ---
 
 # 07 — Organizador y Automatización · entidades
 
-Las **14 tablas** de este módulo. Justificación de negocio en [[07_organizador_automatizacion]].
+Las **13 tablas** de este módulo. Justificación de negocio en [[07_organizador_automatizacion]].
 
 [[_Entidades|← Todas las entidades]] · [[Index]]
 
 | Tabla | Columnas | FK sal. | FK ent. |
 | --- | --: | --: | --: |
-| [[organizador]] | 16 | 1 | 5 |
+| [[organizador]] | 15 | 1 | 5 |
 | [[solicitud_organizador]] | 11 | 3 | 0 |
-| [[diligencia_reforzada_comprobada]] | 4 | 0 | 1 |
 | [[decision_habilitacion]] | 12 | 0 | 0 |
 | [[requisito_habilitacion]] | 8 | 0 | 0 |
 | [[capacitacion_organizador]] | 7 | 1 | 0 |

@@ -6,7 +6,7 @@ tabla: solicitud_ingreso
 clase: SolicitudIngreso
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 clave_primaria: [id]
-columnas: 15
+columnas: 14
 fk_salientes: 4
 fk_entrantes: 0
 append_only: false
@@ -34,7 +34,6 @@ append_only: false
 | `revisada_por` | UUID | FK | sí | FK, NULL |
 | `fecha_solicitud` | TIMESTAMPTZ | — | no | — |
 | `fecha_resolucion` | TIMESTAMPTZ | — | sí | NULL |
-| `escalada_en` | TIMESTAMPTZ | — | sí | NULL |
 
 ## Reglas del catálogo
 

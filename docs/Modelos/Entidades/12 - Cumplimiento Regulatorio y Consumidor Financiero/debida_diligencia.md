@@ -8,7 +8,7 @@ modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 14
-fk_salientes: 4
+fk_salientes: 5
 fk_entrantes: 0
 append_only: false
 ---
@@ -23,7 +23,7 @@ append_only: false
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
 | `usuario_id` | UUID | FK IDX | no | FK, IDX, M1 |
-| `verificacion_kyc_id` | UUID | — | sí | NULL, M1, ref. logica a kyc.verificacion_kyc (98.1.1) |
+| `verificacion_kyc_id` | UUID | FK | sí | FK, NULL, M1 |
 | `calificacion_riesgo_id` | UUID | FK | sí | FK, NULL |
 | `aprobada_por` | UUID | FK | sí | FK, NULL |
 | `segunda_revision_por` | UUID | FK | sí | FK, NULL |
@@ -52,10 +52,11 @@ append_only: false
 | `calificacion_riesgo_id` | [[calificacion_riesgo_cliente]] | 12 | sí | [[debida_diligencia.calificacion_riesgo_id → calificacion_riesgo_cliente]] |
 | `segunda_revision_por` | [[usuario]] | ↗ 01 | sí | [[debida_diligencia.segunda_revision_por → usuario]] |
 | `usuario_id` | [[usuario]] | ↗ 01 | no | [[debida_diligencia.usuario_id → usuario]] |
+| `verificacion_kyc_id` | [[verificacion_kyc]] | ↗ 01 | sí | [[debida_diligencia.verificacion_kyc_id → verificacion_kyc]] |
 
 ## Entidades vecinas
 
-[[calificacion_riesgo_cliente]] · [[usuario]]
+[[calificacion_riesgo_cliente]] · [[usuario]] · [[verificacion_kyc]]
 
 ## Ver también
 

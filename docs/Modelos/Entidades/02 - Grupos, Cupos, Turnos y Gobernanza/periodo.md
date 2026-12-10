@@ -6,9 +6,9 @@ tabla: periodo
 clase: Periodo
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 clave_primaria: [id]
-columnas: 14
+columnas: 11
 fk_salientes: 1
-fk_entrantes: 6
+fk_entrantes: 7
 append_only: false
 ---
 
@@ -28,20 +28,9 @@ append_only: false
 | `fecha_fin_gracia` | DATE | — | no | — |
 | `fecha_entrega_prevista` | DATE | — | no | — |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
-| `monto_objetivo` | DECIMAL(14,2) | — | no | CK: >= 0 |
-| `moneda` | CHAR(3) | — | sí | NULL |
-| `monto_recaudado` | DECIMAL(14,2) | — | no | CK: >= 0 |
+| `monto_objetivo` | DECIMAL(14,2) | — | no | — |
+| `monto_recaudado` | DECIMAL(14,2) | — | no | — |
 | `cupos_morosos` | SMALLINT | — | no | — |
-| `cuotas_confirmadas` | SMALLINT | — | sí | NULL |
-| `cuotas_confirmadas_en` | TIMESTAMPTZ | — | sí | NULL |
-
-## Reglas del catálogo
-
-> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
-
-| Regla | Tipo | Columnas |
-| --- | :-: | --- |
-| `ck_periodo_moneda` | CHECK | `moneda` |
 
 ## Claves foráneas salientes
 
@@ -54,6 +43,7 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[cobertura_incumplimiento]] | `periodo_id` | ↗ 08 | [[cobertura_incumplimiento.periodo_id → periodo]] |
+| [[cobertura_respaldo]] | `periodo_id` | ↗ 08 | [[cobertura_respaldo.periodo_id → periodo]] |
 | [[entrega_fondo]] | `periodo_id` | ↗ 04 | [[entrega_fondo.periodo_id → periodo]] |
 | [[metrica_grupo]] | `periodo_id` | ↗ 06 | [[metrica_grupo.periodo_id → periodo]] |
 | [[obligacion_aporte]] | `periodo_id` | ↗ 03 | [[obligacion_aporte.periodo_id → periodo]] |
@@ -62,7 +52,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[cobertura_incumplimiento]] · [[entrega_fondo]] · [[grupo]] · [[metrica_grupo]] · [[obligacion_aporte]] · [[registro_incumplimiento]] · [[turno]]
+[[cobertura_incumplimiento]] · [[cobertura_respaldo]] · [[entrega_fondo]] · [[grupo]] · [[metrica_grupo]] · [[obligacion_aporte]] · [[registro_incumplimiento]] · [[turno]]
 
 ## Ver también
 

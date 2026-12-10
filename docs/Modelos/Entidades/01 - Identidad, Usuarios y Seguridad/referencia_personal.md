@@ -6,7 +6,7 @@ tabla: referencia_personal
 clase: ReferenciaPersonal
 modulo: "01 — Identidad, Usuarios y Seguridad"
 clave_primaria: [id]
-columnas: 7
+columnas: 8
 fk_salientes: 1
 fk_entrantes: 0
 append_only: false
@@ -27,6 +27,7 @@ append_only: false
 | `relacion` | VARCHAR(20) | — | no | CK |
 | `verificada` | BOOLEAN | — | no | — |
 | `verificada_en` | TIMESTAMPTZ | — | sí | NULL |
+| `acepta_ser_avalista` | BOOLEAN | — | no | — |
 
 ## Claves foráneas salientes
 

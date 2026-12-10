@@ -41,7 +41,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_expediente_kyb_socio_aprobado` | CHECK | `cribado_id`, `estado`, `kyc_representante_aprobado`, `resuelto_en`, `resuelto_por`, `resultado_cribado` |
+| `ck_expediente_kyb_socio_aprobado` | CHECK | `estado`, `kyc_representante_aprobado`, `resuelto_en`, `resuelto_por`, `resultado_cribado` |
 | `ck_expediente_kyb_socio_cuatro_ojos` | CHECK | `abierto_por`, `resuelto_por` |
 
 ## Claves foráneas salientes

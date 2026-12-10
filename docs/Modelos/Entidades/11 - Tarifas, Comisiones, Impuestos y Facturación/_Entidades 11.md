@@ -33,7 +33,7 @@ Las **30 tablas** de este módulo. Justificación de negocio en [[11_tarifas_com
 | [[exencion_comision]] | 14 | 5 | 0 |
 | [[campana_promocional]] | 11 | 1 | 1 |
 | [[aplicacion_promocion]] | 5 | 2 | 0 |
-| [[devolucion_comision]] | 13 | 4 | 2 |
+| [[devolucion_comision]] | 12 | 4 | 2 |
 | [[cuenta_por_cobrar_comision]] | 10 | 3 | 0 |
 | [[impuesto]] | 9 | 1 | 1 |
 | [[calculo_impuesto]] | 8 | 2 | 0 |
@@ -42,5 +42,5 @@ Las **30 tablas** de este módulo. Justificación de negocio en [[11_tarifas_com
 | [[evento_significativo_sin]] | 14 | 1 | 1 |
 | [[factura_electronica]] | 26 | 5 | 2 |
 | [[nota_credito_debito]] | 9 | 2 | 0 |
-| [[liquidacion_ingresos]] | 18 | 2 | 1 |
+| [[liquidacion_ingresos]] | 17 | 2 | 1 |
 | [[costo_proveedor_operacion]] | 12 | 3 | 0 |

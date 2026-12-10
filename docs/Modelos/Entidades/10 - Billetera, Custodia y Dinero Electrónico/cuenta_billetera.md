@@ -7,7 +7,7 @@ clase: CuentaBilletera
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 18
+columnas: 17
 fk_salientes: 4
 fk_entrantes: 15
 append_only: false
@@ -53,7 +53,6 @@ append_only: false
 | `uq_cuenta_billetera_socio_moneda` | UNIQUE parcial | `socio_comercial_id`, `moneda` |
 | `uq_cuenta_custodia_inversion_moneda` | UNIQUE parcial | `moneda` |
 | `uq_cuenta_grupo_moneda` | UNIQUE parcial | `grupo_id`, `moneda` |
-| `uq_cuenta_obligacion_aliados_moneda` | UNIQUE parcial | `moneda` |
 | `uq_cuenta_usuario_moneda` | UNIQUE parcial | `usuario_id`, `moneda`, `tipo` |
 
 ## Claves foráneas salientes
