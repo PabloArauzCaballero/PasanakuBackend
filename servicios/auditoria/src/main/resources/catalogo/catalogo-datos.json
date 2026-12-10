@@ -7950,7 +7950,8 @@
    "servicio": "auditoria",
    "appendOnly": false,
    "negocio": {
-    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4)."
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Hace que reintentar una operación no repita su efecto: guarda la respuesta de la primera vez por usuario, operación y clave de idempotencia, y la repite si la misma persona reintenta (regla 91.1.4)."
    },
    "reglas": [],
    "columnas": [
@@ -29776,7 +29777,8 @@
    "servicio": "entregas",
    "appendOnly": false,
    "negocio": {
-    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4)."
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Hace que reintentar una operación no repita su efecto: guarda la respuesta de la primera vez por usuario, operación y clave de idempotencia, y la repite si la misma persona reintenta (regla 91.1.4)."
    },
    "reglas": [],
    "columnas": [
@@ -34151,7 +34153,8 @@
    "servicio": "erp",
    "appendOnly": false,
    "negocio": {
-    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4)."
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Hace que reintentar una operación no repita su efecto: guarda la respuesta de la primera vez por usuario, operación y clave de idempotencia, y la repite si la misma persona reintenta (regla 91.1.4)."
    },
    "reglas": [],
    "columnas": [
@@ -41094,7 +41097,8 @@
    "servicio": "garantia",
    "appendOnly": false,
    "negocio": {
-    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4)."
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Hace que reintentar una operación no repita su efecto: guarda la respuesta de la primera vez por usuario, operación y clave de idempotencia, y la repite si la misma persona reintenta (regla 91.1.4)."
    },
    "reglas": [],
    "columnas": [
@@ -68661,7 +68665,8 @@
    "servicio": "notificaciones",
    "appendOnly": false,
    "negocio": {
-    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4)."
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Hace que reintentar una operación no repita su efecto: guarda la respuesta de la primera vez por usuario, operación y clave de idempotencia, y la repite si la misma persona reintenta (regla 91.1.4)."
    },
    "reglas": [],
    "columnas": [
@@ -85108,7 +85113,8 @@
    "servicio": "publicidad",
    "appendOnly": false,
    "negocio": {
-    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4)."
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Hace que reintentar una operación no repita su efecto: guarda la respuesta de la primera vez por usuario, operación y clave de idempotencia, y la repite si la misma persona reintenta (regla 91.1.4)."
    },
    "reglas": [],
    "columnas": [
@@ -91645,7 +91651,8 @@
    "servicio": "tarifas",
    "appendOnly": false,
    "negocio": {
-    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4)."
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Hace que reintentar una operación no repita su efecto: guarda la respuesta de la primera vez por usuario, operación y clave de idempotencia, y la repite si la misma persona reintenta (regla 91.1.4)."
    },
    "reglas": [],
    "columnas": [
@@ -95932,7 +95939,8 @@
    "servicio": "transparencia",
    "appendOnly": false,
    "negocio": {
-    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4)."
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Hace que reintentar una operación no repita su efecto: guarda la respuesta de la primera vez por usuario, operación y clave de idempotencia, y la repite si la misma persona reintenta (regla 91.1.4)."
    },
    "reglas": [],
    "columnas": [

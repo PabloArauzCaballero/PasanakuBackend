@@ -333,6 +333,8 @@ INFRA_NEGOCIO = {
     "guarda en la misma transacción que el cambio y un relevo lo publica después (regla 98.3.3).",
     "evento_consumido": "Hace idempotente el consumo: la entrega es al menos una vez y un mismo evento no puede "
     "producir dos efectos (regla 98.3.4).",
+    "respuesta_idempotente": "Hace que reintentar una operación no repita su efecto: guarda la respuesta de la primera "
+    "vez por usuario, operación y clave de idempotencia, y la repite si la misma persona reintenta (regla 91.1.4).",
     "shedlock": "Evita que dos réplicas del servicio ejecuten el mismo trabajo programado a la vez (ADR-018).",
     "estado_saga": "Persiste el paso de una saga que cruza servicios para poder reanudarla o compensarla si algo "
     "falla en el medio (regla 98.3.2, ADR-028).",
