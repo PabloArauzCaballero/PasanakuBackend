@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.grupos.CUCierreDelCicloDelGrupoTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T14:58:21.716Z" hostname="vm" time="10.705">
+  <properties/>
+  <testcase name="limite · el ultimo periodo cerrado pero uno anterior todavia ABIERTO: el ciclo NO termino" classname="bo.aportaya.grupos.CUCierreDelCicloDelGrupoTest" time="1.42"/>
+  <testcase name="invalido · el ultimo periodo sin cerrar, un grupo SUSPENDIDO o uno que no esta en curso no cierran ciclo" classname="bo.aportaya.grupos.CUCierreDelCicloDelGrupoTest" time="1.253"/>
+  <testcase name="correcto · con el ultimo periodo LIQUIDADO y ninguno vivo el grupo pasa a FINALIZADO y emite UN grupos.ciclo_cerrado con los campos del pacto; una segunda vuelta no emite nada (duplicado)" classname="bo.aportaya.grupos.CUCierreDelCicloDelGrupoTest" time="0.453"/>
+  <testcase name="limite · CERRADO y LIQUIDADO mezclados cuentan; un periodo CANCELADO en el medio no lo impide" classname="bo.aportaya.grupos.CUCierreDelCicloDelGrupoTest" time="0.398"/>
+  <system-out><![CDATA[14:58:21.796 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+14:58:21.799 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+14:58:21.823 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+14:58:22.058 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+14:58:22.441 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+14:58:22.443 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+14:58:22.471 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+14:58:22.592 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+14:58:22.599 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+14:58:22.746 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 2f17355191bd7ad0f07f8b1f3204389ed0f1e225e23e55b155c0370a81fd30c7
+14:58:23.052 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.460040819S
+14:58:23.071 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+14:58:23.072 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+14:58:23.074 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+14:58:23.076 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+14:58:23.447 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 0a8778cb9c181817665410fa582b902c65bc22de5d9177d7a69e1949125d3939
+14:58:24.359 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.283202056S
+14:58:24.361 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32771/pasanaku?loggerLevel=OFF)
+14:58:28.286 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+14:58:28.288 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: An 'example' record can be turned into a predicate using the Query By Example (QBE) API, i.e. the DSL.condition(Record) method: https://www.jooq.org/doc/latest/manual/sql-building/conditional-expressions/query-by-example/
+
+14:58:28.615 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
