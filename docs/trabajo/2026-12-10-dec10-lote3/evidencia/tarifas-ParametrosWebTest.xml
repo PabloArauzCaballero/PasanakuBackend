@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.tarifas.web.ParametrosWebTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:19:33.598Z" hostname="vm" time="4.736">
+  <properties/>
+  <testcase name="Correcto · SERVICIO_GARANTIA y SERVICIO_ENTREGAS leen la version vigente, valor como cadena decimal" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.455"/>
+  <testcase name="Límite · PARTICIPANTE con BILLETERA_VER no lee el parámetro vigente: 403" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.038"/>
+  <testcase name="Límite · ADMIN_PLATAFORMA con TARIFARIO_ADMINISTRAR no lee el parámetro vigente: 403" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.01"/>
+  <testcase name="Límite · OPERADOR con ENTREGA_EJECUTAR no lee el parámetro vigente: 403" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.008"/>
+  <testcase name="Límite · PARTICIPANTE con SERVICIO_GRUPOS no lee el parámetro vigente: 403" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.007"/>
+  <testcase name="Inválido · un token sin sesión no firma ninguno de los dos actos (401)" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.128"/>
+  <testcase name="Inválido · proponer una versión de un parámetro exige TARIFARIO_ADMINISTRAR: otro permiso recibe 403" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.012"/>
+  <testcase name="Inválido · el valor con más de 6 decimales o negativo se rechaza en el borde (400)" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.04"/>
+  <testcase name="Inválido · un proponente en el cuerpo es un campo no declarado (400) y no se registra nada" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.026"/>
+  <testcase name="Inválido · sin versión vigente: 422 con el código que falta, nunca una lista vacía" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.019"/>
+  <testcase name="Correcto · propone con su token: 201, valor como cadena decimal, quien propuso y aprobador nulo" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.014"/>
+  <testcase name="Inválido · quien propuso no aprueba lo suyo, ni desde otra sesión (422 AP-CU132-03)" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.012"/>
+  <testcase name="Inválido · sin token recibe 401" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.012"/>
+  <testcase name="Inválido · sin token: 401 y no se lee nada" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.007"/>
+  <testcase name="Correcto · el historial trae quien propuso y quien aprobo cada version (nulo si rechazada)" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.012"/>
+  <testcase name="Inválido · rol insuficiente recibe 403 en las tres rutas" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.02"/>
+  <testcase name="Correcto · otra persona, con su token, aprueba (200) y la respuesta nombra a las dos" classname="bo.aportaya.tarifas.web.ParametrosWebTest" time="0.012"/>
+  <system-out><![CDATA[17:19:33.764 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [bo.aportaya.tarifas.web.ParametrosWebTest]: ParametrosWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+17:19:33.998 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration bo.aportaya.tarifas.Aplicacion for test class bo.aportaya.tarifas.web.ParametrosWebTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-10 17:19:34.838 [background-preinit] INFO  o.h.validator.internal.util.Version [app=tarifas traza=sin-traza cu= usr=] - HV000001: Hibernate Validator 8.0.3.Final
+2026-12-10 17:19:35.005 [Test worker] INFO  b.a.tarifas.web.ParametrosWebTest [app=tarifas traza=sin-traza cu= usr=] - Starting ParametrosWebTest using Java 21.0.13.1 with PID 2146 (started by root in /home/user/wt/servicios/tarifas)
+2026-12-10 17:19:35.007 [Test worker] DEBUG b.a.tarifas.web.ParametrosWebTest [app=tarifas traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 17:19:35.008 [Test worker] INFO  b.a.tarifas.web.ParametrosWebTest [app=tarifas traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 17:19:37.364 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=tarifas traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 17:19:37.370 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=tarifas traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 17:19:37.371 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=tarifas traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 17:19:37.372 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=tarifas traza=sin-traza cu= usr=] - Completed initialization in 1 ms
+2026-12-10 17:19:37.406 [Test worker] INFO  b.a.tarifas.web.ParametrosWebTest [app=tarifas traza=sin-traza cu= usr=] - Started ParametrosWebTest in 3.314 seconds (process running for 6.063)
+2026-12-10 17:19:37.538 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=tarifas traza=55dc17b5-d236-4b28-af2b-e7077ea0be37 cu= usr=] - Rutas sin sesion (0): ninguna
+2026-12-10 17:19:37.947 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=tarifas traza=5cc54558-25b0-4320-a3a3-1a4d81a416c3 cu= usr=] - acceso denegado: el rol PARTICIPANTE no tiene SERVICIO_GARANTIA
+2026-12-10 17:19:37.979 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=tarifas traza=6524a8d3-67b1-47a6-ac4e-c41f5a8dbdf0 cu= usr=] - acceso denegado: el rol ADMIN_PLATAFORMA no tiene SERVICIO_GARANTIA
+2026-12-10 17:19:37.990 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=tarifas traza=3a5a6576-37ef-476d-aaa3-bf708fdd997b cu= usr=] - acceso denegado: el rol OPERADOR no tiene SERVICIO_GARANTIA
+2026-12-10 17:19:37.999 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=tarifas traza=67276743-1c75-4f3a-a7de-b2f1df3cf341 cu= usr=] - acceso denegado: el rol PARTICIPANTE no tiene SERVICIO_GARANTIA
+2026-12-10 17:19:38.127 [Test worker] WARN  b.a.p.w.e.ManejadorGlobalDeErrores [app=tarifas traza=bb0f1521-c7f3-438a-823e-d9393cdfcb47 cu=CU-132 usr=DIAS_DE_GRACIA] - consulta sin contexto de sesion
+2026-12-10 17:19:38.139 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=tarifas traza=729bb5af-828f-49ed-9510-879aa63fa764 cu= usr=] - acceso denegado: el rol PARTICIPANTE no tiene TARIFARIO_ADMINISTRAR
+2026-12-10 17:19:38.195 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=tarifas traza=03c1570a-803c-42ef-b4ed-c76e2f82d553 cu= usr=] - entrada mal formada: HttpMessageNotReadableException
+2026-12-10 17:19:38.227 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=tarifas traza=4af11c13-b8bf-4dd0-85b0-e4fe01748b84 cu=CU-132 usr=TASA_DE_RECARGO/vigente] - regla de negocio AP-CU132-06: El parámetro TASA_DE_RECARGO no tiene una versión aprobada en vigor.
+2026-12-10 17:19:38.259 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=tarifas traza=a214277b-26c6-415a-9403-ee08c13f70ea cu=CU-132 usr=c1320000-0000-4000-8000-000000000002] - regla de negocio AP-CU132-03: La segunda firma tiene que ser de otra persona.
+2026-12-10 17:19:38.305 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=tarifas traza=8d4be606-3757-43a3-b679-28b3c17bc516 cu= usr=] - acceso denegado: el rol ROL_QUE_NO_EXISTE_EN_EL_CATALOGO no tiene TARIFARIO_ADMINISTRAR
+2026-12-10 17:19:38.309 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=tarifas traza=e9431219-37c3-4c1d-a42a-c44b87289e54 cu= usr=] - acceso denegado: el rol ROL_QUE_NO_EXISTE_EN_EL_CATALOGO no tiene TARIFARIO_ADMINISTRAR
+2026-12-10 17:19:38.313 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=tarifas traza=c3a2eeb7-706b-4f77-81f8-ac01136b4aa7 cu= usr=] - acceso denegado: el rol ROL_QUE_NO_EXISTE_EN_EL_CATALOGO no tiene TARIFARIO_ADMINISTRAR
+2026-12-10 17:19:38.317 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=tarifas traza=a89c666a-ea6f-4631-9553-94dedf80e1c9 cu= usr=] - acceso denegado: el rol ADMIN_PLATAFORMA no tiene TARIFARIO_ADMINISTRAR
+]]></system-out>
+  <system-err><![CDATA[17:19:34,599 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 4
+17:19:34,601 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 6
+17:19:34,703 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+17:19:34,704 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+17:19:34,762 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ESTRUCTURADO] not referenced. Skipping further processing.
+]]></system-err>
+</testsuite>

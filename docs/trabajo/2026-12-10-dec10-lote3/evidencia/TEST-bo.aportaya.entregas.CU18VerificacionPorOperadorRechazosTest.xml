@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU18VerificacionPorOperadorRechazosTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:22:47.811Z" hostname="vm" time="1.561">
+  <properties/>
+  <testcase name="rechaza · P-25 · INVALIDO · un participante, aun con evidencia ADMIN valida, recibe 403 AP-CU18-11 sin efecto" classname="bo.aportaya.entregas.CU18VerificacionPorOperadorRechazosTest" time="0.241"/>
+  <testcase name="rechaza · P-25 · INVALIDO · cuenta inexistente AP-CU18-04; decision o motivo fuera del contrato AP-CU18-13" classname="bo.aportaya.entregas.CU18VerificacionPorOperadorRechazosTest" time="0.229"/>
+  <testcase name="rechaza · P-25 · INVALIDO · R-DES-08 en la base: el INSERT directo del titular como verificador se rechaza" classname="bo.aportaya.entregas.CU18VerificacionPorOperadorRechazosTest" time="0.219"/>
+  <testcase name="rechaza · P-25 · INVALIDO · el titular, aunque sea operador, no verifica su propia cuenta (AP-CU18-10)" classname="bo.aportaya.entregas.CU18VerificacionPorOperadorRechazosTest" time="0.25"/>
+  <testcase name="rechaza · P-25 · INVALIDO · sin evidencia AP-CU18-08; de otra cuenta, otro acto, con monto o vencida AP-CU18-09" classname="bo.aportaya.entregas.CU18VerificacionPorOperadorRechazosTest" time="0.381"/>
+  <system-out><![CDATA[17:22:47.812 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:48.050 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:48.050 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:48.054 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:48.297 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:48.524 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:48.745 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:48.995 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

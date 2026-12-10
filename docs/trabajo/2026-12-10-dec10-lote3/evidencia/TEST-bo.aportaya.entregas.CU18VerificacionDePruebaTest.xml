@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU18VerificacionDePruebaTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:22:44.211Z" hostname="vm" time="1.705">
+  <properties/>
+  <testcase name="Dado un usuario con una cuenta destino registrada · Cuando consulta su cuenta de cobro desde el perfil · Entonces ve solo el número enmascarado · Y la lectura queda registrada" classname="bo.aportaya.entregas.CU18VerificacionDePruebaTest" time="0.218"/>
+  <testcase name="concurrencia: dos validaciones simultaneas del mismo titular no terminan en error y dejan una principal" classname="bo.aportaya.entregas.CU18VerificacionDePruebaTest" time="0.247"/>
+  <testcase name="rechaza la validación simulada de una cuenta ajena y la cuenta sigue PENDIENTE" classname="bo.aportaya.entregas.CU18VerificacionDePruebaTest" time="0.195"/>
+  <testcase name="Dada una cuenta destino PENDIENTE en un ambiente de prueba · Cuando su titular la valida de forma simulada · Entonces la cuenta queda VERIFICADA y principal con el fin del enfriamiento guardado · Y no se escribe ninguna decisión de operador" classname="bo.aportaya.entregas.CU18VerificacionDePruebaTest" time="0.23"/>
+  <testcase name="Dada una cuenta principal verificada · Cuando su titular registra otra y la valida de forma simulada · Entonces la nueva queda como única principal y espera su propio enfriamiento" classname="bo.aportaya.entregas.CU18VerificacionDePruebaTest" time="0.262"/>
+  <testcase name="rechaza la validación simulada donde no existe el doble de prueba" classname="bo.aportaya.entregas.CU18VerificacionDePruebaTest" time="0.122"/>
+  <testcase name="Dada una cuenta ya validada de forma simulada · Cuando su titular la vuelve a validar · Entonces se devuelve el estado guardado sin una segunda fila en la bitácora" classname="bo.aportaya.entregas.CU18VerificacionDePruebaTest" time="0.224"/>
+  <testcase name="Dada una cuenta destino PENDIENTE cuyo número termina en la terminación rechazada del doble · Cuando su titular la valida de forma simulada · Entonces la cuenta queda RECHAZADA sin enfriamiento y no es principal" classname="bo.aportaya.entregas.CU18VerificacionDePruebaTest" time="0.199"/>
+  <system-out><![CDATA[17:22:44.213 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:44.506 [pool-2-thread-2] INFO bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba -- CORR-A cuenta de cobro validada de PRUEBA: cuenta=95e54f88-91a5-4e53-aa1f-b116a4831567, decision=VERIFICADA
+17:22:44.527 [pool-2-thread-1] INFO bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba -- CORR-A cuenta de cobro validada de PRUEBA: cuenta=72a1b590-6b70-47b0-b6d6-0f536dfe514b, decision=VERIFICADA
+17:22:44.928 [Test worker] INFO bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba -- CORR-A cuenta de cobro validada de PRUEBA: cuenta=4b74a691-99c6-49ef-82f3-18afc3019a57, decision=VERIFICADA
+17:22:45.170 [Test worker] INFO bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba -- CORR-A cuenta de cobro validada de PRUEBA: cuenta=b3965f4f-dd97-441c-afcd-f16fb4f3652a, decision=VERIFICADA
+17:22:45.222 [Test worker] INFO bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba -- CORR-A cuenta de cobro validada de PRUEBA: cuenta=e179c053-171a-41b4-a646-915f5e214d80, decision=VERIFICADA
+17:22:45.540 [Test worker] INFO bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba -- CORR-A cuenta de cobro validada de PRUEBA: cuenta=79ef4960-3926-4548-b23d-6ac368274e87, decision=VERIFICADA
+17:22:45.767 [Test worker] INFO bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba -- CORR-A cuenta de cobro validada de PRUEBA: cuenta=85b029f0-1d74-427b-9198-b4f1c1525e01, decision=RECHAZADA
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

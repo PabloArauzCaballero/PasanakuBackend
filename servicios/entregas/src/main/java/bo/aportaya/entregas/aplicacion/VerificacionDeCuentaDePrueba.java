@@ -1,5 +1,6 @@
 package bo.aportaya.entregas.aplicacion;
 
+import bo.aportaya.entregas.dominio.puertos.EnfriamientoDeCuentas;
 import bo.aportaya.entregas.dominio.puertos.VerificadorDeCuentaDePrueba;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -14,7 +15,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  * solo en ambientes de prueba. Sin el doble ({@link VerificadorDeCuentaDePrueba}) la operacion no existe.
  *
  * <p>Lo que no se negocia aunque sea de prueba: solo el titular, solo una cuenta PENDIENTE (la precondicion va en el
- * UPDATE), VERIFICADA guarda el fin del enfriamiento ({@code aportaya.cuentas.enfriamiento}, el mismo de CU-18, regla
+ * UPDATE), VERIFICADA guarda el fin del enfriamiento (el parametro {@code ENFRIAMIENTO_DE_CUENTA_DESTINO} del registro central, el mismo de CU-18, regla
  * 91.3.3) y la cuenta pasa a ser la principal: cambiar de cuenta es esperar el enfriamiento de la nueva. No escribe la
  * decision de un operador (P-25) ni consume evidencia step-up. Queda una fila en la bitacora.
  */
@@ -37,14 +37,25 @@ public class VerificacionDeCuentaDePrueba {
     private final Datos datos;
     private final CuentaDestinoRepositorio cuentas;
     private final Reloj reloj;
-    private final Duration enfriamiento;
+    private final EnfriamientoDeCuentas enfriamiento;
     private final Optional<VerificadorDeCuentaDePrueba> verificador;
 
+    /** Con una ventana fija: la usan las pruebas, con un valor SINTETICO. */
     public VerificacionDeCuentaDePrueba(
             Datos datos,
             CuentaDestinoRepositorio cuentas,
             Reloj reloj,
-            @Value("${aportaya.cuentas.enfriamiento}") Duration enfriamiento,
+            Duration enfriamiento,
+            ObjectProvider<VerificadorDeCuentaDePrueba> verificador) {
+        this(datos, cuentas, reloj, EnfriamientoDeCuentas.fijo(enfriamiento), verificador);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public VerificacionDeCuentaDePrueba(
+            Datos datos,
+            CuentaDestinoRepositorio cuentas,
+            Reloj reloj,
+            EnfriamientoDeCuentas enfriamiento,
             ObjectProvider<VerificadorDeCuentaDePrueba> verificador) {
         this.datos = datos;
         this.cuentas = cuentas;
@@ -81,7 +92,7 @@ public class VerificacionDeCuentaDePrueba {
             if (!DECISIONES.contains(decision)) {
                 throw new IllegalStateException("El verificador de prueba devolvio una decision fuera del contrato.");
             }
-            OffsetDateTime disponibleDesde = ahora.plus(enfriamiento);
+            OffsetDateTime disponibleDesde = ahora.plus(enfriamiento.vigente());
             if (!cuentas.decidirDePrueba(dsl, cuentaId, decision, ahora, disponibleDesde)) {
                 // Otro pedido gano entre la lectura y la escritura: se devuelve lo que quedo guardado.
                 var guardada = cuentas.ver(dsl, cuentaId).orElseThrow();

@@ -73,10 +73,13 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 3.1.0
+  version: 3.2.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.2.0 (2026-12-10) · F3.S8.M2: ADITIVO, `GET /tarifas/parametros/{codigo}/vigente` (identidad de servicio de garantia/entregas).
 
 
     3.1.0 (2026-12-10) · H3.S8.M3 (D21, Pablo, a confirmar): se RETIRA del modelo la exencion de comision. `SalidaDevengo.estado` ya
@@ -577,6 +580,40 @@ paths:
           # AP-CU132-01 PARAMETRO_INEXISTENTE · AP-CU132-02 PROPUESTA_INCOHERENTE · AP-CU132-05 CLAVE_REUTILIZADA
         '403':
           description: Sin TARIFARIO_ADMINISTRAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /tarifas/parametros/{codigo}/vigente:
+    get:
+      operationId: consultarParametroVigente    # F3.S8.M2 · lectura entre servicios
+      summary: Las versiones APROBADAS y en vigor de un parametro (una por nivel), para garantia y entregas
+      description: >-
+        Lo que `garantia` y `entregas` leen en vez de un `.yml` (regla 98.1.1, sin leer este esquema). Solo
+        versiones APROBADAS cuya vigencia ya empezo, una por nivel. Un parametro sin version vigente NO responde
+        vacio: es 422 `AP-CU132-06 PARAMETRO_SIN_CARGAR` con el codigo que falta, y quien llama falla cerrado.
+        Los valores salen del registro con cuatro ojos; nada se inventa. Exige una identidad de SERVICIO
+        (`SERVICIO_GARANTIA` o `SERVICIO_ENTREGAS`); ningun rol de persona abre esta ruta.
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string, maxLength: 50 } }
+      responses:
+        '200':
+          description: Las versiones vigentes (al menos una)
+          content:
+            application/json:
+              schema:
+                type: array
+                minItems: 1
+                items: { $ref: '#/components/schemas/VersionDeParametro' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU132-01 PARAMETRO_INEXISTENTE · AP-CU132-06 PARAMETRO_SIN_CARGAR
+        '403':
+          description: Sin identidad de servicio
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

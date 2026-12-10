@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU28RechazosTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:22:51.346Z" hostname="vm" time="3.309">
+  <properties/>
+  <testcase name="rechaza por R-AUD-01" classname="bo.aportaya.entregas.CU28RechazosTest" time="0.442"/>
+  <testcase name="rechaza por R-AUD-05" classname="bo.aportaya.entregas.CU28RechazosTest" time="0.421"/>
+  <testcase name="rechaza por R-BIL-01" classname="bo.aportaya.entregas.CU28RechazosTest" time="0.349"/>
+  <testcase name="rechaza por R-BIL-02" classname="bo.aportaya.entregas.CU28RechazosTest" time="0.35"/>
+  <testcase name="rechaza por R-BIL-06" classname="bo.aportaya.entregas.CU28RechazosTest" time="0.405"/>
+  <testcase name="rechaza por R-BIL-09" classname="bo.aportaya.entregas.CU28RechazosTest" time="0.382"/>
+  <testcase name="rechaza por R-BIL-12" classname="bo.aportaya.entregas.CU28RechazosTest" time="0.172"/>
+  <testcase name="rechaza por R-DES-01" classname="bo.aportaya.entregas.CU28RechazosTest" time="0.427"/>
+  <testcase name="rechaza por R-DES-02" classname="bo.aportaya.entregas.CU28RechazosTest" time="0.352"/>
+  <system-out><![CDATA[17:22:51.348 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:51.513 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=b0706691-85be-45cc-9ca1-1c112689ca3c, operador=45f057a2-a6fc-400f-9771-e2fda9d7ad5e
+17:22:51.592 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=2f45a73f-e90f-42ca-9a57-22320eb2bdbc, entrega=b0706691-85be-45cc-9ca1-1c112689ca3c
+17:22:51.921 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=f1c7b6b9-a9b6-4081-b400-2926749f44e8, operador=bbd4c74e-96ad-40e9-bc27-168ae1702bb2
+17:22:51.971 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=3ed2c6ca-ffb4-4be3-a6a8-14bfaa1bf979, entrega=f1c7b6b9-a9b6-4081-b400-2926749f44e8
+17:22:52.334 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=8bc79e90-63f5-4e7b-b5be-36549db40e00, operador=b5a2491d-dd33-43d0-b53b-6513ccb1e7e5
+17:22:52.380 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=5c4fa0d1-fa96-49f9-b291-83735be0f644, entrega=8bc79e90-63f5-4e7b-b5be-36549db40e00
+17:22:52.683 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=ec1bcf40-6649-4fbf-aeb1-3f5ac5171902, operador=6868ee1c-6dc0-46b2-839c-d6289753f5b7
+17:22:53.055 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=85f159b0-7682-41dd-93fa-d7261541cbb6, operador=fe1d2a4d-2147-4cbd-9466-445a89eaefd0
+17:22:53.108 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=a55355d0-5f28-4cbb-8841-7ed4a303b6c4, entrega=85f159b0-7682-41dd-93fa-d7261541cbb6
+17:22:53.434 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=73673e8d-ad76-4247-b259-c6ec527a7090, operador=c6341371-0268-43e7-b3a7-f4c5daadd9bc
+17:22:54.007 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=9b0882f0-4d40-45a1-84f2-ba2fbb6f478d, operador=6622b960-7689-492d-b3c3-c018143cf48a
+17:22:54.062 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=650450c7-4580-4d2f-8305-9082c13f0c17, entrega=9b0882f0-4d40-45a1-84f2-ba2fbb6f478d
+17:22:54.433 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=d379f3eb-54c5-4070-9734-fee44f6ad229, operador=c2eeee6a-b120-4a4f-a81a-01405fb06458
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
