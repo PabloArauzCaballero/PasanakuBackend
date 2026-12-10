@@ -8,18 +8,20 @@
 - Ambigüedades: las filas de decisión (H6.S3.M3/M4, H7.S1.M1, H6.S4.M3) siguen en `DECISION_REQUIRED` con a quién confirmar (Pablo).
 
 ## H1 — Cerrar filas abiertas del rediseño
+
+### H1.S1 — Filas implementables en Linux
 **CA:** Dado el plan de fondo, cuando se corre `plan_status.py`, entonces las filas cerradas hoy tienen salida pegada y las otras tienen motivo.
 **DoD:** gates a mano + suite de la app y diseño en verde + capturas miradas.
 **Estado:** EN CURSO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | Entorno: Flutter 3.44.8 en Linux + baseline `flutter analyze` | analyze sin fallos | `flutter analyze` | TODO |
-| H1.M2 | H6.S2.M7 revelado animado del sorteo | con reducir movimiento no anima; prueba 3 niveles | `flutter test` dirigido | TODO |
-| H1.M3 | H6.S2.M8 capturas del traspaso y comparación | capturas 3 vp × 2 temas miradas | script de capturas | TODO |
-| H1.M4 | H8.S1.M4 mirar los 43 goldens restantes | lista «visto» | revisión-goldens | TODO |
-| H1.M5 | H8.S2.M2 peor caso | capturas peor-caso + hallazgos | tests | TODO |
-| H1.M6 | H8.S2.M3 rúbrica final | puntaje por flujo | `revision-final.md` | TODO |
-| H1.M7 | H8.S3.M1/M2 web y backoffice | consola sin errores | log | TODO |
-| H1.M8 | H9.S1.M1 galería final | galería | artifact privado | TODO |
-| H1.M9 | Cierre: merge dev, gates, UN PR a dev | gates en verde | salidas | TODO |
+| H1.S1.M1 | Entorno: Flutter 3.44.8 en Linux + baseline `flutter analyze` | analyze sin fallos | `flutter analyze` | HECHO |
+| H1.S1.M2 | H6.S2.M7 revelado animado del sorteo | con reducir movimiento no anima; prueba 3 niveles | `flutter test` dirigido | HECHO |
+| H1.S1.M3 | H6.S2.M8 capturas del traspaso y comparación | capturas 3 vp × 2 temas miradas (el «antes» no se puede regenerar: contratos vacíos en el árbol viejo) | script de capturas | A MEDIAS |
+| H1.S1.M4 | H8.S1.M4 mirar los 43 goldens restantes | lista «visto» | revisión-goldens | HECHO |
+| H1.S1.M5 | H8.S2.M2 peor caso | capturas peor-caso + hallazgos | tests | HECHO |
+| H1.S1.M6 | H8.S2.M3 rúbrica final | puntaje por flujo | `revision-final.md` | HECHO |
+| H1.S1.M7 | H8.S3.M1/M2 web y backoffice | consola sin errores | log | HECHO |
+| H1.S1.M8 | H9.S1.M1 galería final | galería (no se publicó: decide Pablo qué compartir) | artifact privado | A MEDIAS |
+| H1.S1.M9 | Cierre: merge dev, gates, UN PR a dev | gates en verde | salidas | EN CURSO |

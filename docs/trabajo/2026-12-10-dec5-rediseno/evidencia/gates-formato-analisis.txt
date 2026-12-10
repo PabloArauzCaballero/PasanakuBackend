@@ -1,0 +1,8 @@
+$ dart format --set-exit-if-changed (diseno_flutter lib test, movil lib test)
+Formatted 302 files (0 changed) in 0.67 seconds.
+exit=0
+Formatted 1003 files (0 changed) in 1.99 seconds.
+exit=0
+$ flutter analyze (ambos)
+No issues found! (ran in 2.7s)
+No issues found! (ran in 7.3s)
