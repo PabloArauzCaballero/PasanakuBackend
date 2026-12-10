@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
+import bo.aportaya.cumplimiento.aplicacion.IngresoPropioDeReclamo;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.math.BigDecimal;
@@ -55,13 +56,16 @@ class ReclamoPropioWebTest {
     @MockitoBean
     private CU52AtenderReclamo cu52;
 
+    @MockitoBean
+    private IngresoPropioDeReclamo ingresoPropio;
+
     private static RequestPostProcessor participante() {
         return Sesiones.de(Sesiones.USUARIO, "PARTICIPANTE", "PARTICIPANTE");
     }
 
     private void cuPuedeIngresar() {
-        when(cu52.ingresarPropio(any(), any()))
-                .thenReturn(new CU52AtenderReclamo.SalidaDeIngreso(
+        when(ingresoPropio.ingresar(any(), any()))
+                .thenReturn(new IngresoPropioDeReclamo.SalidaDeIngreso(
                         new CU52AtenderReclamo.SalidaReclamo(RECLAMO, "REC-2026-ab12cd34", PLAZO, 5, "INGRESADO"),
                         false));
     }
@@ -81,8 +85,8 @@ class ReclamoPropioWebTest {
                 .andExpect(jsonPath("$.estado").value("INGRESADO"))
                 .andExpect(jsonPath("$.diasHabilesPlazo").value(5));
 
-        verify(cu52)
-                .ingresarPropio(
+        verify(ingresoPropio)
+                .ingresar(
                         eq(new CU52AtenderReclamo.EntradaReclamo(
                                 Sesiones.USUARIO,
                                 "PR-APP",
@@ -98,8 +102,8 @@ class ReclamoPropioWebTest {
     @Test
     @DisplayName("200 (limite): el reintento del mismo envio devuelve el mismo reclamo, no abre otro")
     void reintento() throws Exception {
-        when(cu52.ingresarPropio(any(), any()))
-                .thenReturn(new CU52AtenderReclamo.SalidaDeIngreso(
+        when(ingresoPropio.ingresar(any(), any()))
+                .thenReturn(new IngresoPropioDeReclamo.SalidaDeIngreso(
                         new CU52AtenderReclamo.SalidaReclamo(RECLAMO, "REC-2026-ab12cd34", PLAZO, 5, "INGRESADO"),
                         true));
 
@@ -126,8 +130,8 @@ class ReclamoPropioWebTest {
                                         "{\"categoria\":\"COMISION\",\"producto\":\"APORTE\",\"descripcion\":\"Cobro de mas.\",\"montoReclamado\":\"18.10\",\"moneda\":\"BOB\"}"))
                 .andExpect(status().isCreated());
 
-        verify(cu52)
-                .ingresarPropio(
+        verify(ingresoPropio)
+                .ingresar(
                         eq(new CU52AtenderReclamo.EntradaReclamo(
                                 Sesiones.USUARIO,
                                 "PR-APP",
@@ -152,7 +156,7 @@ class ReclamoPropioWebTest {
                                         "{\"categoria\":\"COMISION\",\"producto\":\"APORTE\",\"descripcion\":\"x\",\"montoReclamado\":\"18.10\"}"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU52-08"));
-        verifyNoInteractions(cu52);
+        verifyNoInteractions(ingresoPropio);
     }
 
     @Test
@@ -173,7 +177,7 @@ class ReclamoPropioWebTest {
                             .content(c))
                     .andExpect(status().isBadRequest());
         }
-        verifyNoInteractions(cu52);
+        verifyNoInteractions(ingresoPropio);
     }
 
     @Test
@@ -190,6 +194,6 @@ class ReclamoPropioWebTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO))
                 .andExpect(status().isUnauthorized());
-        verifyNoInteractions(cu52);
+        verifyNoInteractions(ingresoPropio);
     }
 }

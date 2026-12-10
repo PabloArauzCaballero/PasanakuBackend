@@ -37,11 +37,8 @@ public class OrdenRetiroRepositorio {
             Optional<OffsetDateTime> enfriamientoHasta,
             Optional<String> motivoRetencion,
             String claveIdempotencia,
-            // H3.S1: el estado inicial lo decide el CU (PENDIENTE si nadie mas la
-            // toca todavia — hoy no pasa, pero la firma no lo prohibe — AUTORIZADA
-            // automatica bajo el umbral, EN_REVISION si necesita doble aprobacion),
-            // nunca hardcodeado aca: esta clase es infraestructura, no la maquina de
-            // estados.
+            // H3.S1/S5.M2: el estado inicial lo decide el CU (segun el monitoreo), nunca esta clase:
+            // es infraestructura, no la maquina de estados.
             String estadoInicial,
             Optional<UUID> cotizacionId,
             OffsetDateTime ahora) {

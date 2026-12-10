@@ -122,27 +122,6 @@ public class CU52AtenderReclamo {
         });
     }
 
-    /**
-     * El ingreso desde la app o la web (H3.S7.M1). Reintentar el mismo envio no abre otro
-     * expediente: si la persona ya tiene abierto el mismo reclamo, se devuelve ese.
-     */
-    @Transactional
-    public SalidaDeIngreso ingresarPropio(EntradaReclamo entrada, ContextoSesion ctx) {
-        var previo = datos.conContexto(
-                ctx,
-                dsl -> reclamos.abiertoIgual(
-                        dsl, entrada.usuarioId(), entrada.categoria(), entrada.producto(), entrada.descripcion()));
-        if (previo.isPresent()) {
-            var a = previo.get();
-            return new SalidaDeIngreso(
-                    new SalidaReclamo(a.id(), a.codigo(), a.plazoRespuesta(), a.diasHabilesPlazo(), a.estado()), true);
-        }
-        return new SalidaDeIngreso(ingresar(entrada, ctx), false);
-    }
-
-    /** @param repetido true si ya estaba abierto el mismo reclamo y no se creo otro */
-    public record SalidaDeIngreso(SalidaReclamo reclamo, boolean repetido) {}
-
     @Transactional
     public void prorrogar(EntradaProrroga entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);

@@ -3,6 +3,9 @@ package bo.aportaya.cumplimiento;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo.EntradaReclamo;
+import bo.aportaya.cumplimiento.aplicacion.IngresoPropioDeReclamo;
+import bo.aportaya.cumplimiento.infraestructura.ReclamoPropioRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.util.UUID;
@@ -16,12 +19,14 @@ import org.junit.jupiter.api.Test;
  */
 class ReclamoPropioReintentoResilienciaTest extends BaseDeCumplimiento {
 
+    private IngresoPropioDeReclamo ingreso;
     private UUID usuario;
     private String punto;
     private ContextoSesion ctx;
 
     @BeforeEach
     void escenario() {
+        ingreso = new IngresoPropioDeReclamo(new Datos(dsl), new ReclamoPropioRepositorio(), reclamoCU);
         usuario = fixtura.usuario();
         punto = "APP-" + UUID.randomUUID().toString().substring(0, 8);
         gobiernoFixtura.puntoDeReclamo(punto, "APP", true);
@@ -40,8 +45,8 @@ class ReclamoPropioReintentoResilienciaTest extends BaseDeCumplimiento {
     @Test
     @DisplayName("correcto: el primer envio abre el expediente con su plazo guardado")
     void primerEnvio() {
-        var salida = transaccion.execute(
-                t -> reclamoCU.ingresarPropio(reclamo(usuario, "Mi nivel no refleja mis pagos."), ctx));
+        var salida =
+                transaccion.execute(t -> ingreso.ingresar(reclamo(usuario, "Mi nivel no refleja mis pagos."), ctx));
 
         assertThat(salida.repetido()).isFalse();
         assertThat(salida.reclamo().estado()).isEqualTo("INGRESADO");
@@ -51,10 +56,8 @@ class ReclamoPropioReintentoResilienciaTest extends BaseDeCumplimiento {
     @Test
     @DisplayName("limite: el mismo envio dos veces devuelve el mismo reclamo y no duplica la fila")
     void mismoEnvioDosVeces() {
-        var uno = transaccion.execute(
-                t -> reclamoCU.ingresarPropio(reclamo(usuario, "Mi nivel no refleja mis pagos."), ctx));
-        var dos = transaccion.execute(
-                t -> reclamoCU.ingresarPropio(reclamo(usuario, "Mi nivel no refleja mis pagos."), ctx));
+        var uno = transaccion.execute(t -> ingreso.ingresar(reclamo(usuario, "Mi nivel no refleja mis pagos."), ctx));
+        var dos = transaccion.execute(t -> ingreso.ingresar(reclamo(usuario, "Mi nivel no refleja mis pagos."), ctx));
 
         assertThat(dos.repetido()).isTrue();
         assertThat(dos.reclamo().reclamoId()).isEqualTo(uno.reclamo().reclamoId());
@@ -68,14 +71,13 @@ class ReclamoPropioReintentoResilienciaTest extends BaseDeCumplimiento {
         UUID otra = fixtura.usuario();
         var otraCtx = ContextoSesion.de(
                 otra, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
-        var mio = transaccion.execute(t -> reclamoCU.ingresarPropio(reclamo(usuario, "Texto igual."), ctx));
-        var suyo = transaccion.execute(t -> reclamoCU.ingresarPropio(reclamo(otra, "Texto igual."), otraCtx));
+        var mio = transaccion.execute(t -> ingreso.ingresar(reclamo(usuario, "Texto igual."), ctx));
+        var suyo = transaccion.execute(t -> ingreso.ingresar(reclamo(otra, "Texto igual."), otraCtx));
 
         assertThat(suyo.repetido()).isFalse();
         assertThat(suyo.reclamo().reclamoId()).isNotEqualTo(mio.reclamo().reclamoId());
         // Y otro texto de la misma persona tambien abre otro reclamo.
-        var distinto =
-                transaccion.execute(t -> reclamoCU.ingresarPropio(reclamo(usuario, "Otro motivo distinto."), ctx));
+        var distinto = transaccion.execute(t -> ingreso.ingresar(reclamo(usuario, "Otro motivo distinto."), ctx));
         assertThat(distinto.repetido()).isFalse();
         assertThat(abiertos(usuario)).isEqualTo(2);
     }

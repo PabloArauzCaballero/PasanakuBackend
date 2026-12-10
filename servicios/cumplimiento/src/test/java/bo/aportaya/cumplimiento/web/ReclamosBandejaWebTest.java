@@ -57,6 +57,10 @@ class ReclamosBandejaWebTest {
     @MockitoBean
     private CU52AtenderReclamo cu52;
 
+    // H3.S7.M1: el controlador de reclamos tambien recibe el ingreso propio.
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.IngresoPropioDeReclamo ingresoPropio;
+
     private static RequestPostProcessor quienVe() {
         return Sesiones.como("OFICIAL_CUMPLIMIENTO", "RECLAMO_VER");
     }

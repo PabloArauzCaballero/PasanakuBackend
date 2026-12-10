@@ -3,6 +3,7 @@ package bo.aportaya.cumplimiento.web;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
+import bo.aportaya.cumplimiento.aplicacion.IngresoPropioDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.ReclamosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.CasoDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.EfectoDeReclamos;
@@ -44,16 +45,19 @@ public class ReclamosController implements ReclamosApi {
     private final ConsultarEfectoDelReclamo efecto;
     private final ConsultarBandejaDeReclamos bandeja;
     private final CU52AtenderReclamo cu52;
+    private final IngresoPropioDeReclamo ingresoPropio;
     private final SesionDeLaPeticion sesion;
 
     public ReclamosController(
             ConsultarEfectoDelReclamo efecto,
             ConsultarBandejaDeReclamos bandeja,
             CU52AtenderReclamo cu52,
+            IngresoPropioDeReclamo ingresoPropio,
             SesionDeLaPeticion sesion) {
         this.efecto = efecto;
         this.bandeja = bandeja;
         this.cu52 = cu52;
+        this.ingresoPropio = ingresoPropio;
         this.sesion = sesion;
     }
 
@@ -89,7 +93,7 @@ public class ReclamosController implements ReclamosApi {
         if (cuerpo.getMontoReclamado() != null && cuerpo.getMoneda() == null) {
             throw new ErrorDeNegocio(CodigoError.de(52, 8), "Un monto reclamado necesita su moneda.");
         }
-        var ingreso = cu52.ingresarPropio(
+        var ingreso = ingresoPropio.ingresar(
                 new CU52AtenderReclamo.EntradaReclamo(
                         ctx.usuarioId(),
                         PUNTO_DE_LA_APP,
