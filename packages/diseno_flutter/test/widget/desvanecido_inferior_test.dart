@@ -2,11 +2,13 @@ import 'package:aportaya_diseno/atomos/desvanecido_inferior.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../comun.dart';
+
 // Corte limpio de una zona desplazable contra un pie fijo: el desvanecido solo pinta
 // máscara, no mueve ni cambia el tamaño del hijo.
-Widget _montar({double alto = 32, double altoDelHijo = 400}) => Directionality(
-  textDirection: TextDirection.ltr,
-  child: Align(
+Widget _montar({double alto = 32, double altoDelHijo = 400}) => conTema(
+  pantallaEntera: true,
+  Align(
     alignment: Alignment.topLeft,
     child: SizedBox(
       width: 200,
@@ -45,9 +47,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const Directionality(
-        textDirection: TextDirection.ltr,
-        child: SizedBox.shrink(child: DesvanecidoInferior(child: SizedBox())),
+      conTema(
+        const SizedBox.shrink(child: DesvanecidoInferior(child: SizedBox())),
+        pantallaEntera: true,
       ),
     );
     expect(tester.takeException(), isNull);

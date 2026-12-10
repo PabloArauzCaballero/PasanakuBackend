@@ -1,31 +1,23 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/campo.dart';
-import 'package:aportaya_diseno/atomos/campo_monto.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
-import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
-import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_pasos.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
 import 'package:aportaya_diseno/moleculas/item_pasanaku.dart';
-import 'package:aportaya_diseno/moleculas/pregunta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'crear_grupo_plan.dart';
 import 'crear_grupo_rechazo_por_campo.dart';
 import 'crear_grupo_resumen.dart';
 import 'crear_grupo_textos.dart';
-import 'grilla_de_opciones.dart';
 import 'grupo_creado.dart';
-import 'opciones_de_grupo.dart';
 import 'pantalla_crear_grupo.dart';
+import 'pasos_crear_grupo.dart';
 import 'rechazo_al_crear.dart';
-import 'selector_de_etapa_minima.dart';
 import 'textos_de_conversion.dart';
 import 'textos.dart';
 
@@ -106,83 +98,12 @@ class FormularioCrearGrupo extends StatelessWidget {
               turnos: controles.cupos,
             ),
             const SizedBox(height: Espacio.s5),
-            if (paso == 0) ...[
-              Pregunta(
-                etiqueta: TextosPasanaku.nombreDelGrupo,
-                control: Campo(
-                  etiqueta: '',
-                  controlador: controles.nombre,
-                  error: enCampo.nombre,
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              const SizedBox(height: Espacio.s5),
-              Pregunta(
-                etiqueta: TextosPasanaku.montoAporte,
-                ayuda: ayudaDelFondo(controles.monto, controles.cupos),
-                control: CampoMonto(
-                  etiqueta: '',
-                  error: enCampo.monto,
-                  // El ListView desmonta lo que sale de vista; al volver de otro paso, también.
-                  valorInicial: controles.monto?.replaceFirst('.', ','),
-                  onChanged: (v) => setState(() => controles.monto = v),
-                ),
-              ),
-            ] else if (paso == 1) ...[
-              Pregunta(
-                etiqueta: TextosPasanaku.periodicidad,
-                control: GrillaDeOpciones(
-                  opciones: [
-                    for (final e in periodicidades.entries)
-                      (
-                        clave: e.key,
-                        titulo: e.value.nombre,
-                        detalle: e.value.alAno,
-                      ),
-                  ],
-                  elegida: controles.periodicidad,
-                  onElegir: (v) => setState(() => controles.periodicidad = v),
-                ),
-              ),
-              const SizedBox(height: Espacio.s5),
-              PlanDelGrupo(
-                cupos: controles.cupos,
-                diaCobro: controles.diaCobro,
-                inicio: controles.fechaDeInicio,
-                hoy: controles.hoy,
-                errorCupos: enCampo.cupos,
-                onCupos: (v) => setState(() => controles.cupos = v),
-                onDiaCobro: (v) => setState(() => controles.diaCobro = v),
-                onInicio: (v) => setState(() => controles.fechaDeInicio = v),
-              ),
-            ] else ...[
-              // El aporte como protagonista: es lo que la persona se está comprometiendo a
-              // pagar cada periodo. Sale del contrato tal cual, sin pasar por un `double`.
-              // `resumen` es nulo si el importe no se puede formatear: no se dibuja a medias.
-              if (resumen != null && controles.monto != null) ...[
-                Text(
-                  TextosCrearGrupo.aportePorPeriodo,
-                  style: Tipo.cuerpoChico.copyWith(
-                    color: Tokens.of(context).text2,
-                  ),
-                ),
-                Monto(
-                  monto: controles.monto!,
-                  moneda: 'BOB',
-                  etiqueta: TextosCrearGrupo.aportePorPeriodo,
-                  estilo: Tipo.titulo1.copyWith(color: Tokens.of(context).text),
-                ),
-                const SizedBox(height: Espacio.s5),
-              ],
-              if (resumen != null) ...[
-                Alerta(
-                  titulo: TextosCrearGrupo.resumenTitulo,
-                  detalle: resumen,
-                ),
-                const SizedBox(height: Espacio.s5),
-              ],
-              const SelectorDeEtapaMinima(),
-            ],
+            if (paso == 0)
+              ...pasoNombreYAporte(controles, enCampo, () => setState(() {}))
+            else if (paso == 1)
+              ...pasoPlan(controles, enCampo, () => setState(() {}))
+            else
+              ...pasoRevision(context, controles, resumen),
           ],
           pie: Column(
             mainAxisSize: MainAxisSize.min,
