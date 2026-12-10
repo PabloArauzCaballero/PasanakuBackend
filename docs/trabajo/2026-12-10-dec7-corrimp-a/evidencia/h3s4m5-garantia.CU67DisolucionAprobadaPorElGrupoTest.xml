@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.CU67DisolucionAprobadaPorElGrupoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:58:45.354Z" hostname="vm" time="8.533">
+  <properties/>
+  <testcase name="correcto · acuerdo DISOLUCION APROBADO: nace la disolucion con la masa de los duenos y causal ACUERDO" classname="bo.aportaya.garantia.CU67DisolucionAprobadaPorElGrupoTest" time="0.938"/>
+  <testcase name="limite · el evento repetido no duplica; sin quorum (EXPIRADO/RECHAZADO) o de otro tipo no se ejecuta nada" classname="bo.aportaya.garantia.CU67DisolucionAprobadaPorElGrupoTest" time="0.215"/>
+  <testcase name="invalido · los duenos no responden (vacio, caidos o sin adaptador): 503 reintentable y no se guarda nada" classname="bo.aportaya.garantia.CU67DisolucionAprobadaPorElGrupoTest" time="0.14"/>
+  <system-out><![CDATA[04:58:45.430 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+04:58:45.433 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+04:58:45.455 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+04:58:45.743 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+04:58:46.090 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+04:58:46.092 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+04:58:46.110 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+04:58:46.207 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+04:58:46.219 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+04:58:46.391 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 7bc9e0c91d6a0820f420560d05ed7167c1b5411e8dd001127961b2c198fd7ee8
+04:58:46.682 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.475448828S
+04:58:46.688 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+04:58:46.688 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+04:58:46.689 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+04:58:46.690 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+04:58:47.005 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 03a591de0b391ac3dfb335ce3a896537ab25e3994fc85155c3ebbaab1a453288
+04:58:47.947 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.25683546S
+04:58:47.948 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32777/pasanaku?loggerLevel=OFF)
+04:58:52.628 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+04:58:52.629 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Want to exclude some columns from your write operations? No problem, specify them as 'readonly' in the code generator: https://www.jooq.org/doc/latest/manual/sql-building/column-expressions/readonly-columns/
+
+04:58:52.861 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+04:58:53.361 [Test worker] INFO bo.aportaya.garantia.aplicacion.DisolucionAprobadaPorElGrupo -- disolucion aprobada por el grupo 0021d052-01fe-43a1-bcfc-a1d7366356c4: CALCULADA
+04:58:53.668 [Test worker] INFO bo.aportaya.garantia.aplicacion.DisolucionAprobadaPorElGrupo -- disolucion aprobada por el grupo 8cea1fae-cca3-4d96-8c3c-ce138c94bd72: CALCULADA
+04:58:53.683 [Test worker] INFO bo.aportaya.garantia.aplicacion.DisolucionAprobadaPorElGrupo -- disolucion aprobada por el grupo 8cea1fae-cca3-4d96-8c3c-ce138c94bd72: YA_INICIADA
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -84,7 +84,10 @@ class ResolucionDeAcuerdoTest {
                 .thenReturn(true);
 
         assertThat(cu63.resolver(ACUERDO, ctx)).isEqualTo("APROBADO");
-        verify(outbox).emitir(any(), any());
+        // H3.S4.M5 · el evento lleva el TIPO: sin el, `garantia` no sabe si lo aprobado es una disolucion.
+        var evento = org.mockito.ArgumentCaptor.forClass(bo.aportaya.plataforma.mensajeria.EventoDominio.class);
+        verify(outbox).emitir(any(), evento.capture());
+        assertThat(evento.getValue().carga()).containsKeys("grupoId", "estado", "tipo");
     }
 
     @Test

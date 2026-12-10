@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.consumo.ConsumidorDeAcuerdoResueltoKafkaTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:58:23.976Z" hostname="vm" time="0.36">
+  <properties/>
+  <testcase name="invalido · cuerpo que no es objeto, sin grupo, grupo mal formado o sin cabeceras: se rechaza" classname="bo.aportaya.garantia.consumo.ConsumidorDeAcuerdoResueltoKafkaTest" time="0.324"/>
+  <testcase name="correcto · lee grupo, estado y tipo" classname="bo.aportaya.garantia.consumo.ConsumidorDeAcuerdoResueltoKafkaTest" time="0.006"/>
+  <testcase name="limite · un evento anterior sin `tipo` se lee con tipo vacio (no se ejecuta nada sin saber que es)" classname="bo.aportaya.garantia.consumo.ConsumidorDeAcuerdoResueltoKafkaTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
