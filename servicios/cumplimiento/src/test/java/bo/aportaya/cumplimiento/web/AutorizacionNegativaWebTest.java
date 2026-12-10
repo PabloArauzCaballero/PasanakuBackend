@@ -87,6 +87,9 @@ class AutorizacionNegativaWebTest {
     @MockitoBean
     private CU52AtenderReclamo cu52;
 
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.ReclamoDeLaPersona reclamoPropio;
+
     /** Ruta, y los roles que NO deben poder usarla (ninguno tiene el permiso de la ruta). */
     static Stream<Arguments> rutasDeFuncion() {
         return Stream.of(

@@ -65,6 +65,9 @@ class ReclamosControllerWebTest {
     @MockitoBean
     private CU52AtenderReclamo cu52;
 
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.ReclamoDeLaPersona reclamoPropio;
+
     private static RequestPostProcessor personal() {
         return Sesiones.de(OTRA, "SOPORTE", "RECLAMO_VER", "RECLAMO_ATENDER");
     }

@@ -57,6 +57,9 @@ class ReclamosBandejaWebTest {
     @MockitoBean
     private CU52AtenderReclamo cu52;
 
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.ReclamoDeLaPersona reclamoPropio;
+
     private static RequestPostProcessor quienVe() {
         return Sesiones.como("OFICIAL_CUMPLIMIENTO", "RECLAMO_VER");
     }
