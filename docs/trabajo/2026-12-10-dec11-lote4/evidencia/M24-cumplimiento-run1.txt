@@ -1,0 +1,1736 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=43067 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Initialized native services in: /root/.gradle/native
+Initialized jansi services in: /root/.gradle/native
+The client will now receive all logging from the daemon (pid: 1018). The daemon log file: /root/.gradle/daemon/9.7.1/daemon-1018.out.log
+Starting 11th build in daemon [uptime: 16 mins 1.835 secs, performance: 100%, GC rate: 0.00/s, heap usage: 0% of 3 GiB, non-heap usage: 36% of 768 MiB]
+Using 4 worker leases.
+Operational build model parameters: {cachingModelBuilding=false, configurationCache=false, configurationCacheDisabledReason=null, configurationCacheParallelLoad=false, configurationCacheParallelStore=false, configureOnDemand=false, invalidateCoupledProjects=false, isolatedProjects=false, isolatedProjectsDiagnostics=false, isolatedProjectsDangerouslyIgnoreProblems=false, modelAsProjectDependency=false, modelBuilding=false, parallelModelBuilding=false, parallelProjectConfiguration=false, parallelProjectExecution=true, vintage=true}
+Now considering [/home/user/wt, /home/user/wt/buildSrc, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors10845822743282497425, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors2648299531265429191, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors15344204865898368346, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors6832052583520192034, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors13838558037410483981] as hierarchies to watch
+Now considering [/home/user/wt/buildSrc, /home/user/wt, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors10845822743282497425, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors2648299531265429191, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors15344204865898368346, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors6832052583520192034, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors13838558037410483981] as hierarchies to watch
+Watching the file system is configured to be enabled if available
+Now considering [/home/user/wt, /home/user/wt/buildSrc, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors10845822743282497425, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors2648299531265429191, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors15344204865898368346, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors6832052583520192034, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors13838558037410483981] as hierarchies to watch
+Now considering [/home/user/wt/buildSrc, /home/user/wt, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors10845822743282497425, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors2648299531265429191, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors15344204865898368346, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors6832052583520192034, /home/user/wt/buildSrc/build/tmp/generatePrecompiledScriptPluginAccessors/accessors13838558037410483981] as hierarchies to watch
+File system watching is active
+Starting Build
+Resolved plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '1.0.0']
+Settings evaluated using settings file '/home/user/wt/settings.gradle.kts'.
+Using local directory build cache for the root build (location = /root/.gradle/caches/build-cache-1, remove unused entries = after 7 days).
+Loaded state for lock with ID 'incomingCatalogForLibs0'
+Loaded state for lock with ID 'incomingCatalogForLibs0'
+Projects loaded. Root project using build file '/home/user/wt/build.gradle.kts'.
+Included projects: [root project 'aportaya', project ':bd', project ':plataforma', project ':servicios', project ':plataforma:comun-archivos', project ':plataforma:comun-datos', project ':plataforma:comun-dominio', project ':plataforma:comun-mensajeria', project ':plataforma:comun-pruebas', project ':plataforma:comun-web', project ':servicios:aportes', project ':servicios:auditoria', project ':servicios:conversaciones', project ':servicios:cumplimiento', project ':servicios:entregas', project ':servicios:erp', project ':servicios:garantia', project ':servicios:grupos', project ':servicios:identidad', project ':servicios:inversiones', project ':servicios:kyc', project ':servicios:notificaciones', project ':servicios:nucleo-financiero', project ':servicios:organizador', project ':servicios:publicidad', project ':servicios:tarifas', project ':servicios:transparencia']
+Loaded state for lock with ID 'incomingCatalogForLibs0'
+Loaded state for lock with ID 'incomingCatalogForLibs0'
+
+> Configure project :buildSrc
+Evaluating project ':buildSrc' using build file '/home/user/wt/buildSrc/build.gradle.kts'.
+Resolved plugin [id: 'org.gradle.kotlin.kotlin-dsl', version: '6.7.3']
+Build 61d15fc2-adbf-481e-ba9c-59e2211c213c is started
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+file or directory '/home/user/wt/buildSrc/src/main/java', not found
+Resolve mutations for :buildSrc:checkKotlinGradlePluginConfigurationErrors (Thread[#660,Execution worker,5,main]) started.
+:buildSrc:checkKotlinGradlePluginConfigurationErrors (Thread[#660,Execution worker,5,main]) started.
+
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':buildSrc:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :buildSrc:generateExternalPluginSpecBuilders (Thread[#660,Execution worker,5,main]) started.
+:buildSrc:generateExternalPluginSpecBuilders (Thread[#660,Execution worker,5,main]) started.
+
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+Build cache key for task ':buildSrc:generateExternalPluginSpecBuilders' is a2ba9df3f12c83d025d53c6bdf69857f
+Skipping task ':buildSrc:generateExternalPluginSpecBuilders' as it is up-to-date.
+Resolve mutations for :buildSrc:extractPrecompiledScriptPluginPlugins (Thread[#660,Execution worker,5,main]) started.
+:buildSrc:extractPrecompiledScriptPluginPlugins (Thread[#660,Execution worker,5,main]) started.
+
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+Build cache key for task ':buildSrc:extractPrecompiledScriptPluginPlugins' is f8515200fdf23ac5af30a41baaeed3a4
+Skipping task ':buildSrc:extractPrecompiledScriptPluginPlugins' as it is up-to-date.
+Resolve mutations for :buildSrc:compilePluginsBlocks (Thread[#660,Execution worker,5,main]) started.
+:buildSrc:compilePluginsBlocks (Thread[#660,Execution worker,5,main]) started.
+
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+Custom actions are attached to task ':buildSrc:compilePluginsBlocks'.
+Build cache key for task ':buildSrc:compilePluginsBlocks' is 6c3657e87e5a5af5b73aef2b9e098b27
+Skipping task ':buildSrc:compilePluginsBlocks' as it is up-to-date.
+Resolve mutations for :buildSrc:generatePrecompiledScriptPluginAccessors (Thread[#660,Execution worker,5,main]) started.
+:buildSrc:generatePrecompiledScriptPluginAccessors (Thread[#660,Execution worker,5,main]) started.
+
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+Build cache key for task ':buildSrc:generatePrecompiledScriptPluginAccessors' is 48875d85eeea1ac07cee346eb368052c
+Skipping task ':buildSrc:generatePrecompiledScriptPluginAccessors' as it is up-to-date.
+Resolve mutations for :buildSrc:generateScriptPluginAdapters (Thread[#660,Execution worker,5,main]) started.
+:buildSrc:generateScriptPluginAdapters (Thread[#660,Execution worker,5,main]) started.
+
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+Build cache key for task ':buildSrc:generateScriptPluginAdapters' is ad6435e44ccf7c84f7b0c220823378b7
+Skipping task ':buildSrc:generateScriptPluginAdapters' as it is up-to-date.
+Resolve mutations for :buildSrc:compileKotlin (Thread[#660,Execution worker,5,main]) started.
+:buildSrc:compileKotlin (Thread[#660,Execution worker,5,main]) started.
+
+> Task :buildSrc:compileKotlin UP-TO-DATE
+Custom actions are attached to task ':buildSrc:compileKotlin'.
+Build cache key for task ':buildSrc:compileKotlin' is fdcab10976c43085a127b6ab09312441
+Skipping task ':buildSrc:compileKotlin' as it is up-to-date.
+Resolve mutations for :buildSrc:compileJava (Thread[#660,Execution worker,5,main]) started.
+:buildSrc:compileJava (Thread[#660,Execution worker,5,main]) started.
+
+> Task :buildSrc:compileJava NO-SOURCE
+Skipping task ':buildSrc:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :buildSrc:compileGroovy (Thread[#660,Execution worker,5,main]) started.
+:buildSrc:compileGroovy (Thread[#660,Execution worker,5,main]) started.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+Skipping task ':buildSrc:compileGroovy' as it has no source files and no previous output files.
+Resolve mutations for :buildSrc:pluginDescriptors (Thread[#659,included builds,5,main]) started.
+:buildSrc:pluginDescriptors (Thread[#659,included builds,5,main]) started.
+
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':buildSrc:pluginDescriptors' because:
+  Not worth caching
+Skipping task ':buildSrc:pluginDescriptors' as it is up-to-date.
+Resolve mutations for :buildSrc:processResources (Thread[#659,included builds,5,main]) started.
+:buildSrc:processResources (Thread[#659,included builds,5,main]) started.
+
+> Task :buildSrc:processResources UP-TO-DATE
+Caching disabled for task ':buildSrc:processResources' because:
+  Not worth caching
+Skipping task ':buildSrc:processResources' as it is up-to-date.
+Resolve mutations for :buildSrc:classes (Thread[#659,included builds,5,main]) started.
+:buildSrc:classes (Thread[#659,included builds,5,main]) started.
+
+> Task :buildSrc:classes UP-TO-DATE
+Skipping task ':buildSrc:classes' as it has no actions.
+Resolve mutations for :buildSrc:jar (Thread[#659,included builds,5,main]) started.
+:buildSrc:jar (Thread[#659,included builds,5,main]) started.
+
+> Task :buildSrc:jar UP-TO-DATE
+Caching disabled for task ':buildSrc:jar' because:
+  Not worth caching
+Skipping task ':buildSrc:jar' as it is up-to-date.
+
+> Configure project :
+Evaluating root project 'aportaya' using build file '/home/user/wt/build.gradle.kts'.
+Resolved plugin [id: 'org.gradle.base']
+
+> Configure project :bd
+Evaluating project ':bd' using build file '/home/user/wt/infra/bd/build.gradle.kts'.
+
+> Configure project :plataforma
+Evaluating project ':plataforma' using build file '/home/user/wt/plataforma/build.gradle'.
+
+> Configure project :servicios
+Evaluating project ':servicios' using build file '/home/user/wt/servicios/build.gradle'.
+
+> Configure project :plataforma:comun-archivos
+Evaluating project ':plataforma:comun-archivos' using build file '/home/user/wt/plataforma/comun-archivos/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.libreria']
+Applying dependency management to configuration 'annotationProcessor' in project 'comun-archivos'
+Applying dependency management to configuration 'api' in project 'comun-archivos'
+Applying dependency management to configuration 'apiElements' in project 'comun-archivos'
+Applying dependency management to configuration 'archives' in project 'comun-archivos'
+Applying dependency management to configuration 'compileClasspath' in project 'comun-archivos'
+Applying dependency management to configuration 'compileOnly' in project 'comun-archivos'
+Applying dependency management to configuration 'compileOnlyApi' in project 'comun-archivos'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'comun-archivos'
+Applying dependency management to configuration 'default' in project 'comun-archivos'
+Applying dependency management to configuration 'implementation' in project 'comun-archivos'
+Applying dependency management to configuration 'jacocoAgent' in project 'comun-archivos'
+Applying dependency management to configuration 'jacocoAnt' in project 'comun-archivos'
+Applying dependency management to configuration 'mainSourceElements' in project 'comun-archivos'
+Applying dependency management to configuration 'runtimeClasspath' in project 'comun-archivos'
+Applying dependency management to configuration 'runtimeElements' in project 'comun-archivos'
+Applying dependency management to configuration 'runtimeOnly' in project 'comun-archivos'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'comun-archivos'
+Applying dependency management to configuration 'testCompileClasspath' in project 'comun-archivos'
+Applying dependency management to configuration 'testCompileOnly' in project 'comun-archivos'
+Applying dependency management to configuration 'testImplementation' in project 'comun-archivos'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'comun-archivos'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'comun-archivos'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'comun-archivos'
+
+> Configure project :plataforma:comun-datos
+Evaluating project ':plataforma:comun-datos' using build file '/home/user/wt/plataforma/comun-datos/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.libreria']
+Applying dependency management to configuration 'annotationProcessor' in project 'comun-datos'
+Applying dependency management to configuration 'api' in project 'comun-datos'
+Applying dependency management to configuration 'apiElements' in project 'comun-datos'
+Applying dependency management to configuration 'archives' in project 'comun-datos'
+Applying dependency management to configuration 'compileClasspath' in project 'comun-datos'
+Applying dependency management to configuration 'compileOnly' in project 'comun-datos'
+Applying dependency management to configuration 'compileOnlyApi' in project 'comun-datos'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'comun-datos'
+Applying dependency management to configuration 'default' in project 'comun-datos'
+Applying dependency management to configuration 'implementation' in project 'comun-datos'
+Applying dependency management to configuration 'jacocoAgent' in project 'comun-datos'
+Applying dependency management to configuration 'jacocoAnt' in project 'comun-datos'
+Applying dependency management to configuration 'mainSourceElements' in project 'comun-datos'
+Applying dependency management to configuration 'runtimeClasspath' in project 'comun-datos'
+Applying dependency management to configuration 'runtimeElements' in project 'comun-datos'
+Applying dependency management to configuration 'runtimeOnly' in project 'comun-datos'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'comun-datos'
+Applying dependency management to configuration 'testCompileClasspath' in project 'comun-datos'
+Applying dependency management to configuration 'testCompileOnly' in project 'comun-datos'
+Applying dependency management to configuration 'testImplementation' in project 'comun-datos'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'comun-datos'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'comun-datos'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'comun-datos'
+
+> Configure project :plataforma:comun-dominio
+Evaluating project ':plataforma:comun-dominio' using build file '/home/user/wt/plataforma/comun-dominio/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.libreria']
+Applying dependency management to configuration 'annotationProcessor' in project 'comun-dominio'
+Applying dependency management to configuration 'api' in project 'comun-dominio'
+Applying dependency management to configuration 'apiElements' in project 'comun-dominio'
+Applying dependency management to configuration 'archives' in project 'comun-dominio'
+Applying dependency management to configuration 'compileClasspath' in project 'comun-dominio'
+Applying dependency management to configuration 'compileOnly' in project 'comun-dominio'
+Applying dependency management to configuration 'compileOnlyApi' in project 'comun-dominio'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'comun-dominio'
+Applying dependency management to configuration 'default' in project 'comun-dominio'
+Applying dependency management to configuration 'implementation' in project 'comun-dominio'
+Applying dependency management to configuration 'jacocoAgent' in project 'comun-dominio'
+Applying dependency management to configuration 'jacocoAnt' in project 'comun-dominio'
+Applying dependency management to configuration 'mainSourceElements' in project 'comun-dominio'
+Applying dependency management to configuration 'runtimeClasspath' in project 'comun-dominio'
+Applying dependency management to configuration 'runtimeElements' in project 'comun-dominio'
+Applying dependency management to configuration 'runtimeOnly' in project 'comun-dominio'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'comun-dominio'
+Applying dependency management to configuration 'testCompileClasspath' in project 'comun-dominio'
+Applying dependency management to configuration 'testCompileOnly' in project 'comun-dominio'
+Applying dependency management to configuration 'testImplementation' in project 'comun-dominio'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'comun-dominio'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'comun-dominio'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'comun-dominio'
+
+> Configure project :plataforma:comun-mensajeria
+Evaluating project ':plataforma:comun-mensajeria' using build file '/home/user/wt/plataforma/comun-mensajeria/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.libreria']
+Applying dependency management to configuration 'annotationProcessor' in project 'comun-mensajeria'
+Applying dependency management to configuration 'api' in project 'comun-mensajeria'
+Applying dependency management to configuration 'apiElements' in project 'comun-mensajeria'
+Applying dependency management to configuration 'archives' in project 'comun-mensajeria'
+Applying dependency management to configuration 'compileClasspath' in project 'comun-mensajeria'
+Applying dependency management to configuration 'compileOnly' in project 'comun-mensajeria'
+Applying dependency management to configuration 'compileOnlyApi' in project 'comun-mensajeria'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'comun-mensajeria'
+Applying dependency management to configuration 'default' in project 'comun-mensajeria'
+Applying dependency management to configuration 'implementation' in project 'comun-mensajeria'
+Applying dependency management to configuration 'jacocoAgent' in project 'comun-mensajeria'
+Applying dependency management to configuration 'jacocoAnt' in project 'comun-mensajeria'
+Applying dependency management to configuration 'mainSourceElements' in project 'comun-mensajeria'
+Applying dependency management to configuration 'runtimeClasspath' in project 'comun-mensajeria'
+Applying dependency management to configuration 'runtimeElements' in project 'comun-mensajeria'
+Applying dependency management to configuration 'runtimeOnly' in project 'comun-mensajeria'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'comun-mensajeria'
+Applying dependency management to configuration 'testCompileClasspath' in project 'comun-mensajeria'
+Applying dependency management to configuration 'testCompileOnly' in project 'comun-mensajeria'
+Applying dependency management to configuration 'testImplementation' in project 'comun-mensajeria'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'comun-mensajeria'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'comun-mensajeria'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'comun-mensajeria'
+
+> Configure project :plataforma:comun-pruebas
+Evaluating project ':plataforma:comun-pruebas' using build file '/home/user/wt/plataforma/comun-pruebas/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.libreria']
+Applying dependency management to configuration 'annotationProcessor' in project 'comun-pruebas'
+Applying dependency management to configuration 'api' in project 'comun-pruebas'
+Applying dependency management to configuration 'apiElements' in project 'comun-pruebas'
+Applying dependency management to configuration 'archives' in project 'comun-pruebas'
+Applying dependency management to configuration 'compileClasspath' in project 'comun-pruebas'
+Applying dependency management to configuration 'compileOnly' in project 'comun-pruebas'
+Applying dependency management to configuration 'compileOnlyApi' in project 'comun-pruebas'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'comun-pruebas'
+Applying dependency management to configuration 'default' in project 'comun-pruebas'
+Applying dependency management to configuration 'implementation' in project 'comun-pruebas'
+Applying dependency management to configuration 'jacocoAgent' in project 'comun-pruebas'
+Applying dependency management to configuration 'jacocoAnt' in project 'comun-pruebas'
+Applying dependency management to configuration 'mainSourceElements' in project 'comun-pruebas'
+Applying dependency management to configuration 'runtimeClasspath' in project 'comun-pruebas'
+Applying dependency management to configuration 'runtimeElements' in project 'comun-pruebas'
+Applying dependency management to configuration 'runtimeOnly' in project 'comun-pruebas'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'comun-pruebas'
+Applying dependency management to configuration 'testCompileClasspath' in project 'comun-pruebas'
+Applying dependency management to configuration 'testCompileOnly' in project 'comun-pruebas'
+Applying dependency management to configuration 'testImplementation' in project 'comun-pruebas'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'comun-pruebas'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'comun-pruebas'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'comun-pruebas'
+
+> Configure project :plataforma:comun-web
+Evaluating project ':plataforma:comun-web' using build file '/home/user/wt/plataforma/comun-web/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.libreria']
+Resolved plugin [id: 'org.gradle.java-test-fixtures']
+Applying dependency management to configuration 'annotationProcessor' in project 'comun-web'
+Applying dependency management to configuration 'api' in project 'comun-web'
+Applying dependency management to configuration 'apiElements' in project 'comun-web'
+Applying dependency management to configuration 'archives' in project 'comun-web'
+Applying dependency management to configuration 'compileClasspath' in project 'comun-web'
+Applying dependency management to configuration 'compileOnly' in project 'comun-web'
+Applying dependency management to configuration 'compileOnlyApi' in project 'comun-web'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'comun-web'
+Applying dependency management to configuration 'default' in project 'comun-web'
+Applying dependency management to configuration 'implementation' in project 'comun-web'
+Applying dependency management to configuration 'jacocoAgent' in project 'comun-web'
+Applying dependency management to configuration 'jacocoAnt' in project 'comun-web'
+Applying dependency management to configuration 'mainSourceElements' in project 'comun-web'
+Applying dependency management to configuration 'runtimeClasspath' in project 'comun-web'
+Applying dependency management to configuration 'runtimeElements' in project 'comun-web'
+Applying dependency management to configuration 'runtimeOnly' in project 'comun-web'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'comun-web'
+Applying dependency management to configuration 'testCompileClasspath' in project 'comun-web'
+Applying dependency management to configuration 'testCompileOnly' in project 'comun-web'
+Applying dependency management to configuration 'testImplementation' in project 'comun-web'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'comun-web'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'comun-web'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'comun-web'
+Applying dependency management to configuration 'testFixturesImplementation' in project 'comun-web'
+Applying dependency management to configuration 'testFixturesCompileOnly' in project 'comun-web'
+Applying dependency management to configuration 'testFixturesCompileClasspath' in project 'comun-web'
+Applying dependency management to configuration 'testFixturesAnnotationProcessor' in project 'comun-web'
+Applying dependency management to configuration 'testFixturesRuntimeOnly' in project 'comun-web'
+Applying dependency management to configuration 'testFixturesRuntimeClasspath' in project 'comun-web'
+Applying dependency management to configuration 'testFixturesApiElements' in project 'comun-web'
+Applying dependency management to configuration 'testFixturesRuntimeElements' in project 'comun-web'
+Applying dependency management to configuration 'testFixturesApi' in project 'comun-web'
+Applying dependency management to configuration 'testFixturesCompileOnlyApi' in project 'comun-web'
+
+> Configure project :servicios:aportes
+Evaluating project ':servicios:aportes' using build file '/home/user/wt/servicios/aportes/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Resolved plugin [id: 'aportaya.mutacion']
+Applying dependency management to configuration 'annotationProcessor' in project 'aportes'
+Applying dependency management to configuration 'api' in project 'aportes'
+Applying dependency management to configuration 'apiElements' in project 'aportes'
+Applying dependency management to configuration 'archives' in project 'aportes'
+Applying dependency management to configuration 'bootArchives' in project 'aportes'
+Applying dependency management to configuration 'compileClasspath' in project 'aportes'
+Applying dependency management to configuration 'compileOnly' in project 'aportes'
+Applying dependency management to configuration 'compileOnlyApi' in project 'aportes'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'aportes'
+Applying dependency management to configuration 'default' in project 'aportes'
+Applying dependency management to configuration 'developmentOnly' in project 'aportes'
+Applying dependency management to configuration 'implementation' in project 'aportes'
+Applying dependency management to configuration 'jacocoAgent' in project 'aportes'
+Applying dependency management to configuration 'jacocoAnt' in project 'aportes'
+Applying dependency management to configuration 'mainSourceElements' in project 'aportes'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'aportes'
+Applying dependency management to configuration 'runtimeClasspath' in project 'aportes'
+Applying dependency management to configuration 'runtimeElements' in project 'aportes'
+Applying dependency management to configuration 'runtimeOnly' in project 'aportes'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'aportes'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'aportes'
+Applying dependency management to configuration 'testCompileClasspath' in project 'aportes'
+Applying dependency management to configuration 'testCompileOnly' in project 'aportes'
+Applying dependency management to configuration 'testImplementation' in project 'aportes'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'aportes'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'aportes'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'aportes'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'aportes'
+Applying dependency management to configuration 'cyclonedxBom' in project 'aportes'
+Applying dependency management to configuration 'pitest' in project 'aportes'
+
+> Configure project :servicios:auditoria
+Evaluating project ':servicios:auditoria' using build file '/home/user/wt/servicios/auditoria/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'auditoria'
+Applying dependency management to configuration 'api' in project 'auditoria'
+Applying dependency management to configuration 'apiElements' in project 'auditoria'
+Applying dependency management to configuration 'archives' in project 'auditoria'
+Applying dependency management to configuration 'bootArchives' in project 'auditoria'
+Applying dependency management to configuration 'compileClasspath' in project 'auditoria'
+Applying dependency management to configuration 'compileOnly' in project 'auditoria'
+Applying dependency management to configuration 'compileOnlyApi' in project 'auditoria'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'auditoria'
+Applying dependency management to configuration 'default' in project 'auditoria'
+Applying dependency management to configuration 'developmentOnly' in project 'auditoria'
+Applying dependency management to configuration 'implementation' in project 'auditoria'
+Applying dependency management to configuration 'jacocoAgent' in project 'auditoria'
+Applying dependency management to configuration 'jacocoAnt' in project 'auditoria'
+Applying dependency management to configuration 'mainSourceElements' in project 'auditoria'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'auditoria'
+Applying dependency management to configuration 'runtimeClasspath' in project 'auditoria'
+Applying dependency management to configuration 'runtimeElements' in project 'auditoria'
+Applying dependency management to configuration 'runtimeOnly' in project 'auditoria'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'auditoria'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'auditoria'
+Applying dependency management to configuration 'testCompileClasspath' in project 'auditoria'
+Applying dependency management to configuration 'testCompileOnly' in project 'auditoria'
+Applying dependency management to configuration 'testImplementation' in project 'auditoria'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'auditoria'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'auditoria'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'auditoria'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'auditoria'
+Applying dependency management to configuration 'cyclonedxBom' in project 'auditoria'
+
+> Configure project :servicios:conversaciones
+Evaluating project ':servicios:conversaciones' using build file '/home/user/wt/servicios/conversaciones/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'conversaciones'
+Applying dependency management to configuration 'api' in project 'conversaciones'
+Applying dependency management to configuration 'apiElements' in project 'conversaciones'
+Applying dependency management to configuration 'archives' in project 'conversaciones'
+Applying dependency management to configuration 'bootArchives' in project 'conversaciones'
+Applying dependency management to configuration 'compileClasspath' in project 'conversaciones'
+Applying dependency management to configuration 'compileOnly' in project 'conversaciones'
+Applying dependency management to configuration 'compileOnlyApi' in project 'conversaciones'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'conversaciones'
+Applying dependency management to configuration 'default' in project 'conversaciones'
+Applying dependency management to configuration 'developmentOnly' in project 'conversaciones'
+Applying dependency management to configuration 'implementation' in project 'conversaciones'
+Applying dependency management to configuration 'jacocoAgent' in project 'conversaciones'
+Applying dependency management to configuration 'jacocoAnt' in project 'conversaciones'
+Applying dependency management to configuration 'mainSourceElements' in project 'conversaciones'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'conversaciones'
+Applying dependency management to configuration 'runtimeClasspath' in project 'conversaciones'
+Applying dependency management to configuration 'runtimeElements' in project 'conversaciones'
+Applying dependency management to configuration 'runtimeOnly' in project 'conversaciones'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'conversaciones'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'conversaciones'
+Applying dependency management to configuration 'testCompileClasspath' in project 'conversaciones'
+Applying dependency management to configuration 'testCompileOnly' in project 'conversaciones'
+Applying dependency management to configuration 'testImplementation' in project 'conversaciones'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'conversaciones'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'conversaciones'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'conversaciones'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'conversaciones'
+Applying dependency management to configuration 'cyclonedxBom' in project 'conversaciones'
+
+> Configure project :servicios:cumplimiento
+Evaluating project ':servicios:cumplimiento' using build file '/home/user/wt/servicios/cumplimiento/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'cumplimiento'
+Applying dependency management to configuration 'api' in project 'cumplimiento'
+Applying dependency management to configuration 'apiElements' in project 'cumplimiento'
+Applying dependency management to configuration 'archives' in project 'cumplimiento'
+Applying dependency management to configuration 'bootArchives' in project 'cumplimiento'
+Applying dependency management to configuration 'compileClasspath' in project 'cumplimiento'
+Applying dependency management to configuration 'compileOnly' in project 'cumplimiento'
+Applying dependency management to configuration 'compileOnlyApi' in project 'cumplimiento'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'cumplimiento'
+Applying dependency management to configuration 'default' in project 'cumplimiento'
+Applying dependency management to configuration 'developmentOnly' in project 'cumplimiento'
+Applying dependency management to configuration 'implementation' in project 'cumplimiento'
+Applying dependency management to configuration 'jacocoAgent' in project 'cumplimiento'
+Applying dependency management to configuration 'jacocoAnt' in project 'cumplimiento'
+Applying dependency management to configuration 'mainSourceElements' in project 'cumplimiento'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'cumplimiento'
+Applying dependency management to configuration 'runtimeClasspath' in project 'cumplimiento'
+Applying dependency management to configuration 'runtimeElements' in project 'cumplimiento'
+Applying dependency management to configuration 'runtimeOnly' in project 'cumplimiento'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'cumplimiento'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'cumplimiento'
+Applying dependency management to configuration 'testCompileClasspath' in project 'cumplimiento'
+Applying dependency management to configuration 'testCompileOnly' in project 'cumplimiento'
+Applying dependency management to configuration 'testImplementation' in project 'cumplimiento'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'cumplimiento'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'cumplimiento'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'cumplimiento'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'cumplimiento'
+Applying dependency management to configuration 'cyclonedxBom' in project 'cumplimiento'
+
+> Configure project :servicios:entregas
+Evaluating project ':servicios:entregas' using build file '/home/user/wt/servicios/entregas/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'entregas'
+Applying dependency management to configuration 'api' in project 'entregas'
+Applying dependency management to configuration 'apiElements' in project 'entregas'
+Applying dependency management to configuration 'archives' in project 'entregas'
+Applying dependency management to configuration 'bootArchives' in project 'entregas'
+Applying dependency management to configuration 'compileClasspath' in project 'entregas'
+Applying dependency management to configuration 'compileOnly' in project 'entregas'
+Applying dependency management to configuration 'compileOnlyApi' in project 'entregas'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'entregas'
+Applying dependency management to configuration 'default' in project 'entregas'
+Applying dependency management to configuration 'developmentOnly' in project 'entregas'
+Applying dependency management to configuration 'implementation' in project 'entregas'
+Applying dependency management to configuration 'jacocoAgent' in project 'entregas'
+Applying dependency management to configuration 'jacocoAnt' in project 'entregas'
+Applying dependency management to configuration 'mainSourceElements' in project 'entregas'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'entregas'
+Applying dependency management to configuration 'runtimeClasspath' in project 'entregas'
+Applying dependency management to configuration 'runtimeElements' in project 'entregas'
+Applying dependency management to configuration 'runtimeOnly' in project 'entregas'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'entregas'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'entregas'
+Applying dependency management to configuration 'testCompileClasspath' in project 'entregas'
+Applying dependency management to configuration 'testCompileOnly' in project 'entregas'
+Applying dependency management to configuration 'testImplementation' in project 'entregas'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'entregas'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'entregas'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'entregas'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'entregas'
+Applying dependency management to configuration 'cyclonedxBom' in project 'entregas'
+
+> Configure project :servicios:erp
+Evaluating project ':servicios:erp' using build file '/home/user/wt/servicios/erp/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'erp'
+Applying dependency management to configuration 'api' in project 'erp'
+Applying dependency management to configuration 'apiElements' in project 'erp'
+Applying dependency management to configuration 'archives' in project 'erp'
+Applying dependency management to configuration 'bootArchives' in project 'erp'
+Applying dependency management to configuration 'compileClasspath' in project 'erp'
+Applying dependency management to configuration 'compileOnly' in project 'erp'
+Applying dependency management to configuration 'compileOnlyApi' in project 'erp'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'erp'
+Applying dependency management to configuration 'default' in project 'erp'
+Applying dependency management to configuration 'developmentOnly' in project 'erp'
+Applying dependency management to configuration 'implementation' in project 'erp'
+Applying dependency management to configuration 'jacocoAgent' in project 'erp'
+Applying dependency management to configuration 'jacocoAnt' in project 'erp'
+Applying dependency management to configuration 'mainSourceElements' in project 'erp'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'erp'
+Applying dependency management to configuration 'runtimeClasspath' in project 'erp'
+Applying dependency management to configuration 'runtimeElements' in project 'erp'
+Applying dependency management to configuration 'runtimeOnly' in project 'erp'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'erp'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'erp'
+Applying dependency management to configuration 'testCompileClasspath' in project 'erp'
+Applying dependency management to configuration 'testCompileOnly' in project 'erp'
+Applying dependency management to configuration 'testImplementation' in project 'erp'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'erp'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'erp'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'erp'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'erp'
+Applying dependency management to configuration 'cyclonedxBom' in project 'erp'
+
+> Configure project :servicios:garantia
+Evaluating project ':servicios:garantia' using build file '/home/user/wt/servicios/garantia/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'garantia'
+Applying dependency management to configuration 'api' in project 'garantia'
+Applying dependency management to configuration 'apiElements' in project 'garantia'
+Applying dependency management to configuration 'archives' in project 'garantia'
+Applying dependency management to configuration 'bootArchives' in project 'garantia'
+Applying dependency management to configuration 'compileClasspath' in project 'garantia'
+Applying dependency management to configuration 'compileOnly' in project 'garantia'
+Applying dependency management to configuration 'compileOnlyApi' in project 'garantia'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'garantia'
+Applying dependency management to configuration 'default' in project 'garantia'
+Applying dependency management to configuration 'developmentOnly' in project 'garantia'
+Applying dependency management to configuration 'implementation' in project 'garantia'
+Applying dependency management to configuration 'jacocoAgent' in project 'garantia'
+Applying dependency management to configuration 'jacocoAnt' in project 'garantia'
+Applying dependency management to configuration 'mainSourceElements' in project 'garantia'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'garantia'
+Applying dependency management to configuration 'runtimeClasspath' in project 'garantia'
+Applying dependency management to configuration 'runtimeElements' in project 'garantia'
+Applying dependency management to configuration 'runtimeOnly' in project 'garantia'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'garantia'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'garantia'
+Applying dependency management to configuration 'testCompileClasspath' in project 'garantia'
+Applying dependency management to configuration 'testCompileOnly' in project 'garantia'
+Applying dependency management to configuration 'testImplementation' in project 'garantia'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'garantia'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'garantia'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'garantia'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'garantia'
+Applying dependency management to configuration 'cyclonedxBom' in project 'garantia'
+
+> Configure project :servicios:grupos
+Evaluating project ':servicios:grupos' using build file '/home/user/wt/servicios/grupos/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'grupos'
+Applying dependency management to configuration 'api' in project 'grupos'
+Applying dependency management to configuration 'apiElements' in project 'grupos'
+Applying dependency management to configuration 'archives' in project 'grupos'
+Applying dependency management to configuration 'bootArchives' in project 'grupos'
+Applying dependency management to configuration 'compileClasspath' in project 'grupos'
+Applying dependency management to configuration 'compileOnly' in project 'grupos'
+Applying dependency management to configuration 'compileOnlyApi' in project 'grupos'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'grupos'
+Applying dependency management to configuration 'default' in project 'grupos'
+Applying dependency management to configuration 'developmentOnly' in project 'grupos'
+Applying dependency management to configuration 'implementation' in project 'grupos'
+Applying dependency management to configuration 'jacocoAgent' in project 'grupos'
+Applying dependency management to configuration 'jacocoAnt' in project 'grupos'
+Applying dependency management to configuration 'mainSourceElements' in project 'grupos'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'grupos'
+Applying dependency management to configuration 'runtimeClasspath' in project 'grupos'
+Applying dependency management to configuration 'runtimeElements' in project 'grupos'
+Applying dependency management to configuration 'runtimeOnly' in project 'grupos'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'grupos'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'grupos'
+Applying dependency management to configuration 'testCompileClasspath' in project 'grupos'
+Applying dependency management to configuration 'testCompileOnly' in project 'grupos'
+Applying dependency management to configuration 'testImplementation' in project 'grupos'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'grupos'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'grupos'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'grupos'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'grupos'
+Applying dependency management to configuration 'cyclonedxBom' in project 'grupos'
+
+> Configure project :servicios:identidad
+Evaluating project ':servicios:identidad' using build file '/home/user/wt/servicios/identidad/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'identidad'
+Applying dependency management to configuration 'api' in project 'identidad'
+Applying dependency management to configuration 'apiElements' in project 'identidad'
+Applying dependency management to configuration 'archives' in project 'identidad'
+Applying dependency management to configuration 'bootArchives' in project 'identidad'
+Applying dependency management to configuration 'compileClasspath' in project 'identidad'
+Applying dependency management to configuration 'compileOnly' in project 'identidad'
+Applying dependency management to configuration 'compileOnlyApi' in project 'identidad'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'identidad'
+Applying dependency management to configuration 'default' in project 'identidad'
+Applying dependency management to configuration 'developmentOnly' in project 'identidad'
+Applying dependency management to configuration 'implementation' in project 'identidad'
+Applying dependency management to configuration 'jacocoAgent' in project 'identidad'
+Applying dependency management to configuration 'jacocoAnt' in project 'identidad'
+Applying dependency management to configuration 'mainSourceElements' in project 'identidad'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'identidad'
+Applying dependency management to configuration 'runtimeClasspath' in project 'identidad'
+Applying dependency management to configuration 'runtimeElements' in project 'identidad'
+Applying dependency management to configuration 'runtimeOnly' in project 'identidad'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'identidad'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'identidad'
+Applying dependency management to configuration 'testCompileClasspath' in project 'identidad'
+Applying dependency management to configuration 'testCompileOnly' in project 'identidad'
+Applying dependency management to configuration 'testImplementation' in project 'identidad'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'identidad'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'identidad'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'identidad'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'identidad'
+Applying dependency management to configuration 'cyclonedxBom' in project 'identidad'
+
+> Configure project :servicios:inversiones
+Evaluating project ':servicios:inversiones' using build file '/home/user/wt/servicios/inversiones/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'inversiones'
+Applying dependency management to configuration 'api' in project 'inversiones'
+Applying dependency management to configuration 'apiElements' in project 'inversiones'
+Applying dependency management to configuration 'archives' in project 'inversiones'
+Applying dependency management to configuration 'bootArchives' in project 'inversiones'
+Applying dependency management to configuration 'compileClasspath' in project 'inversiones'
+Applying dependency management to configuration 'compileOnly' in project 'inversiones'
+Applying dependency management to configuration 'compileOnlyApi' in project 'inversiones'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'inversiones'
+Applying dependency management to configuration 'default' in project 'inversiones'
+Applying dependency management to configuration 'developmentOnly' in project 'inversiones'
+Applying dependency management to configuration 'implementation' in project 'inversiones'
+Applying dependency management to configuration 'jacocoAgent' in project 'inversiones'
+Applying dependency management to configuration 'jacocoAnt' in project 'inversiones'
+Applying dependency management to configuration 'mainSourceElements' in project 'inversiones'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'inversiones'
+Applying dependency management to configuration 'runtimeClasspath' in project 'inversiones'
+Applying dependency management to configuration 'runtimeElements' in project 'inversiones'
+Applying dependency management to configuration 'runtimeOnly' in project 'inversiones'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'inversiones'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'inversiones'
+Applying dependency management to configuration 'testCompileClasspath' in project 'inversiones'
+Applying dependency management to configuration 'testCompileOnly' in project 'inversiones'
+Applying dependency management to configuration 'testImplementation' in project 'inversiones'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'inversiones'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'inversiones'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'inversiones'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'inversiones'
+Applying dependency management to configuration 'cyclonedxBom' in project 'inversiones'
+
+> Configure project :servicios:kyc
+Evaluating project ':servicios:kyc' using build file '/home/user/wt/servicios/kyc/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'kyc'
+Applying dependency management to configuration 'api' in project 'kyc'
+Applying dependency management to configuration 'apiElements' in project 'kyc'
+Applying dependency management to configuration 'archives' in project 'kyc'
+Applying dependency management to configuration 'bootArchives' in project 'kyc'
+Applying dependency management to configuration 'compileClasspath' in project 'kyc'
+Applying dependency management to configuration 'compileOnly' in project 'kyc'
+Applying dependency management to configuration 'compileOnlyApi' in project 'kyc'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'kyc'
+Applying dependency management to configuration 'default' in project 'kyc'
+Applying dependency management to configuration 'developmentOnly' in project 'kyc'
+Applying dependency management to configuration 'implementation' in project 'kyc'
+Applying dependency management to configuration 'jacocoAgent' in project 'kyc'
+Applying dependency management to configuration 'jacocoAnt' in project 'kyc'
+Applying dependency management to configuration 'mainSourceElements' in project 'kyc'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'kyc'
+Applying dependency management to configuration 'runtimeClasspath' in project 'kyc'
+Applying dependency management to configuration 'runtimeElements' in project 'kyc'
+Applying dependency management to configuration 'runtimeOnly' in project 'kyc'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'kyc'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'kyc'
+Applying dependency management to configuration 'testCompileClasspath' in project 'kyc'
+Applying dependency management to configuration 'testCompileOnly' in project 'kyc'
+Applying dependency management to configuration 'testImplementation' in project 'kyc'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'kyc'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'kyc'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'kyc'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'kyc'
+Applying dependency management to configuration 'cyclonedxBom' in project 'kyc'
+
+> Configure project :servicios:notificaciones
+Evaluating project ':servicios:notificaciones' using build file '/home/user/wt/servicios/notificaciones/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'notificaciones'
+Applying dependency management to configuration 'api' in project 'notificaciones'
+Applying dependency management to configuration 'apiElements' in project 'notificaciones'
+Applying dependency management to configuration 'archives' in project 'notificaciones'
+Applying dependency management to configuration 'bootArchives' in project 'notificaciones'
+Applying dependency management to configuration 'compileClasspath' in project 'notificaciones'
+Applying dependency management to configuration 'compileOnly' in project 'notificaciones'
+Applying dependency management to configuration 'compileOnlyApi' in project 'notificaciones'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'notificaciones'
+Applying dependency management to configuration 'default' in project 'notificaciones'
+Applying dependency management to configuration 'developmentOnly' in project 'notificaciones'
+Applying dependency management to configuration 'implementation' in project 'notificaciones'
+Applying dependency management to configuration 'jacocoAgent' in project 'notificaciones'
+Applying dependency management to configuration 'jacocoAnt' in project 'notificaciones'
+Applying dependency management to configuration 'mainSourceElements' in project 'notificaciones'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'notificaciones'
+Applying dependency management to configuration 'runtimeClasspath' in project 'notificaciones'
+Applying dependency management to configuration 'runtimeElements' in project 'notificaciones'
+Applying dependency management to configuration 'runtimeOnly' in project 'notificaciones'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'notificaciones'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'notificaciones'
+Applying dependency management to configuration 'testCompileClasspath' in project 'notificaciones'
+Applying dependency management to configuration 'testCompileOnly' in project 'notificaciones'
+Applying dependency management to configuration 'testImplementation' in project 'notificaciones'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'notificaciones'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'notificaciones'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'notificaciones'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'notificaciones'
+Applying dependency management to configuration 'cyclonedxBom' in project 'notificaciones'
+
+> Configure project :servicios:nucleo-financiero
+Evaluating project ':servicios:nucleo-financiero' using build file '/home/user/wt/servicios/nucleo-financiero/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'nucleo-financiero'
+Applying dependency management to configuration 'api' in project 'nucleo-financiero'
+Applying dependency management to configuration 'apiElements' in project 'nucleo-financiero'
+Applying dependency management to configuration 'archives' in project 'nucleo-financiero'
+Applying dependency management to configuration 'bootArchives' in project 'nucleo-financiero'
+Applying dependency management to configuration 'compileClasspath' in project 'nucleo-financiero'
+Applying dependency management to configuration 'compileOnly' in project 'nucleo-financiero'
+Applying dependency management to configuration 'compileOnlyApi' in project 'nucleo-financiero'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'nucleo-financiero'
+Applying dependency management to configuration 'default' in project 'nucleo-financiero'
+Applying dependency management to configuration 'developmentOnly' in project 'nucleo-financiero'
+Applying dependency management to configuration 'implementation' in project 'nucleo-financiero'
+Applying dependency management to configuration 'jacocoAgent' in project 'nucleo-financiero'
+Applying dependency management to configuration 'jacocoAnt' in project 'nucleo-financiero'
+Applying dependency management to configuration 'mainSourceElements' in project 'nucleo-financiero'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'nucleo-financiero'
+Applying dependency management to configuration 'runtimeClasspath' in project 'nucleo-financiero'
+Applying dependency management to configuration 'runtimeElements' in project 'nucleo-financiero'
+Applying dependency management to configuration 'runtimeOnly' in project 'nucleo-financiero'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'nucleo-financiero'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'nucleo-financiero'
+Applying dependency management to configuration 'testCompileClasspath' in project 'nucleo-financiero'
+Applying dependency management to configuration 'testCompileOnly' in project 'nucleo-financiero'
+Applying dependency management to configuration 'testImplementation' in project 'nucleo-financiero'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'nucleo-financiero'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'nucleo-financiero'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'nucleo-financiero'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'nucleo-financiero'
+Applying dependency management to configuration 'cyclonedxBom' in project 'nucleo-financiero'
+
+> Configure project :servicios:organizador
+Evaluating project ':servicios:organizador' using build file '/home/user/wt/servicios/organizador/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'organizador'
+Applying dependency management to configuration 'api' in project 'organizador'
+Applying dependency management to configuration 'apiElements' in project 'organizador'
+Applying dependency management to configuration 'archives' in project 'organizador'
+Applying dependency management to configuration 'bootArchives' in project 'organizador'
+Applying dependency management to configuration 'compileClasspath' in project 'organizador'
+Applying dependency management to configuration 'compileOnly' in project 'organizador'
+Applying dependency management to configuration 'compileOnlyApi' in project 'organizador'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'organizador'
+Applying dependency management to configuration 'default' in project 'organizador'
+Applying dependency management to configuration 'developmentOnly' in project 'organizador'
+Applying dependency management to configuration 'implementation' in project 'organizador'
+Applying dependency management to configuration 'jacocoAgent' in project 'organizador'
+Applying dependency management to configuration 'jacocoAnt' in project 'organizador'
+Applying dependency management to configuration 'mainSourceElements' in project 'organizador'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'organizador'
+Applying dependency management to configuration 'runtimeClasspath' in project 'organizador'
+Applying dependency management to configuration 'runtimeElements' in project 'organizador'
+Applying dependency management to configuration 'runtimeOnly' in project 'organizador'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'organizador'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'organizador'
+Applying dependency management to configuration 'testCompileClasspath' in project 'organizador'
+Applying dependency management to configuration 'testCompileOnly' in project 'organizador'
+Applying dependency management to configuration 'testImplementation' in project 'organizador'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'organizador'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'organizador'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'organizador'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'organizador'
+Applying dependency management to configuration 'cyclonedxBom' in project 'organizador'
+
+> Configure project :servicios:publicidad
+Evaluating project ':servicios:publicidad' using build file '/home/user/wt/servicios/publicidad/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'publicidad'
+Applying dependency management to configuration 'api' in project 'publicidad'
+Applying dependency management to configuration 'apiElements' in project 'publicidad'
+Applying dependency management to configuration 'archives' in project 'publicidad'
+Applying dependency management to configuration 'bootArchives' in project 'publicidad'
+Applying dependency management to configuration 'compileClasspath' in project 'publicidad'
+Applying dependency management to configuration 'compileOnly' in project 'publicidad'
+Applying dependency management to configuration 'compileOnlyApi' in project 'publicidad'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'publicidad'
+Applying dependency management to configuration 'default' in project 'publicidad'
+Applying dependency management to configuration 'developmentOnly' in project 'publicidad'
+Applying dependency management to configuration 'implementation' in project 'publicidad'
+Applying dependency management to configuration 'jacocoAgent' in project 'publicidad'
+Applying dependency management to configuration 'jacocoAnt' in project 'publicidad'
+Applying dependency management to configuration 'mainSourceElements' in project 'publicidad'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'publicidad'
+Applying dependency management to configuration 'runtimeClasspath' in project 'publicidad'
+Applying dependency management to configuration 'runtimeElements' in project 'publicidad'
+Applying dependency management to configuration 'runtimeOnly' in project 'publicidad'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'publicidad'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'publicidad'
+Applying dependency management to configuration 'testCompileClasspath' in project 'publicidad'
+Applying dependency management to configuration 'testCompileOnly' in project 'publicidad'
+Applying dependency management to configuration 'testImplementation' in project 'publicidad'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'publicidad'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'publicidad'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'publicidad'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'publicidad'
+Applying dependency management to configuration 'cyclonedxBom' in project 'publicidad'
+
+> Configure project :servicios:tarifas
+Evaluating project ':servicios:tarifas' using build file '/home/user/wt/servicios/tarifas/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'tarifas'
+Applying dependency management to configuration 'api' in project 'tarifas'
+Applying dependency management to configuration 'apiElements' in project 'tarifas'
+Applying dependency management to configuration 'archives' in project 'tarifas'
+Applying dependency management to configuration 'bootArchives' in project 'tarifas'
+Applying dependency management to configuration 'compileClasspath' in project 'tarifas'
+Applying dependency management to configuration 'compileOnly' in project 'tarifas'
+Applying dependency management to configuration 'compileOnlyApi' in project 'tarifas'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'tarifas'
+Applying dependency management to configuration 'default' in project 'tarifas'
+Applying dependency management to configuration 'developmentOnly' in project 'tarifas'
+Applying dependency management to configuration 'implementation' in project 'tarifas'
+Applying dependency management to configuration 'jacocoAgent' in project 'tarifas'
+Applying dependency management to configuration 'jacocoAnt' in project 'tarifas'
+Applying dependency management to configuration 'mainSourceElements' in project 'tarifas'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'tarifas'
+Applying dependency management to configuration 'runtimeClasspath' in project 'tarifas'
+Applying dependency management to configuration 'runtimeElements' in project 'tarifas'
+Applying dependency management to configuration 'runtimeOnly' in project 'tarifas'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'tarifas'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'tarifas'
+Applying dependency management to configuration 'testCompileClasspath' in project 'tarifas'
+Applying dependency management to configuration 'testCompileOnly' in project 'tarifas'
+Applying dependency management to configuration 'testImplementation' in project 'tarifas'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'tarifas'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'tarifas'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'tarifas'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'tarifas'
+Applying dependency management to configuration 'cyclonedxBom' in project 'tarifas'
+
+> Configure project :servicios:transparencia
+Evaluating project ':servicios:transparencia' using build file '/home/user/wt/servicios/transparencia/build.gradle.kts'.
+Resolved plugin [id: 'aportaya.servicio']
+Resolved plugin [id: 'aportaya.jooq']
+Resolved plugin [id: 'aportaya.openapi']
+Applying dependency management to configuration 'annotationProcessor' in project 'transparencia'
+Applying dependency management to configuration 'api' in project 'transparencia'
+Applying dependency management to configuration 'apiElements' in project 'transparencia'
+Applying dependency management to configuration 'archives' in project 'transparencia'
+Applying dependency management to configuration 'bootArchives' in project 'transparencia'
+Applying dependency management to configuration 'compileClasspath' in project 'transparencia'
+Applying dependency management to configuration 'compileOnly' in project 'transparencia'
+Applying dependency management to configuration 'compileOnlyApi' in project 'transparencia'
+Applying dependency management to configuration 'coverageDataElementsForTest' in project 'transparencia'
+Applying dependency management to configuration 'default' in project 'transparencia'
+Applying dependency management to configuration 'developmentOnly' in project 'transparencia'
+Applying dependency management to configuration 'implementation' in project 'transparencia'
+Applying dependency management to configuration 'jacocoAgent' in project 'transparencia'
+Applying dependency management to configuration 'jacocoAnt' in project 'transparencia'
+Applying dependency management to configuration 'mainSourceElements' in project 'transparencia'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'transparencia'
+Applying dependency management to configuration 'runtimeClasspath' in project 'transparencia'
+Applying dependency management to configuration 'runtimeElements' in project 'transparencia'
+Applying dependency management to configuration 'runtimeOnly' in project 'transparencia'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'transparencia'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'transparencia'
+Applying dependency management to configuration 'testCompileClasspath' in project 'transparencia'
+Applying dependency management to configuration 'testCompileOnly' in project 'transparencia'
+Applying dependency management to configuration 'testImplementation' in project 'transparencia'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'transparencia'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'transparencia'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'transparencia'
+Applying dependency management to configuration 'cyclonedxDirectBom' in project 'transparencia'
+Applying dependency management to configuration 'cyclonedxBom' in project 'transparencia'
+All projects evaluated.
+Task path ':servicios:cumplimiento:integrationTest' matched project ':servicios:cumplimiento'
+Task name matched 'integrationTest'
+Selected primary task 'integrationTest' from project :servicios:cumplimiento
+Path for java installation '/usr/lib/jvm/openjdk-21' (Common Linux Locations) auto-detected does not contain a java executable
+Resolving global dependency management for project 'cumplimiento'
+Excluding []
+Excluding []
+Excluding []
+Excluding []
+Resolving global dependency management for project 'comun-datos'
+Excluding []
+Excluding []
+Excluding []
+Excluding []
+Resolving global dependency management for project 'comun-mensajeria'
+Excluding []
+Excluding []
+Resolving global dependency management for project 'comun-pruebas'
+Excluding []
+Excluding []
+Resolving global dependency management for project 'comun-web'
+Excluding []
+Excluding []
+Excluding []
+Excluding []
+Excluding []
+Excluding []
+Excluding []
+Tasks to be executed: [task ':plataforma:comun-dominio:compileJava', task ':plataforma:comun-datos:compileJava', task ':plataforma:comun-datos:processResources', task ':plataforma:comun-datos:classes', task ':plataforma:comun-datos:jar', task ':plataforma:comun-dominio:processResources', task ':plataforma:comun-dominio:classes', task ':plataforma:comun-dominio:jar', task ':plataforma:comun-mensajeria:compileJava', task ':plataforma:comun-mensajeria:processResources', task ':plataforma:comun-mensajeria:classes', task ':plataforma:comun-mensajeria:jar', task ':plataforma:comun-pruebas:compileJava', task ':plataforma:comun-pruebas:processResources', task ':plataforma:comun-pruebas:classes', task ':plataforma:comun-pruebas:jar', task ':plataforma:comun-web:compileJava', task ':plataforma:comun-web:erroresCatalogo', task ':plataforma:comun-web:processResources', task ':plataforma:comun-web:classes', task ':plataforma:comun-web:jar', task ':plataforma:comun-web:compileTestFixturesJava', task ':plataforma:comun-web:processTestFixturesResources', task ':plataforma:comun-web:testFixturesClasses', task ':plataforma:comun-web:testFixturesJar', task ':servicios:cumplimiento:generarServidorOpenApi', task ':servicios:cumplimiento:generateJooq', task ':servicios:cumplimiento:compileJava', task ':servicios:cumplimiento:processResources', task ':servicios:cumplimiento:classes', task ':servicios:cumplimiento:compileTestJava', task ':servicios:cumplimiento:processTestResources', task ':servicios:cumplimiento:testClasses', task ':servicios:cumplimiento:integrationTest']
+Tasks that were excluded: []
+Resolve mutations for :plataforma:comun-dominio:compileJava (Thread[#662,Execution worker Thread 3,5,main]) started.
+Resolve mutations for :plataforma:comun-pruebas:processResources (Thread[#661,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :plataforma:comun-mensajeria:processResources (Thread[#659,included builds,5,main]) started.
+Resolve mutations for :plataforma:comun-datos:processResources (Thread[#660,Execution worker,5,main]) started.
+:plataforma:comun-pruebas:processResources (Thread[#661,Execution worker Thread 2,5,main]) started.
+:plataforma:comun-datos:processResources (Thread[#660,Execution worker,5,main]) started.
+:plataforma:comun-mensajeria:processResources (Thread[#659,included builds,5,main]) started.
+:plataforma:comun-dominio:compileJava (Thread[#662,Execution worker Thread 3,5,main]) started.
+
+> Task :plataforma:comun-mensajeria:processResources UP-TO-DATE
+Caching disabled for task ':plataforma:comun-mensajeria:processResources' because:
+  Not worth caching
+Skipping task ':plataforma:comun-mensajeria:processResources' as it is up-to-date.
+Resolve mutations for :plataforma:comun-web:erroresCatalogo (Thread[#659,included builds,5,main]) started.
+:plataforma:comun-web:erroresCatalogo (Thread[#659,included builds,5,main]) started.
+
+> Task :plataforma:comun-datos:processResources UP-TO-DATE
+Caching disabled for task ':plataforma:comun-datos:processResources' because:
+  Not worth caching
+Skipping task ':plataforma:comun-datos:processResources' as it is up-to-date.
+
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+Caching disabled for task ':plataforma:comun-web:erroresCatalogo' because:
+  Gradle would require more information to cache this task
+Skipping task ':plataforma:comun-web:erroresCatalogo' as it is up-to-date.
+
+> Task :plataforma:comun-pruebas:processResources UP-TO-DATE
+Caching disabled for task ':plataforma:comun-pruebas:processResources' because:
+  Not worth caching
+Skipping task ':plataforma:comun-pruebas:processResources' as it is up-to-date.
+Resolve mutations for :plataforma:comun-web:processResources (Thread[#659,included builds,5,main]) started.
+Resolve mutations for :servicios:cumplimiento:generarServidorOpenApi (Thread[#661,Execution worker Thread 2,5,main]) started.
+:plataforma:comun-web:processResources (Thread[#659,included builds,5,main]) started.
+:servicios:cumplimiento:generarServidorOpenApi (Thread[#661,Execution worker Thread 2,5,main]) started.
+
+> Task :plataforma:comun-web:processResources UP-TO-DATE
+Caching disabled for task ':plataforma:comun-web:processResources' because:
+  Not worth caching
+Skipping task ':plataforma:comun-web:processResources' as it is up-to-date.
+Resolve mutations for :plataforma:comun-web:processTestFixturesResources (Thread[#659,included builds,5,main]) started.
+:plataforma:comun-web:processTestFixturesResources (Thread[#659,included builds,5,main]) started.
+
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+Skipping task ':plataforma:comun-web:processTestFixturesResources' as it has no source files and no previous output files.
+
+> Task :plataforma:comun-dominio:compileJava UP-TO-DATE
+Resolving global dependency management for project 'comun-dominio'
+Build cache key for task ':plataforma:comun-dominio:compileJava' is 0e2dc5773e779a891cfa9f20247b154c
+Skipping task ':plataforma:comun-dominio:compileJava' as it is up-to-date.
+No compile result for :plataforma:comun-dominio:compileJava
+No compile result for :plataforma:comun-dominio:compileJava
+No compile result for :plataforma:comun-dominio:compileJava
+work action resolve main (project ':plataforma:comun-dominio') (Thread[#659,included builds,5,main]) started.
+Resolve mutations for :plataforma:comun-datos:compileJava (Thread[#659,included builds,5,main]) started.
+Resolve mutations for :plataforma:comun-dominio:processResources (Thread[#660,Execution worker,5,main]) started.
+:plataforma:comun-dominio:processResources (Thread[#660,Execution worker,5,main]) started.
+:plataforma:comun-datos:compileJava (Thread[#659,included builds,5,main]) started.
+
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+Skipping task ':plataforma:comun-dominio:processResources' as it has no source files and no previous output files.
+Resolve mutations for :plataforma:comun-pruebas:compileJava (Thread[#662,Execution worker Thread 3,5,main]) started.
+Resolve mutations for :plataforma:comun-dominio:classes (Thread[#660,Execution worker,5,main]) started.
+:plataforma:comun-dominio:classes (Thread[#660,Execution worker,5,main]) started.
+:plataforma:comun-pruebas:compileJava (Thread[#662,Execution worker Thread 3,5,main]) started.
+
+> Task :plataforma:comun-dominio:classes UP-TO-DATE
+Skipping task ':plataforma:comun-dominio:classes' as it has no actions.
+Resolve mutations for :plataforma:comun-dominio:jar (Thread[#660,Execution worker,5,main]) started.
+:plataforma:comun-dominio:jar (Thread[#660,Execution worker,5,main]) started.
+
+> Task :plataforma:comun-dominio:jar UP-TO-DATE
+Caching disabled for task ':plataforma:comun-dominio:jar' because:
+  Not worth caching
+Skipping task ':plataforma:comun-dominio:jar' as it is up-to-date.
+work action resolve comun-dominio-1.0.0.jar (project ':plataforma:comun-dominio') (Thread[#660,Execution worker,5,main]) started.
+
+> Task :plataforma:comun-datos:compileJava UP-TO-DATE
+Build cache key for task ':plataforma:comun-datos:compileJava' is 15e464d894342061d5df96fa15c3d33a
+Skipping task ':plataforma:comun-datos:compileJava' as it is up-to-date.
+No compile result for :plataforma:comun-datos:compileJava
+No compile result for :plataforma:comun-datos:compileJava
+No compile result for :plataforma:comun-datos:compileJava
+work action resolve main (project ':plataforma:comun-datos') (Thread[#659,included builds,5,main]) started.
+Resolve mutations for :plataforma:comun-datos:classes (Thread[#659,included builds,5,main]) started.
+:plataforma:comun-datos:classes (Thread[#659,included builds,5,main]) started.
+
+> Task :plataforma:comun-datos:classes UP-TO-DATE
+Skipping task ':plataforma:comun-datos:classes' as it has no actions.
+Resolve mutations for :plataforma:comun-datos:jar (Thread[#659,included builds,5,main]) started.
+:plataforma:comun-datos:jar (Thread[#659,included builds,5,main]) started.
+
+> Task :plataforma:comun-datos:jar UP-TO-DATE
+Caching disabled for task ':plataforma:comun-datos:jar' because:
+  Not worth caching
+Skipping task ':plataforma:comun-datos:jar' as it is up-to-date.
+work action resolve comun-datos-1.0.0.jar (project ':plataforma:comun-datos') (Thread[#659,included builds,5,main]) started.
+Resolve mutations for :plataforma:comun-mensajeria:compileJava (Thread[#659,included builds,5,main]) started.
+:plataforma:comun-mensajeria:compileJava (Thread[#659,included builds,5,main]) started.
+
+> Task :plataforma:comun-pruebas:compileJava UP-TO-DATE
+Build cache key for task ':plataforma:comun-pruebas:compileJava' is 4c2573caf401b86e8888c26dac98c500
+Skipping task ':plataforma:comun-pruebas:compileJava' as it is up-to-date.
+No compile result for :plataforma:comun-pruebas:compileJava
+No compile result for :plataforma:comun-pruebas:compileJava
+No compile result for :plataforma:comun-pruebas:compileJava
+work action resolve main (project ':plataforma:comun-pruebas') (Thread[#662,Execution worker Thread 3,5,main]) started.
+Resolve mutations for :plataforma:comun-pruebas:classes (Thread[#662,Execution worker Thread 3,5,main]) started.
+:plataforma:comun-pruebas:classes (Thread[#662,Execution worker Thread 3,5,main]) started.
+
+> Task :plataforma:comun-pruebas:classes UP-TO-DATE
+Skipping task ':plataforma:comun-pruebas:classes' as it has no actions.
+Resolve mutations for :plataforma:comun-pruebas:jar (Thread[#662,Execution worker Thread 3,5,main]) started.
+:plataforma:comun-pruebas:jar (Thread[#662,Execution worker Thread 3,5,main]) started.
+
+> Task :plataforma:comun-pruebas:jar UP-TO-DATE
+Caching disabled for task ':plataforma:comun-pruebas:jar' because:
+  Not worth caching
+Skipping task ':plataforma:comun-pruebas:jar' as it is up-to-date.
+
+> Task :plataforma:comun-mensajeria:compileJava UP-TO-DATE
+Build cache key for task ':plataforma:comun-mensajeria:compileJava' is 6a56bd1ed49a32bd704a7e0106baca7a
+Skipping task ':plataforma:comun-mensajeria:compileJava' as it is up-to-date.
+No compile result for :plataforma:comun-mensajeria:compileJava
+No compile result for :plataforma:comun-mensajeria:compileJava
+No compile result for :plataforma:comun-mensajeria:compileJava
+work action resolve main (project ':plataforma:comun-mensajeria') (Thread[#659,included builds,5,main]) started.
+Resolve mutations for :plataforma:comun-mensajeria:classes (Thread[#659,included builds,5,main]) started.
+:plataforma:comun-mensajeria:classes (Thread[#659,included builds,5,main]) started.
+
+> Task :plataforma:comun-mensajeria:classes UP-TO-DATE
+Skipping task ':plataforma:comun-mensajeria:classes' as it has no actions.
+Resolve mutations for :plataforma:comun-web:compileJava (Thread[#660,Execution worker,5,main]) started.
+:plataforma:comun-web:compileJava (Thread[#660,Execution worker,5,main]) started.
+Resolve mutations for :plataforma:comun-mensajeria:jar (Thread[#659,included builds,5,main]) started.
+:plataforma:comun-mensajeria:jar (Thread[#659,included builds,5,main]) started.
+
+> Task :plataforma:comun-mensajeria:jar UP-TO-DATE
+Caching disabled for task ':plataforma:comun-mensajeria:jar' because:
+  Not worth caching
+Skipping task ':plataforma:comun-mensajeria:jar' as it is up-to-date.
+work action resolve comun-pruebas-1.0.0.jar (project ':plataforma:comun-pruebas') (Thread[#662,Execution worker Thread 3,5,main]) started.
+work action resolve comun-mensajeria-1.0.0.jar (project ':plataforma:comun-mensajeria') (Thread[#659,included builds,5,main]) started.
+
+> Task :plataforma:comun-web:compileJava UP-TO-DATE
+Build cache key for task ':plataforma:comun-web:compileJava' is 4370957ef2f9615bc6090d379ad116a3
+Skipping task ':plataforma:comun-web:compileJava' as it is up-to-date.
+No compile result for :plataforma:comun-web:compileJava
+No compile result for :plataforma:comun-web:compileJava
+No compile result for :plataforma:comun-web:compileJava
+work action resolve main (project ':plataforma:comun-web') (Thread[#662,Execution worker Thread 3,5,main]) started.
+Resolve mutations for :plataforma:comun-web:classes (Thread[#659,included builds,5,main]) started.
+:plataforma:comun-web:classes (Thread[#659,included builds,5,main]) started.
+
+> Task :plataforma:comun-web:classes UP-TO-DATE
+Skipping task ':plataforma:comun-web:classes' as it has no actions.
+Resolve mutations for :plataforma:comun-web:jar (Thread[#659,included builds,5,main]) started.
+:plataforma:comun-web:jar (Thread[#659,included builds,5,main]) started.
+
+> Task :plataforma:comun-web:jar UP-TO-DATE
+Caching disabled for task ':plataforma:comun-web:jar' because:
+  Not worth caching
+Skipping task ':plataforma:comun-web:jar' as it is up-to-date.
+work action resolve comun-web-1.0.0.jar (project ':plataforma:comun-web') (Thread[#659,included builds,5,main]) started.
+Resolve mutations for :plataforma:comun-web:compileTestFixturesJava (Thread[#659,included builds,5,main]) started.
+:plataforma:comun-web:compileTestFixturesJava (Thread[#659,included builds,5,main]) started.
+
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+Build cache key for task ':plataforma:comun-web:compileTestFixturesJava' is 787e689d0cc07ebe5de57283a4b276b2
+Skipping task ':plataforma:comun-web:compileTestFixturesJava' as it is up-to-date.
+No compile result for :plataforma:comun-web:compileTestFixturesJava
+No compile result for :plataforma:comun-web:compileTestFixturesJava
+No compile result for :plataforma:comun-web:compileTestFixturesJava
+work action resolve testFixtures (project ':plataforma:comun-web') (Thread[#660,Execution worker,5,main]) started.
+Resolve mutations for :plataforma:comun-web:testFixturesClasses (Thread[#662,Execution worker Thread 3,5,main]) started.
+:plataforma:comun-web:testFixturesClasses (Thread[#662,Execution worker Thread 3,5,main]) started.
+
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+Skipping task ':plataforma:comun-web:testFixturesClasses' as it has no actions.
+Resolve mutations for :plataforma:comun-web:testFixturesJar (Thread[#662,Execution worker Thread 3,5,main]) started.
+:plataforma:comun-web:testFixturesJar (Thread[#662,Execution worker Thread 3,5,main]) started.
+
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+Caching disabled for task ':plataforma:comun-web:testFixturesJar' because:
+  Not worth caching
+Skipping task ':plataforma:comun-web:testFixturesJar' as it is up-to-date.
+work action resolve comun-web-1.0.0-test-fixtures.jar (project ':plataforma:comun-web') (Thread[#662,Execution worker Thread 3,5,main]) started.
+
+> Task :servicios:cumplimiento:generarServidorOpenApi
+Build cache key for task ':servicios:cumplimiento:generarServidorOpenApi' is 496968ffc4529f9dd26df79732d99bcf
+Task ':servicios:cumplimiento:generarServidorOpenApi' is not up-to-date because:
+  No history is available.
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+Generating with dryRun=false
+No .openapi-generator-ignore file found.
+OpenAPI Generator: spring (server)
+Generator 'spring' is considered stable.
+----------------------------------
+Environment variable JAVA_POST_PROCESS_FILE not defined so the Java code may not be properly formatted. To define it, try 'export JAVA_POST_PROCESS_FILE="/usr/local/bin/clang-format -i"' (Linux/Mac)
+NOTE: To enable file post-processing, 'enablePostProcessFile' must be set to `true` (--enable-post-process-file for CLI).
+Invoker Package Name, originally not set, is now derived from api package name: bo.aportaya.cumplimiento.web
+Failed to get the schema name: null
+Inline schema created as EntradaDiligencia_documentos_inner. To have complete control of the model name, set the `title` field or use the modelNameMapping option (e.g. --model-name-mappings EntradaDiligencia_documentos_inner=NewModel,ModelA=NewModelA in CLI) or inlineSchemaNameMapping option (--inline-schema-name-mappings EntradaDiligencia_documentos_inner=NewModel,ModelA=NewModelA in CLI).
+Inline schema created as SalidaDiligencia_limitesNuevos_inner. To have complete control of the model name, set the `title` field or use the modelNameMapping option (e.g. --model-name-mappings SalidaDiligencia_limitesNuevos_inner=NewModel,ModelA=NewModelA in CLI) or inlineSchemaNameMapping option (--inline-schema-name-mappings SalidaDiligencia_limitesNuevos_inner=NewModel,ModelA=NewModelA in CLI).
+Inline schema created as EntradaPep_beneficiariosFinales_inner. To have complete control of the model name, set the `title` field or use the modelNameMapping option (e.g. --model-name-mappings EntradaPep_beneficiariosFinales_inner=NewModel,ModelA=NewModelA in CLI) or inlineSchemaNameMapping option (--inline-schema-name-mappings EntradaPep_beneficiariosFinales_inner=NewModel,ModelA=NewModelA in CLI).
+Inline schema created as SalidaAlcance_limitesSandbox. To have complete control of the model name, set the `title` field or use the modelNameMapping option (e.g. --model-name-mappings SalidaAlcance_limitesSandbox=NewModel,ModelA=NewModelA in CLI) or inlineSchemaNameMapping option (--inline-schema-name-mappings SalidaAlcance_limitesSandbox=NewModel,ModelA=NewModelA in CLI).
+Processing operation elevarDiligencia
+Processing operation confirmarSegundaRevisionDiligencia
+Processing operation declararPep
+Processing operation listarContratosVigentes
+Processing operation aceptarContrato
+Processing operation listarEventosDeRiesgo
+Processing operation registrarRiesgoOperativo
+Processing operation listarIncidentesDeSeguridad
+Processing operation registrarIncidente
+Processing operation reportarIncidente
+Processing operation notificarTitulares
+Processing operation consultarEfectoDeReclamos
+Processing operation listarBandejaDeReclamos
+Processing operation ingresarReclamoPropio
+Processing operation consultarReclamo
+Processing operation responderReclamo
+Processing operation listarBandejaDeAlertas
+Processing operation listarBandejaDeCasos
+Processing operation abrirCasoLft
+Processing operation obtenerCasoLft
+Processing operation decidirCasoLft
+Processing operation listarReportesRegulatorios
+Processing operation generarReporteRegulatorio
+Processing operation listarRequerimientosDeAutoridad
+Processing operation registrarRequerimientoDeAutoridad
+Processing operation listarPruebasDeContinuidad
+Processing operation registrarPruebaDeContinuidad
+Processing operation listarActasDeComite
+Processing operation sesionarComite
+Processing operation aprobarYEnviarReporte
+Processing operation responderRequerimientoDeAutoridad
+Processing operation verificarAlcance
+Processing operation cribarContraparte
+Processing operation consultarCribado
+Processing operation resolverCribado
+'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/api/v1]
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/api/v1]
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/ActaEnLista.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/AlertaDeOrigenLft.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/AlertaEnBandeja.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/AsistenteDeSesion.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/AsuntoDeSesion.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/CasoDeReclamo.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/CasoEnBandeja.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/CompromisoDeSesion.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/ContratoVigente.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/Cribado.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/Dinero.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EfectoDeReclamos.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaAceptacion.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaCasoLft.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaCribado.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaDecisionCasoLft.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaDiligencia.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaDiligenciaDocumentosInner.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaEnvioReporte.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaGeneracionReporte.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaIncidente.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaPep.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaPepBeneficiariosFinalesInner.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaPruebaDeContinuidad.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaReclamoPropio.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaRequerimientoDeAutoridad.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaResolucionDeCribado.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaRespuestaReclamo.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaRespuestaRequerimiento.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaRiesgoOperativo.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EntradaSesionDeComite.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/Error.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/EventoDeRiesgoEnLista.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/FichaDeCasoLft.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/FichaDeReclamo.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/IncidenteEnLista.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/InteresadosDeAsunto.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/PaginaDeActas.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/PaginaDeAlertas.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/PaginaDeCasos.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/PaginaDeEventosDeRiesgo.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/PaginaDeIncidentes.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/PaginaDePruebasDeContinuidad.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/PaginaDeReclamos.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/PaginaDeReportesRegulatorios.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/PaginaDeRequerimientos.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/PruebaDeContinuidadEnLista.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/ReclamoEnBandeja.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/ReporteRegulatorioEnLista.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/RequerimientoEnLista.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaAceptacion.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaActaDeComite.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaAlcance.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaAlcanceLimitesSandbox.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaCasoLft.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaDecisionCasoLft.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaDiligencia.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaDiligenciaLimitesNuevosInner.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaIncidente.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaPep.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaPruebaDeContinuidad.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaReclamoPropio.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaReporteRegulatorio.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaRequerimientoDeAutoridad.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaRespuestaReclamo.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/SalidaRiesgoOperativo.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/modelo/VotoDeSesion.java
+'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/api/v1]
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/CribadosApi.java
+'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/api/v1]
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/CumplimientoApi.java
+'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/api/v1]
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/LicenciaApi.java
+'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/api/v1]
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/ReclamosApi.java
+'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/api/v1]
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/UifApi.java
+'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/api/v1]
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/pom.xml
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/README.md
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/src/main/java/bo/aportaya/cumplimiento/web/generado/ApiUtil.java
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/.openapi-generator-ignore
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/.openapi-generator/VERSION
+writing file /home/user/wt/servicios/cumplimiento/build/generated/openapi/.openapi-generator/FILES
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/wt/servicios/cumplimiento/build/generated/openapi
+Stored cache entry for task ':servicios:cumplimiento:generarServidorOpenApi' with cache key 496968ffc4529f9dd26df79732d99bcf
+Resolve mutations for :servicios:cumplimiento:generateJooq (Thread[#662,Execution worker Thread 3,5,main]) started.
+:servicios:cumplimiento:generateJooq (Thread[#662,Execution worker Thread 3,5,main]) started.
+
+> Task :servicios:cumplimiento:generateJooq
+Custom actions are attached to task ':servicios:cumplimiento:generateJooq'.
+Caching disabled for task ':servicios:cumplimiento:generateJooq' because:
+  Gradle would require more information to cache this task
+Task ':servicios:cumplimiento:generateJooq' is not up-to-date because:
+  No history is available.
+No <inputCatalog/> was provided. Generating ALL available catalogs instead.
+License parameters       
+----------------------------------------------------------
+  Thank you for using jOOQ and jOOQ's code generator
+                         
+Database parameters      
+----------------------------------------------------------
+  dialect                : POSTGRES
+  URL                    : jdbc:postgresql://127.0.0.1:5433/pasanaku
+  target dir             : /home/user/wt/servicios/cumplimiento/build/generated/jooq
+  target package         : bo.aportaya.cumplimiento.generado
+  includes               : [.*]
+  excludes               : []
+  includeExcludeColumns  : false
+----------------------------------------------------------
+                         
+JavaGenerator parameters 
+----------------------------------------------------------
+annotations              
+  generated              : false
+  JPA                    : false
+  JPA version            : 
+  validation             : false
+  spring                 : false
+comments                 
+  comments               : true
+  on attributes          : true
+  on catalogs            : true
+  on columns             : true
+  on embeddables         : true
+  on keys                : true
+  on links               : true
+  on packages            : true
+  on parameters          : true
+  on queues              : true
+  on routines            : true
+  on schemas             : true
+  on sequences           : true
+  on tables              : true
+  on udts                : true
+sources                  
+  sources                : true
+  sources on views       : true
+global references        
+  global references      : true
+  catalogs               : true
+  domains                : true
+  indexes                : true
+  keys                   : true
+  links                  : true
+  queues                 : true
+  routines               : true
+  schemas                : true
+  sequences              : true
+  tables                 : true
+  udts                   : true
+object types             
+  daos                   : false
+  indexes                : true
+  instance fields        : true
+  interfaces             : false
+  interfaces (immutable) : false
+  javadoc                : true
+  keys                   : true
+  links                  : true
+  pojos                  : false
+  pojos (immutable)      : false
+  queues                 : true
+  records                : true
+  routines               : true
+  sequences              : true
+  sequenceFlags          : true
+  table-valued functions : true
+  tables                 : true
+  udts                   : true
+  relations              : true
+other                    
+  deprecated code        : false
+----------------------------------------------------------
+                         
+Generation remarks       
+----------------------------------------------------------
+                         
+----------------------------------------------------------
+Generating catalogs      : Total: 1
+ARRAYs fetched           : 0 (0 included, 0 excluded)
+Domains fetched          : 0 (0 included, 0 excluded)
+Tables fetched           : 54 (54 included, 0 excluded)
+Embeddables fetched      : 0 (0 included, 0 excluded)
+Enums fetched            : 0 (0 included, 0 excluded)
+Packages fetched         : 0 (0 included, 0 excluded)
+Routines fetched         : 0 (0 included, 0 excluded)
+Sequences fetched        : 0 (0 included, 0 excluded)
+No schema version is applied for catalog . Regenerating.
+                         
+Generating catalog       : DefaultCatalog.java
+==========================================================
+Comments fetched         : 54 (54 included, 0 excluded)
+Generating schemata      : Total: 1
+No schema version is applied for schema cumplimiento. Regenerating.
+Generating schema        : Cumplimiento.java
+----------------------------------------------------------
+UDTs fetched             : 0 (0 included, 0 excluded)
+Generating tables        
+Indexes fetched          : 159 (159 included, 0 excluded)
+Generating table         : AceptacionContrato.java [input=aceptacion_contrato, pk=pk_aceptacion_contrato]
+Generating table         : ActaComite.java [input=acta_comite, pk=pk_acta_comite]
+Generating table         : ActivoInformacion.java [input=activo_informacion, pk=pk_activo_informacion]
+Generating table         : AlertaCumplimiento.java [input=alerta_cumplimiento, pk=pk_alerta_cumplimiento]
+Generating table         : AlertaMonitoreoLft.java [input=alerta_monitoreo_lft, pk=pk_alerta_monitoreo_lft]
+Generating table         : BeneficiarioFinal.java [input=beneficiario_final, pk=pk_beneficiario_final]
+Generating table         : CalificacionRiesgoCliente.java [input=calificacion_riesgo_cliente, pk=pk_calificacion_riesgo_cliente]
+Generating table         : CapacitacionCumplimiento.java [input=capacitacion_cumplimiento, pk=pk_capacitacion_cumplimiento]
+Generating table         : CasoInvestigacionLft.java [input=caso_investigacion_lft, pk=pk_caso_investigacion_lft]
+Generating table         : CatalogoReporteRegulatorio.java [input=catalogo_reporte_regulatorio, pk=pk_catalogo_reporte_regulatorio]
+Generating table         : CoincidenciaLista.java [input=coincidencia_lista, pk=pk_coincidencia_lista]
+Generating table         : ComiteGobierno.java [input=comite_gobierno, pk=pk_comite_gobierno]
+Generating table         : ContratoAdhesion.java [input=contrato_adhesion, pk=pk_contrato_adhesion]
+Generating table         : ContratoTercero.java [input=contrato_tercero, pk=pk_contrato_tercero]
+Generating table         : ControlInterno.java [input=control_interno, pk=pk_control_interno]
+Generating table         : CribadoContraparte.java [input=cribado_contraparte, pk=pk_cribado_contraparte]
+Generating table         : DebidaDiligencia.java [input=debida_diligencia, pk=pk_debida_diligencia]
+Generating table         : DeclaracionOrigenFondos.java [input=declaracion_origen_fondos, pk=pk_declaracion_origen_fondos]
+Generating table         : DeclaracionPep.java [input=declaracion_pep, pk=pk_declaracion_pep]
+Generating table         : DesignacionRegulatoria.java [input=designacion_regulatoria, pk=pk_designacion_regulatoria]
+Generating table         : DesvioPerfil.java [input=desvio_perfil, pk=pk_desvio_perfil]
+Generating table         : DocumentoPublicado.java [input=documento_publicado, pk=pk_documento_publicado]
+Generating table         : EntornoPruebaRegulado.java [input=entorno_prueba_regulado, pk=pk_entorno_prueba_regulado]
+Generating table         : EnvioRegulatorio.java [input=envio_regulatorio, pk=pk_envio_regulatorio]
+Generating table         : EvaluacionRiesgoProducto.java [input=evaluacion_riesgo_producto, pk=pk_evaluacion_riesgo_producto]
+Generating table         : EvaluacionTercero.java [input=evaluacion_tercero, pk=pk_evaluacion_tercero]
+Generating table         : EventoConsumido.java [input=evento_consumido, pk=pk_cumplimiento_evtcons]
+Generating table         : EventoDominio.java [input=evento_dominio, pk=evento_dominio_pkey]
+Generating table         : EventoRiesgoOperativo.java [input=evento_riesgo_operativo, pk=pk_evento_riesgo_operativo]
+Generating table         : ExpedienteCliente.java [input=expediente_cliente, pk=pk_expediente_cliente]
+Generating table         : FactorRiesgoEvaluado.java [input=factor_riesgo_evaluado, pk=pk_factor_riesgo_evaluado]
+Generating table         : HallazgoAuditoria.java [input=hallazgo_auditoria, pk=pk_hallazgo_auditoria]
+Generating table         : IncidenteSeguridad.java [input=incidente_seguridad, pk=pk_incidente_seguridad]
+Generating table         : InstanciaReclamo.java [input=instancia_reclamo, pk=pk_instancia_reclamo]
+Generating table         : ListaRestrictivaExterna.java [input=lista_restrictiva_externa, pk=pk_lista_restrictiva_externa]
+Generating table         : MatrizRiesgoLft.java [input=matriz_riesgo_lft, pk=pk_matriz_riesgo_lft]
+Generating table         : ObservacionRegulatoria.java [input=observacion_regulatoria, pk=pk_observacion_regulatoria]
+Generating table         : OficialCumplimiento.java [input=oficial_cumplimiento, pk=pk_oficial_cumplimiento]
+Generating table         : PerfilTransaccional.java [input=perfil_transaccional, pk=pk_perfil_transaccional]
+Generating table         : PlanAccionRiesgo.java [input=plan_accion_riesgo, pk=pk_plan_accion_riesgo]
+Generating table         : PlanContinuidad.java [input=plan_continuidad, pk=pk_plan_continuidad]
+Generating table         : PoliticaInterna.java [input=politica_interna, pk=pk_politica_interna]
+Generating table         : PruebaContinuidad.java [input=prueba_continuidad, pk=pk_prueba_continuidad]
+Generating table         : PruebaControl.java [input=prueba_control, pk=pk_prueba_control]
+Generating table         : PuntoReclamo.java [input=punto_reclamo, pk=pk_punto_reclamo]
+Generating table         : ReclamoCliente.java [input=reclamo_cliente, pk=pk_reclamo_cliente]
+Generating table         : RegistroOperacionRelevante.java [input=registro_operacion_relevante, pk=pk_registro_operacion_relevante]
+Ambiguous key name       : The one-to-many key cumplimiento.fk_registro_operacion_relevante_operacion_inicio_ventana_id generates an inbound key method name registroOperacionRelevante on table cumplimiento.registro_operacion_relevante which conflicts with the previously generated key method name for key cumplimiento.fk_registro_operacion_relevante_operacion_inicio_ventana_id. Use a custom generator strategy to disambiguate the method names for ForeignKeyDefinition, InverseForeignKeyDefinition, and/or ManyToManyKeyDefinition, or simply turn off the feature. More information here:
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
+Generating table         : ReglaCumplimiento.java [input=regla_cumplimiento, pk=pk_regla_cumplimiento]
+Generating table         : ReglaMonitoreoLft.java [input=regla_monitoreo_lft, pk=pk_regla_monitoreo_lft]
+Generating table         : ReporteOperacionSospechosa.java [input=reporte_operacion_sospechosa, pk=pk_reporte_operacion_sospechosa]
+Generating table         : ReporteRegulatorio.java [input=reporte_regulatorio, pk=pk_reporte_regulatorio]
+Generating table         : RequerimientoAutoridad.java [input=requerimiento_autoridad, pk=pk_requerimiento_autoridad]
+Generating table         : RevisionPeriodicaKyc.java [input=revision_periodica_kyc, pk=pk_revision_periodica_kyc]
+Generating table         : Shedlock.java [input=shedlock, pk=shedlock_pkey]
+Tables generated         : Total: 629.772ms
+Generating table records 
+Generating record        : AceptacionContratoRecord.java
+Generating record        : ActaComiteRecord.java
+Generating record        : ActivoInformacionRecord.java
+Generating record        : AlertaCumplimientoRecord.java
+Generating record        : AlertaMonitoreoLftRecord.java
+Generating record        : BeneficiarioFinalRecord.java
+Generating record        : CalificacionRiesgoClienteRecord.java
+Generating record        : CapacitacionCumplimientoRecord.java
+Generating record        : CasoInvestigacionLftRecord.java
+Generating record        : CatalogoReporteRegulatorioRecord.java
+Generating record        : CoincidenciaListaRecord.java
+Generating record        : ComiteGobiernoRecord.java
+Generating record        : ContratoAdhesionRecord.java
+Generating record        : ContratoTerceroRecord.java
+Generating record        : ControlInternoRecord.java
+Generating record        : CribadoContraparteRecord.java
+Generating record        : DebidaDiligenciaRecord.java
+Generating record        : DeclaracionOrigenFondosRecord.java
+Generating record        : DeclaracionPepRecord.java
+Generating record        : DesignacionRegulatoriaRecord.java
+Generating record        : DesvioPerfilRecord.java
+Generating record        : DocumentoPublicadoRecord.java
+Generating record        : EntornoPruebaReguladoRecord.java
+Generating record        : EnvioRegulatorioRecord.java
+Generating record        : EvaluacionRiesgoProductoRecord.java
+Generating record        : EvaluacionTerceroRecord.java
+Generating record        : EventoConsumidoRecord.java
+Generating record        : EventoDominioRecord.java
+Generating record        : EventoRiesgoOperativoRecord.java
+Generating record        : ExpedienteClienteRecord.java
+Generating record        : FactorRiesgoEvaluadoRecord.java
+Generating record        : HallazgoAuditoriaRecord.java
+Generating record        : IncidenteSeguridadRecord.java
+Generating record        : InstanciaReclamoRecord.java
+Generating record        : ListaRestrictivaExternaRecord.java
+Generating record        : MatrizRiesgoLftRecord.java
+Generating record        : ObservacionRegulatoriaRecord.java
+Generating record        : OficialCumplimientoRecord.java
+Generating record        : PerfilTransaccionalRecord.java
+Generating record        : PlanAccionRiesgoRecord.java
+Generating record        : PlanContinuidadRecord.java
+Generating record        : PoliticaInternaRecord.java
+Generating record        : PruebaContinuidadRecord.java
+Generating record        : PruebaControlRecord.java
+Generating record        : PuntoReclamoRecord.java
+Generating record        : ReclamoClienteRecord.java
+Generating record        : RegistroOperacionRelevanteRecord.java
+Generating record        : ReglaCumplimientoRecord.java
+Generating record        : ReglaMonitoreoLftRecord.java
+Generating record        : ReporteOperacionSospechosaRecord.java
+Generating record        : ReporteRegulatorioRecord.java
+Generating record        : RequerimientoAutoridadRecord.java
+Generating record        : RevisionPeriodicaKycRecord.java
+Generating record        : ShedlockRecord.java
+Table records generated  : Total: 726.172ms, +96.399ms
+Generating table references
+Table refs generated     : Total: 727.502ms, +1.33ms
+Generating Keys          
+Keys generated           : Total: 735.399ms, +7.896ms
+Generating Indexes       
+Indexes generated        : Total: 743.641ms, +8.241ms
+Generation finished: cumplimiento: Total: 743.697ms, +0.056ms
+                         
+Affected files: 113      
+Modified files: 113      
+Removing excess files    
+Resolve mutations for :servicios:cumplimiento:compileJava (Thread[#661,Execution worker Thread 2,5,main]) started.
+:servicios:cumplimiento:compileJava (Thread[#661,Execution worker Thread 2,5,main]) started.
+
+> Task :servicios:cumplimiento:compileJava
+Loaded state for lock with ID 'compileClasspath'
+Loaded state for lock with ID 'compileClasspath'
+Loaded state for lock with ID 'annotationProcessor'
+Custom actions are attached to task ':servicios:cumplimiento:compileJava'.
+Build cache key for task ':servicios:cumplimiento:compileJava' is abf8e32853506d9c7f936f931844c2c5
+Task ':servicios:cumplimiento:compileJava' is not up-to-date because:
+  No history is available.
+The input changes require a full rebuild for incremental task ':servicios:cumplimiento:compileJava'.
+Compilation mode: in-process compilation
+Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
+Compiling with toolchain '/usr/lib/jvm/java-21-openjdk-amd64'.
+Compiling with JDK Java compiler API.
+Class dependency analysis for incremental compilation took 0.123 secs.
+Created classpath snapshot for incremental compilation in 0.016 secs.
+Stored cache entry for task ':servicios:cumplimiento:compileJava' with cache key abf8e32853506d9c7f936f931844c2c5
+Resolve mutations for :servicios:cumplimiento:processResources (Thread[#661,Execution worker Thread 2,5,main]) started.
+:servicios:cumplimiento:processResources (Thread[#661,Execution worker Thread 2,5,main]) started.
+
+> Task :servicios:cumplimiento:processResources
+Caching disabled for task ':servicios:cumplimiento:processResources' because:
+  Not worth caching
+Task ':servicios:cumplimiento:processResources' is not up-to-date because:
+  No history is available.
+Resolve mutations for :servicios:cumplimiento:classes (Thread[#661,Execution worker Thread 2,5,main]) started.
+:servicios:cumplimiento:classes (Thread[#661,Execution worker Thread 2,5,main]) started.
+
+> Task :servicios:cumplimiento:classes
+Skipping task ':servicios:cumplimiento:classes' as it has no actions.
+Resolve mutations for :servicios:cumplimiento:compileTestJava (Thread[#661,Execution worker Thread 2,5,main]) started.
+:servicios:cumplimiento:compileTestJava (Thread[#661,Execution worker Thread 2,5,main]) started.
+
+> Task :servicios:cumplimiento:compileTestJava
+Loaded state for lock with ID 'testCompileClasspath'
+Loaded state for lock with ID 'testCompileClasspath'
+Loaded state for lock with ID 'testAnnotationProcessor'
+Custom actions are attached to task ':servicios:cumplimiento:compileTestJava'.
+Build cache key for task ':servicios:cumplimiento:compileTestJava' is a9b580a74761def1a15f0210c7eb1ca9
+Task ':servicios:cumplimiento:compileTestJava' is not up-to-date because:
+  No history is available.
+The input changes require a full rebuild for incremental task ':servicios:cumplimiento:compileTestJava'.
+Compilation mode: in-process compilation
+Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
+Compiling with toolchain '/usr/lib/jvm/java-21-openjdk-amd64'.
+Compiling with JDK Java compiler API.
+Class dependency analysis for incremental compilation took 0.039 secs.
+Created classpath snapshot for incremental compilation in 0.034 secs.
+Stored cache entry for task ':servicios:cumplimiento:compileTestJava' with cache key a9b580a74761def1a15f0210c7eb1ca9
+Resolve mutations for :servicios:cumplimiento:processTestResources (Thread[#661,Execution worker Thread 2,5,main]) started.
+:servicios:cumplimiento:processTestResources (Thread[#661,Execution worker Thread 2,5,main]) started.
+
+> Task :servicios:cumplimiento:processTestResources
+Caching disabled for task ':servicios:cumplimiento:processTestResources' because:
+  Not worth caching
+Task ':servicios:cumplimiento:processTestResources' is not up-to-date because:
+  No history is available.
+Resolve mutations for :servicios:cumplimiento:testClasses (Thread[#661,Execution worker Thread 2,5,main]) started.
+:servicios:cumplimiento:testClasses (Thread[#661,Execution worker Thread 2,5,main]) started.
+
+> Task :servicios:cumplimiento:testClasses
+Skipping task ':servicios:cumplimiento:testClasses' as it has no actions.
+Resolve mutations for :servicios:cumplimiento:integrationTest (Thread[#661,Execution worker Thread 2,5,main]) started.
+:servicios:cumplimiento:integrationTest (Thread[#661,Execution worker Thread 2,5,main]) started.
+Gradle Test Executor 10 started executing tests.
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:cumplimiento:integrationTest
+Loaded state for lock with ID 'jacocoAgent'
+Loaded state for lock with ID 'jacocoAgent'
+Loaded state for lock with ID 'testRuntimeClasspath'
+Loaded state for lock with ID 'testRuntimeClasspath'
+Custom actions are attached to task ':servicios:cumplimiento:integrationTest'.
+Build cache key for task ':servicios:cumplimiento:integrationTest' is f979ca3ce6cdc0f9742a3dde472335e6
+Task ':servicios:cumplimiento:integrationTest' is not up-to-date because:
+  No history is available.
+Starting process 'Gradle Test Executor 10'. Working directory: /home/user/wt/servicios/cumplimiento Command: /usr/lib/jvm/java-21-openjdk-amd64/bin/java -Dapi.version=1.41 -Djunit.jupiter.execution.timeout.beforeall.method.default=600s -Djunit.jupiter.execution.timeout.default=120s -Dorg.gradle.internal.worker.tmpdir=/home/user/wt/servicios/cumplimiento/build/tmp/integrationTest/work -javaagent:/home/user/wt/servicios/cumplimiento/build/tmp/.cache/expanded/zip_27729b840c216bdc69a9315e04b27ab1/jacocoagent.jar=destfile=build/jacoco/integrationTest.exec,append=true,inclnolocationclasses=false,dumponexit=true,output=file,jmx=false -javaagent:/root/.gradle/caches/modules-2/files-2.1/org.mockito/mockito-core/5.17.0/f5fe5a2f94eb65f4f83ca0607bfe13ec0d9c6f3b/mockito-core-5.17.0.jar @/root/.gradle/.tmp/gradle-worker-classpath11491933698409246995txt -Xmx512m -Dfile.encoding=UTF-8 -Duser.country=US -Duser.language=en -Duser.variant -ea worker.org.gradle.process.internal.worker.GradleWorkerMain 'Gradle Test Executor 10'
+Successfully started process 'Gradle Test Executor 10'
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=43067 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+Gradle Test Executor 10 STANDARD_OUT
+    21:13:47.371 [Test worker] INFO com.tngtech.archunit.ArchConfiguration -- Reading ArchUnit properties from jar:file:/home/user/wt/plataforma/comun-pruebas/build/libs/comun-pruebas-1.0.0.jar!/archunit.properties
+
+CU05Test STANDARD_OUT
+    21:13:47.747 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+    21:13:47.751 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+    21:13:47.774 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+    21:13:48.023 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+    21:13:48.418 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+    21:13:48.420 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+    21:13:48.439 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+      Server Version: 29.9.3
+      API Version: 1.56
+      Operating System: Ubuntu 24.04.5 LTS
+      Total Memory: 16087 MB
+    21:13:48.547 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+    21:13:48.555 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+    21:13:48.718 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 34873e77326fb5ce9f2313a983b529796eac1955101e7191b141498f53eb57ea
+    21:13:49.018 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.470694945S
+    21:13:49.024 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+    21:13:49.024 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+    21:13:49.025 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+    21:13:49.025 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+    21:13:49.367 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: c5c5850fc35bc8285c836c715fffdb8b29a074b460b88c2fd7e37cd4e37fdf31
+    21:13:50.582 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.55663729S
+    21:13:50.583 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32782/pasanaku?loggerLevel=OFF)
+
+CU05Test > concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto STANDARD_OUT
+    21:13:55.973 [Test worker] INFO org.jooq.Constants -- 
+                                      
+    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+    @@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+    @@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+    @@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+    @@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+    @@@@@@@@@@        @@        @@@@@@@@@@
+    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+    @@@@@@@@@@        @@        @@@@@@@@@@
+    @@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+    @@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+    @@@@@@@@@@        @@  @  @  @@@@@@@@@@
+    @@@@@@@@@@        @@        @@@@@@@@@@
+    @@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+    21:13:55.975 [Test worker] INFO org.jooq.Constants -- 
+
+    jOOQ tip of the day: Different jOOQ editions support multiple RDBMS versions. Check out the complete list here: https://www.jooq.org/download/support-matrix
+
+    21:13:56.261 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+
+CUSelladoAppendOnlyRolRealTest > Dado un reporte GENERADO · Cuando avanza a APROBADO y a ENVIADO · Entonces se acepta; ya ENVIADO, UPDATE y DELETE se rechazan FAILED
+    org.jooq.exception.IntegrityConstraintViolationException: SQL [DO $$ BEGIN SET LOCAL session_replication_role = replica;
+      INSERT INTO cumplimiento.reporte_regulatorio (id, catalogo_reporte_id, periodo, fecha_corte, estado,
+                                                    fecha_limite)
+      VALUES ('89eaca49-80da-4845-afde-18076ee6b776', gen_random_uuid(), '2026-11', current_date, 'GENERADO', current_date + 10);
+    END $$]; ERROR: new row for relation "reporte_regulatorio" violates check constraint "ck_reporte_en_cero"
+      Detail: Failing row contains (89eaca49-80da-4845-afde-18076ee6b776, d679dede-0091-4b31-aaf6-68e20c13d53f, null, null, null, 2026-11, 2026-12-10, GENERADO, 0, f, 0.00, null, null, null, 2026-12-20, null).
+      Where: SQL statement "INSERT INTO cumplimiento.reporte_regulatorio (id, catalogo_reporte_id, periodo, fecha_corte, estado,
+                                                    fecha_limite)
+      VALUES ('89eaca49-80da-4845-afde-18076ee6b776', gen_random_uuid(), '2026-11', current_date, 'GENERADO', current_date + 10)"
+    PL/pgSQL function inline_code_block line 2 at SQL statement
+        at org.jooq_3.20.5.POSTGRES.debug(Unknown Source)
+        at app//org.jooq.impl.Tools.translate(Tools.java:3664)
+        at app//org.jooq.impl.Tools.translate(Tools.java:3654)
+        at app//org.jooq.impl.DefaultExecuteContext.sqlException(DefaultExecuteContext.java:847)
+        at app//org.jooq.impl.AbstractQuery.execute(AbstractQuery.java:363)
+        at app//org.jooq.impl.DefaultDSLContext.execute(DefaultDSLContext.java:1112)
+        at app//bo.aportaya.cumplimiento.CUSelladoAppendOnlyRolRealTest.sembrarReporte(CUSelladoAppendOnlyRolRealTest.java:54)
+        at app//bo.aportaya.cumplimiento.CUSelladoAppendOnlyRolRealTest.reporteSelladoDesdeEnviado(CUSelladoAppendOnlyRolRealTest.java:121)
+
+        Caused by:
+        org.postgresql.util.PSQLException: ERROR: new row for relation "reporte_regulatorio" violates check constraint "ck_reporte_en_cero"
+          Detail: Failing row contains (89eaca49-80da-4845-afde-18076ee6b776, d679dede-0091-4b31-aaf6-68e20c13d53f, null, null, null, 2026-11, 2026-12-10, GENERADO, 0, f, 0.00, null, null, null, 2026-12-20, null).
+          Where: SQL statement "INSERT INTO cumplimiento.reporte_regulatorio (id, catalogo_reporte_id, periodo, fecha_corte, estado,
+                                                        fecha_limite)
+          VALUES ('89eaca49-80da-4845-afde-18076ee6b776', gen_random_uuid(), '2026-11', current_date, 'GENERADO', current_date + 10)"
+        PL/pgSQL function inline_code_block line 2 at SQL statement
+            at app//org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2904)
+            at app//org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2589)
+            at app//org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:431)
+            at app//org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:534)
+            at app//org.postgresql.jdbc.PgStatement.execute(PgStatement.java:437)
+            at app//org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:196)
+            at app//org.postgresql.jdbc.PgPreparedStatement.execute(PgPreparedStatement.java:182)
+            at app//org.jooq.tools.jdbc.DefaultPreparedStatement.execute(DefaultPreparedStatement.java:219)
+            at app//org.jooq.impl.AbstractQuery.execute(AbstractQuery.java:459)
+            at app//org.jooq.impl.AbstractQuery.execute(AbstractQuery.java:349)
+            ... 3 more
+
+CUSelladoAppendOnlyRolRealTest > Dado un envio regulatorio · Cuando el rol del servicio intenta UPDATE o DELETE · Entonces se rechaza; el INSERT sigue permitido FAILED
+    org.jooq.exception.IntegrityConstraintViolationException: SQL [DO $$ BEGIN SET LOCAL session_replication_role = replica;
+      INSERT INTO cumplimiento.reporte_regulatorio (id, catalogo_reporte_id, periodo, fecha_corte, estado,
+                                                    fecha_limite)
+      VALUES ('7a077e00-9157-4b38-aad7-6c700ab0d9e9', gen_random_uuid(), '2026-11', current_date, 'APROBADO', current_date + 10);
+    END $$]; ERROR: new row for relation "reporte_regulatorio" violates check constraint "ck_reporte_en_cero"
+      Detail: Failing row contains (7a077e00-9157-4b38-aad7-6c700ab0d9e9, 4cc029a1-6b7c-45aa-af54-b9e7cdadc17b, null, null, null, 2026-11, 2026-12-10, APROBADO, 0, f, 0.00, null, null, null, 2026-12-20, null).
+      Where: SQL statement "INSERT INTO cumplimiento.reporte_regulatorio (id, catalogo_reporte_id, periodo, fecha_corte, estado,
+                                                    fecha_limite)
+      VALUES ('7a077e00-9157-4b38-aad7-6c700ab0d9e9', gen_random_uuid(), '2026-11', current_date, 'APROBADO', current_date + 10)"
+    PL/pgSQL function inline_code_block line 2 at SQL statement
+        at org.jooq_3.20.5.POSTGRES.debug(Unknown Source)
+        at app//org.jooq.impl.Tools.translate(Tools.java:3664)
+        at app//org.jooq.impl.Tools.translate(Tools.java:3654)
+        at app//org.jooq.impl.DefaultExecuteContext.sqlException(DefaultExecuteContext.java:847)
+        at app//org.jooq.impl.AbstractQuery.execute(AbstractQuery.java:363)
+        at app//org.jooq.impl.DefaultDSLContext.execute(DefaultDSLContext.java:1112)
+        at app//bo.aportaya.cumplimiento.CUSelladoAppendOnlyRolRealTest.sembrarReporte(CUSelladoAppendOnlyRolRealTest.java:54)
+        at app//bo.aportaya.cumplimiento.CUSelladoAppendOnlyRolRealTest.envioAppendOnly(CUSelladoAppendOnlyRolRealTest.java:100)
+
+        Caused by:
+        org.postgresql.util.PSQLException: ERROR: new row for relation "reporte_regulatorio" violates check constraint "ck_reporte_en_cero"
+          Detail: Failing row contains (7a077e00-9157-4b38-aad7-6c700ab0d9e9, 4cc029a1-6b7c-45aa-af54-b9e7cdadc17b, null, null, null, 2026-11, 2026-12-10, APROBADO, 0, f, 0.00, null, null, null, 2026-12-20, null).
+          Where: SQL statement "INSERT INTO cumplimiento.reporte_regulatorio (id, catalogo_reporte_id, periodo, fecha_corte, estado,
+                                                        fecha_limite)
+          VALUES ('7a077e00-9157-4b38-aad7-6c700ab0d9e9', gen_random_uuid(), '2026-11', current_date, 'APROBADO', current_date + 10)"
+        PL/pgSQL function inline_code_block line 2 at SQL statement
+            at app//org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2904)
+            at app//org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2589)
+            at app//org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:431)
+            at app//org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:534)
+            at app//org.postgresql.jdbc.PgStatement.execute(PgStatement.java:437)
+            at app//org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:196)
+            at app//org.postgresql.jdbc.PgPreparedStatement.execute(PgPreparedStatement.java:182)
+            at app//org.jooq.tools.jdbc.DefaultPreparedStatement.execute(DefaultPreparedStatement.java:219)
+            at app//org.jooq.impl.AbstractQuery.execute(AbstractQuery.java:459)
+            at app//org.jooq.impl.AbstractQuery.execute(AbstractQuery.java:349)
+            ... 3 more
+
+Gradle Test Executor 10 finished executing tests.
+
+> Task :servicios:cumplimiento:integrationTest FAILED
+
+29 tests completed, 2 failed
+Generating HTML test report...
+Finished generating test html results (0.007 secs) into: /home/user/wt/servicios/cumplimiento/build/reports/tests/integrationTest
+Finished generating test XML results (0.001 secs) into: /home/user/wt/servicios/cumplimiento/build/test-results/integrationTest
+Build 61d15fc2-adbf-481e-ba9c-59e2211c213c is closed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':servicios:cumplimiento:integrationTest'.
+> There were failing tests. See the report at: file:///home/user/wt/servicios/cumplimiento/build/reports/tests/integrationTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 25s
+33 actionable tasks: 7 executed, 26 up-to-date

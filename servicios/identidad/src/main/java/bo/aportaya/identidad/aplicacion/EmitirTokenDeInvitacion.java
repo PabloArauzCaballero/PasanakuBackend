@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.puertos.MembresiaEnGrupos;
 import bo.aportaya.identidad.infraestructura.SecretoDeInvitacion;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -32,12 +33,35 @@ public class EmitirTokenDeInvitacion {
     private final Reloj reloj;
     private final Ids ids;
     private final SecretoDeInvitacion secretos;
+    private final MembresiaEnGrupos grupos;
 
+    /** Sin pertenencia a grupos: solo para quien prueba la emision; {@link #exigirMiembro} falla cerrado. */
     public EmitirTokenDeInvitacion(Datos datos, Reloj reloj, Ids ids, SecretoDeInvitacion secretos) {
+        this(datos, reloj, ids, secretos, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public EmitirTokenDeInvitacion(
+            Datos datos, Reloj reloj, Ids ids, SecretoDeInvitacion secretos, MembresiaEnGrupos grupos) {
         this.datos = datos;
         this.reloj = reloj;
         this.ids = ids;
         this.secretos = secretos;
+        this.grupos = grupos;
+    }
+
+    /**
+     * F1.L4.M19 (IDCU-SEG-093): quien emite una invitacion a un grupo tiene que ser integrante vigente de ESE grupo. El
+     * permiso {@code GRUPO_ADMINISTRAR} dice que puede administrar grupos; no dice cuales. Se pregunta a {@code grupos}
+     * (con la sesion de quien llama) FUERA de la transaccion de emision: una llamada remota no se hace con una transaccion
+     * abierta. No miembro, miembro de otro grupo o grupos sin responder: 403 sin detalle.
+     */
+    public void exigirMiembro(UUID grupoId, ContextoSesion ctx) {
+        if (grupoId == null || grupos == null || !grupos.esMiembroVigente(grupoId, ctx.usuarioId())) {
+            BITACORA.warn("invitacion denegada: el emisor {} no es integrante del grupo {}", ctx.usuarioId(), grupoId);
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "El emisor no es integrante vigente de ese grupo");
+        }
     }
 
     @Transactional

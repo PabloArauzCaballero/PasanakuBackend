@@ -534,6 +534,11 @@ APPEND_ONLY = {
     # F1.L1.M08 (parte webhook): el aviso de la pasarela es el respaldo de una conciliacion; su resultado se agrega al
     # historial, nunca con UPDATE sobre el aviso.
     "webhook_pasarela", "historial_estado_webhook",
+    # F1.L4.M24 (IDCU-DATOS-047): el codigo solo INSERTA estas tres (TextoDeVerificacion/ConsumirInvitacion,
+    # AceptacionRepositorio, ReporteRegulatorioRepositorio.registrarEnvio): un intento de validacion, la aceptacion de un
+    # contrato y un envio al organismo son hechos; se corrigen con otra fila. Las que cambian de estado por diseno
+    # (consentimiento, reporte_regulatorio, caso_investigacion_lft) se sellan en su estado terminal: R-AUD-16.
+    "intento_validacion_token", "aceptacion_contrato", "envio_regulatorio",
 }
 
 # --- tablas particionadas por rango de fecha -----------------------------
@@ -642,6 +647,10 @@ CK_ESTRECHADOS = {
     # 2026-12-10: H3.S8.M3 (D21) — la comision no admite exenciones: sale el estado EXONERADO del devengo. Consulta previa:
     #   SELECT count(*) FROM tarifas.devengo_comision WHERE estado = 'EXONERADO';
     "devengo_comision": ["estado"],
+    # 2026-12-10: D34 (arts. 409, 410, 412 y 413 del Codigo Civil) — el recargo no se capitaliza: sale DIARIO_COMPUESTO de
+    # la politica de mora. Consulta previa (en TEST antes de promover; tiene que dar 0):
+    #   SELECT count(*) FROM aportes.politica_mora WHERE tipo_recargo = 'DIARIO_COMPUESTO';
+    "politica_mora": ["tipo_recargo"],
 }
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---

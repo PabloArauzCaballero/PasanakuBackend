@@ -147,9 +147,20 @@ public class SesionesController implements SesionesApi {
                 cuerpo.getRecurso() != null ? cuerpo.getRecurso().toString() : null,
                 cuerpo.getMonto(),
                 cuerpo.getMoneda() != null ? cuerpo.getMoneda().getValue() : null);
-        var d = atadura.isPresent()
-                ? stepUp.abrir(proposito, atadura, sesion.actual())
-                : stepUp.abrir(proposito, sesion.actual());
+        // F1.L4.M17: la ligadura de un retiro (cuenta, destino, monto, moneda, clave), los cinco o ninguno.
+        var li = cuerpo.getLigadura();
+        var ligadura = bo.aportaya.identidad.dominio.LigaduraDeRetiro.de(
+                proposito,
+                li == null ? null : li.getCuentaBilleteraId().toString(),
+                li == null ? null : li.getInstrumentoDestinoId().toString(),
+                li == null ? null : li.getMonto(),
+                li == null ? null : li.getMoneda().getValue(),
+                li == null ? null : li.getClaveIdempotencia());
+        var d = ligadura.isPresent()
+                ? stepUp.abrir(proposito, atadura, ligadura, sesion.actual())
+                : atadura.isPresent()
+                        ? stepUp.abrir(proposito, atadura, sesion.actual())
+                        : stepUp.abrir(proposito, sesion.actual());
         var salida = new bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp();
         salida.setDesafioId(d.id());
         salida.setExpiraEn(d.expiraEn().atOffset(java.time.ZoneOffset.UTC));

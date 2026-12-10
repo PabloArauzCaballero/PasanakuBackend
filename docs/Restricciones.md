@@ -87,6 +87,7 @@ fn_<dominio>_<accion>  función
 | R-AUD-13 | Cada línea del mayor va al debe o al haber, nunca a los dos, y nunca es negativa | Contabilidad · 91.2.2 (el signo lo da la cuenta, no el número) | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-AUD-14 | Un asiento en firme no recibe líneas nuevas: las líneas entran en la misma transacción que lo crea, y el cuadre se revalida desde cada línea | Contabilidad · 91.1.3 (se corrige con contra-asiento) | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-AUD-15 | Un asiento se reversa una sola vez: a lo sumo un contra-asiento por original | Contabilidad · 91.1.3 · idempotencia de dinero (91.1.4, 91.2.4) | [[CU-14 Reversar una transacción]] |
+| R-AUD-16 | Los estados terminales de identidad y cumplimiento quedan sellados: un consentimiento revocado, un reporte regulatorio enviado y un caso LFT cerrado no se vuelven a escribir ni se borran; los intentos de validación, las aceptaciones de contrato y los envíos regulatorios son append-only | Ley 393 · ASFI (prueba ante el regulador) · regla 91.1.3 (F1.L4.M24) | [[CU-05 Aceptar contrato de adhesión y tarifario]] |
 
 ```sql
 -- R-AUD-01 · append-only por privilegios, no por convención
@@ -370,6 +371,48 @@ CREATE UNIQUE INDEX uq_asiento_contable_reversa_unica
   ON asiento_contable (asiento_reversa_id)
   WHERE asiento_reversa_id IS NOT NULL;
 
+-- R-AUD-16 · estados terminales sellados (F1.L4.M24, IDCU-DATOS-047)
+--
+-- Tres tablas se actualizan por diseno mientras su hecho esta vivo, y dejan de poder cambiar cuando llega a su estado
+-- terminal; ningun rol del servicio las borra nunca. El UPDATE/DELETE sobre las que son solo hechos (intento de
+-- validacion de token, aceptacion de contrato, envio regulatorio) lo rechaza el REVOKE + trigger de R-AUD-01.
+--   * consentimiento: lo unico que cambia es `revocado_en`, una sola vez (NULL -> instante); revocado, queda sellado.
+--   * reporte_regulatorio: desde ENVIADO no se toca (el envio aceptado es lo que se le probo al organismo).
+--   * caso_investigacion_lft: desde CERRADO no se toca (la decision del revisor es la prueba del debido proceso).
+CREATE OR REPLACE FUNCTION fn_aud_sellar_terminal() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-AUD-16: % no se borra', TG_TABLE_NAME;
+  END IF;
+  IF TG_TABLE_NAME = 'consentimiento' THEN
+    IF OLD.revocado_en IS NOT NULL THEN
+      RAISE EXCEPTION 'R-AUD-16: un consentimiento revocado esta sellado';
+    END IF;
+    IF NEW.revocado_en IS NULL
+       OR to_jsonb(NEW) - 'revocado_en' IS DISTINCT FROM to_jsonb(OLD) - 'revocado_en' THEN
+      RAISE EXCEPTION 'R-AUD-16: de un consentimiento solo se escribe su revocacion (revocado_en)';
+    END IF;
+  ELSIF TG_TABLE_NAME = 'reporte_regulatorio' AND OLD.estado = 'ENVIADO' THEN
+    RAISE EXCEPTION 'R-AUD-16: un reporte regulatorio ENVIADO esta sellado';
+  ELSIF TG_TABLE_NAME = 'caso_investigacion_lft' AND OLD.estado = 'CERRADO' THEN
+    RAISE EXCEPTION 'R-AUD-16: un caso LFT CERRADO esta sellado';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_consentimiento_sellado ON identidad.consentimiento;
+CREATE TRIGGER tg_consentimiento_sellado
+  BEFORE UPDATE OR DELETE ON identidad.consentimiento
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_sellar_terminal();
+DROP TRIGGER IF EXISTS tg_reporte_regulatorio_sellado ON cumplimiento.reporte_regulatorio;
+CREATE TRIGGER tg_reporte_regulatorio_sellado
+  BEFORE UPDATE OR DELETE ON cumplimiento.reporte_regulatorio
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_sellar_terminal();
+DROP TRIGGER IF EXISTS tg_caso_investigacion_lft_sellado ON cumplimiento.caso_investigacion_lft;
+CREATE TRIGGER tg_caso_investigacion_lft_sellado
+  BEFORE UPDATE OR DELETE ON cumplimiento.caso_investigacion_lft
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_sellar_terminal();
+
 -- R-AUD-07 · un cierre de saldo por cuenta y día
 ALTER TABLE saldo_diario_billetera
   ADD CONSTRAINT uq_saldo_diario_cuenta_fecha UNIQUE (cuenta_billetera_id, fecha);
@@ -442,6 +485,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-34 | Una cuenta de billetera de tipo SOCIO_COMERCIAL lleva su socio y solo ella lo lleva; una viva por socio y moneda | Saldo por socio desde el mayor (regla 91.1.5) · ADR-065 | [[CU-148 Consultar las ventas y la billetera del socio]] |
 | R-BIL-35 | Un instrumento de fondeo es de una persona o de un socio, nunca de los dos ni de ninguno, y la cuenta del negocio es de un solo socio | Retiro a cuenta verificada (regla 91.3.3) · ADR-065 | [[CU-149 Retirar el saldo del socio]] |
 | R-BIL-37 | La comisión de Pasanaku en una orden de cobro es una línea aparte dentro del mismo QR: nunca negativa, nunca toda la orden (la cuota al pozo, `monto_exacto - monto_comision`, queda positiva: no sale del pozo) y, si es mayor que cero, trae la cotización de `tarifas` que la fijó | RN-18 · D21 (comisión única, sin descuentos ni exenciones, nunca del pozo) · regla 91.1 | [[CU-21 Cobrar el aporte del período]] |
+| R-BIL-38 | La retención de un retiro la cierra solo su orden: liberada únicamente si la orden está RECHAZADA, ejecutada únicamente si está PAGADA, y no vence mientras la orden esté viva | Nada del retiro se libera ni se gasta dos veces (F1.L4.M21, regla 91.1.5) | [[CU-13 Retener y liberar saldo]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -483,13 +527,17 @@ CREATE UNIQUE INDEX uq_cuenta_usuario_moneda
 CREATE UNIQUE INDEX uq_cuenta_grupo_moneda
   ON cuenta_billetera (grupo_id, moneda)
   WHERE tipo = 'GRUPO' AND estado <> 'CERRADA';
+-- D34 · el fondo del grupo tiene su propia billetera, una por grupo y moneda (el recargo cobrado va ahi)
+CREATE UNIQUE INDEX uq_cuenta_fondo_grupo_moneda
+  ON cuenta_billetera (grupo_id, moneda)
+  WHERE tipo = 'FONDO_GRUPO' AND estado <> 'CERRADA';
 
 -- R-BIL-05 · titularidad coherente con el tipo
 ALTER TABLE cuenta_billetera
   ADD CONSTRAINT ck_cuenta_titularidad CHECK (
       (tipo = 'USUARIO' AND usuario_id IS NOT NULL AND grupo_id IS NULL)
-   OR (tipo = 'GRUPO'   AND grupo_id  IS NOT NULL AND usuario_id IS NULL)
-   OR (tipo NOT IN ('USUARIO','GRUPO') AND usuario_id IS NULL AND grupo_id IS NULL)
+   OR (tipo IN ('GRUPO','FONDO_GRUPO') AND grupo_id IS NOT NULL AND usuario_id IS NULL)
+   OR (tipo NOT IN ('USUARIO','GRUPO','FONDO_GRUPO') AND usuario_id IS NULL AND grupo_id IS NULL)
   );
 
 -- R-BIL-06 · idempotencia extremo a extremo
@@ -839,9 +887,11 @@ ALTER TABLE retencion_saldo
   );
 
 -- R-BIL-08 · toda retención expira salvo orden de autoridad
+-- F1.L4.M21 · la retención de un retiro (referencia_tipo = 'ORDEN_RETIRO') no vence por política: la cierra su orden
+-- (R-BIL-38). Es la única excepción además de la orden de autoridad.
 ALTER TABLE retencion_saldo
   ADD CONSTRAINT ck_retencion_expira CHECK (
-      motivo = 'ORDEN_AUTORIDAD' OR expira_en IS NOT NULL
+      motivo = 'ORDEN_AUTORIDAD' OR expira_en IS NOT NULL OR COALESCE(referencia_tipo = 'ORDEN_RETIRO', FALSE)
   );
 
 -- R-BIL-09 · condiciones duras del retiro
@@ -1227,6 +1277,34 @@ ALTER TABLE nucleo_financiero.instrumento_fondeo
 ALTER TABLE aportes.orden_cobro
   ADD CONSTRAINT ck_orden_cobro_comision_aparte
   CHECK (monto_comision = 0 OR (monto_comision < monto_exacto AND cotizacion_comision_id IS NOT NULL));
+
+-- R-BIL-38 · la retención de un retiro la cierra solo su orden (F1.L4.M21, IDCU-DINERO-037)
+--
+-- Sin esto, el titular que pide un retiro podía cerrar su retención por el endpoint genérico y gastar la plata que ya
+-- salía hacia su cuenta (doble gasto), o la retención vencía por política con la orden todavía viva. Ahora la base
+-- decide: una retención referida por una orden de retiro solo pasa a LIBERADA/VENCIDA si la orden está RECHAZADA y a
+-- EJECUTADA si está PAGADA, sea quien sea el que escribe (API, trabajo programado o un UPDATE directo).
+CREATE OR REPLACE FUNCTION fn_bil_retencion_de_retiro() RETURNS trigger AS $$
+DECLARE v_orden TEXT;
+BEGIN
+  IF OLD.estado = 'VIGENTE' AND NEW.estado <> 'VIGENTE' THEN
+    SELECT estado INTO v_orden FROM orden_retiro WHERE retencion_id = NEW.id;
+    IF FOUND THEN
+      IF NEW.estado IN ('LIBERADA', 'VENCIDA') AND v_orden <> 'RECHAZADA' THEN
+        RAISE EXCEPTION 'R-BIL-38: la retencion de un retiro solo se libera si la orden esta RECHAZADA (esta %)', v_orden;
+      END IF;
+      IF NEW.estado = 'EJECUTADA' AND v_orden <> 'PAGADA' THEN
+        RAISE EXCEPTION 'R-BIL-38: la retencion de un retiro solo se ejecuta si la orden esta PAGADA (esta %)', v_orden;
+      END IF;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_retencion_de_retiro ON retencion_saldo;
+CREATE TRIGGER tg_retencion_de_retiro
+  BEFORE UPDATE OF estado ON retencion_saldo
+  FOR EACH ROW EXECUTE FUNCTION fn_bil_retencion_de_retiro();
 ```
 
 ---
@@ -1498,7 +1576,14 @@ ALTER TABLE version_parametro
 CREATE OR REPLACE FUNCTION fn_tar_version_parametro_coherente() RETURNS trigger AS $$
 DECLARE v_param RECORD;
 BEGIN
-  SELECT unidad, por_nivel INTO v_param FROM parametro_financiero WHERE id = NEW.parametro_id;
+  SELECT codigo, unidad, por_nivel INTO v_param FROM parametro_financiero WHERE id = NEW.parametro_id;
+  -- D34 (R-GRP-22): la tasa del recargo es a lo sumo 3 % mensual y su tope a lo sumo la cuota (100 %).
+  IF v_param.codigo = 'TASA_DE_RECARGO' AND NEW.valor > 3 THEN
+    RAISE EXCEPTION 'R-GRP-22: la tasa de recargo por mora no puede pasar de 3 por ciento mensual (art. 409 del Codigo Civil)';
+  END IF;
+  IF v_param.codigo = 'TOPE_DEL_RECARGO' AND NEW.valor > 100 THEN
+    RAISE EXCEPTION 'R-GRP-22: el tope del recargo no puede pasar de la cuota (art. 534 del Codigo Civil)';
+  END IF;
   IF (v_param.unidad = 'MONTO') <> (NEW.moneda IS NOT NULL) THEN
     RAISE EXCEPTION 'R-TAR-15: la moneda va si y solo si la unidad es MONTO';
   END IF;
@@ -2813,6 +2898,7 @@ ALTER TABLE evaluacion_riesgo_producto
 | R-GRP-18 | El plantel, el calendario y las reglas del sorteo se congelan al comprometerlo y no se reescriben | Transparencia · Evidencia oponible | [[CU-60 Sortear los turnos]] |
 | R-GRP-20 | El sorteo se compromete solo con el grupo `CONFORMADO` —todos los cupos ocupados, o iniciado por el organizador con al menos el 75 % (`ceil(0,75 × cupos_totales)`) y achicado a los ocupados— y con el primer aporte **acreditado** en cada cupo ocupado. Plata prometida no habilita el sorteo. *Histórica desde ADR-059 (2026-12-02): ya no hay sorteo; el orden se fija al iniciar por la calificación (R-GRP-21) y la cuota 1 nace al iniciar* | Confianza · Decisión del dueño 2026-10-30 | [[CU-60 Sortear los turnos]] · [[CU-21 Cobrar el aporte del período]] |
 | R-GRP-21 | El orden de cobro de un grupo iniciado desde 2026-12-02 sale de la calificación interna congelada al iniciar: una foto por cupo, con el puntaje usado (o sin historial) y sus factores, que no se reescribe | Transparencia · Decisión del usuario 2026-12-01/02 (ADR-059) | [[CU-137 Asignar el orden de cobro por calificación]] |
+| R-GRP-22 | El recargo por mora respeta el tope legal (D34, Código Civil arts. 409, 410, 412, 413 y 534): la política porcentual no pasa de 3 % mensual, el recargo no se capitaliza (no hay `DIARIO_COMPUESTO`) y todos los recargos de una cuota suman a lo sumo la cuota | Usura · Decisión de Pablo 2026-12-10 (D34), provisional hasta el asesor jurídico | [[CU-21 Cobrar el aporte del período]] · [[CU-132 Registrar, aprobar y congelar parámetros financieros]] |
 
 ```sql
 -- R-GRP-01 · una entrega por turno y por período
@@ -2849,6 +2935,36 @@ CREATE TRIGGER tg_deduccion_recalcula
 CREATE UNIQUE INDEX uq_obligacion_periodo_cupo
   ON obligacion_aporte (periodo_id, cupo_id)
   WHERE tipo = 'APORTE_PERIODICO' AND estado <> 'ANULADO';
+
+-- R-GRP-22 · tope legal del recargo por mora (D34): la política porcentual es a lo sumo 3 % mensual y todos los recargos
+-- de una cuota suman a lo sumo la cuota (art. 534). `DIARIO_COMPUESTO` ya no existe (art. 412): CK_ESTRECHADOS.
+ALTER TABLE politica_mora DROP CONSTRAINT IF EXISTS ck_politica_mora_tasa_legal;
+ALTER TABLE politica_mora
+  ADD CONSTRAINT ck_politica_mora_tasa_legal CHECK (
+      tipo_recargo <> 'PORCENTUAL' OR valor_recargo <= 3
+  );
+
+CREATE OR REPLACE FUNCTION fn_grp_recargo_no_supera_la_cuota() RETURNS trigger AS $$
+DECLARE v_cuota NUMERIC(14,2); v_recargos NUMERIC(14,2);
+BEGIN
+  IF NEW.tipo <> 'RECARGO_MORA' OR NEW.obligacion_origen_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT monto_esperado INTO v_cuota FROM obligacion_aporte WHERE id = NEW.obligacion_origen_id;
+  SELECT COALESCE(SUM(monto_esperado), 0) INTO v_recargos
+    FROM obligacion_aporte
+   WHERE obligacion_origen_id = NEW.obligacion_origen_id AND tipo = 'RECARGO_MORA'
+     AND estado <> 'ANULADO' AND id <> NEW.id;
+  IF v_cuota IS NOT NULL AND v_recargos + NEW.monto_esperado > v_cuota THEN
+    RAISE EXCEPTION 'R-GRP-22: los recargos de una cuota no pueden superar la cuota (art. 534 del Codigo Civil)';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_recargo_no_supera_la_cuota ON obligacion_aporte;
+CREATE TRIGGER tg_recargo_no_supera_la_cuota
+  BEFORE INSERT OR UPDATE OF monto_esperado, estado ON obligacion_aporte
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_recargo_no_supera_la_cuota();
 
 -- R-GRP-05 · un solo sorteo por grupo; el compromiso es inmutable
 ALTER TABLE sorteo_turnos
@@ -2930,7 +3046,7 @@ CREATE OR REPLACE FUNCTION fn_grp_validar_retiro_grupo() RETURNS trigger AS $$
 DECLARE v_tipo TEXT;
 BEGIN
   SELECT tipo INTO v_tipo FROM cuenta_billetera WHERE id = NEW.cuenta_billetera_id;
-  IF v_tipo = 'GRUPO' THEN
+  IF v_tipo IN ('GRUPO','FONDO_GRUPO') THEN
     RAISE EXCEPTION 'R-GRP-04: la cuenta de un grupo no admite retiros directos; use entrega_fondo';
   END IF;
   RETURN NEW;

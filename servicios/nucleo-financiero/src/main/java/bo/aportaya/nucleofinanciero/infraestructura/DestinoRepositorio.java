@@ -42,6 +42,11 @@ public class DestinoRepositorio {
         return cuentaEn(dsl, "grupo_id", grupoId, "GRUPO", moneda);
     }
 
+    /** D34 · la billetera del FONDO del grupo en esa moneda ({@code FONDO_GRUPO}, una por grupo), sea cual sea su estado. */
+    public Optional<UUID> cuentaDelFondoDelGrupoEn(DSLContext dsl, UUID grupoId, String moneda) {
+        return cuentaEn(dsl, "grupo_id", grupoId, "FONDO_GRUPO", moneda);
+    }
+
     private Optional<UUID> cuentaEn(DSLContext dsl, String columna, UUID valor, String tipo, String moneda) {
         return Optional.ofNullable(dsl.select(DSL.field("id", UUID.class))
                 .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))

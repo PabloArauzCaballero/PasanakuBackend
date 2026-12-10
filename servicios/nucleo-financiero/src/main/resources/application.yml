@@ -138,36 +138,39 @@ aportaya:
       # sin el, cada evento se rechaza sin marcarse y se reprocesa (nada se asienta mal).
       habilitado: ${CONSUMO_DE_SOCIOS_HABILITADO:false}
     # Cuenta logica -> codigo del plan, por moneda (ambiguedad A5, decision de contabilidad). Vacio = sin mapeo.
-    # El entorno TEST trae un mapeo SINTETICO (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json) con
-    # apto-produccion=false: con el perfil `production` y el consumo encendido, el arranque se NIEGA salvo que
-    # contabilidad entregue el mapeo real y alguien ponga CUENTAS_LOGICAS_APTO_PRODUCCION=true.
+    # H4.S1.M1: el arbol 9 SINTETICO se retiro. Todo mapea al plan MINIMO real (infra/seeders/minimos/01-plan-de-cuentas.json):
+    # FONDO_DE_GARANTIA -> 2.1.03 «Fondo de garantia — recursos de los grupos» (la misma que ya declara la billetera de sistema),
+    # POZO_GRUPO -> 2.1.02 (pasivo con los grupos) y DESEMBOLSO_CONFIRMADO -> 1.1.01 «Cuenta de custodia» (la plata sale de la
+    # custodia). No hay caja de la empresa (RN-18, regla 91.5): CAJA_EMPRESA no existe. SUPUESTO a confirmar con Contabilidad
+    # (ambiguedad A5): con el perfil `production` y el consumo encendido el arranque se NIEGA salvo que alguien ponga
+    # CUENTAS_LOGICAS_APTO_PRODUCCION=true despues de esa confirmacion.
     cuentas-logicas:
       apto-produccion: ${CUENTAS_LOGICAS_APTO_PRODUCCION:false}
       FONDO_DE_GARANTIA:
-        BOB: ${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:}
+        BOB: ${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:2.1.03}
         USD: ${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:}
       # F1.L5 (D24) · cuentas logicas del MODELO A que garantia propone en cobertura_aplicada, deuda_abonada, recargo_aplicado/anulado y
       # fondo_cerrado. SIN codigo por omision: el plan de cuentas real de estas cuatro lo confirma contabilidad (ambiguedad A5,
       # parametro sin fuente: no se inventa, 97.5.4). Mientras esten vacias cada evento se rechaza (AP-CU24-02), sin marcarse, y se
       # reprocesa cuando el mapeo exista: nada se asienta mal. El consumo entero sigue tras `consumo-de-asientos.habilitado`.
       FONDO_DEL_GRUPO:
-        BOB: ${CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB:}
+        BOB: ${CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB:2.1.03}
         USD: ${CUENTA_LOGICA_FONDO_DEL_GRUPO_USD:}
       POZO_DEL_GRUPO:
-        BOB: ${CUENTA_LOGICA_POZO_DEL_GRUPO_BOB:}
+        BOB: ${CUENTA_LOGICA_POZO_DEL_GRUPO_BOB:2.1.02}
         USD: ${CUENTA_LOGICA_POZO_DEL_GRUPO_USD:}
       CUENTA_POR_COBRAR_AL_MOROSO:
-        BOB: ${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB:}
+        BOB: ${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB:1.2.02}
         USD: ${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD:}
       CAJA_CUSTODIA_POR_LIQUIDAR:
-        BOB: ${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB:}
+        BOB: ${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB:1.1.02}
         USD: ${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD:}
       POZO_GRUPO:
-        BOB: ${CUENTA_LOGICA_POZO_GRUPO_BOB:}
+        BOB: ${CUENTA_LOGICA_POZO_GRUPO_BOB:2.1.02}
         USD: ${CUENTA_LOGICA_POZO_GRUPO_USD:}
       # entregas.desembolso_acreditado: la contrapartida del pozo cuando el proveedor CONFIRMA que salio hacia el beneficiario.
       DESEMBOLSO_CONFIRMADO:
-        BOB: ${CUENTA_LOGICA_DESEMBOLSO_BOB:}
+        BOB: ${CUENTA_LOGICA_DESEMBOLSO_BOB:1.1.01}
         USD: ${CUENTA_LOGICA_DESEMBOLSO_USD:}
       # aportes.aporte_cobrado: el saldo de los usuarios y el de los grupos son pasivo exigible, 2.1.01 y 2.1.02 del plan MINIMO
       # (infra/seeders/minimos/01-plan-de-cuentas.json, no del arbol sintetico 9). El plan solo tiene cuentas en BOB: en USD no hay
@@ -185,7 +188,7 @@ aportaya:
         BOB: ${CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB:1.2.01}
         USD: ${CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD:}
       INGRESO_COMISIONES:
-        BOB: ${CUENTA_LOGICA_INGRESO_COMISIONES_BOB:4.1}
+        BOB: ${CUENTA_LOGICA_INGRESO_COMISIONES_BOB:4.1.01}
         USD: ${CUENTA_LOGICA_INGRESO_COMISIONES_USD:}
       IMPUESTO_POR_PAGAR:
         BOB: ${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB:2.2.01}

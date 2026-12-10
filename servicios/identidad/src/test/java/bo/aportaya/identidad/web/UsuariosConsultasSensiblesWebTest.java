@@ -146,7 +146,7 @@ class UsuariosConsultasSensiblesWebTest {
 
             String cuerpo = mvc.perform(get("/usuarios/por-telefono")
                             .param("telefono", "+59171234567")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
+                            .with(Sesiones.como("SERVICIO_GRUPOS", "SERVICIO_GRUPOS")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.existe").value(true))
                     .andExpect(jsonPath("$.usuarioId").value(USUARIO.toString()))
@@ -169,7 +169,7 @@ class UsuariosConsultasSensiblesWebTest {
 
             mvc.perform(get("/usuarios/por-telefono")
                             .param("telefono", "+59171234567")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
+                            .with(Sesiones.como("SERVICIO_GRUPOS", "SERVICIO_GRUPOS")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.existe").value(false))
                     .andExpect(jsonPath("$.usuarioId").doesNotExist());

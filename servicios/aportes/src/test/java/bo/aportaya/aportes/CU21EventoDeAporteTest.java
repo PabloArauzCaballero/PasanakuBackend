@@ -175,13 +175,69 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
     void elEventoTrae_elTipo_deUnRecargo() {
         var usuario = fixtura.usuario();
         var vencida = fixtura.obligacion(usuario, "500.00", -10);
-        fixtura.politicaDeMora(vencida.grupoId(), 0, "PORCENTUAL", "5.00", "100.00");
+        fixtura.politicaDeMora(vencida.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
         var recargos = transaccion.execute(t -> cobroCU.generarRecargos(contextoDe(usuario)));
         UUID recargoId = recargos.obligacionesDeRecargo().get(0);
 
-        pagar(recargoId, "25.00", "cob-tipo-recargo", usuario);
+        pagar(recargoId, "15.00", "cob-tipo-recargo", usuario);
 
         assertThat(tipoEnElEvento(recargoId)).isEqualTo("RECARGO_MORA");
+    }
+
+    private String fondoNoAlcanzoEnElEvento(UUID recargoId) {
+        return dsl.fetchOne(
+                        "SELECT payload->>'fondoNoAlcanzo' FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
+                        recargoId)
+                .get(0, String.class);
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: D34 · el recargo de una cuota que el fondo NO cubrio sale con fondoNoAlcanzo=true: es de quien espero")
+    void elRecargoDeUnaCuotaSinCubrirVaAQuienEspero() {
+        var usuario = fixtura.usuario();
+        var vencida = fixtura.obligacion(usuario, "500.00", -10);
+        fixtura.politicaDeMora(vencida.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
+        UUID recargoId = transaccion
+                .execute(t -> cobroCU.generarRecargos(contextoDe(usuario)))
+                .obligacionesDeRecargo()
+                .get(0);
+
+        pagar(recargoId, "15.00", "cob-fondo-no-alcanzo", usuario);
+
+        assertThat(fondoNoAlcanzoEnElEvento(recargoId)).isEqualTo("true");
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: D34 · el recargo de una cuota que el fondo cubrio entera sale con fondoNoAlcanzo=false: es del fondo del grupo")
+    void elRecargoDeUnaCuotaCubiertaVaAlFondo() {
+        var usuario = fixtura.usuario();
+        var vencida = fixtura.obligacion(usuario, "500.00", -10);
+        fixtura.politicaDeMora(vencida.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
+        UUID recargoId = transaccion
+                .execute(t -> cobroCU.generarRecargos(contextoDe(usuario)))
+                .obligacionesDeRecargo()
+                .get(0);
+        // El fondo cubrio la cuota entera DESPUES de generado el recargo (el moroso se la debe al fondo).
+        dsl.execute(
+                "UPDATE aportes.obligacion_aporte SET monto_cubierto_garantia = monto_esperado WHERE id = ?",
+                vencida.id());
+
+        pagar(recargoId, "15.00", "cob-fondo-si-alcanzo", usuario);
+
+        assertThat(fondoNoAlcanzoEnElEvento(recargoId)).isEqualTo("false");
+    }
+
+    @Test
+    @DisplayName("cuadre: D34 · un aporte comun no lleva fondoNoAlcanzo: el campo es solo de un recargo")
+    void unAporteComunNoLoLleva() {
+        var usuario = fixtura.usuario();
+        var obligacion = fixtura.obligacion(usuario, "500.00", 10);
+
+        pagar(obligacion.id(), "500.00", "cob-aporte-sin-campo", usuario);
+
+        assertThat(fondoNoAlcanzoEnElEvento(obligacion.id())).isNull();
     }
 
     @Test
@@ -197,14 +253,14 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
         JsonNode pacto = new ObjectMapper().readTree(Files.readString(raiz.resolve(archivo), StandardCharsets.UTF_8));
         var usuario = fixtura.usuario();
         var vencida = fixtura.obligacion(usuario, "500.00", -10);
-        fixtura.politicaDeMora(vencida.grupoId(), 0, "PORCENTUAL", "5.00", "100.00");
+        fixtura.politicaDeMora(vencida.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
         UUID recargoId = transaccion
                 .execute(t -> cobroCU.generarRecargos(contextoDe(usuario)))
                 .obligacionesDeRecargo()
                 .get(0);
         pagar(
                 recargoId,
-                "25.00",
+                "15.00",
                 "cob-pacto-nucleo",
                 usuario,
                 Optional.of(new HechosDeGrupos.Rotulo(

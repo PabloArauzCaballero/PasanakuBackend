@@ -82,15 +82,7 @@ class StepUpV2ContratoConsumidoresTest {
                 .thenAnswer(i -> ((Function<Object, Object>) i.getArgument(1)).apply(null));
         accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), eq(operador))).thenReturn(Optional.of("TOTP"));
-        stepUp = new CU04StepUp(
-                datos,
-                accesos,
-                factor,
-                emisor,
-                org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
-                Duration.ofMinutes(5),
-                "aportaya-nucleo-financiero",
-                Duration.ofHours(24));
+        stepUp = bo.aportaya.identidad.DesafiosEnMemoria.stepUp(datos, accesos, factor, emisor, Duration.ofMinutes(5));
         entregas = new VerificadoresDeReferencia.Entregas(decodificadorDelConsumidor);
         nucleo = new VerificadoresDeReferencia.Nucleo(decodificadorDelConsumidor);
     }
@@ -224,15 +216,8 @@ class StepUpV2ContratoConsumidoresTest {
     @Test
     @DisplayName("invalido: vencida — emitida con vigencia minima, el consumidor la rechaza al pasar su exp")
     void vencida() throws Exception {
-        var corta = new CU04StepUp(
-                datos,
-                accesos,
-                factor,
-                emisor,
-                org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
-                Duration.ofSeconds(1),
-                "aportaya-nucleo-financiero",
-                Duration.ofHours(24));
+        var corta =
+                bo.aportaya.identidad.DesafiosEnMemoria.stepUp(datos, accesos, factor, emisor, Duration.ofSeconds(1));
         var atadura = AtaduraDeEvidencia.de(
                 "ADMIN", "aportaya-entregas", "AUTORIZAR_ENTREGA", entrega.toString(), "1500.00", "BOB");
         var d = corta.abrir("ADMIN", atadura, como(operador));
@@ -291,7 +276,8 @@ class StepUpV2ContratoConsumidoresTest {
                                         entrega.toString(),
                                         "1500.00",
                                         "BOB")
-                                .orElseThrow())
+                                .orElseThrow(),
+                        null)
                 .token();
         assertThat(entregas.validar(operador, jwt, pedido("AUTORIZAR_ENTREGA", entrega, "1500.00", "BOB")))
                 .isEmpty();

@@ -114,7 +114,7 @@ package "Obligacion de Aporte" {
     - id: UUID
     - grupoId: UUID <<null = politica global>>
     - diasGracia: Integer
-    - tipoRecargo: String <<FIJO | PORCENTUAL | DIARIO_COMPUESTO>>
+    - tipoRecargo: String <<FIJO | PORCENTUAL>>
     - valorRecargo: Decimal
     - topeRecargo: Decimal
     - diasParaMoraGrave: Integer

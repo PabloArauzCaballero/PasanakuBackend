@@ -31,6 +31,8 @@ class CableadoDelSegundoFactorTest {
     private final ApplicationContextRunner contexto = new ApplicationContextRunner()
             .withBean(RestClient.Builder.class, RestClient::builder)
             .withBean(VerificadorTotp.class, () -> totp)
+            .withBean(bo.aportaya.identidad.dominio.puertos.CodigosDeDesafio.class, CodigosEnMemoria::new)
+            .withBean(bo.aportaya.plataforma.dominio.Reloj.class, bo.aportaya.plataforma.dominio.Reloj::delSistema)
             .withUserConfiguration(
                     DesafioLocal.class,
                     DesafioPorTipo.class,

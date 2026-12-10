@@ -61,6 +61,7 @@ package "Entrega y Liquidacion" {
 
   enum MetodoDesembolso {
     TRANSFERENCIA_BANCARIA
+    ACH_INTERBANCARIA
     BILLETERA_MOVIL
     QR_ENVIO
     COMPENSACION_INTERNA

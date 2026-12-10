@@ -149,7 +149,17 @@ public class CU21CobrarAporte {
                     UUID.fromString(ctx.traza().id()));
 
             // El movimiento de dinero lo hace nucleo-financiero, no este servicio.
-            outbox.emitir(dsl, AvisoDeAporteCobrado.de(pagoId, obligacion, entrada, estadoNuevo, ctx));
+            outbox.emitir(
+                    dsl,
+                    AvisoDeAporteCobrado.de(
+                            pagoId,
+                            obligacion,
+                            entrada,
+                            estadoNuevo,
+                            "RECARGO_MORA".equals(obligacion.tipo())
+                                    ? obligaciones.fondoNoAlcanzo(dsl, obligacion.id())
+                                    : java.util.Optional.empty(),
+                            ctx));
             periodoRecaudado.siSeCompleto(
                     dsl,
                     periodoYaCompleto,

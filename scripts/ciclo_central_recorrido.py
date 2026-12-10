@@ -740,68 +740,41 @@ def paso6_entrega_y_desembolso(prep: dict) -> None:
     # --- operadores ---------------------------------------------------------------------------------------
     tok_tes, _ = ingresar(prep["ops"]["tesoreria"][0], prep["clave"], prep["huella"], prep["ops"]["tesoreria"][1], etiqueta="sesion TESORERIA")
     tok_rie, _ = ingresar(prep["ops"]["riesgos"][0], prep["clave"], prep["huella"], prep["ops"]["riesgos"][1], etiqueta="sesion RESPONSABLE_RIESGOS")
-    # --- CU-22: pozo completo ------------------------------------------------------------------------------
+    # --- D35: fondear, refondear, autorizar y emitir a mano estan RETIRADOS (410); el camino es la saga -------------------
+    # SUPUESTO a confirmar con Pablo: con `ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA=true` el sistema mide el pozo, autoriza y emite la
+    # orden por ACH (ACH_INTERBANCARIA simulado en TEST) y el banco simulado contesta con un aviso FIRMADO. Este recorrido
+    # comprueba (a) que las rutas manuales responden 410 y (b) que la entrega del turno llega sola a ENTREGADA. NO se corrio
+    # contra TEST en esta sesion (ver el reporte): sin el stack vivo, el resultado de P6 sigue sin observarse.
     fon = {"grupoId": gid, "periodoId": periodo_id, "turnoId": turno_id, "cupoId": cupo_id, "beneficiarioId": part_id,
-           "metodoDesembolso": "TRANSFERENCIA_BANCARIA", "fechaProgramada": (dt.date.today() + dt.timedelta(days=14)).isoformat()}
-    inv_f = http("POST", "/entregas/pozo-completo", token=tok_b, idem=True, cuerpo=fon, etiqueta="INVALIDO fondea el propio beneficiario")
-    kf = str(uuid.uuid4())
-    f1 = http("POST", "/entregas/pozo-completo", token=tok_tes, idem=kf, cuerpo=fon, etiqueta="CU-22 fondear pozo completo")
-    f2 = http("POST", "/entregas/pozo-completo", token=tok_tes, idem=kf, cuerpo=fon, etiqueta="REINTENTO misma clave (no crea otra)")
-    eid = f1.get("entregaId")
-    if not eid:
-        B.veredicto("P6", "FAIL", f"fondeo -> {f1.estado} {f1.get('codigo')} «{str(f1.get('mensaje'))[:100]}» (X-Request-Id={f1.traza})")
-        raise Detener()
-    inv_a = http("POST", f"/entregas/{eid}/autorizacion", token=tok_tes, etiqueta="INVALIDO autoriza TESORERIA (no ENTREGA_AUTORIZAR)")
-    aut = http("POST", f"/entregas/{eid}/autorizacion", token=tok_rie, etiqueta="CU-22 autorizar (RESPONSABLE_RIESGOS)")
-    eje = http("POST", f"/entregas/{eid}/ejecucion", token=tok_tes, cuerpo={"montoEntregado": f1.get("pozo")},
-               etiqueta="CU-22 ejecucion (RETIRADA en 2.2.0: el contrato dice 410)")
-    # --- CU-28: desembolso ----------------------------------------------------------------------------------
-    provs = http("GET", "/pagos/proveedores", token=CTX["tok_adm"], etiqueta="proveedores de pago")
-    lista = provs.cuerpo if isinstance(provs.cuerpo, list) else (provs.get("proveedores") or provs.get("items") or [])
-    prov = next((x.get("proveedorId") or x.get("id") for x in lista if x.get("codigo") == "ACH_INTERBANCARIA"), None)
-    des = {"entregaId": eid, "proveedorId": prov, "cuentaDestinoId": cid, "glosa": "Entrega turno 1 (ciclo central)", "saldoRetenido": True}
-    d_enf = http("POST", "/desembolsos", token=tok_tes, idem=True, cuerpo=des, etiqueta="INVALIDO desembolso con la cuenta en enfriamiento")
-    if cid and disp and disp.get("disponible") is False:
-        # DOBLE DE TIEMPO declarado (no hay reloj inyectable en el stack real): la ventana de enfriamiento ya paso.
-        sql(f"UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 minute' WHERE id = '{cid}'")
-        B.linea("  DOBLE de tiempo: fin del enfriamiento de la cuenta adelantado (bloqueada_hasta = now() - 1 min)")
-        CTX["doble_enfriamiento"] = True
-    d_ret = http("POST", "/desembolsos", token=tok_tes, idem=True, cuerpo={**des, "saldoRetenido": False}, etiqueta="INVALIDO saldoRetenido=false")
-    # OBSERVACION (regla 90.1.7): el servidor no comprueba la retencion; toma el booleano del cuerpo
-    # (DesembolsosController.java:104 -> CU28EmitirDesembolso.java:117). El recorrido manda true porque el pozo esta FONDEADO.
-    des = {**des, "saldoRetenido": True}
-    kd = str(uuid.uuid4())
-    d1 = http("POST", "/desembolsos", token=tok_tes, idem=kd, cuerpo=des, etiqueta="CU-28 emitir orden de desembolso")
-    d2 = http("POST", "/desembolsos", token=tok_tes, idem=kd, cuerpo=des, etiqueta="DUPLICADO misma clave")
-    d3 = http("POST", "/desembolsos", token=tok_tes, idem=True, cuerpo=des, etiqueta="INVALIDO segunda orden VIVA para la misma entrega")
-    resp = http("POST", f"/desembolsos/{d1.get('ordenId')}/respuesta", token=tok_tes, cuerpo={"iniciado": dt.datetime.now(dt.timezone.utc).isoformat(), "exitoso": True},
-                etiqueta="respuesta manual del proveedor (RETIRADA: el contrato dice 410)")
-    prov_activo = next((x.get("activo") for x in lista if x.get("codigo") == "ACH_INTERBANCARIA"), None)
-    entrega = sql(f"SELECT estado FROM entregas.entrega_fondo WHERE id = '{eid}'")
-    ordenes = uno(f"SELECT count(*) FROM entregas.orden_desembolso WHERE entrega_id = '{eid}'")
-    B.linea(f"  base: entrega.estado={entrega} · ordenes de desembolso de la entrega={ordenes}")
+           "metodoDesembolso": "ACH_INTERBANCARIA", "fechaProgramada": (dt.date.today() + dt.timedelta(days=14)).isoformat()}
+    ninguna = str(uuid.uuid4())
+    r_fon = http("POST", "/entregas/pozo-completo", token=tok_tes, idem=True, cuerpo=fon, etiqueta="RETIRADA fondear a mano (410 AP-CU22-24)")
+    r_ref = http("POST", f"/entregas/{ninguna}/refondeo", token=tok_tes, idem=True, etiqueta="RETIRADA refondear a mano (410 AP-CU22-25)")
+    r_aut = http("POST", f"/entregas/{ninguna}/autorizacion", token=tok_rie, etiqueta="RETIRADA autorizar a mano (410 AP-CU22-23)")
+    r_eje = http("POST", f"/entregas/{ninguna}/ejecucion", token=tok_tes, cuerpo={"montoEntregado": {"monto": "1.00", "moneda": "BOB"}},
+                 etiqueta="RETIRADA ejecutar a mano (410 AP-CU22-11)")
+    r_des = http("POST", "/desembolsos", token=tok_tes, idem=True, cuerpo={"entregaId": ninguna, "proveedorId": ninguna, "cuentaDestinoId": cid,
+                 "glosa": "retirada", "saldoRetenido": True}, etiqueta="RETIRADA emitir orden a mano (410 AP-CU28-25)")
+    # El camino automatico: se espera a que la saga y el banco simulado cierren la entrega del turno (hasta 3 minutos).
+    estado_entrega = ""
+    for _ in range(36):
+        estado_entrega = uno(f"SELECT estado FROM entregas.entrega_fondo WHERE turno_id = '{turno_id}'")
+        if estado_entrega == "ENTREGADA":
+            break
+        time.sleep(5)
+    ordenes = uno(f"SELECT count(*) FROM entregas.orden_desembolso o JOIN entregas.entrega_fondo e ON e.id = o.entrega_id WHERE e.turno_id = '{turno_id}'")
+    B.linea(f"  base: entrega.estado={estado_entrega} · ordenes de desembolso de la entrega={ordenes}")
     mayor_desde(marca, "asientos generados por P6")
     B.veredicto("P6·cuenta", "PASS" if ok_cuenta and ver and ver.estado == 200 and ajena.estado == 422 else "FAIL",
                 f"registro {reg.estado}, verificacion {ver.estado if ver else '-'} {ver.get('estado') if ver else ''}, disponible={disp.get('disponible') if disp else '-'}"
                 f" (enfriamiento); invalido cuenta ajena -> {ajena.estado} {ajena.get('codigo')}")
-    fondeo_ok = f1.estado in (200, 201) and f2.get("entregaId") == eid and f2.get("esNuevo") is False
-    aut_ok = aut.estado == 200 and inv_a.estado == 403 and inv_f.estado == 403
-    des_ok = d_ret.estado == 422 and d_enf.estado == 422 and d1.estado in (200, 201) and d2.get("ordenId") == d1.get("ordenId") and d2.get("esNueva") is False and ordenes == "1" and d3.estado in (409, 422)
-    det = (f"fondeo {f1.estado} {f1.get('estado')} pozo={((f1.get('pozo') or {}).get('monto'))} confirmado={((f1.get('confirmado') or {}).get('monto'))}, "
-           f"reintento mismo entregaId esNuevo={f2.get('esNuevo')}; autorizacion {aut.estado} (tesoreria {inv_a.estado}, beneficiario fondea {inv_f.estado}); "
-           f"ejecucion {eje.estado} {eje.get('codigo')}; desembolso {d1.estado} {d1.get('estado')} {d1.get('codigo') or ''}, duplicado mismo ordenId "
-           f"esNueva={d2.get('esNueva')}, segunda orden {d3.estado} {d3.get('codigo')}, enfriamiento {d_enf.estado} {d_enf.get('codigo')}, "
-           f"saldoRetenido=false {d_ret.estado} {d_ret.get('codigo')}")
-    if CTX.get("doble_enfriamiento"):
-        det += " [CONTRA DOBLE de tiempo del enfriamiento]"
-    B.veredicto("P6", "PASS" if (fondeo_ok and aut_ok and des_ok) else "FAIL", det)
-    est_orden = uno(f"SELECT estado FROM entregas.orden_desembolso WHERE id = '{d1.get('ordenId')}'")
-    B.veredicto("P6·acreditacion", "BLOCKED", f"la orden queda {est_orden} y la entrega {entrega[0][0] if entrega else '-'}: la unica via a ACREDITADA "
-                f"(y al asiento ENTREGA del mayor) es el webhook firmado del proveedor de desembolsos (F3.L2.M02), que no existe; la respuesta "
-                f"manual esta retirada -> {resp.estado} {resp.get('codigo')}. Proveedor ACH_INTERBANCARIA activo={prov_activo} y la orden igual "
-                f"quedo ENVIADA_A_PROVEEDOR (observacion)",
-                f"orden={est_orden} entrega={entrega[0][0] if entrega else '-'}; POST /desembolsos/{{id}}/respuesta {resp.estado} {resp.get('codigo')}")
-    CTX["pozo"] = ((f1.get("pozo") or {}).get("monto"))
+    retiradas = all(r.estado == 410 for r in (r_fon, r_ref, r_aut, r_eje, r_des))
+    B.veredicto("P6", "PASS" if (retiradas and estado_entrega == "ENTREGADA" and ordenes == "1") else "FAIL",
+                f"manuales retiradas (410): fondear {r_fon.estado} {r_fon.get('codigo')}, refondear {r_ref.estado} {r_ref.get('codigo')}, "
+                f"autorizar {r_aut.estado} {r_aut.get('codigo')}, ejecutar {r_eje.estado} {r_eje.get('codigo')}, emitir {r_des.estado} {r_des.get('codigo')}; "
+                f"entrega del turno {estado_entrega} con {ordenes} orden(es) [CONTRA el ACH_INTERBANCARIA SIMULADO, no contra un banco]")
+    f1 = {}
+    CTX["pozo"] = uno(f"SELECT monto_bolsa_bruto::text FROM entregas.entrega_fondo WHERE turno_id = '{turno_id}'")
 
 
 def cuadre_final(prep: dict) -> None:
@@ -1104,8 +1077,6 @@ PASOS = [("P1", paso1_alta_y_kyc), ("P2", paso2_organizador_y_grupo), ("P3", pas
 ESPERADOS = {  # paso: (estado, firma exacta, defecto que lo explica)
     "P4b·verificacion publica": ("FAIL", "GET /publico/sorteos/{id}/verificacion 200 verifica=False metodo=NO_DISPONIBLE ordenCoincide=False; "
                                          "GET /grupos/sorteos/{id}/paquete 422 AP-DOM-01", "B2 Consultas.paqueteDelSorteo sin transaccion"),
-    "P6·acreditacion": ("BLOCKED", "orden=ENVIADA_A_PROVEEDOR entrega=AUTORIZADA; POST /desembolsos/{id}/respuesta 410 AP-CU28-08",
-                        "sin webhook firmado del proveedor de desembolsos (F3.L2.M02)"),
     "Traza": ("FAIL", "aportes=si kafka=si nucleo=sin-traza", "B5 el consumidor Kafka de nucleo-financiero no toma el trace_id"),
 }
 

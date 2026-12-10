@@ -146,6 +146,17 @@ class GruposPorHttpPactoContratoTest {
     }
 
     @Test
+    @DisplayName(
+            "pacto v2 (F1.L4.M19) · el emisor de una invitacion: integrante vigente pasa; no integrante, grupos caido o sin respuesta es un no")
+    void emisorMiembro() {
+        assertThat(cliente().esMiembroVigente(GRUPO, USUARIO)).isTrue();
+        assertThat(cliente().esMiembroVigente(GRUPO, AJENO)).isFalse();
+        estadoForzado = 503;
+        cuerpoForzado = "{}";
+        assertThat(cliente().esMiembroVigente(GRUPO, USUARIO)).isFalse();
+    }
+
+    @Test
     @DisplayName("pacto · productor: grupos.yaml publica la operacion GET con el campo comparten que el pacto asume")
     void gruposPublicaLaOperacion() throws IOException {
         String yaml = Files.readString(

@@ -84,6 +84,11 @@ ALTER TABLE identidad.cuenta_servicio
   ADD CONSTRAINT fk_cuenta_servicio_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE identidad.desafio_step_up DROP CONSTRAINT IF EXISTS fk_desafio_step_up_usuario_id;
+ALTER TABLE identidad.desafio_step_up
+  ADD CONSTRAINT fk_desafio_step_up_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE identidad.direccion_usuario DROP CONSTRAINT IF EXISTS fk_direccion_usuario_usuario_id;
 ALTER TABLE identidad.direccion_usuario
   ADD CONSTRAINT fk_direccion_usuario_usuario_id
@@ -288,6 +293,11 @@ ALTER TABLE identidad.token_verificacion DROP CONSTRAINT IF EXISTS fk_token_veri
 ALTER TABLE identidad.token_verificacion
   ADD CONSTRAINT fk_token_verificacion_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE identidad.tope_de_consulta DROP CONSTRAINT IF EXISTS fk_tope_de_consulta_usuario_id;
+ALTER TABLE identidad.tope_de_consulta
+  ADD CONSTRAINT fk_tope_de_consulta_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE identidad.usuario_interno DROP CONSTRAINT IF EXISTS fk_usuario_interno_usuario_id;
 ALTER TABLE identidad.usuario_interno
