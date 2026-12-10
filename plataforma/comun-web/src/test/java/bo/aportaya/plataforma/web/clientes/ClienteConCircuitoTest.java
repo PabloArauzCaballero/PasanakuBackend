@@ -166,7 +166,7 @@ class ClienteConCircuitoTest {
         var cliente = cliente(levantar(), 150);
         demoraDelCuerpoMs = 600;
 
-        // TEST, 2026-12-10: identidad contesto las cabeceras y tardo en el cuerpo; grupos respondio 500 al invitar.
+        // TEST, 2026-12-10: el dependido contesto las cabeceras y tardo en el cuerpo; grupos respondio 500 al invitar.
         assertThat(cliente.consultar("/x", Ok.class)).isEmpty();
         assertThat(cliente.consultarPorCuerpo("/x", java.util.Map.of("a", 1), Ok.class))
                 .isEmpty();
