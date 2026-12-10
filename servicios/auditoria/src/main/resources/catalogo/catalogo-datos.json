@@ -20307,6 +20307,12 @@
       },
       {
        "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
+      },
+      {
+       "servicio": "cumplimiento",
        "metodo": "GET",
        "ruta": "/reclamos/usuarios/{usuarioId}/efecto",
        "operationId": "consultarEfectoDeReclamos"
@@ -21352,6 +21358,12 @@
       },
       {
        "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
+      },
+      {
+       "servicio": "cumplimiento",
        "metodo": "GET",
        "ruta": "/reclamos/usuarios/{usuarioId}/efecto",
        "operationId": "consultarEfectoDeReclamos"
@@ -21903,6 +21915,12 @@
        "metodo": "GET",
        "ruta": "/reclamos",
        "operationId": "listarBandejaDeReclamos"
+      },
+      {
+       "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
       },
       {
        "servicio": "cumplimiento",
@@ -24085,6 +24103,12 @@
       },
       {
        "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
+      },
+      {
+       "servicio": "cumplimiento",
        "metodo": "GET",
        "ruta": "/reclamos/usuarios/{usuarioId}/efecto",
        "operationId": "consultarEfectoDeReclamos"
@@ -24506,6 +24530,12 @@
        "metodo": "GET",
        "ruta": "/reclamos",
        "operationId": "listarBandejaDeReclamos"
+      },
+      {
+       "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
       },
       {
        "servicio": "cumplimiento",
@@ -25936,6 +25966,12 @@
        "metodo": "GET",
        "ruta": "/reclamos",
        "operationId": "listarBandejaDeReclamos"
+      },
+      {
+       "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
       },
       {
        "servicio": "cumplimiento",
@@ -77884,6 +77920,12 @@
       },
       {
        "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
+      },
+      {
+       "servicio": "cumplimiento",
        "metodo": "GET",
        "ruta": "/reclamos/usuarios/{usuarioId}/efecto",
        "operationId": "consultarEfectoDeReclamos"
@@ -90016,6 +90058,12 @@
        "metodo": "GET",
        "ruta": "/reclamos",
        "operationId": "listarBandejaDeReclamos"
+      },
+      {
+       "servicio": "cumplimiento",
+       "metodo": "POST",
+       "ruta": "/reclamos/propios",
+       "operationId": "ingresarReclamoPropio"
       },
       {
        "servicio": "cumplimiento",
