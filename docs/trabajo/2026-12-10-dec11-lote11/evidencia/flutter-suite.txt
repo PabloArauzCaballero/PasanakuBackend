@@ -1,0 +1,11 @@
+# flutter test completo (apps/movil, Flutter 3.44.8 en Linux) — salida literal recortada
+05:46 +2351 ~1 -21: Some tests failed.
+
+# con --dart-define=PAGOS_DE_PRUEBA=true (como lo corre el CI, ci.yml:851) los 20 fallos de recarga/cuenta de cobro pasan:
+00:08 +49: All tests passed!  (panel_de_pago_simulado, cobro_de_recarga, mi_cuenta_de_cobro, pantalla_recargar, h5_recarga_qr_visual)
+
+# el unico fallo que queda, sin relacion con este cambio (no toca rutas ni su inventario):
+test/capturas/rediseno/inventario_test.dart: Expected: empty  Actual: Set:['/pasanaku/unirse/pendiente']
+
+# flutter analyze: No issues found!   dart format --set-exit-if-changed lib test: exit 0
+# goldens de la pantalla del codigo del correo regenerados con --update-goldens en Linux (h10_alta_correo_visual_test, 6 casos: claro y oscuro, 360/412/600 dp, texto 130 %) y MIRADOS

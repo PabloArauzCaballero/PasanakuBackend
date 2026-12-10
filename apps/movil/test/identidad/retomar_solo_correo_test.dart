@@ -253,32 +253,21 @@ void main() {
     });
 
     testWidgets(
-      'correo con cuenta terminada: no retoma, ofrece iniciar sesión',
+      'F1.L4.M13 · correo con cuenta terminada: el servidor responde igual (202), '
+      'la app sigue al paso del código y ofrece «Ya tengo una cuenta»',
       (tester) async {
+        // El servidor ya no dice si el correo tiene cuenta (sin enumeración): contesta lo mismo que para un correo
+        // libre; al dueño le llega un aviso por correo. El escenario ya responde 202.
         final e = await abrir(tester);
-        e.adaptador.onPost(
-          _pedir,
-          (s) => s.reply(422, {
-            'codigo': 'AP-CU01-03',
-            'mensaje': 'Ya hay una cuenta con ese correo.',
-            'trazaId': 't-cuenta',
-            'detalle': {'campo': 'correo'},
-          }),
-          data: Matchers.any,
-        );
         await escribirCorreo(tester, _correo);
         await enviar(tester);
         await tester.pumpAndSettle();
 
-        expect(e.alta.paso, PasoAlta.cuenta);
-        expect(e.alta.verificacionCorreoId, isNull);
-        expect(
-          find.text(TextosContinuarAlta.cuentaExistenteTitulo),
-          findsOneWidget,
-        );
-        final iniciar = find.text(TextosContinuarAlta.iniciarSesion);
-        await tester.ensureVisible(iniciar);
-        await tester.tap(iniciar);
+        expect(e.alta.verificacionCorreoId, _id);
+        expect(find.text(TextosIdentidad.yaTengoCuenta), findsOneWidget);
+        final ingresar = find.text(TextosIdentidad.yaTengoCuenta);
+        await tester.ensureVisible(ingresar);
+        await tester.tap(ingresar);
         await tester.pumpAndSettle();
         expect(find.text(TextosContinuarAlta.enviarCodigo), findsNothing);
         expect(find.text(TextosContinuarAlta.enlace), findsOneWidget);

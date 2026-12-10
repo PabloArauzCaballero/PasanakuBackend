@@ -117,6 +117,11 @@ String mensajeDe(
     };
     if (mensajeCorreo != null) return mensajeCorreo;
   }
+  if (contexto == ContextoErrorApi.subidaDeExpediente &&
+      codigo == 'AP-CU01-08') {
+    return 'Esta verificación ya se resolvió y tus fotos anteriores no se '
+        'reemplazan. Si hace falta rehacerla, iniciá una verificación nueva.';
+  }
   if (contexto == ContextoErrorApi.registro && codigo == 'AP-CU01-11') {
     return 'Confirmá el código de correo antes de crear la cuenta.';
   }
