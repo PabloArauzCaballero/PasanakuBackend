@@ -67,7 +67,7 @@ class _Contenido extends StatelessWidget {
             hito: datos.racha!.hito,
             rota: datos.racha!.rota,
           ),
-        if (datos.avance != null) ...[
+        if (datos.hayAvance) ...[
           const SizedBox(height: Espacio.s4),
           _AvanceDelGrupo(avance: datos.avance!),
         ],
@@ -77,7 +77,7 @@ class _Contenido extends StatelessWidget {
             header: true,
             child: Text(
               TextosDeRacha.seccionInsignias,
-              style: Tipo.titulo.copyWith(color: t.text),
+              style: Tipo.cuerpoFuerte.copyWith(color: t.text),
             ),
           ),
           const SizedBox(height: Espacio.s3),
@@ -177,9 +177,7 @@ class _FilaDeInsignia extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                insignia.conseguida
-                    ? Icons.verified
-                    : Icons.lock_outline,
+                insignia.conseguida ? Icons.verified : Icons.lock_outline,
                 color: insignia.conseguida ? t.accentTexto : t.text3,
               ),
               const SizedBox(width: Espacio.s3),

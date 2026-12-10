@@ -52,8 +52,11 @@ class RachaYAvance {
   final List<InsigniaDeLaPersona> insignias;
   final AvanceDelGrupo? avance;
 
+  /// Un grupo sin cupos (total 0) no tiene avance que contar: no se pinta «0 de 0 pagaron».
+  bool get hayAvance => avance != null && avance!.total > 0;
+
   /// Vacío de verdad: sin racha, sin insignias y sin avance no hay nada que mostrar.
-  bool get vacio => racha == null && insignias.isEmpty && avance == null;
+  bool get vacio => racha == null && insignias.isEmpty && !hayAvance;
 }
 
 /// Quien sabe la racha, las insignias y el avance del grupo. Hoy NO existe un endpoint que los

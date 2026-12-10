@@ -31,9 +31,24 @@ class GrupoPerfectoResilienciaTest extends BaseDeTransparencia {
     private final PuntualidadDelCiclo doble = grupoId -> respuesta.get();
     private final LogroDeGrupoRepositorio logros = new LogroDeGrupoRepositorio();
 
+    private static org.springframework.beans.factory.ObjectProvider<PuntualidadDelCiclo> proveedor(
+            PuntualidadDelCiclo doble) {
+        var fabrica = new org.springframework.beans.factory.support.StaticListableBeanFactory();
+        if (doble != null) {
+            fabrica.addBean("puntualidad", doble);
+        }
+        return fabrica.getBeanProvider(PuntualidadDelCiclo.class);
+    }
+
     private OtorgarGrupoPerfecto servicio() {
         return new OtorgarGrupoPerfecto(
-                new Datos(dsl), transaccion, doble, logros, new Outbox("transparencia"), Reloj.delSistema(), MINIMO);
+                new Datos(dsl),
+                transaccion,
+                proveedor(doble),
+                logros,
+                new Outbox("transparencia"),
+                Reloj.delSistema(),
+                MINIMO);
     }
 
     private static Map<UUID, List<Periodo>> todos(Periodo... deLaTercera) {
@@ -130,5 +145,16 @@ class GrupoPerfectoResilienciaTest extends BaseDeTransparencia {
         respuesta.set(Optional.empty());
         assertThat(servicio().procesar(fondoCerrado(sinDatos))).isEqualTo(Resultado.SIN_DATOS_DE_PUNTUALIDAD);
         assertThat(logrosDe(sinDatos)).isZero();
+
+        // Sin adaptador (hoy no existe el productor real) tampoco se decide: se reintenta.
+        var sinAdaptador = new OtorgarGrupoPerfecto(
+                new Datos(dsl),
+                transaccion,
+                proveedor(null),
+                logros,
+                new Outbox("transparencia"),
+                Reloj.delSistema(),
+                MINIMO);
+        assertThat(sinAdaptador.procesar(fondoCerrado(sinDatos))).isEqualTo(Resultado.SIN_DATOS_DE_PUNTUALIDAD);
     }
 }

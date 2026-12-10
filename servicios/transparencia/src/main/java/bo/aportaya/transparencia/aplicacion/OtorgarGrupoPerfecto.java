@@ -53,7 +53,7 @@ public class OtorgarGrupoPerfecto {
 
     private final Datos datos;
     private final TransactionTemplate transaccion;
-    private final PuntualidadDelCiclo puntualidad;
+    private final org.springframework.beans.factory.ObjectProvider<PuntualidadDelCiclo> puntualidad;
     private final LogroDeGrupoRepositorio logros;
     private final Outbox outbox;
     private final Reloj reloj;
@@ -63,7 +63,7 @@ public class OtorgarGrupoPerfecto {
     public OtorgarGrupoPerfecto(
             Datos datos,
             TransactionTemplate transaccion,
-            PuntualidadDelCiclo puntualidad,
+            org.springframework.beans.factory.ObjectProvider<PuntualidadDelCiclo> puntualidad,
             LogroDeGrupoRepositorio logros,
             Outbox outbox,
             Reloj reloj,
@@ -81,7 +81,17 @@ public class OtorgarGrupoPerfecto {
         ContextoSesion ctx =
                 ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         // La puntualidad se pregunta FUERA de la transaccion (llamada remota).
-        var periodos = puntualidad.de(e.grupoId());
+        // Sin adaptador del dueno (todavia no existe) o sin respuesta: no se decide, se reintenta.
+        var fuente = puntualidad.getIfAvailable();
+        java.util.Optional<
+                        java.util.Map<
+                                UUID, java.util.List<bo.aportaya.transparencia.dominio.RachaDePuntualidad.Periodo>>>
+                periodos;
+        try {
+            periodos = fuente == null ? java.util.Optional.empty() : fuente.de(e.grupoId());
+        } catch (RuntimeException caido) {
+            periodos = java.util.Optional.empty();
+        }
         if (periodos.isEmpty()) {
             return Resultado.SIN_DATOS_DE_PUNTUALIDAD;
         }
