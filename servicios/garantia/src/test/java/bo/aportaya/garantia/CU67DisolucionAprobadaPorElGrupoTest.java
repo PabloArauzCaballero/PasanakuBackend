@@ -70,7 +70,7 @@ class CU67DisolucionAprobadaPorElGrupoTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "correcto · acuerdo DISOLUCION APROBADO: nace la disolucion con la masa de los duenos y causal ACUERDO")
+            "Dado un acuerdo de disolución APROBADO por el grupo y los dueños de las cifras respondiendo · Cuando garantia recibe el acuerdo resuelto · Entonces nace la disolución con causal ACUERDO y la masa que dicen los dueños")
     void aprobadaSeEjecuta() {
         var e = fixtura.escenario(fixtura.usuario());
         var otro = fixtura.otroParticipante(e.grupoId());
@@ -87,7 +87,7 @@ class CU67DisolucionAprobadaPorElGrupoTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "limite · el evento repetido no duplica; sin quorum (EXPIRADO/RECHAZADO) o de otro tipo no se ejecuta nada")
+            "Dado un acuerdo de disolución ya ejecutado, o uno EXPIRADO, RECHAZADO o de otro tipo · Cuando garantia recibe el acuerdo resuelto · Entonces no se ejecuta nada nuevo: sin quórum nunca se disuelve")
     void repetidoYNoAprobados() {
         var e = fixtura.escenario(fixtura.usuario());
         var otro = fixtura.otroParticipante(e.grupoId());
@@ -108,7 +108,7 @@ class CU67DisolucionAprobadaPorElGrupoTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "invalido · los duenos no responden (vacio, caidos o sin adaptador): 503 reintentable y no se guarda nada")
+            "Dado un acuerdo de disolución APROBADO y los dueños de las cifras sin responder · Cuando garantia recibe el acuerdo resuelto · Entonces responde 503 reintentable y no se guarda nada")
     void duenosCaidos() {
         var e = fixtura.escenario(fixtura.usuario());
         var evento = acuerdo(e.grupoId(), "APROBADO", "DISOLUCION");

@@ -12,20 +12,20 @@
 ## H1 — Cierre de filas
 **CA:** cada fila tiene su estado real con salida literal en `evidencia/`.
 **DoD:** `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-10-dec7-corrimp-a/PLAN.md`
-**Estado:** EN CURSO
+**Estado:** A MEDIAS
 
 ### H1.S1 — Filas
 | ID | Microtarea (fila origen) | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | H3.S1.M5 · confirmado del pozo cuadrado contra el mayor (puerto + doble) | CUADRA / DIFIERE / SIN_MAYOR; vacío nunca es CUADRA | `integrationTest --tests '*CU132RecaudoTest'` | HECHO contra doble |
 | H1.S1.M2 | H3.S1.M6 · pago tardío: primero la deuda con el fondo, luego la cuota, sobrante a la billetera | suma del reparto = pago; garantia caída falla cerrado | `test --tests '*AplicacionDelPagoTardioTest'` | HECHO contra doble |
-| H1.S1.M3 | H3.S2.M2 · endpoint del aviso firmado del proveedor de desembolso | firma inválida 401; duplicado no repite efecto | prueba web dirigida | TODO |
-| H1.S1.M4 | H3.S2.M1 · entrega sin pasos humanos | pozo completo → autoriza y emite sola | prueba dirigida | TODO |
-| H1.S1.M5 | H3.S1.M3 · compensación y DLT del aporte QR | ver origen | prueba dirigida | TODO |
-| H1.S1.M6 | H3.S1.M4 · pago automático opcional | ver origen | prueba dirigida | TODO |
-| H1.S1.M7 | H3.S4.M5 · votaciones del reemplazo por invitación | ver origen | prueba dirigida | TODO |
-| H1.S1.M8 | H1.S2.M2 · campos del cliente retirados de los DTO | ver origen | prueba dirigida | TODO |
-| H1.S1.M9 | H1.S2.M3 · matriz negativa: huecos | ver origen | `verificar_matriz_negativa.py` | TODO |
+| H1.S1.M3 | H3.S2.M2 · endpoint del aviso firmado del proveedor de desembolso | firma inválida 401; duplicado no repite efecto | prueba web dirigida | HECHO contra doble |
+| H1.S1.M4 | H3.S2.M1 · entrega sin pasos humanos | pozo completo → autoriza y emite sola | prueba dirigida | A MEDIAS |
+| H1.S1.M5 | H3.S1.M3 · compensación y DLT del aporte QR | ver origen | prueba dirigida | HECHO |
+| H1.S1.M6 | H3.S1.M4 · pago automático opcional | ver origen | prueba dirigida | A MEDIAS |
+| H1.S1.M7 | H3.S4.M5 · votaciones del reemplazo por invitación | ver origen | prueba dirigida | HECHO contra doble |
+| H1.S1.M8 | H1.S2.M2 · campos del cliente retirados de los DTO | ver origen | prueba dirigida | A MEDIAS |
+| H1.S1.M9 | H1.S2.M3 · matriz negativa: huecos | ver origen | `verificar_matriz_negativa.py` | A MEDIAS |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
