@@ -91,14 +91,18 @@ class CU25ApelacionTest extends BaseDeGarantia {
 
         assertThat(salida.estado()).isEqualTo("RECHAZADA");
         assertThat(contar(
-                        "SELECT count(*)::int FROM garantia.apelacion_sancion a JOIN garantia.sancion s ON s.id = a.sancion_id"
-                                + " WHERE s.registro_id = ? AND a.resuelta_por = ? AND a.estado = 'RECHAZADA'",
+                        """
+                        SELECT count(*)::int FROM garantia.apelacion_sancion a JOIN garantia.sancion s ON s.id = a.sancion_id
+                        WHERE s.registro_id = ? AND a.resuelta_por = ? AND a.estado = 'RECHAZADA'
+                        """,
                         c.expedienteId(),
                         otra.usuarioId()))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.apelacion_resuelta'"
-                                + " AND payload::jsonb->>'expedienteId' = ?",
+                        """
+                        SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.apelacion_resuelta'
+                        AND payload::jsonb->>'expedienteId' = ?
+                        """,
                         c.expedienteId().toString()))
                 .isEqualTo(1);
     }
@@ -115,8 +119,10 @@ class CU25ApelacionTest extends BaseDeGarantia {
                         c.quienResolvioElDescargo())),
                 "otra persona");
         assertThat(contar(
-                        "SELECT count(*)::int FROM garantia.apelacion_sancion a JOIN garantia.sancion s ON s.id = a.sancion_id"
-                                + " WHERE s.registro_id = ? AND a.estado = 'PRESENTADA'",
+                        """
+                        SELECT count(*)::int FROM garantia.apelacion_sancion a JOIN garantia.sancion s ON s.id = a.sancion_id
+                        WHERE s.registro_id = ? AND a.estado = 'PRESENTADA'
+                        """,
                         c.expedienteId()))
                 .as("la apelacion sigue abierta")
                 .isEqualTo(1);

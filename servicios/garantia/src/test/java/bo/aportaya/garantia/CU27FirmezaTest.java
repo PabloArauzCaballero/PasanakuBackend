@@ -78,8 +78,10 @@ class CU27FirmezaTest extends BaseDeGarantia {
                 .as("ninguna restriccion antes de FIRME")
                 .isZero();
         assertThat(contar(
-                        "SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.usuario_restringido'"
-                                + " AND payload::jsonb->>'usuarioId' = ?",
+                        """
+                        SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.usuario_restringido'
+                        AND payload::jsonb->>'usuarioId' = ?
+                        """,
                         c.usuario().toString()))
                 .as("ni evento que otro servicio pueda leer como sancion")
                 .isZero();
@@ -190,8 +192,10 @@ class CU27FirmezaTest extends BaseDeGarantia {
 
         seRestringe(c);
         assertThat(contar(
-                        "SELECT count(*)::int FROM garantia.sancion WHERE registro_id = ? AND estado = 'FIRME'"
-                                + " AND firme_en IS NOT NULL",
+                        """
+                        SELECT count(*)::int FROM garantia.sancion WHERE registro_id = ? AND estado = 'FIRME'
+                        AND firme_en IS NOT NULL
+                        """,
                         c.expedienteId()))
                 .isEqualTo(1);
     }
