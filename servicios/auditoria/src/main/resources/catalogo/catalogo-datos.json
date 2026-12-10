@@ -11019,6 +11019,11 @@
      ]
     },
     {
+     "casoDeUso": "CU-91",
+     "titulo": "Firmar y rescindir el contrato de organizador",
+     "endpoints": []
+    },
+    {
      "casoDeUso": "CU-95",
      "titulo": "Definir una regla de automatización",
      "endpoints": [
@@ -17963,6 +17968,18 @@
        "metodo": "GET",
        "ruta": "/reputacion/etapas/de-personas",
        "operationId": "consultarEtapasDePersonas"
+      }
+     ]
+    },
+    {
+     "casoDeUso": "CU-90",
+     "titulo": "Postular a organizador y habilitarse",
+     "endpoints": [
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+       "operationId": "comprobarDiligenciaReforzada"
       }
      ]
     }
@@ -37810,6 +37827,11 @@
        "operationId": "iniciarDisolucion"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-92",
+     "titulo": "Evaluar el desempeño del organizador",
+     "endpoints": []
     }
    ]
   },
@@ -49492,6 +49514,23 @@
      "endpoints": []
     },
     {
+     "casoDeUso": "CU-90",
+     "titulo": "Postular a organizador y habilitarse",
+     "endpoints": [
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+       "operationId": "comprobarDiligenciaReforzada"
+      }
+     ]
+    },
+    {
+     "casoDeUso": "CU-91",
+     "titulo": "Firmar y rescindir el contrato de organizador",
+     "endpoints": []
+    },
+    {
      "casoDeUso": "CU-136",
      "titulo": "Gobernar las cuentas de servicio con credencial de un solo uso",
      "endpoints": []
@@ -54805,6 +54844,18 @@
      ]
     },
     {
+     "casoDeUso": "CU-90",
+     "titulo": "Postular a organizador y habilitarse",
+     "endpoints": [
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+       "operationId": "comprobarDiligenciaReforzada"
+      }
+     ]
+    },
+    {
      "casoDeUso": "CU-134",
      "titulo": "Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso",
      "endpoints": [
@@ -57112,6 +57163,11 @@
        "operationId": "verificarSupresion"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-91",
+     "titulo": "Firmar y rescindir el contrato de organizador",
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-145",
@@ -78039,7 +78095,20 @@
     "secretos": 0,
     "derivados": 0
    },
-   "operaciones": []
+   "operaciones": [
+    {
+     "casoDeUso": "CU-90",
+     "titulo": "Postular a organizador y habilitarse",
+     "endpoints": [
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+       "operationId": "comprobarDiligenciaReforzada"
+      }
+     ]
+    }
+   ]
   },
   {
    "tabla": "contrato_organizador",
@@ -78219,6 +78288,11 @@
     "derivados": 1
    },
    "operaciones": [
+    {
+     "casoDeUso": "CU-91",
+     "titulo": "Firmar y rescindir el contrato de organizador",
+     "endpoints": []
+    },
     {
      "casoDeUso": "CU-93",
      "titulo": "Sancionar al organizador y resolver su apelación",
@@ -78401,7 +78475,20 @@
     "secretos": 0,
     "derivados": 0
    },
-   "operaciones": []
+   "operaciones": [
+    {
+     "casoDeUso": "CU-90",
+     "titulo": "Postular a organizador y habilitarse",
+     "endpoints": [
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+       "operationId": "comprobarDiligenciaReforzada"
+      }
+     ]
+    }
+   ]
   },
   {
    "tabla": "diligencia_reforzada_comprobada",
@@ -78830,6 +78917,11 @@
    },
    "operaciones": [
     {
+     "casoDeUso": "CU-92",
+     "titulo": "Evaluar el desempeño del organizador",
+     "endpoints": []
+    },
+    {
      "casoDeUso": "CU-93",
      "titulo": "Sancionar al organizador y resolver su apelación",
      "endpoints": [
@@ -79188,6 +79280,11 @@
    },
    "operaciones": [
     {
+     "casoDeUso": "CU-92",
+     "titulo": "Evaluar el desempeño del organizador",
+     "endpoints": []
+    },
+    {
      "casoDeUso": "CU-98",
      "titulo": "Publicar el tablero de indicadores",
      "endpoints": [
@@ -79463,6 +79560,28 @@
     "derivados": 0
    },
    "operaciones": [
+    {
+     "casoDeUso": "CU-90",
+     "titulo": "Postular a organizador y habilitarse",
+     "endpoints": [
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+       "operationId": "comprobarDiligenciaReforzada"
+      }
+     ]
+    },
+    {
+     "casoDeUso": "CU-91",
+     "titulo": "Firmar y rescindir el contrato de organizador",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-92",
+     "titulo": "Evaluar el desempeño del organizador",
+     "endpoints": []
+    },
     {
      "casoDeUso": "CU-110",
      "titulo": "Dar de alta un anunciante y su cuenta publicitaria",
@@ -79797,7 +79916,20 @@
     "secretos": 0,
     "derivados": 0
    },
-   "operaciones": []
+   "operaciones": [
+    {
+     "casoDeUso": "CU-90",
+     "titulo": "Postular a organizador y habilitarse",
+     "endpoints": [
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+       "operationId": "comprobarDiligenciaReforzada"
+      }
+     ]
+    }
+   ]
   },
   {
    "tabla": "sancion_organizador",
@@ -80231,7 +80363,20 @@
     "secretos": 0,
     "derivados": 0
    },
-   "operaciones": []
+   "operaciones": [
+    {
+     "casoDeUso": "CU-90",
+     "titulo": "Postular a organizador y habilitarse",
+     "endpoints": [
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+       "operationId": "comprobarDiligenciaReforzada"
+      }
+     ]
+    }
+   ]
   },
   {
    "tabla": "tarea_automatizada",
@@ -89221,6 +89366,11 @@
        "operationId": "cerrarLiquidacion"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-91",
+     "titulo": "Firmar y rescindir el contrato de organizador",
+     "endpoints": []
     }
    ]
   },
@@ -94836,6 +94986,11 @@
     "derivados": 0
    },
    "operaciones": [
+    {
+     "casoDeUso": "CU-92",
+     "titulo": "Evaluar el desempeño del organizador",
+     "endpoints": []
+    },
     {
      "casoDeUso": "CU-97",
      "titulo": "Anticipar el riesgo con alertas tempranas",

@@ -12,7 +12,7 @@
 ## Decisiones tomadas (supuestos «a confirmar con Pablo»)
 | # | Pregunta | Supuesto elegido | Fuente |
 |---|---|---|---|
-| S1 | CU-93 (sancionar al organizador) | **Se conserva**: sancionar a quien administra un grupo sigue necesitando causal, descargo y apelación (regla 91.4); solo cambia el sujeto, de «organizador» a «administrador del grupo». Se retiran CU-90/91/92 (D25 los nombra) a `docs/CasosDeUso/retirados/` | regla 91.4 + D25 |
+| S1 | CU-93 (sancionar al organizador) | **Se conserva**: sancionar a quien administra un grupo sigue necesitando causal, descargo y apelación (regla 91.4); solo cambia el sujeto, de «organizador» a «administrador del grupo». | regla 91.4 + D25 |
 | S2 | Clave del anunciante en `publicidad` | El anunciante tipo `ORGANIZADOR` pasa a identificarse por el usuario creador del grupo con KYC aprobado | D25 |
 | S3 | Cuenta lógica `RESERVA_RESPALDO` (9.x) | Se renombra a cuenta propia del fondo de garantía; el recargo por mora, la devolución del fondo y la entrega la usan con el nombre nuevo | recomendación de la fila H2.S1.M3 |
 
@@ -24,7 +24,7 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Retirar `ORGANIZADOR_SERVICIO_*` del generador de compose | sin consumidor en el repo | `python3 scripts/generar_compose.py --verificar` rc=0 + `grep` vacío (`evidencia/h1s1m1-compose.txt`) | HECHO |
-| H1.S1.M2 | Retirar CU-90/91/92 de `docs/CasosDeUso` (a `retirados/`, con aviso) | `verificar_criterios.py` verde | `python3 scripts/verificar_criterios.py` → «Sin divergencias», pendientes 10→7 (`evidencia/h1s1m2-verificar-criterios.txt`) | HECHO |
+| H1.S1.M2 | Retirar CU-90/91/92 de `docs/CasosDeUso` | `verificar_criterios.py` y `verificar_boveda.py` verdes | revertido: retirar los documentos con las tablas vivas rompe `verificar_boveda.py` (entidades sin caso de uso, restricciones R-ORG sin citar, total_casos) | A MEDIAS — Qué anda: nada nuevo. Qué falta: retirarlos junto con `CONTRAER_*` (H5.S1.M3) y las entidades/restricciones R-ORG. Dónde quedó: documentos en su lugar |
 
 ## H2 — Matriz negativa (BOLA)
 **CA:** Cada hueco cerrado tiene un test que pide el recurso ajeno (o sin permiso) y afirma 401/403/404; el tope baja.

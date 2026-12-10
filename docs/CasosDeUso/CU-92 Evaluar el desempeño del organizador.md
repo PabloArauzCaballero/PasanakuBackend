@@ -8,9 +8,6 @@ actores: [Sistema, Organizador, Operaciones]
 normas: [Gobernanza, ASFI Consumidor Financiero, no discriminación arbitraria]
 ---
 
-> [!warning] RETIRADO el 2026-12-10 por D25 (Pablo, 2026-12-09)
-> Se elimina el organizador profesional: el creador del grupo con KYC aprobado lo administra sin custodia (regla 91.5). El servicio `organizador` 2.0.0 ya no expone este caso de uso (ver `docs/Arquitectura/ADR-072 Retiro del organizador profesional.md`). El texto se conserva solo como historia.
-
 # CU-92 — Evaluar el desempeño del organizador
 
 > **Objetivo.** Medir cómo le va a cada organizador con datos que el sistema ya

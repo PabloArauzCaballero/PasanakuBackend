@@ -1,4 +1,4 @@
-> **AVANCE: 6 / 11 — 54,5 %.**
+> **AVANCE: 5 / 11 — 45,5 %.**
 
 # Reporte — dec6: filas abiertas de H1 y H2 del plan de correcciones
 
@@ -9,7 +9,6 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | `ORGANIZADOR_SERVICIO_*` fuera del generador de compose | `python3 scripts/generar_compose.py --verificar` | rc=0, `grep` vacío (`evidencia/h1s1m1-compose.txt`) |
-| H1.S1.M2 | CU-90/91/92 retirados de la bóveda (a `docs/CasosDeUso/retirados/`) | `python3 scripts/verificar_criterios.py` | «Sin divergencias», pendientes 10→7 (`evidencia/h1s1m2-verificar-criterios.txt`) |
 | H2.S1.M1 | BOLA real en `transparencia.revocarCertificado` corregido + 4 huecos | `./gradlew :servicios:transparencia:integrationTest --tests '*CU75*'` y `webTest --tests '*ReputacionControllerWebTest*'` | CU75RechazosTest 7/7, CU75Test 9/9, web 14/14; el test nuevo FALLA sin el arreglo (`evidencia/h2s1m1-transparencia-bola-certificado.txt`) |
 | H2.S1.M2 | `tarifas`: 403/401 por permiso en 5 operaciones | `./gradlew :servicios:tarifas:webTest --tests '*ComisionesControllerWebTest*' --tests '*TarifasControllerWebTest*' --tests '*ParametrosWebTest*'` | BUILD SUCCESSFUL |
 | H2.S1.M3 | BOLA real en `grupos.consultarActividad` (CU-16) corregido | `./gradlew :servicios:grupos:webTest --tests '*ActividadEnGruposWebTest*'` | BUILD SUCCESSFUL, 5 tests (`evidencia/h2s1m1-grupos-actividad-bola.txt`) |
