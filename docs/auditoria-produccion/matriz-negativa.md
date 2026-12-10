@@ -4,16 +4,16 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**218 con prueba negativa · 67 huecos** sobre 285 endpoints con identificador de recurso.
+**231 con prueba negativa · 54 huecos** sobre 285 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
 | aportes | 19 | 0 |
-| auditoria | 4 | 5 |
+| auditoria | 7 | 2 |
 | conversaciones | 13 | 8 |
-| cumplimiento | 8 | 5 |
+| cumplimiento | 12 | 1 |
 | entregas | 11 | 0 |
-| erp | 6 | 5 |
+| erp | 11 | 0 |
 | garantia | 15 | 0 |
 | grupos | 18 | 7 |
 | identidad | 22 | 13 |
@@ -23,18 +23,15 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | nucleo-financiero | 27 | 0 |
 | organizador | 5 | 2 |
 | publicidad | 29 | 21 |
-| tarifas | 8 | 1 |
+| tarifas | 9 | 0 |
 | transparencia | 12 | 0 |
 
 ## Huecos
 
 | Servicio | Verbo | Ruta | operationId |
 |---|---|---|---|
-| auditoria | PATCH | `/auditoria/catalogos/{codigo}/elementos/{id}` | actualizarEstadoElementoCatalogo |
 | auditoria | POST | `/reportes/{definicionId}/ejecuciones` | ejecutarReporte |
 | auditoria | POST | `/reportes/exportaciones/{exportacionId}/descargas` | descargarExportacion |
-| auditoria | PUT | `/indicadores/catalogo-de-datos/{esquema}/{tabla}/gobierno` | guardarFichaDeGobierno |
-| auditoria | PUT | `/indicadores/catalogo-de-datos/{esquema}/{tabla}/columnas/{columna}/revision` | revisarColumna |
 | conversaciones | DELETE | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` | quitarReaccion |
 | conversaciones | POST | `/conversaciones/{conversacionId}/lectura` | marcarLectura |
 | conversaciones | GET | `/conversaciones/{conversacionId}/eventos` | listarEventosDeConversacion |
@@ -43,16 +40,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | conversaciones | POST | `/conversaciones/socios/{socioId}/carpetas` | crearCarpeta |
 | conversaciones | PATCH | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | editarCarpeta |
 | conversaciones | DELETE | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | borrarCarpeta |
-| cumplimiento | POST | `/cumplimiento/seguridad/incidentes/{incidenteId}/reportes` | reportarIncidente |
-| cumplimiento | POST | `/cumplimiento/seguridad/incidentes/{incidenteId}/notificaciones` | notificarTitulares |
-| cumplimiento | POST | `/uif/requerimientos/{requerimientoId}/respuesta` | responderRequerimientoDeAutoridad |
 | cumplimiento | GET | `/cribados/{cribadoId}` | consultarCribado |
-| cumplimiento | POST | `/cribados/{cribadoId}/resolucion` | resolverCribado |
-| erp | POST | `/erp/presupuestos/{presupuestoId}/aprobacion` | aprobarPresupuesto |
-| erp | POST | `/erp/ordenes-de-compra/{ordenId}/aprobacion` | aprobarOrdenDeCompra |
-| erp | POST | `/erp/cuentas-por-cobrar/{cuentaId}/cobros` | registrarCobro |
-| erp | POST | `/erp/activos/{activoId}/depreciaciones` | depreciarActivo |
-| erp | GET | `/erp/plantillas-de-asiento/{plantillaId}/validacion` | validarPlantillaDeAsiento |
 | grupos | POST | `/grupos/{grupoId}/invitaciones/{invitacionId}/canje` | canjearInvitacion |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/propuestas` | proponerAdmision |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/resoluciones` | resolverAdmision |
@@ -96,7 +84,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | publicidad | POST | `/socios/{socioId}/productos/{publicacionId}/imagen` | subirImagenDeProducto |
 | publicidad | POST | `/socios/{socioId}/productos/{publicacionId}/estado` | cambiarEstadoDeProducto |
 | publicidad | GET | `/socios/{socioId}/resenas` | listarResenasDelPortal |
-| tarifas | POST | `/tarifas/parametros/{codigo}/versiones` | proponerVersionDeParametro |
 
 ## Cubiertos por prueba de caso de uso encadenada
 
@@ -128,10 +115,23 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | aportes | cobroDeCuotaRetirado | retirada (410 incondicional, D28, AP-CU21-11): el controlador lanza sin leer la obligacion |
 | auditoria | consultarCatalogoOperativo | catalogo operativo por codigo: sin datos de personas; lo acota el permiso |
 | auditoria | listarElementosCatalogo | elementos de un catalogo operativo: sin datos de personas; lo acota el permiso |
+| auditoria | actualizarEstadoElementoCatalogo | catalogo operativo: lo acota CATALOGO_EDITAR (o AUDITORIA_GESTIONAR/SISTEMAS_ADMIN); sin datos de personas |
 | auditoria | obtenerTablaDelCatalogo | ficha del catalogo de datos (metadatos del esquema): sin datos de personas |
+| auditoria | guardarFichaDeGobierno | ficha del catalogo de datos (metadatos del esquema): lo acota CATALOGO_DATOS_EDITAR; sin datos de personas |
+| auditoria | revisarColumna | revision de una columna del catalogo de datos: lo acota CATALOGO_DATOS_EDITAR; sin datos de personas |
+| cumplimiento | reportarIncidente | incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD; el incidente no es de una persona |
+| cumplimiento | notificarTitulares | incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD (el incidente no es de una persona) |
+| cumplimiento | responderRequerimientoDeAutoridad | requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO |
+| cumplimiento | resolverCribado | cola de cribados del oficial: lo acota OFICIAL_CUMPLIMIENTO; el oficial resuelve toda la cola por diseno (91.4) |
+| erp | aprobarPresupuesto | ERP de la empresa: lo acota CONTABILIDAD_ERP_PRESUPUESTO; el presupuesto no es de una persona |
+| erp | aprobarOrdenDeCompra | ERP de la empresa: lo acota CONTABILIDAD_ERP_COMPRAS; la orden no es de una persona |
+| erp | registrarCobro | ERP de la empresa: lo acota CONTABILIDAD_ERP_COBRAR; la cuenta por cobrar es de un tercero contable, no de un usuario |
+| erp | depreciarActivo | ERP de la empresa: lo acota CONTABILIDAD_ERP_ACTIVOS_FIJOS; el activo es de la empresa |
+| erp | validarPlantillaDeAsiento | ERP de la empresa: lo acota CONTABILIDAD_ERP_REPORTES; la plantilla no tiene titular |
 | garantia | devolverFondo | retirada (410 incondicional, AP-CU29-06): el controlador lanza antes de leer nada; la dispara el sistema |
 | grupos | consultarPaqueteDelSorteo | @Publico CU-61: el paquete del sorteo es publico por diseno |
 | inversiones | verProductoDeInversion | catalogo de productos: el mismo para toda persona con BILLETERA_VER (CU-120) |
+| tarifas | proponerVersionDeParametro | parametro del tarifario de la empresa: lo acota TARIFARIO_ADMINISTRAR; sin titular |
 | tarifas | consultarTarifarioVigente | tarifa vigente por codigo: dato comun de la empresa, sin titular (BILLETERA_VER) |
 | transparencia | verificarSorteo | @Publico CU-61: verificar el sorteo desde afuera es el sentido de la ruta |
 | transparencia | verificarCadena | @Publico CU-73: la cadena de transparencia se comprueba desde afuera |
