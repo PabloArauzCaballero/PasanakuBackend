@@ -70,6 +70,28 @@ PARES = re.compile(r"\b([A-Za-z_]\w*)(?:\.getObject\(\))?\s*\.\s*(\w+)\(")
 
 RE_RECHAZADA = re.compile(r"(?:assertThatThrownBy|assertThrows|catchThrowable)\(\s*(?:[\w.]+\.class\s*,\s*)?\(\)\s*->(.*?)\)\s*\n?\s*\.(?:as|isInstanceOf|hasMessage|satisfies|isExactlyInstanceOf)", re.S)
 
+# Excepciones DECLARADAS (H1.S2.M3: «o excepción declarada»): la ruta lleva un identificador pero NO identifica un
+# recurso de una persona ni de un grupo, asi que no hay objeto ajeno que rechazar. Cada una se verifico en el
+# controlador (anotacion `@Publico` o `@Permiso` sobre un catalogo) y se imprime en la matriz con su motivo.
+# Vinculos DECLARADOS: la prueba existe y rechaza al actor ajeno contra la base real, pero afirma el codigo de negocio
+# (`AP-CU123-01`) y no una de las marcas que el detector sabe leer. Se valida que el archivo y el metodo existan.
+VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
+    ("inversiones", "listarComprobantesDeInversion"): ("CU123Test.java", "posicionAjena"),
+}
+
+EXCEPCIONES: dict[tuple[str, str], str] = {
+    ("inversiones", "verProductoDeInversion"): "catalogo de productos: el mismo para toda persona con BILLETERA_VER (CU-120)",
+    ("tarifas", "consultarTarifarioVigente"): "tarifa vigente por codigo: dato comun de la empresa, sin titular (BILLETERA_VER)",
+    ("auditoria", "consultarCatalogoOperativo"): "catalogo operativo por codigo: sin datos de personas; lo acota el permiso",
+    ("auditoria", "listarElementosCatalogo"): "elementos de un catalogo operativo: sin datos de personas; lo acota el permiso",
+    ("auditoria", "obtenerTablaDelCatalogo"): "ficha del catalogo de datos (metadatos del esquema): sin datos de personas",
+    ("transparencia", "verificarSorteo"): "@Publico CU-61: verificar el sorteo desde afuera es el sentido de la ruta",
+    ("transparencia", "verificarCadena"): "@Publico CU-73: la cadena de transparencia se comprueba desde afuera",
+    ("transparencia", "listarBloques"): "@Publico CU-72: los eslabones se publican para rehacer el encadenado",
+    ("transparencia", "verificarCertificado"): "@Publico CU-75: un certificado se verifica desde afuera",
+    ("grupos", "consultarPaqueteDelSorteo"): "@Publico CU-61: el paquete del sorteo es publico por diseno",
+}
+
 
 def metodos_de_prueba(texto: str) -> list[str]:
     """Cada bloque que arranca en `@Test` hasta el siguiente `@Test` (una prueba = un bloque)."""
@@ -163,6 +185,18 @@ def construir(raiz: pathlib.Path = RAIZ) -> list[dict]:
             por_cu[e.servicio] = cus_negativos_del_servicio(e.servicio, raiz)
             cu_de_op[e.servicio] = _cu_de_controladores(e.servicio)
             uc_tests[e.servicio] = pruebas_de_caso_de_uso(e.servicio, raiz)
+        if (e.servicio, e.operation_id) in EXCEPCIONES:
+            filas.append({"servicio": e.servicio, "metodo": e.metodo, "ruta": e.ruta, "operacion": e.operation_id,
+                          "negativa": True, "vinculo": "", "excepcion": EXCEPCIONES[(e.servicio, e.operation_id)]})
+            continue
+        declarado = VINCULOS_DECLARADOS.get((e.servicio, e.operation_id))
+        if declarado and any(
+            f"void {declarado[1]}(" in f.read_text(encoding="utf-8")
+            for f in (raiz / "servicios" / e.servicio / "src" / "test").rglob(declarado[0])
+        ):
+            filas.append({"servicio": e.servicio, "metodo": e.metodo, "ruta": e.ruta, "operacion": e.operation_id,
+                          "negativa": True, "vinculo": f"{declarado[0]}#{declarado[1]} (declarado)"})
+            continue
         con = (e.metodo.lower(), normalizar_ruta(e.ruta)) in por_servicio[e.servicio]
         if not con:
             cu = e.cu or cu_de_op[e.servicio].get(e.operation_id) or ""
@@ -211,6 +245,12 @@ def markdown(filas: list[dict]) -> str:
               "actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de método: se revisa a mano al agregarlo.", "",
               "| Servicio | Operación | Prueba (método compartido) |", "|---|---|---|"]
         l += [f"| {f['servicio']} | {f['operacion']} | {f['vinculo']} |" for f in vinc]
+    exc = [f for f in filas if f.get("excepcion")]
+    if exc:
+        l += ["", "## Excepciones declaradas", "",
+              "La ruta lleva identificador pero no identifica un recurso de una persona ni de un grupo: no hay objeto ajeno.", "",
+              "| Servicio | Operación | Motivo |", "|---|---|---|"]
+        l += [f"| {f['servicio']} | {f['operacion']} | {f['excepcion']} |" for f in exc]
     return "\n".join(l) + "\n"
 
 

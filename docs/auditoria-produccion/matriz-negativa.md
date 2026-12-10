@@ -4,27 +4,27 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**195 con prueba negativa · 100 huecos** sobre 295 endpoints con identificador de recurso.
+**206 con prueba negativa · 89 huecos** sobre 295 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
 | aportes | 16 | 3 |
-| auditoria | 1 | 8 |
+| auditoria | 4 | 5 |
 | conversaciones | 13 | 8 |
 | cumplimiento | 8 | 5 |
 | entregas | 11 | 0 |
 | erp | 6 | 5 |
 | garantia | 11 | 2 |
-| grupos | 16 | 9 |
+| grupos | 17 | 8 |
 | identidad | 23 | 13 |
-| inversiones | 7 | 2 |
+| inversiones | 9 | 0 |
 | kyc | 10 | 0 |
 | notificaciones | 2 | 0 |
 | nucleo-financiero | 25 | 2 |
 | organizador | 10 | 8 |
 | publicidad | 29 | 21 |
-| tarifas | 3 | 6 |
-| transparencia | 4 | 8 |
+| tarifas | 4 | 5 |
+| transparencia | 8 | 4 |
 
 ## Huecos
 
@@ -33,12 +33,9 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | aportes | POST | `/aportes/obligaciones/{obligacionId}/pagos` | cobroDeCuotaRetirado |
 | aportes | POST | `/aportes/obligaciones/{obligacionId}/pago-con-saldo` | pagarCuotaConSaldo |
 | aportes | POST | `/pagos/webhooks/{proveedorCodigo}` | recibirWebhookPasarela |
-| auditoria | GET | `/auditoria/catalogos/{codigo}` | consultarCatalogoOperativo |
-| auditoria | GET | `/auditoria/catalogos/{codigo}/elementos` | listarElementosCatalogo |
 | auditoria | PATCH | `/auditoria/catalogos/{codigo}/elementos/{id}` | actualizarEstadoElementoCatalogo |
 | auditoria | POST | `/reportes/{definicionId}/ejecuciones` | ejecutarReporte |
 | auditoria | POST | `/reportes/exportaciones/{exportacionId}/descargas` | descargarExportacion |
-| auditoria | GET | `/indicadores/catalogo-de-datos/tablas/{esquema}/{tabla}` | obtenerTablaDelCatalogo |
 | auditoria | PUT | `/indicadores/catalogo-de-datos/{esquema}/{tabla}/gobierno` | guardarFichaDeGobierno |
 | auditoria | PUT | `/indicadores/catalogo-de-datos/{esquema}/{tabla}/columnas/{columna}/revision` | revisarColumna |
 | conversaciones | DELETE | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` | quitarReaccion |
@@ -69,7 +66,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | grupos | POST | `/grupos/{grupoId}/invitaciones` | invitarAlGrupo |
 | grupos | GET | `/grupos/{grupoId}/solicitudes` | listarSolicitudesDeIngreso |
 | grupos | GET | `/grupos/participantes/{usuarioId}/actividad` | consultarActividad |
-| grupos | GET | `/grupos/sorteos/{sorteoId}/paquete` | consultarPaqueteDelSorteo |
 | identidad | PATCH | `/usuarios-internos/{id}` | actualizarUsuarioInterno |
 | identidad | POST | `/usuarios-internos/{id}/desbloquear` | desbloquearUsuarioInterno |
 | identidad | PATCH | `/roles/{rolId}` | editarRol |
@@ -83,8 +79,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/apelacion/resolucion` | resolverApelacionDeMedida |
 | identidad | GET | `/identidad/participantes/{usuarioId}/medida-vigente` | consultarMedidaVigente |
 | identidad | POST | `/usuarios-de-socio/{usuarioId}/revocacion` | revocarAccesoDeSocio |
-| inversiones | GET | `/inversiones/posiciones/{posicionId}/comprobantes` | listarComprobantesDeInversion |
-| inversiones | GET | `/inversiones/productos/{codigo}` | verProductoDeInversion |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-mercado` | liberarRetencionDelMercado |
 | nucleo-financiero | GET | `/billeteras-de-socio/{socioId}/cuenta-bancaria` | consultarCuentaBancariaDeSocio |
 | organizador | GET | `/organizadores/usuarios/{usuarioId}/habilitacion` | consultarHabilitacionPersonal |
@@ -121,14 +115,9 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | tarifas | POST | `/tarifas/tarifarios/{tarifarioId}/vigencia` | ponerTarifarioVigente |
 | tarifas | POST | `/tarifas/liquidaciones/{periodo}/cierre` | cerrarLiquidacion |
 | tarifas | POST | `/tarifas/parametros/{codigo}/versiones` | proponerVersionDeParametro |
-| tarifas | GET | `/tarifas/vigentes/{codigo}` | consultarTarifarioVigente |
-| transparencia | GET | `/publico/sorteos/{sorteoId}/verificacion` | verificarSorteo |
 | transparencia | POST | `/reputacion/eventos/{eventoId}/compensacion` | compensarEventoReputacion |
-| transparencia | GET | `/publico/grupos/{grupoId}/verificacion` | verificarCadena |
-| transparencia | GET | `/publico/grupos/{grupoId}/bloques` | listarBloques |
 | transparencia | POST | `/reputacion/insignias/{otorgadaId}/revocacion` | revocarInsignia |
 | transparencia | POST | `/reputacion/certificados/{codigo}/revocacion` | revocarCertificado |
-| transparencia | GET | `/verificar/{codigo}` | verificarCertificado |
 | transparencia | POST | `/reputacion/riesgo/alertas/{alertaId}/cierre` | cerrarAlertaRiesgo |
 
 ## Cubiertos por prueba de caso de uso encadenada
@@ -145,5 +134,23 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | conversaciones | cambiarPreferenciasDeConversacion | CU156BloqueoYPreferenciasTest.java#ajena (cu156.preferencias) |
 | conversaciones | listarBandejaDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.bandeja) |
 | conversaciones | listarCarpetasDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.carpetas) |
+| inversiones | listarComprobantesDeInversion | CU123Test.java#posicionAjena (declarado) |
 | publicidad | listarSugerenciasDelSocio | CU142RechazosTest.java#noRepresentante (cu142.delSocio) |
 | publicidad | marcarSugerenciasLeidas | CU142RechazosTest.java#noRepresentante (cu142.marcarLeidas) |
+
+## Excepciones declaradas
+
+La ruta lleva identificador pero no identifica un recurso de una persona ni de un grupo: no hay objeto ajeno.
+
+| Servicio | Operación | Motivo |
+|---|---|---|
+| auditoria | consultarCatalogoOperativo | catalogo operativo por codigo: sin datos de personas; lo acota el permiso |
+| auditoria | listarElementosCatalogo | elementos de un catalogo operativo: sin datos de personas; lo acota el permiso |
+| auditoria | obtenerTablaDelCatalogo | ficha del catalogo de datos (metadatos del esquema): sin datos de personas |
+| grupos | consultarPaqueteDelSorteo | @Publico CU-61: el paquete del sorteo es publico por diseno |
+| inversiones | verProductoDeInversion | catalogo de productos: el mismo para toda persona con BILLETERA_VER (CU-120) |
+| tarifas | consultarTarifarioVigente | tarifa vigente por codigo: dato comun de la empresa, sin titular (BILLETERA_VER) |
+| transparencia | verificarSorteo | @Publico CU-61: verificar el sorteo desde afuera es el sentido de la ruta |
+| transparencia | verificarCadena | @Publico CU-73: la cadena de transparencia se comprueba desde afuera |
+| transparencia | listarBloques | @Publico CU-72: los eslabones se publican para rehacer el encadenado |
+| transparencia | verificarCertificado | @Publico CU-75: un certificado se verifica desde afuera |
