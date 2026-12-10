@@ -36,6 +36,7 @@ export 'package:aportaya_cliente_grupos/src/model/entrada_firma_de_reglamento.da
 export 'package:aportaya_cliente_grupos/src/model/entrada_grupo.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_invitacion.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_postulacion.dart';
+export 'package:aportaya_cliente_grupos/src/model/entrada_resolver_alias.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_retiro.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_solicitud_por_enlace.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_sustitucion_administrador.dart';

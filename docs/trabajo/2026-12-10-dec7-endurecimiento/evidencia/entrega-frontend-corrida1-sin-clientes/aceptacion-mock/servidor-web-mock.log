@@ -1,0 +1,40 @@
+❯ Building...
+✔ Building...
+Application bundle generation failed. [7.293 seconds] - 2026-12-10T04:47:35.050Z
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module 'clientes/angular/tarifas' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    /home/user/PasanakuBackend/apps/web/src/app/verificadores/simulador-de-costos.ts:3:75:
+[37m      3 │ ...iaTipoEnum, type SalidaCotizacion } from [32m'clientes/angular/tarifas'[37m
+        ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module 'clientes/angular/transparencia' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    /home/user/PasanakuBackend/apps/web/src/app/verificadores/verificador-de-certificado.ts:3:51:
+[37m      3 │ ...lidaVerificacionCertificado } from [32m'clientes/angular/transparencia'[37m
+        ╵                                       [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module 'clientes/angular/transparencia' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    /home/user/PasanakuBackend/apps/web/src/app/verificadores/verificador-de-cadena.ts:3:46:
+[37m      3 │ ... { SalidaVerificacionCadena } from [32m'clientes/angular/transparencia'[37m
+        ╵                                       [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module 'clientes/angular/transparencia' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    /home/user/PasanakuBackend/apps/web/src/app/verificadores/verificador-de-sorteo.ts:3:46:
+[37m      3 │ ... { SalidaVerificacionSorteo } from [32m'clientes/angular/transparencia'[37m
+        ╵                                       [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module 'clientes/angular/grupos' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    /home/user/PasanakuBackend/apps/web/src/app/verificadores/calculadora-de-plazo.ts:3:38:
+[37m      3 │ import type { SalidaPlazoHabil } from [32m'clientes/angular/grupos'[37m
+        ╵                                       [32m~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+Watch mode enabled. Watching for file changes...

@@ -122,7 +122,70 @@ public class FondoRepositorio {
                 == 1;
     }
 
+    /** F3.S3.M3 · lo que el moroso devuelve al fondo: sube el saldo disponible y el total recuperado. */
+    public boolean acreditarRecuperacion(DSLContext dsl, UUID fondoId, Dinero monto, int versionLeida) {
+        return dsl.update(DSL.table(DSL.name("garantia", "fondo_garantia")))
+                        .set(
+                                DSL.field("saldo_disponible", BigDecimal.class),
+                                DSL.field("saldo_disponible", BigDecimal.class).plus(monto.monto()))
+                        .set(
+                                DSL.field("total_recuperado", BigDecimal.class),
+                                DSL.field("total_recuperado", BigDecimal.class).plus(monto.monto()))
+                        .set(DSL.field("version", Integer.class), versionLeida + 1)
+                        .where(DSL.field("id", UUID.class)
+                                .eq(fondoId)
+                                .and(DSL.field("version", Integer.class).eq(versionLeida)))
+                        .execute()
+                == 1;
+    }
+
     /** Lo que cada participante aporto al fondo: la base del reparto al cerrarlo. */
+    /**
+     * F3.S3.M6 · cierra el fondo: la caja baja por lo devuelto, lo castigado queda registrado y el estado es CERRADO. Con
+     * la version leida: nadie lo movio en el medio.
+     */
+    public boolean cerrar(DSLContext dsl, UUID fondoId, Dinero devuelto, Dinero castigado, int versionLeida) {
+        return dsl.update(DSL.table(DSL.name("garantia", "fondo_garantia")))
+                        .set(
+                                DSL.field("saldo_disponible", BigDecimal.class),
+                                DSL.field("saldo_disponible", BigDecimal.class).minus(devuelto.monto()))
+                        .set(
+                                DSL.field("total_castigado", BigDecimal.class),
+                                DSL.field("total_castigado", BigDecimal.class).plus(castigado.monto()))
+                        .set(DSL.field("estado", String.class), "CERRADO")
+                        .set(DSL.field("version", Integer.class), versionLeida + 1)
+                        .where(DSL.field("id", UUID.class)
+                                .eq(fondoId)
+                                .and(DSL.field("version", Integer.class).eq(versionLeida)))
+                        .execute()
+                == 1;
+    }
+
+    public record FondoActivo(UUID id, UUID grupoId, Moneda moneda) {}
+
+    /** F3.S3.M7 · los fondos por grupo que siguen vivos: los unicos cuya solvencia se vigila. */
+    public List<FondoActivo> activosPorGrupo(DSLContext dsl) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("grupo_id", UUID.class),
+                        DSL.field("moneda", String.class))
+                .from(DSL.table(DSL.name("garantia", "fondo_garantia")))
+                .where(DSL.field("ambito", String.class).eq("POR_GRUPO"))
+                .and(DSL.field("estado", String.class).eq("ACTIVO"))
+                .and(DSL.field("grupo_id", UUID.class).isNotNull())
+                .orderBy(DSL.field("id"))
+                .fetch(r -> new FondoActivo(r.value1(), r.value2(), Moneda.valueOf(r.value3())));
+    }
+
+    /** {@code true} si ese fondo ya tiene su aviso de alerta publicado desde el instante dado (uno por dia). */
+    public boolean avisoDeAlertaDesde(DSLContext dsl, UUID fondoId, OffsetDateTime desde) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(DSL.table(DSL.name("garantia", "evento_dominio")))
+                .where(DSL.field("tipo", String.class).eq("garantia.fondo_en_alerta"))
+                .and(DSL.field("agregado_id", UUID.class).eq(fondoId))
+                .and(DSL.field("ocurrido_en", OffsetDateTime.class).ge(desde)));
+    }
+
     public List<Aportante> aportantes(DSLContext dsl, UUID fondoId, Moneda moneda) {
         return dsl.fetch(
                         """

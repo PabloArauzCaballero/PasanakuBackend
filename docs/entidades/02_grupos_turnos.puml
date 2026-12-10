@@ -220,7 +220,6 @@ package "Membresia: Participantes y Cupos" {
     + marcarEnMora(registroIncumplimientoId)
     + regularizar()
     + suspender(motivo)
-    + expulsar(acuerdoId)
     + solicitarRetiro(): SolicitudRetiro
     + saldoNetoEnGrupo(): Decimal
     + yaCobro(): Boolean
@@ -473,13 +472,8 @@ package "Conformacion Automatica (RF-19)" {
 package "Gobernanza del Grupo" {
 
   enum TipoAcuerdo {
-    EXPULSION_PARTICIPANTE
-    CAMBIO_FECHA_COBRO
-    CAMBIO_MONTO
     ADMISION_REEMPLAZO
     DISOLUCION_ANTICIPADA
-    CONDONACION_MORA
-    CAMBIO_REGLAMENTO
   }
 
   class Acuerdo {
@@ -752,6 +746,7 @@ entity "traspaso_cupo" as trasp {
   # participante_destino_id : UUID <<FK>>
   motivo : VARCHAR(30) <<CK>>
   deuda_transferida : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3) <<NULL>>
   derecho_cobro_transferido : BOOLEAN
   # aprobado_por_acuerdo_id : UUID <<FK, NULL>>
   fecha : TIMESTAMPTZ
@@ -769,6 +764,7 @@ entity "solicitud_retiro" as retiro {
   # plan_regularizacion_id : UUID <<FK, NULL>>
   requiere_reemplazo : BOOLEAN
   liquidacion_calculada : DECIMAL(14,2)
+  moneda : CHAR(3) <<NULL>>
 }
 
 entity "solicitud_ingreso" as soling {
@@ -867,6 +863,7 @@ entity "periodo" as periodo {
   fecha_entrega_prevista : DATE
   estado : VARCHAR(15) <<CK, IDX>>
   monto_objetivo : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3) <<NULL>>
   monto_recaudado : DECIMAL(14,2) <<CK: >= 0>>
   cupos_morosos : SMALLINT
   cuotas_confirmadas : SMALLINT <<NULL>>
@@ -883,6 +880,7 @@ entity "turno" as turno {
   estado : VARCHAR(15) <<CK>>
   criterio_asignacion : VARCHAR(25)
   monto_estimado_cobro : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3) <<NULL>>
   confirmado_en : TIMESTAMPTZ <<NULL>>
 }
 

@@ -19,6 +19,11 @@ spring:
 
 aportaya:
   esquema: transparencia
+  sello-por-periodo:
+    # aportes.periodo_recaudado, entregas.desembolso_acreditado y garantia.disolucion_cerrada: transparencia sella sola
+    # (F1.L5.M22; ENTREGA y DISOLUCION, l3l5 H1.S2.M14). ENCENDIDO por omision: apagado, el sello
+    # vuelve a depender de que una persona lo pida.
+    consumo-habilitado: ${SELLO_POR_PERIODO_CONSUMO_HABILITADO:true}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:

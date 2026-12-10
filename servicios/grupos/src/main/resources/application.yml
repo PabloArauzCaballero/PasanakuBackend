@@ -46,7 +46,6 @@ aportaya:
     # A quien se le pregunta. Un pasanaku se decide con datos de media plataforma y
     # ninguno vive aca: se preguntan por contrato (invariante 11) y fuera de la
     # transaccion (invariante 6).
-    organizador:    ${URL_ORGANIZADOR:http://organizador:8080}
     tarifas:        ${URL_TARIFAS:http://tarifas:8080}
     cumplimiento:   ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
     aportes:        ${URL_APORTES:http://aportes:8080}
@@ -80,6 +79,11 @@ aportaya:
       # directa del organizador) se cierran con 422 y apuntan al camino con expediente (canje / propuesta).
       # false: comportamiento de TEST sin cambios.
       humana-obligatoria: ${ADMISION_HUMANA_OBLIGATORIA:true}
+    ingreso:
+      # H3.S4.M1 (supuesto a confirmar con Pablo, 2026-12-10): al grupo se entra SOLO con el enlace de invitacion de un
+      # miembro (canje con token de proposito unico y vencimiento). true (por omision): la postulacion directa
+      # (POST /grupos/{id}/postulaciones) responde 422 AP-CU68-16 y apunta a la invitacion. false: la ruta heredada.
+      solo-por-invitacion: ${INGRESO_SOLO_POR_INVITACION:true}
     # Decision del dueño (2026-10-20): en cuantos grupos vivos se participa a la vez sin organizarlos. Los que se
     # organizan tienen su propio tope (limite_grupos_simultaneos de la habilitacion, CU-20).
     maximo-de-participaciones: ${MAXIMO_DE_PARTICIPACIONES:4}
@@ -115,11 +119,6 @@ aportaya:
       # Enciende el consumidor de Kafka de organizador.habilitacion_revocada (apagado hasta que operaciones confirme la
       # configuracion del consumidor). Independiente de `automatica`.
       consumo-habilitado: ${SUSTITUCION_CONSUMO_HABILITADO:false}
-    cesion:
-      # entregas.derecho_cedido: al venderse un turno el cupo cambia de titular. ENCENDIDO por omision: la venta ya movio
-      # el dinero en otro servicio, y apagar esto la deja pagada sin reflejo en el grupo (carril I). Se apaga solo por decision
-      # de operaciones.
-      consumo-habilitado: ${CESION_CONSUMO_HABILITADO:true}
     apertura:
       # tarifas.tarifa_congelada: el grupo BORRADOR pasa a ABIERTO_A_INSCRIPCION (CU-20). ENCENDIDO por omision: es el
       # camino normal de la creacion; apagado, ningun grupo nuevo puede recibir invitados (carril P, H1). Supuesto A1:

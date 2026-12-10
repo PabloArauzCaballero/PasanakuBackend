@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS grupos.solicitud_retiro (
   plan_regularizacion_id             UUID,
   requiere_reemplazo                 BOOLEAN DEFAULT FALSE NOT NULL,
   liquidacion_calculada              NUMERIC(14,2) NOT NULL,
+  moneda                             CHAR(3),
   CONSTRAINT pk_solicitud_retiro PRIMARY KEY (id),
   CONSTRAINT ck_solicitud_retiro_estado CHECK (estado IN ('APROBADA', 'PENDIENTE', 'RECHAZADA')),
   CONSTRAINT ck_solicitud_retiro_posicion CHECK (posicion IN ('ACREEDORA', 'DEUDORA', 'NEUTRA'))

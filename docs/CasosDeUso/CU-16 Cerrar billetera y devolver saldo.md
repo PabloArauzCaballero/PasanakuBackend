@@ -46,6 +46,8 @@ normas: [ASFI Consumidor Financiero, Ley 393 (conservación)]
 
 ## Flujos alternativos
 
+- **La pregunta por la actividad en grupos es del propio titular (2026-12-10, BOLA).** `GET /grupos/participantes/{usuarioId}/actividad` responde 403 si se pregunta por otra persona sin `BILLETERA_VER_TERCEROS`; el cierre pregunta siempre por su titular.
+
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 2a | Hay grupo activo con turnos pendientes | Se rechaza con detalle: el cierre exige resolver la posición en el grupo primero |

@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CUConsumoDeDevolucionDelFondoTest" --tests "*CU24FondoDevueltoEventosTest" --tests "*CUConsumoDeReembolsosTest" -> BUILD SUCCESSFUL
+$ ./gradlew :servicios:nucleo-financiero:test --tests "*ConsumidorDeDevolucionDelFondoKafkaTest" -> BUILD SUCCESSFUL
+testsuite name="bo.aportaya.nucleofinanciero.CUConsumoDeDevolucionDelFondoTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.nucleofinanciero.consumo.ConsumidorDeDevolucionDelFondoKafkaTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.nucleofinanciero.CU24FondoDevueltoEventosTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.nucleofinanciero.CUConsumoDeReembolsosTest" tests="3" skipped="0" failures="0" errors="0"
+--- salida del escenario (cuadre / idempotencia, importes sinteticos):
+FONDO-DEVUELTO | beneficiarios 120.00 + 80.00 | libro A=130.00 B=80.00 | fondo -200.00 | entregado 3 veces -> transacciones DEVOLUCION=2
+$ ./gradlew :servicios:garantia:integrationTest --tests "*ArranqueTest" "*CU29*" "*TitularDelParticipantePorHttpTest" -> BUILD SUCCESSFUL (arranque real del contexto Spring)

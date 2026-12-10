@@ -2826,6 +2826,70 @@ ALTER TABLE dia_no_habil
 CREATE UNIQUE INDEX IF NOT EXISTS uq_dia_no_habil
   ON dia_no_habil (fecha, alcance, COALESCE(grupo_id, '00000000-0000-0000-0000-000000000000'::uuid));
 
+-- tanda2-l3l5 H1.S1.M8 (F1.L3.M08, regla 91.1.2) · moneda al lado de cada importe de `grupos`. La columna llega a las
+-- bases existentes por 15_infra/columnas_agregadas.sql (NULL solo en las filas de antes). Toda fila NUEVA la lleva: la
+-- completa un disparador desde `grupo.moneda` (la unica fuente) cuando el escritor la omite, y un CHECK NOT VALID
+-- rechaza el INSERT que no la tenga ni se pueda derivar (expandir, regla 97.3.5; se valida despues del backfill).
+-- La funcion es SECURITY DEFINER de alcance minimo porque quien inserta puede no ver el grupo por RLS.
+ALTER TABLE grupos.periodo DROP CONSTRAINT IF EXISTS ck_periodo_moneda;
+ALTER TABLE grupos.periodo
+  ADD CONSTRAINT ck_periodo_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+ALTER TABLE grupos.turno DROP CONSTRAINT IF EXISTS ck_turno_moneda;
+ALTER TABLE grupos.turno
+  ADD CONSTRAINT ck_turno_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+ALTER TABLE grupos.solicitud_retiro DROP CONSTRAINT IF EXISTS ck_solicitud_retiro_moneda;
+ALTER TABLE grupos.solicitud_retiro
+  ADD CONSTRAINT ck_solicitud_retiro_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+ALTER TABLE grupos.traspaso_cupo DROP CONSTRAINT IF EXISTS ck_traspaso_cupo_moneda;
+ALTER TABLE grupos.traspaso_cupo
+  ADD CONSTRAINT ck_traspaso_cupo_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+
+CREATE OR REPLACE FUNCTION fn_grp_moneda_del_grupo() RETURNS trigger AS $$
+BEGIN
+  IF NEW.moneda IS NULL THEN
+    -- Un IF por tabla y no un solo CASE: PL/pgSQL resuelve TODOS los campos de una expresion al planearla y
+    -- `NEW.participante_id` no existe en `periodo`.
+    IF TG_TABLE_NAME IN ('periodo', 'turno') THEN
+      SELECT g.moneda INTO NEW.moneda FROM grupos.grupo g WHERE g.id = NEW.grupo_id;
+    ELSIF TG_TABLE_NAME = 'solicitud_retiro' THEN
+      SELECT g.moneda INTO NEW.moneda FROM grupos.participante p
+        JOIN grupos.grupo g ON g.id = p.grupo_id WHERE p.id = NEW.participante_id;
+    ELSIF TG_TABLE_NAME = 'traspaso_cupo' THEN
+      SELECT g.moneda INTO NEW.moneda FROM grupos.cupo c
+        JOIN grupos.grupo g ON g.id = c.grupo_id WHERE c.id = NEW.cupo_id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_periodo_moneda ON grupos.periodo;
+DROP TRIGGER IF EXISTS tg_periodo_moneda ON grupos.periodo;
+CREATE TRIGGER tg_periodo_moneda BEFORE INSERT ON grupos.periodo
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_moneda_del_grupo();
+DROP TRIGGER IF EXISTS tg_turno_moneda ON grupos.turno;
+DROP TRIGGER IF EXISTS tg_turno_moneda ON grupos.turno;
+CREATE TRIGGER tg_turno_moneda BEFORE INSERT ON grupos.turno
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_moneda_del_grupo();
+DROP TRIGGER IF EXISTS tg_solicitud_retiro_moneda ON grupos.solicitud_retiro;
+DROP TRIGGER IF EXISTS tg_solicitud_retiro_moneda ON grupos.solicitud_retiro;
+CREATE TRIGGER tg_solicitud_retiro_moneda BEFORE INSERT ON grupos.solicitud_retiro
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_moneda_del_grupo();
+DROP TRIGGER IF EXISTS tg_traspaso_cupo_moneda ON grupos.traspaso_cupo;
+DROP TRIGGER IF EXISTS tg_traspaso_cupo_moneda ON grupos.traspaso_cupo;
+CREATE TRIGGER tg_traspaso_cupo_moneda BEFORE INSERT ON grupos.traspaso_cupo
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_moneda_del_grupo();
+
+DO $$
+DECLARE v_tabla TEXT;
+BEGIN
+  FOREACH v_tabla IN ARRAY ARRAY['periodo', 'turno', 'solicitud_retiro', 'traspaso_cupo'] LOOP
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_' || v_tabla || '_moneda_obligatoria') THEN
+      EXECUTE format('ALTER TABLE grupos.%I ADD CONSTRAINT %I CHECK (moneda IS NOT NULL) NOT VALID',
+                     v_tabla, 'ck_' || v_tabla || '_moneda_obligatoria');
+    END IF;
+  END LOOP;
+END $$;
+
 
 -- ---------------------------------------------------------------------
 -- R-RIS — Riesgo operativo y continuidad
@@ -3285,6 +3349,31 @@ DROP TRIGGER IF EXISTS tg_descargo_no_autoresuelto ON descargo_participante;
 CREATE TRIGGER tg_descargo_no_autoresuelto
   BEFORE INSERT OR UPDATE ON descargo_participante
   FOR EACH ROW EXECUTE FUNCTION fn_gar_descargo_no_autoresuelto();
+
+-- R-GAR-17 · cuatro ojos reales en la apelación (H3.S6.M2, F1.S2.M1, regla 91.4): la apelación de un descargo rechazado
+-- no la resuelve el imputado ni quien resolvió ese descargo. SECURITY DEFINER por la misma razón que arriba: con RLS un
+-- contexto sin lectura vería «sin descargo» y dejaría pasar. Que viva en la base y no solo en el caso de uso es lo que
+-- impide el atajo por un script o un despliegue mal hecho (regla 91.2.5).
+CREATE OR REPLACE FUNCTION fn_gar_apelacion_cuatro_ojos() RETURNS trigger AS $$
+DECLARE v_imputado UUID; v_resolvio_descargo UUID;
+BEGIN
+  IF NEW.resuelta_por IS NULL THEN RETURN NEW; END IF;
+  SELECT r.usuario_id, d.resuelto_por INTO v_imputado, v_resolvio_descargo
+    FROM garantia.sancion s
+    JOIN garantia.registro_incumplimiento r ON r.id = s.registro_id
+    LEFT JOIN garantia.descargo_participante d ON d.registro_id = r.id
+   WHERE s.id = NEW.sancion_id;
+  IF NEW.resuelta_por = v_imputado OR NEW.resuelta_por = v_resolvio_descargo THEN
+    RAISE EXCEPTION 'R-GAR-17: la apelación la resuelve otra persona: ni el imputado ni quien resolvió el descargo (sanción %)', NEW.sancion_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_apelacion_sancion_cuatro_ojos ON apelacion_sancion;
+DROP TRIGGER IF EXISTS tg_apelacion_sancion_cuatro_ojos ON apelacion_sancion;
+CREATE TRIGGER tg_apelacion_sancion_cuatro_ojos
+  BEFORE INSERT OR UPDATE ON apelacion_sancion
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_apelacion_cuatro_ojos();
 
 
 -- ---------------------------------------------------------------------

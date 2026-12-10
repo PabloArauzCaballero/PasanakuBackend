@@ -205,4 +205,11 @@ class ParametrosWebTest {
                 .andExpect(status().isUnauthorized());
         verifyNoInteractions(cu132);
     }
+
+    @Test
+    @DisplayName("Inválido · proponer una versión de un parámetro exige TARIFARIO_ADMINISTRAR: otro permiso recibe 403")
+    void proponerSinPermiso() throws Exception {
+        proponer(Sesiones.como("PARTICIPANTE", "TARIFARIO_PUBLICAR"), "{}").andExpect(status().isForbidden());
+        verifyNoInteractions(cu132);
+    }
 }

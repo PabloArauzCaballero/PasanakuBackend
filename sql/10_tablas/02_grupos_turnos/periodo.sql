@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS grupos.periodo (
   fecha_entrega_prevista             DATE NOT NULL,
   estado                             VARCHAR(15) NOT NULL,
   monto_objetivo                     NUMERIC(14,2) DEFAULT 0 NOT NULL,
+  moneda                             CHAR(3),
   monto_recaudado                    NUMERIC(14,2) DEFAULT 0 NOT NULL,
   cupos_morosos                      SMALLINT NOT NULL,
   cuotas_confirmadas                 SMALLINT,

@@ -249,4 +249,29 @@ class TarifasControllerWebTest {
                 .doesNotContain("monto")
                 .doesNotContain("porcentaje");
     }
+
+    @Test
+    @DisplayName("CU-34 · poner vigente exige TARIFARIO_PUBLICAR: CATALOGO_EDITAR o sin sesión no alcanzan (403/401)")
+    void ponerVigenteSinPermiso() throws Exception {
+        mvc.perform(post("/tarifas/tarifarios/{id}/vigencia", TARIFARIO)
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "CATALOGO_EDITAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/tarifas/tarifarios/{id}/vigencia", TARIFARIO)).andExpect(status().isUnauthorized());
+        verifyNoInteractions(cu34);
+    }
+
+    @Test
+    @DisplayName("CU-35 · cerrar la liquidación exige CONTABILIDAD: TARIFARIO_PUBLICAR no alcanza (403/401)")
+    void cerrarLiquidacionSinPermiso() throws Exception {
+        mvc.perform(post("/tarifas/liquidaciones/{periodo}/cierre", "2026-10")
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/tarifas/liquidaciones/{periodo}/cierre", "2026-10")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(cu35);
+    }
 }

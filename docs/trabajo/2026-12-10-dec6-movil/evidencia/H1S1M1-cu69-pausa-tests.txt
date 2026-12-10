@@ -1,0 +1,11 @@
+bo.aportaya.grupos.CU20LimiteDelPilotoTest tests= 3 fallos= 0 errores= 0 omitidos= 0
+  - Rechaza en pausa (invalido): con tope 0 no entra ningun grupo y los existentes siguen intactos; tope negativo no arranca
+  - Rechaza el grupo 11 (correcto y limite): con diez lugares libres el 10.º grupo entra y el 11.º sale como AP-CU20-09
+  - Reintento (limite): de un alta ya hecha devuelve el grupo original aunque el piloto este lleno
+bo.aportaya.grupos.CU69IniciarGrupoTest tests= 6 fallos= 0 errores= 0 omitidos= 0
+  - Dado un grupo con 7 de 10 cupos ocupados · Cuando el organizador lo inicia · Entonces recibe AP-CU69-16 con los ocupados
+  - Dado un grupo abierto con 8 de 10 cupos ocupados · Cuando lo intenta iniciar un integrante que no organiza o el organiza
+  - Dado un grupo con 8 de 10 cupos ocupados · Cuando el organizador lo inicia · Entonces queda CONFORMADO con 8 cupos y 8 p
+  - Dado un grupo de 10 cupos con el 3 y el 10 libres · Cuando el organizador lo inicia · Entonces los ocupados quedan numer
+  - Dado un grupo iniciado con una clave · Cuando el organizador repite el inicio con la misma clave y despues con otra · En
+  - Dado un grupo con alguien aceptado sin firmar y otro grupo en BORRADOR · Cuando el organizador intenta iniciarlos · Ento

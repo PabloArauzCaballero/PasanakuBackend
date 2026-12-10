@@ -1,0 +1,9 @@
+# H2.S1.M1 · transparencia: BOLA real en revocarCertificado (2026-12-10)
+Hallazgo: POST /reputacion/certificados/{codigo}/revocacion (@Permiso PARTICIPANTE) revocaba por codigo SIN comprobar
+que el certificado fuera del actor; el codigo es publico (va en la URL que el titular comparte).
+Arreglo: CU75EmitirCertificado.revocar compara certificado.usuarioId con ctx.usuarioId; ajeno = «no esta vigente» (igual que inexistente, D4).
+Antes del arreglo (test nuevo CU75RechazosTest.ajenoNoRevocaElCertificadoDeOtro):
+  CU75RechazosTest > BOLA · un participante ajeno ... FAILED  java.lang.AssertionError: Expecting code to raise a throwable.
+Despues:
+  ./gradlew :servicios:transparencia:integrationTest --tests '*CU75*'  -> CU75RechazosTest tests=7 failures=0 · CU75Test tests=9 failures=0
+  ./gradlew :servicios:transparencia:webTest --tests '*ReputacionControllerWebTest*' -> 3+4+7 tests, 0 fallos (4 nuevos: 403 por rol/permiso en compensar, revocarInsignia, revocarCertificado, cerrarAlerta)

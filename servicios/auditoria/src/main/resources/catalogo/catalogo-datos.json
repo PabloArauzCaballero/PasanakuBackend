@@ -123,7 +123,7 @@
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
    "tablas": 29,
    "tablasDeNegocio": 26,
-   "columnas": 310,
+   "columnas": 314,
    "relaciones": 49,
    "appendOnly": 5,
    "conDatosPersonales": 2,
@@ -2957,6 +2957,12 @@
        "operationId": "resolverAlias"
       },
       {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
+      },
+      {
        "servicio": "nucleo-financiero",
        "metodo": "POST",
        "ruta": "/billetera/inversiones/acreditaciones",
@@ -3098,6 +3104,12 @@
        "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo",
        "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
       },
       {
        "servicio": "garantia",
@@ -4142,6 +4154,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+       "operationId": "apelarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/restriccion",
        "operationId": "restringirDeudor"
       }
@@ -4405,6 +4423,12 @@
        "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo",
        "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
       },
       {
        "servicio": "garantia",
@@ -8580,6 +8604,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
        "operationId": "resolverDescargo"
       },
@@ -9723,12 +9753,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -10808,6 +10832,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+       "operationId": "apelarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/restriccion",
        "operationId": "restringirDeudor"
       }
@@ -11013,12 +11043,6 @@
       {
        "servicio": "transparencia",
        "metodo": "POST",
-       "ruta": "/reputacion/resenas",
-       "operationId": "publicarResena"
-      },
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
        "ruta": "/reputacion/resenas/{resenaId}/moderacion",
        "operationId": "moderarResena"
       }
@@ -11027,32 +11051,7 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-95",
@@ -15000,6 +14999,12 @@
        "operationId": "resolverAlias"
       },
       {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
+      },
+      {
        "servicio": "nucleo-financiero",
        "metodo": "POST",
        "ruta": "/billetera/inversiones/acreditaciones",
@@ -18007,46 +18012,10 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -25015,6 +24984,12 @@
        "metodo": "GET",
        "ruta": "/grupos/participantes/alias/{alias}",
        "operationId": "resolverAlias"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
       },
       {
        "servicio": "nucleo-financiero",
@@ -36070,6 +36045,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
        "operationId": "resolverDescargo"
       },
@@ -36078,24 +36059,6 @@
        "metodo": "GET",
        "ruta": "/grupos/participantes/{participanteId}/titular",
        "operationId": "consultarTitularDelParticipante"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-63",
-     "titulo": "Proponer y votar un acuerdo",
-     "endpoints": [
-      {
-       "servicio": "grupos",
-       "metodo": "POST",
-       "ruta": "/acuerdos",
-       "operationId": "proponerAcuerdo"
-      },
-      {
-       "servicio": "grupos",
-       "metodo": "POST",
-       "ruta": "/acuerdos/{acuerdoId}/votos",
-       "operationId": "votarAcuerdo"
       }
      ]
     },
@@ -36491,6 +36454,12 @@
        "metodo": "POST",
        "ruta": "/cobranza/restricciones/{restriccionId}/levantamiento",
        "operationId": "levantarRestriccion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+       "operationId": "apelarDescargo"
       },
       {
        "servicio": "garantia",
@@ -37587,6 +37556,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
        "operationId": "resolverDescargo"
       },
@@ -37898,14 +37873,7 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -38355,6 +38323,12 @@
        "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo",
        "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
       },
       {
        "servicio": "garantia",
@@ -38931,6 +38905,12 @@
        "metodo": "POST",
        "ruta": "/cobranza/restricciones/{restriccionId}/levantamiento",
        "operationId": "levantarRestriccion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+       "operationId": "apelarDescargo"
       },
       {
        "servicio": "garantia",
@@ -39690,6 +39670,12 @@
        "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo",
        "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
       },
       {
        "servicio": "garantia",
@@ -40797,6 +40783,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
        "operationId": "resolverDescargo"
       },
@@ -40822,6 +40814,12 @@
        "metodo": "POST",
        "ruta": "/cobranza/restricciones/{restriccionId}/levantamiento",
        "operationId": "levantarRestriccion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+       "operationId": "apelarDescargo"
       },
       {
        "servicio": "garantia",
@@ -41175,6 +41173,12 @@
        "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo",
        "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
       },
       {
        "servicio": "garantia",
@@ -41878,12 +41882,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -41974,11 +41972,11 @@
    "servicio": "grupos",
    "appendOnly": false,
    "negocio": {
-    "queEs": "Una decisión colectiva sometida a votación: expulsar a alguien, cambiar la fecha de cobro, condonar una mora, disolver el grupo.",
-    "negocio": "Esta es la entidad que define quién manda en un pasanaku digital, y la respuesta es: el grupo, no el organizador.\n\nLas ocho decisiones tipificadas en TipoAcuerdo tienen algo en común: todas afectan el dinero o los derechos de terceros. Expulsar a un moroso libera su cupo pero deja un hueco en la bolsa. Condonar una mora significa que los demás absorben esa pérdida. Cambiar el monto altera el compromiso que cada uno asumió. Ninguna de esas puede ser decisión unilateral de una persona, por más organizadora que sea.\n\nEn el pasanaku presencial esto se resuelve en reunión. Digitalmente, Acuerdo es la reunión: se propone, se abre la votación, se cuenta con quórum, y queda registrado como prueba ante disputas. Cuando el expulsado reclame, la respuesta es: se votó, hubo quórum de 8 sobre 12, y estos son los votos.",
+    "queEs": "Una decisión colectiva sometida a votación. El grupo vota solo dos cosas: el reemplazo de un participante por una persona invitada (el entrante toma el cupo con su turno y sus obligaciones) y la disolución anticipada del grupo.",
+    "negocio": "Esta es la entidad que define quién manda en un pasanaku digital, y la respuesta es: el grupo, no el organizador.\n\nLas dos decisiones tipificadas en TipoAcuerdo tienen algo en común: afectan el dinero o los derechos de terceros. Reemplazar a un participante cambia quién debe las cuotas que faltan; disolver el grupo obliga a liquidar desde el mayor. Ninguna puede ser decisión unilateral de una persona, por más organizadora que sea. La condonación de una mora por voto, la expulsión y los cambios de fecha, monto o reglamento se retiraron (2026-12-10): la mora se resuelve por expediente con descargo y apelación, y las reglas aceptadas no cambian a mitad del ciclo.\n\nEn el pasanaku presencial esto se resuelve en reunión. Digitalmente, Acuerdo es la reunión: se propone, se abre la votación, se cuenta con quórum, y queda registrado como prueba ante disputas. Cuando alguien reclame, la respuesta es: se votó, hubo quórum de 8 sobre 12, y estos son los votos. Nunca se aprueba por silencio: sin quórum alcanzado al vencer el plazo, el acuerdo expira.",
     "porQue": "Sin acuerdos, la plataforma le entrega al organizador un poder que en el pasanaku real nunca tuvo, y reproduce digitalmente el abuso que promete evitar."
    },
-   "notaDeSistema": "referencia_afectada_id es polimórfica según tipo: participante.id, turno.id o registro_incumplimiento.id (M8). Muchas entidades de otros módulos exigen un acuerdo_id para poder ejecutarse.",
+   "notaDeSistema": "referencia_afectada_id es polimórfica según tipo: participante.id (el que sale en un reemplazo) o grupo.id (disolución). Muchas entidades de otros módulos exigen un acuerdo_id para poder ejecutarse.",
    "reglas": [
     "uq_acuerdo_abierto"
    ],
@@ -42269,12 +42267,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -42309,6 +42301,12 @@
        "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo",
        "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
       },
       {
        "servicio": "garantia",
@@ -42964,12 +42962,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -43362,12 +43354,6 @@
        "metodo": "GET",
        "ruta": "/usuarios/{usuarioId}/kyc",
        "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
       },
       {
        "servicio": "tarifas",
@@ -44864,12 +44850,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -45107,12 +45087,6 @@
        "metodo": "GET",
        "ruta": "/usuarios/{usuarioId}/kyc",
        "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
       },
       {
        "servicio": "tarifas",
@@ -45888,12 +45862,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -46019,7 +45987,9 @@
     "porQue": "Sin períodos materializados, el calendario sería un cálculo en tiempo de ejecución y no se podría registrar qué pasó realmente en cada uno: cuánto entró, quién falló, si se entregó a tiempo."
    },
    "notaDeSistema": "UNIQUE (grupo_id, numero). fecha_limite_pago indexada porque el barrido diario de vencimientos (M8) la usa.",
-   "reglas": [],
+   "reglas": [
+    "ck_periodo_moneda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -46112,6 +46082,16 @@
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "monto_recaudado",
@@ -46230,7 +46210,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo. La referencian aportes.obligacion_aporte, entregas.entrega_fondo, garantia.cobertura_incumplimiento, garantia.registro_incumplimiento, transparencia.metrica_grupo, turno.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupo. La referencian aportes.obligacion_aporte, entregas.entrega_fondo, garantia.cobertura_incumplimiento, garantia.registro_incumplimiento, transparencia.metrica_grupo, turno. Reglas nombradas: ck_periodo_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -46253,12 +46233,6 @@
        "metodo": "GET",
        "ruta": "/usuarios/{usuarioId}/kyc",
        "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
       },
       {
        "servicio": "tarifas",
@@ -47119,12 +47093,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -47695,7 +47663,8 @@
     "porQue": "Sin ella, la salida es un cambio de estado sin cálculo, sin aprobación y sin constancia de lo acordado."
    },
    "reglas": [
-    "ck_retiro_deudor_con_plan"
+    "ck_retiro_deudor_con_plan",
+    "ck_solicitud_retiro_moneda"
    ],
    "columnas": [
     {
@@ -47792,6 +47761,16 @@
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -47819,7 +47798,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.plan_regularizacion, participante. Reglas nombradas: ck_retiro_deudor_con_plan.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.plan_regularizacion, participante. Reglas nombradas: ck_retiro_deudor_con_plan, ck_solicitud_retiro_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -48274,7 +48253,9 @@
     "porQue": "Sin esta tabla, un traspaso es un UPDATE de cupo.participante_id y se pierde toda la historia económica: quién debía qué, quién asumió qué, quién lo autorizó."
    },
    "notaDeSistema": "revertido_en permite deshacer un traspaso ejecutado por error sin borrar el registro.",
-   "reglas": [],
+   "reglas": [
+    "ck_traspaso_cupo_moneda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -48341,6 +48322,16 @@
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "derecho_cobro_transferido",
@@ -48430,7 +48421,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de acuerdo, cupo, participante.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de acuerdo, cupo, participante. Reglas nombradas: ck_traspaso_cupo_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -48498,7 +48489,8 @@
    "notaDeSistema": "UNIQUE (grupo_id, orden_asignado) y UNIQUE (grupo_id, cupo_id): un cupo cobra exactamente una vez por ciclo. Trigger de coherencia: el cupo debe pertenecer al mismo grupo que el período.",
    "reglas": [
     "uq_turno_periodo",
-    "uq_turno_orden"
+    "uq_turno_orden",
+    "ck_turno_moneda"
    ],
    "columnas": [
     {
@@ -48588,6 +48580,16 @@
      "sensibilidad": "FINANCIERO"
     },
     {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "confirmado_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
@@ -48654,7 +48656,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cupo, grupo, periodo. La referencian entregas.entrega_fondo, entregas.fondeo_entrega. Reglas nombradas: uq_turno_periodo, uq_turno_orden.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cupo, grupo, periodo. La referencian entregas.entrega_fondo, entregas.fondeo_entrega. Reglas nombradas: uq_turno_periodo, uq_turno_orden, ck_turno_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -48677,12 +48679,6 @@
        "metodo": "GET",
        "ruta": "/usuarios/{usuarioId}/kyc",
        "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
       },
       {
        "servicio": "tarifas",
@@ -48814,7 +48810,7 @@
     "negocio": "El campo peso es la sutileza importante: vale según cuántos cupos tenés. Quien puso dos manos arriesga el doble y por eso pesa el doble. Es la regla que la gente aplica intuitivamente en los pasanakus reales, y que un voto por cabeza contradiría.\n\ncomentario permite que quede constancia del argumento, no solo del sentido del voto. En una disputa posterior, eso importa.",
     "porQue": "Sin votos individuales solo hay un contador agregado, y no se puede verificar el resultado ni detectar votos inválidos (de participantes suspendidos, por ejemplo)."
    },
-   "notaDeSistema": "esValido() chequea que el participante estuviera activo al momento de votar: un expulsado no vota su propia expulsión.",
+   "notaDeSistema": "esValido() chequea que el participante estuviera activo al momento de votar.",
    "reglas": [
     "uq_voto_acuerdo_participante"
    ],
@@ -49652,78 +49648,17 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     },
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-136",
@@ -54991,6 +54926,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+       "operationId": "apelarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/restriccion",
        "operationId": "restringirDeudor"
       }
@@ -55043,46 +54984,10 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     },
@@ -57398,32 +57303,7 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-145",
@@ -68946,6 +68826,12 @@
        "operationId": "resolverAlias"
       },
       {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
+      },
+      {
        "servicio": "nucleo-financiero",
        "metodo": "POST",
        "ruta": "/billetera/inversiones/acreditaciones",
@@ -71043,6 +70929,12 @@
        "operationId": "resolverAlias"
       },
       {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
+      },
+      {
        "servicio": "nucleo-financiero",
        "metodo": "POST",
        "ruta": "/billetera/inversiones/acreditaciones",
@@ -71143,12 +71035,6 @@
        "metodo": "GET",
        "ruta": "/usuarios/{usuarioId}/kyc",
        "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
       },
       {
        "servicio": "tarifas",
@@ -71598,12 +71484,6 @@
        "metodo": "GET",
        "ruta": "/usuarios/{usuarioId}/kyc",
        "operationId": "consultarNivelKyc"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
       },
       {
        "servicio": "tarifas",
@@ -73651,6 +73531,12 @@
        "operationId": "resolverAlias"
       },
       {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
+      },
+      {
        "servicio": "nucleo-financiero",
        "metodo": "POST",
        "ruta": "/billetera/inversiones/acreditaciones",
@@ -75379,6 +75265,12 @@
        "metodo": "GET",
        "ruta": "/grupos/participantes/alias/{alias}",
        "operationId": "resolverAlias"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
       },
       {
        "servicio": "nucleo-financiero",
@@ -77565,6 +77457,12 @@
        "operationId": "resolverAlias"
       },
       {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
+      },
+      {
        "servicio": "nucleo-financiero",
        "metodo": "POST",
        "ruta": "/billetera/inversiones/acreditaciones",
@@ -78043,6 +77941,12 @@
        "operationId": "resolverAlias"
       },
       {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
+      },
+      {
        "servicio": "nucleo-financiero",
        "metodo": "POST",
        "ruta": "/billetera/inversiones/acreditaciones",
@@ -78369,46 +78273,10 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -78595,32 +78463,7 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-93",
@@ -78810,46 +78653,10 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -79284,14 +79091,7 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-93",
@@ -79654,14 +79454,7 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-98",
@@ -79944,90 +79737,22 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     },
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-110",
@@ -80369,46 +80094,10 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -80852,46 +80541,10 @@
      "titulo": "Postular a organizador y habilitarse",
      "endpoints": [
       {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/roles/organizador",
-       "operationId": "activarRolOrganizador"
-      },
-      {
        "servicio": "kyc",
        "metodo": "POST",
        "ruta": "/kyc/diligencias-reforzadas/comprobacion",
        "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -87197,12 +86850,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -89895,32 +89542,7 @@
     {
      "casoDeUso": "CU-91",
      "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -93167,12 +92789,6 @@
        "operationId": "consultarNivelKyc"
       },
       {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
        "servicio": "tarifas",
        "metodo": "GET",
        "ruta": "/tarifas/vigentes/{codigo}",
@@ -94183,12 +93799,6 @@
       {
        "servicio": "transparencia",
        "metodo": "POST",
-       "ruta": "/reputacion/resenas",
-       "operationId": "publicarResena"
-      },
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
        "ruta": "/reputacion/resenas/{resenaId}/moderacion",
        "operationId": "moderarResena"
       }
@@ -94915,6 +94525,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
        "operationId": "resolverDescargo"
       },
@@ -95048,12 +94664,6 @@
      "casoDeUso": "CU-76",
      "titulo": "Reseñar a un participante y moderar la reseña",
      "endpoints": [
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
-       "ruta": "/reputacion/resenas",
-       "operationId": "publicarResena"
-      },
       {
        "servicio": "transparencia",
        "metodo": "POST",
@@ -95545,14 +95155,7 @@
     {
      "casoDeUso": "CU-92",
      "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-97",
@@ -96742,12 +96345,6 @@
      "casoDeUso": "CU-76",
      "titulo": "Reseñar a un participante y moderar la reseña",
      "endpoints": [
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
-       "ruta": "/reputacion/resenas",
-       "operationId": "publicarResena"
-      },
       {
        "servicio": "transparencia",
        "metodo": "POST",

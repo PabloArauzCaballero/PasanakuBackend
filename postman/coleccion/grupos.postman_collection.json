@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · grupos",
-    "description": "# AportaYa · grupos\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**40 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · grupos\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**41 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -1059,7 +1059,7 @@
             }
           ]
         },
-        "description": "## El organizador inicia el grupo con al menos el 75 % de los cupos ocupados\n\nTransicion ABIERTO_A_INSCRIPCION → CONFORMADO pedida por quien organiza el grupo, con su renglon en el historial de estados. Se puede iniciar con ceil(0,75 × cuposTotales) cupos OCUPADO (reglamento firmado) o mas; antes responde 422 `AP-CU69-16` con el conteo. La precondicion va en la escritura: el UPDATE exige el estado ABIERTO_A_INSCRIPCION y el conteo, asi dos inicios a la vez no achican dos veces.\nAl iniciar, el grupo SE ACHICA: los cupos LIBRE dejan de existir para el ciclo y `cuposTotales` y `numPeriodos` pasan a ser los ocupados (nunca menos de 3). Desde ese momento no entra nadie mas por ningun camino (`AP-CU69-17`). Con cupos RESERVADO (alguien aceptado que todavia no firmo) no se inicia (`AP-CU69-19`): achicar le quitaria el lugar a quien ya fue aceptado.\nReglamento al achicar (decision del dueño 2026-10-30): en la misma transaccion se publica una version NUEVA del reglamento (`version` + 1 en `reglamento_grupo`, con su hash) con los numeros reales del grupo achicado. Nadie la tiene aceptada al nacer: cada integrante la acepta con `POST /grupos/{grupoId}/reglamento/firma`, y el detalle le dice a cada uno si le falta (`reglamentoPendienteDeAceptar`).\nOrden de cobro por la calificacion (CU-137, ADR-059, 2026-12-02): en la MISMA transaccion se crean los turnos ordenados por el puntaje interno de reputacion de cada ocupante (mejor puntaje cobra primero; sin historial al final; empate por fecha de ingreso al grupo y despues por numero de cupo), con `criterio_asignacion = REPUTACION` y una foto inmutable de la calificacion usada. El organizador no tiene posicion especial. El sorteo ya no existe y el orden es inamovible. Las calificaciones se le piden a `transparencia` antes de abrir la transaccion (1 s de conexion, 3 s de lectura, circuit breaker); si no contesta, 422 `AP-CU137-01` y el grupo queda exactamente como estaba, para reintentar con la misma clave. Ninguna respuesta ni evento lleva puntajes.\nEs el UNICO paso a CONFORMADO: la ultima firma con todos los cupos ocupados ya no conforma el grupo; queda ABIERTO_A_INSCRIPCION con `puedoIniciar` y lo inicia quien organiza.\nIdempotente por clave: repetir con la misma `Idempotency-Key` devuelve el resultado original; una clave nueva sobre un grupo ya iniciado responde `AP-CU69-17`.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `iniciarGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/inicio` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-16` | Umbral de inicio no alcanzado |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU69-19` | Firmas pendientes |\n| `AP-CU69-07` | Emisor no habilitado |\n| `AP-CU69-12` | Grupo todavia no abierto |\n| `AP-CU137-01` | Calificaciones sin respuesta |\n| `AP-CU137-02` | Plantel cambio durante el inicio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## El organizador inicia el grupo con al menos el 75 % de los cupos ocupados\n\nTransicion ABIERTO_A_INSCRIPCION → CONFORMADO pedida por quien organiza el grupo, con su renglon en el historial de estados. Se puede iniciar con ceil(0,75 × cuposTotales) cupos OCUPADO (reglamento firmado) o mas; antes responde 422 `AP-CU69-16` con el conteo. La precondicion va en la escritura: el UPDATE exige el estado ABIERTO_A_INSCRIPCION y el conteo, asi dos inicios a la vez no achican dos veces.\nAl iniciar, el grupo SE ACHICA: los cupos LIBRE dejan de existir para el ciclo y `cuposTotales` y `numPeriodos` pasan a ser los ocupados (nunca menos de 3). Desde ese momento no entra nadie mas por ningun camino (`AP-CU69-17`). Con cupos RESERVADO (alguien aceptado que todavia no firmo) no se inicia (`AP-CU69-19`): achicar le quitaria el lugar a quien ya fue aceptado.\nReglamento al achicar (decision del dueño 2026-10-30): en la misma transaccion se publica una version NUEVA del reglamento (`version` + 1 en `reglamento_grupo`, con su hash) con los numeros reales del grupo achicado. Nadie la tiene aceptada al nacer: cada integrante la acepta con `POST /grupos/{grupoId}/reglamento/firma`, y el detalle le dice a cada uno si le falta (`reglamentoPendienteDeAceptar`).\nOrden de cobro por la calificacion (CU-137, ADR-059, 2026-12-02): en la MISMA transaccion se crean los turnos ordenados por el puntaje interno de reputacion de cada ocupante (mejor puntaje cobra primero; sin historial al final; empate por fecha de ingreso al grupo y despues por numero de cupo), con `criterio_asignacion = REPUTACION` y una foto inmutable de la calificacion usada. El organizador no tiene posicion especial. El sorteo ya no existe y el orden es inamovible. Las calificaciones se le piden a `transparencia` antes de abrir la transaccion (1 s de conexion, 3 s de lectura, circuit breaker); si no contesta, 422 `AP-CU137-01` y el grupo queda exactamente como estaba, para reintentar con la misma clave. Ninguna respuesta ni evento lleva puntajes.\nEs el UNICO paso a CONFORMADO: la ultima firma con todos los cupos ocupados ya no conforma el grupo; queda ABIERTO_A_INSCRIPCION con `puedoIniciar` y lo inicia quien organiza.\nIdempotente por clave: repetir con la misma `Idempotency-Key` devuelve el resultado original; una clave nueva sobre un grupo ya iniciado responde `AP-CU69-17`.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `iniciarGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/inicio` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-16` | Umbral de inicio no alcanzado |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU69-19` | Firmas pendientes |\n| `AP-CU69-07` | Emisor no habilitado |\n| `AP-CU69-12` | Grupo todavia no abierto |\n| `AP-CU20-09` | Limite del piloto de grupos |\n| `AP-CU137-01` | Calificaciones sin respuesta |\n| `AP-CU137-02` | Plantel cambio durante el inicio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1132,7 +1132,7 @@
             },
             {
               "key": "tipo",
-              "value": "CONDONACION",
+              "value": "TRASPASO_CUPO",
               "description": "",
               "disabled": true
             },
@@ -1227,7 +1227,7 @@
         "description": "## Proponer un acuerdo y abrir su votación\n\nNingun efecto colectivo se ejecuta sin acuerdo aprobado, y el efecto va en la MISMA transaccion que la aprobacion: si el efecto falla, el acuerdo no queda aprobado sin su efecto — que seria un grupo convencido de que decidio algo que no ocurrio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `proponerAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-01` | Proponente no habilitado |\n| `AP-CU63-02` | Acuerdo duplicado |\n| `AP-CU63-06` | Traspaso sin entrante |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"tipo\": \"CONDONACION\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"referenciaAfectadaId\": \"{{referenciaAfectadaId}}\",\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"diasVotacion\": 1\n}",
+          "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"tipo\": \"TRASPASO_CUPO\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"referenciaAfectadaId\": \"{{referenciaAfectadaId}}\",\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"diasVotacion\": 1\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -2852,7 +2852,7 @@
             }
           ]
         },
-        "description": "## Postular a un grupo, con el motivo legible del puntaje\n\nEl postulante ve POR QUE se le propuso ese grupo —monto compatible, gente de su zona, riesgo parecido— y nunca los datos de los demas. Un puntaje sin explicacion es un numero que nadie puede discutir, y un emparejamiento que nadie puede discutir es uno que se acepta por resignacion.\nLos pesos del criterio son datos CON VIGENCIA, no constantes: hay que poder explicar con que pesos se armo un grupo de hace seis meses.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `postularAlGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/postulaciones` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU68-01` | Restriccion vigente |\n| `AP-CU68-02` | Kyc insuficiente |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-05` | Concentracion de riesgo |\n| `AP-CU68-06` | Solicitud duplicada |\n| `AP-CU68-07` | Propuesta expirada |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Postular a un grupo, con el motivo legible del puntaje\n\nEl postulante ve POR QUE se le propuso ese grupo —monto compatible, gente de su zona, riesgo parecido— y nunca los datos de los demas. Un puntaje sin explicacion es un numero que nadie puede discutir, y un emparejamiento que nadie puede discutir es uno que se acepta por resignacion.\nLos pesos del criterio son datos CON VIGENCIA, no constantes: hay que poder explicar con que pesos se armo un grupo de hace seis meses.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `postularAlGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/postulaciones` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU68-16` | Ingreso solo por invitacion |\n| `AP-CU68-01` | Restriccion vigente |\n| `AP-CU68-02` | Kyc insuficiente |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-05` | Concentracion de riesgo |\n| `AP-CU68-06` | Solicitud duplicada |\n| `AP-CU68-07` | Propuesta expirada |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"cuposSolicitados\": 1,\n  \"mensaje\": \"mensaje-de-prueba\"\n}",
@@ -2990,7 +2990,87 @@
       ]
     },
     {
-      "name": "resolverAlias · A que persona apunta un alias",
+      "name": "resolverAliasPorCuerpo · A que persona apunta un alias (el alias viaja en el cuerpo, no en la URL)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/participantes/resolver-alias",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "participantes",
+            "resolver-alias"
+          ],
+          "variable": []
+        },
+        "description": "## A que persona apunta un alias (el alias viaja en el cuerpo, no en la URL)\n\nVersion 2 de `resolverAlias` (tanda2-l3l5 H1.S1.M5, F1.L3.M03, DINERO-002 y OBSERV-001). Misma pregunta de `nucleo-financiero` para transferir a un alias (CU-12), pero el nombre visible de una persona ya no entra en el path ni en los logs de cada salto.\nTres respuestas, no dos: una persona (`existe: true` e `usuarioId`), ninguna (`existe: false`) o MAS DE UNA con ese alias entre las que la sesion puede ver (422 `AP-CU12-20`, `ALIAS_AMBIGUO`). Un destino ambiguo no se resuelve por azar: la transferencia se rechaza y la persona usa otro dato del destinatario. Devuelve el identificador y nada mas, como la v1.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAliasPorCuerpo` |\n| **Ruta** | `POST /api/v1/grupos/participantes/resolver-alias` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU12-20` | Alias ambiguo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"alias\": \"alias-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "resolverAlias · A que persona apunta un alias (v1 deprecada, usar resolverAliasPorCuerpo)",
       "request": {
         "method": "GET",
         "header": [
@@ -3018,7 +3098,7 @@
             }
           ]
         },
-        "description": "## A que persona apunta un alias\n\nLa pregunta `nucleo-financiero` para transferir a un alias (CU-12). El alias vive en `grupos.participante` y ese esquema no se lee desde afuera (invariante 11).\nDevuelve el identificador de la persona y nada mas — ni el nombre, ni el telefono, ni la cuenta. La cuenta la resuelve quien la posee: `grupos` no conoce `nucleo_financiero.cuenta_billetera`, y esta ruta no es un directorio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAlias` |\n| **Ruta** | `GET /api/v1/grupos/participantes/alias/{alias}` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## A que persona apunta un alias (v1 deprecada, usar resolverAliasPorCuerpo)\n\nDEPRECADA el 2026-12-10 (retiro previsto: una vez migrado `nucleo-financiero`, que ya usa la v2; fecha de retiro a confirmar con Pablo). El alias en el path queda en los logs de cada salto. Con un alias de varias personas contesta `existe: false` (compatibilidad); la v2 distingue ese caso con 422.\nLa pregunta `nucleo-financiero` para transferir a un alias (CU-12). El alias vive en `grupos.participante` y ese esquema no se lee desde afuera (invariante 11).\nDevuelve el identificador de la persona y nada mas — ni el nombre, ni el telefono, ni la cuenta. La cuenta la resuelve quien la posee: `grupos` no conoce `nucleo_financiero.cuenta_billetera`, y esta ruta no es un directorio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAlias` |\n| **Ruta** | `GET /api/v1/grupos/participantes/alias/{alias}` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU12-20` | Alias ambiguo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3092,7 +3172,7 @@
             }
           ]
         },
-        "description": "## Si la persona participa hoy de algun grupo activo\n\nLa pregunta `nucleo-financiero` antes de cerrar una billetera (CU-16): cerrar la cuenta de alguien que todavia debe aportar a un pasanaku deja al grupo sin de donde cobrarle.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarActividad` |\n| **Ruta** | `GET /api/v1/grupos/participantes/{usuarioId}/actividad` |\n| **Permiso** | `BILLETERA_VER` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Si la persona participa hoy de algun grupo activo\n\nLa pregunta `nucleo-financiero` antes de cerrar una billetera (CU-16): cerrar la cuenta de alguien que todavia debe aportar a un pasanaku deja al grupo sin de donde cobrarle.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarActividad` |\n| **Ruta** | `GET /api/v1/grupos/participantes/{usuarioId}/actividad` |\n| **Permiso** | `BILLETERA_VER` |\n| **Respuestas** | `200`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3102,7 +3182,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200];",
+              "const esperadas = [200, 403];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

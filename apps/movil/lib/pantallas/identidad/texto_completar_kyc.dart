@@ -5,7 +5,7 @@ class TextoCompletarKyc {
   static const titulo = 'Completá tu verificación';
   static const introTitulo = 'Mandá lo que falta';
   static const introExplicacion =
-      'Después, una persona revisa tu documento y decide. Cómo va lo ves en tu perfil.';
+      'Después verificamos tu documento de forma automática; si hace falta una revisión adicional, te avisamos. Cómo va lo ves en tu perfil.';
   static const cargando = 'Buscando qué te falta';
   static const fotosQueFaltan = 'Fotos que faltan';
   static const perfilIzquierdo = 'Foto de perfil izquierdo';
@@ -30,5 +30,5 @@ class TextoCompletarKyc {
       'Tu verificación ya tiene resultado y estos datos no se cambian desde acá. Lo ves en tu perfil.';
   static const todoEnviado = 'Ya mandaste todo lo que faltaba';
   static const todoEnviadoDetalle =
-      'Una persona revisa tu documento. El resultado aparece en tu perfil.';
+      'Estamos verificando tu documento. El resultado aparece en tu perfil.';
 }

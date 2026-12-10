@@ -1,0 +1,29 @@
+AVISO: sin guardián de RAM (/nonexistent); corriendo directo
+/home/user/PasanakuBackend/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+/home/user/PasanakuBackend/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+== backoffice (ng serve) en http://127.0.0.1:5449, proxy -> http://127.0.0.1:5448
+== web (ng serve) en http://127.0.0.1:5450
+backoffice no arrancó
+    /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/cumplimiento/participantes/acciones.pruebas.ts:5:40:
+[37m      5 │ ...edida } from [32m'clientes/angular/identidad/model/expedienteDeMedida'[37m;
+        ╵                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module 'clientes/angular/kyc' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/cumplimiento/verificaciones/vencimiento-del-documento.ts:3:42:
+[37m      3 │ import type { ExpedienteEnRevision } from [32m'clientes/angular/kyc'[37m
+        ╵                                           [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module 'clientes/angular/auditoria' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/tablero/catalogo/catalogo-sintetico.ts:13:7:
+[37m      13 │ } from [32m'clientes/angular/auditoria'[37m
+         ╵        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+Watch mode enabled. Watching for file changes...
+/home/user/PasanakuBackend/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+/home/user/PasanakuBackend/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+/home/user/PasanakuBackend/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found

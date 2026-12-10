@@ -1,0 +1,8 @@
+$ verificar_criterios
+pendientes de implementar (10): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos), CU-90 (organizador) …
+Sin divergencias entre la boveda y el codigo.
+rc=0
+$ verificar_matriz_negativa
+TOTAL con=218 huecos=67
+$ catalogo_de_datos
+436 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json

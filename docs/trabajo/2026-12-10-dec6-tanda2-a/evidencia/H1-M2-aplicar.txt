@@ -1,0 +1,17 @@
+# H1.M2 · aplicar sobre base existente (segunda aplicacion = expandir)
+ fn_seg_aplicar_rls 
+--------------------
+ 
+(1 row)
+
+exit=0
+grupo|moneda|character
+periodo|moneda|character
+solicitud_retiro|moneda|character
+traspaso_cupo|moneda|character
+turno|moneda|character
+
+$ ./gradlew :servicios:grupos:integrationTest --tests *MonedaDeLosImportesDeGruposRepositorioTest -> 5 tests, 0 fallos
+  (periodo/turno/solicitud_retiro/traspaso_cupo nacen con grupo.moneda; EUR -> ck_*_moneda; NULL -> ck_periodo_moneda_obligatoria)
+$ ./gradlew :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:integrationTest -> BUILD SUCCESSFUL (2m26s)
+Contrato grupos.yaml: todos los importes de respuesta ya traen `moneda` al lado (lineas 1311, 1450, 1493, 1550, 1578, 1631, 1816) o usan Dinero; ningun endpoint expone recaudado (grep monto_recaudado: solo un INSERT de 0 en CalendarioDelGrupoRepositorio y fixtures).

@@ -47,7 +47,9 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
 
     @Override
     public Optional<UUID> usuarioDelAlias(String alias) {
-        return grupos.consultar("/grupos/participantes/alias/" + alias, Alias.class)
+        // v2 (tanda2-l3l5 H1.S1.M5): el alias viaja en el cuerpo, no en el path. Un alias de varias personas es 422 en
+        // `grupos`; ClienteDeServicio lo devuelve vacio y el destino queda sin resolver (falla cerrado, no se adivina).
+        return grupos.pedir("/grupos/participantes/resolver-alias", java.util.Map.of("alias", alias), Alias.class)
                 .filter(Alias::existe)
                 .map(Alias::usuarioId);
     }

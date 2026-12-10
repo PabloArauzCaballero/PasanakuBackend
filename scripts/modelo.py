@@ -551,6 +551,11 @@ CK_ESTRECHADOS = {
     # sale SOLICITADA. Consulta previa:
     #   SELECT count(*) FROM garantia.cobertura_incumplimiento WHERE estado = 'SOLICITADA';
     "cobertura_incumplimiento": ["estado"],
+    # 2026-12-10: H3.S4.M5/M6 — el grupo solo vota el reemplazo por invitacion y la disolucion: salen
+    # CAMBIO_FECHA_COBRO, CAMBIO_MONTO, CAMBIO_REGLAMENTO, CONDONACION_MORA y EXPULSION_PARTICIPANTE.
+    # Consulta previa (en TEST antes de promover; tiene que dar 0):
+    #   SELECT count(*) FROM grupos.acuerdo WHERE tipo NOT IN ('ADMISION_REEMPLAZO','DISOLUCION_ANTICIPADA');
+    "acuerdo": ["tipo"],
 }
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---
