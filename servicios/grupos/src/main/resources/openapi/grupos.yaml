@@ -424,6 +424,7 @@ paths:
           # AP-CU69-16 UMBRAL_DE_INICIO_NO_ALCANZADO (detalle.ocupados, detalle.minimoRequerido, detalle.cuposTotales)
           # AP-CU69-17 GRUPO_YA_INICIADO        · AP-CU69-19 FIRMAS_PENDIENTES (detalle.reservados)
           # AP-CU69-07 EMISOR_NO_HABILITADO (no organiza el grupo) · AP-CU69-12 GRUPO_TODAVIA_NO_ABIERTO
+          # AP-CU20-09 LIMITE_DEL_PILOTO_DE_GRUPOS (detalle.accion=INICIAR, detalle.maximo=0): piloto en pausa (H16.S1.M2); el grupo conserva su lugar
           # AP-CU137-01 CALIFICACIONES_SIN_RESPUESTA (transparencia no contesto; nada cambio, reintentar)
           # AP-CU137-02 PLANTEL_CAMBIO_DURANTE_EL_INICIO (entro alguien sin calificacion; reintentar)
 

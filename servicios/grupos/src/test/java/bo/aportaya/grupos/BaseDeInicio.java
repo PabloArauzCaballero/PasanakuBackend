@@ -40,7 +40,8 @@ abstract class BaseDeInicio extends BaseDeCU60 {
                 new CU137AsignarOrdenPorCalificacion(
                         new Outbox("grupos"),
                         new bo.aportaya.grupos.infraestructura.SorteoRepositorio(),
-                        bo.aportaya.plataforma.dominio.Ids.seguros()));
+                        bo.aportaya.plataforma.dominio.Ids.seguros()),
+                10);
     }
 
     protected static ContextoSesion de(UUID usuario) {

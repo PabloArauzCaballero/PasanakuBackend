@@ -70,6 +70,8 @@ aportaya:
     # Lo que tiene el participante para presentar su descargo antes de que la
     # declaracion quede firme. Es debido proceso, no un parametro tecnico.
     plazo-de-descargo: P5D
+    # Lo que tiene para apelar un descargo rechazado antes de que quede firme (supuesto A1, a confirmar con Pablo).
+    plazo-de-apelacion: P5D
 
   modelo-a:
     # Interruptor del modelo A (ADR-056): apagado hasta la opinion de Cumplimiento (F3.S3.M7). Encendido, garantia

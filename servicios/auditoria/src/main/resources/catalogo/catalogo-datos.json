@@ -2957,6 +2957,12 @@
        "operationId": "resolverAlias"
       },
       {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
+      },
+      {
        "servicio": "nucleo-financiero",
        "metodo": "POST",
        "ruta": "/billetera/inversiones/acreditaciones",
@@ -3098,6 +3104,12 @@
        "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo",
        "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
       },
       {
        "servicio": "garantia",
@@ -4142,6 +4154,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+       "operationId": "apelarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/restriccion",
        "operationId": "restringirDeudor"
       }
@@ -4405,6 +4423,12 @@
        "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo",
        "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
       },
       {
        "servicio": "garantia",
@@ -8580,6 +8604,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
        "operationId": "resolverDescargo"
       },
@@ -10802,6 +10832,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+       "operationId": "apelarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/restriccion",
        "operationId": "restringirDeudor"
       }
@@ -11004,12 +11040,6 @@
      "casoDeUso": "CU-76",
      "titulo": "Reseñar a un participante y moderar la reseña",
      "endpoints": [
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
-       "ruta": "/reputacion/resenas",
-       "operationId": "publicarResena"
-      },
       {
        "servicio": "transparencia",
        "metodo": "POST",
@@ -14967,6 +14997,12 @@
        "metodo": "GET",
        "ruta": "/grupos/participantes/alias/{alias}",
        "operationId": "resolverAlias"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
       },
       {
        "servicio": "nucleo-financiero",
@@ -24948,6 +24984,12 @@
        "metodo": "GET",
        "ruta": "/grupos/participantes/alias/{alias}",
        "operationId": "resolverAlias"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
       },
       {
        "servicio": "nucleo-financiero",
@@ -36003,6 +36045,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
        "operationId": "resolverDescargo"
       },
@@ -36406,6 +36454,12 @@
        "metodo": "POST",
        "ruta": "/cobranza/restricciones/{restriccionId}/levantamiento",
        "operationId": "levantarRestriccion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+       "operationId": "apelarDescargo"
       },
       {
        "servicio": "garantia",
@@ -37502,6 +37556,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
        "operationId": "resolverDescargo"
       },
@@ -38267,6 +38327,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
        "operationId": "resolverDescargo"
       },
@@ -38839,6 +38905,12 @@
        "metodo": "POST",
        "ruta": "/cobranza/restricciones/{restriccionId}/levantamiento",
        "operationId": "levantarRestriccion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+       "operationId": "apelarDescargo"
       },
       {
        "servicio": "garantia",
@@ -39598,6 +39670,12 @@
        "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo",
        "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
       },
       {
        "servicio": "garantia",
@@ -40705,6 +40783,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
        "operationId": "resolverDescargo"
       },
@@ -40730,6 +40814,12 @@
        "metodo": "POST",
        "ruta": "/cobranza/restricciones/{restriccionId}/levantamiento",
        "operationId": "levantarRestriccion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+       "operationId": "apelarDescargo"
       },
       {
        "servicio": "garantia",
@@ -41083,6 +41173,12 @@
        "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo",
        "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
       },
       {
        "servicio": "garantia",
@@ -42205,6 +42301,12 @@
        "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo",
        "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
       },
       {
        "servicio": "garantia",
@@ -54820,6 +54922,12 @@
        "metodo": "POST",
        "ruta": "/cobranza/restricciones/{restriccionId}/levantamiento",
        "operationId": "levantarRestriccion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion",
+       "operationId": "apelarDescargo"
       },
       {
        "servicio": "garantia",
@@ -68718,6 +68826,12 @@
        "operationId": "resolverAlias"
       },
       {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
+      },
+      {
        "servicio": "nucleo-financiero",
        "metodo": "POST",
        "ruta": "/billetera/inversiones/acreditaciones",
@@ -70813,6 +70927,12 @@
        "metodo": "GET",
        "ruta": "/grupos/participantes/alias/{alias}",
        "operationId": "resolverAlias"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
       },
       {
        "servicio": "nucleo-financiero",
@@ -73411,6 +73531,12 @@
        "operationId": "resolverAlias"
       },
       {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
+      },
+      {
        "servicio": "nucleo-financiero",
        "metodo": "POST",
        "ruta": "/billetera/inversiones/acreditaciones",
@@ -75139,6 +75265,12 @@
        "metodo": "GET",
        "ruta": "/grupos/participantes/alias/{alias}",
        "operationId": "resolverAlias"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
       },
       {
        "servicio": "nucleo-financiero",
@@ -77325,6 +77457,12 @@
        "operationId": "resolverAlias"
       },
       {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
+      },
+      {
        "servicio": "nucleo-financiero",
        "metodo": "POST",
        "ruta": "/billetera/inversiones/acreditaciones",
@@ -77801,6 +77939,12 @@
        "metodo": "GET",
        "ruta": "/grupos/participantes/alias/{alias}",
        "operationId": "resolverAlias"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/participantes/resolver-alias",
+       "operationId": "resolverAliasPorCuerpo"
       },
       {
        "servicio": "nucleo-financiero",
@@ -93655,12 +93799,6 @@
       {
        "servicio": "transparencia",
        "metodo": "POST",
-       "ruta": "/reputacion/resenas",
-       "operationId": "publicarResena"
-      },
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
        "ruta": "/reputacion/resenas/{resenaId}/moderacion",
        "operationId": "moderarResena"
       }
@@ -94387,6 +94525,12 @@
       {
        "servicio": "garantia",
        "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
        "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
        "operationId": "resolverDescargo"
       },
@@ -94520,12 +94664,6 @@
      "casoDeUso": "CU-76",
      "titulo": "Reseñar a un participante y moderar la reseña",
      "endpoints": [
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
-       "ruta": "/reputacion/resenas",
-       "operationId": "publicarResena"
-      },
       {
        "servicio": "transparencia",
        "metodo": "POST",
@@ -96207,12 +96345,6 @@
      "casoDeUso": "CU-76",
      "titulo": "Reseñar a un participante y moderar la reseña",
      "endpoints": [
-      {
-       "servicio": "transparencia",
-       "metodo": "POST",
-       "ruta": "/reputacion/resenas",
-       "operationId": "publicarResena"
-      },
       {
        "servicio": "transparencia",
        "metodo": "POST",

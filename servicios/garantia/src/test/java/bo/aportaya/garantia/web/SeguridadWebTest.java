@@ -1,6 +1,7 @@
 package bo.aportaya.garantia.web;
 
 import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
+import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
@@ -35,6 +36,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private CU27RestringirDeudor cu27RestringirDeudor;
+
+    @MockitoBean
+    private ApelacionDelDescargo apelacionDelDescargo;
 
     @MockitoBean
     private AdministradorDelGrupo administradorDelGrupo;

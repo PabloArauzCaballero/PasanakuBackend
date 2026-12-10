@@ -3170,6 +3170,7 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-14 | Un movimiento del fondo por fondo y clave de idempotencia: el mismo hecho (evento reentregado, reintento) no mueve el fondo dos veces | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-15 | Un abono de recuperación por deuda y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-29 Devolver los aportes del fondo de garantía]] (sin escritor todavía: F2 garantía) |
 | R-GAR-16 | El descargo, su historial y su evidencia los lee solo el titular del expediente o quien lo gestiona; el imputado presenta su descargo pero no lo resuelve: el estado lo cambia un rol privilegiado o el sistema, y nunca queda el imputado como quien resolvió | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-17 | La apelación de un descargo rechazado no la resuelve el imputado ni quien resolvió ese descargo (cuatro ojos reales) | Debido proceso (regla 91.4, 91.2.5; F1.S2.M1) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -3346,6 +3347,30 @@ END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 CREATE TRIGGER tg_descargo_no_autoresuelto
   BEFORE INSERT OR UPDATE ON descargo_participante
   FOR EACH ROW EXECUTE FUNCTION fn_gar_descargo_no_autoresuelto();
+
+-- R-GAR-17 · cuatro ojos reales en la apelación (H3.S6.M2, F1.S2.M1, regla 91.4): la apelación de un descargo rechazado
+-- no la resuelve el imputado ni quien resolvió ese descargo. SECURITY DEFINER por la misma razón que arriba: con RLS un
+-- contexto sin lectura vería «sin descargo» y dejaría pasar. Que viva en la base y no solo en el caso de uso es lo que
+-- impide el atajo por un script o un despliegue mal hecho (regla 91.2.5).
+CREATE OR REPLACE FUNCTION fn_gar_apelacion_cuatro_ojos() RETURNS trigger AS $$
+DECLARE v_imputado UUID; v_resolvio_descargo UUID;
+BEGIN
+  IF NEW.resuelta_por IS NULL THEN RETURN NEW; END IF;
+  SELECT r.usuario_id, d.resuelto_por INTO v_imputado, v_resolvio_descargo
+    FROM garantia.sancion s
+    JOIN garantia.registro_incumplimiento r ON r.id = s.registro_id
+    LEFT JOIN garantia.descargo_participante d ON d.registro_id = r.id
+   WHERE s.id = NEW.sancion_id;
+  IF NEW.resuelta_por = v_imputado OR NEW.resuelta_por = v_resolvio_descargo THEN
+    RAISE EXCEPTION 'R-GAR-17: la apelación la resuelve otra persona: ni el imputado ni quien resolvió el descargo (sanción %)', NEW.sancion_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_apelacion_sancion_cuatro_ojos ON apelacion_sancion;
+CREATE TRIGGER tg_apelacion_sancion_cuatro_ojos
+  BEFORE INSERT OR UPDATE ON apelacion_sancion
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_apelacion_cuatro_ojos();
 ```
 
 ---
