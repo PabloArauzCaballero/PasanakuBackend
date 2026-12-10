@@ -83,6 +83,9 @@ class ResenasAjenasWebTest {
     @MockitoBean
     private CU142SugerirAlSocio cu142;
 
+    @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
+
     private static ResenaVista resena(Optional<String> respuesta) {
         return new ResenaVista(
                 ID,
