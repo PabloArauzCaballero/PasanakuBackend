@@ -58,6 +58,20 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
                 """,
                 grupo,
                 "GRP-" + grupo.toString().substring(0, 8));
+        // Los asientos del grupo son append-only: la limpieza comun de las pruebas (limpiarBilleteras) solo conserva
+        // los
+        // grupos que tienen una billetera, y borrar uno con asientos dispara un UPDATE que R-AUD-01 rechaza. Con la
+        // billetera GRUPO el grupo queda retenido, igual que los de ConsumoDeAportes, y no rompe a las demas clases.
+        dslFixtura.execute(
+                """
+                INSERT INTO nucleo_financiero.cuenta_billetera
+                    (id, numero_cuenta, tipo, politica_billetera_id, moneda, estado, nivel_debida_diligencia,
+                     saldo_disponible, saldo_retenido, permite_saldo_negativo, fecha_apertura, version, grupo_id)
+                VALUES (gen_random_uuid(), ?, 'GRUPO', ?, 'BOB', 'ACTIVA', 'SIMPLIFICADA', 0, 0, false, now(), 0, ?)
+                """,
+                "GRP-" + grupo.toString().substring(0, 12),
+                fixtura.politica(),
+                grupo);
         return grupo;
     }
 
