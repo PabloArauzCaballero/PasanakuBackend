@@ -10,7 +10,7 @@
 ## H1 — Cerrar filas abiertas
 **CA:** Dado el plan de fondo, cuando se corre `plan_status.py`, las filas cerradas hoy tienen salida pegada y las demás tienen motivo.
 **DoD:** gates a mano, suites de app y diseño en verde, capturas miradas.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS (7/9; H5.S3.M1 exige el iPhone y H9.S1.M1 exige abrir la galería en un teléfono real)
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
@@ -22,4 +22,4 @@
 | H1.S1.M6 | H7.S1.M1 microcopy (decisión autónoma, supuesto a confirmar con Pablo) | 3 errores con pista | `errores_con_pista_test` | HECHO |
 | H1.S1.M7 | H5.S3.M1 perfil (doble declarado, real = iPhone) | doble en verde | suite de la app | A MEDIAS (exige dispositivo) |
 | H1.S1.M8 | H9.S1.M1 galería final | galería publicada | artifact privado | A MEDIAS (falta abrirla en un teléfono real) |
-| H1.S1.M9 | Cierre: merge dev, gates, UN PR a dev | gates en verde | salidas pegadas | TODO |
+| H1.S1.M9 | Cierre: merge dev, gates, UN PR a dev | gates en verde | `evidencia/gates-antes-del-pr.txt` | HECHO (merge de origin/dev sin conflictos, gates a mano en verde, PR a dev abierto) |
