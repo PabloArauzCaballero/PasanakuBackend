@@ -172,6 +172,18 @@ final class PoliticaDeAcceso {
      */
     static final Map<String, Ambito> AMBITO = Map.ofEntries(
             Map.entry(
+                    "consultarMiPagoAutomatico",
+                    Ambito.control(
+                            "servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/PagoAutomaticoDeLaPersona.java",
+                            "participanteEsDemostradamenteDelUsuario\\(participanteId, ctx\\)",
+                            "H3.S1.M4: solo la titular; lo ajeno sale vacio y la web responde 404 sin escribir")),
+            Map.entry(
+                    "fijarMiPagoAutomatico",
+                    Ambito.control(
+                            "servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/PagoAutomaticoDeLaPersona.java",
+                            "participanteEsDemostradamenteDelUsuario\\(participanteId, ctx\\)",
+                            "H3.S1.M4: solo la titular; lo ajeno sale vacio y la web responde 404 sin escribir")),
+            Map.entry(
                     "consultarHabilitacionPersonal",
                     Ambito.control(
                             "servicios/organizador/src/main/java/bo/aportaya/organizador/web/RutasRetiradasDeOrganizador.java",
