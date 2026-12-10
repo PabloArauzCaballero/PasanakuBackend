@@ -53,7 +53,8 @@ class ArranqueConPrometheusRealIndicadoresTest {
 
         var consulta = new ConsultaPrometheus(
                 "http://" + prometheus.getHost() + ":" + prometheus.getMappedPort(9090), Duration.ofSeconds(5));
-        var operacion = new IndicadoresDeOperacion(consulta, new ConsultasDeTrafico("http_server_requests_seconds"));
+        var operacion =
+                new IndicadoresDeOperacion(consulta, new ConsultasDeTrafico("http_server_requests_milliseconds"));
         List<Calculado> calculados = operacion.calcular(null, PeriodoDeTablero.dia(LocalDate.of(2026, 12, 8)));
         porCodigo = calculados.stream()
                 .collect(Collectors.toMap(c -> c.indicador().codigo(), Calculado::indicador, (a, b) -> a));
@@ -91,7 +92,8 @@ class ArranqueConPrometheusRealIndicadoresTest {
     void unDiaSinDatosEsCeroReal() {
         var consulta = new ConsultaPrometheus(
                 "http://" + prometheus.getHost() + ":" + prometheus.getMappedPort(9090), Duration.ofSeconds(5));
-        var operacion = new IndicadoresDeOperacion(consulta, new ConsultasDeTrafico("http_server_requests_seconds"));
+        var operacion =
+                new IndicadoresDeOperacion(consulta, new ConsultasDeTrafico("http_server_requests_milliseconds"));
         Map<String, Indicador> vacio =
                 operacion.calcular(null, PeriodoDeTablero.dia(LocalDate.of(2026, 11, 1))).stream()
                         .collect(Collectors.toMap(c -> c.indicador().codigo(), Calculado::indicador, (a, b) -> a));
@@ -114,13 +116,15 @@ class ArranqueConPrometheusRealIndicadoresTest {
     private static String guion() {
         long minutos = Duration.between(DESDE, HASTA).toMinutes();
         String base = "service_name=\"pasanaku\",method=\"GET\",uri=\"/grupos\"".replace("\"", "\\\"");
-        String awk = "BEGIN { print \"# TYPE http_server_requests_seconds histogram\";"
-                + " split(\"0.1 0.5 1.0 +Inf\", le, \" \"); split(\"14 19 20 20\", ac, \" \");"
+        String awk = "BEGIN { print \"# TYPE http_server_requests_milliseconds histogram\";"
+                + " split(\"100 500 1000 +Inf\", le, \" \"); split(\"14 19 20 20\", ac, \" \");"
                 + " for (m = 0; m <= " + minutos + "; m++) { t = " + DESDE.getEpochSecond() + " + m * 60;"
-                + " printf \"http_server_requests_seconds_count{" + base + ",status=\\\"200\\\"} %d %d\\n\", 16 * m, t;"
-                + " printf \"http_server_requests_seconds_count{" + base + ",status=\\\"404\\\"} %d %d\\n\", 3 * m, t;"
-                + " printf \"http_server_requests_seconds_count{" + base + ",status=\\\"500\\\"} %d %d\\n\", m, t;"
-                + " for (i = 1; i <= 4; i++) printf \"http_server_requests_seconds_bucket{" + base
+                + " printf \"http_server_requests_milliseconds_count{" + base
+                + ",status=\\\"200\\\"} %d %d\\n\", 16 * m, t;"
+                + " printf \"http_server_requests_milliseconds_count{" + base
+                + ",status=\\\"404\\\"} %d %d\\n\", 3 * m, t;"
+                + " printf \"http_server_requests_milliseconds_count{" + base + ",status=\\\"500\\\"} %d %d\\n\", m, t;"
+                + " for (i = 1; i <= 4; i++) printf \"http_server_requests_milliseconds_bucket{" + base
                 + ",status=\\\"200\\\",le=\\\"%s\\\"} %d %d\\n\", le[i], ac[i] * m, t }"
                 + " print \"# EOF\" }";
         return "awk '" + awk + "' > /tmp/trafico.om"
