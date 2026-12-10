@@ -43,7 +43,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Revisar H5.S6.M1 y H6.S8.M1 contra el stack local | filas con estado real | salida pegada | A MEDIAS — Qué anda: nada nuevo. Qué no anda: los guiones `h2_*`/`h3_*` son anteriores a D25/D28; reconstruir imágenes y repetir toda la campaña no se hizo. Falta: actualizar guiones al contrato vigente y repetir. Dónde quedó: sin cambios |
+| H1.S3.M1 | Revisar H5.S6.M1 y H6.S8.M1 contra el stack local | filas con estado real | salida pegada | HECHO — 2026-12-10 (dec7): stack local reconstruido de esta rama; la campaña completa corrió contra el proxy por prefijo (sustituto declarado de Kong): 0 respuestas 5xx y cada 4xx clasificado (guion viejo, D28 o contrato) en `docs/trabajo/2026-12-10-dec7-movil/evidencia/H1S2M1-clasificacion.md`, salida en `docs/trabajo/2026-12-10-dec7-movil/evidencia/H1S2M1-campania-base.txt`. No cubierto: los guiones h2_/h3_ no se reescribieron al contrato vigente (sus 4xx son TEST_BUG declarados). Historial en git |
 
 ### H1.S4 — recarga simulada: estado honesto
 **CA:** H7.S2.M3 deja de figurar `BLOQUEADO` si lo hecho contra el doble está demostrado; H4.S3.M3 sigue abierta por la regla 97.5.4.
