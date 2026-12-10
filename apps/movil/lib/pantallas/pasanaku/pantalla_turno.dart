@@ -63,15 +63,17 @@ class PantallaTurno extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: Espacio.s4),
-                ],
-                Tarjeta(
-                  child: RielDeTurnos(
-                    total: total,
-                    actual: turnoActual,
-                    mio: miTurno,
+                  // Sin turnos no hay riel que contar: «Turno 0 de 0 · te toca ahora» dice
+                  // algo falso (peor caso, H8.S2.M2).
+                  Tarjeta(
+                    child: RielDeTurnos(
+                      total: total,
+                      actual: turnoActual,
+                      mio: miTurno,
+                    ),
                   ),
-                ),
-                const SizedBox(height: Espacio.s5),
+                  const SizedBox(height: Espacio.s5),
+                ],
                 Text(
                   TextosPasanaku.sorteoTitulo,
                   style: Tipo.titulo3.copyWith(color: Tokens.of(context).text),
