@@ -662,9 +662,14 @@ paths:
   /entregas/{entregaId}/autorizacion:
     post:
       operationId: autorizarEntrega             # CU-22
-      summary: Autorizar la entrega
+      deprecated: true
+      summary: Autorizar la entrega (RETIRADA, responde 410)
       description: >-
-        Una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la
+        RETIRADA (H3.S2.M1): la entrega ya no se autoriza a mano. Responde 410 AP-CU22-23 sin efecto. Con el pozo fondeado y
+        completo la autoriza el proceso automatico del servicio (sin firma humana: `autorizada_por` queda nulo y el historial lo
+        dice); ningun endpoint mueve la entrega de estado. Se borra del contrato cuando el backoffice deje de llamarla.
+
+        Texto previo, para quien migra: una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la
         entrega» es como se entrega mal. Exige ENTREGA_AUTORIZAR y, desde 2.3.0, la evidencia
         step-up de quien autoriza (`evidenciaMfa`, ver la convivencia en la descripcion del contrato).
       parameters:
@@ -679,10 +684,13 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaAutorizacionEntrega' }
       responses:
         '200':
-          description: Entrega autorizada
+          description: Entrega autorizada (ya no ocurre por esta ruta)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaAutorizacion' }
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU22-23: retirada por H3.S2.M1 (2026-12-10), sin efecto
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU22-02 validacion bloqueante · AP-CU22-03 no existe o ya no admite autorizacion
@@ -775,9 +783,15 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
     post:
       operationId: emitirOrdenDesembolso        # CU-28
-      summary: Emitir la orden de desembolso
+      deprecated: true
+      summary: Emitir la orden de desembolso (RETIRADA, responde 410)
       description: >-
-        Una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar
+        RETIRADA (H3.S2.M1): la orden ya no se emite a mano. Responde 410 AP-CU28-25 sin efecto. Tras autorizar la entrega la emite
+        el proceso automatico a la cuenta principal VERIFICADA del beneficiario, con todas las precondiciones de siempre, y el
+        proveedor la acredita con su aviso firmado (`recibirAvisoDeDesembolso`). Se borra del contrato cuando el backoffice deje
+        de llamarla.
+
+        Texto previo, para quien migra: una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar
         (R-DES-02). Dos ordenes de la misma entrega es pagar dos veces, y no se
         descubre hasta que alguien concilia el extracto. Quien autorizo la entrega no
         emite su orden (R-SEG-04, AP-CU22-04). El saldo retenido lo decide el servidor
@@ -791,6 +805,9 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaOrdenDesembolso' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU28-25: retirada por H3.S2.M1 (2026-12-10), sin efecto
         '201':
           description: Orden emitida
           content:

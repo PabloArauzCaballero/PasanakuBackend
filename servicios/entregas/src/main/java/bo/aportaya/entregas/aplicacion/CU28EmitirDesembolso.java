@@ -119,7 +119,8 @@ public class CU28EmitirDesembolso {
             var listas = condiciones.comprobar(dsl, entrada, recaudo, ctx, ahora);
             var entrega = listas.entrega();
             var cuenta = listas.cuenta();
-            if (!entregas.marcarEjecutor(dsl, entrega.id(), ctx.usuarioId(), entrega.version())) {
+            // H3.S2.M1: emite un proceso del sistema, no una persona: ejecutada_por queda NULL (la base lo admite).
+            if (!entregas.marcarEjecutor(dsl, entrega.id(), ctx.esSistema() ? null : ctx.usuarioId(), entrega.version())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(28, 1), "La entrega cambio mientras se emitia la orden: volve a intentarlo.");
             }

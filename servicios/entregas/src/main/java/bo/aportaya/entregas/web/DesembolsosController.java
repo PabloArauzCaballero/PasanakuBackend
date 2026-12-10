@@ -117,40 +117,18 @@ public class DesembolsosController implements DesembolsosApi {
         return ResponseEntity.ok(salida);
     }
 
+    /**
+     * H3.S2.M1: la orden de desembolso ya no se emite a mano. La emite el proceso automatico tras autorizar la entrega
+     * ({@code DesembolsoAutomatico}) y el proveedor la acredita con su aviso firmado. 410 sin leer nada ni tocar la entrega.
+     */
+    @Deprecated
     @Override
     @Permiso("ENTREGA_EJECUTAR")
     public ResponseEntity<SalidaOrdenDesembolso> emitirOrdenDesembolso(
             UUID idempotencyKey, EntradaOrdenDesembolso cuerpo) {
-        Traza.marcarCasoDeUso("CU-28", cuerpo.getEntregaId().toString());
-
-        var ctx = sesion.actual();
-        // CU-134 (D-11): se pregunta a identidad FUERA de la transaccion de emitir (invariante 6).
-        boolean retenida = cu28.titularDeLaCuenta(cuerpo.getCuentaDestinoId(), ctx)
-                .map(medidaDeCuenta::retieneEntrega)
-                .orElse(false);
-        var salida = cu28.emitir(
-                new CU28EmitirDesembolso.EntradaOrden(
-                        cuerpo.getEntregaId(),
-                        cuerpo.getProveedorId(),
-                        cuerpo.getCuentaDestinoId(),
-                        cuerpo.getGlosa(),
-                        idempotencyKey.toString(),
-                        // R2 (EJEC10): la retencion del saldo la decide el caso de uso desde el fondeo del pozo
-                        // (regla 90.1.7); el cuerpo ya no la trae (contrato 4.0.0). Este valor es la medida de la
-                        // cuenta destino (CU-134), no el saldo.
-                        retenida,
-                        cuerpo.getEvidenciaMfa()),
-                ctx);
-
-        var respuesta = new SalidaOrdenDesembolso();
-        respuesta.setOrdenId(salida.ordenId());
-        respuesta.setEstado(SalidaOrdenDesembolso.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setClaveIdempotencia(salida.claveIdempotencia());
-        respuesta.setIntentos(salida.intentos());
-        respuesta.setEsNueva(salida.esNueva());
-
-        var estado = salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(estado).body(respuesta);
+        throw new OperacionRetirada(
+                CodigoError.de(28, 25),
+                "La orden de desembolso ya no se emite a mano: la emite el sistema cuando la entrega esta autorizada.");
     }
 
     /**

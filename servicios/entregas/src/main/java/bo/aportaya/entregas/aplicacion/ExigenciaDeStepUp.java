@@ -117,6 +117,10 @@ public class ExigenciaDeStepUp {
             String evidencia,
             Acto acto,
             OffsetDateTime ahora) {
+        // H3.S2.M1: la entrega automatica es un PROCESO del sistema: no tiene segundo factor, y ninguna evidencia se gasta.
+        if (ctx.esSistema()) {
+            return;
+        }
         if (evidencia == null || evidencia.isBlank()) {
             if (ahora.isBefore(exigidoDesde)) {
                 BITACORA.warn(

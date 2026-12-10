@@ -11,6 +11,8 @@ import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -49,6 +51,8 @@ public class EntregaAutomatica {
         ESPERA_TURNO,
         ESPERA_APORTES,
         ESPERA_METODO,
+        /** H3.S2.M1: fondeada, pero la orden de desembolso todavia no se puede emitir; la saga reintenta. */
+        ESPERA_DESEMBOLSO,
         RECHAZADO,
         SIN_PENDIENTE,
         DUPLICADO
@@ -61,13 +65,26 @@ public class EntregaAutomatica {
     private final CU22EntregarPozoCompleto pozo;
     private final Reloj reloj;
     private final MetodoDeDesembolso metodos;
+    private final ObjectProvider<DesembolsoAutomatico> desembolso;
 
+    @Autowired
     public EntregaAutomatica(
-            PasosDeEntregaAutomatica pasos, CU22EntregarPozoCompleto pozo, Reloj reloj, MetodoDeDesembolso metodos) {
+            PasosDeEntregaAutomatica pasos,
+            CU22EntregarPozoCompleto pozo,
+            Reloj reloj,
+            MetodoDeDesembolso metodos,
+            ObjectProvider<DesembolsoAutomatico> desembolso) {
         this.pasos = pasos;
         this.pozo = pozo;
         this.reloj = reloj;
         this.metodos = metodos;
+        this.desembolso = desembolso;
+    }
+
+    /** Sin el desembolso automatico (las pruebas del fondeo): la saga termina en el fondeo, como antes de H3.S2.M1. */
+    public EntregaAutomatica(
+            PasosDeEntregaAutomatica pasos, CU22EntregarPozoCompleto pozo, Reloj reloj, MetodoDeDesembolso metodos) {
+        this(pasos, pozo, reloj, metodos, null);
     }
 
     public Resultado recibir(PeriodoRecaudado aviso) {
@@ -117,6 +134,14 @@ public class EntregaAutomatica {
                             "fondeo-auto-" + periodoId),
                     PasosDeEntregaAutomatica.contexto(correlacion));
             boolean completo = "FONDEADO".equals(salida.estadoDelFondeo());
+            // H3.S2.M1: con el pozo completo, el sistema autoriza y emite la orden SIN persona. Si todavia no esta listo (cuenta,
+            // enfriamiento, medida, proveedor), la saga sigue INICIADA y el barrido reintenta: nunca se cierra sin la orden.
+            var siguiente = completo && desembolso != null ? desembolso.getIfAvailable() : null;
+            if (siguiente != null
+                    && siguiente.disparar(salida.entregaId(), correlacion) != DesembolsoAutomatico.Resultado.EMITIDA) {
+                pasos.postergar(periodoId, correlacion);
+                return Resultado.ESPERA_DESEMBOLSO;
+            }
             pasos.cerrar(periodoId, completo ? "COMPLETADA" : "EN_CURSO", completo ? 2 : 1, correlacion);
             BITACORA.info(
                     "entrega automatica del periodo {}: entrega {} {}",
