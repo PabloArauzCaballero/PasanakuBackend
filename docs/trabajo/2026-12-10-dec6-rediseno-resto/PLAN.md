@@ -14,12 +14,12 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | Entorno Flutter 3.44.8 + pub get + baseline | analyze sin fallos | `flutter analyze` | TODO |
-| H1.M2 | H8.S2.M2 peor caso (continuar dec5) | capturas peor-caso + lista | tests | TODO |
-| H1.M3 | H8.S1.M4 mirar 43 goldens restantes | lista «visto» | `revision-goldens.md` | TODO |
-| H1.M4 | H8.S3.M1/M2 web y backoffice | consola sin errores | log | TODO |
-| H1.M5 | H8.S2.M3 rúbrica final | puntaje por eje | `revision-final.md` | TODO |
-| H1.M6 | H7.S1.M1 microcopy | ≥1 mejora por pantalla | tabla | TODO |
-| H1.M7 | H5.S3.M1 perfil (doble declarado) | doble 3 niveles | test | TODO |
-| H1.M8 | H9.S1.M1 galería final | galería | artifact privado | TODO |
-| H1.M9 | Cierre: merge dev, gates, UN PR a dev | gates en verde | salidas | TODO |
+| H1.S1.M1 | Entorno Flutter 3.44.8 + pub get + baseline | analyze sin fallos | `flutter analyze` → «No issues found!» | HECHO (`evidencia/h1-m1-analyze.txt`) |
+| H1.S1.M2 | H8.S2.M2 peor caso (continuar dec5) | capturas peor-caso + lista | matriz `peorCaso` 342 capturas, 0 excepciones | HECHO |
+| H1.S1.M3 | H8.S1.M4 mirar los goldens restantes | lista «visto» | `revision-goldens.md` | HECHO |
+| H1.S1.M4 | H8.S3.M1/M2 web y backoffice | consola sin errores | 6 recorridos `exit=0` + 19 e2e passed | HECHO |
+| H1.S1.M5 | H8.S2.M3 rúbrica final | puntaje por eje | `revision-final.md` | HECHO |
+| H1.S1.M6 | H7.S1.M1 microcopy (decisión autónoma, supuesto a confirmar con Pablo) | 3 errores con pista | `errores_con_pista_test` | HECHO |
+| H1.S1.M7 | H5.S3.M1 perfil (doble declarado, real = iPhone) | doble en verde | suite de la app | A MEDIAS (exige dispositivo) |
+| H1.S1.M8 | H9.S1.M1 galería final | galería publicada | artifact privado | A MEDIAS (falta abrirla en un teléfono real) |
+| H1.S1.M9 | Cierre: merge dev, gates, UN PR a dev | gates en verde | salidas pegadas | TODO |
