@@ -64,7 +64,7 @@ void main() {
     );
     expect(
       analizar(
-        InformeDeCuadros(dispositivo: gamaMedia, cuadrosMs: [8, double.nan]),
+        const InformeDeCuadros(dispositivo: gamaMedia, cuadrosMs: [8, double.nan]),
       ),
       Veredicto.informeInvalido,
     );
