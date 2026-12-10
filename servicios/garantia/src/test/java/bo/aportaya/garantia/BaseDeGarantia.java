@@ -48,6 +48,9 @@ abstract class BaseDeGarantia {
     protected static CU25DeclararIncumplimiento expedienteCU;
     protected static CU27RestringirDeudor restriccionCU;
     protected static CU29DevolverFondo devolucionCU;
+    /** DOBLE de `grupos` (regla 65): responde el titular, o «no se sabe», o cae. No es el colaborador real. */
+    protected static final TitularesDeEnsayo titulares = new TitularesDeEnsayo();
+
     protected static CU66ReemplazarParticipante reemplazoCU;
     protected static CU67DisolverGrupo disolucionCU;
 
@@ -74,7 +77,7 @@ abstract class BaseDeGarantia {
                 new CU25DeclararIncumplimiento(datos, expedientes, outbox, Reloj.delSistema(), PLAZO_DE_DESCARGO);
         restriccionCU =
                 new CU27RestringirDeudor(datos, gestion, fondos, deudas, expedientes, outbox, Reloj.delSistema());
-        devolucionCU = new CU29DevolverFondo(datos, fondos, outbox, Reloj.delSistema());
+        devolucionCU = new CU29DevolverFondo(datos, fondos, outbox, Reloj.delSistema(), titulares);
         reemplazoCU =
                 new CU66ReemplazarParticipante(datos, gestion, fondos, deudas, expedientes, outbox, Reloj.delSistema());
         disolucionCU = new CU67DisolverGrupo(datos, new DisolucionRepositorio(), outbox, Reloj.delSistema());
@@ -107,6 +110,41 @@ abstract class BaseDeGarantia {
             return "";
         } catch (RuntimeException e) {
             return raizDe(e);
+        }
+    }
+
+    /** Doble de {@code TitularDelParticipante}: por omision cada participante tiene un usuario estable. */
+    protected static final class TitularesDeEnsayo
+            implements bo.aportaya.garantia.dominio.puertos.TitularDelParticipante {
+        private final java.util.Set<UUID> ausentes = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        private volatile boolean caido;
+
+        public static UUID usuarioEsperadoDe(UUID participanteId) {
+            return UUID.nameUUIDFromBytes(
+                    ("titular-" + participanteId).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+
+        public void sinTitular(UUID participanteId) {
+            ausentes.add(participanteId);
+        }
+
+        public void caido() {
+            caido = true;
+        }
+
+        public void restablecer() {
+            ausentes.clear();
+            caido = false;
+        }
+
+        @Override
+        public java.util.Optional<UUID> usuarioDe(UUID participanteId) {
+            if (caido) {
+                throw new IllegalStateException("grupos caido (doble)");
+            }
+            return ausentes.contains(participanteId)
+                    ? java.util.Optional.empty()
+                    : java.util.Optional.of(usuarioEsperadoDe(participanteId));
         }
     }
 }
