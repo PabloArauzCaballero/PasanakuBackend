@@ -63,8 +63,10 @@ class CU52ReclamoPropioTest extends BaseDeCumplimiento {
         assertThat(dos.salida().codigo()).isEqualTo(uno.salida().codigo());
         assertThat(reclamosDe(usuario)).isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM cumplimiento.evento_dominio WHERE tipo = 'cumplimiento.reclamo_ingresado'"
-                                + " AND agregado_id = ?",
+                        """
+                        SELECT count(*)::int FROM cumplimiento.evento_dominio
+                         WHERE tipo = 'cumplimiento.reclamo_ingresado' AND agregado_id = ?
+                        """,
                         uno.salida().reclamoId()))
                 .as("el reintento no emite otro evento")
                 .isEqualTo(1);
