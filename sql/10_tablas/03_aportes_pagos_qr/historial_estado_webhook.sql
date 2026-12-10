@@ -15,6 +15,6 @@ CREATE TABLE IF NOT EXISTS aportes.historial_estado_webhook (
 
 COMMENT ON TABLE aportes.historial_estado_webhook IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. [append-only] Cómo terminó de procesarse cada aviso de la pasarela: de qué estado salió (RECIBIDO), a cuál llegó (PROCESADO, DESCARTADO o FALLIDO), el motivo y el pago que acreditó, si lo hubo.';
 COMMENT ON COLUMN aportes.historial_estado_webhook.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
-COMMENT ON COLUMN aportes.historial_estado_webhook.webhook_id IS 'FK, IDX';
+COMMENT ON COLUMN aportes.historial_estado_webhook.webhook_id IS 'IDX';
 COMMENT ON COLUMN aportes.historial_estado_webhook.error_procesamiento IS 'NULL';
 COMMENT ON COLUMN aportes.historial_estado_webhook.pago_id IS 'FK, NULL';

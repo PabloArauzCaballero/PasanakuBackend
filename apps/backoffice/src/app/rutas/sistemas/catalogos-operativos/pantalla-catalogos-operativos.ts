@@ -34,7 +34,7 @@ const TONO: Record<string, Tono> = { VIGENTE: 'ok', EN_REVISION: 'aviso', OBSOLE
         @if (carga().tipo !== 'sin-fuente') { <ap-boton acciones variante="fantasma" icono="recarga" [deshabilitado]="recurso.isLoading()" (pulsado)="recurso.reload()">Actualizar</ap-boton> }
       </ap-cabecera-de-pagina>
       <ap-cifras-de-sistemas etiqueta="Resumen de catálogos" [cifras]="cifras()" [carga]="carga()" />
-      <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" [identidad]="identidad" [ayudaDeBusqueda]="t.buscar + ' o descripción.'" [exportables]="exportables" nombreDeRegistros="catálogos" [textoVacio]="t.vacio" explicacionVacio="Los catálogos los publica el servicio de auditoría; cuando existan, aparecen acá con su versión vigente." (reintentar)="recurso.reload()">
+      <ap-listado [exportable]="true" [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" [identidad]="identidad" [ayudaDeBusqueda]="t.buscar + ' o descripción.'" [exportables]="exportables" nombreDeRegistros="catálogos" [textoVacio]="t.vacio" explicacionVacio="Los catálogos los publica el servicio de auditoría; cuando existan, aparecen acá con su versión vigente." (reintentar)="recurso.reload()">
         <ng-template #celda let-c let-col="columna">
           @switch (col.clave) {
             @case ('codigo') { <code>{{ c.codigo }}</code> }

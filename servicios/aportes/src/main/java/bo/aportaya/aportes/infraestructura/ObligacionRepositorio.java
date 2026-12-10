@@ -139,10 +139,7 @@ public class ObligacionRepositorio {
         return id;
     }
 
-    /**
-     * D34 · ¿el fondo del grupo NO alcanzo a cubrir la cuota que origino este recargo? Si no la cubrio entera, lo que se
-     * cobra del recargo es de quien esperó (el pozo); si la cubrio, es del fondo. Vacio si la obligacion no es un recargo.
-     */
+    /** D34 · ¿el fondo NO cubrio entera la cuota que origino este recargo? Vacio si no es un recargo. */
     public Optional<Boolean> fondoNoAlcanzo(DSLContext dsl, UUID recargoId) {
         return Optional.ofNullable(dsl.fetchOne(
                         """

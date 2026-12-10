@@ -234,7 +234,7 @@ final class FixturaDeAportes {
                 """
                 DO $$ BEGIN SET LOCAL session_replication_role = replica;
                   DELETE FROM aportes.historial_estado_reembolso; DELETE FROM aportes.historial_estado_pago;
-                  DELETE FROM aportes.historial_estado_webhook; DELETE FROM aportes.webhook_pasarela;
+                  DELETE FROM aportes.historial_estado_webhook; DELETE FROM aportes.webhook_clave; DELETE FROM aportes.webhook_pasarela;
                   DELETE FROM aportes.reembolso; DELETE FROM aportes.pago; END $$""");
         for (String tabla : new String[] {
             "preferencia_pago_automatico",

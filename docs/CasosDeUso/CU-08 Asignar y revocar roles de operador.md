@@ -393,6 +393,16 @@ Dado un administrador de accesos que pide la segunda página del personal intern
 Cuando manda antesDe y antesDeId de la última fila de la primera página
 Entonces recibe las filas siguientes sin repetir ninguna
 
+Dado un administrador con permiso de exportar el personal interno
+Cuando exporta tres personas
+Entonces recibe el archivo con su encabezado, sin correo ni telefono
+Y quedan tres filas de rastro de lectura a su nombre
+
+Dado un administrador con permiso de exportar el personal interno
+Cuando el filtro no coincide con nadie
+Entonces el archivo trae solo el encabezado
+Y no se escribe ningun rastro
+
 Dado un operador con dos roles por el reemplazo deprecado
 Cuando se reemplazan conservando uno
 Entonces el que sigue conserva quién y cuándo lo otorgó

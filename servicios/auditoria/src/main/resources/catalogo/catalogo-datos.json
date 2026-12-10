@@ -24,10 +24,10 @@
   {
    "nombre": "aportes",
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
-   "tablas": 25,
-   "tablasDeNegocio": 21,
-   "columnas": 247,
-   "relaciones": 41,
+   "tablas": 26,
+   "tablasDeNegocio": 22,
+   "columnas": 251,
+   "relaciones": 40,
    "appendOnly": 6,
    "conDatosPersonales": 1,
    "servicio": "aportes"
@@ -2061,12 +2061,10 @@
      "tipo": "UUID",
      "nulable": false,
      "pk": false,
-     "referencia": "webhook_pasarela",
-     "negocio": "Referencia por clave foránea a la entidad webhook_pasarela.",
+     "negocio": "Identificador de referencia para el concepto de webhook en historial_estado_webhook.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a webhook_pasarela, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "aportes"
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "estado_anterior",
@@ -2124,16 +2122,6 @@
    "relaciones": {
     "salientes": [
      {
-      "columna": "webhook_id",
-      "tabla": "webhook_pasarela",
-      "esquema": "aportes",
-      "columnaDestino": "id",
-      "restriccion": "fk_historial_estado_webhook_webhook_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
       "columna": "pago_id",
       "tabla": "pago",
       "esquema": "aportes",
@@ -2146,7 +2134,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de pago, webhook_pasarela. Reglas nombradas: uq_historial_estado_webhook_salida.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de pago. Reglas nombradas: uq_historial_estado_webhook_salida.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -5413,6 +5401,75 @@
    "operaciones": []
   },
   {
+   "tabla": "webhook_clave",
+   "esquema": "aportes",
+   "tipo": "NEGOCIO",
+   "modulo": "03",
+   "nombreModulo": "Aportes, Pagos QR y Conciliación",
+   "servicio": "aportes",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El índice de deduplicación de los avisos de la pasarela: una fila por (proveedor, clave del evento), con el aviso al que pertenece y el mes en que llegó.",
+    "negocio": "Que el mismo evento reenviado un mes después siga siendo un duplicado y no acredite el aporte dos veces. Vive aparte de webhook_pasarela porque esa tabla se parte por mes para poder purgar lo vencido (24 meses) sin DELETE, y la unicidad global no cabe en una tabla particionada.",
+    "porQue": "No es un hecho de dinero ni se sella: es un índice. La función de mantenimiento borra sus filas junto con la partición vencida de su aviso."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "proveedor_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador de referencia para el concepto de proveedor en webhook_clave.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(120)",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(120), obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "webhook_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de webhook en webhook_clave.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "recibido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de recibido en webhook_clave.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "webhook_pasarela",
    "esquema": "aportes",
    "tipo": "NEGOCIO",
@@ -5422,12 +5479,10 @@
    "appendOnly": true,
    "negocio": {
     "queEs": "Cada notificación que la pasarela envía al sistema, guardada en crudo antes de procesarla.",
-    "negocio": "Es el punto de entrada del dinero automático, y por eso es también el punto de mayor riesgo. Dos protecciones críticas:\n\n1. claveIdempotencia es UNIQUE. Las pasarelas reenvían el mismo evento —lo hacen sistemáticamente, por diseño, cuando no reciben confirmación a tiempo. Sin idempotencia, un reintento del proveedor acredita el aporte dos veces. Ese es el bug clásico que descuadra la bolsa y hace que alguien cobre de más.\n2. firmaValida se verifica ANTES de confiar en el payload. Un webhook es un endpoint público: cualquiera puede enviarle un JSON que diga \"pago aprobado por Bs 5.000\". La firma es lo único que distingue a la pasarela real de un atacante.\n\npayloadCrudo se guarda completo y sin interpretar. Cuando hay una disputa con el proveedor, lo que vale es lo que él mandó, no lo que el sistema entendió.",
+    "negocio": "Es el punto de entrada del dinero automático, y por eso es también el punto de mayor riesgo. Dos protecciones críticas:\n\n1. claveIdempotencia es única, y la unicidad es GLOBAL (proveedor + clave, entre meses): la tabla está particionada por mes de recibido_en y retiene 24 meses (P-15), y un UNIQUE de una tabla particionada tiene que incluir la columna de partición, así que la garantiza webhook_clave (sin particionar). Las pasarelas reenvían el mismo evento —lo hacen sistemáticamente, por diseño, cuando no reciben confirmación a tiempo. Sin idempotencia, un reintento del proveedor acredita el aporte dos veces. Ese es el bug clásico que descuadra la bolsa y hace que alguien cobre de más.\n2. firmaValida se verifica ANTES de confiar en el payload. Un webhook es un endpoint público: cualquiera puede enviarle un JSON que diga \"pago aprobado por Bs 5.000\". La firma es lo único que distingue a la pasarela real de un atacante.\n\npayloadCrudo se guarda completo y sin interpretar. Cuando hay una disputa con el proveedor, lo que vale es lo que él mandó, no lo que el sistema entendió.",
     "porQue": "Sin persistir los webhooks, un fallo de procesamiento pierde el evento para siempre y el pago nunca se acredita. Con la tabla, se reintenta (intentosProcesamiento) o se manda a cola muerta para revisión manual."
    },
-   "reglas": [
-    "uq_webhook_idem"
-   ],
+   "reglas": [],
    "columnas": [
     {
      "nombre": "id",
@@ -5587,20 +5642,9 @@
       "obligatoria": false
      }
     ],
-    "entrantes": [
-     {
-      "columna": "webhook_id",
-      "tabla": "historial_estado_webhook",
-      "esquema": "aportes",
-      "columnaDestino": "id",
-      "restriccion": "fk_historial_estado_webhook_webhook_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     }
-    ]
+    "entrantes": []
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de pago, proveedor_pago. La referencian historial_estado_webhook. Reglas nombradas: uq_webhook_idem.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de pago, proveedor_pago.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -26836,21 +26880,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     }
@@ -27834,21 +27866,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     },
@@ -28592,21 +28612,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     }
@@ -28753,21 +28761,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     },
@@ -29032,21 +29028,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     },
@@ -29750,21 +29734,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     }
@@ -30228,21 +30200,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     }
@@ -49051,21 +49011,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     },

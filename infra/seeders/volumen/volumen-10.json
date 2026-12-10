@@ -6799,10 +6799,7 @@
     },
     {
       "tabla": "webhook_pasarela",
-      "conflicto": [
-        "proveedor_id",
-        "clave_idempotencia"
-      ],
+      "conflicto": "ninguno",
       "filas": [
         {
           "proveedor_id": {

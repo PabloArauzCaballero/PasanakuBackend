@@ -95,7 +95,8 @@ export class ListadoDeDatos<T extends object> {
   readonly etiquetaDeBusqueda = input('Buscar')
   /** Dónde busca el buscador, en palabras: «Busca por nombre, documento o código». */
   readonly ayudaDeBusqueda = input<string>()
-  readonly exportable = input(true)
+  /** F1.L6.M09: apagado por omisión; se enciende a propósito en listados SIN datos de personas (los de personas se exportan por el servidor dueño, con permiso y bitácora). */
+  readonly exportable = input(false)
   readonly conJson = input(true)
   readonly nombreDeExportacion = input<string>()
   /** Las columnas del archivo con los valores como se ven. Sin ellas: las de la tabla (sin la de acciones). */

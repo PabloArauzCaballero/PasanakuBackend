@@ -50,10 +50,6 @@ import org.springframework.transaction.support.TransactionOperations;
 @ConditionalOnProperty(name = "aportaya.proveedor-desembolso.ach-simulado.habilitado", havingValue = "true")
 public class AchInterbancariaSimulada {
 
-    public static final BigDecimal IMPORTE_QUE_RECHAZA = new BigDecimal("666.66");
-    public static final BigDecimal IMPORTE_QUE_DEMORA = new BigDecimal("111.11");
-    public static final BigDecimal IMPORTE_QUE_DUPLICA = new BigDecimal("222.22");
-
     private static final Logger BITACORA = LoggerFactory.getLogger(AchInterbancariaSimulada.class);
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final UUID PROCESO =
@@ -67,6 +63,9 @@ public class AchInterbancariaSimulada {
     private final Reloj reloj;
     private final UUID proveedorId;
     private final Duration demora;
+    private final BigDecimal importeQueRechaza;
+    private final BigDecimal importeQueDemora;
+    private final BigDecimal importeQueDuplica;
 
     public AchInterbancariaSimulada(
             Datos datos,
@@ -76,7 +75,10 @@ public class AchInterbancariaSimulada {
             ProveedorDeDesembolso proveedor,
             Reloj reloj,
             @Value("${aportaya.entrega-automatica.proveedor-desembolso-id}") UUID proveedorId,
-            @Value("${aportaya.proveedor-desembolso.ach-simulado.demora:PT30S}") Duration demora) {
+            @Value("${aportaya.proveedor-desembolso.ach-simulado.demora}") Duration demora,
+            @Value("${aportaya.proveedor-desembolso.ach-simulado.importe-rechazo}") BigDecimal importeQueRechaza,
+            @Value("${aportaya.proveedor-desembolso.ach-simulado.importe-demora}") BigDecimal importeQueDemora,
+            @Value("${aportaya.proveedor-desembolso.ach-simulado.importe-duplicado}") BigDecimal importeQueDuplica) {
         this.datos = datos;
         this.transaccion = transaccion;
         this.desembolsos = desembolsos;
@@ -85,10 +87,13 @@ public class AchInterbancariaSimulada {
         this.reloj = reloj;
         this.proveedorId = proveedorId;
         this.demora = demora;
+        this.importeQueRechaza = importeQueRechaza;
+        this.importeQueDemora = importeQueDemora;
+        this.importeQueDuplica = importeQueDuplica;
     }
 
     /** El barrido del banco simulado; cuantas ordenes contesto. Idempotente: una orden ya cerrada no vuelve a salir. */
-    @Scheduled(fixedDelayString = "${aportaya.proveedor-desembolso.ach-simulado.intervalo:PT10S}")
+    @Scheduled(fixedDelayString = "${aportaya.proveedor-desembolso.ach-simulado.intervalo}")
     public int contestar() {
         var ahora = reloj.ahora();
         var ctx = ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
@@ -104,7 +109,7 @@ public class AchInterbancariaSimulada {
             var orden = esperando.orden();
             // La demora larga: el banco tarda cuatro veces lo normal. Antes de eso la orden simplemente sigue
             // esperando.
-            if (orden.monto().monto().compareTo(IMPORTE_QUE_DEMORA) == 0
+            if (orden.monto().monto().compareTo(importeQueDemora) == 0
                     && esperando
                             .creadaEn()
                             .toInstant()
@@ -123,7 +128,7 @@ public class AchInterbancariaSimulada {
         // Determinista por orden: el mismo hecho tiene el mismo eventoId, asi el duplicado es de verdad un duplicado.
         cuerpo.put("eventoId", "ach-sim-" + orden.id());
         cuerpo.put("ordenId", orden.id().toString());
-        if (importe.compareTo(IMPORTE_QUE_RECHAZA) == 0) {
+        if (importe.compareTo(importeQueRechaza) == 0) {
             cuerpo.put("exitoso", false);
             cuerpo.put("codigoError", "CUENTA_CERRADA");
             cuerpo.put("mensaje", "ACH simulado: la cuenta destino esta cerrada");
@@ -144,7 +149,7 @@ public class AchInterbancariaSimulada {
         String firma = FirmaDelAvisoDeDesembolso.firmar(timestamp, cuerpoCrudo, secreto);
         var entrada = new Entrada(timestamp, cuerpoCrudo, firma);
         var salida = aviso.recibir(entrada);
-        if (importe.compareTo(IMPORTE_QUE_DUPLICA) == 0) {
+        if (importe.compareTo(importeQueDuplica) == 0) {
             // El banco reintenta el mismo aviso: la orden ya esta cerrada, el efecto no se repite.
             aviso.recibir(entrada);
         }

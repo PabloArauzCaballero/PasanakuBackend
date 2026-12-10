@@ -856,6 +856,38 @@ paths:
         '403':
           description: Quien pregunta no es la persona ni un rol que pueda leer el de otra
 
+  /usuarios-internos/exportacion:
+    get:
+      operationId: exportarUsuariosInternos
+      summary: Exportacion CSV del personal interno, armada por el servidor (F1.L6.M09)
+      description: >-
+        Las exportaciones de datos de personas las arma el servicio dueno del dato y no el navegador: exige el
+        permiso `USUARIOS_INTERNOS_EXPORTAR` (distinto de leer) y deja UNA fila por persona exportada en
+        `comun.registro_acceso_datos` (quien exporto, a quien, desde que origen), en la misma transaccion. Mismos
+        filtros que el listado. Columnas: codigoPublico, nombres, apellidos, departamento, cargo, estado y roles;
+        NO lleva correo ni telefono (respuesta minima, regla 90.1.8). Como mucho 5000 filas.
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema: { type: string }
+        - name: rol
+          in: query
+          required: false
+          schema: { type: string }
+        - name: busqueda
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: El archivo CSV (UTF-8, encabezado incluido)
+          content:
+            text/csv:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+
   /usuarios-internos:
     get:
       operationId: listarUsuariosInternos

@@ -63,9 +63,15 @@ class CU13RetencionDeRetiroTest extends BaseDeBilletera {
     }
 
     private BigDecimal columnaDeLaCuenta(String columna, UUID cuenta) {
-        return dslFixtura
-                .fetchOne("SELECT " + columna + " FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuenta)
-                .get(0, BigDecimal.class);
+        String consulta =
+                switch (columna) {
+                    case "saldo_retenido" ->
+                        "SELECT saldo_retenido FROM nucleo_financiero.cuenta_billetera WHERE id = ?";
+                    case "saldo_disponible" ->
+                        "SELECT saldo_disponible FROM nucleo_financiero.cuenta_billetera WHERE id = ?";
+                    default -> throw new IllegalArgumentException(columna);
+                };
+        return dslFixtura.fetchOne(consulta, cuenta).get(0, BigDecimal.class);
     }
 
     @Test

@@ -143,7 +143,20 @@ public class CU132RegistroDeParametros {
                     ctx.usuarioId(),
                     ahora,
                     clave);
-            Optional<UUID> id = parametros.proponer(dsl, nueva);
+            Optional<UUID> id;
+            try {
+                id = parametros.proponer(dsl, nueva);
+            } catch (org.jooq.exception.DataAccessException e) {
+                // D34 (R-GRP-22): la cota legal del recargo (3 % mensual; tope no mayor que la cuota) vive en la base y
+                // se
+                // contesta aca con su motivo, no como un 500. Cualquier otro error de la base sigue su camino.
+                if (String.valueOf(e.getMessage()).contains("R-GRP-22")) {
+                    throw new ErrorDeNegocio(
+                            INCOHERENTE,
+                            "Ese valor pasa la cota legal del recargo por mora (3 % mensual; el tope no puede superar la cuota).");
+                }
+                throw e;
+            }
             if (id.isPresent()) {
                 return parametros.version(dsl, id.get()).orElseThrow();
             }

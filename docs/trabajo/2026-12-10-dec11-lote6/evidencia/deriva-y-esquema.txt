@@ -1,0 +1,11 @@
+== deriva: fuente (generar_ddl.py) vs base fresca (aplicar.sql sobre PG16)
+sql/ generado: 375 tablas · 735 claves foráneas · 878 índices · 601 CHECK
+Sin pendientes a nivel de datos.
+archivos de sql/ con diff tras regenerar (0 = sin deriva fuente->DDL): 0
+tablas en la base: 481
+ck_cuenta_titularidad: CHECK (((((tipo)::text = 'USUARIO'::text) AND (usuario_id IS NOT NULL) AND (grupo_id IS NULL)) OR (((tipo)::text = ANY ((ARRAY['GRUPO'::character varying, 'FONDO_GRUPO'::character varying])::text[])) AND (grupo_id IS NOT NULL) AND (usuario_id IS NULL)) OR (((tipo)::text <> ALL ((ARRAY['USUARIO'::character varying, 'GRUPO'::character varying, 'FONDO_GRUPO'::character varying])::text[])) AND (usuario_id IS NULL) AND (grupo_id IS NULL))))
+ck_cuenta_billetera_tipo con FONDO_GRUPO: true
+ck_entrega_fondo_metodo_desembolso con ACH: true
+ck_politica_mora_tipo_recargo: CHECK (((tipo_recargo)::text = ANY ((ARRAY['FIJO'::character varying, 'PORCENTUAL'::character varying])::text[])))
+ck_politica_mora_tasa_legal: CHECK ((((tipo_recargo)::text <> 'PORCENTUAL'::text) OR (valor_recargo <= (3)::numeric)))
+trigger recargo<=cuota: tg_recargo_no_supera_la_cuota

@@ -157,6 +157,12 @@ CREATE INDEX IF NOT EXISTS ix_webhook_pasarela_recibido_en
 CREATE INDEX IF NOT EXISTS ix_webhook_pasarela_estado
   ON aportes.webhook_pasarela (estado);
 
+CREATE INDEX IF NOT EXISTS ix_webhook_clave_webhook_id
+  ON aportes.webhook_clave (webhook_id);
+
+CREATE INDEX IF NOT EXISTS ix_webhook_clave_recibido_en
+  ON aportes.webhook_clave (recibido_en);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tipo_cambio_moneda_destino_fecha_moneda_origen
   ON catalogo.tipo_cambio (moneda_destino, fecha, moneda_origen);
 

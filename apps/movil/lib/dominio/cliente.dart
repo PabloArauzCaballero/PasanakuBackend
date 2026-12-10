@@ -1,3 +1,4 @@
+import '../proveedores/pagos_de_prueba.dart';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
@@ -47,6 +48,7 @@ final ResultadoValidacionGateway resultadoGateway = validarGateway(
   _apiCruda.isEmpty ? null : _apiCruda,
   release: kReleaseMode,
   hostsPermitidos: hostsPermitidosGateway,
+  pagosDePrueba: const bool.fromEnvironment('PAGOS_DE_PRUEBA'),
 );
 
 /// `null` cuando la configuración es inválida — nunca un valor por omisión que apunte

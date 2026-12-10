@@ -40,7 +40,7 @@ import { PanelDeSolicitudesDeRol } from './panel-de-solicitudes-de-rol'
       @if (aviso(); as a) { <ap-alerta tono="ok" titulo="Listo">{{ a }}</ap-alerta> }
       <ap-panel-de-solicitudes-de-rol (resuelta)="alResolverSolicitud($event)" />
       <ap-cifras-de-sistemas etiqueta="Resumen de roles" [cifras]="cifras()" [carga]="carga()" />
-      <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por código, nombre, descripción o un permiso que tenga el rol." [exportables]="exportables" nombreDeRegistros="roles" [textoVacio]="t.vacio" explicacionVacio="Todavía no hay roles. Creá uno con «Nuevo rol»; los del sistema los define identidad." (reintentar)="recurso.reload()">
+      <ap-listado [exportable]="true" [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por código, nombre, descripción o un permiso que tenga el rol." [exportables]="exportables" nombreDeRegistros="roles" [textoVacio]="t.vacio" explicacionVacio="Todavía no hay roles. Creá uno con «Nuevo rol»; los del sistema los define identidad." (reintentar)="recurso.reload()">
         <ng-template #celda let-r let-c="columna">
           @switch (c.clave) {
             @case ('codigo') { <code>{{ r.codigo }}</code> }

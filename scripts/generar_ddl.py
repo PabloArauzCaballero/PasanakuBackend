@@ -47,7 +47,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     MUDANZA_H4S5M6, MUDANZA_H4S5M6_ORIGEN, CONTRAER_H4S5M6,
                     MUDANZA_H4S3M3, MUDANZA_H4S3M3_ORIGEN, FK_CORTADAS_H4S3M3, CONTRAER_H4S3M3,
                     RETIRO_L2S1M2, RETIRO_L2S1M2_ESQUEMA, CONTRAER_L2S1M2,
-                    RETIRO_F2L4M01, CONTRAER_F2L4M01,
+                    RETIRO_F2L4M01, CONTRAER_F2L4M01, CONTRAER_WEBHOOK_M16,
                     RETIRO_H3S8M3, RETIRO_H3S8M3_ESQUEMA, CONTRAER_H3S8M3,
                     RETIRO_H5S1M3, RETIRO_H5S1M3_ESQUEMA, RETIRO_H5S1M3_TRIGGER, RETIRO_H5S1M3_FUNCIONES, CONTRAER_H5S1M3,
                     RETIRO_F2M3_TABLAS, RETIRO_F2M3_COLUMNAS, CONTRAER_F2M3,
@@ -762,10 +762,17 @@ def generar():
                     f"      'CREATE TABLE IF NOT EXISTS {q(tabla)}_%s PARTITION OF {q(tabla)} "
                     "FOR VALUES FROM (%L) TO (%L)',",
                     "      to_char(d + (i || ' month')::interval, 'YYYYMM'),",
-                    "      d + (i || ' month')::interval,",
-                    "      d + ((i + 1) || ' month')::interval);",
+                    "      (d + (i || ' month')::interval) AT TIME ZONE 'UTC',",
+                    "      (d + ((i + 1) || ' month')::interval) AT TIME ZONE 'UTC');",
                     "  END LOOP;",
                     "END $$;", ""]
+            if tabla == "webhook_pasarela":
+                # Expand antes del CREATE (renombra la tabla vieja) y migrate despues de las particiones.
+                antes = sql.index(f"CREATE TABLE IF NOT EXISTS {q(tabla)} (")
+                sql[antes:antes] = sql_expandir_webhook() + [""]
+                sql += sql_copiar_webhook([c["nombre"] for c in e["cols"]]) + [""]
+            if tabla == "webhook_clave":
+                sql += sql_poblar_webhook_clave() + [""]
             ampliadas = {ident("ck", tabla, c) for c in CK_AMPLIADOS.get(tabla, [])}
             estrechadas = {ident("ck", tabla, c) for c in CK_ESTRECHADOS.get(tabla, [])}
             for nombre_ck, expr in checks:
@@ -910,6 +917,7 @@ def generar():
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
+    escribir_contract_webhook_m16()
     escribir_contract_f2l4m01()
     escribir_contract_h3s8m3()
     escribir_contract_h5s1m3()
@@ -1899,6 +1907,155 @@ def escribir_migracion_h4s3m3():
          ""]
     contract.write_text("\n".join(C), encoding="utf-8")
 
+def sql_expandir_webhook():
+    """F1.L1.M16 · EXPAND: si `webhook_pasarela` es una tabla comun, la aparta como `webhook_pasarela_previa`.
+
+    Corre dentro de la transaccion unica de aplicar.sql, antes de crear la particionada. Con lock_timeout: si no
+    obtiene el lock aborta sin tocar nada. No borra ni una fila. Los indices de la previa se renombran (los nombres
+    de indice son del esquema y la nueva tabla los reutiliza) y se suelta la FK que le apuntaba desde el historial
+    (pasa a referencia logica con trigger, ver restricciones.sql). Sobre una base nueva o ya migrada no hace nada.
+    """
+    return [
+        "-- F1.L1.M16 · EXPAND: una `webhook_pasarela` comun se aparta (sin borrar filas) antes de crear la particionada.",
+        "DO $m16e$",
+        "DECLARE",
+        "  i RECORD;",
+        "BEGIN",
+        "  IF (SELECT c.relkind FROM pg_class c WHERE c.oid = to_regclass('aportes.webhook_pasarela')) = 'r' THEN",
+        f"    PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+        "    BEGIN",
+        "      LOCK TABLE aportes.webhook_pasarela IN ACCESS EXCLUSIVE MODE;",
+        "    EXCEPTION WHEN lock_not_available THEN",
+        "      RAISE EXCEPTION 'M16 expand: sin lock sobre aportes.webhook_pasarela en %; no se toca nada', current_setting('lock_timeout');",
+        "    END;",
+        "    IF to_regclass('aportes.webhook_pasarela_previa') IS NOT NULL THEN",
+        "      RAISE EXCEPTION 'M16 expand: ya existe aportes.webhook_pasarela_previa y webhook_pasarela no esta particionada; resolver a mano';",
+        "    END IF;",
+        "    ALTER TABLE aportes.webhook_pasarela RENAME TO webhook_pasarela_previa;",
+        "    FOR i IN SELECT ic.relname FROM pg_index x JOIN pg_class ic ON ic.oid = x.indexrelid",
+        "              WHERE x.indrelid = 'aportes.webhook_pasarela_previa'::regclass LOOP",
+        "      EXECUTE format('ALTER INDEX aportes.%I RENAME TO %I', i.relname, i.relname || '_previa');",
+        "    END LOOP;",
+        "    IF to_regclass('aportes.historial_estado_webhook') IS NOT NULL THEN",
+        "      ALTER TABLE aportes.historial_estado_webhook DROP CONSTRAINT IF EXISTS fk_historial_estado_webhook_webhook_id;",
+        "    END IF;",
+        "    RAISE NOTICE 'M16 expand: webhook_pasarela apartada como webhook_pasarela_previa (% filas, ninguna borrada)',",
+        "      (SELECT count(*) FROM aportes.webhook_pasarela_previa);",
+        "  END IF;",
+        "END $m16e$;"]
+
+
+def sql_copiar_webhook(columnas):
+    """F1.L1.M16 · MIGRATE: copia la previa a la particionada y verifica por NOTICE; aborta si falta una fila."""
+    cols = ", ".join(columnas)
+    return [
+        "-- F1.L1.M16 · MIGRATE: copia idempotente (por id + recibido_en) desde la previa, con conteos.",
+        "DO $m16c$",
+        "DECLARE",
+        "  m RECORD;",
+        "  n_origen BIGINT;",
+        "  n_antes BIGINT;",
+        "  n_copiadas BIGINT := 0;",
+        "  n_despues BIGINT;",
+        "  n_faltan BIGINT;",
+        "BEGIN",
+        "  IF to_regclass('aportes.webhook_pasarela_previa') IS NULL THEN",
+        "    RETURN;",
+        "  END IF;",
+        "  PERFORM set_config('row_security', 'off', true);",
+        "  -- Una particion por cada mes con datos dentro de la ventana de 24 meses (lo anterior va al desborde).",
+        "  FOR m IN SELECT DISTINCT date_trunc('month', recibido_en AT TIME ZONE 'UTC')::date AS mes",
+        "             FROM aportes.webhook_pasarela_previa",
+        "            WHERE recibido_en >= now() - interval '24 months' AND recibido_en < now() + interval '3 months' LOOP",
+        "    EXECUTE format('CREATE TABLE IF NOT EXISTS aportes.webhook_pasarela_%s PARTITION OF aportes.webhook_pasarela '",
+        "                   'FOR VALUES FROM (%L) TO (%L)', to_char(m.mes, 'YYYYMM'),",
+        "                   m.mes::timestamp AT TIME ZONE 'UTC', (m.mes + interval '1 month') AT TIME ZONE 'UTC');",
+        "  END LOOP;",
+        "  SELECT count(*) INTO n_origen FROM aportes.webhook_pasarela_previa;",
+        "  SELECT count(*) INTO n_antes FROM aportes.webhook_pasarela;",
+        "  IF n_antes < n_origen THEN",
+        f"    INSERT INTO aportes.webhook_pasarela ({cols})",
+        f"    SELECT {cols} FROM aportes.webhook_pasarela_previa",
+        "    ON CONFLICT (id, recibido_en) DO NOTHING;",
+        "    GET DIAGNOSTICS n_copiadas = ROW_COUNT;",
+        "  END IF;",
+        "  SELECT count(*) INTO n_despues FROM aportes.webhook_pasarela;",
+        "  SELECT count(*) INTO n_faltan FROM aportes.webhook_pasarela_previa o",
+        "   WHERE NOT EXISTS (SELECT 1 FROM aportes.webhook_pasarela d WHERE d.id = o.id AND d.recibido_en = o.recibido_en);",
+        "  RAISE NOTICE 'M16 migrate: origen=% destino_antes=% copiadas=% destino_despues=% faltan=%',",
+        "    n_origen, n_antes, n_copiadas, n_despues, n_faltan;",
+        "  IF n_faltan > 0 THEN",
+        "    RAISE EXCEPTION 'M16 migrate: % filas de webhook_pasarela_previa no quedaron en la particionada', n_faltan;",
+        "  END IF;",
+        "END $m16c$;"]
+
+
+def sql_poblar_webhook_clave():
+    """F1.L1.M16 · MIGRATE de la idempotencia: una clave por aviso copiado (solo mientras la previa exista)."""
+    return [
+        "-- F1.L1.M16 · MIGRATE: la clave global de cada aviso copiado (idempotente; aborta si falta una).",
+        "DO $m16k$",
+        "DECLARE",
+        "  n_faltan BIGINT;",
+        "BEGIN",
+        "  IF to_regclass('aportes.webhook_pasarela_previa') IS NULL THEN",
+        "    RETURN;",
+        "  END IF;",
+        "  IF (SELECT count(*) FROM aportes.webhook_clave) < (SELECT count(*) FROM aportes.webhook_pasarela) THEN",
+        "    INSERT INTO aportes.webhook_clave (proveedor_id, clave_idempotencia, webhook_id, recibido_en)",
+        "    SELECT proveedor_id, clave_idempotencia, id, recibido_en FROM aportes.webhook_pasarela",
+        "    ON CONFLICT (proveedor_id, clave_idempotencia) DO NOTHING;",
+        "  END IF;",
+        "  SELECT count(*) INTO n_faltan FROM aportes.webhook_pasarela w",
+        "   WHERE NOT EXISTS (SELECT 1 FROM aportes.webhook_clave c",
+        "                      WHERE c.proveedor_id = w.proveedor_id AND c.clave_idempotencia = w.clave_idempotencia);",
+        "  RAISE NOTICE 'M16 migrate: webhook_clave=% avisos_sin_clave=%', (SELECT count(*) FROM aportes.webhook_clave), n_faltan;",
+        "  IF n_faltan > 0 THEN",
+        "    RAISE EXCEPTION 'M16 migrate: % avisos quedaron sin su clave de idempotencia', n_faltan;",
+        "  END IF;",
+        "END $m16k$;"]
+
+
+def escribir_contract_webhook_m16():
+    """F1.L1.M16 · CONTRACT: DROP de `webhook_pasarela_previa` solo si cada fila esta en la particionada."""
+    contract = OUT / "15_infra" / "contract_m16_webhook_previa.sql"
+    if not CONTRAER_WEBHOOK_M16:
+        if contract.exists():
+            contract.unlink()
+        return
+    C = ["-- F1.L1.M16 · CONTRACT: quita `aportes.webhook_pasarela_previa` (la tabla comun que la particionada reemplazo).",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_WEBHOOK_M16 (scripts/modelo.py),",
+         "-- y solo tras el conteo y un respaldo restaurado en TEST (97.3.6). Si falta UNA fila en la particionada, aborta",
+         f"-- sin borrar nada. Si no obtiene el lock en {LOCK_TIMEOUT_H4S5M6} aborta. DROP sin CASCADE.",
+         "-- REVERSA: restaurar desde el pg_dump previo (pg_dump -t aportes.webhook_pasarela_previa) y apagar la bandera.",
+         "",
+         "DO $m16d$",
+         "DECLARE",
+         "  n_faltan BIGINT;",
+         "BEGIN",
+         "  IF to_regclass('aportes.webhook_pasarela_previa') IS NULL THEN",
+         "    RAISE NOTICE 'M16 contract: webhook_pasarela_previa ya no existe';",
+         "    RETURN;",
+         "  END IF;",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         "  PERFORM set_config('row_security', 'off', true);",
+         "  BEGIN",
+         "    LOCK TABLE aportes.webhook_pasarela_previa IN EXCLUSIVE MODE;",
+         "  EXCEPTION WHEN lock_not_available THEN",
+         "    RAISE EXCEPTION 'M16 contract: sin lock sobre webhook_pasarela_previa en %; no se borra nada', current_setting('lock_timeout');",
+         "  END;",
+         "  SELECT count(*) INTO n_faltan FROM aportes.webhook_pasarela_previa o",
+         "   WHERE NOT EXISTS (SELECT 1 FROM aportes.webhook_pasarela d WHERE d.id = o.id AND d.recibido_en = o.recibido_en);",
+         "  IF n_faltan > 0 THEN",
+         "    RAISE EXCEPTION 'M16 contract: % filas de la previa no estan en la particionada; no se borra nada', n_faltan;",
+         "  END IF;",
+         "  DROP TABLE aportes.webhook_pasarela_previa;",
+         "  RAISE NOTICE 'M16 contract: webhook_pasarela_previa eliminada (0 faltantes)';",
+         "END $m16d$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
 def escribir_contract_l2s1m2():
     """CONTRACT del retiro de las tablas de subastas (D27): aborta si hay filas, si no DROP sin CASCADE."""
     contract = OUT / "15_infra" / "contract_l2s1m2_subastas.sql"
@@ -2340,6 +2497,9 @@ def escribir_orquestador(mods):
     if CONTRAER_H4S3M3:
         L += ["", "-- 2d'') H4.S3.M3: contract — quita el expediente de identidad (encendido tras el conteo en TEST).",
               "\\ir 15_infra/contract_h4s3m3_expediente_identidad.sql"]
+    if CONTRAER_WEBHOOK_M16:
+        L += ["", "-- 2d'') F1.L1.M16: contract — quita webhook_pasarela_previa (aborta si falta una fila en la particionada).",
+              "\\ir 15_infra/contract_m16_webhook_previa.sql"]
     if CONTRAER_L2S1M2:
         L += ["", "-- 2d''') L2.S1.M2: contract — quita las tablas de subastas y cesion de entregas (aborta si tienen filas).",
               "\\ir 15_infra/contract_l2s1m2_subastas.sql"]
