@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.dominio.CierreDelCicloTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T01:46:44.007Z" hostname="vm" time="0.128">
+  <properties/>
+  <testcase name="correcto · tres aportes de 100.00 y un incobrable de 60.00: cada uno pierde 20.00 y recupera 80.00; la suma devuelta mas el incobrable es el total aportado" classname="bo.aportaya.garantia.dominio.CierreDelCicloTest" time="0.101"/>
+  <testcase name="limite · quien aporto menos que su parte igual paga todo lo suyo y el resto lo cubren los demas (10 / 100 / 100 con incobrable 150: 0, 30 y 30)" classname="bo.aportaya.garantia.dominio.CierreDelCicloTest" time="0.003"/>
+  <testcase name="invalido · sin aportantes, incobrable negativo o mayor que todo lo aportado, y monedas mezcladas se rechazan" classname="bo.aportaya.garantia.dominio.CierreDelCicloTest" time="0.005"/>
+  <testcase name="limite · 100.00 entre tres no es exacto: 33.34 al de mayor nivel, 33.33 a los demas, y nunca se pierde un centavo; incobrable cero devuelve todo" classname="bo.aportaya.garantia.dominio.CierreDelCicloTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

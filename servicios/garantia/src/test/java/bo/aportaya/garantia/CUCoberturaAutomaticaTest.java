@@ -363,4 +363,41 @@ class CUCoberturaAutomaticaTest extends BaseDeGarantia {
         assertThat(r3.aplicadoALaDeuda().esCero()).isTrue();
         assertThat(r3.aLaCuota()).isEqualTo(Dinero.de("80.00", Moneda.BOB));
     }
+
+    @Test
+    @DisplayName(
+            "recargo · el fondo recupera solo el capital: pagando 500.00 + 6.25 de recargo el fondo sube 500.00, el recargo no es suyo, y repetir el pago del recargo no abona dos veces")
+    void elRecargoNoEsDelFondo() {
+        var c = caso("1000.00");
+        cubrir(cuota(c, "500.00", 1));
+        dsl.execute(
+                "UPDATE garantia.deuda_participante SET recargos_acumulados = 6.25, saldo_actual = saldo_actual + 6.25 WHERE registro_id = ?",
+                c.registro());
+        var rec = recuperacion();
+
+        var capital = transaccion.execute(t ->
+                rec.imputar(c.participante(), pago(c, "500.00"), Dinero.de("500.00", Moneda.BOB), UUID.randomUUID()));
+        assertThat(capital.aplicadoALaDeuda()).isEqualTo(Dinero.de("500.00", Moneda.BOB));
+        assertThat(saldo(c)).isEqualByComparingTo("1000.00");
+
+        UUID pagoRecargo = pago(c, "10.00");
+        var recargo = transaccion.execute(
+                t -> rec.imputar(c.participante(), pagoRecargo, Dinero.de("10.00", Moneda.BOB), UUID.randomUUID()));
+        assertThat(recargo.aplicadoALaDeuda()).isEqualTo(Dinero.de("6.25", Moneda.BOB));
+        assertThat(recargo.aLaCuota()).isEqualTo(Dinero.de("3.75", Moneda.BOB));
+        // El fondo no recibe el recargo: sigue en 1000.00.
+        assertThat(saldo(c)).isEqualByComparingTo("1000.00");
+        assertThat(contar(
+                        "SELECT count(*) FROM garantia.abono_recuperacion a JOIN garantia.deuda_participante d ON d.id = a.deuda_id WHERE d.registro_id = ? AND a.aplicado_a_recargos = 6.25 AND a.aplicado_a_capital = 0",
+                        c.registro()))
+                .isEqualTo(1);
+        // El mismo pago otra vez: duplicado, nada se abona.
+        var otra = transaccion.execute(
+                t -> rec.imputar(c.participante(), pagoRecargo, Dinero.de("10.00", Moneda.BOB), UUID.randomUUID()));
+        assertThat(otra.duplicado() || otra.aplicadoALaDeuda().esCero()).isTrue();
+        assertThat(contar(
+                        "SELECT count(*) FROM garantia.abono_recuperacion a JOIN garantia.deuda_participante d ON d.id = a.deuda_id WHERE d.registro_id = ?",
+                        c.registro()))
+                .isEqualTo(2);
+    }
 }

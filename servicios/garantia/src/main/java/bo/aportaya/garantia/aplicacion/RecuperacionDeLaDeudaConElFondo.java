@@ -72,6 +72,10 @@ public class RecuperacionDeLaDeudaConElFondo {
                     break;
                 }
                 var imputacion = ImputacionDelPago.de(restante, deuda.saldo());
+                // El fondo recupera solo el capital que le deben; lo demas es recargo, del perjudicado.
+                Dinero alFondo = imputacion.aLaDeuda().esMenorQue(deuda.capitalPendiente())
+                        ? imputacion.aLaDeuda()
+                        : deuda.capitalPendiente();
                 if (imputacion.aLaDeuda().esCero()) {
                     continue;
                 }
@@ -83,26 +87,46 @@ public class RecuperacionDeLaDeudaConElFondo {
                         .orElseThrow();
                 String clave = "ABONO|PAGO|" + pagoId;
                 Dinero saldoDeuda = deuda.saldo().menos(imputacion.aLaDeuda());
-                var movimiento = fondos.registrarMovimiento(
-                        dsl,
-                        fondo.id(),
-                        "RECUPERACION_ACREDITADA",
-                        imputacion.aLaDeuda(),
-                        fondo.saldoDisponible().mas(imputacion.aLaDeuda()),
-                        "DEUDA",
-                        deuda.id(),
-                        "Recuperacion de una cobertura",
-                        null,
-                        clave + "|" + deuda.id(),
-                        ahora);
-                if (movimiento.isEmpty()) {
+                // El hecho que no se puede repetir es el pago sobre esta deuda: lo sostiene un indice UNIQUE, no un
+                // SELECT.
+                // Si algo va al fondo, el movimiento es la compuerta; si todo es recargo, lo es el abono.
+                java.util.Optional<UUID> compuerta;
+                if (alFondo.esCero()) {
+                    compuerta = deudas.registrarAbono(
+                            dsl, deuda.id(), pagoId, imputacion.aLaDeuda(), alFondo, saldoDeuda, null, clave, ahora);
+                } else {
+                    compuerta = fondos.registrarMovimiento(
+                            dsl,
+                            fondo.id(),
+                            "RECUPERACION_ACREDITADA",
+                            alFondo,
+                            fondo.saldoDisponible().mas(alFondo),
+                            "DEUDA",
+                            deuda.id(),
+                            "Recuperacion de una cobertura",
+                            null,
+                            clave + "|" + deuda.id(),
+                            ahora);
+                    if (compuerta.isPresent()) {
+                        deudas.registrarAbono(
+                                dsl,
+                                deuda.id(),
+                                pagoId,
+                                imputacion.aLaDeuda(),
+                                alFondo,
+                                saldoDeuda,
+                                compuerta.get(),
+                                clave,
+                                ahora);
+                    }
+                }
+                if (compuerta.isEmpty()) {
                     // El mismo pago ya se imputo a esta deuda: no se abona dos veces (regla 91.1.4).
                     return new Resultado(Dinero.cero(pago.moneda()), pago, true);
                 }
-                deudas.registrarAbono(
-                        dsl, deuda.id(), pagoId, imputacion.aLaDeuda(), saldoDeuda, movimiento.get(), clave, ahora);
                 if (!deudas.abonar(dsl, deuda.id(), imputacion.aLaDeuda(), deuda.version())
-                        || !fondos.acreditarRecuperacion(dsl, fondo.id(), imputacion.aLaDeuda(), fondo.version())) {
+                        || (!alFondo.esCero()
+                                && !fondos.acreditarRecuperacion(dsl, fondo.id(), alFondo, fondo.version()))) {
                     throw new IllegalStateException("La deuda o el fondo cambiaron de version bajo candado.");
                 }
                 var asientos = new AsientosDeLaCobertura(imputacion.aLaDeuda());

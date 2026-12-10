@@ -51,6 +51,8 @@ public class DeudaRepositorio {
                         DSL.field("id", UUID.class),
                         DSL.field("grupo_id", UUID.class),
                         DSL.field("saldo_actual", BigDecimal.class),
+                        DSL.field("capital_original", BigDecimal.class),
+                        DSL.field("total_abonado", BigDecimal.class),
                         DSL.field("moneda", String.class),
                         DSL.field("version", Integer.class))
                 .from(DSL.table(DSL.name("garantia", "deuda_participante")))
@@ -60,12 +62,7 @@ public class DeudaRepositorio {
                 .and(DSL.field("estado", String.class).in("VIGENTE", "EN_MORA", "EN_PLAN_DE_PAGO"))
                 .orderBy(DSL.field("fecha_exigibilidad"), DSL.field("id"))
                 .forUpdate()
-                .fetch(f -> new DeudaConElFondo(
-                        f.get("id", UUID.class),
-                        f.get("grupo_id", UUID.class),
-                        Dinero.de(
-                                f.get("saldo_actual", BigDecimal.class), Moneda.valueOf(f.get("moneda", String.class))),
-                        f.get("version", Integer.class)));
+                .fetch(this::aDeudaConElFondo);
     }
 
     /** Las deudas vivas del participante con el fondo, sin candado (lectura). */
@@ -74,6 +71,8 @@ public class DeudaRepositorio {
                         DSL.field("id", UUID.class),
                         DSL.field("grupo_id", UUID.class),
                         DSL.field("saldo_actual", BigDecimal.class),
+                        DSL.field("capital_original", BigDecimal.class),
+                        DSL.field("total_abonado", BigDecimal.class),
                         DSL.field("moneda", String.class),
                         DSL.field("version", Integer.class))
                 .from(DSL.table(DSL.name("garantia", "deuda_participante")))
@@ -81,12 +80,7 @@ public class DeudaRepositorio {
                 .and(DSL.field("acreedor", String.class).eq("FONDO_GARANTIA"))
                 .and(DSL.field("saldo_actual", BigDecimal.class).gt(BigDecimal.ZERO))
                 .and(DSL.field("estado", String.class).in("VIGENTE", "EN_MORA", "EN_PLAN_DE_PAGO"))
-                .fetch(f -> new DeudaConElFondo(
-                        f.get("id", UUID.class),
-                        f.get("grupo_id", UUID.class),
-                        Dinero.de(
-                                f.get("saldo_actual", BigDecimal.class), Moneda.valueOf(f.get("moneda", String.class))),
-                        f.get("version", Integer.class)));
+                .fetch(this::aDeudaConElFondo);
     }
 
     /** Baja el saldo de la deuda por un abono; PAGADA si queda en cero. Con version: nadie la movio en el medio. */
@@ -115,6 +109,7 @@ public class DeudaRepositorio {
             UUID deudaId,
             UUID pagoId,
             Dinero monto,
+            Dinero aplicadoACapital,
             Dinero saldoResultante,
             UUID movimientoFondoId,
             String clave,
@@ -128,8 +123,10 @@ public class DeudaRepositorio {
                 .set(DSL.field("movimiento_fondo_id", UUID.class), movimientoFondoId)
                 .set(DSL.field("monto", BigDecimal.class), monto.monto())
                 .set(DSL.field("origen", String.class), "PAGO_VOLUNTARIO")
-                .set(DSL.field("aplicado_a_capital", BigDecimal.class), monto.monto())
-                .set(DSL.field("aplicado_a_recargos", BigDecimal.class), BigDecimal.ZERO)
+                .set(DSL.field("aplicado_a_capital", BigDecimal.class), aplicadoACapital.monto())
+                .set(
+                        DSL.field("aplicado_a_recargos", BigDecimal.class),
+                        monto.menos(aplicadoACapital).monto())
                 .set(DSL.field("saldo_resultante", BigDecimal.class), saldoResultante.monto())
                 .set(DSL.field("fecha", java.time.OffsetDateTime.class), ahora)
                 .set(claveCampo, clave)
@@ -198,6 +195,9 @@ public class DeudaRepositorio {
                         .where(DSL.field("id", UUID.class).eq(deudaId))
                         .and(recargos.eq(recargo.monto()))
                         .and(saldo.ge(recargo.monto()))
+                        // Si ya se pago parte del recargo (se abono mas que el capital), no se anula: se reembolsa.
+                        .and(DSL.field("total_abonado", BigDecimal.class)
+                                .le(DSL.field("capital_original", BigDecimal.class)))
                         .and(DSL.field("version", Integer.class).eq(versionLeida))
                         .execute()
                 == 1;
@@ -212,7 +212,60 @@ public class DeudaRepositorio {
                 .and(DSL.field("estado", String.class).eq("ACEPTADO")));
     }
 
-    public record DeudaConElFondo(UUID id, UUID grupoId, Dinero saldo, int version) {}
+    private DeudaConElFondo aDeudaConElFondo(org.jooq.Record f) {
+        Moneda m = Moneda.valueOf(f.get("moneda", String.class));
+        BigDecimal pendiente = f.get("capital_original", BigDecimal.class)
+                .subtract(f.get("total_abonado", BigDecimal.class))
+                .max(BigDecimal.ZERO);
+        return new DeudaConElFondo(
+                f.get("id", UUID.class),
+                f.get("grupo_id", UUID.class),
+                Dinero.de(f.get("saldo_actual", BigDecimal.class), m),
+                Dinero.de(pendiente, m),
+                f.get("version", Integer.class));
+    }
+
+    /**
+     * {@code saldo}: lo que debe en total (capital + recargo). {@code capitalPendiente}: lo que le debe AL FONDO; el
+     * recargo es del perjudicado, no del fondo, y no se le acredita a este.
+     */
+    public record DeudaConElFondo(UUID id, UUID grupoId, Dinero saldo, Dinero capitalPendiente, int version) {}
+
+    /** F3.S3.M6 · lo que el fondo del grupo no va a recuperar: el capital pendiente de las deudas vivas, con candado. */
+    public Dinero incobrableDelGrupo(DSLContext dsl, UUID grupoId, Moneda moneda) {
+        return dsl
+                .select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("grupo_id", UUID.class),
+                        DSL.field("saldo_actual", BigDecimal.class),
+                        DSL.field("capital_original", BigDecimal.class),
+                        DSL.field("total_abonado", BigDecimal.class),
+                        DSL.field("moneda", String.class),
+                        DSL.field("version", Integer.class))
+                .from(DSL.table(DSL.name("garantia", "deuda_participante")))
+                .where(DSL.field("grupo_id", UUID.class).eq(grupoId))
+                .and(DSL.field("acreedor", String.class).eq("FONDO_GARANTIA"))
+                .and(DSL.field("moneda", String.class).eq(moneda.name()))
+                .and(DSL.field("estado", String.class).in("VIGENTE", "EN_MORA", "EN_PLAN_DE_PAGO", "JUDICIALIZADA"))
+                .forUpdate()
+                .fetch(this::aDeudaConElFondo)
+                .stream()
+                .map(DeudaConElFondo::capitalPendiente)
+                .reduce(Dinero.cero(moneda), Dinero::mas);
+    }
+
+    /** Castigar no borra la deuda: queda con su saldo, en estado CASTIGADA. */
+    public int castigarLasDelGrupo(DSLContext dsl, UUID grupoId) {
+        return dsl.update(DSL.table(DSL.name("garantia", "deuda_participante")))
+                .set(DSL.field("estado", String.class), "CASTIGADA")
+                .set(
+                        DSL.field("version", Integer.class),
+                        DSL.field("version", Integer.class).plus(1))
+                .where(DSL.field("grupo_id", UUID.class).eq(grupoId))
+                .and(DSL.field("acreedor", String.class).eq("FONDO_GARANTIA"))
+                .and(DSL.field("estado", String.class).in("VIGENTE", "EN_MORA", "EN_PLAN_DE_PAGO", "JUDICIALIZADA"))
+                .execute();
+    }
 
     public record Deuda(UUID id, UUID usuarioId, Dinero saldoActual, String estado, boolean esSubrogada, int version) {}
 }

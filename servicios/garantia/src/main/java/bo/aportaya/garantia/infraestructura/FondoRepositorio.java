@@ -140,6 +140,27 @@ public class FondoRepositorio {
     }
 
     /** Lo que cada participante aporto al fondo: la base del reparto al cerrarlo. */
+    /**
+     * F3.S3.M6 · cierra el fondo: la caja baja por lo devuelto, lo castigado queda registrado y el estado es CERRADO. Con
+     * la version leida: nadie lo movio en el medio.
+     */
+    public boolean cerrar(DSLContext dsl, UUID fondoId, Dinero devuelto, Dinero castigado, int versionLeida) {
+        return dsl.update(DSL.table(DSL.name("garantia", "fondo_garantia")))
+                        .set(
+                                DSL.field("saldo_disponible", BigDecimal.class),
+                                DSL.field("saldo_disponible", BigDecimal.class).minus(devuelto.monto()))
+                        .set(
+                                DSL.field("total_castigado", BigDecimal.class),
+                                DSL.field("total_castigado", BigDecimal.class).plus(castigado.monto()))
+                        .set(DSL.field("estado", String.class), "CERRADO")
+                        .set(DSL.field("version", Integer.class), versionLeida + 1)
+                        .where(DSL.field("id", UUID.class)
+                                .eq(fondoId)
+                                .and(DSL.field("version", Integer.class).eq(versionLeida)))
+                        .execute()
+                == 1;
+    }
+
     public List<Aportante> aportantes(DSLContext dsl, UUID fondoId, Moneda moneda) {
         return dsl.fetch(
                         """
