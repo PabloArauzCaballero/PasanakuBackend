@@ -188,9 +188,6 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 
 | Código | Caso de uso | Actor | Normativa que lo obliga |
 | --- | --- | --- | --- |
-| [[CU-90 Postular a organizador y habilitarse]] | Administrar plata ajena se gana con requisitos | Usuario · Oficial | UIF DDD reforzada · gobernanza |
-| [[CU-91 Firmar y rescindir el contrato de organizador]] | Obligaciones firmadas y transición ordenada | Organizador · Legal | ASFI Consumidor Financiero |
-| [[CU-92 Evaluar el desempeño del organizador]] | Medir con datos propios y desglose discutible | Sistema | Gobernanza · no discriminación |
 | [[CU-93 Sancionar al organizador y resolver su apelación]] | Causal, descargo, decisión y apelación | Operaciones · Comité | Debido proceso |
 | [[CU-94 Elevar una decisión al comité de gobierno]] | Quórum, acta y voto registrado | Comité · Directorio | ASFI gobierno corporativo |
 | [[CU-95 Definir una regla de automatización]] | Delegar lo repetitivo, nunca lo sensible | Organizador · Operaciones | Control interno |

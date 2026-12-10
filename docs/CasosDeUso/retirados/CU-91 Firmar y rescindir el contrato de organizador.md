@@ -8,6 +8,9 @@ actores: [Organizador, Legal, Sistema]
 normas: [ASFI Consumidor Financiero, contratos de adhesión, Código de Comercio]
 ---
 
+> [!warning] RETIRADO el 2026-12-10 por D25 (Pablo, 2026-12-09)
+> Se elimina el organizador profesional: el creador del grupo con KYC aprobado lo administra sin custodia (regla 91.5). El servicio `organizador` 2.0.0 ya no expone este caso de uso (ver `docs/Arquitectura/ADR-072 Retiro del organizador profesional.md`). El texto se conserva solo como historia.
+
 # CU-91 — Firmar y rescindir el contrato de organizador
 
 > **Objetivo.** Que las obligaciones de quien administra grupos estén escritas,
