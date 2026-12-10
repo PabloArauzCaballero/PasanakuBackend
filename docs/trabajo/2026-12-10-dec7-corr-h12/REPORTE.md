@@ -100,4 +100,7 @@ tarifas:      test 80/0 · integrationTest 179/0 (tras corregir CU36Test.cuadre)
 auditoria:    test 69/0 · webTest 82/0 · testBarrido 2/0
 yarn workspace @aportaya/simulado build + test:front -> 6 archivos, 540 pruebas, 0 fallos
 ```
+### CI Frontend rojo heredado del tren 3 (TEST_BUG)
+`Frontend — Flutter y Angular` fallaba también en `pablo/tren3-20261210`: el commit `e0b12b317` (D6, los roles de Atlas heredan los permisos de su equivalente) cambió la semilla `10-roles-y-permisos.sql` pero `matriz-de-roles.spec.ts` y `matriz-de-roles-personal.spec.ts` seguían afirmando «ninguna sección». Se actualizaron las expectativas a la regla D6 vigente (SUPER_ADMIN, RISK_MANAGER, COMPLIANCE_*, FINANCE_MANAGER, AUDITOR_READONLY, SUPPORT_AGENT abren lo de su equivalente; MERCHANT_OPERATIONS sigue sin nada) sin debilitar aserciones. `vitest run matriz-de-roles.spec.ts`: 61/61. `matriz-de-roles-personal.spec.ts` solo corre con `ng test` (no pude ejecutarlo localmente: faltan clientes generados en este entorno), así que queda verificado solo por CI. D6 sigue siendo supuesto a confirmar con Pablo/Seguridad.
+
 No cubierto: las suites de los demás servicios del tren 3 (se corrió su `testBarrido`), clientes Dart/TS regenerados, y CI remoto (pendiente de que corra tras el push).
