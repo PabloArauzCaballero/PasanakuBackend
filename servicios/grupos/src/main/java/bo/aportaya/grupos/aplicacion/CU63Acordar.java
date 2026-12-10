@@ -146,7 +146,7 @@ public class CU63Acordar {
                             "grupos.acuerdo_resuelto",
                             "acuerdo",
                             acuerdoId,
-                            Map.of("grupoId", acuerdo.grupoId().toString(), "estado", estado),
+                            Map.of("grupoId", acuerdo.grupoId().toString(), "estado", estado, "tipo", acuerdo.tipo()),
                             UUID.fromString(ctx.traza().id())));
             return estado;
         });
