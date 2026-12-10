@@ -77,6 +77,8 @@ RE_RECHAZADA = re.compile(r"(?:assertThatThrownBy|assertThrows|catchThrowable)\(
 # (`AP-CU123-01`) y no una de las marcas que el detector sabe leer. Se valida que el archivo y el metodo existan.
 VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     ("inversiones", "listarComprobantesDeInversion"): ("CU123Test.java", "posicionAjena"),
+    ("aportes", "pagarCuotaConSaldo"): ("PagoConSaldoWebTest.java", "obligacionAjena"),
+    ("aportes", "recibirWebhookPasarela"): ("PagosEnrutamientoYWebhookWebTest.java", "webhookFirmaInvalida"),
     ("nucleo-financiero", "consultarCuentaBancariaDeSocio"): ("CU149CuentaDelNegocioTest.java", "cuentaDeSocioAjeno"),
 }
 
@@ -91,6 +93,7 @@ EXCEPCIONES: dict[tuple[str, str], str] = {
     ("transparencia", "listarBloques"): "@Publico CU-72: los eslabones se publican para rehacer el encadenado",
     ("transparencia", "verificarCertificado"): "@Publico CU-75: un certificado se verifica desde afuera",
     ("garantia", "devolverFondo"): "retirada (410 incondicional, AP-CU29-06): el controlador lanza antes de leer nada; la dispara el sistema",
+    ("aportes", "cobroDeCuotaRetirado"): "retirada (410 incondicional, D28, AP-CU21-11): el controlador lanza sin leer la obligacion",
     ("grupos", "consultarPaqueteDelSorteo"): "@Publico CU-61: el paquete del sorteo es publico por diseno",
 }
 

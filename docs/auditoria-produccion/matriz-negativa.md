@@ -4,11 +4,11 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**210 con prueba negativa · 85 huecos** sobre 295 endpoints con identificador de recurso.
+**213 con prueba negativa · 82 huecos** sobre 295 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
-| aportes | 16 | 3 |
+| aportes | 19 | 0 |
 | auditoria | 4 | 5 |
 | conversaciones | 13 | 8 |
 | cumplimiento | 8 | 5 |
@@ -30,9 +30,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 
 | Servicio | Verbo | Ruta | operationId |
 |---|---|---|---|
-| aportes | POST | `/aportes/obligaciones/{obligacionId}/pagos` | cobroDeCuotaRetirado |
-| aportes | POST | `/aportes/obligaciones/{obligacionId}/pago-con-saldo` | pagarCuotaConSaldo |
-| aportes | POST | `/pagos/webhooks/{proveedorCodigo}` | recibirWebhookPasarela |
 | auditoria | PATCH | `/auditoria/catalogos/{codigo}/elementos/{id}` | actualizarEstadoElementoCatalogo |
 | auditoria | POST | `/reportes/{definicionId}/ejecuciones` | ejecutarReporte |
 | auditoria | POST | `/reportes/exportaciones/{exportacionId}/descargas` | descargarExportacion |
@@ -123,6 +120,8 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 
 | Servicio | Operación | Prueba (método compartido) |
 |---|---|---|
+| aportes | pagarCuotaConSaldo | PagoConSaldoWebTest.java#obligacionAjena (declarado) |
+| aportes | recibirWebhookPasarela | PagosEnrutamientoYWebhookWebTest.java#webhookFirmaInvalida (declarado) |
 | conversaciones | enviarMensaje | CU152EnviarMensajeTest.java#ajena (cu152.enviarComo) |
 | conversaciones | reaccionarAMensaje | CU154ReaccionarTest.java#unicidadEnLaBase (cu154.reaccionar) |
 | conversaciones | borrarMensaje | CU157BorrarMensajeTest.java#ajenosNoBorran (cu157.borrar) |
@@ -141,6 +140,7 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 
 | Servicio | Operación | Motivo |
 |---|---|---|
+| aportes | cobroDeCuotaRetirado | retirada (410 incondicional, D28, AP-CU21-11): el controlador lanza sin leer la obligacion |
 | auditoria | consultarCatalogoOperativo | catalogo operativo por codigo: sin datos de personas; lo acota el permiso |
 | auditoria | listarElementosCatalogo | elementos de un catalogo operativo: sin datos de personas; lo acota el permiso |
 | auditoria | obtenerTablaDelCatalogo | ficha del catalogo de datos (metadatos del esquema): sin datos de personas |

@@ -25,3 +25,4 @@
 |---|---|---|---|---|
 | H1.S1.M4 | `POST /cobranza/restricciones/{id}/levantamiento` exigía `GRUPO_ADMINISTRAR` (cualquier organizador); CU-27 dice que lo levanta cobranza/cumplimiento | organizador/participante → 403 sin llegar al caso de uso; cobranza → 200 | `webTest` garantia + matriz negativa | HECHO · permiso → `COBRANZA_GESTIONAR`; 70 tests verdes (`evidencia/H1S1M3-levantar-restriccion.txt`). 100→87 huecos en total |
 | H1.S1.M5 | nucleo-financiero: huecos de `consultarCuentaBancariaDeSocio` y `liberarRetencionDelMercado` | huecos 0 en el servicio | integrationTest + webTest | HECHO · 87→85 (`evidencia/H1S1M5-nucleo-financiero.txt`) |
+| H1.S1.M6 | aportes: vínculos declarados a `obligacionAjena` y `webhookFirmaInvalida` (existían, el detector no las leía) + `cobroDeCuotaRetirado` excepción (410 incondicional) | huecos 0 en aportes | webTest aportes | HECHO · 85→82 (`evidencia/H1S1M6-aportes.txt`) |
