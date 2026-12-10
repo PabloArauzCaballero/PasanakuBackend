@@ -208,7 +208,8 @@ public final class SolicitudDeRetiro {
                         entrada.monto(),
                         MOTIVO_RETENCION,
                         Optional.empty(),
-                        Optional.of("ORDEN_RETIRO"),
+                        Optional.of(
+                                bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio.REFERENCIA_DE_RETIRO),
                         Optional.empty(),
                         Optional.empty()),
                 ctx);

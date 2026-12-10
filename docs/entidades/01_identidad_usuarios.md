@@ -330,6 +330,30 @@ vale para siempre.
 
 *Fuente: CU-08, GU-11; `servicios/identidad/.../EvidenciaStepUpConsumidaRepositorio.java`.*
 
+### `DesafioStepUp` / `desafio_step_up`
+
+**Qué es.** El desafío de segundo factor abierto para UNA operación sensible (retiro, cambio de cuenta o acto de operador), con lo que la evidencia que salga de él va a confirmar: el acto, el recurso y el monto atados (step-up v2) y, en un retiro, la huella de la cuenta, el destino, el monto, la moneda y la clave de idempotencia (la ligadura).
+
+**Para qué sirve (negocio).** Que el titular pueda abrir el desafío en una réplica de identidad y presentar el código en otra, y que la evidencia confirme exactamente el retiro que se le mostró: ni otro monto, ni otro destino.
+
+**Por qué debe existir.** El estado vivía en un mapa en memoria: con varias réplicas, un desafío abierto en una no existía en la otra y el step-up fallaba al azar (F1.L4.M16). Ahora vive en la base, compartido por todas las instancias.
+
+**A nivel de sistema.** `id` es el `desafioId` que recibe el cliente. Un solo uso, acierte o no: `consumido_en` se escribe con `UPDATE ... WHERE consumido_en IS NULL AND expira_en > ahora`, así que de dos presentaciones simultáneas solo una gana. El código que viaja por correo no se guarda acá sino como hash con pepper en `token_verificacion` (propósito `SEGUNDO_FACTOR`); esta fila nunca contiene un código ni una evidencia. Sin `UPDATE` más que `consumido_en`; `svc_identidad` no lo borra (no tiene `DELETE`): vence y se depura por mantenimiento con el resto del estado transitorio.
+
+*Fuente: F1.L4.M16/M17, CU-04; `servicios/identidad/.../DesafiosDeStepUpRepositorio.java`.*
+
+### `TopeDeConsulta` / `tope_de_consulta`
+
+**Qué es.** El contador de cuántas veces un actor hizo una consulta sensible dentro de una ventana de una hora: hoy, la búsqueda de una persona por su teléfono.
+
+**Para qué sirve (negocio).** Que nadie pueda recorrer números de teléfono para averiguar quién tiene cuenta: pasado el tope por hora, la búsqueda se rechaza sin consultar nada.
+
+**Por qué debe existir.** Un tope en memoria vale por réplica y se reinicia con cada despliegue: con varias réplicas el tope real es el tope por el número de réplicas. En la base lo comparten todas y sobrevive al reinicio (F1.L4.M16, F1.L4.M19).
+
+**A nivel de sistema.** Una fila por `(usuario_id, operacion, ventana_desde)`; `cantidad` sube con un `INSERT ... ON CONFLICT DO UPDATE ... WHERE cantidad < tope` atómico, así que dos búsquedas simultáneas nunca superan el tope. `usuario_id` es el actor (la cuenta de servicio que llama). No guarda el teléfono buscado ni a quién se encontró: eso lo deja el rastro de acceso. Las filas de ventanas vencidas se depuran por mantenimiento.
+
+*Fuente: F1.L4.M19; `servicios/identidad/.../BuscarPorTelefono.java`.*
+
 ### `PoliticaToken` / `politica_token` — Política configurable
 
 **Qué es.** Los parámetros de seguridad de cada tipo de token: cuánto dura,

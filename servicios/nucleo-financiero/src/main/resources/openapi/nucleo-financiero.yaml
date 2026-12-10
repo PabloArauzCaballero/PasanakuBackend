@@ -467,6 +467,9 @@ paths:
         Las retenciones `COMPRA_A_ALIADO` NO se cierran por aca, con ningun desenlace
         (AP-CU13-05 `MOTIVO_INCOMPATIBLE`, 1.9.0, revision F1-bis): las cierra su flujo
         dueno (`pagarAlAliado`, `liberarRetencionDeCompra` o el vencimiento).
+        F1.L4.M21: tampoco se cierra por aca la retencion de un retiro (`referencia_tipo = ORDEN_RETIRO`):
+        responde AP-CU13-05 y el saldo sigue retenido; la cierra su orden (RECHAZADA la libera, PAGADA la ejecuta)
+        y la base lo impone (R-BIL-38).
       parameters:
         - name: retencionId
           in: path

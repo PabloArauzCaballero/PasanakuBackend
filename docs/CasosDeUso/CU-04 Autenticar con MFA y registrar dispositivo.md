@@ -196,6 +196,14 @@ Dado un retiro que supera el umbral de MFA
 Cuando el usuario no completa el desafío
 Entonces la orden_retiro no se crea
 
+Dado un step-up emitido por una replica
+Cuando el codigo se verifica en otra
+Entonces se acepta, y el titular recibio el codigo por el canal
+
+Dado un retiro de 10.00 BOB con step-up ligado
+Cuando se verifica en otra replica
+Entonces la evidencia lleva la huella de ESE retiro
+
 Dado cinco intentos fallidos consecutivos
 Cuando ocurre el sexto
 Entonces existe un bloqueo_cuenta vigente para ese usuario

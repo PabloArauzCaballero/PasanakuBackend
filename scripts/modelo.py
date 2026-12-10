@@ -526,6 +526,11 @@ APPEND_ONLY = {
     # F1.L1.M08 (parte webhook): el aviso de la pasarela es el respaldo de una conciliacion; su resultado se agrega al
     # historial, nunca con UPDATE sobre el aviso.
     "webhook_pasarela", "historial_estado_webhook",
+    # F1.L4.M24 (IDCU-DATOS-047): el codigo solo INSERTA estas tres (TextoDeVerificacion/ConsumirInvitacion,
+    # AceptacionRepositorio, ReporteRegulatorioRepositorio.registrarEnvio): un intento de validacion, la aceptacion de un
+    # contrato y un envio al organismo son hechos; se corrigen con otra fila. Las que cambian de estado por diseno
+    # (consentimiento, reporte_regulatorio, caso_investigacion_lft) se sellan en su estado terminal: R-AUD-16.
+    "intento_validacion_token", "aceptacion_contrato", "envio_regulatorio",
 }
 
 # --- tablas particionadas por rango de fecha -----------------------------

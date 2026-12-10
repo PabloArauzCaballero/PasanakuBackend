@@ -107,7 +107,8 @@ class UsuariosAutorizacionNegativaWebTest {
     void busquedaPorCuerpo() throws Exception {
         when(busqueda.ejecutar(any(), any(), any())).thenReturn(Optional.of(USUARIO));
 
-        var resultado = buscar(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"), "{\"telefono\":\"" + TELEFONO + "\"}")
+        var resultado = buscar(
+                        Sesiones.como("SERVICIO_GRUPOS", "SERVICIO_GRUPOS"), "{\"telefono\":\"" + TELEFONO + "\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.existe").value(true))
                 .andExpect(jsonPath("$.usuarioId").value(USUARIO.toString()))
@@ -136,7 +137,9 @@ class UsuariosAutorizacionNegativaWebTest {
             Sesiones.como("PARTICIPANTE", "BILLETERA_VER"),
             Sesiones.comoOtro("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR"),
             Sesiones.como("SERVICIO_ENTREGAS", "ENTREGA_EJECUTAR"),
-            Sesiones.como("SOPORTE", "RECLAMO_ATENDER")
+            Sesiones.como("SOPORTE", "RECLAMO_ATENDER"),
+            // F1.L4.M19: un organizador con su sesion tampoco: la busqueda es de servicio a servicio (SERVICIO_GRUPOS).
+            Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")
         }) {
             buscar(sesion, "{\"telefono\":\"" + TELEFONO + "\"}").andExpect(status().isForbidden());
         }
@@ -146,7 +149,7 @@ class UsuariosAutorizacionNegativaWebTest {
     @Test
     @DisplayName("rechaza: un campo de mas o un telefono fuera del patron es 400 y no llega al caso de uso")
     void busquedaMalFormada() throws Exception {
-        var admin = Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR");
+        var admin = Sesiones.como("SERVICIO_GRUPOS", "SERVICIO_GRUPOS");
         buscar(admin, "{\"telefono\":\"" + TELEFONO + "\",\"incluirNombre\":true}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("AP-VAL-02"));
@@ -173,6 +176,28 @@ class UsuariosAutorizacionNegativaWebTest {
                     .andExpect(status().isForbidden());
         }
         verifyNoInteractions(tokens);
+    }
+
+    @Test
+    @DisplayName(
+            "F1.L4.M19 · rechaza: quien tiene GRUPO_ADMINISTRAR pero NO es integrante del grupo no emite la invitacion (403) y no se abre la transaccion de emision")
+    void emitirInvitacionSoloComoIntegranteDelGrupo() throws Exception {
+        UUID grupoAjeno = UUID.randomUUID();
+        org.mockito.Mockito.doThrow(new org.springframework.security.access.AccessDeniedException("no integrante"))
+                .when(tokens)
+                .exigirMiembro(org.mockito.ArgumentMatchers.eq(grupoAjeno), any());
+        String cuerpo =
+                "{\"canal\":\"WHATSAPP\",\"grupoId\":\"" + grupoAjeno + "\",\"telefonoDestino\":\"" + TELEFONO + "\"}";
+
+        mvc.perform(post("/usuarios/tokens/invitacion")
+                        .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo))
+                .andExpect(status().isForbidden());
+
+        verify(tokens).exigirMiembro(org.mockito.ArgumentMatchers.eq(grupoAjeno), any());
+        verify(tokens, org.mockito.Mockito.never()).ejecutar(any(), any());
     }
 
     @Test

@@ -134,7 +134,7 @@ class BilleteraFondeoWebTest extends BaseDeOperacionesWeb {
     @Test
     @DisplayName("retiro · la evidenciaMfa manda sobre factorMfa")
     void retiroChico() throws Exception {
-        when(segundoFactor.verificado(any(), eq(EVIDENCIA))).thenReturn(true);
+        when(segundoFactor.verificadoPara(any(), eq(EVIDENCIA), any())).thenReturn(true);
 
         var entrada = retirar(retiro("100.00", ",\"evidenciaMfa\":\"" + EVIDENCIA + "\",\"factorMfa\":\"123456\""));
 

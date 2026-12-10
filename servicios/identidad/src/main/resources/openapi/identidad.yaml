@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.0.0   # 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.1.0   # 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -711,6 +711,11 @@ paths:
 
         Mismo permiso y misma respuesta: el identificador y nada mas. Lee, no escribe: por eso
         no lleva `Idempotency-Key`.
+
+        F1.L4.M19 (2.1.0): es de SERVICIO A SERVICIO (rol `SERVICIO_GRUPOS`, la cuenta de servicio de `grupos`); un
+        organizador ya no la llama con su sesion. Tiene un tope persistente por actor y por hora
+        (`aportaya.identidad.busqueda-por-telefono.tope-por-hora`, 600 por omision): cada busqueda deja una fila de rastro
+        y quien llega al tope recibe 422 AP-CU69-08 sin que se consulte el telefono.
       requestBody:
         required: true
         content:
@@ -736,7 +741,7 @@ paths:
 
         Devuelve el identificador y nada mas —ni nombre, ni estado, ni cuando entro—.
         Exige permiso: una ruta que dice si un telefono tiene cuenta es, sin permiso,
-        una forma de enumerar clientes.
+        una forma de enumerar clientes. Desde 2.1.0 solo `SERVICIO_GRUPOS` y con el mismo tope por actor.
       parameters:
         - name: telefono
           in: query
@@ -2449,6 +2454,31 @@ components:
             Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega, monto de la orden o del
             retiro). Ausente en los actos de gobierno y en VERIFICAR_CUENTA_DESTINO.
         moneda: { type: string, enum: [BOB, USD], description: ISO-4217. }
+        ligadura:
+          $ref: '#/components/schemas/LigaduraDeRetiro'
+    LigaduraDeRetiro:
+      type: object
+      additionalProperties: false
+      description: >-
+        F1.L4.M17 (desde 2.1.0, aditivo): solo con `proposito: RETIRO`. Liga la evidencia a UN retiro: la cuenta de la
+        billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a
+        enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la
+        recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un
+        retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre.
+        Los cinco campos juntos o ninguno; con `proposito` distinto de RETIRO responde 422 AP-CU04-12.
+      required: [cuentaBilleteraId, instrumentoDestinoId, monto, moneda, claveIdempotencia]
+      properties:
+        cuentaBilleteraId: { type: string, format: uuid }
+        instrumentoDestinoId: { type: string, format: uuid }
+        monto:
+          type: string
+          pattern: '^\d{1,12}\.\d{2}$'
+          description: Cadena decimal exacta con dos decimales, sin signo (regla 91.1.1).
+        moneda: { type: string, enum: [BOB, USD], description: ISO-4217. }
+        claveIdempotencia:
+          type: string
+          maxLength: 80
+          description: La misma `Idempotency-Key` con que se enviara el retiro.
     SalidaInicioEnrolamientoTotp:
       type: object
       additionalProperties: false

@@ -148,7 +148,9 @@ public class ReporteRegulatorioRepositorio {
         if ("ACEPTADO".equals(estado)) {
             dsl.update(DSL.table(DSL.name("cumplimiento", "reporte_regulatorio")))
                     .set(DSL.field("estado", String.class), "ENVIADO")
+                    // F1.L4.M24 (R-AUD-16): un reporte ENVIADO esta sellado; otro envio aceptado no lo reescribe.
                     .where(DSL.field("id", UUID.class).eq(reporteId))
+                    .and(DSL.field("estado", String.class).ne("ENVIADO"))
                     .execute();
         }
         return id;

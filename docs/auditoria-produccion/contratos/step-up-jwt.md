@@ -86,3 +86,22 @@ Pruebas de los consumidores (doble del emisor): `CU22StepUpAtaduraTest` (entrega
 `VERIFICAR_CUENTA_DESTINO` para `aportaya-entregas` **sin** `monto` ni `moneda` (hoy `AtaduraDeEvidencia` exige monto
 para esa audiencia: sin el cambio, nadie verifica cuentas y el flujo falla cerrado). Pruebas de entregas contra el doble
 del emisor: `CU28AnulacionStepUpTest` (B6) y `CU18VerificacionPorOperadorTest` (P-25).
+
+## v3 — evidencia de RETIRO ligada al retiro (F1.L4.M17, IDCU-SEG-059, 2026-12-10)
+
+Aditivo y convivente con v1 y v2 (regla 96.4.1). Con `proposito: RETIRO`, `POST /sesiones/desafios` acepta el objeto opcional
+`ligadura` con los cinco valores del retiro que el titular vio: `cuentaBilleteraId`, `instrumentoDestinoId`, `monto`
+(cadena decimal exacta con dos decimales), `moneda` (ISO-4217) y `claveIdempotencia` (la misma `Idempotency-Key` del retiro).
+Todos o ninguno; con otro `proposito`, 422 `AP-CU04-12`.
+
+La evidencia que sale lleva un claim más:
+
+| Claim | Valor |
+|---|---|
+| `ligadura` | SHA-256 en hexadecimal minúscula de `retiro-v1\|<cuenta>\|<destino>\|<monto>\|<moneda>\|<clave>` (UTF-8) |
+
+`nucleo-financiero` recalcula la huella con el retiro que va a ejecutar y la compara en tiempo constante. Rechaza (sin consumir
+el `jti`, para poder reintentar con la evidencia correcta): otro monto, otro destino, otra cuenta, otra clave, o una evidencia
+sin `ligadura` mientras `aportaya.retiro.exigir-step-up-ligado=true` (por omisión). Una evidencia ligada NO sirve en una ruta
+donde el servidor fija la cuenta y el destino (retiro del socio). Vector fijo y pacto:
+`contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json` (lo leen las pruebas de los dos servicios).

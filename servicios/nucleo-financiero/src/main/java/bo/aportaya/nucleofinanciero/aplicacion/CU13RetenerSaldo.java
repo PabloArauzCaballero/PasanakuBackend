@@ -66,6 +66,7 @@ public class CU13RetenerSaldo {
     public SalidaRetencion retener(EntradaRetencion entrada, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             exigirTitular(dsl, entrada.cuentaBilleteraId(), ctx);
+            CuerpoDeRetencion.exigirNoSerDeRetiro(entrada);
             return retenerDentroDe(dsl, entrada, ctx);
         });
     }
@@ -79,6 +80,7 @@ public class CU13RetenerSaldo {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             exigirTitular(dsl, entrada.cuentaBilleteraId(), ctx);
+            CuerpoDeRetencion.exigirNoSerDeRetiro(entrada);
             String huella = CuerpoDeRetencion.huella(entrada);
             var previa = idempotencia.buscar(dsl, ctx.usuarioId(), OPERACION, clave, huella);
             if (previa.isPresent()) {
@@ -130,13 +132,8 @@ public class CU13RetenerSaldo {
                             entrada.monto().toString()));
         }
 
-        Optional<OffsetDateTime> expira;
-        try {
-            expira = VigenciaDeRetencion.resolver(
-                    motivo, entrada.expiraEn(), retenciones.diasDeVigencia(dsl, cuenta.id()), ahora);
-        } catch (IllegalArgumentException fechaMala) {
-            throw new ErrorDeNegocio(CodigoError.de(13, 2), fechaMala.getMessage());
-        }
+        Optional<OffsetDateTime> expira =
+                CuerpoDeRetencion.expiraDe(entrada, motivo, retenciones.diasDeVigencia(dsl, cuenta.id()), ahora);
 
         UUID retencionId = retenciones.retener(
                 dsl,

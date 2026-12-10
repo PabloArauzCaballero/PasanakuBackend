@@ -38,6 +38,11 @@ class HechosCaidaTest {
     private static final long ESPERA_MS = 400;
 
     private static HechosPorHttp contra(String url, int ventana) {
+        return contra(url, ventana, bo.aportaya.plataforma.web.clientes.CredencialDeServicio.ninguna());
+    }
+
+    private static HechosPorHttp contra(
+            String url, int ventana, bo.aportaya.plataforma.web.clientes.CredencialDeServicio credencial) {
         var fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(300);
         fabrica.setReadTimeout(300);
@@ -51,7 +56,7 @@ class HechosCaidaTest {
                 url,
                 url,
                 new ConfiguracionDeCircuito(ventana, 50, Duration.ofMillis(ESPERA_MS), 3),
-                bo.aportaya.plataforma.web.clientes.CredencialDeServicio.ninguna(),
+                credencial,
                 60); // aportaya.grupos.transparencia.maximo-por-consulta
     }
 
@@ -214,8 +219,10 @@ class HechosCaidaTest {
         List<String> uris = new CopyOnWriteArrayList<>();
         List<String> metodos = new CopyOnWriteArrayList<>();
         List<String> cuerpos = new CopyOnWriteArrayList<>();
+        List<String> autorizaciones = new CopyOnWriteArrayList<>();
         HttpServer identidad = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         identidad.createContext("/", intercambio -> {
+            autorizaciones.add(String.valueOf(intercambio.getRequestHeaders().getFirst("Authorization")));
             uris.add(intercambio.getRequestURI().toString());
             metodos.add(intercambio.getRequestMethod());
             cuerpos.add(new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
@@ -227,10 +234,15 @@ class HechosCaidaTest {
         });
         identidad.start();
         try {
-            var hechos = contra("http://127.0.0.1:" + identidad.getAddress().getPort(), VENTANA);
+            var hechos = contra(
+                    "http://127.0.0.1:" + identidad.getAddress().getPort(),
+                    VENTANA,
+                    bo.aportaya.plataforma.web.clientes.CredencialDeServicio.fija("token-de-servicio-grupos"));
 
             assertThat(hechos.usuarioDelTelefono(TELEFONO)).contains(USUARIO);
 
+            // F1.L4.M19: con la identidad de SERVICIO de grupos, no con la sesion de quien organiza.
+            assertThat(autorizaciones).containsExactly("Bearer token-de-servicio-grupos");
             assertThat(metodos).containsExactly("POST");
             assertThat(uris).containsExactly("/usuarios/busquedas/por-telefono");
             assertThat(uris.get(0)).doesNotContain("591").doesNotContain("?");
