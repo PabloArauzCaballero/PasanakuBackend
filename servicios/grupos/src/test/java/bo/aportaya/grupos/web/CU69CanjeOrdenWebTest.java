@@ -208,4 +208,22 @@ class CU69CanjeOrdenWebTest {
 
         verify(afuera, Mockito.times(2)).consumirInvitacion(any(), any(), any(), any());
     }
+
+    @Test
+    @DisplayName(
+            "rechaza canjear por la ruta de OTRO grupo una invitacion ajena a ese grupo: 422 AP-CU69-05, no se consume el enlace ni se canjea nada")
+    void invitacionAjenaAlGrupoDeLaRuta() throws Exception {
+        UUID otroGrupo = UUID.fromString("c9100000-0000-4000-8000-0000000000aa");
+        mvc.perform(post("/grupos/{g}/invitaciones/{i}/canje", otroGrupo, INVITACION)
+                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU69-05"));
+
+        verify(afuera, never()).consumirInvitacion(any(), any(), any(), any());
+        verify(canjes, never()).comprobarAntesDeConsumir(any(), any(), any());
+        verify(canjes, never()).ejecutar(any(), any(), any(), any());
+    }
 }

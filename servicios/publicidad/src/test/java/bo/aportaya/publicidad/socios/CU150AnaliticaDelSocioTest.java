@@ -203,4 +203,33 @@ class CU150AnaliticaDelSocioTest extends BaseDeSocios {
                         s))
                 .hasMessageContaining("R-PUB-11");
     }
+
+    @Test
+    @DisplayName(
+            "rechaza listar las reseñas de un socio ajeno (404) a quien representa a otro, a quien no representa a nadie y a quien fue revocado")
+    void resenasDeUnSocioAjenoSeNiegan() {
+        UUID socio = socioActivoConProducto();
+        resena(socio, productoSintetico(socio, "PUBLICADA", "APROBADA"), 5, "excelente", "PUBLICADA");
+        UUID propio = vinculado(socio, "ADMIN");
+        assertThat(cu150.resenas(socio, false, 10, null, portal(propio)).items())
+                .hasSize(1);
+
+        UUID otro = socioActivoConProducto();
+        UUID deOtroSocio = vinculado(otro, "ADMIN");
+        UUID sinSocio = usuario();
+        UUID revocado = usuario();
+        fixtura.execute(
+                """
+                INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, rol, registrado_por)
+                VALUES (?, ?, 'REVOCADO', 'ADMIN', ?)
+                """,
+                socio,
+                revocado,
+                revocado);
+        for (UUID ajeno : java.util.List.of(deOtroSocio, sinSocio, revocado)) {
+            assertThatThrownBy(() -> cu150.resenas(socio, false, 10, null, portal(ajeno)))
+                    .isInstanceOfSatisfying(
+                            ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
+        }
+    }
 }
