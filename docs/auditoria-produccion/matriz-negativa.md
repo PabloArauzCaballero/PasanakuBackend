@@ -42,6 +42,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 |---|---|---|
 | aportes | pagarCuotaConSaldo | PagoConSaldoWebTest.java#obligacionAjena (declarado) |
 | aportes | recibirWebhookPasarela | PagosEnrutamientoYWebhookWebTest.java#webhookFirmaInvalida (declarado) |
+| auditoria | descargarExportacion | AutorizacionNegativaTest.java#rechazaDescargaDeOtroAuditor (declarado) |
 | conversaciones | enviarMensaje | CU152EnviarMensajeTest.java#ajena (cu152.enviarComo) |
 | conversaciones | reaccionarAMensaje | CU154ReaccionarTest.java#unicidadEnLaBase (cu154.reaccionar) |
 | conversaciones | quitarReaccion | CU155CarpetasAjenasTest.java#reaccionYBloqueoDeConversacionAjena (cu154.quitar) |
@@ -58,14 +59,22 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | conversaciones | editarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.editar) |
 | conversaciones | borrarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.borrar) |
 | entregas | recibirAvisoDelProveedorDeDesembolso | AvisoDelProveedorWebTest.java#firmaInvalida (declarado) |
+| grupos | canjearInvitacion | CU69CanjeTest.java#canjeAjenoNoSeApropiaLaInvitacion (declarado) |
 | grupos | proponerAdmision | CU68AceptarIngresoTest.java#ajenoNoDecide (declarado) |
 | grupos | votarAcuerdo | AcuerdosControllerWebTest.java#quienNoParticipaNoVota (declarado) |
 | grupos | invitarAlGrupo | CU69InvitarAjenoTest.java#emisorAjenoNoInvita (declarado) |
 | grupos | listarSolicitudesDeIngreso | CU68AceptarIngresoTest.java#cola (declarado) |
 | inversiones | listarComprobantesDeInversion | CU123Test.java#posicionAjena (declarado) |
 | nucleo-financiero | consultarCuentaBancariaDeSocio | CU149CuentaDelNegocioTest.java#cuentaDeSocioAjeno (declarado) |
+| publicidad | listarResenasDePublicacion | CU141RechazosTest.java#listarInvisible (declarado) |
+| publicidad | listarResenasDeSocio | CU141RechazosTest.java#listarInvisible (declarado) |
+| publicidad | sugerirAlSocio | CU142RechazosTest.java#socioNoActivo (declarado) |
 | publicidad | listarSugerenciasDelSocio | CU142RechazosTest.java#noRepresentante (cu142.delSocio) |
 | publicidad | marcarSugerenciasLeidas | CU142RechazosTest.java#noRepresentante (cu142.marcarLeidas) |
+| publicidad | calificarCompra | CU141RechazosTest.java#compraAjena (declarado) |
+| publicidad | responderResena | CU141RechazosTest.java#responderSinRepresentar (declarado) |
+| publicidad | denunciarResena | CU141RechazosTest.java#denunciarInvisible (declarado) |
+| publicidad | subirDocumentoDeSocio | CU143DocumentosDelExpedienteTest.java#expedienteAjeno (declarado) |
 | publicidad | descargarDocumentoDeSocio | DocumentoDeSocioWebTest.java#descargar (declarado) |
 | publicidad | cargarImportacionDeCatalogo | ImportacionDeCatalogoWebTest.java#cargarRechazos (declarado) |
 | publicidad | verImportacionDeCatalogo | CU144ImportacionAjenaTest.java#importacionesDeOtroSocio (cu144.ver) |
@@ -75,6 +84,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | publicidad | crearProductoDelSocio | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.crear) |
 | publicidad | subirImagenDeProducto | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.imagen) |
 | publicidad | cambiarEstadoDeProducto | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.cambiarEstado) |
+| publicidad | listarResenasDelPortal | CU141RechazosTest.java#listarInvisible (declarado) |
 
 ## Excepciones declaradas
 

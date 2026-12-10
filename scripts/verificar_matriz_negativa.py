@@ -93,6 +93,18 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     ("grupos", "invitarAlGrupo"): ("CU69InvitarAjenoTest.java", "emisorAjenoNoInvita"),
     ("publicidad", "cargarImportacionDeCatalogo"): ("ImportacionDeCatalogoWebTest.java", "cargarRechazos"),
     ("publicidad", "descargarDocumentoDeSocio"): ("DocumentoDeSocioWebTest.java", "descargar"),
+    # dec8 lote5 (H2.S1.M4): pruebas REALES contra la base que ya rechazan al actor ajeno, pero llaman al caso de uso por un
+    # ayudante local (`calificar(...)`) o afirman la excepcion `NoEncontrado`, que el detector no reconoce como marca.
+    ("auditoria", "descargarExportacion"): ("AutorizacionNegativaTest.java", "rechazaDescargaDeOtroAuditor"),
+    ("grupos", "canjearInvitacion"): ("CU69CanjeTest.java", "canjeAjenoNoSeApropiaLaInvitacion"),
+    ("publicidad", "calificarCompra"): ("CU141RechazosTest.java", "compraAjena"),
+    ("publicidad", "responderResena"): ("CU141RechazosTest.java", "responderSinRepresentar"),
+    ("publicidad", "denunciarResena"): ("CU141RechazosTest.java", "denunciarInvisible"),
+    ("publicidad", "listarResenasDePublicacion"): ("CU141RechazosTest.java", "listarInvisible"),
+    ("publicidad", "listarResenasDeSocio"): ("CU141RechazosTest.java", "listarInvisible"),
+    ("publicidad", "listarResenasDelPortal"): ("CU141RechazosTest.java", "listarInvisible"),
+    ("publicidad", "sugerirAlSocio"): ("CU142RechazosTest.java", "socioNoActivo"),
+    ("publicidad", "subirDocumentoDeSocio"): ("CU143DocumentosDelExpedienteTest.java", "expedienteAjeno"),
 }
 
 EXCEPCIONES: dict[tuple[str, str], str] = {
