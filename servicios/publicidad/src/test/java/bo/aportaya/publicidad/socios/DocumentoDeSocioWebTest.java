@@ -80,6 +80,18 @@ class DocumentoDeSocioWebTest {
     }
 
     @Test
+    @DisplayName("subir: un socio ajeno del portal (otro socio) recibe 403 y no se toca el expediente ni el almacén")
+    void socioAjenoDelPortalNoSubeDocumentos() throws Exception {
+        mvc.perform(multipart("/socios/expedientes/" + SOCIO + "/documentos")
+                        .file(archivo())
+                        .param("tipo", "NIT")
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(documentos);
+    }
+
+    @Test
     @DisplayName("subir sin sesión 401 y desde el portal 403, sin llegar al caso de uso")
     void subirSinPermiso() throws Exception {
         mvc.perform(multipart(RUTA).file(archivo()).param("tipo", "NIT").header("Idempotency-Key", UUID.randomUUID()))
