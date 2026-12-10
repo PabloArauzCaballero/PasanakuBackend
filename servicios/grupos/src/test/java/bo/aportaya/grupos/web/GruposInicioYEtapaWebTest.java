@@ -30,7 +30,6 @@ import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -168,8 +167,6 @@ class GruposInicioYEtapaWebTest {
 
         @BeforeEach
         void organizadorHabilitadoEnMedia() {
-            when(afuera.organizadorHabilitadoDelUsuario(any())).thenReturn(Optional.of(UUID.randomUUID()));
-            when(afuera.limiteDeGruposDelOrganizador(any())).thenReturn(OptionalInt.of(3));
             when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
             when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("600.00"));
             when(cu20.ejecutar(any(), any())).thenReturn(new CU20CrearGrupo.SalidaCreacion(GRUPO, "0.00"));

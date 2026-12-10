@@ -95,9 +95,6 @@ DIVERGENCIA_DE_ESTADO = {
     "organizador": [
         "programarTarea",
         "anotarEjecucion",
-        "postularOrganizador",
-        "emitirContrato",
-        "evaluarDesempeno",
         "apelarSancion",
     ],
     "tarifas": ["cotizarComision", "devengarComision", "devolverComision", "cerrarLiquidacion"],
