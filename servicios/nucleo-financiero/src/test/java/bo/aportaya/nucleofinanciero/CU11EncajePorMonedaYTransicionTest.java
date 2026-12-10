@@ -99,8 +99,9 @@ class CU11EncajePorMonedaYTransicionTest extends BaseDeBilletera {
                 e.usuario());
         custodia.noCumpleEncaje("BOB");
 
-        assertThat(rechazaLaBase(
-                        "UPDATE nucleo_financiero.orden_retiro SET estado = 'AUTORIZADA' WHERE id = '" + orden + "'"))
+        assertThat(
+                        rechazaLaBase(
+                                "UPDATE nucleo_financiero.orden_retiro SET estado = 'AUTORIZADA' WHERE clave_idempotencia = 'm22-autorizar'"))
                 .contains("R-BIL-11");
     }
 }
