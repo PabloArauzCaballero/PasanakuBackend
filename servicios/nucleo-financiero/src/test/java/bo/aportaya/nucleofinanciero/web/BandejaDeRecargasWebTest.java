@@ -66,7 +66,7 @@ class BandejaDeRecargasWebTest extends BaseDeOperacionesWeb {
     @Test
     @DisplayName("RECARGA_VER lista: filas con moneda, sin datos de la persona, y el cursor de la siguiente pagina")
     void lista() throws Exception {
-        when(bandejaDeRecargasMock.listar(any(), any(), any(), anyInt(), any()))
+        when(bandejaDeRecargasMock.listar(any(), any(), any(), anyInt(), any(), any()))
                 .thenReturn(new BandejaDeRecargas.Pagina(List.of(fila()), Optional.of(AHORA), Optional.of(ORDEN)));
 
         mvc.perform(get("/billetera/recargas?estado=PENDIENTE&limite=1")
@@ -82,7 +82,7 @@ class BandejaDeRecargasWebTest extends BaseDeOperacionesWeb {
     @Test
     @DisplayName("cursor a medias: 422 AP-CU10-10 con el esquema Error")
     void cursorIncompleto() throws Exception {
-        when(bandejaDeRecargasMock.listar(any(), any(), any(), anyInt(), any()))
+        when(bandejaDeRecargasMock.listar(any(), any(), any(), anyInt(), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(10, 10), "El cursor de la bandeja va completo."));
 
         mvc.perform(get("/billetera/recargas?despuesDeFecha=2026-12-08T12:00:00Z")

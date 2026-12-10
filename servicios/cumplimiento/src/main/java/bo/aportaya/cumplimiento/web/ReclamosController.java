@@ -3,16 +3,22 @@ package bo.aportaya.cumplimiento.web;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
+import bo.aportaya.cumplimiento.aplicacion.IngresoPropioDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.ReclamosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.CasoDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.EfectoDeReclamos;
+import bo.aportaya.cumplimiento.web.generado.modelo.EntradaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.FichaDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReclamos;
+import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaRespuestaReclamo;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -33,19 +39,25 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ReclamosController implements ReclamosApi {
 
+    /** El punto de reclamo del canal APP (semilla `08-gobierno-y-licencia`). */
+    private static final String PUNTO_DE_LA_APP = "PR-APP";
+
     private final ConsultarEfectoDelReclamo efecto;
     private final ConsultarBandejaDeReclamos bandeja;
     private final CU52AtenderReclamo cu52;
+    private final IngresoPropioDeReclamo ingresoPropio;
     private final SesionDeLaPeticion sesion;
 
     public ReclamosController(
             ConsultarEfectoDelReclamo efecto,
             ConsultarBandejaDeReclamos bandeja,
             CU52AtenderReclamo cu52,
+            IngresoPropioDeReclamo ingresoPropio,
             SesionDeLaPeticion sesion) {
         this.efecto = efecto;
         this.bandeja = bandeja;
         this.cu52 = cu52;
+        this.ingresoPropio = ingresoPropio;
         this.sesion = sesion;
     }
 
@@ -69,6 +81,39 @@ public class ReclamosController implements ReclamosApi {
     public ResponseEntity<FichaDeReclamo> consultarReclamo(UUID reclamoId) {
         Traza.marcarCasoDeUso("CU-52", reclamoId.toString());
         return ResponseEntity.ok(MapeoDeReclamos.ficha(bandeja.ficha(reclamoId, sesion.actual())));
+    }
+
+    // H3.S7.M1: la persona reclama algo propio. La persona es la del token, no la del cuerpo.
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<SalidaReclamoPropio> ingresarReclamoPropio(UUID idempotencyKey, EntradaReclamoPropio cuerpo) {
+        Traza.marcarCasoDeUso("CU-52", "ingreso-propio");
+        var ctx = sesion.actual();
+        // AP-CU52-08: un monto sin moneda es ambiguo (A-7); desde la app no se admite.
+        if (cuerpo.getMontoReclamado() != null && cuerpo.getMoneda() == null) {
+            throw new ErrorDeNegocio(CodigoError.de(52, 8), "Un monto reclamado necesita su moneda.");
+        }
+        var ingreso = ingresoPropio.ingresar(
+                new CU52AtenderReclamo.EntradaReclamo(
+                        ctx.usuarioId(),
+                        PUNTO_DE_LA_APP,
+                        cuerpo.getCategoria().getValue(),
+                        cuerpo.getProducto(),
+                        cuerpo.getMontoReclamado() == null ? null : new BigDecimal(cuerpo.getMontoReclamado()),
+                        cuerpo.getDescripcion(),
+                        "APP",
+                        cuerpo.getMoneda()),
+                ctx);
+        var salida = ingreso.reclamo();
+
+        var respuesta = new SalidaReclamoPropio();
+        respuesta.setReclamoId(salida.reclamoId());
+        respuesta.setCodigo(salida.codigo());
+        respuesta.setEstado(SalidaReclamoPropio.EstadoEnum.fromValue(salida.estado()));
+        respuesta.setPlazoRespuesta(salida.plazoRespuesta());
+        respuesta.setDiasHabilesPlazo(salida.diasHabilesPlazo());
+        // 201 al crear; el reintento del mismo envio devuelve 200 con el mismo id.
+        return ResponseEntity.status(ingreso.repetido() ? 200 : 201).body(respuesta);
     }
 
     @Override

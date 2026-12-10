@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
  * la subruta a kyc), y aca queda solo la clase que cierra la cadena de herencia, sin operaciones propias.
  */
 @RestController
-public class IdentidadController extends RutasDeContactoEnGrupo {
+public class IdentidadController extends RutasDeTutoriales {
 
     public IdentidadController(
             ConsultarContactoEnGrupo contactos,

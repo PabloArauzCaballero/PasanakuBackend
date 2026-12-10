@@ -83,3 +83,23 @@ Detalle en `evidencia/`.
 - H3.S4.M5: causal `ACUERDO`; el consumidor nace apagado.
 - H3.S1.M4 y H3.S2.M1: decisiones de diseño registradas en el plan de origen, sin implementar.
 - Procedencia/datos: todos los datos de prueba son sintéticos; sin datos personales en la evidencia.
+
+## Reconciliación con el tren 3 (#881) — 2026-12-10
+
+Merge de `origin/pablo/tren3-20261210` en esta rama. Conflictos y decisión:
+
+- `CU63Acordar` / `ResolucionDeAcuerdoTest` (grupos): ambos lados agregaban `tipo` al evento `grupos.acuerdo_resuelto`. Se conservó la versión del tren 3 (`TipoDeAcuerdo.valueOf(...).aContrato()`, nombre del contrato) y su aserción más estricta.
+- `garantia`: las dos ramas habían escrito su propio consumidor del mismo evento (aquí `ConsumidorDeAcuerdoResueltoKafka` + `DisolucionAprobadaPorElGrupo`; en el tren 3 `ConsumidorDeAcuerdosKafka` + `DisolucionPorAcuerdo`). Git no lo marcó como conflicto, pero dos consumidores del mismo tópico disuelven dos veces. Se conservó el del tren 3; se retiraron los de esta rama, su prueba `CU67DisolucionAprobadaPorElGrupoTest` y se portó la prueba de lectura del sobre a `ConsumidorDeAcuerdosKafkaTest`. La prueba del tren 3 pasó a `CU67DisolucionPorAcuerdoTest` con los `@DisplayName` de los 3 criterios Gherkin de CU-67 (el gate `verificar_criterios` exige `CU67*Test.java`). Cambia el interruptor: ya no existe `aportaya.garantia.disolucion-por-acuerdo.habilitada`; rige `aportaya.garantia.consumo-de-acuerdos.habilitado` (encendido por omisión, del tren 3).
+- `publicarResena.json` (simulado): se dejó el título de esta rama («Operación retirada», respeta el esquema Problema).
+- PLAN.md (2): filas H3.S4.M5/M6 y H1.S1.M21–24 unidas; M5 declara la reconciliación.
+- Regenerados, no editados: catálogo de operaciones, operaciones/flujos del backoffice, catálogo de datos, matriz negativa (234 con prueba / 54 huecos), colecciones Postman.
+
+Evidencia (corrida local, base Postgres 16 con `sql/aplicar.sql`):
+```text
+./gradlew spotlessApply                     -> exit 0
+./gradlew :servicios:grupos:test :servicios:garantia:test             -> BUILD SUCCESSFUL
+./gradlew :servicios:garantia:integrationTest --tests '*DisolucionPorAcuerdoResilienciaTest' --tests '*DisolucionConCifras*' -> BUILD SUCCESSFUL (antes del renombre)
+./gradlew spotlessCheck :servicios:garantia:test :servicios:garantia:integrationTest --tests '*CU67DisolucionPorAcuerdoTest' :servicios:grupos:test testBarrido -> BUILD SUCCESSFUL
+verificar_boveda: TODO OK · verificar_criterios: Sin divergencias · verificar_seguridad: TODO OK · verificar_matriz_negativa: exit 0
+```
+No cubierto: consumidor contra Kafka real; cifras de los dueños siguen siendo un doble; CI remoto aún no observado.

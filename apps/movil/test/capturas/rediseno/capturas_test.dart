@@ -25,7 +25,7 @@ void main() {
   });
 
   for (final p in pantallasDeCaptura.where((p) => flujoPedido(p.flujo))) {
-    for (final estado in p.estados) {
+    for (final estado in p.estados.where(estadoPedido)) {
       for (final MapEntry(key: vp, value: tam) in viewportsDeCaptura.entries) {
         for (final MapEntry(key: tema, value: brillo)
             in temasDeCaptura.entries) {

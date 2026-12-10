@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.orden_retiro (
   mfa_verificado                     BOOLEAN DEFAULT FALSE NOT NULL,
   requiere_doble_aprobacion          BOOLEAN DEFAULT FALSE NOT NULL,
   ventana_enfriamiento_hasta         TIMESTAMPTZ,
+  motivo_retencion                   VARCHAR(40),
   cotizacion_id                      UUID,
   referencia_proveedor               VARCHAR(80),
   clave_idempotencia                 VARCHAR(100) NOT NULL,
@@ -42,6 +43,7 @@ COMMENT ON COLUMN nucleo_financiero.orden_retiro.monto_solicitado IS 'CK: > 0';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.estado IS 'CK, IDX';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.ventana_enfriamiento_hasta IS 'NULL';
+COMMENT ON COLUMN nucleo_financiero.orden_retiro.motivo_retencion IS 'NULL';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.cotizacion_id IS 'NULL, polimorfica';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.referencia_proveedor IS 'UQ, NULL';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';

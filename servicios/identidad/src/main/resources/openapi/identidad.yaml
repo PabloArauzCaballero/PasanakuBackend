@@ -1593,6 +1593,68 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  # ---------------------------------------------------------------------------------
+  # ADR-045 · progreso de los tutoriales guiados (docs/Frontend/Motor de tutoriales.md §11).
+  # El dueño sale de la sesion, nunca del cuerpo: nadie escribe el avance de otra persona.
+  # `PUT` es un upsert por (usuario, tutorial) y `DELETE` deja la fila en `pendiente` (el
+  # rol del servicio no tiene DELETE): las dos son idempotentes por construccion.
+  # ---------------------------------------------------------------------------------
+  /identidad/tutoriales/progreso:
+    get:
+      operationId: listarProgresoDeTutoriales
+      tags: [Tutoriales]
+      summary: El avance de quien tiene la sesion en sus tutoriales
+      description: >-
+        Solo las filas propias y solo las que tienen avance: un tutorial reiniciado (`pendiente`) no aparece, igual que
+        uno que nunca se empezo. Es una lectura de datos propios: no pide `Idempotency-Key`.
+      responses:
+        '200':
+          description: El progreso propio, por tutorial
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 200
+                items: { $ref: '#/components/schemas/ProgresoDeTutorial' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+  /identidad/tutoriales/progreso/{tutorialId}:
+    put:
+      operationId: guardarProgresoDeTutorial
+      tags: [Tutoriales]
+      summary: Guarda el avance propio en un tutorial (upsert; la misma fila dos veces deja lo mismo)
+      description: >-
+        El tutorial lo fija la ruta; si el cuerpo trae otro `tutorialId` es 400. El dueño es el de la sesion.
+        Un avance no retrocede el contador `repeticiones` ni cambia `iniciadoEn` de una fila ya existente.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: tutorialId, in: path, required: true, schema: { type: string, maxLength: 64, pattern: '^[a-z0-9-]+$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProgresoDeTutorial' }
+      responses:
+        '200':
+          description: La fila como quedo guardada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProgresoDeTutorial' }
+        '400':
+          description: El cuerpo no coincide con la ruta o un campo no cumple su formato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    delete:
+      operationId: reiniciarProgresoDeTutorial
+      tags: [Tutoriales]
+      summary: Reinicia el avance propio en un tutorial (empezar de cero; reiniciar lo que no esta es 204)
+      parameters:
+        - { name: tutorialId, in: path, required: true, schema: { type: string, maxLength: 64, pattern: '^[a-z0-9-]+$' } }
+      responses:
+        '204': { description: "Sin avance en ese tutorial, haya habido o no" }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
   /permisos:
     get:
       operationId: listarPermisos
@@ -1995,6 +2057,20 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    ProgresoDeTutorial:
+      type: object
+      required: [tutorialId, version, estado, indice, iniciadoEn, ultimaInteraccion]
+      properties:
+        tutorialId: { type: string, maxLength: 64, pattern: '^[a-z0-9-]+$' }
+        version: { type: string, maxLength: 16 }
+        estado: { type: string, enum: [pendiente, en-progreso, completado, omitido] }
+        pasoId: { type: string, maxLength: 64, nullable: true }
+        indice: { type: integer, minimum: 0 }
+        iniciadoEn: { type: string, format: date-time }
+        terminadoEn: { type: string, format: date-time, nullable: true }
+        ultimaInteraccion: { type: string, format: date-time }
+        repeticiones: { type: integer, minimum: 0 }
+      additionalProperties: false
     ConsultaDeTitulares:
       type: object
       additionalProperties: false

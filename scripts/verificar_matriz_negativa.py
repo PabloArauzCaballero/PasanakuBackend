@@ -96,6 +96,22 @@ EXCEPCIONES: dict[tuple[str, str], str] = {
     ("garantia", "devolverFondo"): "retirada (410 incondicional, AP-CU29-06): el controlador lanza antes de leer nada; la dispara el sistema",
     ("aportes", "cobroDeCuotaRetirado"): "retirada (410 incondicional, D28, AP-CU21-11): el controlador lanza sin leer la obligacion",
     ("grupos", "consultarPaqueteDelSorteo"): "@Publico CU-61: el paquete del sorteo es publico por diseno",
+    # D-dec7 (supuesto a confirmar con Pablo): operaciones de back-office por PERMISO sobre datos de la empresa
+    # (ERP contable, catalogo de datos, tarifario, expedientes de cumplimiento). El recurso no tiene titular persona
+    # ni grupo: el control es el permiso (BFLA), no la propiedad del objeto (BOLA). Verificado en cada controlador.
+    ("erp", "aprobarPresupuesto"): "ERP de la empresa: lo acota CONTABILIDAD_ERP_PRESUPUESTO; el presupuesto no es de una persona",
+    ("erp", "aprobarOrdenDeCompra"): "ERP de la empresa: lo acota CONTABILIDAD_ERP_COMPRAS; la orden no es de una persona",
+    ("erp", "registrarCobro"): "ERP de la empresa: lo acota CONTABILIDAD_ERP_COBRAR; la cuenta por cobrar es de un tercero contable, no de un usuario",
+    ("erp", "depreciarActivo"): "ERP de la empresa: lo acota CONTABILIDAD_ERP_ACTIVOS_FIJOS; el activo es de la empresa",
+    ("erp", "validarPlantillaDeAsiento"): "ERP de la empresa: lo acota CONTABILIDAD_ERP_REPORTES; la plantilla no tiene titular",
+    ("auditoria", "actualizarEstadoElementoCatalogo"): "catalogo operativo: lo acota CATALOGO_EDITAR (o AUDITORIA_GESTIONAR/SISTEMAS_ADMIN); sin datos de personas",
+    ("auditoria", "guardarFichaDeGobierno"): "ficha del catalogo de datos (metadatos del esquema): lo acota CATALOGO_DATOS_EDITAR; sin datos de personas",
+    ("auditoria", "revisarColumna"): "revision de una columna del catalogo de datos: lo acota CATALOGO_DATOS_EDITAR; sin datos de personas",
+    ("tarifas", "proponerVersionDeParametro"): "parametro del tarifario de la empresa: lo acota TARIFARIO_ADMINISTRAR; sin titular",
+    ("cumplimiento", "reportarIncidente"): "incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD; el incidente no es de una persona",
+    ("cumplimiento", "notificarTitulares"): "incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD (el incidente no es de una persona)",
+    ("cumplimiento", "responderRequerimientoDeAutoridad"): "requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO",
+    ("cumplimiento", "resolverCribado"): "cola de cribados del oficial: lo acota OFICIAL_CUMPLIMIENTO; el oficial resuelve toda la cola por diseno (91.4)",
 }
 
 

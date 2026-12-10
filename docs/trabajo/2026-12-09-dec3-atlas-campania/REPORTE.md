@@ -43,3 +43,5 @@ Se agregó el router `ensayo/router.py` (sustituye a Kong) y se levantó `tarifa
 
 ## Decisiones y ambigüedades
 D25 (cierra H3.S1.M1/M2), D1, D2, D5, D28. Ambigüedad: asiento de CU-12 → a Pablo/contador.
+
+> **dec6 (2026-12-10):** ver `../2026-12-10-dec6-atlas/REPORTE.md`: contratos de alta y kyc cerrados contra doble; esqueleto de carga en claro corregido; H10.S2.M4 y H6.S3.M8 siguen abiertas (dispositivo).
