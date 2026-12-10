@@ -1,0 +1,25 @@
+# H1.S4.M2 — contrato kyc «registrarDocumentoDelAlta» contra el DOBLE (@aportaya/simulado, Scalar mock, valida petición contra el OpenAPI). Datos sintéticos.
+
+## CORRECTO: CI, hash de 64 hex, país BO
+{"verificacionId":"faff05a4-eac0-4242-803f-b7e6e5bfb7e6"}
+HTTP 200
+
+## LÍMITE: numeroCifrado de exactamente 200 caracteres, sin opcionales
+{"verificacionId":"faff05a4-eac0-4242-803f-b7e6e5bfb7e6"}
+HTTP 200
+
+## LÍMITE: numeroCifrado de 201 caracteres
+{"error":"Request validation failed","violations":[{"location":"body","path":"/numeroCifrado","message":"must NOT have more than 200 characters"}]}
+HTTP 422
+
+## INVÁLIDO: hash de 63 caracteres y país en minúscula
+{"error":"Request validation failed","violations":[{"location":"body","path":"/hashNumero","message":"must match pattern \"^[0-9a-f]{64}$\""},{"location":"body","path":"/paisEmision","message":"must match pattern \"^[A-Z]{2}$\""}]
+HTTP 422
+
+## INVÁLIDO: campo no declarado (numeroEnClaro; additionalProperties=false)
+{"error":"Request validation failed","violations":[{"location":"body","path":"","message":"must NOT have additional properties"}]}
+HTTP 422
+
+## INVÁLIDO: tipo fuera del catálogo
+{"error":"Request validation failed","violations":[{"location":"body","path":"/tipo","message":"must be equal to one of the allowed values"}]}
+HTTP 422
