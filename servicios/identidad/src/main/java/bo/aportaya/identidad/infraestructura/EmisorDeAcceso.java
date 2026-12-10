@@ -145,6 +145,8 @@ public class EmisorDeAcceso {
         Instant vence = ahora.plus(VIGENCIA);
 
         var constructor = new JWTClaimsSet.Builder()
+                .issuer(ReclamosDeIdentidad.EMISOR) // F1.L4.M15: cada servicio exige su audiencia
+                .audience(ReclamosDeIdentidad.AUDIENCIAS_DE_ACCESO)
                 .subject(usuarioId.toString())
                 .jwtID(UUID.randomUUID().toString())
                 .issueTime(Date.from(ahora))

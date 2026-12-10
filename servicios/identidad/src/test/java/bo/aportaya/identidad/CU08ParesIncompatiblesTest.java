@@ -16,7 +16,8 @@ import org.junit.jupiter.api.Test;
 class CU08ParesIncompatiblesTest extends BaseDeCU08 {
 
     @Test
-    @DisplayName("el catalogo sembrado trae exactamente los seis pares cerrados de P-3 y cada uno produce rechazo")
+    @DisplayName(
+            "Dado el catalogo sembrado de pares incompatibles · Cuando se lo consulta · Entonces trae los seis pares de P-3 y cada uno produce rechazo")
     void cadaParDelCatalogoRechaza() {
         List<Par> pares = accesos.paresIncompatibles(dsl);
 
@@ -30,7 +31,8 @@ class CU08ParesIncompatiblesTest extends BaseDeCU08 {
     }
 
     @Test
-    @DisplayName("la FK a permiso impide un codigo inexistente")
+    @DisplayName(
+            "Dado un codigo de permiso inexistente · Cuando se lo declara en un par incompatible · Entonces la clave foranea lo rechaza")
     void laFkImpideUnCodigoInexistente() {
         assertThat(
                         rechazaLaBase(
@@ -42,7 +44,8 @@ class CU08ParesIncompatiblesTest extends BaseDeCU08 {
     }
 
     @Test
-    @DisplayName("el orden canonico impide un permiso contra si mismo y el par repetido al reves")
+    @DisplayName(
+            "Dado un par de permisos incompatibles · Cuando se lo declara contra si mismo o repetido al reves · Entonces el orden canonico lo rechaza (R-SEG-19)")
     void elOrdenCanonicoImpideDuplicados() {
         assertThat(
                         rechazaLaBase(

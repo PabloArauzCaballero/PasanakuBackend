@@ -79,16 +79,29 @@ public class UsuarioRepositorio {
                 .fetchOptional(CREDENCIAL_ACCESO.HASH_CONTRASENA);
     }
 
-    /** Los ambitos de sus roles vigentes: de ahi sale si es operador. */
+    /**
+     * Los ambitos y departamentos de sus roles VIGENTES: de ahi sale si es operador y con que rol de sesion. Vigente es
+     * lo mismo que cuenta {@code PermisosEfectivos}: sin revocar y sin {@code vigente_hasta} vencido (F1.L4.M09).
+     */
     public PerfilDeAcceso perfilDe(DSLContext dsl, UUID usuarioId) {
-        List<String> ambitos = dsl.select(ROL.AMBITO)
+        var filas = dsl.select(ROL.AMBITO, ROL.DEPARTAMENTO)
                 .from(ASIGNACION_ROL)
                 .join(ROL)
                 .on(ROL.ID.eq(ASIGNACION_ROL.ROL_ID))
                 .where(ASIGNACION_ROL.USUARIO_ID.eq(usuarioId))
                 .and(ASIGNACION_ROL.REVOCADA_EN.isNull())
-                .fetch(ROL.AMBITO);
-        return new PerfilDeAcceso(ambitos);
+                .and(ASIGNACION_ROL
+                        .VIGENTE_HASTA
+                        .isNull()
+                        .or(ASIGNACION_ROL.VIGENTE_HASTA.gt(org.jooq.impl.DSL.currentOffsetDateTime())))
+                .fetch();
+        List<String> ambitos = filas.map(f -> f.get(ROL.AMBITO));
+        List<String> departamentos = filas.stream()
+                .filter(f -> PerfilDeAcceso.AMBITO_OPERADOR.equals(f.get(ROL.AMBITO)))
+                .map(f -> f.get(ROL.DEPARTAMENTO))
+                .filter(java.util.Objects::nonNull)
+                .toList();
+        return new PerfilDeAcceso(ambitos, departamentos);
     }
 
     public boolean tieneBloqueoVigente(DSLContext dsl, UUID usuarioId, OffsetDateTime ahora) {

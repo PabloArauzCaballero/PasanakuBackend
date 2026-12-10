@@ -6487,6 +6487,21 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `agente_usuario` | VARCHAR(255) | Atributo que representa agente usuario en el modelo de `intento_validacion_token`. | VARCHAR(255), obligatoria. | NINGUNA |
 | `huella_dispositivo` | VARCHAR(128) | Atributo que representa huella dispositivo en el modelo de `intento_validacion_token`. | VARCHAR(128), opcional. | NINGUNA |
 
+### `par_incompatible`
+
+**Qué es.** El catálogo de pares de permisos que una misma persona no puede reunir: quien autoriza una entrega no la ejecuta, quien registra un bloqueo por autoridad no lo levanta, quien da de alta anunciantes no aprueba campañas.
+
+**Para qué sirve.** La segregación de funciones (R-SEG-04) deja de estar escrita en el código y pasa a ser un dato que Cumplimiento puede auditar: cada fila apunta a dos permisos reales (clave foránea a `permiso`), así que un código mal escrito no entra. Cada par se guarda una sola vez, en orden canónico (R-SEG-19). Al asignar un rol o editar los permisos de uno, el sistema lee esta tabla y rechaza la combinación que reúna un par.
+
+**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `permiso`. Reglas nombradas: `ck_par_incompatible_orden`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `permiso_a_id` | UUID | Referencia por clave foránea a la entidad `permiso`. | UUID, obligatoria, referencia a `permiso`. | NINGUNA |
+| `permiso_b_id` | UUID | Referencia por clave foránea a la entidad `permiso`. | UUID, obligatoria, referencia a `permiso`, restricción única. | NINGUNA |
+| `motivo` | VARCHAR(160) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(160), obligatoria. | NINGUNA |
+
 ### `perfil_financiero`
 
 **Qué es.** Lo que la persona declara sobre su capacidad económica: ocupación, ingreso mensual, cuánto puede aportar, de dónde sale la plata, y si es PEP (persona expuesta políticamente).
@@ -6522,7 +6537,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 
 **Casos de uso que la nombran.** CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos
 
-**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `rol_permiso`. Reglas nombradas: `ck_permiso_decision_exige_mfa`.
+**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `par_incompatible`, `rol_permiso`. Reglas nombradas: `ck_permiso_decision_exige_mfa`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

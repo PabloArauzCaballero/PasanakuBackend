@@ -52,7 +52,7 @@ public class EmitirTokenDeInvitacion {
         String huella = secretos.firmar(
                 "solicitud", ctx.usuarioId() + "|" + e.grupoId() + "|" + e.telefono() + "|" + e.canal());
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
-        return datos.conContexto(ctx, dsl -> {
+        return datos.conContexto(ctx.comoSistema(), dsl -> {
             dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", "invitacion:" + e.clave());
             var anterior = dsl.fetchOne(
                     """

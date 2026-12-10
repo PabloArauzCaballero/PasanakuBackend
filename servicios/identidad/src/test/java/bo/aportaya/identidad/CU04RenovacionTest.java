@@ -38,7 +38,8 @@ class CU04RenovacionTest extends BaseDeCU04 {
                         '2026-01-01T00:00:00-04:00')
                 ON CONFLICT (proposito, vigente_desde) DO NOTHING
                 """);
-        refresco = new RenovarSesion(new Datos(dsl), new UsuarioRepositorio(), Reloj.delSistema(), Ids.seguros());
+        refresco =
+                new RenovarSesion(new Datos(dsl), new UsuarioRepositorio(), Reloj.delSistema(), Ids.seguros(), PEPPER);
         cierre = new CerrarSesion(new Datos(dsl), Reloj.delSistema());
     }
 
@@ -76,8 +77,8 @@ class CU04RenovacionTest extends BaseDeCU04 {
         String legitimo = renovar(robado).siguiente().orElseThrow().token();
         // Fuera de la ventana de gracia: el uso duplicado ya no es una carrera del mismo navegador.
         dsl.execute(
-                "UPDATE identidad.token_verificacion SET consumido_en = now() - interval '1 minute' WHERE hash_token = encode(digest(?, 'sha256'), 'hex')",
-                robado);
+                "UPDATE identidad.token_verificacion SET consumido_en = now() - interval '1 minute' WHERE hash_token = ?",
+                huella(robado));
 
         assertThat(renovar(robado).renovada()).isFalse();
 
@@ -118,8 +119,8 @@ class CU04RenovacionTest extends BaseDeCU04 {
         UUID usuario = participanteConCredencial("+59171000024");
         String token = emitir(usuario, fixtura.sesionAbierta(usuario));
         dsl.execute(
-                "UPDATE identidad.token_verificacion SET expira_en = now() - interval '1 second' WHERE hash_token = encode(digest(?, 'sha256'), 'hex')",
-                token);
+                "UPDATE identidad.token_verificacion SET expira_en = now() - interval '1 second' WHERE hash_token = ?",
+                huella(token));
 
         assertThat(renovar(token).renovada()).isFalse();
     }
@@ -128,7 +129,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
     @DisplayName(
             "Dado el limite absoluto de ocho horas · Cuando una sesion expirada renueva su refresh · Entonces se rechaza")
     void topeAbsolutoDeSesion() {
-        UUID usuario = participanteConCredencial("+59171000029");
+        UUID usuario = participanteConCredencial("+59171000091");
         UUID sesion = fixtura.sesionAbierta(usuario);
         String token = emitir(usuario, sesion);
         dsl.execute(
@@ -164,6 +165,44 @@ class CU04RenovacionTest extends BaseDeCU04 {
         assertThat(dsl.fetchValue("SELECT count(*) FROM identidad.token_verificacion WHERE hash_token = ?", token))
                 .isEqualTo(0L);
         assertThat(estadoDe(token)).isEqualTo("EMITIDO");
+        assertThat(dsl.fetchValue(
+                        "SELECT algoritmo_hash FROM identidad.token_verificacion WHERE hash_token = ?", huella(token)))
+                .isEqualTo("HMAC-SHA256");
+        assertThat(dsl.fetchValue(
+                        "SELECT count(*) FROM identidad.token_verificacion WHERE hash_token = encode(digest(?, 'sha256'), 'hex')",
+                        token))
+                .isEqualTo(0L);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un refresh emitido antes del HMAC (SHA-256 sin pepper) · Cuando se canjea · Entonces se emite el siguiente con HMAC")
+    void unRefrescoAnteriorAlHmacTodaviaSeCanjea() {
+        UUID usuario = participanteConCredencial("+59171000191");
+        String token = emitir(usuario, fixtura.sesionAbierta(usuario));
+        dsl.execute(
+                "UPDATE identidad.token_verificacion SET hash_token = encode(digest(?, 'sha256'), 'hex'), algoritmo_hash = 'SHA-256'"
+                        + " WHERE hash_token = ?",
+                token,
+                huella(token));
+
+        var renovacion = renovar(token);
+
+        assertThat(renovacion.renovada()).isTrue();
+        assertThat(dsl.fetchValue(
+                        "SELECT algoritmo_hash FROM identidad.token_verificacion WHERE hash_token = ?",
+                        huella(renovacion.siguiente().orElseThrow().token())))
+                .isEqualTo("HMAC-SHA256");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un valor que se parece al hash de un refresh · Cuando se presenta como refresh · Entonces se rechaza")
+    void elHashNoSirveComoRefresh() {
+        UUID usuario = participanteConCredencial("+59171000192");
+        String token = emitir(usuario, fixtura.sesionAbierta(usuario));
+
+        assertThat(renovar(huella(token)).renovada()).isFalse();
     }
 
     @Test
@@ -232,10 +271,15 @@ class CU04RenovacionTest extends BaseDeCU04 {
         });
     }
 
+    private static final bo.aportaya.identidad.infraestructura.SecretoDeInvitacion PEPPER =
+            new bo.aportaya.identidad.infraestructura.SecretoDeInvitacion("p".repeat(40));
+
+    private static String huella(String token) {
+        return PEPPER.firmar("REFRESCO_SESION", token);
+    }
+
     private String estadoDe(String token) {
-        return dsl.fetchValue(
-                        "SELECT estado FROM identidad.token_verificacion WHERE hash_token = encode(digest(?, 'sha256'), 'hex')",
-                        token)
+        return dsl.fetchValue("SELECT estado FROM identidad.token_verificacion WHERE hash_token = ?", huella(token))
                 .toString();
     }
 }

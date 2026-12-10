@@ -401,6 +401,40 @@ Y solo se revoca el que sale
 Dada una transacción que ya tomó el candado de continuidad
 Cuando otra evalúa «no dejar sin administrador»
 Entonces espera hasta que la primera termina
+
+Dado el catalogo sembrado de pares incompatibles
+Cuando se lo consulta
+Entonces trae los seis pares de P-3 y cada uno produce rechazo
+
+Dado un codigo de permiso inexistente
+Cuando se lo declara en un par incompatible
+Entonces la clave foranea lo rechaza
+
+Dado un par de permisos incompatibles
+Cuando se lo declara contra si mismo o repetido al reves
+Entonces el orden canonico lo rechaza (R-SEG-19)
+
+Dado un participante con su verificacion KYC
+Cuando intenta aprobarsela o insertar una aprobada
+Entonces la politica de fila lo rechaza
+
+Dado un participante
+Cuando intenta asignarse un rol
+Entonces la politica de fila lo rechaza
+
+Dado un participante
+Cuando edita su idioma
+Entonces se guarda
+Y cuando intenta cambiar su nivel KYC o su estado
+Entonces la base lo rechaza (R-SEG-20)
+
+Dado el sistema
+Cuando actualiza el nivel KYC de un usuario
+Entonces la base lo permite
+
+Dadas las tablas de lectura por titular
+Cuando se consultan sus politicas
+Entonces hay una politica por operacion y la de escritura no admite al titular
 ```
 
 ## Ver también
