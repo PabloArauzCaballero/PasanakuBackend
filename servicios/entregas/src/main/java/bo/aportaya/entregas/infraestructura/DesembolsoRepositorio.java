@@ -66,6 +66,26 @@ public class DesembolsoRepositorio {
                                 "i.evidencias @> jsonb_build_array(jsonb_build_object('ordenId', o.id::text))")))));
     }
 
+    /**
+     * D35 · las ordenes de ese proveedor que todavia esperan su desenlace y llevan al menos {@code demora} creadas. Solo
+     * lo lee el simulador de ACH (local/test); la orden se resuelve por el aviso firmado, nunca por un UPDATE.
+     */
+    public List<OrdenEsperando> esperandoAviso(
+            DSLContext dsl, UUID proveedorId, OffsetDateTime creadasAntesDe, int limite) {
+        var campos = new java.util.ArrayList<org.jooq.Field<?>>(campos());
+        campos.add(DSL.field("creada_en", OffsetDateTime.class));
+        return dsl.select(campos)
+                .from(DSL.table(DSL.name("entregas", "orden_desembolso")))
+                .where(DSL.field("proveedor_id", UUID.class).eq(proveedorId))
+                .and(DSL.field("estado", String.class).in("CREADA", "ENVIADA_A_PROVEEDOR", "EN_PROCESO"))
+                .and(DSL.field("creada_en", OffsetDateTime.class).le(creadasAntesDe))
+                .orderBy(DSL.field("creada_en"), DSL.field("id"))
+                .limit(limite)
+                .fetch(f -> new OrdenEsperando(aOrden(f), f.get("creada_en", OffsetDateTime.class)));
+    }
+
+    public record OrdenEsperando(Orden orden, OffsetDateTime creadaEn) {}
+
     public Optional<Orden> ver(DSLContext dsl, UUID id) {
         return dsl.select(campos())
                 .from(DSL.table(DSL.name("entregas", "orden_desembolso")))

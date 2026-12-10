@@ -124,10 +124,11 @@ de mensajes muertos con alerta (decision de Operaciones).
 
 El consumidor (`consumo/ConsumidorDeAsientosKafka`) esta **apagado por omision**
 (`CONSUMO_DE_ASIENTOS_HABILITADO=false`; el compose desplegado de TEST lo enciende): las cuentas son LOGICAS
-(`CAJA_EMPRESA`, `FONDO_DE_GARANTIA`, `POZO_GRUPO`) y el codigo del plan de cuentas de cada una, por moneda, lo
-define contabilidad (`CUENTA_LOGICA_<LOGICA>_<BOB|USD>` → `aportaya.contabilidad.cuentas-logicas.<LOGICA>.<MONEDA>`).
-Sin mapeo cada evento se rechaza sin asentar nada. **TEST usa un mapeo SINTETICO** (arbol 9 de
-`infra/seeders/minimos/22-cuentas-de-sistema.json`, `apto_produccion=false`): con el perfil `production` y el consumo
+(`FONDO_DE_GARANTIA`, `POZO_GRUPO`, `DESEMBOLSO_CONFIRMADO`; `CAJA_EMPRESA` no existe: RN-18) y el codigo del plan de
+cuentas de cada una, por moneda, lo confirma contabilidad (`CUENTA_LOGICA_<LOGICA>_<BOB|USD>` → `aportaya.contabilidad.cuentas-logicas.<LOGICA>.<MONEDA>`).
+Sin mapeo cada evento se rechaza sin asentar nada. **Desde H4.S1.M1 no hay arbol 9 sintetico**: el mapeo va al plan MINIMO real
+(`FONDO_DE_GARANTIA` → 2.1.03, `POZO_GRUPO` → 2.1.02, `DESEMBOLSO_CONFIRMADO` → 1.1.01; solo BOB), SUPUESTO a confirmar
+con Contabilidad (A5, `apto_produccion=false`): con el perfil `production` y el consumo
 encendido el proceso NO arranca mientras `CUENTAS_LOGICAS_APTO_PRODUCCION` no sea `true` (`GuardiaDeCuentasLogicas`).
 Verificado con el nucleo y Postgres reales (`CU24EventosTest`, `CU24SemillasTest`); NO verificado contra un broker real.
 

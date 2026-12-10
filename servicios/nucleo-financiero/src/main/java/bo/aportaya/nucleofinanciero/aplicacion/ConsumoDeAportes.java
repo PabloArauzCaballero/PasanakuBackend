@@ -171,7 +171,7 @@ public class ConsumoDeAportes {
         String moneda = aporte.monto().moneda().name();
         Dinero monto = aporte.monto();
 
-        var hacia = DestinoDelCobro.de(aporte.tipo());
+        var hacia = DestinoDelCobro.de(aporte.tipo(), aporte.fondoNoAlcanzo());
 
         // 1. El plan de cuentas EN ESA moneda (sin mapeo no se asienta ni se mueve nada: AP-CU24-02).
         boolean porQr = CANAL_QR.equals(aporte.canal());
@@ -187,7 +187,12 @@ public class ConsumoDeAportes {
                 ? cuentaPuenteDeCustodia
                 : destinos.cuentaDeUsuarioEn(dsl, aporte.usuarioId(), moneda)
                         .orElseThrow(() -> sinCuenta("El participante no tiene billetera en " + moneda + ".", aporte));
-        UUID cuentaGrupo = hacia.cuenta(dsl, destinos, sistema, aporte.grupoId(), monto.moneda())
+        if (hacia == DestinoDelCobro.FONDO_GARANTIA) {
+            // D34 · el fondo de ESE grupo tiene su billetera propia; si todavia no se abrio (grupos anteriores a D34),
+            // se abre aca, en la misma transaccion y de forma idempotente (R-BIL-04: una por grupo y moneda).
+            abrirElFondoSiFalta(dsl, aporte.grupoId(), monto.moneda(), aporte.correlationId());
+        }
+        UUID cuentaGrupo = hacia.cuenta(dsl, destinos, aporte.grupoId(), monto.moneda())
                 .orElseThrow(() -> sinCuenta(hacia.quien + " no tiene billetera en " + moneda + ".", aporte));
         List<UUID> enOrden =
                 List.of(cuentaUsuario, cuentaGrupo).stream().sorted().toList();
@@ -261,6 +266,54 @@ public class ConsumoDeAportes {
                                 "destino", hacia.name()),
                         aporte.correlationId()));
         return new Salida(Resultado.APLICADO, Optional.of(transaccionId), Optional.of(asiento.asientoId()));
+    }
+
+    /**
+     * D34 · la billetera del fondo del grupo ({@code FONDO_GRUPO}). Nace ACTIVA y sin politica (como la del grupo: no tiene
+     * retiros directos, R-GRP-04); el numero es determinista por grupo y moneda, asi que un reintento propone el mismo.
+     */
+    private void abrirElFondoSiFalta(
+            DSLContext dsl, UUID grupoId, bo.aportaya.plataforma.dominio.Moneda moneda, UUID correlationId) {
+        if (destinos.cuentaDelFondoDelGrupoEn(dsl, grupoId, moneda.name()).isPresent()) {
+            return;
+        }
+        String sinGuiones = grupoId.toString().replace("-", "");
+        String numero = "FGR-" + moneda.name() + "-" + sinGuiones.substring(sinGuiones.length() - 12);
+        UUID id = UUID.randomUUID();
+        boolean abierta = cuentas.abrir(
+                dsl,
+                new CuentaBilleteraRepositorio.Apertura(
+                        id,
+                        numero,
+                        "FONDO_GRUPO",
+                        grupoId,
+                        moneda,
+                        "ACTIVA",
+                        "ESTANDAR",
+                        Optional.empty(),
+                        reloj.ahora().atOffset(ZoneOffset.UTC)));
+        if (abierta) {
+            outbox.emitir(
+                    dsl,
+                    new EventoDominio(
+                            "nucleo_financiero.billetera_abierta",
+                            "cuenta_billetera",
+                            id,
+                            Map.of(
+                                    "cuentaId",
+                                    id.toString(),
+                                    "tipo",
+                                    "FONDO_GRUPO",
+                                    "titularId",
+                                    grupoId.toString(),
+                                    "moneda",
+                                    moneda.name(),
+                                    "estado",
+                                    "ACTIVA",
+                                    "nivelDebidaDiligencia",
+                                    "ESTANDAR"),
+                            correlationId));
+        }
     }
 
     private String codigoDelPlan(String cuentaLogica, AporteCobrado aporte) {

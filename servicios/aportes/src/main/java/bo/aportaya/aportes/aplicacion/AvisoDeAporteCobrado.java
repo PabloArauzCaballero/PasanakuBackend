@@ -23,6 +23,7 @@ final class AvisoDeAporteCobrado {
             Obligacion obligacion,
             CU21CobrarAporte.EntradaCobro entrada,
             String estadoNuevo,
+            java.util.Optional<Boolean> fondoNoAlcanzo,
             ContextoSesion ctx) {
         Map<String, Object> carga = new LinkedHashMap<>();
         carga.put("pagoId", pagoId.toString());
@@ -43,6 +44,10 @@ final class AvisoDeAporteCobrado {
         // Tableros (H1.S2): sin el tipo, nucleo-financiero asienta TODO cobro al pozo del grupo, y un RECARGO_MORA
         // terminaria repartido en vez de en el fondo de garantia.
         carga.put("tipo", obligacion.tipo());
+        // D34 (pacto v3): solo en un recargo. Si el fondo del grupo no alcanzo a cubrir la cuota de origen, lo cobrado
+        // es de
+        // quien espero; ausente o falso, es del fondo del grupo. Nunca de la empresa.
+        fondoNoAlcanzo.ifPresent(v -> carga.put("fondoNoAlcanzo", Boolean.toString(v)));
         // B-58 (pacto v2): lo que el aviso del cobro le muestra a la persona. Vienen de grupos (dueno del dato) en la
         // admisibilidad que se consulta antes de todo cobro; sin ellos (grupos anterior) el evento sale como en v1.
         entrada.rotulo().ifPresent(r -> {

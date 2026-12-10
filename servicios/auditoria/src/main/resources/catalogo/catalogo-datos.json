@@ -4207,7 +4207,9 @@
     "porQue": "Sin política parametrizable, la fórmula de mora está hardcodeada y todos los grupos comparten la misma tolerancia — lo que hace imposible atender segmentos distintos."
    },
    "notaDeSistema": "grupo_id nullable: NULL significa política global por defecto. vigente_desde versiona: un cambio de política no puede reescribir retroactivamente los recargos ya aplicados.",
-   "reglas": [],
+   "reglas": [
+    "ck_politica_mora_tasa_legal"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -4348,7 +4350,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo. La referencian grupos.configuracion_grupo, obligacion_aporte.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo. La referencian grupos.configuracion_grupo, obligacion_aporte. Reglas nombradas: ck_politica_mora_tasa_legal.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -70969,6 +70971,7 @@
     "ck_cuenta_retenido_no_negativo",
     "uq_cuenta_usuario_moneda",
     "uq_cuenta_grupo_moneda",
+    "uq_cuenta_fondo_grupo_moneda",
     "ck_cuenta_titularidad",
     "uq_cuenta_custodia_inversion_moneda",
     "uq_cuenta_obligacion_aliados_moneda",
@@ -71362,7 +71365,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_contable, grupos.grupo, identidad.usuario, politica_billetera. La referencian bloqueo_saldo, certificado_saldo, consumo_limite, cumplimiento.alerta_monitoreo_lft, estado_cuenta_billetera, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, saldo_diario_billetera, solicitud_cierre_billetera, transferencia_p2p. Reglas nombradas: ck_cuenta_saldo_no_negativo, ck_cuenta_retenido_no_negativo, uq_cuenta_usuario_moneda, uq_cuenta_grupo_moneda, ck_cuenta_titularidad, uq_cuenta_custodia_inversion_moneda, uq_cuenta_obligacion_aliados_moneda, ck_cuenta_billetera_socio_coherente, uq_cuenta_billetera_socio_moneda.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_contable, grupos.grupo, identidad.usuario, politica_billetera. La referencian bloqueo_saldo, certificado_saldo, consumo_limite, cumplimiento.alerta_monitoreo_lft, estado_cuenta_billetera, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, saldo_diario_billetera, solicitud_cierre_billetera, transferencia_p2p. Reglas nombradas: ck_cuenta_saldo_no_negativo, ck_cuenta_retenido_no_negativo, uq_cuenta_usuario_moneda, uq_cuenta_grupo_moneda, uq_cuenta_fondo_grupo_moneda, ck_cuenta_titularidad, uq_cuenta_custodia_inversion_moneda, uq_cuenta_obligacion_aliados_moneda, ck_cuenta_billetera_socio_coherente, uq_cuenta_billetera_socio_moneda.",
    "clasificacion": {
     "personales": 1,
     "financieros": 4,

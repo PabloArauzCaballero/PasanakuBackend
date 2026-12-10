@@ -17384,7 +17384,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Fondear el pozo completo del turno",
-    "explicacionNegocio": "Recibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores: el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente, y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La empresa no cubre nada (F2.L2.M01): la respuesta ya no lleva `cubiertoEmpresa`. Desde 2.4.0 (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200, esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.",
+    "explicacionNegocio": "RETIRADA en 5.1.0 (D35: el pozo lo mide la saga `entrega-automatica`): responde 410 AP-CU22-24 sin efecto.\nRecibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores: el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente, y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La empresa no cubre nada (F2.L2.M01): la respuesta ya no lleva `cubiertoEmpresa`. Desde 2.4.0 (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200, esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -17443,7 +17443,7 @@
           "nombre": "metodoDesembolso",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: BILLETERA_MOVIL, COMPENSACION_INTERNA, QR_ENVIO, TRANSFERENCIA_BANCARIA",
+          "validacion": "@NotNull / Requerido; Valores: ACH_INTERBANCARIA, BILLETERA_MOVIL, COMPENSACION_INTERNA, QR_ENVIO",
           "descripcion": "sin EFECTIVO_ORGANIZADOR a proposito, el organizador no es caja (RN-18)"
         },
         {
@@ -17522,7 +17522,7 @@
       "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "cupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "beneficiarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "metodoDesembolso": "BILLETERA_MOVIL",
+      "metodoDesembolso": "ACH_INTERBANCARIA",
       "fechaProgramada": "2026-10-20"
     },
     "payloadRespuesta": {
@@ -17590,7 +17590,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Volver a medir el pozo de una entrega con faltante",
-    "explicacionNegocio": "Escritura EXPLICITA, separada de la lectura (`consultarEntrega` lee el fondeo sin efectos). Vuelve a preguntarle a `aportes` y, si el fondeo tenia faltante, lo completa (la entrega se destraba con su fila de historial) o actualiza las cifras si sigue faltando. Sobre un fondeo ya completo devuelve el guardado sin cambiarlo. Sobre una entrega AUTORIZADA o mas alla responde AP-CU22-17: el monto ya firmado no se rehace. Deja el evento `entregas.pozo_refondeado` con las cifras de antes y despues y quien lo pidio. Idempotente por estado: repetirlo con o sin la misma clave no escribe dos veces. Exige ENTREGA_EJECUTAR.",
+    "explicacionNegocio": "RETIRADA en 5.1.0 (D35: el barrido de la saga lo vuelve a medir): responde 410 AP-CU22-25 sin efecto.\nEscritura EXPLICITA, separada de la lectura (`consultarEntrega` lee el fondeo sin efectos). Vuelve a preguntarle a `aportes` y, si el fondeo tenia faltante, lo completa (la entrega se destraba con su fila de historial) o actualiza las cifras si sigue faltando. Sobre un fondeo ya completo devuelve el guardado sin cambiarlo. Sobre una entrega AUTORIZADA o mas alla responde AP-CU22-17: el monto ya firmado no se rehace. Deja el evento `entregas.pozo_refondeado` con las cifras de antes y despues y quien lo pidio. Idempotente por estado: repetirlo con o sin la misma clave no escribe dos veces. Exige ENTREGA_EJECUTAR.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

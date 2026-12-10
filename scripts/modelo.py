@@ -628,6 +628,10 @@ CK_ESTRECHADOS = {
     # 2026-12-10: H3.S8.M3 (D21) — la comision no admite exenciones: sale el estado EXONERADO del devengo. Consulta previa:
     #   SELECT count(*) FROM tarifas.devengo_comision WHERE estado = 'EXONERADO';
     "devengo_comision": ["estado"],
+    # 2026-12-10: D34 (arts. 409, 410, 412 y 413 del Codigo Civil) — el recargo no se capitaliza: sale DIARIO_COMPUESTO de
+    # la politica de mora. Consulta previa (en TEST antes de promover; tiene que dar 0):
+    #   SELECT count(*) FROM aportes.politica_mora WHERE tipo_recargo = 'DIARIO_COMPUESTO';
+    "politica_mora": ["tipo_recargo"],
 }
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---

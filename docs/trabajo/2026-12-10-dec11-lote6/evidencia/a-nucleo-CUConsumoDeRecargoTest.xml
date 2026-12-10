@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-10T21:12:20.190Z" hostname="vm" time="12.388">
+  <properties/>
+  <testcase name="cuadre: un recargo de Bs 25 cobrado baja la billetera del participante, sube la del fondo, NO mueve la del grupo, y el mayor asienta DEBE usuarios / HABER reserva del fondo por 25" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="1.15"/>
+  <testcase name="D34 · evidencia 91.6 (cuadre): el asiento del recargo suma debe = haber y el mayor de la reserva del fondo sube exactamente lo cobrado; redondeo: el recargo llega ya al centavo, no se parte" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.296"/>
+  <testcase name="D34 · el fondo no alcanzo a cubrir la cuota: el recargo va a quien espero (la billetera del grupo), con el mismo asiento SALDO_GRUPOS y nunca a una cuenta de sistema" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.275"/>
+  <testcase name="rechaza un recargo con la billetera del fondo congelada (AP-CU12-03): el recargo no cae en el pozo, no se marca, y el reproceso lo aplica cuando el fondo vuelve a estar activo" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.371"/>
+  <testcase name="rechaza un recargo sin mapeo contable del fondo (AP-CU24-02): no se mueve nada ni se marca el evento" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.195"/>
+  <testcase name="compatibilidad: un evento SIN tipo (productor anterior) sigue yendo al grupo, como siempre" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.228"/>
+  <testcase name="D34 · el grupo todavia no tiene billetera del fondo: el consumo la abre, una sola vez, y el recargo cae ahi (no en el pozo ni en una cuenta de sistema)" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.343"/>
+  <testcase name="D34 · el fondo de OTRO grupo no recibe: cada grupo tiene el suyo" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.395"/>
+  <testcase name="evento duplicado: el mismo recargo dos veces (mismo id de evento) mueve el dinero UNA vez" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.278"/>
+  <testcase name="compensa: reversar (CU-14) el recargo cobrado devuelve los Bs 25 al participante y se los descuenta a la billetera del fondo, con una transaccion REVERSO; la original queda intacta" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.431"/>
+  <testcase name="reintento: el productor republica el mismo pago con OTRO id de evento · un solo asiento, misma transaccion" classname="bo.aportaya.nucleofinanciero.CUConsumoDeRecargoTest" time="0.232"/>
+  <system-out><![CDATA[21:12:20.264 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+21:12:20.269 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+21:12:20.292 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+21:12:20.555 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+21:12:21.066 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+21:12:21.069 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+21:12:21.096 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+21:12:21.240 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+21:12:21.248 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+21:12:21.375 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 3e563fb245913fde2423f4c82c2faee9b5a17b71b9c49a445920ae714d87b10e
+21:12:21.660 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.420270166S
+21:12:21.666 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+21:12:21.666 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+21:12:21.667 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+21:12:21.668 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+21:12:22.001 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 960f7a0ade317e85845ab716bd86058457d2fbfae1d6ca840dc11cf76123484c
+21:12:23.110 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.441324469S
+21:12:23.110 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32771/pasanaku?loggerLevel=OFF)
+21:12:27.904 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+21:12:27.906 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Just like in SQL, a Condition is just a Field<Boolean>, so you can use conditions wherever you can use fields, e.g. in SELECT, GROUP BY, ORDER BY, etc.: https://blog.jooq.org/a-condition-is-a-field/
+
+21:12:28.181 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+21:12:29.297 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=a6a57d15-c4e7-4332-9085-a9f341e2b412, numero=1, origenTipo=PAGO, debe=25.00, haber=25.00
+ASIENTO | recargo pago | DEBE SU.BOB.f447b9 25.00 | HABER RR.BOB.d5f042 25.00 | participante 100.00 -> 75.00 | fondo +25.00 | grupo 0
+21:12:29.784 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=fd96d0c3-a833-493f-8fa1-2718e4fe2a00, numero=2, origenTipo=PAGO, debe=3.33, haber=3.33
+21:12:30.038 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=16b49334-da6b-42ff-b062-b35d411575c6, numero=3, origenTipo=PAGO, debe=25.00, haber=25.00
+21:12:30.440 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=0e887a48-660b-45f3-adde-37e7ae524301, numero=4, origenTipo=PAGO, debe=25.00, haber=25.00
+21:12:30.867 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=cc052599-3b15-4388-bd47-685d61d49de7, numero=5, origenTipo=PAGO, debe=25.00, haber=25.00
+21:12:31.104 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=984b2c40-e9d1-4f61-981d-f900aac8d826, numero=6, origenTipo=PAGO, debe=10.00, haber=10.00
+21:12:31.171 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=ca0d0a1a-b0e8-4bdc-bc6f-a52f1be2436b, numero=7, origenTipo=PAGO, debe=5.00, haber=5.00
+21:12:31.566 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=df2cbd29-0a32-4357-92a4-d203a5001e13, numero=8, origenTipo=PAGO, debe=10.00, haber=10.00
+21:12:31.863 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=c1ce9645-f26b-44e4-8370-1322f832a2ec, numero=9, origenTipo=PAGO, debe=25.00, haber=25.00
+21:12:32.125 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=383ce38c-40d6-4727-9855-d0444a9861da, numero=10, origenTipo=PAGO, debe=25.00, haber=25.00
+21:12:32.256 [Test worker] WARN bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable reversado: original=383ce38c-40d6-4727-9855-d0444a9861da, reversa=919b1bbc-5662-45f5-9554-8686b798289b, motivo=CU-14 ERROR_OPERATIVO, solicitud d02ec9f0-04a3-4bc7-bad3-93fdae104992
+21:12:32.530 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=fa44c685-9639-4067-ace7-19e54e014551, numero=12, origenTipo=PAGO, debe=25.00, haber=25.00
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
