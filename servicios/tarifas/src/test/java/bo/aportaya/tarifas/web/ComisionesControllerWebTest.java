@@ -230,4 +230,30 @@ class ComisionesControllerWebTest {
         org.assertj.core.api.Assertions.assertThat(ctx.getValue().rol()).isEqualTo("RESPONSABLE_RIESGOS");
         org.assertj.core.api.Assertions.assertThat(ctx.getValue().usuarioId()).isEqualTo(Sesiones.USUARIO);
     }
+
+    @Test
+    @DisplayName("CU-30 · aceptar una cotización exige BILLETERA_OPERAR: quien no la tiene recibe 403 y nada se acepta")
+    void aceptarCotizacionSinPermiso() throws Exception {
+        mvc.perform(post("/comisiones/cotizaciones/{id}/aceptacion", COTIZACION)
+                        .with(Sesiones.como("PARTICIPANTE", "REVERSO_AUTORIZAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/comisiones/cotizaciones/{id}/aceptacion", COTIZACION))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(cu30);
+    }
+
+    @Test
+    @DisplayName("CU-31 · anotar el cobro de una comisión exige BILLETERA_OPERAR: otro permiso recibe 403 y no se cobra")
+    void anotarCobroSinPermiso() throws Exception {
+        mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
+                        .with(Sesiones.como("PARTICIPANTE", "REVERSO_AUTORIZAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"formaCobro\":\"DEBITO_BILLETERA\",\"exitoso\":true}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(cu31);
+    }
 }
