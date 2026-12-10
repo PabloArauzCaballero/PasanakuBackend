@@ -53,7 +53,7 @@
 |---|---|---|---|---|
 | H5.S1.M1 | Decisiones S1 (CU-93 se conserva) y S2 (clave del anunciante de `publicidad`) registradas | supuestos en PLAN y REPORTE | lectura | HECHO |
 | H5.S1.M2 | Implementar S2 en `publicidad` | anunciante por usuario creador con KYC | suites de `publicidad` | A MEDIAS — Qué falta: renombre de columna en `modelo.py`, DDL/jOOQ/clientes regenerados, puerto `Organizadores` → pregunta a `grupos`, ~10 pruebas reescritas. Dónde quedó: sin cambios de código. |
-| H5.S1.M3 | `CONTRAER_*` de las tablas del organizador profesional | tablas fuera | respaldo restaurado + conteo | BLOQUEADO — acción destructiva sobre TEST/producción (97.3.6); la aplica Pablo |
+| H5.S1.M3 | `CONTRAER_*` de las tablas del organizador profesional | tablas fuera | respaldo restaurado + conteo | BLOQUEADO — DECISION_REQUIRED (decisión de negocio y acción destructiva sobre algo compartido): aplicar `CONTRAER_*` borra tablas de TEST/producción y exige respaldo restaurado y conteo previo (97.3.6); la firma y la aplica Pablo. El código no tiene contrato ajeno que simular |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
