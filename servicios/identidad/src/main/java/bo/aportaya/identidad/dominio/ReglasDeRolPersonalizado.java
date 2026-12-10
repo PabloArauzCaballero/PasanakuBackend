@@ -54,8 +54,8 @@ public final class ReglasDeRolPersonalizado {
     }
 
     /** El par incompatible que el conjunto reuniria, si lo hay (R-SEG-04, lote A). */
-    public static Optional<String> conflicto(Set<String> permisos) {
-        return SegregacionDeFunciones.conflicto(permisos);
+    public static Optional<String> conflicto(Set<String> permisos, java.util.List<SegregacionDeFunciones.Par> pares) {
+        return SegregacionDeFunciones.conflicto(permisos, pares);
     }
 
     /** Cuatro ojos si algun permiso del conjunto es {@code ALTO} o {@code CRITICO} segun el catalogo. */

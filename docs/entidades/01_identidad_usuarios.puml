@@ -1126,6 +1126,14 @@ entity "permiso" as perm {
   requiere_mfa : BOOLEAN
 }
 
+entity "par_incompatible" as parinc {
+  * id : UUID <<PK>>
+  --
+  # permiso_a_id : UUID <<FK>>
+  # permiso_b_id : UUID <<FK, UQ+permiso_a_id>>
+  motivo : VARCHAR(160)
+}
+
 entity "usuario_interno" as usuint {
   * id : UUID <<PK>>
   --
@@ -1383,6 +1391,7 @@ token }o--o| disp : "atado a"
 disp ||--o{ sesion : "soporta"
 rol ||--o{ rolperm : ""
 perm ||--o{ rolperm : ""
+perm ||--o{ parinc : "es incompatible con"
 rol ||--o{ asigrol : "se asigna en"
 
 note top of token

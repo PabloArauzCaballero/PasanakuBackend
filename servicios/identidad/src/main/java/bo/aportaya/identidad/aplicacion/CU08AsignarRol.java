@@ -73,12 +73,13 @@ public class CU08AsignarRol {
             Set<String> resultantes =
                     new TreeSet<>(PermisosEfectivos.de(accesos.asignacionesDe(dsl, entrada.usuarioId()), ahora));
             resultantes.addAll(accesos.permisosDelRol(dsl, entrada.rolId()));
-            SegregacionDeFunciones.conflicto(resultantes).ifPresent(par -> {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(8, 3),
-                        "Nadie autoriza y ejecuta la misma operacion.",
-                        Map.of("parIncompatible", par));
-            });
+            SegregacionDeFunciones.conflicto(resultantes, accesos.paresIncompatibles(dsl))
+                    .ifPresent(par -> {
+                        throw new ErrorDeNegocio(
+                                CodigoError.de(8, 3),
+                                "Nadie autoriza y ejecuta la misma operacion.",
+                                Map.of("parIncompatible", par));
+                    });
 
             UUID asignacionId = accesos.asignar(
                     dsl,

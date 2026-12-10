@@ -618,6 +618,7 @@ CK_ESTRECHADOS = {
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---
 OVERRIDES = {
+    "permiso_a_id": "permiso", "permiso_b_id": "permiso",
     "webhook_id": "webhook_pasarela",
     "obligacion_id": "obligacion_aporte", "obligacion_origen_id": "obligacion_aporte",
     "registro_id": "registro_incumplimiento", "registro_origen_id": "registro_incumplimiento",

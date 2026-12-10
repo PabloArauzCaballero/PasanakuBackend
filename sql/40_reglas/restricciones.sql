@@ -2578,6 +2578,16 @@ CREATE CONSTRAINT TRIGGER tg_fecha_nacimiento_obligatoria
   FOR EACH ROW WHEN (NEW.fecha_nacimiento IS NULL)
   EXECUTE FUNCTION fn_seg_fecha_nacimiento_obligatoria();
 
+-- R-SEG-19 · un par de permisos incompatibles se declara una sola vez y nunca contra sí mismo
+--
+-- F1.L4.M11: los pares que la segregación de funciones (R-SEG-04) hace cumplir viven en el catálogo
+-- `par_incompatible`, con FK a `permiso` (un código inexistente no entra). El orden canónico
+-- (a < b) impide declarar (a,b) y (b,a) como dos filas y un permiso contra sí mismo.
+ALTER TABLE par_incompatible DROP CONSTRAINT IF EXISTS ck_par_incompatible_orden;
+ALTER TABLE par_incompatible DROP CONSTRAINT IF EXISTS ck_par_incompatible_orden;
+ALTER TABLE par_incompatible
+  ADD CONSTRAINT ck_par_incompatible_orden CHECK (permiso_a_id < permiso_b_id);
+
 
 -- ---------------------------------------------------------------------
 -- R-LIC — Licencia y gobierno

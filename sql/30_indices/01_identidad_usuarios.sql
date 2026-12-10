@@ -123,6 +123,9 @@ CREATE INDEX IF NOT EXISTS ix_cuenta_servicio_vence_en
 CREATE UNIQUE INDEX IF NOT EXISTS uq_permiso_codigo
   ON identidad.permiso (codigo);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_par_incompatible_permiso_a_id_permiso_b_id
+  ON identidad.par_incompatible (permiso_a_id, permiso_b_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_interno_usuario_id
   ON identidad.usuario_interno (usuario_id);
 
