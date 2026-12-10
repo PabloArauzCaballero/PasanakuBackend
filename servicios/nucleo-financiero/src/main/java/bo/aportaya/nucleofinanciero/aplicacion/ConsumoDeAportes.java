@@ -175,7 +175,9 @@ public class ConsumoDeAportes {
 
         // 1. El plan de cuentas EN ESA moneda (sin mapeo no se asienta ni se mueve nada: AP-CU24-02).
         boolean porQr = CANAL_QR.equals(aporte.canal());
-        String deUsuarios = porQr ? codigoDeLaCustodia(dsl, aporte) : codigoDelPlan(SALDO_USUARIOS, aporte);
+        String deUsuarios = porQr
+                ? AvisosDeAportes.codigoDeLaCustodia(cuentas, cuentaPuenteDeCustodia, dsl, aporte)
+                : codigoDelPlan(SALDO_USUARIOS, aporte);
         String deGrupos = codigoDelPlan(hacia.cuentaLogica, aporte);
 
         // 2. Las dos billeteras EN ESA moneda, bloqueadas en orden de identificador (como CU-12: sin abrazo mortal).
@@ -208,7 +210,8 @@ public class ConsumoDeAportes {
             // Rechazo DEFINITIVO (no se arregla reprocesando): se compensa. Nada se escribio todavia, asi que se
             // publica el
             // hecho en la misma transaccion que la marca de consumo y `aportes` revierte el pago (saga, regla 98.3).
-            return rechazarPorSaldo(dsl, aporte);
+            AvisosDeAportes.rechazarPorSaldo(outbox, dsl, aporte);
+            return Salida.sinEfecto(Resultado.RECHAZADO_POR_SALDO);
         }
 
         // 3. El asiento PRIMERO (apunta a la transaccion que va a existir) y la transaccion con el asiento ya enlazado.
@@ -258,43 +261,6 @@ public class ConsumoDeAportes {
                                 "destino", hacia.name()),
                         aporte.correlationId()));
         return new Salida(Resultado.APLICADO, Optional.of(transaccionId), Optional.of(asiento.asientoId()));
-    }
-
-    /**
-     * AP-CU12-01 como hecho, no como excepcion: una excepcion dejaba el aporte {@code PAGADO} en {@code aportes} sin que el
-     * dinero se hubiera movido, y el contenedor de Kafka terminaba descartando el evento tras agotar los reintentos. El
-     * evento queda marcado como consumido (el reproceso no repite el aviso) y {@code aportes} lo compensa de forma
-     * idempotente por {@code pagoId}.
-     */
-    private Salida rechazarPorSaldo(DSLContext dsl, AporteCobrado aporte) {
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "nucleo_financiero.aporte_no_aplicado",
-                        "obligacion_aporte",
-                        aporte.obligacionId(),
-                        Map.of(
-                                "pagoId", aporte.pagoId().toString(),
-                                "obligacionId", aporte.obligacionId().toString(),
-                                "grupoId", aporte.grupoId().toString(),
-                                "monto", aporte.monto().toString(),
-                                "moneda", aporte.monto().moneda().name(),
-                                "motivo", "SALDO_INSUFICIENTE",
-                                "codigo", CodigoError.de(12, 1).valor()),
-                        aporte.correlationId()));
-        return Salida.sinEfecto(Resultado.RECHAZADO_POR_SALDO);
-    }
-
-    /** La cuenta del plan a la que apunta la billetera puente de custodia; sin ella no se asienta (AP-CU24-02). */
-    private String codigoDeLaCustodia(DSLContext dsl, AporteCobrado aporte) {
-        return cuentas.cuentaContableDe(dsl, cuentaPuenteDeCustodia)
-                .flatMap(id -> bo.aportaya.plataforma.datos.Datos.comoSistema(
-                        dsl, () -> new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio()
-                                .codigoDe(dsl, id)))
-                .orElseThrow(() -> new ErrorDeNegocio(
-                        CodigoError.de(24, 2),
-                        "La billetera puente de custodia no apunta a una cuenta del plan: el cobro por QR no se asienta.",
-                        detalle(aporte)));
     }
 
     private String codigoDelPlan(String cuentaLogica, AporteCobrado aporte) {
