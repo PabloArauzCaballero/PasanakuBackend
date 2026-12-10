@@ -44,7 +44,7 @@ Se agregaron H1.S1.M4–M6 (regla 20.6.6): el hallazgo de `levantarRestriccion` 
 
 ## Riesgos residuales
 1. **Hallazgo sin arreglar (BOLA, severidad baja)**: `GET /grupos/participantes/{usuarioId}/actividad` (`consultarActividad`) exige solo `BILLETERA_VER`; cualquier participante autenticado obtiene el *conteo de grupos activos* de otra persona. La usa nucleo-financiero al cerrar la billetera (`HechosPorHttp.java:124`) reenviando el token de la persona. Arreglo probable: exigir `usuarioId == sesión` o identidad de servicio; no se hizo porque no está confirmado si el backoffice cierra billeteras de terceros con su propio token. Confirmar con Pablo / dueño de `grupos`.
-2. Las excepciones declaradas (10) y los vínculos declarados (5) en `scripts/verificar_matriz_negativa.py` son juicio humano revisado en el código, no verificación mecánica; el script solo comprueba que el archivo y el método existan.
+2. Las excepciones declaradas (12) y los vínculos declarados (4) en `scripts/verificar_matriz_negativa.py` son juicio humano revisado en el código, no verificación mecánica; el script solo comprueba que el archivo y el método existan.
 3. `levantarRestriccion`: ver «No cubierto».
 
 ## Decisiones y ambigüedades
