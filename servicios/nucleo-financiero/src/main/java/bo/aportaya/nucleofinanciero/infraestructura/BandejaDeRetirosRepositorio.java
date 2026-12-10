@@ -40,7 +40,8 @@ public class BandejaDeRetirosRepositorio {
                         DSL.field("moneda", String.class),
                         DSL.field("mfa_verificado", Boolean.class),
                         solicitadaEn,
-                        DSL.field("ventana_enfriamiento_hasta", OffsetDateTime.class))
+                        DSL.field("ventana_enfriamiento_hasta", OffsetDateTime.class),
+                        DSL.field("motivo_retencion", String.class))
                 .from(DSL.table(DSL.name("nucleo_financiero", "orden_retiro")))
                 .where(condicion)
                 .orderBy(solicitadaEn, id)
@@ -56,7 +57,8 @@ public class BandejaDeRetirosRepositorio {
                             Dinero.de(f.get("monto_neto", BigDecimal.class), moneda),
                             f.get("mfa_verificado", Boolean.class),
                             f.get(solicitadaEn),
-                            Optional.ofNullable(f.get("ventana_enfriamiento_hasta", OffsetDateTime.class)));
+                            Optional.ofNullable(f.get("ventana_enfriamiento_hasta", OffsetDateTime.class)),
+                            Optional.ofNullable(f.get("motivo_retencion", String.class)));
                 });
     }
 
@@ -70,5 +72,6 @@ public class BandejaDeRetirosRepositorio {
             Dinero neto,
             boolean mfaVerificado,
             OffsetDateTime solicitadaEn,
-            Optional<OffsetDateTime> enfriamientoHasta) {}
+            Optional<OffsetDateTime> enfriamientoHasta,
+            Optional<String> motivoRetencion) {}
 }

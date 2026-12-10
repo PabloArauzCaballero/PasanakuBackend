@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.orden_retiro (
   estado                             VARCHAR(20) NOT NULL,
   mfa_verificado                     BOOLEAN DEFAULT FALSE NOT NULL,
   requiere_doble_aprobacion          BOOLEAN DEFAULT FALSE NOT NULL,
+  motivo_retencion                   VARCHAR(30),
   ventana_enfriamiento_hasta         TIMESTAMPTZ,
   cotizacion_id                      UUID,
   referencia_proveedor               VARCHAR(80),
@@ -26,7 +27,8 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.orden_retiro (
   pagada_en                          TIMESTAMPTZ,
   CONSTRAINT pk_orden_retiro PRIMARY KEY (id),
   CONSTRAINT ck_orden_retiro_monto_solicitado CHECK (monto_solicitado > 0),
-  CONSTRAINT ck_orden_retiro_estado CHECK (estado IN ('AUTORIZADA', 'BORRADOR', 'EN_PROCESO', 'EN_REVISION', 'PAGADA', 'PENDIENTE', 'RECHAZADA', 'REVERSADA'))
+  CONSTRAINT ck_orden_retiro_estado CHECK (estado IN ('AUTORIZADA', 'BORRADOR', 'EN_PROCESO', 'EN_REVISION', 'PAGADA', 'PENDIENTE', 'RECHAZADA', 'REVERSADA')),
+  CONSTRAINT ck_orden_retiro_motivo_retencion CHECK (motivo_retencion IN ('ALERTA_DE_MONITOREO', 'MONITOREO_NO_DISPONIBLE'))
 );
 
 COMMENT ON TABLE nucleo_financiero.orden_retiro IS 'Módulo 10 — Billetera, Custodia y Dinero Electrónico. El *cash-in* y el *cash-out*: los dos puntos donde el dinero cruza la frontera entre el mundo bancario y el saldo de la app.';

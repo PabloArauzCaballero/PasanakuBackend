@@ -201,7 +201,33 @@ public class CU11RetirarSaldo {
             // (algo, pero no vale).
             boolean evidenciaMfaProvista,
             boolean requiereDobleAprobacion,
-            Optional<UUID> cotizacionId) {
+            Optional<UUID> cotizacionId,
+            // H3.S5.M2: la alerta de monitoreo que retiene el retiro en revision; vacio = sale sin persona.
+            Optional<String> motivoRetencion) {
+
+        /** Sin motivo de retencion (el caso de antes de H3.S5.M2). */
+        public EntradaRetiro(
+                String claveIdempotencia,
+                UUID cuentaBilleteraId,
+                Dinero monto,
+                Dinero costo,
+                UUID instrumentoDestinoId,
+                boolean mfaVerificado,
+                boolean evidenciaMfaProvista,
+                boolean requiereDobleAprobacion,
+                Optional<UUID> cotizacionId) {
+            this(
+                    claveIdempotencia,
+                    cuentaBilleteraId,
+                    monto,
+                    costo,
+                    instrumentoDestinoId,
+                    mfaVerificado,
+                    evidenciaMfaProvista,
+                    requiereDobleAprobacion,
+                    cotizacionId,
+                    Optional.empty());
+        }
 
         /** Con evidencia de MFA pero sin cotizacion previa aceptada. */
         public EntradaRetiro(

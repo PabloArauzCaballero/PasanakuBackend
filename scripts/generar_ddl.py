@@ -83,6 +83,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-10 · dec7 H3.S5.M2: la alerta que retuvo un retiro en revision. NULL en los de antes (salieron sin alerta).
+    ("orden_retiro", "motivo_retencion"),
     # 2026-12-10 · tanda2-l3l5 H1.S1.M8 (regla 91.1.2): la moneda al lado de cada importe de `grupos`. NULL solo en
     # las filas de antes; un disparador la completa desde `grupo.moneda` en toda fila nueva (docs/Restricciones.md).
     ("periodo", "moneda"),

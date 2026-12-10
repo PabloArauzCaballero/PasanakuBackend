@@ -178,7 +178,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 34,
    "tablasDeNegocio": 31,
-   "columnas": 401,
+   "columnas": 402,
    "relaciones": 79,
    "appendOnly": 8,
    "conDatosPersonales": 5,
@@ -74676,6 +74676,16 @@
      "negocio": "Atributo que representa requiere doble aprobacion en el modelo de orden_retiro.",
      "origenNegocio": "convencion",
      "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_retencion",
+     "tipo": "VARCHAR(30)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo retencion en el modelo de orden_retiro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.CU11RetencionPorAlertaTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T07:38:24.135Z" hostname="vm" time="1.07">
+  <properties/>
+  <testcase name="limite · con alerta: EN_REVISION con el motivo guardado y visible en la bandeja; el reintento no duplica" classname="bo.aportaya.nucleofinanciero.CU11RetencionPorAlertaTest" time="0.371"/>
+  <testcase name="invalido · un motivo fuera del catalogo cerrado lo rechaza la base (CHECK), sin dejar orden" classname="bo.aportaya.nucleofinanciero.CU11RetencionPorAlertaTest" time="0.333"/>
+  <testcase name="correcto · sin alerta: AUTORIZADA sin persona y sin motivo" classname="bo.aportaya.nucleofinanciero.CU11RetencionPorAlertaTest" time="0.313"/>
+  <system-out><![CDATA[07:38:24.187 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

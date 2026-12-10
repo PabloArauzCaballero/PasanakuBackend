@@ -58,7 +58,9 @@ class FondeoDeLaBilletera {
     private final OrdenesExistentes existentes;
     private final SegundoFactor segundoFactor;
     private final BandejaDeRetiros bandeja;
-    private final BigDecimal desdeCuandoSonDosFirmas;
+    private final org.springframework.beans.factory.ObjectProvider<
+                    bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros>
+            monitoreo;
 
     private final bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiro;
     private final jakarta.servlet.http.HttpServletRequest peticion;
@@ -72,7 +74,8 @@ class FondeoDeLaBilletera {
             OrdenesExistentes existentes,
             SegundoFactor segundoFactor,
             BandejaDeRetiros bandeja,
-            @Value("${aportaya.retiro.doble-aprobacion-desde}") BigDecimal desdeCuandoSonDosFirmas,
+            org.springframework.beans.factory.ObjectProvider<bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros>
+                    monitoreo,
             bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiro,
             jakarta.servlet.http.HttpServletRequest peticion) {
         this.consultarRetiro = consultarRetiro;
@@ -84,7 +87,7 @@ class FondeoDeLaBilletera {
         this.existentes = existentes;
         this.segundoFactor = segundoFactor;
         this.bandeja = bandeja;
-        this.desdeCuandoSonDosFirmas = desdeCuandoSonDosFirmas;
+        this.monitoreo = monitoreo;
     }
 
     /** La billetera de la sesion en una moneda: el usuario sale del token, nunca de un parametro. */
@@ -178,6 +181,9 @@ class FondeoDeLaBilletera {
                 existentes.retiro(cuerpo.getCuentaBilleteraId(), clave.toString(), ctx));
 
         String evidencia = cuerpo.getEvidenciaMfa() != null ? cuerpo.getEvidenciaMfa() : cuerpo.getFactorMfa();
+        // H3.S5.M2: sale solo si el monitoreo no levanta alerta; con alerta, o si no pudo decidir, queda retenido con
+        // su motivo (falla cerrado: un monitoreo caido nunca se lee como «sin alerta»).
+        Optional<String> motivo = alertaDeMonitoreo(cuerpo.getCuentaBilleteraId(), monto);
         var salida = cu11.solicitar(
                 new CU11RetirarSaldo.EntradaRetiro(
                         clave.toString(),
@@ -187,8 +193,9 @@ class FondeoDeLaBilletera {
                         cuerpo.getInstrumentoDestinoId(),
                         segundoFactor.verificado(ctx.usuarioId(), evidencia),
                         evidencia != null && !evidencia.isBlank(),
-                        monto.monto().compareTo(desdeCuandoSonDosFirmas) >= 0,
-                        costo.cotizacionId()),
+                        motivo.isPresent(),
+                        costo.cotizacionId(),
+                        motivo),
                 ctx);
 
         var respuesta = new SalidaRetiro();
@@ -198,6 +205,21 @@ class FondeoDeLaBilletera {
         respuesta.setMontoNeto(MapeoDeBilletera.dinero(salida.montoNeto()));
         respuesta.setRetencionId(salida.retencionId());
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+    }
+
+    private Optional<String> alertaDeMonitoreo(UUID cuentaBilleteraId, bo.aportaya.plataforma.dominio.Dinero monto) {
+        var puerto = monitoreo.getIfAvailable();
+        if (puerto == null) {
+            return Optional.of(
+                    bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros.Alerta.MONITOREO_NO_DISPONIBLE);
+        }
+        try {
+            return puerto.evaluar(cuentaBilleteraId, monto)
+                    .map(bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros.Alerta::motivo);
+        } catch (RuntimeException noSePudo) {
+            return Optional.of(
+                    bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros.Alerta.MONITOREO_NO_DISPONIBLE);
+        }
     }
 
     /**
@@ -231,6 +253,9 @@ class FondeoDeLaBilletera {
         item.setSolicitadaEn(fila.solicitadaEn());
         item.setVentanaEnfriamientoHasta(fila.enfriamientoHasta().orElse(null));
         item.setPuedeDecidir(fila.puedeDecidir());
+        item.setMotivoRetencion(fila.motivoRetencion()
+                .map(RetiroEnRevision.MotivoRetencionEnum::fromValue)
+                .orElse(null));
         return item;
     }
 

@@ -2201,6 +2201,12 @@ components:
         puedeDecidir:
           type: boolean
           description: false cuando quien consulta es quien solicito (R-SEG-04)
+        motivoRetencion:
+          type: string
+          enum: [ALERTA_DE_MONITOREO, MONITOREO_NO_DISPONIBLE]
+          description: >-
+            H3.S5.M2 (ADITIVO): la alerta de monitoreo que retuvo el retiro en revision. Un retiro sin alerta sale solo
+            y no pasa por esta bandeja; MONITOREO_NO_DISPONIBLE = el monitoreo no pudo decidir y se retuvo por seguridad.
     EntradaRecarga:
       type: object
       additionalProperties: false

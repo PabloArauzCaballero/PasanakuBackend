@@ -36,8 +36,11 @@ import org.springframework.http.MediaType;
  */
 @PruebaWeb(
         value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
-@org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
+        properties = {"aportaya.retiro.monitoreo.monto-de-alerta=5000.00"})
+@org.springframework.context.annotation.Import({
+    FondeoDeLaBilletera.class,
+    bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto.class
+})
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
 class BilleteraFondeoWebTest extends BaseDeOperacionesWeb {
@@ -134,21 +137,23 @@ class BilleteraFondeoWebTest extends BaseDeOperacionesWeb {
     }
 
     @Test
-    @DisplayName("retiro · por debajo del umbral NO pide doble aprobación; la evidenciaMfa manda sobre factorMfa")
+    @DisplayName("retiro · sin alerta de monitoreo NO pide doble aprobación ni lleva motivo; la evidenciaMfa manda sobre factorMfa")
     void retiroChico() throws Exception {
         when(segundoFactor.verificado(any(), eq(EVIDENCIA))).thenReturn(true);
 
         var entrada = retirar(retiro("100.00", ",\"evidenciaMfa\":\"" + EVIDENCIA + "\",\"factorMfa\":\"123456\""));
 
         assertThat(entrada.getValue().requiereDobleAprobacion()).isFalse();
+        assertThat(entrada.getValue().motivoRetencion()).isEmpty();
         assertThat(entrada.getValue().mfaVerificado()).isTrue();
     }
 
     @Test
-    @DisplayName("retiro · límite: EXACTAMENTE el umbral (5000.00) ya pide doble aprobación")
+    @DisplayName("retiro · límite: EXACTAMENTE el monto de alerta (5000.00) retiene con ALERTA_DE_MONITOREO")
     void retiroEnElUmbral() throws Exception {
-        assertThat(retirar(retiro("5000.00", "")).getValue().requiereDobleAprobacion())
-                .isTrue();
+        var entrada = retirar(retiro("5000.00", "")).getValue();
+        assertThat(entrada.requiereDobleAprobacion()).isTrue();
+        assertThat(entrada.motivoRetencion()).contains("ALERTA_DE_MONITOREO");
     }
 
     @Test

@@ -312,6 +312,11 @@ package "Entrada y salida de dinero" {
     + rechazar(motivo)
   }
 
+  enum MotivoDeRetencionDelRetiro {
+    ALERTA_DE_MONITOREO
+    MONITOREO_NO_DISPONIBLE
+  }
+
   class OrdenRetiro <<AR>> {
     - id: UUID
     - cuentaBilleteraId: UUID
@@ -323,6 +328,7 @@ package "Entrada y salida de dinero" {
     - retencionId: UUID
     - mfaVerificado: Boolean
     - requiereDobleAprobacion: Boolean
+    - motivoRetencion: MotivoDeRetencionDelRetiro <<NULL si el retiro salio sin persona; con valor, la alerta que lo retuvo en revision (H3.S5.M2)>>
     - aprobadaPor: UUID
     - ventanaEnfriamientoHasta: DateTime
     - referenciaProveedor: String
@@ -823,6 +829,7 @@ entity "orden_retiro" as oretiro {
   estado : VARCHAR(20) <<CK, IDX>>
   mfa_verificado : BOOLEAN
   requiere_doble_aprobacion : BOOLEAN
+  motivo_retencion : VARCHAR(30) <<CK, NULL>>
   ventana_enfriamiento_hasta : TIMESTAMPTZ <<NULL>>
   cotizacion_id : UUID <<NULL, polimorfica>>
   referencia_proveedor : VARCHAR(80) <<UQ, NULL>>

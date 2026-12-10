@@ -51,7 +51,8 @@ public class BandejaDeRetiros {
                         f.mfaVerificado(),
                         f.solicitadaEn(),
                         f.enfriamientoHasta(),
-                        !f.solicitadaPor().equals(ctx.usuarioId())))
+                        !f.solicitadaPor().equals(ctx.usuarioId()),
+                        f.motivoRetencion()))
                 .toList();
         // Pagina llena => puede haber mas: el cursor es la ultima fila. Pagina corta => se termino.
         Optional<Fila> ultima = items.size() == limite ? Optional.of(items.get(items.size() - 1)) : Optional.empty();
@@ -69,7 +70,8 @@ public class BandejaDeRetiros {
             boolean mfaVerificado,
             OffsetDateTime solicitadaEn,
             Optional<OffsetDateTime> enfriamientoHasta,
-            boolean puedeDecidir) {}
+            boolean puedeDecidir,
+            Optional<String> motivoRetencion) {}
 
     public record Pagina(List<Fila> items, Optional<OffsetDateTime> proximoFecha, Optional<UUID> proximoId) {}
 }

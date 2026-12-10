@@ -751,6 +751,7 @@ ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN referencia_externa DROP
 ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN cotizacion_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN motivo_retencion DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN pagada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN proveedor_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN referencia_proveedor DROP NOT NULL;

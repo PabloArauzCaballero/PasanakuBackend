@@ -8708,6 +8708,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `estado` | VARCHAR(20) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(20), obligatoria, índice b-tree. | NINGUNA |
 | `mfa_verificado` | BOOLEAN | Atributo que representa mfa verificado en el modelo de `orden_retiro`. | BOOLEAN, obligatoria. | NINGUNA |
 | `requiere_doble_aprobacion` | BOOLEAN | Atributo que representa requiere doble aprobacion en el modelo de `orden_retiro`. | BOOLEAN, obligatoria. | NINGUNA |
+| `motivo_retencion` | VARCHAR(30) | Atributo que representa motivo retencion en el modelo de `orden_retiro`. | VARCHAR(30), opcional. | NINGUNA |
 | `ventana_enfriamiento_hasta` | TIMESTAMPTZ | Atributo que representa ventana enfriamiento hasta en el modelo de `orden_retiro`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `cotizacion_id` | UUID | Identificador de referencia para el concepto de cotizacion en `orden_retiro`. | UUID, opcional. | NINGUNA |
 | `referencia_proveedor` | VARCHAR(80) | Atributo que representa referencia proveedor en el modelo de `orden_retiro`. | VARCHAR(80), opcional, restricción única. | NINGUNA |

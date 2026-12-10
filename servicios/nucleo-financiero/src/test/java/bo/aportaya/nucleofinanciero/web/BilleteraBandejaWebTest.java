@@ -145,7 +145,8 @@ class BilleteraBandejaWebTest {
                 true,
                 SOLICITADA,
                 Optional.empty(),
-                true);
+                true,
+                Optional.of("ALERTA_DE_MONITOREO"));
         return new BandejaDeRetiros.Pagina(
                 List.of(fila),
                 llena ? Optional.of(SOLICITADA) : Optional.empty(),

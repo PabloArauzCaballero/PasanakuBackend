@@ -43,6 +43,7 @@ public class OrdenRetiroRepositorio {
             // estados.
             String estadoInicial,
             Optional<UUID> cotizacionId,
+            Optional<String> motivoRetencion,
             OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
@@ -59,6 +60,7 @@ public class OrdenRetiroRepositorio {
                 .set(DSL.field("estado", String.class), estadoInicial)
                 .set(DSL.field("mfa_verificado", Boolean.class), mfaVerificado)
                 .set(DSL.field("requiere_doble_aprobacion", Boolean.class), requiereDobleAprobacion)
+                .set(DSL.field("motivo_retencion", String.class), motivoRetencion.orElse(null))
                 .set(DSL.field("ventana_enfriamiento_hasta", OffsetDateTime.class), enfriamientoHasta.orElse(null))
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
                 .set(DSL.field("cotizacion_id", UUID.class), cotizacionId.orElse(null))
