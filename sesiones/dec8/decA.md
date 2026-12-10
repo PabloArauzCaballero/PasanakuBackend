@@ -15,9 +15,9 @@ TUS FILAS (plan → IDs):
 - docs/trabajo/2026-11-21-tanda2-l2/PLAN.md → H1.S2.M7
 - docs/trabajo/2026-12-09-dec3-tanda2-2/PLAN.md → H1.S1.M4
 - docs/trabajo/2026-12-09-dec4-recarga-tanda2/PLAN.md → H2.S1.M1
-- docs/trabajo/2026-12-10-dec5-tanda2/PLAN.md → H1.S1.M4 (la parte de disolución; si la fila también cubre anunciante o cuentas 9.x, coordiná por el texto: anunciante lo cierra decB)
+- docs/trabajo/2026-12-10-dec5-tanda2/PLAN.md → H1.S1.M4 (la parte de disolución; anunciante lo cierra la sesión decB)
 - docs/trabajo/2026-12-10-dec7-tanda2-b/PLAN.md → H1.S1.M6
 
 DECISIÓN DE PABLO (2026-12-10, CONFIRMADA, ya no es supuesto): cifras de disolución del CU-67:
 (1) «recibido» = entrega neta (D23); (2) «aportado» = aportes cobrados y confirmados, SIN recargos ni cobertura del fondo (D24); (3) «masa» = suma desde el mayor (regla 91.1.5), nunca el saldo de la billetera; (4) prelación: cálculo simple aportado − recibido por cupo, sin prelación especial (si Contabilidad pide otra, se cambia después).
-Implementalo en los tres productores (aportes, entregas, nucleo-financiero) con su pacto/contrato versionado aditivo, consumo en garantia/grupos donde hoy está el doble, tests de contrato productor y consumidor, test de duplicado e idempotencia, test con un dueño caído, y la evidencia de la regla 91.6 (asientos, cuadre, redondeo declarado: residuo asignado, nunca perdido). Registrá la decisión en docs/trabajo/2026-12-10-dec8-decA/REPORTE.md citando 'Pablo, 2026-12-10'.
+Implementalo en los tres productores (aportes, entregas, nucleo-financiero) con contrato versionado aditivo, consumo donde hoy está el doble (DisolucionConCifrasDeDuenosResilienciaTest), tests de contrato productor y consumidor, test de duplicado e idempotencia, test con un dueño caído, y la evidencia de la regla 91.6 (asientos, cuadre, redondeo declarado: el residuo se asigna, nunca se pierde). Registrá la decisión en docs/trabajo/2026-12-10-dec8-decA/REPORTE.md citando «Pablo, 2026-12-10».
