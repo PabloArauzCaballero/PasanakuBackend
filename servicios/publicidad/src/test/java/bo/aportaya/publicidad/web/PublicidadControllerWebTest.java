@@ -249,5 +249,49 @@ class PublicidadControllerWebTest {
                     .andExpect(status().isForbidden());
             verifyNoInteractions(cu114);
         }
+
+        @Test
+        @DisplayName("CU-111 · rechazar una campaña exige PUBLICIDAD_APROBAR_CAMPANA, no gestionarla")
+        void gestionarNoEsRechazar() throws Exception {
+            mvc.perform(post("/publicidad/campanas/{id}/rechazo", ANUNCIO)
+                            .with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_CAMPANA_GESTIONAR"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"motivo\":\"sin sustento\"}"))
+                    .andExpect(status().isForbidden());
+            verifyNoInteractions(cu111);
+        }
+
+        @Test
+        @DisplayName("CU-113 · entregar un anuncio exige PUBLICIDAD_CAMPANA_GESTIONAR: ser anunciante no alcanza")
+        void anuncianteNoEntrega() throws Exception {
+            mvc.perform(post("/publicidad/espacios/{id}/entrega", ESPACIO)
+                            .with(Sesiones.como("ANUNCIANTE", "PUBLICIDAD_ANUNCIANTES"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"usuarioId\":\"a2000000-0000-4000-8000-000000000009\"}"))
+                    .andExpect(status().isForbidden());
+            verifyNoInteractions(cu113);
+        }
+
+        @Test
+        @DisplayName("CU-113 · registrar un clic exige PUBLICIDAD_CAMPANA_GESTIONAR: ser anunciante no alcanza")
+        void anuncianteNoRegistraClic() throws Exception {
+            mvc.perform(post("/publicidad/impresiones/{id}/clic", IMPRESION)
+                            .with(Sesiones.como("ANUNCIANTE", "PUBLICIDAD_ANUNCIANTES"))
+                            .header("Idempotency-Key", CLAVE))
+                    .andExpect(status().isForbidden());
+            verifyNoInteractions(cu113);
+        }
+
+        @Test
+        @DisplayName("CU-114 · ver el consumo exige PUBLICIDAD_ANUNCIANTES: liquidar no alcanza")
+        void liquidarNoEsVerConsumo() throws Exception {
+            mvc.perform(get("/publicidad/cuentas/{id}/consumo", CUENTA)
+                            .param("periodo", "2026-02")
+                            .with(Sesiones.como("CONTABILIDAD", "PUBLICIDAD_LIQUIDAR")))
+                    .andExpect(status().isForbidden());
+            verifyNoInteractions(cu114);
+        }
     }
 }

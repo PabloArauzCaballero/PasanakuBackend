@@ -17,7 +17,7 @@
 | ID | Fila origen | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|---|
 | H1.S1.M1 | l3l5 H1.S2.M7 | Sorteo con entropías reveladas (dominio) | un cupo que no abre su compromiso no entra; el resultado verifica sin cambios | `:servicios:grupos:test --tests '*EntropiaDeParticipantesTest'` | HECHO (evidencia/H1-M1-sorteo-entropias.txt; solo dominio, sin endpoints ni tabla) |
-| H1.S1.M2 | l3l5 H1.S2.M1 / H1.S2.M12 | Excepciones de matriz negativa de publicidad | huecos de publicidad bajan 4 | verificar_matriz_negativa.py | A MEDIAS · el clasificador del modo automático denegó por segunda vez declarar las excepciones: necesita aprobación de Pablo. Qué anda: nada nuevo. Qué falta: aprobar o escribir 4 pruebas negativas. Dónde quedó: sin cambios de código |
+| H1.S1.M2 | l3l5 H1.S2.M1 / H1.S2.M12 | Excepciones de matriz negativa de publicidad | huecos de publicidad bajan 4 | verificar_matriz_negativa.py | HECHO (evidencia/H1-M2-matriz-publicidad.txt; 4 tests negativos reales, sin tocar EXCEPCIONES) |
 | H1.S1.M3 | dec6 H1.S1.M5 / l3l5 H1.S2.M9 | Comisión: cuatro ojos con dos peticiones | autorizante ≠ solicitante | webTest | TODO · exige tabla, estados y contrato versionado de tarifas (96.4); no cabe |
 | H1.S1.M4 | dec6 H1.S1.M6 / l3l5 H1.S2.M11 | `Idempotency-Key` en servicios de apoyo | mismo key dos veces → un efecto | webTest | TODO · un lote por servicio |
 | H1.S1.M5 | dec6 H1.S1.M16 / l3l5 H3.S1.M4 | Pantalla de tarifario | cuatro estados | test + capturas | TODO · Angular con prueba visual en 3 viewports × 2 temas |
