@@ -1,14 +1,25 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
-import { leerCatalogoDeRoles } from './catalogo-de-roles.pruebas'
-import { alcanza, PERMISOS_POR_SECCION } from './secciones'
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { leerCatalogoDeRoles } from './catalogo-de-roles.pruebas';
+import { alcanza, PERMISOS_POR_SECCION } from './secciones';
 
-const CATALOGO = leerCatalogoDeRoles(readFileSync(join(process.cwd(), '../../sql/60_semillas/10-roles-y-permisos.sql'), 'utf8'))
-const { tokenDe } = CATALOGO
+const CATALOGO = leerCatalogoDeRoles(
+  readFileSync(join(process.cwd(), '../../sql/60_semillas/10-roles-y-permisos.sql'), 'utf8'),
+);
+const { tokenDe } = CATALOGO;
 
-const SECCIONES = ['ver:operacion', 'ver:cumplimiento', 'ver:admisiones', 'ver:sistemas', 'ver:contabilidad', 'ver:publicidad', 'ver:configuracion'] as const
-const seccionesDe = (rol: string) => SECCIONES.filter((s) => alcanza(s, tokenDe(rol), true)).map((s) => s.slice(4))
+const SECCIONES = [
+  'ver:operacion',
+  'ver:cumplimiento',
+  'ver:admisiones',
+  'ver:sistemas',
+  'ver:contabilidad',
+  'ver:publicidad',
+  'ver:configuracion',
+] as const;
+const seccionesDe = (rol: string) =>
+  SECCIONES.filter((s) => alcanza(s, tokenDe(rol), true)).map((s) => s.slice(4));
 
 /** Lo que cada rol debe ver. Escrito a mano desde las concesiones del catálogo, para que un cambio en cualquiera de los dos se note. */
 const ESPERADO: Record<string, string[]> = {
@@ -41,14 +52,15 @@ const ESPERADO: Record<string, string[]> = {
   ANUNCIANTE: [],
   // D6 (decisiones de Pablo, 2026-12-08): los 8 roles de Atlas sembrados sin permisos. Denegar por omisión: no abren NINGUNA sección
   // hasta que se defina su reparto (ver docs/trabajo/2026-12-08-impl3-decisiones-backoffice/evidencia/d6-permisos-pendientes.md).
-  SUPER_ADMIN: [],
-  RISK_MANAGER: [],
-  COMPLIANCE_MANAGER: [],
-  COMPLIANCE_ANALYST: [],
-  FINANCE_MANAGER: [],
+  // D6 (e0b12b317): los ocho roles de Atlas heredan los permisos de su equivalente en Pasanaku, y por eso ya ven secciones.
+  SUPER_ADMIN: ['operacion', 'cumplimiento', 'sistemas', 'configuracion'],
+  RISK_MANAGER: ['operacion', 'cumplimiento'],
+  COMPLIANCE_MANAGER: ['operacion', 'cumplimiento'],
+  COMPLIANCE_ANALYST: ['operacion', 'cumplimiento'],
+  FINANCE_MANAGER: ['operacion', 'contabilidad'],
   MERCHANT_OPERATIONS: [],
-  AUDITOR_READONLY: [],
-  SUPPORT_AGENT: [],
+  AUDITOR_READONLY: ['operacion', 'contabilidad'],
+  SUPPORT_AGENT: ['operacion', 'cumplimiento'],
   // Identidades de servicio: no son personas ni abren pantallas del backoffice.
   SERVICIO_CUMPLIMIENTO: [],
   SERVICIO_ENTREGAS: [],
@@ -76,58 +88,82 @@ const ESPERADO: Record<string, string[]> = {
   DATA_QUALITY_ANALYST: [],
   QA_ENGINEER: [],
   EXECUTIVE_READONLY: [],
-}
+};
 
 describe('matriz de roles · qué secciones abre cada rol del catálogo', () => {
   it('el catálogo parseado tiene los cincuenta roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
-    expect(CATALOGO.roles.size).toBe(50)
-    expect([...CATALOGO.roles].sort()).toEqual(Object.keys(ESPERADO).sort())
-  })
+    expect(CATALOGO.roles.size).toBe(50);
+    expect([...CATALOGO.roles].sort()).toEqual(Object.keys(ESPERADO).sort());
+  });
 
   for (const [rol, esperado] of Object.entries(ESPERADO)) {
     it(`${rol} abre ${esperado.length ? esperado.join(', ') : 'ninguna sección'}`, () => {
-      expect(seccionesDe(rol)).toEqual(esperado)
-    })
+      expect(seccionesDe(rol)).toEqual(esperado);
+    });
   }
 
   it('participante y organizador (los roles de la app) solo tienen tablero y ayuda en el backoffice', () => {
     for (const rol of ['PARTICIPANTE', 'ORGANIZADOR']) {
-      expect(alcanza('ver:tablero', tokenDe(rol), true)).toBe(true)
-      expect(alcanza('ver:ayuda', tokenDe(rol), true)).toBe(true)
-      expect(SECCIONES.some((s) => alcanza(s, tokenDe(rol), true))).toBe(false)
-      for (const accion of ['BILLETERA_VER_TERCEROS', 'RECLAMO_ATENDER', 'ADMIN_PLATAFORMA', 'VERIFICACION_RESOLVER']) {
-        expect(alcanza(accion, tokenDe(rol), true), `${rol} no debe poder ${accion}`).toBe(false)
+      expect(alcanza('ver:tablero', tokenDe(rol), true)).toBe(true);
+      expect(alcanza('ver:ayuda', tokenDe(rol), true)).toBe(true);
+      expect(SECCIONES.some((s) => alcanza(s, tokenDe(rol), true))).toBe(false);
+      for (const accion of [
+        'BILLETERA_VER_TERCEROS',
+        'RECLAMO_ATENDER',
+        'ADMIN_PLATAFORMA',
+        'VERIFICACION_RESOLVER',
+      ]) {
+        expect(alcanza(accion, tokenDe(rol), true), `${rol} no debe poder ${accion}`).toBe(false);
       }
     }
-  })
+  });
 
   it('sin sesión abierta nadie tiene nada, ni siquiera con un token armado', () => {
-    for (const rol of CATALOGO.roles) for (const s of [...SECCIONES, 'ver:tablero', 'ver:ayuda']) expect(alcanza(s, tokenDe(rol), false)).toBe(false)
-  })
+    for (const rol of CATALOGO.roles)
+      for (const s of [...SECCIONES, 'ver:tablero', 'ver:ayuda'])
+        expect(alcanza(s, tokenDe(rol), false)).toBe(false);
+  });
 
   it('segregación de funciones: quien resuelve admisiones (ADMIN_PLATAFORMA) no atiende reclamos ni ve billeteras de terceros, y viceversa', () => {
-    const admin = tokenDe('ADMIN_PLATAFORMA')
-    expect(alcanza('ADMIN_PLATAFORMA', admin, true)).toBe(true)
-    expect(alcanza('RECLAMO_ATENDER', admin, true)).toBe(false)
-    expect(alcanza('BILLETERA_VER_TERCEROS', admin, true)).toBe(false)
-    expect(alcanza('ADMIN_PLATAFORMA', tokenDe('SOPORTE'), true)).toBe(false)
-    expect(alcanza('ver:admisiones', tokenDe('SOPORTE'), true)).toBe(false)
-    expect(alcanza('ver:grupos', admin, true)).toBe(true)
-    expect(alcanza('ver:grupos', tokenDe('SOPORTE'), true)).toBe(false)
-  })
+    const admin = tokenDe('ADMIN_PLATAFORMA');
+    expect(alcanza('ADMIN_PLATAFORMA', admin, true)).toBe(true);
+    expect(alcanza('RECLAMO_ATENDER', admin, true)).toBe(false);
+    expect(alcanza('BILLETERA_VER_TERCEROS', admin, true)).toBe(false);
+    expect(alcanza('ADMIN_PLATAFORMA', tokenDe('SOPORTE'), true)).toBe(false);
+    expect(alcanza('ver:admisiones', tokenDe('SOPORTE'), true)).toBe(false);
+    expect(alcanza('ver:grupos', admin, true)).toBe(true);
+    expect(alcanza('ver:grupos', tokenDe('SOPORTE'), true)).toBe(false);
+  });
 
   it('billetera de un tercero: solo la ven los roles que el catálogo habilita, y quien solo atiende reclamos por otra vía no', () => {
-    const quienes = [...CATALOGO.roles].filter((r) => alcanza('BILLETERA_VER_TERCEROS', tokenDe(r), true)).sort()
-    expect(quienes).toEqual(['ANALISTA_CUMPLIMIENTO', 'AUDITOR_INTERNO', 'CONTABILIDAD', 'OFICIAL_CUMPLIMIENTO', 'PUNTO_RECLAMO', 'RESPONSABLE_RIESGOS', 'SOPORTE', 'TESORERIA'])
-  })
-})
+    const quienes = [...CATALOGO.roles]
+      .filter((r) => alcanza('BILLETERA_VER_TERCEROS', tokenDe(r), true))
+      .sort();
+    expect(quienes).toEqual([
+      'ANALISTA_CUMPLIMIENTO',
+      'AUDITOR_INTERNO',
+      'AUDITOR_READONLY',
+      'COMPLIANCE_ANALYST',
+      'COMPLIANCE_MANAGER',
+      'CONTABILIDAD',
+      'FINANCE_MANAGER',
+      'OFICIAL_CUMPLIMIENTO',
+      'PUNTO_RECLAMO',
+      'RESPONSABLE_RIESGOS',
+      'RISK_MANAGER',
+      'SOPORTE',
+      'SUPPORT_AGENT',
+      'TESORERIA',
+    ]);
+  });
+});
 
 function fuentes(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const ruta = join(dir, e.name)
-    if (e.isDirectory()) return fuentes(ruta)
-    return e.name.endsWith('.ts') && !e.name.endsWith('.spec.ts') ? [ruta] : []
-  })
+    const ruta = join(dir, e.name);
+    if (e.isDirectory()) return fuentes(ruta);
+    return e.name.endsWith('.ts') && !e.name.endsWith('.spec.ts') ? [ruta] : [];
+  });
 }
 
 /**
@@ -135,54 +171,82 @@ function fuentes(dir: string): string[] {
  * `SOLICITUD_INGRESO_RESOLVER` entraron al catálogo (`sql/60_semillas/10-roles-y-permisos.sql`) y esta lista se vació.
  * Solo puede ENCOGER: un permiso nuevo pedido sin catálogo hace fallar la prueba, no se agrega acá en silencio.
  */
-const SIN_CATALOGO_DECLARADOS: string[] = []
+const SIN_CATALOGO_DECLARADOS: string[] = [];
 
 describe('contrato de permisos · lo que el backoffice pide existe en el catálogo', () => {
   const literales = new Set(
     fuentes(join(process.cwd(), 'src/app'))
-      .flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/\b(?:puede|requierePermiso|alcanza)\('([A-Za-z_:]+)'/g)].map((m) => m[1]!))
+      .flatMap((f) =>
+        [
+          ...readFileSync(f, 'utf8').matchAll(
+            /\b(?:puede|requierePermiso|alcanza)\('([A-Za-z_:]+)'/g,
+          ),
+        ].map((m) => m[1]!),
+      )
       .filter((p) => !p.startsWith('ver:')),
-  )
+  );
 
   it('hay literales que revisar (la búsqueda no está vacía)', () => {
-    expect(literales.size).toBeGreaterThan(10)
-  })
+    expect(literales.size).toBeGreaterThan(10);
+  });
 
   it('cada permiso o rol que el código pide está en el catálogo, salvo los declarados como pendientes', () => {
-    const desconocidos = [...literales].filter((p) => !CATALOGO.permisos.has(p) && !CATALOGO.roles.has(p)).sort()
-    expect(desconocidos).toEqual([...SIN_CATALOGO_DECLARADOS].sort())
-  })
+    const desconocidos = [...literales]
+      .filter((p) => !CATALOGO.permisos.has(p) && !CATALOGO.roles.has(p))
+      .sort();
+    expect(desconocidos).toEqual([...SIN_CATALOGO_DECLARADOS].sort());
+  });
 
   it('cada permiso de PERMISOS_POR_SECCION existe en el catálogo (un nombre inventado dejaría una sección cerrada para todos)', () => {
-    const todos = Object.values(PERMISOS_POR_SECCION).flat()
-    expect(todos.filter((p) => !CATALOGO.permisos.has(p) && !CATALOGO.roles.has(p))).toEqual([])
-  })
+    const todos = Object.values(PERMISOS_POR_SECCION).flat();
+    expect(todos.filter((p) => !CATALOGO.permisos.has(p) && !CATALOGO.roles.has(p))).toEqual([]);
+  });
 
   it('la lista de pendientes no se pudre: ninguno de los declarados está ya en el catálogo', () => {
-    expect(SIN_CATALOGO_DECLARADOS.filter((p) => CATALOGO.permisos.has(p) || CATALOGO.roles.has(p))).toEqual([])
-  })
+    expect(
+      SIN_CATALOGO_DECLARADOS.filter((p) => CATALOGO.permisos.has(p) || CATALOGO.roles.has(p)),
+    ).toEqual([]);
+  });
 
   it('los tres permisos que antes faltaban (RECLAMO_VER y SOLICITUD_INGRESO_*) están sembrados y los concede el rol que corresponde', () => {
-    const quienes = (permiso: string) => [...CATALOGO.roles].filter((r) => tokenDe(r).includes(permiso)).sort()
-    expect(CATALOGO.permisos.has('RECLAMO_VER')).toBe(true)
+    const quienes = (permiso: string) =>
+      [...CATALOGO.roles].filter((r) => tokenDe(r).includes(permiso)).sort();
+    expect(CATALOGO.permisos.has('RECLAMO_VER')).toBe(true);
     expect(quienes('RECLAMO_VER')).toEqual([
       'ADMIN_PLATAFORMA',
       'COLLECTIONS_AGENT',
       'COLLECTIONS_MANAGER',
+      'COMPLIANCE_MANAGER',
       'OFICIAL_CUMPLIMIENTO',
       'OPERATIONS_ANALYST',
       'OPERATIONS_MANAGER',
       'PUNTO_RECLAMO',
       'SOPORTE',
-    ])
-    expect(quienes('SOLICITUD_INGRESO_VER')).toEqual(['ADMIN_PLATAFORMA', 'OPERATIONS_ANALYST', 'OPERATIONS_MANAGER', 'SOPORTE'])
-    expect(quienes('SOLICITUD_INGRESO_RESOLVER')).toEqual(['ADMIN_PLATAFORMA', 'OPERATIONS_MANAGER'])
-  })
+      'SUPER_ADMIN',
+      'SUPPORT_AGENT',
+    ]);
+    expect(quienes('SOLICITUD_INGRESO_VER')).toEqual([
+      'ADMIN_PLATAFORMA',
+      'OPERATIONS_ANALYST',
+      'OPERATIONS_MANAGER',
+      'SOPORTE',
+      'SUPER_ADMIN',
+      'SUPPORT_AGENT',
+    ]);
+    expect(quienes('SOLICITUD_INGRESO_RESOLVER')).toEqual([
+      'ADMIN_PLATAFORMA',
+      'OPERATIONS_MANAGER',
+      'SUPER_ADMIN',
+    ]);
+  });
 
   it('cada ruta de operación que pide uno de esos permisos queda alcanzable desde la sección: quien lo tiene ve «operacion»', () => {
     for (const permiso of ['RECLAMO_VER', 'SOLICITUD_INGRESO_VER', 'SOLICITUD_INGRESO_RESOLVER']) {
-      expect(PERMISOS_POR_SECCION['ver:operacion']).toContain(permiso)
-      expect(alcanza('ver:operacion', [permiso], true), `un token con solo ${permiso} debe abrir operación`).toBe(true)
+      expect(PERMISOS_POR_SECCION['ver:operacion']).toContain(permiso);
+      expect(
+        alcanza('ver:operacion', [permiso], true),
+        `un token con solo ${permiso} debe abrir operación`,
+      ).toBe(true);
     }
-  })
-})
+  });
+});
