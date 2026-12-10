@@ -66,4 +66,22 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'límite: con `unaLinea` (celda de alto fijo) corta en una línea y no desborda',
+    (t) async {
+      pantallaChica(t);
+      await t.pumpWidget(
+        conTema(
+          const SizedBox(
+            width: 140,
+            child: ChipEstado(texto: _frase, tono: Tono.ok, unaLinea: true),
+          ),
+          escala: 2,
+        ),
+      );
+      expect(_cortado(t), isTrue);
+      expect(t.takeException(), isNull);
+    },
+  );
 }

@@ -134,6 +134,7 @@ class _Resumen extends ConsumerWidget {
             grupo: avisos[i].grupo,
             aviso: avisos[i].aviso,
             tono: avisos[i].tono,
+            enCarrusel: true,
           ),
         ),
       ),
@@ -146,11 +147,20 @@ class _Resumen extends ConsumerWidget {
 }
 
 class _Aviso extends ConsumerWidget {
-  const _Aviso({required this.grupo, required this.aviso, required this.tono});
+  const _Aviso({
+    required this.grupo,
+    required this.aviso,
+    required this.tono,
+    this.enCarrusel = false,
+  });
 
   final GrupoMio grupo;
   final String aviso;
   final Tono tono;
+
+  /// En el carrusel la celda tiene alto fijo: el estado va en una línea (el texto completo
+  /// ya viaja en la etiqueta de la tarjeta). A lo ancho envuelve.
+  final bool enCarrusel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -172,7 +182,7 @@ class _Aviso extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: Espacio.s1),
-                ChipEstado(texto: aviso, tono: tono),
+                ChipEstado(texto: aviso, tono: tono, unaLinea: enCarrusel),
               ],
             ),
           ),
