@@ -1,6 +1,5 @@
 package bo.aportaya.identidad.web;
 
-import bo.aportaya.identidad.aplicacion.ActivarRolOrganizador;
 import bo.aportaya.identidad.aplicacion.BuscarPorTelefono;
 import bo.aportaya.identidad.aplicacion.CU01RegistrarUsuario;
 import bo.aportaya.identidad.aplicacion.ConfirmarVerificacionCorreo;
@@ -14,11 +13,9 @@ import bo.aportaya.identidad.aplicacion.ValidarTokenDeInvitacion;
 import bo.aportaya.identidad.web.generado.modelo.ConfirmacionVerificacionCorreo;
 import bo.aportaya.identidad.web.generado.modelo.EntradaBusquedaPorTelefono;
 import bo.aportaya.identidad.web.generado.modelo.EntradaRegistro;
-import bo.aportaya.identidad.web.generado.modelo.EntradaRolOrganizador;
 import bo.aportaya.identidad.web.generado.modelo.EntradaTokenDeInvitacion;
 import bo.aportaya.identidad.web.generado.modelo.EntradaValidacionInvitacion;
 import bo.aportaya.identidad.web.generado.modelo.NivelKyc;
-import bo.aportaya.identidad.web.generado.modelo.RolOrganizadorActivado;
 import bo.aportaya.identidad.web.generado.modelo.SalidaRegistro;
 import bo.aportaya.identidad.web.generado.modelo.SalidaTokenDeInvitacion;
 import bo.aportaya.identidad.web.generado.modelo.SalidaValidacionInvitacion;
@@ -32,7 +29,6 @@ import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.ZoneOffset;
-import java.util.Objects;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -62,7 +58,6 @@ public class UsuariosController extends PerfilController {
     private final SesionDeLaPeticion sesion;
     private final HttpServletRequest peticion;
     private final String pimienta;
-    private final ActivarRolOrganizador rolOrganizador;
 
     public UsuariosController(
             CU01RegistrarUsuario cu01,
@@ -73,7 +68,6 @@ public class UsuariosController extends PerfilController {
             ConsultarNivelKyc nivelesKyc,
             SolicitarVerificacionCorreo solicitarCorreo,
             ConfirmarVerificacionCorreo confirmarCorreo,
-            ActivarRolOrganizador rolOrganizador,
             ConsultarMiPerfil miPerfil,
             SesionDeLaPeticion sesion,
             HttpServletRequest peticion,
@@ -90,26 +84,6 @@ public class UsuariosController extends PerfilController {
         this.sesion = sesion;
         this.peticion = peticion;
         this.pimienta = pimienta;
-        this.rolOrganizador = rolOrganizador;
-    }
-
-    /** CU-90 vía básica: el rol ORGANIZADOR para quien ya aceptó el contrato. Solo para uno mismo. */
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<RolOrganizadorActivado> activarRolOrganizador(UUID usuarioId, EntradaRolOrganizador cuerpo) {
-        bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-90", usuarioId.toString());
-        String agente = Objects.requireNonNullElse(peticion.getHeader("User-Agent"), "desconocido");
-        boolean nuevo = rolOrganizador.ejecutar(
-                usuarioId,
-                cuerpo.getContratoId(),
-                cuerpo.getContenidoHash(),
-                peticion.getRemoteAddr(),
-                agente.length() > 255 ? agente.substring(0, 255) : agente,
-                sesion.actual());
-        var salida = new RolOrganizadorActivado();
-        salida.setActivo(true);
-        salida.setEsNuevo(nuevo);
-        return ResponseEntity.ok(salida);
     }
 
     /** @deprecated el telefono viaja en la query; usar {@link #buscarUsuarioPorTelefono} hasta que grupos migre. */

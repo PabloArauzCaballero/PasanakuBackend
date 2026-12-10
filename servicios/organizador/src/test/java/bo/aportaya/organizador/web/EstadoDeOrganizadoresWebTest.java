@@ -26,18 +26,11 @@ import org.springframework.test.web.servlet.MockMvc;
  * servicios; 401 sin token; el caso de uso no corre).
  */
 @PruebaWeb(OrganizadoresController.class)
-// Las dependencias de OrganizadoresController, las mismas que declara OrganizadoresControllerWebTest.
+// Las dependencias de OrganizadoresController.
 @MockitoBean(
         types = {
-            bo.aportaya.organizador.aplicacion.ConsultarHabilitacion.class,
-            bo.aportaya.organizador.aplicacion.CU90PostularOrganizador.class,
-            bo.aportaya.organizador.aplicacion.CU91FirmarContrato.class,
-            bo.aportaya.organizador.aplicacion.CU92EvaluarDesempeno.class,
             bo.aportaya.organizador.aplicacion.CU93SancionarOrganizador.class,
-            bo.aportaya.organizador.aplicacion.ReclamosEnCurso.class,
-            bo.aportaya.organizador.aplicacion.CU90ResolverHabilitacion.class,
-            bo.aportaya.organizador.aplicacion.CU90ConsultarBandeja.class,
-            bo.aportaya.organizador.aplicacion.CU90HabilitacionBasica.class
+            bo.aportaya.organizador.aplicacion.ReclamosEnCurso.class
         })
 class EstadoDeOrganizadoresWebTest {
 

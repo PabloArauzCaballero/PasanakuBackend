@@ -34,7 +34,6 @@ class NivelDeKycSiRespondeTest {
                 url,
                 url,
                 url,
-                url,
                 new ConfiguracionDeCircuito(VENTANA, 50, Duration.ofMillis(400), 3),
                 bo.aportaya.plataforma.web.clientes.CredencialDeServicio.ninguna(),
                 60);

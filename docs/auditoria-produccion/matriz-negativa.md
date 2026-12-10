@@ -4,11 +4,11 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**189 con prueba negativa · 104 huecos** sobre 293 endpoints con identificador de recurso.
+**185 con prueba negativa · 98 huecos** sobre 283 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
-| aportes | 15 | 3 |
+| aportes | 16 | 3 |
 | auditoria | 1 | 8 |
 | conversaciones | 12 | 9 |
 | cumplimiento | 8 | 5 |
@@ -16,12 +16,12 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | erp | 6 | 5 |
 | garantia | 11 | 2 |
 | grupos | 16 | 9 |
-| identidad | 23 | 13 |
+| identidad | 22 | 13 |
 | inversiones | 7 | 2 |
 | kyc | 9 | 1 |
 | notificaciones | 1 | 1 |
-| nucleo-financiero | 24 | 2 |
-| organizador | 10 | 8 |
+| nucleo-financiero | 25 | 2 |
+| organizador | 5 | 2 |
 | publicidad | 29 | 21 |
 | tarifas | 3 | 6 |
 | transparencia | 4 | 8 |
@@ -91,12 +91,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | notificaciones | POST | `/notificaciones/webhooks/{proveedor}` | procesarRespuestaEntrante |
 | nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-mercado` | liberarRetencionDelMercado |
 | nucleo-financiero | GET | `/billeteras-de-socio/{socioId}/cuenta-bancaria` | consultarCuentaBancariaDeSocio |
-| organizador | GET | `/organizadores/usuarios/{usuarioId}/habilitacion` | consultarHabilitacionPersonal |
-| organizador | GET | `/organizadores/postulaciones/{solicitudId}/expediente` | consultarExpedienteDeHabilitacion |
-| organizador | POST | `/organizadores/postulaciones/{solicitudId}/resolucion` | resolverHabilitacion |
-| organizador | POST | `/organizadores/postulaciones/{solicitudId}/revision` | revisarHabilitacion |
-| organizador | POST | `/organizadores/{organizadorId}/contratos` | emitirContrato |
-| organizador | POST | `/organizadores/contratos/{contratoId}/rescision` | rescindirContrato |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/aprobacion` | aprobarTarea |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/ejecuciones` | anotarEjecucion |
 | publicidad | GET | `/publicidad/catalogo/{publicacionId}/resenas` | listarResenasDePublicacion |

@@ -1,14 +1,13 @@
 package bo.aportaya.organizador.infraestructura;
 
 import bo.aportaya.organizador.infraestructura.OrganizadorRepositorio.Organizador;
-import bo.aportaya.organizador.infraestructura.OrganizadorRepositorio.Solicitud;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import org.jooq.Record;
 import org.jooq.impl.DSL;
 
-/** Columnas y mapeo de filas de {@code organizador} y {@code solicitud_organizador} para {@link OrganizadorRepositorio}. */
+/** Columnas y mapeo de filas de {@code organizador} para {@link OrganizadorRepositorio}. */
 final class FilasDeOrganizador {
 
     private FilasDeOrganizador() {}
@@ -25,14 +24,6 @@ final class FilasDeOrganizador {
                 DSL.field("grupos_activos", Short.class),
                 DSL.field("monto_administrado_actual", BigDecimal.class),
                 DSL.field("version", Integer.class));
-    }
-
-    static Solicitud aSolicitud(Record f) {
-        return new Solicitud(
-                f.get("id", UUID.class),
-                f.get("usuario_id", UUID.class),
-                f.get("estado", String.class),
-                f.get("puntaje_reputacion_al_solicitar", BigDecimal.class));
     }
 
     static Organizador aOrganizador(Record f) {
