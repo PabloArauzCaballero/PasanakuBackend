@@ -122,32 +122,6 @@ public class CU52AtenderReclamo {
         });
     }
 
-    /**
-     * El reclamo que presenta la propia persona desde la app (H3.S7.M1: «se puede reclamar un error»). La persona sale
-     * del token, nunca del cuerpo (BOLA); canal APP y punto PR-APP. Idempotente por contenido: el mismo reclamo
-     * abierto de la misma persona devuelve el mismo recibo y no emite otro evento. Categorias admitidas: las de la
-     * base (`ck_reclamo_cliente_categoria`).
-     */
-    @Transactional
-    public SalidaReclamo ingresarPropio(String categoria, String descripcion, ContextoSesion ctx) {
-        if (descripcion == null || descripcion.isBlank()) {
-            throw new ErrorDeNegocio(CodigoError.de(52, 8), "El reclamo necesita una descripcion.");
-        }
-        String texto = descripcion.strip();
-        var previo = datos.conContexto(
-                ctx, dsl -> reclamos.abiertoIgual(dsl, ctx.usuarioId(), categoria, PRODUCTO_PROPIO, texto));
-        if (previo.isPresent()) {
-            var r = previo.get();
-            return new SalidaReclamo(r.id(), r.codigo(), r.plazo(), r.diasHabiles(), r.estado());
-        }
-        return ingresar(
-                new EntradaReclamo(ctx.usuarioId(), "PR-APP", categoria, PRODUCTO_PROPIO, null, texto, "APP", null),
-                ctx);
-    }
-
-    /** Producto con el que se registran los reclamos de la persona (la calificacion o cualquier error propio). */
-    static final String PRODUCTO_PROPIO = "PARTICIPANTE";
-
     @Transactional
     public void prorrogar(EntradaProrroga entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);

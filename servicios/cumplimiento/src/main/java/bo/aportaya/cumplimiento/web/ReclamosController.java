@@ -3,6 +3,7 @@ package bo.aportaya.cumplimiento.web;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
+import bo.aportaya.cumplimiento.aplicacion.ReclamoDeLaPersona;
 import bo.aportaya.cumplimiento.web.generado.ReclamosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.CasoDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.EfectoDeReclamos;
@@ -38,16 +39,19 @@ public class ReclamosController implements ReclamosApi {
     private final ConsultarEfectoDelReclamo efecto;
     private final ConsultarBandejaDeReclamos bandeja;
     private final CU52AtenderReclamo cu52;
+    private final ReclamoDeLaPersona reclamoPropio;
     private final SesionDeLaPeticion sesion;
 
     public ReclamosController(
             ConsultarEfectoDelReclamo efecto,
             ConsultarBandejaDeReclamos bandeja,
             CU52AtenderReclamo cu52,
+            ReclamoDeLaPersona reclamoPropio,
             SesionDeLaPeticion sesion) {
         this.efecto = efecto;
         this.bandeja = bandeja;
         this.cu52 = cu52;
+        this.reclamoPropio = reclamoPropio;
         this.sesion = sesion;
     }
 
@@ -78,7 +82,7 @@ public class ReclamosController implements ReclamosApi {
     @Permiso("PARTICIPANTE")
     public ResponseEntity<SalidaReclamoPropio> ingresarReclamoPropio(UUID idempotencyKey, EntradaReclamoPropio cuerpo) {
         Traza.marcarCasoDeUso("CU-52", "propio");
-        var salida = cu52.ingresarPropio(cuerpo.getCategoria().getValue(), cuerpo.getDescripcion(), sesion.actual());
+        var salida = reclamoPropio.ingresar(cuerpo.getCategoria().getValue(), cuerpo.getDescripcion(), sesion.actual());
         var respuesta = new SalidaReclamoPropio();
         respuesta.setReclamoId(salida.reclamoId());
         respuesta.setCodigo(salida.codigo());

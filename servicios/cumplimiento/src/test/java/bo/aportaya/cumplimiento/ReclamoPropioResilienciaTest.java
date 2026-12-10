@@ -3,6 +3,9 @@ package bo.aportaya.cumplimiento;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.cumplimiento.aplicacion.ReclamoDeLaPersona;
+import bo.aportaya.cumplimiento.infraestructura.ReclamoPropioRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -18,6 +21,9 @@ import org.junit.jupiter.api.Test;
 class ReclamoPropioResilienciaTest extends BaseDeCumplimiento {
 
     private static final String TEXTO = "Mi calificacion no refleja el pago que hice el dia 5; pido que se revise.";
+
+    private final ReclamoDeLaPersona propio = new ReclamoDeLaPersona(
+            new Datos(dsl), new ReclamoPropioRepositorio(), reclamoCU);
 
     private ContextoSesion de(UUID usuario) {
         return ContextoSesion.de(
@@ -45,7 +51,7 @@ class ReclamoPropioResilienciaTest extends BaseDeCumplimiento {
     @DisplayName("correcto: el reclamo propio queda ingresado por la APP, con plazo de 5 dias habiles guardado")
     void correcto() {
         UUID usuario = fixtura.usuario();
-        var salida = transaccion.execute(t -> reclamoCU.ingresarPropio("SERVICIO", TEXTO, de(usuario)));
+        var salida = transaccion.execute(t -> propio.ingresar("SERVICIO", TEXTO, de(usuario)));
 
         assertThat(salida.estado()).isEqualTo("INGRESADO");
         assertThat(salida.diasHabilesPlazo()).isEqualTo(5);
@@ -63,9 +69,9 @@ class ReclamoPropioResilienciaTest extends BaseDeCumplimiento {
     void idempotente() {
         UUID usuario = fixtura.usuario();
         UUID otra = fixtura.usuario();
-        var primero = transaccion.execute(t -> reclamoCU.ingresarPropio("SERVICIO", TEXTO, de(usuario)));
-        var segundo = transaccion.execute(t -> reclamoCU.ingresarPropio("SERVICIO", "  " + TEXTO + " ", de(usuario)));
-        var deLaOtra = transaccion.execute(t -> reclamoCU.ingresarPropio("SERVICIO", TEXTO, de(otra)));
+        var primero = transaccion.execute(t -> propio.ingresar("SERVICIO", TEXTO, de(usuario)));
+        var segundo = transaccion.execute(t -> propio.ingresar("SERVICIO", "  " + TEXTO + " ", de(usuario)));
+        var deLaOtra = transaccion.execute(t -> propio.ingresar("SERVICIO", TEXTO, de(otra)));
 
         assertThat(segundo.reclamoId()).isEqualTo(primero.reclamoId());
         assertThat(segundo.codigo()).isEqualTo(primero.codigo());
@@ -84,13 +90,13 @@ class ReclamoPropioResilienciaTest extends BaseDeCumplimiento {
     @DisplayName("invalido: sin texto se rechaza con AP-CU52-08 y no deja fila; con el canal APP apagado, AP-CU52-01")
     void invalido() {
         UUID usuario = fixtura.usuario();
-        assertThatThrownBy(() -> transaccion.execute(t -> reclamoCU.ingresarPropio("SERVICIO", "   ", de(usuario))))
+        assertThatThrownBy(() -> transaccion.execute(t -> propio.ingresar("SERVICIO", "   ", de(usuario))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("descripcion");
         assertThat(reclamosDe(usuario)).isZero();
 
         dsl.execute("UPDATE cumplimiento.punto_reclamo SET activo = FALSE WHERE codigo = 'PR-APP'");
-        assertThatThrownBy(() -> transaccion.execute(t -> reclamoCU.ingresarPropio("SERVICIO", TEXTO, de(usuario))))
+        assertThatThrownBy(() -> transaccion.execute(t -> propio.ingresar("SERVICIO", TEXTO, de(usuario))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no esta habilitado");
         assertThat(reclamosDe(usuario)).isZero();

@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
+import bo.aportaya.cumplimiento.aplicacion.ReclamoDeLaPersona;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
@@ -44,11 +45,14 @@ class ReclamoPropioWebTest {
     @MockitoBean
     private CU52AtenderReclamo cu52;
 
+    @MockitoBean
+    private ReclamoDeLaPersona reclamoPropio;
+
     @Test
     @DisplayName("correcto: un participante ingresa su reclamo; el usuario sale del token, no del cuerpo")
     void correcto() throws Exception {
         UUID id = UUID.randomUUID();
-        when(cu52.ingresarPropio(eq("SERVICIO"), any(), any()))
+        when(reclamoPropio.ingresar(eq("SERVICIO"), any(), any()))
                 .thenReturn(new CU52AtenderReclamo.SalidaReclamo(
                         id,
                         "REC-2026-ab12cd34",
@@ -65,7 +69,7 @@ class ReclamoPropioWebTest {
                 .andExpect(jsonPath("$.reclamoId").value(id.toString()))
                 .andExpect(jsonPath("$.estado").value("INGRESADO"))
                 .andExpect(jsonPath("$.diasHabilesPlazo").value(5));
-        verify(cu52).ingresarPropio(eq("SERVICIO"), eq("Mi calificacion tiene un error"), any());
+        verify(reclamoPropio).ingresar(eq("SERVICIO"), eq("Mi calificacion tiene un error"), any());
     }
 
     @Test
@@ -88,7 +92,7 @@ class ReclamoPropioWebTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO))
                 .andExpect(status().isForbidden());
-        verifyNoInteractions(cu52);
+        verifyNoInteractions(reclamoPropio);
     }
 
     @Test
@@ -101,6 +105,6 @@ class ReclamoPropioWebTest {
                         .content("{\"categoria\":\"SERVICIO\",\"descripcion\":\"x\",\"usuarioId\":\""
                                 + UUID.randomUUID() + "\"}"))
                 .andExpect(status().isBadRequest());
-        verifyNoInteractions(cu52);
+        verifyNoInteractions(reclamoPropio);
     }
 }

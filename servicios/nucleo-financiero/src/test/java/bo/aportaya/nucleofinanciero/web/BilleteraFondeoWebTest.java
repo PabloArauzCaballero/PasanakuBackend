@@ -36,14 +36,26 @@ import org.springframework.http.MediaType;
  */
 @PruebaWeb(
         value = BilleteraController.class,
-        properties = {"aportaya.retiro.monitoreo.monto-de-alerta=5000.00"})
-@org.springframework.context.annotation.Import({
-    FondeoDeLaBilletera.class,
-    bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto.class
-})
+        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
 class BilleteraFondeoWebTest extends BaseDeOperacionesWeb {
+
+    /** DOBLE del monitoreo: alerta desde 5000.00, como la regla provisional del entorno (regla 97.5.4). */
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros monitoreo;
+
+    @org.junit.jupiter.api.BeforeEach
+    void reglaDeMonitoreo() {
+        org.mockito.Mockito.when(monitoreo.evaluar(any(), any())).thenAnswer(i -> {
+            var monto = (bo.aportaya.plataforma.dominio.Dinero) i.getArgument(1);
+            return monto.monto().compareTo(new java.math.BigDecimal("5000.00")) >= 0
+                    ? Optional.of(new bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros.Alerta(
+                            "ALERTA_DE_MONITOREO"))
+                    : Optional.empty();
+        });
+    }
 
     private static final String RECARGA =
             """
