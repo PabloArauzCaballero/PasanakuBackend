@@ -373,3 +373,5 @@ Rama `claude/cierre-endurecimiento-20261208`. Peldaño: **TESTED** en lo que se 
 - H14.S1.M5: `scripts/entrega_simulada.sh` existe y `bash -n` rc=0; no se corrió (levanta servidores/Docker del stack). A MEDIAS: falta solo la corrida en un clon limpio (Mac de Pablo).
 - Siguen sin cerrar y por qué: H3.S1.M4, H17.S7.M3 (TEST/clave SSH, simulado contra doble en 3 niveles); H15.*/H16.* (DECISION_REQUIRED de negocio); H12.S1.M2/M4, H14.S1.M1/M4, H17.S9.M4/M5/M6/M7 (Flutter, capturas con servidor, CI macOS: falta solo la corrida en TEST/dispositivo (Mac de Pablo)).
 - No cubierto: Flutter, capturas visuales, runtime HTTP. Peldaño: TESTED.
+
+> 2026-12-10 (dec7): sin cambio de estado. Ver `docs/trabajo/2026-12-10-dec7-endurecimiento/REPORTE.md` (aceptación mock 12/21, hallazgos y límites; H6.S1.M10 no reproducible 250/250).
