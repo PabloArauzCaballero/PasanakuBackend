@@ -1,0 +1,10 @@
+# 2026-12-10 · pruebas dirigidas (JUnit XML, resumen literal)
+testsuite name="bo.aportaya.publicidad.CU141RechazosTest" tests="16" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.CU142RechazosTest" tests="10" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.publicidad.socios.DocumentoDeSocioWebTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.web.CU69CanjeOrdenWebTest" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.auditoria.AutorizacionNegativaTest" tests="3" skipped="0" failures="0" errors="0"
+servicios/publicidad/build/test-results/webTest/TEST-bo.aportaya.publicidad.web.PublicidadControllerWebTest$Entrega.xml:testsuite name="CU-113 · entregar un anuncio y cobrarlo" tests="3" skipped="0" failures="0" errors="0"
+servicios/publicidad/build/test-results/webTest/TEST-bo.aportaya.publicidad.web.PublicidadControllerWebTest$Liquidacion.xml:testsuite name="CU-114 · consumo y liquidación del período" tests="4" skipped="0" failures="0" errors="0"
+servicios/publicidad/build/test-results/webTest/TEST-bo.aportaya.publicidad.web.PublicidadControllerWebTest$SeparacionDePermisos.xml:testsuite name="Quien gestiona no aprueba, y quien sube no modera" tests="7" skipped="0" failures="0" errors="0"
