@@ -1,7 +1,6 @@
-package bo.aportaya.grupos.infraestructura.clientes;
+package bo.aportaya.plataforma.web.clientes;
 
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
-import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
@@ -75,10 +74,6 @@ public final class ClienteConCircuito {
     }
 
     /**
-     * Una CONSULTA cuyo dato personal no puede viajar en la URL (regla 90.2.2): un POST con el contacto en el cuerpo y
-     * sin {@code Idempotency-Key}, porque no escribe nada. Mismas reglas que {@link #consultar}.
-     */
-    /**
      * Como {@link #consultar}, pero con el token de la identidad de SERVICIO que se le da (regla 98.6.3), no el de la
      * sesion: para las rutas de otro servicio que solo contestan a este servicio (F1.L1.M07). Mismo fallo cerrado.
      */
@@ -90,6 +85,10 @@ public final class ClienteConCircuito {
                 .body(tipo));
     }
 
+    /**
+     * Una CONSULTA cuyo dato personal no puede viajar en la URL (regla 90.2.2): un POST con el contacto en el cuerpo y
+     * sin {@code Idempotency-Key}, porque no escribe nada. Mismas reglas que {@link #consultar}.
+     */
     public <T> Optional<T> consultarPorCuerpo(String ruta, Object cuerpo, Class<T> tipo) {
         return protegida(() -> rest.post()
                 .uri(ruta)

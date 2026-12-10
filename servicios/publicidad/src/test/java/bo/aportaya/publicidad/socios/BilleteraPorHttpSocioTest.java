@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
 import bo.aportaya.publicidad.infraestructura.BilleteraPorHttp;
-import bo.aportaya.publicidad.infraestructura.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.publicidad.socios.dominio.SocioDeLaCompra;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;

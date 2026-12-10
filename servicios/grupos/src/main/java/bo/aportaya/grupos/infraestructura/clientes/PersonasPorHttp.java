@@ -1,5 +1,7 @@
 package bo.aportaya.grupos.infraestructura.clientes;
 
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.Contacto;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
 import java.util.Map;

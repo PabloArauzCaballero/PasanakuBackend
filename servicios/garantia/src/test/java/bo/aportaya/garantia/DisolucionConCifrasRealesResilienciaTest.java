@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos;
 import bo.aportaya.garantia.infraestructura.CifrasDeLosDuenosPorHttp;
-import bo.aportaya.garantia.infraestructura.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;

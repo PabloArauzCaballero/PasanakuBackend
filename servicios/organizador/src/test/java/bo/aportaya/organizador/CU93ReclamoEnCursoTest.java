@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.organizador.aplicacion.CU93SancionarOrganizador.EntradaSancion;
 import bo.aportaya.organizador.aplicacion.ReclamosEnCurso;
 import bo.aportaya.organizador.aplicacion.UsuarioDelOrganizador;
-import bo.aportaya.organizador.infraestructura.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.organizador.infraestructura.EfectoDeReclamosPorHttp;
 import bo.aportaya.organizador.infraestructura.OrganizadorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;

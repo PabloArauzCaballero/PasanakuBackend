@@ -1,5 +1,7 @@
 package bo.aportaya.grupos.infraestructura.clientes;
 
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+
 import bo.aportaya.grupos.dominio.Etapas;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;

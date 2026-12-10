@@ -1,5 +1,8 @@
 package bo.aportaya.garantia.infraestructura;
 
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+
 import bo.aportaya.garantia.dominio.CuadreDeDisolucion.Posicion;
 import bo.aportaya.garantia.dominio.puertos.CifrasDeLosDuenos;
 import bo.aportaya.plataforma.dominio.Dinero;

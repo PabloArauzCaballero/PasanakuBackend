@@ -1,5 +1,8 @@
 package bo.aportaya.transparencia.infraestructura.clientes;
 
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.transparencia.aplicacion.CU72SellarBloque.Hecho;
 import bo.aportaya.transparencia.dominio.puertos.HechosDelMayor;

@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo;
 import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo.EntradaCierre;
-import bo.aportaya.erp.infraestructura.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.erp.infraestructura.LibroContablePorHttp;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;

@@ -7,7 +7,7 @@ import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclara
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor.EntradaRestriccion;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.garantia.aplicacion.UsuarioDelExpediente;
-import bo.aportaya.garantia.infraestructura.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.garantia.infraestructura.EfectoDeReclamosPorHttp;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;

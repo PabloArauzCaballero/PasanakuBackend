@@ -2,7 +2,7 @@ package bo.aportaya.garantia;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.garantia.infraestructura.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.garantia.infraestructura.TitularDelParticipantePorHttp;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;

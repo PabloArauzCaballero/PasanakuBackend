@@ -1,5 +1,7 @@
 package bo.aportaya.aportes.infraestructura.clientes;
 
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.dominio.Dinero;

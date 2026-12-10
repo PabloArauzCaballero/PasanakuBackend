@@ -1,5 +1,8 @@
 package bo.aportaya.grupos.infraestructura.clientes;
 
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+
 import bo.aportaya.grupos.dominio.OrdenPorCalificacion;
 import bo.aportaya.grupos.dominio.puertos.CalificacionesParaOrden;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;

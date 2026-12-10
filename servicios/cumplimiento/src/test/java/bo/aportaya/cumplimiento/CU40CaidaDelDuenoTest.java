@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.cumplimiento.aplicacion.CU40EvaluarLimites;
 import bo.aportaya.cumplimiento.aplicacion.CU40EvaluarLimites.EntradaLimite;
-import bo.aportaya.cumplimiento.infraestructura.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.cumplimiento.infraestructura.ConsumoDeLimitesPorHttp;
 import bo.aportaya.cumplimiento.infraestructura.LimiteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;

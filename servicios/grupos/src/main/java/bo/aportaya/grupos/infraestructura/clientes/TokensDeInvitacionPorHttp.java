@@ -1,5 +1,7 @@
 package bo.aportaya.grupos.infraestructura.clientes;
 
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.ConsumoInvitacion;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.TokenInvitacion;
 import bo.aportaya.plataforma.dominio.CodigoError;

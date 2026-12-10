@@ -21,6 +21,7 @@ dependencies {
     api(project(":plataforma:comun-dominio"))
     api(project(":plataforma:comun-datos"))
     api(project(":plataforma:comun-mensajeria"))  // el outbox se cablea aca: es donde vive el cableado
+    api(libs.resilience4j)   // F1.L2.M13: el cliente con circuito es uno solo, aca
     implementation(libs.spring.boot.web)
     implementation(libs.spring.boot.actuator)
     implementation(libs.spring.boot.jdbc)   // DataAccessException: la traduccion de restricciones

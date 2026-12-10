@@ -1,5 +1,7 @@
 package bo.aportaya.identidad.infraestructura.clientes;
 
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;

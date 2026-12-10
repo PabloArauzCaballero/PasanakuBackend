@@ -1,5 +1,8 @@
 package bo.aportaya.aportes.infraestructura.clientes;
 
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos.Rotulo;
 import java.util.Optional;

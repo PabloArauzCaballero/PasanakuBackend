@@ -1,5 +1,8 @@
 package bo.aportaya.kyc.infraestructura.clientes;
 
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+
 import bo.aportaya.kyc.dominio.puertos.CorreoConfirmado;
 import bo.aportaya.kyc.dominio.puertos.TitularesDeIdentidad;
 import bo.aportaya.plataforma.dominio.CodigoError;

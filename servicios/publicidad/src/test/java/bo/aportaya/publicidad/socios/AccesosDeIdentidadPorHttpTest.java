@@ -3,7 +3,7 @@ package bo.aportaya.publicidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
-import bo.aportaya.publicidad.infraestructura.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Desenlace;
 import bo.aportaya.publicidad.socios.infraestructura.AccesosDeIdentidadPorHttp;
 import java.util.UUID;

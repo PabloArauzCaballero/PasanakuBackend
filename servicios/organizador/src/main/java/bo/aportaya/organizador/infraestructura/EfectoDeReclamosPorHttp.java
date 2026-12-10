@@ -1,5 +1,8 @@
 package bo.aportaya.organizador.infraestructura;
 
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+
 import bo.aportaya.organizador.dominio.EfectoDeReclamos;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.UUID;

@@ -1,5 +1,8 @@
 package bo.aportaya.identidad.infraestructura.clientes;
 
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+
 import bo.aportaya.identidad.dominio.BorradorOnboardingDatos;
 import bo.aportaya.identidad.dominio.DocumentoDeIdentidad;
 import bo.aportaya.identidad.dominio.puertos.ExpedienteEnKyc;

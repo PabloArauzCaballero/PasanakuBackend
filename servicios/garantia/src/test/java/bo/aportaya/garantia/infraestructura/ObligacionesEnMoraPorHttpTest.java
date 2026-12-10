@@ -1,5 +1,7 @@
 package bo.aportaya.garantia.infraestructura;
 
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora.Resultado;

@@ -15,4 +15,18 @@ public interface AdministradoresDeGrupo {
 
     /** {@code true} solo si grupos confirma que quien llama administra ESE grupo. */
     Optional<Boolean> administra(UUID grupoId);
+
+    /** Respuesta de tres valores para quien decide en el caso de uso (lote1); el actor lo fija el token de la llamada. */
+    enum Respuesta {
+        ADMINISTRA,
+        NO_ADMINISTRA,
+        SIN_RESPUESTA
+    }
+
+    /** Misma pregunta que {@link #administra}, con la ausencia de respuesta como valor explicito. */
+    default Respuesta consultar(UUID grupoId, UUID usuarioId) {
+        return administra(grupoId)
+                .map(si -> si ? Respuesta.ADMINISTRA : Respuesta.NO_ADMINISTRA)
+                .orElse(Respuesta.SIN_RESPUESTA);
+    }
 }
