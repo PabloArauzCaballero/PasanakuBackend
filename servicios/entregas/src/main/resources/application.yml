@@ -114,6 +114,10 @@ aportaya:
       habilitado: ${ENTREGAS_ACH_SIMULADO_HABILITADO:false}
       demora: PT30S        # cuanto tarda el banco simulado en contestar; la demora larga (111.11) es cuatro veces esto
       intervalo: PT10S
+      # Importes que eligen el escenario del banco simulado (mismo convenio que ProveedorDeRetiroLocal): SINTETICOS.
+      importe-rechazo: 666.66
+      importe-demora: 111.11
+      importe-duplicado: 222.22
   desembolso:
     intentos-maximos: 3
     espera-entre-intentos: PT15M

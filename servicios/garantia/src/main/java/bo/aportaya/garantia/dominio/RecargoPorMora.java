@@ -22,7 +22,6 @@ import java.util.Map;
  */
 public record RecargoPorMora(Dinero cuota, Dinero monto, boolean topado) {
 
-    private static final BigDecimal TASA_MAXIMA = new BigDecimal("3");
     private static final BigDecimal CIEN = BigDecimal.ONE.scaleByPowerOfTen(2);
 
     public static RecargoPorMora calcular(
@@ -36,10 +35,8 @@ public record RecargoPorMora(Dinero cuota, Dinero monto, boolean topado) {
         if (valorDelTope == null || valorDelTope.signum() < 0) {
             throw new ErrorDeDominio("El tope del recargo no puede ser negativo.");
         }
-        // D34 (arts. 409 y 534 del Codigo Civil): hasta 3 % mensual y nunca mas que la cuota.
-        if (tasaPorcentual.compareTo(TASA_MAXIMA) > 0) {
-            throw new ErrorDeDominio("La tasa de recargo no puede pasar de 3 % mensual (D34).");
-        }
+        // D34: la tasa (hasta 3 % mensual) la sostiene tarifas y la base (R-GRP-22); aca solo se corta en la cuota
+        // (art. 534).
         Dinero tope =
                 switch (unidadDelTope) {
                     case "MONTO" -> Dinero.de(valorDelTope, cuotaVencida.moneda());

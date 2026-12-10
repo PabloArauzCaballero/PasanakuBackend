@@ -64,7 +64,10 @@ class CU28AchInterbancariaSimuladaTest extends EscenarioDeDesembolso {
                 proveedor,
                 reloj::get,
                 proveedorId,
-                DEMORA);
+                DEMORA,
+                new java.math.BigDecimal("666.66"),
+                new java.math.BigDecimal("111.11"),
+                new java.math.BigDecimal("222.22"));
     }
 
     private UUID ordenPorImporte(String importe) {

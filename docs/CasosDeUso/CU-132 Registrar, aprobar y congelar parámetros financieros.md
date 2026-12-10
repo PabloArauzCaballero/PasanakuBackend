@@ -79,7 +79,7 @@ normas: [Regla 91 (dinero), ADR-056 §6, DECISIONES tandas 1, 6 y 7]
 
 ## Restricciones aplicables
 
-`R-TAR-14` · `R-TAR-15` · `R-TAR-16` · `R-TAR-17`
+`R-GRP-22` · `R-TAR-14` · `R-TAR-15` · `R-TAR-16` · `R-TAR-17`
 
 ## Evidencia que deja
 
