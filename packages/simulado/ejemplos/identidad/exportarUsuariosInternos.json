@@ -1,0 +1,29 @@
+{
+  "servicio": "identidad",
+  "operacion": "exportarUsuariosInternos",
+  "metodo": "get",
+  "ruta": "/usuarios-internos/exportacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU01-03",
+        "mensaje": "Cuenta ya existe",
+        "detalle": {},
+        "trazaId": "traza-exportarUsuariosInternos-rechazo"
+      }
+    }
+  }
+}

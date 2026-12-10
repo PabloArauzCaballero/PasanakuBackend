@@ -54,12 +54,12 @@ describe('PantallaDeEstado · estado en la URL y exportación con permiso', () =
     expect(botones).toHaveLength(0)
   })
 
-  it('con el permiso, el botón de exportar aparece', async () => {
+  it('F1.L6.M09 · ni con el permiso hay botón «Exportar con huella»: el canal CU-58 sin servicio dueño se retiró', async () => {
     TestBed.configureTestingModule({ providers: montarProviders() })
     TestBed.inject(Sesion).abrir('t', ['exportar:estado-plataforma'], 'oficial')
     const arnes = await montarRespondiendo('/')
     const botones = Array.from(arnes.routeNativeElement?.querySelectorAll('.cabecera button') ?? []).map((b) => b.textContent ?? '')
-    expect(botones.some((t) => t.includes('Exportar'))).toBe(true)
+    expect(botones.some((t) => t.includes('Exportar'))).toBe(false)
   })
 
   it('pegar la URL con un filtro de nivel ya aplicado muestra solo esa página filtrada', async () => {

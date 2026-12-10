@@ -1,6 +1,5 @@
 import { By } from '@angular/platform-browser'
 import { describe, expect, it } from 'vitest'
-import { aCsv, aJson } from '@aportaya/ui/exportar-listado/exportar'
 import { ExportarListado } from '@aportaya/ui/exportar-listado/exportar-listado'
 import type { AlertaEnBandeja } from 'clientes/angular/cumplimiento'
 import type { Bandeja } from '../compartido/bandeja-por-cursor'
@@ -77,19 +76,14 @@ describe('BandejaDeAlertas · CU-44 listarBandejaDeAlertas', () => {
     expect(fixture.debugElement.query(By.directive(ExportarListado))).toBeNull()
   })
 
-  it('correcto: CSV y JSON bajan lo filtrado con los valores como se ven y sin identificadores internos', async () => {
+  it('F1.L6.M09 · correcto: la bandeja filtra y NO ofrece descargar en el navegador (ni con el permiso de exportar)', async () => {
     const { fixture, http } = montar(BandejaDeAlertas, ['CUMPLIMIENTO_ALERTAS', 'exportar:cumplimiento-alertas'])
     http.expectOne((r) => r.url === URL).flush({ items: [ALERTA, OTRA] })
     await asentar(fixture)
     bandeja(fixture).buscar('R-PEP')
     fixture.detectChanges()
-    const exportar = fixture.debugElement.query(By.directive(ExportarListado)).componentInstance as ExportarListado<AlertaEnBandeja>
-    const csv = aCsv(exportar.columnas(), exportar.filas())
-    expect(csv).toContain('Regla,Tipología,Severidad,Estado,Detectada,Caso')
-    expect(csv).toContain('R-PEP-02,Persona expuesta,Crítica,Abierta')
-    expect(csv).not.toContain('R-FRAC-01')
-    expect(csv).not.toContain(OTRA.alertaId)
-    expect(JSON.parse(aJson(exportar.columnas(), exportar.filas()))).toEqual([expect.objectContaining({ reglaCodigo: 'R-PEP-02', severidad: 'Crítica', caso: 'En un caso' })])
+    expect(fixture.debugElement.query(By.directive(ExportarListado))).toBeNull()
+    expect(filasDe(fixture)).toHaveLength(1)
     http.verify()
   })
 

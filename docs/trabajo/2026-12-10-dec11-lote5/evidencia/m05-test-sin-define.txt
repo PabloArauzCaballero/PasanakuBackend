@@ -1,0 +1,4 @@
+  /home/user/wt/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: inválido el doble rechaza la cuenta: lo dice y deja registrar otra, sin perder el aviso
+  /home/user/wt/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: límite cambiar de cuenta: avisa la espera, se puede desistir, y la nueva espera su turno
+  /home/user/wt/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: límite una cuenta pendiente se valida con «Validar mi cuenta»
+  ... and 5 more

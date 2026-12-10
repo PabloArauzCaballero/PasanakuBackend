@@ -848,7 +848,7 @@ jobs:
 
       - name: release-ios · doble envío de recarga (widget, misma clave)
         working-directory: apps/movil
-        run: flutter test test/widget/pantalla_recargar_test.dart --timeout 60s
+        run: flutter test test/widget/pantalla_recargar_test.dart --timeout 60s --dart-define=PAGOS_DE_PRUEBA=true
 
       - name: release-ios · diagnostico de Xcode si falla Patrol
         if: failure() || cancelled()
