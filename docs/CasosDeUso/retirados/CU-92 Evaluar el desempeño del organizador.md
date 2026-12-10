@@ -1,3 +1,6 @@
+> [!warning] CASO RETIRADO (D25, Pablo 2026-12-10)
+> Se conserva como historial. El organizador profesional ya no existe: sus tablas salen de la base con `CONTRAER_H5S1M3`.
+
 ---
 tags:
   - caso-uso

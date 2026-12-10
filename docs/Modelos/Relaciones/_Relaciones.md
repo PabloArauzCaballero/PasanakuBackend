@@ -101,12 +101,8 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[resena_participante]] | `moderada_por` | [[usuario]] | 06 → 01 | sí | [[resena_participante.moderada_por → usuario\|ver]] |
 | [[snapshot_reputacion]] | `usuario_id` | [[usuario]] | 06 → 01 | no | [[snapshot_reputacion.usuario_id → usuario\|ver]] |
 | [[apelacion_sancion_org]] | `resuelta_por` | [[usuario]] | 07 → 01 | sí | [[apelacion_sancion_org.resuelta_por → usuario\|ver]] |
-| [[contrato_organizador]] | `token_firma_id` | [[token_verificacion]] | 07 → 01 | sí | [[contrato_organizador.token_firma_id → token_verificacion\|ver]] |
 | [[organizador]] | `usuario_id` | [[usuario]] | 07 → 01 | no | [[organizador.usuario_id → usuario\|ver]] |
 | [[sancion_organizador]] | `aplicada_por` | [[usuario]] | 07 → 01 | no | [[sancion_organizador.aplicada_por → usuario\|ver]] |
-| [[solicitud_organizador]] | `kyc_reforzado_id` | [[verificacion_kyc]] | 07 → 01 | sí | [[solicitud_organizador.kyc_reforzado_id → verificacion_kyc\|ver]] |
-| [[solicitud_organizador]] | `revisada_por` | [[usuario]] | 07 → 01 | sí | [[solicitud_organizador.revisada_por → usuario\|ver]] |
-| [[solicitud_organizador]] | `usuario_id` | [[usuario]] | 07 → 01 | no | [[solicitud_organizador.usuario_id → usuario\|ver]] |
 | [[tarea_automatizada]] | `grupo_id` | [[grupo]] | 07 → 02 | no | [[tarea_automatizada.grupo_id → grupo\|ver]] |
 | [[abono_recuperacion]] | `entrega_id` | [[entrega_fondo]] | 08 → 04 | sí | [[abono_recuperacion.entrega_id → entrega_fondo\|ver]] |
 | [[abono_recuperacion]] | `pago_id` | [[pago]] | 08 → 03 | sí | [[abono_recuperacion.pago_id → pago\|ver]] |
@@ -630,9 +626,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | --- | --- | :-: | :-: |
 | [[apelacion_sancion_org.resuelta_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[apelacion_sancion_org.sancion_organizador_id → sancion_organizador]] | [[sancion_organizador]] | — | no |
-| [[capacitacion_organizador.organizador_id → organizador]] | [[organizador]] | — | no |
-| [[contrato_organizador.organizador_id → organizador]] | [[organizador]] | — | no |
-| [[contrato_organizador.token_firma_id → token_verificacion]] | [[token_verificacion]] | ↗ | sí |
 | [[ejecucion_tarea.tarea_id → tarea_automatizada]] | [[tarea_automatizada]] | — | no |
 | [[evaluacion_desempeno.organizador_id → organizador]] | [[organizador]] | — | no |
 | [[metrica_organizador.evaluacion_id → evaluacion_desempeno]] | [[evaluacion_desempeno]] | — | no |
@@ -640,9 +633,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[sancion_organizador.aplicada_por → usuario]] | [[usuario]] | ↗ | no |
 | [[sancion_organizador.evaluacion_id → evaluacion_desempeno]] | [[evaluacion_desempeno]] | — | sí |
 | [[sancion_organizador.organizador_id → organizador]] | [[organizador]] | — | no |
-| [[solicitud_organizador.kyc_reforzado_id → verificacion_kyc]] | [[verificacion_kyc]] | ↗ | sí |
-| [[solicitud_organizador.revisada_por → usuario]] | [[usuario]] | ↗ | sí |
-| [[solicitud_organizador.usuario_id → usuario]] | [[usuario]] | ↗ | no |
 | [[tarea_automatizada.grupo_id → grupo]] | [[grupo]] | ↗ | no |
 | [[tarea_automatizada.regla_id → regla_automatizacion]] | [[regla_automatizacion]] | — | no |
 

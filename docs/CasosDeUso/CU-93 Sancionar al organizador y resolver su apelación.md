@@ -18,7 +18,7 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza]
 
 - **Actor principal:** operaciones, con el comité como segunda instancia.
 - **Disparadores:** [[evaluacion_desempeno]] con acción sugerida de sanción;
-  incumplimiento del [[contrato_organizador]]; reclamo procedente contra el
+  incumplimiento del contrato de organizador (retirado, D25); reclamo procedente contra el
   organizador; fraude detectado.
 
 ## Precondiciones
@@ -161,7 +161,7 @@ export const ErroresCU93 = {
 ## Evidencia que deja
 
 [[sancion_organizador]] · [[apelacion_sancion_org]] · [[evaluacion_desempeno]] ·
-[[contrato_organizador]] · [[acta_comite]] · [[evento_riesgo_operativo]] ·
+[[acta_comite]] · [[evento_riesgo_operativo]] ·
 `evento_dominio`
 
 ## Criterios de aceptación
@@ -183,6 +183,8 @@ Dada una apelación que el comité no resuelve dentro del plazo
 Cuando vence
 Entonces la sanción queda REVOCADA a favor del apelante
 ```
+
+> Restricción de la evaluación que esta sanción cita: R-ORG-04 (una evaluación por organizador y período).
 
 ## Ver también
 

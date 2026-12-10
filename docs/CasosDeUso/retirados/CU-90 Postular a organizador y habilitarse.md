@@ -1,3 +1,6 @@
+> [!warning] CASO RETIRADO (D25, Pablo 2026-12-10)
+> Se conserva como historial. El organizador profesional ya no existe: sus tablas salen de la base con `CONTRAER_H5S1M3`.
+
 ---
 tags:
   - caso-uso
@@ -23,24 +26,24 @@ normas: [UIF debida diligencia reforzada, ASFI Consumidor Financiero, gobernanza
 
 1. El usuario tiene [[debida_diligencia]] **reforzada** vigente: quien maneja el
    dinero de otros se conoce mejor que quien maneja el propio.
-2. Existen [[requisito_habilitacion]] activos con `tipo`, `valor_minimo`,
+2. Existen `requisito_habilitacion` activos con `tipo`, `valor_minimo`,
    `es_obligatorio` y `nivel_requerido`.
 3. No tiene [[restriccion_usuario]] de tipo `SIN_ORGANIZAR` vigente
    ([[CU-27 Restringir al deudor e incluirlo en la lista interna]]).
 
 ## Flujo principal
 
-1. Se crea [[solicitud_organizador]] con `motivacion`, `experiencia_declarada`,
+1. Se crea `solicitud_organizador` con `motivacion`, `experiencia_declarada`,
    `puntaje_reputacion_al_solicitar` **congelado al momento de solicitar** y estado
    `PENDIENTE`.
-2. Se evalúa cada [[requisito_habilitacion]] activo contra los datos del usuario:
+2. Se evalúa cada `requisito_habilitacion` activo contra los datos del usuario:
    antigüedad, grupos completados como participante, reputación mínima, ausencia de
    incumplimientos en la ventana, KYC reforzado (`kyc_reforzado_id`). El resultado
    se muestra como **lista de cumplidos y faltantes**, no como un sí o un no.
 3. Los requisitos `es_obligatorio = true` que no se cumplen bloquean; los demás
    determinan el `nivel_requerido` alcanzado, que limita cuántos grupos y de qué
    monto podrá administrar.
-4. Se exige la [[capacitacion_organizador]] del módulo obligatorio, con
+4. Se exige la `capacitacion_organizador` del módulo obligatorio, con
    `puntaje_evaluacion`, `aprobada` y `vigente_hasta`. **Una capacitación vencida
    suspende la habilitación**, no la elimina.
 5. Revisada la solicitud (`revisada_por`, `fecha_resolucion`), si se aprueba **en la
@@ -156,10 +159,10 @@ export const ErroresCU90 = {
 
 ## Evidencia que deja
 
-[[solicitud_organizador]] · [[requisito_habilitacion]] ·
-[[capacitacion_organizador]] · [[organizador]] · [[asignacion_rol]] ·
+`solicitud_organizador` · `requisito_habilitacion` ·
+`capacitacion_organizador` · [[organizador]] · [[asignacion_rol]] ·
 `evento_dominio` ·
-[[decision_habilitacion]]
+`decision_habilitacion`
 
 ## Criterios de aceptación
 

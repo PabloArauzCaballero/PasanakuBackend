@@ -81,7 +81,6 @@ append_only: false
 | [[alcance_invitacion]] | `token_id` | 01 | [[alcance_invitacion.token_id → token_verificacion]] |
 | [[aval_participante]] | `token_aceptacion_id` | ↗ 08 | [[aval_participante.token_aceptacion_id → token_verificacion]] |
 | [[confirmacion_recepcion]] | `token_confirmacion_id` | ↗ 04 | [[confirmacion_recepcion.token_confirmacion_id → token_verificacion]] |
-| [[contrato_organizador]] | `token_firma_id` | ↗ 07 | [[contrato_organizador.token_firma_id → token_verificacion]] |
 | [[enlace_pago_notificado]] | `token_id` | ↗ 05 | [[enlace_pago_notificado.token_id → token_verificacion]] |
 | [[enlace_pago_rapido]] | `token_id` | ↗ 03 | [[enlace_pago_rapido.token_id → token_verificacion]] |
 | [[intento_validacion_token]] | `token_id` | 01 | [[intento_validacion_token.token_id → token_verificacion]] |
@@ -90,7 +89,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[aceptacion_contrato]] · [[aceptacion_reglamento]] · [[alcance_invitacion]] · [[aval_participante]] · [[confirmacion_recepcion]] · [[contrato_organizador]] · [[dispositivo]] · [[enlace_pago_notificado]] · [[enlace_pago_rapido]] · [[intento_validacion_token]] · [[invitacion]] · [[politica_sancion]] · [[token_verificacion]] · [[usuario]]
+[[aceptacion_contrato]] · [[aceptacion_reglamento]] · [[alcance_invitacion]] · [[aval_participante]] · [[confirmacion_recepcion]] · [[dispositivo]] · [[enlace_pago_notificado]] · [[enlace_pago_rapido]] · [[intento_validacion_token]] · [[invitacion]] · [[politica_sancion]] · [[token_verificacion]] · [[usuario]]
 
 ## Notas del modelo
 

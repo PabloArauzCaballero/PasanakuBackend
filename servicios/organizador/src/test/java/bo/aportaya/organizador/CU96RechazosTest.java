@@ -46,7 +46,6 @@ class CU96RechazosTest extends BaseDeOrganizador {
                 ctx));
         transaccion.execute(t -> reglaCU.activar(definida.reglaId(), ctx));
         UUID grupo = fixtura.grupo();
-        administradores.administra(grupo, ctx.usuarioId());
         return new Caso(definida.reglaId(), grupo, ctx);
     }
 
@@ -170,7 +169,6 @@ class CU96RechazosTest extends BaseDeOrganizador {
                         84),
                 ctx));
         UUID grupo = fixtura.grupo();
-        administradores.administra(grupo, ctx.usuarioId());
 
         assertThatThrownBy(() -> transaccion.execute(
                         t -> tareaCU.programar(new EntradaProgramacion(definida.reglaId(), grupo, cuando()), ctx)))

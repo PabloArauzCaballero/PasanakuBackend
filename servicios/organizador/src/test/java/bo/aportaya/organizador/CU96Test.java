@@ -46,7 +46,6 @@ class CU96Test extends BaseDeOrganizador {
                 ctx));
         transaccion.execute(t -> reglaCU.activar(definida.reglaId(), ctx));
         UUID grupo = fixtura.grupo();
-        administradores.administra(grupo, ctx.usuarioId());
         return new Caso(definida.reglaId(), grupo, ctx);
     }
 

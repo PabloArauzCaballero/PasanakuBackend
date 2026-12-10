@@ -181,11 +181,6 @@ Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | Tabla | Columnas | Sal. | Ent. | Notas |
 | --- | --: | --: | --: | --- |
 | [[organizador]] | 15 | 1 | 6 | — |
-| [[solicitud_organizador]] | 11 | 3 | 0 | — |
-| [[decision_habilitacion]] | 12 | 0 | 0 | — |
-| [[requisito_habilitacion]] | 8 | 0 | 0 | — |
-| [[capacitacion_organizador]] | 7 | 1 | 0 | — |
-| [[contrato_organizador]] | 12 | 2 | 0 | — |
 | [[evaluacion_desempeno]] | 13 | 1 | 2 | — |
 | [[metrica_organizador]] | 7 | 1 | 0 | — |
 | [[sancion_organizador]] | 9 | 3 | 1 | — |

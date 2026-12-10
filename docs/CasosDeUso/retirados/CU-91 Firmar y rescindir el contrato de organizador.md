@@ -1,3 +1,6 @@
+> [!warning] CASO RETIRADO (D25, Pablo 2026-12-10)
+> Se conserva como historial. El organizador profesional ya no existe: sus tablas salen de la base con `CONTRAER_H5S1M3`.
+
 ---
 tags:
   - caso-uso
@@ -30,7 +33,7 @@ normas: [ASFI Consumidor Financiero, contratos de adhesión, Código de Comercio
 
 ## Flujo principal
 
-1. Se crea [[contrato_organizador]] con `organizador_id`, `version`,
+1. Se crea `contrato_organizador` con `organizador_id`, `version`,
    `contenido_hash`, `obligaciones`, `causales_rescision` y `vigente_desde`, sin
    firmar todavía.
 2. Se le muestra el texto **completo** y se le pide firmar con
@@ -156,7 +159,7 @@ export const ErroresCU91 = {
 
 ## Evidencia que deja
 
-[[contrato_organizador]] · [[token_verificacion]] · [[organizador]] ·
+`contrato_organizador` · [[token_verificacion]] · [[organizador]] ·
 [[asignacion_rol]] · [[devengo_comision]] · [[bitacora_evento]] ·
 `evento_dominio`
 
