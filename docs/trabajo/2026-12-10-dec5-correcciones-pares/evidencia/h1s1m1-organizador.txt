@@ -1,0 +1,14 @@
+# H1.S1.M1 · organizador 2.0.0 (2026-12-10)
+$ ./gradlew spotlessApply :servicios:organizador:test :servicios:organizador:webTest ; TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:organizador:integrationTest   -> BUILD SUCCESSFUL (rc=0)
+test 15 · webTest 62 (incluye OrganizadorFueraDelContratoWebTest: 17 operaciones x 2 = 34 casos: 404 con sesion y 0 interacciones, 401 sin sesion) · integrationTest 53 · fallos 0 · errores 0 · skipped 0
+integrationTest por clase:
+  ArranqueTest 1 f=0 e=0
+  CU93RechazosTest 6 f=0 e=0
+  CU93ReclamoEnCursoTest 5 f=0 e=0
+  CU93Test 9 f=0 e=0
+  CU95RechazosTest 5 f=0 e=0
+  CU95Test 9 f=0 e=0
+  CU96RechazosTest 6 f=0 e=0
+  CU96Test 9 f=0 e=0
+  EstadoDeOrganizadorRepositorioTest 3 f=0 e=0
+Base: PostgreSQL 16 en Docker (mirror.gcr.io/library/postgres:16) para generateJooq (5433) y Testcontainers
