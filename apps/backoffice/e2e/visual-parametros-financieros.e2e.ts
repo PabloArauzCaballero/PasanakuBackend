@@ -51,7 +51,7 @@ for (const viewport of VIEWPORTS) {
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
       await page.screenshot({ path: `../../.playwright/backoffice/visual/parametros/${viewport.nombre}.${tema}.png`, fullPage: true })
       // El valor y el nivel del historial se leen enteros: ninguna celda de la tabla los parte en dos líneas.
-      const partidas = await page.$$eval('.tabla-historial td.num, .tabla-historial td.nivel', (celdas) =>
+      const partidas = await page.locator('.tabla-historial td.num, .tabla-historial td.nivel').evaluateAll((celdas) =>
         celdas.filter((celda) => {
           const lineas = new Set<number>()
           const nodos = document.createTreeWalker(celda, NodeFilter.SHOW_TEXT)

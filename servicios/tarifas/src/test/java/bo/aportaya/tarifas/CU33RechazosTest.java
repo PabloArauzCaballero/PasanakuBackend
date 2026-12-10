@@ -168,8 +168,9 @@ class CU33RechazosTest extends BaseDeTarifas {
                 soporte));
 
         assertThat(contar(
-                        "SELECT count(*)::int FROM tarifas.devolucion_comision WHERE id = ? AND solicitada_por = ?"
-                                + " AND autorizada_por IS NOT NULL AND autorizada_por <> solicitada_por",
+                        """
+                        SELECT count(*)::int FROM tarifas.devolucion_comision WHERE id = ? AND solicitada_por = ? AND autorizada_por IS NOT NULL AND autorizada_por <> solicitada_por
+                        """,
                         salida.devolucionId(),
                         soporte.usuarioId()))
                 .isEqualTo(1);

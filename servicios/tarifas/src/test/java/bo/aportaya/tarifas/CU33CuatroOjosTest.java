@@ -82,8 +82,9 @@ class CU33CuatroOjosTest extends BaseDeTarifas {
 
     private int eventos(UUID devolucion) {
         return contar(
-                "SELECT count(*)::int FROM tarifas.evento_dominio WHERE tipo = 'tarifas.comision_devuelta'"
-                        + " AND agregado_id = ?",
+                """
+                SELECT count(*)::int FROM tarifas.evento_dominio WHERE tipo = 'tarifas.comision_devuelta' AND agregado_id = ?
+                """,
                 devolucion);
     }
 
@@ -98,8 +99,9 @@ class CU33CuatroOjosTest extends BaseDeTarifas {
 
         assertThat(estado(devolucion)).isEqualTo("SOLICITADA");
         assertThat(contar(
-                        "SELECT count(*)::int FROM tarifas.devolucion_comision WHERE id = ? AND solicitada_por = ?"
-                                + " AND autorizada_por IS NULL AND ejecutada_en IS NULL",
+                        """
+                        SELECT count(*)::int FROM tarifas.devolucion_comision WHERE id = ? AND solicitada_por = ? AND autorizada_por IS NULL AND ejecutada_en IS NULL
+                        """,
                         devolucion,
                         solicita.usuarioId()))
                 .isEqualTo(1);
@@ -140,8 +142,9 @@ class CU33CuatroOjosTest extends BaseDeTarifas {
         assertThat(salida.devolucionTotal()).isTrue();
         assertThat(estado(devolucion)).isEqualTo("EJECUTADA");
         assertThat(contar(
-                        "SELECT count(*)::int FROM tarifas.devolucion_comision WHERE id = ? AND solicitada_por = ?"
-                                + " AND autorizada_por = ? AND solicitada_por <> autorizada_por",
+                        """
+                        SELECT count(*)::int FROM tarifas.devolucion_comision WHERE id = ? AND solicitada_por = ? AND autorizada_por = ? AND solicitada_por <> autorizada_por
+                        """,
                         devolucion,
                         solicita.usuarioId(),
                         autoriza.usuarioId()))
