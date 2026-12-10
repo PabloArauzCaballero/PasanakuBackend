@@ -144,7 +144,9 @@ class SaldoDelPozoPorHttpTest {
         for (int malo : new int[] {403, 404, 500}) {
             estado = malo;
             cuerpo = "{}";
-            assertThat(a.saldoDelPozo(CON_SALDO, Moneda.BOB)).as("estado " + malo).isEmpty();
+            assertThat(a.saldoDelPozo(CON_SALDO, Moneda.BOB))
+                    .as("estado " + malo)
+                    .isEmpty();
         }
         estado = 200;
         for (String roto : java.util.List.of(
