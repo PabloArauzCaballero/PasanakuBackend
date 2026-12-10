@@ -40,4 +40,25 @@ public final class DesafiosEnMemoria extends DesafiosDeStepUpRepositorio {
         }
         return Optional.ofNullable(abiertos.remove(id));
     }
+
+    /** El {@code CU04StepUp} de las pruebas unitarias sin base: este doble, el reloj real y el correo simulado. */
+    public static bo.aportaya.identidad.aplicacion.CU04StepUp stepUp(
+            bo.aportaya.plataforma.datos.Datos datos,
+            bo.aportaya.identidad.infraestructura.AccesoRepositorio accesos,
+            bo.aportaya.identidad.dominio.puertos.DesafioDeFactor factor,
+            bo.aportaya.identidad.infraestructura.EmisorDeAcceso emisor,
+            java.time.Duration vigencia) {
+        return new bo.aportaya.identidad.aplicacion.CU04StepUp(
+                datos,
+                accesos,
+                factor,
+                emisor,
+                org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
+                vigencia,
+                "aportaya-nucleo-financiero",
+                java.time.Duration.ofHours(24),
+                new DesafiosEnMemoria(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema(),
+                org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio.class));
+    }
 }

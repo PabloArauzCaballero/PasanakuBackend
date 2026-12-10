@@ -185,38 +185,22 @@ public class EmisorDeAcceso {
     }
 
     /**
-     * La evidencia step-up: prueba de que ESTE usuario paso un segundo factor AHORA, para UNA
-     * operacion (contrato docs/auditoria-produccion/contratos/step-up-jwt.md). Firmada con la
-     * misma clave que el token de acceso, pero con otra audiencia: un token de acceso no sirve como
-     * evidencia ni al reves.
+     * La evidencia step-up: prueba de que ESTE usuario paso un segundo factor AHORA, para UNA operacion (contrato
+     * docs/auditoria-produccion/contratos/step-up-jwt.md). Firmada con la misma clave que el token de acceso, pero con otra
+     * audiencia: un token de acceso no sirve como evidencia ni al reves.
      *
      * @param amr como se probo el factor (`totp`, `otp`, `biometria`); informativo.
      */
     public Emitido emitirEvidencia(
             UUID usuarioId, String proposito, UUID desafioId, String amr, Duration vigencia, String audiencia) {
-        return emitirEvidencia(usuarioId, proposito, desafioId, amr, vigencia, audiencia, null);
+        return emitirEvidencia(usuarioId, proposito, desafioId, amr, vigencia, audiencia, null, null);
     }
 
     /**
-     * Step-up v2 (contrato §v2, R10-03): con {@code atadura}, la evidencia lleva la audiencia del servicio que ejecuta
-     * el acto (no {@code audiencia}) y los claims {@code acto}, {@code recurso}, {@code monto} (cadena decimal exacta)
-     * y {@code moneda}. Sin atadura es exactamente la evidencia v1 (convivencia).
-     */
-    public Emitido emitirEvidencia(
-            UUID usuarioId,
-            String proposito,
-            UUID desafioId,
-            String amr,
-            Duration vigencia,
-            String audiencia,
-            bo.aportaya.identidad.dominio.AtaduraDeEvidencia atadura) {
-        return emitirEvidencia(usuarioId, proposito, desafioId, amr, vigencia, audiencia, atadura, null);
-    }
-
-    /**
-     * F1.L4.M17: con {@code huellaDeLigadura} la evidencia de un RETIRO lleva el claim {@code ligadura}: la huella de la
-     * cuenta, el destino, el monto, la moneda y la clave que el titular vio al abrir el desafio. Sin ella, la evidencia v1
-     * de siempre (convivencia).
+     * Step-up v2 (contrato §v2, R10-03): con {@code atadura}, la evidencia lleva la audiencia del servicio que ejecuta el
+     * acto (no {@code audiencia}) y los claims {@code acto}, {@code recurso}, {@code monto} y {@code moneda}. F1.L4.M17: con
+     * {@code huellaDeLigadura} la de un RETIRO lleva el claim {@code ligadura} (la huella de cuenta, destino, monto, moneda
+     * y clave). Sin ninguna es la evidencia v1 de siempre (convivencia).
      */
     public Emitido emitirEvidencia(
             UUID usuarioId,
@@ -230,9 +214,7 @@ public class EmisorDeAcceso {
         Instant ahora = Instant.now();
         Instant vence = ahora.plus(vigencia);
         var constructor = new JWTClaimsSet.Builder();
-        if (huellaDeLigadura != null) {
-            constructor.claim("ligadura", huellaDeLigadura);
-        }
+        if (huellaDeLigadura != null) constructor.claim("ligadura", huellaDeLigadura);
         if (atadura != null) {
             constructor.claim("acto", atadura.acto());
             // R10-15: un acto de gobierno de alta no tiene recurso, y ninguno de gobierno lleva monto.

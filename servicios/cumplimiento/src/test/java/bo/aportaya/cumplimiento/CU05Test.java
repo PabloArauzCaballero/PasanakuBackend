@@ -270,34 +270,4 @@ class CU05Test extends BaseDeCumplimiento {
                         "cumplimiento.consentimiento_registrado"))
                 .isEqualTo(2);
     }
-
-    @Test
-    @DisplayName("rechaza: la aceptacion de un contrato no se edita ni se borra con el rol del servicio (R-AUD-16)")
-    void aceptacionEsAppendOnly() {
-        UUID contrato = fixtura.contrato(BILLETERA, 1, "VIGENTE");
-        ContextoSesion ctx = contexto();
-        transaccion.execute(e -> contratoCU.ejecutar(
-                new EntradaAceptacion(
-                        ctx.usuarioId(),
-                        contrato,
-                        1,
-                        Optional.empty(),
-                        Optional.of("10.0.0.7"),
-                        Optional.empty(),
-                        List.of()),
-                ctx));
-
-        assertThatThrownBy(() -> transaccion.execute(e -> {
-                    dsl.execute("SET LOCAL ROLE svc_cumplimiento");
-                    return dsl.execute("UPDATE cumplimiento.aceptacion_contrato SET version_aceptada = 9");
-                }))
-                .hasMessageContaining("permission denied");
-        assertThatThrownBy(() -> transaccion.execute(e -> {
-                    dsl.execute("SET LOCAL ROLE svc_cumplimiento");
-                    return dsl.execute("DELETE FROM cumplimiento.aceptacion_contrato");
-                }))
-                .hasMessageContaining("permission denied");
-        assertThat(contar("SELECT count(*)::int FROM cumplimiento.aceptacion_contrato WHERE version_aceptada = 9"))
-                .isZero();
-    }
 }

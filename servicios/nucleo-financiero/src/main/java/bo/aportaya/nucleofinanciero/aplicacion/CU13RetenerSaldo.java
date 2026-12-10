@@ -66,7 +66,7 @@ public class CU13RetenerSaldo {
     public SalidaRetencion retener(EntradaRetencion entrada, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             exigirTitular(dsl, entrada.cuentaBilleteraId(), ctx);
-            exigirNoSerDeRetiro(entrada);
+            CuerpoDeRetencion.exigirNoSerDeRetiro(entrada);
             return retenerDentroDe(dsl, entrada, ctx);
         });
     }
@@ -80,7 +80,7 @@ public class CU13RetenerSaldo {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             exigirTitular(dsl, entrada.cuentaBilleteraId(), ctx);
-            exigirNoSerDeRetiro(entrada);
+            CuerpoDeRetencion.exigirNoSerDeRetiro(entrada);
             String huella = CuerpoDeRetencion.huella(entrada);
             var previa = idempotencia.buscar(dsl, ctx.usuarioId(), OPERACION, clave, huella);
             if (previa.isPresent()) {
@@ -101,16 +101,6 @@ public class CU13RetenerSaldo {
                     ahora);
             return salida;
         });
-    }
-
-    /** F1.L4.M21: la retencion de un retiro la crea el retiro; por el endpoint nacerla sin vencimiento y sin orden la dejaria presa. */
-    private static void exigirNoSerDeRetiro(EntradaRetencion entrada) {
-        if (entrada.referenciaTipo()
-                .filter(RetencionRepositorio.REFERENCIA_DE_RETIRO::equals)
-                .isPresent()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(13, 2), "La retencion de un retiro la crea el retiro, no se pide por separado.");
-        }
     }
 
     private void exigirTitular(DSLContext dsl, UUID cuentaId, ContextoSesion ctx) {
@@ -142,18 +132,8 @@ public class CU13RetenerSaldo {
                             entrada.monto().toString()));
         }
 
-        Optional<OffsetDateTime> expira;
-        try {
-            // F1.L4.M21: la retencion de un retiro no vence mientras su orden este viva (R-BIL-38).
-            expira = entrada.referenciaTipo()
-                            .filter(RetencionRepositorio.REFERENCIA_DE_RETIRO::equals)
-                            .isPresent()
-                    ? Optional.empty()
-                    : VigenciaDeRetencion.resolver(
-                            motivo, entrada.expiraEn(), retenciones.diasDeVigencia(dsl, cuenta.id()), ahora);
-        } catch (IllegalArgumentException fechaMala) {
-            throw new ErrorDeNegocio(CodigoError.de(13, 2), fechaMala.getMessage());
-        }
+        Optional<OffsetDateTime> expira =
+                CuerpoDeRetencion.expiraDe(entrada, motivo, retenciones.diasDeVigencia(dsl, cuenta.id()), ahora);
 
         UUID retencionId = retenciones.retener(
                 dsl,
