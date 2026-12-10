@@ -19,6 +19,7 @@ import bo.aportaya.publicidad.aplicacion.CU141CalificarCompra;
 import bo.aportaya.publicidad.aplicacion.CU142SugerirAlSocio;
 import bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.NoEncontrado;
+import bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -69,6 +70,9 @@ class RecursoAjenoDeResenasWebTest {
 
     @MockitoBean
     private CU142SugerirAlSocio cu142;
+
+    @MockitoBean
+    private PropiedadDeAnunciante propiedad;
 
     private static final String RESENA = "{\"estrellasProducto\":5,\"estrellasSocio\":4,\"texto\":\"Rico\"}";
 

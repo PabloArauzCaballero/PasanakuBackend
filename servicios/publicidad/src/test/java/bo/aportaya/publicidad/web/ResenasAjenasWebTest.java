@@ -21,6 +21,7 @@ import bo.aportaya.publicidad.aplicacion.CU142SugerirAlSocio;
 import bo.aportaya.publicidad.aplicacion.CU142SugerirAlSocio.SugerenciaVista;
 import bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.NoEncontrado;
+import bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
@@ -82,6 +83,9 @@ class ResenasAjenasWebTest {
 
     @MockitoBean
     private CU142SugerirAlSocio cu142;
+
+    @MockitoBean
+    private PropiedadDeAnunciante propiedad;
 
     private static ResenaVista resena(Optional<String> respuesta) {
         return new ResenaVista(
