@@ -78,6 +78,12 @@ public class CU30CotizarComision {
 
     @Transactional
     public SalidaCotizacion cotizar(EntradaCotizacion entrada, ContextoSesion ctx) {
+        // AP-CU30-06 · D21: la comision es un porcentaje unico, sin descuentos ni exenciones. Ningun cliente rebaja el
+        // precio que paga otro: el descuento no es un dato que mande quien llama.
+        if (entrada.descuento().filter(d -> d.monto().signum() > 0).isPresent()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(30, 6), "La comision no admite descuentos: es un porcentaje unico.");
+        }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {

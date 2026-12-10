@@ -18,6 +18,7 @@
 #   AP-CU30-03  COTIZACION_VENCIDA     · el precio que se acepta tiene que ser el visto
 #   AP-CU30-04  METODO_INCOHERENTE     · metodo de calculo sin sus valores (R-TAR-03).
 #                                        No esta en el CU: lo exige ck_concepto_metodo
+#   AP-CU30-06  DESCUENTO_NO_ADMITIDO  · D21: la comision es un porcentaje unico, sin descuentos ni exenciones
 #   AP-CU30-05  TIPO_DE_CAMBIO_NO_DISPONIBLE · el importe viene en otra moneda que la del tarifario y no hay
 #                                        tipo de cambio OFICIAL (BCB) valido: sin cotizacion, de otra fuente, futura
 #                                        o vencida. No se cobra con un valor inventado (D14, 2026-12-08)
@@ -26,6 +27,7 @@
 #   AP-CU31-01  DEVENGO_DUPLICADO      · ese hecho ya devengo esa comision (R-TAR-04)
 #   AP-CU31-02  COTIZACION_VENCIDA     · hay que recalcular antes de devengar
 #   AP-CU31-03  COBRO_FALLIDO          · tras los reintentos pasa a cuenta por cobrar
+#   AP-CU31-05  EXENCION_NO_ADMITIDA   · D21: sin descuentos ni exenciones (descuento > 0 o exentoTotal)
 #   AP-CU31-04  SIN_CUENTA_DE_INGRESO  · el concepto no tiene cuenta contable mapeada
 #
 # CU-32 · Emitir factura electronica
@@ -68,10 +70,16 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 2.0.0
+  version: 2.1.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.1.0 (2026-12-10) · D21, H3.S8.M3 (Pablo, a confirmar): «sin descuentos ni exenciones». `cotizarComision` rechaza con 422
+    `AP-CU30-06` un `descuento` mayor que cero, y `devengarComision` con 422 `AP-CU31-05` un `descuento` mayor que cero o
+    `exentoTotal = true`; antes se aceptaban y rebajaban el precio. COMPATIBLE EN FORMA (los campos siguen en el esquema,
+    descritos como RETIRADOS; lo que cambia es el rechazo): se quitan en la proxima version mayor, fecha de retiro 2027-03-01.
 
 
     1.1.0 (2026-12-02) · EJEC-7b (B-10, regla 91.1.2): `moneda` al lado de los importes que viajaban sin ella
@@ -646,7 +654,7 @@ components:
           type: [string, 'null']
           format: uuid
           description: si viene y el grupo tiene tarifa congelada, manda el snapshot (R-TAR-07)
-        descuento: { $ref: '#/components/schemas/Dinero' }
+        descuento: { allOf: [{ $ref: '#/components/schemas/Dinero' }], description: 'RETIRADO (D21): un descuento mayor que cero se rechaza con AP-CU30-06.' }
         segmentoCodigo:
           type: [string, 'null']
           description: >-
@@ -681,11 +689,11 @@ components:
         referenciaId:      { type: string, format: uuid }
         usuarioObligadoId: { type: string, format: uuid }
         grupoId:   { type: [string, 'null'], format: uuid }
-        descuento: { $ref: '#/components/schemas/Dinero' }
+        descuento: { allOf: [{ $ref: '#/components/schemas/Dinero' }], description: 'RETIRADO (D21): un descuento mayor que cero se rechaza con AP-CU31-05.' }
         exentoTotal:
           type: boolean
           default: false
-          description: exencion del 100%; se devenga en cero y queda quien lo autorizo
+          description: RETIRADO (D21). true se rechaza con AP-CU31-05; ya no hay exenciones
     SalidaDevengo:
       type: object
       additionalProperties: false

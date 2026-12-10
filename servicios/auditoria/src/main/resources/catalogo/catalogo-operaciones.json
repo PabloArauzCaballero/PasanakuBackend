@@ -60787,10 +60787,10 @@
         },
         {
           "nombre": "descuento",
-          "tipo": "Dinero",
+          "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo descuento de la operación"
+          "descripcion": "RETIRADO (D21): un descuento mayor que cero se rechaza con AP-CU30-06."
         },
         {
           "nombre": "segmentoCodigo",
@@ -60868,10 +60868,7 @@
         "moneda": {}
       },
       "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "descuento": {
-        "monto": {},
-        "moneda": {}
-      },
+      "descuento": "Ejemplo de texto",
       "segmentoCodigo": "valor"
     },
     "payloadRespuesta": {
@@ -61091,17 +61088,17 @@
         },
         {
           "nombre": "descuento",
-          "tipo": "Dinero",
+          "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo descuento de la operación"
+          "descripcion": "RETIRADO (D21): un descuento mayor que cero se rechaza con AP-CU31-05."
         },
         {
           "nombre": "exentoTotal",
           "tipo": "boolean",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "exencion del 100%; se devenga en cero y queda quien lo autorizo"
+          "descripcion": "RETIRADO (D21). true se rechaza con AP-CU31-05; ya no hay exenciones"
         }
       ]
     },
@@ -61152,10 +61149,7 @@
       "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "usuarioObligadoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "descuento": {
-        "monto": {},
-        "moneda": {}
-      },
+      "descuento": "Ejemplo de texto",
       "exentoTotal": true
     },
     "payloadRespuesta": {

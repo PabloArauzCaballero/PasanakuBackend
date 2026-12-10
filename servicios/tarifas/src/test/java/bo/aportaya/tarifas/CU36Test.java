@@ -58,7 +58,7 @@ class CU36Test extends BaseDeTarifas {
 
     @Test
     @DisplayName(
-            "Dado un usuario con tres grupos completados y un segmento que exige tres · Cuando cotiza una comisión · Entonces la cotizacion_comision guarda el segmento aplicado · Y el precio es el del segmento, no el base")
+            "Dado un usuario con tres grupos completados y un segmento que exige tres · Cuando cotiza una comisión · Entonces la cotizacion_comision guarda el segmento aplicado · Y el precio es el base: sin descuentos (D21)")
     void criterio1() {
         var e = escenario();
         String codigoSegmento = "FIEL-" + corto();
@@ -76,7 +76,7 @@ class CU36Test extends BaseDeTarifas {
                         UUID.randomUUID(),
                         bob("10000.00"),
                         Optional.empty(),
-                        Optional.of(bob("10.00")),
+                        Optional.empty(),
                         Optional.of(elegido)),
                 e.ctx()));
 
@@ -89,8 +89,8 @@ class CU36Test extends BaseDeTarifas {
                         "SELECT count(*)::int FROM tarifas.cotizacion_comision WHERE id = ? AND desglose::text LIKE '%SEGMENTO%'",
                         salida.cotizacionId()))
                 .isEqualTo(1);
-        // 30,00 de base menos 10,00 del beneficio: el precio es el del segmento.
-        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("20.00"));
+        // D21 (plan F3.S8.M5): sin descuentos ni exenciones. El segmento se REGISTRA, no rebaja: el precio es el base.
+        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("30.00"));
     }
 
     @Test
@@ -203,8 +203,7 @@ class CU36Test extends BaseDeTarifas {
     @Test
     @DisplayName("cuadre: la suma de debitos iguala la de creditos, al centavo")
     void cuadre() {
-        // El descuento del segmento se resta al centavo, y nunca deja la comision en
-        // negativo: un beneficio mal configurado no genera un credito a favor.
+        // Sin descuentos (D21): la comision es el porcentaje unico y el total nunca es negativo.
         var e = escenario();
 
         var salida = transaccion.execute(t -> cotizacionCU.cotizar(
@@ -216,12 +215,12 @@ class CU36Test extends BaseDeTarifas {
                         UUID.randomUUID(),
                         bob("10000.00"),
                         Optional.empty(),
-                        Optional.of(bob("999.00")),
+                        Optional.empty(),
                         Optional.empty()),
                 e.ctx()));
 
         assertThat(salida.montoComision()).isEqualByComparingTo(bob("30.00"));
-        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("0.00"));
+        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("30.00"));
         assertThat(salida.montoTotal().monto().signum()).isNotNegative();
     }
 
