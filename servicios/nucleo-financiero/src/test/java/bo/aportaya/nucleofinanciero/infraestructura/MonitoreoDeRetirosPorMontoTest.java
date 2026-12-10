@@ -33,7 +33,8 @@ class MonitoreoDeRetirosPorMontoTest {
     }
 
     @Test
-    @DisplayName("invalido: sin monto cargado no hay regla de monto (no se inventa un umbral) y uno mal formado no arranca")
+    @DisplayName(
+            "invalido: sin monto cargado no hay regla de monto (no se inventa un umbral) y uno mal formado no arranca")
     void sinValor() {
         assertThat(new MonitoreoDeRetirosPorMonto("").evaluar(UUID.randomUUID(), bob("999999.00")))
                 .isEmpty();

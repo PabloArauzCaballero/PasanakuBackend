@@ -22,8 +22,8 @@ class ReclamoPropioResilienciaTest extends BaseDeCumplimiento {
 
     private static final String TEXTO = "Mi calificacion no refleja el pago que hice el dia 5; pido que se revise.";
 
-    private final ReclamoDeLaPersona propio = new ReclamoDeLaPersona(
-            new Datos(dsl), new ReclamoPropioRepositorio(), reclamoCU);
+    private final ReclamoDeLaPersona propio =
+            new ReclamoDeLaPersona(new Datos(dsl), new ReclamoPropioRepositorio(), reclamoCU);
 
     private ContextoSesion de(UUID usuario) {
         return ContextoSesion.de(
