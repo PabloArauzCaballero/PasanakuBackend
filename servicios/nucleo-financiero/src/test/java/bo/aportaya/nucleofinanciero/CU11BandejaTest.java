@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -71,8 +72,8 @@ class CU11BandejaTest extends BaseDeBilletera {
 
     private BandejaDeRetiros.Pagina pagina(
             ContextoSesion ctx, Optional<OffsetDateTime> fecha, Optional<UUID> id, int limite) {
-        var bandeja = new BandejaDeRetiros(new Datos(dsl), new BandejaDeRetirosRepositorio());
-        return transaccion.execute(t -> bandeja.enRevision(fecha, id, limite, ctx));
+        var bandeja = new BandejaDeRetiros(new Datos(dsl), new BandejaDeRetirosRepositorio(), Reloj.delSistema());
+        return transaccion.execute(t -> bandeja.enRevision(fecha, id, limite, ctx, "10.0.0.11"));
     }
 
     @Test
@@ -155,5 +156,64 @@ class CU11BandejaTest extends BaseDeBilletera {
                 .isInstanceOf(ErrorDeNegocio.class)
                 .satisfies(
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU11-14"));
+    }
+
+    private int rastros(UUID consultor, UUID afectado) {
+        return ((Number) dsl.fetchValue(
+                        """
+                        SELECT count(*) FROM comun.registro_acceso_datos
+                         WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+                           AND tipo_dato = 'HISTORIAL_PAGOS' AND operacion = 'LECTURA'
+                        """,
+                        consultor,
+                        afectado))
+                .intValue();
+    }
+
+    @Test
+    @DisplayName("D9 · Dadas dos ordenes de la misma persona en la bandeja · Cuando el aprobador la recorre · Entonces"
+            + " queda UNA fila de rastro por persona listada, con origen y sin importes")
+    void dejaUnaFilaDeRastroPorPersonaListada() {
+        Solicitante s = solicitante();
+        pedirGrande(s, "rastro-0");
+        pedirGrande(s, "rastro-1");
+        ContextoSesion aprobador = operador(fixtura.usuario());
+
+        pagina(aprobador, Optional.empty(), Optional.empty(), 10);
+
+        assertThat(rastros(aprobador.usuarioId(), s.usuario())).isEqualTo(1);
+        String fila = (String) dsl.fetchValue(
+                "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r"
+                        + " WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                aprobador.usuarioId(),
+                s.usuario());
+        assertThat(fila).contains("10.0.0.11").contains("CU-11").doesNotContain("6000");
+    }
+
+    @Test
+    @DisplayName("D9 · Dada una bandeja vacia · Cuando se recorre · Entonces no se escribe rastro (no se leyo a nadie)")
+    void sinResultadosNoHayRastro() {
+        ContextoSesion aprobador = operador(fixtura.usuario());
+        pagina(aprobador, Optional.empty(), Optional.empty(), 10);
+        assertThat(((Number) dsl.fetchValue(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
+                                aprobador.usuarioId()))
+                        .intValue())
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("D9 · Dada una peticion sin origen · Cuando se lee la bandeja · Entonces la lectura falla cerrada y"
+            + " no deja rastro")
+    void sinOrigenNoSeLee() {
+        Solicitante s = solicitante();
+        pedirGrande(s, "rastro-sin-origen");
+        ContextoSesion aprobador = operador(fixtura.usuario());
+        var bandeja = new BandejaDeRetiros(new Datos(dsl), new BandejaDeRetirosRepositorio(), Reloj.delSistema());
+
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> bandeja.enRevision(Optional.empty(), Optional.empty(), 10, aprobador, " ")))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(rastros(aprobador.usuarioId(), s.usuario())).isZero();
     }
 }
