@@ -26,7 +26,7 @@ const ESTADO: Record<Incidente['estado'], string> = { abierto: 'Abierto', cerrad
         @if (carga().tipo !== 'sin-fuente') { <ap-boton acciones variante="fantasma" icono="recarga" [deshabilitado]="incidentes.isLoading()" (pulsado)="incidentes.reload()">Actualizar</ap-boton> }
       </ap-cabecera-de-pagina>
       <ap-cifras-de-sistemas etiqueta="Resumen de incidentes" [cifras]="cifras()" [carga]="carga()" />
-      <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por código, título, severidad, estado, etapa o sistema afectado." [exportables]="exportables" nombreDeRegistros="incidentes" [textoVacio]="t.vacio" explicacionVacio="Cuando se declare un incidente, aparece acá con su severidad." (reintentar)="incidentes.reload()">
+      <ap-listado [exportable]="true" [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por código, título, severidad, estado, etapa o sistema afectado." [exportables]="exportables" nombreDeRegistros="incidentes" [textoVacio]="t.vacio" explicacionVacio="Cuando se declare un incidente, aparece acá con su severidad." (reintentar)="incidentes.reload()">
         <ng-template #celda let-f let-c="columna">
           @switch (c.clave) {
             @case ('estado') { <ap-chip-estado [tono]="f.estado === 'abierto' ? 'aviso' : 'ok'">{{ estadoDe(f) }}</ap-chip-estado> }

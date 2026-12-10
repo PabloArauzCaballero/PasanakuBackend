@@ -93,6 +93,14 @@ export function darDeBajaUsuarioInterno(http: HttpClient, gateway: string, usuar
 }
 
 /** Los tres actos con servicio propio, listos para inyectar en un componente. */
+/** F1.L6.M09 · el permiso que abre la exportación del personal (la arma el servidor y deja rastro por persona). */
+export const PERMISO_DE_EXPORTAR_PERSONAL = 'USUARIOS_INTERNOS_EXPORTAR'
+
+/** `GET /usuarios-internos/exportacion`: el CSV lo arma `identidad`; el navegador solo lo baja. Sin correo ni teléfono. */
+export function exportarUsuariosInternos(http: HttpClient, gateway: string): Observable<string> {
+  return http.get(`${gateway}/usuarios-internos/exportacion`, { responseType: 'text' })
+}
+
 export function accionesDeAccesos() {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
@@ -101,6 +109,7 @@ export function accionesDeAccesos() {
     revocar: (asignacionId: string, entrada: EntradaRevocacionDeRol) => revocarAsignacionDeRol(http, gateway, asignacionId, entrada),
     darDeBaja: (usuarioId: string, entrada: EntradaBajaUsuarioInterno) => darDeBajaUsuarioInterno(http, gateway, usuarioId, entrada),
     paginaDeUsuarios: (cursor: CursorDeUsuarios | null) => paginaDeUsuariosInternos(http, gateway, cursor),
+    exportar: () => exportarUsuariosInternos(http, gateway),
   }
 }
 

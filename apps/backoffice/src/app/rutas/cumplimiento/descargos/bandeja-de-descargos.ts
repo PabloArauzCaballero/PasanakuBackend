@@ -42,7 +42,7 @@ const EXPORTABLES: ColumnaExportable<ResumenDeDescargoPendiente>[] = [
   imports: [MarcoDeCumplimiento, ListadoDeBandeja, AccionesDeFila, ChipEstado],
   template: `
     <ap-marco-de-cumplimiento [titulo]="t.titulo" [proposito]="t.proposito" icono="balanza">
-      <ap-listado-de-bandeja recursoDeExportacion="cumplimiento-descargos" [titulo]="t.tabla" [columnas]="COLUMNAS" [bandeja]="bandeja" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="descargos" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" ayudaDeBusqueda="Busca por expediente, tipo, severidad o estado en la página cargada: el servidor no admite búsqueda.">
+      <ap-listado-de-bandeja [titulo]="t.tabla" [columnas]="COLUMNAS" [bandeja]="bandeja" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="descargos" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" ayudaDeBusqueda="Busca por expediente, tipo, severidad o estado en la página cargada: el servidor no admite búsqueda.">
         <ng-template #celda let-d let-columna="columna">
           @switch (columna.clave) {
             @case ('tipo') { {{ nombre(tipos, d.tipo) }} }
