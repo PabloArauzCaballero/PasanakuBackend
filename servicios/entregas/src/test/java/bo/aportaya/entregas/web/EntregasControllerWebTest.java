@@ -186,5 +186,26 @@ class EntregasControllerWebTest {
                     .andExpect(jsonPath("$.codigo").value("AP-CU22-11"));
             verifyNoInteractions(cu22);
         }
+
+        @Test
+        @DisplayName("D35 · con el permiso, refondear a mano responde 410 AP-CU22-25 y no llega al caso de uso")
+        void refondearRetirado() throws Exception {
+            mvc.perform(post("/entregas/{id}/refondeo", ENTREGA)
+                            .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
+                            .header("Idempotency-Key", java.util.UUID.randomUUID().toString()))
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU22-25"));
+            verifyNoInteractions(cu22);
+        }
+
+        @Test
+        @DisplayName("D35 · sin el permiso, ni fondear ni refondear llegan al 410: 403")
+        void sinPermisoEs403() throws Exception {
+            mvc.perform(post("/entregas/{id}/refondeo", ENTREGA)
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER"))
+                            .header("Idempotency-Key", java.util.UUID.randomUUID().toString()))
+                    .andExpect(status().isForbidden());
+            verifyNoInteractions(cu22);
+        }
     }
 }

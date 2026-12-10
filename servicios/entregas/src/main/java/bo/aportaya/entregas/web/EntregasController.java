@@ -167,44 +167,26 @@ public class EntregasController implements EntregasApi {
                 "La entrega ya no se cierra a mano: queda entregada al acreditarse el desembolso.");
     }
 
-    /** Recibir mesa es recibir el pozo completo: el importe lo afirma aportes, no el cliente. */
+    /**
+     * D35 (supuesto a confirmar con Pablo): con la saga {@code entrega-automatica} encendida (ACH interbancario) el pozo lo
+     * mide el sistema al cobrarse el turno; nadie lo fondea a mano. Responde 410 sin efecto (contrato 5.1.0).
+     */
+    @Deprecated
     @Override
     @Permiso("ENTREGA_EJECUTAR")
     public ResponseEntity<SalidaFondeoDelPozo> fondearPozo(UUID idempotencyKey, EntradaFondeoDelPozo cuerpo) {
-        Traza.marcarCasoDeUso("CU-22", cuerpo.getTurnoId().toString());
-
-        var salida = pozo.fondear(
-                new CU22EntregarPozoCompleto.Entrada(
-                        cuerpo.getGrupoId(),
-                        cuerpo.getPeriodoId(),
-                        cuerpo.getTurnoId(),
-                        cuerpo.getCupoId(),
-                        cuerpo.getBeneficiarioId(),
-                        cuerpo.getMetodoDesembolso().getValue(),
-                        cuerpo.getFechaProgramada(),
-                        ClaveIdempotencia.deHecho("fondeo", idempotencyKey).valor()),
-                sesion.actual());
-
-        var c = salida.cifras();
-        var respuesta = new SalidaFondeoDelPozo();
-        respuesta.setEntregaId(salida.entregaId());
-        respuesta.setFondeoId(salida.fondeoId());
-        respuesta.setEstado(SalidaFondeoDelPozo.EstadoEnum.fromValue(salida.estadoDelFondeo()));
-        respuesta.setPozo(MapeoDeEntregas.dinero(c.pozo()));
-        respuesta.setConfirmado(MapeoDeEntregas.dinero(c.confirmado()));
-        respuesta.setCubiertoMutual(MapeoDeEntregas.dinero(c.cubiertoMutual()));
-        respuesta.setPendiente(MapeoDeEntregas.dinero(c.pendiente()));
-        respuesta.setEsNuevo(salida.esNuevo());
-        return ResponseEntity.status(salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK)
-                .body(respuesta);
+        throw new OperacionRetirada(
+                CodigoError.de(22, 24),
+                "El pozo ya no se fondea a mano: lo mide el sistema cuando se cobra el turno.");
     }
 
-    /** R4-17 · el refondeo es una escritura explicita, con su permiso; la lectura del fondeo es consultarEntrega. */
+    /** D35: el refondeo tambien lo hace el barrido de la saga cuando llega un aviso nuevo. 410 sin efecto (5.1.0). */
+    @Deprecated
     @Override
     @Permiso("ENTREGA_EJECUTAR")
     public ResponseEntity<SalidaFondeoDelPozo> refondearPozo(UUID entregaId, UUID idempotencyKey) {
-        Traza.marcarCasoDeUso("CU-22", entregaId.toString());
-        var salida = pozo.refondear(entregaId, idempotencyKey.toString(), sesion.actual());
-        return ResponseEntity.ok(MapeoDeEntregas.refondeo(salida));
+        throw new OperacionRetirada(
+                CodigoError.de(22, 25),
+                "El pozo ya no se vuelve a medir a mano: lo vuelve a medir el sistema cuando llega un aviso nuevo.");
     }
 }

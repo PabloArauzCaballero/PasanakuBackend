@@ -102,6 +102,15 @@ DE_DESARROLLO = {
     # emitir desembolso). La fecha es decision de Pablo registrada por el orquestador; despues de ella, sin
     # evidencia step-up el acto se rechaza. Igual que el default de cada application.yml.
     "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
+    # D35 (Pablo, 2026-12-10): el desembolso es una transferencia interbancaria (ACH). En desarrollo el banco es un DOBLE
+    # (AchInterbancariaSimulada) y la saga entrega-automatica queda ENCENDIDA; el UUID es el de la fila ACH_INTERBANCARIA
+    # del catalogo minimo de proveedores (identificador estable de la semilla). SINTETICO: el secreto de firma no es de nadie.
+    "ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA": "true",
+    "ENTREGAS_METODO_DESEMBOLSO": "ACH_INTERBANCARIA",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_ID": "a0c00000-0000-4000-8000-000000000001",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO": "true",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "ach-simulado-local-no-es-el-de-produccion-0001",
+    "ENTREGAS_ACH_SIMULADO_HABILITADO": "true",
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "",
@@ -339,6 +348,16 @@ COMUNES_DESPLEGADO = {
     # R10-20: SIN omision (`${X}` a secas, Coolify la pide siempre): la fecha la decide Pablo (P-18) y un valor
     # inventado por el compose seria el mismo defecto que la omision del application.yml (regla 90.3.4).
     "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "${ENTREGAS_STEP_UP_EXIGIDO_DESDE}",
+    # D35: TEST y produccion comparten este archivo, asi que el desembolso automatico nace APAGADO (`:-false`) y se enciende
+    # por entorno en TEST (`ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA=true`, el ACH simulado, el secreto y el UUID de la fila
+    # ACH_INTERBANCARIA de ESE entorno: `SELECT id FROM aportes.proveedor_pago WHERE codigo = 'ACH_INTERBANCARIA'`).
+    # En produccion encenderlo hace que entregas NO arranque (GuardiaDelDesembolsoSimulado): no hay proveedor real.
+    "ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA": "${ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA:-false}",
+    "ENTREGAS_METODO_DESEMBOLSO": "${ENTREGAS_METODO_DESEMBOLSO:-}",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_ID": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_ID:-}",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:-false}",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO:-}",
+    "ENTREGAS_ACH_SIMULADO_HABILITADO": "${ENTREGAS_ACH_SIMULADO_HABILITADO:-false}",
 }
 
 DE_ENTORNO = {
