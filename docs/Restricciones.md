@@ -3229,6 +3229,7 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-15 | Un abono de recuperación por deuda y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-29 Devolver los aportes del fondo de garantía]] (sin escritor todavía: F2 garantía) |
 | R-GAR-16 | El descargo, su historial y su evidencia los lee solo el titular del expediente o quien lo gestiona; el imputado presenta su descargo pero no lo resuelve: el estado lo cambia un rol privilegiado o el sistema, y nunca queda el imputado como quien resolvió | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-17 | La apelación de un descargo rechazado no la resuelve el imputado ni quien resolvió ese descargo (cuatro ojos reales) | Debido proceso (regla 91.4, 91.2.5; F1.S2.M1) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-18 | Todo importe de las tablas de garantía que sobreviven al modelo A (deuda, subrogación, abono de recuperación, movimiento del fondo, castigo y quita) es mayor o igual que cero: el signo lo da el tipo o la cuenta, no el número | Dinero (regla 91.2.2; F1.L2.M11) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -3429,6 +3430,42 @@ DROP TRIGGER IF EXISTS tg_apelacion_sancion_cuatro_ojos ON apelacion_sancion;
 CREATE TRIGGER tg_apelacion_sancion_cuatro_ojos
   BEFORE INSERT OR UPDATE ON apelacion_sancion
   FOR EACH ROW EXECUTE FUNCTION fn_gar_apelacion_cuatro_ojos();
+
+-- R-GAR-18 · importes de garantía >= 0 (F1.L2.M11, regla 91.2.2). El signo lo da el tipo de movimiento o la cuenta, nunca el
+-- número. Solo las tablas que sobreviven al modelo A (el aval y el respaldo se retiran: no se endurecen). Con chequeo previo
+-- (como R-BIL-29): sobre una base con filas negativas `aplicar` corta con el conteo y la consulta que las lista, en vez de
+-- un error genérico. Se agrega SOLO si no existe (no se reescribe en cada aplicación).
+DO $r_gar_18$
+DECLARE
+  v_par TEXT[];
+  v_negativas BIGINT;
+  v_pares TEXT[][] := ARRAY[
+    ['deuda_participante', 'capital_original'], ['deuda_participante', 'recargos_acumulados'],
+    ['deuda_participante', 'total_abonado'],
+    ['subrogacion', 'monto_subrogado'],
+    ['abono_recuperacion', 'monto'], ['abono_recuperacion', 'aplicado_a_capital'],
+    ['abono_recuperacion', 'aplicado_a_recargos'], ['abono_recuperacion', 'saldo_resultante'],
+    ['movimiento_fondo', 'monto'], ['movimiento_fondo', 'saldo_resultante'],
+    ['castigo_deuda', 'monto_castigado'],
+    ['acuerdo_quita', 'monto_original'], ['acuerdo_quita', 'monto_a_pagar'], ['acuerdo_quita', 'monto_condonado']];
+  v_i INT;
+  v_tabla TEXT;
+  v_col TEXT;
+  v_nombre TEXT;
+BEGIN
+  FOR v_i IN 1 .. array_length(v_pares, 1) LOOP
+    v_tabla := v_pares[v_i][1];
+    v_col := v_pares[v_i][2];
+    v_nombre := 'ck_' || v_tabla || '_' || v_col || '_no_negativo';
+    CONTINUE WHEN EXISTS (SELECT 1 FROM pg_constraint WHERE conname = v_nombre AND connamespace = 'garantia'::regnamespace);
+    EXECUTE format('SELECT count(*) FROM garantia.%I WHERE %I < 0', v_tabla, v_col) INTO v_negativas;
+    IF v_negativas > 0 THEN
+      RAISE EXCEPTION 'R-GAR-18: % fila(s) de garantia.% con % negativo; no se crea %. Listarlas: SELECT * FROM garantia.% WHERE % < 0',
+        v_negativas, v_tabla, v_col, v_nombre, v_tabla, v_col;
+    END IF;
+    EXECUTE format('ALTER TABLE garantia.%I ADD CONSTRAINT %I CHECK (%I >= 0)', v_tabla, v_nombre, v_col);
+  END LOOP;
+END $r_gar_18$;
 ```
 
 ---
@@ -3684,7 +3721,7 @@ END $$;
 | R-ORG-03 | **RETIRADA (D25, H5.S1.M3):** Un contrato firmado no se modifica: se emite versión nueva | Evidencia oponible | [[CU-91 Firmar y rescindir el contrato de organizador]] |
 | R-ORG-04 | Una evaluación de desempeño por organizador y período | Trazabilidad | [[CU-92 Evaluar el desempeño del organizador]] |
 | R-ORG-05 | Una apelación por sanción, resuelta por quien no la aplicó | Debido proceso | [[CU-93 Sancionar al organizador y resolver su apelación]] |
-| R-ORG-06 | Las acciones sensibles exigen confirmación humana | Control interno | [[CU-95 Definir una regla de automatización]] |
+| R-ORG-06 | Solo escalar a cobranza (el paso hacia la sanción) exige confirmación humana; entrega, cobro, mora y liquidación corren solas con las barreras de la operación (F2.M8) | Control interno | [[CU-95 Definir una regla de automatización]] |
 | R-ORG-07 | Una tarea automatizada por clave de idempotencia | Integridad | [[CU-96 Programar y ejecutar una tarea automatizada]] |
 | R-ORG-08 | **RETIRADA (D25, H5.S1.M3):** Cada resolución de una habilitación se conserva íntegra, con motivo y revisión, y la revisión es un registro nuevo | Debido proceso · Evidencia oponible | [[CU-90 Postular a organizador y habilitarse]] |
 
@@ -3731,11 +3768,10 @@ ALTER TABLE sancion_organizador
   ADD CONSTRAINT ck_sancion_org_vigencia CHECK (
         vigente_hasta IS NULL OR vigente_hasta > vigente_desde);
 
--- R-ORG-06 · lo que mueve dinero o afecta derechos no se automatiza solo
+-- R-ORG-06 · lo que desemboca en una sancion no se automatiza solo (F2.M8: entrega, cobro, mora y liquidacion ya no se confirman a mano)
 ALTER TABLE regla_automatizacion
   ADD CONSTRAINT ck_regla_confirmacion_humana CHECK (
-        accion NOT IN ('PROPONER_COBRO', 'PROPONER_ENTREGA',
-                       'PROPONER_SANCION', 'PROPONER_COBERTURA')
+        accion <> 'ESCALAR_COBRANZA'
      OR requiere_confirmacion_humana),
   ADD CONSTRAINT ck_regla_prioridad CHECK (prioridad BETWEEN 1 AND 99);
 

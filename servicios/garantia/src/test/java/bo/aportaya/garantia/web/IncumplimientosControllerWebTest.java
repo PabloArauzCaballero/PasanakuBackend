@@ -64,6 +64,9 @@ class IncumplimientosControllerWebTest {
     private CU25DeclararIncumplimiento cu25;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.AdministradorDelGrupo administradorDelGrupo;
+
+    @MockitoBean
     private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
 
     @MockitoBean
@@ -101,7 +104,7 @@ class IncumplimientosControllerWebTest {
                             true));
 
             mvc.perform(post("/incumplimientos")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(declaracion()))
@@ -121,7 +124,7 @@ class IncumplimientosControllerWebTest {
                             EXPEDIENTE, "EXP-2026-000123", "ABIERTO", null, false));
 
             mvc.perform(post("/incumplimientos")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(declaracion()))
@@ -229,7 +232,7 @@ class IncumplimientosControllerWebTest {
             reclamoQueFrena(27);
 
             mvc.perform(post("/incumplimientos/{id}/restriccion", EXPEDIENTE)
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"nivel\":\"LIMITADO\",\"motivo\":\"Deuda sin regularizar\"}"))
                     .andExpect(status().isUnprocessableEntity())

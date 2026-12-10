@@ -7,6 +7,7 @@ import bo.aportaya.identidad.dominio.DocumentoDeIdentidad;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.identidad.infraestructura.EmisorParaKyc;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;

@@ -64,8 +64,7 @@ class CUIndicadoresDeGarantiaTest extends BaseDeGarantia {
         UUID usuario = fixtura.usuario();
         var escenario = fixtura.escenario(usuario);
         ContextoSesion gestor = contextoDe(fixtura.usuario());
-        UUID politica = fixtura.politica(escenario.grupoId(), "100.00", "5000.00", "5000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(escenario.grupoId(), politica, saldo);
+        UUID fondo = fixtura.fondo(escenario.grupoId(), saldo);
         fixtura.aportarAlFondo(fondo, escenario.participanteId(), saldo, saldo);
         var expediente = transaccion.execute(t -> expedienteCU.declarar(
                 new EntradaDeclaracion(
@@ -152,8 +151,7 @@ class CUIndicadoresDeGarantiaTest extends BaseDeGarantia {
         UUID usuario = fixtura.usuario();
         var escenario = fixtura.escenario(usuario);
         ContextoSesion gestor = contextoDe(fixtura.usuario());
-        UUID politica = fixtura.politica(escenario.grupoId(), "100.00", "5000.00", "5000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(escenario.grupoId(), politica, "5000.00", moneda);
+        UUID fondo = fixtura.fondo(escenario.grupoId(), "5000.00", moneda);
         dslFixtura.execute(
                 """
                 INSERT INTO garantia.movimiento_fondo

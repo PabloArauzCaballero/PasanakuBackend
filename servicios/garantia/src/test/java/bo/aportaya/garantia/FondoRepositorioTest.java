@@ -29,8 +29,7 @@ class FondoRepositorioTest extends BaseDeGarantia {
 
     private UUID fondo() {
         var escenario = fixtura.escenario(fixtura.usuario());
-        UUID politica = fixtura.politica(escenario.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        return fixtura.fondo(escenario.grupoId(), politica, "200.00");
+        return fixtura.fondo(escenario.grupoId(), "200.00");
     }
 
     private Optional<UUID> registrar(UUID fondo, UUID participante, String clave) {

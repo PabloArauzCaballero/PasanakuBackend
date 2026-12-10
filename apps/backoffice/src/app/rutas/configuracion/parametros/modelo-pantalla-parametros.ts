@@ -33,3 +33,19 @@ export function validarBorrador(p: FormaDelParametro, b: Borrador, t: TextosDeVa
   if (!/^\d{4}-\d{2}-\d{2}$/.test(b['fecha']) || Number.isNaN(Date.parse(`${b['fecha']}T00:00:00Z`))) errores['fecha'] = t.fechaInvalida
   return errores
 }
+
+/**
+ * Un parámetro se congela al INICIAR el grupo (R-TAR-17, `grupos.grupo_iniciado`: ABIERTO_A_INSCRIPCION → CONFORMADO).
+ * Un cambio aprobado rige solo para los grupos que todavía no iniciaron; los demás conservan lo congelado.
+ */
+export const ESTADOS_POR_INICIAR = ['BORRADOR', 'ABIERTO_A_INSCRIPCION'] as const
+export const ESTADOS_QUE_CONSERVAN = ['CONFORMADO', 'ACTIVO', 'EN_CURSO', 'SUSPENDIDO'] as const
+
+type GrupoConEstado = { estado: string }
+
+/** Reparte los grupos: los que recibirán un cambio, los que conservan lo congelado y los que ya terminaron (no cuentan). */
+export function repartirGrupos<G extends GrupoConEstado>(grupos: readonly G[]): { afectados: G[]; conservan: G[]; cerrados: number } {
+  const afectados = grupos.filter((g) => (ESTADOS_POR_INICIAR as readonly string[]).includes(g.estado))
+  const conservan = grupos.filter((g) => (ESTADOS_QUE_CONSERVAN as readonly string[]).includes(g.estado))
+  return { afectados, conservan, cerrados: grupos.length - afectados.length - conservan.length }
+}

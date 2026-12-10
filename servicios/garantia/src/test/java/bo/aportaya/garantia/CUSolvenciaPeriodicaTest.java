@@ -32,8 +32,7 @@ class CUSolvenciaPeriodicaTest extends BaseDeGarantia {
 
     private Fondo fondo() {
         var e = fixtura.escenario(fixtura.usuario());
-        UUID politica = fixtura.politica(e.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        return new Fondo(e.grupoId(), fixtura.fondo(e.grupoId(), politica, "10.00"));
+        return new Fondo(e.grupoId(), fixtura.fondo(e.grupoId(), "10.00"));
     }
 
     private SolvenciaPeriodicaDeLosFondos servicio(

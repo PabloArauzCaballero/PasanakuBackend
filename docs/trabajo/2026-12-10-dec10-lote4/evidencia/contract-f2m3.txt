@@ -1,0 +1,37 @@
+# Base de ensayo: esquema NUEVO + las 9 tablas y 5 columnas viejas re-creadas con el DDL anterior (git 3e19b5ebd^), vacias
+$ psql -f sql/aplicar.sql  [corrida 1: ejecuta el CONTRACT]
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.recuperacion_respaldo: 0 filas (se borran)
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.movimiento_reserva: 0 filas (se borran)
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.cobertura_respaldo_linea: 0 filas (se borran)
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.cobertura_respaldo: 0 filas (se borran)
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.reserva_respaldo: 0 filas (se borran)
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.capacidad_respaldo: 0 filas (se borran)
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.plan_contingencia: 0 filas (se borran)
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.ejecucion_aval: 0 filas (se borran)
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.aval_participante: 0 filas (se borran)
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract entregas.fondeo_entrega.monto_cubierto_empresa: columna quitada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract entregas.fondeo_entrega.cobertura_respaldo_id: columna quitada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract grupos.configuracion_grupo.requiere_avalista: columna quitada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.politica_cobertura.exige_aval_previo: columna quitada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract identidad.referencia_personal.acepta_ser_avalista: columna quitada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.recuperacion_respaldo: eliminada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.movimiento_reserva: eliminada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.cobertura_respaldo_linea: eliminada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.cobertura_respaldo: eliminada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.reserva_respaldo: eliminada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.capacidad_respaldo: eliminada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.plan_contingencia: eliminada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.ejecucion_aval: eliminada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.aval_participante: eliminada
+exit=0
+$ psql -f sql/aplicar.sql  [corrida 2: idempotente, nada que quitar]
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract entregas.fondeo_entrega.monto_cubierto_empresa: columna quitada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract entregas.fondeo_entrega.cobertura_respaldo_id: columna quitada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract grupos.configuracion_grupo.requiere_avalista: columna quitada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract garantia.politica_cobertura.exige_aval_previo: columna quitada
+psql:sql/15_infra/contract_f2m3_respaldo_y_aval.sql:43: NOTICE:  F2.M3 contract identidad.referencia_personal.acepta_ser_avalista: columna quitada
+exit=0
+$ verificacion: tablas retiradas aun presentes (esperado 0)
+0
+$ verificacion: columnas retiradas aun presentes (esperado 0)
+0

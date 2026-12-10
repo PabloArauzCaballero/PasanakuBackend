@@ -102,7 +102,9 @@ for p in casos:
     rcit |= set(re.findall(r'R-[A-Z]{3}-\d{2}', p.read_text(encoding="utf-8")))
 check(len(rdef) > 0, f'{len(rdef)} restricciones definidas')
 check(not (rcit - rdef), f'toda restricción citada existe {sorted(rcit - rdef) or ""}')
-check(not (rdef - rcit), f'toda restricción está citada por un caso {sorted(rdef - rcit) or ""}')
+# Una restricción RETIRADA (su fila de Restricciones.md lo dice) ya no la cita ningún caso: no se le exige cita.
+retiradas = set(re.findall(r'\|\s*(R-[A-Z]{3}-\d{2})\s*\|\s*\*\*RETIRADA', (R / 'docs/Restricciones.md').read_text(encoding="utf-8")))
+check(not (rdef - rcit - retiradas), f'toda restricción está citada por un caso {sorted(rdef - rcit - retiradas) or ""}')
 
 print('\n=== ÍNDICES ===')
 idx = (CU / '_CasosDeUso.md').read_text(encoding="utf-8")

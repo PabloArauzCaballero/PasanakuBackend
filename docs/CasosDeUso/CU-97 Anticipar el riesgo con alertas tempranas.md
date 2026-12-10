@@ -46,7 +46,7 @@ normas: [ASFI gestión de riesgo, buenas prácticas de cobranza, no discriminaci
    - contacto con la oferta de [[plan_regularizacion]] o [[promesa_pago]];
    - aviso al organizador con qué está pasando en su grupo;
    - refuerzo de recordatorios ([[CU-81 Programar recordatorios de aporte]]);
-   - preparación del [[plan_contingencia]] si el grupo está en riesgo real.
+   - preparación del `plan_contingencia` si el grupo está en riesgo real.
 5. Al participante se le habla de su situación, **nunca de su puntaje de riesgo**:
    decirle a alguien que el sistema cree que va a incumplir es una profecía, no una
    ayuda. Se le dice qué vence, cuánto, y qué opciones tiene.
@@ -160,7 +160,7 @@ export const ErroresCU97 = {
 
 [[alerta_temprana]] · [[alerta_riesgo]] · [[metrica_grupo]] ·
 [[score_riesgo_incumplimiento]] · [[modelo_scoring]] · [[plan_regularizacion]] ·
-[[promesa_pago]] · [[plan_contingencia]] · `evento_dominio`
+[[promesa_pago]] · `plan_contingencia` · `evento_dominio`
 
 ## Criterios de aceptación
 

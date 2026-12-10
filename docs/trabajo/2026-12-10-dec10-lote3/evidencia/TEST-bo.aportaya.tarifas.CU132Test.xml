@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.tarifas.CU132Test" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:26:03.310Z" hostname="vm" time="0.758">
+  <properties/>
+  <testcase name="Rechaza en la base a quien aprueba lo que propuso y un valor negativo (R-TAR-14, R-TAR-15)" classname="bo.aportaya.tarifas.CU132Test" time="0.076"/>
+  <testcase name="Rechaza reutilizar la misma clave de propuesta con distinta fuente, referencia o fecha" classname="bo.aportaya.tarifas.CU132Test" time="0.094"/>
+  <testcase name="Dado un código de parámetro que no existe · Cuando se consulta su historial · Entonces falla con AP-CU132-01" classname="bo.aportaya.tarifas.CU132Test" time="0.02"/>
+  <testcase name="Dada una versión de parámetro propuesta por una persona · Cuando la misma persona intenta aprobarla · Entonces la aprobación se rechaza y la versión sigue PROPUESTA" classname="bo.aportaya.tarifas.CU132Test" time="0.052"/>
+  <testcase name="Dado un parámetro con versiones aprobadas y propuestas · Cuando se consulta su historial · Entonces devuelve todas las versiones en orden de vigencia descendente" classname="bo.aportaya.tarifas.CU132Test" time="0.085"/>
+  <testcase name="Dada una versión de parámetro propuesta por una persona · Cuando otra persona la aprueba con su propio token · Entonces la versión queda APROBADA y rige desde su vigencia" classname="bo.aportaya.tarifas.CU132Test" time="0.083"/>
+  <testcase name="Dado un grupo que ya congeló un parámetro en un nivel · Cuando se intenta congelar otra versión del mismo parámetro y nivel para ese grupo · Entonces se rechaza y el grupo conserva la versión que congeló al iniciar" classname="bo.aportaya.tarifas.CU132Test" time="0.114"/>
+  <testcase name="Rechaza una segunda aprobación de otra persona: no reescribe la primera" classname="bo.aportaya.tarifas.CU132Test" time="0.065"/>
+  <testcase name="Dada una versión de parámetro APROBADA · Cuando alguien intenta cambiar su valor o borrarla · Entonces se rechaza y la corrección exige una versión nueva" classname="bo.aportaya.tarifas.CU132Test" time="0.103"/>
+  <testcase name="Reintento · repetir la propuesta con la misma clave no crea otra fila" classname="bo.aportaya.tarifas.CU132Test" time="0.057"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

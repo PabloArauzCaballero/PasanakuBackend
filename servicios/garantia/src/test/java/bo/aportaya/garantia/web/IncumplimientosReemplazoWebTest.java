@@ -45,6 +45,9 @@ class IncumplimientosReemplazoWebTest {
     private CU25DeclararIncumplimiento cu25;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.AdministradorDelGrupo administradorDelGrupo;
+
+    @MockitoBean
     private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
 
     @MockitoBean
@@ -106,6 +109,22 @@ class IncumplimientosReemplazoWebTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(SIN_CANDIDATO.replace(",\n \"conservaOrdenDeTurno\":true", "")))
                 .andExpect(status().isBadRequest());
+        verifyNoInteractions(cu66);
+    }
+
+    @Test
+    @DisplayName("F1.L2.M01 · 404 al proponer el reemplazo de un expediente de otro grupo: el caso de uso no corre")
+    void proponerReemplazoAjeno() throws Exception {
+        org.mockito.Mockito.doThrow(new bo.aportaya.garantia.aplicacion.AdministradorDelGrupo.NoEsDelGrupo(66))
+                .when(administradorDelGrupo)
+                .exigirDelExpediente(org.mockito.ArgumentMatchers.eq(EXPEDIENTE), any());
+
+        mvc.perform(post("/incumplimientos/{id}/reemplazo", EXPEDIENTE)
+                        .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SIN_CANDIDATO))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("AP-CU66-05"));
         verifyNoInteractions(cu66);
     }
 }

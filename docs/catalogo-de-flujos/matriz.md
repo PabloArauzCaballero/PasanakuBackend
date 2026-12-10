@@ -22,9 +22,9 @@
 | nucleo-financiero | 49 | 49 | 29 | 24 | 3 |
 | organizador | 26 | 26 | 26 | 8 | 0 |
 | publicidad | 68 | 49 | 30 | 27 | 0 |
-| tarifas | 19 | 17 | 15 | 15 | 0 |
+| tarifas | 18 | 17 | 13 | 13 | 0 |
 | transparencia | 25 | 21 | 18 | 15 | 0 |
-| **Total** | 526 | 446 | 314 | 273 | 11 |
+| **Total** | 525 | 446 | 312 | 271 | 11 |
 
 ## Por endpoint
 
@@ -514,8 +514,6 @@
 | publicidad | GET | `/socios/{socioId}/ventas` | `listarVentasDelSocio` | sí | CU-148 | **no** | — |
 | tarifas | POST | `/comisiones/cotizaciones` | `cotizarComision` | sí | CU-30 | sí | — |
 | tarifas | POST | `/comisiones/cotizaciones/{cotizacionId}/aceptacion` | `aceptarCotizacion` | sí | CU-30 | sí | — |
-| tarifas | POST | `/comisiones/devengos` | `devengarComision` | **no** | CU-31 | sí | — |
-| tarifas | POST | `/comisiones/devengos/{devengoId}/cobros` | `anotarCobroDeComision` | sí | CU-31 | sí | — |
 | tarifas | POST | `/comisiones/devoluciones/{devolucionId}/autorizacion` | `autorizarDevolucionDeComision` | sí | CU-33 | sí | — |
 | tarifas | POST | `/comisiones/{devengoId}/devoluciones` | `solicitarDevolucionDeComision` | sí | CU-33 | sí | — |
 | tarifas | POST | `/facturas` | `emitirFactura` | sí | CU-32 | sí | — |
@@ -525,6 +523,7 @@
 | tarifas | POST | `/tarifas/parametros/versiones/{versionId}/aprobacion` | `aprobarVersionDeParametro` | sí | — | — | — |
 | tarifas | GET | `/tarifas/parametros/{codigo}/versiones` | `listarVersionesDeParametro` | sí | CU-132 | sí | — |
 | tarifas | POST | `/tarifas/parametros/{codigo}/versiones` | `proponerVersionDeParametro` | sí | — | — | — |
+| tarifas | GET | `/tarifas/parametros/{codigo}/vigente` | `consultarParametroVigente` | sí | — | — | — |
 | tarifas | POST | `/tarifas/precios/resolver` | `resolverPrecio` | sí | CU-36 | sí | — |
 | tarifas | POST | `/tarifas/segmentos` | `crearSegmento` | **no** | CU-36 | sí | — |
 | tarifas | GET | `/tarifas/tarifarios` | `listarTarifarios` | sí | CU-34 | sí | — |

@@ -63227,320 +63227,6 @@
     }
   },
   {
-    "id": "src-devengarComision",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/comisiones/devengos",
-    "operationId": "devengarComision",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Reconocer el ingreso cuando ocurre el hecho generador",
-    "explicacionNegocio": "Separa ganar de cobrar. El devengo es append-only: su estado corriente se DERIVA de los cargos y las devoluciones, no de un UPDATE sobre la fila.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "MEDIO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": true,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaDevengo",
-      "campos": [
-        {
-          "nombre": "cotizacionId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cotizacionId de la operación"
-        },
-        {
-          "nombre": "tarifarioId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo tarifarioId de la operación"
-        },
-        {
-          "nombre": "referenciaTipo",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: CICLO, ENTREGA_FONDO, ORDEN_RETIRO, PAGO",
-          "descripcion": "Campo referenciaTipo de la operación"
-        },
-        {
-          "nombre": "referenciaId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo referenciaId de la operación"
-        },
-        {
-          "nombre": "usuarioObligadoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo usuarioObligadoId de la operación"
-        },
-        {
-          "nombre": "grupoId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo grupoId de la operación"
-        },
-        {
-          "nombre": "descuento",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "RETIRADO (D21): un descuento mayor que cero se rechaza con AP-CU31-05."
-        },
-        {
-          "nombre": "exentoTotal",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "RETIRADO (D21). true se rechaza con AP-CU31-05; ya no hay exenciones"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaDevengo",
-      "campos": [
-        {
-          "nombre": "devengoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo devengoId de la operación"
-        },
-        {
-          "nombre": "cargoId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo cargoId de la operación"
-        },
-        {
-          "nombre": "estado",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: DEVENGADO, COBRADO, COBRADO_PARCIAL, DEVUELTO",
-          "descripcion": "Campo estado de la operación"
-        },
-        {
-          "nombre": "montoTotal",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo montoTotal de la operación"
-        },
-        {
-          "nombre": "esNuevo",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo esNuevo de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "cotizacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "tarifarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "referenciaTipo": "CICLO",
-      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "usuarioObligadoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "descuento": "Ejemplo de texto",
-      "exentoTotal": true
-    },
-    "payloadRespuesta": {
-      "devengoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "cargoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estado": "DEVENGADO",
-      "montoTotal": {
-        "monto": {},
-        "moneda": {}
-      },
-      "esNuevo": true
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `devengarComision`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-anotarCobroDeComision",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/comisiones/devengos/{devengoId}/cobros",
-    "operationId": "anotarCobroDeComision",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Registrar el resultado de un intento de cobro",
-    "explicacionNegocio": "El cobro lo ejecuta quien mueve el dinero (invariante 12). Aca se anota que paso: tres fallos y el devengo va a cuenta por cobrar, sin borrarse. La deuda no desaparece porque el debito falle.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "CRITICO",
-    "sensible": true,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaCobro",
-      "campos": [
-        {
-          "nombre": "formaCobro",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: COBRO_EXTERNO, COMPENSACION, DEBITO_DE_BILLETERA, DEDUCCION_DE_ENTREGA",
-          "descripcion": "Campo formaCobro de la operación"
-        },
-        {
-          "nombre": "exitoso",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo exitoso de la operación"
-        },
-        {
-          "nombre": "error",
-          "tipo": [
-            "string",
-            "null"
-          ],
-          "requerido": false,
-          "validacion": "Máx: 200",
-          "descripcion": "Campo error de la operación"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaCobro",
-      "campos": [
-        {
-          "nombre": "cargoId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cargoId de la operación"
-        },
-        {
-          "nombre": "estadoDelCargo",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: COBRADO, FALLIDO",
-          "descripcion": "Campo estadoDelCargo de la operación"
-        },
-        {
-          "nombre": "estadoDelDevengo",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "DERIVADO de los cargos y devoluciones; el devengo es append-only"
-        },
-        {
-          "nombre": "cuentaPorCobrarId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo cuentaPorCobrarId de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "formaCobro": "COBRO_EXTERNO",
-      "exitoso": true,
-      "error": "valor"
-    },
-    "payloadRespuesta": {
-      "cargoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estadoDelCargo": "COBRADO",
-      "estadoDelDevengo": "Ejemplo de texto",
-      "cuentaPorCobrarId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `anotarCobroDeComision`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
     "id": "src-emitirFactura",
     "servicio": "src",
     "metodo": "POST",
@@ -65106,6 +64792,89 @@
         {
           "codigo": "EXITO",
           "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarParametroVigente",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/tarifas/parametros/{codigo}/vigente",
+    "operationId": "consultarParametroVigente",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Las versiones APROBADAS y en vigor de un parametro (una por nivel), para garantia y entregas",
+    "explicacionNegocio": "Lo que `garantia` y `entregas` leen en vez de un `.yml` (regla 98.1.1, sin leer este esquema). Solo versiones APROBADAS cuya vigencia ya empezo, una por nivel. Un parametro sin version vigente NO responde vacio: es 422 `AP-CU132-06 PARAMETRO_SIN_CARGAR` con el codigo que falta, y quien llama falla cerrado. Los valores salen del registro con cuatro ojos; nada se inventa. Exige una identidad de SERVICIO (`SERVICIO_GARANTIA` o `SERVICIO_ENTREGAS`); ningun rol de persona abre esta ruta.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarParametroVigente",
+      "campos": [
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro codigo"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "codigo": "1"
+    },
+    "payloadRespuesta": [
+      {
+        "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "codigo": "Ejemplo de texto",
+        "nivel": "valor",
+        "valor": "Ejemplo de texto",
+        "moneda": "valor",
+        "vigenteDesde": "2026-10-20T14:30:00Z",
+        "estado": "PROPUESTA",
+        "propuestoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "aprobadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarParametroVigente`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
           "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },

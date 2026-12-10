@@ -22,7 +22,7 @@ causal escrita → notificación PROBADA → plazo guardado → descargo con evi
 ### 1. Causal escrita y anterior al hecho
 
 La regla que se invoca tiene que existir **antes** del hecho: [[politica_sancion]],
-[[reglamento_grupo]], [[contrato_organizador]] o [[matriz_sancion]], todos con
+[[reglamento_grupo]], contrato de organizador o [[matriz_sancion]], todos con
 vigencia. Sancionar por una regla publicada después es sancionar retroactivamente.
 
 ### 2. La notificación se prueba, no se supone

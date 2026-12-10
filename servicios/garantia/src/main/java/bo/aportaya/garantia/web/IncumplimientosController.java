@@ -1,5 +1,6 @@
 package bo.aportaya.garantia.web;
 
+import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
@@ -55,6 +56,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     private final ReclamosEnCurso reclamos;
     private final DeclararConLaObligacionDeSuDueno declarador;
     private final SesionDeLaPeticion sesion;
+    private final AdministradorDelGrupo administrador;
     private final ObjectProvider<ConsultarAtrasosDelGrupo> atrasos;
 
     public IncumplimientosController(
@@ -66,7 +68,8 @@ public class IncumplimientosController implements IncumplimientosApi {
             ReclamosEnCurso reclamos,
             SesionDeLaPeticion sesion,
             ObjectProvider<ConsultarAtrasosDelGrupo> atrasos,
-            DeclararConLaObligacionDeSuDueno declarador) {
+            DeclararConLaObligacionDeSuDueno declarador,
+            AdministradorDelGrupo administrador) {
         this.cu25 = cu25;
         this.lectura = lectura;
         this.apelacion = apelacion;
@@ -76,6 +79,7 @@ public class IncumplimientosController implements IncumplimientosApi {
         this.sesion = sesion;
         this.atrasos = atrasos;
         this.declarador = declarador;
+        this.administrador = administrador;
     }
 
     @Override
@@ -85,7 +89,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     }
 
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
+    @Permiso("SERVICIO_GARANTIA")
     public ResponseEntity<SalidaDeclaracion> declararIncumplimiento(UUID idempotencyKey, EntradaDeclaracion cuerpo) {
         Traza.marcarCasoDeUso("CU-25", cuerpo.getCodigoExpediente());
 
@@ -241,7 +245,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     }
 
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
+    @Permiso("SERVICIO_GARANTIA")
     public ResponseEntity<SalidaRestriccion> restringirDeudor(UUID expedienteId, EntradaRestriccion cuerpo) {
         Traza.marcarCasoDeUso("CU-27", expedienteId.toString());
 
@@ -269,6 +273,8 @@ public class IncumplimientosController implements IncumplimientosApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaReemplazo> proponerReemplazo(UUID expedienteId, EntradaReemplazo cuerpo) {
         Traza.marcarCasoDeUso("CU-66", expedienteId.toString());
+        // F1.L2.M01 (BOLA): el permiso global dice que el rol administra ALGUN grupo; el expediente es de UN grupo.
+        administrador.exigirDelExpediente(expedienteId, sesion.actual());
 
         var salida = cu66.proponer(
                 new CU66ReemplazarParticipante.EntradaReemplazo(
