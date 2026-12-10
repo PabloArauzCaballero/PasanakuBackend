@@ -77,7 +77,7 @@ Gates corridos tras el merge con `origin/dev`: `verificar_matriz_negativa.py` (0
 
 ## No cubierto
 
-- El guardia no se ejercitó contra `grupos` real ni con Kong/compose; `docker-compose.coolify.yml` no pasa `URL_GRUPOS` a `organizador` (la omisión apunta a `http://grupos:8080`; no se tocó despliegue).
+- El guardia no se ejercitó contra `grupos` real ni con Kong. `docker-compose.coolify.yml` (generado por `generar_compose.py --coolify`, lo exigía el CI) ahora pasa `URL_GRUPOS` a `organizador`; no se desplegó nada.
 - Ninguna fila A MEDIAS cambió de código; sus estados salen de lectura y `grep`, no de ejecución.
 - No se corrió la regresión de todos los módulos (solo `organizador`, `publicidad` y `testBarrido` global).
 
