@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
+import 'ayudas_crear_grupo.dart';
 
 /// Auditoría UX-M-03 / UX-M-05 / UX-M-15: cupos, día de cobro e inicio los elige la
 /// persona (con el valor sugerido a la vista), el resumen dice lo que se va a enviar,
@@ -96,9 +97,11 @@ void main() {
     tester,
   ) async {
     await montar(tester);
+    await siguientePaso(tester);
     expect(find.text('$cuposSugeridos personas'), findsOneWidget);
     expect(find.text('El $diaDeCobroSugerido'), findsOneWidget);
     final inicio = inicioSugerido();
+    await siguientePaso(tester);
     expect(
       find.textContaining(
         '10 personas · Bs 100,00 por mes · 10 meses · empieza el '
@@ -120,6 +123,7 @@ void main() {
     tester,
   ) async {
     await montar(tester);
+    await siguientePaso(tester);
     await elegir(tester, find.text('10 personas'), '12', '12 personas');
     await elegir(tester, find.text('El 5'), '15', 'El 15');
     final diaDeFecha = find.descendant(
@@ -129,6 +133,7 @@ void main() {
     await elegir(tester, diaDeFecha.first, '20', '20');
     final s = inicioSugerido();
     final elegida = DateTime(s.year, s.month, 20);
+    await siguientePaso(tester);
     expect(
       find.textContaining(
         '12 personas · Bs 100,00 por mes · 12 meses · empieza el '
@@ -149,8 +154,10 @@ void main() {
     tester,
   ) async {
     await montar(tester);
+    await siguientePaso(tester);
     await elegir(tester, find.text('10 personas'), '3', '3 personas');
     await elegir(tester, find.text('El 5'), '28', 'El 28');
+    await siguientePaso(tester);
     expect(
       find.textContaining(
         'el pozo de cada turno es Bs 300,00, antes de descuentos',
@@ -166,6 +173,7 @@ void main() {
     tester,
   ) async {
     await montar(tester);
+    await siguientePaso(tester);
     final cupos = tester.widget<CampoDeSeleccion<int>>(
       find.byType(CampoDeSeleccion<int>).first,
     );
@@ -178,6 +186,7 @@ void main() {
       for (var i = 1; i <= 28; i++) i,
     ]);
     await elegir(tester, find.text('10 personas'), '40', '40 personas');
+    await siguientePaso(tester);
     expect(
       find.textContaining(
         'el pozo de cada turno es Bs 4.000,00, antes de descuentos',
@@ -201,7 +210,9 @@ void main() {
           'trazaId': 'traza-m15',
         },
       );
+      await siguientePaso(tester, veces: 2);
       await crear(tester);
+      // El rechazo señala el monto: la pantalla lleva al paso donde está el campo.
       const motivo =
           'Tu etapa permite aportes de hasta Bs 50,00. Bajá el monto.';
       expect(
@@ -221,13 +232,17 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('100,00'), findsOneWidget);
-      expect(find.text('10 personas'), findsOneWidget);
-      expect(find.widgetWithText(Boton, 'Crear grupo'), findsOneWidget);
+      expect(find.widgetWithText(Boton, 'Continuar'), findsOneWidget);
 
       // Al corregir el monto, el motivo del campo se va.
       await tester.enterText(find.byType(EditableText).at(1), '40,00');
       await tester.pumpAndSettle();
       expect(find.text(motivo), findsNothing);
+      // Lo elegido en el plan se conserva al volver a ese paso, y «Crear grupo» sigue ahí.
+      await siguientePaso(tester);
+      expect(find.text('10 personas'), findsOneWidget);
+      await siguientePaso(tester);
+      expect(find.widgetWithText(Boton, 'Crear grupo'), findsOneWidget);
     },
   );
 
@@ -244,6 +259,7 @@ void main() {
         'trazaId': 'traza-m15b',
       },
     );
+    await siguientePaso(tester, veces: 2);
     await crear(tester);
     expect(
       find.descendant(
@@ -267,6 +283,7 @@ void main() {
         extra: [relojDeSesionProvider.overrideWithValue(() => hoy)],
       );
       final esperado = DateTime(2030, 2, 7);
+      await siguientePaso(tester, veces: 2);
       expect(
         find.textContaining('empieza el ${Fecha.formatearDia(esperado)}'),
         findsOneWidget,
