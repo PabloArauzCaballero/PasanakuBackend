@@ -3092,7 +3092,7 @@
             }
           ]
         },
-        "description": "## Si la persona participa hoy de algun grupo activo\n\nLa pregunta `nucleo-financiero` antes de cerrar una billetera (CU-16): cerrar la cuenta de alguien que todavia debe aportar a un pasanaku deja al grupo sin de donde cobrarle.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarActividad` |\n| **Ruta** | `GET /api/v1/grupos/participantes/{usuarioId}/actividad` |\n| **Permiso** | `BILLETERA_VER` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Si la persona participa hoy de algun grupo activo\n\nLa pregunta `nucleo-financiero` antes de cerrar una billetera (CU-16): cerrar la cuenta de alguien que todavia debe aportar a un pasanaku deja al grupo sin de donde cobrarle.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarActividad` |\n| **Ruta** | `GET /api/v1/grupos/participantes/{usuarioId}/actividad` |\n| **Permiso** | `BILLETERA_VER` |\n| **Respuestas** | `200`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3102,7 +3102,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200];",
+              "const esperadas = [200, 403];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
