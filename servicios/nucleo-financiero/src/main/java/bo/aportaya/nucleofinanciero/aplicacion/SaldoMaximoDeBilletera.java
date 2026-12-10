@@ -1,6 +1,9 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio.Cuenta;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,6 +37,23 @@ public class SaldoMaximoDeBilletera {
             case BOB -> bob;
             case USD -> usd;
         };
+    }
+
+    /**
+     * AP-CU10-02 · decision C: rechaza ANTES de cobrar si la recarga dejaria el saldo por encima del maximo. Cuenta todo
+     * lo que la persona tiene en la billetera (disponible + retenido) mas lo que ya prometen otras ordenes pendientes y
+     * vigentes ({@code pendientes}); sin sumarlo, dos recargas pedidas a la vez pasarian las dos y la segunda excederia
+     * al acreditarse. Sin acreditacion parcial: nunca se acredita «hasta el tope».
+     */
+    public void exigirQueCabe(Cuenta cuenta, BigDecimal pendientes, Dinero acreditara) {
+        Dinero maximo = de(cuenta.moneda());
+        Dinero ya = cuenta.disponible().mas(cuenta.retenido()).mas(Dinero.de(pendientes, cuenta.moneda()));
+        if (ya.mas(acreditara).esMayorQue(maximo)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(10, 2),
+                    "Esta recarga dejaria el saldo de la billetera por encima del maximo permitido (" + maximo
+                            + "): no se cobra. Recarga un monto menor o gasta saldo antes.");
+        }
     }
 
     private static Dinero positivo(String propiedad, String valor, Moneda moneda) {

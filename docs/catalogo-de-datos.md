@@ -6925,7 +6925,7 @@ También sirve para separar la baja de la eliminación de datos: irse de la plat
 
 **Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-04 Autenticar con MFA y registrar dispositivo (`iniciarEnrolamientoTotp`, `confirmarEnrolamientoTotp`, `autenticar`, `abrirDesafioDeStepUp`, `verificarDesafioDeStepUp`) · CU-09 Cambiar credenciales y solicitar la baja (`cambiarClave`, `completarInvitacion`, `consultarInvitacion`, `iniciarFactorDeInvitacion`, `pedirRecuperacion`, `aprobarRecuperacion`, `rechazarRecuperacion`) · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-91 Firmar y rescindir el contrato de organizador · CU-145 Invitar y administrar a los usuarios del socio (`consultarRepresentacion`, `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`)
 
-**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `dispositivo`, `politica_token`, `token_verificacion`, `usuario`. La referencian `alcance_invitacion`, `aportes.enlace_pago_rapido`, `cumplimiento.aceptacion_contrato`, `entregas.confirmacion_recepcion`, `grupos.aceptacion_reglamento`, `grupos.invitacion`, `intento_validacion_token`, `notificaciones.enlace_pago_notificado`, `organizador.contrato_organizador`, `solicitud_recuperacion_acceso`, `token_verificacion`. Reglas nombradas: `uq_token_verificacion_idem`, `ck_token_refresco_familia`, `uq_token_refresco_vivo`.
+**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `dispositivo`, `politica_token`, `token_verificacion`, `usuario`. La referencian `alcance_invitacion`, `aportes.enlace_pago_rapido`, `cumplimiento.aceptacion_contrato`, `entregas.confirmacion_recepcion`, `grupos.aceptacion_reglamento`, `grupos.invitacion`, `intento_validacion_token`, `notificaciones.enlace_pago_notificado`, `solicitud_recuperacion_acceso`, `token_verificacion`. Reglas nombradas: `uq_token_verificacion_idem`, `ck_token_refresco_familia`, `uq_token_refresco_vivo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -6977,7 +6977,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-08 Asignar y revocar roles de operador (`asignarRolDeOperador`, `asignarRolesUsuarioInterno`) · CU-143 Dar de alta un socio comercial con su expediente KYB · CU-145 Invitar y administrar a los usuarios del socio (`consultarRepresentacion`, `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`, `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`)
 
-**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `apelacion_medida_cuenta`, `aportes.conciliacion`, `aportes.excepcion_conciliacion`, `aportes.extracto_bancario`, `aportes.historial_estado_reembolso`, `aportes.pago`, `aportes.plan_regularizacion`, `aportes.reembolso`, `asignacion_rol`, `auditoria.ejecucion_reporte`, `auditoria.proceso_anonimizacion`, `auditoria.solicitud_datos_personales`, `auditoria.ticket_soporte`, `bloqueo_cuenta`, `catalogo.licencia_regulatoria`, `catalogo.tarifario`, `comun.bitacora_evento`, `comun.registro_acceso_datos`, `consentimiento`, `conversaciones.adjunto_chat`, `conversaciones.boleto_tiempo_real`, `conversaciones.carpeta_chat`, `conversaciones.conversacion`, `conversaciones.denuncia_mensaje`, `conversaciones.mensaje_chat`, `conversaciones.mensaje_oculto`, `conversaciones.miembro_socio_chat`, `conversaciones.participante_conversacion`, `conversaciones.preferencia_chat`, `conversaciones.reaccion_chat`, `credencial_acceso`, `cuenta_servicio`, `cumplimiento.aceptacion_contrato`, `cumplimiento.acta_comite`, `cumplimiento.activo_informacion`, `cumplimiento.alerta_cumplimiento`, `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.beneficiario_final`, `cumplimiento.calificacion_riesgo_cliente`, `cumplimiento.capacitacion_cumplimiento`, `cumplimiento.caso_investigacion_lft`, `cumplimiento.coincidencia_lista`, `cumplimiento.contrato_adhesion`, `cumplimiento.contrato_tercero`, `cumplimiento.control_interno`, `cumplimiento.cribado_contraparte`, `cumplimiento.debida_diligencia`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.declaracion_pep`, `cumplimiento.designacion_regulatoria`, `cumplimiento.desvio_perfil`, `cumplimiento.documento_publicado`, `cumplimiento.envio_regulatorio`, `cumplimiento.evaluacion_riesgo_producto`, `cumplimiento.evaluacion_tercero`, `cumplimiento.evento_riesgo_operativo`, `cumplimiento.expediente_cliente`, `cumplimiento.factor_riesgo_evaluado`, `cumplimiento.hallazgo_auditoria`, `cumplimiento.incidente_seguridad`, `cumplimiento.matriz_riesgo_lft`, `cumplimiento.observacion_regulatoria`, `cumplimiento.oficial_cumplimiento`, `cumplimiento.perfil_transaccional`, `cumplimiento.plan_accion_riesgo`, `cumplimiento.plan_continuidad`, `cumplimiento.politica_interna`, `cumplimiento.prueba_continuidad`, `cumplimiento.prueba_control`, `cumplimiento.punto_reclamo`, `cumplimiento.reclamo_cliente`, `cumplimiento.registro_operacion_relevante`, `cumplimiento.regla_monitoreo_lft`, `cumplimiento.reporte_operacion_sospechosa`, `cumplimiento.reporte_regulatorio`, `cumplimiento.requerimiento_autoridad`, `cumplimiento.revision_periodica_kyc`, `direccion_usuario`, `dispositivo`, `entregas.cuenta_bancaria_beneficiario`, `entregas.entrega_fondo`, `entregas.evidencia_step_up_entrega`, `entregas.fondeo_entrega`, `entregas.historial_estado_entrega`, `entregas.incidencia_entrega`, `entregas.pedido_refondeo`, `entregas.validacion_pre_entrega`, `entregas.verificacion_cuenta_destino`, `erp.asiento_plantilla`, `erp.cierre_periodo_contable`, `erp.ejercicio_fiscal`, `erp.estado_financiero_generado`, `erp.factura_proveedor`, `erp.orden_compra`, `erp.pago_a_proveedor`, `erp.presupuesto`, `evidencia_medida_cuenta`, `evidencia_step_up_consumida`, `expediente_medida_cuenta`, `factor_mfa`, `garantia.abono_recuperacion`, `garantia.accion_cobranza`, `garantia.acuerdo_quita`, `garantia.alerta_temprana`, `garantia.apelacion_sancion`, `garantia.candidato_reemplazo`, `garantia.castigo_deuda`, `garantia.cobertura_incumplimiento`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.evidencia_incumplimiento`, `garantia.gestion_cobranza`, `garantia.historial_estado_incumplimiento`, `garantia.historial_incumplimiento_usuario`, `garantia.lista_restriccion_interna`, `garantia.movimiento_fondo`, `garantia.promesa_pago`, `garantia.registro_incumplimiento`, `garantia.sancion`, `garantia.score_riesgo_incumplimiento`, `grupos.acuerdo`, `grupos.enlace_grupo`, `grupos.historial_estado_grupo`, `grupos.invitacion`, `grupos.participante`, `grupos.postulacion_emparejamiento`, `grupos.reglamento_grupo`, `grupos.solicitud_ingreso`, `grupos.sorteo_turnos`, `historial_credencial`, `historial_estado_medida_cuenta`, `intento_autenticacion`, `notificaciones.aviso_interno`, `notificaciones.bandeja_entrada`, `notificaciones.canal_vinculado`, `notificaciones.notificacion`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.bloqueo_saldo`, `nucleo_financiero.certificado_saldo`, `nucleo_financiero.cierre_diario`, `nucleo_financiero.conciliacion_custodia`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.descuadre_custodia`, `nucleo_financiero.evaluacion_antifraude`, `nucleo_financiero.evidencia_mfa_consumida`, `nucleo_financiero.instrumento_fondeo`, `nucleo_financiero.orden_retiro`, `nucleo_financiero.politica_billetera`, `nucleo_financiero.regla_antifraude`, `nucleo_financiero.respuesta_idempotente`, `nucleo_financiero.retencion_saldo`, `nucleo_financiero.reverso_transaccion`, `nucleo_financiero.solicitud_cierre_billetera`, `nucleo_financiero.solicitud_reverso`, `nucleo_financiero.transaccion_billetera`, `organizador.apelacion_sancion_org`, `organizador.organizador`, `organizador.sancion_organizador`, `organizador.solicitud_organizador`, `perfil_financiero`, `politica_medida_cuenta`, `preferencia_notificacion`, `progreso_tutorial`, `publicidad.campana_publicitaria`, `publicidad.clic_anuncio`, `publicidad.compra_a_aliado`, `publicidad.denuncia_resena`, `publicidad.documento_socio_comercial`, `publicidad.expediente_kyb_socio`, `publicidad.importacion_catalogo`, `publicidad.impresion_anuncio`, `publicidad.representante_socio_comercial`, `publicidad.resena_compra`, `publicidad.revision_creativa`, `publicidad.segmento_audiencia`, `publicidad.socio_comercial`, `publicidad.sugerencia_socio`, `referencia_personal`, `reputacion_usuario`, `restriccion_usuario`, `rol`, `sesion`, `solicitud_baja`, `solicitud_cambio_rol`, `solicitud_recuperacion_acceso`, `tarifas.asignacion_tarifario`, `tarifas.cambio_tarifario`, `tarifas.campana_promocional`, `tarifas.cuenta_por_cobrar_comision`, `tarifas.datos_facturacion`, `tarifas.devengo_comision`, `tarifas.devolucion_comision`, `tarifas.evento_significativo_sin`, `tarifas.exencion_comision`, `tarifas.factura_electronica`, `tarifas.liquidacion_ingresos`, `tarifas.simulacion_tarifa`, `token_verificacion`, `transparencia.certificado_reputacion`, `transparencia.evento_reputacion`, `transparencia.insignia_otorgada`, `transparencia.puntaje_reputacion`, `transparencia.resena_participante`, `transparencia.snapshot_reputacion`, `usuario_interno`.
+**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `apelacion_medida_cuenta`, `aportes.conciliacion`, `aportes.excepcion_conciliacion`, `aportes.extracto_bancario`, `aportes.historial_estado_reembolso`, `aportes.pago`, `aportes.plan_regularizacion`, `aportes.reembolso`, `asignacion_rol`, `auditoria.ejecucion_reporte`, `auditoria.proceso_anonimizacion`, `auditoria.solicitud_datos_personales`, `auditoria.ticket_soporte`, `bloqueo_cuenta`, `catalogo.licencia_regulatoria`, `catalogo.tarifario`, `comun.bitacora_evento`, `comun.registro_acceso_datos`, `consentimiento`, `conversaciones.adjunto_chat`, `conversaciones.boleto_tiempo_real`, `conversaciones.carpeta_chat`, `conversaciones.conversacion`, `conversaciones.denuncia_mensaje`, `conversaciones.mensaje_chat`, `conversaciones.mensaje_oculto`, `conversaciones.miembro_socio_chat`, `conversaciones.participante_conversacion`, `conversaciones.preferencia_chat`, `conversaciones.reaccion_chat`, `credencial_acceso`, `cuenta_servicio`, `cumplimiento.aceptacion_contrato`, `cumplimiento.acta_comite`, `cumplimiento.activo_informacion`, `cumplimiento.alerta_cumplimiento`, `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.beneficiario_final`, `cumplimiento.calificacion_riesgo_cliente`, `cumplimiento.capacitacion_cumplimiento`, `cumplimiento.caso_investigacion_lft`, `cumplimiento.coincidencia_lista`, `cumplimiento.contrato_adhesion`, `cumplimiento.contrato_tercero`, `cumplimiento.control_interno`, `cumplimiento.cribado_contraparte`, `cumplimiento.debida_diligencia`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.declaracion_pep`, `cumplimiento.designacion_regulatoria`, `cumplimiento.desvio_perfil`, `cumplimiento.documento_publicado`, `cumplimiento.envio_regulatorio`, `cumplimiento.evaluacion_riesgo_producto`, `cumplimiento.evaluacion_tercero`, `cumplimiento.evento_riesgo_operativo`, `cumplimiento.expediente_cliente`, `cumplimiento.factor_riesgo_evaluado`, `cumplimiento.hallazgo_auditoria`, `cumplimiento.incidente_seguridad`, `cumplimiento.matriz_riesgo_lft`, `cumplimiento.observacion_regulatoria`, `cumplimiento.oficial_cumplimiento`, `cumplimiento.perfil_transaccional`, `cumplimiento.plan_accion_riesgo`, `cumplimiento.plan_continuidad`, `cumplimiento.politica_interna`, `cumplimiento.prueba_continuidad`, `cumplimiento.prueba_control`, `cumplimiento.punto_reclamo`, `cumplimiento.reclamo_cliente`, `cumplimiento.registro_operacion_relevante`, `cumplimiento.regla_monitoreo_lft`, `cumplimiento.reporte_operacion_sospechosa`, `cumplimiento.reporte_regulatorio`, `cumplimiento.requerimiento_autoridad`, `cumplimiento.revision_periodica_kyc`, `direccion_usuario`, `dispositivo`, `entregas.cuenta_bancaria_beneficiario`, `entregas.entrega_fondo`, `entregas.evidencia_step_up_entrega`, `entregas.fondeo_entrega`, `entregas.historial_estado_entrega`, `entregas.incidencia_entrega`, `entregas.pedido_refondeo`, `entregas.validacion_pre_entrega`, `entregas.verificacion_cuenta_destino`, `erp.asiento_plantilla`, `erp.cierre_periodo_contable`, `erp.ejercicio_fiscal`, `erp.estado_financiero_generado`, `erp.factura_proveedor`, `erp.orden_compra`, `erp.pago_a_proveedor`, `erp.presupuesto`, `evidencia_medida_cuenta`, `evidencia_step_up_consumida`, `expediente_medida_cuenta`, `factor_mfa`, `garantia.abono_recuperacion`, `garantia.accion_cobranza`, `garantia.acuerdo_quita`, `garantia.alerta_temprana`, `garantia.apelacion_sancion`, `garantia.candidato_reemplazo`, `garantia.castigo_deuda`, `garantia.cobertura_incumplimiento`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.evidencia_incumplimiento`, `garantia.gestion_cobranza`, `garantia.historial_estado_incumplimiento`, `garantia.historial_incumplimiento_usuario`, `garantia.lista_restriccion_interna`, `garantia.movimiento_fondo`, `garantia.promesa_pago`, `garantia.registro_incumplimiento`, `garantia.sancion`, `garantia.score_riesgo_incumplimiento`, `grupos.acuerdo`, `grupos.enlace_grupo`, `grupos.historial_estado_grupo`, `grupos.invitacion`, `grupos.participante`, `grupos.postulacion_emparejamiento`, `grupos.reglamento_grupo`, `grupos.solicitud_ingreso`, `grupos.sorteo_turnos`, `historial_credencial`, `historial_estado_medida_cuenta`, `intento_autenticacion`, `notificaciones.aviso_interno`, `notificaciones.bandeja_entrada`, `notificaciones.canal_vinculado`, `notificaciones.notificacion`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.bloqueo_saldo`, `nucleo_financiero.certificado_saldo`, `nucleo_financiero.cierre_diario`, `nucleo_financiero.conciliacion_custodia`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.descuadre_custodia`, `nucleo_financiero.evaluacion_antifraude`, `nucleo_financiero.evidencia_mfa_consumida`, `nucleo_financiero.instrumento_fondeo`, `nucleo_financiero.orden_retiro`, `nucleo_financiero.politica_billetera`, `nucleo_financiero.regla_antifraude`, `nucleo_financiero.respuesta_idempotente`, `nucleo_financiero.retencion_saldo`, `nucleo_financiero.reverso_transaccion`, `nucleo_financiero.solicitud_cierre_billetera`, `nucleo_financiero.solicitud_reverso`, `nucleo_financiero.transaccion_billetera`, `organizador.apelacion_sancion_org`, `organizador.organizador`, `organizador.sancion_organizador`, `perfil_financiero`, `politica_medida_cuenta`, `preferencia_notificacion`, `progreso_tutorial`, `publicidad.campana_publicitaria`, `publicidad.clic_anuncio`, `publicidad.compra_a_aliado`, `publicidad.denuncia_resena`, `publicidad.documento_socio_comercial`, `publicidad.expediente_kyb_socio`, `publicidad.importacion_catalogo`, `publicidad.impresion_anuncio`, `publicidad.representante_socio_comercial`, `publicidad.resena_compra`, `publicidad.revision_creativa`, `publicidad.segmento_audiencia`, `publicidad.socio_comercial`, `publicidad.sugerencia_socio`, `referencia_personal`, `reputacion_usuario`, `restriccion_usuario`, `rol`, `sesion`, `solicitud_baja`, `solicitud_cambio_rol`, `solicitud_recuperacion_acceso`, `tarifas.asignacion_tarifario`, `tarifas.cambio_tarifario`, `tarifas.campana_promocional`, `tarifas.cuenta_por_cobrar_comision`, `tarifas.datos_facturacion`, `tarifas.devengo_comision`, `tarifas.devolucion_comision`, `tarifas.evento_significativo_sin`, `tarifas.exencion_comision`, `tarifas.factura_electronica`, `tarifas.liquidacion_ingresos`, `tarifas.simulacion_tarifa`, `token_verificacion`, `transparencia.certificado_reputacion`, `transparencia.evento_reputacion`, `transparencia.insignia_otorgada`, `transparencia.puntaje_reputacion`, `transparencia.resena_participante`, `transparencia.snapshot_reputacion`, `usuario_interno`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9072,110 +9072,6 @@ Esto pesa más en un modelo sin retribución: **si administrar no da ingreso y e
 | `presentada_en` | TIMESTAMPTZ | Marca temporal o fecha de presentada en `apelacion_sancion_org`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `apelacion_sancion_org`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
-### `capacitacion_organizador`
-
-**Qué es.** Los módulos de formación que el organizador completó, con su nota y vigencia.
-
-**Para qué sirve.** La mayoría de los problemas de un organizador no son mala fe: son desconocimiento. No sabe cómo manejar a alguien que se atrasa, no entiende qué puede y qué no puede decidir solo, no sabe cómo se calcula una liquidación. La capacitación reduce incidentes y le da a la plataforma un argumento sólido cuando tiene que sancionar: *se te capacitó en esto, aprobaste con esta nota, y aun así lo hiciste mal.*
-
-Un contenido se vuelve obligatorio en este modelo: **que administrar no se cobra**, y que pedir dinero por fuera de la plataforma es causal de inhabilitación.
-
-`vigenteHasta` obliga a recertificar cuando cambian las reglas.
-
-**Por qué existe.** Sin registro de capacitación no se puede exigir formación como requisito ni distinguir el error de buena fe del incumplimiento consciente.
-
-**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`comprobarDiligenciaReforzada`)
-
-**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `organizador_id` | UUID | Referencia por clave foránea a la entidad `organizador`. | UUID, obligatoria, referencia a `organizador`, índice b-tree. | NINGUNA |
-| `modulo` | VARCHAR(80) | Atributo que representa modulo en el modelo de `capacitacion_organizador`. | VARCHAR(80), obligatoria. | NINGUNA |
-| `completada_en` | TIMESTAMPTZ | Marca temporal o fecha de completada en `capacitacion_organizador`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `puntaje_evaluacion` | DECIMAL(5,2) | Atributo que representa puntaje evaluacion en el modelo de `capacitacion_organizador`. | DECIMAL(5,2), obligatoria. | NINGUNA |
-| `aprobada` | BOOLEAN | Atributo que representa aprobada en el modelo de `capacitacion_organizador`. | BOOLEAN, obligatoria. | NINGUNA |
-| `vigente_hasta` | DATE | Hasta cuándo rigió esta versión; vacía mientras sigue vigente. | DATE, opcional. | NINGUNA |
-
-### `contrato_organizador`
-
-**Qué es.** El contrato firmado entre el organizador y la plataforma, versionado y sellado con hash.
-
-**Para qué sirve.** Es el documento que hace exigibles las obligaciones del organizador y que fundamenta las `causalesRescision`. Cuando hay que deshabilitar a alguien, la pregunta legal es "¿en base a qué?", y la respuesta es este contrato, en la versión que firmó, con su hash y su token de firma.
-
-**Con la comisión eliminada, este contrato carga el peso de la regla.** Es donde queda escrito, firmado y fechado que el organizador (a) no custodia fondos y (b) **no percibe contraprestación por administrar, ni dentro ni fuera de la plataforma**. Si alguien cobra "por debajo" a los participantes, está violando el contrato de forma documentada, y eso es lo que sostiene la inhabilitación.
-
-**Por qué existe.** Sin contrato firmado y versionado, la relación con el organizador es informal, y sancionarlo o darlo de baja queda sin fundamento.
-
-**Casos de uso que la nombran.** CU-91 Firmar y rescindir el contrato de organizador · CU-93 Sancionar al organizador y resolver su apelación (`apelarSancion`, `resolverApelacion`, `sancionarOrganizador`)
-
-**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.token_verificacion`, `organizador`. Reglas nombradas: `ck_contrato_org_vigencia`, `ck_contrato_org_rescision`, `ck_contrato_org_firma`, `ex_contrato_org_vigente`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `organizador_id` | UUID | Referencia por clave foránea a la entidad `organizador`. | UUID, obligatoria, referencia a `organizador`, índice b-tree. | NINGUNA |
-| `version` | VARCHAR(20) | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | VARCHAR(20), obligatoria. | NINGUNA |
-| `contenido_hash` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de contenido. | VARCHAR(64), obligatoria, sensibilidad derivado. | DERIVADO |
-| `obligaciones` | TEXT | Atributo que representa obligaciones en el modelo de `contrato_organizador`. | TEXT, obligatoria. | NINGUNA |
-| `causales_rescision` | TEXT | Atributo que representa causales rescision en el modelo de `contrato_organizador`. | TEXT, obligatoria. | NINGUNA |
-| `firmado_en` | TIMESTAMPTZ | Marca temporal o fecha de firmado en `contrato_organizador`. | TIMESTAMPTZ, opcional. | NINGUNA |
-| `token_firma_id` | UUID | Referencia por clave foránea a la entidad `token_verificacion`. | UUID, opcional, referencia a `token_verificacion`, sensibilidad secreto. | SECRETO |
-| `vigente_desde` | DATE | Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. | DATE, obligatoria. | NINGUNA |
-| `vigente_hasta` | DATE | Hasta cuándo rigió esta versión; vacía mientras sigue vigente. | DATE, opcional. | NINGUNA |
-| `rescindido_en` | TIMESTAMPTZ | Marca temporal o fecha de rescindido en `contrato_organizador`. | TIMESTAMPTZ, opcional. | NINGUNA |
-| `motivo_rescision` | VARCHAR(300) | Atributo que representa motivo rescision en el modelo de `contrato_organizador`. | VARCHAR(300), opcional. | NINGUNA |
-
-### `decision_habilitacion`
-
-**Qué es.** Cada resolución sobre una postulación a organizador: aprobar, rechazar y, en revisión, confirmar o revocar.
-
-**Para qué sirve.** Que habilitar a alguien para administrar grupos de plata ajena sea una decisión registrada, con autor y motivo, y que una revocación posterior quede tan documentada como la aprobación.
-
-**Por qué existe.** Sin ella, la habilitación sería un estado en la solicitud: se perdería quién aprobó, con qué requisitos cumplidos y por qué se revocó después.
-
-**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`comprobarDiligenciaReforzada`)
-
-**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: `ck_decision_habilitacion_fase`, `ck_decision_habilitacion_resultado`, `ck_decision_habilitacion_revision`, `ck_decision_habilitacion_motivo`, `ck_decision_habilitacion_coherencia`, `uq_decision_habilitacion_resolucion`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `solicitud_id` | UUID | Identificador de referencia para el concepto de solicitud en `decision_habilitacion`. | UUID, obligatoria, índice b-tree. | NINGUNA |
-| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, obligatoria, restricción única. | NINGUNA |
-| `fase` | VARCHAR(15) | Atributo que representa fase en el modelo de `decision_habilitacion`. | VARCHAR(15), obligatoria. | NINGUNA |
-| `decision` | VARCHAR(15) | Atributo que representa decision en el modelo de `decision_habilitacion`. | VARCHAR(15), obligatoria. | NINGUNA |
-| `actor_id` | UUID | Identificador de referencia para el concepto de actor en `decision_habilitacion`. | UUID, obligatoria. | NINGUNA |
-| `motivo` | VARCHAR(1000) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(1000), obligatoria. | NINGUNA |
-| `revision` | INTEGER | Atributo que representa revision en el modelo de `decision_habilitacion`. | INTEGER, obligatoria, restricción única. | NINGUNA |
-| `organizador_id` | UUID | Identificador de referencia para el concepto de organizador en `decision_habilitacion`. | UUID, opcional. | NINGUNA |
-| `evidencia_requisitos` | TEXT | Atributo que representa evidencia requisitos en el modelo de `decision_habilitacion`. | TEXT, obligatoria. | NINGUNA |
-| `ocurrida_en` | TIMESTAMPTZ | Marca temporal o fecha de ocurrida en `decision_habilitacion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `correlacion_id` | UUID | Identificador de referencia para el concepto de correlacion en `decision_habilitacion`. | UUID, obligatoria. | NINGUNA |
-
-### `diligencia_reforzada_comprobada`
-
-**Qué es.** La constancia local de que `kyc` confirmó, para una persona, la verificación que presentó como diligencia reforzada al postular.
-
-**Para qué sirve.** R-UIF-09: sin diligencia reforzada no se administra plata ajena. Desde que el expediente vive en `kyc` (H4.S3.M3), organizador no puede apuntar una FK a su tabla (regla 98.1.1). Antes de aceptar la postulación le pregunta a `kyc` y deja acá lo que le contestaron. `solicitud_organizador.kyc_reforzado_id` apunta a esta tabla, así que la base sigue rechazando un identificador que nadie comprobó.
-
-**Por qué existe.** Sin ella, cualquier UUID pasaba como diligencia reforzada una vez cortada la FK: el control quedaba solo en el código y una escritura directa lo salteaba.
-
-- `id`: el identificador de la verificación en `kyc`, referencia lógica y no FK.
-- `usuarioId`: la persona para la que `kyc` dijo que la verificación es suya.
-- `nivel`: el nivel que informó `kyc`. Queda vacío en las filas heredadas de antes del corte.
-- `comprobadaEn`: cuándo se comprobó, o la fecha de la solicitud en las filas heredadas.
-
-**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `solicitud_organizador`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | el identificador de la verificación en `kyc`, referencia lógica y no FK. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `usuario_id` | UUID | la persona para la que `kyc` dijo que la verificación es suya. | UUID, obligatoria, índice b-tree. | NINGUNA |
-| `nivel` | VARCHAR(15) | el nivel que informó `kyc`. Queda vacío en las filas heredadas de antes del corte. | VARCHAR(15), opcional. | NINGUNA |
-| `comprobada_en` | TIMESTAMPTZ | cuándo se comprobó, o la fecha de la solicitud en las filas heredadas. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-
 ### `ejecucion_tarea`
 
 **Qué es.** El registro de cada ejecución: cuándo, con qué resultado, cuántos registros afectó.
@@ -9320,7 +9216,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`comprobarDiligenciaReforzada`) · CU-91 Firmar y rescindir el contrato de organizador · CU-92 Evaluar el desempeño del organizador · CU-110 Dar de alta un anunciante y su cuenta publicitaria (`consultarEstadoDeOrganizador`, `darDeAltaAnunciante`, `postularSocioComercial`, `consultarSocioComercial`, `verificarSocioComercial`)
 
-**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `capacitacion_organizador`, `contrato_organizador`, `evaluacion_desempeno`, `grupos.grupo`, `sancion_organizador`. Reglas nombradas: `ck_organizador_moneda`.
+**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `evaluacion_desempeno`, `grupos.grupo`, `sancion_organizador`. Reglas nombradas: `ck_organizador_moneda`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9368,31 +9264,6 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `prioridad` | SMALLINT | Atributo que representa prioridad en el modelo de `regla_automatizacion`. | SMALLINT, obligatoria. | NINGUNA |
 | `activa` | BOOLEAN | Indicador booleano que determina si la entidad se encuentra actualmente operativa. | BOOLEAN, obligatoria. | NINGUNA |
 
-### `requisito_habilitacion`
-
-**Qué es.** El catálogo de requisitos por nivel: KYC, reputación, antigüedad, capacitación, garantía económica.
-
-**Para qué sirve.** Permite endurecer o relajar la barrera de entrada según la etapa del negocio y según lo que la experiencia enseñe. Si aparece un patrón de organizadores nuevos que fallan en el primer grupo, se sube la antigüedad mínima sin desplegar código.
-
-`GARANTIA_ECONOMICA` como tipo es relevante: para niveles altos se puede exigir un depósito que responda si su gestión genera pérdidas. Sin comisión que retener, es **el único mecanismo económico que alinea el interés del organizador con el del grupo**.
-
-**Por qué existe.** Con requisitos hardcodeados, cada ajuste es un release y no queda registro de qué se le exigió a un organizador habilitado hace un año.
-
-**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`comprobarDiligenciaReforzada`)
-
-**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `codigo` | VARCHAR(40) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(40), obligatoria, restricción única. | NINGUNA |
-| `descripcion` | VARCHAR(200) | Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. | VARCHAR(200), obligatoria. | NINGUNA |
-| `tipo` | VARCHAR(25) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(25), obligatoria. | NINGUNA |
-| `valor_minimo` | DECIMAL(12,2) | Atributo que representa valor minimo en el modelo de `requisito_habilitacion`. | DECIMAL(12,2), obligatoria. | NINGUNA |
-| `es_obligatorio` | BOOLEAN | Indicador booleano que señala si obligatorio en `requisito_habilitacion`. | BOOLEAN, obligatoria. | NINGUNA |
-| `nivel_requerido` | VARCHAR(15) | Atributo que representa nivel requerido en el modelo de `requisito_habilitacion`. | VARCHAR(15), obligatoria. | NINGUNA |
-| `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
-
 ### `sancion_organizador`
 
 **Qué es.** La consecuencia por mal desempeño: advertencia, reducción de límite, suspensión o inhabilitación.
@@ -9435,36 +9306,6 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `lock_until` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_at` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_by` | VARCHAR(255) | — | VARCHAR(255), obligatoria. | NINGUNA |
-
-### `solicitud_organizador`
-
-**Qué es.** La postulación de un usuario para ser habilitado como organizador.
-
-**Para qué sirve.** Es la puerta de entrada, y tiene que ser una puerta real: **quien administra plata ajena tiene que pasar un filtro**, cobre o no cobre. La solicitud guarda motivación, experiencia declarada, referencias, el KYC reforzado y `puntajeReputacionAlSolicitar`: con qué historial se lo aceptó.
-
-Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que entender por qué alguien quiere asumir el trabajo sin retribución. Los motivos legítimos abundan (organiza el pasanaku de su oficina, de su familia, de su gremio), pero es exactamente la pregunta que hay que hacerle a quien no tiene vínculo previo con el grupo que quiere administrar.
-
-`motivoRechazo` y `revisadaPor` cierran el proceso: el rechazo tiene autor y fundamento, y el postulante sabe qué le faltó para volver a intentar.
-
-**Por qué existe.** Sin solicitud formal, ser organizador sería marcar una casilla, y la plataforma estaría entregando la administración de dinero ajeno sin evaluación ni registro de quién autorizó qué.
-
-**Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`comprobarDiligenciaReforzada`)
-
-**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `diligencia_reforzada_comprobada`, `identidad.usuario`. Reglas nombradas: `uq_solicitud_organizador_pendiente`, `ck_solicitud_org_resuelta`, `ck_solicitud_org_rechazo_motivado`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
-| `motivacion` | TEXT | Atributo que representa motivacion en el modelo de `solicitud_organizador`. | TEXT, obligatoria. | NINGUNA |
-| `experiencia_declarada` | TEXT | Atributo que representa experiencia declarada en el modelo de `solicitud_organizador`. | TEXT, obligatoria. | NINGUNA |
-| `kyc_reforzado_id` | UUID | Referencia por clave foránea a la entidad `diligencia_reforzada_comprobada`. | UUID, opcional, referencia a `diligencia_reforzada_comprobada`. | NINGUNA |
-| `puntaje_reputacion_al_solicitar` | DECIMAL(6,2) | Atributo que representa puntaje reputacion al solicitar en el modelo de `solicitud_organizador`. | DECIMAL(6,2), obligatoria. | NINGUNA |
-| `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria. | NINGUNA |
-| `revisada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
-| `motivo_rechazo` | VARCHAR(300) | Atributo que representa motivo rechazo en el modelo de `solicitud_organizador`. | VARCHAR(300), opcional. | NINGUNA |
-| `fecha_solicitud` | TIMESTAMPTZ | Marca temporal o fecha de solicitud en `solicitud_organizador`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `fecha_resolucion` | TIMESTAMPTZ | Marca temporal o fecha de resolucion en `solicitud_organizador`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `tarea_automatizada`
 

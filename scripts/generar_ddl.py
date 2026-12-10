@@ -85,6 +85,10 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-10 · dec8 decB H1.S2.M12 (D8-B, Pablo): el usuario con rol ANUNCIANTE duenio del anunciante; opera SOLO sus
+    # campanas y piezas. NULL en los anunciantes de antes (sin duenio: solo backoffice, falla cerrado). No se llama
+    # `usuario_id` a proposito: fn_seg_aplicar_rls() le pondria «denegar por omision» a toda tabla con esa columna.
+    ("anunciante", "usuario_dueno_id"),
     # 2026-12-10 · dec7 H1.S1.M3 (cuatro ojos, P-13): quien SOLICITA la devolucion de una comision. La autoriza OTRA
     # persona en otra peticion (`autorizada_por`, que pasa a NULL mientras la devolucion esta SOLICITADA). NULL en las
     # filas de antes, que se pedian y autorizaban en un solo acto.
@@ -1932,7 +1936,7 @@ def escribir_contract_h5s1m3():
          "-- DESTRUCTIVO: borra las filas de las seis tablas. NO se aplica sin el respaldo restaurado y el conteo previo",
          "-- (regla 97.3.6): eso lo hace el orquestador, no este archivo. Antes de borrar deja en el log cuantas filas tenia",
          "-- cada tabla (RAISE NOTICE) para que el conteo previo quede en la salida de la aplicacion.",
-         f"-- Orden: se quita el trigger {t_trigger} de {t_esq}.{t_tabla} (R-ORG-02) y su funcion, luego DROP TABLE sin CASCADE,",
+         f"-- Orden: se quita el trigger {t_trigger} de {t_esq}.{t_tabla} (R-ORG-02), luego DROP TABLE sin CASCADE y al final las funciones,",
          "-- hijas antes que padres (si algo todavia depende de una tabla, falla y no se borra nada: es una sola transaccion).",
          f"-- Toma LOCK EXCLUSIVE de las seis; si no lo obtiene en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada. En una base nueva no hay nada",
          "-- que quitar. Se queda A PROPOSITO lo que aun usa CU-93/CU-95/CU-96 o grupos (ver CONTRAER_H5S1M3 en modelo.py).",
@@ -1958,10 +1962,6 @@ def escribir_contract_h5s1m3():
          f"  IF to_regclass('{t_esq}.{t_tabla}') IS NOT NULL THEN",
          f"    EXECUTE 'DROP TRIGGER IF EXISTS {t_trigger} ON {t_esq}.{t_tabla}';",
          "  END IF;",
-         f"  EXECUTE 'DROP FUNCTION IF EXISTS {t_funcion}';",
-         f"  FOR f IN SELECT p.oid FROM pg_proc p WHERE p.proname = ANY (ARRAY[{funciones}]) LOOP",
-         "    EXECUTE format('DROP FUNCTION %s', f::regprocedure);",
-         "  END LOOP;",
          "  -- Una pasada para contar (queda en el log) y otra, hijas antes que padres, para borrar.",
          f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
          f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
@@ -1972,6 +1972,11 @@ def escribir_contract_h5s1m3():
          f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
          f"    EXECUTE format('DROP TABLE {esq}.%I', t);",
          f"    RAISE NOTICE 'H5.S1.M3 contract %: {esq}.% eliminada', t, t;",
+         "  END LOOP;",
+         "  -- Las funciones al final: el trigger de inmutabilidad del contrato cayo con su tabla.",
+         f"  EXECUTE 'DROP FUNCTION IF EXISTS {t_funcion}';",
+         f"  FOR f IN SELECT p.oid FROM pg_proc p WHERE p.proname = ANY (ARRAY[{funciones}]) LOOP",
+         "    EXECUTE format('DROP FUNCTION %s', f::regprocedure);",
          "  END LOOP;",
          "  PERFORM set_config('row_security', rls_previo, true);",
          "END $h5s1m3c$;",

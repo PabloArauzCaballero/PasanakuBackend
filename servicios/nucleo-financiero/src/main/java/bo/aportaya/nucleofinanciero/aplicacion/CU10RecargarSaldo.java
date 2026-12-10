@@ -120,23 +120,8 @@ public class CU10RecargarSaldo {
             limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, entrada.monto()), ctx);
 
             Dinero acreditado = CostoDeOperacion.acreditacion(entrada.monto(), entrada.costoProveedor());
-
-            // AP-CU10-02 · decision C (Pablo, 2026-12-10): la recarga que dejaria el saldo por encima del maximo se
-            // RECHAZA antes de cobrar, sin acreditacion parcial. El saldo que cuenta es todo lo que la persona tiene
-            // en la billetera (disponible + retenido) mas lo que ya prometio otra orden pendiente y vigente: sin
-            // sumarla, dos recargas pedidas a la vez pasarian las dos y la segunda excederia al acreditarse. La
-            // billetera esta bloqueada, asi que nadie mas pide una orden entre esta lectura y el INSERT.
-            Dinero maximo = saldoMaximo.de(cuenta.moneda());
-            Dinero tendria = cuenta.disponible()
-                    .mas(cuenta.retenido())
-                    .mas(Dinero.de(ordenes.pendienteDeAcreditar(dsl, cuenta.id(), ahora), cuenta.moneda()))
-                    .mas(acreditado);
-            if (tendria.esMayorQue(maximo)) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(10, 2),
-                        "Esta recarga dejaria el saldo de la billetera por encima del maximo permitido (" + maximo
-                                + "): no se cobra. Recarga un monto menor o gasta saldo antes.");
-            }
+            // AP-CU10-02 · decision C (Pablo, 2026-12-10): antes de cobrar, el saldo no puede pasar el maximo.
+            saldoMaximo.exigirQueCabe(cuenta, ordenes.pendienteDeAcreditar(dsl, cuenta.id(), ahora), acreditado);
             OffsetDateTime expira = ahora.plus(vigenciaDeLaOrden);
 
             UUID ordenId = ordenes.crear(

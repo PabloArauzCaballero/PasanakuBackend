@@ -1,23 +1,5 @@
--- Quién puede administrar un grupo, cómo se arman los grupos nuevos y qué hace sola la plataforma. Tres catálogos que deciden accesos y efectos, y por eso son dato configurable y no constantes en el código.
+-- Cómo se arman los grupos nuevos y qué hace sola la plataforma. Dos catálogos que deciden efectos, y por eso son dato configurable y no constantes en el código. (H5.S1.M3, D25: el catálogo `requisito_habilitacion` salió con la habilitación del organizador profesional.)
 -- GENERADO desde infra/seeders/minimos/17-organizador-y-emparejamiento.json — no editar a mano.
-
--- Requisitos acumulativos por nivel: para ser SENIOR hay que cumplir además todo lo de ESTANDAR. `valor_minimo` es el umbral medible; sin fila no hay nivel, y sin nivel no se crea grupo.
-INSERT INTO requisito_habilitacion (codigo, descripcion, tipo, valor_minimo, es_obligatorio, nivel_requerido, activo) VALUES
-  ('HAB_APRENDIZ_KYC', 'Verificación de identidad completa y vigente', 'KYC', 1.0, TRUE, 'APRENDIZ', TRUE),
-  ('HAB_APRENDIZ_ANTIGUEDAD', 'Antigüedad mínima en la plataforma, en meses', 'ANTIGUEDAD', 3.0, TRUE, 'APRENDIZ', TRUE),
-  ('HAB_APRENDIZ_REPUTACION', 'Puntaje de reputación mínimo', 'REPUTACION', 600.0, TRUE, 'APRENDIZ', TRUE),
-  ('HAB_APRENDIZ_CAPACITACION', 'Módulos de capacitación aprobados y vigentes', 'CAPACITACION', 1.0, TRUE, 'APRENDIZ', TRUE),
-  ('HAB_ESTANDAR_ANTIGUEDAD', 'Antigüedad mínima en la plataforma, en meses', 'ANTIGUEDAD', 6.0, TRUE, 'ESTANDAR', TRUE),
-  ('HAB_ESTANDAR_REPUTACION', 'Puntaje de reputación mínimo', 'REPUTACION', 650.0, TRUE, 'ESTANDAR', TRUE),
-  ('HAB_ESTANDAR_CAPACITACION', 'Módulos de capacitación aprobados y vigentes', 'CAPACITACION', 2.0, TRUE, 'ESTANDAR', TRUE),
-  ('HAB_SENIOR_ANTIGUEDAD', 'Antigüedad mínima en la plataforma, en meses', 'ANTIGUEDAD', 12.0, TRUE, 'SENIOR', TRUE),
-  ('HAB_SENIOR_REPUTACION', 'Puntaje de reputación mínimo', 'REPUTACION', 720.0, TRUE, 'SENIOR', TRUE),
-  ('HAB_SENIOR_GARANTIA', 'Garantía económica constituida, en bolivianos', 'GARANTIA_ECONOMICA', 2000.0, TRUE, 'SENIOR', TRUE),
-  ('HAB_MAESTRO_ANTIGUEDAD', 'Antigüedad mínima en la plataforma, en meses', 'ANTIGUEDAD', 24.0, TRUE, 'MAESTRO', TRUE),
-  ('HAB_MAESTRO_REPUTACION', 'Puntaje de reputación mínimo', 'REPUTACION', 800.0, TRUE, 'MAESTRO', TRUE),
-  ('HAB_MAESTRO_GARANTIA', 'Garantía económica constituida, en bolivianos', 'GARANTIA_ECONOMICA', 5000.0, TRUE, 'MAESTRO', TRUE),
-  ('HAB_MAESTRO_CAPACITACION', 'Módulos de capacitación aprobados y vigentes, incluida la formación en prevención de LGI/FT', 'CAPACITACION', 3.0, TRUE, 'MAESTRO', TRUE)
-ON CONFLICT (codigo) DO NOTHING;
 
 -- Los cuatro pesos suman 1,000. Es la única fila vigente: cambiar el criterio es insertar otra con `vigente_desde` posterior, no editar esta.
 DO $$

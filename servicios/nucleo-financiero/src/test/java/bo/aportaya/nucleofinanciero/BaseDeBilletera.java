@@ -11,7 +11,6 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad;
 import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites;
 import bo.aportaya.nucleofinanciero.aplicacion.CU50ConciliarCustodia;
 import bo.aportaya.nucleofinanciero.aplicacion.CU51EjecutarCierreDiario;
-import bo.aportaya.nucleofinanciero.aplicacion.SaldoMaximoDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.BloqueoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CierreDiarioRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CierreRepositorio;
@@ -20,7 +19,6 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ExtractoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LimiteRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ProveedorDeRetiroLocal;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
@@ -68,13 +66,6 @@ abstract class BaseDeBilletera {
     protected static CU13RetenerSaldo retencionCU;
     protected static CU10RecargarSaldo recargaCU;
 
-    /**
-     * SINTETICO (decision C de Pablo, 2026-12-10): el saldo maximo REAL de una billetera lo da Pablo y todavia no lo
-     * dio (regla 97.5.4). Este es tan alto que ninguna prueba que no sea la del tope lo roza.
-     */
-    protected static final SaldoMaximoDeBilletera SALDO_MAXIMO_SINTETICO =
-            new SaldoMaximoDeBilletera("1000000.00", "150000.00");
-
     protected static CU11RetirarSaldo retiroCU;
     protected static CU12TransferirSaldo transferenciaCU;
     protected static CU14ReversarTransaccion reversoCU;
@@ -118,7 +109,7 @@ abstract class BaseDeBilletera {
                 new RegistroDeIdempotencia());
         puente = fixtura.puenteDeCustodia();
         FixturaDeEspejo.armar(dslFixtura, contable, puente);
-        recargaCU = recargaConSaldoMaximo(SALDO_MAXIMO_SINTETICO);
+        recargaCU = SaldoMaximoDePrueba.recargaCon(SaldoMaximoDePrueba.GENEROSO);
         proveedorDeRetiro = new ProveedorDeRetiroLocal(new BigDecimal("666.66"), new BigDecimal("111.11"));
         var ordenRetiroRepo = new OrdenRetiroRepositorio();
         metricas = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
@@ -293,21 +284,5 @@ abstract class BaseDeBilletera {
      */
     protected String codigoCorto() {
         return UUID.randomUUID().toString().substring(0, 6);
-    }
-
-    /** El caso de uso de recarga con ese saldo maximo (la prueba del tope lo baja a un valor SINTETICO chico). */
-    protected static CU10RecargarSaldo recargaConSaldoMaximo(SaldoMaximoDeBilletera saldoMaximo) {
-        return new CU10RecargarSaldo(
-                new Datos(dsl),
-                new CuentaBilleteraRepositorio(),
-                new OrdenRecargaRepositorio(),
-                new LibroDeBilletera(),
-                FixturaDeEspejo.actual().asiento(),
-                limitesCU,
-                saldoMaximo,
-                new Outbox("nucleo_financiero"),
-                Reloj.delSistema(),
-                java.time.Duration.ofMinutes(30),
-                puente);
     }
 }

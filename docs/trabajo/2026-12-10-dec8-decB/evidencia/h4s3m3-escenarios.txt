@@ -14,16 +14,8 @@ CU10ProveedorTest tests=6 fallos=0 errores=0
 CU10QrDinamicoTest tests=6 fallos=0 errores=0
 CU10RechazosTest tests=10 fallos=0 errores=0
 CU10ServidorRealTest tests=8 fallos=0 errores=0
-CU10SimulacionEscenariosTest tests=11 fallos=0 errores=0
-   - Dado un banco que no responde a la consulta automática · Cuando se reintenta · Entonces la orden sigue PENDIENTE, se espera entre intentos y al responder se acredita una 
-   - Dado un cobro del banco un segundo antes del vencimiento · Cuando corre la consulta · Entonces se acredita
-   - Dada una recarga que dejaría el saldo por encima del máximo · Cuando se solicita · Entonces se rechaza AP-CU10-02 ANTES de cobrar: sin orden, sin pedirle nada al banco y 
-   - Dada una recarga que el banco informa pagada dos veces · Cuando la consulta corre en paralelo (dos réplicas y tesorería) y otra vez después · Entonces hay un solo movimie
-   - Dada una recarga pendiente que el banco ya cobró · Cuando corre la consulta automática · Entonces el Sistema acredita una vez, con asiento espejo, y avisa recarga_acredit
-   - Dado un cobro del banco por otro importe · Cuando corre la consulta automática · Entonces hay una discrepancia con alerta y no se acredita
-   - Dado un banco que responde con error 5xx · Cuando corre la consulta · Entonces no se acredita, la orden sigue PENDIENTE y se reintenta con espera
-   - Dado un cobro del banco posterior al vencimiento de la orden · Cuando corre la consulta · Entonces hay una discrepancia y no se acredita
-   - Dado un banco que rechaza la recarga · Cuando corre la consulta · Entonces la orden pasa a RECHAZADA, sin saldo, y no se vuelve a consultar
-   - Dada una orden ya expirada que el banco cobró · Cuando tesorería fuerza la consulta · Entonces hay una discrepancia y no se acredita
-   - Dado un cobro que pasa el límite de recarga del periodo · Cuando corre la consulta · Entonces no se acredita, el saldo queda y la corrida sigue
+CU10SimulacionEscenariosTest tests=10 fallos=0 errores=0
+CU10SimulacionSaldoMaximoTest tests=1 fallos=0 errores=0
+   - Dada una recarga que dejaría el saldo por encima del máximo · Cuando se solicita · Entonces se rechaza AP-CU10-02 ANTES de cobrar: sin orden, sin pedirle nada al banco y sin acreditación parcial
 CU10Test tests=14 fallos=0 errores=0
+TOTAL CU10*: 115
