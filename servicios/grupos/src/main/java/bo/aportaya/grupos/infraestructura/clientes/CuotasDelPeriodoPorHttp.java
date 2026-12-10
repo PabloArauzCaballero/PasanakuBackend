@@ -1,9 +1,8 @@
 package bo.aportaya.grupos.infraestructura.clientes;
 
+import bo.aportaya.grupos.dominio.puertos.CuotasDelPeriodo;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
-import bo.aportaya.grupos.dominio.puertos.CuotasDelPeriodo;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.util.Optional;
 import java.util.UUID;

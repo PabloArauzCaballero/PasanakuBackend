@@ -1,9 +1,8 @@
 package bo.aportaya.organizador.infraestructura;
 
+import bo.aportaya.organizador.dominio.AdministradoresDeGrupo;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
-import bo.aportaya.organizador.dominio.AdministradoresDeGrupo;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.Arrays;
 import java.util.Objects;

@@ -1,7 +1,5 @@
 package bo.aportaya.identidad.infraestructura.clientes;
 
-import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -14,6 +12,7 @@ import bo.aportaya.identidad.dominio.ResultadoConfirmacionCorreo;
 import bo.aportaya.identidad.infraestructura.BorradorOnboardingRepositorio.UsuarioIncompleto;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.identidad.infraestructura.EmisorParaKyc;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;

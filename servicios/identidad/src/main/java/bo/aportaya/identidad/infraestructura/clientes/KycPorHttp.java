@@ -1,15 +1,14 @@
 package bo.aportaya.identidad.infraestructura.clientes;
 
-import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
-import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
 import bo.aportaya.identidad.dominio.BorradorOnboardingDatos;
 import bo.aportaya.identidad.dominio.DocumentoDeIdentidad;
 import bo.aportaya.identidad.dominio.puertos.ExpedienteEnKyc;
 import bo.aportaya.identidad.infraestructura.EmisorParaKyc;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.Duration;
 import java.time.LocalDate;

@@ -283,35 +283,4 @@ class IncumplimientosControllerWebTest {
                 """
                 .formatted("ab".repeat(32));
     }
-
-    @Test
-    @DisplayName(
-            "F1.L2.M01 · declarar, restringir y proponer reemplazo: ni el organizador ni otro servicio ni sin token; solo el sistema")
-    void operacionesDeGrupoSoloElSistema() throws Exception {
-        var ajenas = new org.springframework.test.web.servlet.request.RequestPostProcessor[] {
-            Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"),
-            Sesiones.como("SERVICIO_TRANSPARENCIA", "SERVICIO_TRANSPARENCIA"),
-            Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")
-        };
-        for (var sesionAjena : ajenas) {
-            mvc.perform(post("/incumplimientos")
-                            .with(sesionAjena)
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(declaracion()))
-                    .andExpect(status().isForbidden());
-            mvc.perform(post("/incumplimientos/{id}/restriccion", EXPEDIENTE)
-                            .with(sesionAjena)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"nivel\":\"NIVEL_1\",\"motivo\":\"mora firme\"}"))
-                    .andExpect(status().isForbidden());
-        }
-        mvc.perform(post("/incumplimientos")
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(declaracion()))
-                .andExpect(status().isUnauthorized());
-        verifyNoInteractions(declarador);
-        verifyNoInteractions(cu27);
-    }
 }

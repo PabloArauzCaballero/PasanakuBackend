@@ -42,7 +42,8 @@ class ClienteConCircuitoTest {
             peticiones.incrementAndGet();
             autorizaciones.add(String.valueOf(intercambio.getRequestHeaders().getFirst("Authorization")));
             claves.add(String.valueOf(intercambio.getRequestHeaders().getFirst("Idempotency-Key")));
-            trazas.add(String.valueOf(intercambio.getRequestHeaders().getFirst(bo.aportaya.plataforma.web.traza.Traza.CABECERA)));
+            trazas.add(String.valueOf(
+                    intercambio.getRequestHeaders().getFirst(bo.aportaya.plataforma.web.traza.Traza.CABECERA)));
             try {
                 Thread.sleep(demoraMs);
             } catch (InterruptedException e) {
@@ -103,7 +104,9 @@ class ClienteConCircuitoTest {
                 .isEmpty();
         assertThat(cliente.pedirComoServicio("/y", "{}", "k", Ok.class, CredencialDeServicio.fija("  ")))
                 .isEmpty();
-        assertThat(peticiones.get()).as("sin credencial no llega nada al dependido").isZero();
+        assertThat(peticiones.get())
+                .as("sin credencial no llega nada al dependido")
+                .isZero();
 
         estado.set(403);
         for (int i = 0; i < VENTANA * 2; i++) {
@@ -114,7 +117,8 @@ class ClienteConCircuitoTest {
     }
 
     @Test
-    @DisplayName("INVALIDO · 5xx abre el circuito y abierto no llama; timeout cuenta como fallo; sin clave no hay pedido")
+    @DisplayName(
+            "INVALIDO · 5xx abre el circuito y abierto no llama; timeout cuenta como fallo; sin clave no hay pedido")
     void invalido() throws IOException {
         var cliente = cliente(levantar(), 200);
         var credencial = CredencialDeServicio.fija("t");

@@ -1,9 +1,8 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
+import bo.aportaya.cumplimiento.dominio.ConsumoDeLimites;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
-import bo.aportaya.cumplimiento.dominio.ConsumoDeLimites;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;

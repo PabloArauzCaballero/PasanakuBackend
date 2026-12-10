@@ -2,7 +2,6 @@ package bo.aportaya.transparencia.infraestructura.clientes;
 
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.transparencia.dominio.RachaDePuntualidad.Periodo;
 import bo.aportaya.transparencia.dominio.puertos.PeriodosDelCiclo;

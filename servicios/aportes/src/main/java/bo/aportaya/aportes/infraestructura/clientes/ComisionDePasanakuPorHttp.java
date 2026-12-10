@@ -1,11 +1,10 @@
 package bo.aportaya.aportes.infraestructura.clientes;
 
-import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
-import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
 import bo.aportaya.aportes.aplicacion.ComisionDePasanaku;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;

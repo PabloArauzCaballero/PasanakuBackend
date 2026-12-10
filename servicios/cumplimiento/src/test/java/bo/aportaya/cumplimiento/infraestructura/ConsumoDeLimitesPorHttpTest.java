@@ -1,12 +1,11 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
-import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
 import static io.github.resilience4j.circuitbreaker.CircuitBreaker.State.CLOSED;
 import static io.github.resilience4j.circuitbreaker.CircuitBreaker.State.OPEN;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.cumplimiento.dominio.ConsumoDeLimites.Estado;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;

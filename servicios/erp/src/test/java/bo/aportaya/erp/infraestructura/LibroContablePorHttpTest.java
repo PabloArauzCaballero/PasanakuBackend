@@ -1,10 +1,9 @@
 package bo.aportaya.erp.infraestructura;
 
-import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
 import static io.github.resilience4j.circuitbreaker.CircuitBreaker.State.OPEN;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;

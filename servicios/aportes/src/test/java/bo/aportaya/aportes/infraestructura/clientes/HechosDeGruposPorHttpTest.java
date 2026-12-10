@@ -1,13 +1,12 @@
 package bo.aportaya.aportes.infraestructura.clientes;
 
-import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos.Admisibilidad;
 import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;

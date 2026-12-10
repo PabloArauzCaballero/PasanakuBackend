@@ -45,7 +45,8 @@ class CredencialDeServicioConfiguradaTest {
     }
 
     @Test
-    @DisplayName("obligatoria: sin cuenta de servicio completa el servicio no arranca, ni con token suelto; con cuenta arranca")
+    @DisplayName(
+            "obligatoria: sin cuenta de servicio completa el servicio no arranca, ni con token suelto; con cuenta arranca")
     void obligatoria() {
         assertThatThrownBy(() -> CredencialDeServicioConfigurada.de(
                         "entregas", "ENTREGAS", IDENTIDAD, Duration.ofSeconds(1), "tok", "", "", "", true))

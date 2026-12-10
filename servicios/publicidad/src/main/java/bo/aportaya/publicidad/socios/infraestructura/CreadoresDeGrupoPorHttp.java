@@ -1,8 +1,8 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
-import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.publicidad.socios.dominio.CreadoresDeGrupo;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.UUID;

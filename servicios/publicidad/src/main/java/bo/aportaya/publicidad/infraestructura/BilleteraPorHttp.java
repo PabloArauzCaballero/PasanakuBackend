@@ -1,9 +1,8 @@
 package bo.aportaya.publicidad.infraestructura;
 
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
-import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
-
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
 import bo.aportaya.publicidad.socios.dominio.SocioDeLaCompra;

@@ -2,8 +2,8 @@ package bo.aportaya.publicidad.socios;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.publicidad.socios.dominio.CreadoresDeGrupo.Respuesta;
 import bo.aportaya.publicidad.socios.infraestructura.CreadoresDeGrupoPorHttp;
 import java.util.UUID;
