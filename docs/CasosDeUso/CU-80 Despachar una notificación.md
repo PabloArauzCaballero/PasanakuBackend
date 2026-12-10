@@ -145,7 +145,7 @@ Gestiona los avisos persistentes en [[aviso_interno]] dirigidos a un operador o 
 
 ## Restricciones aplicables
 
-`R-NOT-01` · `R-NOT-02` · `R-SEG-02` · `R-AUD-04`
+`R-NOT-01` · `R-NOT-02` · `R-NOT-04` · `R-SEG-02` · `R-AUD-04`
 
 ## Evidencia que deja
 
