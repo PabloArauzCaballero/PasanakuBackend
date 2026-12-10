@@ -1618,6 +1618,16 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "GRUPO_CREAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "PARTICIPANTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "BILLETERA_VER"
           }
         },

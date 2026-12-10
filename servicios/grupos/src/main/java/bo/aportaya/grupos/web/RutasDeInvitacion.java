@@ -17,6 +17,7 @@ import bo.aportaya.grupos.web.generado.modelo.SalidaInvitacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -55,6 +56,7 @@ abstract class RutasDeInvitacion extends RutasDeSolicitudes {
 
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
+    @PermisoAlternativo({"PARTICIPANTE"})
     public ResponseEntity<SalidaInvitacion> invitarAlGrupo(
             UUID grupoId, UUID idempotencyKey, EntradaInvitacion cuerpo) {
         // El secreto viaja en el cuerpo: que ningun intermediario lo guarde.
@@ -78,6 +80,7 @@ abstract class RutasDeInvitacion extends RutasDeSolicitudes {
 
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
+    @PermisoAlternativo({"PARTICIPANTE"})
     public ResponseEntity<Void> revocarInvitacionDelGrupo(UUID grupoId, UUID invitacionId) {
         var ctx = sesion.actual();
         var invitacion = invitaciones.consultar(invitacionId, ctx);

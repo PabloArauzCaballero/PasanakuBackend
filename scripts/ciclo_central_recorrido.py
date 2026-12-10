@@ -382,8 +382,13 @@ def subir_fotos(p: dict) -> None:
 
 
 def aprobar(p: dict) -> Respuesta:
-    return http("POST", f"/identidad/verificaciones/{p['ver']}/decision", token=CTX["tok_cum"], cuerpo={"decision": "APROBAR"}, idem=True,
-                etiqueta="CU-02 aprobar")
+    r = http("POST", f"/identidad/verificaciones/{p['ver']}/decision", token=CTX["tok_cum"], cuerpo={"decision": "APROBAR"}, idem=True,
+             etiqueta="CU-02 aprobar")
+    # La activacion de la cuenta y la asignacion del rol PARTICIPANTE llegan por evento (Kafka): se espera por CONDICION antes de
+    # iniciar sesion, porque el token lleva los permisos vigentes al emitirse (sin esto el primer ingreso sale sin GRUPO_CREAR).
+    esperar(f"SELECT count(*) FROM asignacion_rol a JOIN rol r ON r.id = a.rol_id WHERE a.usuario_id = '{p['uid']}' "
+            f"AND r.codigo = 'PARTICIPANTE' AND a.revocada_en IS NULL", lambda v: v not in (None, "", "0"), 60)
+    return r
 
 
 def paso1_alta_y_kyc(prep: dict) -> None:
@@ -449,7 +454,7 @@ def paso2_organizador_y_grupo(prep: dict) -> None:
     CTX["tok_org"] = tok
     inicio = (dt.date.today() + dt.timedelta(days=7)).isoformat()
     grupo = {"nombre": f"Ciclo central {secrets.token_hex(2)}", "montoAporte": {"monto": "100.00", "moneda": "BOB"},
-             "periodicidad": "SEMANAL", "cupos": 4, "diaCobro": 5, "modalidadTurnos": "SORTEO_ALEATORIO", "fechaDeInicio": inicio}
+             "periodicidad": "SEMANAL", "cupos": 4, "diaCobro": 5, "fechaDeInicio": inicio}
     inv = http("POST", "/grupos", token=tok, idem=True, cuerpo={**grupo, "cupos": 2}, etiqueta="INVALIDO cupos=2 (minimo 3)")
     r = http("POST", "/grupos", token=tok, idem=True, cuerpo=grupo, etiqueta="CU-20 crear grupo")
     if r.estado not in (200, 201, 202):
@@ -591,18 +596,20 @@ def paso5_aportes(prep: dict) -> None:
                    **({"cotizacionId": cot.get("cotizacionId")} if cot.get("cotizacionId") else {})}, etiqueta="CU-11 recarga")
         http("POST", f"/recargas-de-prueba/{rec.get('ordenRecargaId')}/pago", token=tk, idem=True, etiqueta="pagar QR de prueba (doble)")
         if inv_canal is None:
-            inv_canal = http("POST", f"/aportes/obligaciones/{oid}/pagos", token=tk, idem=True,
-                             cuerpo={"monto": {"monto": pend, "moneda": "BOB"}, "canal": "QR_INTEROPERABLE", "referenciaProveedor": "ciclo-qr"},
-                             etiqueta="INVALIDO canal QR_INTEROPERABLE en /pagos (lo fija el servidor)")
-            inv_sin_clave = http("POST", f"/aportes/obligaciones/{oid}/pagos", token=tk,
-                                 cuerpo={"monto": {"monto": pend, "moneda": "BOB"}, "canal": "BILLETERA_MOVIL", "referenciaProveedor": "ciclo"},
+            # INVALIDO (D28): el cliente no dicta el cobro; `canal`/`monto` son campos no declarados -> 400. El 410 de /pagos esta cubierto aparte.
+            inv_canal = http("POST", f"/aportes/obligaciones/{oid}/pago-con-saldo", token=tk, idem=True,
+                             cuerpo={"monto": {"monto": pend, "moneda": "BOB"}, "canal": "QR_INTEROPERABLE"},
+                             etiqueta="INVALIDO el cliente dicta monto y canal (campos no declarados)")
+            inv_sin_clave = http("POST", f"/aportes/obligaciones/{oid}/pago-con-saldo", token=tk, cuerpo={},
                                  etiqueta="INVALIDO sin Idempotency-Key")
+            retirada = http("POST", f"/aportes/obligaciones/{oid}/pagos", token=tk, idem=True, cuerpo={}, etiqueta="LIMITE ruta retirada /pagos -> 410")
+            CTX["pago_retirado"] = retirada.estado
         kp = str(uuid.uuid4())
-        cuerpo = {"monto": {"monto": pend, "moneda": "BOB"}, "canal": "BILLETERA_MOVIL", "referenciaProveedor": "ciclo-" + kp[:8]}
-        pg = http("POST", f"/aportes/obligaciones/{oid}/pagos", token=tk, idem=kp, cuerpo=cuerpo, etiqueta=f"CU-21 aporte de {nombre}")
+        cuerpo = None
+        pg = http("POST", f"/aportes/obligaciones/{oid}/pago-con-saldo", token=tk, idem=kp, cuerpo={}, etiqueta=f"CU-21 aporte de {nombre}")
         pagos.append((nombre, oid, pg))
         if dup is None:
-            dup = (pg, http("POST", f"/aportes/obligaciones/{oid}/pagos", token=tk, idem=kp, cuerpo=cuerpo, etiqueta="DUPLICADO misma clave"),
+            dup = (pg, http("POST", f"/aportes/obligaciones/{oid}/pago-con-saldo", token=tk, idem=kp, cuerpo={}, etiqueta="DUPLICADO misma clave"),
                    oid)
     # Pasarela QR_INTEROP (doble de dev, #549): el aviso firmado entra por el camino real de CU-100 y concilia.
     avisos = []
@@ -638,12 +645,12 @@ def paso5_aportes(prep: dict) -> None:
     todos_ok = pagos and all(pg.estado in (200, 201) and pg.get("estadoObligacion") == "PAGADO" for _, _, pg in pagos)
     dup_ok = pdup.estado in (200, 201) and pdup.get("pagoId") == p0.get("pagoId") and pdup.get("esNuevo") is False and filas_pago == "1"
     cuadra = asientos and all(d == h for _, _, _, d, h in asientos)
-    inval_ok = inv_canal.estado == 422 and inv_sin_clave.estado == 400
+    inval_ok = inv_canal.estado == 400 and inv_sin_clave.estado == 400 and CTX.get("pago_retirado") == 410
     limite_ok = len(estados) == len(pagos) and all(e[1] == "PAGADO" and e[2] == "0.00" for e in estados)
     det = (f"[real, sin dobles salvo las pasarelas de dev del producto] periodo 1 {est_per}; cuota 1 creada por grupo_iniciado, "
            f"{sum(1 for e in estados if e[1] == 'PAGADO')}/{len(estados)} obligaciones PAGADO en base; "
            f"{sum(1 for *_, pg in pagos if pg.estado in (200, 201))}/{len(CTX['miembros'])} aportes PAGADO; duplicado mismo pagoId "
-           f"esNuevo={pdup.get('esNuevo')} filas={filas_pago}; {len(asientos)} asientos, cuadran={bool(cuadra)}; invalidos: canal QR "
+           f"esNuevo={pdup.get('esNuevo')} filas={filas_pago}; {len(asientos)} asientos, cuadran={bool(cuadra)}; invalidos: monto/canal dictados por el cliente "
            f"{inv_canal.estado} {inv_canal.get('codigo')}, sin clave {inv_sin_clave.estado}; avisos QR_INTEROP={[a.get('estado') or a.estado for a in avisos]}")
     B.veredicto("P5", "PASS" if (todos_ok and dup_ok and cuadra and inval_ok and limite_ok) else "FAIL", det)
     if not todos_ok:
@@ -1014,7 +1021,7 @@ def paso7_periodo2(prep: dict) -> None:
         pg = http("POST", f"/aportes/obligaciones/{oid}/pagos", token=tk, idem=kp, cuerpo=cuerpo, etiqueta=f"CU-21 aporte cuota 2 de {nombre}")
         pagos.append((nombre, oid, pg))
         if dup is None:
-            dup = (pg, http("POST", f"/aportes/obligaciones/{oid}/pagos", token=tk, idem=kp, cuerpo=cuerpo, etiqueta="DUPLICADO misma clave"), oid)
+            dup = (pg, http("POST", f"/aportes/obligaciones/{oid}/pago-con-saldo", token=tk, idem=kp, cuerpo={}, etiqueta="DUPLICADO misma clave"), oid)
     esperar(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE numero > {marca}",
             lambda v: v is not None and int(v) >= len(pagos), 45)
     asientos = mayor_desde(marca, "asientos generados por P7 (cuota 2)")

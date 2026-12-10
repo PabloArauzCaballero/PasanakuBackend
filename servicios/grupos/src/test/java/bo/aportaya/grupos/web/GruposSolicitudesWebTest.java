@@ -162,10 +162,10 @@ class GruposSolicitudesWebTest {
         }
 
         @Test
-        @DisplayName("CU-68 · 403: un participante, sin GRUPO_ADMINISTRAR, no decide")
+        @DisplayName("CU-68 · 403: un rol ajeno al grupo (ni PARTICIPANTE ni GRUPO_ADMINISTRAR) no decide")
         void participanteNoDecide() throws Exception {
             mvc.perform(post("/grupos/solicitudes/{id}/decision", solicitud)
-                            .with(Sesiones.como("PARTICIPANTE"))
+                            .with(Sesiones.como("SOPORTE"))
                             .header(
                                     "Idempotency-Key",
                                     java.util.UUID.randomUUID().toString())

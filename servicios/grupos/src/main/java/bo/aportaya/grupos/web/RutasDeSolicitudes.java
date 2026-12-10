@@ -80,6 +80,7 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
 
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
+    @PermisoAlternativo({"PARTICIPANTE"})
     public ResponseEntity<java.util.List<SolicitudDeIngreso>> listarSolicitudesDeIngreso(UUID grupoId) {
         Traza.marcarCasoDeUso("CU-68", grupoId.toString());
         var lista = cu68Decision.pendientes(grupoId, sesion.actual(), OrigenDeLaPeticion.ip()).stream()
@@ -151,7 +152,7 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
      */
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA"})
+    @PermisoAlternativo({"ADMIN_PLATAFORMA", "PARTICIPANTE"})
     public ResponseEntity<SalidaDecisionDeIngreso> decidirSolicitudDeIngreso(
             UUID solicitudId, UUID idempotencyKey, EntradaDecisionDeIngreso cuerpo) {
         Traza.marcarCasoDeUso("CU-68", solicitudId.toString());
