@@ -49,6 +49,8 @@ import org.springframework.test.context.TestPropertySource;
             "aportaya.esquema=prueba",
             "aportaya.jwt.jwks-uri=http://no-se-consulta.invalido/jwks.json",
             "aportaya.zona-horaria=America/La_Paz",
+            // La clave persistida necesita la base: el corte MVC no la tiene (la prueban las pruebas de integracion).
+            "aportaya.idempotencia.persistida=false",
             // Un aviso de Spring Security por peticion tapa el fallo que importa.
             "logging.level.org.springframework.security=WARN",
         })

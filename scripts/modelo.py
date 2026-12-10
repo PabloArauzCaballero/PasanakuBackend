@@ -294,11 +294,25 @@ def esquemas_de_servicio():
     return sorted(set(ESQUEMA.values()))
 
 
+# F1.L5.M09 · `Idempotency-Key` persistida en los servicios de apoyo. Misma tabla que `nucleo_financiero.respuesta_idempotente`
+# (esa es una entidad del modelo y por eso NO se repite alli), inyectada como plantilla en cada esquema cuyo servicio
+# reserva la clave, guarda la respuesta y la repite (`bo.aportaya.plataforma.web.idempotencia`). El svc_* propio la
+# lee, inserta y actualiza: guardar la respuesta es un UPDATE de la fila reservada. RLS: la aplica `fn_seg_aplicar_rls`
+# por tener `usuario_id` (esta en la lista de visibles por titular).
+ESQUEMAS_CON_IDEMPOTENCIA = {
+    "transparencia", "notificaciones", "auditoria", "tarifas", "erp", "publicidad", "garantia", "entregas",
+}
+INFRA_IDEMPOTENCIA = {"respuesta_idempotente": ["codigo_http", "cuerpo_respuesta", "hash_solicitud",
+                                                 "registrada_en", "expira_en"]}
+
+
 def tablas_infra_de(esquema):
     """Tablas de infraestructura de mensajeria que recibe un esquema de servicio."""
     infra = dict(INFRA_MENSAJERIA)
     if esquema in ESQUEMAS_ORQUESTADORES:
         infra.update(INFRA_ORQUESTADOR)
+    if esquema in ESQUEMAS_CON_IDEMPOTENCIA:
+        infra.update(INFRA_IDEMPOTENCIA)
     return infra
 
 

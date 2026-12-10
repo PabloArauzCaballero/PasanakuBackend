@@ -1039,6 +1039,24 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `ultima_ejecucion_en` | TIMESTAMPTZ | Marca temporal o fecha de ultima ejecucion en `programacion_reporte`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `proxima_ejecucion_en` | TIMESTAMPTZ | Marca temporal o fecha de proxima ejecucion en `programacion_reporte`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
 
+### `respuesta_idempotente`
+
+**Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
+
+**Sistema.** Infraestructura del servicio `auditoria`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `operacion` | VARCHAR(40) | — | VARCHAR(40), obligatoria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
+| `hash_solicitud` | VARCHAR(64) | — | VARCHAR(64), obligatoria. | DERIVADO |
+| `codigo_http` | SMALLINT | — | SMALLINT, obligatoria. | NINGUNA |
+| `cuerpo_respuesta` | JSONB | — | JSONB, obligatoria. | NINGUNA |
+| `registrada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `expira_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `revision_columna`
 
 **Qué es.** El veredicto de una persona sobre lo que el modelo dice de una columna: aprobada, rechazada o pendiente, con qué confianza y por qué.
@@ -3670,6 +3688,24 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `orden` | SMALLINT | Atributo que representa orden en el modelo de `regla_entrega`. | SMALLINT, obligatoria. | NINGUNA |
 | `activa` | BOOLEAN | Indicador booleano que determina si la entidad se encuentra actualmente operativa. | BOOLEAN, obligatoria. | NINGUNA |
 
+### `respuesta_idempotente`
+
+**Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
+
+**Sistema.** Infraestructura del servicio `entregas`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `operacion` | VARCHAR(40) | — | VARCHAR(40), obligatoria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
+| `hash_solicitud` | VARCHAR(64) | — | VARCHAR(64), obligatoria. | DERIVADO |
+| `codigo_http` | SMALLINT | — | SMALLINT, obligatoria. | NINGUNA |
+| `cuerpo_respuesta` | JSONB | — | JSONB, obligatoria. | NINGUNA |
+| `registrada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `expira_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `shedlock`
 
 **Qué es.** Bloqueo de trabajos programados entre replicas (ADR-018).
@@ -4184,6 +4220,24 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `aprobado_por` | UUID | Identificador del usuario con facultades que autorizó la operación. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `aprobado_en` | TIMESTAMPTZ | Marca temporal o fecha de aprobado en `presupuesto`. | TIMESTAMPTZ, opcional. | NINGUNA |
+
+### `respuesta_idempotente`
+
+**Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
+
+**Sistema.** Infraestructura del servicio `erp`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `operacion` | VARCHAR(40) | — | VARCHAR(40), obligatoria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
+| `hash_solicitud` | VARCHAR(64) | — | VARCHAR(64), obligatoria. | DERIVADO |
+| `codigo_http` | SMALLINT | — | SMALLINT, obligatoria. | NINGUNA |
+| `cuerpo_respuesta` | JSONB | — | JSONB, obligatoria. | NINGUNA |
+| `registrada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `expira_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `shedlock`
 
@@ -5108,6 +5162,24 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 | `resumen_resolucion` | TEXT | Atributo que representa resumen resolucion en el modelo de `registro_incumplimiento`. | TEXT, opcional. | NINGUNA |
 | `reportado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
+
+### `respuesta_idempotente`
+
+**Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
+
+**Sistema.** Infraestructura del servicio `garantia`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `operacion` | VARCHAR(40) | — | VARCHAR(40), obligatoria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
+| `hash_solicitud` | VARCHAR(64) | — | VARCHAR(64), obligatoria. | DERIVADO |
+| `codigo_http` | SMALLINT | — | SMALLINT, obligatoria. | NINGUNA |
+| `cuerpo_respuesta` | JSONB | — | JSONB, obligatoria. | NINGUNA |
+| `registrada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `expira_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `sancion`
 
@@ -8053,6 +8125,24 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 | `procesada_en` | TIMESTAMPTZ | Marca temporal o fecha de procesada en `respuesta_entrante`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `accion_ejecutada` | VARCHAR(120) | Atributo que representa accion ejecutada en el modelo de `respuesta_entrante`. | VARCHAR(120), opcional. | NINGUNA |
 
+### `respuesta_idempotente`
+
+**Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
+
+**Sistema.** Infraestructura del servicio `notificaciones`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `operacion` | VARCHAR(40) | — | VARCHAR(40), obligatoria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
+| `hash_solicitud` | VARCHAR(64) | — | VARCHAR(64), obligatoria. | DERIVADO |
+| `codigo_http` | SMALLINT | — | SMALLINT, obligatoria. | NINGUNA |
+| `cuerpo_respuesta` | JSONB | — | JSONB, obligatoria. | NINGUNA |
+| `registrada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `expira_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `shedlock`
 
 **Qué es.** Bloqueo de trabajos programados entre replicas (ADR-018).
@@ -9958,6 +10048,24 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `creada_en` | TIMESTAMPTZ | cuándo se escribió y cuándo cambió su estado o su respuesta. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizada_en` | TIMESTAMPTZ | cuándo se escribió y cuándo cambió su estado o su respuesta. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `respuesta_idempotente`
+
+**Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
+
+**Sistema.** Infraestructura del servicio `publicidad`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `operacion` | VARCHAR(40) | — | VARCHAR(40), obligatoria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
+| `hash_solicitud` | VARCHAR(64) | — | VARCHAR(64), obligatoria. | DERIVADO |
+| `codigo_http` | SMALLINT | — | SMALLINT, obligatoria. | NINGUNA |
+| `cuerpo_respuesta` | JSONB | — | JSONB, obligatoria. | NINGUNA |
+| `registrada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `expira_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `revision_creativa`
 
 **Qué es.** La aprobación o rechazo de una pieza, con motivo.
@@ -10805,6 +10913,24 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 | `vigente_desde` | TIMESTAMPTZ | Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `vigente_hasta` | TIMESTAMPTZ | Hasta cuándo rigió esta versión; vacía mientras sigue vigente. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `respuesta_idempotente`
+
+**Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
+
+**Sistema.** Infraestructura del servicio `tarifas`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `operacion` | VARCHAR(40) | — | VARCHAR(40), obligatoria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
+| `hash_solicitud` | VARCHAR(64) | — | VARCHAR(64), obligatoria. | DERIVADO |
+| `codigo_http` | SMALLINT | — | SMALLINT, obligatoria. | NINGUNA |
+| `cuerpo_respuesta` | JSONB | — | JSONB, obligatoria. | NINGUNA |
+| `registrada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `expira_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `segmento_comercial`
 
 **Qué es.** A quién se le aplica cada tarifario y con qué prioridad.
@@ -11438,6 +11564,24 @@ Es especialmente relevante para evaluar organizadores: `ORGANIZADOR_5_ESTRELLAS`
 | `estado_moderacion` | VARCHAR(15) | Atributo que representa estado moderacion en el modelo de `resena_participante`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `moderada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `respuesta_idempotente`
+
+**Qué es.** Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).
+
+**Sistema.** Infraestructura del servicio `transparencia`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `operacion` | VARCHAR(40) | — | VARCHAR(40), obligatoria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
+| `hash_solicitud` | VARCHAR(64) | — | VARCHAR(64), obligatoria. | DERIVADO |
+| `codigo_http` | SMALLINT | — | SMALLINT, obligatoria. | NINGUNA |
+| `cuerpo_respuesta` | JSONB | — | JSONB, obligatoria. | NINGUNA |
+| `registrada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `expira_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `shedlock`
 

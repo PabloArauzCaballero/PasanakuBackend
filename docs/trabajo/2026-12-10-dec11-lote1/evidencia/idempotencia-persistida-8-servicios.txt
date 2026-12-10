@@ -1,0 +1,58 @@
+# F1.L5.M09 — IdempotenciaPersistidaTest por servicio (salida de JUnit, integrationTest)
+# comando: ./gradlew :servicios:<svc>:integrationTest --tests '*IdempotenciaPersistidaTest' --no-parallel -q
+
+## transparencia: tests=5 fallos=0 errores=0 omitidos=0
+  PASS  sin Idempotency-Key la mutacion corre como siempre (la clave la exige el contrato, no este filtro)  (0.237s)
+  PASS  el efecto real: un endpoint verdadero del servicio escribe una sola vez  (0.005s)
+  PASS  la respuesta queda guardada en la tabla del esquema del servicio, con la huella y la vigencia  (0.481s)
+  PASS  el servicio tiene mutaciones y TODAS pasan por la clave persistida  (0.991s)
+  PASS  dos peticiones simultaneas con la misma clave: un solo efecto, la otra espera o repite  (0.036s)
+
+## notificaciones: tests=5 fallos=0 errores=0 omitidos=0
+  PASS  sin Idempotency-Key la mutacion corre como siempre (la clave la exige el contrato, no este filtro)  (0.265s)
+  PASS  el efecto real: un endpoint verdadero del servicio escribe una sola vez  (0.009s)
+  PASS  la respuesta queda guardada en la tabla del esquema del servicio, con la huella y la vigencia  (0.448s)
+  PASS  el servicio tiene mutaciones y TODAS pasan por la clave persistida  (0.91s)
+  PASS  dos peticiones simultaneas con la misma clave: un solo efecto, la otra espera o repite  (0.047s)
+
+## auditoria: tests=5 fallos=0 errores=0 omitidos=0
+  PASS  sin Idempotency-Key la mutacion corre como siempre (la clave la exige el contrato, no este filtro)  (0.269s)
+  PASS  el efecto real: un endpoint verdadero del servicio escribe una sola vez  (0.006s)
+  PASS  la respuesta queda guardada en la tabla del esquema del servicio, con la huella y la vigencia  (0.475s)
+  PASS  el servicio tiene mutaciones y TODAS pasan por la clave persistida  (0.579s)
+  PASS  dos peticiones simultaneas con la misma clave: un solo efecto, la otra espera o repite  (0.058s)
+
+## tarifas: tests=5 fallos=3 errores=0 omitidos=0
+  PASS  sin Idempotency-Key la mutacion corre como siempre (la clave la exige el contrato, no este filtro)  (0.313s)
+  PASS  el efecto real: un endpoint verdadero del servicio escribe una sola vez  (0.015s)
+  FAIL  la respuesta queda guardada en la tabla del esquema del servicio, con la huella y la vigencia  (0.047s)
+  FAIL  el servicio tiene mutaciones y TODAS pasan por la clave persistida  (0.202s)
+  FAIL  dos peticiones simultaneas con la misma clave: un solo efecto, la otra espera o repite  (0.034s)
+
+## erp: tests=5 fallos=0 errores=0 omitidos=0
+  PASS  sin Idempotency-Key la mutacion corre como siempre (la clave la exige el contrato, no este filtro)  (0.213s)
+  PASS  el efecto real: un endpoint verdadero del servicio escribe una sola vez  (0.014s)
+  PASS  la respuesta queda guardada en la tabla del esquema del servicio, con la huella y la vigencia  (0.447s)
+  PASS  el servicio tiene mutaciones y TODAS pasan por la clave persistida  (0.972s)
+  PASS  dos peticiones simultaneas con la misma clave: un solo efecto, la otra espera o repite  (0.032s)
+
+## publicidad: tests=5 fallos=0 errores=0 omitidos=0
+  PASS  sin Idempotency-Key la mutacion corre como siempre (la clave la exige el contrato, no este filtro)  (0.224s)
+  PASS  el efecto real: un endpoint verdadero del servicio escribe una sola vez  (0.005s)
+  PASS  la respuesta queda guardada en la tabla del esquema del servicio, con la huella y la vigencia  (0.426s)
+  PASS  el servicio tiene mutaciones y TODAS pasan por la clave persistida  (2.677s)
+  PASS  dos peticiones simultaneas con la misma clave: un solo efecto, la otra espera o repite  (0.039s)
+
+## garantia: tests=5 fallos=0 errores=0 omitidos=0
+  PASS  sin Idempotency-Key la mutacion corre como siempre (la clave la exige el contrato, no este filtro)  (0.183s)
+  PASS  el efecto real: un endpoint verdadero del servicio escribe una sola vez  (0.006s)
+  PASS  la respuesta queda guardada en la tabla del esquema del servicio, con la huella y la vigencia  (0.449s)
+  PASS  el servicio tiene mutaciones y TODAS pasan por la clave persistida  (0.962s)
+  PASS  dos peticiones simultaneas con la misma clave: un solo efecto, la otra espera o repite  (0.034s)
+
+## entregas: tests=5 fallos=0 errores=0 omitidos=0
+  PASS  sin Idempotency-Key la mutacion corre como siempre (la clave la exige el contrato, no este filtro)  (0.242s)
+  PASS  el efecto real: un endpoint verdadero del servicio escribe una sola vez  (0.005s)
+  PASS  la respuesta queda guardada en la tabla del esquema del servicio, con la huella y la vigencia  (0.441s)
+  PASS  el servicio tiene mutaciones y TODAS pasan por la clave persistida  (0.865s)
+  PASS  dos peticiones simultaneas con la misma clave: un solo efecto, la otra espera o repite  (0.033s)
