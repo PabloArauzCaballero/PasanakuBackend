@@ -81,9 +81,9 @@ class FixturaDeEntregas {
                 """
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                     fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
                 VALUES (?, ?, 1, current_date - 30, current_date, current_date + 3,
-                        current_date + 5, 'ABIERTO', 6000.00, 6000.00, 0)
+                        current_date + 5, 'ABIERTO', 6000.00, 0)
                 """,
                 periodo,
                 grupo);

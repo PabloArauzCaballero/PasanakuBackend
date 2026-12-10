@@ -51,6 +51,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     RETIRO_H3S8M3, RETIRO_H3S8M3_ESQUEMA, CONTRAER_H3S8M3,
                     RETIRO_H5S1M3, RETIRO_H5S1M3_ESQUEMA, RETIRO_H5S1M3_TRIGGER, RETIRO_H5S1M3_FUNCIONES, CONTRAER_H5S1M3,
                     RETIRO_F2M3_TABLAS, RETIRO_F2M3_COLUMNAS, CONTRAER_F2M3,
+                    RETIRO_L3M08, CONTRAER_L3M08,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 
@@ -922,6 +923,7 @@ def generar():
     escribir_contract_h3s8m3()
     escribir_contract_h5s1m3()
     escribir_contract_f2m3()
+    escribir_contract_l3m08()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -2234,6 +2236,52 @@ def escribir_contract_f2m3():
     contract.write_text("\n".join(C), encoding="utf-8")
 
 
+def escribir_contract_l3m08():
+    """CONTRACT de la baja de grupos.periodo.monto_recaudado (F1.L3.M08): cuenta las filas con valor y quita CHECK y columna."""
+    contract = OUT / "15_infra" / "contract_l3m08_periodo_monto_recaudado.sql"
+    if not CONTRAER_L3M08:
+        if contract.exists():
+            contract.unlink()
+        return
+    esq, tabla, columna, ck = RETIRO_L3M08
+    C = ["-- F1.L3.M08 (H1.S1.M17) · CONTRACT: quita la segunda fuente del recaudado (regla 91.1.5): grupos.periodo.monto_recaudado.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_L3M08 (scripts/modelo.py).",
+         "-- DESTRUCTIVO: borra el valor de la columna. NO se aplica sin el respaldo restaurado y probado (regla 97.3.6): lo hace el",
+         "-- orquestador, no este archivo. Antes de borrar deja en el log (RAISE NOTICE) cuantas filas tiene la tabla y cuantas",
+         f"-- tenian {columna} distinto de cero. Nadie leia la columna: el recaudado sale del mayor. Sin CASCADE.",
+         f"-- Toma LOCK EXCLUSIVE de {esq}.{tabla}; si no lo obtiene en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada. Una base nueva no tiene nada que quitar.",
+         "-- REVERSA: restaurar la columna desde el pg_dump previo y apagar la bandera.",
+         "",
+         "DO $l3m08c$",
+         "DECLARE",
+         "  total BIGINT;",
+         "  con_valor BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         f"  IF to_regclass('{esq}.{tabla}') IS NULL THEN",
+         "    RETURN;",
+         "  END IF;",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         "  BEGIN",
+         f"    LOCK TABLE {esq}.{tabla} IN EXCLUSIVE MODE;",
+         "  EXCEPTION WHEN lock_not_available THEN",
+         f"    RAISE EXCEPTION 'F1.L3.M08 contract: sin lock sobre {esq}.{tabla} en %; no se borra nada', current_setting('lock_timeout');",
+         "  END;",
+         "  IF EXISTS (SELECT 1 FROM information_schema.columns",
+         f"             WHERE table_schema = '{esq}' AND table_name = '{tabla}' AND column_name = '{columna}') THEN",
+         f"    EXECUTE 'SELECT count(*), count(*) FILTER (WHERE {columna} <> 0) FROM {esq}.{tabla}' INTO total, con_valor;",
+         f"    RAISE NOTICE 'F1.L3.M08 contract {esq}.{tabla}: % filas, % con {columna} distinto de cero (se borra el valor)', total, con_valor;",
+         f"    ALTER TABLE {esq}.{tabla} DROP CONSTRAINT IF EXISTS {ck};",
+         f"    ALTER TABLE {esq}.{tabla} DROP COLUMN {columna};",
+         f"    RAISE NOTICE 'F1.L3.M08 contract: {columna} y {ck} quitados de {esq}.{tabla}';",
+         "  END IF;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $l3m08c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
 def escribir_contract_f2l4m01():
     """CONTRACT de la doble aprobacion de retiros (F2.L4.M01): quita el CHECK y la columna; aborta si queda una orden EN_REVISION."""
     contract = OUT / "15_infra" / "contract_f2l4m01_doble_aprobacion.sql"
@@ -2512,6 +2560,9 @@ def escribir_orquestador(mods):
     if CONTRAER_H5S1M3:
         L += ["", "-- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).",
               "\\ir 15_infra/contract_h5s1m3_organizador_profesional.sql"]
+    if CONTRAER_L3M08:
+        L += ["", "-- 2d7) F1.L3.M08: contract — quita grupos.periodo.monto_recaudado (DESTRUCTIVO: solo con respaldo restaurado, 97.3.6).",
+              "\\ir 15_infra/contract_l3m08_periodo_monto_recaudado.sql"]
     if CONTRAER_F2M3:
         L += ["", "-- 2d6) F2.M3/F2.M5: contract — quita el respaldo empresarial y el aval (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).",
               "\\ir 15_infra/contract_f2m3_respaldo_y_aval.sql"]

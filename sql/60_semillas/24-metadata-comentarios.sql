@@ -720,7 +720,6 @@ COMMENT ON COLUMN grupos.periodo.fecha_entrega_prevista IS '[NEGOCIO] Marca temp
 COMMENT ON COLUMN grupos.periodo.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN grupos.periodo.monto_objetivo IS '[NEGOCIO] Importe monetario correspondiente a objetivo en `periodo`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN grupos.periodo.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
-COMMENT ON COLUMN grupos.periodo.monto_recaudado IS '[NEGOCIO] Importe monetario correspondiente a recaudado en `periodo`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN grupos.periodo.cupos_morosos IS '[NEGOCIO] Atributo que representa cupos morosos en el modelo de `periodo`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.periodo.cuotas_confirmadas IS '[NEGOCIO] Atributo que representa cuotas confirmadas en el modelo de `periodo`. [SISTEMA] smallint, opcional.';
 COMMENT ON COLUMN grupos.periodo.cuotas_confirmadas_en IS '[NEGOCIO] Marca temporal o fecha de cuotas confirmadas en `periodo`. [SISTEMA] timestamptz, opcional.';

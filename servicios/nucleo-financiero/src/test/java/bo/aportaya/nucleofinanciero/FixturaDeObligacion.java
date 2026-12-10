@@ -74,9 +74,9 @@ final class FixturaDeObligacion {
                 """
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                     fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
                 VALUES (?, ?, 1, current_date, current_date + 5, current_date + 8,
-                        current_date + 10, 'ABIERTO', 1500.00, 0, 0)
+                        current_date + 10, 'ABIERTO', 1500.00, 0)
                 """,
                 periodo,
                 grupo);

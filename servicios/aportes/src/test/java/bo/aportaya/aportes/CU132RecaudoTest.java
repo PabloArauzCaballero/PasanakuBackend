@@ -44,9 +44,9 @@ class CU132RecaudoTest extends BaseDeAportes {
                 """
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                     fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
                 VALUES (?, ?, 1, current_date - 30, current_date - 5, current_date - 2,
-                        current_date + 1, 'ABIERTO', ?, 0, 0)
+                        current_date + 1, 'ABIERTO', ?, 0)
                 """,
                 periodo,
                 grupo,

@@ -46,10 +46,10 @@ class CU67RecibidoDelGrupoTest extends BaseDeEntregas {
                 """
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                     fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
                 SELECT ?, grupo_id, (SELECT max(numero) + 1 FROM grupos.periodo WHERE grupo_id = ?),
                        fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado,
-                       monto_objetivo, monto_recaudado, cupos_morosos
+                       monto_objetivo, cupos_morosos
                   FROM grupos.periodo WHERE id = ?
                 """,
                 periodo,

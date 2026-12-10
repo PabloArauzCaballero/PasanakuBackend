@@ -1,0 +1,8 @@
+integrationTest tras quitar grupos.periodo.monto_recaudado (esquema generado desde sql/ nuevo, PostgreSQL real)
+grupos 411 tests, 0 fallos, 0 errores
+garantia 209 tests, 0 fallos, 0 errores
+nucleo-financiero 727 tests, 0 fallos, 0 errores
+aportes 332 tests, 0 fallos, 0 errores
+entregas 264 tests, 0 fallos, 0 errores
+transparencia 204 tests, 0 fallos, 0 errores
+tarifas 203 tests, 0 fallos, 0 errores

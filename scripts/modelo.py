@@ -601,7 +601,7 @@ CK_AMPLIADOS = {
     # 2026-12-08: F1.S1.M6 (ANF-DINERO-001, regla 91.2.2) — CHECK de importe no negativo en los importes de grupos
     # (rehecho desde el modelo tras el PR #770 rechazado). Sin esta entrada una base ya aplicada (TEST) no los recibe.
     "traspaso_cupo": ["deuda_transferida"],
-    "periodo": ["monto_objetivo", "monto_recaudado"],
+    "periodo": ["monto_objetivo"],
     "turno": ["monto_estimado_cobro"],
     "postulacion_emparejamiento": ["monto_deseado", "rango_monto_min", "rango_monto_max"],
     "propuesta_grupo": ["monto_aporte"],
@@ -936,6 +936,16 @@ RETIRO_F2M3_COLUMNAS = (
     ("garantia", "fondo_garantia", "politica_cobertura_id"),
 )
 CONTRAER_F2M3 = True
+
+# --- tanda2-l3l5 H1.S1.M17 / cierre-tanda2 H1.S1.M4 · baja de `grupos.periodo.monto_recaudado` (F1.L3.M08; contraer, 97.3.5) ---
+# Era una segunda fuente del recaudado (regla 91.1.5): nadie la lee ni la expone (el recaudado sale del mayor) y solo un
+# INSERT de 0 y fixtures la escribian. El .puml ya no la declara: una base nueva no la tiene. Sobre una base que la tiene
+# (TEST/produccion) el CONTRACT cuenta y deja en el log cuantas filas tenian un valor distinto de cero, y despues quita el
+# CHECK y la columna (sin CASCADE). Pablo delego «lo mas recomendado» el 2026-12-10 (supuesto a confirmar con Pablo); el
+# respaldo restaurado previo (97.3.6) lo hace el orquestador. REVERSA: restaurar la columna desde el pg_dump previo y apagar la bandera.
+# Tupla: (esquema, tabla, columna, restriccion).
+RETIRO_L3M08 = ("grupos", "periodo", "monto_recaudado", "ck_periodo_monto_recaudado")
+CONTRAER_L3M08 = True
 
 # --- F1.L5.M14 · D21: la comision es un porcentaje unico, sin descuentos (Pablo, 2026-12-10; supuesto a confirmar) ---
 # EXPANDIR (hecho): `devengo_comision.monto_descuento` ya no se escribe (queda en su DEFAULT 0; el codigo de `tarifas` 5.0.0 no la
