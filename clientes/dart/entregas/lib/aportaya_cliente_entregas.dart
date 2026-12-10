@@ -39,6 +39,9 @@ export 'package:aportaya_cliente_entregas/src/model/mi_cuenta_de_cobro_cuenta.da
 export 'package:aportaya_cliente_entregas/src/model/orden_viva_de_entrega.dart';
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_desembolsos.dart';
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_entregas.dart';
+export 'package:aportaya_cliente_entregas/src/model/recibido_de_un_participante.dart';
+export 'package:aportaya_cliente_entregas/src/model/recibido_del_grupo.dart';
+export 'package:aportaya_cliente_entregas/src/model/recibido_en_una_moneda.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_anulacion_desembolso.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_autorizacion.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_aviso_de_desembolso.dart';

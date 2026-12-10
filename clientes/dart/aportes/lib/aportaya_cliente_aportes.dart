@@ -11,6 +11,9 @@ export 'package:aportaya_cliente_aportes/src/auth/oauth.dart';
 
 export 'package:aportaya_cliente_aportes/src/api/default_api.dart';
 
+export 'package:aportaya_cliente_aportes/src/model/aportado_de_un_participante.dart';
+export 'package:aportaya_cliente_aportes/src/model/aportado_del_grupo.dart';
+export 'package:aportaya_cliente_aportes/src/model/aportado_en_una_moneda.dart';
 export 'package:aportaya_cliente_aportes/src/model/calendario_de_obligaciones.dart';
 export 'package:aportaya_cliente_aportes/src/model/cuotas_del_periodo.dart';
 export 'package:aportaya_cliente_aportes/src/model/dia_salteado_del_calendario.dart';
