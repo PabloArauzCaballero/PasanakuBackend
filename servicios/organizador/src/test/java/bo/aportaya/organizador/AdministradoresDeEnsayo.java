@@ -23,6 +23,12 @@ final class AdministradoresDeEnsayo implements AdministradoresDeGrupo {
         sinRespuesta.add(grupoId);
     }
 
+    /** El ensayo decide por (grupo, usuario) en {@link #consultar}; sin actor no hay respuesta. */
+    @Override
+    public java.util.Optional<Boolean> administra(UUID grupoId) {
+        return java.util.Optional.empty();
+    }
+
     @Override
     public Respuesta consultar(UUID grupoId, UUID usuarioId) {
         if (sinRespuesta.contains(grupoId)) {

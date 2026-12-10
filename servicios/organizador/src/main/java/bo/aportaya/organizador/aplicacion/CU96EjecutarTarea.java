@@ -228,6 +228,9 @@ public class CU96EjecutarTarea {
      * su administrador).
      */
     private void exigirAdministrador(UUID grupoId, ContextoSesion ctx) {
+        if (ctx.esSistema() || "BACKOFFICE".equals(ctx.rol())) {
+            return; // igual que AdministradorDelGrupo: no son «de un grupo»
+        }
         switch (administradores.consultar(grupoId, ctx.usuarioId())) {
             case ADMINISTRA -> {}
             case NO_ADMINISTRA -> throw new AccessDeniedException("Solo el administrador del grupo maneja sus tareas");
