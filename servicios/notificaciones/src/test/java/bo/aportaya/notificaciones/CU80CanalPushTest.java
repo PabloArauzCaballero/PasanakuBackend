@@ -187,4 +187,22 @@ class CU80CanalPushTest extends BaseDeCanalPush {
         assertThat(filas(ana, "DADO_DE_BAJA")).isEqualTo(1);
         assertThat(filas(ana, "ACTIVO")).isZero();
     }
+
+    @Test
+    @DisplayName("rechaza (R-NOT-04): la base no deja dos avisos internos con la misma clave de idempotencia")
+    void rechazaLaClaveRepetidaDelAvisoInterno() {
+        String clave = UUID.randomUUID().toString();
+        String insertar =
+                """
+                INSERT INTO notificaciones.aviso_interno (titulo, mensaje, tipo, clave_idempotencia)
+                VALUES ('Uno', 'Mensaje de prueba', 'INFO', ?)
+                """;
+        dslFixtura.execute(insertar, clave);
+        try {
+            assertThatThrownBy(() -> dslFixtura.execute(insertar, clave))
+                    .hasMessageContaining("uq_aviso_interno_clave");
+        } finally {
+            dslFixtura.execute("DELETE FROM notificaciones.aviso_interno WHERE clave_idempotencia = ?", clave);
+        }
+    }
 }

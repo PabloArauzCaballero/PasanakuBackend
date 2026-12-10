@@ -274,7 +274,7 @@ class CU34Test extends BaseDeTarifas {
 
     @Test
     @DisplayName(
-            "rechaza: dec7 M4 · otra clave (o ninguna) no es un reintento: la base rechaza la segunda version del mismo base")
+            "rechaza (R-TAR-21): dec7 M4 · otra clave (o ninguna) no es un reintento: la base rechaza la segunda version del mismo base")
     void otraClaveNoEsReintento() {
         Base b = base();
         var entrada = publicacion(b, "REDUCCION", 0);
