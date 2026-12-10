@@ -79,7 +79,7 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 54,
    "tablasDeNegocio": 51,
-   "columnas": 624,
+   "columnas": 625,
    "relaciones": 112,
    "appendOnly": 3,
    "conDatosPersonales": 12,
@@ -24389,6 +24389,17 @@
      "origenNegocio": "convencion",
      "sistema": "CHAR(7), opcional, índice b-tree.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
     },
     {
      "nombre": "conservar_hasta",

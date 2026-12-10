@@ -2981,6 +2981,7 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 | `resultado` | VARCHAR(15) | Desenlace, dictamen o veredicto de la evaluación o proceso ejecutado. | VARCHAR(15), opcional. | NINGUNA |
 | `respuesta` | TEXT | Atributo que representa respuesta en el modelo de `reclamo_cliente`. | TEXT, opcional. | NINGUNA |
 | `incluido_en_reporte_mensual` | CHAR(7) | Atributo que representa incluido en reporte mensual en el modelo de `reclamo_cliente`. | CHAR(7), opcional, índice b-tree. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), opcional, restricción única. | NINGUNA |
 | `conservar_hasta` | DATE | Atributo que representa conservar hasta en el modelo de `reclamo_cliente`. | DATE, obligatoria, índice b-tree. | NINGUNA |
 
 ### `registro_operacion_relevante`

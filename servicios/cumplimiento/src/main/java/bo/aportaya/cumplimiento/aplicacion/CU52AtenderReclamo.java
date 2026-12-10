@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -71,9 +72,24 @@ public class CU52AtenderReclamo {
 
     @Transactional
     public SalidaReclamo ingresar(EntradaReclamo entrada, ContextoSesion ctx) {
+        return ingresar(entrada, null, ctx).salida();
+    }
+
+    /**
+     * Ingreso idempotente por {@code clave} (regla 91.1.4): el mismo pedido dos veces devuelve el mismo reclamo, con
+     * {@code repetido = true}, y no emite otro evento. La misma clave con otro contenido es AP-CU52-08.
+     */
+    @Transactional
+    public Ingreso ingresar(EntradaReclamo entrada, String clave, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            if (clave != null) {
+                var previo = reclamos.porClave(dsl, clave);
+                if (previo.isPresent()) {
+                    return IngresoRepetido.de(previo.get(), entrada);
+                }
+            }
             var punto = reclamos.puntoPorCodigo(dsl, entrada.puntoReclamoCodigo())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(52, 1), "El punto de reclamo no existe."));
             // AP-CU52-01: un canal apagado no recibe reclamos, y decirlo es mejor que
@@ -87,7 +103,7 @@ public class CU52AtenderReclamo {
             String codigo = "REC-" + ahora.getYear() + "-"
                     + UUID.randomUUID().toString().substring(0, 8);
 
-            UUID id = reclamos.ingresar(
+            Optional<UUID> nuevoId = reclamos.ingresar(
                     dsl,
                     codigo,
                     entrada.usuarioId(),
@@ -103,7 +119,13 @@ public class CU52AtenderReclamo {
                     plazo,
                     // R-CON-05: diez años. Se guarda al ingresar porque despues nadie se
                     // acuerda de ponerlo, y la base lo exige.
-                    PlazoDelReclamo.conservarHasta(ahora));
+                    PlazoDelReclamo.conservarHasta(ahora),
+                    clave);
+            if (nuevoId.isEmpty()) {
+                // Otro pedido con la misma clave gano la carrera: se lee lo que escribio.
+                return IngresoRepetido.de(reclamos.porClave(dsl, clave).orElseThrow(), entrada);
+            }
+            UUID id = nuevoId.get();
 
             outbox.emitir(
                     dsl,
@@ -118,7 +140,7 @@ public class CU52AtenderReclamo {
                                     "diasHabilesPlazo", Integer.toString(diasHabilesDeRespuesta)),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaReclamo(id, codigo, plazo, diasHabilesDeRespuesta, "INGRESADO");
+            return new Ingreso(new SalidaReclamo(id, codigo, plazo, diasHabilesDeRespuesta, "INGRESADO"), false);
         });
     }
 
@@ -232,12 +254,7 @@ public class CU52AtenderReclamo {
         });
     }
 
-    /**
-     * @param moneda OPCIONAL (EJEC-7b, B-10, A-7): ISO-4217 de {@code montoReclamado}. Un monto sin moneda se acepta
-     *     y se guarda con moneda NULL, por compatibilidad con quien todavia no la manda: no se supone BOB. Una moneda
-     *     sin monto tampoco se guarda: no califica ningun importe. El dominio BOB/USD lo cierra
-     *     {@code ck_reclamo_cliente_moneda} en la base.
-     */
+    /** @param moneda OPCIONAL (EJEC-7b): ISO-4217 de {@code montoReclamado}; sin monto no se guarda, y no se supone BOB. */
     public record EntradaReclamo(
             UUID usuarioId,
             String puntoReclamoCodigo,
@@ -248,7 +265,6 @@ public class CU52AtenderReclamo {
             String canalIngreso,
             String moneda) {
 
-        /** La entrada de antes de 1.1.0: sin moneda. */
         public EntradaReclamo(
                 UUID usuarioId,
                 String puntoReclamoCodigo,
@@ -273,11 +289,10 @@ public class CU52AtenderReclamo {
             OffsetDateTime comunicadaAlOrganismo,
             String justificacion) {}
 
-    /**
-     * @param devolucionId la devolucion la ejecuta el servicio de tarifas (CU-33) y
-     *     llega resuelta: aca no se escribe su esquema (invariante 11)
-     */
+    /** @param devolucionId la ejecuta tarifas (CU-33) y llega resuelta: aca no se escribe su esquema (inv. 11) */
     public record EntradaRespuesta(UUID reclamoId, String resultado, String respuesta, UUID devolucionId) {}
+
+    public record Ingreso(SalidaReclamo salida, boolean repetido) {}
 
     public record SalidaReclamo(
             UUID reclamoId, String codigo, OffsetDateTime plazoRespuesta, int diasHabilesPlazo, String estado) {}

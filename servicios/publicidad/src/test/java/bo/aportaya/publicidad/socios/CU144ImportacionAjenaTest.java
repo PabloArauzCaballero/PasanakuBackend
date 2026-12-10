@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class CU144ImportacionAjenaTest extends BaseDeSocios {
 
     @Test
-    @DisplayName("un admin de OTRO socio no ve, confirma ni descarta una importacion ajena (404)")
+    @DisplayName("rechaza a un admin de OTRO socio: no ve, confirma ni descarta una importacion ajena (404)")
     void importacionesDeOtroSocio() {
         UUID socio = socioNuevo();
         UUID admin = vinculado(socio, "ADMIN");

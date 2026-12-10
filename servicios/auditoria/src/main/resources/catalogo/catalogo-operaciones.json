@@ -11253,6 +11253,160 @@
     }
   },
   {
+    "id": "src-ingresarReclamoPropio",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/reclamos/propios",
+    "operationId": "ingresarReclamoPropio",
+    "modulo": "src",
+    "cu": "CU-52",
+    "proposito": "Ingresar un reclamo propio",
+    "explicacionNegocio": "El participante reclama por SU cuenta: la persona sale del token, nunca del cuerpo (BOLA: nadie reclama a nombre de otro). Nace INGRESADO con el plazo de respuesta que fija la norma (CU-52, paso 1) y queda auditado por su evento `cumplimiento.reclamo_ingresado`.\nIdempotente por `Idempotency-Key` (regla 91.1.4): el mismo pedido dos veces devuelve el mismo reclamo con 200 y no emite otro evento. La misma clave con otro contenido es AP-CU52-08. Un importe exige su moneda (AP-CU52-09): no se supone BOB.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReclamoPropio",
+      "campos": [
+        {
+          "nombre": "categoria",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: COMISION, DATOS_PERSONALES, GRUPO, OPERACION_NO_RECONOCIDA",
+          "descripcion": "Las seis de la norma. No hay «otros» a proposito."
+        },
+        {
+          "nombre": "producto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo producto de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 2000",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "canalIngreso",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: APP, WEB",
+          "descripcion": "Por donde reclama; elige el punto de reclamo PR-APP o PR-WEB."
+        },
+        {
+          "nombre": "montoReclamado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^[0-9]{1,12}(\\.[0-9]{1,2})?$",
+          "descripcion": "Importe como cadena decimal, nunca number. Exige `moneda`."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaReclamoPropio",
+      "campos": [
+        {
+          "nombre": "reclamoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reclamoId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INGRESADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "plazoRespuesta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo plazoRespuesta de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "categoria": "COMISION",
+      "producto": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "canalIngreso": "APP",
+      "montoReclamado": "Ejemplo de texto",
+      "moneda": "BOB"
+    },
+    "payloadRespuesta": {
+      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "estado": "INGRESADO",
+      "plazoRespuesta": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cierres diarios, conciliación de custodia y estados financieros",
+      "paso": "Paso operativo `ingresarReclamoPropio`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-52-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-consultarReclamo",
     "servicio": "src",
     "metodo": "GET",

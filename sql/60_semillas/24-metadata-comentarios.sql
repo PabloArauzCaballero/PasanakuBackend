@@ -4198,6 +4198,7 @@ COMMENT ON COLUMN cumplimiento.reclamo_cliente.fecha_respuesta IS '[NEGOCIO] Mar
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.resultado IS '[NEGOCIO] Desenlace, dictamen o veredicto de la evaluación o proceso ejecutado. [SISTEMA] varchar(15), opcional.';
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.respuesta IS '[NEGOCIO] Atributo que representa respuesta en el modelo de `reclamo_cliente`. [SISTEMA] text, opcional.';
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.incluido_en_reporte_mensual IS '[NEGOCIO] Atributo que representa incluido en reporte mensual en el modelo de `reclamo_cliente`. [SISTEMA] char(7), opcional, con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.reclamo_cliente.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), opcional, restricción UNIQUE.';
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.conservar_hasta IS '[NEGOCIO] Atributo que representa conservar hasta en el modelo de `reclamo_cliente`. [SISTEMA] date, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON TABLE cumplimiento.instancia_reclamo IS '[NEGOCIO] El canal de reclamos, el reclamo y su escalamiento.. La atención de reclamos es uno de los aspectos más vigilados de la relación con el consumidor financiero, y uno de los más fáciles de hacer mal. Tres decisiones del modelo:
 

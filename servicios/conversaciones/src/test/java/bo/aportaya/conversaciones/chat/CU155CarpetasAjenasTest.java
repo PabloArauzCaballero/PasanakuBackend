@@ -17,7 +17,7 @@ class CU155CarpetasAjenasTest extends BaseDelChat {
 
     @Test
     @DisplayName(
-            "un extrano al socio no crea, edita ni borra carpetas ajenas ni mueve la conversacion (404, sin cambios)")
+            "rechaza a un extrano al socio: no crea, edita ni borra carpetas ajenas ni mueve la conversacion (404, sin cambios)")
     void carpetasDeUnSocioAjeno() {
         UUID socio = socios.socio("Socio con carpetas", null);
         UUID atencion = usuario();
@@ -48,7 +48,7 @@ class CU155CarpetasAjenasTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName("un extrano a la conversacion no quita la reaccion ni desbloquea (404, sin cambios)")
+    @DisplayName("rechaza a un extrano a la conversacion: no quita la reaccion ni desbloquea (404, sin cambios)")
     void reaccionYBloqueoDeConversacionAjena() {
         UUID cliente = usuario();
         UUID atencion = usuario();

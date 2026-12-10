@@ -264,6 +264,7 @@ ALTER TABLE cumplimiento.prueba_continuidad ALTER COLUMN evidencia_url DROP NOT 
 ALTER TABLE cumplimiento.prueba_continuidad ALTER COLUMN hallazgos DROP NOT NULL;
 ALTER TABLE cumplimiento.prueba_control ALTER COLUMN evidencia_url DROP NOT NULL;
 ALTER TABLE cumplimiento.punto_reclamo ALTER COLUMN responsable_id DROP NOT NULL;
+ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN devolucion_comision_id DROP NOT NULL;
 ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN fecha_respuesta DROP NOT NULL;
 ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN incluido_en_reporte_mensual DROP NOT NULL;
