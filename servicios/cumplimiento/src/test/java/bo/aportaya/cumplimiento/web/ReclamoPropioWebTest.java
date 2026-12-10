@@ -117,12 +117,13 @@ class ReclamoPropioWebTest {
     void montoConMoneda() throws Exception {
         cuPuedeIngresar();
 
-        mvc.perform(post("/reclamos/propios")
-                        .with(participante())
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(
-                                "{\"categoria\":\"COMISION\",\"producto\":\"APORTE\",\"descripcion\":\"Cobro de mas.\",\"montoReclamado\":\"18.10\",\"moneda\":\"BOB\"}"))
+        mvc.perform(
+                        post("/reclamos/propios")
+                                .with(participante())
+                                .header("Idempotency-Key", CLAVE)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"categoria\":\"COMISION\",\"producto\":\"APORTE\",\"descripcion\":\"Cobro de mas.\",\"montoReclamado\":\"18.10\",\"moneda\":\"BOB\"}"))
                 .andExpect(status().isCreated());
 
         verify(cu52)
@@ -142,19 +143,21 @@ class ReclamoPropioWebTest {
     @Test
     @DisplayName("422 AP-CU52-08 (invalido): un monto sin moneda no llega al caso de uso (A-7)")
     void montoSinMoneda() throws Exception {
-        mvc.perform(post("/reclamos/propios")
-                        .with(participante())
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(
-                                "{\"categoria\":\"COMISION\",\"producto\":\"APORTE\",\"descripcion\":\"x\",\"montoReclamado\":\"18.10\"}"))
+        mvc.perform(
+                        post("/reclamos/propios")
+                                .with(participante())
+                                .header("Idempotency-Key", CLAVE)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"categoria\":\"COMISION\",\"producto\":\"APORTE\",\"descripcion\":\"x\",\"montoReclamado\":\"18.10\"}"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU52-08"));
         verifyNoInteractions(cu52);
     }
 
     @Test
-    @DisplayName("400 (invalido): la persona no se elige en el cuerpo, la categoria sale del catalogo y el monto es decimal")
+    @DisplayName(
+            "400 (invalido): la persona no se elige en el cuerpo, la categoria sale del catalogo y el monto es decimal")
     void cuerpoInvalido() throws Exception {
         String[] cuerpos = {
             "{\"categoria\":\"SERVICIO\",\"producto\":\"X\",\"descripcion\":\"x\",\"usuarioId\":\"" + RECLAMO + "\"}",

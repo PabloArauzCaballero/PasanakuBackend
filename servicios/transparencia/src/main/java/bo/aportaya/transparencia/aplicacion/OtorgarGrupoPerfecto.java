@@ -1,10 +1,10 @@
 package bo.aportaya.transparencia.aplicacion;
 
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.transparencia.dominio.GrupoPerfecto;
@@ -76,7 +76,8 @@ public class OtorgarGrupoPerfecto {
         }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
-            var id = logros.otorgar(dsl, grupoId, ciclo, CODIGO, GrupoPerfecto.claveDeIdempotencia(grupoId, ciclo), ahora);
+            var id = logros.otorgar(
+                    dsl, grupoId, ciclo, CODIGO, GrupoPerfecto.claveDeIdempotencia(grupoId, ciclo), ahora);
             if (id.isEmpty()) {
                 return Resultado.YA_OTORGADO;
             }

@@ -128,8 +128,10 @@ public class CU52AtenderReclamo {
      */
     @Transactional
     public SalidaDeIngreso ingresarPropio(EntradaReclamo entrada, ContextoSesion ctx) {
-        var previo = datos.conContexto(ctx, dsl -> reclamos.abiertoIgual(
-                dsl, entrada.usuarioId(), entrada.categoria(), entrada.producto(), entrada.descripcion()));
+        var previo = datos.conContexto(
+                ctx,
+                dsl -> reclamos.abiertoIgual(
+                        dsl, entrada.usuarioId(), entrada.categoria(), entrada.producto(), entrada.descripcion()));
         if (previo.isPresent()) {
             var a = previo.get();
             return new SalidaDeIngreso(

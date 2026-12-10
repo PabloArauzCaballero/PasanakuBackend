@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * H3.S8.M3 · La comision es un porcentaje unico sobre la cuota: sin descuentos, promociones ni
  * exenciones. Se rechaza antes de escribir, y lo que no es descuento sigue su camino.
  */
-class CU31SinDescuentosTest extends BaseDeTarifas {
+class ComisionSinDescuentosResilienciaTest extends BaseDeTarifas {
 
     @AfterEach
     void limpiar() {
@@ -43,7 +43,16 @@ class CU31SinDescuentosTest extends BaseDeTarifas {
         UUID hecho = fixtura.hechoGenerador(hechoCodigo);
         UUID redondeo = fixtura.politicaDeRedondeo("CENT-" + corto(), "0.01", "BANCARIO");
         fixtura.conceptoPorcentual(
-                tarifario, hecho, redondeo, facturacion.cuentaDeIngreso(), "COM-SERV", "0.0030", "10.00", "50.00", false, false);
+                tarifario,
+                hecho,
+                redondeo,
+                facturacion.cuentaDeIngreso(),
+                "COM-SERV",
+                "0.0030",
+                "10.00",
+                "50.00",
+                false,
+                false);
         fixtura.activar(tarifario);
         UUID usuario = fixtura.usuario();
         return new Caso(codigoTarifario, hechoCodigo, tarifario, contextoDe(usuario), usuario);
@@ -100,7 +109,8 @@ class CU31SinDescuentosTest extends BaseDeTarifas {
                         t -> cotizacionCU.cotizar(cotizacion(c, "cot-" + corto(), Optional.of(bob("0.01"))), c.ctx())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no admite descuentos");
-        assertThat(contar("SELECT count(*)::int FROM tarifas.cotizacion_comision")).isEqualTo(antes);
+        assertThat(contar("SELECT count(*)::int FROM tarifas.cotizacion_comision"))
+                .isEqualTo(antes);
     }
 
     @Test

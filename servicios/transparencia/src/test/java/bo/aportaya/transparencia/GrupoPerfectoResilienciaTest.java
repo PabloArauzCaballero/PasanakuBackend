@@ -3,10 +3,10 @@ package bo.aportaya.transparencia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.transparencia.aplicacion.OtorgarGrupoPerfecto;
 import bo.aportaya.transparencia.aplicacion.OtorgarGrupoPerfecto.Resultado;
 import bo.aportaya.transparencia.dominio.RachaDePuntualidad.Periodo;
@@ -26,7 +26,7 @@ import org.springframework.beans.factory.support.StaticListableBeanFactory;
  * H3.S7.M3 · «Grupo perfecto» se otorga una vez por ciclo, contra PostgreSQL real y un DOBLE declarado de
  * {@link PeriodosDelCiclo} (mayor y expediente de incumplimiento son de otros dueños): correcto, limite e invalido.
  */
-class CU74GrupoPerfectoTest extends BaseDeTransparencia {
+class GrupoPerfectoResilienciaTest extends BaseDeTransparencia {
 
     private OtorgarGrupoPerfecto con(PeriodosDelCiclo doble) {
         var fabrica = new StaticListableBeanFactory();
@@ -59,7 +59,8 @@ class CU74GrupoPerfectoTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("correcto: un ciclo cerrado sin atrasos otorga el logro UNA vez y emite un solo evento aunque llegue dos veces")
+    @DisplayName(
+            "correcto: un ciclo cerrado sin atrasos otorga el logro UNA vez y emite un solo evento aunque llegue dos veces")
     void correcto() {
         UUID grupo = fixtura.grupo();
         var cu = con((g, c) -> Optional.of(new Ciclo(true, personas(4, Periodo.PUNTUAL))));
@@ -78,7 +79,8 @@ class CU74GrupoPerfectoTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("limite: ciclo abierto, menos del minimo, atraso en proceso o atraso firme no otorgan; el que espera expedientes lo dice")
+    @DisplayName(
+            "limite: ciclo abierto, menos del minimo, atraso en proceso o atraso firme no otorgan; el que espera expedientes lo dice")
     void limite() {
         UUID grupo = fixtura.grupo();
 
@@ -99,7 +101,8 @@ class CU74GrupoPerfectoTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("invalido: si el dueño de los periodos no responde (o no hay adaptador) no se otorga nada y se reintenta")
+    @DisplayName(
+            "invalido: si el dueño de los periodos no responde (o no hay adaptador) no se otorga nada y se reintenta")
     void invalido() {
         UUID grupo = fixtura.grupo();
         PeriodosDelCiclo seCayo = (g, c) -> {

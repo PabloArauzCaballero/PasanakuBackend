@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
  * invalido (el monitoreo cae: el retiro no sale sin supervision). Lo verificado es el cableado contra PostgreSQL real;
  * la regla de verdad queda pendiente de la firma de Cumplimiento.
  */
-class CU11MonitoreoTest extends BaseDeBilletera {
+class RetiroMonitoreoResilienciaTest extends BaseDeBilletera {
 
     private static final String ESTANDAR = "ESTANDAR";
     private static final BigDecimal LIMITE_DEL_DOBLE = new BigDecimal("500.00");
@@ -64,9 +64,10 @@ class CU11MonitoreoTest extends BaseDeBilletera {
     }
 
     /** La regla del doble: desde 500.00 inclusive, alerta de VELOCIDAD_ALTA. */
-    private static final MonitoreoDeRetiros REGLA = retiro -> retiro.monto().monto().compareTo(LIMITE_DEL_DOBLE) >= 0
-            ? Optional.of(new MonitoreoDeRetiros.Alerta("VELOCIDAD_ALTA"))
-            : Optional.empty();
+    private static final MonitoreoDeRetiros REGLA =
+            retiro -> retiro.monto().monto().compareTo(LIMITE_DEL_DOBLE) >= 0
+                    ? Optional.of(new MonitoreoDeRetiros.Alerta("VELOCIDAD_ALTA"))
+                    : Optional.empty();
 
     private record Escenario(UUID usuario, UUID cuenta, UUID instrumento, ContextoSesion ctx) {}
 

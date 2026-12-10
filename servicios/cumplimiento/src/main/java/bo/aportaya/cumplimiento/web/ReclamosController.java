@@ -82,8 +82,7 @@ public class ReclamosController implements ReclamosApi {
     // H3.S7.M1: la persona reclama algo propio. La persona es la del token, no la del cuerpo.
     @Override
     @Permiso("PARTICIPANTE")
-    public ResponseEntity<SalidaReclamoPropio> ingresarReclamoPropio(
-            UUID idempotencyKey, EntradaReclamoPropio cuerpo) {
+    public ResponseEntity<SalidaReclamoPropio> ingresarReclamoPropio(UUID idempotencyKey, EntradaReclamoPropio cuerpo) {
         Traza.marcarCasoDeUso("CU-52", "ingreso-propio");
         var ctx = sesion.actual();
         // AP-CU52-08: un monto sin moneda es ambiguo (A-7); desde la app no se admite.

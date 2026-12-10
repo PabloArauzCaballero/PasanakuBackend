@@ -4,7 +4,6 @@ import bo.aportaya.grupos.dominio.ComputoDeVotacion;
 import bo.aportaya.grupos.dominio.ComputoDeVotacion.Sentido;
 import bo.aportaya.grupos.dominio.ResumenDeAcuerdo;
 import bo.aportaya.grupos.dominio.TipoDeAcuerdo;
-import bo.aportaya.grupos.dominio.TipoDeAcuerdo;
 import bo.aportaya.grupos.infraestructura.AcuerdoRepositorio;
 import bo.aportaya.grupos.infraestructura.AcuerdoRepositorio.ComputoResumen;
 import bo.aportaya.plataforma.datos.Datos;
@@ -147,7 +146,13 @@ public class CU63Acordar {
                             "grupos.acuerdo_resuelto",
                             "acuerdo",
                             acuerdoId,
-                            Map.of("grupoId", acuerdo.grupoId().toString(), "estado", estado, "tipo", TipoDeAcuerdo.valueOf(acuerdo.tipo()).aContrato()),
+                            Map.of(
+                                    "grupoId",
+                                    acuerdo.grupoId().toString(),
+                                    "estado",
+                                    estado,
+                                    "tipo",
+                                    TipoDeAcuerdo.valueOf(acuerdo.tipo()).aContrato()),
                             UUID.fromString(ctx.traza().id())));
             return estado;
         });

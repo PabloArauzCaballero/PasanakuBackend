@@ -42,7 +42,8 @@ public class DisolucionPorAcuerdo {
         if (!TIPO_DISOLUCION.equals(e.tipo()) || !APROBADO.equals(e.estado())) {
             return Resultado.NO_APLICA;
         }
-        ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
+        ContextoSesion ctx =
+                ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         var salida = disolucion.iniciar(
                 e.grupoId(), CAUSAL, "El grupo aprobo la disolucion por acuerdo (votacion resuelta).", ctx);
         return salida.esNueva() ? Resultado.DISOLUCION_CALCULADA : Resultado.YA_INICIADA;

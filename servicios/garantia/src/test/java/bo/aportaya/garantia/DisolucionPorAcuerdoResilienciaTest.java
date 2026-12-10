@@ -26,7 +26,7 @@ import org.springframework.beans.factory.support.StaticListableBeanFactory;
  * (aportes, entregas y nucleo-financiero todavia no exponen las cifras): correcto, limite e invalido (regla 65). Que el
  * evento real de {@code grupos} traiga el tipo se prueba en {@code ResolucionDeAcuerdoTest}.
  */
-class CU67DisolucionPorAcuerdoTest extends BaseDeGarantia {
+class DisolucionPorAcuerdoResilienciaTest extends BaseDeGarantia {
 
     @AfterEach
     void limpiar() {
@@ -64,11 +64,14 @@ class CU67DisolucionPorAcuerdoTest extends BaseDeGarantia {
                 bob("4000.00"),
                 bob("2000.00"),
                 bob("2000.00"),
-                List.of(new Posicion(p1, bob("2000.00"), bob("2000.00")), new Posicion(p2, bob("2000.00"), bob("0.00")))));
+                List.of(
+                        new Posicion(p1, bob("2000.00"), bob("2000.00")),
+                        new Posicion(p2, bob("2000.00"), bob("0.00")))));
     }
 
     @Test
-    @DisplayName("correcto: un acuerdo DISOLUCION aprobado calcula la disolucion con causal ACUERDO, y el duplicado no repite")
+    @DisplayName(
+            "correcto: un acuerdo DISOLUCION aprobado calcula la disolucion con causal ACUERDO, y el duplicado no repite")
     void correcto() {
         var escenario = fixtura.escenario(fixtura.usuario());
         UUID otro = fixtura.otroParticipante(escenario.grupoId());
@@ -86,7 +89,8 @@ class CU67DisolucionPorAcuerdoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("limite: otro tipo, un acuerdo no aprobado o un evento sin tipo (anterior al contrato) no disuelven nada")
+    @DisplayName(
+            "limite: otro tipo, un acuerdo no aprobado o un evento sin tipo (anterior al contrato) no disuelven nada")
     void limite() {
         var escenario = fixtura.escenario(fixtura.usuario());
         var cu = con(cifras(escenario.participanteId(), escenario.participanteId()));
@@ -102,7 +106,8 @@ class CU67DisolucionPorAcuerdoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("invalido: si un dueno de las cifras no responde, falla (el mensaje se reintenta) y no queda disolucion a medias")
+    @DisplayName(
+            "invalido: si un dueno de las cifras no responde, falla (el mensaje se reintenta) y no queda disolucion a medias")
     void invalido() {
         var escenario = fixtura.escenario(fixtura.usuario());
         CifrasDeLosDuenos seCayo = g -> {
