@@ -112,7 +112,7 @@ class SaldoDelPozoPorHttpTest {
         cuerpo = ejemplo("con-saldo");
         var a = adaptador(SERVICIO, ConfiguracionDeCircuito.porOmision());
 
-        var saldo = a.de(CON_SALDO, Moneda.BOB).orElseThrow();
+        var saldo = a.saldoDelPozo(CON_SALDO, Moneda.BOB).orElseThrow();
 
         assertThat(saldo.monto()).isEqualByComparingTo("1500.00");
         assertThat(saldo.moneda()).isEqualTo(Moneda.BOB);
@@ -127,7 +127,7 @@ class SaldoDelPozoPorHttpTest {
         cuerpo = ejemplo("sin-asientos");
 
         var saldo = adaptador(SERVICIO, ConfiguracionDeCircuito.porOmision())
-                .de(SIN_ASIENTOS, Moneda.BOB)
+                .saldoDelPozo(SIN_ASIENTOS, Moneda.BOB)
                 .orElseThrow();
 
         assertThat(saldo.esCero()).isTrue();
@@ -144,7 +144,7 @@ class SaldoDelPozoPorHttpTest {
         for (int malo : new int[] {403, 404, 500}) {
             estado = malo;
             cuerpo = "{}";
-            assertThat(a.de(CON_SALDO, Moneda.BOB)).as("estado " + malo).isEmpty();
+            assertThat(a.saldoDelPozo(CON_SALDO, Moneda.BOB)).as("estado " + malo).isEmpty();
         }
         estado = 200;
         for (String roto : java.util.List.of(
@@ -157,7 +157,7 @@ class SaldoDelPozoPorHttpTest {
                 bueno.replace("1500.00", "1500.005"),
                 bueno.replace("\"monto\":\"1500.00\"", "\"monto\":1500.00"))) {
             cuerpo = roto;
-            assertThat(a.de(CON_SALDO, Moneda.BOB)).as(roto).isEmpty();
+            assertThat(a.saldoDelPozo(CON_SALDO, Moneda.BOB)).as(roto).isEmpty();
         }
     }
 
@@ -167,12 +167,12 @@ class SaldoDelPozoPorHttpTest {
         arrancar();
         cuerpo = ejemplo("con-saldo");
         assertThat(adaptador(CredencialDeServicio.ninguna(), ConfiguracionDeCircuito.porOmision())
-                        .de(CON_SALDO, Moneda.BOB))
+                        .saldoDelPozo(CON_SALDO, Moneda.BOB))
                 .isEmpty();
         assertThat(peticiones.get()).isZero();
 
         demoraMs = 1500;
-        assertThat(adaptador(SERVICIO, ConfiguracionDeCircuito.porOmision()).de(CON_SALDO, Moneda.BOB))
+        assertThat(adaptador(SERVICIO, ConfiguracionDeCircuito.porOmision()).saldoDelPozo(CON_SALDO, Moneda.BOB))
                 .as("mayor lento")
                 .isEmpty();
     }
@@ -183,11 +183,11 @@ class SaldoDelPozoPorHttpTest {
         arrancar();
         cuerpo = ejemplo("con-saldo");
         var a = adaptador(SERVICIO, new ConfiguracionDeCircuito(4, 50, Duration.ofSeconds(30), 1));
-        assertThat(a.de(CON_SALDO, Moneda.BOB)).isPresent();
+        assertThat(a.saldoDelPozo(CON_SALDO, Moneda.BOB)).isPresent();
 
         servidor.stop(0);
         for (int i = 0; i < 4; i++) {
-            assertThat(a.de(CON_SALDO, Moneda.BOB))
+            assertThat(a.saldoDelPozo(CON_SALDO, Moneda.BOB))
                     .as("llamada %s con el mayor apagado", i)
                     .isEmpty();
         }

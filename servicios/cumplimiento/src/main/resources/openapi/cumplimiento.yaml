@@ -81,7 +81,6 @@
 #   AP-CU52-05  RECLAMO_INEXISTENTE    · ese reclamo no existe
 #   AP-CU52-06  RECLAMO_YA_CERRADO     · ya tiene respuesta, y no es la misma (un reintento identico
 #                                        devuelve el recibo, no este error)
-#   AP-CU52-08  DESCRIPCION_VACIA       · el reclamo propio llego sin texto (POST /reclamos/propios, H3.S7.M1)
 #   AP-CU52-07  FILTRO_DE_BANDEJA_INVALIDO · cursor a medias (despuesDeLimite sin despuesDeId o al
 #                                        reves) o un estado que no existe
 #
@@ -630,37 +629,6 @@ paths:
           # AP-CU52-05 RECLAMO_INEXISTENTE
         '403':
           description: Sin RECLAMO_ATENDER
-        '401':
-          $ref: '#/components/responses/NoAutenticado'
-
-  /reclamos/propios:
-    post:
-      operationId: ingresarReclamoPropio       # CU-52 · H3.S7.M1
-      summary: La persona presenta su propio reclamo (por ejemplo, un error en su calificacion)
-      description: >-
-        Ingresa un reclamo de la persona del token (nunca del cuerpo: no se reclama a nombre de otra),
-        por el canal APP. El plazo de respuesta se calcula y se guarda al ingresar (R-CON-01). Idempotente
-        por contenido: el mismo reclamo abierto de la misma persona devuelve el mismo recibo y no emite
-        otro evento (`reclamo_cliente` no tiene columna de clave). Exige rol PARTICIPANTE; un token de
-        servicio o sin sesion no entra. AVISO DE ADITIVIDAD 1.2.0: ruta nueva, sin cambios en las demas.
-      parameters:
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaReclamoPropio' }
-      responses:
-        '201':
-          description: Reclamo ingresado (o el mismo recibo, si es un reintento)
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaReclamoPropio' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU52-08 DESCRIPCION_VACIA · AP-CU52-01 PUNTO_RECLAMO_INACTIVO
-        '403':
-          description: Sin rol PARTICIPANTE
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1872,23 +1840,6 @@ components:
           type: string
           format: uuid
           description: La devolucion que ejecuto tarifas (CU-33). Obligatoria si FAVORABLE con monto.
-    EntradaReclamoPropio:
-      type: object
-      additionalProperties: false
-      required: [categoria, descripcion]
-      properties:
-        categoria:   { type: string, enum: [COMISION, DATOS_PERSONALES, GRUPO, OPERACION_NO_RECONOCIDA, SALDO, SERVICIO] }
-        descripcion: { type: string, minLength: 1, maxLength: 4000 }
-    SalidaReclamoPropio:
-      type: object
-      additionalProperties: false
-      required: [reclamoId, codigo, estado, plazoRespuesta, diasHabilesPlazo]
-      properties:
-        reclamoId:        { type: string, format: uuid }
-        codigo:           { type: string }
-        estado:           { type: string, enum: [INGRESADO, EN_ANALISIS, ELEVADO, RESPONDIDO] }
-        plazoRespuesta:   { type: string, format: date-time }
-        diasHabilesPlazo: { type: integer }
     SalidaRespuestaReclamo:
       type: object
       additionalProperties: false

@@ -26790,12 +26790,6 @@
       {
        "servicio": "entregas",
        "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
        "ruta": "/entregas/{entregaId}/refondeo",
        "operationId": "refondearPozo"
       }
@@ -27813,12 +27807,6 @@
       {
        "servicio": "entregas",
        "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
        "ruta": "/entregas/{entregaId}/refondeo",
        "operationId": "refondearPozo"
       }
@@ -28571,12 +28559,6 @@
       {
        "servicio": "entregas",
        "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
        "ruta": "/entregas/{entregaId}/refondeo",
        "operationId": "refondearPozo"
       }
@@ -28734,12 +28716,6 @@
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
       },
       {
        "servicio": "entregas",
@@ -29025,12 +29001,6 @@
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
       },
       {
        "servicio": "entregas",
@@ -29771,12 +29741,6 @@
       {
        "servicio": "entregas",
        "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
        "ruta": "/entregas/{entregaId}/refondeo",
        "operationId": "refondearPozo"
       }
@@ -30147,12 +30111,6 @@
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
       },
       {
        "servicio": "entregas",
@@ -48888,12 +48846,6 @@
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
       },
       {
        "servicio": "entregas",

@@ -1,6 +1,6 @@
 package bo.aportaya.aportes.infraestructura.clientes;
 
-import bo.aportaya.aportes.aplicacion.SaldoDelPozoDelMayor;
+import bo.aportaya.aportes.aplicacion.SaldoDelPozoEnElMayor;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
  * no se informa (503 reintentable). Nunca se supone el saldo.
  */
 @Component
-public class SaldoDelPozoPorHttp implements SaldoDelPozoDelMayor {
+public class SaldoDelPozoPorHttp implements SaldoDelPozoEnElMayor {
 
     private final ClienteConCircuito mayor;
     private final CredencialDeServicio servicio;
@@ -45,7 +45,7 @@ public class SaldoDelPozoPorHttp implements SaldoDelPozoDelMayor {
     }
 
     @Override
-    public Optional<Dinero> de(UUID grupoId, Moneda moneda) {
+    public Optional<Dinero> saldoDelPozo(UUID grupoId, Moneda moneda) {
         var token = servicio.vigente();
         if (token.isEmpty()) {
             return Optional.empty();

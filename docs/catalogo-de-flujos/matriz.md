@@ -19,12 +19,12 @@
 | inversiones | 20 | 16 | 20 | 20 | 0 |
 | kyc | 15 | 15 | 9 | 8 | 0 |
 | notificaciones | 13 | 13 | 10 | 10 | 0 |
-| nucleo-financiero | 48 | 48 | 28 | 24 | 3 |
+| nucleo-financiero | 49 | 49 | 28 | 24 | 3 |
 | organizador | 9 | 8 | 9 | 8 | 0 |
 | publicidad | 68 | 44 | 30 | 27 | 0 |
 | tarifas | 19 | 17 | 15 | 15 | 0 |
 | transparencia | 25 | 21 | 18 | 15 | 0 |
-| **Total** | 502 | 416 | 296 | 273 | 11 |
+| **Total** | 503 | 417 | 296 | 273 | 11 |
 
 ## Por endpoint
 
@@ -406,6 +406,7 @@
 | nucleo-financiero | POST | `/contabilidad/cierres-diarios` | `ejecutarCierreDiario` | sí | CU-50 | sí | — |
 | nucleo-financiero | GET | `/contabilidad/cuentas-contables` | `consultarCuentasContables` | sí | CU-106 | **no** | — |
 | nucleo-financiero | GET | `/contabilidad/grupos/{grupoId}/hechos` | `consultarHechosDelGrupo` | sí | CU-72 | **no** | — |
+| nucleo-financiero | GET | `/contabilidad/grupos/{grupoId}/saldo-del-pozo` | `consultarSaldoDelPozo` | sí | — | — | — |
 | nucleo-financiero | GET | `/contabilidad/periodos/{periodoId}/saldos-del-libro` | `consultarSaldosDelPeriodo` | sí | CU-100 | **no** | — |
 | nucleo-financiero | GET | `/contabilidad/reversos` | `listarReversos` | sí | CU-14 | sí | — |
 | nucleo-financiero | GET | `/custodia/conciliaciones` | `listarConciliaciones` | sí | CU-50 | sí | — |

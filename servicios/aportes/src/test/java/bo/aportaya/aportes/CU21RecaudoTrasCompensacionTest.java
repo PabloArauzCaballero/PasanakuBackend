@@ -3,7 +3,6 @@ package bo.aportaya.aportes;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDelPeriodo;
-import bo.aportaya.aportes.aplicacion.LecturaDelRecaudoDelPeriodo;
 import bo.aportaya.aportes.infraestructura.RecaudoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -26,10 +25,7 @@ class CU21RecaudoTrasCompensacionTest extends BaseDeCompensacion {
         Caso c = pagado("500.00", 10);
         UUID periodo = dsl.fetchOne("SELECT periodo_id FROM aportes.obligacion_aporte WHERE id = ?", c.obligacion())
                 .get(0, UUID.class);
-        var consulta = new ConsultarRecaudoDelPeriodo(
-                new LecturaDelRecaudoDelPeriodo(new Datos(dsl), new RecaudoRepositorio()),
-                MayorSinTope.DOBLE,
-                Reloj.delSistema());
+        var consulta = new ConsultarRecaudoDelPeriodo(new Datos(dsl), new RecaudoRepositorio(), Reloj.delSistema());
 
         var antes = transaccion.execute(t -> consulta.ejecutar(periodo, c.ctx()));
         assertThat(antes.recaudo().faltante())
