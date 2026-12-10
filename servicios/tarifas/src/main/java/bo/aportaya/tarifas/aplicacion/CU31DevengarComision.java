@@ -71,11 +71,6 @@ public class CU31DevengarComision {
 
     @Transactional
     public SalidaDevengo devengar(EntradaDevengo entrada, ContextoSesion ctx) {
-        // AP-CU31-05 · D21: sin descuentos ni exenciones. Se rechaza ANTES de leer o escribir nada.
-        if (entrada.exentoTotal() || entrada.descuento().monto().signum() > 0) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(31, 5), "La comision no admite descuentos ni exenciones: es un porcentaje unico.");
-        }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         // H3.S8.M3: rige el instante del HECHO (el cobro llega por evento): la cotizacion y el periodo son los de
         // entonces.
@@ -125,7 +120,6 @@ public class CU31DevengarComision {
                     entrada.referenciaId(),
                     cotizacion.montoBase(),
                     cotizacion.montoComision(),
-                    entrada.descuento(),
                     cotizacion.montoImpuesto(),
                     cotizacion.montoTotal(),
                     EstadoDelDevengo.DEVENGADO,
@@ -263,8 +257,6 @@ public class CU31DevengarComision {
             UUID referenciaId,
             UUID usuarioObligadoId,
             Optional<UUID> grupoId,
-            Dinero descuento,
-            boolean exentoTotal,
             Optional<OffsetDateTime> hechoEn) {
 
         public EntradaDevengo(
@@ -274,9 +266,7 @@ public class CU31DevengarComision {
                 String referenciaTipo,
                 UUID referenciaId,
                 UUID usuarioObligadoId,
-                Optional<UUID> grupoId,
-                Dinero descuento,
-                boolean exentoTotal) {
+                Optional<UUID> grupoId) {
             this(
                     claveIdempotencia,
                     cotizacionId,
@@ -285,8 +275,6 @@ public class CU31DevengarComision {
                     referenciaId,
                     usuarioObligadoId,
                     grupoId,
-                    descuento,
-                    exentoTotal,
                     Optional.empty());
         }
     }

@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision.SalidaCotizacion;
 import bo.aportaya.tarifas.aplicacion.DevengarComisionDeOrdenCobrada.OrdenCobrada;
@@ -12,7 +11,6 @@ import bo.aportaya.tarifas.aplicacion.DevengarComisionDeOrdenCobrada.Resultado;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -121,7 +119,7 @@ class CU31ComisionDeOrdenCobradaBordesTest extends BaseDeComisionDeOrdenCobrada 
 
     @Test
     @DisplayName(
-            "rechaza · inválido (D21): no hay estado EXONERADO ni tabla de exenciones, y CU-31 sigue rechazando descuento y exencion total antes de escribir")
+            "rechaza · inválido (D21): no hay estado EXONERADO ni tabla de exenciones, y la entrada de CU-31 ya no tiene descuento ni exencion total")
     void sinDescuentosNiExenciones() {
         Caso c = caso();
         SalidaCotizacion cot = cotizarComoAportes(c, "500.00", "orden-comision:k-6");
@@ -142,21 +140,13 @@ class CU31ComisionDeOrdenCobradaBordesTest extends BaseDeComisionDeOrdenCobrada 
                         .formatted(c.usuario(), cot.cotizacionId());
         assertThat(rechazaLaBase(insertarExonerado)).contains("ck_devengo_comision_estado");
 
-        for (boolean exento : new boolean[] {true, false}) {
-            var entrada = new bo.aportaya.tarifas.aplicacion.CU31DevengarComision.EntradaDevengo(
-                    "d21-" + exento,
-                    cot.cotizacionId(),
-                    UUID.randomUUID(),
-                    "PAGO",
-                    UUID.randomUUID(),
-                    c.usuario(),
-                    Optional.empty(),
-                    exento ? bob("0.00") : bob("1.00"),
-                    exento);
-            assertThatThrownBy(() -> transaccion.execute(t -> devengoCU.devengar(entrada, c.ctx())))
-                    .isInstanceOf(ErrorDeNegocio.class)
-                    .hasMessageContaining("no admite descuentos ni exenciones");
-        }
+        // F1.L5.M14: la entrada de CU-31 ya no tiene campo de descuento ni de exencion: no hay nada que rechazar a
+        // mano.
+        assertThat(
+                        java.util.Arrays.stream(bo.aportaya.tarifas.aplicacion.CU31DevengarComision.EntradaDevengo.class
+                                        .getRecordComponents())
+                                .map(java.lang.reflect.RecordComponent::getName))
+                .doesNotContain("descuento", "exentoTotal");
         assertThat(devengosDe(cot.cotizacionId())).isZero();
     }
 }

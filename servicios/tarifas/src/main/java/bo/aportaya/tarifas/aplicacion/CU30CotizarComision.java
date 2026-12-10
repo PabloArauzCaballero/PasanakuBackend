@@ -12,7 +12,6 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.tarifas.dominio.CalculoDeComision;
 import bo.aportaya.tarifas.dominio.MetodoDeCalculo;
 import bo.aportaya.tarifas.dominio.PoliticaDeRedondeo;
-import bo.aportaya.tarifas.dominio.SegmentoAplicable;
 import bo.aportaya.tarifas.dominio.VigenciaDeCotizacion;
 import bo.aportaya.tarifas.infraestructura.CotizacionRepositorio;
 import bo.aportaya.tarifas.infraestructura.TarifarioRepositorio;
@@ -79,17 +78,6 @@ public class CU30CotizarComision {
     @Transactional
     public SalidaCotizacion cotizar(EntradaCotizacion entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
-        // AP-CU30-06 · D21 (H3.S8.M3): la comision es un porcentaje unico sobre la cuota, sin que mande quien llama. Un
-        // descuento que no
-        // viene de un segmento resuelto por CU-36 (precio diferenciado, criterio vigente de la boveda) es
-        // una promocion o exencion ad hoc, y se rechaza antes de tocar la base. Ambiguedad registrada: si
-        // los segmentos tambien deben irse, es decision de Pablo (reporte, dec7-corrimp-b).
-        if (entrada.segmentoAplicado().isEmpty()
-                && entrada.descuento().map(d -> d.monto().signum() > 0).orElse(false)) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(30, 6), "La comision no admite descuentos, promociones ni exenciones.");
-        }
 
         return datos.conContexto(ctx, dsl -> {
             // Invariante 7: la clave se valida ANTES de escribir.
@@ -165,21 +153,10 @@ public class CU30CotizarComision {
                     montoBase,
                     elegido.paraCalculo(regla),
                     tarifarios.impuestosVigentes(dsl, ahora.toLocalDate()),
-                    entrada.descuento().orElse(Dinero.cero(montoBase.moneda())),
                     redondeo);
 
-            // El segmento aplicado se guarda en el DESGLOSE, no en una columna:
-            // `cotizacion_comision` no tiene `segmento_id` y no se inventa una.
-            // Seis meses despues hay que poder decir por que pago eso, y la respuesta
-            // vive en la fila, no en que los criterios no hayan cambiado desde entonces.
             var desglose = new java.util.ArrayList<>(calculo.desglose());
             lineaDeConversion.ifPresent(desglose::add);
-            entrada.segmentoAplicado()
-                    .ifPresent(segmento -> desglose.add(new CalculoDeComision.LineaDesglose(
-                            "SEGMENTO",
-                            segmento.motivo(),
-                            entrada.descuento()
-                                    .orElse(Dinero.cero(entrada.montoBase().moneda())))));
 
             var vigencia = VigenciaDeCotizacion.desde(ahora, vigenciaDeLaCotizacion);
             UUID cotizacionId = cotizaciones.guardar(
@@ -264,10 +241,7 @@ public class CU30CotizarComision {
             String referenciaTipo,
             UUID referenciaId,
             Dinero montoBase,
-            Optional<UUID> grupoId,
-            Optional<Dinero> descuento,
-            /** El segmento que rige para este usuario, ya resuelto por CU-36. */
-            Optional<SegmentoAplicable.Eleccion> segmentoAplicado) {}
+            Optional<UUID> grupoId) {}
 
     public record SalidaCotizacion(
             UUID cotizacionId,

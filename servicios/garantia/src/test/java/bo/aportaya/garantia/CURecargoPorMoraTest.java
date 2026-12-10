@@ -155,6 +155,9 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
         assertThat(payload)
                 .contains("CUENTA_POR_COBRAR_AL_MOROSO", "POZO_DEL_GRUPO")
                 .doesNotContain("FONDO_DEL_GRUPO");
+        // F1.L5 (D24): el asiento viaja con su origen (AJUSTE, identificado por la deuda) para que el mayor lo
+        // registre.
+        assertThat(payload).contains("\"origenTipo\": \"AJUSTE\"", "\"origenId\"");
         // El fondo no recibe nada del recargo (modelo A: el perjudicado es el pozo).
         assertThat(contar(
                         "SELECT count(*) FROM garantia.movimiento_fondo WHERE fondo_id = ? AND tipo = 'RECARGO_MORA'",

@@ -111,6 +111,12 @@ public final class CierreDelCiclo {
     }
 
     /** {@code D FONDO_DEL_GRUPO / H CUENTA_POR_COBRAR_AL_MOROSO}: el castigo, que no borra la deuda del moroso. */
+    /** El castigo como lo registra el mayor: origen AJUSTE, identificado por el fondo; sin partidas si no hay incobrable. */
+    public static Map<String, Object> castigoComoCarga(UUID fondoId, Dinero incobrable) {
+        return Map.of(
+                "origenTipo", "AJUSTE", "origenId", fondoId.toString(), "partidas", asientoDelCastigo(incobrable));
+    }
+
     public static List<Map<String, Object>> asientoDelCastigo(Dinero incobrable) {
         return Partidas.dos(FONDO_DEL_GRUPO, CUENTA_POR_COBRAR_AL_MOROSO, incobrable);
     }

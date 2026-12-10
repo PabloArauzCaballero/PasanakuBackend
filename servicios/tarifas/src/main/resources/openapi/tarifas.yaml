@@ -18,8 +18,8 @@
 #   AP-CU30-03  COTIZACION_VENCIDA     · el precio que se acepta tiene que ser el visto
 #   AP-CU30-04  METODO_INCOHERENTE     · metodo de calculo sin sus valores (R-TAR-03).
 #                                        No esta en el CU: lo exige ck_concepto_metodo
-#   AP-CU30-06  DESCUENTO_NO_ADMITIDO  · D21 (H3.S8.M3): la comision es un porcentaje unico, sin descuentos ni exenciones;
-#                                        solo pasa el que viene de un segmento resuelto por CU-36 (precio diferenciado)
+#   (AP-CU30-06 y AP-CU31-05 RETIRADOS en 5.0.0, D21: la comision es un porcentaje unico; el contrato ya no tiene
+#    campo de descuento ni de exencion que rechazar)
 #   AP-CU30-05  TIPO_DE_CAMBIO_NO_DISPONIBLE · el importe viene en otra moneda que la del tarifario y no hay
 #                                        tipo de cambio OFICIAL (BCB) valido: sin cotizacion, de otra fuente, futura
 #                                        o vencida. No se cobra con un valor inventado (D14, 2026-12-08)
@@ -28,7 +28,6 @@
 #   AP-CU31-01  DEVENGO_DUPLICADO      · ese hecho ya devengo esa comision (R-TAR-04)
 #   AP-CU31-02  COTIZACION_VENCIDA     · hay que recalcular antes de devengar
 #   AP-CU31-03  COBRO_FALLIDO          · tras los reintentos pasa a cuenta por cobrar
-#   AP-CU31-05  EXENCION_NO_ADMITIDA   · D21: sin descuentos ni exenciones (descuento > 0 o exentoTotal)
 #   AP-CU31-04  SIN_CUENTA_DE_INGRESO  · el concepto no tiene cuenta contable mapeada
 #
 # CU-32 · Emitir factura electronica
@@ -73,11 +72,20 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 4.0.0
+  version: 5.0.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    5.0.0 (2026-12-10) · F1.L5.M14 (D21, Pablo, a confirmar: «porcentaje unico, sin descuentos ni exenciones»; INCOMPATIBLE, version mayor):
+    `EntradaCotizacion` PIERDE `descuento` y `segmentoCodigo` (el esquema es `additionalProperties: false`: quien los mande recibe 400 en el campo
+    y no se cotiza nada) y el codigo `AP-CU30-06` (DESCUENTO_NO_ADMITIDO) deja de existir porque ya no hay nada que rechazar a mano. La
+    cotizacion no admite que nadie rebaje la comision: el calculo (`CalculoDeComision`) ya no recibe descuento y la linea `DESCUENTO` /
+    `SEGMENTO` desaparece del `desglose`. El segmento comercial (CU-36) NO altera el porcentaje (supuesto a confirmar con Pablo: sigue
+    publicandose y resolviendose para precio diferenciado de OTROS conceptos; la comision de Pasanaku es un porcentaje unico). El
+    devengo deja de escribir `devengo_comision.monto_descuento` (EXPANDIR; su DROP esta declarado en `CONTRAER_L5M14` y no se aplica).
+    Consumidor: `aportes` (pacto `aportes-tarifas-cotizar-comision.json`, version 2) ya no manda esos campos: sin cambio de comportamiento.
 
     4.0.0 (2026-12-10) · F1.L5.M14 y F1.L5.M15 (ruptura declarada, version mayor; supuesto a confirmar con Pablo: se retira de una vez,
     sin esperar al 2027-03-01 de la 3.1.0, porque ningun cliente del repo las llama y ambas movian dinero con datos del cuerpo):
@@ -715,12 +723,6 @@ components:
           type: [string, 'null']
           format: uuid
           description: si viene y el grupo tiene tarifa congelada, manda el snapshot (R-TAR-07)
-        descuento: { allOf: [{ $ref: '#/components/schemas/Dinero' }], description: 'RETIRADO (D21): un descuento mayor que cero se rechaza con AP-CU30-06.' }
-        segmentoCodigo:
-          type: [string, 'null']
-          description: >-
-            el segmento ya resuelto por CU-36. Queda en el desglose:
-            cotizacion_comision no tiene columna para el y no se invento una
     SalidaCotizacion:
       type: object
       additionalProperties: false

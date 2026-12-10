@@ -140,7 +140,7 @@ public class RecuperacionDeLaDeudaConElFondo {
                                         "pagoId", pagoId.toString(),
                                         "monto", imputacion.aLaDeuda().toString(),
                                         "moneda", pago.moneda().name(),
-                                        "asiento", Map.of("partidas", asientos.pagoDeLaDeuda())),
+                                        "asiento", asientos.pagoComoCarga(pagoId)),
                                 correlationId));
                 aplicado = aplicado.mas(imputacion.aLaDeuda());
                 restante = imputacion.aLaCuota();

@@ -62995,23 +62995,6 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "si viene y el grupo tiene tarifa congelada, manda el snapshot (R-TAR-07)"
-        },
-        {
-          "nombre": "descuento",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "RETIRADO (D21): un descuento mayor que cero se rechaza con AP-CU30-06."
-        },
-        {
-          "nombre": "segmentoCodigo",
-          "tipo": [
-            "string",
-            "null"
-          ],
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "el segmento ya resuelto por CU-36. Queda en el desglose: cotizacion_comision no tiene columna para el y no se invento una"
         }
       ]
     },
@@ -63078,9 +63061,7 @@
         "monto": {},
         "moneda": {}
       },
-      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "descuento": "Ejemplo de texto",
-      "segmentoCodigo": "valor"
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "payloadRespuesta": {
       "cotizacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
