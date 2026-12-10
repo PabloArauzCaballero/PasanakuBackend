@@ -212,12 +212,6 @@ final class PoliticaDeAcceso {
                     Ambito.filaDeLaBase(
                             "obligacion_aporte no lleva usuario_id: la base la niega por omision a un participante")),
             Map.entry(
-                    "activarRolOrganizador",
-                    Ambito.control(
-                            "servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ActivarRolOrganizador.java",
-                            "usuarioId.equals\\(ctx.usuarioId\\(\\)\\)",
-                            "CU-90 vía básica: cada quien firma su propio contrato de organizador")),
-            Map.entry(
                     "iniciarVerificacion",
                     Ambito.control(
                             "servicios/kyc/src/main/java/bo/aportaya/kyc/web/UsuariosController.java",

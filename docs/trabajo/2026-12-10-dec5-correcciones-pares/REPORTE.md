@@ -57,6 +57,7 @@ Entorno: PostgreSQL 16 en Docker (`mirror.gcr.io/library/postgres:16`, esquema c
 ## Desvíos del plan
 - Se agregó H1.S1.M5 (cliente muerto de `grupos`) durante la ejecución: apareció porque `grupos` lo llamaba por **ruta**, no por `operationId`, y la búsqueda inicial era por `operationId`. Con CA y DoD propios, antes de ejecutarlo.
 - El primer `catalogo_de_datos.py --escribir` no mostró diff; el definitivo, tras integrar `origin/dev`, sí (−585 líneas del JSON, solo operaciones retiradas). Quedó regenerado e idempotente (segunda corrida sin diff).
+- `PoliticaDeAcceso` conservaba la entrada de `activarRolOrganizador`; `MatrizDeAutorizacionContratoTest` (`contractTest`, que yo no había corrido: corrí `test`) lo detectó en CI. Quitada; `./gradlew contractTest` completo rc=0.
 - Mi corrida local de `generar_compose.py` fue sin `--coolify`, así que no regeneró `docker-compose.coolify.yml`; el gate «La boveda y el esquema no divergen» del PR lo detectó (quitó `URL_ORGANIZADOR`, `URL_KYC`, `URL_IDENTIDAD` y `ORGANIZADOR_SERVICIO_*` del servicio organizador/grupos). Corregido con `--coolify`.
 - El árbol de trabajo original (`/home/user/PasanakuBackend`) tenía `gradlew.bat` modificado por el entorno y descartarlo se denegó: se trabajó en un worktree aparte (`/home/user/wt-pares`) sin tocar ese archivo.
 
