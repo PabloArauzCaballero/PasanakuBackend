@@ -44,6 +44,7 @@ Dinero (91.6): no se contabiliza nada; el aviso no mueve fondos. Idempotencia (9
 Ninguna fila nueva. Se agregó la ficha `webhook_clave` y se regeneraron derivados (catálogo, metadata). Las particiones iniciales de todas las tablas particionadas pasan a UTC explícito (`AT TIME ZONE 'UTC'`), sin cambiar nombres.
 
 ## Riesgos residuales
+- `testBarrido` tras el merge con `pablo/tren8-20261210` falla por código AJENO que viene de esa rama (no toqué esos archivos; `git diff origin/pablo/tren8-20261210` vacío sobre ellos): `RecargoDeMora.java:30` (umbral literal `TASA_MAXIMA_MENSUAL`), `ObligacionRepositorio.java` (300 líneas) y `CU21EventoDeAporteTest.java` (336 líneas). Antes del merge, `testBarrido` de mis cambios dio exit 0. Anotado, no arreglado (regla 00 §3). Tras el merge: `:servicios:aportes:test` y `webTest` exit 0.
 - Al purgar, `historial_estado_webhook` (append-only) conserva filas de avisos ya soltados; no contiene payload ni firma, pero sí `error_procesamiento`.
 - Avisos más viejos que la primera partición caen al desborde y no se purgan solos.
 - `webhook_clave` tiene `UPDATE` concedido a `svc_aportes` por la regla general de permisos (es un índice, no un hecho de dinero).
