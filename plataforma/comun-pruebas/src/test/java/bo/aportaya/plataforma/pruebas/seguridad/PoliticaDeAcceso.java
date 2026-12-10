@@ -172,6 +172,12 @@ final class PoliticaDeAcceso {
      */
     static final Map<String, Ambito> AMBITO = Map.ofEntries(
             Map.entry(
+                    "consultarHabilitacionPersonal",
+                    Ambito.control(
+                            "servicios/organizador/src/main/java/bo/aportaya/organizador/web/RutasRetiradasDeOrganizador.java",
+                            "retirada\\(CU90_RETIRADA",
+                            "retirada por D25 (organizador 2.1.0): responde 410 sin leer ni escribir, no hay dato ajeno que cruzar")),
+            Map.entry(
                     "declararPep",
                     Ambito.control(
                             "servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/web/AdhesionController.java",
