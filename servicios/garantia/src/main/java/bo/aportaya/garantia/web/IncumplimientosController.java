@@ -4,9 +4,12 @@ import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
+import bo.aportaya.garantia.aplicacion.ConsultarAtrasosDelGrupo;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.garantia.web.generado.IncumplimientosApi;
+import bo.aportaya.garantia.web.generado.modelo.AtrasoDeUnaObligacion;
+import bo.aportaya.garantia.web.generado.modelo.AtrasosDelGrupo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaApelacion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDeclaracion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDescargo;
@@ -35,6 +38,7 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -56,6 +60,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     private final CU66ReemplazarParticipante cu66;
     private final ReclamosEnCurso reclamos;
     private final SesionDeLaPeticion sesion;
+    private final ObjectProvider<ConsultarAtrasosDelGrupo> atrasosDelGrupo;
 
     public IncumplimientosController(
             CU25DeclararIncumplimiento cu25,
@@ -64,7 +69,8 @@ public class IncumplimientosController implements IncumplimientosApi {
             CU27RestringirDeudor cu27,
             CU66ReemplazarParticipante cu66,
             ReclamosEnCurso reclamos,
-            SesionDeLaPeticion sesion) {
+            SesionDeLaPeticion sesion,
+            ObjectProvider<ConsultarAtrasosDelGrupo> atrasosDelGrupo) {
         this.cu25 = cu25;
         this.lectura = lectura;
         this.apelacion = apelacion;
@@ -72,6 +78,26 @@ public class IncumplimientosController implements IncumplimientosApi {
         this.cu66 = cu66;
         this.reclamos = reclamos;
         this.sesion = sesion;
+        this.atrasosDelGrupo = atrasosDelGrupo;
+    }
+
+    /** H3.S7.M3 · transparencia pregunta en que quedo cada atraso del grupo para «Grupo perfecto». */
+    @Override
+    @Permiso("SERVICIO_TRANSPARENCIA")
+    public ResponseEntity<AtrasosDelGrupo> consultarAtrasosDelGrupo(UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-74", grupoId.toString());
+        var atrasos = atrasosDelGrupo.getObject().de(grupoId, sesion.actual());
+        var respuesta = new AtrasosDelGrupo();
+        respuesta.setGrupoId(grupoId);
+        respuesta.setAtrasos(atrasos.stream()
+                .map(a -> {
+                    var x = new AtrasoDeUnaObligacion();
+                    x.setObligacionId(a.obligacionId());
+                    x.setResolucion(AtrasoDeUnaObligacion.ResolucionEnum.fromValue(a.resolucion().name()));
+                    return x;
+                })
+                .toList());
+        return ResponseEntity.ok(respuesta);
     }
 
     @Override

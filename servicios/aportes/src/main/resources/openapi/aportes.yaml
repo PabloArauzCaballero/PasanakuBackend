@@ -605,6 +605,41 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /aportes/grupos/{grupoId}/puntualidad-por-participante:
+    get:
+      operationId: consultarPuntualidadDelGrupo   # CU-74 de transparencia · lectura de servicio (H3.S7.M3, «Grupo perfecto»)
+      summary: Si cada participante pago en fecha cada cuota periodica de un grupo
+      description: >-
+        Lo que `transparencia` necesita para decidir el logro «Grupo perfecto» al cerrarse el ciclo sin leer este esquema
+        (regla 98.1.1). Una fila por cuota APORTE_PERIODICO no anulada del grupo, agrupada por participante y ordenada por
+        vencimiento. `puntual` = la obligacion esta PAGADA y su pago efectivo cae, en hora de Bolivia, en o antes de su
+        fecha de vencimiento; condonada, exonerada, cubierta por el fondo, en mora o pagada tarde NO es puntual (supuesto a
+        confirmar con Pablo). `resueltas` = ninguna cuota del grupo sigue pendiente (todas estan pagadas, condonadas,
+        exoneradas o cubiertas). Solo identificadores y banderas: ningun importe ni dato de personas. Un grupo sin cuotas
+        es 200 con la lista vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La puntualidad de cada participante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PuntualidadDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
   /aportes/grupos/{grupoId}/aportado-por-participante:
     get:
       operationId: consultarAportadoPorParticipante   # CU-67 de garantia · lectura de servicio (dec8, decision de Pablo 2026-12-10)
@@ -955,6 +990,35 @@ components:
         desde: { type: string, format: date-time }
         hasta: { type: string, format: date-time }
         abiertas: { type: integer, minimum: 0, maximum: 1000000 }
+    PuntualidadDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, resueltas, participantes]
+      properties:
+        grupoId: { type: string, format: uuid }
+        resueltas: { type: boolean }
+        participantes:
+          type: array
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/PuntualidadDeUnParticipante' }
+    PuntualidadDeUnParticipante:
+      type: object
+      additionalProperties: false
+      required: [participanteId, cuotas]
+      properties:
+        participanteId: { type: string, format: uuid }
+        cuotas:
+          type: array
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/CuotaPuntual' }
+    CuotaPuntual:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, vencimiento, puntual]
+      properties:
+        obligacionId: { type: string, format: uuid }
+        vencimiento: { type: string, format: date }
+        puntual: { type: boolean }
     AportadoDelGrupo:
       type: object
       additionalProperties: false

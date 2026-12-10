@@ -183,6 +183,37 @@ paths:
         '403':
           description: Sin permiso INCUMPLIMIENTO_RESOLVER
 
+  /incumplimientos/grupos/{grupoId}/atrasos:
+    get:
+      operationId: consultarAtrasosDelGrupo     # CU-74 de transparencia · lectura de servicio (H3.S7.M3, «Grupo perfecto»)
+      summary: En que quedo cada atraso de aporte de un grupo, segun el debido proceso
+      description: >-
+        Lo que `transparencia` necesita para decidir el logro «Grupo perfecto» sin leer este esquema (regla 98.1.1): por
+        cada obligacion del grupo con expediente de atraso de aporte (APORTE_ATRASADO, APORTE_IMPAGO o APORTE_PARCIAL), su
+        resolucion DEDUCIDA de los hechos del expediente con la misma regla de firmeza que el resto del servicio (regla
+        91.4, nunca un campo que alguien escribe): EN_PROCESO (plazo de descargo, descargo sin resolver, plazo de apelacion o
+        apelacion abierta), FIRME (ya se puede sancionar), A_FAVOR_DE_LA_PERSONA (anulado por error, descargo aceptado o
+        apelacion aceptada) o CERRADO_CON_ATRASO (cerrado por subsanacion, castigo o prescripcion: el atraso existio). Solo
+        identificadores y una etiqueta: ningun importe ni dato de personas. Un grupo sin expedientes es 200 con la lista
+        vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Los atrasos del grupo y su resolucion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtrasosDelGrupo' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
+        '422':
+          description: La identidad no es la de transparencia (AP-CU74-22)
+
   /incumplimientos/{expedienteId}:
     get:
       operationId: consultarExpediente          # CU-25 (P-12)
@@ -801,6 +832,25 @@ components:
         urlArchivo:  { type: [string, 'null'], description: 'Referencia al archivo; el archivo no viaja.' }
         hashArchivo: { type: [string, 'null'] }
         fechaHora:   { type: string, format: date-time }
+    AtrasosDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, atrasos]
+      properties:
+        grupoId: { type: string, format: uuid }
+        atrasos:
+          type: array
+          maxItems: 10000
+          items: { $ref: '#/components/schemas/AtrasoDeUnaObligacion' }
+    AtrasoDeUnaObligacion:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, resolucion]
+      properties:
+        obligacionId: { type: string, format: uuid }
+        resolucion:
+          type: string
+          enum: [EN_PROCESO, FIRME, A_FAVOR_DE_LA_PERSONA, CERRADO_CON_ATRASO]
     VistaDeExpediente:
       type: object
       additionalProperties: false

@@ -56,6 +56,20 @@ public class ExpedienteRepositorio {
                 .fetchOptional(this::aExpediente);
     }
 
+    /**
+     * H3.S7.M3 · los expedientes de atraso de aporte de un grupo que apuntan a una obligacion. Ordenado por
+     * obligacion (y id): la salida es determinista.
+     */
+    public java.util.List<Expediente> deAtrasoDelGrupo(DSLContext dsl, UUID grupoId) {
+        return dsl.select(campos())
+                .from(DSL.table(DSL.name("garantia", "registro_incumplimiento")))
+                .where(DSL.field("grupo_id", UUID.class).eq(grupoId))
+                .and(DSL.field("obligacion_id", UUID.class).isNotNull())
+                .and(DSL.field("tipo", String.class).in("APORTE_ATRASADO", "APORTE_IMPAGO", "APORTE_PARCIAL"))
+                .orderBy(DSL.field("obligacion_id"), DSL.field("id"))
+                .fetch(this::aExpediente);
+    }
+
     public UUID abrir(
             DSLContext dsl,
             String codigoExpediente,

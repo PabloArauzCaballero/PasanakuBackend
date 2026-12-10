@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
  * {@code INSERT} abierta para el segundo intento.
  */
 @RestController
-public class AportesController extends RutasDelAportadoParaGarantia {
+public class AportesController extends RutasDeLaPuntualidadParaTransparencia {
 
     private final ConsultarEstadoDelParticipante estados;
     private final ConsultarRecaudoDelPeriodo recaudos;
