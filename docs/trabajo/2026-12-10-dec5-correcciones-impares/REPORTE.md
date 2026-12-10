@@ -8,7 +8,7 @@
 ## Completado
 | ID (fila de origen) | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M? → H3.S2.M3 | Desembolso solo a cuenta VERIFICADA, bloqueado dentro del enfriamiento con motivo visible (verificado, sin cambio de código) | `./gradlew :servicios:entregas:integrationTest --tests '*CU28RechazosTest' --tests '*CU28TitularDelDestinoTest'` | PASS 14/14 · `evidencia/h3s2m3-*.xml` |
+| H3.S2.M3 | Desembolso solo a cuenta VERIFICADA, bloqueado dentro del enfriamiento con motivo visible (verificado, sin cambio de código) | `./gradlew :servicios:entregas:integrationTest --tests '*CU28RechazosTest' --tests '*CU28TitularDelDestinoTest'` | PASS 14/14 · `evidencia/h3s2m3-*.xml` |
 | H3.S2.M4 | Deducciones línea por línea; suma ≤ bruto sostenida por `ck_entrega_neto` y `ck_entrega_neto_no_negativo` (verificado, sin cambio) | `integrationTest --tests '*CU22Test' --tests '*CU22DeduccionDeLaEntregaTest'` | PASS 10/10 · `evidencia/h3s2m4-*.xml` |
 | H3.S4.M2 | El grupo arranca solo al completarse los cupos (`InicioAutomaticoDeGrupos` + disparador con ShedLock) | `./gradlew :servicios:grupos:integrationTest --tests '*CU69InicioAutomaticoTest'` | PASS 4/4 · `evidencia/h3s4m2-inicio-automatico-junit.xml` |
 
