@@ -31,7 +31,7 @@ $ ./gradlew :servicios:transparencia:integrationTest --tests '*SelloAlRecaudarse
 $ ./gradlew :servicios:transparencia:test :servicios:transparencia:webTest :servicios:transparencia:integrationTest :servicios:transparencia:testBarrido :servicios:transparencia:spotlessCheck -> test 34/0 · webTest 70/0 · integrationTest 187/0
 $ ./gradlew :servicios:nucleo-financiero:testBarrido :servicios:nucleo-financiero:spotlessCheck -> BUILD SUCCESSFUL
 $ python3 scripts/verificar_criterios.py -> Sin divergencias entre la boveda y el codigo.
-$ python3 scripts/verificar_matriz_negativa.py -> (ejecutado, salida sin fallos)
+$ python3 scripts/verificar_matriz_negativa.py -> exit 0 (informe: TOTAL con=191 huecos=104)
 $ catalogo_de_datos.py --escribir · generar_catalogo_operaciones/postman/compose -> git status limpio
 ```
 Base de pruebas: PostgreSQL 16 en Docker (imagen de mirror.gcr.io), esquema aplicado con `sql/aplicar.sql` (exit 0). Verificación de deriva (97.2): no aplica, no cambió el esquema ni las entidades.
