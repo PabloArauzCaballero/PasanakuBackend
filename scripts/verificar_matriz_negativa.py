@@ -105,6 +105,30 @@ EXCEPCIONES: dict[tuple[str, str], str] = {
     ("transparencia", "verificarCertificado"): "@Publico CU-75: un certificado se verifica desde afuera",
     ("garantia", "devolverFondo"): "retirada (410 incondicional, AP-CU29-06): el controlador lanza antes de leer nada; la dispara el sistema",
     ("aportes", "cobroDeCuotaRetirado"): "retirada (410 incondicional, D28, AP-CU21-11): el controlador lanza sin leer la obligacion",
+    # H2.S1.M4 (dec7): operaciones de backoffice o de servicio cuyo recurso NO tiene titular (objetos de la empresa:
+    # roles, usuarios internos, documentos contables, catalogos, expedientes de cumplimiento). Cada una se verifico
+    # en su controlador: el UNICO limite es el permiso (`@Permiso`), que SeguridadWebTest ya prueba para toda ruta.
+    # Supuesto a confirmar con Pablo: si alguna debe acotarse ademas por organizacion o por area, deja de ser excepcion.
+    ("identidad", "actualizarUsuarioInterno"): "usuario INTERNO de la empresa; sin titular externo: lo acota USUARIOS_INTERNOS_GESTIONAR",
+    ("identidad", "desbloquearUsuarioInterno"): "usuario INTERNO de la empresa; sin titular externo: lo acota USUARIOS_INTERNOS_GESTIONAR",
+    ("identidad", "editarRol"): "rol del catalogo interno de la empresa; lo acota ROLES_INTERNOS_GESTIONAR",
+    ("identidad", "retirarRol"): "rol del catalogo interno de la empresa; lo acota ROLES_INTERNOS_GESTIONAR",
+    ("identidad", "revocarAccesoDeSocio"): "llamada de SERVICIO (SERVICIO_PUBLICIDAD): ningun participante la invoca",
+    ("erp", "aprobarPresupuesto"): "documento contable de la empresa; sin titular: lo acota CONTABILIDAD_ERP_PRESUPUESTO",
+    ("erp", "aprobarOrdenDeCompra"): "documento contable de la empresa; sin titular: lo acota CONTABILIDAD_ERP_COMPRAS",
+    ("erp", "registrarCobro"): "cuenta por cobrar de la empresa; sin titular: lo acota CONTABILIDAD_ERP_COBRAR",
+    ("erp", "depreciarActivo"): "activo fijo de la empresa; sin titular: lo acota CONTABILIDAD_ERP_ACTIVOS_FIJOS",
+    ("erp", "validarPlantillaDeAsiento"): "plantilla contable de la empresa; lectura acotada por CONTABILIDAD_ERP_REPORTES",
+    ("cumplimiento", "reportarIncidente"): "incidente de seguridad de la empresa; lo acota RESPONSABLE_SEGURIDAD",
+    ("cumplimiento", "notificarTitulares"): "incidente de seguridad de la empresa; lo acota RESPONSABLE_SEGURIDAD",
+    ("cumplimiento", "responderRequerimientoDeAutoridad"): "requerimiento de la autoridad a la empresa; lo acota OFICIAL_CUMPLIMIENTO",
+    ("cumplimiento", "consultarCribado"): "cribado de una contraparte comercial (sin nombres ni NIT); lo acota SERVICIO_PUBLICIDAD u OFICIAL_CUMPLIMIENTO",
+    ("cumplimiento", "resolverCribado"): "cribado de una contraparte comercial; lo acota OFICIAL_CUMPLIMIENTO",
+    ("auditoria", "actualizarEstadoElementoCatalogo"): "catalogo operativo de la empresa; lo acota CATALOGO_EDITAR",
+    ("auditoria", "ejecutarReporte"): "definicion de reporte de la empresa; lo acota AUDITORIA_LEER",
+    ("auditoria", "guardarFichaDeGobierno"): "ficha del catalogo de datos (metadatos del esquema); lo acota CATALOGO_DATOS_EDITAR",
+    ("auditoria", "revisarColumna"): "ficha del catalogo de datos (metadatos del esquema); lo acota CATALOGO_DATOS_EDITAR",
+    ("tarifas", "proponerVersionDeParametro"): "parametro financiero de la empresa; lo acota TARIFARIO_ADMINISTRAR (y cuatro ojos en CU-132)",
     ("grupos", "consultarPaqueteDelSorteo"): "@Publico CU-61: el paquete del sorteo es publico por diseno",
 }
 

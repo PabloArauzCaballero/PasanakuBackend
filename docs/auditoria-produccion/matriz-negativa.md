@@ -4,64 +4,37 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**238 con prueba negativa · 47 huecos** sobre 285 endpoints con identificador de recurso.
+**266 con prueba negativa · 19 huecos** sobre 285 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
 | aportes | 19 | 0 |
-| auditoria | 4 | 5 |
+| auditoria | 8 | 1 |
 | conversaciones | 21 | 0 |
-| cumplimiento | 8 | 5 |
+| cumplimiento | 13 | 0 |
 | entregas | 11 | 0 |
-| erp | 6 | 5 |
+| erp | 11 | 0 |
 | garantia | 15 | 0 |
 | grupos | 21 | 4 |
-| identidad | 22 | 13 |
+| identidad | 35 | 0 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
 | notificaciones | 2 | 0 |
 | nucleo-financiero | 27 | 0 |
 | organizador | 5 | 2 |
 | publicidad | 38 | 12 |
-| tarifas | 8 | 1 |
+| tarifas | 9 | 0 |
 | transparencia | 12 | 0 |
 
 ## Huecos
 
 | Servicio | Verbo | Ruta | operationId |
 |---|---|---|---|
-| auditoria | PATCH | `/auditoria/catalogos/{codigo}/elementos/{id}` | actualizarEstadoElementoCatalogo |
-| auditoria | POST | `/reportes/{definicionId}/ejecuciones` | ejecutarReporte |
 | auditoria | POST | `/reportes/exportaciones/{exportacionId}/descargas` | descargarExportacion |
-| auditoria | PUT | `/indicadores/catalogo-de-datos/{esquema}/{tabla}/gobierno` | guardarFichaDeGobierno |
-| auditoria | PUT | `/indicadores/catalogo-de-datos/{esquema}/{tabla}/columnas/{columna}/revision` | revisarColumna |
-| cumplimiento | POST | `/cumplimiento/seguridad/incidentes/{incidenteId}/reportes` | reportarIncidente |
-| cumplimiento | POST | `/cumplimiento/seguridad/incidentes/{incidenteId}/notificaciones` | notificarTitulares |
-| cumplimiento | POST | `/uif/requerimientos/{requerimientoId}/respuesta` | responderRequerimientoDeAutoridad |
-| cumplimiento | GET | `/cribados/{cribadoId}` | consultarCribado |
-| cumplimiento | POST | `/cribados/{cribadoId}/resolucion` | resolverCribado |
-| erp | POST | `/erp/presupuestos/{presupuestoId}/aprobacion` | aprobarPresupuesto |
-| erp | POST | `/erp/ordenes-de-compra/{ordenId}/aprobacion` | aprobarOrdenDeCompra |
-| erp | POST | `/erp/cuentas-por-cobrar/{cuentaId}/cobros` | registrarCobro |
-| erp | POST | `/erp/activos/{activoId}/depreciaciones` | depreciarActivo |
-| erp | GET | `/erp/plantillas-de-asiento/{plantillaId}/validacion` | validarPlantillaDeAsiento |
 | grupos | POST | `/grupos/{grupoId}/invitaciones/{invitacionId}/canje` | canjearInvitacion |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/resoluciones` | resolverAdmision |
 | grupos | POST | `/grupos/{grupoId}/administrador/sustitucion` | sustituirAdministrador |
 | grupos | POST | `/grupos/{grupoId}/invitaciones` | invitarAlGrupo |
-| identidad | PATCH | `/usuarios-internos/{id}` | actualizarUsuarioInterno |
-| identidad | POST | `/usuarios-internos/{id}/desbloquear` | desbloquearUsuarioInterno |
-| identidad | PATCH | `/roles/{rolId}` | editarRol |
-| identidad | POST | `/roles/{rolId}/retiro` | retirarRol |
-| identidad | POST | `/identidad/participantes/{usuarioId}/revelaciones` | revelarDatoDeParticipante |
-| identidad | GET | `/identidad/medidas-cuenta/{expedienteId}` | consultarExpedienteDeMedida |
-| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/notificacion` | registrarNotificacionDeMedida |
-| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/descargo` | presentarDescargoDeMedida |
-| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/decision` | decidirMedidaDeCuenta |
-| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/apelacion` | apelarMedidaDeCuenta |
-| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/apelacion/resolucion` | resolverApelacionDeMedida |
-| identidad | GET | `/identidad/participantes/{usuarioId}/medida-vigente` | consultarMedidaVigente |
-| identidad | POST | `/usuarios-de-socio/{usuarioId}/revocacion` | revocarAccesoDeSocio |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/aprobacion` | aprobarTarea |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/ejecuciones` | anotarEjecucion |
 | publicidad | GET | `/publicidad/catalogo/{publicacionId}/resenas` | listarResenasDePublicacion |
@@ -76,7 +49,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | publicidad | GET | `/publicidad/cuentas/{cuentaId}/consumo` | consumoDelPeriodo |
 | publicidad | POST | `/socios/expedientes/{socioId}/documentos` | subirDocumentoDeSocio |
 | publicidad | GET | `/socios/{socioId}/resenas` | listarResenasDelPortal |
-| tarifas | POST | `/tarifas/parametros/{codigo}/versiones` | proponerVersionDeParametro |
 
 ## Cubiertos por prueba de caso de uso encadenada
 
@@ -128,10 +100,30 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | aportes | cobroDeCuotaRetirado | retirada (410 incondicional, D28, AP-CU21-11): el controlador lanza sin leer la obligacion |
 | auditoria | consultarCatalogoOperativo | catalogo operativo por codigo: sin datos de personas; lo acota el permiso |
 | auditoria | listarElementosCatalogo | elementos de un catalogo operativo: sin datos de personas; lo acota el permiso |
+| auditoria | actualizarEstadoElementoCatalogo | catalogo operativo de la empresa; lo acota CATALOGO_EDITAR |
+| auditoria | ejecutarReporte | definicion de reporte de la empresa; lo acota AUDITORIA_LEER |
 | auditoria | obtenerTablaDelCatalogo | ficha del catalogo de datos (metadatos del esquema): sin datos de personas |
+| auditoria | guardarFichaDeGobierno | ficha del catalogo de datos (metadatos del esquema); lo acota CATALOGO_DATOS_EDITAR |
+| auditoria | revisarColumna | ficha del catalogo de datos (metadatos del esquema); lo acota CATALOGO_DATOS_EDITAR |
+| cumplimiento | reportarIncidente | incidente de seguridad de la empresa; lo acota RESPONSABLE_SEGURIDAD |
+| cumplimiento | notificarTitulares | incidente de seguridad de la empresa; lo acota RESPONSABLE_SEGURIDAD |
+| cumplimiento | responderRequerimientoDeAutoridad | requerimiento de la autoridad a la empresa; lo acota OFICIAL_CUMPLIMIENTO |
+| cumplimiento | consultarCribado | cribado de una contraparte comercial (sin nombres ni NIT); lo acota SERVICIO_PUBLICIDAD u OFICIAL_CUMPLIMIENTO |
+| cumplimiento | resolverCribado | cribado de una contraparte comercial; lo acota OFICIAL_CUMPLIMIENTO |
+| erp | aprobarPresupuesto | documento contable de la empresa; sin titular: lo acota CONTABILIDAD_ERP_PRESUPUESTO |
+| erp | aprobarOrdenDeCompra | documento contable de la empresa; sin titular: lo acota CONTABILIDAD_ERP_COMPRAS |
+| erp | registrarCobro | cuenta por cobrar de la empresa; sin titular: lo acota CONTABILIDAD_ERP_COBRAR |
+| erp | depreciarActivo | activo fijo de la empresa; sin titular: lo acota CONTABILIDAD_ERP_ACTIVOS_FIJOS |
+| erp | validarPlantillaDeAsiento | plantilla contable de la empresa; lectura acotada por CONTABILIDAD_ERP_REPORTES |
 | garantia | devolverFondo | retirada (410 incondicional, AP-CU29-06): el controlador lanza antes de leer nada; la dispara el sistema |
 | grupos | consultarPaqueteDelSorteo | @Publico CU-61: el paquete del sorteo es publico por diseno |
+| identidad | actualizarUsuarioInterno | usuario INTERNO de la empresa; sin titular externo: lo acota USUARIOS_INTERNOS_GESTIONAR |
+| identidad | desbloquearUsuarioInterno | usuario INTERNO de la empresa; sin titular externo: lo acota USUARIOS_INTERNOS_GESTIONAR |
+| identidad | editarRol | rol del catalogo interno de la empresa; lo acota ROLES_INTERNOS_GESTIONAR |
+| identidad | retirarRol | rol del catalogo interno de la empresa; lo acota ROLES_INTERNOS_GESTIONAR |
+| identidad | revocarAccesoDeSocio | llamada de SERVICIO (SERVICIO_PUBLICIDAD): ningun participante la invoca |
 | inversiones | verProductoDeInversion | catalogo de productos: el mismo para toda persona con BILLETERA_VER (CU-120) |
+| tarifas | proponerVersionDeParametro | parametro financiero de la empresa; lo acota TARIFARIO_ADMINISTRAR (y cuatro ojos en CU-132) |
 | tarifas | consultarTarifarioVigente | tarifa vigente por codigo: dato comun de la empresa, sin titular (BILLETERA_VER) |
 | transparencia | verificarSorteo | @Publico CU-61: verificar el sorteo desde afuera es el sentido de la ruta |
 | transparencia | verificarCadena | @Publico CU-73: la cadena de transparencia se comprueba desde afuera |
