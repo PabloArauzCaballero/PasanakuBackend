@@ -23,7 +23,7 @@
 #   AP-CU25-05  SIN_POLITICA_SANCION  · aca: quien resuelve es el imputado
 #   AP-CU25-06  REGISTRO_YA_CERRADO   · reservado
 #   AP-CU25-07  SIN_DESCARGO_RECHAZADO · apelacion: no hay descargo rechazado que apelar, o el plazo de apelacion vencio
-#   AP-CU25-08  APELA_UN_TERCERO      · apelacion: la presenta alguien distinto del imputado
+#   AP-CU25-08  APELA_UN_TERCERO      · reservado: apelar un expediente ajeno es 404 AP-CU25-02 (D4, no revela que existe)
 #   AP-CU25-09  MISMO_RESOLUTOR       · apelacion: la resuelve quien resolvio el descargo (cuatro ojos)
 #   AP-CU25-10  SIN_APELACION         · apelacion: no existe o ya fue resuelta
 #
@@ -272,7 +272,7 @@ paths:
         Solo la presenta quien recibio la imputacion y solo contra un descargo RECHAZADO, antes de que venza el plazo
         de apelacion (parametro `aportaya.incumplimiento.plazo-de-apelacion`). Mientras la apelacion esta abierta el
         expediente NO esta firme y CU-27 no restringe. Repetirla devuelve la que ya existe (200).
-        Errores: AP-CU25-07 (no hay descargo rechazado que apelar, o el plazo vencio), AP-CU25-08 (la presenta un tercero).
+        Errores: AP-CU25-07 (no hay descargo rechazado que apelar, o el plazo vencio); un expediente ajeno o inexistente es 404 AP-CU25-02.
       parameters:
         - name: expedienteId
           in: path
@@ -296,6 +296,8 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaApelacion' }
         '401':
           description: Sin sesion
+        '404':
+          description: El expediente no existe o no es del que llama (AP-CU25-02, D4)
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /incumplimientos/{expedienteId}/descargo/apelacion/resolucion:

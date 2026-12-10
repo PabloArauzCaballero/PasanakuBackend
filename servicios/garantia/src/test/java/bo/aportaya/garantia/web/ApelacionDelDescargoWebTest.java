@@ -116,6 +116,19 @@ class ApelacionDelDescargoWebTest {
     }
 
     @Test
+    @DisplayName("negativo · BOLA: apelar un expediente ajeno responde 404 AP-CU25-02, igual que uno inexistente (D4)")
+    void apelarExpedienteAjenoEs404() throws Exception {
+        when(apelacion.apelar(any(), any())).thenThrow(new ConsultarExpediente.ExpedienteNoEncontrado());
+
+        mvc.perform(post("/incumplimientos/{id}/descargo/apelacion", UUID.randomUUID())
+                        .with(Sesiones.como("PARTICIPANTE"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(APELAR))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("AP-CU25-02"));
+    }
+
+    @Test
     @DisplayName("correcto · cumplimiento (INCUMPLIMIENTO_RESOLVER) resuelve y la decision llega al caso de uso")
     void cumplimientoResuelve() throws Exception {
         when(apelacion.resolver(any(), any()))

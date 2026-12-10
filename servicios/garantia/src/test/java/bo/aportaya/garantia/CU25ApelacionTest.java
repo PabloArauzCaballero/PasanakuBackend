@@ -79,7 +79,8 @@ class CU25ApelacionTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("correcto · otra persona resuelve la apelacion: queda resuelta_por, la sancion FIRME y el evento sale")
+    @DisplayName(
+            "Dado un descargo rechazado y apelado por el imputado · Cuando otra persona resuelve la apelación · Entonces queda registrada quién la resolvió, la sanción queda firme si se rechaza y se emite apelacion_resuelta")
     void otraPersonaResuelve() {
         Caso c = conDescargoRechazado();
         apelar(c);
@@ -103,7 +104,7 @@ class CU25ApelacionTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("negativo · quien resolvio el descargo no puede resolver la apelacion (caso de uso)")
+    @DisplayName("rechaza · quien resolvio el descargo no puede resolver la apelacion (caso de uso)")
     void mismoResolutorEnElCasoDeUso() {
         Caso c = conDescargoRechazado();
         apelar(c);
@@ -122,7 +123,7 @@ class CU25ApelacionTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("negativo · la base tambien lo frena: un UPDATE directo con el mismo resolutor viola R-GAR-17")
+    @DisplayName("rechaza · la base tambien lo frena: un UPDATE directo con el mismo resolutor viola R-GAR-17")
     void mismoResolutorEnLaBase() {
         Caso c = conDescargoRechazado();
         apelar(c);
@@ -140,7 +141,7 @@ class CU25ApelacionTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("negativo · el imputado no resuelve su propia apelacion")
+    @DisplayName("rechaza · el imputado no resuelve su propia apelacion")
     void imputadoNoResuelve() {
         Caso c = conDescargoRechazado();
         apelar(c);
@@ -152,7 +153,7 @@ class CU25ApelacionTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("negativo · apela solo el imputado; un tercero no")
+    @DisplayName("rechaza · apela solo el imputado; para un tercero el expediente es ajeno (404, D4)")
     void apelaUnTercero() {
         Caso c = conDescargoRechazado();
         ContextoSesion tercero = contextoDe(fixtura.usuario());
@@ -160,11 +161,14 @@ class CU25ApelacionTest extends BaseDeGarantia {
         seRechaza(
                 () -> transaccion.execute(
                         t -> apelacionCU.apelar(new EntradaApelacion(c.expedienteId(), "Apelo por el"), tercero)),
-                "quien recibio la imputacion");
+                "no existe");
+        assertThat(contar("SELECT count(*)::int FROM garantia.sancion WHERE registro_id = ?", c.expedienteId()))
+                .as("no se abrio ninguna sancion por la apelacion de un tercero")
+                .isZero();
     }
 
     @Test
-    @DisplayName("invalido · sin descargo rechazado no hay que apelar (sin descargo, y con descargo aceptado)")
+    @DisplayName("rechaza · sin descargo rechazado no hay que apelar (sin descargo, y con descargo aceptado)")
     void sinDescargoRechazado() {
         Caso sinDescargo = caso();
         seRechaza(
@@ -185,7 +189,7 @@ class CU25ApelacionTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("limite · apelar vencido el plazo de apelacion se rechaza")
+    @DisplayName("rechaza · apelar vencido el plazo de apelacion")
     void plazoVencido() {
         Caso c = conDescargoRechazado();
         RELOJ.desplazar(PLAZO_DE_APELACION.plusHours(1));
@@ -197,7 +201,7 @@ class CU25ApelacionTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("limite · repetir la apelacion devuelve la misma (idempotente); resolver dos veces se rechaza")
+    @DisplayName("reintento · repetir la apelacion devuelve la misma (idempotente); resolver dos veces se rechaza")
     void idempotenciaYDobleResolucion() {
         Caso c = conDescargoRechazado();
         var primera =
@@ -218,7 +222,7 @@ class CU25ApelacionTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("invalido · resolver sin apelacion se rechaza con su codigo")
+    @DisplayName("rechaza · resolver sin apelacion se rechaza con su codigo")
     void sinApelacion() {
         Caso c = conDescargoRechazado();
         seRechaza(

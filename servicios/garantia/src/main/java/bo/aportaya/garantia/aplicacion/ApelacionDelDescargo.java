@@ -72,13 +72,12 @@ public class ApelacionDelDescargo {
     public SalidaApelacion apelar(EntradaApelacion entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
+            // D4: el recurso ajeno es un 404 sin codigo nuevo y sin revelar que existe. La RLS ya lo oculta a quien no
+            // es el imputado; si un rol privilegiado lo viera, apelar sigue siendo solo del imputado.
             var expediente = expedientes
                     .bloquear(dsl, entrada.expedienteId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(25, 2), "Ese expediente no existe."));
-            if (!expediente.usuarioId().equals(ctx.usuarioId())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(25, 8), "La apelacion la presenta quien recibio la imputacion.");
-            }
+                    .filter(e -> e.usuarioId().equals(ctx.usuarioId()))
+                    .orElseThrow(ConsultarExpediente.ExpedienteNoEncontrado::new);
             var previa = apelaciones.apelacionDe(dsl, expediente.id());
             if (previa.isPresent()) {
                 return new SalidaApelacion(previa.get().id(), previa.get().estado(), false);

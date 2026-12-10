@@ -101,7 +101,8 @@ class CU27FirmezaTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("correcto · sin descargo: dentro del plazo no se sanciona; vencido el plazo, si")
+    @DisplayName(
+            "Dado un incumplimiento sin descargo · Cuando el reloj pasa del plazo de descargo vigente al plazo vencido · Entonces no se restringe antes de vencer y sí después")
     void sinDescargo() {
         Caso c = caso();
 
@@ -114,7 +115,8 @@ class CU27FirmezaTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("limite · descargo presentado y sin resolver: pasado el plazo sigue sin poder sancionarse")
+    @DisplayName(
+            "Dado un descargo presentado y sin resolver · Cuando pasa el plazo de descargo · Entonces no se restringe a nadie")
     void descargoSinResolver() {
         Caso c = caso();
         transaccion.execute(
@@ -126,7 +128,8 @@ class CU27FirmezaTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("correcto · descargo rechazado: espera el plazo de apelacion y despues queda firme")
+    @DisplayName(
+            "Dado un descargo rechazado · Cuando el reloj pasa del plazo de apelación vigente al plazo vencido · Entonces no se restringe antes de vencer y sí después")
     void descargoRechazado() {
         Caso c = caso();
         presentarYRechazarDescargo(c); // el descargo se resuelve con el reloj real (CU-25), el plazo corre desde ahi
@@ -139,7 +142,8 @@ class CU27FirmezaTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("correcto · con una apelacion abierta no se sanciona aunque pase todo plazo")
+    @DisplayName(
+            "Dado un descargo rechazado y apelado · Cuando pasan todos los plazos con la apelación abierta · Entonces no se restringe a nadie")
     void apelacionAbierta() {
         Caso c = caso();
         presentarYRechazarDescargo(c);
@@ -154,7 +158,8 @@ class CU27FirmezaTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("correcto · apelacion aceptada cierra el expediente: nunca se sanciona")
+    @DisplayName(
+            "Dada una apelación aceptada por otra persona · Cuando se intenta restringir · Entonces el expediente queda subsanado y no se restringe nunca")
     void apelacionAceptada() {
         Caso c = caso();
         presentarYRechazarDescargo(c);
@@ -171,7 +176,8 @@ class CU27FirmezaTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("correcto · apelacion rechazada por otra persona deja firme; la sancion queda FIRME con su fecha")
+    @DisplayName(
+            "Dada una apelación rechazada por otra persona · Cuando se restringe al deudor · Entonces la restricción se crea y la sanción queda firme con su fecha")
     void apelacionRechazada() {
         Caso c = caso();
         presentarYRechazarDescargo(c);

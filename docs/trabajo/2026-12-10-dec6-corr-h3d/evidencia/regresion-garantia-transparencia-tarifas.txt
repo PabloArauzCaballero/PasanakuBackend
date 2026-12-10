@@ -1,0 +1,12 @@
+Comando: ./gradlew :servicios:{garantia,transparencia}:{test,integrationTest,webTest,contractTest} + :servicios:tarifas:integrationTest --tests '*CU132*' + webTest --tests '*ParametrosWebTest'  -> BUILD SUCCESSFUL (rc 0)
+garantia/test: tests=93 skipped=0 fallos=0 errores=0
+garantia/integrationTest: tests=160 skipped=0 fallos=0 errores=0
+garantia/webTest: tests=76 skipped=0 fallos=0 errores=0
+garantia/contractTest: tests=6 skipped=0 fallos=0 errores=0
+transparencia/test: tests=44 skipped=0 fallos=0 errores=0
+transparencia/integrationTest: tests=184 skipped=0 fallos=0 errores=0
+transparencia/webTest: tests=72 skipped=0 fallos=0 errores=0
+transparencia/contractTest: tests=4 skipped=0 fallos=0 errores=0
+tarifas/integrationTest ('bo.aportaya.tarifas.CU132CongelamientoTest', '5', '0', '0', '0')
+tarifas/integrationTest ('bo.aportaya.tarifas.CU132Test', '10', '0', '0', '0')
+tarifas/webTest ('bo.aportaya.tarifas.web.ParametrosWebTest', '9', '0', '0', '0')

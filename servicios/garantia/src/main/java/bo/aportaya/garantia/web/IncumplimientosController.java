@@ -222,16 +222,10 @@ public class IncumplimientosController implements IncumplimientosApi {
     @Permiso("PARTICIPANTE")
     public ResponseEntity<SalidaApelacion> apelarDescargo(UUID expedienteId, EntradaApelacion cuerpo) {
         Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
-
-        var salida = apelacion.apelar(
-                new ApelacionDelDescargo.EntradaApelacion(expedienteId, cuerpo.getArgumento()), sesion.actual());
-
-        var respuesta = new SalidaApelacion();
-        respuesta.setApelacionId(salida.apelacionId());
-        respuesta.setEstado(salida.estado());
-        respuesta.setEsNueva(salida.esNueva());
+        var entrada = new ApelacionDelDescargo.EntradaApelacion(expedienteId, cuerpo.getArgumento());
+        var salida = apelacion.apelar(entrada, sesion.actual());
         return ResponseEntity.status(salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK)
-                .body(respuesta);
+                .body(MapeoDeApelacion.salida(salida));
     }
 
     /** H3.S6.M2 · la apelacion la resuelve otra persona (cuatro ojos). */
@@ -240,17 +234,9 @@ public class IncumplimientosController implements IncumplimientosApi {
     public ResponseEntity<SalidaResolucionApelacion> resolverApelacion(
             UUID expedienteId, EntradaResolucionApelacion cuerpo) {
         Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
-
-        var salida = apelacion.resolver(
-                new ApelacionDelDescargo.EntradaResolucionDeApelacion(
-                        expedienteId, Boolean.TRUE.equals(cuerpo.getAceptada()), cuerpo.getResolucion()),
-                sesion.actual());
-
-        var respuesta = new SalidaResolucionApelacion();
-        respuesta.setApelacionId(salida.apelacionId());
-        respuesta.setEstado(SalidaResolucionApelacion.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setEstadoDelExpediente(salida.estadoDelExpediente());
-        return ResponseEntity.ok(respuesta);
+        var entrada = new ApelacionDelDescargo.EntradaResolucionDeApelacion(
+                expedienteId, Boolean.TRUE.equals(cuerpo.getAceptada()), cuerpo.getResolucion());
+        return ResponseEntity.ok(MapeoDeApelacion.salida(apelacion.resolver(entrada, sesion.actual())));
     }
 
     /** F2.L2.M04 (P-03): el aval entre participantes se elimino; el fondo del grupo cubre esos casos. 410. */
