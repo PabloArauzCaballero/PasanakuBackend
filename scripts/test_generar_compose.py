@@ -134,6 +134,21 @@ class ComposeGeneradoTest(unittest.TestCase):
             otros = [s for s, v, _ in self._entornos(nombre) if v.startswith(pref) and s != "notificaciones"]
             self.assertEqual(otros, [], nombre)
 
+    def test_grupos_declara_su_cuenta_de_servicio_sin_valor_por_omision_y_el_runbook_la_documenta(self):
+        # F1.L4.M19 (dec11 lote8): grupos busca por telefono con su cuenta de servicio; sin GRUPOS_SERVICIO_CLAVE esa
+        # busqueda falla cerrada. Tiene que estar declarada en el compose de Coolify, SIN valor por omision (vacia, que
+        # la carga quien opera el entorno) y documentada en despliegue/TEST.md.
+        local = dict(((s, v), x) for s, v, x in self._entornos("local"))
+        coolify = dict(((s, v), x) for s, v, x in self._entornos("coolify"))
+        for variable in ("GRUPOS_SERVICIO_TELEFONO", "GRUPOS_SERVICIO_CLAVE", "GRUPOS_SERVICIO_TOTP_SEMILLA"):
+            with self.subTest(variable=variable):
+                self.assertIn(("grupos", variable), coolify)
+                self.assertEqual(coolify[("grupos", variable)], "${" + variable + ":-}")
+                self.assertIsNone(local[("grupos", variable)])
+                self.assertIn(variable, (RAIZ / "despliegue" / "TEST.md").read_text(encoding="utf-8"))
+        publicado = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))
+        self.assertEqual(publicado["services"]["grupos"]["environment"]["GRUPOS_SERVICIO_CLAVE"], "${GRUPOS_SERVICIO_CLAVE:-}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

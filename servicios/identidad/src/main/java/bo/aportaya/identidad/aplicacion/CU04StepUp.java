@@ -165,7 +165,7 @@ public class CU04StepUp {
                     ligadura.map(LigaduraDeRetiro::huella).orElse(null));
             return null;
         });
-        return new Desafio(id, vence);
+        return new Desafio(id, vence, tipo);
     }
 
     /**
@@ -253,7 +253,12 @@ public class CU04StepUp {
         }
     }
 
-    public record Desafio(UUID id, Instant expiraEn) {}
+    public record Desafio(UUID id, Instant expiraEn, String tipoDeFactor) {
+        /** Sin tipo de factor conocido (la app lo muestra como codigo generico). */
+        public Desafio(UUID id, Instant expiraEn) {
+            this(id, expiraEn, null);
+        }
+    }
 
     public record Evidencia(String jwt, Instant expiraEn, UUID jti) {}
 }
