@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 9 — 55,6 %.** (microtareas de esta sesión; `A MEDIAS` cuenta como no hecha. Los 5 HECHO: 4 cerrados **contra un doble declarado** y 1 contra base real; las 4 restantes quedaron A MEDIAS con su decisión registrada.)
+> **AVANCE: 4 / 9 — 44,4 %.** (microtareas de esta sesión; `A MEDIAS` cuenta como no hecha. Los 4 HECHO: 3 contra un doble declarado y 1 contra base real. H3.S4.M5 la cerró también la mitad B con la misma funcionalidad; ver Desvíos. Las 4 restantes quedaron A MEDIAS con su decisión registrada.)
 
 # Reporte — dec7 correcciones impares, mitad A
 
@@ -13,7 +13,7 @@
 | H3.S1.M5 (contra doble) | Puerto `SaldoDelPozoEnElMayor` + `CuadreDelRecaudo` (CUADRA/DIFIERE/SIN_MAYOR) | `./gradlew :servicios:aportes:integrationTest --tests '*CU132RecaudoTest'` | PASS 9/9 · `evidencia/h3s1m5-cuadre-junit.xml` |
 | H3.S1.M6 (contra doble) | Pago tardío: deuda con el fondo → cuota → billetera; garantia caída falla cerrado | `./gradlew :servicios:aportes:test --tests '*AplicacionDelPagoTardioTest'` | PASS 5/5 · `evidencia/h3s1m6-pago-tardio-junit.xml` |
 | H3.S2.M2 (contra doble) | Ruta pública `POST /desembolsos/avisos/{proveedor}` (200/401/422/404) | `./gradlew :servicios:entregas:webTest --tests '*AvisoDelProveedorWebTest'` | PASS 6/6 · `evidencia/h3s2m2-aviso-web-junit.xml` |
-| H3.S4.M5 (contra doble) | La disolución aprobada por el grupo se ejecuta con las cifras de sus dueños; `acuerdo_resuelto` lleva `tipo` | `./gradlew :servicios:garantia:integrationTest --tests '*CU67DisolucionAprobadaPorElGrupoTest'` (+ `test` del consumidor, `grupos test ResolucionDeAcuerdoTest`) | PASS 3/3 + 3/3 + 3/3 · `evidencia/h3s4m5-*.xml` |
+| H3.S4.M5 | Solo queda de esta mitad el campo `tipo` en `grupos.acuerdo_resuelto` (aditivo, `ResolucionDeAcuerdoTest` 3/3, `evidencia/h3s4m5-grupos.aplicacion.ResolucionDeAcuerdoTest.xml`). El consumidor y el caso de uso de disolución son los de la mitad B (`DisolucionPorAcuerdo`, `ConsumidorDeAcuerdosKafka`), no los míos | ver REPORTE de dec7-corrimp-b | ver Desvíos |
 
 Asientos del QR (parte de la evidencia 91.6): ver la salida `ASIENTO | aporte QR …` en `evidencia/h3s1m3-qr-asiento-junit.xml` (D custodia / H saldo de grupos por el mismo importe). Idempotencia ejecutada: mismo evento → `DUPLICADO`, mismo pago con otro evento → `YA_APLICADO`, 1 transacción y 1 asiento. Redondeo: no aplica (sin división). Reversa: ya cubierta por `CUConsumoDeAportesTest` (reverso del aporte) sin cambio.
 
@@ -71,6 +71,8 @@ Detalle en `evidencia/`.
 - El plan dec5 listaba 36 filas con estados viejos; el estado vigente (que ya incluye lo cerrado por dec6) dejó 17 abiertas, y la mitad A son las 9 primeras.
 - `CUConsumoDeAportesRechazosTest` usaba el QR como «canal externo sin efecto»; con H3.S1.M3 el QR sí se asienta, así que ese caso pasó a `TRANSFERENCIA_BANCARIA` (el requisito cambió por la fila, no se debilitó la aserción).
 - Se agregaron 3 criterios Gherkin a CU-67 para el gate de criterios.
+
+- H3.S4.M5: mi implementación (consumidor y caso de uso de garantia) duplicaba la de la mitad B; al integrar tren3 quedó una sola (la de la mitad B) y se retiró la mía con sus pruebas y su evidencia por ser redundantes (no se debilitó ninguna aserción: las pruebas equivalentes de la mitad B cubren los tres niveles). Corregido el avance de 5/9 a 4/9.
 
 ## Riesgos residuales
 - Los tres adaptadores por omisión (`SaldoDelPozoNoDisponible`, `DeudaConElFondoNoDisponible`, cifras de dueños) responden «no disponible»: nada decide con ellos hasta que existan los reales.
