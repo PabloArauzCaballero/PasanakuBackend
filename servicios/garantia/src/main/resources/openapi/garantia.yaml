@@ -86,7 +86,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 3.0.0
+  version: 4.0.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -132,6 +132,12 @@ info:
     de existir (404, ya no 410 `AP-CU23-15`). Fecha de retiro: esta version (la deprecacion corria desde 1.3.0,
     2026-11-21). Ningun consumidor del monorepo las llama (busqueda en apps/, packages/, clientes/ y servicios/: solo
     los ejemplos del simulador, retirados en este cambio). `AP-CU23-15` queda reservado.
+
+    4.0.0 (2026-12-10) · H2.S1.M5 (D13): `ejecutarAval` (`POST /incumplimientos/{expedienteId}/aval/ejecucion`, CU-26) sale del
+    contrato junto con el esquema `SalidaEjecucionAval`. CAMBIO INCOMPATIBLE: la ruta deja de existir (404, ya no 410
+    `AP-CU26-08`). Fecha de retiro: esta version (la deprecacion corria desde 1.1.0, 2026-11-21). Ningun consumidor del
+    monorepo la llama (busqueda en apps/, packages/, clientes/ y servicios/: solo el cliente generado y el ejemplo del
+    simulador, regenerados/retirados en este cambio). `AP-CU26-08` queda reservado.
 
 servers:
   - url: /api/v1
@@ -360,33 +366,6 @@ paths:
           description: Sin sesion
         '403':
           description: Sin permiso INCUMPLIMIENTO_RESOLVER
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /incumplimientos/{expedienteId}/aval/ejecucion:
-    post:
-      operationId: ejecutarAval                 # CU-26
-      deprecated: true
-      summary: Ejecutar el aval y subrogar la deuda
-      description: >-
-        RETIRADA en 1.1.0 (F2.L2.M04, P-03: el aval entre participantes se elimino): responde 410 AP-CU26-08 sin efecto.
-
-        Un avalista acepto responder por una cantidad CONCRETA. Cobrarle mas es
-        cobrarle algo que nunca acepto (R-GAR-04), y el tope se mide contra lo YA
-        ejecutado. Quien paga se subroga: la deuda no desaparece, cambia de acreedor.
-      parameters:
-        - name: expedienteId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '410':
-          $ref: '#/components/responses/Retirada'
-          # AP-CU26-08
-        '200':
-          description: Aval ejecutado, con su subrogacion
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaEjecucionAval' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /incumplimientos/{expedienteId}/restriccion:
@@ -930,16 +909,6 @@ components:
         apelacionId:         { type: string, format: uuid }
         estado:              { type: string, enum: [ACEPTADA, RECHAZADA] }
         estadoDelExpediente: { type: string }
-    SalidaEjecucionAval:
-      type: object
-      additionalProperties: false
-      required: [montoEjecutado, esNueva]
-      properties:
-        ejecucionId:    { type: [string, 'null'], format: uuid }
-        subrogacionId:  { type: [string, 'null'], format: uuid }
-        montoEjecutado: { $ref: '#/components/schemas/Dinero' }
-        avalistaUsuarioId: { type: [string, 'null'], format: uuid }
-        esNueva:        { type: boolean }
     EntradaRestriccion:
       type: object
       additionalProperties: false

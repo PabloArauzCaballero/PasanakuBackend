@@ -298,6 +298,18 @@ RETIRO_H2S1M3_COLUMNAS = ("entregas", "fondeo_entrega", ("cobertura_respaldo_id"
 RETIRO_H2S1M3_FUNCIONES = ("aportes.fn_gar_aplicar_movimiento_reserva()", "aportes.fn_gar_lineas_cuadran()",
                            "aportes.fn_gar_turno_del_grupo()")
 
+# --- H2.S1.M5 · retiro de las dos columnas vecinas del aval entre participantes (D13; expand -> contract, 97.3.5) ---
+# `CU26EjecutarAval`, `aval_participante` y `ejecucion_aval` ya salieron (la ruta `ejecutarAval` responde 410) y el .puml ya no
+# declara `grupos.configuracion_grupo.requiere_avalista` ni `garantia.politica_cobertura.exige_aval_previo`: una base nueva
+# no las crea. Sobre una base que las tiene (eran NOT NULL DEFAULT FALSE) el CONTRACT SOLO corre con
+# `psql -v contraer_h2s1m5=1 -f sql/aplicar.sql` (respaldo hecho y restaurado en prueba, 97.3.6): aborta todo aplicar.sql sin
+# borrar nada si alguna fila tiene la columna en TRUE (un grupo que exigia aval no se pierde en silencio: la decision es de Pablo);
+# si no, DROP COLUMN sin CASCADE. Si `politica_cobertura` ya cayo por H2.S1.M9, esa columna se omite. Los valores historicos
+# de CHECK (`SER_AVALISTA`, `EJECUCION_AVAL`, `AVISO_A_AVALISTA`) se CONSERVAN: viven en filas append-only. REVERSA: restaurar
+# las columnas desde el pg_dump previo.
+RETIRO_H2S1M5_COLUMNAS = (("grupos", "configuracion_grupo", "requiere_avalista"),
+                          ("garantia", "politica_cobertura", "exige_aval_previo"))
+
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de
 # servicio (mismo mecanismo de plantilla que APPEND_ONLY): no viven en ningun

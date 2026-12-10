@@ -1,0 +1,31 @@
+NOTICE:  database "m5test" does not exist, skipping
+DROP DATABASE
+CREATE DATABASE
+== aplicar.sql corrida 1
+19
+== aplicar.sql corrida 2
+17
+== simular base vieja: columnas heredadas + tabla vieja
+ALTER TABLE
+CREATE TABLE
+INSERT 0 1
+== sin bandera x2 (no debe borrar nada)
+rc=0
+rc=0
+politica_cobertura.exige_aval_previo
+configuracion_grupo.requiere_avalista
+== con bandera y dato en TRUE: debe ABORTAR sin borrar
+psql:sql/15_infra/contract_h2s1m5_aval_columnas.sql:47: NOTICE:  H2.S1.M5 contract: configuracion_grupo.requiere_avalista quitada
+psql:sql/15_infra/contract_h2s1m5_aval_columnas.sql:47: ERROR:  H2.S1.M5 contract: 1 filas de garantia.politica_cobertura con exige_aval_previo distinto de FALSE; no se borra nada (la decision es de Pablo, con respaldo)
+politica_cobertura.exige_aval_previo
+configuracion_grupo.requiere_avalista
+== datos consistentes (FALSE): con bandera x2
+UPDATE 1
+-- corrida 1
+psql:sql/15_infra/contract_h2s1m5_aval_columnas.sql:47: NOTICE:  H2.S1.M5 contract: configuracion_grupo.requiere_avalista quitada
+psql:sql/15_infra/contract_h2s1m5_aval_columnas.sql:47: NOTICE:  H2.S1.M5 contract: politica_cobertura.exige_aval_previo quitada
+rc=0
+-- corrida 2
+rc=0
+== columnas restantes (esperado 0 filas)
+0

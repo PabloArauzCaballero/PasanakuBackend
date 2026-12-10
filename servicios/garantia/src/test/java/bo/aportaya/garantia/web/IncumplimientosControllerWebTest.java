@@ -247,12 +247,11 @@ class IncumplimientosControllerWebTest {
         }
 
         @Test
-        @DisplayName("F2.L2.M04 · ejecutar el aval responde 410 AP-CU26-08 sin preguntar a cumplimiento")
+        @DisplayName("H2.S1.M5 · garantia 4.0.0: la ruta de ejecutar el aval ya no existe (404) y no pregunta a cumplimiento")
         void avalRetirado() throws Exception {
             mvc.perform(post("/incumplimientos/{id}/aval/ejecucion", EXPEDIENTE)
                             .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
-                    .andExpect(status().isGone())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU26-08"));
+                    .andExpect(status().isNotFound());
             verifyNoInteractions(reclamosEnCurso);
         }
 

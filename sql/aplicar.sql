@@ -460,6 +460,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 -- 2d7) H2.S1.M3: contract del respaldo empresarial; DESTRUCTIVO, solo corre con -v contraer_h2s1m3=1.
 \ir 15_infra/contract_h2s1m3_respaldo_empresarial.sql
 
+-- 2d8) H2.S1.M5: contract de las columnas vecinas del aval; DESTRUCTIVO, solo corre con -v contraer_h2s1m5=1.
+\ir 15_infra/contract_h2s1m5_aval_columnas.sql
+
 -- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).
 \ir 15_infra/contract_h5s1m3_organizador_profesional.sql
 

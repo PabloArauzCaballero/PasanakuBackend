@@ -51,7 +51,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     RETIRO_H3S8M3, RETIRO_H3S8M3_ESQUEMA, CONTRAER_H3S8M3,
                     RETIRO_H5S1M3, RETIRO_H5S1M3_ESQUEMA, RETIRO_H5S1M3_TRIGGER, RETIRO_H5S1M3_FUNCIONES, CONTRAER_H5S1M3,
                     RETIRO_H2S1M9_TABLA, RETIRO_H2S1M9_FK, RETIRO_H2S1M9_MONTO, RETIRO_H2S1M9_ENTREGAS,
-                    RETIRO_H2S1M3_ESQUEMA, RETIRO_H2S1M3, RETIRO_H2S1M3_COLUMNAS, RETIRO_H2S1M3_FUNCIONES,
+                    RETIRO_H2S1M3_ESQUEMA, RETIRO_H2S1M3, RETIRO_H2S1M3_COLUMNAS, RETIRO_H2S1M3_FUNCIONES, RETIRO_H2S1M5_COLUMNAS,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 
@@ -915,6 +915,7 @@ def generar():
     escribir_contract_h5s1m3()
     escribir_contract_h2s1m9()
     escribir_contract_h2s1m3()
+    escribir_contract_h2s1m5()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -2150,6 +2151,49 @@ def escribir_contract_h2s1m3():
     contract.write_text("\n".join(C), encoding="utf-8")
 
 
+def escribir_contract_h2s1m5():
+    """CONTRACT del aval entre participantes (H2.S1.M5). Solo corre con -v contraer_h2s1m5=1; aborta si alguna fila exigia aval."""
+    contract = OUT / "15_infra" / "contract_h2s1m5_aval_columnas.sql"
+    cols = ", ".join(f"{t}.{c}" for _, t, c in RETIRO_H2S1M5_COLUMNAS)
+    C = ["-- H2.S1.M5 · CONTRACT: quita las columnas vecinas del aval entre participantes (D13).",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano (RETIRO_H2S1M5_COLUMNAS en scripts/modelo.py).",
+         f"-- DESTRUCTIVO: solo con `psql -v contraer_h2s1m5=1 -f sql/aplicar.sql`, o sea con el respaldo hecho y restaurado en prueba (97.3.6).",
+         f"-- Quita {cols}. Aborta todo aplicar.sql sin borrar nada si alguna fila tiene la columna en TRUE",
+         f"-- (un grupo que exigia aval no se pierde en silencio) o si no obtiene el lock en {LOCK_TIMEOUT_H4S5M6}. DROP COLUMN sin CASCADE.",
+         "-- Si la tabla ya no existe (H2.S1.M9) o la columna ya no esta, no hace nada. Los valores historicos de CHECK",
+         "-- (SER_AVALISTA, EJECUCION_AVAL, AVISO_A_AVALISTA) se conservan: viven en filas append-only.",
+         "-- REVERSA: restaurar las columnas desde el pg_dump previo.",
+         "",
+         "\\if :{?contraer_h2s1m5}",
+         "DO $h2s1m5c$",
+         "DECLARE",
+         "  n BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);"]
+    for esq, tabla, col in RETIRO_H2S1M5_COLUMNAS:
+        C += [f"  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = '{esq}'",
+              f"             AND table_name = '{tabla}' AND column_name = '{col}') THEN",
+              "    BEGIN",
+              f"      LOCK TABLE {esq}.{tabla} IN ACCESS EXCLUSIVE MODE;",
+              "    EXCEPTION WHEN lock_not_available THEN",
+              f"      RAISE EXCEPTION 'H2.S1.M5 contract: sin lock sobre {esq}.{tabla} en %; no se borra nada', current_setting('lock_timeout');",
+              "    END;",
+              f"    EXECUTE 'SELECT count(*) FROM {esq}.{tabla} WHERE {col} IS DISTINCT FROM FALSE' INTO n;",
+              "    IF n > 0 THEN",
+              f"      RAISE EXCEPTION 'H2.S1.M5 contract: % filas de {esq}.{tabla} con {col} distinto de FALSE; no se borra nada (la decision es de Pablo, con respaldo)', n;",
+              "    END IF;",
+              f"    ALTER TABLE {esq}.{tabla} DROP COLUMN {col};",
+              f"    RAISE NOTICE 'H2.S1.M5 contract: {tabla}.{col} quitada';",
+              "  END IF;"]
+    C += ["  PERFORM set_config('row_security', rls_previo, true);",
+          "END $h2s1m5c$;",
+          "\\endif",
+          ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
 def escribir_contract_h2s1m9():
     """EXPAND + CONTRACT del retiro de la cobertura del fondo vieja (H2.S1.M9). El CONTRACT solo corre con -v contraer_h2s1m9=1."""
     contract = OUT / "15_infra" / "contract_h2s1m9_cobertura_vieja.sql"
@@ -2415,6 +2459,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/contract_h2s1m9_cobertura_vieja.sql"]
     L += ["", "-- 2d7) H2.S1.M3: contract del respaldo empresarial; DESTRUCTIVO, solo corre con -v contraer_h2s1m3=1.",
           "\\ir 15_infra/contract_h2s1m3_respaldo_empresarial.sql"]
+    L += ["", "-- 2d8) H2.S1.M5: contract de las columnas vecinas del aval; DESTRUCTIVO, solo corre con -v contraer_h2s1m5=1.",
+          "\\ir 15_infra/contract_h2s1m5_aval_columnas.sql"]
     if CONTRAER_H5S1M3:
         L += ["", "-- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).",
               "\\ir 15_infra/contract_h5s1m3_organizador_profesional.sql"]

@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:garantia:test   (rc=0, BUILD SUCCESSFUL)
+garantia :test -> tests=115 skipped=0 failures=0 errors=0 (IncumplimientosControllerWebTest.avalRetirado ahora espera 404)
+$ ./gradlew generateOpenApiClients  rc=0 ; generar_catalogo_operaciones.py, generar_postman.py, catalogo_de_datos.py --escribir ejecutados; generar_gateway.py --verificar rc=0
+grep ejecutarAval fuera de docs/trabajo:
+./servicios/garantia/src/main/resources/openapi/garantia.yaml:95:    1.1.0 (2026-11-21) · `cubrirIncumplimiento` (F1.L2.M02), `ejecutarAval
+./servicios/garantia/src/main/resources/openapi/garantia.yaml:126:    cobertura la aplica el sistema con el fondo del grupo (modelo A); `AP-
+./servicios/garantia/src/main/resources/openapi/garantia.yaml:136:    4.0.0 (2026-12-10) · H2.S1.M5 (D13): `ejecutarAval` (`POST /incumplim
+./scripts/modelo.py:302:# `CU26EjecutarAval`, `aval_participante` y `ejecucion_aval` ya salieron (la ruta `ejecutarAval` responde 410) y el 
+./docs/auditoria-recursos/01-comparacion-archivos.md:2719:| idéntico | `packages/simulado/ejemplos/garantia/ejecutarAval.json` | d3b2d8f197
+./docs/catalogo-de-flujos/matriz.md:199:| garantia | POST | `/incumplimientos/{expedienteId}/aval/ejecucion` | `ejecutarAval` | sí | — | 

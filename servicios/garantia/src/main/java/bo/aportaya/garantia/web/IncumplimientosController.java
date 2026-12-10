@@ -21,7 +21,6 @@ import bo.aportaya.garantia.web.generado.modelo.ResumenDeDescargoPendiente;
 import bo.aportaya.garantia.web.generado.modelo.SalidaApelacion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDeclaracion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDescargo;
-import bo.aportaya.garantia.web.generado.modelo.SalidaEjecucionAval;
 import bo.aportaya.garantia.web.generado.modelo.SalidaReemplazo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaResolucionApelacion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaResolucionDescargo;
@@ -29,8 +28,6 @@ import bo.aportaya.garantia.web.generado.modelo.SalidaRestriccion;
 import bo.aportaya.garantia.web.generado.modelo.VistaDeDescargo;
 import bo.aportaya.garantia.web.generado.modelo.VistaDeEvidencia;
 import bo.aportaya.garantia.web.generado.modelo.VistaDeExpediente;
-import bo.aportaya.plataforma.dominio.CodigoError;
-import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -243,14 +240,6 @@ public class IncumplimientosController implements IncumplimientosApi {
         var entrada = new ApelacionDelDescargo.EntradaResolucionDeApelacion(
                 expedienteId, Boolean.TRUE.equals(cuerpo.getAceptada()), cuerpo.getResolucion());
         return ResponseEntity.ok(MapeoDeApelacion.salida(apelacion.resolver(entrada, sesion.actual())));
-    }
-
-    /** F2.L2.M04 (P-03): el aval entre participantes se elimino; el fondo del grupo cubre esos casos. 410. */
-    @Deprecated
-    @Override
-    @Permiso("GRUPO_ADMINISTRAR")
-    public ResponseEntity<SalidaEjecucionAval> ejecutarAval(UUID expedienteId) {
-        throw new OperacionRetirada(CodigoError.de(26, 8), "El aval entre participantes ya no existe.");
     }
 
     @Override
