@@ -14,7 +14,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,17 +23,16 @@ class CU02Test extends BaseDeCumplimiento {
 
     private static final List<String> PAPELES_ESTANDAR = List.of("CEDULA", "DOMICILIO");
 
-    private SalidaDiligencia elevar(
-            ContextoSesion ctx, String destino, List<String> documentos, Optional<UUID> segundaRevision) {
+    /** El actor es el del contexto que firma (dec6: nunca el cuerpo); la persona evaluada es {@code sujeto}. */
+    private SalidaDiligencia elevar(ContextoSesion actor, UUID sujeto, String destino, List<String> documentos) {
         return transaccion.execute(e -> diligenciaCU.ejecutar(
                 new EntradaDiligencia(
-                        ClaveIdempotencia.deHecho("diligencia", UUID.randomUUID()),
-                        ctx.usuarioId(),
-                        destino,
-                        documentos,
-                        fixtura.usuario(),
-                        segundaRevision),
-                ctx));
+                        ClaveIdempotencia.deHecho("diligencia", UUID.randomUUID()), sujeto, destino, documentos),
+                actor));
+    }
+
+    private SalidaDiligencia elevar(ContextoSesion ctx, String destino, List<String> documentos) {
+        return elevar(ctx, ctx.usuarioId(), destino, documentos);
     }
 
     @Test
@@ -45,7 +43,7 @@ class CU02Test extends BaseDeCumplimiento {
         // Arranca sin calificacion: el caso de uso lee SIMPLIFICADA por omision.
         transaccion.execute(e -> pepCU.ejecutar(EntradaDeclaracion.noPep(ctx.usuarioId()), ctx));
 
-        SalidaDiligencia salida = elevar(ctx, "ESTANDAR", PAPELES_ESTANDAR, Optional.empty());
+        SalidaDiligencia salida = elevar(ctx, "ESTANDAR", PAPELES_ESTANDAR);
 
         assertThat(salida.estado()).isEqualTo("COMPLETA");
         assertThat(salida.faltantes()).isEmpty();
@@ -58,31 +56,6 @@ class CU02Test extends BaseDeCumplimiento {
                         "SELECT count(*)::int FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NOT NULL",
                         ctx.usuarioId()))
                 .isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName(
-            "Dado un usuario marcado como PEP · Cuando un solo analista intenta aprobar su debida diligencia · Entonces la aprobación es rechazada por falta de segunda revisión (R-UIF-10)")
-    void criterio2() {
-        ContextoSesion ctx = contexto();
-        transaccion.execute(e -> pepCU.ejecutar(
-                new EntradaDeclaracion(
-                        ctx.usuarioId(),
-                        true,
-                        Optional.of("NACIONAL"),
-                        Optional.of("Director"),
-                        Optional.of("Ministerio"),
-                        List.of()),
-                ctx));
-
-        // Ya quedo en REFORZADA por la declaracion, asi que el destino es CONTINUA
-        // para que sea una elevacion real y el rechazo sea por la firma, no por nivel.
-        assertThatThrownBy(() -> elevar(
-                        ctx,
-                        "REFORZADA",
-                        List.of("CEDULA", "DOMICILIO", "INGRESOS", "ORIGEN_FONDOS"),
-                        Optional.empty()))
-                .isInstanceOf(ErrorDeNegocio.class);
     }
 
     @Test
@@ -106,9 +79,9 @@ class CU02Test extends BaseDeCumplimiento {
         // duplicar el efecto.
         ContextoSesion ctx = contexto();
         transaccion.execute(e -> pepCU.ejecutar(EntradaDeclaracion.noPep(ctx.usuarioId()), ctx));
-        elevar(ctx, "ESTANDAR", PAPELES_ESTANDAR, Optional.empty());
+        elevar(ctx, "ESTANDAR", PAPELES_ESTANDAR);
 
-        assertThatThrownBy(() -> elevar(ctx, "ESTANDAR", PAPELES_ESTANDAR, Optional.empty()))
+        assertThatThrownBy(() -> elevar(ctx, "ESTANDAR", PAPELES_ESTANDAR))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no es superior al actual");
 
@@ -125,8 +98,8 @@ class CU02Test extends BaseDeCumplimiento {
         // garantiza el EXCLUDE, no un SELECT previo que se pueda pisar.
         ContextoSesion ctx = contexto();
         transaccion.execute(e -> pepCU.ejecutar(EntradaDeclaracion.noPep(ctx.usuarioId()), ctx));
-        elevar(ctx, "ESTANDAR", PAPELES_ESTANDAR, Optional.empty());
-        elevar(ctx, "AMPLIADA", List.of("CEDULA", "DOMICILIO", "INGRESOS"), Optional.empty());
+        elevar(ctx, "ESTANDAR", PAPELES_ESTANDAR);
+        elevar(ctx, "AMPLIADA", List.of("CEDULA", "DOMICILIO", "INGRESOS"));
 
         assertThat(contar(
                         "SELECT count(*)::int FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NULL",
@@ -173,7 +146,7 @@ class CU02Test extends BaseDeCumplimiento {
         ContextoSesion ctx = contexto();
         transaccion.execute(e -> pepCU.ejecutar(EntradaDeclaracion.noPep(ctx.usuarioId()), ctx));
 
-        SalidaDiligencia salida = elevar(ctx, "AMPLIADA", List.of("CEDULA"), Optional.empty());
+        SalidaDiligencia salida = elevar(ctx, "AMPLIADA", List.of("CEDULA"));
 
         assertThat(salida.estado()).isEqualTo("OBSERVADA");
         assertThat(salida.faltantes()).containsExactly("DOMICILIO", "INGRESOS");

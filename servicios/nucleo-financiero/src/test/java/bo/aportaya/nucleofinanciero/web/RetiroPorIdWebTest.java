@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -12,12 +13,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * EJEC10 · {@code GET /billetera/retiros/{ordenId}}: matriz de autorizacion negativa (sin token, participante,
- * permiso de otro modulo), los dos permisos que leen, el 404 del contrato y la respuesta minima (destino enmascarado,
+ * permiso de otro modulo), el permiso que lee (AUDITORIA_LEER), el 404 del contrato y la respuesta minima (destino enmascarado,
  * sin documento ni numero completo).
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
@@ -29,7 +28,7 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
         UUID x = UUID.fromString("dddddddd-0000-4000-8000-000000000009");
         var o = new bo.aportaya.nucleofinanciero.dominio.LecturaDeRetiro(
                 ORDEN_LEIDA,
-                "EN_REVISION",
+                "AUTORIZADA",
                 x,
                 x,
                 new java.math.BigDecimal("6000.00"),
@@ -37,9 +36,7 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
                 new java.math.BigDecimal("5995.00"),
                 "BOB",
                 true,
-                true,
                 java.time.OffsetDateTime.parse("2026-12-02T10:00:00Z"),
-                null,
                 null,
                 x,
                 "CUENTA_BANCARIA",
@@ -50,12 +47,12 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
                 "BOB",
                 java.time.OffsetDateTime.parse("2026-12-01T10:00:00Z"),
                 java.time.OffsetDateTime.parse("2026-12-03T10:00:00Z"));
-        return new bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.Vista(o, vigente, true);
+        return new bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.Vista(o, vigente);
     }
 
     @Test
     @DisplayName(
-            "EJEC10 · retiro por id sin token: 401; participante o BILLETERA_OPERAR: 403; nada llega a la consulta")
+            "EJEC10 · retiro por id sin token: 401; participante, BILLETERA_OPERAR o TESORERIA: 403; nada llega a la consulta")
     void retiroPorIdNegativos() throws Exception {
         mvc.perform(get("/billetera/retiros/{id}", ORDEN_LEIDA)).andExpect(status().isUnauthorized());
         mvc.perform(get("/billetera/retiros/{id}", ORDEN_LEIDA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
@@ -67,18 +64,18 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
 
     @Test
     @DisplayName(
-            "EJEC10 · RETIRO_APROBAR lee el retiro: destino enmascarado, titular, ultimo cambio y enfriamiento VIGENTE;"
-                    + " sin documento ni numero completo")
-    void retiroPorIdAprobador() throws Exception {
+            "EJEC10 · AUDITORIA_LEER lee el retiro: destino enmascarado, titular, ultimo cambio y enfriamiento VIGENTE;"
+                    + " sin documento ni numero completo, y sin nada de aprobacion (F2.L4.M01)")
+    void retiroPorIdAuditoria() throws Exception {
         org.mockito.Mockito.when(consultarRetiroPorId.ver(
                         org.mockito.ArgumentMatchers.eq(ORDEN_LEIDA),
-                        org.mockito.ArgumentMatchers.eq(true),
                         org.mockito.ArgumentMatchers.any(),
                         org.mockito.ArgumentMatchers.any()))
                 .thenReturn(retiroLeido(true));
 
-        mvc.perform(get("/billetera/retiros/{id}", ORDEN_LEIDA).with(Sesiones.como("TESORERIA", "RETIRO_APROBAR")))
+        mvc.perform(get("/billetera/retiros/{id}", ORDEN_LEIDA).with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("AUTORIZADA"))
                 .andExpect(jsonPath("$.neto.monto").value("5995.00"))
                 .andExpect(jsonPath("$.destino.enmascarado").value("****1234"))
                 .andExpect(jsonPath("$.destino.titularNombre").value("Titular Sintetico"))
@@ -86,16 +83,16 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
                 .andExpect(jsonPath("$.destino.enfriamiento").value("VIGENTE"))
                 .andExpect(jsonPath("$.destino.titularDocumento").doesNotExist())
                 .andExpect(jsonPath("$.destino.numero").doesNotExist())
-                .andExpect(jsonPath("$.puedeDecidir").value(true));
+                .andExpect(jsonPath("$.puedeDecidir").doesNotExist())
+                .andExpect(jsonPath("$.requiereDobleAprobacion").doesNotExist())
+                .andExpect(jsonPath("$.aprobadaPor").doesNotExist());
     }
 
     @Test
-    @DisplayName(
-            "EJEC10 · AUDITORIA_LEER tambien lee (R10-11: el servicio recibe que NO puede aprobar); enfriamiento CUMPLIDO")
-    void retiroPorIdAuditoria() throws Exception {
+    @DisplayName("EJEC10 · enfriamiento CUMPLIDO cuando la ventana de la cuenta de destino ya paso")
+    void retiroPorIdEnfriamientoCumplido() throws Exception {
         org.mockito.Mockito.when(consultarRetiroPorId.ver(
                         org.mockito.ArgumentMatchers.eq(ORDEN_LEIDA),
-                        org.mockito.ArgumentMatchers.eq(false),
                         org.mockito.ArgumentMatchers.any(),
                         org.mockito.ArgumentMatchers.any()))
                 .thenReturn(retiroLeido(false));
@@ -109,12 +106,26 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
     void retiroPorIdNoExiste() throws Exception {
         org.mockito.Mockito.when(consultarRetiroPorId.ver(
                         org.mockito.ArgumentMatchers.eq(ORDEN_LEIDA),
-                        org.mockito.ArgumentMatchers.eq(true),
                         org.mockito.ArgumentMatchers.any(),
                         org.mockito.ArgumentMatchers.any()))
                 .thenThrow(new bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro.RetiroNoEncontrado(ORDEN_LEIDA));
-        mvc.perform(get("/billetera/retiros/{id}", ORDEN_LEIDA).with(Sesiones.como("TESORERIA", "RETIRO_APROBAR")))
+        mvc.perform(get("/billetera/retiros/{id}", ORDEN_LEIDA).with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("AP-CU11-16"));
+    }
+
+    @Test
+    @DisplayName(
+            "F2.L4.M01 · INVALIDO · no existe ruta de bandeja ni de aprobacion de retiros, ni para un operador con todo")
+    void noHayRutaDeAprobacion() throws Exception {
+        var sesion = Sesiones.como("TESORERIA", "TESORERIA", "AUDITORIA_LEER", "BILLETERA_OPERAR");
+        mvc.perform(get("/billetera/retiros").with(sesion)).andExpect(status().is4xxClientError());
+        mvc.perform(post("/billetera/retiros/{id}/aprobacion", ORDEN_LEIDA)
+                        .with(sesion)
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType("application/json")
+                        .content("{\"desenlace\":\"AUTORIZADA\"}"))
+                .andExpect(status().is4xxClientError());
+        org.mockito.Mockito.verifyNoInteractions(consultarRetiroPorId);
     }
 }

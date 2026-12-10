@@ -26,7 +26,7 @@ function montar(query: Record<string, string>): HTMLElement {
 /** ADR-038 §1 · quien vuelve al ingreso porque su sesión se cerró sola sabe por qué (estado vacío que orienta, 95.2.2). */
 describe('PantallaDeIngreso · cierre por inactividad', () => {
   it('explica el motivo cuando viene del cierre por inactividad', () => {
-    const el = montar({ motivo: 'inactividad', volverA: '/operacion/retiros' })
+    const el = montar({ motivo: 'inactividad', volverA: '/operacion/reclamos' })
     expect(el.textContent).toContain('pasaron 15 minutos sin actividad')
   })
 

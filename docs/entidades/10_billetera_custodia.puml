@@ -822,7 +822,6 @@ entity "orden_retiro" as oretiro {
   moneda : CHAR(3)
   estado : VARCHAR(20) <<CK, IDX>>
   mfa_verificado : BOOLEAN
-  requiere_doble_aprobacion : BOOLEAN
   ventana_enfriamiento_hasta : TIMESTAMPTZ <<NULL>>
   cotizacion_id : UUID <<NULL, polimorfica>>
   referencia_proveedor : VARCHAR(80) <<UQ, NULL>>

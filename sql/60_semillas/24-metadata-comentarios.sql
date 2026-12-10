@@ -3132,7 +3132,6 @@ COMMENT ON COLUMN nucleo_financiero.orden_retiro.monto_neto IS '[NEGOCIO] Import
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(20), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.mfa_verificado IS '[NEGOCIO] Atributo que representa mfa verificado en el modelo de `orden_retiro`. [SISTEMA] boolean, obligatoria (NOT NULL).';
-COMMENT ON COLUMN nucleo_financiero.orden_retiro.requiere_doble_aprobacion IS '[NEGOCIO] Atributo que representa requiere doble aprobacion en el modelo de `orden_retiro`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.ventana_enfriamiento_hasta IS '[NEGOCIO] Atributo que representa ventana enfriamiento hasta en el modelo de `orden_retiro`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.cotizacion_id IS '[NEGOCIO] Identificador de referencia para el concepto de cotizacion en `orden_retiro`. [SISTEMA] uuid, opcional.';
 COMMENT ON COLUMN nucleo_financiero.orden_retiro.referencia_proveedor IS '[NEGOCIO] Atributo que representa referencia proveedor en el modelo de `orden_retiro`. [SISTEMA] varchar(80), opcional, restricción UNIQUE.';

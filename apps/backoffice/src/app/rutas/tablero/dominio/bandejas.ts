@@ -13,7 +13,6 @@ import { mensajeDe } from '../../../nucleo/errores'
  *
  * Cada bandeja se consulta **sin filtros**: su filtro por omisión del contrato ya es «lo que alguien tiene que mirar»
  * (citado en `definicion`). Ruta y permiso salen del YAML de cada servicio:
- * - `listarRetirosEnRevision` · `GET /billetera/retiros` · RETIRO_APROBAR (nucleo-financiero.yaml:390)
  * - `listarBandejaDeReclamos` · `GET /reclamos` · RECLAMO_VER, sin `estados` = INGRESADO y EN_ANALISIS (cumplimiento.yaml:468)
  * - `listarBandejaDeAlertas` · `GET /cumplimiento/alertas` · CUMPLIMIENTO_ALERTAS, sin `estados` = ABIERTA y EN_ANALISIS (cumplimiento.yaml:570)
  * - `listarBandejaDeCasos` · `GET /cumplimiento/casos` · CUMPLIMIENTO_CASOS, sin `estados` = no cerrados (cumplimiento.yaml:618)
@@ -21,7 +20,7 @@ import { mensajeDe } from '../../../nucleo/errores'
  *   y EN_PROCESO (entregas.yaml:236)
  */
 export type DefinicionDeBandeja = {
-  id: 'retiros' | 'reclamos' | 'alertas' | 'casos' | 'desembolsos'
+  id: 'reclamos' | 'alertas' | 'casos' | 'desembolsos'
   titulo: string
   definicion: string
   /** Basta uno: es lo que el contrato acepta (p. ej. desembolsos: ENTREGA_EJECUTAR o AUDITORIA_LEER). */
@@ -34,15 +33,6 @@ export type DefinicionDeBandeja = {
 }
 
 export const BANDEJAS: readonly DefinicionDeBandeja[] = [
-  {
-    id: 'retiros',
-    titulo: 'Retiros en revisión',
-    definicion: 'Retiros que esperan la segunda firma de otra persona con permiso.',
-    permisos: ['RETIRO_APROBAR'],
-    ruta: '/operacion/retiros',
-    recurso: '/billetera/retiros',
-    icono: 'retiro',
-  },
   {
     id: 'reclamos',
     titulo: 'Reclamos abiertos',

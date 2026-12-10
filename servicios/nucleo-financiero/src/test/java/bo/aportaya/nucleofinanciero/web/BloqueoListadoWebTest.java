@@ -32,9 +32,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
  * CU-17 · {@code GET /billetera/bloqueos}, la bandeja de Cumplimiento: la abren BLOQUEO_AUTORIDAD_REGISTRAR o
  * _LEVANTAR y nadie mas; la respuesta es minima (ni numero de oficio ni documento) y el filtro es lista blanca.
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @MockitoBean(types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
 class BloqueoListadoWebTest extends BaseDeOperacionesWeb {

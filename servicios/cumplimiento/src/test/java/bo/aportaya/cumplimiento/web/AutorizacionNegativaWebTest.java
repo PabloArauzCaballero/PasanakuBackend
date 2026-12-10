@@ -51,6 +51,9 @@ class AutorizacionNegativaWebTest {
     private CU02ElevarDiligencia cu02;
 
     @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU02ConfirmarSegundaRevision cu02Segunda;
+
+    @MockitoBean
     private CU03DeclararPep cu03;
 
     @MockitoBean
@@ -94,6 +97,9 @@ class AutorizacionNegativaWebTest {
                         "/cumplimiento/usuarios/" + ID + "/diligencia",
                         new String[] {"PARTICIPANTE", "SERVICIO_ENTREGAS", "RESPONSABLE_SEGURIDAD", "SOPORTE"}),
                 Arguments.of(
+                        "/cumplimiento/diligencias/" + ID + "/segunda-revision",
+                        new String[] {"PARTICIPANTE", "SERVICIO_ENTREGAS", "RESPONSABLE_SEGURIDAD", "SOPORTE"}),
+                Arguments.of(
                         "/cumplimiento/riesgos/eventos",
                         new String[] {"PARTICIPANTE", "SERVICIO_INVERSIONES", "ANALISTA_CUMPLIMIENTO", "SOPORTE"}),
                 Arguments.of("/cumplimiento/seguridad/incidentes", new String[] {
@@ -135,6 +141,18 @@ class AutorizacionNegativaWebTest {
     }
 
     @Test
+    @DisplayName("rechaza: una diligencia que no existe o es ajena responde 404 sin decir cual (segunda revision)")
+    void segundaRevisionDeDiligenciaAjena() throws Exception {
+        org.mockito.Mockito.when(
+                        cu02Segunda.ejecutar(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenThrow(new bo.aportaya.cumplimiento.aplicacion.RecursoAjeno());
+        mvc.perform(post("/cumplimiento/diligencias/{id}/segunda-revision", ID)
+                        .with(Sesiones.como("ANALISTA_CUMPLIMIENTO"))
+                        .header("Idempotency-Key", CLAVE))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("rechaza: declarar el PEP y aceptar un contrato sin token es 401, con el token de un servicio es 403")
     void adhesionSinSesionONoEsUnaPersona() throws Exception {
         for (String ruta : new String[] {
@@ -149,7 +167,7 @@ class AutorizacionNegativaWebTest {
     }
 
     private void sinInteracciones() {
-        for (Object doble : new Object[] {cu02, cu03, cu05, contratosVigentes, cu46, cu54, cu55, efecto}) {
+        for (Object doble : new Object[] {cu02, cu02Segunda, cu03, cu05, contratosVigentes, cu46, cu54, cu55, efecto}) {
             if (mockingDetails(doble).isMock()) {
                 verifyNoInteractions(doble);
             }

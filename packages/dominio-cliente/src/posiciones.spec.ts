@@ -37,9 +37,13 @@ describe('separarPosiciones · límite', () => {
     expect(separarPosiciones(saldo('400.00', '0.00', '400.00'))).toMatchObject({ gastable: '0.00', comprometidoEnPozos: '400.00', advertencias: [] })
   })
 
-  it('comprometido mayor que el disponible: lo gastable queda en cero, lo comprometido se acota al disponible y se advierte', () => {
-    const p = separarPosiciones(saldo('100.00', '10.00', '250.00'))
-    expect(p).toMatchObject({ gastable: '0.00', comprometidoEnPozos: '100.00', totalDeLaCuenta: '110.00', advertencias: ['comprometido-excede-disponible'] })
+  it('comprometido mayor que el disponible: es un saldo incoherente, no una cifra recortada', () => {
+    expect(() => separarPosiciones(saldo('100.00', '10.00', '250.00'))).toThrowError(SaldoIncoherente)
+    try {
+      separarPosiciones(saldo('100.00', '10.00', '250.00'))
+    } catch (e) {
+      expect((e as SaldoIncoherente).motivo).toBe('comprometido-excede-disponible')
+    }
   })
 
   it('el libro no informa lo comprometido: NO se presenta el disponible como gastable', () => {

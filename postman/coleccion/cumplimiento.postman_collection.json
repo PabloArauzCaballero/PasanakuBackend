@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · cumplimiento",
-    "description": "# AportaYa · cumplimiento\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**33 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · cumplimiento\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**34 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -46,7 +46,7 @@
         "description": "## Elevar el nivel de debida diligencia\n\nSubir de nivel desbloquea topes mas altos, asi que la puerta es igual de dura que los topes que abre. Nunca baja: un destino que no supera al nivel actual se rechaza en vez de aplicarse.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `elevarDiligencia` |\n| **Ruta** | `POST /api/v1/cumplimiento/usuarios/{usuarioId}/diligencia` |\n| **Permiso** | `ANALISTA_CUMPLIMIENTO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU02-01` | Documentacion insuficiente |\n| `AP-CU02-02` | Requiere segunda revision |\n| `AP-CU02-03` | Coincidencia pendiente |\n| `AP-CU02-04` | Nivel no ascendente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nivelDestino\": \"ESTANDAR\",\n  \"documentos\": [\n    {\n      \"tipo\": \"tipo-de-prueba\",\n      \"url\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n      \"hash\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n    }\n  ],\n  \"aprobadaPor\": \"{{aprobadaPor}}\",\n  \"segundaRevisionPor\": \"{{segundaRevisionPor}}\"\n}",
+          "raw": "{\n  \"nivelDestino\": \"ESTANDAR\",\n  \"documentos\": [\n    {\n      \"tipo\": \"tipo-de-prueba\",\n      \"url\": \"https://ejemplo.aportaya.bo/documento.pdf\",\n      \"hash\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n    }\n  ]\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -63,6 +63,85 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "confirmarSegundaRevisionDiligencia · Dar la segunda revision de la diligencia de un PEP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/cumplimiento/diligencias/:diligenciaId/segunda-revision",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "cumplimiento",
+            "diligencias",
+            ":diligenciaId",
+            "segunda-revision"
+          ],
+          "variable": [
+            {
+              "key": "diligenciaId",
+              "value": "{{diligenciaId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Dar la segunda revision de la diligencia de un PEP\n\nCuatro ojos reales (R-UIF-10): la segunda revision la da OTRA persona que quien aprobo primero, y las dos salen del token, nunca del cuerpo. No lleva cuerpo. Completa la diligencia, abre la calificacion de riesgo alto y publica los topes nuevos.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `confirmarSegundaRevisionDiligencia` |\n| **Ruta** | `POST /api/v1/cumplimiento/diligencias/{diligenciaId}/segunda-revision` |\n| **Permiso** | `ANALISTA_CUMPLIMIENTO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU02-05` | Misma persona |\n| `AP-CU02-06` | No espera segunda revision |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 404, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2868,10 +2947,6 @@
       "value": ""
     },
     {
-      "key": "aprobadaPor",
-      "value": ""
-    },
-    {
       "key": "base_url",
       "value": ""
     },
@@ -2893,6 +2968,10 @@
     },
     {
       "key": "devolucionId",
+      "value": ""
+    },
+    {
+      "key": "diligenciaId",
       "value": ""
     },
     {
@@ -2945,10 +3024,6 @@
     },
     {
       "key": "responsableId",
-      "value": ""
-    },
-    {
-      "key": "segundaRevisionPor",
       "value": ""
     },
     {

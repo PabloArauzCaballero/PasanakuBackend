@@ -250,7 +250,6 @@ class CU10CotizacionTest extends BaseDeBilletera {
                         costo.costo(),
                         e.instrumento(),
                         true,
-                        false,
                         costo.cotizacionId()),
                 e.ctx()));
 

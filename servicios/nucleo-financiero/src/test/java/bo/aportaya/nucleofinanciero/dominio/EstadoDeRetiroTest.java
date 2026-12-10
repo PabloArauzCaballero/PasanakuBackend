@@ -16,10 +16,8 @@ class EstadoDeRetiroTest {
     private static final Set<EstadoDeRetiro> TODOS = EnumSet.allOf(EstadoDeRetiro.class);
 
     @Test
-    @DisplayName("PENDIENTE puede pasar a EN_REVISION, AUTORIZADA o RECHAZADA, y a nada mas")
+    @DisplayName("PENDIENTE puede pasar a AUTORIZADA o RECHAZADA, y a nada mas")
     void desdePendiente() {
-        assertThat(EstadoDeRetiro.PENDIENTE.puedePasarA(EstadoDeRetiro.EN_REVISION))
-                .isTrue();
         assertThat(EstadoDeRetiro.PENDIENTE.puedePasarA(EstadoDeRetiro.AUTORIZADA))
                 .isTrue();
         assertThat(EstadoDeRetiro.PENDIENTE.puedePasarA(EstadoDeRetiro.RECHAZADA))
@@ -31,21 +29,6 @@ class EstadoDeRetiroTest {
                 .isFalse();
         assertThat(EstadoDeRetiro.PENDIENTE.puedePasarA(EstadoDeRetiro.PENDIENTE))
                 .isFalse();
-    }
-
-    @Test
-    @DisplayName("EN_REVISION solo puede pasar a AUTORIZADA o RECHAZADA")
-    void desdeEnRevision() {
-        assertThat(EstadoDeRetiro.EN_REVISION.puedePasarA(EstadoDeRetiro.AUTORIZADA))
-                .isTrue();
-        assertThat(EstadoDeRetiro.EN_REVISION.puedePasarA(EstadoDeRetiro.RECHAZADA))
-                .isTrue();
-        for (EstadoDeRetiro invalido :
-                EnumSet.complementOf(EnumSet.of(EstadoDeRetiro.AUTORIZADA, EstadoDeRetiro.RECHAZADA))) {
-            assertThat(EstadoDeRetiro.EN_REVISION.puedePasarA(invalido))
-                    .as("EN_REVISION -> %s tiene que ser invalida", invalido)
-                    .isFalse();
-        }
     }
 
     @Test
@@ -67,8 +50,6 @@ class EstadoDeRetiroTest {
         assertThat(EstadoDeRetiro.EN_PROCESO.puedePasarA(EstadoDeRetiro.RECHAZADA))
                 .isTrue();
         assertThat(EstadoDeRetiro.EN_PROCESO.puedePasarA(EstadoDeRetiro.AUTORIZADA))
-                .isFalse();
-        assertThat(EstadoDeRetiro.EN_PROCESO.puedePasarA(EstadoDeRetiro.EN_REVISION))
                 .isFalse();
     }
 

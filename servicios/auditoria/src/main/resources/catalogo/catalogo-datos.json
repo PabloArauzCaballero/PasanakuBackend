@@ -178,7 +178,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 34,
    "tablasDeNegocio": 31,
-   "columnas": 401,
+   "columnas": 400,
    "relaciones": 79,
    "appendOnly": 8,
    "conDatosPersonales": 5,
@@ -17605,6 +17605,8 @@
     "porQue": "Porque la verificación KYC es un acto técnico —validar que el documento es real y la persona es quien dice ser— y la debida diligencia es un proceso de cumplimiento con vigencia, revisión periódica, aprobación y vencimiento. Fusionarlas hace imposible representar \"el KYC está bien pero la debida diligencia venció\"."
    },
    "reglas": [
+    "ck_ddd_cuatro_ojos",
+    "ck_ddd_pendiente_2da",
     "ix_ddd_por_vencer"
    ],
    "columnas": [
@@ -17802,7 +17804,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de calificacion_riesgo_cliente, identidad.usuario. Reglas nombradas: ix_ddd_por_vencer.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de calificacion_riesgo_cliente, identidad.usuario. Reglas nombradas: ck_ddd_cuatro_ojos, ck_ddd_pendiente_2da, ix_ddd_por_vencer.",
    "clasificacion": {
     "personales": 2,
     "financieros": 0,
@@ -74418,8 +74420,7 @@
    "notaDeSistema": "UNIQUE (clave_idempotencia) en ambas; UNIQUE (referencia_externa) para que el mismo depósito bancario no se acredite dos veces. En retiro, UNIQUE (retencion_id): una retención respalda un solo retiro.",
    "reglas": [
     "uq_retiro_idem",
-    "ck_retiro_mfa",
-    "ck_retiro_doble_aprobacion"
+    "ck_retiro_mfa"
    ],
    "columnas": [
     {
@@ -74578,16 +74579,6 @@
      "sensibilidad": "NINGUNA"
     },
     {
-     "nombre": "requiere_doble_aprobacion",
-     "tipo": "BOOLEAN",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa requiere doble aprobacion en el modelo de orden_retiro.",
-     "origenNegocio": "convencion",
-     "sistema": "BOOLEAN, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
      "nombre": "ventana_enfriamiento_hasta",
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
@@ -74735,7 +74726,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.proveedor_pago, cuenta_billetera, identidad.usuario, instrumento_fondeo, retencion_saldo, transaccion_billetera. La referencian solicitud_cierre_billetera. Reglas nombradas: uq_retiro_idem, ck_retiro_mfa, ck_retiro_doble_aprobacion.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.proveedor_pago, cuenta_billetera, identidad.usuario, instrumento_fondeo, retencion_saldo, transaccion_billetera. La referencian solicitud_cierre_billetera. Reglas nombradas: uq_retiro_idem, ck_retiro_mfa.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,

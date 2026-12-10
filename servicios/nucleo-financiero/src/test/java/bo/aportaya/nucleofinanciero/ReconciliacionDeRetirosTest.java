@@ -54,8 +54,7 @@ class ReconciliacionDeRetirosTest extends BaseDeBilletera {
                         Dinero.de("5.00", Moneda.BOB),
                         e.instrumento(),
                         true,
-                        true,
-                        false),
+                        true),
                 e.ctx()));
     }
 
