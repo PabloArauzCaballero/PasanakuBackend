@@ -126,7 +126,7 @@ class OrganizadorSancionesWebTest {
 
             mvc.perform(
                             post("/organizadores/sanciones/{id}/apelacion", SANCION)
-                                    .with(Sesiones.como("ORGANIZADOR"))
+                                    .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR"))
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
                                             """
@@ -152,7 +152,7 @@ class OrganizadorSancionesWebTest {
         @DisplayName("CU-93 · resolver la apelación es de la plataforma, no del que apeló")
         void elQueApelaNoResuelve() throws Exception {
             mvc.perform(post("/organizadores/sanciones/{id}/resolucion", SANCION)
-                            .with(Sesiones.como("ORGANIZADOR"))
+                            .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{}"))
                     .andExpect(status().isForbidden());
@@ -190,7 +190,7 @@ class OrganizadorSancionesWebTest {
                             .content("{\"tipo\":\"SUSPENSION\",\"motivo\":\"x\"}"))
                     .andExpect(status().isUnauthorized());
             mvc.perform(post("/organizadores/{id}/sanciones", ORGANIZADOR)
-                            .with(Sesiones.como("ORGANIZADOR"))
+                            .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"tipo\":\"SUSPENSION\",\"motivo\":\"x\"}"))
                     .andExpect(status().isForbidden());

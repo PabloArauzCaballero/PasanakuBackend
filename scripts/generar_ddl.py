@@ -51,7 +51,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     RETIRO_H3S8M3, RETIRO_H3S8M3_ESQUEMA, CONTRAER_H3S8M3,
                     RETIRO_H5S1M3, RETIRO_H5S1M3_ESQUEMA, RETIRO_H5S1M3_TRIGGER, RETIRO_H5S1M3_FUNCIONES, CONTRAER_H5S1M3,
                     RETIRO_H2S1M9_TABLA, RETIRO_H2S1M9_FK, RETIRO_H2S1M9_MONTO, RETIRO_H2S1M9_ENTREGAS,
-                    RETIRO_H2S1M3_ESQUEMA, RETIRO_H2S1M3, RETIRO_H2S1M3_COLUMNAS, RETIRO_H2S1M3_FUNCIONES, RETIRO_H2S1M5_COLUMNAS,
+                    RETIRO_H2S1M3_ESQUEMA, RETIRO_H2S1M3, RETIRO_H2S1M3_COLUMNAS, RETIRO_H2S1M3_FUNCIONES, RETIRO_H2S1M5_COLUMNAS, RETIRO_H2S1M6_ROL,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 
@@ -916,6 +916,7 @@ def generar():
     escribir_contract_h2s1m9()
     escribir_contract_h2s1m3()
     escribir_contract_h2s1m5()
+    escribir_contract_h2s1m6()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -2194,6 +2195,61 @@ def escribir_contract_h2s1m5():
     contract.write_text("\n".join(C), encoding="utf-8")
 
 
+def escribir_contract_h2s1m6():
+    """CONTRACT del rol ORGANIZADOR (H2.S1.M6). Solo corre con -v contraer_h2s1m6=1; aborta si alguien perderia el acceso."""
+    contract = OUT / "15_infra" / "contract_h2s1m6_rol_organizador.sql"
+    rol, reemplazo, motivo = RETIRO_H2S1M6_ROL
+    vigente = ("ar.revocada_en IS NULL AND (ar.vigente_hasta IS NULL OR ar.vigente_hasta > now())")
+    C = [f"-- H2.S1.M6 · CONTRACT: retira el rol {rol} (D25: el creador del grupo con KYC lo administra; lo hace {reemplazo}).",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano (RETIRO_H2S1M6_ROL en scripts/modelo.py).",
+         "-- DESTRUCTIVO sobre permisos: solo con `psql -v contraer_h2s1m6=1 -f sql/aplicar.sql`, o sea con el respaldo hecho y restaurado (97.3.6).",
+         f"-- El rol no se borra (GU-16, FK RESTRICT): se fija identidad.rol.retirado_en y se revocan, con motivo, las asignaciones vigentes.",
+         f"-- Aborta todo aplicar.sql sin cambiar nada si algun usuario con {rol} vigente NO tiene {reemplazo} vigente (perderia el acceso),",
+         f"-- o si no obtiene el lock en {LOCK_TIMEOUT_H4S5M6}. Idempotente: sin asignaciones vigentes ni rol activo no hace nada.",
+         "-- REVERSA: UPDATE identidad.rol SET retirado_en = NULL y reponer las asignaciones desde el pg_dump previo.",
+         "",
+         "\\if :{?contraer_h2s1m6}",
+         "DO $h2s1m6c$",
+         "DECLARE",
+         "  n BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         "  IF to_regclass('identidad.rol') IS NULL OR to_regclass('identidad.asignacion_rol') IS NULL THEN",
+         "    RETURN;",
+         "  END IF;",
+         "  BEGIN",
+         "    LOCK TABLE identidad.asignacion_rol IN EXCLUSIVE MODE;",
+         "    LOCK TABLE identidad.rol IN EXCLUSIVE MODE;",
+         "  EXCEPTION WHEN lock_not_available THEN",
+         f"    RAISE EXCEPTION 'H2.S1.M6 contract: sin lock sobre identidad.asignacion_rol/rol en %; no se cambia nada', current_setting('lock_timeout');",
+         "  END;",
+         "  SELECT count(DISTINCT ar.usuario_id) INTO n",
+         "    FROM identidad.asignacion_rol ar JOIN identidad.rol r ON r.id = ar.rol_id",
+         f"   WHERE r.codigo = '{rol}' AND {vigente}",
+         "     AND NOT EXISTS (SELECT 1 FROM identidad.asignacion_rol p JOIN identidad.rol rp ON rp.id = p.rol_id",
+         f"                      WHERE p.usuario_id = ar.usuario_id AND rp.codigo = '{reemplazo}'",
+         "                        AND p.revocada_en IS NULL AND (p.vigente_hasta IS NULL OR p.vigente_hasta > now()));",
+         "  IF n > 0 THEN",
+         f"    RAISE EXCEPTION 'H2.S1.M6 contract: % usuarios con {rol} vigente no tienen {reemplazo} vigente; no se cambia nada (la decision es de Pablo, con respaldo)', n;",
+         "  END IF;",
+         "  UPDATE identidad.asignacion_rol ar",
+         f"     SET revocada_en = now(), motivo_revocacion = '{motivo}'",
+         "    FROM identidad.rol r",
+         f"   WHERE r.id = ar.rol_id AND r.codigo = '{rol}' AND {vigente};",
+         "  GET DIAGNOSTICS n = ROW_COUNT;",
+         f"  RAISE NOTICE 'H2.S1.M6 contract: % asignaciones de {rol} revocadas', n;",
+         f"  UPDATE identidad.rol SET retirado_en = now() WHERE codigo = '{rol}' AND retirado_en IS NULL;",
+         "  GET DIAGNOSTICS n = ROW_COUNT;",
+         f"  RAISE NOTICE 'H2.S1.M6 contract: % roles {rol} retirados', n;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $h2s1m6c$;",
+         "\\endif",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
 def escribir_contract_h2s1m9():
     """EXPAND + CONTRACT del retiro de la cobertura del fondo vieja (H2.S1.M9). El CONTRACT solo corre con -v contraer_h2s1m9=1."""
     contract = OUT / "15_infra" / "contract_h2s1m9_cobertura_vieja.sql"
@@ -2461,6 +2517,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/contract_h2s1m3_respaldo_empresarial.sql"]
     L += ["", "-- 2d8) H2.S1.M5: contract de las columnas vecinas del aval; DESTRUCTIVO, solo corre con -v contraer_h2s1m5=1.",
           "\\ir 15_infra/contract_h2s1m5_aval_columnas.sql"]
+    L += ["", "-- 2d9) H2.S1.M6: contract del rol ORGANIZADOR; DESTRUCTIVO sobre permisos, solo corre con -v contraer_h2s1m6=1.",
+          "\\ir 15_infra/contract_h2s1m6_rol_organizador.sql"]
     if CONTRAER_H5S1M3:
         L += ["", "-- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).",
               "\\ir 15_infra/contract_h5s1m3_organizador_profesional.sql"]

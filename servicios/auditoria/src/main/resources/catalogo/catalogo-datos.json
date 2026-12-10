@@ -1477,12 +1477,6 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/desembolsos/estado-de-las-firmas",
        "operationId": "consultarEstadoDeLasFirmas"
@@ -1712,12 +1706,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -3129,12 +3117,6 @@
        "metodo": "POST",
        "ruta": "/comisiones/devengos",
        "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
       }
      ]
     },
@@ -4863,12 +4845,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -10028,12 +10004,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -20445,12 +20415,6 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/desembolsos/estado-de-las-firmas",
        "operationId": "consultarEstadoDeLasFirmas"
@@ -26877,27 +26841,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     }
@@ -27214,12 +27160,6 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/desembolsos/estado-de-las-firmas",
        "operationId": "consultarEstadoDeLasFirmas"
@@ -27398,12 +27338,6 @@
        "metodo": "POST",
        "ruta": "/comisiones/devengos",
        "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
       }
      ]
     }
@@ -27900,27 +27834,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     },
@@ -27933,12 +27849,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -28660,27 +28570,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     }
@@ -28827,27 +28719,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     },
@@ -28860,12 +28734,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -29118,27 +28986,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     },
@@ -29151,12 +29001,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -29317,12 +29161,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -29596,12 +29434,6 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/desembolsos/estado-de-las-firmas",
        "operationId": "consultarEstadoDeLasFirmas"
@@ -29860,27 +29692,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     }
@@ -30240,27 +30054,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     }
@@ -48873,27 +48669,9 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/pozo-completo",
-       "operationId": "fondearPozo"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/entregas/{entregaId}",
        "operationId": "consultarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/autorizacion",
-       "operationId": "autorizarEntrega"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/entregas/{entregaId}/refondeo",
-       "operationId": "refondearPozo"
       }
      ]
     },
@@ -69495,12 +69273,6 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/desembolsos/estado-de-las-firmas",
        "operationId": "consultarEstadoDeLasFirmas"
@@ -69527,12 +69299,6 @@
        "metodo": "POST",
        "ruta": "/comisiones/devengos",
        "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
       }
      ]
     },
@@ -74585,12 +74351,6 @@
       },
       {
        "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
-      },
-      {
-       "servicio": "entregas",
        "metodo": "GET",
        "ruta": "/desembolsos/estado-de-las-firmas",
        "operationId": "consultarEstadoDeLasFirmas"
@@ -75338,12 +75098,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -76544,12 +76298,6 @@
        "metodo": "GET",
        "ruta": "/desembolsos",
        "operationId": "listarDesembolsos"
-      },
-      {
-       "servicio": "entregas",
-       "metodo": "POST",
-       "ruta": "/desembolsos",
-       "operationId": "emitirOrdenDesembolso"
       },
       {
        "servicio": "entregas",
@@ -78171,12 +77919,6 @@
        "metodo": "POST",
        "ruta": "/comisiones/devengos",
        "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
       }
      ]
     },
@@ -86805,12 +86547,6 @@
        "metodo": "POST",
        "ruta": "/comisiones/devengos",
        "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
       }
      ]
     },
@@ -87473,12 +87209,6 @@
        "metodo": "POST",
        "ruta": "/comisiones/devengos",
        "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
       }
      ]
     }
@@ -87613,12 +87343,6 @@
        "metodo": "POST",
        "ruta": "/comisiones/devengos",
        "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
       }
      ]
     }
@@ -88484,12 +88208,6 @@
        "metodo": "POST",
        "ruta": "/comisiones/devengos",
        "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
       }
      ]
     },
@@ -88710,12 +88428,6 @@
        "metodo": "POST",
        "ruta": "/comisiones/devengos",
        "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
       }
      ]
     }
@@ -89265,12 +88977,6 @@
        "metodo": "POST",
        "ruta": "/comisiones/devengos",
        "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
       }
      ]
     },

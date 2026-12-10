@@ -1,5 +1,6 @@
 package bo.aportaya.organizador.web;
 
+import bo.aportaya.organizador.web.generado.OrganizadoresApi;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -10,11 +11,11 @@ import org.springframework.http.ResponseEntity;
 /**
  * Las 17 operaciones de CU-90, CU-91 y CU-92 que D25 retiro del producto (Pablo, 2026-12-09, confirmada el
  * 2026-12-10): siguen declaradas en el contrato 2.1.0 solo para responder {@code 410 Gone} con su codigo, sin efecto,
- * sin lectura y sin llamar a ningun caso de uso (regla 98.1.3). Conservan el permiso que tenian: sin sesion, 401; sin el
+ * sin lectura y sin llamar a ningun caso de uso (regla 98.1.3). Conservan el permiso de administrar un grupo (GRUPO_ADMINISTRAR desde 3.0.0): sin sesion, 401; sin el
  * permiso, 403; con el, 410.
  */
 @SuppressWarnings("deprecation") // el contrato las declara `deprecated: true`: son justo las retiradas
-abstract class RutasRetiradasDeOrganizador extends RutasDeEstadoParaServicios {
+abstract class RutasRetiradasDeOrganizador implements OrganizadoresApi {
 
     /** AP-CU90-08 · postulacion y habilitacion. */
     static final CodigoError CU90_RETIRADA = CodigoError.de(90, 8);
@@ -88,7 +89,7 @@ abstract class RutasRetiradasDeOrganizador extends RutasDeEstadoParaServicios {
     }
 
     @Override
-    @Permiso("ORGANIZADOR")
+    @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<Void> firmarContrato(UUID contratoId) {
         throw retirada(CU91_RETIRADA, "el contrato de organizador");
     }

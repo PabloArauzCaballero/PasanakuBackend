@@ -1,0 +1,10 @@
+== permisos de PARTICIPANTE tras sembrar (2a corrida, idempotente)
+BILLETERA_OPERAR
+BILLETERA_VER
+GRUPO_ADMINISTRAR
+GRUPO_CREAR
+INVERSION_OPERAR
+== filas rol_permiso PARTICIPANTE/GRUPO_* (esperado 2, sin duplicados)
+2
+== duplicados rol_permiso (esperado 0)
+0

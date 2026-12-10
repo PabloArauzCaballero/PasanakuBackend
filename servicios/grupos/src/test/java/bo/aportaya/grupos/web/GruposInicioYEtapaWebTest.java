@@ -174,7 +174,7 @@ class GruposInicioYEtapaWebTest {
         private ResultActions crear(String etapaMinima, int cupos, String aporte) throws Exception {
             String etapa = etapaMinima == null ? "" : ",\"etapaMinima\":\"" + etapaMinima + "\"";
             return mvc.perform(post("/grupos")
-                    .with(Sesiones.como("ORGANIZADOR", "GRUPO_CREAR"))
+                    .with(Sesiones.como("PARTICIPANTE", "GRUPO_CREAR"))
                     .header("Idempotency-Key", CLAVE)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(

@@ -57,7 +57,7 @@ class AdministracionDelGrupoWebTest {
     private CU96EjecutarTarea cu96;
 
     private static MockHttpServletRequestBuilder como(MockHttpServletRequestBuilder pedido) {
-        return pedido.with(Sesiones.como("ORGANIZADOR")).contentType(MediaType.APPLICATION_JSON);
+        return pedido.with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR")).contentType(MediaType.APPLICATION_JSON);
     }
 
     @Test
@@ -107,5 +107,26 @@ class AdministracionDelGrupoWebTest {
                 .andExpect(header().exists("Retry-After"))
                 .andExpect(jsonPath("$.codigo").value("AP-CU96-06"));
         verifyNoInteractions(cu96);
+    }
+
+    @Test
+    @DisplayName(
+            "H2.S1.M6 · 403: un participante sin GRUPO_ADMINISTRAR (ya no existe el rol ORGANIZADOR) no programa, aprueba ni anota")
+    void sinPermisoDeAdministrar() throws Exception {
+        var sinPermiso = Sesiones.como("PARTICIPANTE", "BILLETERA_VER");
+
+        mvc.perform(post("/automatizacion/tareas")
+                        .with(sinPermiso)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(PROGRAMAR))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/automatizacion/tareas/{id}/aprobacion", TAREA).with(sinPermiso))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/automatizacion/tareas/{id}/ejecuciones", TAREA)
+                        .with(sinPermiso)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(EJECUCION))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(administrador, cu96);
     }
 }

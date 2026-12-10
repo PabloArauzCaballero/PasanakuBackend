@@ -1,0 +1,22 @@
+# Contract del rol ORGANIZADOR (H2.S1.M6) probado contra PostgreSQL 16 local (base descartable m6test, datos sinteticos)
+== sin bandera: aplicar.sql rc y asignaciones ORGANIZADOR vigentes (esperado rc=0, 2)
+rc=0
+2
+== con bandera y usuario a2 SOLO ORGANIZADOR: debe ABORTAR y dejar todo igual (esperado 2 y rol activo t)
+psql:sql/15_infra/contract_h2s1m6_rol_organizador.sql:45: ERROR:  H2.S1.M6 contract: 1 usuarios con ORGANIZADOR vigente no tienen PARTICIPANTE vigente; no se cambia nada (la decision es de Pablo, con respaldo)
+2
+t
+== a2 recibe PARTICIPANTE; con bandera, dos corridas
+-- corrida 1
+psql:sql/15_infra/contract_h2s1m6_rol_organizador.sql:45: NOTICE:  H2.S1.M6 contract: 2 asignaciones de ORGANIZADOR revocadas
+psql:sql/15_infra/contract_h2s1m6_rol_organizador.sql:45: NOTICE:  H2.S1.M6 contract: 1 roles ORGANIZADOR retirados
+rc=0
+-- corrida 2
+psql:sql/15_infra/contract_h2s1m6_rol_organizador.sql:45: NOTICE:  H2.S1.M6 contract: 0 asignaciones de ORGANIZADOR revocadas
+psql:sql/15_infra/contract_h2s1m6_rol_organizador.sql:45: NOTICE:  H2.S1.M6 contract: 0 roles ORGANIZADOR retirados
+rc=0
+== final: ORGANIZADOR vigentes (0) | rol retirado (t) | PARTICIPANTE vigentes (2) | motivo
+0
+t
+2
+ROL_ORGANIZADOR_RETIRADO_D25

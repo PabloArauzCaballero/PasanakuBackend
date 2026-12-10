@@ -149,7 +149,7 @@ class GruposControllerWebTest {
 
         private org.springframework.test.web.servlet.ResultActions crear(String cuerpo) throws Exception {
             return mvc.perform(post("/grupos")
-                    .with(Sesiones.como("ORGANIZADOR", "GRUPO_CREAR"))
+                    .with(Sesiones.como("PARTICIPANTE", "GRUPO_CREAR"))
                     .header("Idempotency-Key", CLAVE)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(cuerpo));
@@ -191,10 +191,24 @@ class GruposControllerWebTest {
         }
 
         @Test
+        @DisplayName(
+                "H2.S1.M6 · 403: sin el permiso GRUPO_CREAR no se abre grupo, aunque tenga KYC (el permiso lo trae el rol PARTICIPANTE)")
+        void sinPermisoDeCrear() throws Exception {
+            when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
+            mvc.perform(post("/grupos")
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(GRUPO_NUEVO))
+                    .andExpect(status().isForbidden());
+            verifyNoInteractions(cu20);
+        }
+
+        @Test
         @DisplayName("CU-20 · 400: sin Idempotency-Key — dos grupos por un timeout serían dos grupos")
         void sinClave() throws Exception {
             mvc.perform(post("/grupos")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_CREAR"))
+                            .with(Sesiones.como("PARTICIPANTE", "GRUPO_CREAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(GRUPO_NUEVO))
                     .andExpect(status().isBadRequest());

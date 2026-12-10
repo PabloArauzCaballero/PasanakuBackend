@@ -55,8 +55,28 @@ hizo. Se hace en una tanda propia con `CONTRAER_*` y verificación de deriva.
   (regla 97.5.4). **A confirmar con Pablo.**
 - El cliente HTTP muerto de `grupos` hacia `organizador` (`HechosPorHttp`) se retiró el 2026-12-10.
 - `consultarMisLimites.limiteDeOrganizar` llega siempre nulo (campo conservado por compatibilidad dentro de 3.0.0).
-- El rol `ORGANIZADOR` y las semillas `17-organizador-y-emparejamiento.sql` siguen vigentes hasta la tanda del punto 3.
+- El rol `ORGANIZADOR` y las semillas `17-organizador-y-emparejamiento.sql` siguen vigentes hasta la tanda del punto 3 (ver el addendum del 2026-12-10).
 
 ## Cómo se verifica
 
 `CU20Test.elCreadorSinFilaDeOrganizadorCreaElGrupoYQuedaComoAdministrador` (sin fila en `organizador.organizador`) y `GruposControllerWebTest` (sin KYC → `AP-CU20-05`). El retiro del backend se verificará con la deriva del esquema y los tests de contrato de `organizador` v2.
+
+## Addendum 2026-12-10 (H2.S1.M6, dec9-lote1) — supuestos a confirmar con Pablo
+
+Decisiones tomadas con la recomendación de la fila H2.S1.M6 y de D25, sin respuesta de Pablo; cada una se puede revertir:
+
+1. **El servicio `organizador` NO se retira (regla 98.7).** Sobrevive con dos casos de uso que tienen ciclo de vida de datos propio
+   y obligación normativa: CU-93 (sanción y apelación, regla 91.4.3: la ruta de apelación tiene que existir en el código) y
+   CU-95/96 (automatización). Contrato `organizador` 3.0.0: sale `consultarEstadoDeOrganizador` (sin consumidores desde
+   publicidad 1.6.0). Fusionarlo como módulo de otro servicio queda como deuda a decidir, no como pendiente de esta fila.
+2. **CU-93 se conserva** y cambia solo el sujeto: quien administra un grupo (el creador con KYC) puede ser sancionado, con causal,
+   descargo y apelación.
+3. **`publicidad`**: el anunciante tipo `ORGANIZADOR` ya no se valida contra `organizador` (publicidad 1.6.0, D25): se identifica por
+   `usuario_dueno_id`. No se renombra `anunciante.organizador_id` (cambio de esquema sin valor funcional; queda como deuda).
+4. **El rol `ORGANIZADOR` deja de ser necesario**: `PARTICIPANTE` recibe `GRUPO_CREAR` y `GRUPO_ADMINISTRAR` (antes solo el rol
+   `ORGANIZADOR` los traía y ya nada lo asignaba, así que un participante con KYC no podía abrir un grupo) y `organizador` exige
+   `GRUPO_ADMINISTRAR`; la propiedad del grupo la valida cada servicio (`AdministradoresDeGrupo`, H1.S2.M3). El retiro del rol en
+   bases existentes es el contract `sql/15_infra/contract_h2s1m6_rol_organizador.sql` (`-v contraer_h2s1m6=1`), que aborta si alguien
+   perdería acceso. **Riesgo residual a confirmar con Pablo:** `GRUPO_ADMINISTRAR` abre a todo participante con KYC rutas que antes
+   eran de organizadores habilitados, entre ellas la búsqueda de una persona por teléfono (`buscarUsuarioPorTelefono`, con rastro de
+   lectura D9). Si no es aceptable, el camino es una asignación de rol con ámbito GRUPO al crear el grupo.

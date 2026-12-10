@@ -247,7 +247,8 @@ class IncumplimientosControllerWebTest {
         }
 
         @Test
-        @DisplayName("H2.S1.M5 · garantia 4.0.0: la ruta de ejecutar el aval ya no existe (404) y no pregunta a cumplimiento")
+        @DisplayName(
+                "H2.S1.M5 · garantia 4.0.0: la ruta de ejecutar el aval ya no existe (404) y no pregunta a cumplimiento")
         void avalRetirado() throws Exception {
             mvc.perform(post("/incumplimientos/{id}/aval/ejecucion", EXPEDIENTE)
                             .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))

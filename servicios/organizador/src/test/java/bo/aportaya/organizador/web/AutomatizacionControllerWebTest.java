@@ -142,12 +142,13 @@ class AutomatizacionControllerWebTest {
         @DisplayName("CU-95 · un ORGANIZADOR no define ni activa reglas: solo las ejecuta")
         void elOrganizadorNoEscribeLasReglas() throws Exception {
             mvc.perform(post("/automatizacion/reglas")
-                            .with(Sesiones.como("ORGANIZADOR"))
+                            .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(REGLA_NUEVA))
                     .andExpect(status().isForbidden());
 
-            mvc.perform(post("/automatizacion/reglas/{id}/activacion", REGLA).with(Sesiones.como("ORGANIZADOR")))
+            mvc.perform(post("/automatizacion/reglas/{id}/activacion", REGLA)
+                            .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR")))
                     .andExpect(status().isForbidden());
 
             verifyNoInteractions(cu95);
@@ -178,7 +179,7 @@ class AutomatizacionControllerWebTest {
 
             mvc.perform(
                             post("/automatizacion/tareas")
-                                    .with(Sesiones.como("ORGANIZADOR"))
+                                    .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR"))
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
                                             """
@@ -200,7 +201,7 @@ class AutomatizacionControllerWebTest {
         void faltaLaFechaDeProgramacion() throws Exception {
             mvc.perform(
                             post("/automatizacion/tareas")
-                                    .with(Sesiones.como("ORGANIZADOR"))
+                                    .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR"))
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
                                             """
@@ -220,7 +221,7 @@ class AutomatizacionControllerWebTest {
 
             mvc.perform(
                             post("/automatizacion/tareas/{id}/ejecuciones", TAREA)
-                                    .with(Sesiones.como("ORGANIZADOR"))
+                                    .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR"))
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
                                             """
@@ -247,7 +248,7 @@ class AutomatizacionControllerWebTest {
         void resultadoFueraDelContrato() throws Exception {
             mvc.perform(
                             post("/automatizacion/tareas/{id}/ejecuciones", TAREA)
-                                    .with(Sesiones.como("ORGANIZADOR"))
+                                    .with(Sesiones.como("PARTICIPANTE", "GRUPO_ADMINISTRAR"))
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
                                             """

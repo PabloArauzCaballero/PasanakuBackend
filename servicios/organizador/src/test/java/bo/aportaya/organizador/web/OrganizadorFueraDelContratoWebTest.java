@@ -82,7 +82,8 @@ class OrganizadorFueraDelContratoWebTest {
     @MethodSource("retiradas")
     void retirada(String operacion, HttpMethod metodo, String ruta) throws Exception {
         mvc.perform(request(metodo, ruta)
-                        .with(Sesiones.como("ADMIN", "ADMIN_PLATAFORMA", "PARTICIPANTE", "GRUPO_CREAR", "ORGANIZADOR"))
+                        .with(Sesiones.como(
+                                "ADMIN", "ADMIN_PLATAFORMA", "PARTICIPANTE", "GRUPO_CREAR", "GRUPO_ADMINISTRAR"))
                         .header("Idempotency-Key", "b8000000-0000-4000-8000-0000000000ff")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
@@ -219,6 +220,16 @@ class OrganizadorFueraDelContratoWebTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isForbidden());
+        verifyNoInteractions(cu93, reclamos);
+    }
+
+    /** H2.S1.M6 (organizador 3.0.0): la lectura de servicio para `publicidad` salio del contrato; la ruta ya no existe. */
+    @Test
+    @DisplayName(
+            "consultarEstadoDeOrganizador · 404, la ruta ya no existe ni para la identidad de servicio de publicidad")
+    void estadoDeOrganizadorYaNoExiste() throws Exception {
+        mvc.perform(get("/organizadores/" + ID + "/estado").with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+                .andExpect(status().isNotFound());
         verifyNoInteractions(cu93, reclamos);
     }
 }

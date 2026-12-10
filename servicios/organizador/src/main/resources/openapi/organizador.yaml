@@ -65,11 +65,19 @@
 openapi: 3.1.0
 info:
   title: organizador
-  version: 2.2.0
+  version: 3.0.0
   description: >-
     Servicio organizador. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    3.0.0 (2026-12-10) · H2.S1.M6 (D25), INCOMPATIBLE: `consultarEstadoDeOrganizador` (`GET /organizadores/{organizadorId}/estado`,
+    lectura de servicio para `publicidad`) y el esquema `EstadoDeOrganizador` salen del contrato. La ruta deja de existir (404).
+    Fecha de retiro: esta version; `publicidad` dejo de consumirla en publicidad 1.6.0 (2026-12-10) y no queda ningun
+    consumidor en el monorepo (apps/, packages/, servicios/, clientes/: solo el ejemplo del simulador, retirado aca). Los
+    permisos de `apelarSancion`, `definirRegla`, `activarRegla`, `programarTarea`, `aprobarTarea` y `anotarEjecucion` pasan de
+    `ORGANIZADOR` a `GRUPO_ADMINISTRAR` (lo tiene todo participante con KYC, D25) y la propiedad del grupo la exige
+    `AdministradoresDeGrupo` (H1.S2.M3); no cambia ninguna forma de peticion ni de respuesta. Siguen CU-93 y CU-95/96.
 
     2.2.0 (2026-12-10) · H2.S1.M8 (supuesto a confirmar con Pablo), COMPATIBLE: R-ORG-06 (confirmacion humana de la accion
     sensible) queda solo en las acciones que castigan a una persona (regla 91.4): `APLICAR_MORA` y `ESCALAR_COBRANZA`. `EJECUTAR_ENTREGA` y
@@ -298,35 +306,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaEjecucion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /organizadores/{organizadorId}/estado:
-    get:
-      operationId: consultarEstadoDeOrganizador   # CU-110 / CU-112 de publicidad · lectura de servicio (H4.S5.M3, lote I)
-      summary: Estado y usuario titular de un organizador, para otro servicio
-      description: >-
-        Lectura de SOLO servicio para `publicidad`, que antes leia `organizador.organizador` de esta base (regla
-        98.1.1): CU-110 necesita saber si el organizador esta HABILITADO para darlo de alta como anunciante, y CU-112
-        necesita su usuario titular para que nadie modere su propia pieza (R-PUB-05). Devuelve solo eso: id, usuario
-        titular y estado (respuesta minima, 96.5.3). Exige la identidad de servicio SERVICIO_PUBLICIDAD (ADR-024):
-        un usuario final o backoffice recibe 403. Aditiva: ningun consumidor existente cambia.
-      parameters:
-        - name: organizadorId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: El estado del organizador y su usuario titular
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/EstadoDeOrganizador' }
-        '404':
-          description: Ese organizador no existe
-        '403':
-          description: Sin la identidad de servicio SERVICIO_PUBLICIDAD
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU90-20 SOLO_SERVICIO · defensa en profundidad: el caso de uso repite el chequeo de la ruta
 
   # --- Operaciones retiradas por D25 (2.1.0): responden 410, sin efecto ni lectura (regla 98.1.3) ---
   /organizadores/usuarios/{usuarioId}/habilitacion:
@@ -668,17 +647,6 @@ components:
         mensaje:  { type: string }
         detalle:  { type: object }
         trazaId:  { type: string }
-    EstadoDeOrganizador:
-      type: object
-      additionalProperties: false
-      required: [organizadorId, usuarioId, estado]
-      properties:
-        organizadorId: { type: string, format: uuid }
-        usuarioId: { type: string, format: uuid }
-        estado:
-          type: string
-          enum: [POSTULADO, CAPACITACION_PENDIENTE, HABILITADO, LIMITADO, SUSPENDIDO,
-                 EN_EVALUACION, DESHABILITADO, RETIRADO]
   responses:
     Retirada:
       description: >-

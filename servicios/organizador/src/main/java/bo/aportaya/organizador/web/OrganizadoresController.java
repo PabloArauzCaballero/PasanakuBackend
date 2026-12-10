@@ -62,7 +62,7 @@ public class OrganizadoresController extends RutasRetiradasDeOrganizador {
     }
 
     @Override
-    @Permiso("ORGANIZADOR")
+    @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaApelacion> apelarSancion(UUID sancionId, EntradaApelacion cuerpo) {
         Traza.marcarCasoDeUso("CU-93", sancionId.toString());
 

@@ -20,11 +20,11 @@
 | kyc | 15 | 15 | 9 | 8 | 0 |
 | notificaciones | 13 | 13 | 10 | 10 | 0 |
 | nucleo-financiero | 49 | 49 | 29 | 24 | 3 |
-| organizador | 26 | 26 | 26 | 8 | 0 |
+| organizador | 25 | 25 | 25 | 8 | 0 |
 | publicidad | 68 | 48 | 30 | 27 | 0 |
 | tarifas | 19 | 17 | 14 | 14 | 0 |
 | transparencia | 25 | 21 | 18 | 15 | 0 |
-| **Total** | 523 | 444 | 311 | 270 | 11 |
+| **Total** | 522 | 443 | 310 | 270 | 11 |
 
 ## Por endpoint
 
@@ -436,7 +436,6 @@
 | organizador | POST | `/organizadores/yo/habilitacion-basica` | `aceptarHabilitacionBasica` | sí | CU-90 | **no** | — |
 | organizador | POST | `/organizadores/yo/habilitacion-basica/firma` | `firmarHabilitacionBasica` | sí | CU-90 | **no** | — |
 | organizador | POST | `/organizadores/{organizadorId}/contratos` | `emitirContrato` | sí | CU-91 | **no** | — |
-| organizador | GET | `/organizadores/{organizadorId}/estado` | `consultarEstadoDeOrganizador` | sí | CU-110 | **no** | — |
 | organizador | POST | `/organizadores/{organizadorId}/evaluaciones` | `evaluarDesempeno` | sí | CU-92 | **no** | — |
 | organizador | GET | `/organizadores/{organizadorId}/habilitacion` | `consultarHabilitacion` | sí | CU-90 | **no** | — |
 | organizador | POST | `/organizadores/{organizadorId}/habilitacion` | `habilitarOrganizador` | sí | CU-90 | **no** | — |

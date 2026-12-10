@@ -79,7 +79,7 @@ public class AutomatizacionController implements AutomatizacionApi {
     }
 
     @Override
-    @Permiso("ORGANIZADOR")
+    @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaProgramacion> programarTarea(EntradaProgramacion cuerpo) {
         Traza.marcarCasoDeUso("CU-96", cuerpo.getReglaId().toString());
         administrador.exigirDelGrupo(cuerpo.getGrupoId(), sesion.actual());
@@ -94,7 +94,7 @@ public class AutomatizacionController implements AutomatizacionApi {
     }
 
     @Override
-    @Permiso("ORGANIZADOR")
+    @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaProgramacion> aprobarTarea(UUID tareaId) {
         Traza.marcarCasoDeUso("CU-96", tareaId.toString());
         administrador.exigirDeLaTarea(tareaId, sesion.actual());
@@ -111,7 +111,7 @@ public class AutomatizacionController implements AutomatizacionApi {
     }
 
     @Override
-    @Permiso("ORGANIZADOR")
+    @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaEjecucion> anotarEjecucion(UUID tareaId, EntradaEjecucion cuerpo) {
         Traza.marcarCasoDeUso("CU-96", tareaId.toString());
         administrador.exigirDeLaTarea(tareaId, sesion.actual());

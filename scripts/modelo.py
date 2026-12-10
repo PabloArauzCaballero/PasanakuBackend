@@ -310,6 +310,17 @@ RETIRO_H2S1M3_FUNCIONES = ("aportes.fn_gar_aplicar_movimiento_reserva()", "aport
 RETIRO_H2S1M5_COLUMNAS = (("grupos", "configuracion_grupo", "requiere_avalista"),
                           ("garantia", "politica_cobertura", "exige_aval_previo"))
 
+# --- H2.S1.M6 · retiro del rol `ORGANIZADOR` (D25: el creador del grupo con KYC lo administra; expand -> contract, 97.3.5) ---
+# EXPAND (ya hecho, sin DDL): `PARTICIPANTE` recibe `GRUPO_CREAR` y `GRUPO_ADMINISTRAR` (infra/seeders/minimos/10-roles-y-permisos.json:
+# se siembran solos, ON CONFLICT DO NOTHING) y los endpoints de `organizador` pasan de `@Permiso("ORGANIZADOR")` a
+# `@Permiso("GRUPO_ADMINISTRAR")` (organizador 3.0.0); la propiedad del grupo la sigue exigiendo cada servicio (AdministradoresDeGrupo).
+# CONTRACT (SOLO con `psql -v contraer_h2s1m6=1 -f sql/aplicar.sql`, con el respaldo hecho y restaurado en prueba, 97.3.6): el rol
+# no se borra (`identidad.rol.retirado_en`: «un rol retirado no se asigna mas; no se borra», GU-16, y las FK son RESTRICT);
+# se RETIRA: aborta todo aplicar.sql sin cambiar nada si algun usuario con `ORGANIZADOR` vigente NO tiene `PARTICIPANTE` vigente
+# (perderia el acceso a su grupo); si no, revoca las asignaciones vigentes de `ORGANIZADOR` (con motivo) y fija `retirado_en`.
+# REVERSA: `UPDATE identidad.rol SET retirado_en = NULL` y reponer `revocada_en`/`motivo_revocacion` de las asignaciones desde el pg_dump previo.
+RETIRO_H2S1M6_ROL = ("ORGANIZADOR", "PARTICIPANTE", "ROL_ORGANIZADOR_RETIRADO_D25")
+
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de
 # servicio (mismo mecanismo de plantilla que APPEND_ONLY): no viven en ningun

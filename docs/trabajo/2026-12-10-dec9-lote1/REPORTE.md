@@ -66,3 +66,26 @@ Comandos de cierre corridos (salida 0): `./gradlew spotlessApply`, `./gradlew co
 - S4: mapeo contable de `POZO_GRUPO`, `FONDO_DE_GARANTIA` y `DESEMBOLSO_CONFIRMADO` al plan real: confirmar con contabilidad (97.5.4).
 - CU-29 y `ConsumoDeDevolucionDelFondo` (ver Pendiente): confirmar con Pablo.
 - Seguridad (BOLA de `organizador`, regla 90.1.3): lo hizo la pasada previa de la rama (commit `f7ca527a2`, evidencia `bola-cu96.txt`); esta pasada no lo modificó.
+
+---
+
+## Pasada dec9-lote1 (segunda vuelta): H2.S1.M5 y H2.S1.M6
+
+> **AVANCE de esta pasada: 0 filas pasan a HECHO; H2.S1.M5 y H2.S1.M6 quedan A MEDIAS solo por la aplicación destructiva en TEST/producción (`TEST:` en cada fila del plan). Todo lo que se resuelve con código está escrito y probado (peldaño `TESTED`).**
+
+### Completado en código (peldaño TESTED, evidencia en `evidencia/`)
+- **M5** contract `sql/15_infra/contract_h2s1m5_aval_columnas.sql` (`-v contraer_h2s1m5=1`): probado x2 en Postgres 16 local (aborta con dato en TRUE; quita ambas columnas; segunda corrida no-op) — `H2S1M5-contract.txt`. `ejecutarAval` fuera de `garantia` 4.0.0 (404); `garantia` test 115 / webTest 83 / integrationTest 194 — `H2S1M5-garantia-4.0.0.txt`, `H2S1M6-suites.txt`. Bóveda: solo la ficha `configuracion_grupo.md`.
+- **M6** (a) `PARTICIPANTE` recibe `GRUPO_CREAR` y `GRUPO_ADMINISTRAR` (antes solo el rol `ORGANIZADOR`, que nada asigna desde D25: un participante con KYC no podía crear un grupo) — `H2S1M6-permisos-semilla.txt`; (b) `organizador` 3.0.0 sin `consultarEstadoDeOrganizador` y con `GRUPO_ADMINISTRAR` en CU-93 apelar y CU-95/96 (guardia de propiedad intacto); (c) contract del rol `sql/15_infra/contract_h2s1m6_rol_organizador.sql` (`-v contraer_h2s1m6=1`) probado x2 — `H2S1M6-contract-rol.txt`; (d) decisiones en el addendum de ADR-072; (e) pruebas: crear grupo con sesión PARTICIPANTE + KYC (202), 403 sin `GRUPO_CREAR`, 422 sin KYC, 403 sin `GRUPO_ADMINISTRAR` en las rutas de automatización, 404 de la ruta retirada.
+- Gates: `testBarrido` OK, `verificar_criterios`, `verificar_matriz_negativa`, `verificar_boveda`, `verificar_contratos_limites`, `verificar_pruebas_web` rc=0 (`H2S1M5-M6-gates-python.txt`); generadores (clientes, catálogo de operaciones, postman, catálogo de datos, matriz, gateway --verificar) corridos.
+
+### A medias
+- **H2.S1.M5** — Qué anda: contract y retiro de ruta (arriba). Qué no anda: el `DROP COLUMN` real en TEST/prod no se corrió. Falta: `TEST:` con respaldo restaurado y `psql -v contraer_h2s1m5=1 -f sql/aplicar.sql`. Dónde quedó: rama `claude/dec9-lote1-20261210`, compila.
+- **H2.S1.M6** — Qué anda: lo de arriba. Qué no anda: `CONTRAER_H5S1M3` (seis tablas) y el contract del rol no corridos en TEST/prod; backoffice `typecheck` y `flutter analyze` no corridos. Falta: `TEST:` de la fila; narrativa `docs/entidades` y `CU-90..92`. Dónde quedó: igual.
+
+### No cubierto
+- Ningún recorrido contra servicios vivos (solo web/integración por servicio); el pacto `organizador`→`grupos` sigue contra doble (regla 65). No se ejercitó la apertura real de un grupo end-to-end con el token emitido por `identidad` (solo la semilla de permisos y el web test del controlador).
+
+### Riesgos residuales y decisiones (supuestos a confirmar con Pablo)
+- `GRUPO_ADMINISTRAR` global abre a todo participante con KYC la búsqueda por teléfono (rastro de lectura D9); alternativa: rol con ámbito GRUPO al crear el grupo.
+- CU-93 se conserva; `organizador` no se retira (98.7); `anunciante.organizador_id` no se renombra.
+- Fallos ajenos reproducidos con mis cambios en stash: `verificar_seguridad.py` (1, SQL concatenado en tests de otras filas) y `garantia:contractTest` (5, `RestriccionVigenteProductorContratoTest`, "No thread-bound request").

@@ -1,0 +1,18 @@
+# Suites H2.S1.M5/M6 (rc=0 cada una, Postgres 16 local + Docker para integrationTest)
+garantia contractTest tests 8 skipped 0 fail 5 err 0
+garantia integrationTest tests 194 skipped 0 fail 0 err 0
+garantia test tests 115 skipped 0 fail 0 err 0
+garantia testBarrido tests 2 skipped 0 fail 0 err 0
+garantia webTest tests 83 skipped 0 fail 0 err 0
+organizador integrationTest tests 57 skipped 0 fail 0 err 0
+organizador test tests 20 skipped 0 fail 0 err 0
+organizador testBarrido tests 2 skipped 0 fail 0 err 0
+organizador webTest tests 65 skipped 0 fail 0 err 0
+grupos contractTest tests 10 skipped 0 fail 0 err 0
+grupos integrationTest tests 414 skipped 0 fail 0 err 0
+grupos test tests 149 skipped 0 fail 0 err 0
+grupos testBarrido tests 2 skipped 0 fail 0 err 0
+grupos webTest tests 207 skipped 0 fail 0 err 0
+$ ./gradlew testBarrido --continue  -> BUILD SUCCESSFUL (ningun archivo >=300 lineas)
+$ ./gradlew spotlessApply -> rc=0
+verificar_seguridad.py: 1 FALLA ajena y preexistente (SQL concatenado en tests de aportes/garantia CU21RecargoPorMoraRetiradoTest, CUCoberturaYRecargoAlVencerLaGraciaTest, no tocados; reproducida con mis cambios en stash). verificar_contratos_limites.py rc=0.
