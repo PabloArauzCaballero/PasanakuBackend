@@ -51,6 +51,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/preferencia_notificacion.sql
 \ir 10_tablas/01_identidad_usuarios/reputacion_usuario.sql
 \ir 10_tablas/01_identidad_usuarios/solicitud_baja.sql
+\ir 10_tablas/01_identidad_usuarios/progreso_tutorial.sql
 \ir 10_tablas/01_identidad_usuarios/politica_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/expediente_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/evidencia_medida_cuenta.sql

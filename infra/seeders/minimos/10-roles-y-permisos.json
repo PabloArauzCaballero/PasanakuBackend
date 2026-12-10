@@ -1179,7 +1179,7 @@
         "rol_id",
         "permiso_id"
       ],
-      "comentario": "Sin esta matriz los roles no otorgan nada y el guard de denegar por omisión rechaza todo. Dos separaciones de funciones están cableadas acá y no se negocian: quien AUTORIZA una entrega o un reverso no puede EJECUTARLO, y quien edita catálogos no toca dinero ni datos sensibles (control CI-04).",
+      "comentario": "Sin esta matriz los roles no otorgan nada y el guard de denegar por omisión rechaza todo. Dos separaciones de funciones están cableadas acá y no se negocian: quien AUTORIZA una entrega o un reverso no puede EJECUTARLO, y quien edita catálogos no toca dinero ni datos sensibles (control CI-04). D6 (2026-12-10, supuesto a confirmar con Pablo/Seguridad): los 7 roles nuevos de Atlas con equivalente declarado en `10-roles-y-permisos` heredan los permisos efectivos de ese equivalente (SUPER_ADMIN=ADMIN_PLATAFORMA, RISK_MANAGER=RESPONSABLE_RIESGOS, COMPLIANCE_MANAGER=OFICIAL_CUMPLIMIENTO, COMPLIANCE_ANALYST=ANALISTA_CUMPLIMIENTO, FINANCE_MANAGER=TESORERIA, AUDITOR_READONLY=AUDITOR_INTERNO, SUPPORT_AGENT=SOPORTE); MERCHANT_OPERATIONS queda sin permisos porque comercios está fuera del alcance de Pasanaku.",
       "filas": [
         {
           "rol_id": {
@@ -3009,6 +3009,916 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "RECARGA_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CATALOGO_EDITAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CATALOGO_DATOS_EDITAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ACCESOS_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CADENA_SELLAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TARIFARIO_PUBLICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "AUDITORIA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "SEGURIDAD_ACCESO_RESTABLECER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "SEGURIDAD_FACTOR_REINSCRIBIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "VERIFICACION_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "SOLICITUD_INGRESO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "SOLICITUD_INGRESO_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECLAMO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_SISTEMAS_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "USUARIOS_INTERNOS_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "USUARIOS_INTERNOS_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ROLES_INTERNOS_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ROLES_INTERNOS_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PERMISOS_INTERNOS_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "AUTOMATIZACION_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BACKOFFICE"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CALENDARIO_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "FONDO_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "GOBIERNO_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "GOBIERNO_SESIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "LEGAL_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PROVEEDORES_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TARIFARIO_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INVERSION_OPERAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECARGA_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "AUDITORIA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BILLETERA_VER_TERCEROS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENTREGA_AUTORIZAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REVERSO_AUTORIZAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "GOBIERNO_SESIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RIESGOS_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_APELACION_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CUMPLIMIENTO_ALERTAS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CUMPLIMIENTO_CASOS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CUMPLIMIENTO_REPORTAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DATOS_SENSIBLES_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BLOQUEO_AUTORIDAD_REGISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BILLETERA_VER_TERCEROS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "AUDITORIA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "VERIFICACION_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECLAMO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CUMPLIMIENTO_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CUMPLIMIENTO_EVALUAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CUMPLIMIENTO_REGLAS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "GOBIERNO_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "GOBIERNO_SESIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INCUMPLIMIENTO_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "LEGAL_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CUMPLIMIENTO_CASOS_DECIDIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_APELACION_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CUMPLIMIENTO_ALERTAS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DATOS_SENSIBLES_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BLOQUEO_AUTORIDAD_REGISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BILLETERA_VER_TERCEROS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "VERIFICACION_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CUMPLIMIENTO_EVALUAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INCUMPLIMIENTO_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CUMPLIMIENTO_CASOS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RETIRO_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENTREGA_EJECUTAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BILLETERA_VER_TERCEROS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "AUDITORIA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_PAGAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_COBRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_FINANCIERO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "FONDO_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PAGO_REEMBOLSAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PROVEEDORES_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TESORERIA_OPERAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECARGA_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "AUDITORIA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BILLETERA_VER_TERCEROS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_REPORTES"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BACKOFFICE"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECARGA_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECLAMO_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "BILLETERA_VER_TERCEROS"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECLAMO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "SOLICITUD_INGRESO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DISPUTA_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "MODERACION"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUNTO_OPERAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PARTICIPANTES_LEER"
           }
         }
       ]

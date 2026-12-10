@@ -1,0 +1,13 @@
+# rol_permiso tras 3 corridas de sembrar.sql (conteo por rol; MERCHANT_OPERATIONS debe dar 0)
+AUDITOR_READONLY|6
+COMPLIANCE_ANALYST|8
+COMPLIANCE_MANAGER|19
+FINANCE_MANAGER|12
+MERCHANT_OPERATIONS|0
+OFICIAL_CUMPLIMIENTO|19
+RISK_MANAGER|8
+SUPER_ADMIN|30
+SUPPORT_AGENT|8
+total rol_permiso:
+274
+(tras la 3a corrida: igual al de la 2a = 274)

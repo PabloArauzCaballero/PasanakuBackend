@@ -34100,6 +34100,371 @@
     }
   },
   {
+    "id": "src-listarProgresoDeTutoriales",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/identidad/tutoriales/progreso",
+    "operationId": "listarProgresoDeTutoriales",
+    "modulo": "Tutoriales",
+    "cu": null,
+    "proposito": "El avance de quien tiene la sesion en sus tutoriales",
+    "explicacionNegocio": "Solo las filas propias y solo las que tienen avance: un tutorial reiniciado (`pendiente`) no aparece, igual que uno que nunca se empezo. Es una lectura de datos propios: no pide `Idempotency-Key`.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": [
+      {
+        "tutorialId": "Ejemplo de texto",
+        "version": "Ejemplo de texto",
+        "estado": "pendiente",
+        "pasoId": "Ejemplo de texto",
+        "indice": 0,
+        "iniciadoEn": "2026-10-20T14:30:00Z",
+        "terminadoEn": "2026-10-20T14:30:00Z",
+        "ultimaInteraccion": "2026-10-20T14:30:00Z",
+        "repeticiones": 0
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarProgresoDeTutoriales`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-guardarProgresoDeTutorial",
+    "servicio": "src",
+    "metodo": "PUT",
+    "ruta": "/identidad/tutoriales/progreso/{tutorialId}",
+    "operationId": "guardarProgresoDeTutorial",
+    "modulo": "Tutoriales",
+    "cu": null,
+    "proposito": "Guarda el avance propio en un tutorial (upsert; la misma fila dos veces deja lo mismo)",
+    "explicacionNegocio": "El tutorial lo fija la ruta; si el cuerpo trae otro `tutorialId` es 400. El dueño es el de la sesion. Un avance no retrocede el contador `repeticiones` ni cambia `iniciadoEn` de una fila ya existente.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ProgresoDeTutorial",
+      "campos": [
+        {
+          "nombre": "tutorialId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[a-z0-9-]+$; Máx: 64",
+          "descripcion": "Campo tutorialId de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 16",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: pendiente, en-progreso, completado, omitido",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pasoId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 64",
+          "descripcion": "Campo pasoId de la operación"
+        },
+        {
+          "nombre": "indice",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo indice de la operación"
+        },
+        {
+          "nombre": "iniciadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo iniciadoEn de la operación"
+        },
+        {
+          "nombre": "terminadoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminadoEn de la operación"
+        },
+        {
+          "nombre": "ultimaInteraccion",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimaInteraccion de la operación"
+        },
+        {
+          "nombre": "repeticiones",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo repeticiones de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ProgresoDeTutorial",
+      "campos": [
+        {
+          "nombre": "tutorialId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[a-z0-9-]+$; Máx: 64",
+          "descripcion": "Campo tutorialId de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 16",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: pendiente, en-progreso, completado, omitido",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pasoId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 64",
+          "descripcion": "Campo pasoId de la operación"
+        },
+        {
+          "nombre": "indice",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo indice de la operación"
+        },
+        {
+          "nombre": "iniciadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo iniciadoEn de la operación"
+        },
+        {
+          "nombre": "terminadoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminadoEn de la operación"
+        },
+        {
+          "nombre": "ultimaInteraccion",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimaInteraccion de la operación"
+        },
+        {
+          "nombre": "repeticiones",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo repeticiones de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "tutorialId": "Ejemplo de texto",
+      "version": "Ejemplo de texto",
+      "estado": "pendiente",
+      "pasoId": "Ejemplo de texto",
+      "indice": 0,
+      "iniciadoEn": "2026-10-20T14:30:00Z",
+      "terminadoEn": "2026-10-20T14:30:00Z",
+      "ultimaInteraccion": "2026-10-20T14:30:00Z",
+      "repeticiones": 0
+    },
+    "payloadRespuesta": {
+      "tutorialId": "Ejemplo de texto",
+      "version": "Ejemplo de texto",
+      "estado": "pendiente",
+      "pasoId": "Ejemplo de texto",
+      "indice": 0,
+      "iniciadoEn": "2026-10-20T14:30:00Z",
+      "terminadoEn": "2026-10-20T14:30:00Z",
+      "ultimaInteraccion": "2026-10-20T14:30:00Z",
+      "repeticiones": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `guardarProgresoDeTutorial`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-reiniciarProgresoDeTutorial",
+    "servicio": "src",
+    "metodo": "DELETE",
+    "ruta": "/identidad/tutoriales/progreso/{tutorialId}",
+    "operationId": "reiniciarProgresoDeTutorial",
+    "modulo": "Tutoriales",
+    "cu": null,
+    "proposito": "Reinicia el avance propio en un tutorial (empezar de cero; reiniciar lo que no esta es 204)",
+    "explicacionNegocio": "Reinicia el avance propio en un tutorial (empezar de cero; reiniciar lo que no esta es 204)",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_reiniciarProgresoDeTutorial",
+      "campos": [
+        {
+          "nombre": "tutorialId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro tutorialId"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "tutorialId": "1"
+    },
+    "payloadRespuesta": null,
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `reiniciarProgresoDeTutorial`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-listarPermisos",
     "servicio": "src",
     "metodo": "GET",
