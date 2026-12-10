@@ -26,8 +26,11 @@ jobs:
           yarn workspace @aportaya/simulado build
           yarn workspace @aportaya/web build
           yarn workspace @aportaya/web playwright install --with-deps chromium
-      - name: 100 repeticiones con trace
-        run: yarn workspace @aportaya/web playwright test pruebas/e2e/invitacion.e2e.ts --workers=1 --repeat-each=100 --retries=0 --trace=retain-on-failure --reporter=line | tail -60
+      - name: 100 repeticiones con trace y la maquina cargada
+        run: |
+          for i in $(seq 1 12); do (while :; do :; done) & done
+          (while :; do dd if=/dev/zero of=/tmp/carga bs=1M count=400 2>/dev/null; done) &
+          yarn workspace @aportaya/web playwright test pruebas/e2e/invitacion.e2e.ts --workers=3 --repeat-each=100 --retries=0 --trace=retain-on-failure --reporter=line | tail -60
         shell: bash -eo pipefail {0}
       - uses: actions/upload-artifact@v4
         if: failure()
