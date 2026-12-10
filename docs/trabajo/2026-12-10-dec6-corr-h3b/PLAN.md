@@ -17,7 +17,7 @@
 
 ## H3.S3 — filas abiertas
 **CA:** ver cada microtarea. **DoD:** pruebas dirigidas verdes con salida pegada en `evidencia/`, gates a mano.
-**Estado:** EN CURSO
+**Estado:** HECHO (salvo M8, externa)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@
 | H3.S3.M3 | Subrogación: deuda con el fondo; el pago se imputa primero a ella | La deuda existe y se ve; el pago la reduce antes que la cuota | `... --tests '*CUCoberturaAutomaticaTest'` | HECHO (misma corrida, test `subrogacion`) |
 | H3.S3.M4 | Recargo por mora automático, anulable con contra-asiento, a favor del perjudicado | Nunca llega a cuentas de la empresa; reversa genera contra-asiento | `... --tests '*RecargoPorMoraTest'` y `*CURecargoPorMoraTest` | HECHO (3/3 + 3/3, `evidencia/h3s3m4-*`) |
 | H3.S3.M6 | Cierre del ciclo: devolución = aporte − parte del incobrable, desde el mayor; el fondo queda en cero | Suma devuelta + incobrable = saldo; sobrante cero | `... --tests '*CierreDelCicloTest'` y `*CUCierreDelCicloTest` | HECHO (4/4 + 3/3, `evidencia/h3s3m6-*`) |
-| H3.S3.M7 | Métrica de solvencia periódica con alerta publicada | Saldo bajo el umbral publica `fondo_en_alerta` una vez por evaluación | `... --tests '*SolvenciaPeriodicaTest'` | TODO |
+| H3.S3.M7 | Métrica de solvencia periódica con alerta publicada | Saldo bajo el umbral publica `fondo_en_alerta` una vez por evaluación | `... --tests '*CUSolvenciaPeriodicaTest'` | HECHO (3/3, `evidencia/h3s3m7-solvencia-periodica-junit.xml`) |
 | H3.S3.M8 | EXTERNA (Cumplimiento) — no se toca | — | — | BLOQUEADO |
 
 ## Riesgos
