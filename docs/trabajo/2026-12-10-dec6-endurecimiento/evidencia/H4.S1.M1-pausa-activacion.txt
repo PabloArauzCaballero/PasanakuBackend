@@ -1,3 +1,13 @@
-$ ./gradlew :servicios:grupos:integrationTest --tests "*CU69*" "*CU20LimiteDelPilotoTest" "*CU137*" -> BUILD SUCCESSFUL
-$ ./gradlew :servicios:grupos:integrationTest --tests "*ArranqueTest" -> BUILD SUCCESSFUL
-$ ./gradlew :servicios:grupos:test --tests "*ArquitecturaTest" -> BUILD SUCCESSFUL
+$ ./gradlew :servicios:grupos:integrationTest --tests '*CU69*' --tests '*CU20LimiteDelPilotoTest' --tests '*CU137*'
+BUILD SUCCESSFUL in 40s
+(resumen de los XML de esa corrida; salida literal de la sesion)
+testsuite name="bo.aportaya.grupos.CU69PausaDelPilotoTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU69IniciarGrupoTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU69InicioAutomaticoTest" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU69IniciarGrupoConcurrenciaTest" tests="2" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU69Test" tests="15" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU20LimiteDelPilotoTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU137FallosYPrivacidadTest" tests="7" skipped="0" failures="0" errors="0"
+(+ 18 suites CU69*/CU137* mas, todas failures=0 errors=0; 28 suites en total)
+$ ./gradlew :servicios:grupos:integrationTest --tests '*ArranqueTest'  -> BUILD SUCCESSFUL (contexto Spring real)
+$ ./gradlew :servicios:grupos:test --tests '*ArquitecturaTest'        -> BUILD SUCCESSFUL
