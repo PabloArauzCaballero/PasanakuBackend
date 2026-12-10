@@ -23,7 +23,7 @@ class CU63Test extends BaseDeCU63 {
     void criterio1() {
         UUID grupo = fixtura.grupoConformado(6);
         List<UUID> participantes = fixtura.participantesConCupo(grupo, 6);
-        UUID acuerdo = proponer(grupo, "CAMBIO_FECHA_COBRO", new BigDecimal("0.660"), Optional.empty());
+        UUID acuerdo = proponer(grupo, "DISOLUCION_ANTICIPADA", new BigDecimal("0.660"), Optional.empty());
 
         for (int i = 0; i < 4; i++) {
             votar(acuerdo, participantes.get(i), "A_FAVOR");
@@ -39,7 +39,7 @@ class CU63Test extends BaseDeCU63 {
     void elPrimerVotoNoCierraLaVotacion() {
         UUID grupo = fixtura.grupoConformado(3);
         List<UUID> participantes = fixtura.participantesConCupo(grupo, 3);
-        UUID acuerdo = proponer(grupo, "CAMBIO_FECHA_COBRO", new BigDecimal("0.660"), Optional.empty());
+        UUID acuerdo = proponer(grupo, "DISOLUCION_ANTICIPADA", new BigDecimal("0.660"), Optional.empty());
 
         votar(acuerdo, participantes.get(0), "A_FAVOR");
         String resultado = transaccion.execute(e -> acordar.resolver(acuerdo, contexto()));
@@ -59,7 +59,7 @@ class CU63Test extends BaseDeCU63 {
     void sePierdeCuandoYaNoHayRemedio() {
         UUID grupo = fixtura.grupoConformado(3);
         List<UUID> participantes = fixtura.participantesConCupo(grupo, 3);
-        UUID acuerdo = proponer(grupo, "CAMBIO_FECHA_COBRO", new BigDecimal("0.660"), Optional.empty());
+        UUID acuerdo = proponer(grupo, "DISOLUCION_ANTICIPADA", new BigDecimal("0.660"), Optional.empty());
 
         votar(acuerdo, participantes.get(0), "EN_CONTRA");
         votar(acuerdo, participantes.get(1), "EN_CONTRA");
@@ -71,17 +71,17 @@ class CU63Test extends BaseDeCU63 {
 
     @Test
     @DisplayName(
-            "Dado un acuerdo de expulsión · Cuando el participante afectado intenta votar · Entonces su voto se registra como ABSTENCION_FORZADA y no pondera")
+            "Dado un reemplazo por invitación · Cuando el participante que sale vota · Entonces su voto pondera por sus cupos (ya no existe la abstención forzada de la expulsión)")
     void criterio2() {
         UUID grupo = fixtura.grupoConformado(4);
         List<UUID> participantes = fixtura.participantesConCupo(grupo, 4);
         UUID afectado = participantes.get(0);
-        UUID acuerdo = proponer(grupo, "EXPULSION_PARTICIPANTE", new BigDecimal("0.660"), Optional.of(afectado));
+        UUID acuerdo = proponer(grupo, "ADMISION_REEMPLAZO", new BigDecimal("0.660"), Optional.of(afectado));
 
         Sentido registrado = votar(acuerdo, afectado, "EN_CONTRA");
 
-        assertThat(registrado).isEqualTo(Sentido.ABSTENCION);
-        assertThat(pesoDelVoto(acuerdo, afectado)).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(registrado).isEqualTo(Sentido.EN_CONTRA);
+        assertThat(pesoDelVoto(acuerdo, afectado)).isGreaterThan(BigDecimal.ZERO);
     }
 
     @Test
@@ -90,7 +90,7 @@ class CU63Test extends BaseDeCU63 {
     void criterio3() {
         UUID grupo = fixtura.grupoConformado(3);
         List<UUID> participantes = fixtura.participantesConCupo(grupo, 3);
-        UUID acuerdo = proponer(grupo, "CAMBIO_MONTO", new BigDecimal("0.660"), Optional.empty());
+        UUID acuerdo = proponer(grupo, "DISOLUCION_ANTICIPADA", new BigDecimal("0.660"), Optional.empty());
         votar(acuerdo, participantes.get(0), "A_FAVOR");
 
         assertThatThrownBy(() -> votar(acuerdo, participantes.get(0), "EN_CONTRA"))
@@ -103,7 +103,7 @@ class CU63Test extends BaseDeCU63 {
     void criterio4() {
         UUID grupo = fixtura.grupoConformado(6);
         List<UUID> participantes = fixtura.participantesConCupo(grupo, 6);
-        UUID acuerdo = proponer(grupo, "CAMBIO_REGLAMENTO", new BigDecimal("0.660"), Optional.empty());
+        UUID acuerdo = proponer(grupo, "DISOLUCION_ANTICIPADA", new BigDecimal("0.660"), Optional.empty());
         votar(acuerdo, participantes.get(0), "A_FAVOR");
         // Recien ahora vence: votar despues del plazo se rechaza, que es lo correcto.
         vencer(acuerdo);
@@ -133,7 +133,7 @@ class CU63Test extends BaseDeCU63 {
                         INSERT INTO grupos.acuerdo
                             (id, grupo_id, tipo, descripcion, quorum_requerido, votos_a_favor,
                              votos_en_contra, abstenciones, estado, abierto_en, cierra_en)
-                        VALUES (gen_random_uuid(), '%s', 'CAMBIO_MONTO', 'prueba', 0.660, 0, 0, 0,
+                        VALUES (gen_random_uuid(), '%s', 'DISOLUCION_ANTICIPADA', 'prueba', 0.660, 0, 0, 0,
                                 'ABIERTO', now(), now() + interval '7 days')
                         """
                                 .formatted(grupo)))
@@ -146,7 +146,7 @@ class CU63Test extends BaseDeCU63 {
         // El voto es unico por participante y acuerdo, y lo hace cumplir la base.
         UUID grupo = fixtura.grupoConformado(3);
         List<UUID> participantes = fixtura.participantesConCupo(grupo, 3);
-        UUID acuerdo = proponer(grupo, "CONDONACION_MORA", new BigDecimal("0.660"), Optional.empty());
+        UUID acuerdo = proponer(grupo, "DISOLUCION_ANTICIPADA", new BigDecimal("0.660"), Optional.empty());
         votar(acuerdo, participantes.get(1), "A_FAVOR");
 
         assertThat(rechazaLaBase(

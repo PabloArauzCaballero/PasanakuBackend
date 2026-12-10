@@ -68,7 +68,7 @@ class ResolucionDeAcuerdoTest {
     private static Acuerdo en(String estado) {
         return new Acuerdo(
                 GRUPO,
-                "EXPULSION_PARTICIPANTE",
+                "DISOLUCION_ANTICIPADA",
                 estado,
                 new BigDecimal("0.50"),
                 Optional.empty(),

@@ -443,7 +443,7 @@ paths:
         - name: tipo
           in: query
           required: false
-          schema: { type: string, enum: [CONDONACION, EXPULSION, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION] }
+          schema: { type: string, enum: [TRASPASO_CUPO, DISOLUCION] }
         - name: estado
           in: query
           required: false
@@ -1302,7 +1302,7 @@ components:
         grupoId: { type: string, format: uuid }
         tipo:
           type: string
-          enum: [CONDONACION, EXPULSION, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION]
+          enum: [TRASPASO_CUPO, DISOLUCION]
         descripcion:          { type: string, minLength: 20, maxLength: 1000 }
         referenciaAfectadaId: { type: [string, 'null'], format: uuid }
         usuarioEntranteId:
