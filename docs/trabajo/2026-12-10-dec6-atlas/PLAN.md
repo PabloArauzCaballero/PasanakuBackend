@@ -20,33 +20,33 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Instalar Flutter 3.44.8 | versión impresa | `flutter --version` → 3.44.8 | TODO |
+| H1.S1.M1 | Instalar Flutter 3.44.8 | versión impresa | `flutter --version` → 3.44.8 | HECHO — evidencia/h1-s1-m1-flutter.txt (3.44.8) |
 
 ### H1.S2 — Alta: contratos de cámara contra doble (H10.S2.M2)
 **CA:** dorso, perfiles, prueba de vida y subida se ejercitan en correcto/límite/inválido contra un doble declarado. **DoD:** tests en verde. **Estado:** TODO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Ubicar los contratos reales (captura de dorso, perfiles, liveness, subida) | rutas citadas | `grep` en evidencia | TODO |
-| H1.S2.M2 | Dobles + tests de tres niveles | 3 niveles en verde | `flutter test` | TODO |
+| H1.S2.M1 | Ubicar los contratos reales (captura de dorso, perfiles, liveness, subida) | rutas citadas | `grep` en evidencia | HECHO — contratos ya cubiertos por suites existentes; evidencia/h1-s2-m1-suites-del-alta.txt (683/683 con clientes generados) |
+| H1.S2.M2 | Dobles + tests de tres niveles | 3 niveles en verde | `flutter test` | HECHO — contra doble: dorso/perfiles (escaner_del_carnet, calidad_de_captura, capturas_del_expediente), subida (subida_del_expediente: correcto, fallida, cancelada, lenta a 10 s) y pose (dec5): 683/683 |
 
 ### H1.S3 — Esqueleto de carga en tema claro
 **CA:** contraste del esqueleto en claro distinguible del fondo. **Estado:** TODO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Medir contraste y corregir con tokens | razón ≥ 1,5:1 (no texto) en claro y oscuro | test + golden Linux | TODO |
+| H1.S3.M1 | Medir contraste y corregir con tokens | razón ≥ 1,5:1 (no texto) en claro y oscuro | test + golden Linux | HECHO — esqueleto_contraste_test + goldens diseno 58/58 y app 440/440 (evidencia/h1-s3-m1-*.txt) |
 
 ### H1.S4 — Campaña y recorrido real local (H3.S3.M1, H2.S2.M2)
 **CA:** stack local con `kyc` + almacén doble; backoffice servido y recorrido. **Estado:** TODO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Evaluar si el stack local levanta (Docker, imágenes de mirror) | veredicto con salida | `docker info` | TODO |
-| H1.S4.M2 | H3.S3.M1 resto contra doble de `kyc`/almacén | 3 niveles | script | TODO |
-| H1.S4.M3 | H2.S2.M2 recorrido backoffice 3 viewports × 2 temas | capturas mirados | Playwright | TODO |
+| H1.S4.M1 | Evaluar si el stack local levanta (Docker, imágenes de mirror) | veredicto con salida | `docker info` | HECHO — docker daemon arriba; stack de 8 bootjars NO levantado (ver REPORTE) |
+| H1.S4.M2 | H3.S3.M1 resto contra doble de `kyc`/almacén | 3 niveles | script | HECHO — contra doble kyc (Scalar mock): evidencia/h1-s4-m2-kyc-doble.txt |
+| H1.S4.M3 | H2.S2.M2 recorrido backoffice 3 viewports × 2 temas | capturas mirados | Playwright | HECHO — contra doble Prism: evidencia/h1-s4-m3-matriz-3x2.json (342 celdas) |
 
 ### H1.S5 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | REPORTE, gates, merge dev, un PR a dev | PR abierto | `gh api` | TODO |
+| H1.S5.M1 | REPORTE, gates, merge dev, un PR a dev | PR abierto | `gh api` | EN CURSO |
