@@ -1,8 +1,7 @@
 package bo.aportaya.organizador.web;
 
-import bo.aportaya.organizador.aplicacion.CU90ConsultarBandeja;
-import bo.aportaya.organizador.aplicacion.CU90ResolverHabilitacion;
 import bo.aportaya.organizador.aplicacion.ConsultarEstadoDeOrganizador;
+import bo.aportaya.organizador.web.generado.OrganizadoresApi;
 import bo.aportaya.organizador.web.generado.modelo.EstadoDeOrganizador;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -19,17 +18,12 @@ import org.springframework.http.ResponseEntity;
  * por contrato con la identidad {@code SERVICIO_PUBLICIDAD} (ADR-024). Un usuario final o backoffice recibe 403. Solo
  * identificadores en la traza (regla 90.2.1).
  *
- * <p>Por setter y con {@link ObjectProvider}: los constructores de la cadena no cambian.
+ * <p>Por setter y con {@link ObjectProvider}: el constructor de {@link OrganizadoresController} no cambia.
  */
-abstract class RutasDeEstadoParaServicios extends RutasDeHabilitacion {
+abstract class RutasDeEstadoParaServicios implements OrganizadoresApi {
 
     private SesionDeLaPeticion sesionDelServicio;
     private ObjectProvider<ConsultarEstadoDeOrganizador> estados;
-
-    protected RutasDeEstadoParaServicios(
-            CU90ResolverHabilitacion resolutor, CU90ConsultarBandeja bandeja, SesionDeLaPeticion sesion) {
-        super(resolutor, bandeja, sesion);
-    }
 
     @Autowired
     void conEstadoParaServicios(SesionDeLaPeticion sesion, ObjectProvider<ConsultarEstadoDeOrganizador> estados) {
