@@ -50,6 +50,7 @@ const ESPERADO: Record<string, string[]> = {
   AUDITOR_READONLY: [],
   SUPPORT_AGENT: [],
   // Identidades de servicio: no son personas ni abren pantallas del backoffice.
+  SERVICIO_APORTES: [],
   SERVICIO_CUMPLIMIENTO: [],
   SERVICIO_ENTREGAS: [],
   SERVICIO_ERP: [],
@@ -79,8 +80,8 @@ const ESPERADO: Record<string, string[]> = {
 }
 
 describe('matriz de roles · qué secciones abre cada rol del catálogo', () => {
-  it('el catálogo parseado tiene los cincuenta roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
-    expect(CATALOGO.roles.size).toBe(50)
+  it('el catálogo parseado tiene los cincuenta y un roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
+    expect(CATALOGO.roles.size).toBe(51)
     expect([...CATALOGO.roles].sort()).toEqual(Object.keys(ESPERADO).sort())
   })
 
