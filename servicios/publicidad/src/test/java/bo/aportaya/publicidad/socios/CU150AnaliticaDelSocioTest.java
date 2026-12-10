@@ -203,4 +203,18 @@ class CU150AnaliticaDelSocioTest extends BaseDeSocios {
                         s))
                 .hasMessageContaining("R-PUB-11");
     }
+    @Test
+    @DisplayName("rechaza listar las reseñas de un socio ajeno: el administrador de otro socio recibe 404 y ninguna fila")
+    void resenasDeUnSocioAjeno() {
+        UUID socio = socioActivoConProducto();
+        resena(socio, productoSintetico(socio, "PUBLICADA", "APROBADA"), 5, "Muy bueno", "PUBLICADA");
+        UUID ajeno = socioActivoConProducto();
+        UUID adminAjeno = vinculado(ajeno, "ADMIN");
+        assertThatThrownBy(() -> cu150.resenas(socio, false, 10, null, portal(adminAjeno)))
+                .isInstanceOfSatisfying(
+                        ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
+        assertThat(cu150.resenas(ajeno, false, 10, null, portal(adminAjeno)).items())
+                .as("lo suyo sigue visible, y vacio: no se le cuelan las ajenas")
+                .isEmpty();
+    }
 }

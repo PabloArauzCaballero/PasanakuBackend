@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T13:13:14.096Z" hostname="vm" time="10.317">
+  <properties/>
+  <testcase name="rechaza una reseña sin compra entregada (R-PUB-10) y responder siendo VENTAS (403 AP-CU150-02) o dos veces (409)" classname="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" time="1.227"/>
+  <testcase name="Dadas dos reseñas PUBLICADAS del socio con 5 y 3 estrellas y una EN_REVISION con 1 · Cuando el ADMIN ve la analítica · Entonces el promedio es 4.0 con 2 reseñas" classname="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" time="0.569"/>
+  <testcase name="Dada una reseña con el texto &quot;no me gustó, llegó tarde&quot; · Cuando se calcula el sentimiento · Entonces cuenta como negativa" classname="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" time="0.417"/>
+  <testcase name="Dado un rango de 400 días · Cuando el ADMIN pide la analítica · Entonces recibe 400 AP-CU150-01" classname="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" time="0.074"/>
+  <testcase name="rechaza listar las reseñas de un socio ajeno: el administrador de otro socio recibe 404 y ninguna fila" classname="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" time="0.717"/>
+  <testcase name="rechaza leer una sugerencia de otro socio (404); marcar leída es idempotente y la habilita una compra (R-PUB-11)" classname="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" time="1.102"/>
+  <system-out><![CDATA[13:13:14.169 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+13:13:14.173 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+13:13:14.195 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+13:13:14.398 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+13:13:14.804 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+13:13:14.806 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+13:13:14.824 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+13:13:14.940 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+13:13:14.946 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+13:13:15.062 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: d7e7e9ee0a1e0838c8f09710c8c5dadc3be4a0173edc989a4ddf64a425c43dae
+13:13:15.344 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.403852243S
+13:13:15.351 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+13:13:15.351 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+13:13:15.352 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+13:13:15.353 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+13:13:15.637 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: b3e299f812097f3c17f0e5e4b76bea3f80ecd1b6a0a8aa06d0a665f8563adb68
+13:13:16.508 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.155224495S
+13:13:16.509 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32771/pasanaku?loggerLevel=OFF)
+13:13:19.967 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+13:13:19.969 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: When plain SQL templating is not enough, you can write dialect agnostic CustomQueryPart implementations: https://www.jooq.org/doc/latest/manual/sql-building/queryparts/custom-queryparts/
+
+13:13:20.249 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
