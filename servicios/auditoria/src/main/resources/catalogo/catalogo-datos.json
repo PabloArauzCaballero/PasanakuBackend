@@ -3121,20 +3121,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-60",
@@ -27246,20 +27233,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -69067,20 +69041,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-33",
@@ -77693,20 +77654,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-33",
@@ -86177,20 +86125,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-35",
@@ -86845,20 +86780,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -86985,20 +86907,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -87856,20 +87765,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-36",
@@ -88082,20 +87978,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -88637,20 +88520,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-32",
