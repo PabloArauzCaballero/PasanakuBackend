@@ -108,6 +108,7 @@ class PantallaTurno extends ConsumerWidget {
                                 cuando: 'Al revelar',
                               ),
                           ],
+                          revelar: p.semillaRevelada != null,
                           coincide: null,
                         ),
                       ),
