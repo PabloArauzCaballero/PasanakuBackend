@@ -88,6 +88,43 @@ class CU74GrupoPerfectoAlCerrarseElCicloTest extends BaseDeTransparencia {
                         "SELECT count(*)::int FROM transparencia.evento_dominio WHERE tipo = 'transparencia.grupo_perfecto_otorgado' AND payload->>'grupoId' = ?",
                         grupo.toString()))
                 .isEqualTo(1);
+        // Mitad PRODUCTORA del pacto transparencia-garantia-grupo-perfecto-otorgado: mismas claves, mismos valores.
+        var pacto = pacto();
+        var carga = cargaDelEvento(grupo);
+        var claves = new java.util.TreeSet<String>();
+        carga.fieldNames().forEachRemaining(claves::add);
+        var esperadas = new java.util.TreeSet<String>();
+        pacto.get("campos").fieldNames().forEachRemaining(esperadas::add);
+        assertThat(claves).isEqualTo(esperadas);
+        assertThat(carga.get("grupoId").asText()).isEqualTo(grupo.toString());
+        assertThat(carga.get("ciclo").asText()).isEqualTo("1");
+    }
+
+    private com.fasterxml.jackson.databind.JsonNode cargaDelEvento(UUID grupo) {
+        try {
+            return new com.fasterxml.jackson.databind.ObjectMapper()
+                    .readTree(dsl.fetchOne(
+                                    "SELECT payload::text FROM transparencia.evento_dominio WHERE tipo = 'transparencia.grupo_perfecto_otorgado' AND payload->>'grupoId' = ?",
+                                    grupo.toString())
+                            .get(0, String.class));
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static com.fasterxml.jackson.databind.JsonNode pacto() {
+        String archivo = "contratos/pactos/transparencia-garantia-grupo-perfecto-otorgado.json";
+        java.nio.file.Path p = java.nio.file.Path.of("").toAbsolutePath();
+        while (p != null && !java.nio.file.Files.isRegularFile(p.resolve(archivo))) {
+            p = p.getParent();
+        }
+        assertThat(p).as("el pacto existe").isNotNull();
+        try {
+            return new com.fasterxml.jackson.databind.ObjectMapper()
+                    .readTree(java.nio.file.Files.readString(p.resolve(archivo)));
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     @Test

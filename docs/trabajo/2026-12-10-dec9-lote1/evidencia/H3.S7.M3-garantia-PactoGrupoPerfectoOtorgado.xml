@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.PactoGrupoPerfectoOtorgadoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:02:58.070Z" hostname="vm" time="0.45">
+  <properties/>
+  <testcase name="invalido · sin cabecera, sin un campo exigido, ciclo cero/negativo/no numerico o uuid ilegible se rechaza" classname="bo.aportaya.garantia.PactoGrupoPerfectoOtorgadoTest" time="0.417"/>
+  <testcase name="correcto · lee el ejemplo del pacto entero: el grupo y el numero de ciclo" classname="bo.aportaya.garantia.PactoGrupoPerfectoOtorgadoTest" time="0.01"/>
+  <testcase name="limite · un ciclo alto (999999) es valido: solo se exige un entero positivo" classname="bo.aportaya.garantia.PactoGrupoPerfectoOtorgadoTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

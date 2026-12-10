@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.CU29GrupoPerfectoDevuelveElFondoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:02:33.486Z" hostname="vm" time="10.504">
+  <properties/>
+  <testcase name="correcto + redondeo: devuelve el fondo entre 3 aportantes (100.00 no se divide exacto: 33.33 + 33.33 + 33.34), el asiento propuesto cuadra (debe = haber), el saldo queda en cero y no sobra un centavo" classname="bo.aportaya.garantia.CU29GrupoPerfectoDevuelveElFondoTest" time="1.495"/>
+  <testcase name="invalido: si `grupos` no confirma el titular de una parte (o esta caido) no se devuelve NADA, no queda marca, y el MISMO mensaje reintentado se completa cuando vuelve" classname="bo.aportaya.garantia.CU29GrupoPerfectoDevuelveElFondoTest" time="0.339"/>
+  <testcase name="invalido: con una deuda VIVA con el fondo no se reparte (AP-CU29-02), no queda marca y no se escribe nada" classname="bo.aportaya.garantia.CU29GrupoPerfectoDevuelveElFondoTest" time="0.259"/>
+  <testcase name="limite: un grupo SIN fondo de garantia no tiene nada que devolver (SIN_FONDO) y el mensaje queda consumido" classname="bo.aportaya.garantia.CU29GrupoPerfectoDevuelveElFondoTest" time="0.075"/>
+  <testcase name="idempotencia: el MISMO mensaje es DUPLICADO; OTRO mensaje del mismo ciclo encuentra el fondo en cero (YA_DEVUELTO); en ambos casos queda UN movimiento, UN evento y las mismas 3 devoluciones" classname="bo.aportaya.garantia.CU29GrupoPerfectoDevuelveElFondoTest" time="0.309"/>
+  <system-out><![CDATA[15:02:33.608 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+15:02:33.614 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+15:02:33.657 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+15:02:34.035 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+15:02:34.437 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+15:02:34.439 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+15:02:34.462 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+15:02:34.581 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+15:02:34.588 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+15:02:34.706 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: d5a8a529e3a4f1c698844b489ac7bc499ee52ae6af9300e1edd7318953842b42
+15:02:35.018 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.436201356S
+15:02:35.023 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+15:02:35.024 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+15:02:35.024 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+15:02:35.025 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+15:02:35.394 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 81981ce942d78ef553030718622ad0f1d140864bad5d2983ae25a446eb78266f
+15:02:36.557 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.532009414S
+15:02:36.558 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32779/pasanaku?loggerLevel=OFF)
+15:02:41.551 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+15:02:41.554 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Client side computed columns are very useful if you have redundant behaviour in your queries and data: https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-database/codegen-database-forced-types/codegen-database-forced-types-computed/
+
+15:02:41.802 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

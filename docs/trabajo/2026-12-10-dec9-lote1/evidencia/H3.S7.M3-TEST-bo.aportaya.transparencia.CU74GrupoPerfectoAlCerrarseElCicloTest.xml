@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.transparencia.CU74GrupoPerfectoAlCerrarseElCicloTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:01:55.591Z" hostname="vm" time="9.806">
+  <properties/>
+  <testcase name="limite: un ciclo que no corresponde (atraso firme) se marca consumido y no otorga; con expedientes en proceso lanza, NO deja marca y el mismo mensaje se reintenta" classname="bo.aportaya.transparencia.CU74GrupoPerfectoAlCerrarseElCicloTest" time="0.507"/>
+  <testcase name="correcto: el ciclo cerrado otorga el logro; el MISMO mensaje otra vez es DUPLICADO y otro mensaje del mismo ciclo no lo otorga dos veces (UNIQUE)" classname="bo.aportaya.transparencia.CU74GrupoPerfectoAlCerrarseElCicloTest" time="0.264"/>
+  <testcase name="invalido: si el dueno de los periodos no responde no queda marca ni logro y el mensaje se reintenta" classname="bo.aportaya.transparencia.CU74GrupoPerfectoAlCerrarseElCicloTest" time="0.112"/>
+  <system-out><![CDATA[15:01:55.683 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+15:01:55.687 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+15:01:55.710 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+15:01:55.974 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+15:01:56.537 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+15:01:56.540 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+15:01:56.571 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+15:01:56.707 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+15:01:56.717 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+15:01:56.903 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 5f85cc3e76d17dda617b9df58814a851d445b252982487fd743e8d44507f6c30
+15:01:57.199 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.491742995S
+15:01:57.208 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+15:01:57.209 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+15:01:57.210 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+15:01:57.211 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+15:01:57.512 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: ae09e89ce23431a334d7c4edf8b2b7bef963e56209cb4738771271a1abcaab28
+15:01:58.619 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.408093968S
+15:01:58.626 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32775/pasanaku?loggerLevel=OFF)
+15:02:03.372 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+15:02:03.374 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: There's no easier way to nest collections directly in SQL than using MULTISET, e.g. to collect your to-many relationships: https://www.jooq.org/doc/latest/manual/sql-building/column-expressions/multiset-value-constructor/
+
+15:02:03.783 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
