@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
+import '../pasanaku/ayudas_crear_grupo.dart';
 
 /// Carril L · las pantallas que tocó el carril H (invitación creada, detalle de la
 /// invitación que se recibe, ingreso, invitar y organizar un grupo), en tema claro y en
@@ -188,6 +189,25 @@ void main() {
         sinDesborde(tester);
       });
 
+      // H6.S2.M3: el asistente tiene tres pasos; cada uno se pinta sin desborde.
+      testWidgets('organizar un grupo · pasos 2 y 3', (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        await montar(tester, const PantallaCrearGrupo(), dio: dio);
+        final campos = find.byType(EditableText);
+        await tester.enterText(campos.at(0), 'Grupo de prueba');
+        await tester.enterText(campos.at(1), '100,00');
+        await tester.pump();
+        await siguientePaso(tester);
+        expect(
+          find.text('Paso 2 de 3 · Cuándo y cuántas personas'),
+          findsOneWidget,
+        );
+        sinDesborde(tester);
+        await siguientePaso(tester);
+        expect(find.text('Paso 3 de 3 · Revisá y creá'), findsOneWidget);
+        sinDesborde(tester);
+      });
+
       testWidgets('organizar un grupo · grupo creado', (tester) async {
         final (:dio, :adaptador) = dioSimulado();
         adaptador.onPost(
@@ -200,6 +220,7 @@ void main() {
         await tester.enterText(campos.at(0), 'Grupo de prueba');
         await tester.enterText(campos.at(1), '100,00');
         await tester.pump();
+        await siguientePaso(tester, veces: 2);
         await tester.tap(find.text('Crear grupo').last);
         await asentar(tester);
         expect(find.text('Grupo creado'), findsOneWidget);

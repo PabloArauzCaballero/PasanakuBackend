@@ -3,8 +3,10 @@ import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/atomos/campo_monto.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
+import 'package:aportaya_diseno/moleculas/barra_de_pasos.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
@@ -67,6 +69,8 @@ class FormularioCrearGrupo extends StatelessWidget {
           periodicidad: controles.periodicidad,
           inicio: controles.fechaDeInicio,
         );
+        final paso = controles.paso;
+        final ultimo = paso == TextosCrearGrupo.pasos.length - 1;
         // UX-M-14: con texto > 1,3× el pie (rechazo + acción) entra al desplazamiento.
         return CuerpoConPie(
           relleno: const EdgeInsets.fromLTRB(
@@ -76,12 +80,19 @@ class FormularioCrearGrupo extends StatelessWidget {
             Espacio.s5,
           ),
           cuerpo: [
-            // Qué se arma acá y qué pasa después, antes de la primera pregunta.
-            const IntroDePantalla(
-              icono: IconosDeMarca.grupos,
-              titulo: TextosDeConversion.crearTitulo,
-              explicacion: TextosDeConversion.crearExplicacion,
+            BarraDePasos(
+              total: TextosCrearGrupo.pasos.length,
+              actual: paso + 1,
+              nombre: TextosCrearGrupo.pasos[paso],
             ),
+            const SizedBox(height: Espacio.s4),
+            // Qué se arma acá y qué pasa después, antes de la primera pregunta.
+            if (paso == 0)
+              const IntroDePantalla(
+                icono: IconosDeMarca.grupos,
+                titulo: TextosDeConversion.crearTitulo,
+                explicacion: TextosDeConversion.crearExplicacion,
+              ),
             // Vista previa: así se va a ver el grupo en «Mis grupos» (rueda de tantos turnos
             // como cupos). Solo refleja lo que se escribe; no calcula nada.
             ItemPasanaku(
@@ -95,59 +106,82 @@ class FormularioCrearGrupo extends StatelessWidget {
               turnos: controles.cupos,
             ),
             const SizedBox(height: Espacio.s5),
-            Pregunta(
-              etiqueta: TextosPasanaku.nombreDelGrupo,
-              control: Campo(
-                etiqueta: '',
-                controlador: controles.nombre,
-                error: enCampo.nombre,
-                onChanged: (_) => setState(() {}),
+            if (paso == 0) ...[
+              Pregunta(
+                etiqueta: TextosPasanaku.nombreDelGrupo,
+                control: Campo(
+                  etiqueta: '',
+                  controlador: controles.nombre,
+                  error: enCampo.nombre,
+                  onChanged: (_) => setState(() {}),
+                ),
               ),
-            ),
-            const SizedBox(height: Espacio.s5),
-            Pregunta(
-              etiqueta: TextosPasanaku.montoAporte,
-              ayuda: ayudaDelFondo(controles.monto, controles.cupos),
-              control: CampoMonto(
-                etiqueta: '',
-                error: enCampo.monto,
-                // El ListView desmonta lo que sale de vista.
-                valorInicial: controles.monto?.replaceFirst('.', ','),
-                onChanged: (v) => setState(() => controles.monto = v),
-              ),
-            ),
-            const SizedBox(height: Espacio.s5),
-            Pregunta(
-              etiqueta: TextosPasanaku.periodicidad,
-              control: GrillaDeOpciones(
-                opciones: [
-                  for (final e in periodicidades.entries)
-                    (
-                      clave: e.key,
-                      titulo: e.value.nombre,
-                      detalle: e.value.alAno,
-                    ),
-                ],
-                elegida: controles.periodicidad,
-                onElegir: (v) => setState(() => controles.periodicidad = v),
-              ),
-            ),
-            const SizedBox(height: Espacio.s5),
-            PlanDelGrupo(
-              cupos: controles.cupos,
-              diaCobro: controles.diaCobro,
-              inicio: controles.fechaDeInicio,
-              hoy: controles.hoy,
-              errorCupos: enCampo.cupos,
-              onCupos: (v) => setState(() => controles.cupos = v),
-              onDiaCobro: (v) => setState(() => controles.diaCobro = v),
-              onInicio: (v) => setState(() => controles.fechaDeInicio = v),
-            ),
-            const SizedBox(height: Espacio.s5),
-            const SelectorDeEtapaMinima(),
-            if (resumen != null) ...[
               const SizedBox(height: Espacio.s5),
-              Alerta(titulo: TextosCrearGrupo.resumenTitulo, detalle: resumen),
+              Pregunta(
+                etiqueta: TextosPasanaku.montoAporte,
+                ayuda: ayudaDelFondo(controles.monto, controles.cupos),
+                control: CampoMonto(
+                  etiqueta: '',
+                  error: enCampo.monto,
+                  // El ListView desmonta lo que sale de vista; al volver de otro paso, también.
+                  valorInicial: controles.monto?.replaceFirst('.', ','),
+                  onChanged: (v) => setState(() => controles.monto = v),
+                ),
+              ),
+            ] else if (paso == 1) ...[
+              Pregunta(
+                etiqueta: TextosPasanaku.periodicidad,
+                control: GrillaDeOpciones(
+                  opciones: [
+                    for (final e in periodicidades.entries)
+                      (
+                        clave: e.key,
+                        titulo: e.value.nombre,
+                        detalle: e.value.alAno,
+                      ),
+                  ],
+                  elegida: controles.periodicidad,
+                  onElegir: (v) => setState(() => controles.periodicidad = v),
+                ),
+              ),
+              const SizedBox(height: Espacio.s5),
+              PlanDelGrupo(
+                cupos: controles.cupos,
+                diaCobro: controles.diaCobro,
+                inicio: controles.fechaDeInicio,
+                hoy: controles.hoy,
+                errorCupos: enCampo.cupos,
+                onCupos: (v) => setState(() => controles.cupos = v),
+                onDiaCobro: (v) => setState(() => controles.diaCobro = v),
+                onInicio: (v) => setState(() => controles.fechaDeInicio = v),
+              ),
+            ] else ...[
+              // El aporte como protagonista: es lo que la persona se está comprometiendo a
+              // pagar cada periodo. Sale del contrato tal cual, sin pasar por un `double`.
+              // `resumen` es nulo si el importe no se puede formatear: no se dibuja a medias.
+              if (resumen != null && controles.monto != null) ...[
+                Text(
+                  TextosCrearGrupo.aportePorPeriodo,
+                  style: Tipo.cuerpoChico.copyWith(
+                    color: Tokens.of(context).text2,
+                  ),
+                ),
+                Monto(
+                  monto: controles.monto!,
+                  moneda: 'BOB',
+                  etiqueta: TextosCrearGrupo.aportePorPeriodo,
+                  estilo: Tipo.titulo1.copyWith(color: Tokens.of(context).text),
+                ),
+                const SizedBox(height: Espacio.s5),
+              ],
+              if (resumen != null) ...[
+                Alerta(
+                  titulo: TextosCrearGrupo.resumenTitulo,
+                  detalle: resumen,
+                ),
+                const SizedBox(height: Espacio.s5),
+              ],
+              const SelectorDeEtapaMinima(),
             ],
           ],
           pie: Column(
@@ -160,16 +194,47 @@ class FormularioCrearGrupo extends StatelessWidget {
                   enElFormulario: senalaUnCampo(rechazo),
                 ),
               BarraDeAccion(
-                hijo: Boton(
-                  texto: TextosPasanaku.crearGrupoBoton,
-                  variante: BotonVariante.primario,
-                  expandido: true,
-                  cargando: estado.isLoading,
-                  // Un botón apagado dice por qué (pasanaku-diseno §4).
-                  motivoDeBloqueo: controles.completo
-                      ? null
-                      : TextosDeConversion.crearBloqueado,
-                  onPressed: controles.completo ? onEnviar : null,
+                hijo: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!ultimo)
+                      Boton(
+                        texto: TextosCrearGrupo.continuar,
+                        variante: BotonVariante.primario,
+                        expandido: true,
+                        // Un botón apagado dice por qué (pasanaku-diseno §4).
+                        motivoDeBloqueo:
+                            paso == 0 && !controles.nombreYMontoListos
+                            ? TextosCrearGrupo.continuarBloqueado
+                            : null,
+                        onPressed: paso == 0 && !controles.nombreYMontoListos
+                            ? null
+                            : () => controles.paso = paso + 1,
+                      )
+                    else
+                      Boton(
+                        texto: TextosPasanaku.crearGrupoBoton,
+                        variante: BotonVariante.primario,
+                        expandido: true,
+                        cargando: estado.isLoading,
+                        motivoDeBloqueo: controles.completo
+                            ? null
+                            : TextosDeConversion.crearBloqueado,
+                        onPressed: controles.completo ? onEnviar : null,
+                      ),
+                    if (paso > 0) ...[
+                      const SizedBox(height: Espacio.s2),
+                      Boton(
+                        texto: TextosCrearGrupo.atras,
+                        variante: BotonVariante.fantasma,
+                        expandido: true,
+                        onPressed: estado.isLoading
+                            ? null
+                            : () => controles.paso = paso - 1,
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
