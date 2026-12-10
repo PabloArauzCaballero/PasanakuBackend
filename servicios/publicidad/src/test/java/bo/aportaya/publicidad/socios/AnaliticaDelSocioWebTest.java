@@ -138,4 +138,16 @@ class AnaliticaDelSocioWebTest {
                         .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    @DisplayName(
+            "reseñas del portal: el socio ajeno (otro socio del portal) recibe 404, igual que un socio inexistente")
+    void resenasDeSocioAjeno() throws Exception {
+        when(cu150.resenas(eq(SOCIO), eq(false), eq(20), isNull(), any())).thenThrow(ErrorDeSocio.noEncontrado());
+        mvc.perform(get("/socios/" + SOCIO + "/resenas").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/socios/" + SOCIO + "/resenas")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/socios/" + SOCIO + "/resenas").with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isForbidden());
+    }
 }

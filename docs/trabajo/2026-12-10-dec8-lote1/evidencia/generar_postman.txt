@@ -1,0 +1,9 @@
+postman/coleccion/  17 colecciones · 500 operaciones
+postman/humo/       17 colecciones · 1500–2000 pruebas
+postman/entornos/   4 entornos
+postman/recorrido   5 pasos encadenados, de punta a punta
+
+AVISO · operaciones sin @Permiso hallado en el codigo:
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite, sesionarComite
+  transparencia: sellarBloque

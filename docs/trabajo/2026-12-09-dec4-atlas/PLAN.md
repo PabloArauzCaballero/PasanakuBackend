@@ -18,5 +18,5 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Docker, stack local y backoffice servido | readiness UP y `/ingreso` responde 200 | `evidencia/recorrido-3x2.md` (stack 8 servicios UP, `ng serve` 200) | HECHO |
 | H1.S1.M2 | Recorrido del backoffice: rutas × 3 viewports × claro/oscuro | tabla por ruta con final, consola y red | `evidencia/recorrido-*.md` | HECHO |
-| H1.S1.M3 | Clasificar con regla 65 las filas de dispositivo (H6.S3.M8, H10.S2.M2, H10.S2.M4, campaña H3.S3.M1) | cada una con doble en 3 niveles o causa | `evidencia/clasificacion.md` | A MEDIAS |
+| H1.S1.M3 | Clasificar con regla 65 las filas de dispositivo (H6.S3.M8, H10.S2.M2, H10.S2.M4, campaña H3.S3.M1) | cada una con doble en 3 niveles o causa | `evidencia/clasificacion.md` 2026-12-10 (dec8-lote1): sin cambios; este entorno no tiene Flutter ni dispositivos para ejercitar los dobles de escáner/vida y la pose en tres niveles (hardware físico). Sigue A MEDIAS. | A MEDIAS |
 | H1.S1.M4 | REPORTE.md, gates, PR a dev | PR abierto | `gh api` | HECHO — 2026-12-10 (dec5): `gh api repos/PabloArauzCaballero/PasanakuBackend/pulls` → #840 `claude/dec4-atlas-20261209` state=open, base dev. Cerrada por dec5 al heredarla en la rama; no se tocó nada más de ese plan. |

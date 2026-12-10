@@ -4,25 +4,25 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**287 con prueba negativa · 13 huecos** sobre 300 endpoints con identificador de recurso.
+**287 con prueba negativa · 2 huecos** sobre 289 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
 | aportes | 19 | 0 |
-| auditoria | 8 | 1 |
+| auditoria | 9 | 0 |
 | conversaciones | 21 | 0 |
 | cumplimiento | 14 | 0 |
 | entregas | 12 | 0 |
 | erp | 11 | 0 |
 | garantia | 15 | 0 |
-| grupos | 24 | 1 |
+| grupos | 25 | 0 |
 | identidad | 37 | 0 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
 | notificaciones | 2 | 0 |
 | nucleo-financiero | 26 | 0 |
-| organizador | 16 | 2 |
-| publicidad | 41 | 9 |
+| organizador | 5 | 2 |
+| publicidad | 50 | 0 |
 | tarifas | 10 | 0 |
 | transparencia | 12 | 0 |
 
@@ -30,19 +30,8 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 
 | Servicio | Verbo | Ruta | operationId |
 |---|---|---|---|
-| auditoria | POST | `/reportes/exportaciones/{exportacionId}/descargas` | descargarExportacion |
-| grupos | POST | `/grupos/{grupoId}/invitaciones/{invitacionId}/canje` | canjearInvitacion |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/aprobacion` | aprobarTarea |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/ejecuciones` | anotarEjecucion |
-| publicidad | GET | `/publicidad/catalogo/{publicacionId}/resenas` | listarResenasDePublicacion |
-| publicidad | GET | `/publicidad/socios/{socioId}/resenas` | listarResenasDeSocio |
-| publicidad | POST | `/publicidad/socios/{socioId}/sugerencias` | sugerirAlSocio |
-| publicidad | POST | `/publicidad/compras/{compraId}/resena` | calificarCompra |
-| publicidad | POST | `/publicidad/resenas/{resenaId}/respuesta` | responderResena |
-| publicidad | POST | `/publicidad/resenas/{resenaId}/denuncia` | denunciarResena |
-| publicidad | POST | `/publicidad/socios-comerciales/{socioId}/verificacion` | verificarSocioComercial |
-| publicidad | POST | `/socios/expedientes/{socioId}/documentos` | subirDocumentoDeSocio |
-| publicidad | GET | `/socios/{socioId}/resenas` | listarResenasDelPortal |
 
 ## Cubiertos por prueba de caso de uso encadenada
 
