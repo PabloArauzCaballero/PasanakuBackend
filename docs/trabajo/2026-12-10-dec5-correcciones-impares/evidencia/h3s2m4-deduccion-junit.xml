@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU22DeduccionDeLaEntregaTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T00:11:35.160Z" hostname="vm" time="9.603">
+  <properties/>
+  <testcase name="cuadre: limite, una deuda mayor que la bolsa se recorta a la bolsa (neto cero) y no queda deduccion de mas" classname="bo.aportaya.entregas.CU22DeduccionDeLaEntregaTest" time="1.232"/>
+  <testcase name="rechaza: sin respuesta de garantia no se fondea nada (AP-CU22-06) y no queda entrega ni deduccion" classname="bo.aportaya.entregas.CU22DeduccionDeLaEntregaTest" time="0.277"/>
+  <testcase name="cuadre: dos deudas cubiertas por el fondo (100.00 y 25.50) bajan el neto de 6000.00 a 5874.50, una linea cada una, y el asiento cuadra con la reserva del fondo" classname="bo.aportaya.entregas.CU22DeduccionDeLaEntregaTest" time="0.364"/>
+  <testcase name="reintento: el mismo pedido de fondeo y la misma cobertura no duplican la deduccion ni la entrega" classname="bo.aportaya.entregas.CU22DeduccionDeLaEntregaTest" time="0.348"/>
+  <system-out><![CDATA[00:11:35.238 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+00:11:35.242 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+00:11:35.264 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+00:11:35.513 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+00:11:35.931 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+00:11:35.933 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+00:11:35.954 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+00:11:35.958 [Test worker] WARN org.testcontainers.utility.ResourceReaper -- 
+********************************************************************************
+Ryuk has been disabled. This can cause unexpected behavior in your environment.
+********************************************************************************
+00:11:35.963 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+00:11:35.965 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+00:11:36.051 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+00:11:36.060 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: postgres:16, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+00:11:36.542 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 3ed7760a372f286005fcd8237b9538aa09b8784c7c78ef245d998f041c75daa9
+00:11:37.735 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.684287259S
+00:11:37.736 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32769/pasanaku?loggerLevel=OFF)
+00:11:42.522 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+00:11:42.572 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+00:11:42.573 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Sometimes, a native query can be the better choice than writing a jOOQ query. Here's when that happens: https://blog.jooq.org/when-to-use-jooq-and-when-to-use-native-sql/
+
+00:11:42.827 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+ENTREGA | bruto=6000.00 deducciones=125.50 (2 lineas) neto=5874.50 | asiento D pozo=6000.00 = H desembolso 5874.50 + H reserva del fondo 125.50 | haber=6000.00
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
