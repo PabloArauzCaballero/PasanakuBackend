@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.aportes.CU132RecaudoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-10T01:46:46.495Z" hostname="vm" time="8.944">
+  <properties/>
+  <testcase name="Dado un pozo de Bs 6.000 (12 cupos) con 10 pagados · Cuando se consulta el recaudo · Entonces confirmado 5.000, faltante 1.000 y las dos obligaciones pendientes" classname="bo.aportaya.aportes.CU132RecaudoTest" time="1.374"/>
+  <testcase name="Dado el mismo periodo consultado dos veces sin pagos nuevos · Cuando se consulta · Entonces la respuesta es la misma (lectura pura)" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.271"/>
+  <testcase name="H3.S1.M5 · invalido: un mayor MENOR que lo pagado (pago en vuelo) o que no responde da 503 reintentable y no informa recaudo" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.272"/>
+  <testcase name="H3.S1.M5 · correcto y limite: con el mayor IGUAL a lo pagado (1.000) o MAYOR (excedente de otro periodo) el recaudo se informa igual" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.212"/>
+  <testcase name="Dado un periodo sin obligaciones · Cuando se consulta · Entonces se rechaza AP-CU21-05: no hay pozo que medir" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.081"/>
+  <testcase name="Dado el fondo mutual que cubrio Bs 350 de una obligacion · Cuando se consulta · Entonces se cuenta aparte" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.153"/>
+  <testcase name="Dada una obligacion pendiente y otra en pago parcial · Cuando se consulta · Entonces ningun pendiente cuenta como caja" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.17"/>
+  <testcase name="Dada una obligacion anulada · Cuando se consulta · Entonces ni entra al pozo ni aparece como pendiente" classname="bo.aportaya.aportes.CU132RecaudoTest" time="0.172"/>
+  <system-out><![CDATA[01:46:46.549 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+01:46:46.551 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+01:46:46.571 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+01:46:46.757 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+01:46:47.090 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+01:46:47.093 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+01:46:47.113 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+01:46:47.219 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+01:46:47.228 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+01:46:47.360 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: bfa8ae523f2796e6e3a14e9d97b0b4dbd3cda120f24bde40b0194b18a4636852
+01:46:47.579 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.359126847S
+01:46:47.586 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+01:46:47.586 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+01:46:47.587 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+01:46:47.587 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+01:46:47.844 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 87e043730e6032eb3611af4b766289e3f89383e895f36911ef89ba42ede3812b
+01:46:48.965 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.377444508S
+01:46:48.966 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32783/pasanaku?loggerLevel=OFF)
+01:46:52.749 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+01:46:52.751 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: 
+ 
+01:46:52.994 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
