@@ -176,9 +176,10 @@ $q$);
 -- 63 → 61 al retirar movimiento_reserva y recuperacion_respaldo con el respaldo empresarial, H2.S1.M3 (F2.M3);
 -- 61 → 63 al sellar webhook_pasarela e historial_estado_webhook, R-BIL-36 (F1.L1.M08, parte webhook).
 -- 63 → 64 al sellar transparencia.logro_de_grupo, el logro «Grupo perfecto» una vez por ciclo, H3.S7.M3.
-SELECT CASE WHEN count(*) = 64
-            THEN 'OK    · R-AUD-01 las 64 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 64 tablas selladas' END
+-- 64 → 63 al retirar organizador.decision_habilitacion (D25, H5.S1.M3: CONTRAER_H5S1M3).
+SELECT CASE WHEN count(*) = 63
+            THEN 'OK    · R-AUD-01 las 63 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 63 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
