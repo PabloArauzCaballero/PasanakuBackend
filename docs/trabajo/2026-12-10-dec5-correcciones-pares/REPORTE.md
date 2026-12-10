@@ -20,8 +20,8 @@
 ## A medias
 ### H2.S1.M6 (plan maestro) — organizador profesional (D25)
 - **Qué anda:** nadie puede postularse, habilitarse, firmar contrato de organizador ni evaluar desempeño: las rutas responden 404 (probado), ningún servicio las llama (`grep` sin resultados en `servicios/`, `apps/`, `packages/`, `despliegue/`). Siguen funcionando CU-93, CU-95/96 y `consultarEstadoDeOrganizador` (prueba de contrato del productor `EstadoDeOrganizadoresWebTest` y del consumidor `publicidad` en verde). Crear un grupo con KYC aprobado ya no exigía organizador (`grupos` 3.0.0).
-- **Qué no anda:** (1) `publicidad` sigue preguntando por el estado de un `organizador` (un anunciante cuelga de `organizador_id`), así que no se puede dar de alta un anunciante para quien nunca fue organizador. (2) Siguen las tablas, el rol `ORGANIZADOR` y las semillas `17-organizador-y-emparejamiento.sql`. (3) El compose conserva `ORGANIZADOR_SERVICIO_*`, que ya no lee nadie.
-- **Qué falta exactamente:** decidir la clave del anunciante en `publicidad` (reemplazar «organizador habilitado» por «creador del grupo con KYC aprobado» cambia una clave y es decisión de producto); `CONTRAER_*` con respaldo restaurado y conteo previo (regla 97.3.6, lo aplica Pablo); retirar `ORGANIZADOR_SERVICIO_*` de `scripts/generar_compose.py` y del compose; actualizar la narrativa de `docs/entidades` y `docs/CasosDeUso/CU-90..92`; correr `yarn typecheck`/`test:front` del backoffice y `flutter analyze`.
+- **Qué no anda:** (1) `publicidad` sigue preguntando por el estado de un `organizador` (un anunciante cuelga de `organizador_id`), así que no se puede dar de alta un anunciante para quien nunca fue organizador. (2) Siguen las tablas, el rol `ORGANIZADOR` y las semillas `17-organizador-y-emparejamiento.sql`. (3) `scripts/generar_compose.py` conserva dos diccionarios con `ORGANIZADOR_SERVICIO_*` por omisión; el compose desplegado ya no las emite.
+- **Qué falta exactamente:** decidir la clave del anunciante en `publicidad` (reemplazar «organizador habilitado» por «creador del grupo con KYC aprobado» cambia una clave y es decisión de producto); `CONTRAER_*` con respaldo restaurado y conteo previo (regla 97.3.6, lo aplica Pablo); retirar `ORGANIZADOR_SERVICIO_*` de los diccionarios de `scripts/generar_compose.py`; actualizar la narrativa de `docs/entidades` y `docs/CasosDeUso/CU-90..92`; correr `yarn typecheck`/`test:front` del backoffice y `flutter analyze`.
 - **Dónde quedó:** rama `claude/dec5-correcciones-pares-20261210`, compila, todo lo anterior en verde.
 
 ## Pendiente
@@ -57,6 +57,7 @@ Entorno: PostgreSQL 16 en Docker (`mirror.gcr.io/library/postgres:16`, esquema c
 ## Desvíos del plan
 - Se agregó H1.S1.M5 (cliente muerto de `grupos`) durante la ejecución: apareció porque `grupos` lo llamaba por **ruta**, no por `operationId`, y la búsqueda inicial era por `operationId`. Con CA y DoD propios, antes de ejecutarlo.
 - El primer `catalogo_de_datos.py --escribir` no mostró diff; el definitivo, tras integrar `origin/dev`, sí (−585 líneas del JSON, solo operaciones retiradas). Quedó regenerado e idempotente (segunda corrida sin diff).
+- Mi corrida local de `generar_compose.py` fue sin `--coolify`, así que no regeneró `docker-compose.coolify.yml`; el gate «La boveda y el esquema no divergen» del PR lo detectó (quitó `URL_ORGANIZADOR`, `URL_KYC`, `URL_IDENTIDAD` y `ORGANIZADOR_SERVICIO_*` del servicio organizador/grupos). Corregido con `--coolify`.
 - El árbol de trabajo original (`/home/user/PasanakuBackend`) tenía `gradlew.bat` modificado por el entorno y descartarlo se denegó: se trabajó en un worktree aparte (`/home/user/wt-pares`) sin tocar ese archivo.
 
 ## Riesgos residuales
