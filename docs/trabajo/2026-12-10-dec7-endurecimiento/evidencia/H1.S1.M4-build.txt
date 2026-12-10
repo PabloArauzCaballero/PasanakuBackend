@@ -1,0 +1,72 @@
+contenido: 10 páginas · 10 indexables · robots.txt, sitemap.xml, llms.txt y llms-full.txt generados
+❯ Building...
+✔ Building...
+Browser bundles     
+Initial chunk files  | Names                    |  Raw size | Estimated transfer size
+chunk-5IkhGj3s.js    | -                        | 195.81 kB |                58.18 kB
+main-TPBTAFON.js     | main                     | 123.71 kB |                33.03 kB
+styles-SUVCVQSM.css  | styles                   |  45.34 kB |                 8.47 kB
+chunk-VyvJfRRe.js    | -                        |  32.86 kB |                 9.97 kB
+
+                     | Initial total            | 397.71 kB |               109.64 kB
+
+Lazy chunk files     | Names                    |  Raw size | Estimated transfer size
+chunk-hijcJfjq.js    | catalogo                 | 214.92 kB |                45.51 kB
+chunk-BCJN9BMJ.js    | -                        |  29.60 kB |                 6.37 kB
+chunk-DgEZj4nA.js    | inicio                   |  24.16 kB |                 7.25 kB
+chunk-DH5oiSpO.js    | pantalla-centro-de-ayuda |  13.72 kB |                 3.85 kB
+chunk-Cv9CwhMF.js    | -                        |  13.32 kB |                 4.26 kB
+chunk-CXtG6-CJ.js    | -                        |  10.61 kB |                 3.01 kB
+chunk-CgodtNCP.js    | -                        |   7.60 kB |                 2.56 kB
+chunk-CeFRgfJ2.js    | -                        |   6.81 kB |                 2.30 kB
+chunk-CU5-6E29.js    | catalogo                 |   5.87 kB |                 1.90 kB
+chunk-BKJ-6_ii.js    | -                        |   5.66 kB |                 2.02 kB
+chunk-DbqMtnEn.js    | verificador-de-sorteo    |   5.16 kB |                 2.13 kB
+chunk-Cd_O8SWr.js    | anfitrion-de-tutorial    |   5.14 kB |                 1.95 kB
+chunk-B4pocgzH.js    | -                        |   4.78 kB |                 1.74 kB
+chunk-7LOoOHY5.js    | -                        |   4.73 kB |                 1.72 kB
+chunk-GaE6QaW9.js    | invitacion               |   4.46 kB |                 1.78 kB
+...and 30 more lazy chunks files. Use "--verbose" to show all the files.
+
+
+Server bundles      
+Initial chunk files  | Names                    |  Raw size
+server.mjs           | server                   | 941.46 kB |                        
+main.server.mjs      | main.server              | 304.65 kB |                        
+polyfills.server.mjs | polyfills.server         | 235.58 kB |                        
+chunk-F2KJLV6S.mjs   | -                        | 201.87 kB |                        
+chunk-WX7F7EXJ.mjs   | -                        |  79.67 kB |                        
+chunk-2XCEQBM5.mjs   | -                        |  34.18 kB |                        
+chunk-IJVWBGCA.mjs   | -                        |  15.12 kB |                        
+chunk-POGABXBF.mjs   | -                        |   4.02 kB |                        
+chunk-HVF7APQZ.mjs   | -                        |   2.12 kB |                        
+chunk-C2KJ4ATU.mjs   | -                        |   1.54 kB |                        
+chunk-AC3NT66U.mjs   | -                        |   1.47 kB |                        
+chunk-TWD63J35.mjs   | -                        |   1.39 kB |                        
+
+Lazy chunk files     | Names                    |  Raw size
+chunk-QIFUWQDD.mjs   | catalogo                 | 246.57 kB |                        
+chunk-YM3UG35S.mjs   | -                        |  29.83 kB |                        
+chunk-6OEIGUOM.mjs   | inicio                   |  24.07 kB |                        
+chunk-GICQAXKZ.mjs   | pantalla-centro-de-ayuda |  13.64 kB |                        
+chunk-F4LUWO3I.mjs   | -                        |  13.31 kB |                        
+chunk-5U547IHF.mjs   | xhr2                     |  12.17 kB |                        
+chunk-AC4ONSPL.mjs   | xhr2                     |  12.08 kB |                        
+chunk-MXY74VMB.mjs   | -                        |  10.53 kB |                        
+chunk-XTBGHMEZ.mjs   | -                        |   7.56 kB |                        
+chunk-3BU6UP2B.mjs   | -                        |   6.88 kB |                        
+chunk-YWUX7LMJ.mjs   | catalogo                 |   6.08 kB |                        
+chunk-4WETBXAT.mjs   | -                        |   5.59 kB |                        
+chunk-IKZO3SHD.mjs   | anfitrion-de-tutorial    |   5.19 kB |                        
+chunk-4SJCT5XR.mjs   | verificador-de-sorteo    |   5.16 kB |                        
+chunk-RIPMHTOW.mjs   | -                        |   4.75 kB |                        
+...and 32 more lazy chunks files. Use "--verbose" to show all the files.
+
+Prerendered 12 static routes.
+Application bundle generation complete. [8.140 seconds] - 2026-12-10T05:13:43.763Z
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1m../../packages/ui/src/tabla-de-datos/tabla-de-datos.css exceeded maximum budget. Budget 4.00 kB was not met by 478 bytes with a total of 4.48 kB.[0m
+
+
+Output location: /home/user/PasanakuBackend/apps/web/dist/web
+

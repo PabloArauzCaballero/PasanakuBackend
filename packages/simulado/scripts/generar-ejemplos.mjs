@@ -55,7 +55,7 @@ function errorDeCatalogo(servicio, operacion, estado, forma) {
  * El codigo de RETIRO de la operacion: el que el contrato anota junto a su `'410':`
  * (`# AP-CU136-09: retirada por ...`). Si no lo anota, el primero `*_RETIRADA` de la operacion.
  */
-function errorDeRetiro(servicio, operacion) {
+function errorDeRetiro(servicio, operacion, forma = 'error', estado = 410) {
   const yaml = contratos.find((c) => c.servicio === servicio)?.yaml ?? ''
   const desde = yaml.search(new RegExp(`operationId:\\s*${operacion}\\b`))
   let codigo = null
@@ -72,7 +72,10 @@ function errorDeRetiro(servicio, operacion) {
     codigo = propios.find((e) => /RETIRAD/.test(e.nombre ?? nombreDe(e.codigo)))?.codigo ?? null
   }
   if (!codigo) return null
-  return { codigo, mensaje: mensajeDeRegla(nombreDe(codigo), codigo), detalle: {}, trazaId: `traza-${operacion}-retirada` }
+  const mensaje = mensajeDeRegla(nombreDe(codigo), codigo)
+  // RFC 7807 cuando el contrato declara problem+json para el 410 (transparencia).
+  if (forma === 'problema') return { tipo: 'about:blank', titulo: mensaje, estado, codigo, detalle: null }
+  return { codigo, mensaje, detalle: {}, trazaId: `traza-${operacion}-retirada` }
 }
 /** Forma del cuerpo de error que declara el contrato para ese estado. */
 function formaDeError(documento, operacion, estado) {
@@ -150,7 +153,7 @@ for (const archivo of readdirSync(GENERADO).filter((a) => a.endsWith('.json'))) 
       // Inventarle un exito haria que una pantalla vieja «funcione» contra el simulado.
       if (retirada) {
         const escenarios = {
-          rechazo: { estado: 410, cuerpo: errorDeRetiro(servicio, operacion.operationId) ?? cuerpo(documento, operacion, 410, 'representativo') },
+          rechazo: { estado: 410, cuerpo: errorDeRetiro(servicio, operacion.operationId, formaDeError(documento, operacion, 410)) ?? cuerpo(documento, operacion, 410, 'representativo') },
         }
         writeFileSync(destino, `${JSON.stringify({ servicio, operacion: operacion.operationId, metodo, ruta, escenarios }, null, 2)}\n`, 'utf8')
         if (reescribir) reescritosPorRetiro += 1
