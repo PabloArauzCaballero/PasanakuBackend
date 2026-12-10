@@ -19,6 +19,7 @@
 | H1.S1.M1 | H14.S1.M5: `entrega_simulada.sh frontend` | RESUMEN.md sin FAIL | `evidencia/H1.S1.M1-RESUMEN.md` | TODO |
 | H1.S1.M2 | H3.S1.M4: humo del simulado en tres niveles (válido, límite, inválido) | los tres niveles observados | `evidencia/H1.S1.M2-humo.txt` | TODO |
 | H1.S1.M3 | H12.S1.M4 (parte automática): axe en web/backoffice | 0 violaciones o lista | `evidencia/H1.S1.M3-a11y.txt` | TODO |
+| H1.S1.M5 | Hallazgo de la corrida 1 (PRODUCT_BUG, agregado al plan): el generador de ejemplos del simulado emite un 410 con forma `error` aun cuando el contrato declara problem+json (`transparencia/publicarResena`) | `vitest run` de simulado 536/536 | `evidencia/H1.S1.M5-simulado.txt` | HECHO · 536/536 (antes 535/536), generador y ejemplo corregidos |
 | H1.S1.M4 | H6.S1.M10 kong: e2e invitación `--repeat-each 50` | N/N o causa | `evidencia/H1.S1.M4-repeat.txt` | TODO |
 
 ## H2 — Gates y PR
