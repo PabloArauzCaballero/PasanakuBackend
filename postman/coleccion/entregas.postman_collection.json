@@ -872,7 +872,7 @@
       ]
     },
     {
-      "name": "autorizarEntrega · Autorizar la entrega (RETIRADA, responde 410)",
+      "name": "autorizarEntrega · Autorizar la entrega",
       "request": {
         "method": "POST",
         "header": [
@@ -903,7 +903,7 @@
             }
           ]
         },
-        "description": "## Autorizar la entrega (RETIRADA, responde 410)\n\nRETIRADA (H3.S2.M1): la entrega ya no se autoriza a mano. Responde 410 AP-CU22-23 sin efecto. Con el pozo fondeado y completo la autoriza el proceso automatico del servicio (sin firma humana: `autorizada_por` queda nulo y el historial lo dice); ningun endpoint mueve la entrega de estado. Se borra del contrato cuando el backoffice deje de llamarla.\nTexto previo, para quien migra: una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la entrega» es como se entrega mal. Exige ENTREGA_AUTORIZAR y, desde 2.3.0, la evidencia step-up de quien autoriza (`evidenciaMfa`, ver la convivencia en la descripcion del contrato).\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `autorizarEntrega` |\n| **Ruta** | `POST /api/v1/entregas/{entregaId}/autorizacion` |\n| **Permiso** | `ENTREGA_AUTORIZAR` |\n| **Respuestas** | `200`, `410`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU22-22` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Autorizar la entrega\n\nUna validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la entrega» es como se entrega mal. Exige ENTREGA_AUTORIZAR y, desde 2.3.0, la evidencia step-up de quien autoriza (`evidenciaMfa`, ver la convivencia en la descripcion del contrato).\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `autorizarEntrega` |\n| **Ruta** | `POST /api/v1/entregas/{entregaId}/autorizacion` |\n| **Permiso** | `ENTREGA_AUTORIZAR` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU22-22` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
@@ -922,7 +922,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401, 403, 410, 422];",
+              "const esperadas = [200, 401, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1135,7 +1135,7 @@
       ]
     },
     {
-      "name": "emitirOrdenDesembolso · Emitir la orden de desembolso (RETIRADA, responde 410)",
+      "name": "emitirOrdenDesembolso · Emitir la orden de desembolso",
       "request": {
         "method": "POST",
         "header": [
@@ -1163,7 +1163,7 @@
           ],
           "variable": []
         },
-        "description": "## Emitir la orden de desembolso (RETIRADA, responde 410)\n\nRETIRADA (H3.S2.M1): la orden ya no se emite a mano. Responde 410 AP-CU28-25 sin efecto. Tras autorizar la entrega la emite el proceso automatico a la cuenta principal VERIFICADA del beneficiario, con todas las precondiciones de siempre, y el proveedor la acredita con su aviso firmado (`recibirAvisoDeDesembolso`). Se borra del contrato cuando el backoffice deje de llamarla.\nTexto previo, para quien migra: una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar (R-DES-02). Dos ordenes de la misma entrega es pagar dos veces, y no se descubre hasta que alguien concilia el extracto. Quien autorizo la entrega no emite su orden (R-SEG-04, AP-CU22-04). El saldo retenido lo decide el servidor desde el fondeo del pozo (2.3.0). Exige ENTREGA_EJECUTAR y, desde 2.3.0, la evidencia step-up de quien emite (`evidenciaMfa`).\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `emitirOrdenDesembolso` |\n| **Ruta** | `POST /api/v1/desembolsos` |\n| **Permiso** | `ENTREGA_EJECUTAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `410`, `201`, `200`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU28-09` | Orden viva existente |\n| `AP-CU28-22` | Pago sin conciliar |\n| `AP-CU28-14` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Emitir la orden de desembolso\n\nUna orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar (R-DES-02). Dos ordenes de la misma entrega es pagar dos veces, y no se descubre hasta que alguien concilia el extracto. Quien autorizo la entrega no emite su orden (R-SEG-04, AP-CU22-04). El saldo retenido lo decide el servidor desde el fondeo del pozo (2.3.0). Exige ENTREGA_EJECUTAR y, desde 2.3.0, la evidencia step-up de quien emite (`evidenciaMfa`).\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `emitirOrdenDesembolso` |\n| **Ruta** | `POST /api/v1/desembolsos` |\n| **Permiso** | `ENTREGA_EJECUTAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU28-09` | Orden viva existente |\n| `AP-CU28-22` | Pago sin conciliar |\n| `AP-CU28-14` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"entregaId\": \"{{entregaId}}\",\n  \"proveedorId\": \"{{proveedorId}}\",\n  \"cuentaDestinoId\": \"{{cuentaDestinoId}}\",\n  \"glosa\": \"glosa-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
@@ -1182,7 +1182,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 201, 401, 403, 409, 410, 422];",
+              "const esperadas = [200, 201, 401, 403, 409, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1370,74 +1370,6 @@
       ]
     },
     {
-      "name": "recibirAvisoDeDesembolso · Recibir el aviso firmado del proveedor de desembolso (unica via a ACREDITADA)",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/desembolsos/avisos/:proveedorCodigo",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "desembolsos",
-            "avisos",
-            ":proveedorCodigo"
-          ],
-          "variable": [
-            {
-              "key": "proveedorCodigo",
-              "value": "{{proveedorCodigo}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            }
-          ]
-        },
-        "description": "## Recibir el aviso firmado del proveedor de desembolso (unica via a ACREDITADA)\n\nRuta PUBLICA (sin sesion de usuario): el proveedor no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, y ese `X-Timestamp` firmado tiene que caer dentro de una ventana de +-5 minutos; se verifica ANTES de leer una sola linea del cuerpo (regla 91.3.2). Firma invalida, ventana vencida, timestamp que no es un entero, o el servicio sin proveedor de desembolso habilitado: `401` generico, sin escribir nada y con un solo motivo por fuera.\nCon firma valida el aviso siempre se responde `200`: `PROCESADO` (la orden pasa a ACREDITADA o queda RETENIDA con incidencia si el monto o la moneda no coinciden; el mismo aviso repetido no acredita dos veces) o `DESCARTADO` (cuerpo ilegible u orden inexistente; sin efecto). Un 4xx haria que el proveedor reintente para siempre un aviso que no se puede aplicar. Nadie mas acredita: el endpoint de anotar la respuesta a mano responde 410.\nEl cuerpo se declara `text/plain` a proposito: la firma exige el byte exacto que mando el proveedor.\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `recibirAvisoDeDesembolso` |\n| **Ruta** | `POST /api/v1/desembolsos/avisos/{proveedorCodigo}` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `200`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401];",
-              "",
-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
-              "    pm.expect(esperadas).to.include(pm.response.code);",
-              "});",
-              "",
-              "pm.test(\"no filtra la traza al cliente\", () => {",
-              "    const cuerpo = pm.response.text();",
-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-              "});",
-              "",
-              "if (pm.response.code === 422) {",
-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
-              "    });",
-              "}",
-              "",
-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
-              "if (pm.response.code < 300) {",
-              "    const cuerpo = pm.response.json();",
-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
-              "            pm.collectionVariables.set(clave, valor);",
-              "        }",
-              "    }",
-              "}",
-              ""
-            ]
-          }
-        }
-      ]
-    },
-    {
       "name": "anotarRespuestaDesembolso · Registrar lo que contesto el proveedor (RETIRADA, responde 410)",
       "request": {
         "method": "POST",
@@ -1489,6 +1421,74 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [200, 410, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "recibirAvisoDelProveedorDeDesembolso · Recibir el aviso firmado del proveedor de desembolso",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/desembolsos/avisos/:proveedor",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "desembolsos",
+            "avisos",
+            ":proveedor"
+          ],
+          "variable": [
+            {
+              "key": "proveedor",
+              "value": "{{proveedor}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Recibir el aviso firmado del proveedor de desembolso\n\nRuta PUBLICA (sin sesion de usuario): el proveedor no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, dentro de una ventana de +-5 minutos, verificada ANTES de leer el cuerpo (regla 91.3.2). Es la UNICA via a ACREDITADA: ninguna persona anota la respuesta del proveedor. Firma invalida, timestamp fuera de ventana o proveedor sin soporte: 401 generico, sin escribir nada. El mismo aviso repetido tiene un solo efecto (la orden ya acreditada no se vuelve a acreditar).\nCon el proveedor deshabilitado (`aportaya.proveedor-desembolso.habilitado`=false, D30) la ruta responde 404.\nEl cuerpo se declara `text/plain`: la firma exige el byte exacto que mando el proveedor.\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `recibirAvisoDelProveedorDeDesembolso` |\n| **Ruta** | `POST /api/v1/desembolsos/avisos/{proveedor}` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `200`, `401`, `404`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 404, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1767,7 +1767,7 @@
       "value": ""
     },
     {
-      "key": "proveedorCodigo",
+      "key": "proveedor",
       "value": ""
     },
     {

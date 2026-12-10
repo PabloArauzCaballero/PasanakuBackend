@@ -6,6 +6,7 @@ import bo.aportaya.nucleofinanciero.dominio.CondicionesDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.CondicionesDeRetiro.Veredicto;
 import bo.aportaya.nucleofinanciero.dominio.CostoDeOperacion;
 import bo.aportaya.nucleofinanciero.dominio.EstadoDeRetiro;
+import bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -39,6 +40,7 @@ public final class SolicitudDeRetiro {
     private final OrdenRetiroRepositorio ordenes;
     private final CU13RetenerSaldo retenciones;
     private final CU40EvaluarLimites limites;
+    private final MonitoreoDeRetiros monitoreo;
     private final Outbox outbox;
     private final Reloj reloj;
     private final Counter retirosSolicitados;
@@ -52,6 +54,7 @@ public final class SolicitudDeRetiro {
             OrdenRetiroRepositorio ordenes,
             CU13RetenerSaldo retenciones,
             CU40EvaluarLimites limites,
+            MonitoreoDeRetiros monitoreo,
             Outbox outbox,
             Reloj reloj,
             Counter retirosSolicitados,
@@ -62,6 +65,7 @@ public final class SolicitudDeRetiro {
         this.ordenes = ordenes;
         this.retenciones = retenciones;
         this.limites = limites;
+        this.monitoreo = monitoreo;
         this.outbox = outbox;
         this.reloj = reloj;
         this.retirosSolicitados = retirosSolicitados;
@@ -187,11 +191,13 @@ public final class SolicitudDeRetiro {
 
         Dinero neto = CostoDeOperacion.netoDeRetiro(entrada.monto(), entrada.costo());
 
-        // H3.S1.M2 / H3.S5.M2: sin alerta de monitoreo, AUTORIZADA automatica en la MISMA
-        // transaccion de creacion — nunca PENDIENTE→PAGADA directo y sin persona de por medio.
-        // Con alerta, EN_REVISION con su motivo hasta que un segundo aprobador la mueva.
-        EstadoDeRetiro estadoInicial =
-                entrada.requiereDobleAprobacion() ? EstadoDeRetiro.EN_REVISION : EstadoDeRetiro.AUTORIZADA;
+        // F2.L4.M01 (ADR-055/P-09, D5): sin doble aprobacion humana. Pasadas las condiciones duras, los limites
+        // por ventana (CU-40) y el step-up, la orden nace AUTORIZADA en la MISMA transaccion de creacion — nunca
+        // PENDIENTE→PAGADA directo. H3.S5.M2 (monitoreo): una alerta NO frena el retiro (no hay quien lo libere):
+        // deja su motivo en la orden para Cumplimiento; si el monitoreo cae, el retiro falla cerrado (no sale).
+        var alerta = monitoreo.evaluar(
+                new MonitoreoDeRetiros.Retiro(cuenta.id(), entrada.instrumentoDestinoId(), entrada.monto()));
+        EstadoDeRetiro estadoInicial = EstadoDeRetiro.AUTORIZADA;
 
         // El orden importa: la retencion ANTES de la orden. Al reves, entre una y
         // otra la persona podria gastar el mismo saldo en otra operacion.
@@ -217,12 +223,11 @@ public final class SolicitudDeRetiro {
                 entrada.costo(),
                 neto,
                 entrada.mfaVerificado(),
-                entrada.requiereDobleAprobacion(),
                 enfriamientoHasta,
+                alerta.map(MonitoreoDeRetiros.Alerta::motivo),
                 entrada.claveIdempotencia(),
                 estadoInicial.name(),
                 entrada.cotizacionId(),
-                entrada.motivoRetencion(),
                 ahora);
 
         outbox.emitir(
@@ -238,9 +243,7 @@ public final class SolicitudDeRetiro {
                         UUID.fromString(ctx.traza().id())));
 
         retirosSolicitados.increment();
-        if (estadoInicial == EstadoDeRetiro.AUTORIZADA) {
-            retirosAutorizados.increment();
-        }
+        retirosAutorizados.increment();
 
         return new CU11RetirarSaldo.SalidaRetiro(
                 ordenId, estadoInicial.name(), entrada.costo(), neto, retencion.retencionId());

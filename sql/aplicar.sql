@@ -51,6 +51,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/preferencia_notificacion.sql
 \ir 10_tablas/01_identidad_usuarios/reputacion_usuario.sql
 \ir 10_tablas/01_identidad_usuarios/solicitud_baja.sql
+\ir 10_tablas/01_identidad_usuarios/progreso_tutorial.sql
 \ir 10_tablas/01_identidad_usuarios/politica_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/expediente_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/evidencia_medida_cuenta.sql
@@ -454,6 +455,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 
 -- 2d''') L2.S1.M2: contract — quita las tablas de subastas y cesion de entregas (aborta si tienen filas).
 \ir 15_infra/contract_l2s1m2_subastas.sql
+
+-- 2d4) F2.L4.M01: contract — quita la doble aprobacion de retiros (aborta si queda una orden EN_REVISION).
+\ir 15_infra/contract_f2l4m01_doble_aprobacion.sql
 
 -- 3) Claves foráneas (después de todas las tablas)
 \ir 20_claves/01_identidad_usuarios.sql

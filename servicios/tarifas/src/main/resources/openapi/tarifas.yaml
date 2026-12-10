@@ -18,6 +18,8 @@
 #   AP-CU30-03  COTIZACION_VENCIDA     · el precio que se acepta tiene que ser el visto
 #   AP-CU30-04  METODO_INCOHERENTE     · metodo de calculo sin sus valores (R-TAR-03).
 #                                        No esta en el CU: lo exige ck_concepto_metodo
+#   AP-CU30-06  DESCUENTO_NO_ADMITIDO  · D21 (H3.S8.M3): la comision es un porcentaje unico, sin descuentos ni exenciones;
+#                                        solo pasa el que viene de un segmento resuelto por CU-36 (precio diferenciado)
 #   AP-CU30-05  TIPO_DE_CAMBIO_NO_DISPONIBLE · el importe viene en otra moneda que la del tarifario y no hay
 #                                        tipo de cambio OFICIAL (BCB) valido: sin cotizacion, de otra fuente, futura
 #                                        o vencida. No se cobra con un valor inventado (D14, 2026-12-08)
@@ -28,6 +30,7 @@
 #   AP-CU31-01  DEVENGO_DUPLICADO      · ese hecho ya devengo esa comision (R-TAR-04)
 #   AP-CU31-02  COTIZACION_VENCIDA     · hay que recalcular antes de devengar
 #   AP-CU31-03  COBRO_FALLIDO          · tras los reintentos pasa a cuenta por cobrar
+#   AP-CU31-05  EXENCION_NO_ADMITIDA   · D21: sin descuentos ni exenciones (descuento > 0 o exentoTotal)
 #   AP-CU31-04  SIN_CUENTA_DE_INGRESO  · el concepto no tiene cuenta contable mapeada
 #
 # CU-32 · Emitir factura electronica
@@ -40,6 +43,8 @@
 #   AP-CU33-01  EXCEDE_LO_COBRADO      · contra lo YA devuelto, no contra lo cobrado
 #   AP-CU33-02  DEVENGO_NO_COBRADO     · no hay nada que devolver
 #   AP-CU33-03  FACTURA_SIN_ENVIAR     · primero se envia la offline, despues la nota
+#   AP-CU33-04  MISMA_PERSONA          · quien solicito la devolucion no la autoriza (cuatro ojos, R-TAR-22)
+#   AP-CU33-05  DEVOLUCION_NO_AUTORIZABLE · no existe o no esta SOLICITADA
 #
 # CU-34 · Publicar un tarifario nuevo con preaviso
 #   AP-CU34-01  PREAVISO_NO_CUMPLIDO   · falta el plazo de aviso (R-TAR-08)
@@ -70,10 +75,16 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 2.0.0
+  version: 3.0.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.1.0 (2026-12-10) · D21, H3.S8.M3 (Pablo, a confirmar): «sin descuentos ni exenciones». `cotizarComision` rechaza con 422
+    `AP-CU30-06` un `descuento` mayor que cero (salvo el de un segmento resuelto por CU-36), y `devengarComision` con 422 `AP-CU31-05` un `descuento` mayor que cero o
+    `exentoTotal = true`; antes se aceptaban y rebajaban el precio. COMPATIBLE EN FORMA (los campos siguen en el esquema,
+    descritos como RETIRADOS; lo que cambia es el rechazo): se quitan en la proxima version mayor, fecha de retiro 2027-03-01.
 
 
     1.1.0 (2026-12-02) · EJEC-7b (B-10, regla 91.1.2): `moneda` al lado de los importes que viajaban sin ella
@@ -98,6 +109,22 @@ info:
     liquidacion que se cierra: los totales salen solo de esa moneda y el cuadre es contra el saldo del mayor en esa
     moneda. Idempotente por (periodo, moneda). 422 AP-CU35-06 queda solo para el pedido sin `moneda` en un mes con
     varias. Sin campos nuevos ni quitados: cambio compatible (lo que antes era siempre 422 ahora cierra con `moneda`).
+
+    3.0.0 (2026-12-10) · dec7 H1.S1.M3 (cuatro ojos reales, P-13, regla 90.1.2): la devolucion de una comision son DOS actos de DOS
+    personas con su propio token. INCOMPATIBLE: `devolverComision` (POST /comisiones/{devengoId}/devoluciones) pasa a
+    `solicitarDevolucionDeComision` y ya NO ejecuta: crea la devolucion en estado SOLICITADA (201 `SalidaSolicitudDevolucion`)
+    y no emite nota ni mueve plata; `EntradaDevolucion.autorizadaPor` SALE del contrato (quien solicita es el actor del
+    token). Nueva `autorizarDevolucionDeComision` (POST /comisiones/devoluciones/{devolucionId}/autorizacion): la autoriza
+    OTRA persona, y recien ahi se devuelve y se emite la nota de credito (200 `SalidaDevolucion`, como antes). Quien
+    solicito y autoriza es 422 AP-CU33-04; autorizar de nuevo una ya ejecutada devuelve la misma respuesta sin repetir
+    nada. Sin consumidores del v2 en el repo (solo el catalogo de operaciones): no hay convivencia de versiones.
+    Supuesto a confirmar con Pablo: cuatro ojos = solicitante distinto del autorizante, en dos peticiones.
+
+
+    2.1.0 (2026-12-10) · dec7 H1.S1.M4 (regla 91.1.4): `publicarTarifario` acepta la cabecera `Idempotency-Key` OPCIONAL.
+    Con la misma clave devuelve la version ya publicada (201 con el mismo `tarifarioNuevoId`) y no clona otra ni emite otro
+    `tarifas.tarifario_en_preaviso`. Sin la cabecera todo sigue igual: cambio compatible.
+
 
     2.0.0 (2026-12-09) · H1.S2.M1 (F1.L5.M28, regla 96.2.2): `EntradaPublicacion.aprobadoPor` sale del contrato
     (estaba `deprecated` con retiro 2027-02-28). CAMBIO INCOMPATIBLE: un cuerpo que lo traiga, aunque nombre al
@@ -229,14 +256,15 @@ paths:
 
   /comisiones/{devengoId}/devoluciones:
     post:
-      operationId: devolverComision            # CU-33
-      summary: Devolver una comision y emitir la nota de credito
+      operationId: solicitarDevolucionDeComision   # CU-33, primer acto (cuatro ojos)
+      summary: Solicitar la devolucion de una comision
       description: >-
-        La plata y el papel van atados. La factura NUNCA se edita (R-TAR-10): se emite
-        una nota de credito con su propio CUF. El limite se mide contra lo ya devuelto.
-        B-02 · R-TAR-18: la Idempotency-Key se persiste con la devolucion. Reintentar con la misma clave sobre el
-        mismo devengo devuelve la MISMA devolucion (mismo devolucionId y nota, disponibleRestante de hoy) sin devolver
-        ni emitir nada otra vez; la misma clave con otro monto u otra persona es 422 AP-CU33-01.
+        Primer acto de dos (P-13): crea la devolucion en estado SOLICITADA con quien la pide (el actor del token). No
+        devuelve plata ni emite documento: eso ocurre cuando OTRA persona la autoriza (`autorizarDevolucionDeComision`).
+        El limite se mide contra lo ya devuelto y la factura debe poder llevar su nota de credito, igual que antes.
+        B-02 · R-TAR-18: la Idempotency-Key se persiste con la solicitud. Reintentar con la misma clave sobre el mismo
+        devengo devuelve la MISMA solicitud (mismo devolucionId); la misma clave con otro monto u otra persona es 422
+        AP-CU33-01.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
         - name: devengoId
@@ -249,8 +277,31 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaDevolucion' }
       responses:
+        '201':
+          description: Devolucion solicitada, a la espera de que otra persona la autorice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaSolicitudDevolucion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /comisiones/devoluciones/{devolucionId}/autorizacion:
+    post:
+      operationId: autorizarDevolucionDeComision   # CU-33, segundo acto (cuatro ojos)
+      summary: Autorizar la devolucion de una comision y emitir la nota de credito
+      description: >-
+        Segundo acto: lo hace OTRA persona, con su propio token (REVERSO_AUTORIZAR). Recien aca se devuelve y se emite
+        la nota de credito (la factura NUNCA se edita, R-TAR-10). Quien solicito la misma devolucion es 422 AP-CU33-04.
+        Es idempotente por estado: autorizar otra vez una ya ejecutada devuelve la misma respuesta (mismo
+        devolucionId y nota) sin devolver ni emitir nada otra vez, por eso no lleva Idempotency-Key. Se vuelve a
+        comprobar el tope contra lo ya devuelto: 422 AP-CU33-01.
+      parameters:
+        - name: devolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
         '200':
-          description: Devolucion ejecutada, con su nota de credito si habia factura
+          description: Devolucion ejecutada, con su nota de credito
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDevolucion' }
@@ -301,6 +352,8 @@ paths:
     post:
       operationId: publicarTarifario           # CU-34
       summary: Publicar la version siguiente de un tarifario
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotenciaOpcional'
       description: >-
         Un incremento no entra sin preaviso cumplido (R-TAR-08). El anterior no se
         borra: queda SUSTITUIDO con su vigencia cerrada, porque poder decir que se
@@ -606,6 +659,14 @@ paths:
 
 components:
   parameters:
+    ClaveIdempotenciaOpcional:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: >-
+        Opcional (cambio aditivo): con la misma clave, un reintento devuelve el recurso que ya se creo y no
+        crea otro. Sin clave la operacion se comporta como antes. La clave se valida ANTES de escribir.
+      schema: { type: string, format: uuid }
     ClaveIdempotencia:
       name: Idempotency-Key
       in: header
@@ -648,7 +709,7 @@ components:
           type: [string, 'null']
           format: uuid
           description: si viene y el grupo tiene tarifa congelada, manda el snapshot (R-TAR-07)
-        descuento: { $ref: '#/components/schemas/Dinero' }
+        descuento: { allOf: [{ $ref: '#/components/schemas/Dinero' }], description: 'RETIRADO (D21): un descuento mayor que cero se rechaza con AP-CU30-06.' }
         segmentoCodigo:
           type: [string, 'null']
           description: >-
@@ -683,11 +744,11 @@ components:
         referenciaId:      { type: string, format: uuid }
         usuarioObligadoId: { type: string, format: uuid }
         grupoId:   { type: [string, 'null'], format: uuid }
-        descuento: { $ref: '#/components/schemas/Dinero' }
+        descuento: { allOf: [{ $ref: '#/components/schemas/Dinero' }], description: 'RETIRADO (D21): un descuento mayor que cero se rechaza con AP-CU31-05.' }
         exentoTotal:
           type: boolean
           default: false
-          description: exencion del 100%; se devenga en cero y queda quien lo autorizo
+          description: RETIRADO (D21). true se rechaza con AP-CU31-05; ya no hay exenciones
     SalidaDevengo:
       type: object
       additionalProperties: false
@@ -747,7 +808,7 @@ components:
     EntradaDevolucion:
       type: object
       additionalProperties: false
-      required: [motivo, detalle, monto, forma, autorizadaPor]
+      required: [motivo, detalle, monto, forma]
       properties:
         motivo:
           type: string
@@ -761,10 +822,13 @@ components:
           type: [string, 'null']
           format: uuid
           description: obligatorio cuando nace de un reclamo favorable con monto (R-CON-04)
-        autorizadaPor:
-          type: string
-          format: uuid
-          description: quien autoriza no es quien ejecuta (R-SEG-04)
+    SalidaSolicitudDevolucion:
+      type: object
+      additionalProperties: false
+      required: [devolucionId, estado]
+      properties:
+        devolucionId: { type: string, format: uuid }
+        estado:       { type: string, enum: [SOLICITADA, EJECUTADA] }
     SalidaDevolucion:
       type: object
       additionalProperties: false

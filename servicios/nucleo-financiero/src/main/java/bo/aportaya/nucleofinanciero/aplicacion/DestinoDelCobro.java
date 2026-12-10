@@ -16,7 +16,7 @@ enum DestinoDelCobro {
     GRUPO("SALDO_GRUPOS", "El grupo", "La billetera del grupo", "APORTE_A_GRUPO", "Aporte cobrado, pago "),
     FONDO_GARANTIA(
             // La misma cuenta lógica que usa garantia para sus coberturas.
-            "RESERVA_RESPALDO",
+            "FONDO_DE_GARANTIA",
             "El fondo de garantia",
             "La billetera del fondo de garantia",
             "RECARGO_MORA",

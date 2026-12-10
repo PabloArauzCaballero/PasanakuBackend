@@ -11,11 +11,10 @@ import type { ProgresoDeTutorial } from '@aportaya/tutoriales/tipos'
  * `docs/Frontend/Motor de tutoriales.md` §11 (`GET`, `PUT` y `DELETE` sobre
  * `/identidad/tutoriales/progreso`).
  *
- * Está escrito, tipado y probado, pero **no está enchufado**: el servicio `identidad`
- * todavía no expone esas operaciones, así que `app.config.ts` provee `AlmacenLocal`.
- * El día que el contrato exista y se regenere `clientes/angular/identidad`, esto se
- * enciende cambiando UN `provide` — y los tipos de acá se reemplazan por los generados,
- * que es la regla del proyecto (invariante 2: los tipos salen del contrato).
+ * **Enchufado desde dec6**: `identidad` expone esas operaciones (`identidad.yaml` 1.5.0) y
+ * `proveerTutoriales()` provee este almacén. Los tipos de acá se reemplazan por los
+ * generados cuando exista `clientes/angular/identidad` (invariante 2: los tipos salen del
+ * contrato); hasta entonces el contrato de pruebas (`almacen-remoto.spec.ts`) los ata.
  *
  * El servidor decide de quién es el progreso por el token; el cliente **nunca** manda
  * un identificador de usuario, justamente para que nadie pueda escribir el avance de

@@ -55,7 +55,7 @@ RE_AJENO = re.compile(r"(?i)\b(ajen[oa]s?|intruso|otro ?usuari[oa]|otra ?persona
 
 # Actor ajeno con otros nombres habituales y el error que lo rechaza sin contar si el recurso existe.
 RE_EXTRANO = re.compile(r"(?i)\b(extran[oa]s?|extra\u00f1[oa]s?|forastero|noMiembro|sinAcceso)\b")
-RE_DENEGADO = re.compile(r"NoEncontrado|RecursoNoEncontrado|AccesoDenegado|NoEsDelGrupo|NoAutorizado|isForbidden\(\)|isNotFound\(\)")
+RE_DENEGADO = re.compile(r"ConversacionNoVisible|ErrorDeSocio|NoEncontrado|RecursoNoEncontrado|AccesoDenegado|NoEsDelGrupo|NoAutorizado|isForbidden\(\)|isNotFound\(\)")
 # Llamadas del controlador que NO son un caso de uso (construcci\u00f3n de la respuesta, sesi\u00f3n, etc.).
 RUIDO = {
     "getObject", "actual", "ok", "status", "body", "build", "of", "map", "toList", "stream", "getValue", "orElseThrow",
@@ -79,8 +79,20 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     ("inversiones", "listarComprobantesDeInversion"): ("CU123Test.java", "posicionAjena"),
     ("aportes", "pagarCuotaConSaldo"): ("PagoConSaldoWebTest.java", "obligacionAjena"),
     ("aportes", "recibirWebhookPasarela"): ("PagosEnrutamientoYWebhookWebTest.java", "webhookFirmaInvalida"),
-    ("entregas", "recibirAvisoDeDesembolso"): ("AvisoDeDesembolsoWebTest.java", "invalidos"),
+    ("entregas", "recibirAvisoDelProveedorDeDesembolso"): ("AvisoDelProveedorWebTest.java", "firmaInvalida"),
     ("nucleo-financiero", "consultarCuentaBancariaDeSocio"): ("CU149CuentaDelNegocioTest.java", "cuentaDeSocioAjeno"),
+    # 404 igual que una conversacion inexistente (D4): la prueba mockea el caso de uso y lee el estado HTTP; el rechazo
+    # real contra la base lo prueban CU153LecturaTest / CU153ReanudacionTest (ConversacionNoVisible con un actor ajeno).
+    ("conversaciones", "marcarLectura"): ("TiempoRealWebTest.java", "lecturaDeAjena"),
+    ("conversaciones", "listarEventosDeConversacion"): ("TiempoRealWebTest.java", "eventosDeAjena"),
+    # grupos: el organizador de OTRO grupo no decide ni ve la cola (CU68, contra la base real); quien no participa del
+    # grupo del acuerdo no vota (422 «No participas de ese grupo», el controlador no llega al caso de uso).
+    ("grupos", "listarSolicitudesDeIngreso"): ("CU68AceptarIngresoTest.java", "cola"),
+    ("grupos", "proponerAdmision"): ("CU68AceptarIngresoTest.java", "ajenoNoDecide"),
+    ("grupos", "votarAcuerdo"): ("AcuerdosControllerWebTest.java", "quienNoParticipaNoVota"),
+    ("grupos", "invitarAlGrupo"): ("CU69InvitarAjenoTest.java", "emisorAjenoNoInvita"),
+    ("publicidad", "cargarImportacionDeCatalogo"): ("ImportacionDeCatalogoWebTest.java", "cargarRechazos"),
+    ("publicidad", "descargarDocumentoDeSocio"): ("DocumentoDeSocioWebTest.java", "descargar"),
 }
 
 EXCEPCIONES: dict[tuple[str, str], str] = {
@@ -95,7 +107,49 @@ EXCEPCIONES: dict[tuple[str, str], str] = {
     ("transparencia", "verificarCertificado"): "@Publico CU-75: un certificado se verifica desde afuera",
     ("garantia", "devolverFondo"): "retirada (410 incondicional, AP-CU29-06): el controlador lanza antes de leer nada; la dispara el sistema",
     ("aportes", "cobroDeCuotaRetirado"): "retirada (410 incondicional, D28, AP-CU21-11): el controlador lanza sin leer la obligacion",
+    # H2.S1.M4 (dec7): operaciones de backoffice o de servicio cuyo recurso NO tiene titular (objetos de la empresa:
+    # roles, usuarios internos, documentos contables, catalogos, expedientes de cumplimiento). Cada una se verifico
+    # en su controlador: el UNICO limite es el permiso (`@Permiso`), que SeguridadWebTest ya prueba para toda ruta.
+    # Supuesto a confirmar con Pablo: si alguna debe acotarse ademas por organizacion o por area, deja de ser excepcion.
+    ("identidad", "actualizarUsuarioInterno"): "usuario INTERNO de la empresa; sin titular externo: lo acota USUARIOS_INTERNOS_GESTIONAR",
+    ("identidad", "desbloquearUsuarioInterno"): "usuario INTERNO de la empresa; sin titular externo: lo acota USUARIOS_INTERNOS_GESTIONAR",
+    ("identidad", "editarRol"): "rol del catalogo interno de la empresa; lo acota ROLES_INTERNOS_GESTIONAR",
+    ("identidad", "retirarRol"): "rol del catalogo interno de la empresa; lo acota ROLES_INTERNOS_GESTIONAR",
+    ("identidad", "revocarAccesoDeSocio"): "llamada de SERVICIO (SERVICIO_PUBLICIDAD): ningun participante la invoca",
+    ("erp", "aprobarPresupuesto"): "documento contable de la empresa; sin titular: lo acota CONTABILIDAD_ERP_PRESUPUESTO",
+    ("erp", "aprobarOrdenDeCompra"): "documento contable de la empresa; sin titular: lo acota CONTABILIDAD_ERP_COMPRAS",
+    ("erp", "registrarCobro"): "cuenta por cobrar de la empresa; sin titular: lo acota CONTABILIDAD_ERP_COBRAR",
+    ("erp", "depreciarActivo"): "activo fijo de la empresa; sin titular: lo acota CONTABILIDAD_ERP_ACTIVOS_FIJOS",
+    ("erp", "validarPlantillaDeAsiento"): "plantilla contable de la empresa; lectura acotada por CONTABILIDAD_ERP_REPORTES",
+    ("cumplimiento", "reportarIncidente"): "incidente de seguridad de la empresa; lo acota RESPONSABLE_SEGURIDAD",
+    ("cumplimiento", "notificarTitulares"): "incidente de seguridad de la empresa; lo acota RESPONSABLE_SEGURIDAD",
+    ("cumplimiento", "responderRequerimientoDeAutoridad"): "requerimiento de la autoridad a la empresa; lo acota OFICIAL_CUMPLIMIENTO",
+    ("cumplimiento", "consultarCribado"): "cribado de una contraparte comercial (sin nombres ni NIT); lo acota SERVICIO_PUBLICIDAD u OFICIAL_CUMPLIMIENTO",
+    ("cumplimiento", "resolverCribado"): "cribado de una contraparte comercial; lo acota OFICIAL_CUMPLIMIENTO",
+    ("auditoria", "actualizarEstadoElementoCatalogo"): "catalogo operativo de la empresa; lo acota CATALOGO_EDITAR",
+    ("auditoria", "ejecutarReporte"): "definicion de reporte de la empresa; lo acota AUDITORIA_LEER",
+    ("auditoria", "guardarFichaDeGobierno"): "ficha del catalogo de datos (metadatos del esquema); lo acota CATALOGO_DATOS_EDITAR",
+    ("auditoria", "revisarColumna"): "ficha del catalogo de datos (metadatos del esquema); lo acota CATALOGO_DATOS_EDITAR",
+    ("grupos", "resolverAdmision"): "decision de BACKOFFICE (ADMIN_PLATAFORMA) sobre la bandeja de todos los grupos; la regla propia (no decide la suya) la prueba CU68AceptarIngresoTest#backofficeNoDecideLaSuya",
+    ("grupos", "sustituirAdministrador"): "decision de BACKOFFICE (ADMIN_PLATAFORMA) sobre cualquier grupo: es la salida cuando el administrador no responde",
+    ("tarifas", "proponerVersionDeParametro"): "parametro financiero de la empresa; lo acota TARIFARIO_ADMINISTRAR (y cuatro ojos en CU-132)",
     ("grupos", "consultarPaqueteDelSorteo"): "@Publico CU-61: el paquete del sorteo es publico por diseno",
+    # D-dec7 (supuesto a confirmar con Pablo): operaciones de back-office por PERMISO sobre datos de la empresa
+    # (ERP contable, catalogo de datos, tarifario, expedientes de cumplimiento). El recurso no tiene titular persona
+    # ni grupo: el control es el permiso (BFLA), no la propiedad del objeto (BOLA). Verificado en cada controlador.
+    ("erp", "aprobarPresupuesto"): "ERP de la empresa: lo acota CONTABILIDAD_ERP_PRESUPUESTO; el presupuesto no es de una persona",
+    ("erp", "aprobarOrdenDeCompra"): "ERP de la empresa: lo acota CONTABILIDAD_ERP_COMPRAS; la orden no es de una persona",
+    ("erp", "registrarCobro"): "ERP de la empresa: lo acota CONTABILIDAD_ERP_COBRAR; la cuenta por cobrar es de un tercero contable, no de un usuario",
+    ("erp", "depreciarActivo"): "ERP de la empresa: lo acota CONTABILIDAD_ERP_ACTIVOS_FIJOS; el activo es de la empresa",
+    ("erp", "validarPlantillaDeAsiento"): "ERP de la empresa: lo acota CONTABILIDAD_ERP_REPORTES; la plantilla no tiene titular",
+    ("auditoria", "actualizarEstadoElementoCatalogo"): "catalogo operativo: lo acota CATALOGO_EDITAR (o AUDITORIA_GESTIONAR/SISTEMAS_ADMIN); sin datos de personas",
+    ("auditoria", "guardarFichaDeGobierno"): "ficha del catalogo de datos (metadatos del esquema): lo acota CATALOGO_DATOS_EDITAR; sin datos de personas",
+    ("auditoria", "revisarColumna"): "revision de una columna del catalogo de datos: lo acota CATALOGO_DATOS_EDITAR; sin datos de personas",
+    ("tarifas", "proponerVersionDeParametro"): "parametro del tarifario de la empresa: lo acota TARIFARIO_ADMINISTRAR; sin titular",
+    ("cumplimiento", "reportarIncidente"): "incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD; el incidente no es de una persona",
+    ("cumplimiento", "notificarTitulares"): "incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD (el incidente no es de una persona)",
+    ("cumplimiento", "responderRequerimientoDeAutoridad"): "requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO",
+    ("cumplimiento", "resolverCribado"): "cola de cribados del oficial: lo acota OFICIAL_CUMPLIMIENTO; el oficial resuelve toda la cola por diseno (91.4)",
 }
 
 

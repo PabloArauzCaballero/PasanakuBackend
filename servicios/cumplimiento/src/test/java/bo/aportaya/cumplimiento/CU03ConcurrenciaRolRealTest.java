@@ -58,7 +58,7 @@ class CU03ConcurrenciaRolRealTest extends EscenarioDeConcurrenciaPep {
             // REV-6 R6-14: las entradas se arman ANTES de la barrera. Armarlas adentro creaba dos usuarios en el hilo
             // de
             // CU-02 y lo atrasaba siempre: la declaracion ganaba las 20 y «ambos escriben» nunca ocurria.
-            var pedido = elevacion(persona.usuarioId(), "CONTINUA", PAPELES_REFORZADA, true);
+            var pedido = elevacion(persona.usuarioId(), "CONTINUA", PAPELES_REFORZADA);
             var operador = analista();
             var declaracion = pepNacional(persona.usuarioId());
             var fallas = aLaVez(
@@ -113,7 +113,6 @@ class CU03ConcurrenciaRolRealTest extends EscenarioDeConcurrenciaPep {
                 dslFixtura,
                 vieja,
                 fixtura.usuario(),
-                Optional.empty(),
                 OffsetDateTime.now(ZoneOffset.UTC).minusDays(29));
         // La persona queda PEP despues (sin pasar por CU-03, que ya abriria la REFORZADA por su cuenta).
         new DeclaracionPepRepositorio()
@@ -128,10 +127,15 @@ class CU03ConcurrenciaRolRealTest extends EscenarioDeConcurrenciaPep {
 
         // Antes: `elevarTipo` reetiquetaba TODAS sus diligencias; la vieja COMPLETA de un revisor violaba R-UIF-10 →
         // 500.
-        var salida = comoServicio(
-                () -> diligenciaCU.ejecutar(elevacion(persona, "REFORZADA", PAPELES_REFORZADA, true), analista()));
+        var primero = analista();
+        var salida =
+                comoServicio(() -> diligenciaCU.ejecutar(elevacion(persona, "REFORZADA", PAPELES_REFORZADA), primero));
 
-        assertThat(salida.estado()).isEqualTo("COMPLETA");
+        // dec6: un PEP queda esperando a OTRA persona; la primera firma es la del token del analista.
+        assertThat(salida.estado()).isEqualTo("PENDIENTE_2DA");
+        var segundo = analista();
+        var completa = comoServicio(() -> segundaRevisionCU.ejecutar(salida.diligenciaId(), segundo));
+        assertThat(completa.estado()).isEqualTo("COMPLETA");
         assertThat(dslFixtura
                         .fetchOne(
                                 "SELECT string_agg(tipo || ':' || estado || ':dos=' || (segunda_revision_por IS NOT NULL), ',' ORDER BY iniciada_en) FROM cumplimiento.debida_diligencia WHERE usuario_id = ?",

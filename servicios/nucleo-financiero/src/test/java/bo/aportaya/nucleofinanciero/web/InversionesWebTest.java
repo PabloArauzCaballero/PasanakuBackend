@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRetiros;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado;
@@ -43,9 +42,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * negativa de autorizacion: son operaciones de servicio a servicio, un usuario final con {@code BILLETERA_OPERAR}
  * recibe 403 y el caso de uso nunca se invoca. Las formas del cuerpo son las que arma {@code LibroPorHttp}.
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import({FondeoDeLaBilletera.class, MocksDeLecturaDeRecargas.class})
 @MockitoBean(types = {CU13LiberarRetencionDelMercado.class, RecargasConProveedor.class, ConsultarRetiro.class})
 class InversionesWebTest {
@@ -101,9 +98,6 @@ class InversionesWebTest {
 
     @MockitoBean
     private SegundoFactor segundoFactor;
-
-    @MockitoBean
-    private BandejaDeRetiros bandeja;
 
     @MockitoBean
     private bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion cotizaciones;

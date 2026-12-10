@@ -1,36 +1,37 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
 import bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros;
-import bo.aportaya.plataforma.dominio.Dinero;
 import java.math.BigDecimal;
 import java.util.Optional;
-import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * La regla de monitoreo de retiros que hoy hay cargada: un monto de alerta del ENTORNO. Es un valor PROVISIONAL sin
- * fuente de Cumplimiento (regla 97.5.4; se confirma con H3.S8.M7): el que ya regia como umbral de doble aprobacion
- * ({@code 5000.00}) pasa a ser el de la ALERTA. Sin valor cargado no hay regla de monto: el retiro sigue pasando por los
- * demas controles (segundo factor, cuenta verificada, enfriamiento, encaje y limites) y no se inventa un umbral.
- *
- * <p>Cuando Cumplimiento firme las reglas de {@code regla_monitoreo_lft}, esta clase se reemplaza por quien las lea.
+ * El monitoreo que rige hasta que Cumplimiento firme sus reglas (regla 97.5.4: los umbrales son parametros
+ * regulatorios sin fuente en el repositorio). Una sola regla: el monto en o por encima de
+ * {@code aportaya.retiro.monitoreo.monto-alto-desde} es una alerta {@code MONTO_ALTO}. Sin esa clave (el valor por
+ * defecto) no hay umbral y nunca alerta: no se inventa un monto. La alerta no frena el retiro (F2.L4.M01).
  */
 @Component
 public class MonitoreoDeRetirosPorMonto implements MonitoreoDeRetiros {
 
-    private final Optional<BigDecimal> montoDeAlerta;
+    private final BigDecimal desde;
 
-    public MonitoreoDeRetirosPorMonto(@Value("${aportaya.retiro.monitoreo.monto-de-alerta:}") String montoDeAlerta) {
-        this.montoDeAlerta = montoDeAlerta == null || montoDeAlerta.isBlank()
-                ? Optional.empty()
-                : Optional.of(new BigDecimal(montoDeAlerta.trim()));
+    /** Sin umbral: nunca alerta. */
+    public MonitoreoDeRetirosPorMonto() {
+        this.desde = null;
+    }
+
+    @Autowired
+    public MonitoreoDeRetirosPorMonto(@Value("${aportaya.retiro.monitoreo.monto-alto-desde:}") String desde) {
+        this.desde = desde == null || desde.isBlank() ? null : new BigDecimal(desde.trim());
     }
 
     @Override
-    public Optional<Alerta> evaluar(UUID cuentaBilleteraId, Dinero monto) {
-        return montoDeAlerta
-                .filter(desde -> monto.monto().compareTo(desde) >= 0)
-                .map(desde -> new Alerta(Alerta.ALERTA_DE_MONITOREO));
+    public Optional<Alerta> evaluar(Retiro retiro) {
+        return desde != null && retiro.monto().monto().compareTo(desde) >= 0
+                ? Optional.of(new Alerta(Alerta.MONTO_ALTO))
+                : Optional.empty();
     }
 }

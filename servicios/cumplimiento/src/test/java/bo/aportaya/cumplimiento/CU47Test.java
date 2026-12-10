@@ -27,6 +27,10 @@ class CU47Test extends BaseDeCumplimiento {
         producto = "pasanaku-" + UUID.randomUUID().toString().substring(0, 8);
         ctx = ContextoSesion.de(
                 fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        // El quorum es un hecho del servidor: el acta citada existe y se cerro con quorum (dec6).
+        gobiernoFixtura.actaNumerada("ACTA-1", true);
+        gobiernoFixtura.actaNumerada("ACTA-2026-04", true);
+        gobiernoFixtura.actaNumerada("ACTA-SIN-QUORUM", false);
         // La licencia de funcionamiento, con RETIRO dentro del alcance autorizado.
         dsl.execute("DELETE FROM catalogo.licencia_regulatoria");
         fixtura.licencia(
@@ -63,8 +67,8 @@ class CU47Test extends BaseDeCumplimiento {
         var evaluacion = transaccion.execute(t -> productoCU.evaluar(
                 entrada(losCuatroFactores(), Map.of(0, List.of("KYC reforzado antes de operar")), false), ctx));
 
-        var aprobada = transaccion.execute(t ->
-                productoCU.aprobar(new EntradaAprobacion(evaluacion.evaluacionId(), true, false, "ACTA-2026-04"), ctx));
+        var aprobada = transaccion.execute(
+                t -> productoCU.aprobar(new EntradaAprobacion(evaluacion.evaluacionId(), "ACTA-2026-04"), ctx));
 
         // HUECO: el catalogo de estados no tiene 'VIGENTE' —admite APROBADA, BORRADOR,
         // EN_EVALUACION y RECHAZADA—, asi que lo mas cerca que la base llega es
@@ -111,8 +115,8 @@ class CU47Test extends BaseDeCumplimiento {
         var evaluacion = transaccion.execute(
                 t -> productoCU.evaluar(entrada(losCuatroFactores(), Map.of(0, List.of("KYC reforzado")), true), ctx));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> productoCU.aprobar(
-                        new EntradaAprobacion(evaluacion.evaluacionId(), true, false, "ACTA-1"), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> productoCU.aprobar(new EntradaAprobacion(evaluacion.evaluacionId(), "ACTA-1"), ctx)))
                 .hasMessageContaining("no objecion");
 
         // HUECO: ck_evaluacion_no_objecion vigila un estado 'VIGENTE' que el catalogo no
@@ -131,8 +135,7 @@ class CU47Test extends BaseDeCumplimiento {
     void criterio4() {
         var primera = transaccion.execute(
                 t -> productoCU.evaluar(entrada(losCuatroFactores(), Map.of(0, List.of("KYC reforzado")), false), ctx));
-        transaccion.execute(
-                t -> productoCU.aprobar(new EntradaAprobacion(primera.evaluacionId(), true, false, "ACTA-1"), ctx));
+        transaccion.execute(t -> productoCU.aprobar(new EntradaAprobacion(primera.evaluacionId(), "ACTA-1"), ctx));
 
         var segunda = transaccion.execute(t -> productoCU.evaluar(
                 entrada(losCuatroFactores(), Map.of(0, List.of("KYC reforzado y monitoreo")), false), ctx));
@@ -229,7 +232,7 @@ class CU47Test extends BaseDeCumplimiento {
     void eventoDuplicadoYFueraDeOrden() {
         var evaluacion = transaccion.execute(
                 t -> productoCU.evaluar(entrada(losCuatroFactores(), Map.of(0, List.of("KYC reforzado")), false), ctx));
-        var aprobacion = new EntradaAprobacion(evaluacion.evaluacionId(), true, false, "ACTA-1");
+        var aprobacion = new EntradaAprobacion(evaluacion.evaluacionId(), "ACTA-1");
 
         transaccion.execute(t -> productoCU.aprobar(aprobacion, ctx));
         // La segunda aprobacion llega tarde: ya no esta en borrador.

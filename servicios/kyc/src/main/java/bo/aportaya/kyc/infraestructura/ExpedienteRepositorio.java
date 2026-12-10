@@ -50,9 +50,10 @@ public class ExpedienteRepositorio {
             DSLContext dsl, UUID usuarioId, org.jooq.TableField<?, String> columna, ArchivoGuardado archivo) {
         int filas = dsl.update(VERIFICACION_KYC)
                 .set(columna, archivo.clave().toString())
-                .where(VERIFICACION_KYC.USUARIO_ID.eq(usuarioId))
+                .where(VERIFICACION_KYC.USUARIO_ID.eq(usuarioId).and(sinDecisionTomada(usuarioId)))
                 .execute();
         if (filas == 0) {
+            rechazarSiYaSeDecidio(dsl, usuarioId);
             throw new ErrorDeDominio("Todavia no hay un expediente abierto para esa persona");
         }
     }
@@ -70,9 +71,37 @@ public class ExpedienteRepositorio {
         if (guardarHash) {
             paso = paso.set(DOCUMENTO_IDENTIDAD.HASH_ARCHIVO, archivo.hashSha256());
         }
-        int filas = paso.where(DOCUMENTO_IDENTIDAD.USUARIO_ID.eq(usuarioId)).execute();
+        int filas = paso.where(DOCUMENTO_IDENTIDAD.USUARIO_ID.eq(usuarioId).and(sinDecisionTomada(usuarioId)))
+                .execute();
         if (filas == 0) {
+            rechazarSiYaSeDecidio(dsl, usuarioId);
             throw new ErrorDeDominio("Todavia no hay un documento cargado para esa persona");
+        }
+    }
+
+    /** Estados en los que el expediente ya tiene decision: la evidencia deja de aceptar fotos. */
+    private static final java.util.List<String> DECIDIDOS = java.util.List.of("APROBADA", "RECHAZADA", "VENCIDA");
+
+    /**
+     * IDCU-SEG-086 (F1.L4.M20): la precondicion va en el UPDATE, no en un SELECT previo — una foto no
+     * reemplaza la evidencia de un expediente ya decidido. Una recaptura abre una verificacion nueva.
+     */
+    private static org.jooq.Condition sinDecisionTomada(UUID usuarioId) {
+        return org.jooq.impl.DSL.notExists(org.jooq
+                .impl
+                .DSL
+                .selectOne()
+                .from(VERIFICACION_KYC)
+                .where(VERIFICACION_KYC.USUARIO_ID.eq(usuarioId).and(VERIFICACION_KYC.ESTADO.in(DECIDIDOS))));
+    }
+
+    private static void rechazarSiYaSeDecidio(DSLContext dsl, UUID usuarioId) {
+        boolean decidido = dsl.fetchExists(
+                VERIFICACION_KYC, VERIFICACION_KYC.USUARIO_ID.eq(usuarioId).and(VERIFICACION_KYC.ESTADO.in(DECIDIDOS)));
+        if (decidido) {
+            throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                    bo.aportaya.plataforma.dominio.CodigoError.de(1, 8),
+                    "Ese expediente ya fue resuelto: la evidencia no se reemplaza.");
         }
     }
 }

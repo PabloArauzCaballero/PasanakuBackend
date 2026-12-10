@@ -75,6 +75,7 @@ public class LecturaDeExpedientes {
         var d = DSL.table(DSL.name("garantia", "descargo_participante")).as("d");
         var r = DSL.table(DSL.name("garantia", "registro_incumplimiento")).as("r");
         var rId = DSL.field(DSL.name("r", "id"), UUID.class);
+        var rUsuario = DSL.field(DSL.name("r", "usuario_id"), UUID.class);
         var rCodigo = DSL.field(DSL.name("r", "codigo_expediente"), String.class);
         var rTipo = DSL.field(DSL.name("r", "tipo"), String.class);
         var rSeveridad = DSL.field(DSL.name("r", "severidad"), String.class);
@@ -83,7 +84,7 @@ public class LecturaDeExpedientes {
         var dRegistro = DSL.field(DSL.name("d", "registro_id"), UUID.class);
         var dEstado = DSL.field(DSL.name("d", "estado"), String.class);
         var dPresentado = DSL.field(DSL.name("d", "presentado_en"), OffsetDateTime.class);
-        return dsl.select(rId, rCodigo, rTipo, rSeveridad, rMonto, dEstado, dPresentado)
+        return dsl.select(rId, rUsuario, rCodigo, rTipo, rSeveridad, rMonto, dEstado, dPresentado)
                 .from(d)
                 .join(r)
                 .on(rId.eq(dRegistro))
@@ -93,6 +94,7 @@ public class LecturaDeExpedientes {
                 .offset(desplazamiento)
                 .fetch(f -> new DescargoPendiente(
                         f.get(rId),
+                        f.get(rUsuario),
                         f.get(rCodigo),
                         f.get(rTipo),
                         f.get(rSeveridad),
@@ -120,6 +122,7 @@ public class LecturaDeExpedientes {
 
     public record DescargoPendiente(
             UUID expedienteId,
+            UUID usuarioId,
             String codigoExpediente,
             String tipo,
             String severidad,

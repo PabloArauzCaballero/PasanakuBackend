@@ -45,9 +45,33 @@ public class CU34PublicarTarifario {
 
     @Transactional
     public SalidaPublicacion publicar(EntradaPublicacion entrada, ContextoSesion ctx) {
+        return publicar(entrada, null, ctx);
+    }
+
+    /**
+     * Con {@code clave} (la cabecera {@code Idempotency-Key}, contrato 2.1.0), un reintento devuelve la version ya
+     * publicada: no clona otra ni emite otro evento. Sin clave se comporta como siempre.
+     */
+    @Transactional
+    public SalidaPublicacion publicar(EntradaPublicacion entrada, UUID clave, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            String claveTexto = clave == null ? null : clave.toString();
+            if (claveTexto != null) {
+                // Dos reintentos simultaneos se serializan aca; el indice unico es la red de abajo.
+                dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-clave:" + claveTexto);
+                var previa = tarifarios.porClave(dsl, claveTexto);
+                if (previa.isPresent()) {
+                    var t = previa.get();
+                    var cambio = tarifarios
+                            .cambioDe(dsl, t.id())
+                            .orElseThrow(() -> new ErrorDeNegocio(
+                                    CodigoError.de(34, 3), "Ese tarifario no tiene expediente de cambio."));
+                    return new SalidaPublicacion(
+                            t.id(), cambio.id(), t.version(), t.estado(), t.vigenteDesde(), cambio.requierePreaviso());
+                }
+            }
             var base = tarifarios
                     .ver(dsl, entrada.tarifarioBaseId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(34, 2), "Ese tarifario no existe."));
@@ -76,7 +100,7 @@ public class CU34PublicarTarifario {
             int dias = requierePreaviso ? entrada.diasPreaviso() : 0;
             var vigencia = new EntradaEnVigencia(ahora, dias, requierePreaviso);
 
-            UUID nuevoId = tarifarios.clonar(dsl, base, entrada.nombre(), dias, vigencia.momento());
+            UUID nuevoId = tarifarios.clonar(dsl, base, entrada.nombre(), dias, vigencia.momento(), claveTexto);
             UUID cambioId = tarifarios.registrarCambio(
                     dsl,
                     base.id(),

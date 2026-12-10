@@ -34,28 +34,11 @@ import org.springframework.http.MediaType;
  * declarado llegan al caso de uso, el permiso de VER no alcanza para OPERAR, y las reglas que decide la traducción (el
  * umbral de doble aprobación y la evidencia de segundo factor que manda).
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
 class BilleteraFondeoWebTest extends BaseDeOperacionesWeb {
-
-    /** DOBLE del monitoreo: alerta desde 5000.00, como la regla provisional del entorno (regla 97.5.4). */
-    @org.springframework.test.context.bean.override.mockito.MockitoBean
-    private bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros monitoreo;
-
-    @org.junit.jupiter.api.BeforeEach
-    void reglaDeMonitoreo() {
-        org.mockito.Mockito.when(monitoreo.evaluar(any(), any())).thenAnswer(i -> {
-            var monto = (bo.aportaya.plataforma.dominio.Dinero) i.getArgument(1);
-            return monto.monto().compareTo(new java.math.BigDecimal("5000.00")) >= 0
-                    ? Optional.of(new bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros.Alerta(
-                            "ALERTA_DE_MONITOREO"))
-                    : Optional.empty();
-        });
-    }
 
     private static final String RECARGA =
             """
@@ -149,24 +132,20 @@ class BilleteraFondeoWebTest extends BaseDeOperacionesWeb {
     }
 
     @Test
-    @DisplayName(
-            "retiro · sin alerta de monitoreo NO pide doble aprobación ni lleva motivo; la evidenciaMfa manda sobre factorMfa")
+    @DisplayName("retiro · la evidenciaMfa manda sobre factorMfa")
     void retiroChico() throws Exception {
         when(segundoFactor.verificado(any(), eq(EVIDENCIA))).thenReturn(true);
 
         var entrada = retirar(retiro("100.00", ",\"evidenciaMfa\":\"" + EVIDENCIA + "\",\"factorMfa\":\"123456\""));
 
-        assertThat(entrada.getValue().requiereDobleAprobacion()).isFalse();
-        assertThat(entrada.getValue().motivoRetencion()).isEmpty();
         assertThat(entrada.getValue().mfaVerificado()).isTrue();
     }
 
     @Test
-    @DisplayName("retiro · límite: EXACTAMENTE el monto de alerta (5000.00) retiene con ALERTA_DE_MONITOREO")
-    void retiroEnElUmbral() throws Exception {
-        var entrada = retirar(retiro("5000.00", "")).getValue();
-        assertThat(entrada.requiereDobleAprobacion()).isTrue();
-        assertThat(entrada.motivoRetencion()).contains("ALERTA_DE_MONITOREO");
+    @DisplayName(
+            "retiro · F2.L4.M01: un retiro grande (50000.00) llega al caso de uso igual que uno chico, sin umbral de firmas")
+    void retiroGrandeSinUmbral() throws Exception {
+        assertThat(retirar(retiro("50000.00", "")).getValue().monto()).isEqualTo(bob("50000.00"));
     }
 
     @Test

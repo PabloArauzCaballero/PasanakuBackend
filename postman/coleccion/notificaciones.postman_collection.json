@@ -664,6 +664,11 @@
             "value": "application/json"
           },
           {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
             "key": "Authorization",
             "value": "Bearer {{token}}"
           }
@@ -679,7 +684,7 @@
           ],
           "variable": []
         },
-        "description": "## Emite un aviso interno para operadores\n\nCrea un registro de aviso dirigido a un operador o a un rol\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `emitirAvisoInterno` |\n| **Ruta** | `POST /api/v1/notificaciones/avisos-internos` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `201`, `401`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Emite un aviso interno para operadores\n\nCrea un registro de aviso dirigido a un operador o a un rol\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `emitirAvisoInterno` |\n| **Ruta** | `POST /api/v1/notificaciones/avisos-internos` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `401`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"rolDestinatario\": \"rolDestinatario-de-prueba\",\n  \"titulo\": \"titulo-de-prueba\",\n  \"mensaje\": \"mensaje-de-prueba\",\n  \"tipo\": \"INFO\",\n  \"enlace\": \"enlace-de-prueba\"\n}",

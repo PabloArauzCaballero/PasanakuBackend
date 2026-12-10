@@ -26,9 +26,12 @@ normas: [SIN, ASFI atención de reclamos]
 
 ## Flujo principal
 
-1. Se crea [[devolucion_comision]] con `motivo` tipificado
-   (`ENTREGA_ANULADA`, `ERROR_DE_TARIFA`, `RECLAMO_PROCEDENTE`,
-   `FALLA_DE_SERVICIO`), `monto_devuelto`, `forma` y `autorizada_por`.
+1. **Primer acto (solicitar).** Se crea [[devolucion_comision]] en estado `SOLICITADA` con
+   `motivo` tipificado (`ENTREGA_ANULADA`, `ERROR_DE_TARIFA`, `RECLAMO_PROCEDENTE`,
+   `FALLA_DE_SERVICIO`), `monto_devuelto`, `forma` y `solicitada_por` (el actor del token).
+   No sale plata ni documento. **Segundo acto (autorizar), otra petición y otra persona:**
+   `autorizada_por` es el actor del token de quien autoriza, distinto de `solicitada_por`
+   (cuatro ojos, P-13, `R-TAR-22`); recién ahí se ejecuta lo que sigue.
 2. Si nace de un reclamo, se enlaza `reclamo_id` (y el reclamo guarda
    `devolucion_comision_id`): un reclamo favorable con monto **exige** devolución
    asociada (`R-CON-04`).
@@ -49,7 +52,8 @@ normas: [SIN, ASFI atención de reclamos]
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 2a | Se intenta devolver más de lo cobrado | Rechazo por `R-TAR-11` |
+| 2a | Se intenta devolver más de lo cobrado | Rechazo por `R-TAR-11`, al solicitar y otra vez al autorizar |
+| 1a | Quien solicitó intenta autorizar | Rechazo `AP-CU33-04` (`R-TAR-22`); sigue `SOLICITADA` |
 | 4a | La factura estaba `EMITIDA_OFFLINE` sin enviar | Se envía primero y luego se emite la nota de crédito |
 | 3a | El usuario cerró su billetera | Se devuelve por transferencia bancaria y se documenta |
 | — | Error masivo de tarifa | Se procesa por lote, se abre hallazgo y se comunica proactivamente a los afectados |
@@ -68,7 +72,11 @@ export const EntradaCU33 = z.object({
   montoDevuelto: MontoSchema,
   forma: z.enum(['ABONO_BILLETERA','NOTA_CREDITO','COMPENSACION']),
   reclamoId: z.string().uuid().optional(),
-  autorizadaPor: z.string().uuid(),
+}).strict() // sin autorizadaPor: el solicitante y el autorizante salen del token (contrato 3.0.0)
+
+export const SalidaSolicitudCU33 = z.object({
+  devolucionId: z.string().uuid(),
+  estado: z.enum(['SOLICITADA','EJECUTADA']),
 }).strict()
 
 export const SalidaCU33 = z.object({
@@ -82,6 +90,8 @@ export const ErroresCU33 = {
   EXCEDE_LO_COBRADO: 'AP-CU33-01',
   DEVENGO_NO_COBRADO: 'AP-CU33-02',
   FACTURA_SIN_ENVIAR: 'AP-CU33-03',
+  MISMA_PERSONA: 'AP-CU33-04',
+  DEVOLUCION_NO_AUTORIZABLE: 'AP-CU33-05',
 } as const
 ```
 
@@ -90,6 +100,8 @@ export const ErroresCU33 = {
 | `EXCEDE_LO_COBRADO` | La devolución supera lo efectivamente cobrado (R-TAR-11) |
 | `DEVENGO_NO_COBRADO` | No hay nada que devolver |
 | `FACTURA_SIN_ENVIAR` | Primero se envía la factura offline y luego la nota |
+| `MISMA_PERSONA` | Quien solicitó la devolución no la autoriza (`R-TAR-22`) |
+| `DEVOLUCION_NO_AUTORIZABLE` | No existe o ya no está `SOLICITADA` |
 
 ## Descomposición atómica
 
@@ -99,7 +111,7 @@ export const ErroresCU33 = {
 | Molécula | `DevolucionRepositorio` | Expediente de la devolución |
 | Molécula | `NotaCreditoRepositorio` | Documento fiscal de corrección |
 | Organismo | `CU33DevolverComision` | Transacción: devolución, asiento de reversa y nota de crédito |
-| Página | `POST /comisiones/:devengoId/devoluciones` | Traduce y delega, sin lógica |
+| Página | `POST /comisiones/:devengoId/devoluciones` (solicitar) y `POST /comisiones/devoluciones/:devolucionId/autorizacion` (autorizar) | Traducen y delegan, sin lógica |
 
 ## Eventos, trabajos y permisos
 
@@ -115,7 +127,7 @@ export const ErroresCU33 = {
 
 ## Restricciones aplicables
 
-`R-TAR-10` · `R-TAR-11` · `R-CON-04` · `R-AUD-01` · `R-AUD-06` · `R-SEG-04` · `R-TAR-18`
+`R-TAR-10` · `R-TAR-11` · `R-CON-04` · `R-AUD-01` · `R-AUD-06` · `R-SEG-04` · `R-TAR-18` · `R-TAR-22`
 
 ## Evidencia que deja
 
@@ -137,6 +149,18 @@ Entonces la operación se rechaza
 Dado un reclamo con resultado FAVORABLE y monto reclamado
 Cuando se intenta cerrarlo sin devolución asociada
 Entonces el cierre se rechaza (R-CON-04)
+
+Dado un devengo cobrado por Bs 18
+Cuando una persona solicita devolver Bs 18
+Entonces la devolución queda SOLICITADA sin nota de crédito ni evento
+
+Dado una devolución SOLICITADA
+Cuando otra persona la autoriza
+Entonces queda EJECUTADA con una nota de crédito y un evento y con dos personas distintas
+
+Dado dos devoluciones SOLICITADAS que juntas superan lo cobrado
+Cuando se autoriza la segunda después de la primera
+Entonces la segunda se rechaza (R-TAR-11) y sigue SOLICITADA
 ```
 
 ## Ver también

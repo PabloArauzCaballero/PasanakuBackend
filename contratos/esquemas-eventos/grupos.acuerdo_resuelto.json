@@ -4,16 +4,11 @@
   "description": "Carga de aportaya.grupos.acuerdo_resuelto. Extraido de: servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU63Acordar.java",
   "type": "object",
   "properties": {
-    "estado": {
-      "type": "string"
-    },
+    "estado": {},
     "grupoId": {
       "type": "string"
     },
-    "tipo": {
-      "type": "string",
-      "description": "Tipo del modelo: ADMISION_REEMPLAZO | DISOLUCION_ANTICIPADA. Aditivo (H3.S4.M5): el consumidor que ejecuta la disolucion lo necesita."
-    }
+    "tipo": {}
   },
   "required": [
     "estado",

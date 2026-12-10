@@ -168,6 +168,12 @@ Y la suma repartida es exactamente lo disponible, sin centavos sobrantes
 Dada una liquidación que no cuadra contra el mayor
 Cuando se intenta confirmar
 Entonces la transacción no confirma y se abre un incidente
+
+Dado un acuerdo de disolución APROBADO por el grupo y los dueños de las cifras respondiendo · Cuando garantia recibe el acuerdo resuelto · Entonces nace la disolución con causal ACUERDO y la masa que dicen los dueños
+
+Dado un acuerdo de disolución ya ejecutado, o uno EXPIRADO, RECHAZADO o de otro tipo · Cuando garantia recibe el acuerdo resuelto · Entonces no se ejecuta nada nuevo: sin quórum nunca se disuelve
+
+Dado un acuerdo de disolución APROBADO y los dueños de las cifras sin responder · Cuando garantia recibe el acuerdo resuelto · Entonces responde 503 reintentable y no se guarda nada
 ```
 
 ## Ver también

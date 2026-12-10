@@ -717,6 +717,7 @@ entity "aviso_interno" as avint {
   enlace : VARCHAR(300) <<NULL>>
   leido_en : TIMESTAMPTZ <<NULL, IDX>>
   creado_en : TIMESTAMPTZ <<IDX>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 evt ||--o{ plant : "se comunica con"

@@ -46,11 +46,11 @@ final class PoliticaDeAcceso {
                             "HmacSHA256",
                             "la pasarela no tiene JWT nuestro; la firma HMAC es la autenticacion")),
             Map.entry(
-                    "recibirAvisoDeDesembolso",
+                    "recibirAvisoDelProveedorDeDesembolso",
                     new ControlCompensatorio(
                             "servicios/entregas/src/main/java/bo/aportaya/entregas/dominio/FirmaDelAvisoDeDesembolso.java",
                             "HmacSHA256",
-                            "el proveedor de desembolso no tiene JWT nuestro; la firma HMAC con ventana de +-5 minutos es la autenticacion (F3.S2.M2)")),
+                            "el proveedor de desembolso no tiene JWT nuestro; la firma HMAC y la ventana de 5 minutos son la autenticacion")),
             Map.entry(
                     "procesarRespuestaEntrante",
                     new ControlCompensatorio(
@@ -217,20 +217,6 @@ final class PoliticaDeAcceso {
                     "consultarEstadoDelParticipante",
                     Ambito.filaDeLaBase(
                             "obligacion_aporte no lleva usuario_id: la base la niega por omision a un participante")),
-            Map.entry(
-                    "consultarMiPagoAutomatico",
-                    Ambito.control(
-                            "servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/ConfigurarPagoAutomatico.java",
-                            "if \\(!pertenencia.participanteEsDemostradamenteDelUsuario\\(participanteId, ctx\\)\\)",
-                            "H3.S1.M4: solo la participacion propia; grupos confirma la titularidad con el token de quien llama"
-                                    + " y lo ajeno o inexistente es 404 sin cuerpo (PagoAutomaticoWebTest)")),
-            Map.entry(
-                    "configurarMiPagoAutomatico",
-                    Ambito.control(
-                            "servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/ConfigurarPagoAutomatico.java",
-                            "if \\(!pertenencia.participanteEsDemostradamenteDelUsuario\\(participanteId, ctx\\)\\)",
-                            "H3.S1.M4: solo la participacion propia; el usuario que queda guardado es el de la sesion,"
-                                    + " nunca uno enviado, y lo ajeno es 404 sin cuerpo (PagoAutomaticoRepositorioTest)")),
             Map.entry(
                     "iniciarVerificacion",
                     Ambito.control(

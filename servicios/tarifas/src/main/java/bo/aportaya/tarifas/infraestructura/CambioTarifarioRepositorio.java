@@ -40,8 +40,23 @@ public class CambioTarifarioRepositorio {
                         f.get("vigente_desde", OffsetDateTime.class)));
     }
 
+    /** La version que ya publico esa clave (regla 91.1.4), si la hay. */
+    public Optional<Tarifario> porClave(DSLContext dsl, String clave) {
+        return dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("catalogo", "tarifario")))
+                .where(DSL.field("clave_idempotencia", String.class).eq(clave))
+                .fetchOptional(f -> f.get("id", UUID.class))
+                .flatMap(id -> ver(dsl, id));
+    }
+
     /** Clona el tarifario como version N+1 en BORRADOR. */
     public UUID clonar(DSLContext dsl, Tarifario base, String nombre, int diasPreaviso, OffsetDateTime desde) {
+        return clonar(dsl, base, nombre, diasPreaviso, desde, null);
+    }
+
+    /** Igual, y lleva la {@code clave} de la peticion: el indice unico parcial {@code uq_tarifario_clave} la ampara. */
+    public UUID clonar(
+            DSLContext dsl, Tarifario base, String nombre, int diasPreaviso, OffsetDateTime desde, String clave) {
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("catalogo", "tarifario")))
                 .set(DSL.field("id", UUID.class), id)
@@ -53,6 +68,7 @@ public class CambioTarifarioRepositorio {
                 .set(DSL.field("vigente_desde", OffsetDateTime.class), desde)
                 .set(DSL.field("dias_preaviso", Short.class), (short) diasPreaviso)
                 .set(DSL.field("tarifario_anterior_id", UUID.class), base.id())
+                .set(DSL.field("clave_idempotencia", String.class), clave)
                 .execute();
         return id;
     }

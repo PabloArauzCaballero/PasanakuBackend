@@ -1,0 +1,3080 @@
+[
+ {
+  "ruta": "/tablero",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/financiero",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/tablero/financiero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/sistemas",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/tablero/sistemas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/catalogo-de-datos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/tablero/catalogo-de-datos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/comercial",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/tablero/comercial",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/operacion/retiros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/reclamos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/operacion/reclamos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/solicitudes-escaladas",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/operacion/solicitudes-escaladas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/retiros",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/operacion/retiros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/custodia",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/operacion/custodia",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/cierres-diarios",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/operacion/cierres-diarios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/reversos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/operacion/reversos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/desembolsos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/operacion/desembolsos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/estado",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/operacion/estado",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/cumplimiento/verificaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/verificaciones",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/cumplimiento/verificaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/alertas",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/casos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/uif/reportes",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/cumplimiento/uif/reportes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/uif/requerimientos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/cumplimiento/uif/requerimientos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/continuidad",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/cumplimiento/continuidad",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/actas",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/cumplimiento/actas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/riesgos/eventos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/cumplimiento/riesgos/eventos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/seguridad/incidentes",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/cumplimiento/seguridad/incidentes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/admisiones",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/admisiones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/servicios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/servicios",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/servicios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/despliegues",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/despliegues",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/base-de-datos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/base-de-datos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/respaldos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/respaldos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/proveedores",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/proveedores",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/outbox",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/outbox",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/webhooks",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/webhooks",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/accesos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/accesos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/incidentes",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/incidentes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/usuarios-internos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/usuarios-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/roles-internos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/roles-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/permisos-internos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/permisos-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/operaciones",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/operaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/flujos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/flujos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/bitacora",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/bitacora",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/catalogos-operativos",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/sistemas/catalogos-operativos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/contabilidad",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/presupuesto",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/contabilidad/presupuesto",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/compras",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/contabilidad/compras",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/cobros",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/contabilidad/cobros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/ayuda",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/ayuda",
+  "consola": [],
+  "red": [],
+  "desbordaX": true
+ },
+ {
+  "ruta": "/publicidad",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/publicidad/anunciantes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/anunciantes",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/publicidad/anunciantes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/campanas",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/publicidad/campanas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/moderacion",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/publicidad/moderacion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/desempeno",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/publicidad/desempeno",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/liquidacion",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/publicidad/liquidacion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/configuracion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/tarifario",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/configuracion/tarifario",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/mensajeria",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/configuracion/mensajeria",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/reportes",
+  "viewport": "movil",
+  "tema": "claro",
+  "llego": "/configuracion/reportes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/financiero",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/tablero/financiero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/sistemas",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/tablero/sistemas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/catalogo-de-datos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/tablero/catalogo-de-datos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/comercial",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/tablero/comercial",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/operacion/retiros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/reclamos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/operacion/reclamos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/solicitudes-escaladas",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/operacion/solicitudes-escaladas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/retiros",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/operacion/retiros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/custodia",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/operacion/custodia",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/cierres-diarios",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/operacion/cierres-diarios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/reversos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/operacion/reversos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/desembolsos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/operacion/desembolsos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/estado",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/operacion/estado",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/verificaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/verificaciones",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/verificaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/alertas",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/casos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/uif/reportes",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/uif/reportes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/uif/requerimientos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/uif/requerimientos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/continuidad",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/continuidad",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/actas",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/actas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/riesgos/eventos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/riesgos/eventos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/seguridad/incidentes",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/seguridad/incidentes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/admisiones",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/admisiones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/servicios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/servicios",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/servicios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/despliegues",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/despliegues",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/base-de-datos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/base-de-datos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/respaldos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/respaldos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/proveedores",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/proveedores",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/outbox",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/outbox",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/webhooks",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/webhooks",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/accesos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/accesos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/incidentes",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/incidentes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/usuarios-internos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/usuarios-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/roles-internos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/roles-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/permisos-internos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/permisos-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/operaciones",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/operaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/flujos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/flujos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/bitacora",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/bitacora",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/catalogos-operativos",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/sistemas/catalogos-operativos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/contabilidad",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/presupuesto",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/contabilidad/presupuesto",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/compras",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/contabilidad/compras",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/cobros",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/contabilidad/cobros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/ayuda",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/ayuda",
+  "consola": [],
+  "red": [],
+  "desbordaX": true
+ },
+ {
+  "ruta": "/publicidad",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/publicidad/anunciantes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/anunciantes",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/publicidad/anunciantes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/campanas",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/publicidad/campanas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/moderacion",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/publicidad/moderacion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/desempeno",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/publicidad/desempeno",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/liquidacion",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/publicidad/liquidacion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/configuracion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/tarifario",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/configuracion/tarifario",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/mensajeria",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/configuracion/mensajeria",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/reportes",
+  "viewport": "movil",
+  "tema": "oscuro",
+  "llego": "/configuracion/reportes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/financiero",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/tablero/financiero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/sistemas",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/tablero/sistemas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/catalogo-de-datos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/tablero/catalogo-de-datos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/comercial",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/tablero/comercial",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/operacion/retiros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/reclamos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/operacion/reclamos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/solicitudes-escaladas",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/operacion/solicitudes-escaladas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/retiros",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/operacion/retiros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/custodia",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/operacion/custodia",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/cierres-diarios",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/operacion/cierres-diarios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/reversos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/operacion/reversos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/desembolsos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/operacion/desembolsos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/estado",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/operacion/estado",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/cumplimiento/verificaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/verificaciones",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/cumplimiento/verificaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/alertas",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/casos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/uif/reportes",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/cumplimiento/uif/reportes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/uif/requerimientos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/cumplimiento/uif/requerimientos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/continuidad",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/cumplimiento/continuidad",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/actas",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/cumplimiento/actas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/riesgos/eventos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/cumplimiento/riesgos/eventos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/seguridad/incidentes",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/cumplimiento/seguridad/incidentes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/admisiones",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/admisiones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/servicios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/servicios",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/servicios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/despliegues",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/despliegues",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/base-de-datos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/base-de-datos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/respaldos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/respaldos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/proveedores",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/proveedores",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/outbox",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/outbox",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/webhooks",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/webhooks",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/accesos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/accesos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/incidentes",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/incidentes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/usuarios-internos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/usuarios-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/roles-internos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/roles-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/permisos-internos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/permisos-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/operaciones",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/operaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/flujos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/flujos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/bitacora",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/bitacora",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/catalogos-operativos",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/sistemas/catalogos-operativos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/contabilidad",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/presupuesto",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/contabilidad/presupuesto",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/compras",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/contabilidad/compras",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/cobros",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/contabilidad/cobros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/ayuda",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/ayuda",
+  "consola": [],
+  "red": [],
+  "desbordaX": true
+ },
+ {
+  "ruta": "/publicidad",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/publicidad/anunciantes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/anunciantes",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/publicidad/anunciantes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/campanas",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/publicidad/campanas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/moderacion",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/publicidad/moderacion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/desempeno",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/publicidad/desempeno",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/liquidacion",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/publicidad/liquidacion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/configuracion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/tarifario",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/configuracion/tarifario",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/mensajeria",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/configuracion/mensajeria",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/reportes",
+  "viewport": "tablet",
+  "tema": "claro",
+  "llego": "/configuracion/reportes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/financiero",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/tablero/financiero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/sistemas",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/tablero/sistemas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/catalogo-de-datos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/tablero/catalogo-de-datos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/comercial",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/tablero/comercial",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/operacion/retiros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/reclamos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/operacion/reclamos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/solicitudes-escaladas",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/operacion/solicitudes-escaladas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/retiros",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/operacion/retiros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/custodia",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/operacion/custodia",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/cierres-diarios",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/operacion/cierres-diarios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/reversos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/operacion/reversos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/desembolsos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/operacion/desembolsos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/estado",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/operacion/estado",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/verificaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/verificaciones",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/verificaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/alertas",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/casos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/uif/reportes",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/uif/reportes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/uif/requerimientos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/uif/requerimientos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/continuidad",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/continuidad",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/actas",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/actas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/riesgos/eventos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/riesgos/eventos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/seguridad/incidentes",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/seguridad/incidentes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/admisiones",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/admisiones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/servicios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/servicios",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/servicios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/despliegues",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/despliegues",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/base-de-datos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/base-de-datos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/respaldos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/respaldos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/proveedores",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/proveedores",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/outbox",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/outbox",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/webhooks",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/webhooks",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/accesos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/accesos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/incidentes",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/incidentes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/usuarios-internos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/usuarios-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/roles-internos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/roles-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/permisos-internos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/permisos-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/operaciones",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/operaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/flujos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/flujos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/bitacora",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/bitacora",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/catalogos-operativos",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/sistemas/catalogos-operativos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/contabilidad",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/presupuesto",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/contabilidad/presupuesto",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/compras",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/contabilidad/compras",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/cobros",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/contabilidad/cobros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/ayuda",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/ayuda",
+  "consola": [],
+  "red": [],
+  "desbordaX": true
+ },
+ {
+  "ruta": "/publicidad",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/publicidad/anunciantes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/anunciantes",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/publicidad/anunciantes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/campanas",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/publicidad/campanas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/moderacion",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/publicidad/moderacion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/desempeno",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/publicidad/desempeno",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/liquidacion",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/publicidad/liquidacion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/configuracion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/tarifario",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/configuracion/tarifario",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/mensajeria",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/configuracion/mensajeria",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/reportes",
+  "viewport": "tablet",
+  "tema": "oscuro",
+  "llego": "/configuracion/reportes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/financiero",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/tablero/financiero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/sistemas",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/tablero/sistemas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/catalogo-de-datos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/tablero/catalogo-de-datos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/comercial",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/tablero/comercial",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/operacion/retiros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/reclamos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/operacion/reclamos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/solicitudes-escaladas",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/operacion/solicitudes-escaladas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/retiros",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/operacion/retiros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/custodia",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/operacion/custodia",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/cierres-diarios",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/operacion/cierres-diarios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/reversos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/operacion/reversos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/desembolsos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/operacion/desembolsos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/estado",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/operacion/estado",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/cumplimiento/verificaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/verificaciones",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/cumplimiento/verificaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/alertas",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/casos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/uif/reportes",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/cumplimiento/uif/reportes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/uif/requerimientos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/cumplimiento/uif/requerimientos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/continuidad",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/cumplimiento/continuidad",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/actas",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/cumplimiento/actas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/riesgos/eventos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/cumplimiento/riesgos/eventos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/seguridad/incidentes",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/cumplimiento/seguridad/incidentes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/admisiones",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/admisiones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/servicios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/servicios",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/servicios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/despliegues",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/despliegues",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/base-de-datos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/base-de-datos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/respaldos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/respaldos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/proveedores",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/proveedores",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/outbox",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/outbox",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/webhooks",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/webhooks",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/accesos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/accesos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/incidentes",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/incidentes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/usuarios-internos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/usuarios-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/roles-internos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/roles-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/permisos-internos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/permisos-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/operaciones",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/operaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/flujos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/flujos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/bitacora",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/bitacora",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/catalogos-operativos",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/sistemas/catalogos-operativos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/contabilidad",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/presupuesto",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/contabilidad/presupuesto",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/compras",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/contabilidad/compras",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/cobros",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/contabilidad/cobros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/ayuda",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/ayuda",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/publicidad/anunciantes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/anunciantes",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/publicidad/anunciantes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/campanas",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/publicidad/campanas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/moderacion",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/publicidad/moderacion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/desempeno",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/publicidad/desempeno",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/liquidacion",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/publicidad/liquidacion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/configuracion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/tarifario",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/configuracion/tarifario",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/mensajeria",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/configuracion/mensajeria",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/reportes",
+  "viewport": "escritorio",
+  "tema": "claro",
+  "llego": "/configuracion/reportes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/financiero",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/tablero/financiero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/sistemas",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/tablero/sistemas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/catalogo-de-datos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/tablero/catalogo-de-datos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/tablero/comercial",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/tablero/comercial",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/operacion/retiros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/reclamos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/operacion/reclamos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/solicitudes-escaladas",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/operacion/solicitudes-escaladas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/retiros",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/operacion/retiros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/custodia",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/operacion/custodia",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/cierres-diarios",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/operacion/cierres-diarios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/reversos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/operacion/reversos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/desembolsos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/operacion/desembolsos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/operacion/estado",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/operacion/estado",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/verificaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/verificaciones",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/verificaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/alertas",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/casos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/tablero",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/uif/reportes",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/uif/reportes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/uif/requerimientos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/uif/requerimientos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/continuidad",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/continuidad",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/actas",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/actas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/riesgos/eventos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/riesgos/eventos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/cumplimiento/seguridad/incidentes",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/cumplimiento/seguridad/incidentes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/admisiones",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/admisiones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/servicios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/servicios",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/servicios",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/despliegues",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/despliegues",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/base-de-datos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/base-de-datos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/respaldos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/respaldos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/proveedores",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/proveedores",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/outbox",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/outbox",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/webhooks",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/webhooks",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/accesos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/accesos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/incidentes",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/incidentes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/usuarios-internos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/usuarios-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/roles-internos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/roles-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/permisos-internos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/permisos-internos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/operaciones",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/operaciones",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/flujos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/flujos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/bitacora",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/bitacora",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/sistemas/catalogos-operativos",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/sistemas/catalogos-operativos",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/contabilidad",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/presupuesto",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/contabilidad/presupuesto",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/compras",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/contabilidad/compras",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/contabilidad/cobros",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/contabilidad/cobros",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/ayuda",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/ayuda",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/publicidad/anunciantes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/anunciantes",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/publicidad/anunciantes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/campanas",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/publicidad/campanas",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/moderacion",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/publicidad/moderacion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/desempeno",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/publicidad/desempeno",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/publicidad/liquidacion",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/publicidad/liquidacion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/configuracion",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/tarifario",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/configuracion/tarifario",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/mensajeria",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/configuracion/mensajeria",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ },
+ {
+  "ruta": "/configuracion/reportes",
+  "viewport": "escritorio",
+  "tema": "oscuro",
+  "llego": "/configuracion/reportes",
+  "consola": [],
+  "red": [],
+  "desbordaX": false
+ }
+]

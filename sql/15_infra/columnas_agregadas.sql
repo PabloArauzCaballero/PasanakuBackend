@@ -21,6 +21,8 @@ ALTER TABLE aportes.reembolso ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHA
 COMMENT ON COLUMN aportes.reembolso.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE aportes.reembolso ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN aportes.reembolso.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE catalogo.tarifario ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
+COMMENT ON COLUMN catalogo.tarifario.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE catalogo.tipo_cambio ADD COLUMN IF NOT EXISTS fuente_url VARCHAR(500);
 COMMENT ON COLUMN catalogo.tipo_cambio.fuente_url IS 'NULL';
 ALTER TABLE cumplimiento.beneficiario_final ADD COLUMN IF NOT EXISTS sustituido_en TIMESTAMPTZ;
@@ -75,6 +77,8 @@ ALTER TABLE grupos.turno ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN grupos.turno.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE identidad.rol_permiso ADD COLUMN IF NOT EXISTS vigente_hasta TIMESTAMPTZ;
 COMMENT ON COLUMN identidad.rol_permiso.vigente_hasta IS 'Hasta cuándo rigió esta versión; vacía mientras sigue vigente.';
+ALTER TABLE notificaciones.aviso_interno ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
+COMMENT ON COLUMN notificaciones.aviso_interno.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE nucleo_financiero.bloqueo_saldo ADD COLUMN IF NOT EXISTS registrado_por UUID;
 COMMENT ON COLUMN nucleo_financiero.bloqueo_saldo.registrado_por IS 'FK, NULL';
 ALTER TABLE nucleo_financiero.cierre_diario ADD COLUMN IF NOT EXISTS moneda CHAR(3);
@@ -83,10 +87,6 @@ ALTER TABLE nucleo_financiero.cuenta_billetera ADD COLUMN IF NOT EXISTS socio_co
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.socio_comercial_id IS 'NULL, IDX, polimorfica';
 ALTER TABLE nucleo_financiero.instrumento_fondeo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.socio_comercial_id IS 'NULL, IDX, polimorfica';
-ALTER TABLE nucleo_financiero.orden_retiro ADD COLUMN IF NOT EXISTS motivo_retencion VARCHAR(30);
-ALTER TABLE nucleo_financiero.orden_retiro DROP CONSTRAINT IF EXISTS ck_orden_retiro_motivo_retencion;
-ALTER TABLE nucleo_financiero.orden_retiro ADD CONSTRAINT ck_orden_retiro_motivo_retencion CHECK (motivo_retencion IN ('ALERTA_DE_MONITOREO', 'MONITOREO_NO_DISPONIBLE'));
-COMMENT ON COLUMN nucleo_financiero.orden_retiro.motivo_retencion IS 'CK, NULL';
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS ejecucion_pendiente BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.socio_comercial_id IS 'NULL, IDX, polimorfica';
@@ -117,5 +117,7 @@ ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS representante_le
 COMMENT ON COLUMN publicidad.socio_comercial.representante_legal_id IS 'FK, NULL, M1';
 ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN tarifas.devolucion_comision.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS solicitada_por UUID;
+COMMENT ON COLUMN tarifas.devolucion_comision.solicitada_por IS 'FK, NULL';
 ALTER TABLE tarifas.liquidacion_ingresos ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN tarifas.liquidacion_ingresos.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';

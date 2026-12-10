@@ -60,8 +60,8 @@ aportaya:
     desempeno-minimo-de-organizador: 80
   logros:
     grupo-perfecto:
-      # Cuantas personas hacen falta para que haya «grupo». SUPUESTO a confirmar con Pablo (H3.S7.M3): 3, el minimo de
-      # cupos de las etapas de reputacion (ck de desbloqueo_etapa.cupos_max 3-40). Es dato, no constante (invariante 10).
+      # Cuantas personas hacen falta para que haya «grupo»: el minimo de cupos del modelo (ck de desbloqueo_etapa, 3-40).
+      # Supuesto a confirmar con Pablo (H3.S7.M3).
       minimo-de-participantes: 3
   resenas:
     # Una opinion pesa menos que un pago: 0,05 contra 0,30 de puntualidad.

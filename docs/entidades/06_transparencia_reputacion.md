@@ -271,6 +271,26 @@ sostenible.
 
 ---
 
+### `LogroDeGrupo` / `logro_de_grupo`
+
+**Qué es.** El logro colectivo «Grupo perfecto» (`codigo`): un grupo cerró un ciclo con todas las
+personas puntuales en todos sus periodos. Una fila por grupo y ciclo, con una `clave_idempotencia`
+determinista (`GRUPO_PERFECTO:<grupo>:<ciclo>`).
+
+**Para qué sirve (negocio).** La insignia individual premia a una persona; este logro premia al
+grupo entero y es lo que habilita devolver el fondo antes y subir de nivel a todos. Como mueve plata
+y reputación, no puede otorgarse dos veces: el índice `UNIQUE` de la clave decide, no un `SELECT`
+previo, así un reintento del evento de cierre no duplica nada.
+
+La tabla es **append-only**: un logro no se edita ni se borra; si hubiera que corregirlo, se corrige
+con otro hecho, nunca con un `UPDATE`.
+
+**Por qué debe existir.** Sin registro propio, «Grupo perfecto» sería un cálculo que cada lectura
+repite y que puede dar distinto con el tiempo. Persistirlo lo vuelve un hecho auditable y
+verificable, y da un punto único desde el cual `garantia` actúa.
+
+---
+
 ### `Etapa` / `etapa`
 
 **Qué es.** Los tramos con nombre en que se parte la escala del puntaje de un modelo

@@ -164,6 +164,16 @@ public class AccesosRepositorio {
     }
 
     /**
+     * IDCU-FRAGIL-101 (F1.L4.M14): serializa los actos que pueden dejar a la plataforma sin quien
+     * administre accesos. Cuenta administradores y despues escribe: sin el candado dos revocaciones
+     * paralelas de los dos ultimos pasan la comprobacion cada una. Se libera con la transaccion,
+     * asi que cubre tambien la escritura que sigue a la comprobacion.
+     */
+    public void serializarContinuidadDeAdministracion(DSLContext dsl) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "identidad:continuidad-administracion");
+    }
+
+    /**
      * Cuantas PERSONAS conservan el permiso por una asignacion vigente (sin revocar, ya otorgada y sin vencer)
      * con la cuenta ACTIVA, sin contar las asignaciones ni el usuario excluidos (GU-11).
      *

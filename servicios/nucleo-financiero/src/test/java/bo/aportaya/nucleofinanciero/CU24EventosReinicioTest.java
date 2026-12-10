@@ -20,7 +20,7 @@ class CU24EventosReinicioTest extends BaseDeEventosDeAsientos {
         var e = evento(
                 UUID.randomUUID(),
                 "garantia.respaldo_reservado",
-                carga("AJUSTE", origen, "CAJA_EMPRESA", "RESERVA_RESPALDO", "300.00", "BOB"));
+                carga("AJUSTE", origen, "CAJA_EMPRESA", "FONDO_DE_GARANTIA", "300.00", "BOB"));
         // El proceso muere despues de asentar y antes de confirmar: la transaccion entera se pierde.
         transaccion.execute(t -> {
             consumo.procesar(e);
@@ -50,7 +50,7 @@ class CU24EventosReinicioTest extends BaseDeEventosDeAsientos {
         var e = evento(
                 UUID.randomUUID(),
                 "garantia.respaldo_reservado",
-                carga("AJUSTE", origen, "CAJA_EMPRESA", "RESERVA_RESPALDO", "75.00", "BOB"));
+                carga("AJUSTE", origen, "CAJA_EMPRESA", "FONDO_DE_GARANTIA", "75.00", "BOB"));
         ExecutorService pool = Executors.newFixedThreadPool(8);
         long registrados = 0;
         try {

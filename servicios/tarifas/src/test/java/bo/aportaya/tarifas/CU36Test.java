@@ -58,7 +58,7 @@ class CU36Test extends BaseDeTarifas {
 
     @Test
     @DisplayName(
-            "Dado un usuario con tres grupos completados y un segmento que exige tres · Cuando cotiza una comisión · Entonces la cotizacion_comision guarda el segmento aplicado · Y el precio es el del segmento, no el base")
+            "Dado un usuario con tres grupos completados y un segmento que exige tres · Cuando cotiza una comisión · Entonces la cotizacion_comision guarda el segmento aplicado · Y el precio es el base: sin descuentos (D21)")
     void criterio1() {
         var e = escenario();
         String codigoSegmento = "FIEL-" + corto();
@@ -89,7 +89,7 @@ class CU36Test extends BaseDeTarifas {
                         "SELECT count(*)::int FROM tarifas.cotizacion_comision WHERE id = ? AND desglose::text LIKE '%SEGMENTO%'",
                         salida.cotizacionId()))
                 .isEqualTo(1);
-        // H3.S8.M3: el segmento se registra pero no descuenta; la comision es un porcentaje unico.
+        // D21 (plan F3.S8.M5): sin descuentos ni exenciones. El segmento se REGISTRA, no rebaja: el precio es el base.
         assertThat(salida.montoTotal()).isEqualByComparingTo(bob("30.00"));
     }
 
@@ -201,27 +201,32 @@ class CU36Test extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("rechaza un descuento o una exención con AP-CU30-06 y no deja cotización (H3.S8.M3)")
+    @DisplayName("cuadre: la suma de debitos iguala la de creditos, al centavo")
     void cuadre() {
+        // El descuento del segmento (CU-36) se resta al centavo, y nunca deja la comision en
+        // negativo: un beneficio mal configurado no genera un credito a favor. Sin segmento, un descuento
+        // se rechaza (D21, AP-CU30-06: ver CU30SinDescuentosTest).
         var e = escenario();
-        String clave = "cot-desc-" + UUID.randomUUID();
+        transaccion.execute(t -> precioCU.crear(
+                new EntradaSegmento("CUADRE-" + corto(), "Cuadre", Map.of("gruposCompletados", 3), 1), e.ctx()));
+        var elegido = transaccion.execute(t -> precioCU.resolver(Map.of("gruposCompletados", 3), e.ctx()));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> cotizacionCU.cotizar(
-                        new EntradaCotizacion(
-                                clave,
-                                e.codigoTarifario(),
-                                e.hecho(),
-                                "ENTREGA_FONDO",
-                                UUID.randomUUID(),
-                                bob("10000.00"),
-                                Optional.empty(),
-                                Optional.of(bob("999.00")),
-                                Optional.empty()),
-                        e.ctx())))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("no admite descuentos");
-        assertThat(contar("SELECT count(*)::int FROM tarifas.cotizacion_comision WHERE clave_idempotencia = ?", clave))
-                .isZero();
+        var salida = transaccion.execute(t -> cotizacionCU.cotizar(
+                new EntradaCotizacion(
+                        "cot-cuadre",
+                        e.codigoTarifario(),
+                        e.hecho(),
+                        "ENTREGA_FONDO",
+                        UUID.randomUUID(),
+                        bob("10000.00"),
+                        Optional.empty(),
+                        Optional.of(bob("999.00")),
+                        Optional.of(elegido)),
+                e.ctx()));
+
+        assertThat(salida.montoComision()).isEqualByComparingTo(bob("30.00"));
+        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("0.00"));
+        assertThat(salida.montoTotal().monto().signum()).isNotNegative();
     }
 
     @Test

@@ -947,7 +947,7 @@
           }
         },
         {
-          "name": "entregas · @Publico recibirAvisoDeDesembolso (POST /desembolsos/avisos/{proveedorCodigo})",
+          "name": "entregas · @Publico recibirAvisoDelProveedorDeDesembolso (POST /desembolsos/avisos/{proveedor})",
           "event": [
             {
               "listen": "test",

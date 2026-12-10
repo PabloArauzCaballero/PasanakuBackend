@@ -8,7 +8,7 @@
       "estado": 410,
       "cuerpo": {
         "tipo": "about:blank",
-        "titulo": "La operación fue rechazada por la regla AP-CU76-07.",
+        "titulo": "Operación retirada",
         "estado": 410,
         "codigo": "AP-CU76-07",
         "detalle": null

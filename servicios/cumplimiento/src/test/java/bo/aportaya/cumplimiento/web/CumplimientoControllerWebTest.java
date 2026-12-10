@@ -17,6 +17,7 @@ import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -48,6 +49,9 @@ class CumplimientoControllerWebTest {
 
     @MockitoBean
     private CU02ElevarDiligencia cu02;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU02ConfirmarSegundaRevision cu02Segunda;
 
     @MockitoBean
     private CU03DeclararPep cu03;
@@ -118,6 +122,39 @@ class CumplimientoControllerWebTest {
         }
 
         @Test
+        @DisplayName(
+                "CU-02 · el aprobador sale del token: un cuerpo con aprobadaPor o segundaRevisionPor se rechaza con 400 y no llega al caso de uso (contrato 2.0.0)")
+        void elAprobadorNoVieneDelCuerpo() throws Exception {
+            for (String campo : new String[] {"aprobadaPor", "segundaRevisionPor"}) {
+                mvc.perform(post("/cumplimiento/usuarios/{id}/diligencia", USUARIO)
+                                .with(Sesiones.como("ANALISTA_CUMPLIMIENTO"))
+                                .header("Idempotency-Key", CLAVE)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"nivelDestino\":\"ESTANDAR\",\"documentos\":[],\"" + campo
+                                        + "\":\"11111111-1111-4111-8111-111111111111\"}"))
+                        .andExpect(status().isBadRequest());
+            }
+            verifyNoInteractions(cu02);
+        }
+
+        @Test
+        @DisplayName("CU-02 · la segunda revision exige permiso de analista, y quien la da es el actor del token")
+        void segundaRevisionSoloDelAnalista() throws Exception {
+            var ruta = "/cumplimiento/diligencias/{id}/segunda-revision";
+            mvc.perform(post(ruta, USUARIO).with(Sesiones.como("PARTICIPANTE")).header("Idempotency-Key", CLAVE))
+                    .andExpect(status().isForbidden());
+            verifyNoInteractions(cu02Segunda);
+
+            when(cu02Segunda.ejecutar(any(), any()))
+                    .thenReturn(new CU02ElevarDiligencia.SalidaDiligencia(USUARIO, "COMPLETA", List.of(), List.of()));
+            mvc.perform(post(ruta, USUARIO)
+                            .with(Sesiones.como("ANALISTA_CUMPLIMIENTO"))
+                            .header("Idempotency-Key", CLAVE))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.estado").value("COMPLETA"));
+        }
+
+        @Test
         @DisplayName("CU-02 · los límites nuevos viajan con la moneda de su tope (contrato 1.1.0)")
         void limitesNuevosConMoneda() throws Exception {
             when(cu02.ejecutar(any(), any()))
@@ -136,8 +173,7 @@ class CumplimientoControllerWebTest {
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
                                             """
-                                    {"nivelDestino":"ESTANDAR","documentos":[],
-                                     "aprobadaPor":"11111111-1111-4111-8111-111111111111"}
+                                    {"nivelDestino":"ESTANDAR","documentos":[]}
                                     """))
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.limitesNuevos[0].monto").value("700.00"))

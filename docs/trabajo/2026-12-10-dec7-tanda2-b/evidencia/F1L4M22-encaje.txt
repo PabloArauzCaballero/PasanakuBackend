@@ -1,0 +1,4 @@
+F1.L4.M22 — encaje por moneda y solo alta/AUTORIZADA (sql/40_reglas/restricciones.sql, fn_bil_exigir_encaje)
+CU11EncajePorMonedaYTransicionTest (3) + CU11RechazosTest + CU11Test contra Postgres 16 real: BUILD SUCCESSFUL
+kill-test con el trigger anterior reaplicado: 2 de 3 FAILED (USD no debe frenar BOB; EN_PROCESO->PAGADA no debe frenarse), BUILD FAILED
+Reversibilidad: CREATE OR REPLACE FUNCTION; volver al cuerpo anterior restaura la regla. Sin cambio de datos.

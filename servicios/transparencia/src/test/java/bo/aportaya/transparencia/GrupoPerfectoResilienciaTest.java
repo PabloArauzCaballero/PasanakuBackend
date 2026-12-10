@@ -1,160 +1,118 @@
 package bo.aportaya.transparencia;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.transparencia.aplicacion.OtorgarGrupoPerfecto;
-import bo.aportaya.transparencia.aplicacion.OtorgarGrupoPerfecto.FondoCerrado;
 import bo.aportaya.transparencia.aplicacion.OtorgarGrupoPerfecto.Resultado;
 import bo.aportaya.transparencia.dominio.RachaDePuntualidad.Periodo;
-import bo.aportaya.transparencia.dominio.puertos.PuntualidadDelCiclo;
+import bo.aportaya.transparencia.dominio.puertos.PeriodosDelCiclo;
+import bo.aportaya.transparencia.dominio.puertos.PeriodosDelCiclo.Ciclo;
 import bo.aportaya.transparencia.infraestructura.LogroDeGrupoRepositorio;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.support.StaticListableBeanFactory;
 
 /**
- * H3.S7.M3 · «Grupo perfecto» una vez por ciclo, idempotente. La puntualidad viene de un DOBLE declarado del puerto
- * {@link PuntualidadDelCiclo} (regla 65): pendiente de verificar contra el productor real cuando exista.
+ * H3.S7.M3 · «Grupo perfecto» se otorga una vez por ciclo, contra PostgreSQL real y un DOBLE declarado de
+ * {@link PeriodosDelCiclo} (mayor y expediente de incumplimiento son de otros dueños): correcto, limite e invalido.
  */
 class GrupoPerfectoResilienciaTest extends BaseDeTransparencia {
 
-    private static final int MINIMO = 3;
-
-    private final AtomicReference<Optional<Map<UUID, List<Periodo>>>> respuesta = new AtomicReference<>();
-    private final PuntualidadDelCiclo doble = grupoId -> respuesta.get();
-    private final LogroDeGrupoRepositorio logros = new LogroDeGrupoRepositorio();
-
-    private static org.springframework.beans.factory.ObjectProvider<PuntualidadDelCiclo> proveedor(
-            PuntualidadDelCiclo doble) {
-        var fabrica = new org.springframework.beans.factory.support.StaticListableBeanFactory();
+    private OtorgarGrupoPerfecto con(PeriodosDelCiclo doble) {
+        var fabrica = new StaticListableBeanFactory();
         if (doble != null) {
-            fabrica.addBean("puntualidad", doble);
+            fabrica.addBean("periodos", doble);
         }
-        return fabrica.getBeanProvider(PuntualidadDelCiclo.class);
-    }
-
-    private OtorgarGrupoPerfecto servicio() {
         return new OtorgarGrupoPerfecto(
                 new Datos(dsl),
-                transaccion,
-                proveedor(doble),
-                logros,
+                new LogroDeGrupoRepositorio(),
                 new Outbox("transparencia"),
                 Reloj.delSistema(),
-                MINIMO);
+                fabrica.getBeanProvider(PeriodosDelCiclo.class),
+                3);
     }
 
-    private static Map<UUID, List<Periodo>> todos(Periodo... deLaTercera) {
-        return Map.of(
-                UUID.randomUUID(), List.of(Periodo.PUNTUAL, Periodo.PUNTUAL, Periodo.PUNTUAL),
-                UUID.randomUUID(), List.of(Periodo.PUNTUAL, Periodo.ATRASO_RECUPERADO, Periodo.PUNTUAL),
-                UUID.randomUUID(), List.of(deLaTercera));
+    private Map<UUID, List<Periodo>> personas(int cuantas, Periodo cada) {
+        Map<UUID, List<Periodo>> m = new HashMap<>();
+        for (int i = 0; i < cuantas; i++) {
+            m.put(UUID.randomUUID(), List.of(Periodo.PUNTUAL, cada));
+        }
+        return m;
     }
 
-    private FondoCerrado fondoCerrado(UUID grupo) {
-        return new FondoCerrado(UUID.randomUUID(), UUID.randomUUID(), grupo);
+    private Resultado alCerrar(OtorgarGrupoPerfecto cu, UUID grupo, int ciclo) {
+        return transaccion.execute(t -> cu.alCerrarElCiclo(grupo, ciclo, contextoDe(fixtura.usuario())));
     }
 
-    private int logrosDe(UUID grupo) {
-        return transaccion.execute(t -> logros.contar(dsl, grupo, "GRUPO_PERFECTO"));
-    }
-
-    private int eventosDe(UUID grupo) {
-        return dslFixtura
-                .fetchOne(
-                        "SELECT count(*)::int FROM transparencia.evento_dominio WHERE tipo = 'transparencia.grupo_perfecto_otorgado' AND agregado_id = ?",
-                        grupo)
-                .get(0, Integer.class);
+    private int logros(UUID grupo) {
+        return contar("SELECT count(*)::int FROM transparencia.logro_de_grupo WHERE grupo_id = ?", grupo);
     }
 
     @Test
     @DisplayName(
-            "correcto: el ciclo cerro sin atrasos firmes ni en proceso -> se otorga el logro y se avisa por el outbox")
+            "correcto: un ciclo cerrado sin atrasos otorga el logro UNA vez y emite un solo evento aunque llegue dos veces")
     void correcto() {
-        UUID grupo = UUID.randomUUID();
-        respuesta.set(Optional.of(todos(Periodo.PUNTUAL, Periodo.PUNTUAL, Periodo.PUNTUAL)));
+        UUID grupo = fixtura.grupo();
+        var cu = con((g, c) -> Optional.of(new Ciclo(true, personas(4, Periodo.PUNTUAL))));
 
-        var resultado = servicio().procesar(fondoCerrado(grupo));
+        assertThat(alCerrar(cu, grupo, 1)).isEqualTo(Resultado.OTORGADO);
+        assertThat(alCerrar(cu, grupo, 1)).isEqualTo(Resultado.YA_OTORGADO);
 
-        assertThat(resultado).isEqualTo(Resultado.OTORGADO);
-        assertThat(logrosDe(grupo)).isEqualTo(1);
-        assertThat(eventosDe(grupo)).isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("limite: el mismo evento dos veces, y otro evento del mismo grupo, otorgan UNA sola vez")
-    void idempotente() {
-        UUID grupo = UUID.randomUUID();
-        respuesta.set(Optional.of(todos(Periodo.PUNTUAL, Periodo.PUNTUAL, Periodo.PUNTUAL)));
-        var evento = fondoCerrado(grupo);
-
-        assertThat(servicio().procesar(evento)).isEqualTo(Resultado.OTORGADO);
-        assertThat(servicio().procesar(evento)).isEqualTo(Resultado.DUPLICADO);
-        // Un reintento con otro identificador de evento llega a la clave unica: tampoco duplica.
-        assertThat(servicio().procesar(fondoCerrado(grupo))).isEqualTo(Resultado.YA_OTORGADO);
-
-        assertThat(logrosDe(grupo)).isEqualTo(1);
-        assertThat(eventosDe(grupo)).isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("limite: justo el minimo de participantes alcanza; uno menos no es un grupo")
-    void minimoDeParticipantes() {
-        UUID justo = UUID.randomUUID();
-        respuesta.set(Optional.of(Map.of(
-                UUID.randomUUID(), List.of(Periodo.PUNTUAL),
-                UUID.randomUUID(), List.of(Periodo.PUNTUAL),
-                UUID.randomUUID(), List.of(Periodo.PUNTUAL))));
-        assertThat(servicio().procesar(fondoCerrado(justo))).isEqualTo(Resultado.OTORGADO);
-
-        UUID chico = UUID.randomUUID();
-        respuesta.set(Optional.of(Map.of(
-                UUID.randomUUID(), List.of(Periodo.PUNTUAL),
-                UUID.randomUUID(), List.of(Periodo.PUNTUAL))));
-        assertThat(servicio().procesar(fondoCerrado(chico))).isEqualTo(Resultado.NO_CORRESPONDE);
-        assertThat(logrosDe(chico)).isZero();
+        assertThat(logros(grupo)).isEqualTo(1);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM transparencia.evento_dominio WHERE tipo = 'transparencia.grupo_perfecto_otorgado' AND payload->>'grupoId' = ?",
+                        grupo.toString()))
+                .isEqualTo(1);
+        // Otro ciclo del mismo grupo es otro logro.
+        assertThat(alCerrar(cu, grupo, 2)).isEqualTo(Resultado.OTORGADO);
+        assertThat(logros(grupo)).isEqualTo(2);
     }
 
     @Test
     @DisplayName(
-            "invalido: un atraso firme -> no corresponde; uno en proceso -> pendiente y sin consumir; sin datos -> falla cerrado")
+            "limite: ciclo abierto, menos del minimo, atraso en proceso o atraso firme no otorgan; el que espera expedientes lo dice")
+    void limite() {
+        UUID grupo = fixtura.grupo();
+
+        assertThat(alCerrar(con((g, c) -> Optional.of(new Ciclo(false, personas(4, Periodo.PUNTUAL)))), grupo, 1))
+                .isEqualTo(Resultado.NO_CORRESPONDE);
+        assertThat(alCerrar(con((g, c) -> Optional.of(new Ciclo(true, personas(2, Periodo.PUNTUAL)))), grupo, 1))
+                .isEqualTo(Resultado.NO_CORRESPONDE);
+        var firme = personas(4, Periodo.PUNTUAL);
+        firme.put(UUID.randomUUID(), List.of(Periodo.ATRASO_FIRME));
+        assertThat(alCerrar(con((g, c) -> Optional.of(new Ciclo(true, firme))), grupo, 1))
+                .isEqualTo(Resultado.NO_CORRESPONDE);
+        var enProceso = personas(4, Periodo.PUNTUAL);
+        enProceso.put(UUID.randomUUID(), List.of(Periodo.ATRASO_EN_PROCESO));
+        assertThat(alCerrar(con((g, c) -> Optional.of(new Ciclo(true, enProceso))), grupo, 1))
+                .isEqualTo(Resultado.PENDIENTE_DE_EXPEDIENTES);
+
+        assertThat(logros(grupo)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "invalido: si el dueño de los periodos no responde (o no hay adaptador) no se otorga nada y se reintenta")
     void invalido() {
-        UUID firme = UUID.randomUUID();
-        respuesta.set(Optional.of(todos(Periodo.PUNTUAL, Periodo.ATRASO_FIRME, Periodo.PUNTUAL)));
-        assertThat(servicio().procesar(fondoCerrado(firme))).isEqualTo(Resultado.NO_CORRESPONDE);
-        assertThat(logrosDe(firme)).isZero();
+        UUID grupo = fixtura.grupo();
+        PeriodosDelCiclo seCayo = (g, c) -> {
+            throw new IllegalStateException("timeout");
+        };
+        PeriodosDelCiclo sinRespuesta = (g, c) -> Optional.empty();
 
-        UUID enProceso = UUID.randomUUID();
-        var evento = fondoCerrado(enProceso);
-        respuesta.set(Optional.of(todos(Periodo.PUNTUAL, Periodo.ATRASO_EN_PROCESO, Periodo.PUNTUAL)));
-        assertThat(servicio().procesar(evento)).isEqualTo(Resultado.PENDIENTE_DE_EXPEDIENTES);
-        assertThat(logrosDe(enProceso)).isZero();
-
-        // El expediente se resuelve a favor: el MISMO evento reintentado ya otorga (no quedo consumido).
-        respuesta.set(Optional.of(todos(Periodo.PUNTUAL, Periodo.ATRASO_RECUPERADO, Periodo.PUNTUAL)));
-        assertThat(servicio().procesar(evento)).isEqualTo(Resultado.OTORGADO);
-
-        UUID sinDatos = UUID.randomUUID();
-        respuesta.set(Optional.empty());
-        assertThat(servicio().procesar(fondoCerrado(sinDatos))).isEqualTo(Resultado.SIN_DATOS_DE_PUNTUALIDAD);
-        assertThat(logrosDe(sinDatos)).isZero();
-
-        // Sin adaptador (hoy no existe el productor real) tampoco se decide: se reintenta.
-        var sinAdaptador = new OtorgarGrupoPerfecto(
-                new Datos(dsl),
-                transaccion,
-                proveedor(null),
-                logros,
-                new Outbox("transparencia"),
-                Reloj.delSistema(),
-                MINIMO);
-        assertThat(sinAdaptador.procesar(fondoCerrado(sinDatos))).isEqualTo(Resultado.SIN_DATOS_DE_PUNTUALIDAD);
+        for (var doble : java.util.Arrays.asList(seCayo, sinRespuesta, null)) {
+            assertThatThrownBy(() -> alCerrar(con(doble), grupo, 1)).isInstanceOf(ServicioNoDisponible.class);
+        }
+        assertThat(logros(grupo)).isZero();
     }
 }

@@ -70,26 +70,63 @@ public class DiligenciaRepositorio {
     }
 
     /**
-     * Completa la diligencia con sus dos firmas.
-     *
-     * <p>Las dos van juntas en el mismo UPDATE a proposito: el trigger mira la fila
-     * resultante, y escribirlas en dos pasos dejaria un instante con {@code
-     * estado='COMPLETA'} y una sola firma, que es justo lo que R-UIF-10 prohibe.
+     * Completa la diligencia de quien NO es PEP: una sola firma, la del actor del token. El
+     * {@code ck_ddd_cuatro_ojos} y el trigger {@code tg_ddd_pep} miran la fila resultante.
      */
-    public void completar(
-            DSLContext dsl,
-            UUID diligenciaId,
-            UUID aprobadaPor,
-            Optional<UUID> segundaRevision,
-            OffsetDateTime momento) {
+    public void completar(DSLContext dsl, UUID diligenciaId, UUID aprobadaPor, OffsetDateTime momento) {
         dsl.update(DSL.table(DSL.name("cumplimiento", "debida_diligencia")))
                 .set(DSL.field("estado", String.class), "COMPLETA")
                 .set(DSL.field("aprobada_por", UUID.class), aprobadaPor)
-                .set(DSL.field("segunda_revision_por", UUID.class), segundaRevision.orElse(null))
                 .set(DSL.field("completada_en", OffsetDateTime.class), momento)
                 .where(DSL.field("id", UUID.class).eq(diligenciaId))
                 .execute();
     }
+
+    /** Primera firma de un PEP: la diligencia queda esperando a OTRA persona (R-UIF-10, {@code ck_ddd_pendiente_2da}). */
+    public void esperarSegundaRevision(DSLContext dsl, UUID diligenciaId, UUID aprobadaPor) {
+        dsl.update(DSL.table(DSL.name("cumplimiento", "debida_diligencia")))
+                .set(DSL.field("estado", String.class), "PENDIENTE_2DA")
+                .set(DSL.field("aprobada_por", UUID.class), aprobadaPor)
+                .where(DSL.field("id", UUID.class).eq(diligenciaId))
+                .execute();
+    }
+
+    /**
+     * Segunda firma: completa la diligencia. Las dos firmas viven en la misma fila y el mismo UPDATE
+     * deja {@code estado='COMPLETA'} con la segunda ya escrita, que es lo que R-UIF-10 exige.
+     */
+    public void completarConSegundaRevision(
+            DSLContext dsl, UUID diligenciaId, UUID segundaRevisionPor, OffsetDateTime momento) {
+        dsl.update(DSL.table(DSL.name("cumplimiento", "debida_diligencia")))
+                .set(DSL.field("estado", String.class), "COMPLETA")
+                .set(DSL.field("segunda_revision_por", UUID.class), segundaRevisionPor)
+                .set(DSL.field("completada_en", OffsetDateTime.class), momento)
+                .where(DSL.field("id", UUID.class).eq(diligenciaId))
+                .execute();
+    }
+
+    /** Lee una diligencia para cambiarla (FOR UPDATE): dos segundas revisiones simultaneas no se pisan. */
+    public Optional<ParaRevisar> paraRevisar(DSLContext dsl, UUID diligenciaId) {
+        Record fila = dsl.select(
+                        DSL.field("usuario_id", UUID.class),
+                        DSL.field("tipo", String.class),
+                        DSL.field("estado", String.class),
+                        DSL.field("aprobada_por", UUID.class),
+                        DSL.field("segunda_revision_por", UUID.class))
+                .from(DSL.table(DSL.name("cumplimiento", "debida_diligencia")))
+                .where(DSL.field("id", UUID.class).eq(diligenciaId))
+                .forUpdate()
+                .fetchOne();
+        return Optional.ofNullable(fila)
+                .map(f -> new ParaRevisar(
+                        f.get("usuario_id", UUID.class),
+                        f.get("tipo", String.class),
+                        f.get("estado", String.class),
+                        f.get("aprobada_por", UUID.class),
+                        f.get("segunda_revision_por", UUID.class)));
+    }
+
+    public record ParaRevisar(UUID usuarioId, String tipo, String estado, UUID aprobadaPor, UUID segundaRevisionPor) {}
 
     public record Diligencia(UUID id, String tipo, String estado, OffsetDateTime venceEn) {}
 }

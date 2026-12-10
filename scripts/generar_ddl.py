@@ -47,6 +47,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     MUDANZA_H4S5M6, MUDANZA_H4S5M6_ORIGEN, CONTRAER_H4S5M6,
                     MUDANZA_H4S3M3, MUDANZA_H4S3M3_ORIGEN, FK_CORTADAS_H4S3M3, CONTRAER_H4S3M3,
                     RETIRO_L2S1M2, RETIRO_L2S1M2_ESQUEMA, CONTRAER_L2S1M2,
+                    RETIRO_F2L4M01, CONTRAER_F2L4M01,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 
@@ -83,8 +84,15 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
-    # 2026-12-10 · dec7 H3.S5.M2: la alerta que retuvo un retiro en revision. NULL en los de antes (salieron sin alerta).
-    ("orden_retiro", "motivo_retencion"),
+    # 2026-12-10 · dec7 H1.S1.M3 (cuatro ojos, P-13): quien SOLICITA la devolucion de una comision. La autoriza OTRA
+    # persona en otra peticion (`autorizada_por`, que pasa a NULL mientras la devolucion esta SOLICITADA). NULL en las
+    # filas de antes, que se pedian y autorizaban en un solo acto.
+    ("devolucion_comision", "solicitada_por"),
+    # 2026-12-10 · dec7 H1.S1.M4 (regla 91.1.4, supuesto a confirmar con Pablo): la clave de la peticion que emite un
+    # aviso interno y la que publica una version de tarifario. Un reintento con la misma clave devuelve la fila
+    # original y no crea otra. NULL en las filas de antes y en quien no manda la cabecera (contrato 1.1.0, aditivo).
+    ("aviso_interno", "clave_idempotencia"),
+    ("tarifario", "clave_idempotencia"),
     # 2026-12-10 · tanda2-l3l5 H1.S1.M8 (regla 91.1.2): la moneda al lado de cada importe de `grupos`. NULL solo en
     # las filas de antes; un disparador la completa desde `grupo.moneda` en toda fila nueva (docs/Restricciones.md).
     ("periodo", "moneda"),
@@ -344,7 +352,7 @@ VALORES = {
     ("instrumento_fondeo", "estado_verificacion"):
         ["PENDIENTE", "VERIFICADO", "RECHAZADO", "VENCIDO"],
     ("orden_retiro", "estado"):
-        ["BORRADOR", "PENDIENTE", "EN_REVISION", "AUTORIZADA", "EN_PROCESO",
+        ["BORRADOR", "PENDIENTE", "AUTORIZADA", "EN_PROCESO",
          "PAGADA", "RECHAZADA", "REVERSADA"],
     ("transferencia_p2p", "estado"):
         ["PENDIENTE", "EJECUTADA", "RECHAZADA", "REVERSADA"],
@@ -889,6 +897,7 @@ def generar():
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
+    escribir_contract_f2l4m01()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -1905,6 +1914,51 @@ def escribir_contract_l2s1m2():
     contract.write_text("\n".join(C), encoding="utf-8")
 
 
+def escribir_contract_f2l4m01():
+    """CONTRACT de la doble aprobacion de retiros (F2.L4.M01): quita el CHECK y la columna; aborta si queda una orden EN_REVISION."""
+    contract = OUT / "15_infra" / "contract_f2l4m01_doble_aprobacion.sql"
+    if not CONTRAER_F2L4M01:
+        if contract.exists():
+            contract.unlink()
+        return
+    esq, tabla, columna, ck = RETIRO_F2L4M01
+    C = ["-- F2.L4.M01 · CONTRACT: quita la doble aprobacion humana de retiros (ADR-055/P-09, D5).",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_F2L4M01 (scripts/modelo.py).",
+         f"-- Toma LOCK EXCLUSIVE de {esq}.{tabla}; si queda UNA orden EN_REVISION (esperaba la segunda firma, que ya no",
+         "-- existe) ABORTA todo aplicar.sql sin borrar nada: se resuelve antes (se autoriza o se rechaza).",
+         f"-- Sin ordenes en revision: DROP CONSTRAINT {ck} y DROP COLUMN {columna} (sin CASCADE). El valor de la columna",
+         "-- no se conserva; quien firmo una orden vieja sigue en `aprobada_por`. En una base nueva no hay nada que quitar.",
+         f"-- Si no obtiene el lock en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada.",
+         "-- REVERSA: restaurar la columna desde el pg_dump previo (el valor era derivable: monto >= umbral) y apagar la bandera.",
+         "",
+         "DO $f2l4m01c$",
+         "DECLARE",
+         "  n BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         f"  IF to_regclass('{esq}.{tabla}') IS NULL THEN",
+         "    RETURN;",
+         "  END IF;",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         "  BEGIN",
+         f"    LOCK TABLE {esq}.{tabla} IN EXCLUSIVE MODE;",
+         "  EXCEPTION WHEN lock_not_available THEN",
+         f"    RAISE EXCEPTION 'F2.L4.M01 contract: sin lock sobre {esq}.{tabla} en %; no se borra nada', current_setting('lock_timeout');",
+         "  END;",
+         f"  SELECT count(*) INTO n FROM {esq}.{tabla} WHERE estado = 'EN_REVISION';",
+         "  IF n > 0 THEN",
+         "    RAISE EXCEPTION 'F2.L4.M01 contract: % ordenes de retiro EN_REVISION; resolverlas antes (no existe segunda firma); no se borra nada', n;",
+         "  END IF;",
+         f"  ALTER TABLE {esq}.{tabla} DROP CONSTRAINT IF EXISTS {ck};",
+         f"  ALTER TABLE {esq}.{tabla} DROP COLUMN IF EXISTS {columna};",
+         f"  RAISE NOTICE 'F2.L4.M01 contract: {columna} y {ck} quitados de {esq}.{tabla}';",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $f2l4m01c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
 def escribir_convergencia(opcionales):
     """Pone al dia la nulabilidad de una base que YA existe.
 
@@ -2081,6 +2135,9 @@ def escribir_orquestador(mods):
     if CONTRAER_L2S1M2:
         L += ["", "-- 2d''') L2.S1.M2: contract — quita las tablas de subastas y cesion de entregas (aborta si tienen filas).",
               "\\ir 15_infra/contract_l2s1m2_subastas.sql"]
+    if CONTRAER_F2L4M01:
+        L += ["", "-- 2d4) F2.L4.M01: contract — quita la doble aprobacion de retiros (aborta si queda una orden EN_REVISION).",
+              "\\ir 15_infra/contract_f2l4m01_doble_aprobacion.sql"]
     L += ["", "-- 3) Claves foráneas (después de todas las tablas)"]
     for k in sorted(mods):
         L.append(f"\\ir 20_claves/{k}_{MODULOS[k][1].split('_', 1)[1]}.sql")

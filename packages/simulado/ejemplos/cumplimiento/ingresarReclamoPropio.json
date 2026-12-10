@@ -5,9 +5,9 @@
   "ruta": "/reclamos/propios",
   "escenarios": {
     "ok": {
-      "estado": 201,
+      "estado": 200,
       "cuerpo": {
-        "reclamoId": "cfb5efbd-e1bf-473f-8e0a-c882b17516fc",
+        "reclamoId": "a1d35d6a-5ab0-4ccc-8b63-a1a6fc845a36",
         "codigo": "codigo",
         "estado": "INGRESADO",
         "plazoRespuesta": "2026-01-15T10:30:00Z",
@@ -15,19 +15,19 @@
       }
     },
     "vacio": {
-      "estado": 201,
+      "estado": 200,
       "cuerpo": {
-        "reclamoId": "cfb5efbd-e1bf-473f-8e0a-c882b17516fc",
+        "reclamoId": "a1d35d6a-5ab0-4ccc-8b63-a1a6fc845a36",
         "codigo": "codigo",
         "estado": "INGRESADO",
         "plazoRespuesta": "2026-01-15T10:30:00Z",
-        "diasHabilesPlazo": 0
+        "diasHabilesPlazo": 1
       }
     },
     "adverso": {
-      "estado": 201,
+      "estado": 200,
       "cuerpo": {
-        "reclamoId": "cfb5efbd-e1bf-473f-8e0a-c882b17516fc",
+        "reclamoId": "a1d35d6a-5ab0-4ccc-8b63-a1a6fc845a36",
         "codigo": "codigo",
         "estado": "INGRESADO",
         "plazoRespuesta": "2026-01-15T10:30:00Z",
@@ -37,7 +37,7 @@
     "aceptado": {
       "estado": 202,
       "cuerpo": {
-        "reclamoId": "cfb5efbd-e1bf-473f-8e0a-c882b17516fc",
+        "reclamoId": "a1d35d6a-5ab0-4ccc-8b63-a1a6fc845a36",
         "codigo": "codigo",
         "estado": "INGRESADO",
         "plazoRespuesta": "2026-01-15T10:30:00Z",
@@ -57,7 +57,7 @@
       "estado": 422,
       "cuerpo": {
         "codigo": "AP-CU52-08",
-        "mensaje": "Descripcion vacia",
+        "mensaje": "Clave ya usada",
         "detalle": {},
         "trazaId": "traza-ingresarReclamoPropio-rechazo"
       }

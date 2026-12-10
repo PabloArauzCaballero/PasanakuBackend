@@ -111,7 +111,7 @@ package "Conocimiento del cliente (debida diligencia)" {
     - verificacionKycId: UUID <<M1>>
     - documentosRequeridos: Json
     - documentosRecibidos: Json
-    - estado: String <<PENDIENTE | EN_PROCESO | COMPLETA | OBSERVADA | RECHAZADA | VENCIDA>>
+    - estado: String <<PENDIENTE | EN_PROCESO | PENDIENTE_2DA | COMPLETA | OBSERVADA | RECHAZADA | VENCIDA>>
     - aprobadaPor: UUID
     - segundaRevisionPor: UUID
     - iniciadaEn: DateTime
@@ -1485,6 +1485,7 @@ entity "reclamo_cliente" as reclamo {
   resultado : VARCHAR(15) <<CK, NULL>>
   respuesta : TEXT <<NULL>>
   incluido_en_reporte_mensual : CHAR(7) <<NULL, IDX>>
+  clave_idempotencia : VARCHAR(100) <<UQ, NULL>>
   conservar_hasta : DATE <<IDX>>
 }
 

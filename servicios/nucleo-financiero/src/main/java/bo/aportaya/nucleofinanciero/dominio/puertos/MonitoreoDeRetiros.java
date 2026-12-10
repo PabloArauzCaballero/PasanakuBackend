@@ -1,26 +1,25 @@
 package bo.aportaya.nucleofinanciero.dominio.puertos;
 
 import bo.aportaya.plataforma.dominio.Dinero;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
- * H3.S5.M2 · El monitoreo de un retiro ANTES de que salga (UIF/LFT). Un retiro normal sale sin persona; uno con alerta
- * queda retenido en revision con su motivo visible, y solo las alertas llegan a una persona (ADR-049 reemplazada).
- *
- * <p>Los umbrales y las reglas son parametros regulatorios sin fuente confirmada (regla 97.5.4): no viven aca. Una
- * implementacion que no pueda decidir lanza una excepcion; quien llama la trata como {@code MONITOREO_NO_DISPONIBLE} y
- * RETIENE el retiro (falla cerrado: nunca se supone que no hay alerta).
+ * El monitoreo de un retiro antes de que salga (H3.S5.M2): una alerta deja su motivo en la orden
+ * (visible para Cumplimiento) pero no la frena: desde F2.L4.M01 no hay aprobacion humana que la libere. Que reglas disparan alerta (montos,
+ * velocidad, destinos nuevos) las define Cumplimiento: son parametros regulatorios, no de este codigo.
  */
-@FunctionalInterface
 public interface MonitoreoDeRetiros {
 
-    /** @return vacio = sin alerta, el retiro sale solo; presente = el retiro queda retenido por esa alerta */
-    java.util.Optional<Alerta> evaluar(UUID cuentaBilleteraId, Dinero monto);
+    /** Lo que el monitoreo ve del retiro. Identificadores y el importe; nunca el numero de cuenta. */
+    record Retiro(UUID cuentaBilleteraId, UUID instrumentoDestinoId, Dinero monto) {}
 
-    /** El motivo es un codigo cerrado (el del CHECK de {@code orden_retiro.motivo_retencion}), nunca texto libre. */
+    /** Una alerta: el motivo es un codigo estable, el que la persona de Cumplimiento ve. */
     record Alerta(String motivo) {
 
-        public static final String ALERTA_DE_MONITOREO = "ALERTA_DE_MONITOREO";
-        public static final String MONITOREO_NO_DISPONIBLE = "MONITOREO_NO_DISPONIBLE";
+        public static final String MONTO_ALTO = "MONTO_ALTO";
     }
+
+    /** Vacio: sin alerta. Con alerta: el motivo queda en {@code orden_retiro.motivo_retencion}; el retiro sigue AUTORIZADA. */
+    Optional<Alerta> evaluar(Retiro retiro);
 }

@@ -69,10 +69,6 @@ package "Motor de Reputacion" {
     FRAUDE_CONFIRMADO
   }
 
-  enum TipoDeLogroDeGrupo {
-    GRUPO_PERFECTO
-  }
-
   enum NivelConfianza {
     SIN_HISTORIAL
     EN_OBSERVACION
@@ -231,15 +227,6 @@ package "Motor de Reputacion" {
     - otorgadaEn: DateTime
     - revocadaEn: DateTime
     - motivoRevocacion: String
-  }
-
-  class LogroDeGrupo {
-    - id: UUID
-    - grupoId: UUID <<el grupo de `grupos`; sin FK entre servicios (regla 98.1)>>
-    - ciclo: Integer <<el ciclo cerrado; un grupo tiene un solo ciclo mientras no haya re-ciclos>>
-    - tipo: TipoDeLogroDeGrupo
-    - claveIdempotencia: String <<determinista por grupo, ciclo y tipo: un reintento del cierre no lo otorga dos veces (regla 91.1.4)>>
-    - otorgadoEn: DateTime
   }
 
   class Etapa {
@@ -647,9 +634,9 @@ entity "insignia_otorgada" as insigot {
 entity "logro_de_grupo" as logrogrp {
   * id : UUID <<PK>>
   --
-  grupo_id : UUID <<IDX>>
-  ciclo : SMALLINT <<CK: > 0>>
-  tipo : VARCHAR(20) <<CK>>
+  # grupo_id : UUID <<FK, IDX>>
+  ciclo : SMALLINT <<CK: >= 1>>
+  codigo : VARCHAR(30)
   clave_idempotencia : VARCHAR(100) <<UQ>>
   otorgado_en : TIMESTAMPTZ
 }

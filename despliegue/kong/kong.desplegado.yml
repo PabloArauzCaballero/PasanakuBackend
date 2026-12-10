@@ -361,7 +361,7 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
-  - name: entregas--publico--recibiravisodedesembolso
+  - name: entregas--publico--recibiravisodelproveedordedesembolso
     methods:
     - POST
     paths:

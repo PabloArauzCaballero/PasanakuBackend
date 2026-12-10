@@ -64,11 +64,11 @@ describe('PantallaDeBilletera · posiciones separadas (contrato pedido, con dobl
     expect(el.querySelector('ap-alerta')).toBeNull()
   })
 
-  it('límite: comprometido por encima del disponible se acota, lo gastable es cero y se avisa para conciliar', async () => {
+  it('inválido (F1.L6.M06): comprometido por encima del disponible NO se recorta: estado de error y ninguna cifra', async () => {
     const { filas, el } = await mostrar(doble('100.00', '0.00', '250.00'))
-    expect(filas[0]).toContain('Bs 0,00')
-    expect(filas[1]).toContain('Bs 100,00')
-    expect(el.querySelector('ap-alerta')?.textContent).toContain('revisar la conciliación')
+    expect(filas).toEqual([])
+    expect(el.querySelector('ap-monto')).toBeNull()
+    expect(el.textContent).toContain('No mostramos este saldo')
   })
 
   it('el ejemplo real del contrato (sin comprometidoEnPozos) NO afirma ninguna cifra gastable', async () => {

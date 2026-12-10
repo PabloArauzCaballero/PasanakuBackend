@@ -4,17 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDelPeriodo;
-import bo.aportaya.aportes.aplicacion.LecturaDelRecaudoDelPeriodo;
-import bo.aportaya.aportes.aplicacion.SaldoDelPozoDelMayor;
 import bo.aportaya.aportes.infraestructura.RecaudoRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import java.math.BigDecimal;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,14 +25,8 @@ class CU132RecaudoTest extends BaseDeAportes {
     }
 
     private ConsultarRecaudoDelPeriodo consulta() {
-        return consultaCon(MayorSinTope.DOBLE);
-    }
-
-    private ConsultarRecaudoDelPeriodo consultaCon(SaldoDelPozoDelMayor mayor) {
         return new ConsultarRecaudoDelPeriodo(
-                new LecturaDelRecaudoDelPeriodo(new bo.aportaya.plataforma.datos.Datos(dsl), new RecaudoRepositorio()),
-                mayor,
-                Reloj.delSistema());
+                new bo.aportaya.plataforma.datos.Datos(dsl), new RecaudoRepositorio(), Reloj.delSistema());
     }
 
     private static Dinero bob(String monto) {
@@ -200,43 +190,57 @@ class CU132RecaudoTest extends BaseDeAportes {
         assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio")).isZero();
     }
 
-    @Test
-    @DisplayName(
-            "H3.S1.M5 · correcto y limite: con el mayor IGUAL a lo pagado (1.000) o MAYOR (excedente de otro periodo) el recaudo se informa igual")
-    void elMayorConfirma() {
-        var p = periodo(3);
-        pagar(p.obligaciones()[0], "500.00");
-        pagar(p.obligaciones()[1], "500.00");
+    // ---- F3.S1.M5 · el confirmado se cuadra contra el mayor (doble declarado, regla 65) ----
 
-        var igual = transaccion.execute(
-                t -> consultaCon((g, m) -> Optional.of(bob("1000.00"))).ejecutar(p.id(), p.ctx()));
-        var mayorQueLoPagado = transaccion.execute(
-                t -> consultaCon((g, m) -> Optional.of(bob("4000.00"))).ejecutar(p.id(), p.ctx()));
-
-        assertThat(igual.recaudo().confirmado()).isEqualTo(bob("1000.00"));
-        assertThat(igual.recaudo().faltante()).isEqualTo(bob("500.00"));
-        assertThat(mayorQueLoPagado.recaudo()).isEqualTo(igual.recaudo());
+    private bo.aportaya.aportes.aplicacion.CuadrarRecaudoConElMayor cuadre(
+            bo.aportaya.aportes.aplicacion.SaldoDelPozoEnElMayor mayor) {
+        return new bo.aportaya.aportes.aplicacion.CuadrarRecaudoConElMayor(consulta(), mayor);
     }
 
     @Test
-    @DisplayName(
-            "H3.S1.M5 · invalido: un mayor MENOR que lo pagado (pago en vuelo) o que no responde da 503 reintentable y no informa recaudo")
-    void elMayorNoConfirma() {
-        var p = periodo(3);
+    @DisplayName("F3.S1.M5 correcto · el mayor tiene 1.000 y aportes cuenta 1.000 confirmados · CUADRA")
+    void cuadreCorrecto() {
+        var p = periodo(2);
         pagar(p.obligaciones()[0], "500.00");
         pagar(p.obligaciones()[1], "500.00");
-        var atrasado = consultaCon((g, m) -> Optional.of(bob("999.99")));
-        var caido = consultaCon((g, m) -> Optional.empty());
 
-        assertThatThrownBy(() -> transaccion.execute(t -> atrasado.ejecutar(p.id(), p.ctx())))
-                .isInstanceOfSatisfying(ServicioNoDisponible.class, e -> {
-                    assertThat(e.codigo().valor()).isEqualTo("AP-CU132-03");
-                    assertThat(e.reintentarEnSegundos()).isPositive();
-                });
-        assertThatThrownBy(() -> transaccion.execute(t -> caido.ejecutar(p.id(), p.ctx())))
-                .isInstanceOfSatisfying(
-                        ServicioNoDisponible.class,
-                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU132-02"));
-        assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio")).isZero();
+        var r = transaccion.execute(
+                t -> cuadre((g, m) -> java.util.Optional.of(bob("1000.00"))).ejecutar(p.id(), p.ctx()));
+
+        assertThat(r.veredicto()).isEqualTo(bo.aportaya.aportes.dominio.CuadreDelRecaudo.Veredicto.CUADRA);
+        assertThat(r.diferencia()).isEqualTo(bob("0.00"));
+    }
+
+    @Test
+    @DisplayName("F3.S1.M5 limite · saldo cero en ambos lados y diferencia de un centavo")
+    void cuadreLimite() {
+        var vacio = periodo(1);
+        var cero = transaccion.execute(
+                t -> cuadre((g, m) -> java.util.Optional.of(bob("0.00"))).ejecutar(vacio.id(), vacio.ctx()));
+        assertThat(cero.veredicto()).isEqualTo(bo.aportaya.aportes.dominio.CuadreDelRecaudo.Veredicto.CUADRA);
+
+        var p = periodo(1);
+        pagar(p.obligaciones()[0], "500.00");
+        var centavo = transaccion.execute(
+                t -> cuadre((g, m) -> java.util.Optional.of(bob("499.99"))).ejecutar(p.id(), p.ctx()));
+        assertThat(centavo.veredicto()).isEqualTo(bo.aportaya.aportes.dominio.CuadreDelRecaudo.Veredicto.DIFIERE);
+        assertThat(centavo.diferencia()).isEqualTo(bob("0.01"));
+    }
+
+    @Test
+    @DisplayName("F3.S1.M5 invalido · el mayor no responde (vacio o excepcion/timeout) · SIN_MAYOR, nunca CUADRA")
+    void cuadreSinMayor() {
+        var p = periodo(1);
+        pagar(p.obligaciones()[0], "500.00");
+
+        var vacio = transaccion.execute(
+                t -> cuadre((g, m) -> java.util.Optional.empty()).ejecutar(p.id(), p.ctx()));
+        var cae = transaccion.execute(t -> cuadre((g, m) -> {
+                    throw new IllegalStateException("500 / tiempo agotado");
+                })
+                .ejecutar(p.id(), p.ctx()));
+
+        assertThat(vacio.veredicto()).isEqualTo(bo.aportaya.aportes.dominio.CuadreDelRecaudo.Veredicto.SIN_MAYOR);
+        assertThat(cae.veredicto()).isEqualTo(bo.aportaya.aportes.dominio.CuadreDelRecaudo.Veredicto.SIN_MAYOR);
     }
 }

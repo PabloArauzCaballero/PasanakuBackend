@@ -1,0 +1,4 @@
+F1.L4.M14 (parte ultimo administrador) — CU08ContinuidadConcurrenteTest, 2 transacciones reales, Postgres 16
+con candado: CU08ContinuidadConcurrenteTest + CU08GobiernoTest BUILD SUCCESSFUL
+kill-test sin el candado en ReglasDeGobierno: FAILED (la comprobacion de la segunda corrio mientras la primera tenia el candado)
+No cubierto: el escenario completo 'dos ultimos administradores revocados en paralelo' (la cuenta global de administradores depende de la base compartida); se probo la serializacion, que es la causa.

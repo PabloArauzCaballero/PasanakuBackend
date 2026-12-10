@@ -1,0 +1,6 @@
+aplicar.sql corrida 1 y 2 en base nueva (Postgres 16): exit 0 / exit 0
+ciones.sql:5044: NOTICE:  relation "ix_transaccion_ocurrida" already exists, skipping
+psql:40_reglas/restricciones.sql:5048: NOTICE:  relation "ix_operelev_periodo" already exists, skipping
+psql:40_reglas/restricciones.sql:5050: NOTICE:  relation "ix_operelev_usuario_fecha" already exists, skipping
+ motivo_retencion | YES         | character varying |                       40
+

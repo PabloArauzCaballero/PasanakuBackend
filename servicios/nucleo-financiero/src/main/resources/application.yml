@@ -26,12 +26,6 @@ spring:
       fail-on-unknown-properties: true
 
 aportaya:
-  # B-20 (EJEC10): la segunda firma de un retiro exige la evidencia step-up del aprobador. CONVIVENCIA DECLARADA en el
-  # contrato 1.6.0: hasta esta fecha una aprobacion SIN evidencia pasa con aviso en la bitacora; una evidencia presente
-  # se valida siempre. Fecha a confirmar por Pablo (DECISION_REQUIRED). Una fecha invalida no arranca (regla 90.3.4).
-  step-up:
-    operadores:
-      exigido-desde: ${NUCLEO_STEP_UP_EXIGIDO_DESDE}
   # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
   # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
   indicadores:
@@ -64,15 +58,6 @@ aportaya:
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   tarifas:
     codigo-tarifario: GENERAL
-  retiro:
-    # Por encima de este monto, un retiro del SOCIO necesita dos firmas (CU-149). Es politica de riesgo:
-    # el numero se mueve sin desplegar.
-    doble-aprobacion-desde: 5000.00
-    monitoreo:
-      # H3.S5.M2 · monto desde el cual el monitoreo levanta ALERTA y retiene el retiro de la PERSONA con su motivo; por
-      # debajo sale solo. VALOR PROVISIONAL sin fuente de Cumplimiento (regla 97.5.4; se confirma con H3.S8.M7). Vacio
-      # = sin regla de monto (no se inventa un umbral).
-      monto-de-alerta: 5000.00
   qr:
     # Clave con que se firman los QR internos (>= 32 bytes). Es un secreto del entorno: sin ella
     # el proceso NO levanta, y no hay valor por omision que alguien pueda adivinar.
@@ -152,9 +137,9 @@ aportaya:
     # contabilidad entregue el mapeo real y alguien ponga CUENTAS_LOGICAS_APTO_PRODUCCION=true.
     cuentas-logicas:
       apto-produccion: ${CUENTAS_LOGICAS_APTO_PRODUCCION:false}
-      RESERVA_RESPALDO:
-        BOB: ${CUENTA_LOGICA_RESERVA_RESPALDO_BOB:}
-        USD: ${CUENTA_LOGICA_RESERVA_RESPALDO_USD:}
+      FONDO_DE_GARANTIA:
+        BOB: ${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:}
+        USD: ${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:}
       POZO_GRUPO:
         BOB: ${CUENTA_LOGICA_POZO_GRUPO_BOB:}
         USD: ${CUENTA_LOGICA_POZO_GRUPO_USD:}

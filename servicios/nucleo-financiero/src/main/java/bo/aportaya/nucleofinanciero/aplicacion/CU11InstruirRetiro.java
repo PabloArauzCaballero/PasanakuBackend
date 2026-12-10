@@ -43,16 +43,8 @@ public class CU11InstruirRetiro {
             if (!ctx.esSistema() && !ctx.usuarioId().equals(orden.solicitadaPor())) {
                 throw new ErrorDeNegocio(CodigoError.de(11, 4), "Solo quien pidio el retiro puede despacharlo.");
             }
-            // EN_REVISION espera la segunda firma (H3.S2): no sale hasta que un aprobador la autorice.
-            if ("EN_REVISION".equals(orden.estado())) {
-                throw new ErrorDeNegocio(CodigoError.de(11, 8), "Falta la segunda aprobacion de este retiro.");
-            }
             boolean abierta = "AUTORIZADA".equals(orden.estado()) || "EN_PROCESO".equals(orden.estado());
             if (abierta) {
-                // Dos firmas: sin la segunda la orden no sale, y la base tampoco lo admitiria.
-                if (orden.requiereDobleAprobacion() && orden.aprobadaPor().isEmpty()) {
-                    throw new ErrorDeNegocio(CodigoError.de(11, 8), "Falta la segunda aprobacion de este retiro.");
-                }
                 if (orden.enfriamientoHasta()
                         .filter(hasta -> hasta.isAfter(ahora))
                         .isPresent()) {
