@@ -136,12 +136,15 @@ class CU24SemillasTest extends BaseDeCU24 {
 
     @Test
     @DisplayName(
-            "cuadre: el mapeo sintetico que declara el compose existe en el plan, es de su moneda y asienta un evento de garantia")
-    void mapeoSinteticoAsientaUnEvento() throws IOException {
+            "cuadre: el mapeo al plan REAL que declara el compose (H4.S1.M1, sin arbol 9) existe, es de su moneda y asienta un evento de garantia; en USD no hay cuenta y se rechaza")
+    void mapeoAlPlanRealAsientaUnEvento() throws IOException {
         Map<String, String> mapeo = mapeoDelCompose();
         assertThat(mapeo)
-                .as("ocho cuentas logicas: 4 bolsillos (3 de garantia + el desembolso de entregas) x 2 monedas")
-                .hasSize(8);
+                .as("tres cuentas logicas (fondo, pozo y desembolso) x BOB; CAJA_EMPRESA no existe (RN-18)")
+                .containsOnlyKeys("FONDO_DE_GARANTIA.BOB", "POZO_GRUPO.BOB", "DESEMBOLSO.BOB")
+                .containsEntry("FONDO_DE_GARANTIA.BOB", "2.1.03")
+                .containsEntry("POZO_GRUPO.BOB", "2.1.02")
+                .containsEntry("DESEMBOLSO.BOB", "1.1.01");
         transaccion.executeWithoutResult(t -> {
             sembrar();
             for (var e : mapeo.entrySet()) {
@@ -159,7 +162,7 @@ class CU24SemillasTest extends BaseDeCU24 {
                     new AsientoRepositorio(),
                     new CuentaContableRepositorio(),
                     (logica, moneda) -> Optional.ofNullable(mapeo.get(logica + "." + moneda.name())));
-            for (String moneda : List.of("BOB", "USD")) {
+            for (String moneda : List.of("BOB")) {
                 var json = new ObjectMapper().createObjectNode();
                 var asiento = json.putObject("asiento")
                         .put("origenTipo", "COBERTURA")
@@ -186,6 +189,19 @@ class CU24SemillasTest extends BaseDeCU24 {
                 System.out.println("ASIENTO | mapeo sintetico " + moneda + " | debe=" + sumas.get(0) + " haber="
                         + sumas.get(1) + " moneda=" + sumas.get(2));
             }
+            // USD: el plan minimo no tiene cuentas en dolares, asi que no hay mapeo y el evento se RECHAZA (no se inventa una cuenta).
+            var jsonUsd = new ObjectMapper().createObjectNode();
+            var asientoUsd = jsonUsd.putObject("asiento")
+                    .put("origenTipo", "COBERTURA")
+                    .put("origenId", UUID.randomUUID().toString());
+            var partidasUsd = asientoUsd.putArray("partidas");
+            partidasUsd.addObject().put("cuenta", "POZO_GRUPO").put("debe", "250.00").put("haber", "0.00").put("moneda", "USD");
+            partidasUsd.addObject().put("cuenta", "FONDO_DE_GARANTIA").put("debe", "0.00").put("haber", "250.00").put("moneda", "USD");
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> consumo.procesar(new ConsumoDeAsientos.EventoRecibido(
+                            UUID.randomUUID(), "garantia.cobertura_empresarial_aplicada", UUID.randomUUID(), jsonUsd)))
+                    .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class)
+                    .satisfies(ex -> assertThat(((bo.aportaya.plataforma.dominio.ErrorDeNegocio) ex).codigo().valor())
+                            .isEqualTo("AP-CU24-02"));
             t.setRollbackOnly();
         });
     }
@@ -197,10 +213,9 @@ class CU24SemillasTest extends BaseDeCU24 {
         Map<String, String> mapeo = new HashMap<>();
         var m = MAPEO_DEL_COMPOSE.matcher(desplegado);
         while (m.find()) {
-            // Solo el arbol SINTETICO (9.x). Las cuentas logicas SALDO_USUARIOS/SALDO_GRUPOS apuntan a 2.1.01/2.1.02
-            // del plan MINIMO real
-            // (no sinteticas) y las prueba CUConsumoDeAportesTest.
-            if (m.group(3).startsWith("9.")) {
+            // Las cuentas logicas del fondo, el pozo y el desembolso. SALDO_USUARIOS/SALDO_GRUPOS (2.1.01/2.1.02) las prueba
+            // CUConsumoDeAportesTest.
+            if (List.of("FONDO_DE_GARANTIA", "POZO_GRUPO", "DESEMBOLSO").contains(m.group(1))) {
                 mapeo.put(m.group(1) + "." + m.group(2), m.group(3));
             }
         }
