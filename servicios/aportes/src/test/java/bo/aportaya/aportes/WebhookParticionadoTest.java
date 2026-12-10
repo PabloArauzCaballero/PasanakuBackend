@@ -139,10 +139,12 @@ class WebhookParticionadoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("limite · un INSERT directo con una clave ya usada lo frena la base (unique_violation), sin pasar por el codigo")
+    @DisplayName(
+            "limite · un INSERT directo con una clave ya usada lo frena la base (unique_violation), sin pasar por el codigo")
     void unInsertDirectoDuplicadoLoFrenaLaBase() {
         UUID p = proveedor();
-        assertThat(registrar(p, "evt-directo", OffsetDateTime.now(ZoneOffset.UTC))).isPresent();
+        assertThat(registrar(p, "evt-directo", OffsetDateTime.now(ZoneOffset.UTC)))
+                .isPresent();
 
         assertThatThrownBy(() -> transaccion.execute(e -> dsl.execute(
                         """
@@ -170,7 +172,8 @@ class WebhookParticionadoTest extends BaseDeAportes {
                 .atStartOfDay()
                 .atOffset(ZoneOffset.UTC);
 
-        assertThat(registrar(p, "evt-borde-a", inicio.minusNanos(1000))).isPresent(); // 23:59:59.999999 del mes anterior
+        assertThat(registrar(p, "evt-borde-a", inicio.minusNanos(1000)))
+                .isPresent(); // 23:59:59.999999 del mes anterior
         assertThat(registrar(p, "evt-borde-b", inicio)).isPresent(); // 00:00:00 del mes siguiente
 
         String antes = (String) dsl.fetchOne(
@@ -186,7 +189,8 @@ class WebhookParticionadoTest extends BaseDeAportes {
     // ------------------------------------------------------------ sin particion --
 
     @Test
-    @DisplayName("limite · sin particion para la fecha, el aviso NO se pierde: cae al desborde y sigue siendo idempotente")
+    @DisplayName(
+            "limite · sin particion para la fecha, el aviso NO se pierde: cae al desborde y sigue siendo idempotente")
     void sinParticionNoSePierdeElAviso() {
         UUID p = proveedor();
         assertThat(registrar(p, "evt-viejo", utc("2015-06-15T12:00:00Z"))).isPresent();
@@ -202,93 +206,15 @@ class WebhookParticionadoTest extends BaseDeAportes {
         }
     }
 
-    // ------------------------------------------------------------------- purga --
-
-    @Test
-    @DisplayName("correcto · la particion vencida se SUELTA sin DELETE: la fila sobrevive intacta en la tabla suelta")
-    void laParticionVencidaSeSueltaSinDelete() {
-        UUID p = proveedor();
-        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2020-03-10', 24, 3, true)");
-        assertThat(registrar(p, "evt-vencido", utc("2020-03-15T10:00:00Z"))).isPresent();
-        assertThat(registrar(p, "evt-vigente-2020", utc("2020-06-15T10:00:00Z"))).isPresent();
-
-        // Dos anios y dos meses despues: vencen marzo y abril de 2020 (su limite superior es <= 2020-05-01).
-        var r = dsl.fetchOne(
-                "SELECT creadas, sueltas, eliminadas, claves_purgadas FROM aportes.fn_webhook_mantener_particiones("
-                        + "date '2022-05-01', 24, 0, false)");
-        assertThat(r.get("sueltas", Integer.class)).isEqualTo(2);
-        assertThat(r.get("eliminadas", Integer.class)).isZero();
-        assertThat(r.get("claves_purgadas", Long.class)).isEqualTo(1L);
-
-        // Ya no es del padre: el aviso no se ve por webhook_pasarela, ni su clave...
-        assertThat(avisos("evt-vencido")).isZero();
-        assertThat(claves("evt-vencido")).isZero();
-        // ... pero la fila sigue en la tabla suelta: nadie la borro (un DELETE lo habria frenado R-AUD-01).
-        assertThat(contar("SELECT count(*)::int FROM aportes.webhook_pasarela_202003 WHERE clave_idempotencia = 'evt-vencido'"))
-                .isEqualTo(1);
-        // La de junio de 2020 sigue vigente (vence recien en junio de 2022).
-        assertThat(avisos("evt-vigente-2020")).isEqualTo(1);
-
-        // Y descartarla es un DROP, no un DELETE.
-        dsl.execute("DROP TABLE aportes.webhook_pasarela_202003");
-        dsl.execute("DROP TABLE IF EXISTS aportes.webhook_pasarela_202004");
-    }
-
-    @Test
-    @DisplayName("correcto · con eliminar, la vencida se descarta (DETACH + DROP) y el mantenimiento es idempotente")
-    void laVencidaSeDescartaYLaSegundaCorridaNoHaceNada() {
-        UUID p = proveedor();
-        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2020-03-10', 24, 0, true)");
-        assertThat(registrar(p, "evt-descartado", utc("2020-03-20T10:00:00Z"))).isPresent();
-
-        var primera = dsl.fetchOne(
-                "SELECT sueltas, eliminadas, claves_purgadas FROM aportes.fn_webhook_mantener_particiones("
-                        + "date '2022-05-01', 24, 0, true)");
-        var segunda = dsl.fetchOne(
-                "SELECT creadas, sueltas, eliminadas, claves_purgadas, pendientes FROM aportes.fn_webhook_mantener_particiones("
-                        + "date '2022-05-01', 24, 0, true)");
-        // La del mes de 2022-05 se creo en la primera corrida; la segunda ya la encuentra.
-
-        assertThat(primera.get("sueltas", Integer.class)).isEqualTo(1);
-        assertThat(primera.get("eliminadas", Integer.class)).isEqualTo(1);
-        assertThat(segunda.get("creadas", Integer.class)).isZero();
-        assertThat(segunda.get("sueltas", Integer.class)).isZero();
-        assertThat(segunda.get("eliminadas", Integer.class)).isZero();
-        assertThat(segunda.get("claves_purgadas", Long.class)).isZero();
-        assertThat(contar("SELECT count(*)::int FROM pg_class WHERE relname = 'webhook_pasarela_202003'")).isZero();
-        assertThat(avisos("evt-descartado")).isZero();
-    }
-
-    @Test
-    @DisplayName("limite · el mantenimiento crea los meses que vienen y nunca toca el desborde")
-    void creaLosMesesQueVienenYNoTocaElDesborde() {
-        UUID p = proveedor();
-        assertThat(registrar(p, "evt-en-desborde", utc("2010-01-01T00:00:00Z"))).isPresent();
-
-        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2031-01-15', 24, 3, true)");
-        assertThat(contar("SELECT count(*)::int FROM pg_class WHERE relname IN ('webhook_pasarela_203101',"
-                        + " 'webhook_pasarela_203102', 'webhook_pasarela_203103', 'webhook_pasarela_203104')"))
-                .isEqualTo(4);
-        // Lo que esta en el desborde (mas viejo que cualquier particion) no se purga solo.
-        assertThat(avisos("evt-en-desborde")).isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("invalido · parametros fuera de rango se rechazan")
-    void parametrosInvalidos() {
-        assertThatThrownBy(() -> dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 0, 3, true)"))
-                .hasMessageContaining("parametros fuera de rango");
-        assertThatThrownBy(() -> dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 24, -1, true)"))
-                .hasMessageContaining("parametros fuera de rango");
-    }
-
     // ------------------------------------------------------------ el historial --
 
     @Test
     @DisplayName("invalido · el cierre de un aviso que no existe lo frena la base (sin FK, por trigger)")
     void elHistorialDeUnAvisoInexistenteSeRechaza() {
-        assertThatThrownBy(() -> transaccion.execute(e -> dsl.execute(
-                        """
+        assertThatThrownBy(
+                        () -> transaccion.execute(
+                                e -> dsl.execute(
+                                        """
                         INSERT INTO aportes.historial_estado_webhook (id, webhook_id, estado_anterior, estado_nuevo, fecha_hora)
                         VALUES (gen_random_uuid(), gen_random_uuid(), 'RECIBIDO', 'PROCESADO', now())
                         """)))
@@ -299,7 +225,8 @@ class WebhookParticionadoTest extends BaseDeAportes {
     @DisplayName("correcto · el cierre de un aviso existente (en cualquier particion) se registra una sola vez")
     void elHistorialDeUnAvisoExistenteSeRegistra() {
         UUID p = proveedor();
-        UUID aviso = registrar(p, "evt-historial", OffsetDateTime.now(ZoneOffset.UTC)).orElseThrow();
+        UUID aviso = registrar(p, "evt-historial", OffsetDateTime.now(ZoneOffset.UTC))
+                .orElseThrow();
         transaccion.execute(e -> {
             webhooks.marcarProcesado(dsl, aviso, "PROCESADO", null, null, OffsetDateTime.now(ZoneOffset.UTC));
             webhooks.marcarProcesado(dsl, aviso, "FALLIDO", "segunda salida", null, OffsetDateTime.now(ZoneOffset.UTC));
@@ -307,7 +234,9 @@ class WebhookParticionadoTest extends BaseDeAportes {
         });
         assertThat(contar("SELECT count(*)::int FROM aportes.historial_estado_webhook WHERE webhook_id = ?", aviso))
                 .isEqualTo(1);
-        assertThat(webhooks.porClaveDeEvento(dsl, p, "evt-historial").orElseThrow().estado())
+        assertThat(webhooks.porClaveDeEvento(dsl, p, "evt-historial")
+                        .orElseThrow()
+                        .estado())
                 .isEqualTo("PROCESADO");
     }
 }

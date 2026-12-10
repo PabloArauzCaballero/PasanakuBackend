@@ -152,8 +152,7 @@ public class CU100RecibirWebhookPasarela {
             if (registrado.isEmpty()) {
                 // Dos avisos simultaneos: el otro tomo la clave entre el SELECT y el INSERT. Quien perdio no inserta.
                 var ganador = webhooks.porClaveDeEvento(dsl, proveedor.get().id(), claveEvento);
-                return ganador
-                        .map(g -> Resultado.duplicado(g.id(), g.pagoId()))
+                return ganador.map(g -> Resultado.duplicado(g.id(), g.pagoId()))
                         .orElseGet(() -> Resultado.duplicado(null, null));
             }
             UUID webhookId = registrado.get();

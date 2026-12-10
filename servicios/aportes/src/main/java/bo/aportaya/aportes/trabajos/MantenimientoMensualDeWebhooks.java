@@ -51,25 +51,37 @@ public class MantenimientoMensualDeWebhooks {
         this.eliminar = eliminar;
     }
 
-    @Scheduled(cron = "${aportaya.aportes.trabajos.webhook-particiones.cron:0 30 3 1,8,15 * *}", zone = "America/La_Paz")
+    @Scheduled(
+            cron = "${aportaya.aportes.trabajos.webhook-particiones.cron:0 30 3 1,8,15 * *}",
+            zone = "America/La_Paz")
     @SchedulerLock(name = "aportes-webhook-particiones", lockAtMostFor = "PT10M", lockAtLeastFor = "PT30S")
     public void correr() {
         try {
             var r = mantenimiento.correr(
-                    ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString())), reloj.hoy(), eliminar);
+                    ContextoSesion.deSistema(
+                            PROCESO, new Traza(UUID.randomUUID().toString())),
+                    reloj.hoy(),
+                    eliminar);
             contar("creadas", r.creadas());
             contar("sueltas", r.sueltas());
             contar("eliminadas", r.eliminadas());
-            contar("claves_purgadas", r.clavesPurgadas());
+            long indicesPurgados = r.clavesPurgadas();
+            contar("claves_purgadas", indicesPurgados);
             contar("pendientes", r.pendientes());
             // Solo conteos: nunca el contenido de un aviso (regla 90.2.1).
             LOG.info(
-                    "P-15 · particiones de webhook: creadas={} sueltas={} eliminadas={} claves_purgadas={} pendientes={}",
-                    r.creadas(), r.sueltas(), r.eliminadas(), r.clavesPurgadas(), r.pendientes());
+                    "P-15 · particiones de webhook: creadas={} sueltas={} eliminadas={} indices_purgados={} pendientes={}",
+                    r.creadas(),
+                    r.sueltas(),
+                    r.eliminadas(),
+                    indicesPurgados,
+                    r.pendientes());
         } catch (RuntimeException fallo) {
             // La proxima corrida retoma: la funcion es idempotente y lo vencido sigue vencido.
             metricas.counter(METRICA, "accion", "fallos").increment();
-            LOG.warn("P-15 · el mantenimiento de particiones de webhook fallo: {}", fallo.getClass().getSimpleName());
+            LOG.warn(
+                    "P-15 · el mantenimiento de particiones de webhook fallo: {}",
+                    fallo.getClass().getSimpleName());
         }
     }
 
