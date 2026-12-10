@@ -4,7 +4,7 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**213 con prueba negativa · 82 huecos** sobre 295 endpoints con identificador de recurso.
+**211 con prueba negativa · 72 huecos** sobre 283 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
@@ -16,15 +16,15 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | erp | 6 | 5 |
 | garantia | 13 | 0 |
 | grupos | 17 | 8 |
-| identidad | 23 | 13 |
+| identidad | 22 | 13 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
 | notificaciones | 2 | 0 |
 | nucleo-financiero | 27 | 0 |
-| organizador | 10 | 8 |
+| organizador | 5 | 2 |
 | publicidad | 29 | 21 |
 | tarifas | 4 | 5 |
-| transparencia | 8 | 4 |
+| transparencia | 12 | 0 |
 
 ## Huecos
 
@@ -74,12 +74,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/apelacion/resolucion` | resolverApelacionDeMedida |
 | identidad | GET | `/identidad/participantes/{usuarioId}/medida-vigente` | consultarMedidaVigente |
 | identidad | POST | `/usuarios-de-socio/{usuarioId}/revocacion` | revocarAccesoDeSocio |
-| organizador | GET | `/organizadores/usuarios/{usuarioId}/habilitacion` | consultarHabilitacionPersonal |
-| organizador | GET | `/organizadores/postulaciones/{solicitudId}/expediente` | consultarExpedienteDeHabilitacion |
-| organizador | POST | `/organizadores/postulaciones/{solicitudId}/resolucion` | resolverHabilitacion |
-| organizador | POST | `/organizadores/postulaciones/{solicitudId}/revision` | revisarHabilitacion |
-| organizador | POST | `/organizadores/{organizadorId}/contratos` | emitirContrato |
-| organizador | POST | `/organizadores/contratos/{contratoId}/rescision` | rescindirContrato |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/aprobacion` | aprobarTarea |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/ejecuciones` | anotarEjecucion |
 | publicidad | GET | `/publicidad/catalogo/{publicacionId}/resenas` | listarResenasDePublicacion |
@@ -108,10 +102,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | tarifas | POST | `/tarifas/tarifarios/{tarifarioId}/vigencia` | ponerTarifarioVigente |
 | tarifas | POST | `/tarifas/liquidaciones/{periodo}/cierre` | cerrarLiquidacion |
 | tarifas | POST | `/tarifas/parametros/{codigo}/versiones` | proponerVersionDeParametro |
-| transparencia | POST | `/reputacion/eventos/{eventoId}/compensacion` | compensarEventoReputacion |
-| transparencia | POST | `/reputacion/insignias/{otorgadaId}/revocacion` | revocarInsignia |
-| transparencia | POST | `/reputacion/certificados/{codigo}/revocacion` | revocarCertificado |
-| transparencia | POST | `/reputacion/riesgo/alertas/{alertaId}/cierre` | cerrarAlertaRiesgo |
 
 ## Cubiertos por prueba de caso de uso encadenada
 
