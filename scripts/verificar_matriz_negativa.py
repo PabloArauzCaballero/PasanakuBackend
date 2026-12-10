@@ -55,7 +55,7 @@ RE_AJENO = re.compile(r"(?i)\b(ajen[oa]s?|intruso|otro ?usuari[oa]|otra ?persona
 
 # Actor ajeno con otros nombres habituales y el error que lo rechaza sin contar si el recurso existe.
 RE_EXTRANO = re.compile(r"(?i)\b(extran[oa]s?|extra\u00f1[oa]s?|forastero|noMiembro|sinAcceso)\b")
-RE_DENEGADO = re.compile(r"NoEncontrado|RecursoNoEncontrado|AccesoDenegado|NoEsDelGrupo|NoAutorizado|isForbidden\(\)|isNotFound\(\)")
+RE_DENEGADO = re.compile(r"ConversacionNoVisible|ErrorDeSocio|NoEncontrado|RecursoNoEncontrado|AccesoDenegado|NoEsDelGrupo|NoAutorizado|isForbidden\(\)|isNotFound\(\)")
 # Llamadas del controlador que NO son un caso de uso (construcci\u00f3n de la respuesta, sesi\u00f3n, etc.).
 RUIDO = {
     "getObject", "actual", "ok", "status", "body", "build", "of", "map", "toList", "stream", "getValue", "orElseThrow",
@@ -80,6 +80,12 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     ("aportes", "pagarCuotaConSaldo"): ("PagoConSaldoWebTest.java", "obligacionAjena"),
     ("aportes", "recibirWebhookPasarela"): ("PagosEnrutamientoYWebhookWebTest.java", "webhookFirmaInvalida"),
     ("nucleo-financiero", "consultarCuentaBancariaDeSocio"): ("CU149CuentaDelNegocioTest.java", "cuentaDeSocioAjeno"),
+    # 404 igual que una conversacion inexistente (D4): la prueba mockea el caso de uso y lee el estado HTTP; el rechazo
+    # real contra la base lo prueban CU153LecturaTest / CU153ReanudacionTest (ConversacionNoVisible con un actor ajeno).
+    ("conversaciones", "marcarLectura"): ("TiempoRealWebTest.java", "lecturaDeAjena"),
+    ("conversaciones", "listarEventosDeConversacion"): ("TiempoRealWebTest.java", "eventosDeAjena"),
+    ("publicidad", "cargarImportacionDeCatalogo"): ("ImportacionDeCatalogoWebTest.java", "cargarRechazos"),
+    ("publicidad", "descargarDocumentoDeSocio"): ("DocumentoDeSocioWebTest.java", "descargar"),
 }
 
 EXCEPCIONES: dict[tuple[str, str], str] = {

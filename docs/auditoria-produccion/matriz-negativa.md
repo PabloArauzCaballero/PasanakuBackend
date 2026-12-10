@@ -4,13 +4,13 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**218 con prueba negativa · 67 huecos** sobre 285 endpoints con identificador de recurso.
+**235 con prueba negativa · 50 huecos** sobre 285 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
 | aportes | 19 | 0 |
 | auditoria | 4 | 5 |
-| conversaciones | 13 | 8 |
+| conversaciones | 21 | 0 |
 | cumplimiento | 8 | 5 |
 | entregas | 11 | 0 |
 | erp | 6 | 5 |
@@ -22,7 +22,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | notificaciones | 2 | 0 |
 | nucleo-financiero | 27 | 0 |
 | organizador | 5 | 2 |
-| publicidad | 29 | 21 |
+| publicidad | 38 | 12 |
 | tarifas | 8 | 1 |
 | transparencia | 12 | 0 |
 
@@ -35,14 +35,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | auditoria | POST | `/reportes/exportaciones/{exportacionId}/descargas` | descargarExportacion |
 | auditoria | PUT | `/indicadores/catalogo-de-datos/{esquema}/{tabla}/gobierno` | guardarFichaDeGobierno |
 | auditoria | PUT | `/indicadores/catalogo-de-datos/{esquema}/{tabla}/columnas/{columna}/revision` | revisarColumna |
-| conversaciones | DELETE | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` | quitarReaccion |
-| conversaciones | POST | `/conversaciones/{conversacionId}/lectura` | marcarLectura |
-| conversaciones | GET | `/conversaciones/{conversacionId}/eventos` | listarEventosDeConversacion |
-| conversaciones | PUT | `/conversaciones/{conversacionId}/carpeta` | moverConversacionACarpeta |
-| conversaciones | DELETE | `/conversaciones/{conversacionId}/bloqueo` | desbloquearConversacion |
-| conversaciones | POST | `/conversaciones/socios/{socioId}/carpetas` | crearCarpeta |
-| conversaciones | PATCH | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | editarCarpeta |
-| conversaciones | DELETE | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | borrarCarpeta |
 | cumplimiento | POST | `/cumplimiento/seguridad/incidentes/{incidenteId}/reportes` | reportarIncidente |
 | cumplimiento | POST | `/cumplimiento/seguridad/incidentes/{incidenteId}/notificaciones` | notificarTitulares |
 | cumplimiento | POST | `/uif/requerimientos/{requerimientoId}/respuesta` | responderRequerimientoDeAutoridad |
@@ -86,15 +78,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | publicidad | POST | `/publicidad/impresiones/{impresionId}/clic` | registrarClic |
 | publicidad | GET | `/publicidad/cuentas/{cuentaId}/consumo` | consumoDelPeriodo |
 | publicidad | POST | `/socios/expedientes/{socioId}/documentos` | subirDocumentoDeSocio |
-| publicidad | GET | `/socios/expedientes/{socioId}/documentos/{documentoId}/contenido` | descargarDocumentoDeSocio |
-| publicidad | POST | `/socios/{socioId}/importaciones` | cargarImportacionDeCatalogo |
-| publicidad | GET | `/socios/{socioId}/importaciones/{importacionId}` | verImportacionDeCatalogo |
-| publicidad | POST | `/socios/{socioId}/importaciones/{importacionId}/confirmacion` | confirmarImportacionDeCatalogo |
-| publicidad | POST | `/socios/{socioId}/importaciones/{importacionId}/descarte` | descartarImportacionDeCatalogo |
-| publicidad | GET | `/socios/{socioId}/productos` | listarProductosDelSocio |
-| publicidad | POST | `/socios/{socioId}/productos` | crearProductoDelSocio |
-| publicidad | POST | `/socios/{socioId}/productos/{publicacionId}/imagen` | subirImagenDeProducto |
-| publicidad | POST | `/socios/{socioId}/productos/{publicacionId}/estado` | cambiarEstadoDeProducto |
 | publicidad | GET | `/socios/{socioId}/resenas` | listarResenasDelPortal |
 | tarifas | POST | `/tarifas/parametros/{codigo}/versiones` | proponerVersionDeParametro |
 
@@ -109,15 +92,32 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | aportes | recibirWebhookPasarela | PagosEnrutamientoYWebhookWebTest.java#webhookFirmaInvalida (declarado) |
 | conversaciones | enviarMensaje | CU152EnviarMensajeTest.java#ajena (cu152.enviarComo) |
 | conversaciones | reaccionarAMensaje | CU154ReaccionarTest.java#unicidadEnLaBase (cu154.reaccionar) |
+| conversaciones | quitarReaccion | CU155CarpetasAjenasTest.java#reaccionYBloqueoDeConversacionAjena (cu154.quitar) |
 | conversaciones | borrarMensaje | CU157BorrarMensajeTest.java#ajenosNoBorran (cu157.borrar) |
+| conversaciones | marcarLectura | TiempoRealWebTest.java#lecturaDeAjena (declarado) |
+| conversaciones | listarEventosDeConversacion | TiempoRealWebTest.java#eventosDeAjena (declarado) |
+| conversaciones | moverConversacionACarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.mover) |
 | conversaciones | bloquearConversacion | CU156BloqueoYPreferenciasTest.java#ajena (cu156.bloquear) |
+| conversaciones | desbloquearConversacion | CU155CarpetasAjenasTest.java#reaccionYBloqueoDeConversacionAjena (cu156.desbloquear) |
 | conversaciones | cambiarPreferenciasDeConversacion | CU156BloqueoYPreferenciasTest.java#ajena (cu156.preferencias) |
 | conversaciones | listarBandejaDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.bandeja) |
 | conversaciones | listarCarpetasDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.carpetas) |
+| conversaciones | crearCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.crear) |
+| conversaciones | editarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.editar) |
+| conversaciones | borrarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.borrar) |
 | inversiones | listarComprobantesDeInversion | CU123Test.java#posicionAjena (declarado) |
 | nucleo-financiero | consultarCuentaBancariaDeSocio | CU149CuentaDelNegocioTest.java#cuentaDeSocioAjeno (declarado) |
 | publicidad | listarSugerenciasDelSocio | CU142RechazosTest.java#noRepresentante (cu142.delSocio) |
 | publicidad | marcarSugerenciasLeidas | CU142RechazosTest.java#noRepresentante (cu142.marcarLeidas) |
+| publicidad | descargarDocumentoDeSocio | DocumentoDeSocioWebTest.java#descargar (declarado) |
+| publicidad | cargarImportacionDeCatalogo | ImportacionDeCatalogoWebTest.java#cargarRechazos (declarado) |
+| publicidad | verImportacionDeCatalogo | CU144ImportacionAjenaTest.java#importacionesDeOtroSocio (cu144.ver) |
+| publicidad | confirmarImportacionDeCatalogo | CU144ImportacionAjenaTest.java#importacionesDeOtroSocio (cu144.confirmar) |
+| publicidad | descartarImportacionDeCatalogo | CU144ImportacionAjenaTest.java#importacionesDeOtroSocio (cu144.descartar) |
+| publicidad | listarProductosDelSocio | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.listar) |
+| publicidad | crearProductoDelSocio | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.crear) |
+| publicidad | subirImagenDeProducto | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.imagen) |
+| publicidad | cambiarEstadoDeProducto | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.cambiarEstado) |
 
 ## Excepciones declaradas
 
