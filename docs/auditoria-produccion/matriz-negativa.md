@@ -4,7 +4,7 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**206 con prueba negativa · 89 huecos** sobre 295 endpoints con identificador de recurso.
+**208 con prueba negativa · 87 huecos** sobre 295 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
@@ -14,7 +14,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | cumplimiento | 8 | 5 |
 | entregas | 11 | 0 |
 | erp | 6 | 5 |
-| garantia | 11 | 2 |
+| garantia | 13 | 0 |
 | grupos | 17 | 8 |
 | identidad | 23 | 13 |
 | inversiones | 9 | 0 |
@@ -56,8 +56,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | erp | POST | `/erp/cuentas-por-cobrar/{cuentaId}/cobros` | registrarCobro |
 | erp | POST | `/erp/activos/{activoId}/depreciaciones` | depreciarActivo |
 | erp | GET | `/erp/plantillas-de-asiento/{plantillaId}/validacion` | validarPlantillaDeAsiento |
-| garantia | POST | `/cobranza/restricciones/{restriccionId}/levantamiento` | levantarRestriccion |
-| garantia | POST | `/garantia/fondos/{grupoId}/devolucion` | devolverFondo |
 | grupos | POST | `/grupos/{grupoId}/invitaciones/{invitacionId}/canje` | canjearInvitacion |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/propuestas` | proponerAdmision |
 | grupos | POST | `/grupos/solicitudes/{solicitudId}/resoluciones` | resolverAdmision |
@@ -147,6 +145,7 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | auditoria | consultarCatalogoOperativo | catalogo operativo por codigo: sin datos de personas; lo acota el permiso |
 | auditoria | listarElementosCatalogo | elementos de un catalogo operativo: sin datos de personas; lo acota el permiso |
 | auditoria | obtenerTablaDelCatalogo | ficha del catalogo de datos (metadatos del esquema): sin datos de personas |
+| garantia | devolverFondo | retirada (410 incondicional, AP-CU29-06): el controlador lanza antes de leer nada; la dispara el sistema |
 | grupos | consultarPaqueteDelSorteo | @Publico CU-61: el paquete del sorteo es publico por diseno |
 | inversiones | verProductoDeInversion | catalogo de productos: el mismo para toda persona con BILLETERA_VER (CU-120) |
 | tarifas | consultarTarifarioVigente | tarifa vigente por codigo: dato comun de la empresa, sin titular (BILLETERA_VER) |

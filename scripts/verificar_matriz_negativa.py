@@ -89,6 +89,7 @@ EXCEPCIONES: dict[tuple[str, str], str] = {
     ("transparencia", "verificarCadena"): "@Publico CU-73: la cadena de transparencia se comprueba desde afuera",
     ("transparencia", "listarBloques"): "@Publico CU-72: los eslabones se publican para rehacer el encadenado",
     ("transparencia", "verificarCertificado"): "@Publico CU-75: un certificado se verifica desde afuera",
+    ("garantia", "devolverFondo"): "retirada (410 incondicional, AP-CU29-06): el controlador lanza antes de leer nada; la dispara el sistema",
     ("grupos", "consultarPaqueteDelSorteo"): "@Publico CU-61: el paquete del sorteo es publico por diseno",
 }
 
