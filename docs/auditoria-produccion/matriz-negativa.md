@@ -4,7 +4,7 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**208 con prueba negativa · 87 huecos** sobre 295 endpoints con identificador de recurso.
+**210 con prueba negativa · 85 huecos** sobre 295 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
@@ -20,7 +20,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
 | notificaciones | 2 | 0 |
-| nucleo-financiero | 25 | 2 |
+| nucleo-financiero | 27 | 0 |
 | organizador | 10 | 8 |
 | publicidad | 29 | 21 |
 | tarifas | 4 | 5 |
@@ -77,8 +77,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/apelacion/resolucion` | resolverApelacionDeMedida |
 | identidad | GET | `/identidad/participantes/{usuarioId}/medida-vigente` | consultarMedidaVigente |
 | identidad | POST | `/usuarios-de-socio/{usuarioId}/revocacion` | revocarAccesoDeSocio |
-| nucleo-financiero | POST | `/billetera/retenciones/{retencionId}/liberacion-de-mercado` | liberarRetencionDelMercado |
-| nucleo-financiero | GET | `/billeteras-de-socio/{socioId}/cuenta-bancaria` | consultarCuentaBancariaDeSocio |
 | organizador | GET | `/organizadores/usuarios/{usuarioId}/habilitacion` | consultarHabilitacionPersonal |
 | organizador | GET | `/organizadores/postulaciones/{solicitudId}/expediente` | consultarExpedienteDeHabilitacion |
 | organizador | POST | `/organizadores/postulaciones/{solicitudId}/resolucion` | resolverHabilitacion |
@@ -133,6 +131,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | conversaciones | listarBandejaDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.bandeja) |
 | conversaciones | listarCarpetasDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.carpetas) |
 | inversiones | listarComprobantesDeInversion | CU123Test.java#posicionAjena (declarado) |
+| nucleo-financiero | consultarCuentaBancariaDeSocio | CU149CuentaDelNegocioTest.java#cuentaDeSocioAjeno (declarado) |
 | publicidad | listarSugerenciasDelSocio | CU142RechazosTest.java#noRepresentante (cu142.delSocio) |
 | publicidad | marcarSugerenciasLeidas | CU142RechazosTest.java#noRepresentante (cu142.marcarLeidas) |
 

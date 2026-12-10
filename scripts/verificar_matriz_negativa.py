@@ -77,6 +77,7 @@ RE_RECHAZADA = re.compile(r"(?:assertThatThrownBy|assertThrows|catchThrowable)\(
 # (`AP-CU123-01`) y no una de las marcas que el detector sabe leer. Se valida que el archivo y el metodo existan.
 VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     ("inversiones", "listarComprobantesDeInversion"): ("CU123Test.java", "posicionAjena"),
+    ("nucleo-financiero", "consultarCuentaBancariaDeSocio"): ("CU149CuentaDelNegocioTest.java", "cuentaDeSocioAjeno"),
 }
 
 EXCEPCIONES: dict[tuple[str, str], str] = {

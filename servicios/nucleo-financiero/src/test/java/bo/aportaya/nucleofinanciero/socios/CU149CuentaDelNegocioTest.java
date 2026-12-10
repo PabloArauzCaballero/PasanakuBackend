@@ -3,9 +3,11 @@ package bo.aportaya.nucleofinanciero.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.DatosDelSocio.Identificado;
 import bo.aportaya.nucleofinanciero.socios.dominio.DatosDelSocio.NoVerificable;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
+import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios;
 import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios.Representa;
 import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
 import java.time.OffsetDateTime;
@@ -13,6 +15,7 @@ import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 
 /**
  * H2.S6.M1 y M2 (CU-149) contra PostgreSQL real: la cuenta del negocio del socio sobre {@code instrumento_fondeo}.
@@ -165,6 +168,33 @@ class CU149CuentaDelNegocioTest extends BaseDeCuentaDelNegocio {
         datosDelSocio.respuesta.set(new Identificado(RAZON, NIT));
         assertThat(registrarDesdeElPortal(numeroSintetico(), "p3", stepUp()).estadoVerificacion())
                 .isEqualTo("PENDIENTE");
+        assertThat(transaccion
+                        .execute(t -> cuentaCU.consultar(socio, QuienOpera.PORTAL, admin))
+                        .estadoVerificacion())
+                .isEqualTo("PENDIENTE");
+    }
+
+    @Test
+    @DisplayName(
+            "socio ajeno: quien no representa a ese socio no ve su cuenta bancaria desde el portal → 404 AP-CU148-03,"
+                    + " igual que si el socio no existiera; con el vínculo y el rol sí")
+    void cuentaDeSocioAjeno() {
+        representacion.veredicto.set(new Representa(RolDelSocio.ADMIN, "ACTIVO"));
+        datosDelSocio.respuesta.set(new Identificado(RAZON, NIT));
+        registrar(numeroSintetico(), "ajeno-1", QuienOpera.OPERADOR, operador);
+
+        representacion.veredicto.set(new RepresentacionDeSocios.NoRepresenta());
+        assertThatThrownBy(() -> transaccion.execute(t -> cuentaCU.consultar(socio, QuienOpera.PORTAL, admin)))
+                .isInstanceOfSatisfying(ErrorDeSocio.class, e -> {
+                    assertThat(e.estado()).isEqualTo(HttpStatus.NOT_FOUND);
+                    assertThat(codigo(e)).isEqualTo("AP-CU148-03");
+                });
+
+        representacion.veredicto.set(new Representa(RolDelSocio.VENTAS, "ACTIVO"));
+        assertThatThrownBy(() -> transaccion.execute(t -> cuentaCU.consultar(socio, QuienOpera.PORTAL, admin)))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU149-02"));
+
+        representacion.veredicto.set(new Representa(RolDelSocio.ADMIN, "ACTIVO"));
         assertThat(transaccion
                         .execute(t -> cuentaCU.consultar(socio, QuienOpera.PORTAL, admin))
                         .estadoVerificacion())
