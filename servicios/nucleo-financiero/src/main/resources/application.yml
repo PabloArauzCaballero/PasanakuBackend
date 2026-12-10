@@ -146,6 +146,22 @@ aportaya:
       FONDO_DE_GARANTIA:
         BOB: ${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:}
         USD: ${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:}
+      # F1.L5 (D24) · cuentas logicas del MODELO A que garantia propone en cobertura_aplicada, deuda_abonada, recargo_aplicado/anulado y
+      # fondo_cerrado. SIN codigo por omision: el plan de cuentas real de estas cuatro lo confirma contabilidad (ambiguedad A5,
+      # parametro sin fuente: no se inventa, 97.5.4). Mientras esten vacias cada evento se rechaza (AP-CU24-02), sin marcarse, y se
+      # reprocesa cuando el mapeo exista: nada se asienta mal. El consumo entero sigue tras `consumo-de-asientos.habilitado`.
+      FONDO_DEL_GRUPO:
+        BOB: ${CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB:}
+        USD: ${CUENTA_LOGICA_FONDO_DEL_GRUPO_USD:}
+      POZO_DEL_GRUPO:
+        BOB: ${CUENTA_LOGICA_POZO_DEL_GRUPO_BOB:}
+        USD: ${CUENTA_LOGICA_POZO_DEL_GRUPO_USD:}
+      CUENTA_POR_COBRAR_AL_MOROSO:
+        BOB: ${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB:}
+        USD: ${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD:}
+      CAJA_CUSTODIA_POR_LIQUIDAR:
+        BOB: ${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB:}
+        USD: ${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD:}
       POZO_GRUPO:
         BOB: ${CUENTA_LOGICA_POZO_GRUPO_BOB:}
         USD: ${CUENTA_LOGICA_POZO_GRUPO_USD:}

@@ -21,3 +21,20 @@ Tomadas por Pablo el 2026-12-09 por cuestionario (todas la opción recomendada).
 
 Siguen siendo de Pablo, fuera del código: asesor jurídico, proveedores, capital, responsable
 fiscal, opinión de Cumplimiento, pruebas en el iPhone.
+
+## Decisiones del 2026-12-10 (tarde): «lo más recomendado según la ley»
+
+Pablo delegó el criterio («lo más recomendado según la ley», 2026-12-10). Textos consultados ese día. **No es un dictamen:** lo
+firma el asesor jurídico antes de operar con dinero real (D32 sigue igual: provisionales del piloto).
+
+| # | Tema | Decisión | Fuente |
+|---|---|---|---|
+| D33 | Saldo máximo de la billetera | Se mantienen los topes por nivel ya aprobados en D32: SIMPLIFICADA Bs 2.000, ESTANDAR Bs 5.000, AMPLIADA Bs 20.000, REFORZADA Bs 50.000. La recarga que los pasaría se rechaza antes de cobrar (AP-CU10-02). **No se encontró una norma que fije un saldo máximo en Bs**; lo que la norma fija es el tope por OPERACIÓN: 2,5 salarios mínimos nacionales, hoy Bs 8.250 (2,5 × Bs 3.300). Los Bs 7.000 por operación del sistema lo cumplen | RSPIEPCL del BCB (RD 079/2022), art. 21: https://bolivia.infoleyes.com/norma/5614 · SMN 2026: DS 5516, art. 23 (leído en fuentes secundarias; confirmar en la Gaceta). Comparación de mercado, no norma: BNB publica Bs 7.000 y Bs 56.000 según perfil |
+| D34 | Destino del recargo por mora | Lo que Pablo ya había decidido en ADR-056 R2: al **fondo del grupo**; si el fondo no alcanzó y alguien esperó, a quien esperó; **nunca** a la empresa. Deja sin efecto la fila D1 de tableros (fondo de garantía de la plataforma) y el supuesto S3 de garantía (pozo). Tope legal: **3 % mensual**, sin capitalizar (se retira `DIARIO_COMPUESTO`), y nunca más que la cuota. La tasa vigente (2 %) lo cumple | Código Civil, arts. 409 (3 % mensual), 410 (todo recargo es interés), 412 (prohíbe capitalizar), 413 (usura), 534 (la pena no supera la obligación): https://faolex.fao.org/docs/pdf/bol198030.pdf |
+| D35 | Proveedor de pago de los desembolsos | Transferencia electrónica interbancaria (ACH, cámara de compensación) a la cuenta verificada del beneficiario, ordenada por la **misma entidad financiera que administre el fideicomiso** que respalda el dinero. Ni efectivo ni cuentas de la empresa o del organizador. En TEST: `ACH_INTERBANCARIA` simulado. Qué banco: se define al firmar el contrato; la ley no lo elige | Ley 393, art. 373 (la empresa de pago móvil respalda el dinero electrónico con un fideicomiso administrado por una entidad de intermediación financiera) y art. 371 (no puede hacer intermediación ni terciarizar el servicio), texto leído: https://www.economiayfinanzas.gob.bo/sites/default/files/2021-07/LEY%20393_%20actualizada_el_2019.pdf. RN-18 y regla 91.3.3 del proyecto |
+
+**Abierto:** si una multa fija del 2 % cobrada a los pocos días de vencer se juzga como interés mensual (cumple) o prorrateado por día
+(art. 409). Lo responde el asesor jurídico.
+
+**Abierto:** el art. 371.b prohíbe terciarizar el servicio a la empresa de pago móvil; cómo se reparte el rol entre AportaYa y la entidad con
+licencia lo define el asesor jurídico antes de producción.

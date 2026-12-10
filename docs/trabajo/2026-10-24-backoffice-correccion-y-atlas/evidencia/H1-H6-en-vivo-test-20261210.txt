@@ -1,0 +1,19 @@
+Sesión real del operador sintético en TEST, 2026-12-10 (sin clave, semilla, token ni teléfono)
+
+PASS limite: clave correcta sin factor pide el segundo factor · http=422 codigo=AP-CU04-03
+PASS invalido: factor equivocado no abre sesion · http=422 codigo=AP-CU04-04
+PASS correcto: clave y TOTP real abren sesion · http=200
+PASS el token firmado trae los permisos (GET /sesion no existe en el contrato vigente) · reclamos=['exp', 'iat', 'jti', 'nivel_diligencia', 'permisos', 'rol', 'sesion_id', 'sub'] permisos=31 TABLERO_SISTEMAS_VER=True
+PASS correcto: lectura de administracion autorizada (GET /roles) · http=200
+PASS invalido: la misma lectura sin token · http=401
+
+Las dos vías del backoffice contra TEST (playwright.test-vivo.config.ts)
+  desplegado: recorrido-3x2 · 57 rutas x 6 = 342 capturas · 0 respuestas >= 400 · 0 errores de consola
+  ng serve con proxy al gateway de TEST: 3 rutas x 6 con datos reales; los 404 son de rutas que el backend de TEST aún no tiene (dev va adelante)
+
+Kill-test (kill-tests-en-vivo.real.ts)
+  ok 1 [chromium] kill-tests del backoffice en TEST (13.4s) · 1 passed
+  - tres pantallas con datos: permisos internos, operaciones, servicios -> filas
+  - tres sin datos: reversos, desembolsos, reclamos -> vacío que orienta
+  - «Actualizar» dispara un GET que responde 200
+  - ficha aportes.pago: pestañas Vista general, Columnas, Operaciones y Gobierno; «Editar ficha» presente

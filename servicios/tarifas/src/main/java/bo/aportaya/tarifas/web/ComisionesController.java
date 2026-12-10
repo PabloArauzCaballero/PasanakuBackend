@@ -8,7 +8,6 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision;
 import bo.aportaya.tarifas.aplicacion.CU33DevolverComision;
-import bo.aportaya.tarifas.dominio.SegmentoAplicable;
 import bo.aportaya.tarifas.web.generado.ComisionesApi;
 import bo.aportaya.tarifas.web.generado.modelo.AceptarCotizacion200Response;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaCotizacion;
@@ -59,9 +58,7 @@ public class ComisionesController implements ComisionesApi {
                         cuerpo.getReferenciaTipo().getValue(),
                         cuerpo.getReferenciaId(),
                         MapeoDeTarifas.dinero(cuerpo.getMontoBase()),
-                        Optional.ofNullable(cuerpo.getGrupoId()),
-                        MapeoDeTarifas.dineroOpcional(cuerpo.getDescuento()),
-                        segmento(cuerpo.getSegmentoCodigo())),
+                        Optional.ofNullable(cuerpo.getGrupoId())),
                 sesion.actual());
 
         var respuesta = new SalidaCotizacion();
@@ -83,18 +80,6 @@ public class ComisionesController implements ComisionesApi {
 
         var estado = salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(estado).body(respuesta);
-    }
-
-    /**
-     * El segmento que rige, tal como lo resolvio CU-36.
-     *
-     * <p>El contrato manda el codigo y no la eleccion entera. Se rearma con el motivo
-     * escrito para que la cotizacion diga POR QUE aplico ese precio: una comision sin
-     * motivo es la que despues nadie puede explicarle al cliente.
-     */
-    private Optional<SegmentoAplicable.Eleccion> segmento(String codigo) {
-        return Optional.ofNullable(codigo)
-                .map(c -> new SegmentoAplicable.Eleccion(c, "Segmento resuelto por CU-36 antes de cotizar", true));
     }
 
     @Override

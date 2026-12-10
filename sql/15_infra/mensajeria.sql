@@ -161,6 +161,28 @@ CREATE TABLE IF NOT EXISTS auditoria.shedlock (
 );
 COMMENT ON TABLE auditoria.shedlock IS 'Bloqueo de trabajos programados entre replicas (ADR-018).';
 
+-- F1.L5.M09 · `Idempotency-Key` persistida: reserva, respuesta guardada y repeticion (plataforma/comun-web).
+-- Misma forma que nucleo_financiero.respuesta_idempotente; sin FK a usuario (referencia logica, regla 98.1).
+CREATE TABLE IF NOT EXISTS auditoria.respuesta_idempotente (
+  id                 UUID         NOT NULL DEFAULT gen_random_uuid(),
+  usuario_id         UUID         NOT NULL,
+  operacion          VARCHAR(40)  NOT NULL,
+  clave_idempotencia VARCHAR(100) NOT NULL,
+  hash_solicitud     VARCHAR(64)  NOT NULL,
+  codigo_http        SMALLINT     NOT NULL,
+  cuerpo_respuesta   JSONB        NOT NULL,
+  registrada_en      TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  expira_en          TIMESTAMPTZ  NOT NULL,
+  CONSTRAINT pk_auditoria_respidem PRIMARY KEY (id),
+  CONSTRAINT ck_auditoria_respidem_hash CHECK (length(hash_solicitud) = 64),
+  CONSTRAINT ck_auditoria_respidem_expira CHECK (expira_en > registrada_en),
+  CONSTRAINT ck_auditoria_respidem_http CHECK (codigo_http BETWEEN 100 AND 599)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_auditoria_respidem_identidad
+  ON auditoria.respuesta_idempotente (usuario_id, clave_idempotencia, operacion);
+CREATE INDEX IF NOT EXISTS ix_auditoria_respidem_expira ON auditoria.respuesta_idempotente (expira_en);
+COMMENT ON TABLE auditoria.respuesta_idempotente IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';
+
 -- ── conversaciones ──
 -- Outbox del servicio: se escribe en la MISMA transaccion del caso
 -- de uso; el relevo lo publica (UPDATE de estado, ADR-027/018).
@@ -390,6 +412,28 @@ CREATE INDEX IF NOT EXISTS ix_entregas_saga_pendiente
   ON entregas.estado_saga (actualizado_en) WHERE estado IN ('INICIADA','EN_CURSO','COMPENSANDO');
 COMMENT ON TABLE entregas.estado_saga IS 'Estado de saga orquestada por este servicio (ADR-028).';
 
+-- F1.L5.M09 · `Idempotency-Key` persistida: reserva, respuesta guardada y repeticion (plataforma/comun-web).
+-- Misma forma que nucleo_financiero.respuesta_idempotente; sin FK a usuario (referencia logica, regla 98.1).
+CREATE TABLE IF NOT EXISTS entregas.respuesta_idempotente (
+  id                 UUID         NOT NULL DEFAULT gen_random_uuid(),
+  usuario_id         UUID         NOT NULL,
+  operacion          VARCHAR(40)  NOT NULL,
+  clave_idempotencia VARCHAR(100) NOT NULL,
+  hash_solicitud     VARCHAR(64)  NOT NULL,
+  codigo_http        SMALLINT     NOT NULL,
+  cuerpo_respuesta   JSONB        NOT NULL,
+  registrada_en      TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  expira_en          TIMESTAMPTZ  NOT NULL,
+  CONSTRAINT pk_entregas_respidem PRIMARY KEY (id),
+  CONSTRAINT ck_entregas_respidem_hash CHECK (length(hash_solicitud) = 64),
+  CONSTRAINT ck_entregas_respidem_expira CHECK (expira_en > registrada_en),
+  CONSTRAINT ck_entregas_respidem_http CHECK (codigo_http BETWEEN 100 AND 599)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_entregas_respidem_identidad
+  ON entregas.respuesta_idempotente (usuario_id, clave_idempotencia, operacion);
+CREATE INDEX IF NOT EXISTS ix_entregas_respidem_expira ON entregas.respuesta_idempotente (expira_en);
+COMMENT ON TABLE entregas.respuesta_idempotente IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';
+
 -- ── erp ──
 -- Outbox del servicio: se escribe en la MISMA transaccion del caso
 -- de uso; el relevo lo publica (UPDATE de estado, ADR-027/018).
@@ -459,6 +503,28 @@ CREATE TABLE IF NOT EXISTS erp.shedlock (
   locked_by  VARCHAR(255) NOT NULL
 );
 COMMENT ON TABLE erp.shedlock IS 'Bloqueo de trabajos programados entre replicas (ADR-018).';
+
+-- F1.L5.M09 · `Idempotency-Key` persistida: reserva, respuesta guardada y repeticion (plataforma/comun-web).
+-- Misma forma que nucleo_financiero.respuesta_idempotente; sin FK a usuario (referencia logica, regla 98.1).
+CREATE TABLE IF NOT EXISTS erp.respuesta_idempotente (
+  id                 UUID         NOT NULL DEFAULT gen_random_uuid(),
+  usuario_id         UUID         NOT NULL,
+  operacion          VARCHAR(40)  NOT NULL,
+  clave_idempotencia VARCHAR(100) NOT NULL,
+  hash_solicitud     VARCHAR(64)  NOT NULL,
+  codigo_http        SMALLINT     NOT NULL,
+  cuerpo_respuesta   JSONB        NOT NULL,
+  registrada_en      TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  expira_en          TIMESTAMPTZ  NOT NULL,
+  CONSTRAINT pk_erp_respidem PRIMARY KEY (id),
+  CONSTRAINT ck_erp_respidem_hash CHECK (length(hash_solicitud) = 64),
+  CONSTRAINT ck_erp_respidem_expira CHECK (expira_en > registrada_en),
+  CONSTRAINT ck_erp_respidem_http CHECK (codigo_http BETWEEN 100 AND 599)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_erp_respidem_identidad
+  ON erp.respuesta_idempotente (usuario_id, clave_idempotencia, operacion);
+CREATE INDEX IF NOT EXISTS ix_erp_respidem_expira ON erp.respuesta_idempotente (expira_en);
+COMMENT ON TABLE erp.respuesta_idempotente IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';
 
 -- ── garantia ──
 -- Outbox del servicio: se escribe en la MISMA transaccion del caso
@@ -548,6 +614,28 @@ CREATE TABLE IF NOT EXISTS garantia.estado_saga (
 CREATE INDEX IF NOT EXISTS ix_garantia_saga_pendiente
   ON garantia.estado_saga (actualizado_en) WHERE estado IN ('INICIADA','EN_CURSO','COMPENSANDO');
 COMMENT ON TABLE garantia.estado_saga IS 'Estado de saga orquestada por este servicio (ADR-028).';
+
+-- F1.L5.M09 · `Idempotency-Key` persistida: reserva, respuesta guardada y repeticion (plataforma/comun-web).
+-- Misma forma que nucleo_financiero.respuesta_idempotente; sin FK a usuario (referencia logica, regla 98.1).
+CREATE TABLE IF NOT EXISTS garantia.respuesta_idempotente (
+  id                 UUID         NOT NULL DEFAULT gen_random_uuid(),
+  usuario_id         UUID         NOT NULL,
+  operacion          VARCHAR(40)  NOT NULL,
+  clave_idempotencia VARCHAR(100) NOT NULL,
+  hash_solicitud     VARCHAR(64)  NOT NULL,
+  codigo_http        SMALLINT     NOT NULL,
+  cuerpo_respuesta   JSONB        NOT NULL,
+  registrada_en      TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  expira_en          TIMESTAMPTZ  NOT NULL,
+  CONSTRAINT pk_garantia_respidem PRIMARY KEY (id),
+  CONSTRAINT ck_garantia_respidem_hash CHECK (length(hash_solicitud) = 64),
+  CONSTRAINT ck_garantia_respidem_expira CHECK (expira_en > registrada_en),
+  CONSTRAINT ck_garantia_respidem_http CHECK (codigo_http BETWEEN 100 AND 599)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_garantia_respidem_identidad
+  ON garantia.respuesta_idempotente (usuario_id, clave_idempotencia, operacion);
+CREATE INDEX IF NOT EXISTS ix_garantia_respidem_expira ON garantia.respuesta_idempotente (expira_en);
+COMMENT ON TABLE garantia.respuesta_idempotente IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';
 
 -- ── grupos ──
 -- Outbox del servicio: se escribe en la MISMA transaccion del caso
@@ -899,6 +987,28 @@ CREATE TABLE IF NOT EXISTS notificaciones.shedlock (
 );
 COMMENT ON TABLE notificaciones.shedlock IS 'Bloqueo de trabajos programados entre replicas (ADR-018).';
 
+-- F1.L5.M09 · `Idempotency-Key` persistida: reserva, respuesta guardada y repeticion (plataforma/comun-web).
+-- Misma forma que nucleo_financiero.respuesta_idempotente; sin FK a usuario (referencia logica, regla 98.1).
+CREATE TABLE IF NOT EXISTS notificaciones.respuesta_idempotente (
+  id                 UUID         NOT NULL DEFAULT gen_random_uuid(),
+  usuario_id         UUID         NOT NULL,
+  operacion          VARCHAR(40)  NOT NULL,
+  clave_idempotencia VARCHAR(100) NOT NULL,
+  hash_solicitud     VARCHAR(64)  NOT NULL,
+  codigo_http        SMALLINT     NOT NULL,
+  cuerpo_respuesta   JSONB        NOT NULL,
+  registrada_en      TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  expira_en          TIMESTAMPTZ  NOT NULL,
+  CONSTRAINT pk_notificaciones_respidem PRIMARY KEY (id),
+  CONSTRAINT ck_notificaciones_respidem_hash CHECK (length(hash_solicitud) = 64),
+  CONSTRAINT ck_notificaciones_respidem_expira CHECK (expira_en > registrada_en),
+  CONSTRAINT ck_notificaciones_respidem_http CHECK (codigo_http BETWEEN 100 AND 599)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_notificaciones_respidem_identidad
+  ON notificaciones.respuesta_idempotente (usuario_id, clave_idempotencia, operacion);
+CREATE INDEX IF NOT EXISTS ix_notificaciones_respidem_expira ON notificaciones.respuesta_idempotente (expira_en);
+COMMENT ON TABLE notificaciones.respuesta_idempotente IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';
+
 -- ── nucleo_financiero ──
 -- Outbox del servicio: se escribe en la MISMA transaccion del caso
 -- de uso; el relevo lo publica (UPDATE de estado, ADR-027/018).
@@ -1109,6 +1219,28 @@ CREATE TABLE IF NOT EXISTS publicidad.shedlock (
 );
 COMMENT ON TABLE publicidad.shedlock IS 'Bloqueo de trabajos programados entre replicas (ADR-018).';
 
+-- F1.L5.M09 · `Idempotency-Key` persistida: reserva, respuesta guardada y repeticion (plataforma/comun-web).
+-- Misma forma que nucleo_financiero.respuesta_idempotente; sin FK a usuario (referencia logica, regla 98.1).
+CREATE TABLE IF NOT EXISTS publicidad.respuesta_idempotente (
+  id                 UUID         NOT NULL DEFAULT gen_random_uuid(),
+  usuario_id         UUID         NOT NULL,
+  operacion          VARCHAR(40)  NOT NULL,
+  clave_idempotencia VARCHAR(100) NOT NULL,
+  hash_solicitud     VARCHAR(64)  NOT NULL,
+  codigo_http        SMALLINT     NOT NULL,
+  cuerpo_respuesta   JSONB        NOT NULL,
+  registrada_en      TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  expira_en          TIMESTAMPTZ  NOT NULL,
+  CONSTRAINT pk_publicidad_respidem PRIMARY KEY (id),
+  CONSTRAINT ck_publicidad_respidem_hash CHECK (length(hash_solicitud) = 64),
+  CONSTRAINT ck_publicidad_respidem_expira CHECK (expira_en > registrada_en),
+  CONSTRAINT ck_publicidad_respidem_http CHECK (codigo_http BETWEEN 100 AND 599)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_publicidad_respidem_identidad
+  ON publicidad.respuesta_idempotente (usuario_id, clave_idempotencia, operacion);
+CREATE INDEX IF NOT EXISTS ix_publicidad_respidem_expira ON publicidad.respuesta_idempotente (expira_en);
+COMMENT ON TABLE publicidad.respuesta_idempotente IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';
+
 -- ── tarifas ──
 -- Outbox del servicio: se escribe en la MISMA transaccion del caso
 -- de uso; el relevo lo publica (UPDATE de estado, ADR-027/018).
@@ -1198,6 +1330,28 @@ CREATE INDEX IF NOT EXISTS ix_tarifas_saga_pendiente
   ON tarifas.estado_saga (actualizado_en) WHERE estado IN ('INICIADA','EN_CURSO','COMPENSANDO');
 COMMENT ON TABLE tarifas.estado_saga IS 'Estado de saga orquestada por este servicio (ADR-028).';
 
+-- F1.L5.M09 · `Idempotency-Key` persistida: reserva, respuesta guardada y repeticion (plataforma/comun-web).
+-- Misma forma que nucleo_financiero.respuesta_idempotente; sin FK a usuario (referencia logica, regla 98.1).
+CREATE TABLE IF NOT EXISTS tarifas.respuesta_idempotente (
+  id                 UUID         NOT NULL DEFAULT gen_random_uuid(),
+  usuario_id         UUID         NOT NULL,
+  operacion          VARCHAR(40)  NOT NULL,
+  clave_idempotencia VARCHAR(100) NOT NULL,
+  hash_solicitud     VARCHAR(64)  NOT NULL,
+  codigo_http        SMALLINT     NOT NULL,
+  cuerpo_respuesta   JSONB        NOT NULL,
+  registrada_en      TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  expira_en          TIMESTAMPTZ  NOT NULL,
+  CONSTRAINT pk_tarifas_respidem PRIMARY KEY (id),
+  CONSTRAINT ck_tarifas_respidem_hash CHECK (length(hash_solicitud) = 64),
+  CONSTRAINT ck_tarifas_respidem_expira CHECK (expira_en > registrada_en),
+  CONSTRAINT ck_tarifas_respidem_http CHECK (codigo_http BETWEEN 100 AND 599)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tarifas_respidem_identidad
+  ON tarifas.respuesta_idempotente (usuario_id, clave_idempotencia, operacion);
+CREATE INDEX IF NOT EXISTS ix_tarifas_respidem_expira ON tarifas.respuesta_idempotente (expira_en);
+COMMENT ON TABLE tarifas.respuesta_idempotente IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';
+
 -- ── transparencia ──
 -- Outbox del servicio: se escribe en la MISMA transaccion del caso
 -- de uso; el relevo lo publica (UPDATE de estado, ADR-027/018).
@@ -1267,3 +1421,25 @@ CREATE TABLE IF NOT EXISTS transparencia.shedlock (
   locked_by  VARCHAR(255) NOT NULL
 );
 COMMENT ON TABLE transparencia.shedlock IS 'Bloqueo de trabajos programados entre replicas (ADR-018).';
+
+-- F1.L5.M09 · `Idempotency-Key` persistida: reserva, respuesta guardada y repeticion (plataforma/comun-web).
+-- Misma forma que nucleo_financiero.respuesta_idempotente; sin FK a usuario (referencia logica, regla 98.1).
+CREATE TABLE IF NOT EXISTS transparencia.respuesta_idempotente (
+  id                 UUID         NOT NULL DEFAULT gen_random_uuid(),
+  usuario_id         UUID         NOT NULL,
+  operacion          VARCHAR(40)  NOT NULL,
+  clave_idempotencia VARCHAR(100) NOT NULL,
+  hash_solicitud     VARCHAR(64)  NOT NULL,
+  codigo_http        SMALLINT     NOT NULL,
+  cuerpo_respuesta   JSONB        NOT NULL,
+  registrada_en      TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  expira_en          TIMESTAMPTZ  NOT NULL,
+  CONSTRAINT pk_transparencia_respidem PRIMARY KEY (id),
+  CONSTRAINT ck_transparencia_respidem_hash CHECK (length(hash_solicitud) = 64),
+  CONSTRAINT ck_transparencia_respidem_expira CHECK (expira_en > registrada_en),
+  CONSTRAINT ck_transparencia_respidem_http CHECK (codigo_http BETWEEN 100 AND 599)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_transparencia_respidem_identidad
+  ON transparencia.respuesta_idempotente (usuario_id, clave_idempotencia, operacion);
+CREATE INDEX IF NOT EXISTS ix_transparencia_respidem_expira ON transparencia.respuesta_idempotente (expira_en);
+COMMENT ON TABLE transparencia.respuesta_idempotente IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';

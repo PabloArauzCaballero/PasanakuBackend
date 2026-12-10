@@ -114,7 +114,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigoTarifario\": \"codigoTarifario-de-prueba\",\n  \"hechoGenerador\": \"hechoGenerador-de-prueba\",\n  \"referenciaTipo\": \"ENTREGA_FONDO\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"montoBase\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"grupoId\": \"{{grupoId}}\",\n  \"descuento\": \"descuento-de-prueba\",\n  \"segmentoCodigo\": \"segmentoCodigo-de-prueba\"\n}",
+              "raw": "{\n  \"codigoTarifario\": \"codigoTarifario-de-prueba\",\n  \"hechoGenerador\": \"hechoGenerador-de-prueba\",\n  \"referenciaTipo\": \"ENTREGA_FONDO\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"montoBase\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"grupoId\": \"{{grupoId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -211,7 +211,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigoTarifario\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"hechoGenerador\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"referenciaTipo\": \"TRANSACCION_BILLETERA\",\n  \"referenciaId\": \"{{id}}\",\n  \"montoBase\": {\n    \"monto\": \"5000.00\",\n    \"moneda\": \"USD\"\n  },\n  \"grupoId\": \"{{id}}\",\n  \"descuento\": \"x\",\n  \"segmentoCodigo\": \"x\"\n}",
+              "raw": "{\n  \"codigoTarifario\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"hechoGenerador\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"referenciaTipo\": \"TRANSACCION_BILLETERA\",\n  \"referenciaId\": \"{{id}}\",\n  \"montoBase\": {\n    \"monto\": \"5000.00\",\n    \"moneda\": \"USD\"\n  },\n  \"grupoId\": \"{{id}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -274,7 +274,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigoTarifario\": \"codigoTarifario-de-prueba\",\n  \"hechoGenerador\": \"hechoGenerador-de-prueba\",\n  \"referenciaTipo\": \"ENTREGA_FONDO\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"montoBase\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"grupoId\": \"{{grupoId}}\",\n  \"descuento\": \"descuento-de-prueba\",\n  \"segmentoCodigo\": \"segmentoCodigo-de-prueba\"\n}",
+              "raw": "{\n  \"codigoTarifario\": \"codigoTarifario-de-prueba\",\n  \"hechoGenerador\": \"hechoGenerador-de-prueba\",\n  \"referenciaTipo\": \"ENTREGA_FONDO\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"montoBase\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"grupoId\": \"{{grupoId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -341,7 +341,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"hechoGenerador\": \"hechoGenerador-de-prueba\",\n  \"referenciaTipo\": \"ENTREGA_FONDO\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"montoBase\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"grupoId\": \"{{grupoId}}\",\n  \"descuento\": \"descuento-de-prueba\",\n  \"segmentoCodigo\": \"segmentoCodigo-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"hechoGenerador\": \"hechoGenerador-de-prueba\",\n  \"referenciaTipo\": \"ENTREGA_FONDO\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"montoBase\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"grupoId\": \"{{grupoId}}\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

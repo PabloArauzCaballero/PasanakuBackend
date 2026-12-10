@@ -117,8 +117,6 @@ abstract class BaseDeTipoDeCambio extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         UUID.randomUUID(),
                         Dinero.de(dolares, Moneda.USD),
-                        Optional.empty(),
-                        Optional.empty(),
                         Optional.empty()),
                 contextoDe(fixtura.usuario())));
     }

@@ -1329,6 +1329,31 @@ def _ddl_infra(esquema, tabla):
             f"COMMENT ON TABLE {q} IS 'Marca de evento ya consumido, por consumidor (ADR-027).';",
             "",
         ]
+    if tabla == "respuesta_idempotente":
+        return [
+            f"-- F1.L5.M09 · `Idempotency-Key` persistida: reserva, respuesta guardada y repeticion (plataforma/comun-web).",
+            f"-- Misma forma que nucleo_financiero.respuesta_idempotente; sin FK a usuario (referencia logica, regla 98.1).",
+            f"CREATE TABLE IF NOT EXISTS {q} (",
+            "  id                 UUID         NOT NULL DEFAULT gen_random_uuid(),",
+            "  usuario_id         UUID         NOT NULL,",
+            "  operacion          VARCHAR(40)  NOT NULL,",
+            "  clave_idempotencia VARCHAR(100) NOT NULL,",
+            "  hash_solicitud     VARCHAR(64)  NOT NULL,",
+            "  codigo_http        SMALLINT     NOT NULL,",
+            "  cuerpo_respuesta   JSONB        NOT NULL,",
+            "  registrada_en      TIMESTAMPTZ  NOT NULL DEFAULT now(),",
+            "  expira_en          TIMESTAMPTZ  NOT NULL,",
+            f"  CONSTRAINT {ident('pk', esquema, 'respidem')} PRIMARY KEY (id),",
+            f"  CONSTRAINT {ident('ck', esquema, 'respidem', 'hash')} CHECK (length(hash_solicitud) = 64),",
+            f"  CONSTRAINT {ident('ck', esquema, 'respidem', 'expira')} CHECK (expira_en > registrada_en),",
+            f"  CONSTRAINT {ident('ck', esquema, 'respidem', 'http')} CHECK (codigo_http BETWEEN 100 AND 599)",
+            ");",
+            f"CREATE UNIQUE INDEX IF NOT EXISTS {ident('uq', esquema, 'respidem', 'identidad')}",
+            f"  ON {q} (usuario_id, clave_idempotencia, operacion);",
+            f"CREATE INDEX IF NOT EXISTS {ident('ix', esquema, 'respidem', 'expira')} ON {q} (expira_en);",
+            f"COMMENT ON TABLE {q} IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';",
+            "",
+        ]
     if tabla == "estado_saga":
         return [
             f"-- Estado de saga orquestada: se persiste el paso en la MISMA",
