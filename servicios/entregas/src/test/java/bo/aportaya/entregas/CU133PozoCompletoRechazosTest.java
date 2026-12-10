@@ -85,12 +85,7 @@ class CU133PozoCompletoRechazosTest extends BaseDePozoCompleto {
     void periodoAjeno() {
         var c = caso();
         aportesDoble.responde(new RecaudoDelPozo.Recaudo(
-                c.e().periodoId(),
-                UUID.randomUUID(),
-                OffsetDateTime.now(),
-                bob("6000.00"),
-                bob("6000.00"),
-                bob("0.00")));
+                c.e().periodoId(), UUID.randomUUID(), OffsetDateTime.now(), bob("6000.00"), bob("6000.00")));
 
         assertThatThrownBy(() -> fondear(c, "fondeo-11-" + c.e().turnoId()))
                 .isInstanceOfSatisfying(

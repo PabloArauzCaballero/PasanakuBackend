@@ -3501,7 +3501,6 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 | `monto_pozo` | DECIMAL(14,2) | Importe monetario correspondiente a pozo en `fondeo_entrega`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `monto_confirmado` | DECIMAL(14,2) | Importe monetario correspondiente a confirmado en `fondeo_entrega`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
-| `monto_cubierto_mutual` | DECIMAL(14,2) | Importe monetario correspondiente a cubierto mutual en `fondeo_entrega`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `monto_faltante` | DECIMAL(14,2) | Importe monetario correspondiente a faltante en `fondeo_entrega`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `monto_pendiente` | DECIMAL(14,2) | Importe monetario correspondiente a pendiente en `fondeo_entrega`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |

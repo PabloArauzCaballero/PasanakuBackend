@@ -144,7 +144,7 @@ final class CondicionesDeEmision {
 
     /**
      * El pozo de ESTA entrega esta cobrado y reservado para ella: su fondeo esta FONDEADO, sin pendiente, en la moneda
-     * de la entrega y cubre su neto (confirmado + fondo mutual + empresa). Una entrega sin fondeo (liquidada por el
+     * de la entrega y cubre su neto (lo confirmado). Una entrega sin fondeo (liquidada por el
      * camino retirado en F1.L2.M09) no tiene nada que lo afirme. La retencion en el mayor de nucleo-financiero no tiene
      * consulta publicada: queda registrada como pendiente de contrato (A1 del plan de EJEC10).
      */
@@ -154,7 +154,7 @@ final class CondicionesDeEmision {
                 .map(FondeoRepositorio.Fondeo::cifras)
                 .filter(c -> c.pendiente().esCero())
                 .filter(c -> c.pozo().moneda() == entrega.neto().moneda())
-                .map(c -> !c.confirmado().mas(c.cubiertoMutual()).esMenorQue(entrega.neto()))
+                .map(c -> !c.confirmado().esMenorQue(entrega.neto()))
                 .orElse(false);
     }
 

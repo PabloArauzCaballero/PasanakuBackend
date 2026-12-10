@@ -42,7 +42,7 @@ class CU133PozoCompletoConcurrenciaTest extends BaseDeEntregas {
         var e = fixtura.escenario(usuario);
         var ctx = contextoDe(usuario);
         aportesDoble.responde(new RecaudoDelPozo.Recaudo(
-                e.periodoId(), e.grupoId(), OffsetDateTime.now(), bob("6000.00"), bob("5000.00"), bob("0.00")));
+                e.periodoId(), e.grupoId(), OffsetDateTime.now(), bob("6000.00"), bob("5000.00")));
         var pedido = new Entrada(
                 e.grupoId(),
                 e.periodoId(),

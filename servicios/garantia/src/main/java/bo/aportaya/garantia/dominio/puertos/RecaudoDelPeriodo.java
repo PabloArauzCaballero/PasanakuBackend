@@ -27,7 +27,6 @@ public interface RecaudoDelPeriodo {
             OffsetDateTime corteEn,
             Dinero pozo,
             Dinero confirmado,
-            Dinero cubiertoMutual,
             List<Pendiente> pendientes) {}
 
     Optional<Recaudo> consultar(UUID periodoId);

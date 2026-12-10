@@ -94,8 +94,7 @@ class CU22MiCobroTest extends BaseDeEntregas {
                 e.grupoId(),
                 OffsetDateTime.now(),
                 Dinero.de("6000.00", Moneda.BOB),
-                Dinero.de("6000.00", Moneda.BOB),
-                Dinero.de("0.00", Moneda.BOB)));
+                Dinero.de("6000.00", Moneda.BOB)));
         UUID entregaId = comoServicio(() -> pozoCU.fondear(
                         new CU22EntregarPozoCompleto.Entrada(
                                 e.grupoId(),

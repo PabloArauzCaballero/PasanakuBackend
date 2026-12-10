@@ -80,8 +80,7 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
                 e.grupoId(),
                 OffsetDateTime.now(),
                 Dinero.de("6000.00", Moneda.BOB),
-                Dinero.de("5500.00", Moneda.BOB),
-                Dinero.de("500.00", Moneda.BOB)));
+                Dinero.de("6000.00", Moneda.BOB)));
         ContextoSesion fondeador = operador();
         UUID entregaId = comoServicio(() -> pozoCU.fondear(
                         new CU22EntregarPozoCompleto.Entrada(
@@ -128,8 +127,8 @@ class CU22LecturaDeEntregasTest extends BaseDeEntregas {
         assertThat(d.moneda()).isEqualTo("BOB");
         assertThat(v.deducciones()).isEmpty();
         assertThat(d.fondeoEstado()).isEqualTo("FONDEADO");
-        assertThat(d.confirmado()).isEqualByComparingTo("5500.00");
-        assertThat(d.cubiertoMutual()).isEqualByComparingTo("500.00");
+        assertThat(d.confirmado()).isEqualByComparingTo("6000.00");
+        assertThat(d.pendiente()).isEqualByComparingTo("0.00");
         assertThat(d.fondeadaPor()).isEqualTo(a.fondeador().usuarioId());
         assertThat(d.autorizadaPor()).isEqualTo(riesgos.usuarioId());
         assertThat(d.ejecutadaPor()).isEqualTo(tesoreria.usuarioId());

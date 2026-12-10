@@ -45,7 +45,7 @@ class CU22PozoYMercadoRechazosTest extends BaseDeEntregas {
     void rechazaRDES03() {
         var c = caso();
         aportesDoble.responde(new RecaudoDelPozo.Recaudo(
-                c.e().periodoId(), c.e().grupoId(), OffsetDateTime.now(), bob("6000.00"), bob("6000.00"), bob("0.00")));
+                c.e().periodoId(), c.e().grupoId(), OffsetDateTime.now(), bob("6000.00"), bob("6000.00")));
         var salida = pozoCU.fondear(
                 new CU22EntregarPozoCompleto.Entrada(
                         c.e().grupoId(),
@@ -72,7 +72,7 @@ class CU22PozoYMercadoRechazosTest extends BaseDeEntregas {
     void rechazaEfectivoAlOrganizador() {
         var c = caso();
         aportesDoble.responde(new RecaudoDelPozo.Recaudo(
-                c.e().periodoId(), c.e().grupoId(), OffsetDateTime.now(), bob("6000.00"), bob("6000.00"), bob("0.00")));
+                c.e().periodoId(), c.e().grupoId(), OffsetDateTime.now(), bob("6000.00"), bob("6000.00")));
         var salida = pozoCU.fondear(
                 new CU22EntregarPozoCompleto.Entrada(
                         c.e().grupoId(),

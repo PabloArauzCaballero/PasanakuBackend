@@ -50,7 +50,8 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     RETIRO_F2L4M01, CONTRAER_F2L4M01,
                     RETIRO_H3S8M3, RETIRO_H3S8M3_ESQUEMA, CONTRAER_H3S8M3,
                     RETIRO_H5S1M3, RETIRO_H5S1M3_ESQUEMA, RETIRO_H5S1M3_TRIGGER, RETIRO_H5S1M3_FUNCIONES, CONTRAER_H5S1M3,
-                    RETIRO_H2S1M9_TABLA, RETIRO_H2S1M9_FK, RETIRO_H2S1M9_MONTO,
+                    RETIRO_H2S1M9_TABLA, RETIRO_H2S1M9_FK, RETIRO_H2S1M9_MONTO, RETIRO_H2S1M9_ENTREGAS,
+                    RETIRO_H2S1M3_ESQUEMA, RETIRO_H2S1M3, RETIRO_H2S1M3_COLUMNAS, RETIRO_H2S1M3_FUNCIONES,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 
@@ -216,7 +217,7 @@ COLUMNAS_AGREGADAS = {
     ("beneficiario_final", "sustituido_en"),
     # 2026-12-01 · B-02 (EJEC1): la clave de idempotencia de las tablas de dinero que no la tenian
     # (regla 91.1.4). NULL solo en las filas de antes y en las semillas de dev/volumen; los escritores
-    # actuales la escriben (CU-33, IngresoAlFondo, CU-29) y R-TAR-18, R-GAR-14/15 y R-DES-09 la hacen unica
+    # actuales la escriben (CU-33, CU-29) y R-TAR-18, R-GAR-14/15 y R-DES-09 la hacen unica
     # (era R-DES-07 en EJEC1; renumerado al integrar con EJEC10, que ya usaba R-DES-07 para otra regla).
     ("devolucion_comision", "clave_idempotencia"),
     ("movimiento_fondo", "clave_idempotencia"),
@@ -913,6 +914,7 @@ def generar():
     escribir_contract_h3s8m3()
     escribir_contract_h5s1m3()
     escribir_contract_h2s1m9()
+    escribir_contract_h2s1m3()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -2083,6 +2085,71 @@ def escribir_contract_h3s8m3():
     contract.write_text("\n".join(C), encoding="utf-8")
 
 
+def escribir_contract_h2s1m3():
+    """CONTRACT del respaldo empresarial (H2.S1.M3). Solo corre con -v contraer_h2s1m3=1; aborta si hay filas o importes."""
+    contract = OUT / "15_infra" / "contract_h2s1m3_respaldo_empresarial.sql"
+    esq = RETIRO_H2S1M3_ESQUEMA
+    c_esq, c_tabla, c_cols = RETIRO_H2S1M3_COLUMNAS
+    lista = ", ".join(f"'{t}'" for t in RETIRO_H2S1M3)
+    C = ["-- H2.S1.M3 · CONTRACT del respaldo empresarial (ADR-055 E7): quita las siete tablas de respaldo y contingencia, las",
+         f"-- columnas {', '.join(c_cols)} de {c_esq}.{c_tabla} y las funciones de los triggers R-GAR-09/11/12.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano (RETIRO_H2S1M3_* en scripts/modelo.py).",
+         "--",
+         "-- DESTRUCTIVO: solo con `psql -v contraer_h2s1m3=1 -f sql/aplicar.sql`, o sea con el respaldo hecho y restaurado en prueba",
+         "-- (97.3.6). Sin la variable no hace nada. Con ella: toma LOCK EXCLUSIVE, cuenta las filas de cada tabla y, si hay UNA sola o",
+         f"-- algun {c_tabla}.{c_cols[1]} es distinto de cero, ABORTA todo aplicar.sql sin borrar nada (la plata de la empresa se",
+         f"-- cierra con contra-asiento o la decide Pablo). Si no, DROP TABLE sin CASCADE. Si no obtiene el lock en {LOCK_TIMEOUT_H4S5M6} aborta.",
+         "-- REVERSA: restaurar desde el pg_dump previo.",
+         "",
+         "\\if :{?contraer_h2s1m3}",
+         "DO $h2s1m3c$",
+         "DECLARE",
+         "  t TEXT;",
+         "  n BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         "    BEGIN",
+         f"      EXECUTE format('LOCK TABLE {esq}.%I IN EXCLUSIVE MODE', t);",
+         "    EXCEPTION WHEN lock_not_available THEN",
+         f"      RAISE EXCEPTION 'H2.S1.M3 contract %: sin lock sobre {esq}.% en %; no se borra nada', t, t, current_setting('lock_timeout');",
+         "    END;",
+         f"    EXECUTE format('SELECT count(*) FROM {esq}.%I', t) INTO n;",
+         "    IF n > 0 THEN",
+         f"      RAISE EXCEPTION 'H2.S1.M3 contract %: {esq}.% tiene % filas; no se borra nada (contra-asiento o decision de Pablo, con respaldo)', t, t, n;",
+         "    END IF;",
+         "  END LOOP;",
+         f"  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = '{c_esq}' AND table_name = '{c_tabla}'",
+         f"             AND column_name = '{c_cols[1]}') THEN",
+         f"    EXECUTE 'SELECT count(*) FROM {c_esq}.{c_tabla} WHERE {c_cols[1]} <> 0' INTO n;",
+         "    IF n > 0 THEN",
+         f"      RAISE EXCEPTION 'H2.S1.M3 contract: % fondeos con {c_cols[1]} distinto de cero; no se borra nada (contra-asiento o decision de Pablo, con respaldo)', n;",
+         "    END IF;",
+         "  END IF;",
+         ]
+    for col in c_cols:
+        C += [f"  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = '{c_esq}' AND table_name = '{c_tabla}'",
+              f"             AND column_name = '{col}') THEN",
+              f"    ALTER TABLE {c_esq}.{c_tabla} DROP COLUMN {col};",
+              f"    RAISE NOTICE 'H2.S1.M3 contract: {c_tabla}.{col} quitada';",
+              "  END IF;"]
+    C += [f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+          f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+          f"    EXECUTE format('DROP TABLE {esq}.%I', t);",
+          f"    RAISE NOTICE 'H2.S1.M3 contract %: {esq}.% eliminada (0 filas)', t, t;",
+          "  END LOOP;"]
+    for f in RETIRO_H2S1M3_FUNCIONES:
+        C.append(f"  DROP FUNCTION IF EXISTS {f};")
+    C += ["  PERFORM set_config('row_security', rls_previo, true);",
+          "END $h2s1m3c$;",
+          "\\endif",
+          ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
 def escribir_contract_h2s1m9():
     """EXPAND + CONTRACT del retiro de la cobertura del fondo vieja (H2.S1.M9). El CONTRACT solo corre con -v contraer_h2s1m9=1."""
     contract = OUT / "15_infra" / "contract_h2s1m9_cobertura_vieja.sql"
@@ -2090,6 +2157,7 @@ def escribir_contract_h2s1m9():
     f_esq, f_tabla, f_col = RETIRO_H2S1M9_FK
     m_esq, m_tabla, m_col, m_ck, m_gen = RETIRO_H2S1M9_MONTO
     expr = GENERADAS[(m_tabla, m_gen)]
+    e_esq, e_tabla, e_col = RETIRO_H2S1M9_ENTREGAS
     C = ["-- H2.S1.M9 · retiro de la cobertura del fondo vieja (el modelo A de F3 la reemplaza).",
          "-- Generado por scripts/generar_ddl.py — no editar a mano (RETIRO_H2S1M9_* en scripts/modelo.py).",
          "--",
@@ -2099,7 +2167,7 @@ def escribir_contract_h2s1m9():
          "-- restaurado en prueba, 97.3.6): aborta todo aplicar.sql sin borrar nada si algun importe",
          f"-- {m_tabla}.{m_col} es distinto de cero; si no, quita {m_col} (y su CHECK), vuelve a crear la columna",
          f"-- generada {m_gen} sin ese termino, quita {f_tabla}.{f_col} (y con ella su FK) y hace DROP TABLE",
-         f"-- {t_esq}.{t_tabla} sin CASCADE. Si no obtiene los locks en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada.",
+         f"-- {t_esq}.{t_tabla} sin CASCADE (y quita {e_tabla}.{e_col}, con la misma guarda de importes). Si no obtiene los locks en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada.",
          "-- REVERSA: restaurar las dos tablas y las columnas desde el pg_dump previo.",
          "",
          "DO $h2s1m9e$",
@@ -2140,6 +2208,15 @@ def escribir_contract_h2s1m9():
          f"             AND table_name = '{f_tabla}' AND column_name = '{f_col}') THEN",
          f"    ALTER TABLE {f_esq}.{f_tabla} DROP COLUMN {f_col};",
          f"    RAISE NOTICE 'H2.S1.M9 contract: {f_tabla}.{f_col} quitada';",
+         "  END IF;",
+         f"  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = '{e_esq}'",
+         f"             AND table_name = '{e_tabla}' AND column_name = '{e_col}') THEN",
+         f"    EXECUTE 'SELECT count(*) FROM {e_esq}.{e_tabla} WHERE {e_col} <> 0' INTO n;",
+         "    IF n > 0 THEN",
+         f"      RAISE EXCEPTION 'H2.S1.M9 contract: % fondeos con {e_col} distinto de cero; no se borra nada (la decision es de Pablo, con respaldo)', n;",
+         "    END IF;",
+         f"    ALTER TABLE {e_esq}.{e_tabla} DROP COLUMN {e_col};",
+         f"    RAISE NOTICE 'H2.S1.M9 contract: {e_tabla}.{e_col} quitada';",
          "  END IF;",
          f"  IF to_regclass('{t_esq}.{t_tabla}') IS NOT NULL THEN",
          f"    DROP TABLE {t_esq}.{t_tabla};",
@@ -2336,6 +2413,8 @@ def escribir_orquestador(mods):
               "\\ir 15_infra/contract_h3s8m3_exencion_comision.sql"]
     L += ["", "-- 2d6) H2.S1.M9: expand de la cobertura vieja; su contract es destructivo y solo corre con -v contraer_h2s1m9=1.",
           "\\ir 15_infra/contract_h2s1m9_cobertura_vieja.sql"]
+    L += ["", "-- 2d7) H2.S1.M3: contract del respaldo empresarial; DESTRUCTIVO, solo corre con -v contraer_h2s1m3=1.",
+          "\\ir 15_infra/contract_h2s1m3_respaldo_empresarial.sql"]
     if CONTRAER_H5S1M3:
         L += ["", "-- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).",
               "\\ir 15_infra/contract_h5s1m3_organizador_profesional.sql"]

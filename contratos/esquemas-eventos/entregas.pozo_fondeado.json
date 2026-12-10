@@ -7,9 +7,6 @@
     "confirmado": {
       "type": "string"
     },
-    "cubiertoMutual": {
-      "type": "string"
-    },
     "moneda": {
       "type": "string"
     },
@@ -22,7 +19,6 @@
   },
   "required": [
     "confirmado",
-    "cubiertoMutual",
     "moneda",
     "pozo",
     "turnoId"

@@ -81,8 +81,7 @@ class CU28BitacoraSinDatosTest extends BaseDeEntregas {
                 e.grupoId(),
                 OffsetDateTime.now(),
                 Dinero.de("7345.67", Moneda.BOB),
-                Dinero.de("7345.67", Moneda.BOB),
-                Dinero.de("0.00", Moneda.BOB)));
+                Dinero.de("7345.67", Moneda.BOB)));
         UUID entregaId = comoServicio(() -> pozoCU.fondear(
                         new CU22EntregarPozoCompleto.Entrada(
                                 e.grupoId(),

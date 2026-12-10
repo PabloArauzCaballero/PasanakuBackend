@@ -97,17 +97,11 @@ public class RecaudoPorHttp implements RecaudoDelPozo {
         }
     }
 
-    private record Respuesta(
-            UUID periodoId,
-            UUID grupoId,
-            OffsetDateTime corteEn,
-            Importe pozo,
-            Importe confirmado,
-            Importe cubiertoMutual) {
+    private record Respuesta(UUID periodoId, UUID grupoId, OffsetDateTime corteEn, Importe pozo, Importe confirmado) {
 
+        // `cubiertoMutual` (deprecado en aportes 2.4.0, siempre 0.00) ya no se lee: se ignora al deserializar.
         Recaudo aRecaudo() {
-            return new Recaudo(
-                    periodoId, grupoId, corteEn, pozo.aDinero(), confirmado.aDinero(), cubiertoMutual.aDinero());
+            return new Recaudo(periodoId, grupoId, corteEn, pozo.aDinero(), confirmado.aDinero());
         }
     }
 }

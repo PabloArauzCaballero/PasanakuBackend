@@ -3637,7 +3637,7 @@ ALTER TABLE fondeo_entrega DROP CONSTRAINT IF EXISTS ck_fondeo_entrega_cuadra;
 ALTER TABLE fondeo_entrega DROP CONSTRAINT IF EXISTS ck_fondeo_entrega_pendiente;
 ALTER TABLE fondeo_entrega DROP CONSTRAINT IF EXISTS ck_fondeo_entrega_estado;
 ALTER TABLE fondeo_entrega
-  ADD CONSTRAINT ck_fondeo_entrega_cuadra CHECK (monto_pozo = monto_confirmado + monto_cubierto_mutual + monto_faltante),
+  ADD CONSTRAINT ck_fondeo_entrega_cuadra CHECK (monto_pozo = monto_confirmado + monto_faltante),
   ADD CONSTRAINT ck_fondeo_entrega_pendiente CHECK (monto_pendiente = monto_faltante),
   ADD CONSTRAINT ck_fondeo_entrega_estado CHECK (
         (estado = 'FONDEADO') = (monto_pendiente = 0)

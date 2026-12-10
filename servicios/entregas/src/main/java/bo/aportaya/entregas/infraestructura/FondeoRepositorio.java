@@ -53,7 +53,6 @@ public class FondeoRepositorio {
                         DSL.field("moneda", String.class),
                         DSL.field("monto_pozo", BigDecimal.class),
                         DSL.field("monto_confirmado", BigDecimal.class),
-                        DSL.field("monto_cubierto_mutual", BigDecimal.class),
                         DSL.field("monto_faltante", BigDecimal.class),
                         DSL.field("monto_pendiente", BigDecimal.class),
                         DSL.field("version", Integer.class))
@@ -70,7 +69,6 @@ public class FondeoRepositorio {
                             new FondeoDelPozo.Resultado(
                                     Dinero.de(f.get("monto_pozo", BigDecimal.class), m),
                                     Dinero.de(f.get("monto_confirmado", BigDecimal.class), m),
-                                    Dinero.de(f.get("monto_cubierto_mutual", BigDecimal.class), m),
                                     Dinero.de(f.get("monto_faltante", BigDecimal.class), m),
                                     Dinero.de(f.get("monto_pendiente", BigDecimal.class), m)),
                             f.get("version", Integer.class));
@@ -108,9 +106,6 @@ public class FondeoRepositorio {
                 .set(
                         DSL.field("monto_confirmado", BigDecimal.class),
                         c.confirmado().monto())
-                .set(
-                        DSL.field("monto_cubierto_mutual", BigDecimal.class),
-                        c.cubiertoMutual().monto())
                 .set(DSL.field("monto_faltante", BigDecimal.class), c.faltante().monto())
                 .set(
                         DSL.field("monto_pendiente", BigDecimal.class),
@@ -137,9 +132,6 @@ public class FondeoRepositorio {
                         .set(
                                 DSL.field("monto_confirmado", BigDecimal.class),
                                 c.confirmado().monto())
-                        .set(
-                                DSL.field("monto_cubierto_mutual", BigDecimal.class),
-                                c.cubiertoMutual().monto())
                         .set(
                                 DSL.field("monto_faltante", BigDecimal.class),
                                 c.faltante().monto())

@@ -1,3 +1,10 @@
 aplicar 1 exit 0
 aplicar 2 exit 0
+aplicar 3 (con las dos banderas de contraccion, sobre una base nueva: no hay nada que quitar) exit 0
 humo: OK=159 FALLA=0
+60_semillas/sembrar.sql corrida 1 exit 0
+60_semillas/sembrar.sql corrida 2 exit 0
+61_dev/sembrar_dev.sql corrida 1 exit 0
+61_dev/sembrar_dev.sql corrida 2 exit 0
+62_volumen/sembrar_volumen.sql corrida 1 exit 0
+62_volumen/sembrar_volumen.sql corrida 2 exit 0

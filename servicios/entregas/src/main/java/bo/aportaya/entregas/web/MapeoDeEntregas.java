@@ -40,6 +40,7 @@ final class MapeoDeEntregas {
         return monto == null ? null : dinero(bo.aportaya.plataforma.dominio.Dinero.de(monto, Moneda.valueOf(moneda)));
     }
 
+    @SuppressWarnings("deprecation") // cubiertoMutual: deprecado en entregas 4.4.0, siempre cero hasta 5.0.0
     static VistaDeEntrega vista(ConsultarEntregas.Vista v) {
         var d = v.detalle();
         var salida = new VistaDeEntrega();
@@ -72,7 +73,8 @@ final class MapeoDeEntregas {
             f.setEstado(FondeoDeLaEntrega.EstadoEnum.fromValue(d.fondeoEstado()));
             f.setPozo(dinero(d.pozo(), d.moneda()));
             f.setConfirmado(dinero(d.confirmado(), d.moneda()));
-            f.setCubiertoMutual(dinero(d.cubiertoMutual(), d.moneda()));
+            // H2.S1.M9: campo DEPRECADO (entregas 4.4.0), siempre cero; se retira en 5.0.0.
+            f.setCubiertoMutual(dinero(BigDecimal.ZERO.setScale(2), d.moneda()));
             f.setPendiente(dinero(d.pendiente(), d.moneda()));
             f.setFondeadaPor(d.fondeadaPor());
             f.setFondeadaEn(d.fondeadaEn());
@@ -157,22 +159,5 @@ final class MapeoDeEntregas {
             salida.setEntrega(entrega);
         });
         return salida;
-    }
-
-    /** R4-17 · lo que devuelve el refondeo: el fondeo como quedo (o como estaba, si es el reintento de la misma clave). */
-    static bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo refondeo(
-            bo.aportaya.entregas.aplicacion.RegistroDelFondeo.Salida salida) {
-        var c = salida.cifras();
-        var respuesta = new bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo();
-        respuesta.setEntregaId(salida.entregaId());
-        respuesta.setFondeoId(salida.fondeoId());
-        respuesta.setEstado(bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo.EstadoEnum.fromValue(
-                salida.estadoDelFondeo()));
-        respuesta.setPozo(dinero(c.pozo()));
-        respuesta.setConfirmado(dinero(c.confirmado()));
-        respuesta.setCubiertoMutual(dinero(c.cubiertoMutual()));
-        respuesta.setPendiente(dinero(c.pendiente()));
-        respuesta.setEsNuevo(false);
-        return respuesta;
     }
 }

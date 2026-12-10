@@ -4,7 +4,7 @@ import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
 import bo.aportaya.plataforma.dominio.Dinero;
 
 /**
- * Como queda fondeado el pozo de un turno: caja confirmada + fondo mutual.
+ * Como queda fondeado el pozo de un turno: caja confirmada (H2.S1.M9 retiro el fondo mutual viejo).
  *
  * <p>El principal es SIEMPRE el pozo completo (ambiguedad A6). Lo que falte queda como <b>deuda
  * conservada</b> ({@code pendiente}) y la entrega no sale hasta que la cubra el fondo del grupo
@@ -15,7 +15,7 @@ public final class FondeoDelPozo {
 
     private FondeoDelPozo() {}
 
-    public record Resultado(Dinero pozo, Dinero confirmado, Dinero cubiertoMutual, Dinero faltante, Dinero pendiente) {
+    public record Resultado(Dinero pozo, Dinero confirmado, Dinero faltante, Dinero pendiente) {
 
         public boolean completo() {
             return pendiente.esCero();
@@ -24,6 +24,6 @@ public final class FondeoDelPozo {
 
     public static Resultado calcular(RecaudoDelPozo.Recaudo recaudo) {
         Dinero faltante = recaudo.faltante();
-        return new Resultado(recaudo.pozo(), recaudo.confirmado(), recaudo.cubiertoMutual(), faltante, faltante);
+        return new Resultado(recaudo.pozo(), recaudo.confirmado(), faltante, faltante);
     }
 }

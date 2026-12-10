@@ -90,7 +90,7 @@
    "descripcion": "Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez.",
    "tablas": 19,
    "tablasDeNegocio": 15,
-   "columnas": 202,
+   "columnas": 201,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -28442,7 +28442,7 @@
     "negocio": "Que la persona que cobra su turno reciba el pozo completo (ADR-051) y que se sepa, al centavo, quién puso la plata que faltó y quién la sigue debiendo.",
     "porQue": "El pozo completo exige separar la entrega (lo que recibe la persona) del fondeo (de dónde salió). Sin esta tabla, una cobertura empresarial se confundiría con un aporte pagado y la deuda que se conserva desaparecería."
    },
-   "notaDeSistema": "Una por entrega y por turno. fondeada_por es quien pidió el fondeo (NULL si lo hizo el sistema o en filas anteriores a EJEC10). R-DES-03: monto_pozo = monto_confirmado + monto_cubierto_mutual + monto_faltante; monto_pendiente = monto_faltante - monto_cubierto_empresa; el estado es FONDEADO solo con pendiente cero. cobertura_respaldo_id apunta a la cobertura empresarial del módulo 8 cuando la hubo.\n\nverificacion_ref (EJEC10, R10-14) es la referencia del resultado del VERIFICADOR de titularidad (proveedor, micro-depósito o revisión de soporte): sin ella la base no acepta VERIFICADA (ck_cuenta_benef_verificada_ref) ni el desembolso (R-DES-02). Las cuentas que el propio titular marcó VERIFICADA antes de la corrección volvieron a PENDIENTE por sql/15_infra/correccion_r1014_cuentas_autodeclaradas.sql, con su fila en comun.bitacora_evento.\n\n*Fuente: CU-22 (R-DES-03, ADR-051); docs/Restricciones.md.*",
+   "notaDeSistema": "Una por entrega y por turno. fondeada_por es quien pidió el fondeo (NULL si lo hizo el sistema o en filas anteriores a EJEC10). R-DES-03: monto_pozo = monto_confirmado + monto_faltante; monto_pendiente = monto_faltante (H2.S1.M9 retiro monto_cubierto_mutual; la empresa tampoco cubre nada); el estado es FONDEADO solo con pendiente cero.\n\nverificacion_ref (EJEC10, R10-14) es la referencia del resultado del VERIFICADOR de titularidad (proveedor, micro-depósito o revisión de soporte): sin ella la base no acepta VERIFICADA (ck_cuenta_benef_verificada_ref) ni el desembolso (R-DES-02). Las cuentas que el propio titular marcó VERIFICADA antes de la corrección volvieron a PENDIENTE por sql/15_infra/correccion_r1014_cuentas_autodeclaradas.sql, con su fila en comun.bitacora_evento.\n\n*Fuente: CU-22 (R-DES-03, ADR-051); docs/Restricciones.md.*",
    "reglas": [
     "ck_fondeo_entrega_cuadra",
     "ck_fondeo_entrega_pendiente",
@@ -28511,16 +28511,6 @@
      "nulable": false,
      "pk": false,
      "negocio": "Importe monetario correspondiente a confirmado en fondeo_entrega.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
-     "sensibilidad": "FINANCIERO"
-    },
-    {
-     "nombre": "monto_cubierto_mutual",
-     "tipo": "DECIMAL(14,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Importe monetario correspondiente a cubierto mutual en fondeo_entrega.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
@@ -28647,7 +28637,7 @@
    "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de entrega_fondo, grupos.turno, identidad.usuario. Reglas nombradas: ck_fondeo_entrega_cuadra, ck_fondeo_entrega_pendiente, ck_fondeo_entrega_estado.",
    "clasificacion": {
     "personales": 0,
-    "financieros": 5,
+    "financieros": 4,
     "secretos": 0,
     "derivados": 0
    },

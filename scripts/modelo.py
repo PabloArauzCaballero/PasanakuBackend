@@ -277,6 +277,26 @@ RETIRO_H2S1M9_TABLA = ("garantia", "politica_cobertura")
 RETIRO_H2S1M9_FK = ("garantia", "fondo_garantia", "politica_cobertura_id")
 RETIRO_H2S1M9_MONTO = ("aportes", "obligacion_aporte", "monto_cubierto_garantia",
                        "ck_obligacion_aporte_monto_cubierto_garantia", "saldo_pendiente")
+# `entregas.fondeo_entrega.monto_cubierto_mutual` (lo que `aportes` informaba como cubierto por el fondo mutual viejo): mismo
+# destino y mismas garantias (aborta si algun fondeo lo tiene distinto de cero). Su CHECK `ck_fondeo_entrega_monto_cubierto_mutual`
+# se va con la columna y R-DES-03 (`ck_fondeo_entrega_cuadra`) se reescribe sin el termino (docs/Restricciones.md).
+RETIRO_H2S1M9_ENTREGAS = ("entregas", "fondeo_entrega", "monto_cubierto_mutual")
+
+# --- H2.S1.M3 · retiro de las tablas del respaldo empresarial (ADR-055 E7; expand -> contract, 97.3.5) ---
+# La retirada del MODELO (puml, claves, indices, reglas R-GAR-08..13) la hizo la primera vuelta de H2.S1.M3 (2026-12-08):
+# una base nueva ya no crea estas tablas. Faltaba el CONTRACT para una base que SI las tiene (TEST, produccion): este.
+# Mismo mecanismo y misma bandera de seguridad que H2.S1.M9: SOLO con `psql -v contraer_h2s1m3=1` (respaldo hecho, 97.3.6);
+# aborta todo aplicar.sql sin borrar nada si CUALQUIERA de las siete tablas tiene una fila o si algun
+# `fondeo_entrega.monto_cubierto_empresa` es distinto de cero (plata de la empresa que no se pierde en silencio: un
+# contra-asiento o una decision de Pablo, no un DROP). Orden: hijas antes que padres. Las tres funciones de los triggers
+# R-GAR-09/11/12 viven en `aportes` (search_path de restricciones.sql) y se quitan despues de las tablas.
+# REVERSA: restaurar desde el pg_dump previo.
+RETIRO_H2S1M3_ESQUEMA = "garantia"
+RETIRO_H2S1M3 = ("recuperacion_respaldo", "cobertura_respaldo_linea", "movimiento_reserva", "cobertura_respaldo",
+                 "reserva_respaldo", "capacidad_respaldo", "plan_contingencia")
+RETIRO_H2S1M3_COLUMNAS = ("entregas", "fondeo_entrega", ("cobertura_respaldo_id", "monto_cubierto_empresa"))
+RETIRO_H2S1M3_FUNCIONES = ("aportes.fn_gar_aplicar_movimiento_reserva()", "aportes.fn_gar_lineas_cuadran()",
+                           "aportes.fn_gar_turno_del_grupo()")
 
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de

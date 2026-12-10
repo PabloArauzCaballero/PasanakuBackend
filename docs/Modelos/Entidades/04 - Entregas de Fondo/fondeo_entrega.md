@@ -5,7 +5,7 @@ tags:
 tabla: fondeo_entrega
 modulo: "04 — Entregas de Fondo"
 clave_primaria: [id]
-columnas: 16
+columnas: 13
 fk_salientes: 2
 fk_entrantes: 0
 append_only: false
@@ -25,11 +25,8 @@ append_only: false
 | `moneda` | CHAR(3) | — | no | — |
 | `monto_pozo` | DECIMAL(14,2) | — | no | CK: > 0 |
 | `monto_confirmado` | DECIMAL(14,2) | — | no | CK: >= 0 |
-| `monto_cubierto_mutual` | DECIMAL(14,2) | — | no | CK: >= 0 |
 | `monto_faltante` | DECIMAL(14,2) | — | no | CK: >= 0 |
-| `monto_cubierto_empresa` | DECIMAL(14,2) | — | no | CK: >= 0 |
 | `monto_pendiente` | DECIMAL(14,2) | — | no | CK: >= 0 |
-| `cobertura_respaldo_id` | UUID | — | sí | NULL |
 | `estado` | VARCHAR(15) | IDX | no | CK: FONDEADO|CON_PENDIENTE, IDX |
 | `corte_en` | TIMESTAMPTZ | — | no | — |
 | `fondeada_en` | TIMESTAMPTZ | — | sí | NULL |

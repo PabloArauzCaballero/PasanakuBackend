@@ -1412,7 +1412,6 @@ COMMENT ON COLUMN entregas.fondeo_entrega.turno_id IS '[NEGOCIO] Referencia por 
 COMMENT ON COLUMN entregas.fondeo_entrega.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
 COMMENT ON COLUMN entregas.fondeo_entrega.monto_pozo IS '[NEGOCIO] Importe monetario correspondiente a pozo en `fondeo_entrega`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN entregas.fondeo_entrega.monto_confirmado IS '[NEGOCIO] Importe monetario correspondiente a confirmado en `fondeo_entrega`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
-COMMENT ON COLUMN entregas.fondeo_entrega.monto_cubierto_mutual IS '[NEGOCIO] Importe monetario correspondiente a cubierto mutual en `fondeo_entrega`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN entregas.fondeo_entrega.monto_faltante IS '[NEGOCIO] Importe monetario correspondiente a faltante en `fondeo_entrega`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN entregas.fondeo_entrega.monto_pendiente IS '[NEGOCIO] Importe monetario correspondiente a pendiente en `fondeo_entrega`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN entregas.fondeo_entrega.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';

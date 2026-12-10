@@ -8,7 +8,6 @@ CREATE TABLE IF NOT EXISTS entregas.fondeo_entrega (
   moneda                             CHAR(3) NOT NULL,
   monto_pozo                         NUMERIC(14,2) DEFAULT 0 NOT NULL,
   monto_confirmado                   NUMERIC(14,2) DEFAULT 0 NOT NULL,
-  monto_cubierto_mutual              NUMERIC(14,2) DEFAULT 0 NOT NULL,
   monto_faltante                     NUMERIC(14,2) DEFAULT 0 NOT NULL,
   monto_pendiente                    NUMERIC(14,2) DEFAULT 0 NOT NULL,
   estado                             VARCHAR(15) NOT NULL,
@@ -20,7 +19,6 @@ CREATE TABLE IF NOT EXISTS entregas.fondeo_entrega (
   CONSTRAINT pk_fondeo_entrega PRIMARY KEY (id),
   CONSTRAINT ck_fondeo_entrega_monto_pozo CHECK (monto_pozo > 0),
   CONSTRAINT ck_fondeo_entrega_monto_confirmado CHECK (monto_confirmado >= 0),
-  CONSTRAINT ck_fondeo_entrega_monto_cubierto_mutual CHECK (monto_cubierto_mutual >= 0),
   CONSTRAINT ck_fondeo_entrega_monto_faltante CHECK (monto_faltante >= 0),
   CONSTRAINT ck_fondeo_entrega_monto_pendiente CHECK (monto_pendiente >= 0),
   CONSTRAINT ck_fondeo_entrega_estado CHECK (estado IN ('FONDEADO', 'CON_PENDIENTE'))
@@ -33,7 +31,6 @@ COMMENT ON COLUMN entregas.fondeo_entrega.turno_id IS 'FK, UQ';
 COMMENT ON COLUMN entregas.fondeo_entrega.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 COMMENT ON COLUMN entregas.fondeo_entrega.monto_pozo IS 'CK: > 0';
 COMMENT ON COLUMN entregas.fondeo_entrega.monto_confirmado IS 'CK: >= 0';
-COMMENT ON COLUMN entregas.fondeo_entrega.monto_cubierto_mutual IS 'CK: >= 0';
 COMMENT ON COLUMN entregas.fondeo_entrega.monto_faltante IS 'CK: >= 0';
 COMMENT ON COLUMN entregas.fondeo_entrega.monto_pendiente IS 'CK: >= 0';
 COMMENT ON COLUMN entregas.fondeo_entrega.estado IS 'CK: FONDEADO|CON_PENDIENTE, IDX';

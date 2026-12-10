@@ -185,8 +185,7 @@ abstract class BaseDeEntregas {
                 e.grupoId(),
                 java.time.OffsetDateTime.now(),
                 bo.aportaya.plataforma.dominio.Dinero.de("6000.00", bo.aportaya.plataforma.dominio.Moneda.BOB),
-                bo.aportaya.plataforma.dominio.Dinero.de("6000.00", bo.aportaya.plataforma.dominio.Moneda.BOB),
-                bo.aportaya.plataforma.dominio.Dinero.de("0.00", bo.aportaya.plataforma.dominio.Moneda.BOB)));
+                bo.aportaya.plataforma.dominio.Dinero.de("6000.00", bo.aportaya.plataforma.dominio.Moneda.BOB)));
         return pozoCU.fondear(
                         new CU22EntregarPozoCompleto.Entrada(
                                 e.grupoId(),

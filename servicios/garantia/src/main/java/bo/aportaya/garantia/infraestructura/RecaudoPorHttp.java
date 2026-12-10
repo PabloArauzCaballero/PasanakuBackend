@@ -84,7 +84,6 @@ public class RecaudoPorHttp implements RecaudoDelPeriodo {
             OffsetDateTime corteEn,
             Importe pozo,
             Importe confirmado,
-            Importe cubiertoMutual,
             List<Faltante> pendientes) {
 
         Recaudo aRecaudo() {
@@ -94,7 +93,6 @@ public class RecaudoPorHttp implements RecaudoDelPeriodo {
                     corteEn,
                     pozo.aDinero(),
                     confirmado.aDinero(),
-                    cubiertoMutual.aDinero(),
                     pendientes.stream()
                             .map(p -> new Pendiente(p.obligacionId(), p.monto().aDinero()))
                             .toList());

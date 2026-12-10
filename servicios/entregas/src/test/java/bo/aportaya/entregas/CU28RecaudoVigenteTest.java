@@ -28,8 +28,7 @@ class CU28RecaudoVigenteTest extends EscenarioDeDesembolso {
                 antes.grupoId(),
                 OffsetDateTime.now(),
                 bob("6000.00"),
-                Dinero.de(confirmado, Moneda.BOB),
-                bob("0.00"));
+                Dinero.de(confirmado, Moneda.BOB));
     }
 
     private int ordenesDe(UUID entregaId) {
@@ -111,12 +110,7 @@ class CU28RecaudoVigenteTest extends EscenarioDeDesembolso {
         Caso c = caso(true, true);
         Recaudo completo = conConfirmado("6000.00");
         aportesDoble.responde(new Recaudo(
-                UUID.randomUUID(),
-                completo.grupoId(),
-                completo.corteEn(),
-                completo.pozo(),
-                completo.confirmado(),
-                completo.cubiertoMutual()));
+                UUID.randomUUID(), completo.grupoId(), completo.corteEn(), completo.pozo(), completo.confirmado()));
         rechaza(c, "rv-ajeno", "AP-CU28-24");
     }
 
@@ -130,8 +124,7 @@ class CU28RecaudoVigenteTest extends EscenarioDeDesembolso {
                 completo.grupoId(),
                 completo.corteEn(),
                 Dinero.de("6000.00", Moneda.USD),
-                Dinero.de("5000.00", Moneda.USD),
-                Dinero.de("0.00", Moneda.USD)));
+                Dinero.de("5000.00", Moneda.USD)));
         rechaza(c, "rv-moneda", "AP-CU28-23");
     }
 }

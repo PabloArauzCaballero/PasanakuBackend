@@ -93,6 +93,14 @@ class CUCoberturaYRecargoAlVencerLaGraciaTest extends BaseDeCobertura {
         assertThat(contar("SELECT count(*) FROM garantia.evento_dominio WHERE tipo = 'garantia.recargo_aplicado'"
                         + " AND payload->>'monto' = '6.25' AND payload->>'moneda' = 'BOB'"))
                 .isEqualTo(1);
+        // Asientos propuestos (garantia propone, el mayor registra): se imprimen para la evidencia de la regla 91.6.
+        for (String tipo : new String[] {"garantia.cobertura_aplicada", "garantia.recargo_aplicado"}) {
+            System.out.println("ASIENTO PROPUESTO | " + tipo + " | "
+                    + dsl.fetchOne(
+                                    "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = ? ORDER BY ocurrido_en DESC LIMIT 1",
+                                    tipo)
+                            .get(0));
+        }
         // Cuadre: lo que sale del fondo (500) es lo que debe el moroso al fondo en capital; el recargo NO es del fondo.
         assertThat(deuda(c, "saldo_actual").subtract(deuda(c, "recargos_acumulados")))
                 .isEqualByComparingTo(new BigDecimal("1000.00").subtract(saldo(c)));

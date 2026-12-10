@@ -37,7 +37,6 @@ public final class LecturaDeEntrega {
             String fondeoEstado,
             BigDecimal pozo,
             BigDecimal confirmado,
-            BigDecimal cubiertoMutual,
             BigDecimal pendiente,
             UUID fondeadaPor,
             OffsetDateTime fondeadaEn,

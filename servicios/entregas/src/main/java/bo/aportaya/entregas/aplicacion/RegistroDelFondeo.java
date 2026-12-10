@@ -279,7 +279,6 @@ public class RegistroDelFondeo {
                                 "turnoId", turnoId.toString(),
                                 "pozo", c.pozo().toString(),
                                 "confirmado", c.confirmado().toString(),
-                                "cubiertoMutual", c.cubiertoMutual().toString(),
                                 "moneda", c.pozo().moneda().name()),
                         UUID.fromString(ctx.traza().id())));
     }

@@ -1,0 +1,12 @@
+fila sintetica con monto_cubierto_mutual<>0: 1
+$ psql -v contraer_h2s1m9=1 -f sql/aplicar.sql   (hay UN fondeo sintetico con monto_cubierto_mutual = 100.00)
+psql:15_infra/contract_h2s1m9_cobertura_vieja.sql:66: ERROR:  H2.S1.M9 contract: 1 fondeos con monto_cubierto_mutual distinto de cero; no se borra nada (la decision es de Pablo, con respaldo)
+exit 3
+$ psql -f sql/aplicar.sql   (SIN bandera, con ese fondeo huerfano: falla en voz alta por la FK de la fila sintetica, ajena al cambio; nada se borra)
+psql:20_claves/04_entregas_fondo.sql:85: ERROR:  insert or update on table "fondeo_entrega" violates foreign key constraint "fk_fondeo_entrega_entrega_id"
+exit 3
+--- se quita el fondeo sintetico (DELETE de MI fila de prueba) y se reintenta con bandera
+psql:15_infra/contract_h2s1m9_cobertura_vieja.sql:66: NOTICE:  H2.S1.M9 contract: fondeo_entrega.monto_cubierto_mutual quitada
+exit 0
+monto_cubierto_mutual columnas: 0
+ck_fondeo_entrega_cuadra: CHECK ((monto_pozo = (monto_confirmado + monto_faltante)))

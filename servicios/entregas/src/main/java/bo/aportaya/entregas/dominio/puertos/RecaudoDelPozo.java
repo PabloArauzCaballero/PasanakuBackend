@@ -14,16 +14,11 @@ import java.util.UUID;
  */
 public interface RecaudoDelPozo {
 
-    record Recaudo(
-            UUID periodoId,
-            UUID grupoId,
-            OffsetDateTime corteEn,
-            Dinero pozo,
-            Dinero confirmado,
-            Dinero cubiertoMutual) {
+    record Recaudo(UUID periodoId, UUID grupoId, OffsetDateTime corteEn, Dinero pozo, Dinero confirmado) {
 
+        /** H2.S1.M9: ya no hay «cubierto por el fondo mutual»; lo que falta es el pozo menos lo confirmado. */
         public Dinero faltante() {
-            return pozo.menos(confirmado).menos(cubiertoMutual);
+            return pozo.menos(confirmado);
         }
     }
 

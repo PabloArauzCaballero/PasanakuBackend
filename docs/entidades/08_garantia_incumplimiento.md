@@ -933,7 +933,7 @@ inevitablemente.
 
 **Por qué debe existir.** La cobertura es todo o nada y genera un derecho de recuperación. Sin el registro no se distinguiría la plata puesta por la empresa de la pagada por los participantes.
 
-**A nivel de sistema.** R-GAR-10: una cobertura viva por turno (la `REVERSADA` deja de contar) y `monto_faltante = monto_pozo - monto_confirmado - monto_cubierto_mutual`. `RECUPERADA_TOTAL` si y solo si lo recuperado iguala el faltante. R-GAR-12: el turno es del grupo y del período que declara; la base lo comprueba con una consulta de alcance mínimo a `grupos`.
+**A nivel de sistema.** R-GAR-10: una cobertura viva por turno (la `REVERSADA` deja de contar) y `monto_faltante = monto_pozo - monto_confirmado`. `RECUPERADA_TOTAL` si y solo si lo recuperado iguala el faltante. R-GAR-12: el turno es del grupo y del período que declara; la base lo comprueba con una consulta de alcance mínimo a `grupos`.
 
 ### `CoberturaRespaldoLinea` / `cobertura_respaldo_linea`
 

@@ -59,7 +59,8 @@ Los demas casos de uso del modulo 03 siguen pendientes; ninguno esta a medias.
 
 `GET /aportes/periodos/{periodoId}/recaudo` (`ConsultarRecaudoDelPeriodo`): cuanto del pozo es
 caja confirmada y que obligaciones faltan. Un pendiente NO es caja; el pago de mas, tampoco; lo
-que cubrio el fondo mutual se cuenta aparte. Lo consumen `entregas` y `garantia` para no creerle
+que cubre el fondo del grupo es una deuda con el fondo (garantia), no caja; `cubiertoMutual` queda deprecado en cero
+hasta aportes 3.0.0 (H2.S1.M9). Lo consumen `entregas` y `garantia` para no creerle
 el importe al cliente. Fuente: `obligacion_aporte.monto_pagado` (lo mueve CU-21 tras la
 confirmacion del proveedor); el cuadre contra el mayor es trabajo de la conciliacion (H13).
 

@@ -1,0 +1,19 @@
+$ deriva modelo(.puml) <-> base (regla 97.2: tabla ausente, columna ausente, columna obligatoria no mapeada, nulabilidad divergente)
+## base NUEVA (aplicar.sql x2 + semillas)
+base fresca: tablas del modelo=375
+tabla ausente: ninguna
+columna ausente: ninguna
+columna obligatoria no mapeada: ninguna
+nulabilidad divergente: ninguna
+## base existente de inicio, EXPAND + CONTRACT aplicados
+base pasanaku: tablas del modelo=375
+tabla ausente: ninguna
+columna ausente: ninguna
+columna obligatoria no mapeada: ninguna
+nulabilidad divergente: ninguna
+## base con el esquema anterior (respaldo + fondo viejo) tras el CONTRACT de H2.S1.M3 y M9
+base viejo3: tablas del modelo=375
+tabla ausente: ninguna
+columna ausente: ninguna
+columna obligatoria no mapeada: ninguna
+nulabilidad divergente: ninguna

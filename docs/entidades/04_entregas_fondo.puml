@@ -588,7 +588,6 @@ entity "fondeo_entrega" as fondeo {
   moneda : CHAR(3)
   monto_pozo : DECIMAL(14,2) <<CK: > 0>>
   monto_confirmado : DECIMAL(14,2) <<CK: >= 0>>
-  monto_cubierto_mutual : DECIMAL(14,2) <<CK: >= 0>>
   monto_faltante : DECIMAL(14,2) <<CK: >= 0>>
   monto_pendiente : DECIMAL(14,2) <<CK: >= 0>>
   estado : VARCHAR(15) <<CK: FONDEADO|CON_PENDIENTE, IDX>>

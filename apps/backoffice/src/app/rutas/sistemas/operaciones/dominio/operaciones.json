@@ -17558,10 +17558,10 @@
         },
         {
           "nombre": "cubiertoMutual",
-          "tipo": "Dinero",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cubiertoMutual de la operación"
+          "descripcion": "DEPRECADO desde 4.4.0 (H2.S1.M9) · siempre 0.00 · se retira en 5.0.0 (2027-03-31, a confirmar con Pablo)"
         },
         {
           "nombre": "pendiente",
@@ -17600,10 +17600,7 @@
         "monto": {},
         "moneda": {}
       },
-      "cubiertoMutual": {
-        "monto": {},
-        "moneda": {}
-      },
+      "cubiertoMutual": "Ejemplo de texto",
       "pendiente": {
         "monto": {},
         "moneda": {}
@@ -17729,10 +17726,10 @@
         },
         {
           "nombre": "cubiertoMutual",
-          "tipo": "Dinero",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo cubiertoMutual de la operación"
+          "descripcion": "DEPRECADO desde 4.4.0 (H2.S1.M9) · siempre 0.00 · se retira en 5.0.0 (2027-03-31, a confirmar con Pablo)"
         },
         {
           "nombre": "pendiente",
@@ -17766,10 +17763,7 @@
         "monto": {},
         "moneda": {}
       },
-      "cubiertoMutual": {
-        "monto": {},
-        "moneda": {}
-      },
+      "cubiertoMutual": "Ejemplo de texto",
       "pendiente": {
         "monto": {},
         "moneda": {}

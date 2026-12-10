@@ -86,11 +86,19 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 4.3.0
+  version: 4.4.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    4.4.0 (2026-12-10) · H2.S1.M9 (retiro de la «cobertura del fondo» vieja, supuesto a confirmar con Pablo). COMPATIBLE y
+    DEPRECADO donde cambia: `FondeoDeLaEntrega.cubiertoMutual` y `SalidaFondeoDelPozo.cubiertoMutual` quedan `deprecated` y
+    valen SIEMPRE `0.00` (el fondo mutual de F2 ya no cubre pozos; lo que el fondo del grupo cubre es una deuda con el fondo en
+    `garantia`, modelo A de F3). Siguen en la respuesta para no romper a un cliente viejo; se retiran en 5.0.0 (fecha de retiro
+    propuesta: 2027-03-31, a confirmar con Pablo). Ninguna aplicacion del monorepo lee el campo (busqueda en apps/ y packages/).
+    El faltante del pozo es `pozo - confirmado`: `entregas` ya no lee `cubiertoMutual` de `aportes`, no lo guarda
+    (`fondeo_entrega.monto_cubierto_mutual` se quita) y el evento `entregas.pozo_fondeado` ya no lo lleva (sin consumidores).
 
     4.3.0 (2026-12-10) · H2.S1.M8 (supuesto a confirmar con Pablo), RETIRO por convivencia agotada (regla 98.1.3): `fondearPozo`
     y `refondearPozo` quedan `deprecated` y responden 410 sin efecto (AP-CU22-24, AP-CU22-25). El fondeo ya no es un acto de
@@ -1199,7 +1207,10 @@ components:
         estado:          { type: string, enum: [FONDEADO, CON_PENDIENTE] }
         pozo:            { $ref: '#/components/schemas/Dinero' }
         confirmado:      { $ref: '#/components/schemas/Dinero' }
-        cubiertoMutual:  { $ref: '#/components/schemas/Dinero' }
+        cubiertoMutual:
+          allOf: [ { $ref: '#/components/schemas/Dinero' } ]
+          deprecated: true
+          description: DEPRECADO desde 4.4.0 (H2.S1.M9) · siempre 0.00 · se retira en 5.0.0 (2027-03-31, a confirmar con Pablo)
         pendiente:
           $ref: '#/components/schemas/Dinero'
           description: la deuda conservada; cero si el pozo esta completo
@@ -1508,7 +1519,10 @@ components:
         estado:          { type: string, enum: [FONDEADO, CON_PENDIENTE] }
         pozo:            { $ref: '#/components/schemas/Dinero' }
         confirmado:      { $ref: '#/components/schemas/Dinero' }
-        cubiertoMutual:  { $ref: '#/components/schemas/Dinero' }
+        cubiertoMutual:
+          allOf: [ { $ref: '#/components/schemas/Dinero' } ]
+          deprecated: true
+          description: DEPRECADO desde 4.4.0 (H2.S1.M9) · siempre 0.00 · se retira en 5.0.0 (2027-03-31, a confirmar con Pablo)
         pendiente:       { $ref: '#/components/schemas/Dinero' }
         fondeadaPor:     { type: string, format: uuid, description: ausente si lo fondeo el sistema }
         fondeadaEn:      { type: string, format: date-time }

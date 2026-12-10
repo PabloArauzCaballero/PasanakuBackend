@@ -86,8 +86,7 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
                 e.grupoId(),
                 OffsetDateTime.now(),
                 Dinero.de("6000.00", Moneda.BOB),
-                Dinero.de(confirmado, Moneda.BOB),
-                Dinero.de("0.00", Moneda.BOB)));
+                Dinero.de(confirmado, Moneda.BOB)));
         return comoServicio(() -> pozoCU.fondear(
                         new CU22EntregarPozoCompleto.Entrada(
                                 e.grupoId(),
@@ -245,8 +244,7 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
                 e.grupoId(),
                 OffsetDateTime.now(),
                 Dinero.de("6000.00", Moneda.BOB),
-                Dinero.de("6000.00", Moneda.BOB),
-                Dinero.de("0.00", Moneda.BOB)));
+                Dinero.de("6000.00", Moneda.BOB)));
         comoServicio(() -> pozoCU.refondear(
                 entregaId, UUID.randomUUID().toString(), fondeador)); // R4-17: el refondeo explicito la destraba
         ContextoSesion autorizador = operador(fixtura.usuario());

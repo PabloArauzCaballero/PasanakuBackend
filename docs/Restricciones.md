@@ -3441,7 +3441,7 @@ CREATE TRIGGER tg_apelacion_sancion_cuatro_ojos
 | --- | --- | --- | --- |
 | R-DES-01 | Una orden de desembolso viva por entrega, con clave de idempotencia única | BCB pagos · integridad | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-02 | No se ordena un desembolso a cuenta sin verificar | UIF titularidad · antifraude | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
-| R-DES-03 | El fondeo del pozo cuadra: confirmado + mutual + faltante = pozo, y el pendiente es lo no cubierto | Integridad del pozo | [[CU-22 Liquidar y entregar el fondo]] |
+| R-DES-03 | El fondeo del pozo cuadra: confirmado + faltante = pozo, y el pendiente es lo no cubierto | Integridad del pozo | [[CU-22 Liquidar y entregar el fondo]] |
 | R-DES-04 | Una oferta viva por turno | Integridad del mercado | [[CU-22 Liquidar y entregar el fondo]] |
 | R-DES-05 | Una cesión viva por turno, entre partes distintas, con retención antes del título | Integridad del mercado | [[CU-22 Liquidar y entregar el fondo]] |
 | R-DES-06 | Una incidencia de entrega sin autor solo si la abrió el sistema; la de una persona siempre lo lleva | Trazabilidad · debido proceso | [[CU-22 Liquidar y entregar el fondo]] |
@@ -3637,7 +3637,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_inicial
 
 -- R-DES-03 · el fondeo del pozo cuadra y el pendiente es la deuda conservada
 ALTER TABLE fondeo_entrega
-  ADD CONSTRAINT ck_fondeo_entrega_cuadra CHECK (monto_pozo = monto_confirmado + monto_cubierto_mutual + monto_faltante),
+  ADD CONSTRAINT ck_fondeo_entrega_cuadra CHECK (monto_pozo = monto_confirmado + monto_faltante),
   ADD CONSTRAINT ck_fondeo_entrega_pendiente CHECK (monto_pendiente = monto_faltante),
   ADD CONSTRAINT ck_fondeo_entrega_estado CHECK (
         (estado = 'FONDEADO') = (monto_pendiente = 0)

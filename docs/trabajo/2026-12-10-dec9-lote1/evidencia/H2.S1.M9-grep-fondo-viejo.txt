@@ -1,0 +1,66 @@
+$ grep -rIn "monto_cubierto_garantia|politica_cobertura|PoliticaCobertura|IngresoAlFondo|RecargosDeMoraDiarios|RecargoDeLasVencidas|recargo_generado|DestinoDelCobro.FONDO_GARANTIA|canal.*FONDO_GARANTIA" servicios sql infra scripts contratos (sin build/ ni docs/trabajo ni comentarios de retiro)
+servicios/garantia/README.md:68:| ~~`aportaya.nucleo_financiero.aporte_aplicado`~~ | `nucleo-financiero` | RETIRADO en H2.S1.M9 (`IngresoAlFondo`, `ConsumidorDeAportesAplicadosKafka` y el consumidor de reversos
+servicios/aportes/src/test/java/bo/aportaya/aportes/CU21RecargoPorMoraRetiradoTest.java:44:        assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.recargo_generado'"))
+servicios/aportes/src/test/java/bo/aportaya/aportes/CU21Test.java:181:        // descuenta la obligacion: el moroso queda debiendo (H2.S1.M9 retiro monto_cubierto_garantia).
+servicios/aportes/src/main/java/bo/aportaya/aportes/dominio/SaldoDeLaObligacion.java:10: * {@code garantia}); H2.S1.M9 retiro la columna {@code monto_cubierto_garantia} del fondo mutual viejo.
+servicios/aportes/src/main/resources/openapi/aportes.yaml:77:    Pablo). (2) El canal `FONDO_GARANTIA` ya no existe en `pago`/`intento_pago` y `monto_cubierto_garantia` ya no existe en la
+servicios/aportes/src/main/resources/openapi/aportes.yaml:79:    `RECARGO_MORA` y publicaba `aportes.recargo_generado` se RETIRA: el recargo por mora lo calcula y lo aplica `garantia`
+servicios/aportes/README.md:36:| ~~`aportes.recargo_generado`~~ | RETIRADO en 2.4.0 (H2.S1.M9): el recargo por mora lo aplica `garantia` (`RecargoPorMoraAutomatico`) al recibir `aportes.cuota_en_mora` (que ahor
+servicios/aportes/README.md:56:> El trabajo `RecargosDeMoraDiarios` se retiro (H2.S1.M9). Lo cubre `CU21RecargoPorMoraRetiradoTest` (ninguna corrida de mora crea una obligacion `RECARGO_MORA`).
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:8:-- obligacion_aporte.monto_cubierto_garantia es distinto de cero; si no, quita monto_cubierto_garantia (y su CHECK), vuelve a crear la columna
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:9:-- generada saldo_pendiente sin ese termino, quita fondo_garantia.politica_cobertura_id (y con ella su FK) y hace DROP TABLE
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:10:-- garantia.politica_cobertura sin CASCADE. Si no obtiene los locks en 20s aborta sin borrar nada.
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:16:             AND table_name = 'fondo_garantia' AND column_name = 'politica_cobertura_id') THEN
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:17:    ALTER TABLE garantia.fondo_garantia ALTER COLUMN politica_cobertura_id DROP NOT NULL;
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:30:             AND table_name = 'obligacion_aporte' AND column_name = 'monto_cubierto_garantia') THEN
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:36:    EXECUTE 'SELECT count(*) FROM aportes.obligacion_aporte WHERE monto_cubierto_garantia <> 0' INTO n;
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:38:      RAISE EXCEPTION 'H2.S1.M9 contract: % obligaciones con monto_cubierto_garantia distinto de cero; no se borra nada (la decision es de Pablo, con respaldo
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:41:    ALTER TABLE aportes.obligacion_aporte DROP CONSTRAINT IF EXISTS ck_obligacion_aporte_monto_cubierto_garantia;
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:42:    ALTER TABLE aportes.obligacion_aporte DROP COLUMN monto_cubierto_garantia;
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:45:    RAISE NOTICE 'H2.S1.M9 contract: obligacion_aporte.monto_cubierto_garantia quitada y saldo_pendiente regenerada';
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:48:             AND table_name = 'fondo_garantia' AND column_name = 'politica_cobertura_id') THEN
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:49:    ALTER TABLE garantia.fondo_garantia DROP COLUMN politica_cobertura_id;
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:50:    RAISE NOTICE 'H2.S1.M9 contract: fondo_garantia.politica_cobertura_id quitada';
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:52:  IF to_regclass('garantia.politica_cobertura') IS NOT NULL THEN
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:53:    DROP TABLE garantia.politica_cobertura;
+sql/15_infra/contract_h2s1m9_cobertura_vieja.sql:54:    RAISE NOTICE 'H2.S1.M9 contract: garantia.politica_cobertura eliminada';
+scripts/generar_ddl.py:219:    # actuales la escriben (CU-33, IngresoAlFondo, CU-29) y R-TAR-18, R-GAR-14/15 y R-DES-09 la hacen unica
+scripts/modelo.py:266:# el .puml ya no declara `garantia.politica_cobertura`, `garantia.fondo_garantia.politica_cobertura_id` ni
+scripts/modelo.py:267:# `aportes.obligacion_aporte.monto_cubierto_garantia`, y el canal FONDO_GARANTIA sale de `pago`/`intento_pago`
+scripts/modelo.py:270:#   - EXPAND (siempre): `politica_cobertura_id` pasa a admitir nulos, para que el codigo nuevo escriba fondos sin ella.
+scripts/modelo.py:272:#     algun importe `monto_cubierto_garantia` es distinto de cero (plata cubierta que no se puede perder en silencio);
+scripts/modelo.py:273:#     si no, quita la columna generada `saldo_pendiente`, la columna `monto_cubierto_garantia` y su CHECK, vuelve a crear
+scripts/modelo.py:274:#     `saldo_pendiente` sin ese termino, quita `politica_cobertura_id` (y con ella su FK) y hace DROP TABLE
+scripts/modelo.py:275:#     `politica_cobertura` sin CASCADE. REVERSA: restaurar desde el pg_dump previo.
+scripts/modelo.py:276:RETIRO_H2S1M9_TABLA = ("garantia", "politica_cobertura")
+scripts/modelo.py:277:RETIRO_H2S1M9_FK = ("garantia", "fondo_garantia", "politica_cobertura_id")
+scripts/modelo.py:278:RETIRO_H2S1M9_MONTO = ("aportes", "obligacion_aporte", "monto_cubierto_garantia",
+scripts/modelo.py:279:                       "ck_obligacion_aporte_monto_cubierto_garantia", "saldo_pendiente")
+--- (lo que queda es: comentarios/DisplayName de pruebas que cuentan el retiro, el contract H2.S1.M9 y su declaracion en modelo.py/generar_ddl.py)
+
+$ grep canal FONDO_GARANTIA / acreedor
+servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/DeudaRepositorio.java:60:                .and(DSL.field("acreedor", String.class).eq("FONDO_GARANTIA"))
+servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/DeudaRepositorio.java:80:                .and(DSL.field("acreedor", String.class).eq("FONDO_GARANTIA"))
+servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/DeudaRepositorio.java:247:                .and(DSL.field("acreedor", String.class).eq("FONDO_GARANTIA"))
+servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/DeudaRepositorio.java:263:                        .and(DSL.field("acreedor", String.class).eq("FONDO_GARANTIA"))
+servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/DeudaRepositorio.java:276:                .and(DSL.field("acreedor", String.class).eq("FONDO_GARANTIA"))
+servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/CoberturaRepositorio.java:107:                .set(DSL.field("acreedor", String.class), "FONDO_GARANTIA")
+servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/CoberturaRepositorio.java:131:                .set(DSL.field("acreedor_subrogado", String.class), "FONDO_GARANTIA")
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/TesoreriaRepositorio.java:22:     * que son pasivo con terceros —USUARIO, GRUPO y FONDO_GARANTIA— e
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/TesoreriaRepositorio.java:28:                 WHERE tipo IN ('USUARIO', 'GRUPO', 'FONDO_GARANTIA') AND 
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/CuentasDeSistemaRepositorio.java:54:        return unicaActiva(dsl, "FONDO_GARANTIA", moneda);
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/ConsumoDeAportes.java:257:                                // Siempre GRUPO desde H2.S1.M9 (antes un recargo 
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU50ConciliarCustodia.java:127:     * el paso 1 del CU (suma de {@code saldo_total} de USUARIO, GRUPO y FOND
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/ConsumoDeDevolucionDelFondo.java:35: *   <li><b>Espejo del recargo</b>: el recargo por mora entro a la bille
+servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml:1156:        GRUPO y FONDO_GARANTIA en la moneda de la custodia, CU-50 paso 1): el cliente no lo
+servicios/nucleo-financiero/src/main/resources/application.yml:199:      DEDUCCION_REPOSICION_FONDO_GARANTIA:
+servicios/nucleo-financiero/src/main/resources/application.yml:200:        BOB: ${CUENTA_LOGICA_DEDUCCION_REPOSICION_FONDO_GARANTIA_BOB:}
+servicios/nucleo-financiero/src/main/resources/application.yml:201:        USD: ${CUENTA_LOGICA_DEDUCCION_REPOSICION_FONDO_GARANTIA_USD:}
+servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/RecaudoDiarioRepositorio.java:100:     * {@code FONDO_GARANTIA}). Nunca recargos
+servicios/aportes/src/main/resources/openapi/aportes.yaml:77:    Pablo). (2) El canal `FONDO_GARANTIA` ya no existe en `pago`/`intento_pago` y `monto_cubierto_garantia` ya no existe en la
+servicios/aportes/src/main/resources/openapi/aportes.yaml:1205:          enum: [AJUSTE_MANUAL, APORTE_FONDO_GARANTIA, APORTE_PERIODICO, COMISION_PLATAFORMA, RECARGO_MORA, REPOSICION_COBERTUR
+servicios/entregas/src/main/java/bo/aportaya/entregas/dominio/AsientoDeEntrega.java:39:    public static final String TIPO_REPOSICION_AL_FONDO = "REPOSICION_FONDO_GARANTIA";
+servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/DeduccionRepositorio.java:19:    public static final String REPOSICION_FONDO = "REPOSICION_FONDO_GARANTIA";
+servicios/entregas/src/main/resources/openapi/entregas.yaml:1326:                 REPOSICION_FONDO_GARANTIA, RETENCION_IMPUESTO]
+servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CreacionRepositorio.java:115:                .set(GRUPO.USA_FONDO_GARANTIA, false)
+servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CreacionRepositorio.java:116:                .set(GRUPO.PORCENTAJE_FONDO_GARANTIA, BigDecimal.ZERO)

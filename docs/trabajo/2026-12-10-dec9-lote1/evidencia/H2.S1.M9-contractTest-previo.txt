@@ -1,0 +1,4 @@
+$ [worktree en 1618b57e8, el HEAD con que empezo esta pasada, SIN ningun cambio de H2.S1.M9/M3] ./gradlew :servicios:garantia:contractTest --tests "*RestriccionVigenteProductorContratoTest"
+resultado: BUILD FAILED, tests="6" skipped="0" failures="5" errors="0"
+    <failure message="java.lang.IllegalStateException: No thread-bound request found: Are you referring to request attributes outside of an actual web request, or processing a request outside of the o
+Clasificacion (regla 80.4): falla PREVIA y reproducida sin este cambio; causa: OrigenDeLaPeticion.ip usa RequestContextHolder fuera de una peticion web (el test llama al controlador directo). No es de este trabajo; queda registrada.

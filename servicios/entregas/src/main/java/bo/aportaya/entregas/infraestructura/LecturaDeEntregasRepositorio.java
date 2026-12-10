@@ -28,7 +28,7 @@ public class LecturaDeEntregasRepositorio {
                                e.beneficiario_participante_id, e.fecha_programada, e.metodo_desembolso,
                                e.monto_bolsa_bruto, e.total_deducciones, e.monto_neto_a_entregar, e.moneda,
                                e.autorizada_por, e.fecha_autorizacion, e.ejecutada_por,
-                               f.estado AS f_estado, f.monto_pozo, f.monto_confirmado, f.monto_cubierto_mutual,
+                               f.estado AS f_estado, f.monto_pozo, f.monto_confirmado,
                                f.monto_pendiente, f.fondeada_por, f.fondeada_en,
                                o.id AS o_id, o.estado AS o_estado, o.monto AS o_monto, o.creada_en AS o_creada_en,
                                entregas.fn_ent_usuario_beneficiario(e.id) AS afectado
@@ -182,7 +182,6 @@ public class LecturaDeEntregasRepositorio {
                 r.get("f_estado", String.class),
                 r.get("monto_pozo", BigDecimal.class),
                 r.get("monto_confirmado", BigDecimal.class),
-                r.get("monto_cubierto_mutual", BigDecimal.class),
                 r.get("monto_pendiente", BigDecimal.class),
                 r.get("fondeada_por", UUID.class),
                 r.get("fondeada_en", OffsetDateTime.class),

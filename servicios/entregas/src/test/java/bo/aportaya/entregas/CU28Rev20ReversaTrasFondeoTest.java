@@ -33,8 +33,7 @@ class CU28Rev20ReversaTrasFondeoTest extends EscenarioDeDesembolso {
                 antes.grupoId(),
                 OffsetDateTime.now(),
                 Dinero.de("6000.00", Moneda.BOB),
-                Dinero.de("5500.00", Moneda.BOB),
-                Dinero.de("0.00", Moneda.BOB)));
+                Dinero.de("5500.00", Moneda.BOB)));
         int consultas = aportesDoble.consultas.get();
 
         assertThatThrownBy(

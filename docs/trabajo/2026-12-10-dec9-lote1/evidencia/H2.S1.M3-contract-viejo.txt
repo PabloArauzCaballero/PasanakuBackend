@@ -1,0 +1,31 @@
+$ [base con el esquema de INICIO de esta sesion + las 7 tablas de respaldo, fondeo_entrega.{monto_cubierto_empresa,cobertura_respaldo_id}, sus FK, las 3 funciones y los triggers R-GAR-09/11/12, tal como estaban antes de H2.S1.M3 (DDL del commit 095361ce5^); una fila sintetica en garantia.capacidad_respaldo]
+$ psql -v contraer_h2s1m3=1 -v contraer_h2s1m9=1 -f sql/aplicar.sql
+psql:15_infra/contract_h2s1m9_cobertura_vieja.sql:57: NOTICE:  H2.S1.M9 contract: obligacion_aporte.monto_cubierto_garantia quitada y saldo_pendiente regenerada
+psql:15_infra/contract_h2s1m9_cobertura_vieja.sql:57: NOTICE:  H2.S1.M9 contract: fondo_garantia.politica_cobertura_id quitada
+psql:15_infra/contract_h2s1m9_cobertura_vieja.sql:57: NOTICE:  H2.S1.M9 contract: garantia.politica_cobertura eliminada
+psql:15_infra/contract_h2s1m3_respaldo_empresarial.sql:58: ERROR:  H2.S1.M3 contract capacidad_respaldo: garantia.capacidad_respaldo tiene 1 filas; no se borra nada (contra-asiento o decision de Pablo, con respaldo)
+exit 3
+--- sin banderas: solo EXPAND, no se borra nada (con la fila todavia puesta)
+exit 0
+tablas de respaldo que siguen existiendo: 7
+--- se quita la fila sintetica de prueba (DELETE de MI fila) y se reintenta con banderas
+psql:15_infra/contract_h2s1m9_cobertura_vieja.sql:57: NOTICE:  H2.S1.M9 contract: obligacion_aporte.monto_cubierto_garantia quitada y saldo_pendiente regenerada
+psql:15_infra/contract_h2s1m9_cobertura_vieja.sql:57: NOTICE:  H2.S1.M9 contract: fondo_garantia.politica_cobertura_id quitada
+psql:15_infra/contract_h2s1m9_cobertura_vieja.sql:57: NOTICE:  H2.S1.M9 contract: garantia.politica_cobertura eliminada
+psql:15_infra/contract_h2s1m3_respaldo_empresarial.sql:58: NOTICE:  H2.S1.M3 contract: fondeo_entrega.cobertura_respaldo_id quitada
+psql:15_infra/contract_h2s1m3_respaldo_empresarial.sql:58: NOTICE:  H2.S1.M3 contract: fondeo_entrega.monto_cubierto_empresa quitada
+psql:15_infra/contract_h2s1m3_respaldo_empresarial.sql:58: NOTICE:  H2.S1.M3 contract recuperacion_respaldo: garantia.recuperacion_respaldo eliminada (0 filas)
+psql:15_infra/contract_h2s1m3_respaldo_empresarial.sql:58: NOTICE:  H2.S1.M3 contract cobertura_respaldo_linea: garantia.cobertura_respaldo_linea eliminada (0 filas)
+psql:15_infra/contract_h2s1m3_respaldo_empresarial.sql:58: NOTICE:  H2.S1.M3 contract movimiento_reserva: garantia.movimiento_reserva eliminada (0 filas)
+psql:15_infra/contract_h2s1m3_respaldo_empresarial.sql:58: NOTICE:  H2.S1.M3 contract cobertura_respaldo: garantia.cobertura_respaldo eliminada (0 filas)
+psql:15_infra/contract_h2s1m3_respaldo_empresarial.sql:58: NOTICE:  H2.S1.M3 contract reserva_respaldo: garantia.reserva_respaldo eliminada (0 filas)
+psql:15_infra/contract_h2s1m3_respaldo_empresarial.sql:58: NOTICE:  H2.S1.M3 contract capacidad_respaldo: garantia.capacidad_respaldo eliminada (0 filas)
+psql:15_infra/contract_h2s1m3_respaldo_empresarial.sql:58: NOTICE:  H2.S1.M3 contract plan_contingencia: garantia.plan_contingencia eliminada (0 filas)
+exit 0
+--- segunda corrida con las banderas (idempotente)
+exit 0
+--- estado final de la base
+tablas de respaldo/contingencia/politica: 0
+columnas retiradas: 0
+funciones fn_gar_* de respaldo: 0
+ck_fondeo_entrega_cuadra: CHECK ((monto_pozo = ((monto_confirmado + monto_cubierto_mutual) + monto_faltante)))

@@ -38,12 +38,7 @@ abstract class BaseDePozoCompleto extends BaseDeEntregas {
     /** aportes confirma pozo 6.000 con `confirmado` en caja: el ejemplo del plan es 5.000. */
     protected void aportesConfirma(Caso c, String confirmado) {
         aportesDoble.responde(new RecaudoDelPozo.Recaudo(
-                c.e().periodoId(),
-                c.e().grupoId(),
-                OffsetDateTime.now(),
-                bob("6000.00"),
-                bob(confirmado),
-                bob("0.00")));
+                c.e().periodoId(), c.e().grupoId(), OffsetDateTime.now(), bob("6000.00"), bob(confirmado)));
     }
 
     protected Entrada pedido(Caso c, String clave) {

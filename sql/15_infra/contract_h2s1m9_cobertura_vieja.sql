@@ -7,7 +7,7 @@
 -- restaurado en prueba, 97.3.6): aborta todo aplicar.sql sin borrar nada si algun importe
 -- obligacion_aporte.monto_cubierto_garantia es distinto de cero; si no, quita monto_cubierto_garantia (y su CHECK), vuelve a crear la columna
 -- generada saldo_pendiente sin ese termino, quita fondo_garantia.politica_cobertura_id (y con ella su FK) y hace DROP TABLE
--- garantia.politica_cobertura sin CASCADE. Si no obtiene los locks en 20s aborta sin borrar nada.
+-- garantia.politica_cobertura sin CASCADE (y quita fondeo_entrega.monto_cubierto_mutual, con la misma guarda de importes). Si no obtiene los locks en 20s aborta sin borrar nada.
 -- REVERSA: restaurar las dos tablas y las columnas desde el pg_dump previo.
 
 DO $h2s1m9e$
@@ -48,6 +48,15 @@ BEGIN
              AND table_name = 'fondo_garantia' AND column_name = 'politica_cobertura_id') THEN
     ALTER TABLE garantia.fondo_garantia DROP COLUMN politica_cobertura_id;
     RAISE NOTICE 'H2.S1.M9 contract: fondo_garantia.politica_cobertura_id quitada';
+  END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'entregas'
+             AND table_name = 'fondeo_entrega' AND column_name = 'monto_cubierto_mutual') THEN
+    EXECUTE 'SELECT count(*) FROM entregas.fondeo_entrega WHERE monto_cubierto_mutual <> 0' INTO n;
+    IF n > 0 THEN
+      RAISE EXCEPTION 'H2.S1.M9 contract: % fondeos con monto_cubierto_mutual distinto de cero; no se borra nada (la decision es de Pablo, con respaldo)', n;
+    END IF;
+    ALTER TABLE entregas.fondeo_entrega DROP COLUMN monto_cubierto_mutual;
+    RAISE NOTICE 'H2.S1.M9 contract: fondeo_entrega.monto_cubierto_mutual quitada';
   END IF;
   IF to_regclass('garantia.politica_cobertura') IS NOT NULL THEN
     DROP TABLE garantia.politica_cobertura;

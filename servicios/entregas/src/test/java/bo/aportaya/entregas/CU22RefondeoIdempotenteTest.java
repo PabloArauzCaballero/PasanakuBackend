@@ -49,8 +49,7 @@ class CU22RefondeoIdempotenteTest extends BaseDeEntregas {
                 e.grupoId(),
                 OffsetDateTime.now(),
                 Dinero.de("6000.00", Moneda.BOB),
-                Dinero.de(confirmado, Moneda.BOB),
-                Dinero.de("0.00", Moneda.BOB)));
+                Dinero.de(confirmado, Moneda.BOB)));
     }
 
     private UUID conFaltante() {

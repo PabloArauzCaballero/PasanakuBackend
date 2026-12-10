@@ -140,8 +140,9 @@ class CU24SemillasTest extends BaseDeCU24 {
     void mapeoSinteticoAsientaUnEvento() throws IOException {
         Map<String, String> mapeo = mapeoDelCompose();
         assertThat(mapeo)
-                .as("ocho cuentas logicas: 4 bolsillos (3 de garantia + el desembolso de entregas) x 2 monedas")
-                .hasSize(8);
+                .as("seis cuentas logicas: 3 bolsillos (2 de garantia + el desembolso de entregas) x 2 monedas;"
+                        + " H2.S1.M3 retiro CAJA_EMPRESA (la empresa no cubre nada)")
+                .hasSize(6);
         transaccion.executeWithoutResult(t -> {
             sembrar();
             for (var e : mapeo.entrySet()) {
