@@ -11,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.notificaciones.aplicacion.CU82ProcesarRespuesta;
 import bo.aportaya.notificaciones.aplicacion.ConsultarSupresion;
 import bo.aportaya.notificaciones.aplicacion.SolicitarAviso;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.List;
@@ -169,6 +171,20 @@ class NotificacionesControllerWebTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.intencion").value("YA_PAGUE"))
                     .andExpect(jsonPath("$.accion").value("COMPROBANTE_SOLICITADO"));
+        }
+
+        @Test
+        @DisplayName("CU-82 · un POST de quien no es el proveedor (webhook ajeno, firma que no valida) se rechaza con"
+                + " AP-CU82-01 y no deja efecto")
+        void webhookAjenoConFirmaInvalidaRechazado() throws Exception {
+            when(cu82.ejecutar(any(), any()))
+                    .thenThrow(new ErrorDeNegocio(CodigoError.de(82, 1), "La firma del webhook no valida."));
+
+            mvc.perform(post("/notificaciones/webhooks/{proveedor}", "whatsapp")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(CUERPO))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU82-01"));
         }
 
         @Test
