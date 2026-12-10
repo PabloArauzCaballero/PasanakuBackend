@@ -70,6 +70,36 @@ public class ReclamoRepositorio {
         return id;
     }
 
+    /**
+     * Un reclamo propio abierto con el mismo contenido (H3.S7.M1): el reintento del participante no abre otro.
+     * `reclamo_cliente` no tiene columna de clave de idempotencia, asi que la identidad es el contenido.
+     */
+    public Optional<ReclamoAbierto> abiertoIgual(
+            DSLContext dsl, UUID usuarioId, String categoria, String producto, String descripcion) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("codigo", String.class),
+                        DSL.field("plazo_respuesta", OffsetDateTime.class),
+                        DSL.field("dias_habiles_plazo", Short.class),
+                        DSL.field("estado", String.class))
+                .from(DSL.table(DSL.name("cumplimiento", "reclamo_cliente")))
+                .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
+                .and(DSL.field("categoria", String.class).eq(categoria))
+                .and(DSL.field("producto", String.class).eq(producto))
+                .and(DSL.field("descripcion", String.class).eq(descripcion))
+                .and(DSL.field("estado", String.class).ne("CERRADO"))
+                .orderBy(DSL.field("fecha_ingreso"))
+                .limit(1)
+                .fetchOptional(f -> new ReclamoAbierto(
+                        f.get("id", UUID.class),
+                        f.get("codigo", String.class),
+                        f.get("plazo_respuesta", OffsetDateTime.class),
+                        f.get("dias_habiles_plazo", Short.class).intValue(),
+                        f.get("estado", String.class)));
+    }
+
+    public record ReclamoAbierto(UUID id, String codigo, OffsetDateTime plazo, int diasHabiles, String estado) {}
+
     public Optional<Reclamo> porId(DSLContext dsl, UUID id) {
         return dsl.select(
                         DSL.field("id", UUID.class),

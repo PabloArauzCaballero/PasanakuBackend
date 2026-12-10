@@ -6,9 +6,11 @@ import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
 import bo.aportaya.cumplimiento.web.generado.ReclamosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.CasoDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.EfectoDeReclamos;
+import bo.aportaya.cumplimiento.web.generado.modelo.EntradaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.FichaDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReclamos;
+import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaRespuestaReclamo;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -69,6 +71,22 @@ public class ReclamosController implements ReclamosApi {
     public ResponseEntity<FichaDeReclamo> consultarReclamo(UUID reclamoId) {
         Traza.marcarCasoDeUso("CU-52", reclamoId.toString());
         return ResponseEntity.ok(MapeoDeReclamos.ficha(bandeja.ficha(reclamoId, sesion.actual())));
+    }
+
+    // H3.S7.M1: la persona reclama a su nombre; el usuario sale del token, el cuerpo no lleva identidad.
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<SalidaReclamoPropio> ingresarReclamoPropio(
+            UUID idempotencyKey, EntradaReclamoPropio cuerpo) {
+        Traza.marcarCasoDeUso("CU-52", "propio");
+        var salida = cu52.ingresarPropio(cuerpo.getCategoria().getValue(), cuerpo.getDescripcion(), sesion.actual());
+        var respuesta = new SalidaReclamoPropio();
+        respuesta.setReclamoId(salida.reclamoId());
+        respuesta.setCodigo(salida.codigo());
+        respuesta.setEstado(SalidaReclamoPropio.EstadoEnum.fromValue(salida.estado()));
+        respuesta.setPlazoRespuesta(salida.plazoRespuesta());
+        respuesta.setDiasHabilesPlazo(salida.diasHabilesPlazo());
+        return ResponseEntity.status(201).body(respuesta);
     }
 
     @Override

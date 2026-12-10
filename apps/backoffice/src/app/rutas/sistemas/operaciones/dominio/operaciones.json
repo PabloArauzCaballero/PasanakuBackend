@@ -11583,6 +11583,136 @@
     }
   },
   {
+    "id": "src-ingresarReclamoPropio",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/reclamos/propios",
+    "operationId": "ingresarReclamoPropio",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "La persona presenta su propio reclamo (por ejemplo, un error en su calificacion)",
+    "explicacionNegocio": "Ingresa un reclamo de la persona del token (nunca del cuerpo: no se reclama a nombre de otra), por el canal APP. El plazo de respuesta se calcula y se guarda al ingresar (R-CON-01). Idempotente por contenido: el mismo reclamo abierto de la misma persona devuelve el mismo recibo y no emite otro evento (`reclamo_cliente` no tiene columna de clave). Exige rol PARTICIPANTE; un token de servicio o sin sesion no entra. AVISO DE ADITIVIDAD 1.2.0: ruta nueva, sin cambios en las demas.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReclamoPropio",
+      "campos": [
+        {
+          "nombre": "categoria",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: COMISION, DATOS_PERSONALES, GRUPO, OPERACION_NO_RECONOCIDA",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4000",
+          "descripcion": "Campo descripcion de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaReclamoPropio",
+      "campos": [
+        {
+          "nombre": "reclamoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reclamoId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INGRESADO, EN_ANALISIS, ELEVADO, RESPONDIDO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "plazoRespuesta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo plazoRespuesta de la operación"
+        },
+        {
+          "nombre": "diasHabilesPlazo",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo diasHabilesPlazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "categoria": "COMISION",
+      "descripcion": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "estado": "INGRESADO",
+      "plazoRespuesta": "2026-10-20T14:30:00Z",
+      "diasHabilesPlazo": 1
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `ingresarReclamoPropio`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-responderReclamo",
     "servicio": "src",
     "metodo": "POST",
