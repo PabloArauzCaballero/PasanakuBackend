@@ -273,12 +273,12 @@
 
 **Por qué existe.** Un `UPDATE` sobre el aviso borra lo que la pasarela dijo y cómo lo tratamos. Desde cada estado se sale una sola vez (`uq_historial_estado_webhook_salida`).
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `pago`, `webhook_pasarela`. Reglas nombradas: `uq_historial_estado_webhook_salida`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `pago`. Reglas nombradas: `uq_historial_estado_webhook_salida`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `webhook_id` | UUID | Referencia por clave foránea a la entidad `webhook_pasarela`. | UUID, obligatoria, referencia a `webhook_pasarela`, índice b-tree. | NINGUNA |
+| `webhook_id` | UUID | Identificador de referencia para el concepto de webhook en `historial_estado_webhook`. | UUID, obligatoria, índice b-tree. | NINGUNA |
 | `estado_anterior` | VARCHAR(15) | Atributo que representa estado anterior en el modelo de `historial_estado_webhook`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `estado_nuevo` | VARCHAR(15) | Atributo que representa estado nuevo en el modelo de `historial_estado_webhook`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `error_procesamiento` | TEXT | Atributo que representa error procesamiento en el modelo de `historial_estado_webhook`. | TEXT, opcional. | NINGUNA |
@@ -639,13 +639,30 @@ El flujo `solicitado → aprobado → ejecutado`, con `solicitadoPor` y `aprobad
 | `locked_at` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_by` | VARCHAR(255) | — | VARCHAR(255), obligatoria. | NINGUNA |
 
+### `webhook_clave`
+
+**Qué es.** El índice de deduplicación de los avisos de la pasarela: una fila por (proveedor, clave del evento), con el aviso al que pertenece y el mes en que llegó.
+
+**Para qué sirve.** Que el mismo evento reenviado un mes después siga siendo un duplicado y no acredite el aporte dos veces. Vive aparte de `webhook_pasarela` porque esa tabla se parte por mes para poder purgar lo vencido (24 meses) sin `DELETE`, y la unicidad global no cabe en una tabla particionada.
+
+**Por qué existe.** No es un hecho de dinero ni se sella: es un índice. La función de mantenimiento borra sus filas junto con la partición vencida de su aviso.
+
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `proveedor_id` | UUID | Identificador de referencia para el concepto de proveedor en `webhook_clave`. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(120) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(120), obligatoria, clave primaria. | NINGUNA |
+| `webhook_id` | UUID | Identificador de referencia para el concepto de webhook en `webhook_clave`. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `recibido_en` | TIMESTAMPTZ | Marca temporal o fecha de recibido en `webhook_clave`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
+
 ### `webhook_pasarela`
 
 **Qué es.** Cada notificación que la pasarela envía al sistema, guardada en crudo antes de procesarla.
 
 **Para qué sirve.** Es el punto de entrada del dinero automático, y por eso es también el punto de mayor riesgo. Dos protecciones críticas:
 
-1. **`claveIdempotencia` es `UNIQUE`.** Las pasarelas reenvían el mismo evento —lo hacen sistemáticamente, por diseño, cuando no reciben confirmación a tiempo. Sin idempotencia, **un reintento del proveedor acredita el aporte dos veces**. Ese es el bug clásico que descuadra la bolsa y hace que alguien cobre de más.
+1. **`claveIdempotencia` es única, y la unicidad es GLOBAL** (proveedor + clave, entre meses): la tabla está particionada por mes de `recibido_en` y retiene 24 meses (P-15), y un `UNIQUE` de una tabla particionada tiene que incluir la columna de partición, así que la garantiza `webhook_clave` (sin particionar). Las pasarelas reenvían el mismo evento —lo hacen sistemáticamente, por diseño, cuando no reciben confirmación a tiempo. Sin idempotencia, **un reintento del proveedor acredita el aporte dos veces**. Ese es el bug clásico que descuadra la bolsa y hace que alguien cobre de más.
 2. **`firmaValida` se verifica ANTES de confiar en el payload.** Un webhook es un endpoint público: cualquiera puede enviarle un JSON que diga "pago aprobado por Bs 5.000". La firma es lo único que distingue a la pasarela real de un atacante.
 
 `payloadCrudo` se guarda completo y sin interpretar. Cuando hay una disputa con el proveedor, lo que vale es lo que él mandó, no lo que el sistema entendió.
@@ -654,7 +671,7 @@ El flujo `solicitado → aprobado → ejecutado`, con `solicitadoPor` y `aprobad
 
 **Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `pago`, `proveedor_pago`. La referencian `historial_estado_webhook`. Reglas nombradas: `uq_webhook_idem`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `pago`, `proveedor_pago`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
